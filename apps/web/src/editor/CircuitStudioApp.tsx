@@ -32,6 +32,9 @@ import { WorkspaceGuidance } from "./WorkspaceGuidance";
 import { StageCompletionToast } from "./StageCompletionToast";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import { CurriculumSpine } from "./CurriculumSpine";
+import { MissionReadinessCard, type SupportTopic } from "./MissionReadinessCard";
+import { CollapseFailureToast } from "./CollapseFailureToast";
+import { LivingDevicePanel } from "./LivingDevicePanel";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -11899,381 +11902,61 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             }}
             onQuitConfirmChange={setQuitConfirm}
           />
-          <Show when={collapse()}>
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center" data-bridge-collapse="true">
-              <div class="cs-toast cs-toast--fail" role="status" aria-live="assertive">
-                <span class="cs-toast-kicker">
-                  {failKind() === "predict"
-                    ? t("fail.predictFirst", localeId())
-                    : missionCheck()?.budgetFail || failKind() === "budget"
-                      ? t("fail.overBudget", localeId())
-                      : t("fail.bridgeCollapses", localeId())}
-                </span>
-                <span class="cs-toast-title">{(activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("fail.structureFailed", localeId()))}</span>
-                <span class="cs-toast-next">
-                  {failKind() === "predict"
-                    ? t("fail.predictNext", localeId())
-                    : missionCheckMessageCopy(missionCheck()?.message, localeId()) || t("fail.rebuild", localeId())}
-                </span>
-                <Show when={failKind() === "predict"}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm mt-2 w-full pointer-events-auto"
-                    data-fail-lock-pred
-                    onClick={() => {
-                      setRightOpen(true);
-                      setInspectorTab("mission");
-                      queueMicrotask(() => {
-                        document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({
-                          block: "nearest",
-                          behavior: "smooth"});
-                      });
-                    }}
-                  >
-                    {t("fail.openQuestLock", localeId())}
-                  </button>
-                  <Show when={notTipSnap()}>
-                    <div
-                      class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
-                      data-fail-predict-tip
-                      data-fail-predict-tip-mission={notTipSnap()!.missionId}
-                    >
-                      <div class="font-650 opacity-90" data-fail-predict-tip-goal>
-                        {notTipSnap()!.goal}
-                      </div>
-                      <div class="opacity-85" data-fail-predict-tip-blurb>
-                        {t("fail.predictTipBlurb", localeId()).replace("{blurb}", notTipSnap()!.blurb)}
-                      </div>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--xs mt-1 w-full"
-                        data-fail-predict-tip-support-faq
-                        onClick={() => {
-                          setSettingsSupportOpen(true);
-                          setSettingsOpen(true);
-                          setStatus(t("status.openSupportFaq", localeId()));
-                          queueMicrotask(() => {
-                            try {
-                              document
-                                .querySelector<HTMLElement>("[data-settings-support]")
-                                ?.scrollIntoView({ block: "nearest" });
-                              document
-                                .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                                ?.scrollIntoView({ block: "nearest" });
-                            } catch {
-                              /* */
-                            }
-                          });
-                        }}
-                      >
-                        {t("fail.predictTipSupport", localeId())}
-                      </button>
-                    </div>
-                  </Show>
-                </Show>
-                <Show when={missionCheck() && failKind() !== "predict"}>
-                  <span class="cs-toast-budget" data-fail-coach>
-                    {coachFirstFail(missionCheck()!, activeMission(), localeId()) ||
-                      missionCheckMessageCopy(missionCheck()!.message, localeId()) ||
-                      t("coach.genericFail", localeId())}
-                  </span>
-                </Show>
-                <Show when={missionCheck() && failKind() !== "predict" && notTipSnap()}>
-                  <div
-                    class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-fail-not-tip
-                    data-fail-not-tip-mission={notTipSnap()!.missionId}
-                  >
-                    <div class="font-650 opacity-90" data-fail-not-tip-goal>
-                      {notTipSnap()!.goal}
-                    </div>
-                    <div class="font-mono opacity-80" data-fail-not-tip-truth>
-                      {notTipSnap()!.truth}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-fail-not-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("fail.notTipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={(missionCheck()?.budgetFail || failKind() === "budget") && notTipSnap()}>
-                  <div
-                    class="mt-1 rounded border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-fail-budget-tip
-                    data-fail-budget-tip-mission={notTipSnap()!.missionId}
-                  >
-                    <div class="font-650 opacity-90" data-fail-budget-tip-goal>
-                      {t("budget.failTipGoal", localeId())} — {notTipSnap()!.place}
-                    </div>
-                    <div class="opacity-85" data-fail-budget-tip-blurb>
-                      {t("budget.failTipBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-fail-budget-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("budget.failTipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={missionCheck() && failKind() === "predict"}>
-                  <div class="pointer-events-auto mt-2 flex flex-wrap gap-2" data-fail-recovery data-fail-predict-recovery>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm cs-btn--primary"
-                      data-fail-predict-lock
-                      onClick={() => focusPredictCoach()}
-                    >
-                      {t("fail.openQuestLock", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      onClick={() => {
-                        setInspectorTab("mission");
-                        setRightPanelOpen(true);
-                        setStatus(t("stuck.predictNext", localeId()));
-                      }}
-                    >
-                      {t("stuck.openQuest", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={missionCheck() && failKind() !== "predict" && missionCheck()?.failRow == null}>
-                  <div class="pointer-events-auto mt-2 flex flex-wrap gap-2" data-fail-recovery>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      onClick={() => {
-                        setInspectorTab("mission"); setRightPanelOpen(true);
-                        setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || t("status.readCoachTip", localeId()));
-                      }}
-                    >
-                      {t("cta.openQuestHint", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      data-fail-open-why
-                      onClick={() => askWhyOnFail()}
-                    >
-                      {t("chrome.whyPanel", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={missionCheck()?.failRow != null && !missionCheck()?.budgetFail}>
-                  <span class="cs-toast-budget" data-fail-diag>
-                    {t("fail.row", localeId()).replace("{n}", String((missionCheck()!.failRow ?? 0) + 1))}
-                    {missionCheck()!.failIn
-                      ? t("fail.inPrefix", localeId()).replace(
-                          "{bits}",
-                          Object.entries(missionCheck()!.failIn!)
-                            .map(([k, v]) => `${k}=${v}`)
-                            .join(" "),
-                        )
-                      : ""}
-                    {missionCheck()?.failOutputs?.length
-                      ? t("fail.badPrefix", localeId()).replace(
-                          "{outs}",
-                          (missionCheck()?.failOutputs ?? []).join(", "),
-                        )
-                      : ""}
-                  </span>
-                </Show>
-                <Show when={missionCheck()?.failOutputs?.length && failKind() !== "predict"}>
-                  <div class="mt-1 flex flex-wrap gap-1" data-fail-vectors>
-                    <For each={missionCheck()!.failOutputs!}>
-                      {(out) => (
-                        <button
-                          type="button"
-                          class="cs-chip cs-chip--xs"
-                          data-fail-vector={out}
-                          title={t("chrome.whyPanel", localeId())}
-                          onClick={() => askWhyOnFail(out)}
-                        >
-                          {t("fail.vectorBad", localeId()).replace("{out}", out)}
-                        </button>
-                      )}
-                    </For>
-                    <Show when={missionCheck()?.failIn}>
-                      <button
-                        type="button"
-                        class="cs-chip cs-chip--xs"
-                        data-fail-vector-in
-                        title={t("chrome.whyPanel", localeId())}
-                        onClick={() => askWhyOnFail()}
-                      >
-                        {t("fail.vectorIn", localeId()).replace(
-                          "{bits}",
-                          Object.entries(missionCheck()!.failIn!)
-                            .map(([k, v]) => `${k}=${v}`)
-                            .join(" "),
-                        )}
-                      </button>
-                    </Show>
-                  </div>
-                </Show>
-                <div class="pointer-events-auto mt-2 flex flex-wrap gap-2" data-fail-recovery>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    onClick={() => {
-                      setInspectorTab("mission"); setRightPanelOpen(true);
-                      setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || t("status.checkFailingRow", localeId()));
-                    }}
-                  >
-                    {t("cta.openQuestHint", localeId())}
-                  </button>
-                  <Show when={failKind() === "predict"}>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm cs-btn--primary"
-                      data-fail-predict-lock
-                      onClick={() => {
-                        focusPredictCoach();
-                      }}
-                    >
-                      {t("fail.openQuestLock", localeId())}
-                    </button>
-                  </Show>
-                  <Show
-                    when={
-                      activeMission()?.id === "sf.cmos-inv" &&
-                      !hasCmosForgeOpened()
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm cs-btn--primary"
-                      data-fail-cmos-forge
-                      onClick={() => focusCmosForge()}
-                    >
-                      {t("cta.openCmosForge", localeId())}
-                    </button>
-                  </Show>
-                  <Show when={failKind() !== "predict"}>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm"
-                      data-fail-open-why
-                      onClick={() => askWhyOnFail()}
-                    >
-                      {t("chrome.whyPanel", localeId())}
-                    </button>
-                  </Show>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm"
-                    data-fail-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          const topic =
-                            failKind() === "budget"
-                              ? "testStructure"
-                              : failKind() === "predict"
-                                ? "testStructure"
-                                : "softlock";
-                          document
-                            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("fail.supportFaq", localeId())}
-                  </button>
-                </div>
-
-                <span class="cs-toast-budget">
-                  {boardBudget().gates}g · {boardBudget().wires}n · τ≈{boardBudget().delay}
-                  <span
-                    class="opacity-70"
-                    data-foundry-score
-                    data-foundry-capacity={String(factoryScore().capacity)}
-                    title={`${factoryScore().blurb} · capacity ${factoryScore().capacity}`}
-                  >
-                    · {factoryScore().label} {factoryScore().total}
-                    <span class="opacity-80"> · cap {factoryScore().capacity}</span>
-                  </span>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs ml-1"
-                    data-focus-toggle
-                    onClick={() => {
-                      const cur = focusPref();
-                      const next = cur === "auto" ? "on" : cur === "on" ? "off" : "auto";
-                      setFocusPref(next);
-                      saveFocusPref(next);
-                    }}
-                  >
-                    {focusPref() === "on"
-                      ? t("status.focusOn", localeId())
-                      : focusPref() === "off"
-                        ? t("status.focusFull", localeId())
-                        : t("status.focusAuto", localeId())}
-                  </button>
-                  <Show when={activeMission()?.budget}>
-                    {(b) => (
-                      <>
-                        {" "}
-                        {t("budget.limitGatesArea", localeId())
-                          .replace("{g}", String(b().maxGates ?? "∞"))
-                          .replace("{a}", String(b().maxArea ?? "∞"))}
-                      </>
-                    )}
-                  </Show>
-                </span>
-              </div>
-            </div>
-            <div class="cs-collapse-flash" aria-hidden="true" />
-          </Show>
+          <CollapseFailureToast
+            locale={localeId()}
+            visible={collapse()}
+            model={(() => {
+              const mission = activeMission();
+              const check = missionCheck();
+              const budget = boardBudget();
+              const score = factoryScore();
+              return {
+                kind: failKind(),
+                title: mission ? missionCopy(mission.id, localeId(), mission).title : t("fail.structureFailed", localeId()),
+                message: check?.message ?? null,
+                coach: check ? coachFirstFail(check, mission, localeId()) : "",
+                questHint: mission ? scaffoldHintCopy(mission.id, localeId(), buildScaffoldHint(mission) || mission.hint || "") : "",
+                budgetFail: !!check?.budgetFail,
+                failRow: check?.failRow ?? null,
+                failInputs: check?.failIn ?? null,
+                failOutputs: check?.failOutputs ?? [],
+                notTip: notTipSnap(),
+                cmosForgeAvailable: mission?.id === "sf.cmos-inv" && !hasCmosForgeOpened(),
+                board: { gates: budget.gates, wires: budget.wires, delay: budget.delay },
+                factory: { label: score.label, total: score.total, capacity: score.capacity, blurb: score.blurb },
+                focusLabel: focusPref() === "on" ? t("status.focusOn", localeId()) : focusPref() === "off" ? t("status.focusFull", localeId()) : t("status.focusAuto", localeId()),
+                budget: mission?.budget ?? null,
+              };
+            })()}
+            onOpenQuestLock={() => {
+              setRightOpen(true);
+              setInspectorTab("mission");
+              queueMicrotask(() => document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+            }}
+            onOpenQuestHint={() => {
+              setInspectorTab("mission");
+              setRightPanelOpen(true);
+              setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || (missionCheck()?.failRow == null ? t("status.readCoachTip", localeId()) : t("status.checkFailingRow", localeId())));
+            }}
+            onOpenWhy={askWhyOnFail}
+            onFocusPredict={focusPredictCoach}
+            onFocusCmosForge={focusCmosForge}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onCycleFocus={() => {
+              const current = focusPref();
+              const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
+              setFocusPref(next);
+              saveFocusPref(next);
+            }}
+          />
 
           <Show when={blueprintStamp()}>
             <div
@@ -12505,273 +12188,27 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           />
 
 
-          <div
-            class="cs-living-device"
-            data-living-device
-            data-demand-dial
-            data-demand-level={String(demandLevel())}
-            data-demand-max={demandLevel() >= 5 ? "1" : "0"}
-            data-sim-running={simRunning() ? "1" : "0"}
-            data-living-flowing={demandSatisfied() ? "1" : "0"}
-          >
-            <div class="cs-living-device__head">
-              <div class="cs-metrics-title">{t("living.deviceTitle", localeId())}</div>
-              <span class="cs-badge" data-demand-status>
-                {demandSatisfied()
-                  ? t("living.demandMet", localeId())
-                  : t("living.demandStarved", localeId())}
-              </span>
-            </div>
-            <p class="cs-living-device__blurb">{t("living.deviceBlurb", localeId())}</p>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-1 w-full"
-              data-living-device-support-faq
-              onClick={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  try {
-                    document
-                      .querySelector<HTMLElement>("[data-settings-support]")
-                      ?.scrollIntoView({ block: "nearest" });
-                    document
-                      .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                      ?.scrollIntoView({ block: "nearest" });
-                  } catch {
-                    /* */
-                  }
-                });
-              }}
-            >
-              {t("living.headerSupport", localeId())}
-            </button>
-            <Show when={!simRunning()}>
-              <button
-                type="button"
-                class="cs-living-device__tip cs-living-device__tip-run"
-                data-living-sim-off
-                data-living-run
-                aria-label={t("dock.runAria", localeId())}
-                title={t("dock.runAria", localeId())}
-                onClick={() => runSim()}
-              >
-                {t("living.simOffHint", localeId())}
-              </button>
-            </Show>
-            <div
-              class="cs-living-matrix"
-              data-living-matrix
-              role="img"
-              aria-label={t("living.matrixAria", localeId())}
-              style={{
-                "--living-grid": String(livingDevice().grid),
-              }}
-            >
-              <For each={livingDevice().cells}>
-                {(cell) => (
-                  <i
-                    class={`cs-living-cell${cell.lit ? " is-lit" : ""}${cell.emitterId ? "" : " is-empty"}`}
-                    data-living-cell
-                    data-lit={cell.lit ? "1" : "0"}
-                    data-empty={cell.emitterId ? "0" : "1"}
-                    title={
-                      cell.emitterId
-                        ? `${cell.emitterId}: ${cell.lit ? t("living.lit", localeId()) : t("living.dark", localeId())}`
-                        : t("living.emptySocket", localeId())
-                    }
-                  />
-                )}
-              </For>
-            </div>
-            <div class="cs-metrics-row">
-              <span>{t("living.coverage", localeId())}</span>
-              <span data-living-coverage>
-                {t("living.coverageDetail", localeId())
-                  .replace("{have}", String(livingDevice().emitterCount))
-                  .replace("{need}", String(livingDevice().socketsNeeded))}
-              </span>
-            </div>
-            <div class="cs-metrics-row" data-living-capacity-row>
-              <span>{t("living.capacityLabel", localeId())}</span>
-              <span
-                data-living-capacity
-                data-capacity-ok={livingDevice().capacityOk ? "1" : "0"}
-                data-bottleneck={livingDevice().bottleneck}
-              >
-                {t("living.capacityDetail", localeId())
-                  .replace("{have}", String(livingDevice().capacity))
-                  .replace("{need}", String(livingDevice().capacityNeed))}
-              </span>
-            </div>
-            <Show when={!livingDevice().flowing && livingDevice().bottleneck !== "none"}>
-              <p class="cs-living-device__blurb" data-living-bottleneck={livingDevice().bottleneck}>
-                {livingDevice().bottleneck === "chips"
-                  ? t("living.bottleneckChips", localeId())
-                  : livingDevice().bottleneck === "depth"
-                    ? t("living.bottleneckDepth", localeId())
-                    : livingDevice().bottleneck === "throughput"
-                      ? t("living.bottleneckThroughput", localeId())
-                      : t("living.bottleneckEmitters", localeId())}
-              </p>
-            </Show>
-            <div class="cs-metrics-row">
-              <span>{t("living.demandLabel", localeId())}</span>
-              <span
-                data-demand-level
-                data-demand-tier={demand().tier}
-                aria-label={t("living.demandLevelAria", localeId())
-                  .replace("{n}", String(demand().level))
-                  .replace(
-                    "{tier}",
-                    t(
-                      (
-                        {
-                          lamp: "living.tier.lamp",
-                          matrix: "living.tier.matrix",
-                          color: "living.tier.color",
-                          panel: "living.tier.panel",
-                          console: "living.tier.console",
-                          computer: "living.tier.computer",
-                        } as const
-                      )[demand().tier],
-                      localeId(),
-                    ),
-                  )}
-              >
-                {demand().level} ·{" "}
-                {t(
-                  (
-                    {
-                      lamp: "living.tier.lamp",
-                      matrix: "living.tier.matrix",
-                      color: "living.tier.color",
-                      panel: "living.tier.panel",
-                      console: "living.tier.console",
-                      computer: "living.tier.computer",
-                    } as const
-                  )[demand().tier],
-                  localeId(),
-                )}
-              </span>
-            </div>
-            <div class="cs-metrics-row">
-              <span>
-                {t("living.resolution", localeId())
-                  .replace("{n}", String(demand().resolution))
-                  .replace("{n}", String(demand().resolution))}
-              </span>
-              <span>{t("living.refresh", localeId()).replace("{n}", String(demand().refreshHz))}</span>
-            </div>
-            <div class="cs-metrics-row">
-              <span>{t("living.colorDepth", localeId()).replace("{n}", String(demand().colorBits))}</span>
-              <span data-living-pxhz>{Math.round(livingDevice().measuredPixelHz).toLocaleString()} px·Hz</span>
-            </div>
-            <div class="cs-living-device__actions">
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm"
-                data-demand-ease
-                aria-label={t("living.demandEaseAria", localeId())}
-                title={
-                  demandLevel() <= 0
-                    ? t("living.demandMinHint", localeId())
-                    : t("living.demandEaseAria", localeId())
-                }
-                disabled={demandLevel() <= 0}
-                onClick={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
-              >
-                {t("living.demandEase", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm cs-btn--primary"
-                data-demand-raise
-                data-demand-raise-maxed={demandLevel() >= 5 ? "1" : "0"}
-                aria-label={t("living.demandRaiseAria", localeId())}
-                title={
-                  demandLevel() >= 5
-                    ? t("living.demandMaxHint", localeId())
-                    : t("living.demandRaiseAria", localeId())
-                }
-                disabled={demandLevel() >= 5}
-                onClick={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
-              >
-                {t("living.demandRaise", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm"
-                data-demand-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("living.demandSupport", localeId())}
-              </button>
-            </div>
-            <Show when={demandLevel() >= 5}>
-              <div
-                class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
-                data-demand-max-tip
-              >
-                <div class="font-650 opacity-90" data-demand-max-tip-goal>
-                  {t("living.demandMaxHint", localeId())}
-                </div>
-                <div class="opacity-85" data-demand-max-tip-blurb>
-                  {t("living.demandMaxMakeChip", localeId())}
-                </div>
-              </div>
-            </Show>
-            <Show when={livingGuideTip()}>
-              {(tip) => (
-                <div class="cs-living-guide" data-living-guide data-living-guide-kind={tip().kind}>
-                  <strong>{tip().goal}</strong>
-                  <span>{tip().blurb}</span>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-living-guide-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("living.guideSupport", localeId())}
-                  </button>
-                </div>
-              )}
-            </Show>
-            <p class="cs-living-device__tip">{t("living.makeChipTip", localeId())}</p>
-          </div>
+          <LivingDevicePanel
+            locale={localeId()}
+            demandLevel={demandLevel()}
+            demand={demand()}
+            device={livingDevice()}
+            simulationRunning={simRunning()}
+            demandSatisfied={demandSatisfied()}
+            guide={livingGuideTip()}
+            onRunSimulation={runSim}
+            onEaseDemand={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
+            onRaiseDemand={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+          />
 
           <Show when={simRunning() && throughput()}>
             {(th) => (
@@ -12918,420 +12355,83 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 onStatusChange={setStatus}
                 onOpenMission={(missionId) => openMissionById(missionId, { forceSeed: true })}
               />
-              <Show when={showFullRailChrome()}>
-              <div class="mb-2 rounded-lg border border-border/60 bg-black/20 px-2.5 py-2" data-syllabus-hours>
-                <div class="text-[10px] font-700 uppercase tracking-wide text-muted-foreground">
-                  {t("syllabus.pace", localeId())}
-                </div>
-                <div class="mt-0.5 font-mono text-[11px] text-foreground/90">
-                  {t("syllabus.certLine", localeId())
-                    .replace("{done}", String(syllabusSummary(completedMissions(), undefined, localeId()).certDone))
-                    .replace("{total}", String(syllabusSummary(completedMissions(), undefined, localeId()).certTotal))
-                    .replace("{doneH}", String(syllabusSummary(completedMissions(), undefined, localeId()).hoursDone))
-                    .replace("{leftH}", String(syllabusSummary(completedMissions(), undefined, localeId()).hoursLeft))}
-                </div>
-                <div class="text-[10px] text-muted-foreground">
-                  {t("syllabus.thisBeat", localeId()).replace(
-                    "{h}",
-                    String(
-                      activeMission()
-                        ? hoursForMission(activeMission()!.id)
-                        : syllabusSummary(completedMissions(), loadCampaign().pathId, localeId()).nextHours,
-                    ),
-                  )}
-                </div>
-                <div class="mt-0.5 text-[10px] text-muted-foreground/90" data-path-hours>
-                  {t("syllabus.pathHours", localeId())
-                    .replace("{label}", pathHoursLabel(loadCampaign().pathId, localeId()))
-                    .replace(
-                      "{h}",
-                      String(syllabusSummary(completedMissions(), loadCampaign().pathId, localeId()).totalArcHours),
-                    )}
-                  <Show when={loadCampaign().pathId}>
-                    <span class="block">
-                      Path track ~{pathHoursLabel(loadCampaign().pathId, localeId())}
-                    </span>
-                  </Show>
-                </div>
-                <div class="mt-1 flex items-center justify-between gap-2 text-[10px]" data-exam-readiness>
-                  <span class="text-muted-foreground">{t("exam.readyLabel", localeId())}</span>
-                  <span class="font-700 text-emerald-300/95">{readinessPercent(masteryState())}%</span>
-                </div>
-                <div class="mt-0.5 h-1.5 overflow-hidden rounded-full bg-black/40" aria-hidden="true">
-                  <div
-                    class="h-full rounded-full bg-emerald-500/80"
-                    style={{ width: `${readinessPercent(masteryState())}%` }}
-                  />
-                </div>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1 w-full"
-                  data-exam-readiness-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="exam"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("exam.readinessSupport", localeId())}
-                </button>
-                
-                <Show when={!!missionTrackOf(activeMission())}>
-                  <div
-                    class="mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-700 uppercase tracking-wide"
-                    data-mission-track
-                    data-mission-track-kind={missionTrackOf(activeMission())!}
-                    classList={{
-                      "border-sky-500/40 bg-sky-500/10 text-sky-100": missionTrackOf(activeMission()) === "build",
-                      "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": missionTrackOf(activeMission()) === "run",
-                      "border-violet-500/40 bg-violet-500/10 text-violet-100": missionTrackOf(activeMission()) === "explain"}}
-                  >
-                    {missionTrackOf(activeMission()) === "run"
-                      ? t("track.run", localeId())
-                      : missionTrackOf(activeMission()) === "explain"
-                        ? t("track.explain", localeId())
-                        : t("track.build", localeId())}
-                  </div>
-                </Show>
-
-                                <Show when={activeMission()?.difficulty}>
-                  <div
-                    class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] font-600"
-                    data-mission-difficulty
-                  >
-                    {t("mission.difficultyLabel", localeId())} {"★".repeat(activeMission()!.difficulty!)}
-                    <span class="font-400 text-muted-foreground">{"☆".repeat(5 - (activeMission()!.difficulty || 0))}</span>
-                  </div>
-                </Show>
-                <Show when={lastFailTrace() && lastFailTrace()!.missionId === activeMission()?.id && !missionCheck()?.ok}>
-                  <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5" data-fail-wave>
-                    <div class="text-[10px] font-700 uppercase tracking-wide text-rose-100/90">{t("status.failingVectorRow", localeId()).replace("{n}", String(lastFailTrace()!.row + 1))}</div>
-                    <div class="mt-1 flex flex-wrap gap-1" aria-label={t("props.inputWave", localeId())}>
-                      {Object.entries(lastFailTrace()!.inn).map(([k, v]) => (
-                        <span class="inline-flex items-center gap-1 rounded border border-border/50 bg-black/30 px-1.5 py-0.5 font-mono text-[10px]">
-                          <span class="text-muted-foreground">{k}</span>
-                          <span classList={{ "text-emerald-300": v === "1", "text-rose-200": v === "0", "text-amber-200": v !== "0" && v !== "1" }}>{v}</span>
-                          <span class="text-muted-foreground" aria-hidden="true">{v === "1" ? "▮" : "▯"}</span>
-                        </span>
-                      ))}
-                    </div>
-                    <Show when={lastFailTrace()!.outs.length}>
-                      <p class="mt-1 text-[10px] text-rose-100/85">{t("status.mismatchedOuts", localeId()).replace("{outs}", lastFailTrace()!.outs.join(", "))}</p>
-                    </Show>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-fail-wave-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("status.failWaveSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={missingSkillPrereqs(activeMission()?.skillIds, completedMissions(), localeId()).length}>
-                  <div class="mt-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[10px] text-amber-50/95" data-prereq-warn>
-                    <span class="font-700">{t("mission.prereqSoftGap", localeId())}</span>{" "}
-                    {missingSkillPrereqs(activeMission()?.skillIds, completedMissions(), localeId()).join(" · ")}
-                    <span class="text-muted-foreground"> — {t("mission.prereqSoftGapHint", localeId())}</span>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-prereq-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("mission.prereqSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show when={relatedMissionLinks(activeMission()?.relatedIds, localeId()).length}>
-                  <div class="mt-1.5 flex flex-wrap items-center gap-1" data-concept-graph>
-                    <span class="text-[9px] font-700 uppercase tracking-wide text-muted-foreground">{t("rail.related", localeId())}</span>
-                    {relatedMissionLinks(activeMission()?.relatedIds, localeId()).map((r) => {
-                      const camp = campaignForUnlocks();
-                      const unlocked = unlockedCapsuleIds(camp);
-                      const open = unlocked.has(r.id) || completedMissions().includes(r.id);
-                      const why = open
-                        ? ""
-                        : capsuleLockedReason(r.id, camp.completed, !!camp.certificationComplete, localeId()) ||
-                          t("lock.generic", localeId());
-                      const relTitle = capsuleTitle(r.id, localeId()) || r.title;
-                      return (
-                        <button
-                          type="button"
-                          class="rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[10px] hover:border-primary/40"
-                          classList={{ "opacity-45 cursor-not-allowed": !open }}
-                          data-related-chip={r.id}
-                          data-related-locked={open ? "0" : "1"}
-                          title={open ? relTitle : why}
-                          disabled={!open}
-                          onClick={() => {
-                            if (!open) {
-                              setStatus(
-                                why +
-                                  " · " +
-                                  t("status.relatedLockedTip", localeId()),
-                              );
-                              return;
-                            }
-                            openMissionById(r.id, { forceSeed: true });
-                          }}
-                        >
-                          {open ? relTitle : `🔒 ${relTitle}`}
-                        </button>
-                      );
-                    })}
-                    <Show
-                      when={relatedMissionLinks(activeMission()?.relatedIds, localeId()).some((r) => {
-                        const camp = campaignForUnlocks();
-                        const unlocked = unlockedCapsuleIds(camp);
-                        return !(unlocked.has(r.id) || completedMissions().includes(r.id));
-                      })}
-                    >
-                      <span
-                        class="basis-full text-[9px] leading-snug text-amber-100/85"
-                        data-related-lock-tip
-                      >
-                        {t("related.lockTip", localeId())}
-                      </span>
-                    </Show>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs basis-full"
-                      data-related-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("mission.relatedSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-                <Show
-                  when={
-                    activeMission()?.domainId === "sequential_timing" ||
-                    activeMission()?.domainId === "fsm"
-                  }
-                >
-                  <div class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[10px] text-amber-100/95" data-seq-tip>
-                    {t("seq.tip", localeId())}
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-seq-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("seq.tipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-
-                <Show when={missionCheck()?.ok && activeMission()?.skillIds?.length}>
-                  <div
-                    class="mt-1 text-[9px] text-muted-foreground"
-                    data-gate1-readiness
-                    data-gate1-readiness-pct={gate1ReadinessPct()}
-                  >
-                    {t("status.gate1Readiness", localeId()).replace(
-                      "{pct}",
-                      String(gate1ReadinessPct()),
-                    )}
-                  </div>
-                  <Show when={loadCampaign().pathId || loadCampaign().difficulty}>
-                    <div
-                      class="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[9px] text-muted-foreground"
-                      data-studio-path-mode
-                      data-studio-path-id={(campaignEpoch(), loadCampaign().pathId) || ""}
-                      data-studio-path-epoch={campaignEpoch()}
-                      data-studio-path-difficulty={loadCampaign().difficulty || "standard"}
-                      data-studio-require-pred={effectiveRequirePrediction() ? "1" : "0"}
-                    >
-                      <span>
-                        {(() => {
-                          const camp = loadCampaign();
-                          const path = ARCHITECTURE_PATHS.find((p) => p.id === camp.pathId);
-                          const pc = path
-                            ? pathCopy(camp.pathId, localeId(), path)
-                            : { title: "" };
-                          return pc.title || camp.pathId || "";
-                        })()}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <button
-                        type="button"
-                        class="rounded border border-border/60 px-1 py-0.5 text-[9px] hover:border-teal-500/50 hover:text-foreground"
-                        data-studio-difficulty-cycle
-                        title={t("status.cycleDifficultyTip", localeId())}
-                        aria-label={t("status.cycleDifficultyTip", localeId())}
-                        onClick={() => {
-                          const order = ["gentle", "standard", "hardline"] as const;
-                          const cur = loadCampaign().difficulty || "standard";
-                          const ix = order.indexOf(cur as (typeof order)[number]);
-                          const next = order[(ix + 1) % order.length] ?? "standard";
-                          setCampaignDifficulty(next);
-                          setCampaignEpoch((n) => n + 1);
-                          const found = PATH_DIFFICULTIES.find((d) => d.id === next);
-                          setStatus(
-                            t("status.difficultyNow", localeId()).replace(
-                              "{diff}",
-                              difficultyCopy(next, localeId(), copyTitleBlurb(found ?? { title: next, blurb: "" })).title,
-                            ),
-                          );
-                          // force chrome memos that read campaign
-                          setPredictionLockedSig(getPredictionLocked());
-                        }}
-                      >
-                        {difficultyCopy(
-                          loadCampaign().difficulty ?? "standard",
-                          localeId(),
-                          copyTitleBlurb(
-                            PATH_DIFFICULTIES.find((d) => d.id === loadCampaign().difficulty) ?? {
-                              title: loadCampaign().difficulty || "standard",
-                              blurb: "",
-                            },
-                          ),
-                        ).title}
-                      </button>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {effectiveRequirePrediction()
-                          ? t("status.pathModePredictFirst", localeId())
-                          : t("status.pathModeLiving", localeId())}
-                      </span>
-                      <Show when={loadCampaign().pathId && loadCampaign().difficulty}>
-                        <span aria-hidden="true">·</span>
-                        <span
-                          data-studio-path-score
-                          title={t("status.pathChallengeTip", localeId())}
-                        >
-                          {t("status.pathChallenge", localeId()).replace(
-                            "{score}",
-                            String(
-                              pathChallengeScore(
-                                loadCampaign().pathId!,
-                                loadCampaign().difficulty || "standard",
-                              ),
-                            ),
-                          )}
-                        </span>
-                      </Show>
-                    </div>
-                  </Show>
-                  <div class="mt-1.5 flex flex-wrap gap-1" data-mastery-chips>
-                    {MASTERY_DIMS.slice(0, 5).map((d) => {
-                      const sk = activeMission()?.skillIds?.[0];
-                      const score = sk ? (masteryState().skills[sk]?.dims?.[d.id] ?? 0) : 0;
-                      return (
-                        <span
-                          class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-[9px] uppercase tracking-wide"
-                          classList={{ "text-emerald-300 border-emerald-500/40": score >= 0.6, "text-muted-foreground": score < 0.6 }}
-                          title={`${masteryDimCopy(d.id, localeId(), d).title}: ${masteryDimCopy(d.id, localeId(), d).blurb}`}
-                        >
-                          {masteryDimCopy(d.id, localeId(), d).title.slice(0, 3)} {score >= 0.6 ? "●" : "○"}
-                        </span>
-                      );
-                    })}
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs"
-                      data-mastery-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="exam"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("mission.masterySupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-              </div>
-              </Show>
+              <MissionReadinessCard
+                locale={localeId()}
+                visible={showFullRailChrome()}
+                model={(() => {
+                  const summary = syllabusSummary(completedMissions(), loadCampaign().pathId, localeId());
+                  const mission = activeMission();
+                  const campaign = campaignForUnlocks();
+                  const unlocked = unlockedCapsuleIds(campaign);
+                  const path = ARCHITECTURE_PATHS.find((entry) => entry.id === campaign.pathId);
+                  const difficulty = campaign.difficulty || "standard";
+                  const difficultyEntry = PATH_DIFFICULTIES.find((entry) => entry.id === difficulty) ?? { title: difficulty, blurb: "" };
+                  const skillId = mission?.skillIds?.[0];
+                  return {
+                    certDone: summary.certDone,
+                    certTotal: summary.certTotal,
+                    hoursDone: summary.hoursDone,
+                    hoursLeft: summary.hoursLeft,
+                    currentHours: mission ? hoursForMission(mission.id) : summary.nextHours,
+                    pathLabel: pathHoursLabel(campaign.pathId, localeId()),
+                    pathHours: summary.totalArcHours,
+                    pathId: campaign.pathId ?? null,
+                    readiness: readinessPercent(masteryState()),
+                    track: missionTrackOf(mission),
+                    difficulty: mission?.difficulty ?? null,
+                    failTrace: (() => {
+                      const trace = lastFailTrace();
+                      return trace && trace.missionId === mission?.id && !missionCheck()?.ok
+                        ? { row: trace.row, inputs: trace.inn, outputs: trace.outs }
+                        : null;
+                    })(),
+                    prerequisites: missingSkillPrereqs(mission?.skillIds, completedMissions(), localeId()),
+                    related: relatedMissionLinks(mission?.relatedIds, localeId()).map((related) => {
+                      const open = unlocked.has(related.id) || completedMissions().includes(related.id);
+                      const reason = open ? "" : capsuleLockedReason(related.id, campaign.completed, !!campaign.certificationComplete, localeId()) || t("lock.generic", localeId());
+                      return { id: related.id, title: capsuleTitle(related.id, localeId()) || related.title, open, reason };
+                    }),
+                    sequentialTip: mission?.domainId === "sequential_timing" || mission?.domainId === "fsm",
+                    gateReadiness: missionCheck()?.ok && mission?.skillIds?.length ? gate1ReadinessPct() : null,
+                    pathMode: campaign.pathId || campaign.difficulty ? {
+                      id: campaign.pathId || "",
+                      epoch: campaignEpoch(),
+                      difficulty,
+                      difficultyTitle: difficultyCopy(difficulty, localeId(), copyTitleBlurb(difficultyEntry)).title,
+                      title: path ? pathCopy(path.id, localeId(), path).title : campaign.pathId || "",
+                      requirePrediction: effectiveRequirePrediction(),
+                      challengeScore: campaign.pathId && campaign.difficulty ? pathChallengeScore(campaign.pathId, difficulty) : null,
+                    } : null,
+                    mastery: MASTERY_DIMS.slice(0, 5).map((dimension) => ({
+                      id: dimension.id,
+                      title: masteryDimCopy(dimension.id, localeId(), dimension).title,
+                      blurb: masteryDimCopy(dimension.id, localeId(), dimension).blurb,
+                      score: skillId ? masteryState().skills[skillId]?.dims?.[dimension.id] ?? 0 : 0,
+                    })),
+                  };
+                })()}
+                onOpenSupport={(topic: SupportTopic) => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+                  });
+                }}
+                onOpenRelated={(missionId) => openMissionById(missionId, { forceSeed: true })}
+                onRelatedLocked={(reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId()))}
+                onCycleDifficulty={() => {
+                  const order = ["gentle", "standard", "hardline"] as const;
+                  const current = loadCampaign().difficulty || "standard";
+                  const next = order[(order.indexOf(current as (typeof order)[number]) + 1) % order.length] ?? "standard";
+                  setCampaignDifficulty(next);
+                  setCampaignEpoch((value) => value + 1);
+                  const found = PATH_DIFFICULTIES.find((entry) => entry.id === next) ?? { title: next, blurb: "" };
+                  setStatus(t("status.difficultyNow", localeId()).replace("{diff}", difficultyCopy(next, localeId(), copyTitleBlurb(found)).title));
+                  setPredictionLockedSig(getPredictionLocked());
+                }}
+              />
               <PathHandoff
                 visible={pathChoiceNeeded()}
                 locale={localeId()}
