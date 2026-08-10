@@ -260,6 +260,68 @@
 
 
 /* ===== Studio shell (Figma-like) ===== */
+.cs-studio-shell {
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--background);
+}
+.cs-workspace-statebar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+  padding: 5px 8px;
+  background: color-mix(in oklab, var(--card) 96%, var(--background));
+  color: var(--muted-foreground);
+  scrollbar-width: none;
+}
+.cs-workspace-statebar::-webkit-scrollbar { display: none; }
+.cs-workspace-state {
+  display: inline-flex;
+  min-height: 32px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
+  border-radius: 6px;
+  padding: 0 8px;
+  background: color-mix(in oklab, var(--muted) 42%, transparent);
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 1;
+}
+.cs-workspace-state.is-ok { color: color-mix(in oklab, var(--success) 78%, var(--foreground)); }
+.cs-workspace-state.is-warning {
+  border-color: color-mix(in oklab, var(--warning) 45%, var(--border));
+  color: color-mix(in oklab, var(--warning) 76%, var(--foreground));
+}
+.cs-workspace-state.is-error {
+  border-color: color-mix(in oklab, var(--destructive) 48%, var(--border));
+  color: color-mix(in oklab, var(--destructive) 72%, var(--foreground));
+}
+.cs-workspace-state__action {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  border-radius: 4px;
+  padding: 0 7px;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-workspace-state__action:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.cs-workspace-state__action:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.cs-workspace-state__spinner { animation: cs-workspace-spin 0.9s linear infinite; }
+@keyframes cs-workspace-spin { to { transform: rotate(360deg); } }
+
 .cs-studio {
   --cs-left-w: 232px;
   --cs-right-w: 280px;
@@ -272,6 +334,13 @@
   overflow: hidden;
   background: var(--background);
   color: var(--foreground);
+}
+
+@media (pointer: coarse) {
+  .cs-studio-shell { grid-template-rows: 52px minmax(0, 1fr); }
+  .cs-workspace-statebar { padding-block: 4px; }
+  .cs-workspace-state,
+  .cs-workspace-state__action { min-height: 44px; }
 }
 .cs-studio:has(.cs-studio-left):has(.cs-studio-right) {
   grid-template-columns: var(--cs-left-w) minmax(0, 1fr) var(--cs-right-w);

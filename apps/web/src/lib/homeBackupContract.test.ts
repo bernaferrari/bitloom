@@ -1,11 +1,6 @@
 
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { BACKUP_KEYS, collectLocalBackup, applyLocalBackup } from "./localBackup";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("home local backup stranger surface", () => {
   it("home recovery exports and restores progress JSON", () => {

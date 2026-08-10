@@ -53,8 +53,10 @@ test("fuzzy-runs categorized commands, inserts components, and restores board fo
   await primaryShortcut(page, "k");
   await search.fill("insert not");
   await expect(dialog.getByRole("option", { name: "Insert NOT", exact: true })).toHaveAttribute("aria-selected", "true");
+  const revisionBeforeInsert = Number(await studio.getAttribute("data-document-revision"));
   await search.press("Enter");
   await expect(studio).toHaveAttribute("data-component-count", "1");
+  await expect(studio).toHaveAttribute("data-document-revision", String(revisionBeforeInsert + 1));
   await expect(studio).toHaveAttribute("data-selection-count", "1");
   await expect(canvas).toBeFocused();
   await expectSelectionChromeInsideBoard(page);

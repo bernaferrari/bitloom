@@ -16,6 +16,7 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
   const studio = page.locator("[data-component-count]");
   const canvas = page.locator("canvas.circuit-canvas");
   await expect(studio).toHaveAttribute("data-component-count", "0");
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   await expect(canvas).toBeVisible();
   const keyboardTipDismiss = page.locator("[data-keyboard-tip-dismiss]");
   if (await keyboardTipDismiss.isVisible()) await keyboardTipDismiss.click();

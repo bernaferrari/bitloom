@@ -4,7 +4,7 @@ import type { ProjectDocument } from "@signal-foundry/project-model";
 import { ACHIEVEMENTS } from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
 import { availableLocales, t, type LocaleId } from "../lib/i18n";
-import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
+import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { formatPlaytime } from "../lib/playtime";
 import { gate2TransferCatalog, supportFaqItems } from "../lib/supportFaq";
 import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "../lib/softlockRecovery";
@@ -15,7 +15,7 @@ type SupportTopic = "deck" | "crash" | "softlock";
 type StudioSettingsPanelProps = {
   open: boolean;
   locale: LocaleId;
-  project: ProjectDocument;
+  getBackupProject: () => ProjectDocument;
   desktopInfo: { version?: string; platform?: string; name?: string } | null;
   playMs: number;
   supportOpen: boolean;
@@ -71,13 +71,7 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
 
   const downloadBackup = () => {
     try {
-      const payload = collectLocalBackup(props.project);
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const anchor = document.createElement("a");
-      anchor.href = URL.createObjectURL(blob);
-      anchor.download = `circuit-studio-backup-${Date.now()}.json`;
-      anchor.click();
-      URL.revokeObjectURL(anchor.href);
+      downloadLocalBackup(props.getBackupProject());
       props.onStatus(t("settings.backupOk", locale()));
     } catch {
       props.onStatus(t("settings.backupFail", locale()));

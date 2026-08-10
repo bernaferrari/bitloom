@@ -150,6 +150,7 @@ import {
   listThreads,
   listWires,
   loadDocFromIdb,
+  loadDocFromIdbResult,
   LocalAwareness,
   moveComponent,
   moveGroup,
@@ -164,6 +165,7 @@ import {
   setComponentFields,
   setLayers,
   snapshotCircuit,
+  saveDocToIdbResult,
   ungroup,
   applyVersionUpdate,
   type CircuitBinding,
@@ -388,7 +390,7 @@ import { missionCopy,
   scaffoldHintCopy
 } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
-import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
+import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode, applyDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
@@ -645,6 +647,9 @@ import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat"
 import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, humanizeExplainText, humanizeNode, pinSignalName } from "./labels";
 import { researchNodeCopy, unlockCopy, researchTrackCopy } from "../lib/researchCopy";
+import { WorkspaceStateBar, type WorkspaceHydrationState } from "./WorkspaceStateBar";
+import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
+import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -702,6 +707,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [placeGestureReady, setPlaceGestureReady] = createSignal(true);
   const [documentRevision, setDocumentRevision] = createSignal(0);
   const [persistedRevision, setPersistedRevision] = createSignal(0);
+  const [hydrationState, setHydrationState] = createSignal<WorkspaceHydrationState>("loading");
+  const [persistenceError, setPersistenceError] = createSignal<string | null>(null);
+  const [retryingPersistence, setRetryingPersistence] = createSignal(false);
+
+  createEffect(() => {
+    if (!props.focusOnMount || hydrationState() === "loading") return;
+    queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
+  });
 
   function editorCommandPorts(): EditorCommandPorts | null {
     if (!binding) return null;
@@ -712,6 +725,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
+    if (hydrationState() === "loading") return null;
     const ports = editorCommandPorts();
     if (!ports) return null;
     return dispatchUndoableEditorCommand(command, ports, undo?.undoManager ?? { stopCapturing() {} });
@@ -1178,29 +1192,23 @@ export function CircuitStudio(props: CircuitStudioProps) {
       try {
         let mid = sessionStorage.getItem(`cs:mission:${props.project.id}`);
         let sid = sessionStorage.getItem(`cs:seed:${props.project.id}`);
-        if (!mid && !sid) {
-          for (let i = 0; i < sessionStorage.length; i++) {
-            const k = sessionStorage.key(i);
-            if (k?.startsWith("cs:mission:")) mid = sessionStorage.getItem(k);
-            if (k?.startsWith("cs:seed:")) sid = sessionStorage.getItem(k);
-          }
-        }
-        const freePlayFlag =
-          sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1";
-        // blank seed + explicit missionId is a named lab open (home still-required), not free play
-        const freePlaySeed =
-          ((sid === "blank" || sid === "or") && !mid) || (freePlayFlag && !mid);
-        const blank = (sid === "blank" && !mid) || (freePlayFlag && !mid);
+        const launch = resolveWorkspaceLaunch({
+          metadata: projectLive().metadata,
+          sessionFreePlay: sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1",
+          sessionMissionId: mid,
+          sessionSeed: sid,
+        });
+        mid = launch.missionId;
         const m =
           mod.missionById(mid) ??
           mod.missionBySeed(sid || undefined) ??
-          (freePlaySeed ? null : mod.MISSIONS[0]);
+          (launch.freePlay ? null : mod.MISSIONS[0]);
         if (m) {
           setActiveMission(m);
           setStatus(t("status.mission", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
-        } else if (freePlaySeed || blank) {
+        } else if (launch.freePlay || launch.blank) {
           setActiveMission(null);
-          setStatus(blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
+          setStatus(launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
           try {
             setActiveMissionId("");
           } catch {
@@ -2493,23 +2501,20 @@ function playFailPulse() {
 
   function cycleSelectionAtCursor(reverse = false) {
     const world = cursorWorld();
-    if (!world) {
-      setStatus(t("status.moveOverStacked", localeId()));
-      return;
-    }
-    const hits = hitTestAll(world);
-    if (hits.length < 2) {
-      if (hits.length === 1) {
-        setSelectedIds([hits[0]!]);
+    const hits = world ? hitTestAll(world) : [];
+    const candidates = hits.length > 0 ? hits : components().map(({ id }) => String(id));
+    if (candidates.length < 2) {
+      if (candidates.length === 1) {
+        setSelectedIds([candidates[0]!]);
         setStatus(t("status.oneUnderCursor", localeId()));
       } else setStatus(t("status.noStacked", localeId()));
       return;
     }
-    const id = cycleSelectionId(hits, selectedIds()[0], reverse)!;
-    const idx = hits.indexOf(id);
+    const id = cycleSelectionId(candidates, selectedIds()[0], reverse)!;
+    const idx = candidates.indexOf(id);
     setSelectedIds([id]);
     setSelectedGroupId(null);
-    setStatus(t("status.cycle", localeId()).replace("{a}", String(idx + 1)).replace("{b}", String(hits.length)));
+    setStatus(t("status.cycle", localeId()).replace("{a}", String(idx + 1)).replace("{b}", String(candidates.length)));
     refresh();
   }
 
@@ -3691,12 +3696,52 @@ function toggleClock() {
       window.removeEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
     });
 
+    const installPersistence = () => {
+      if (unbindPersist || !binding) return;
+      unbindPersist = bindIdbPersistence(room, binding.doc, () => {
+        const storedProject = loadProject(props.project.id);
+        if (storedProject && binding) {
+          const nextProject = {
+            ...storedProject,
+            updatedAt: new Date().toISOString(),
+            circuitDocuments: {
+              ...storedProject.circuitDocuments,
+              [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
+            },
+          };
+          saveProject(nextProject);
+          setProjectLive(nextProject);
+        }
+        setPersistedRevision(documentRevisionValue);
+        setPersistenceError(null);
+        setHydrationState("ready");
+      }, (error) => setPersistenceError(error.message));
+    };
+
+    const installRealtime = () => {
+      if (!binding || !awareness || unbindBroadcast) return;
+      unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
+      awareness.on("change", () => setPeers(listRemoteCursors(awareness!).map((peer) => ({
+        ...peer,
+        tool: null,
+        selection: [],
+      }))));
+    };
+
     void (async () => {
-      const loaded = await loadDocFromIdb(room, binding!.doc);
-      rebindCircuitDoc(binding!);
-      const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
-      if (listComponents(binding!).length === 0 && fallbackCircuit && (fallbackCircuit.components.length > 0 || fallbackCircuit.wires.length > 0)) {
-        restoreSnapshot(binding!, fromProjectCircuit(fallbackCircuit), "project-fallback");
+      const loaded = await hydrateActiveDocument();
+      installPersistence();
+      installRealtime();
+      if (loaded) {
+        setPersistedRevision(documentRevisionValue);
+      } else if (hydrationState() === "ready" && binding) {
+        const initialRevision = documentRevisionValue;
+        const initialSave = await saveDocToIdbResult(room, binding.doc);
+        if (initialSave.status === "saved" && documentRevisionValue === initialRevision) {
+          setPersistedRevision(initialRevision);
+        } else if (initialSave.status === "error") {
+          setPersistenceError(initialSave.error.message);
+        }
       }
       let seed: string | null = null;
       let missionHint: string | null = null;
@@ -3745,19 +3790,21 @@ function toggleClock() {
         /* */
       }
       const mod = await import("../lib/missions");
+      const launch = resolveWorkspaceLaunch({
+        metadata: projectLive().metadata,
+        sessionFreePlay: typeof sessionStorage !== "undefined" &&
+          sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1",
+        sessionMissionId: missionHint,
+        sessionSeed: seed,
+      });
+      missionHint = launch.missionId;
       const fromSeed = mod.missionById(missionHint) ?? mod.missionBySeed(seed || undefined);
-      const freePlayFlag =
-        typeof sessionStorage !== "undefined" &&
-        sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1";
-      const freePlaySeed =
-        ((seed === "blank" || seed === "or") && !missionHint) || (freePlayFlag && !missionHint);
-      const blank = (seed === "blank" && !missionHint) || (freePlayFlag && !missionHint);
       const active =
         fromSeed ??
-        (freePlaySeed ? null : mod.missionById(prog.activeId) ?? mod.MISSIONS[0] ?? null);
-      if (freePlaySeed || blank) {
+        (launch.freePlay ? null : mod.missionById(prog.activeId) ?? mod.MISSIONS[0] ?? null);
+      if (launch.freePlay || launch.blank) {
         setActiveMission(null);
-        setStatus(blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
+        setStatus(launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
         try {
           setActiveMissionId("");
         } catch {
@@ -3787,7 +3834,8 @@ function toggleClock() {
       } catch {
         /* */
       }
-      const emptyBoard = listComponents(binding!).length === 0;
+      const boardComponentCount = listComponents(binding!).length;
+      const emptyBoard = boardComponentCount === 0;
       if (emptyBoard) {
         if (activeMission()) setInspectorTab("mission");
         setOnboard(markOnboardStep("open_quest"));
@@ -3873,25 +3921,6 @@ function toggleClock() {
       refresh();
     };
     binding.doc.on("update", onDocumentUpdate);
-    unbindPersist = bindIdbPersistence(room, binding.doc, () => {
-      const storedProject = loadProject(props.project.id);
-      if (storedProject && binding) {
-        const nextProject = {
-          ...storedProject,
-          updatedAt: new Date().toISOString(),
-          circuitDocuments: {
-            ...storedProject.circuitDocuments,
-            [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
-          },
-        };
-        saveProject(nextProject);
-        setProjectLive(nextProject);
-      }
-      setPersistedRevision(documentRevisionValue);
-    });
-    unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
-    awareness.on("change", () => setPeers(listRemoteCursors(awareness!).map((p) => ({ ...p, tool: null, selection: [] }))));
-
     renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
       components: [],
       wires: [],
@@ -6708,25 +6737,99 @@ function focusPredictCoach() {
   }
 
 
-  /** Offline stranger path: Settings → local backup export/import. */
-  function focusOfflineBackup() {
-    setSettingsOpen(true);
-    setSettingsSupportOpen(false);
-    queueMicrotask(() => {
-      try {
-        document
-          .querySelector<HTMLElement>("[data-backup-export], [data-settings-backup-tip]")
-          ?.scrollIntoView({ block: "nearest" });
-      } catch {
-        /* */
-      }
-      try {
-        document.querySelector<HTMLElement>("[data-backup-export]")?.focus?.();
-      } catch {
-        /* */
-      }
-    });
-    setStatus(t("status.offlineBackupHint", localeId()));
+  function currentWorkspaceProject(): ProjectDocument {
+    const project = projectLive();
+    if (!binding) return project;
+    return {
+      ...project,
+      updatedAt: new Date().toISOString(),
+      circuitDocuments: {
+        ...project.circuitDocuments,
+        [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
+      },
+    };
+  }
+
+  function persistWorkspaceMode(mode: "freeplay" | "mission", missionId?: string) {
+    const current = loadProject(props.project.id) ?? projectLive();
+    const { missionId: _previousMissionId, ...metadata } = current.metadata;
+    const next: ProjectDocument = {
+      ...current,
+      updatedAt: new Date().toISOString(),
+      metadata: {
+        ...metadata,
+        workspaceMode: mode,
+        ...(mode === "mission" && missionId ? { missionId } : {}),
+      },
+    };
+    saveProject(next);
+    setProjectLive(next);
+  }
+
+  function downloadCurrentWorkspaceBackup() {
+    try {
+      downloadLocalBackup(currentWorkspaceProject());
+      setStatus(t("settings.backupOk", localeId()));
+    } catch {
+      setStatus(t("settings.backupFail", localeId()));
+    }
+  }
+
+  async function hydrateActiveDocument(): Promise<boolean> {
+    if (!binding) return false;
+    setHydrationState("loading");
+    const activeBinding = binding;
+    const result = await loadDocFromIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
+    rebindCircuitDoc(activeBinding);
+    const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
+    const durableDocumentIsEmpty = listComponents(activeBinding).length === 0 && listWires(activeBinding).length === 0;
+    if (
+      fallbackCircuit &&
+      (fallbackCircuit.components.length > 0 || fallbackCircuit.wires.length > 0) &&
+      (result.status !== "loaded" || durableDocumentIsEmpty)
+    ) {
+      restoreSnapshot(activeBinding, fromProjectCircuit(fallbackCircuit), "project-fallback");
+    }
+    if (result.status === "error") {
+      setPersistenceError(result.error.message);
+      setHydrationState("error");
+    } else {
+      setPersistenceError(null);
+      setHydrationState("ready");
+    }
+    refresh();
+    return result.status === "loaded";
+  }
+
+  async function retryCurrentDocumentPersistence(): Promise<void> {
+    if (!binding || retryingPersistence()) return;
+    const activeBinding = binding;
+    const revision = documentRevisionValue;
+    const circuitSnapshot = toProjectCircuit(snapshotCircuit(activeBinding));
+    setRetryingPersistence(true);
+    const result = await saveDocToIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
+    setRetryingPersistence(false);
+    if (result.status === "error") {
+      setPersistenceError(result.error.message);
+      return;
+    }
+    if (documentRevisionValue !== revision) return;
+    const storedProject = loadProject(props.project.id);
+    if (storedProject) {
+      const nextProject = {
+        ...storedProject,
+        updatedAt: new Date().toISOString(),
+        circuitDocuments: {
+          ...storedProject.circuitDocuments,
+          [props.circuitId]: circuitSnapshot,
+        },
+      };
+      saveProject(nextProject);
+      setProjectLive(nextProject);
+    }
+    setPersistedRevision(revision);
+    setPersistenceError(null);
+    setHydrationState("ready");
   }
 
 
@@ -7551,11 +7654,6 @@ function runPrimaryNext() {
 function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     clearAdvanceApi.open = openMissionById;
     const m = MISSIONS.find((x) => x.id === id);
-    try {
-      sessionStorage.removeItem(`cs:freePlay:${props.project.id}`);
-    } catch {
-      /* private */
-    }
     if (!m) {
       setStatus(t("status.unknownMission", localeId()).replace("{id}", id));
       return;
@@ -7584,6 +7682,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       setRightPanelOpen(true);
       return;
     }
+    try {
+      sessionStorage.removeItem(`cs:freePlay:${props.project.id}`);
+    } catch {
+      /* private */
+    }
+    persistWorkspaceMode("mission", m.id);
     setActiveMission(m);
     const isBlue = m.scaffold === "blueprint" || m.kind === "static_cert";
     setBlueprintMode(isBlue);
@@ -7804,6 +7908,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     }
     if (stayOnClear()) {
       // Keep current board — only switch mission metadata (no auto seed wipe)
+      persistWorkspaceMode("mission", next.id);
       setActiveMission(next);
       resetPredGate(!!next.requirePrediction);
       setActiveMissionId(next.id);
@@ -8178,9 +8283,27 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         </div>
       )}
     >
+      <div class="cs-studio-shell">
       <h1 class="sr-only">{t("chrome.circuitStudio", localeId())}</h1>
+      <WorkspaceStateBar
+        locale={localeId()}
+        hydration={hydrationState()}
+        persistenceError={persistenceError() !== null}
+        retryingPersistence={retryingPersistence()}
+        persisted={persistedRevision() >= documentRevision()}
+        online={online()}
+        readOnly={role() === "viewer"}
+        largeDocument={needsLargeDocumentAdvisory(components().length, wireCount())}
+        performanceMode={perfMode()}
+        onRetryPersistence={() => void retryCurrentDocumentPersistence()}
+        onExportBackup={downloadCurrentWorkspaceBackup}
+        onEnablePerformanceMode={() => setPerfMode(true)}
+      />
     <div
       class="cs-studio h-full min-h-0"
+      inert={hydrationState() === "loading"}
+      aria-busy={hydrationState() === "loading"}
+      data-hydration-state={hydrationState()}
       data-tool={tool()}
       data-blueprint={blueprintMode() || activeMission()?.scaffold === "blueprint" ? "true" : "false"}
       data-clean-mode={cleanMode() ? "true" : "false"}
@@ -8197,6 +8320,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-mode={tool() === "wire" ? "1" : "0"}
       data-component-count={String(components().length)}
       data-wire-count={String(binding ? listWires(binding).length : 0)}
+      data-component-ids={JSON.stringify(components().map(({ id }) => String(id)))}
+      data-wire-ids={JSON.stringify((binding ? listWires(binding) : []).map(({ id }) => String(id)))}
       data-selected-wire-points={JSON.stringify((binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [])}
       data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
       data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}
@@ -8243,88 +8368,6 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           <Show when={timedSim()}>
             <span class="ml-2 font-mono text-[12px] opacity-80">t={simTimePs()}ps</span>
           </Show>
-        </div>
-      </Show>
-
-      <Show when={!online()}>
-        <div
-          class="z-[60] border-b border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-center text-[12px] text-amber-100"
-          role="status"
-          aria-label={t("banner.offlineAria", localeId())}
-         data-offline-studio="true">
-          {t("banner.offline", localeId())}
-          <span class="mt-0.5 block text-[12px] opacity-90" data-offline-tip>
-            {t("banner.offlineTip", localeId())}
-          </span>
-          <button
-            type="button"
-            class="cs-btn cs-btn--xs mt-1"
-            data-offline-support-faq
-            onClick={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                try {
-                  document
-                    .querySelector<HTMLElement>("[data-settings-support]")
-                    ?.scrollIntoView({ block: "nearest" });
-                  document
-                    .querySelector<HTMLElement>('[data-support-faq="crash"]')
-                    ?.scrollIntoView({ block: "nearest" });
-                } catch {
-                  /* */
-                }
-              });
-            }}
-          >
-            {t("banner.offlineSupport", localeId())}
-          </button>
-          <button
-            type="button"
-            class="cs-btn cs-btn--xs mt-1"
-            data-offline-backup
-            onClick={() => focusOfflineBackup()}
-          >
-            {t("cta.offlineBackup", localeId())}
-          </button>
-        </div>
-      </Show>
-      <Show when={role() === "viewer"}>
-        <div
-          class="z-[60] border-b border-sky-500/30 bg-sky-500/10 px-3 py-1.5 text-center text-[12px] text-sky-100"
-          role="status"
-          aria-label={t("banner.viewerAria", localeId())}
-          data-viewer-banner
-        >
-          {t("banner.viewer", localeId())}
-          <span class="mt-0.5 block text-[12px] opacity-90" data-viewer-tip>
-            {t("banner.viewerTip", localeId())}
-          </span>
-          <button
-            type="button"
-            class="cs-btn cs-btn--xs mt-1"
-            data-viewer-tip-support-faq
-            onClick={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                try {
-                  document
-                    .querySelector<HTMLElement>("[data-settings-support]")
-                    ?.scrollIntoView({ block: "nearest" });
-                  document
-                    .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                    ?.scrollIntoView({ block: "nearest" });
-                } catch {
-                  /* */
-                }
-              });
-            }}
-          >
-            {t("banner.viewerSupport", localeId())}
-          </button>
         </div>
       </Show>
 
@@ -8699,7 +8742,7 @@ onOpenSupport={openSettingsSupport}
       <StudioSettingsPanel
         open={settingsOpen()}
         locale={localeId()}
-        project={props.project}
+        getBackupProject={currentWorkspaceProject}
         desktopInfo={desktopInfo()}
         playMs={playMs()}
         supportOpen={settingsSupportOpen()}
@@ -9107,10 +9150,8 @@ onOpenSupport={openSettingsSupport}
               verb: primaryNext()!.verb,
               label: localizePrimaryNextLabel(primaryNext()!.label, localeId()),
               detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()),
-              support: t("dock.primaryNextSupport", localeId()),
             } : null}
             tip={notTipSnap()}
-            tipSupport={t("chrome.notTipPrimarySupport", localeId())}
             hierarchy={hierarchyBlock() ? {
               label: localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId()),
               message: localizeHierarchyMessage(hierarchyBlock()!, localeId()),
@@ -9275,6 +9316,7 @@ onOpenSupport={openSettingsSupport}
                 sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
               } catch { /* private */ }
               try { saveMissionProgress({ ...loadMissionProgress(), activeId: "" }); } catch { /* ignore */ }
+              persistWorkspaceMode("freeplay");
               setBlueprintMode(false);
               setMissionCheck(null);
               setInspectorTab("mission");
@@ -10521,6 +10563,7 @@ onOpenSupport={openSettingsSupport}
           });
         }}
       />
+    </div>
     </div>
     </ErrorBoundary>
   );

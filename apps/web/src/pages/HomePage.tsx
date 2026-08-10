@@ -13,7 +13,7 @@ import { t, setLocale, configuredLocale, availableLocales, type LocaleId } from 
 import { supportFaqItems, gate2TransferCatalog } from "../lib/supportFaq";
 import { useNavigate } from "@solidjs/router";
 import { Button, StatePanel } from "@signal-foundry/ui";
-import { createAndSaveProject, listProjects } from "../lib/projectStore";
+import { createAndSaveProject, listProjects, saveProject } from "../lib/projectStore";
 import { track } from "../lib/analytics";
 import type { StarterSpec } from "../lib/starters";
 import { pathChallengeScore, setCampaignDifficulty,
@@ -33,7 +33,7 @@ import { STARTERS } from "../lib/starters";
 import { livingLabForMission } from "../lib/domainLivingLabs";
 import { seedForMissionId } from "../lib/missionSeed";
 import { distinctMasteryProgress, homeSpecialtyLabs, nextDistinctLab } from "../lib/distinctLabs";
-import { applyLocalBackup, collectLocalBackup, parseBackupJson } from "../lib/localBackup";
+import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 
 
@@ -200,9 +200,25 @@ export function HomePage() {
     setErrorMessage(undefined);
     try {
       const project = createAndSaveProject(name);
+      const isFreePlay = (seed === "blank" || seed === "or") && !missionId;
+      const durableMissionId = missionId ?? ({
+        inverter: "sf.blink",
+        and: "sf.and",
+        "half-add": "sf.half-add",
+        "rv32i-core": "sf.rv32i-sum",
+        "reg-hold": "sf.reg-hold",
+      } as Record<string, string>)[seed];
+      saveProject({
+        ...project,
+        metadata: {
+          ...project.metadata,
+          workspaceMode: isFreePlay ? "freeplay" : "mission",
+          ...(durableMissionId ? { missionId: durableMissionId } : {}),
+        },
+      });
       try {
         sessionStorage.setItem(`cs:seed:${project.id}`, seed);
-        if ((seed === "blank" || seed === "or") && !missionId) {
+        if (isFreePlay) {
           sessionStorage.setItem(`cs:freePlay:${project.id}`, "1");
           sessionStorage.removeItem(`cs:mission:${project.id}`);
         } else if (missionId) {
@@ -1436,15 +1452,7 @@ export function HomePage() {
               data-home-backup-export
               onClick={() => {
                 try {
-                  const payload = collectLocalBackup();
-                  const blob = new Blob([JSON.stringify(payload, null, 2)], {
-                    type: "application/json",
-                  });
-                  const a = document.createElement("a");
-                  a.href = URL.createObjectURL(blob);
-                  a.download = `circuit-studio-backup-${Date.now()}.json`;
-                  a.click();
-                  URL.revokeObjectURL(a.href);
+                  downloadLocalBackup();
                   track({ type: "session_start" });
                 } catch (e) {
                   window.alert(t("home.backupFailed", localeId()));

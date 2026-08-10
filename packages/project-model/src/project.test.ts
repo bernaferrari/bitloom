@@ -47,6 +47,11 @@ describe("validateProject", () => {
     const r = validateProject({ ...p, name: "" });
     expect(r.ok).toBe(false);
   });
+
+  it("rejects non-string metadata values", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    expect(validateProject({ ...project, metadata: { workspaceMode: 42 } }).ok).toBe(false);
+  });
 });
 
 describe("codec round-trip", () => {

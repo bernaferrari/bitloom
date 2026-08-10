@@ -11,14 +11,17 @@ export function ProjectPage() {
   const localeId = () => configuredLocale() as LocaleId;
   const params = useParams<{ projectId: string }>();
   const [selectedCircuit, setSelectedCircuit] = createSignal<string | null>(null);
+  const [projectRevision, setProjectRevision] = createSignal(0);
   const [focusStudioOnMount, setFocusStudioOnMount] = createSignal(false);
 
   const selectCircuit = (id: string) => {
     setFocusStudioOnMount(true);
+    setProjectRevision((revision) => revision + 1);
     setSelectedCircuit(id);
   };
 
   const project = createMemo<ProjectDocument | null>(() => {
+    projectRevision();
     const id = params.projectId;
     if (!id) return null;
     return loadProject(id);

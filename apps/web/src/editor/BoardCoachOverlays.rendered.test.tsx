@@ -20,7 +20,6 @@ describe("BoardCoachOverlays", () => {
           verb: "continue",
           label: "Continue",
           detail: "Next step",
-          support: "Progress help",
         }}
         tip={{
           missionId: "and",
@@ -29,7 +28,6 @@ describe("BoardCoachOverlays", () => {
           truth: "11 → 1",
           blurb: "Correct",
         }}
-        tipSupport="Test help"
         hierarchy={{
           label: "Fold a module",
           message: "Too many gates",
@@ -57,7 +55,10 @@ describe("BoardCoachOverlays", () => {
         onOpenSupport={onOpenSupport}
       />
     ));
-    (rendered.container.querySelector("[data-primary-next]") as HTMLButtonElement).click();
+    const primary = rendered.container.querySelector("[data-primary-next]") as HTMLButtonElement;
+    expect(primary.title).toBe("Next step");
+    expect(primary.textContent).toContain("Next step");
+    primary.click();
     (rendered.container.querySelector("[data-hierarchy-fold]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-foundry-module]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-wire-mode-support-faq]") as HTMLButtonElement).click();

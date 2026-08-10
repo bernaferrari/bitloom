@@ -11,14 +11,13 @@ afterEach(() => {
 });
 
 describe("AssetPalettePanel", () => {
-  it("routes search, keyboard choice, group disclosure, and support", () => {
+  it("routes search, keyboard choice, and group disclosure", () => {
     const items = listPaletteAll().slice(0, 2);
     expect(items).toHaveLength(2);
     const onQueryChange = vi.fn();
     const onFocusChange = vi.fn();
     const onGroupCollapsedChange = vi.fn();
     const onChoose = vi.fn();
-    const onOpenSupport = vi.fn();
     rendered = renderSolid(() => (
       <AssetPalettePanel
         locale="en"
@@ -36,7 +35,6 @@ describe("AssetPalettePanel", () => {
         onFocusChange={onFocusChange}
         onGroupCollapsedChange={onGroupCollapsedChange}
         onChoose={onChoose}
-        onOpenSupport={onOpenSupport}
       />
     ));
 
@@ -46,12 +44,10 @@ describe("AssetPalettePanel", () => {
     search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     (rendered.container.querySelector(".cs-lib-head") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-palette-support-faq]") as HTMLButtonElement).click();
 
     expect(onQueryChange).toHaveBeenCalledWith("clock");
     expect(onFocusChange).toHaveBeenCalledWith(1);
     expect(onChoose).toHaveBeenCalledWith(items[0]);
     expect(onGroupCollapsedChange).toHaveBeenCalledWith("io", true);
-    expect(onOpenSupport).toHaveBeenCalledOnce();
   });
 });

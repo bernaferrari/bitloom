@@ -1,5 +1,10 @@
 import { createCircuitId } from "@signal-foundry/core";
-import { createEmptyProject, type CircuitDocument, type ProjectDocument } from "@signal-foundry/project-model";
+import {
+  createEmptyProject,
+  validateProject,
+  type CircuitDocument,
+  type ProjectDocument,
+} from "@signal-foundry/project-model";
 
 const STORAGE_KEY = "circuit-studio.m0.projects";
 
@@ -21,6 +26,13 @@ function writeAll(data: StoreShape): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+/** Merge validated project documents without replacing unrelated local projects. */
+export function mergeProjects(projects: readonly ProjectDocument[]): void {
+  const all = readAll();
+  for (const project of projects) all[project.id] = project;
+  writeAll(all);
+}
+
 export function saveProject(project: ProjectDocument): void {
   const all = readAll();
   all[project.id] = project;
@@ -39,6 +51,18 @@ export function createAndSaveProject(name = "Untitled"): ProjectDocument {
 
 export function listProjects(): ProjectDocument[] {
   return Object.values(readAll()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export function listValidProjects(): ProjectDocument[] {
+  return listProjects().map((project) => {
+    const result = validateProject(project);
+    if (!result.ok) {
+      const id = typeof project.id === "string" ? project.id : "unknown";
+      const issue = result.error[0];
+      throw new Error(`Cannot back up project ${id}: ${issue?.path || issue?.message || "invalid project"}`);
+    }
+    return result.value;
+  });
 }
 
 

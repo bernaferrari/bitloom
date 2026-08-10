@@ -2,9 +2,8 @@ import { For, Show } from "solid-js";
 import type { BoardTip } from "./BoardProgressToasts";
 
 export interface BoardCoachOverlaysProps {
-  primary: { verb: string; label: string; detail: string; support: string } | null;
+  primary: { verb: string; label: string; detail: string } | null;
   tip: BoardTip | null;
-  tipSupport: string;
   hierarchy: {
     label: string;
     message: string;
@@ -35,35 +34,23 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
       <Show when={props.primary} keyed>
         {(primary) => (
           <>
-            <div class="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-0.5">
+            <div class="pointer-events-none absolute bottom-16 right-3 z-30">
               <button
                 type="button"
-                class="cs-btn cs-btn--sm"
+                class="cs-btn cs-btn--sm pointer-events-auto max-w-56 truncate"
                 data-primary-next
                 data-primary-next-verb={primary.verb}
+                title={primary.detail}
                 onClick={props.onPrimary}
               >
                 {primary.label}
-              </button>
-              <div
-                class="max-w-[min(280px,90vw)] text-center text-[12px] leading-snug text-muted-foreground opacity-90"
-                data-primary-next-detail
-              >
-                {primary.detail}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-0.5"
-                data-primary-next-support-faq
-                onClick={() => props.onOpenSupport("progress")}
-              >
-                {primary.support}
+                <span class="sr-only" data-primary-next-detail>{primary.detail}</span>
               </button>
             </div>
             <Show when={props.tip} keyed>
               {(tip) => (
                 <div
-                  class="pointer-events-none absolute bottom-14 left-1/2 z-30 max-w-[min(300px,92vw)] -translate-x-1/2 text-center text-[12px] leading-snug text-muted-foreground"
+                  class="sr-only"
                   data-not-tip-primary
                   data-not-tip-primary-mission={tip.missionId}
                 >
@@ -72,16 +59,6 @@ export function BoardCoachOverlays(props: BoardCoachOverlaysProps) {
                   </div>
                   <div class="font-mono opacity-80" data-not-tip-primary-truth>
                     {tip.truth}
-                  </div>
-                  <div class="pointer-events-auto mt-1">
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-not-tip-primary-support-faq
-                      onClick={() => props.onOpenSupport("testStructure")}
-                    >
-                      {props.tipSupport}
-                    </button>
                   </div>
                 </div>
               )}

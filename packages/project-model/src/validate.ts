@@ -132,6 +132,12 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
 
   if (!isRecord(input.metadata)) {
     issues.push({ path: "metadata", message: "metadata must be an object" });
+  } else {
+    for (const [key, value] of Object.entries(input.metadata)) {
+      if (typeof value !== "string") {
+        issues.push({ path: `metadata.${key}`, message: "metadata values must be strings" });
+      }
+    }
   }
 
   if (issues.length > 0) {
