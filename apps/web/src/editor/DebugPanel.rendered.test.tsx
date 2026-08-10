@@ -1,0 +1,35 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderSolid, type RenderedSolid } from "../test/renderSolid";
+import { DebugPanel } from "./DebugPanel";
+
+let rendered: RenderedSolid | undefined;
+
+afterEach(() => {
+  rendered?.dispose();
+  rendered = undefined;
+});
+
+describe("DebugPanel simulation diagnostic", () => {
+  it("shows the active backend and its honest limitations", () => {
+    rendered = renderSolid(() => (
+      <DebugPanel
+        open
+        stats={null}
+        probes={[]}
+        watches={[]}
+        explanation={null}
+        simulationDiagnostic={{ backend: "wasm", limitations: ["explain"] }}
+        onToggleWatch={vi.fn()}
+        onInspect={vi.fn()}
+        onClose={vi.fn()}
+      />
+    ));
+
+    expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
+      "wasm",
+    );
+    expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
+      "no explain",
+    );
+  });
+});

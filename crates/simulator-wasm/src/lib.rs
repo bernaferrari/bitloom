@@ -5,6 +5,24 @@ use simulator_core::{
 };
 use wasm_bindgen::prelude::*;
 
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WebNetlist {
+    gates: Vec<WebGate>,
+    nodes: Vec<String>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WebGate {
+    id: String,
+    kind: GateKind,
+    inputs: Vec<String>,
+    output: String,
+    drive: Option<String>,
+    delay_ps: Option<u64>,
+}
+
 #[wasm_bindgen(start)]
 pub fn init() {
     console_error_panic_hook::set_once();
@@ -42,16 +60,45 @@ impl SimEngine {
     /// Build engine from JSON netlist.
     #[wasm_bindgen(js_name = fromNetlistJson)]
     pub fn from_netlist_json(json: &str) -> Result<SimEngine, JsError> {
-        let netlist: Netlist = serde_json::from_str(json).map_err(|e| JsError::new(&e.to_string()))?;
-        Ok(SimEngine {
-            inner: Engine::new(netlist),
-        })
+        let web: WebNetlist =
+            serde_json::from_str(json).map_err(|e| JsError::new(&e.to_string()))?;
+        let mut netlist = Netlist::new();
+        for node in web.nodes {
+            netlist.ensure_node(node);
+        }
+        let delays = web
+            .gates
+            .iter()
+            .filter_map(|gate| gate.delay_ps.map(|delay| (gate.id.clone(), delay)))
+            .collect::<Vec<_>>();
+        for gate in web.gates {
+            let drive = gate
+                .drive
+                .as_deref()
+                .and_then(|value| value.chars().next())
+                .and_then(Logic::from_char);
+            netlist.add_gate(Gate {
+                id: GateId(gate.id),
+                kind: gate.kind,
+                inputs: gate.inputs.into_iter().map(NodeId).collect(),
+                output: NodeId(gate.output),
+                drive,
+            });
+        }
+        let mut inner = Engine::new(netlist);
+        for (gate_id, delay) in delays {
+            inner.set_gate_delay(&gate_id, delay);
+        }
+        Ok(SimEngine { inner })
     }
 
     /// Set input gate drive: value is '0'|'1'|'X'|'Z'
     #[wasm_bindgen(js_name = setInput)]
     pub fn set_input(&mut self, gate_id: &str, value: &str) -> Result<(), JsError> {
-        let ch = value.chars().next().ok_or_else(|| JsError::new("empty value"))?;
+        let ch = value
+            .chars()
+            .next()
+            .ok_or_else(|| JsError::new("empty value"))?;
         let logic = Logic::from_char(ch).ok_or_else(|| JsError::new("invalid logic char"))?;
         self.inner
             .set_input(gate_id, logic)
@@ -62,6 +109,12 @@ impl SimEngine {
     pub fn settle(&mut self) -> Result<JsValue, JsError> {
         let r: StepResult = self.inner.settle();
         serde_wasm_bindgen::to_value(&r).map_err(|e| JsError::new(&e.to_string()))
+    }
+
+    #[wasm_bindgen(js_name = settleTimed)]
+    pub fn settle_timed(&mut self, default_delay_ps: u64) -> Result<JsValue, JsError> {
+        let result = self.inner.settle_timed(default_delay_ps);
+        serde_wasm_bindgen::to_value(&result).map_err(|error| JsError::new(&error.to_string()))
     }
 
     /// Read node value as char string.
@@ -75,6 +128,20 @@ impl SimEngine {
     pub fn values_json(&self) -> Result<String, JsError> {
         serde_json::to_string(&self.inner.values_map()).map_err(|e| JsError::new(&e.to_string()))
     }
+}
+
+#[wasm_bindgen(js_name = simulationCapabilitiesJson)]
+pub fn simulation_capabilities_json() -> String {
+    serde_json::json!({
+        "contract": "SimulationContractV1",
+        "signalModel": "scalar-four-state",
+        "irVersion": "flat-netlist-v1",
+        "gateKinds": ["AND", "OR", "NOT", "XOR", "XNOR", "INPUT", "OUTPUT", "BUF", "DFF", "RAM8"],
+        "actions": ["setInput", "settle", "settleTimed"],
+        "fourState": true,
+        "timing": "transport-delay-v1"
+    })
+    .to_string()
 }
 
 /// Helper: build AND netlist JSON for tests.

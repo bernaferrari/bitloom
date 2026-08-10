@@ -11,6 +11,16 @@
       "import": "./src/index.ts",
       "solid": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./pkg/simulator_wasm_bg.wasm": "./pkg/simulator_wasm_bg.wasm"
+  },
+  "files": ["src", "pkg"],
+  "scripts": {
+    "build:wasm": "cd ../.. && wasm-pack build crates/simulator-wasm --target web --out-dir ../../packages/simulator-wasm/pkg --release",
+    "test": "vitest run --config vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@signal-foundry/simulator-js": "workspace:*"
   }
 }

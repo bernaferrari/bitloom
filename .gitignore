@@ -28,6 +28,9 @@ test-results/
 !packages/starlark-wasm/pkg/
 !packages/starlark-wasm/pkg/**
 !packages/starlark-wasm/pkg/**/*.wasm
+!packages/simulator-wasm/pkg/
+!packages/simulator-wasm/pkg/**
+!packages/simulator-wasm/pkg/**/*.wasm
 
 # Local / session artifacts
 .local/

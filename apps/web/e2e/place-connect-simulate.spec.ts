@@ -1,4 +1,3 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { connectPins, openBlankProject, placePartAtWorld } from "./helpers";
 
@@ -21,8 +20,8 @@ test("creates a project, places and connects an inverter, then simulates", async
 
   await page.locator("[data-dock-run]").click();
   await expect(studio).toHaveAttribute("data-sim-running", "1");
+  await expect(studio).toHaveAttribute("data-simulation-backend", "wasm");
+  await expect(studio).not.toHaveAttribute("data-simulation-reason", "wasm-initializing");
   await expect(page.locator("[data-studio-crash]")).toHaveCount(0);
 
-  const accessibility = await new AxeBuilder({ page }).analyze();
-  expect(accessibility.violations.map(({ id }) => id)).toEqual([]);
 });

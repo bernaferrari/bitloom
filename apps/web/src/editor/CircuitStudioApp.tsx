@@ -175,7 +175,6 @@ import { type Guide,
 import { createComponentId, createWireId, type CircuitId, type ComponentId, type Point, type WireId } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
-  JsEngine,
   netlistFromCircuit,
   defaultCodeBlockSource,
   layoutCodeBlock,
@@ -183,6 +182,12 @@ import {
   type Logic,
   type Netlist,
   type NodeExplanation} from "@signal-foundry/simulator-js";
+import { tryLoadWasm as loadWasmBackend } from "@signal-foundry/simulator-wasm";
+import {
+  SimulationSessionManager,
+  type SimulationDiagnostic,
+  type SimulationSession,
+} from "./simulation/SimulationSession";
 import { Button } from "@signal-foundry/ui";
 import {
   modelBlueprintAnswer,
@@ -621,16 +626,6 @@ import { researchNodeCopy, unlockCopy, researchTrackCopy } from "../lib/research
 const GRID = 10;
 const MAGNET = 26;
 
-async function tryLoadWasm(): Promise<{ available: boolean }> {
-  try {
-    // Optional native/wasm sim — browser builds may omit it.
-    return { available: false };
-  } catch {
-    return { available: false };
-  }
-}
-
-
 export type CircuitStudioProps = {
   project: ProjectDocument;
   circuitId: string;
@@ -658,7 +653,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [circuitLibrary, setCircuitLibrary] = createSignal<Record<string, CircuitLibEntry>>({});
   const [waveHistory, setWaveHistory] = createSignal<WaveSample[]>([]);
   let waveT = 0;
-  const [wasmReady, setWasmReady] = createSignal(false);
+  const [simulationDiagnostic, setSimulationDiagnostic] = createSignal<SimulationDiagnostic>({
+    backend: "js",
+    limitations: [],
+    reason: "wasm-initializing",
+  });
   const [breakpoints, setBreakpoints] = createSignal<string[]>([]);
   const [breakArmed, setBreakArmed] = createSignal(false);
   let prevBreakValues: Record<string, Logic> = {};
@@ -1774,7 +1773,8 @@ function playFailPulse() {
     setStatus(t("status.achievement", localeId()).replace("{title}", achFace.title));
   }
   const scopeHistory = new Map<string, number[]>();
-  let lastEngine: JsEngine | null = null;
+  const simulationSessions = new SimulationSessionManager();
+  let lastEngine: SimulationSession | null = null;
 
   const palette = createMemo(() => listPalette());
   const filteredPalette = createMemo(() => {
@@ -3156,15 +3156,25 @@ function runSim() {
   function runSimSync() {
     const nl = buildNetlist();
     if (!nl || !binding) return;
-    const eng = new JsEngine(nl, timedSim() ? { timed: true, defaultDelayPs: 100 } : undefined);
-    if (timedSim()) eng.setTimed(true, 100);
     const drives = inputDrives();
+    const sessionInputs: Record<string, Logic> = {};
     for (const g of nl.gates) {
-      if (g.kind === "INPUT") eng.setInput(g.id, drives[g.id] ?? "0");
-      if (g.kind === "CLOCK" || (g.kind as string) === "CLOCKEN") eng.setInput(g.id, clockPhase());
+      if (g.kind === "INPUT") sessionInputs[g.id] = drives[g.id] ?? "0";
+      if (g.kind === "CLOCK" || (g.kind as string) === "CLOCKEN")
+        sessionInputs[g.id] = clockPhase();
     }
-    const result = timedSim() ? eng.settleTimed() : eng.settle();
-    lastEngine = eng;
+    const session = simulationSessions.session({
+      netlist: nl,
+      revision: documentRevision(),
+      timed: timedSim(),
+      defaultDelayPs: 100,
+      requireExplanation: nl.gates.some(
+        (gate) => gate.kind === "DFF" || gate.kind === "RAM8",
+      ),
+    });
+    const result = session.run(sessionInputs);
+    lastEngine = session;
+    setSimulationDiagnostic(session.diagnostic());
     setSimTimePs(result.timePs ?? 0);
     setWireFlow(timedWireFlow(result.values, timedSim(), result.timePs));
     setSimValues(result.values);
@@ -3380,7 +3390,6 @@ function toggleClock() {
     queueMicrotask(() => {
           fitCircuitToView();
           void refreshCircuitLibrary();
-          void tryLoadWasm().then((b: { available: boolean }) => setWasmReady(b.available));
         });
     const placed = listComponents(binding);
     const notGate = placed.find((c) => c.typeId === "C-NOT");
@@ -3392,6 +3401,18 @@ function toggleClock() {
 
   onMount(() => {
     if (!canvasEl) return;
+    void loadWasmBackend().then((backend) => {
+      if (backend.available) {
+        simulationSessions.dispose();
+        queueMicrotask(() => runSim());
+      } else {
+        setSimulationDiagnostic({
+          backend: "js",
+          limitations: [],
+          reason: backend.reason ?? "wasm-unavailable",
+        });
+      }
+    });
     setVersions(loadVersions());
     const desk = getDesktopBridge();
     try {
@@ -3756,6 +3777,7 @@ function toggleClock() {
       unbindPersist?.();
       unbindBroadcast?.();
       undo?.destroy();
+      simulationSessions.dispose();
       binding?.doc.destroy();
     });
   });
@@ -5516,6 +5538,7 @@ function exportGit() {
 
 function inspectNode(node: string) {
     if (!lastEngine) runSim();
+    if (lastEngine?.enableExplanation()) setSimulationDiagnostic(lastEngine.diagnostic());
     const ex = lastEngine?.explain(node) ?? null;
     const names = signalNames();
     const pretty = names[node] ?? humanizeNode(node);
@@ -7768,6 +7791,9 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-count={String(binding ? listWires(binding).length : 0)}
       data-selection-count={String(selectedIds().length)}
       data-sim-running={simRunning() ? "1" : "0"}
+      data-simulation-backend={simulationDiagnostic().backend}
+      data-simulation-limitations={simulationDiagnostic().limitations.join(",")}
+      data-simulation-reason={simulationDiagnostic().reason ?? ""}
       data-place-ready={placeGestureReady() ? "true" : "false"}
       data-document-revision={String(documentRevision())}
       data-persisted-revision={String(persistedRevision())}
@@ -9078,6 +9104,7 @@ onOpenSupport={openSettingsSupport}
             breakpoints={breakpoints()}
             breakArmed={breakArmed()}
             explanation={explanation()}
+            simulationDiagnostic={simulationDiagnostic()}
             wave={waveHistory()}
             onToggleWatch={toggleWatch}
             onToggleBreakpoint={(node: string) => {

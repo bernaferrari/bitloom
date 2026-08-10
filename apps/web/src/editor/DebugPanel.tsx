@@ -2,6 +2,7 @@ export type WaveSample = { t: number; values: Record<string, string | number> };
 import { For, Show } from "solid-js";
 import { Badge, Button, SectionLabel } from "@signal-foundry/ui";
 import type { Logic, NodeExplanation } from "@signal-foundry/simulator-js";
+import type { SimulationDiagnostic } from "./simulation/SimulationSession";
 import { t, configuredLocale } from "../lib/i18n";
 
 export type ProbeRow = { node: string; name: string; val: Logic };
@@ -30,6 +31,7 @@ export function DebugPanel(props: {
   probes: ProbeRow[];
   watches: string[];
   explanation: NodeExplanation | null;
+  simulationDiagnostic?: SimulationDiagnostic;
   breakpoints?: string[];
   breakArmed?: boolean;
   [key: string]: unknown;
@@ -56,6 +58,23 @@ export function DebugPanel(props: {
         <p class="text-[10px] leading-snug text-muted-foreground" data-debug-tip>
           {t("debug.tip", locale())}
         </p>
+        <div
+          class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-[10px]"
+          data-simulation-diagnostic
+        >
+          <span class="text-muted-foreground">Simulation</span>
+          <span class="font-mono" data-simulation-active-backend>
+            {props.simulationDiagnostic?.backend ?? "js"}
+            <Show when={props.simulationDiagnostic?.reason}>
+              {(reason) => <span class="text-muted-foreground"> · {reason()}</span>}
+            </Show>
+            <Show when={(props.simulationDiagnostic?.limitations.length ?? 0) > 0}>
+              <span class="text-muted-foreground">
+                {" "}· no {props.simulationDiagnostic!.limitations.join(", ")}
+              </span>
+            </Show>
+          </span>
+        </div>
         <button
           type="button"
           class="cs-btn cs-btn--xs w-full"
