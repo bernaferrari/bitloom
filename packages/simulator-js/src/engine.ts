@@ -423,7 +423,7 @@ export class JsEngine {
       if (!isEdgeSeq(g.kind)) continue;
       const clkN = clkInput(g);
       const clk = clkN ? this.get(clkN) : "0";
-      if (clk === "0" || clk === "1") this.prevClk.set(g.id, clk);
+      this.prevClk.set(g.id, clk);
     }
     this.regSample = null;
 
@@ -511,6 +511,10 @@ export class JsEngine {
           break;
         }
         const idx = (a2 === "1" ? 4 : 0) + (a1 === "1" ? 2 : 0) + (a0 === "1" ? 1 : 0);
+        if (we !== "0" && we !== "1") {
+          out = "X";
+          break;
+        }
         if (we === "1" && (d === "0" || d === "1")) {
           bits[idx] = d;
           gate.code = bits.join("");

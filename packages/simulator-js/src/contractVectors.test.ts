@@ -2,7 +2,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseContractDocument, runContractVector } from "./contractSchema";
+import {
+  parseContractDocument,
+  runContractTrace,
+  runContractVector,
+  type ContractExpectation,
+} from "./contractSchema";
 
 const vectorPath = fileURLToPath(
   new URL("../../../test-vectors/simulation-contract-v1.json", import.meta.url),
@@ -36,14 +41,14 @@ describe("SimulationContractV1 differential vectors", () => {
 
   it("matches JS results to executable contract expectations", () => {
     for (const vector of document.vectors.filter((entry) => entry.support.js === "executable")) {
-      const result = runContractVector(vector);
-      expect(result.oscillation, vector.id).toBe(vector.expected.oscillation);
-      if (vector.expected.minimumDeltas)
-        expect(result.deltas, vector.id).toBeGreaterThanOrEqual(vector.expected.minimumDeltas);
-      if (vector.expected.timePs !== undefined)
-        expect(result.timePs, vector.id).toBe(vector.expected.timePs);
-      for (const [node, value] of Object.entries(vector.expected.values ?? {}))
-        expect(result.values[node], `${vector.id}:${node}`).toBe(value);
+      const checkpoints = runContractTrace(vector);
+      const expectations = vector.actions
+        ?.filter((action) => action.type === "settle" || action.type === "settleTimed")
+        .map((action) => action.expect) ?? [vector.expected];
+      expect(checkpoints, `${vector.id}:checkpoint count`).toHaveLength(expectations.length);
+      expectations.forEach((expected, index) =>
+        assertExpectation(checkpoints[index]!, expected, `${vector.id}:checkpoint-${index}`),
+      );
     }
   });
 
@@ -64,14 +69,46 @@ describe("SimulationContractV1 differential vectors", () => {
         ],
         { cwd: workspace, encoding: "utf8" },
       ),
-    ) as Record<string, ReturnType<typeof runContractVector>>;
+    ) as Record<
+      string,
+      ReturnType<typeof runContractVector> & { checkpoints: ReturnType<typeof runContractTrace> }
+    >;
     for (const vector of document.vectors.filter((entry) => entry.support.rust === "executable")) {
-      const js = runContractVector(vector);
+      const jsTrace = runContractTrace(vector);
+      const js = jsTrace.at(-1)!;
       expect(rust[vector.id]?.oscillation, vector.id).toBe(js.oscillation);
       if (vector.expected.timePs !== undefined)
         expect(rust[vector.id]?.timePs, `${vector.id}:timePs`).toBe(js.timePs);
       for (const node of Object.keys(vector.expected.values ?? {}))
         expect(rust[vector.id]?.values[node], `${vector.id}:${node}`).toBe(js.values[node]);
+      expect(rust[vector.id]?.checkpoints, `${vector.id}:checkpoint count`).toHaveLength(
+        jsTrace.length,
+      );
+      jsTrace.forEach((checkpoint, index) => {
+        expect(rust[vector.id]?.checkpoints[index]?.oscillation).toBe(checkpoint.oscillation);
+        for (const node of Object.keys(
+          vector.actions?.filter(
+            (action) => action.type === "settle" || action.type === "settleTimed",
+          )[index]?.expect.values ?? {},
+        ))
+          expect(
+            rust[vector.id]?.checkpoints[index]?.values[node],
+            `${vector.id}:${index}:${node}`,
+          ).toBe(checkpoint.values[node]);
+      });
     }
   }, 30_000);
 });
+
+function assertExpectation(
+  result: ReturnType<typeof runContractVector>,
+  expected: ContractExpectation,
+  label: string,
+): void {
+  expect(result.oscillation, label).toBe(expected.oscillation);
+  if (expected.minimumDeltas)
+    expect(result.deltas, label).toBeGreaterThanOrEqual(expected.minimumDeltas);
+  if (expected.timePs !== undefined) expect(result.timePs, label).toBe(expected.timePs);
+  for (const [node, value] of Object.entries(expected.values ?? {}))
+    expect(result.values[node], `${label}:${node}`).toBe(value);
+}

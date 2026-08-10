@@ -57,6 +57,7 @@ fn main() {
             }
         }
         let mut result = None;
+        let mut checkpoints = Vec::new();
         if let Some(actions) = vector.get("actions").and_then(Value::as_array) {
             for action in actions {
                 match action["type"].as_str().expect("action type") {
@@ -78,7 +79,10 @@ fn main() {
                             .set_input(action["gateId"].as_str().expect("gate id"), value)
                             .expect("set input");
                     }
-                    "settle" => result = Some(engine.settle()),
+                    "settle" => {
+                        result = Some(engine.settle());
+                        checkpoints.push(result.as_ref().expect("settle result").clone());
+                    }
                     "settleTimed" => {
                         let default_delay_ps = vector
                             .get("options")
@@ -86,6 +90,7 @@ fn main() {
                             .and_then(Value::as_u64)
                             .unwrap_or(0);
                         result = Some(engine.settle_timed(default_delay_ps));
+                        checkpoints.push(result.as_ref().expect("timed settle result").clone());
                     }
                     other => panic!("unsupported executable action {other}"),
                 }
@@ -98,7 +103,8 @@ fn main() {
                 "values": result.values,
                 "deltas": result.deltas,
                 "oscillation": result.oscillation,
-                "timePs": result.time_ps
+                "timePs": result.time_ps,
+                "checkpoints": checkpoints
             }),
         );
     }

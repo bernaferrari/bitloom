@@ -21,9 +21,15 @@ export const CONTRACT_SUPPORT = [
   "no-time-wheel",
 ] as const;
 
+export type ContractExpectation = {
+  values?: Record<string, Logic>;
+  oscillation: boolean;
+  minimumDeltas?: number;
+  timePs?: number;
+};
 export type ContractAction =
-  | { type: "settle" }
-  | { type: "settleTimed" }
+  | { type: "settle"; expect: ContractExpectation }
+  | { type: "settleTimed"; expect: ContractExpectation }
   | { type: "setInput"; gateId: string; value: Logic }
   | { type: "preload"; node: string; value: Logic };
 export type ContractVector = {
@@ -33,12 +39,7 @@ export type ContractVector = {
   netlist: Netlist;
   options?: { timed?: boolean; defaultDelayPs?: number };
   actions?: ContractAction[];
-  expected: {
-    values?: Record<string, Logic>;
-    oscillation: boolean;
-    minimumDeltas?: number;
-    timePs?: number;
-  };
+  expected: ContractExpectation;
   support: { js: (typeof CONTRACT_SUPPORT)[number]; rust: (typeof CONTRACT_SUPPORT)[number] };
 };
 export type ContractDocument = {
@@ -72,18 +73,26 @@ export function parseContractDocument(input: unknown): ContractDocument {
       !CONTRACT_SUPPORT.includes(vector.support.rust)
     )
       throw new Error(`invalid support status: ${vector.id}`);
-    if (!vector.actions?.length) vector.actions = [{ type: "settle" }];
+    if (!vector.actions?.length) vector.actions = [{ type: "settle", expect: vector.expected }];
+    for (const action of vector.actions) {
+      if ((action.type === "settle" || action.type === "settleTimed") && !action.expect)
+        throw new Error(`settle action requires checkpoint expectation: ${vector.id}`);
+    }
   }
   return document as ContractDocument;
 }
 
 export function runContractVector(vector: ContractVector): StepResult {
+  return runContractTrace(vector).at(-1)!;
+}
+
+export function runContractTrace(vector: ContractVector): StepResult[] {
   const engine = new JsEngine(vector.netlist, vector.options);
-  let result: StepResult | undefined;
-  for (const action of vector.actions ?? [{ type: "settle" as const }]) {
+  const checkpoints: StepResult[] = [];
+  for (const action of vector.actions ?? [{ type: "settle" as const, expect: vector.expected }]) {
     if (action.type === "preload") engine.preloadNode(action.node, action.value);
     else if (action.type === "setInput") engine.setInput(action.gateId, action.value);
-    else result = action.type === "settleTimed" ? engine.settleTimed() : engine.settle();
+    else checkpoints.push(action.type === "settleTimed" ? engine.settleTimed() : engine.settle());
   }
-  return result ?? engine.settle();
+  return checkpoints;
 }

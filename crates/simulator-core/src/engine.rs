@@ -36,6 +36,7 @@ pub struct Engine {
     queue: VecDeque<usize>,
     in_queue: BTreeSet<usize>,
     prev_clk: BTreeMap<String, Logic>,
+    dff_samples: BTreeMap<String, Logic>,
     memory: BTreeMap<String, [Logic; 8]>,
     gate_delays: BTreeMap<String, u64>,
 }
@@ -69,6 +70,7 @@ impl Engine {
             queue: VecDeque::new(),
             in_queue: BTreeSet::new(),
             prev_clk: BTreeMap::new(),
+            dff_samples: BTreeMap::new(),
             memory: BTreeMap::new(),
             gate_delays: BTreeMap::new(),
         };
@@ -143,6 +145,49 @@ impl Engine {
             let batch: Vec<usize> = self.queue.drain(..).collect();
             self.in_queue.clear();
             let mut batch_changed = false;
+
+            // Sample every edge-triggered element before any Q output mutates.
+            // This gives a batch nonblocking semantics independent of gate order.
+            for idx in &batch {
+                let gate = &self.netlist.gates[*idx];
+                if gate.kind != GateKind::Dff {
+                    continue;
+                }
+                let clock = gate
+                    .inputs
+                    .get(1)
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::Zero);
+                let previous_clock = self
+                    .prev_clk
+                    .get(&gate.id.0)
+                    .copied()
+                    .unwrap_or(Logic::Zero);
+                let previous_q = self.get(&gate.output.0);
+                let reset = gate
+                    .inputs
+                    .get(2)
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::Zero);
+                let data = gate
+                    .inputs
+                    .first()
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::X);
+                let sampled = if previous_clock == Logic::Zero && clock == Logic::One {
+                    match reset {
+                        Logic::One => Logic::Zero,
+                        Logic::Zero => data,
+                        Logic::X | Logic::Z => Logic::X,
+                    }
+                } else if previous_q.is_known() {
+                    previous_q
+                } else {
+                    Logic::X
+                };
+                self.dff_samples.insert(gate.id.0.clone(), sampled);
+                self.prev_clk.insert(gate.id.0.clone(), clock);
+            }
 
             for idx in batch {
                 if let Some(ch) = self.eval_gate(idx) {
@@ -241,41 +286,8 @@ impl Engine {
             GateKind::Xor => reduce_bin(&gate, &self.values, xor2),
             GateKind::Xnor => reduce_bin(&gate, &self.values, xnor2),
             GateKind::Dff => {
-                let data = gate
-                    .inputs
-                    .first()
-                    .map(|node| self.get(&node.0))
-                    .unwrap_or(Logic::X);
-                let clock = gate
-                    .inputs
-                    .get(1)
-                    .map(|node| self.get(&node.0))
-                    .unwrap_or(Logic::Zero);
-                let reset = gate
-                    .inputs
-                    .get(2)
-                    .map(|node| self.get(&node.0))
-                    .unwrap_or(Logic::Zero);
-                let previous_clock = self
-                    .prev_clk
-                    .get(&gate.id.0)
-                    .copied()
-                    .unwrap_or(Logic::Zero);
                 let previous_q = self.get(&gate.output.0);
-                self.prev_clk.insert(gate.id.0.clone(), clock);
-                if previous_clock == Logic::Zero && clock == Logic::One {
-                    if reset == Logic::One {
-                        Logic::Zero
-                    } else if reset == Logic::Zero {
-                        data
-                    } else {
-                        Logic::X
-                    }
-                } else if previous_q.is_known() {
-                    previous_q
-                } else {
-                    Logic::Zero
-                }
+                self.dff_samples.remove(&gate.id.0).unwrap_or(previous_q)
             }
             GateKind::Ram8 => {
                 let address = gate
@@ -300,18 +312,26 @@ impl Engine {
                         .get(4)
                         .map(|node| self.get(&node.0))
                         .unwrap_or(Logic::X);
-                    let words = self
-                        .memory
-                        .entry(gate.id.0.clone())
-                        .or_insert([Logic::Zero; 8]);
-                    if write_enable == Logic::One {
-                        words[index] = if data.is_known() { data } else { Logic::X };
+                    if !write_enable.is_known() {
+                        Logic::X
+                    } else {
+                        let words = self
+                            .memory
+                            .entry(gate.id.0.clone())
+                            .or_insert([Logic::Zero; 8]);
+                        if write_enable == Logic::One {
+                            words[index] = if data.is_known() { data } else { Logic::X };
+                        }
+                        words[index]
                     }
-                    words[index]
                 }
             }
         };
 
+        self.apply_drive(&gate, out_val)
+    }
+
+    fn apply_drive(&mut self, gate: &Gate, out_val: Logic) -> Option<Vec<String>> {
         // record drive from this gate
         let node = gate.output.0.clone();
         let gate_key = gate.id.0.clone();
