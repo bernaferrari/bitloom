@@ -4,6 +4,7 @@ export * from "./packedLogic";
 export * from "./contractV2";
 export * from "./packedState";
 export * from "./contractV2State";
+export * from "./v2Capabilities";
 export {
   JsEngine,
   demoAnd2,
