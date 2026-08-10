@@ -110,6 +110,7 @@ import {
   componentWorldPins,
   nextPortLabel,
 } from "./document/componentGeometry";
+import { calculateBoardBudget } from "./workspace/boardBudget";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -1462,72 +1463,14 @@ const [timedSim, setTimedSim] = createSignal(false);
   const [bossPhase, setBossPhase] = createSignal<"living" | "static">("living");
   const boardBudget = createMemo(() => {
     const comps = components();
-    const wiresN = wireCount();
-    const gates = comps.filter((c) => {
-      const id = String(c.typeId);
+    const wires = binding ? listWires(binding) : [];
+    return calculateBoardBudget(comps, wires, (typeId) => {
+      const id = String(typeId);
       if (["C-INPUT", "C-OUTPUT", "C-CLOCK"].includes(id)) return false;
       try { if (isInstrumentType(id)) return false; } catch { /* */ }
       if (["C-LED","C-PROBE","C-HEXDIG","C-SEVEN_SEG","C-BITBAR","C-SCOPE","C-ASSERT","C-LABEL"].includes(id)) return false;
       return true;
     });
-    // Poly Bridge–style construction budget (area weights, critical-path proxy)
-    const AREA: Record<string, number> = {
-      "C-NOT": 1, "C-NAND": 2, "C-NOR": 2, "C-AND": 3, "C-OR": 3, "C-XOR": 4, "C-XNOR": 4, "C-REGISTER": 6};
-    const DELAY: Record<string, number> = {
-      "C-NOT": 1, "C-NAND": 1, "C-NOR": 1, "C-AND": 2, "C-OR": 2, "C-XOR": 3, "C-XNOR": 3, "C-REGISTER": 2};
-    let area = 0;
-    for (const g of gates) area += AREA[String(g.typeId)] ?? 2;
-    // Levels-of-logic proxy: longest path on gates ordered by x, linked when a wire
-    // endpoint falls near both boxes (MIT τ pressure without full pin extraction).
-    const wires = binding ? listWires(binding) : [];
-    const box = (g: (typeof gates)[number]) => {
-      const x = Number(g.x) || 0;
-      const y = Number(g.y) || 0;
-      return { x0: x - 4, y0: y - 4, x1: x + 48, y1: y + 40 };
-    };
-    const near = (b: { x0: number; y0: number; x1: number; y1: number }, px: number, py: number) =>
-      px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1;
-    const ptsOf = (w: { points?: unknown }) => {
-      const p = w.points as unknown;
-      if (!p) return [] as { x: number; y: number }[];
-      if (Array.isArray(p) && p.length && typeof p[0] === "number") {
-        const out: { x: number; y: number }[] = [];
-        for (let i = 0; i + 1 < (p as number[]).length; i += 2) out.push({ x: (p as number[])[i]!, y: (p as number[])[i + 1]! });
-        return out;
-      }
-      if (Array.isArray(p)) return (p as { x: number; y: number }[]).map((q) => ({ x: Number(q.x) || 0, y: Number(q.y) || 0 }));
-      return [];
-    };
-    const linked = (a: (typeof gates)[number], b: (typeof gates)[number]) => {
-      const ba = box(a);
-      const bb = box(b);
-      for (const w of wires) {
-        const pts = ptsOf(w as never);
-        if (pts.length < 2) continue;
-        const hitA = pts.some((q) => near(ba, q.x, q.y));
-        const hitB = pts.some((q) => near(bb, q.x, q.y));
-        if (hitA && hitB) return true;
-      }
-      return false;
-    };
-    const order = gates
-      .map((g, i) => ({ g, i, x: Number(g.x) || 0 }))
-      .sort((a, b) => a.x - b.x || a.i - b.i);
-    const best: number[] = order.map(({ g }) => DELAY[String(g.typeId)] ?? 1);
-    for (let i = 0; i < order.length; i++) {
-      for (let j = 0; j < i; j++) {
-        if (!linked(order[j]!.g, order[i]!.g)) continue;
-        const cand = best[j]! + (DELAY[String(order[i]!.g.typeId)] ?? 1);
-        if (cand > best[i]!) best[i] = cand;
-      }
-    }
-    const crit = best.length ? Math.max(...best) : 0;
-    return {
-      parts: comps.length,
-      wires: wiresN,
-      gates: gates.length,
-      area,
-      delay: crit};
   });
   const boardCostSnap = (): CostSnap => {
     const b = boardBudget();

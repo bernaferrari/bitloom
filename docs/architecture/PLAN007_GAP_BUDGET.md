@@ -116,14 +116,16 @@ its logical rows into an 18-row overscanned DOM window; a rendered 10k-component
 DOM stays below 20 rows while `Home`, `End`, arrows, expansion, and roving focus address the full model.
 The existing 1,000-component advisory is a product policy threshold, not evidence of a measured limit.
 
-The production-browser 10k document gate is `apps/web/e2e/large-circuit-performance.spec.ts`. On the
-same M2 Max baseline it records 5.49s fallback-to-Yjs hydration, 12.6ms placement p95 across 20 commands,
-11.6ms undo dispatch, and 477ms pointer-free selection plus `End` navigation across the virtualized
-30k-row component/pin/net model. Document updates are frame-coalesced and non-document refreshes reuse
-the normalized model; the previously measured placement p95 was 642ms. The test fails above 10s
+The production-browser 10k document gate is `apps/web/e2e/large-circuit-performance.spec.ts`. Three
+serial runs on the same M2 Max baseline record 5.23-5.25s fallback-to-Yjs hydration, 35.4-36.3ms wire
+creation p95 across 20 commands, 10.0-10.2ms placement p95, 9.2-9.5ms undo dispatch, and 435-460ms
+pointer-free selection plus `End` navigation across the virtualized 30k-row component/pin/net model.
+The construction-budget critical-path proxy now builds a spatially indexed wire graph instead of
+comparing every gate pair. Document updates are frame-coalesced and non-document refreshes reuse the
+normalized model; the previously measured placement p95 was 642ms. The test fails above 10s
 hydration, 150 MiB peak heap, 75 MiB retained heap, 50ms placement/undo dispatch, 1s tree navigation,
-or 20 live tree DOM rows. The 1k/5k heap curve, wire mutation, ERC navigation, and post-refresh visual
-latency are still open gates.
+or 20 live tree DOM rows. The 1k/5k heap curve, ERC navigation, and post-refresh visual latency are
+still open gates.
 
 Route modules are loaded independently. The production build moved from a 5.72 MiB monolithic entry
 to 524 KiB of initial JavaScript (including module preloads), with 162 KiB CSS and a 3.30 MiB largest

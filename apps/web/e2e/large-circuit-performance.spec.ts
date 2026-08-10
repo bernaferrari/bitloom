@@ -20,7 +20,7 @@ async function jsHeapUsedBytes(session: CDPSession): Promise<number> {
   return metrics.find((metric) => metric.name === "JSHeapUsedSize")?.value ?? 0;
 }
 
-test("keeps 10k-component hydration, mutation, undo, and tree navigation responsive", async ({ page }, testInfo) => {
+test("keeps 10k-component hydration, wiring, undo, and tree navigation responsive", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-1440x900", "scale timing is recorded on one stable viewport");
   test.setTimeout(120_000);
   const { studio } = await openBlankProject(page, { reducedMotion: true });
@@ -105,6 +105,24 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
     };
   });
 
+  const wireMutationMs = await page.evaluate(async () => {
+    const samples: number[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      const start = performance.now();
+      window.dispatchEvent(new CustomEvent("circuit-studio:connect-pins", {
+        detail: {
+          from: { componentIndex: index * 2, pinId: "y" },
+          to: { componentIndex: index * 2 + 1, pinId: "a" },
+        },
+      }));
+      samples.push(performance.now() - start);
+      await Promise.resolve();
+    }
+    return samples;
+  });
+  await expect(studio).toHaveAttribute("data-wire-count", "20");
+  const wireMutationP95Ms = percentile(wireMutationMs, 0.95);
+
   const mutationMs = await page.evaluate(async () => {
     const samples: number[] = [];
     for (let index = 0; index < 20; index += 1) {
@@ -154,6 +172,7 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
     hydrationMs,
     heapPerformance,
     framePerformance,
+    wireMutationP95Ms,
     mutationP95Ms,
     undoMs,
     treeNavigationMs,
@@ -172,6 +191,7 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
   expect(framePerformance.medianMs).toBeLessThanOrEqual(16.7);
   expect(framePerformance.p95Ms).toBeLessThanOrEqual(25);
   expect(framePerformance.jankRate).toBeLessThanOrEqual(0.01);
+  expect(wireMutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(mutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(undoMs).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(treeNavigationMs).toBeLessThanOrEqual(1_000);
