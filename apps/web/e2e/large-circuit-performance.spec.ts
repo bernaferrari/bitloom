@@ -1,14 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type CDPSession } from "@playwright/test";
 import { openBlankProject, primaryShortcut } from "./helpers";
 
 const LARGE_COMPONENT_COUNT = 10_000;
 const HYDRATION_BUDGET_MS = 10_000;
 const MUTATION_P95_BUDGET_MS = 50;
 const VISIBLE_OBJECT_BUDGET = 2_020; // 2k document objects plus the fixed Living Device scaffold.
+const PEAK_HEAP_BUDGET_MIB = 150;
+const RETAINED_HEAP_BUDGET_MIB = 75;
 
 function percentile(samples: number[], fraction: number): number {
   const sorted = [...samples].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * fraction))]!;
+}
+
+async function jsHeapUsedBytes(session: CDPSession): Promise<number> {
+  const { metrics } = await session.send("Performance.getMetrics") as {
+    metrics: Array<{ name: string; value: number }>;
+  };
+  return metrics.find((metric) => metric.name === "JSHeapUsedSize")?.value ?? 0;
 }
 
 test("keeps 10k-component hydration, mutation, undo, and tree navigation responsive", async ({ page }, testInfo) => {
@@ -43,11 +52,36 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
     localStorage.setItem("circuit-studio.m0.projects", JSON.stringify(projects));
   }, LARGE_COMPONENT_COUNT);
 
+  const performanceSession = await page.context().newCDPSession(page);
+  await performanceSession.send("Performance.enable");
+  await performanceSession.send("HeapProfiler.collectGarbage");
+  const baselineHeapBytes = await jsHeapUsedBytes(performanceSession);
+  let peakHeapBytes = baselineHeapBytes;
+  let samplingHeap = true;
+  const heapSampler = (async () => {
+    while (samplingHeap) {
+      try {
+        peakHeapBytes = Math.max(peakHeapBytes, await jsHeapUsedBytes(performanceSession));
+      } catch {
+        // Navigation briefly detaches the execution context; the CDP target remains valid.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+  })();
   const hydrationStart = Date.now();
   await page.reload();
   await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: HYDRATION_BUDGET_MS });
   await expect(studio).toHaveAttribute("data-component-count", String(LARGE_COMPONENT_COUNT));
   const hydrationMs = Date.now() - hydrationStart;
+  samplingHeap = false;
+  await heapSampler;
+  await performanceSession.send("HeapProfiler.collectGarbage");
+  const retainedHeapBytes = await jsHeapUsedBytes(performanceSession);
+  const heapPerformance = {
+    baselineMiB: baselineHeapBytes / 1024 / 1024,
+    peakMiB: peakHeapBytes / 1024 / 1024,
+    retainedMiB: retainedHeapBytes / 1024 / 1024,
+  };
 
   const framePerformance = await page.locator("canvas.circuit-canvas").evaluate(async (canvas) => {
     const rect = canvas.getBoundingClientRect();
@@ -116,13 +150,23 @@ test("keeps 10k-component hydration, mutation, undo, and tree navigation respons
   const refreshProfile = await page.evaluate(() => (window as unknown as {
     __csRefreshProfile?: { readMs: number; stateMs: number; sceneMs: number; totalMs: number };
   }).__csRefreshProfile ?? null);
-  const measurements = { hydrationMs, framePerformance, mutationP95Ms, undoMs, treeNavigationMs, refreshProfile };
+  const measurements = {
+    hydrationMs,
+    heapPerformance,
+    framePerformance,
+    mutationP95Ms,
+    undoMs,
+    treeNavigationMs,
+    refreshProfile,
+  };
   console.log("large-circuit-performance", measurements);
   await testInfo.attach("large-circuit-performance.json", {
     body: JSON.stringify(measurements, null, 2),
     contentType: "application/json",
   });
   expect(hydrationMs).toBeLessThanOrEqual(HYDRATION_BUDGET_MS);
+  expect(heapPerformance.peakMiB).toBeLessThanOrEqual(PEAK_HEAP_BUDGET_MIB);
+  expect(heapPerformance.retainedMiB).toBeLessThanOrEqual(RETAINED_HEAP_BUDGET_MIB);
   expect(framePerformance.samples).toBeGreaterThanOrEqual(100);
   expect(framePerformance.visibleObjects).toBeLessThanOrEqual(VISIBLE_OBJECT_BUDGET);
   expect(framePerformance.medianMs).toBeLessThanOrEqual(16.7);
