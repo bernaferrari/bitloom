@@ -68,6 +68,8 @@ describe("SimulationContractV1 differential vectors", () => {
     for (const vector of document.vectors.filter((entry) => entry.support.rust === "executable")) {
       const js = runContractVector(vector);
       expect(rust[vector.id]?.oscillation, vector.id).toBe(js.oscillation);
+      if (vector.expected.timePs !== undefined)
+        expect(rust[vector.id]?.timePs, `${vector.id}:timePs`).toBe(js.timePs);
       for (const node of Object.keys(vector.expected.values ?? {}))
         expect(rust[vector.id]?.values[node], `${vector.id}:${node}`).toBe(js.values[node]);
     }

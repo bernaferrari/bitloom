@@ -73,7 +73,7 @@
         { "type": "settle" }
       ],
       "expected": { "values": { "q": "1" }, "oscillation": false },
-      "support": { "js": "executable", "rust": "unsupported-gate" }
+      "support": { "js": "executable", "rust": "executable" }
     },
     {
       "id": "ram-write-read",
@@ -97,7 +97,7 @@
       },
       "actions": [{ "type": "settle" }],
       "expected": { "values": { "q": "1" }, "oscillation": false },
-      "support": { "js": "executable", "rust": "unsupported-gate" }
+      "support": { "js": "executable", "rust": "executable" }
     },
     {
       "id": "nested-port-elaboration",
@@ -140,7 +140,7 @@
       "options": { "timed": true, "defaultDelayPs": 100 },
       "actions": [{ "type": "settleTimed" }],
       "expected": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 },
-      "support": { "js": "executable", "rust": "no-time-wheel" }
+      "support": { "js": "executable", "rust": "executable" }
     }
   ]
 }

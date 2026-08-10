@@ -24,6 +24,10 @@ pub enum GateKind {
     Output,
     /// Buffer / wire passthrough.
     Buf,
+    /// Rising-edge D flip-flop. Inputs are D, CLK, optional synchronous RESET.
+    Dff,
+    /// Eight-word, one-bit RAM. Inputs are A2,A1,A0,WE,D.
+    Ram8,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

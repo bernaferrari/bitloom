@@ -109,6 +109,9 @@ function sampleEdgeNext(
   get: (n: string) => Logic,
   prevQ: Logic,
 ): Logic {
+  const reset = gate.inputs[2] ? get(gate.inputs[2]) : "0";
+  if ((gate.kind === "REGISTER" || gate.kind === "DFF") && reset === "1") return "0";
+  if ((gate.kind === "REGISTER" || gate.kind === "DFF") && reset !== "0") return "X";
   const q = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
   if (gate.kind === "TFF") {
     const t = gate.inputs[0] ? get(gate.inputs[0]) : "0";

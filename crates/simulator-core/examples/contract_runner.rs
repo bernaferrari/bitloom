@@ -12,6 +12,8 @@ fn kind(value: &str) -> GateKind {
         "INPUT" => GateKind::Input,
         "OUTPUT" => GateKind::Output,
         "BUF" => GateKind::Buf,
+        "DFF" => GateKind::Dff,
+        "RAM8" => GateKind::Ram8,
         other => panic!("unsupported executable gate {other}"),
     }
 }
@@ -49,6 +51,11 @@ fn main() {
             });
         }
         let mut engine = Engine::new(netlist);
+        for raw_gate in raw["gates"].as_array().expect("gates") {
+            if let Some(delay_ps) = raw_gate.get("delayPs").and_then(Value::as_u64) {
+                engine.set_gate_delay(raw_gate["id"].as_str().expect("gate id"), delay_ps);
+            }
+        }
         let mut result = None;
         if let Some(actions) = vector.get("actions").and_then(Value::as_array) {
             for action in actions {
@@ -72,6 +79,14 @@ fn main() {
                             .expect("set input");
                     }
                     "settle" => result = Some(engine.settle()),
+                    "settleTimed" => {
+                        let default_delay_ps = vector
+                            .get("options")
+                            .and_then(|options| options.get("defaultDelayPs"))
+                            .and_then(Value::as_u64)
+                            .unwrap_or(0);
+                        result = Some(engine.settle_timed(default_delay_ps));
+                    }
                     other => panic!("unsupported executable action {other}"),
                 }
             }
@@ -82,7 +97,8 @@ fn main() {
             json!({
                 "values": result.values,
                 "deltas": result.deltas,
-                "oscillation": result.oscillation
+                "oscillation": result.oscillation,
+                "timePs": result.time_ps
             }),
         );
     }
