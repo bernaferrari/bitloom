@@ -12,10 +12,11 @@ describe("SimulationContractV2 capability negotiation", () => {
       sequential: true,
       memory: true,
       hierarchy: true,
+      timing: "transport",
     })).toEqual({ supported: true, missing: [] });
   });
 
-  it("still rejects unproven timing and explanation capabilities", () => {
+  it("still rejects unproven explanation capabilities", () => {
     expect(supportsSimulationV2(PACKED_KERNEL_V2_CAPABILITIES, {
       profiles: ["packed-netlist-v1"],
       width: 8,
@@ -24,7 +25,7 @@ describe("SimulationContractV2 capability negotiation", () => {
       explanation: true,
     })).toEqual({
       supported: false,
-      missing: ["timing:transport", "explanation"],
+      missing: ["explanation"],
     });
   });
 

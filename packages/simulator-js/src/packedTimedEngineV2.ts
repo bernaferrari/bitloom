@@ -184,6 +184,7 @@ export class PackedTimedEngineV2 {
   }
 
   private schedule(gateId: string, node: string, value: PackedLogicValue, timePs: number): void {
+    if (!Number.isSafeInteger(timePs) || timePs < 0) throw new Error("event time must be a non-negative safe integer");
     const events = this.queue.get(timePs) ?? [];
     events.push({ timePs, sequence: this.sequence++, gateId, node, value });
     this.queue.set(timePs, events);

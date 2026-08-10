@@ -1,8 +1,10 @@
 use crate::logic::Logic;
 use crate::packed::{
-    packed_add, packed_and, packed_concat, packed_decoder, packed_equal, packed_mux, packed_not,
-    packed_or, packed_shift, packed_slice, packed_split, packed_sub, packed_unsigned_less_than,
-    packed_xor, resolve_packed_drivers, PackedBitResolution, PackedLogic, PackedShiftDirection,
+    create_packed_ram_state, create_packed_register_state, packed_add, packed_and, packed_concat,
+    packed_decoder, packed_equal, packed_mux, packed_not, packed_or, packed_shift, packed_slice,
+    packed_split, packed_sub, packed_unsigned_less_than, packed_xor, read_packed_ram,
+    resolve_packed_drivers, step_packed_counter, step_packed_register, write_packed_ram,
+    PackedBitResolution, PackedLogic, PackedRamState, PackedRegisterState, PackedShiftDirection,
     ResolutionClass,
 };
 use crate::packed_netlist_v2::{
@@ -12,6 +14,7 @@ use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
 const MAX_EVENTS: usize = 100_000;
+const JSON_SAFE_INTEGER_MAX: u64 = 9_007_199_254_740_991;
 
 #[derive(Clone, Debug)]
 struct DriveEvent {
@@ -45,6 +48,40 @@ fn filled(width: usize, bit: Logic) -> PackedLogic {
     PackedLogic::new(vec![bit; width]).expect("validated width")
 }
 
+fn possibilities(bit: Logic) -> &'static [bool] {
+    match bit {
+        Logic::Zero => &[false],
+        Logic::One => &[true],
+        Logic::X | Logic::Z => &[false, true],
+    }
+}
+
+fn behavioral(bit: Logic) -> Logic {
+    if bit == Logic::Z {
+        Logic::X
+    } else {
+        bit
+    }
+}
+
+fn edge_write_enable(previous: Logic, current: Logic, write_enable: Logic) -> Logic {
+    let mut outcomes = BTreeSet::new();
+    for prior in possibilities(previous) {
+        for next in possibilities(current) {
+            for enabled in possibilities(write_enable) {
+                outcomes.insert(!prior && *next && *enabled);
+            }
+        }
+    }
+    if outcomes.len() != 1 {
+        Logic::X
+    } else if outcomes.contains(&true) {
+        Logic::One
+    } else {
+        Logic::Zero
+    }
+}
+
 pub struct PackedTimedEngineV2 {
     netlist: FlatPackedNetlistV2,
     widths: BTreeMap<String, usize>,
@@ -52,6 +89,10 @@ pub struct PackedTimedEngineV2 {
     drives: BTreeMap<String, BTreeMap<String, PackedLogic>>,
     fanout: BTreeMap<String, Vec<usize>>,
     input_gates: BTreeMap<String, (String, usize)>,
+    registers: BTreeMap<String, PackedRegisterState>,
+    counters: BTreeMap<String, PackedRegisterState>,
+    memories: BTreeMap<String, PackedRamState>,
+    memory_clocks: BTreeMap<String, Logic>,
     queue: BTreeMap<u64, Vec<DriveEvent>>,
     resolution: BTreeMap<String, Vec<PackedBitResolution>>,
     sequence: u64,
@@ -61,15 +102,8 @@ pub struct PackedTimedEngineV2 {
 
 impl PackedTimedEngineV2 {
     pub fn new(netlist: FlatPackedNetlistV2, default_delay_ps: u64) -> Result<Self, String> {
-        if netlist.gates.iter().any(|gate| {
-            matches!(
-                gate,
-                PackedGateV2::Register { .. }
-                    | PackedGateV2::Counter { .. }
-                    | PackedGateV2::Ram { .. }
-            )
-        }) {
-            return Err("packed timed state is not implemented".into());
+        if default_delay_ps > JSON_SAFE_INTEGER_MAX {
+            return Err("default delay exceeds the JSON safe integer range".into());
         }
         let widths = netlist
             .nodes
@@ -103,6 +137,10 @@ impl PackedTimedEngineV2 {
             drives: BTreeMap::new(),
             fanout: BTreeMap::new(),
             input_gates: BTreeMap::new(),
+            registers: BTreeMap::new(),
+            counters: BTreeMap::new(),
+            memories: BTreeMap::new(),
+            memory_clocks: BTreeMap::new(),
             queue: BTreeMap::new(),
             resolution,
             sequence: 0,
@@ -126,7 +164,7 @@ impl PackedTimedEngineV2 {
                     .insert(id.clone(), (output.clone(), value.width));
             }
         }
-        let seeds = engine
+        let mut seeds = engine
             .netlist
             .gates
             .iter()
@@ -137,6 +175,49 @@ impl PackedTimedEngineV2 {
                 _ => None,
             })
             .collect::<Vec<_>>();
+        for gate in &engine.netlist.gates {
+            match gate {
+                PackedGateV2::Register {
+                    id,
+                    output,
+                    initial,
+                    ..
+                } => {
+                    let state =
+                        create_packed_register_state(engine.widths[output], initial.clone())
+                            .map_err(|error| error.to_string())?;
+                    seeds.push((id.clone(), output.clone(), state.value.clone()));
+                    engine.registers.insert(id.clone(), state);
+                }
+                PackedGateV2::Counter {
+                    id,
+                    output,
+                    initial,
+                    ..
+                } => {
+                    let state =
+                        create_packed_register_state(engine.widths[output], initial.clone())
+                            .map_err(|error| error.to_string())?;
+                    seeds.push((id.clone(), output.clone(), state.value.clone()));
+                    engine.counters.insert(id.clone(), state);
+                }
+                PackedGateV2::Ram {
+                    id,
+                    address_width,
+                    data_width,
+                    initial,
+                    ..
+                } => {
+                    engine.memories.insert(
+                        id.clone(),
+                        create_packed_ram_state(*address_width, *data_width, initial.clone())
+                            .map_err(|error| error.to_string())?,
+                    );
+                    engine.memory_clocks.insert(id.clone(), Logic::Zero);
+                }
+                _ => {}
+            }
+        }
         for (id, output, value) in seeds {
             engine.schedule(id, output, value, 0);
         }
@@ -157,7 +238,7 @@ impl PackedTimedEngineV2 {
         if width != value.width {
             return Err(format!("packed input {gate_id} width mismatch"));
         }
-        if time_ps < self.time_ps {
+        if time_ps < self.time_ps || time_ps > JSON_SAFE_INTEGER_MAX {
             return Err("input time must be at or after current time".into());
         }
         self.schedule(gate_id.to_owned(), node, value, time_ps);
@@ -182,13 +263,20 @@ impl PackedTimedEngineV2 {
             }
             let mut events = latest.into_values().collect::<Vec<_>>();
             events.sort_by_key(|event| event.sequence);
-            let mut affected_nodes = BTreeMap::new();
+            let mut affected_nodes = Vec::<(String, String)>::new();
             for event in events {
                 self.drives
                     .entry(event.node.clone())
                     .or_default()
                     .insert(event.gate_id.clone(), event.value);
-                affected_nodes.insert(event.node, event.gate_id);
+                if let Some((_, gate_id)) = affected_nodes
+                    .iter_mut()
+                    .find(|(node, _)| *node == event.node)
+                {
+                    *gate_id = event.gate_id;
+                } else {
+                    affected_nodes.push((event.node, event.gate_id));
+                }
             }
             let mut changed_nodes = Vec::new();
             for (node, gate_id) in affected_nodes {
@@ -215,15 +303,41 @@ impl PackedTimedEngineV2 {
                 .flat_map(|node| self.fanout.get(node).into_iter().flatten().copied())
                 .collect::<BTreeSet<_>>();
             let snapshot = self.values.clone();
-            let pending = affected_gates
-                .into_iter()
-                .map(|index| {
-                    let gate = &self.netlist.gates[index];
-                    let delay = gate_delay(gate).unwrap_or(self.default_delay_ps);
-                    evaluate(gate, &snapshot, &self.widths)
-                        .map(|outputs| (gate.id().to_owned(), time_ps + delay, outputs))
-                })
-                .collect::<Result<Vec<_>, String>>()?;
+            let register_snapshot = self.registers.clone();
+            let counter_snapshot = self.counters.clone();
+            let memory_snapshot = self.memories.clone();
+            let memory_clock_snapshot = self.memory_clocks.clone();
+            let mut next_registers = BTreeMap::new();
+            let mut next_counters = BTreeMap::new();
+            let mut next_memories = BTreeMap::new();
+            let mut next_memory_clocks = BTreeMap::new();
+            let mut pending = Vec::new();
+            for index in affected_gates {
+                let gate = &self.netlist.gates[index];
+                let delay = gate_delay(gate).unwrap_or(self.default_delay_ps);
+                let outputs = evaluate(
+                    gate,
+                    &snapshot,
+                    &self.widths,
+                    &register_snapshot,
+                    &counter_snapshot,
+                    &memory_snapshot,
+                    &memory_clock_snapshot,
+                    &mut next_registers,
+                    &mut next_counters,
+                    &mut next_memories,
+                    &mut next_memory_clocks,
+                )?;
+                let output_time = time_ps
+                    .checked_add(delay)
+                    .filter(|value| *value <= JSON_SAFE_INTEGER_MAX)
+                    .ok_or_else(|| "event time exceeds the JSON safe integer range".to_owned())?;
+                pending.push((gate.id().to_owned(), output_time, outputs));
+            }
+            self.registers.extend(next_registers);
+            self.counters.extend(next_counters);
+            self.memories.extend(next_memories);
+            self.memory_clocks.extend(next_memory_clocks);
             for (gate_id, output_time, outputs) in pending {
                 for (node, value) in outputs {
                     self.schedule(gate_id.clone(), node, value, output_time);
@@ -313,10 +427,19 @@ fn value<'a>(
         .ok_or_else(|| format!("unknown packed node {node}"))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn evaluate(
     gate: &PackedGateV2,
     snapshot: &BTreeMap<String, PackedLogic>,
     widths: &BTreeMap<String, usize>,
+    registers: &BTreeMap<String, PackedRegisterState>,
+    counters: &BTreeMap<String, PackedRegisterState>,
+    memories: &BTreeMap<String, PackedRamState>,
+    memory_clocks: &BTreeMap<String, Logic>,
+    next_registers: &mut BTreeMap<String, PackedRegisterState>,
+    next_counters: &mut BTreeMap<String, PackedRegisterState>,
+    next_memories: &mut BTreeMap<String, PackedRamState>,
+    next_memory_clocks: &mut BTreeMap<String, Logic>,
 ) -> Result<Vec<(String, PackedLogic)>, String> {
     let output = |node: &str, result: PackedLogic| Ok(vec![(node.to_owned(), result)]);
     match gate {
@@ -447,8 +570,71 @@ fn evaluate(
             .map_err(|error| error.to_string())?
             .value,
         ),
-        PackedGateV2::Register { .. } | PackedGateV2::Counter { .. } | PackedGateV2::Ram { .. } => {
-            Err("packed timed state is not implemented".into())
+        PackedGateV2::Register {
+            id,
+            data,
+            clock,
+            reset,
+            output: node,
+            ..
+        } => {
+            let state = step_packed_register(
+                &registers[id],
+                value(snapshot, data)?,
+                value(snapshot, clock)?.bits[0],
+                value(snapshot, reset)?.bits[0],
+            )
+            .map_err(|error| error.to_string())?;
+            next_registers.insert(id.clone(), state.clone());
+            output(node, state.value)
+        }
+        PackedGateV2::Counter {
+            id,
+            clock,
+            reset,
+            enable,
+            output: node,
+            ..
+        } => {
+            let state = step_packed_counter(
+                &counters[id],
+                value(snapshot, clock)?.bits[0],
+                value(snapshot, reset)?.bits[0],
+                value(snapshot, enable)?.bits[0],
+            )
+            .map_err(|error| error.to_string())?;
+            next_counters.insert(id.clone(), state.clone());
+            output(node, state.value)
+        }
+        PackedGateV2::Ram {
+            id,
+            address,
+            write_data,
+            write_enable,
+            clock,
+            read_data,
+            ..
+        } => {
+            let clock_value = value(snapshot, clock)?.bits[0];
+            let effective_write = edge_write_enable(
+                memory_clocks[id],
+                clock_value,
+                value(snapshot, write_enable)?.bits[0],
+            );
+            let state = write_packed_ram(
+                &memories[id],
+                value(snapshot, address)?,
+                effective_write,
+                value(snapshot, write_data)?,
+            )
+            .map_err(|error| error.to_string())?;
+            next_memories.insert(id.clone(), state.clone());
+            next_memory_clocks.insert(id.clone(), behavioral(clock_value));
+            output(
+                read_data,
+                read_packed_ram(&state, value(snapshot, address)?)
+                    .map_err(|error| error.to_string())?,
+            )
         }
     }
 }

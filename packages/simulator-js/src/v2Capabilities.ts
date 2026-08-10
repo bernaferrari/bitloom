@@ -41,7 +41,7 @@ export const PACKED_KERNEL_V2_CAPABILITIES: SimulationV2Capabilities = Object.fr
   operations: Object.freeze([...V2_PACKED_OPERATIONS]),
   maxWidth: PACKED_LOGIC_MAX_WIDTH,
   maxMemoryBits: PACKED_RAM_MAX_MEMORY_BITS,
-  timing: "none",
+  timing: "transport",
   hierarchy: true,
   explanation: false,
   provenance: true,
