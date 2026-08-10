@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { elaboratePackedNetlistV2, parseHierarchicalPackedNetlistV2, type HierarchicalPackedNetlistV2 } from "./packedNetlistV2";
 
@@ -19,6 +22,34 @@ const hierarchy: HierarchicalPackedNetlistV2 = {
 };
 
 describe("packed-netlist-v2 hierarchy", () => {
+  it("matches the independent Rust elaborator exactly", () => {
+    const vectorPath = fileURLToPath(new URL("../../../test-vectors/simulation-contract-v2-netlist.json", import.meta.url));
+    const document = JSON.parse(readFileSync(vectorPath, "utf8")) as {
+      contract: string;
+      profile: string;
+      signalModel: string;
+      widthPolicy: string;
+      vectors: { id: string; netlist: unknown }[];
+      invalidVectors: { id: string; netlist: unknown }[];
+    };
+    expect([document.contract, document.profile, document.signalModel, document.widthPolicy])
+      .toEqual(["SimulationContractV2", "packed-netlist-v1", "packed-four-state", "exact"]);
+    const javascript = Object.fromEntries(document.vectors.map((vector) => [
+      vector.id,
+      elaboratePackedNetlistV2(vector.netlist),
+    ]));
+    const workspace = fileURLToPath(new URL("../../..", import.meta.url));
+    const rust = JSON.parse(execFileSync(
+      "cargo",
+      ["run", "--quiet", "-p", "simulator-core", "--example", "contract_v2_netlist_runner", "--", vectorPath],
+      { cwd: workspace, encoding: "utf8" },
+    )) as unknown;
+    expect(rust).toEqual(javascript);
+    for (const vector of document.invalidVectors) {
+      expect(() => elaboratePackedNetlistV2(vector.netlist), vector.id).toThrow();
+    }
+  }, 30_000);
+
   it("strictly parses and elaborates stable ids, aliases, and provenance", () => {
     const flat = elaboratePackedNetlistV2(hierarchy);
     expect(flat.nodes).toEqual([{ id: "top.a", width: 4 }, { id: "top.y", width: 4 }]);

@@ -16,6 +16,7 @@ pub struct PackedLogic {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct PackedLogicWire {
     width: usize,
     #[serde(with = "packed_bits")]

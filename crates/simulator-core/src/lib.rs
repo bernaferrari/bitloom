@@ -9,6 +9,7 @@ pub mod engine;
 pub mod logic;
 pub mod netlist;
 pub mod packed;
+pub mod packed_netlist_v2;
 
 pub use engine::{demo_and2, demo_not_chain, Engine, SimError, StepResult};
 pub use logic::{and2, not1, or2, resolve_drivers, xnor2, xor2, Logic};
@@ -21,4 +22,8 @@ pub use packed::{
     PackedBitResolution, PackedLogic, PackedLogicError, PackedRamState, PackedRegisterState,
     PackedResolution, PackedShiftDirection, ResolutionClass, PACKED_LOGIC_MAX_WIDTH,
     PACKED_RAM_MAX_ADDRESS_WIDTH, PACKED_RAM_MAX_MEMORY_BITS,
+};
+pub use packed_netlist_v2::{
+    elaborate_packed_netlist_v2, validate_packed_netlist_v2, FlatPackedNetlistV2,
+    HierarchicalPackedNetlistV2, PackedGateV2, PackedModuleV2, PackedNodeV2,
 };
