@@ -48,14 +48,22 @@ export type MoveComponentCommand = Readonly<{
   position: EditorPoint;
   origin?: string;
 }>;
-export type DeleteComponentCommand = Readonly<{ type: "component.delete"; id: ComponentId; origin?: string }>;
+export type DeleteComponentCommand = Readonly<{
+  type: "component.delete";
+  id: ComponentId;
+  origin?: string;
+}>;
 export type UpdateComponentCommand = Readonly<{
   type: "component.update";
   id: ComponentId;
   fields: ComponentFields;
   origin?: string;
 }>;
-export type AddWireCommand = Readonly<{ type: "wire.add"; points: readonly EditorPoint[]; options?: AddWireOptions }>;
+export type AddWireCommand = Readonly<{
+  type: "wire.add";
+  points: readonly EditorPoint[];
+  options?: AddWireOptions;
+}>;
 export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
@@ -72,7 +80,11 @@ export type BatchEditorCommand = Readonly<{
 export type EditorCommand = AtomicEditorCommand | BatchEditorCommand;
 
 export type EditorCommandPorts = Readonly<{
-  placeComponent: (typeId: string, position: EditorPoint, options?: PlaceComponentOptions) => ComponentId;
+  placeComponent: (
+    typeId: string,
+    position: EditorPoint,
+    options?: PlaceComponentOptions,
+  ) => ComponentId;
   moveComponent: (id: ComponentId, position: EditorPoint, origin?: string) => void;
   deleteComponent: (id: ComponentId, origin?: string) => void;
   updateComponent: (id: ComponentId, fields: ComponentFields, origin?: string) => void;
@@ -80,14 +92,21 @@ export type EditorCommandPorts = Readonly<{
   deleteWire: (id: WireId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
 }>;
+export type EditorCommandHistory = Readonly<{ stopCapturing: () => void }>;
 
-export function dispatchEditorCommand(command: PlaceComponentCommand, ports: EditorCommandPorts): ComponentId;
+export function dispatchEditorCommand(
+  command: PlaceComponentCommand,
+  ports: EditorCommandPorts,
+): ComponentId;
 export function dispatchEditorCommand(command: AddWireCommand, ports: EditorCommandPorts): WireId;
 export function dispatchEditorCommand(
   command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
   ports: EditorCommandPorts,
 ): void;
-export function dispatchEditorCommand(command: EditorCommand, ports: EditorCommandPorts): ComponentId | WireId | void;
+export function dispatchEditorCommand(
+  command: EditorCommand,
+  ports: EditorCommandPorts,
+): ComponentId | WireId | void;
 export function dispatchEditorCommand(
   command: EditorCommand,
   ports: EditorCommandPorts,
@@ -114,6 +133,39 @@ export function dispatchEditorCommand(
         for (const child of command.commands) dispatchAtomicEditorCommand(child, ports);
       });
       return;
+  }
+}
+
+export function dispatchUndoableEditorCommand(
+  command: PlaceComponentCommand,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): ComponentId;
+export function dispatchUndoableEditorCommand(
+  command: AddWireCommand,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): WireId;
+export function dispatchUndoableEditorCommand(
+  command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): void;
+export function dispatchUndoableEditorCommand(
+  command: EditorCommand,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): ComponentId | WireId | void;
+export function dispatchUndoableEditorCommand(
+  command: EditorCommand,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): ComponentId | WireId | void {
+  history.stopCapturing();
+  try {
+    return dispatchEditorCommand(command, ports);
+  } finally {
+    history.stopCapturing();
   }
 }
 

@@ -39,6 +39,10 @@ import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
 import { resolveKeyboardIntent, type KeyboardTarget } from "./keyboard/intents";
+import { BoardEmptyState } from "./BoardEmptyState";
+import { SequentialCoachPanel } from "./SequentialCoachPanel";
+import { BoardProgressToasts } from "./BoardProgressToasts";
+import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -53,6 +57,7 @@ import {
 } from "./gestures/state";
 import {
   dispatchEditorCommand,
+  dispatchUndoableEditorCommand,
   type AddWireCommand,
   type AtomicEditorCommand,
   type EditorCommand,
@@ -657,9 +662,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
     if (!binding) return null;
-    undo?.undoManager.stopCapturing();
-    try {
-      return dispatchEditorCommand(command, {
+    return dispatchUndoableEditorCommand(command, {
         placeComponent: (typeId, position, options) => placeComponent(binding!, typeId, position, options),
         moveComponent: (id, position, origin) => moveComponent(binding!, id, position, origin),
         deleteComponent: (id, origin) => deleteComponent(binding!, id, origin),
@@ -667,10 +670,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         addWire: (points, options) => addWire(binding!, points, options),
         deleteWire: (id, origin) => deleteWire(binding!, id, origin),
         transact: (origin, run) => binding!.doc.transact(run, origin),
-      });
-    } finally {
-      undo?.undoManager.stopCapturing();
-    }
+      }, undo?.undoManager ?? { stopCapturing() {} });
   }
 
   const [tool, setTool] = createSignal<EditorTool>("select");
@@ -8929,475 +8929,109 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           data-wire-mode={tool() === "wire" ? "1" : "0"}
           onPointerDown={() => moreOpen() && setMoreOpen(false)}
         >
-          <Show when={isEmpty() && !clearedToast()}>
-            <div class="pointer-events-none absolute inset-0 z-[3] grid place-items-center p-8 text-center" data-board-empty>
-              <div class="pointer-events-auto max-w-[280px] text-center">
-                <Show
-                  when={blueprintMode() || activeMission()?.scaffold === "blueprint"}
-                  fallback={
-                    <>
-                      <h2 class="text-[15px] font-semibold tracking-tight text-foreground" data-empty-board-title>
-                        {moduleStack().length > 0
-                          ? t("empty.insideChip", localeId())
-                          : t("empty.newBoard", localeId())}
-                      </h2>
-                      <p class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground" data-empty-board-body>
-                        {moduleStack().length > 0 ? (
-                          t("empty.insideChipBlurb", localeId())
-                        ) : (
-                          <>
-                            {t("empty.newBoardBody", localeId())}{" "}
-                            <kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[10px]">W</kbd>{" "}
-                            {t("empty.newBoardWire", localeId())}
-                          </>
-                        )}
-                      </p>
-                      <Show
-                        when={moduleStack().length > 0}
-                        fallback={
-                          <Button size="sm" variant="soft" class="mt-4" onClick={() => seedDemo()}>
-                            {t("cta.placeStarter", localeId())}
-                          </Button>
-                        }
-                      >
-                        <Button
-                          size="sm"
-                          variant="soft"
-                          class="mt-4"
-                          data-empty-chip-up
-                          aria-label={t("module.up", localeId())}
-                          title={t("module.tip", localeId())}
-                          onClick={() => leaveParentModule()}
-                        >
-                          ← {t("module.up", localeId())}
-                        </Button>
-                      </Show>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--xs mt-2 w-full"
-                        data-board-empty-support-faq
-                        onClick={() => {
-                          setSettingsSupportOpen(true);
-                          setSettingsOpen(true);
-                          setStatus(t("status.openSupportFaq", localeId()));
-                          queueMicrotask(() => {
-                            try {
-                              document
-                                .querySelector<HTMLElement>("[data-settings-support]")
-                                ?.scrollIntoView({ block: "nearest" });
-                              document
-                                .querySelector<HTMLElement>(
-                                  moduleStack().length > 0
-                                    ? '[data-support-faq="hierarchy"]'
-                                    : '[data-support-faq="softlock"]',
-                                )
-                                ?.scrollIntoView({ block: "nearest" });
-                            } catch {
-                              /* */
-                            }
-                          });
-                        }}
-                      >
-                        {t("empty.boardSupport", localeId())}
-                      </button>
-                    </>
-                  }
-                >
-                  <h2 class="text-[15px] font-semibold tracking-tight text-foreground" data-blueprint-empty-title>
-                    {t("empty.thinkingDesk", localeId())}
-                  </h2>
-                  <p class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground" data-blueprint-empty-body>
-                    {t("empty.thinkingBody", localeId())}
-                  </p>
-                  <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-blueprint-empty-tip>
-                    {t("blueprint.emptyTip", localeId())}
-                  </p>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-blueprint-empty-tip-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("blueprint.emptySupport", localeId())}
-                  </button>
-                  <Button
-                    size="sm"
-                    variant="soft"
-                    class="mt-4"
-                    data-blueprint-focus-quest
-                    onClick={() => {
-                      setInspectorTab("mission");
-                      setRightPanelOpen(true);
-                      queueMicrotask(() => {
-                        document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
-                      });
-                    }}
-                  >
-                    {t("cta.writeInQuest", localeId())}
-                  </Button>
-                </Show>
-              </div>
-            </div>
-          </Show>
+          <BoardEmptyState
+            locale={localeId()}
+            visible={isEmpty() && !clearedToast()}
+            blueprint={blueprintMode() || activeMission()?.scaffold === "blueprint"}
+            insideModule={moduleStack().length > 0}
+            onPlaceStarter={seedDemo}
+            onLeaveModule={leaveParentModule}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onFocusBlueprint={() => {
+              setInspectorTab("mission"); setRightPanelOpen(true);
+              queueMicrotask(() => document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus());
+            }}
+          />
 
-
-          <Show when={achToast()}>
-            {(a) => (
-              <div
-                class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center"
-                data-achievement-toast={a().id}
-              >
-                <div class="cs-toast" style="border-color: color-mix(in oklab, #fbbf24 45%, var(--border))">
-                  <span class="cs-toast-kicker" style="color:#fcd34d">{t("rail.achievement", localeId())}</span>
-                  <span class="cs-toast-title">{a().title}</span>
-                  <Show when={a().blurb}>
-                    <span class="cs-toast-next opacity-90" data-ach-toast-blurb>{a().blurb}</span>
-                  </Show>
-                  <span class="cs-toast-next">{t("ach.savedLocal", localeId())}</span>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full pointer-events-auto"
-                    data-achievement-toast-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="achievements"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("ach.toastSupport", localeId())}
-                  </button>
-                </div>
-              </div>
-            )}
-          </Show>
-          <Show when={!!ghostToast() && !celebrate()}>
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center" data-ghost-cost="true">
-              <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
-                <span class="cs-toast-kicker">{t("status.ghostKicker", localeId())}</span>
-                <span class="cs-toast-title">{ghostToast()}</span>
-                <Show when={notTipSnap()}>
-                  <div
-                    class="rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-ghost-tip
-                    data-ghost-tip-mission={notTipSnap()!.missionId}
-                  >
-                    <div class="font-650 opacity-90" data-ghost-tip-goal>
-                      {t("ghost.tipGoal", localeId())} — {notTipSnap()!.place}
-                    </div>
-                    <div class="opacity-85" data-ghost-tip-blurb>
-                      {t("ghost.tipBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-ghost-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("ghost.tipSupport", localeId())}
-                    </button>
-                  </div>
-                </Show>
-              </div>
-            </div>
-          </Show>
-          <Show when={celebrate()}>
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center" data-bridge-clear="true">
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status" aria-live="polite">
-                <div>
-                  <span
-                    class="cs-toast-kicker"
-                    data-clear-perfect={clearFanfareKind() === "perfect" ? "true" : "false"}
-                    data-clear-streak={clearFanfareKind() === "streak" ? "true" : "false"}
-                  >
-                    {clearFanfareKind() === "clear"
-                      ? t("toast.bridgeHolds", localeId())
-                      : clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en")}
-                  </span>
-                  <span class="cs-toast-title">{(activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("toast.levelCleared", localeId()))}</span>
-                  <span class="cs-toast-next">{t("toast.truthGreen", localeId())}</span>
-                  <span class="cs-toast-budget" data-budget-coach>
-                    {budgetCoachCopy(boardBudget(), activeMission()?.budget, localeId()) ??
-                      t("budget.freeCost", localeId())
-                        .replace("{g}", String(boardBudget().gates))
-                        .replace("{w}", String(boardBudget().wires))
-                        .replace("{d}", String(boardBudget().delay))}
-                  </span>
-                  <Show when={notTipSnap()}>
-                    <div
-                      class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
-                      data-celebrate-tip
-                      data-celebrate-tip-mission={notTipSnap()!.missionId}
-                    >
-                      <div class="font-mono opacity-90" data-celebrate-tip-truth>
-                        {notTipSnap()!.truth}
-                      </div>
-                      <div class="opacity-85" data-celebrate-tip-blurb>
-                        {notTipSnap()!.blurb}
-                      </div>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--xs mt-1 w-full"
-                        data-celebrate-tip-support-faq
-                        onClick={() => {
-                          setSettingsSupportOpen(true);
-                          setSettingsOpen(true);
-                          setStatus(t("status.openSupportFaq", localeId()));
-                          queueMicrotask(() => {
-                            try {
-                              document
-                                .querySelector<HTMLElement>("[data-settings-support]")
-                                ?.scrollIntoView({ block: "nearest" });
-                              document
-                                .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                                ?.scrollIntoView({ block: "nearest" });
-                            } catch {
-                              /* */
-                            }
-                          });
-                        }}
-                      >
-                        {t("celebrate.tipSupport", localeId())}
-                      </button>
-                    </div>
-                  </Show>
-                  <Show when={!!activeMission() && !!foundryFloor().ghosts[activeMission()!.id]}>
-                    <span class="cs-toast-next" data-ghost-best>
-                      {t("ghost.bestLine", localeId())
-                        .replace("{gates}", String(foundryFloor().ghosts[activeMission()!.id]!.gates))
-                        .replace("{wires}", String(foundryFloor().ghosts[activeMission()!.id]!.wires))
-                        .replace("{delay}", String(foundryFloor().ghosts[activeMission()!.id]!.delay))}
-                    </span>
-                  </Show>
-                </div>
-                <Show when={clearNextLabId()}>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-clear-next-lab
-                    onClick={() => {
-                      const id = clearNextLabId();
-                      if (id) openMissionById(id, { forceSeed: true });
-                      setClearNextLabId(null);
-                      setCelebrate(false);
-                    }}
-                  >
-                    {(() => {
-                      const id = clearNextLabId()!;
-                      const b = labBeatForCapsule(
-                        currentStage(completedMissions()),
-                        id,
-                        localeId(),
-                      );
-                      const title = capsuleTitle(id, localeId());
-                      if (!b) return `${t("clear.nextLabStep", localeId())} · ${title}`;
-                      return `${t("clear.nextLabBeat", localeId())
-                        .replace("{beat}", String(b.beat))
-                        .replace("{beats}", String(b.beats))
-                        .replace("{theme}", b.theme ? ` · ${b.theme}` : "")} · ${title}`;
-                    })()}
-                  </button>
-                </Show>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-celebrate-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("toast.celebrateSupport", localeId())}
-                </button>
-              </div>
-            </div>
-            <div
-              class={`cs-stress-flash${clearFanfareKind() === "perfect" ? " cs-stress-flash--perfect" : clearFanfareKind() === "streak" ? " cs-stress-flash--streak" : ""}`}
-              data-fanfare={clearFanfareKind()}
-              aria-hidden="true"
-            />
-          </Show>
-
-          <Show when={nextUnlockToast() && !clearedToast()}>
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-28 z-40 flex justify-center" data-next-unlock>
-              <div class="cs-toast pointer-events-auto flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
-                <span class="cs-toast-kicker">{t("toast.unlockedPath", localeId())}</span>
-                <span class="cs-toast-title">{nextUnlockToast()}</span>
-                <Show when={notTipSnap()}>
-                  <div
-                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-next-unlock-tip
-                    data-next-unlock-tip-mission={notTipSnap()!.missionId}
-                  >
-                    <div class="font-650 opacity-90" data-next-unlock-tip-goal>
-                      {notTipSnap()!.goal}
-                    </div>
-                    <div class="opacity-85" data-next-unlock-tip-place>
-                      {notTipSnap()!.place}
-                    </div>
-                  </div>
-                </Show>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-next-unlock-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("toast.nextUnlockSupport", localeId())}
-                </button>
-              </div>
-            </div>
-          </Show>
-          <Show
-            when={
-              !stuckOpen() &&
-              !hasPrimaryAssembleCoach(activeMission()?.id) &&
-              needsSeedRescue({
+          <BoardProgressToasts
+            achievement={achToast() ? { ...achToast()!, blurb: achToast()!.blurb || undefined } : null}
+            achievementKicker={t("rail.achievement", localeId())}
+            achievementSaved={t("ach.savedLocal", localeId())}
+            achievementSupport={t("ach.toastSupport", localeId())}
+            ghost={ghostToast() && !celebrate() ? {
+              text: ghostToast()!,
+              kicker: t("status.ghostKicker", localeId()),
+              goalLabel: t("ghost.tipGoal", localeId()),
+              blurb: t("ghost.tipBlurb", localeId()),
+              support: t("ghost.tipSupport", localeId()),
+            } : null}
+            celebration={celebrate() ? {
+              fanfare: clearFanfareKind(),
+              kicker: clearFanfareKind() === "clear"
+                ? t("toast.bridgeHolds", localeId())
+                : clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en"),
+              title: activeMission()
+                ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title
+                : t("toast.levelCleared", localeId()),
+              budget: budgetCoachCopy(boardBudget(), activeMission()?.budget, localeId()) ??
+                t("budget.freeCost", localeId())
+                  .replace("{g}", String(boardBudget().gates))
+                  .replace("{w}", String(boardBudget().wires))
+                  .replace("{d}", String(boardBudget().delay)),
+              ghostBest: activeMission() && foundryFloor().ghosts[activeMission()!.id]
+                ? t("ghost.bestLine", localeId())
+                  .replace("{gates}", String(foundryFloor().ghosts[activeMission()!.id]!.gates))
+                  .replace("{wires}", String(foundryFloor().ghosts[activeMission()!.id]!.wires))
+                  .replace("{delay}", String(foundryFloor().ghosts[activeMission()!.id]!.delay))
+                : null,
+              nextLabLabel: clearNextLabId() ? (() => {
+                const id = clearNextLabId()!;
+                const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
+                const title = capsuleTitle(id, localeId());
+                return beat
+                  ? `${t("clear.nextLabBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "")} · ${title}`
+                  : `${t("clear.nextLabStep", localeId())} · ${title}`;
+              })() : null,
+            } : null}
+            celebrationTruthGreen={t("toast.truthGreen", localeId())}
+            celebrationSupport={t("toast.celebrateSupport", localeId())}
+            nextUnlock={nextUnlockToast() && !clearedToast() ? {
+              title: nextUnlockToast()!,
+              kicker: t("toast.unlockedPath", localeId()),
+              support: t("toast.nextUnlockSupport", localeId()),
+            } : null}
+            seedRescue={!stuckOpen() && !hasPrimaryAssembleCoach(activeMission()?.id) && needsSeedRescue({
               mission: activeMission(),
               componentCount: components().length,
-              gateCount: components().filter(
-                (c) => c.typeId !== "C-INPUT" && c.typeId !== "C-OUTPUT" && c.typeId !== "C-CLOCK",
+              gateCount: components().filter((component) =>
+                component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK"
               ).length,
-              predictionLocked: getPredictionLocked()})}
-          >
-            <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center" data-seed-rescue>
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                <div>
-                  <span class="cs-toast-kicker">{t("coach.firstHourRescue", localeId())}</span>
-                  <span class="cs-toast-title">{t("coach.boardEmpty", localeId())}</span>
-                  <span class="cs-toast-next">{t("coach.placeSeed", localeId())}</span>
-                </div>
-                <div
-                  class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
-                  data-seed-rescue-softlock-tip
-                  data-first-hour-softlock-tip
-                >
-                  {FIRST_HOUR_SOFTLOCK_TIP}
-                </div>
-                <Show when={notTipSnap()}>
-                  <div
-                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-seed-rescue-tip
-                    data-seed-rescue-tip-mission={notTipSnap()!.missionId}
-                  >
-                    <div class="font-650 opacity-90" data-seed-rescue-tip-goal>
-                      {notTipSnap()!.goal}
-                    </div>
-                    <div class="opacity-85" data-seed-rescue-tip-place>
-                      {notTipSnap()!.place}
-                    </div>
-                  </div>
-                </Show>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-seed-rescue-go
-                  onClick={() => {
-                    const m = activeMission();
-                    if (m) openMissionById(m.id, { forceSeed: true });
-                  }}
-                >
-                  {t("coach.placeStarter", localeId())}{" "}{activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}
-                </button>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-seed-rescue-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("coach.seedRescueSupport", localeId())}
-                </button>
-              </div>
-            </div>
-          </Show>
+              predictionLocked: getPredictionLocked(),
+            }) ? {
+              kicker: t("coach.firstHourRescue", localeId()),
+              title: t("coach.boardEmpty", localeId()),
+              description: t("coach.placeSeed", localeId()),
+              softlockTip: FIRST_HOUR_SOFTLOCK_TIP,
+              action: `${t("coach.placeStarter", localeId())} ${activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}`,
+              support: t("coach.seedRescueSupport", localeId()),
+            } : null}
+            tip={notTipSnap()}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onOpenNextLab={() => {
+              const id = clearNextLabId();
+              if (id) openMissionById(id, { forceSeed: true });
+              setClearNextLabId(null);
+              setCelebrate(false);
+            }}
+            onSeedMission={() => {
+              const mission = activeMission();
+              if (mission) openMissionById(mission.id, { forceSeed: true });
+            }}
+          />
           
             <BuildRescueToast
               locale={localeId()}
@@ -9612,371 +9246,71 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
           
           
           
-          <Show when={primaryNext()}>
-            <div class="pointer-events-auto absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-0.5">
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm"
-                data-primary-next
-                data-primary-next-verb={primaryNext()!.verb}
-                onClick={() => runPrimaryNext()}
-              >
-                {localizePrimaryNextLabel(primaryNext()!.label, localeId())}
-              </button>
-              <div
-                class="max-w-[min(280px,90vw)] text-center text-[9px] leading-snug text-muted-foreground opacity-90"
-                data-primary-next-detail
-              >
-                {localizePrimaryNextDetail(primaryNext()!.detail, localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-0.5"
-                data-primary-next-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("dock.primaryNextSupport", localeId())}
-              </button>
-            </div>
-          </Show>
-          <Show when={primaryNext() && notTipSnap()}>
-            <div
-              class="pointer-events-none absolute bottom-14 left-1/2 z-30 max-w-[min(300px,92vw)] -translate-x-1/2 text-center text-[9px] leading-snug text-muted-foreground"
-              data-not-tip-primary
-              data-not-tip-primary-mission={notTipSnap()!.missionId}
-            >
-              <div class="font-650 opacity-90" data-not-tip-primary-goal>
-                {notTipSnap()!.goal}
-              </div>
-              <div class="font-mono opacity-80" data-not-tip-primary-truth>
-                {notTipSnap()!.truth}
-              </div>
-              <div class="pointer-events-auto mt-1">
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1 w-full"
-                  data-not-tip-primary-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("chrome.notTipPrimarySupport", localeId())}
-                </button>
-              </div>
-            </div>
-          </Show>
-
-          
-          <Show when={hierarchyBlock()}>
-            <div
-              class="pointer-events-auto absolute left-3 top-14 z-30 max-w-xs rounded border border-amber-500/40 bg-background/95 p-2 text-[10px]"
-              data-hierarchy-wall
-            >
-              <div class="font-650">
-                {localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId())}
-              </div>
-              <div class="mt-0.5 opacity-90" data-hierarchy-wall-msg>
-                {localizeHierarchyMessage(hierarchyBlock()!, localeId())}
-              </div>
-              <div class="mt-0.5 text-[9px] opacity-80" data-hierarchy-wall-hint>
-                {localizeHierarchyReliefHint(hierarchyReliefHint(hierarchyBlock()!), localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1"
-                data-hierarchy-fold
-                data-stuck-fold
-                onClick={() => {
-                  const ids = selectedIds();
-                  if (!ids.length) {
-                    setStatus(t("status.hierarchyFoldHint", localeId()));
-                    return;
-                  }
-                  void foldModule();
-                }}
-              >
-                {t("status.foldRelief", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--ghost cs-btn--xs mt-1 ml-1"
-                data-hierarchy-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("status.hierarchySupportFaq", localeId())}
-              </button>
-              <Show when={notTipSnap()}>
-                <div
-                  class="mt-1 max-w-[220px] rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
-                  data-hierarchy-tip
-                  data-hierarchy-tip-mission={notTipSnap()!.missionId}
-                >
-                  <div class="font-650 opacity-90" data-hierarchy-tip-goal>
-                    {notTipSnap()!.goal}
-                  </div>
-                  <div class="opacity-85" data-hierarchy-tip-blurb>
-                    {t("hierarchy.tipBlurb", localeId())}
-                  </div>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-hierarchy-tip-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("hierarchy.tipSupport", localeId())}
-                  </button>
-                </div>
-              </Show>
-            </div>
-          </Show>
-          
-          <Show when={armedFoundryMod()}>
-            {(mod) => (
-              <div
-                class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
-                data-stamp-mode-banner
-                role="status"
-              >
-                <div class="rounded-xl border border-emerald-400/40 bg-emerald-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
-                  <div class="text-[11px] font-700 tracking-wide text-emerald-100" data-stamp-mode-goal>
-                    {t("chrome.stampModeGoal", localeId()).replace("{name}", mod().name)}
-                  </div>
-                  <div class="mt-0.5 text-[10px] leading-snug text-emerald-50/90" data-stamp-mode-blurb>
-                    {t("chrome.stampModeBlurb", localeId())}
-                  </div>
-                  <div class="pointer-events-auto mt-1.5">
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-stamp-mode-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("chrome.stampModeSupport", localeId())}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </Show>
-          <Show when={tool() === "wire" && !armedFoundryMod() && !pausedStudio()}>
-            <div
-              class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
-              data-wire-mode-banner
-              role="status"
-            >
-              <div class="rounded-xl border border-sky-400/40 bg-sky-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
-                <div class="text-[11px] font-700 tracking-wide text-sky-100" data-wire-mode-goal>
-                  {t("chrome.wireModeGoal", localeId())}
-                </div>
-                <div class="mt-0.5 text-[10px] leading-snug text-sky-50/90" data-wire-mode-blurb>
-                  {t("chrome.wireModeBlurb", localeId())}
-                </div>
-                <div class="pointer-events-auto mt-1.5">
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-wire-mode-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("chrome.wireModeSupport", localeId())}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Show>
-          <Show when={tool() === "place" && !armedFoundryMod() && !pausedStudio()}>
-            <div
-              class="pointer-events-none absolute left-1/2 top-3 z-30 max-w-[min(22rem,calc(100%-2rem))] -translate-x-1/2"
-              data-place-mode-banner
-              role="status"
-            >
-              <div class="rounded-xl border border-violet-400/40 bg-violet-950/90 px-3 py-2 text-center shadow-lg backdrop-blur-sm">
-                <div class="text-[11px] font-700 tracking-wide text-violet-100" data-place-mode-goal>
-                  {t("chrome.placeModeGoal", localeId())}
-                </div>
-                <div class="mt-0.5 text-[10px] leading-snug text-violet-50/90" data-place-mode-blurb>
-                  {t("chrome.placeModeBlurb", localeId())}
-                </div>
-                <div class="pointer-events-auto mt-1.5">
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-place-mode-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("chrome.placeModeSupport", localeId())}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Show>
-
-          <Show when={foundryFloor().modules.length > 0}>
-            <div
-              class="pointer-events-auto absolute bottom-28 right-3 z-30 max-w-[min(16.5rem,calc(100%-1.5rem))]"
-              data-foundry-inventory-panel
-              data-foundry-inventory
-            >
-              <div class="mb-0.5 text-[10px] font-650 opacity-95" data-foundry-inv-title>
-                {t("status.foundryInvTitle", localeId())}
-              </div>
-              <div class="mb-1 text-[10px] leading-snug opacity-75" data-foundry-inv-hint>
-                {t("status.foundryInvHint", localeId())}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mb-1 w-full"
-                data-foundry-inv-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("status.foundryInvSupport", localeId())}
-              </button>
-              <div class="flex flex-wrap gap-1">
-                <For each={foundryFloor().modules.slice(0, 8)}>
-                  {(mod) => (
-                    <button
-                      type="button"
-                      class={`cs-chip cs-chip--xs${armedFoundryMod()?.id === mod.id || armedFoundryMod()?.ref === mod.ref ? " is-armed" : ""}`}
-                      data-foundry-module={mod.id}
-                      data-foundry-module-ref={mod.ref}
-                      data-foundry-stamp-chip
-                      data-stamp-armed={armedFoundryMod()?.id === mod.id || armedFoundryMod()?.ref === mod.ref ? "1" : "0"}
-                      title={t("status.foundryStampTitle", localeId()).replace("{name}", mod.name || mod.ref)}
-                      onClick={() => armFoundryModule(mod.id)}
-                    >
-                      {mod.name || mod.ref}
-                    </button>
-                  )}
-                </For>
-              </div>
-            </div>
-          </Show>
+          <BoardCoachOverlays
+            primary={primaryNext() ? {
+              verb: primaryNext()!.verb,
+              label: localizePrimaryNextLabel(primaryNext()!.label, localeId()),
+              detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()),
+              support: t("dock.primaryNextSupport", localeId()),
+            } : null}
+            tip={notTipSnap()}
+            tipSupport={t("chrome.notTipPrimarySupport", localeId())}
+            hierarchy={hierarchyBlock() ? {
+              label: localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId()),
+              message: localizeHierarchyMessage(hierarchyBlock()!, localeId()),
+              hint: localizeHierarchyReliefHint(hierarchyReliefHint(hierarchyBlock()!), localeId()),
+              fold: t("status.foldRelief", localeId()),
+              support: t("status.hierarchySupportFaq", localeId()),
+              tipBlurb: t("hierarchy.tipBlurb", localeId()),
+              tipSupport: t("hierarchy.tipSupport", localeId()),
+            } : null}
+            mode={armedFoundryMod() ? {
+              kind: "stamp",
+              goal: t("chrome.stampModeGoal", localeId()).replace("{name}", armedFoundryMod()!.name),
+              blurb: t("chrome.stampModeBlurb", localeId()),
+              support: t("chrome.stampModeSupport", localeId()),
+            } : !pausedStudio() && tool() === "wire" ? {
+              kind: "wire",
+              goal: t("chrome.wireModeGoal", localeId()),
+              blurb: t("chrome.wireModeBlurb", localeId()),
+              support: t("chrome.wireModeSupport", localeId()),
+            } : !pausedStudio() && tool() === "place" ? {
+              kind: "place",
+              goal: t("chrome.placeModeGoal", localeId()),
+              blurb: t("chrome.placeModeBlurb", localeId()),
+              support: t("chrome.placeModeSupport", localeId()),
+            } : null}
+            inventory={foundryFloor().modules.length ? {
+              title: t("status.foundryInvTitle", localeId()),
+              hint: t("status.foundryInvHint", localeId()),
+              support: t("status.foundryInvSupport", localeId()),
+              modules: foundryFloor().modules.slice(0, 8).map((module) => ({
+                id: module.id,
+                ref: module.ref,
+                name: module.name || module.ref,
+                armed: armedFoundryMod()?.id === module.id || armedFoundryMod()?.ref === module.ref,
+                title: t("status.foundryStampTitle", localeId()).replace("{name}", module.name || module.ref),
+              })),
+            } : null}
+            onPrimary={runPrimaryNext}
+            onFold={() => {
+              if (!selectedIds().length) {
+                setStatus(t("status.hierarchyFoldHint", localeId()));
+                return;
+              }
+              void foldModule();
+            }}
+            onArmModule={armFoundryModule}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+          />
 
 <Show when={wallMeterSnap()}>
             <div class="pointer-events-auto absolute bottom-14 right-3 z-30" data-wall-meter>
@@ -10075,140 +9409,31 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </Show>
             </div>
           </Show>
-          <Show when={seqCoachSnap() && !labDockOpenChrome()}>
-            <div class="pointer-events-auto absolute bottom-14 left-3 z-30 rounded border border-border/50 bg-background/90 p-1.5 text-[9px]" data-seq-coach>
-              <div class="font-650 mb-0.5" data-seq-coach-title>
-                {t("status.seqCoachTitle", localeId()).replace("{level}", String(seqCoachSnap()!.level))}
-              </div>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs w-full mb-0.5"
-                data-seq-coach-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("status.seqCoachSupport", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs"
-                data-seq-add-clock
-                onClick={() => setStatus(t("status.placeClockRegister", localeId()))}
-              >
-                {t("status.addClock", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs ml-1"
-                data-seq-clock-tree
-                onClick={() => distributeClockTree()}
-              >{t("status.clockTree", localeId())}</button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs ml-1"
-                data-seq-edge-step
-                data-seq-labels-edge={missionWantsSeqLabels(activeMission()) ? "1" : "0"}
-                title={t("status.edgeStepTip", localeId())}
-                aria-label={t("status.edgeStepAria", localeId())}
-                onClick={() => stepClockEdge()}
-              >
-                {t("status.edgeStepBtn", localeId())}
-              </button>
-              <Show when={missionWantsSeqLabels(activeMission())}>
-                <p class="mt-0.5 max-w-[16rem] text-[8px] leading-snug opacity-80" data-seq-edge-tip>
-                  {t("status.edgeStepTip", localeId())}
-                </p>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1 w-full"
-                  data-seq-edge-tip-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="testStructure"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("status.edgeStepSupport", localeId())}
-                </button>
-              </Show>
-              <div class="mt-1" data-edge-wave data-timing-coach>
-                <span class="opacity-80">{edgeWaveStrip().edges.join("") || t("status.waveIdle", localeId())}</span>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs ml-1"
-                  data-edge-wave-data-tick
-                  onClick={() => {
-                    if (!simRunning()) setSimRunning(true);
-                    try {
-                      runSim();
-                    } catch {
-                      /* */
-                    }
-                    const vals = sampleSeqLabeledValues();
-                    setEdgeWave([]);
-                    setEdgeWave((w) =>
-                      pushEdgeWaveSample(w, {
-                        t: 1,
-                        edge: "tick",
-                        values: {
-                          ...vals,
-                          CLK: String(clockPhase()),
-                          D: vals.D ?? vals.d ?? "0",
-                        },
-                      }),
-                    );
-                  }}
-                >
-                  {t("status.edgeTickBtn", localeId())}
-                </button>
-                <Show when={timingCoachSnap()}>
-                  <div class="mt-0.5 max-w-[240px] text-[9px] leading-snug opacity-90" data-timing-blurb>
-                    {timingCoachSnap()!.blurb}
-                  </div>
-                  <div class="mt-0.5 flex flex-wrap gap-1" data-timing-chips>
-                    <For each={timingCoachSnap()!.chips}>
-                      {(ch) => (
-                        <span
-                          class={`cs-chip cs-chip--xs ${ch.ok ? "" : "opacity-90"}`}
-                          data-timing-chip={ch.id}
-                          data-timing-chip-ok={ch.ok ? "1" : "0"}
-                        >
-                          {ch.label}
-                        </span>
-                      )}
-                    </For>
-                  </div>
-                </Show>
-              </div>
-            </div>
-          </Show>
+          <SequentialCoachPanel
+            locale={localeId()}
+            visible={!!seqCoachSnap() && !labDockOpenChrome()}
+            level={seqCoachSnap()?.level ?? 0}
+            labelsRequired={missionWantsSeqLabels(activeMission())}
+            edges={edgeWaveStrip().edges}
+            timing={timingCoachSnap()}
+            onOpenSupport={(topic) => {
+              setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onAddClock={() => setStatus(t("status.placeClockRegister", localeId()))}
+            onDistributeClock={distributeClockTree}
+            onStepEdge={stepClockEdge}
+            onTick={() => {
+              if (!simRunning()) setSimRunning(true);
+              try { runSim(); } catch { /* */ }
+              const values = sampleSeqLabeledValues();
+              setEdgeWave([]);
+              setEdgeWave((wave) => pushEdgeWaveSample(wave, { t: 1, edge: "tick", values: { ...values, CLK: String(clockPhase()), D: values.D ?? values.d ?? "0" } }));
+            }}
+          />
           <Show when={completedCountChrome() >= 5}>
             <button
               type="button"
