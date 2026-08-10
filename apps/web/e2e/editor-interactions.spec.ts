@@ -23,7 +23,9 @@ test("selects, copies, pastes, undoes, redoes, and restores a saved board", asyn
   await primaryShortcut(page, "Shift+z");
   await expect(studio).toHaveAttribute("data-component-count", "5");
 
-  await expect(studio).toHaveAttribute("data-document-persisted", "true");
+  const documentRevision = await studio.getAttribute("data-document-revision");
+  expect(documentRevision).not.toBeNull();
+  await expect(studio).toHaveAttribute("data-persisted-revision", documentRevision!);
   await page.reload();
   await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "5");
   await expect(page.locator("[data-studio-crash]")).toHaveCount(0);

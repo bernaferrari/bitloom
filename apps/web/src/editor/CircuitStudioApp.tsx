@@ -27,6 +27,8 @@ import { CanvasToolDock } from "./CanvasToolDock";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
+import { StudioPauseOverlay } from "./StudioPauseOverlay";
+import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
@@ -3740,6 +3742,10 @@ function toggleClock() {
     void (async () => {
       const loaded = await loadDocFromIdb(room, binding!.doc);
       rebindCircuitDoc(binding!);
+      const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
+      if (listComponents(binding!).length === 0 && fallbackCircuit && (fallbackCircuit.components.length > 0 || fallbackCircuit.wires.length > 0)) {
+        restoreSnapshot(binding!, fromProjectCircuit(fallbackCircuit), "project-fallback");
+      }
       let seed: string | null = null;
       let missionHint: string | null = null;
       try {
@@ -3916,6 +3922,19 @@ function toggleClock() {
     };
     binding.doc.on("update", onDocumentUpdate);
     unbindPersist = bindIdbPersistence(room, binding.doc, () => {
+      const storedProject = loadProject(props.project.id);
+      if (storedProject && binding) {
+        const nextProject = {
+          ...storedProject,
+          updatedAt: new Date().toISOString(),
+          circuitDocuments: {
+            ...storedProject.circuitDocuments,
+            [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
+          },
+        };
+        saveProject(nextProject);
+        setProjectLive(nextProject);
+      }
       setPersistedRevision(documentRevisionValue);
     });
     unbindBroadcast = bindBroadcastSync(room, binding.doc, awareness);
@@ -13456,194 +13475,36 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </Show>
             </div>
           </Show>
-          <Show when={pausedStudio()}>
-            <div
-              class="absolute inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-              data-pause-overlay
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("pause.aria", localeId())}
-            >
-              <div class="w-[min(360px,92vw)] rounded-2xl border border-border bg-card p-5 shadow-2xl">
-                <div class="text-[11px] font-700 uppercase tracking-wide text-primary">{t("pause.kicker", localeId())}</div>
-                <h2 class="mt-1 text-lg font-700">{t("pause.title", localeId())}</h2>
-                <p class="mt-1 text-[12px] text-muted-foreground">
-                  {t("pause.body", localeId())}
-                  {deckMode() ? t("pause.deck", localeId()) : ""}
-                </p>
-                <div
-                  class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug"
-                  data-pause-tip
-                >
-                  <div class="font-650 opacity-90" data-pause-tip-goal>
-                    {t("pause.tipGoal", localeId())}
-                  </div>
-                  <div class="opacity-85" data-pause-tip-blurb>
-                    {t("pause.tipBlurb", localeId())}
-                  </div>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1.5 w-full"
-                    data-pause-tip-support-faq
-                    onClick={() => {
-                      setPausedStudio(false);
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("pause.tipSupport", localeId())}
-                  </button>
-                </div>
-                <div class="mt-4 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    class="cs-btn w-full"
-                    data-pause-resume
-                    onClick={() => setPausedStudio(false)}
-                  >
-                    {t("pause.resume", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-pause-keymap
-                    onClick={() => {
-                      setPausedStudio(false);
-                      setSettingsOpen(true);
-                      queueMicrotask(() => {
-                        document
-                          .querySelector("[data-keymap-card]")
-                          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                      });
-                    }}
-                  >
-                    {t("pause.keymapTitle", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-pause-settings
-                    onClick={() => {
-                      setPausedStudio(false);
-                      setSettingsSupportOpen(false);
-                      setSettingsOpen(true);
-                    }}
-                  >
-                    {t("rail.settings", localeId())}
-                  </button>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-pause-support
-                    onClick={() => {
-                      setPausedStudio(false);
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("pause.supportFaq", localeId())}
-                  </button>
-                  <a
-                    class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center"
-                    href="/"
-                    data-pause-home
-                  >
-                    {t("cta.backHome", localeId())}
-                  </a>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--sm w-full"
-                    data-pause-dismiss
-                    onClick={() => setPausedStudio(false)}
-                  >
-                    {t("cta.escStart", localeId())}
-                  </button>
-                  <Show
-                    when={!quitConfirm()}
-                    fallback={
-                      <div class="mt-1 flex flex-col gap-1" data-quit-home>
-                        <p class="text-[11px] text-muted-foreground">{t("cta.quitHomeConfirm", localeId())}</p>
-                        <div
-                          class="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[9px] leading-snug"
-                          data-quit-tip
-                        >
-                          <div class="font-650 opacity-90" data-quit-tip-goal>
-                            {t("quit.tipGoal", localeId())}
-                          </div>
-                          <div class="opacity-85" data-quit-tip-blurb>
-                            {t("quit.tipBlurb", localeId())}
-                          </div>
-                          <button
-                            type="button"
-                            class="cs-btn cs-btn--xs mt-1 w-full"
-                            data-quit-tip-support-faq
-                            onClick={() => {
-                              setSettingsSupportOpen(true);
-                              setSettingsOpen(true);
-                              setStatus(t("status.openSupportFaq", localeId()));
-                              queueMicrotask(() => {
-                                try {
-                                  document
-                                    .querySelector<HTMLElement>("[data-settings-support]")
-                                    ?.scrollIntoView({ block: "nearest" });
-                                  document
-                                    .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                                    ?.scrollIntoView({ block: "nearest" });
-                                } catch {
-                                  /* */
-                                }
-                              });
-                            }}
-                          >
-                            {t("quit.tipSupport", localeId())}
-                          </button>
-                        </div>
-                        <a class="cs-btn cs-btn--sm w-full text-center" href="/">
-                          {t("cta.quitHome", localeId())}
-                        </a>
-                        <button type="button" class="cs-btn cs-btn--sm w-full" onClick={() => setQuitConfirm(false)}>
-                          {t("cta.cancel", localeId())}
-                        </button>
-                      </div>
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full text-rose-100"
-                      data-quit-home
-                      onClick={() => setQuitConfirm(true)}
-                    >
-                      {t("cta.quitHomeEllipsis", localeId())}
-                    </button>
-                  </Show>
-                </div>
-              </div>
-            </div>
-          </Show>
-
+          <StudioPauseOverlay
+            visible={pausedStudio()}
+            locale={localeId()}
+            deckMode={deckMode()}
+            quitConfirm={quitConfirm()}
+            onResume={() => setPausedStudio(false)}
+            onOpenKeymap={() => {
+              setPausedStudio(false);
+              setSettingsOpen(true);
+              queueMicrotask(() => {
+                document.querySelector("[data-keymap-card]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              });
+            }}
+            onOpenSettings={() => {
+              setPausedStudio(false);
+              setSettingsSupportOpen(false);
+              setSettingsOpen(true);
+            }}
+            onOpenSupport={(topic) => {
+              setPausedStudio(false);
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                if (topic) document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onQuitConfirmChange={setQuitConfirm}
+          />
           <Show when={collapse()}>
             <div class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-14 z-30 flex justify-center" data-bridge-collapse="true">
               <div class="cs-toast cs-toast--fail" role="status" aria-live="assertive">

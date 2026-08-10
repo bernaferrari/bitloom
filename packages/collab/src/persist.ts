@@ -42,7 +42,7 @@ export async function loadDocFromIdb(docName: string, doc: Y.Doc): Promise<boole
 }
 
 /** Persist encoded state. Call on debounced updates. */
-export async function saveDocToIdb(docName: string, doc: Y.Doc): Promise<void> {
+export async function saveDocToIdb(docName: string, doc: Y.Doc): Promise<boolean> {
   try {
     const update = Y.encodeStateAsUpdate(doc);
     const db = await openDb();
@@ -53,21 +53,38 @@ export async function saveDocToIdb(docName: string, doc: Y.Doc): Promise<void> {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
+    return true;
   } catch {
-    // offline / private mode — ignore
+    return false;
   }
 }
 
 export function bindIdbPersistence(docName: string, doc: Y.Doc, onPersisted?: () => void): () => void {
+  return bindDebouncedDocPersistence(doc, () => saveDocToIdb(docName, doc), onPersisted);
+}
+
+export function bindDebouncedDocPersistence(
+  doc: Y.Doc,
+  persist: () => Promise<boolean>,
+  onPersisted?: () => void,
+  delayMs = 250,
+): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let revision = 0;
+  let active = true;
   const schedule = () => {
+    revision += 1;
+    const scheduledRevision = revision;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
-      void saveDocToIdb(docName, doc).then(() => onPersisted?.());
-    }, 250);
+      void persist().then((saved) => {
+        if (saved && active && scheduledRevision === revision) onPersisted?.();
+      });
+    }, delayMs);
   };
   doc.on("update", schedule);
   return () => {
+    active = false;
     doc.off("update", schedule);
     if (timer) clearTimeout(timer);
   };
