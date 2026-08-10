@@ -44,4 +44,33 @@ describe("SimulationContractV2 packed state vectors", () => {
     duplicate.vectors[1]!.id = duplicate.vectors[0]!.id;
     expect(() => parseSimulationContractV2State(duplicate)).toThrow(/duplicate/);
   });
+
+  it("rejects malformed checkpoint widths and oversized RAM before execution", () => {
+    const registerWidth = structuredClone(rawDocument) as {
+      vectors: { kind: string; actions: { data?: { value?: { width: number; bits: string[] } }[] }[] }[];
+    };
+    const register = registerWidth.vectors.find((vector) => vector.kind === "register-bank")!;
+    register.actions[0]!.data![0]!.value = { width: 1, bits: ["0"] };
+    expect(() => parseSimulationContractV2State(registerWidth)).toThrow(/data width/);
+
+    const counterWidth = structuredClone(rawDocument) as {
+      vectors: { kind: string; actions: { expect?: { width: number; bits: string[] } }[] }[];
+    };
+    const counter = counterWidth.vectors.find((vector) => vector.kind === "counter-trace")!;
+    counter.actions[0]!.expect = { width: 1, bits: ["0"] };
+    expect(() => parseSimulationContractV2State(counterWidth)).toThrow(/expectation width/);
+
+    const ramWidth = structuredClone(rawDocument) as {
+      vectors: { kind: string; actions: { address?: { width: number; bits: string[] } }[] }[];
+    };
+    const ram = ramWidth.vectors.find((vector) => vector.kind === "ram-trace")!;
+    ram.actions[0]!.address = { width: 1, bits: ["0"] };
+    expect(() => parseSimulationContractV2State(ramWidth)).toThrow(/read width/);
+
+    const oversized = structuredClone(rawDocument) as { vectors: { kind: string; addressWidth?: number; dataWidth?: number }[] };
+    const oversizedRam = oversized.vectors.find((vector) => vector.kind === "ram-trace")!;
+    oversizedRam.addressWidth = 16;
+    oversizedRam.dataWidth = 4096;
+    expect(() => parseSimulationContractV2State(oversized)).toThrow(/capability/);
+  });
 });

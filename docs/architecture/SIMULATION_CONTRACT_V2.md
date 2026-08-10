@@ -1,0 +1,56 @@
+# SimulationContractV2
+
+SimulationContractV2 is the packed four-state boundary. It does not replace the scalar
+SimulationContractV1 compatibility contract. A backend may advertise V2 only for the profiles and
+capabilities it passes; availability is not parity.
+
+## Values and ordering
+
+- A value is `{ "width": n, "bits": [...] }`, where `1 <= n <= 4096` and `bits.length == n`.
+- Each bit is exactly `0`, `1`, `X`, or `Z`. Numeric or packed-string boundary values are invalid.
+- JSON arrays are MSB first. Numeric bit index zero is the last array entry.
+- Structural concat, slice, and split preserve `Z`. Ordinary logic, arithmetic, mux, decoder,
+  register data, and shifts treat `Z` as unknown.
+- Widths must match exactly. Resize, slice, concat, and split are explicit operations.
+
+## Resolution
+
+V2 is strengthless. `Z` contributes no drive. Equal known drives remain known, opposing known drives
+resolve `X`, and any active `X` contribution resolves `X`. Resolution results contain one provenance
+record per numeric bit in ascending bit-index order, which is LSB first even though value arrays are
+MSB first. Driver IDs must be unique.
+
+This intentionally corrects the V1 compatibility behavior where a known drive can win over `X`.
+
+## State
+
+All registers in one edge batch read the same prior snapshot and commit together. Synchronous reset
+wins on a sampled edge. Ambiguous edge, reset, or enable values enumerate possible outcomes and merge
+each result bit; a bit remains known only when every outcome agrees.
+
+RAM has explicit address and data widths. The current JS and Rust kernels cap address width at 16 and
+total storage at 1,048,576 bits. Limits are checked before allocation. Unknown reads merge every
+possible addressed cell per bit. Unknown write address or enable merges possible write and no-write
+outcomes per affected cell and bit; it is never a silent no-op.
+
+## Executable profiles
+
+| Profile | Shared vectors | JS | Rust | Production/WASM |
+| --- | ---: | --- | --- | --- |
+| `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
+| `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
+| Packed netlist/hierarchy | 0 | Not implemented | Not implemented | Not routed |
+| Packed timing | 0 | Not implemented | Not implemented | Not routed |
+
+`test-vectors/simulation-contract-v2-operators.json` covers bitwise gates, mux, decoder,
+add/subtract/compare, shifts, concat/slice/split, X/Z propagation, and per-bit resolution provenance.
+`test-vectors/simulation-contract-v2-state.json` covers simultaneous register sampling, counter
+control, and conservative RAM traces with an expectation at every action.
+
+## Capability negotiation
+
+A backend capability record must include contract/profile versions, operation or gate set, maximum
+value width, maximum memory bits, timing mode, hierarchy, explanation, provenance, sequential, and
+memory support. A session can select a backend only when every requested capability is present.
+Current production sessions remain on the proven scalar V1 backend; these V2 profiles are differential
+kernels, not a production routing claim.

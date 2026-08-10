@@ -6,6 +6,8 @@ import {
   stepPackedCounter,
   stepPackedRegister,
   writePackedRam,
+  PACKED_RAM_MAX_ADDRESS_WIDTH,
+  PACKED_RAM_MAX_MEMORY_BITS,
 } from "./packedState";
 
 type RegisterSource = Readonly<{ value: PackedLogicValue } | { registerIndex: number }>;
@@ -83,6 +85,7 @@ export function parseSimulationContractV2State(input: unknown): SimulationContra
       exact(vector, ["id", "kind", "width", "initial", "actions", "support"], vector.id);
       const width = natural(vector.width, `${vector.id}.width`);
       const initial = packedArray(vector.initial, `${vector.id}.initial`);
+      if (width < 1 || initial.some((value) => value.width !== width)) throw new Error(`${vector.id} register width mismatch`);
       const actions = vector.actions.map((input, actionIndex): RegisterAction => {
         const action = record(input, `${vector.id}.actions[${actionIndex}]`);
         exact(action, ["clock", "reset", "data", "expect"], `${vector.id}.actions[${actionIndex}]`);
@@ -91,7 +94,9 @@ export function parseSimulationContractV2State(input: unknown): SimulationContra
           const source = record(input, `${vector.id}.actions[${actionIndex}].data[${dataIndex}]`);
           if ("value" in source) {
             exact(source, ["value"], `${vector.id}.data source`);
-            return { value: packed(source.value, `${vector.id}.data value`) };
+            const value = packed(source.value, `${vector.id}.data value`);
+            if (value.width !== width) throw new Error(`${vector.id} register data width mismatch`);
+            return { value };
           }
           exact(source, ["registerIndex"], `${vector.id}.data source`);
           const registerIndex = natural(source.registerIndex, `${vector.id}.registerIndex`);
@@ -99,40 +104,58 @@ export function parseSimulationContractV2State(input: unknown): SimulationContra
           return { registerIndex };
         });
         const expect = packedArray(action.expect, `${vector.id}.actions[${actionIndex}].expect`);
-        if (expect.length !== initial.length) throw new Error(`${vector.id} register expectation count mismatch`);
+        if (expect.length !== initial.length || expect.some((value) => value.width !== width)) throw new Error(`${vector.id} register expectation width/count mismatch`);
         return { clock: logic(action.clock, `${vector.id}.clock`), reset: logic(action.reset, `${vector.id}.reset`), data, expect };
       });
-      if (width < 1 || initial.some((value) => value.width !== width)) throw new Error(`${vector.id} register width mismatch`);
       return { id: vector.id, kind: "register-bank", width, initial, actions };
     }
     if (vector.kind === "counter-trace") {
       exact(vector, ["id", "kind", "initial", "actions", "support"], vector.id);
+      const initial = packed(vector.initial, `${vector.id}.initial`);
       const actions = vector.actions.map((input, actionIndex): CounterAction => {
         const action = record(input, `${vector.id}.actions[${actionIndex}]`);
         exact(action, ["clock", "reset", "enable", "expect"], `${vector.id}.actions[${actionIndex}]`);
-        return { clock: logic(action.clock, `${vector.id}.clock`), reset: logic(action.reset, `${vector.id}.reset`), enable: logic(action.enable, `${vector.id}.enable`), expect: packed(action.expect, `${vector.id}.expect`) };
+        const expect = packed(action.expect, `${vector.id}.expect`);
+        if (expect.width !== initial.width) throw new Error(`${vector.id} counter expectation width mismatch`);
+        return { clock: logic(action.clock, `${vector.id}.clock`), reset: logic(action.reset, `${vector.id}.reset`), enable: logic(action.enable, `${vector.id}.enable`), expect };
       });
-      return { id: vector.id, kind: "counter-trace", initial: packed(vector.initial, `${vector.id}.initial`), actions };
+      return { id: vector.id, kind: "counter-trace", initial, actions };
     }
     if (vector.kind === "ram-trace") {
       exact(vector, ["id", "kind", "addressWidth", "dataWidth", "initial", "actions", "support"], vector.id);
+      const addressWidth = natural(vector.addressWidth, `${vector.id}.addressWidth`);
+      const dataWidth = natural(vector.dataWidth, `${vector.id}.dataWidth`);
+      if (addressWidth < 1 || addressWidth > PACKED_RAM_MAX_ADDRESS_WIDTH
+        || dataWidth < 1 || (2 ** addressWidth) * dataWidth > PACKED_RAM_MAX_MEMORY_BITS) {
+        throw new Error(`${vector.id} RAM dimensions exceed backend capability`);
+      }
+      const initial = packedArray(vector.initial, `${vector.id}.initial`);
+      const cellCount = 2 ** addressWidth;
+      if (!Number.isSafeInteger(cellCount) || initial.length !== cellCount || initial.some((cell) => cell.width !== dataWidth)) throw new Error(`${vector.id} RAM initial width/count mismatch`);
       const actions = vector.actions.map((input, actionIndex): RamAction => {
         const action = record(input, `${vector.id}.actions[${actionIndex}]`);
         if (action.type === "read") {
           exact(action, ["type", "address", "expect"], `${vector.id}.actions[${actionIndex}]`);
           const expect = record(action.expect, `${vector.id}.expect`);
           exact(expect, ["value"], `${vector.id}.expect`);
-          return { type: "read", address: packed(action.address, `${vector.id}.address`), expect: { value: packed(expect.value, `${vector.id}.expect.value`) } };
+          const address = packed(action.address, `${vector.id}.address`);
+          const value = packed(expect.value, `${vector.id}.expect.value`);
+          if (address.width !== addressWidth || value.width !== dataWidth) throw new Error(`${vector.id} RAM read width mismatch`);
+          return { type: "read", address, expect: { value } };
         }
         if (action.type === "write") {
           exact(action, ["type", "address", "writeEnable", "data", "expect"], `${vector.id}.actions[${actionIndex}]`);
           const expect = record(action.expect, `${vector.id}.expect`);
           exact(expect, ["cells"], `${vector.id}.expect`);
-          return { type: "write", address: packed(action.address, `${vector.id}.address`), writeEnable: logic(action.writeEnable, `${vector.id}.writeEnable`), data: packed(action.data, `${vector.id}.data`), expect: { cells: packedArray(expect.cells, `${vector.id}.expect.cells`) } };
+          const address = packed(action.address, `${vector.id}.address`);
+          const data = packed(action.data, `${vector.id}.data`);
+          const cells = packedArray(expect.cells, `${vector.id}.expect.cells`);
+          if (address.width !== addressWidth || data.width !== dataWidth || cells.length !== cellCount || cells.some((cell) => cell.width !== dataWidth)) throw new Error(`${vector.id} RAM write width/count mismatch`);
+          return { type: "write", address, writeEnable: logic(action.writeEnable, `${vector.id}.writeEnable`), data, expect: { cells } };
         }
         throw new Error(`${vector.id} has unsupported RAM action`);
       });
-      return { id: vector.id, kind: "ram-trace", addressWidth: natural(vector.addressWidth, `${vector.id}.addressWidth`), dataWidth: natural(vector.dataWidth, `${vector.id}.dataWidth`), initial: packedArray(vector.initial, `${vector.id}.initial`), actions };
+      return { id: vector.id, kind: "ram-trace", addressWidth, dataWidth, initial, actions };
     }
     throw new Error(`unsupported packed state vector kind: ${String(vector.kind)}`);
   });

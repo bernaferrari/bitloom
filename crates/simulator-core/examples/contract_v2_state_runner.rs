@@ -1,7 +1,8 @@
 use serde::{Deserialize, Deserializer, Serialize};
 use simulator_core::{
     create_packed_ram_state, create_packed_register_state, read_packed_ram, step_packed_counter,
-    step_packed_register, write_packed_ram, Logic, PackedLogic,
+    step_packed_register, write_packed_ram, Logic, PackedLogic, PACKED_LOGIC_MAX_WIDTH,
+    PACKED_RAM_MAX_ADDRESS_WIDTH, PACKED_RAM_MAX_MEMORY_BITS,
 };
 use std::{collections::BTreeMap, env, fs};
 
@@ -36,7 +37,7 @@ struct ContractDocument {
 }
 
 #[derive(Deserialize)]
-#[serde(tag = "kind", rename_all = "kebab-case")]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 enum StateVector {
     RegisterBank {
         id: String,
@@ -88,13 +89,21 @@ struct RegisterAction {
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum RegisterSource {
-    Value {
-        value: PackedLogic,
-    },
-    Register {
-        #[serde(rename = "registerIndex")]
-        register_index: usize,
-    },
+    Value(RegisterValueSource),
+    Register(RegisterIndexSource),
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RegisterValueSource {
+    value: PackedLogic,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RegisterIndexSource {
+    #[serde(rename = "registerIndex")]
+    register_index: usize,
 }
 
 #[derive(Deserialize)]
@@ -107,7 +116,7 @@ struct CounterAction {
 }
 
 #[derive(Deserialize)]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 enum RamAction {
     Read {
         address: PackedLogic,
@@ -162,10 +171,8 @@ fn register_bank(
                 .data
                 .into_iter()
                 .map(|source| match source {
-                    RegisterSource::Value { value } => value,
-                    RegisterSource::Register { register_index } => {
-                        states[register_index].value.clone()
-                    }
+                    RegisterSource::Value(source) => source.value,
+                    RegisterSource::Register(source) => states[source.register_index].value.clone(),
                 })
                 .collect::<Vec<_>>();
             states = states
@@ -247,6 +254,71 @@ fn ram(
         .collect()
 }
 
+fn validate_vector(vector: &StateVector) {
+    match vector {
+        StateVector::RegisterBank {
+            width,
+            initial,
+            actions,
+            ..
+        } => {
+            assert!((1..=PACKED_LOGIC_MAX_WIDTH).contains(width));
+            assert!(!initial.is_empty() && initial.iter().all(|value| value.width == *width));
+            for action in actions {
+                assert_eq!(action.data.len(), initial.len());
+                assert_eq!(action.expect.len(), initial.len());
+                assert!(action.expect.iter().all(|value| value.width == *width));
+                for source in &action.data {
+                    match source {
+                        RegisterSource::Value(source) => assert_eq!(source.value.width, *width),
+                        RegisterSource::Register(source) => {
+                            assert!(source.register_index < initial.len())
+                        }
+                    }
+                }
+            }
+        }
+        StateVector::CounterTrace {
+            initial, actions, ..
+        } => assert!(actions
+            .iter()
+            .all(|action| action.expect.width == initial.width)),
+        StateVector::RamTrace {
+            address_width,
+            data_width,
+            initial,
+            actions,
+            ..
+        } => {
+            assert!((1..=PACKED_RAM_MAX_ADDRESS_WIDTH).contains(address_width));
+            assert!((1..=PACKED_LOGIC_MAX_WIDTH).contains(data_width));
+            let cell_count = 1usize << address_width;
+            assert!(cell_count * data_width <= PACKED_RAM_MAX_MEMORY_BITS);
+            assert_eq!(initial.len(), cell_count);
+            assert!(initial.iter().all(|cell| cell.width == *data_width));
+            for action in actions {
+                match action {
+                    RamAction::Read { address, expect } => {
+                        assert_eq!(address.width, *address_width);
+                        assert_eq!(expect.value.width, *data_width);
+                    }
+                    RamAction::Write {
+                        address,
+                        data,
+                        expect,
+                        ..
+                    } => {
+                        assert_eq!(address.width, *address_width);
+                        assert_eq!(data.width, *data_width);
+                        assert_eq!(expect.cells.len(), cell_count);
+                        assert!(expect.cells.iter().all(|cell| cell.width == *data_width));
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn main() {
     let path = env::args().nth(1).expect("contract vector path");
     let document: ContractDocument =
@@ -256,6 +328,9 @@ fn main() {
     assert_eq!(document.profile, "packed-state-v1");
     assert_eq!(document.signal_model, "packed-four-state");
     assert_eq!(document.bit_order, "msb-first");
+    for vector in &document.vectors {
+        validate_vector(vector);
+    }
     let mut results = BTreeMap::new();
     for vector in document.vectors {
         let (id, trace) = match vector {

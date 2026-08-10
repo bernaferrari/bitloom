@@ -5,6 +5,7 @@ use std::fmt;
 
 pub const PACKED_LOGIC_MAX_WIDTH: usize = 4096;
 pub const PACKED_RAM_MAX_ADDRESS_WIDTH: usize = 16;
+pub const PACKED_RAM_MAX_MEMORY_BITS: usize = 1_048_576;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct PackedLogic {
@@ -308,6 +309,45 @@ pub fn packed_slice(
         return Err(PackedLogicError("invalid packed slice"));
     }
     PackedLogic::new(value.bits[value.width - 1 - msb..value.width - lsb].to_vec())
+}
+
+pub fn packed_split(
+    value: &PackedLogic,
+    widths_high_to_low: &[usize],
+) -> Result<Vec<PackedLogic>, PackedLogicError> {
+    if widths_high_to_low.is_empty()
+        || widths_high_to_low.contains(&0)
+        || widths_high_to_low.iter().sum::<usize>() != value.width
+    {
+        return Err(PackedLogicError(
+            "split widths must be positive and cover the value exactly",
+        ));
+    }
+    let mut offset = 0;
+    widths_high_to_low
+        .iter()
+        .map(|width| {
+            let result = PackedLogic::new(value.bits[offset..offset + width].to_vec());
+            offset += width;
+            result
+        })
+        .collect()
+}
+
+pub fn packed_decoder(input: &PackedLogic) -> Result<PackedLogic, PackedLogicError> {
+    if input.width > 12 {
+        return Err(PackedLogicError("decoder input width exceeds 12 bits"));
+    }
+    let output_width = 1usize << input.width;
+    if input.bits.iter().any(|bit| !bit.is_known()) {
+        return PackedLogic::new(vec![Logic::X; output_width]);
+    }
+    let selected = input.bits.iter().fold(0usize, |value, bit| {
+        value * 2 + usize::from(*bit == Logic::One)
+    });
+    let mut bits = vec![Logic::Zero; output_width];
+    bits[output_width - 1 - selected] = Logic::One;
+    PackedLogic::new(bits)
 }
 
 fn unknown(width: usize) -> PackedLogic {
@@ -667,6 +707,12 @@ pub fn create_packed_ram_state(
         ));
     }
     let cell_count = 1usize << address_width;
+    if cell_count
+        .checked_mul(data_width)
+        .is_none_or(|bits| bits > PACKED_RAM_MAX_MEMORY_BITS)
+    {
+        return Err(PackedLogicError("RAM capacity exceeds 1048576 bits"));
+    }
     let cells = initial.unwrap_or(
         (0..cell_count)
             .map(|_| PackedLogic::new(vec![Logic::Zero; data_width]).expect("validated width"))
@@ -863,6 +909,29 @@ mod tests {
             packed_slice(&joined, 3, 1).unwrap().bits,
             vec![Logic::Zero, Logic::X, Logic::One]
         );
+        assert_eq!(
+            packed_split(&joined, &[2, 3])
+                .unwrap()
+                .iter()
+                .map(|value| value.bits.clone())
+                .collect::<Vec<_>>(),
+            vec![
+                vec![Logic::One, Logic::Zero],
+                vec![Logic::X, Logic::One, Logic::Z]
+            ]
+        );
+        assert_eq!(
+            packed_decoder(&value(&[Logic::One, Logic::Zero]))
+                .unwrap()
+                .bits,
+            vec![Logic::Zero, Logic::One, Logic::Zero, Logic::Zero]
+        );
+        assert_eq!(
+            packed_decoder(&value(&[Logic::X, Logic::Zero]))
+                .unwrap()
+                .bits,
+            vec![Logic::X; 4]
+        );
     }
 
     #[test]
@@ -1013,5 +1082,10 @@ mod tests {
         );
         assert_eq!(written.cells[1].bits, vec![Logic::One, Logic::X, Logic::X]);
         assert_eq!(written.cells[2], state.cells[2]);
+    }
+
+    #[test]
+    fn packed_ram_rejects_capacity_before_allocation() {
+        assert!(create_packed_ram_state(16, 4096, None).is_err());
     }
 }

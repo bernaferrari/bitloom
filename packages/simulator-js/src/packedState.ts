@@ -1,7 +1,8 @@
-import { createPackedLogicValue, type LogicValue, type PackedLogicValue } from "@signal-foundry/core";
+import { PACKED_LOGIC_MAX_WIDTH, createPackedLogicValue, type LogicValue, type PackedLogicValue } from "@signal-foundry/core";
 import { packedAdd, packedFromUnsigned } from "./packedLogic";
 
 export const PACKED_RAM_MAX_ADDRESS_WIDTH = 16 as const;
+export const PACKED_RAM_MAX_MEMORY_BITS = 1_048_576 as const;
 
 export type PackedRegisterState = Readonly<{
   value: PackedLogicValue;
@@ -80,7 +81,12 @@ function validateRamDimensions(addressWidth: number, dataWidth: number): void {
   if (!Number.isSafeInteger(addressWidth) || addressWidth < 1 || addressWidth > PACKED_RAM_MAX_ADDRESS_WIDTH) {
     throw new Error(`RAM address width must be between 1 and ${PACKED_RAM_MAX_ADDRESS_WIDTH}`);
   }
-  if (!Number.isSafeInteger(dataWidth) || dataWidth < 1) throw new Error("RAM data width must be positive");
+  if (!Number.isSafeInteger(dataWidth) || dataWidth < 1 || dataWidth > PACKED_LOGIC_MAX_WIDTH) {
+    throw new Error(`RAM data width must be between 1 and ${PACKED_LOGIC_MAX_WIDTH}`);
+  }
+  if ((2 ** addressWidth) * dataWidth > PACKED_RAM_MAX_MEMORY_BITS) {
+    throw new Error(`RAM capacity exceeds ${PACKED_RAM_MAX_MEMORY_BITS} bits`);
+  }
 }
 
 export function createPackedRamState(

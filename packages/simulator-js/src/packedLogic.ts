@@ -126,6 +126,16 @@ export function packedSplit(value: PackedLogicValue, widthsHighToLow: readonly n
   });
 }
 
+export function packedDecoder(input: PackedLogicValue): PackedLogicValue {
+  if (input.width > 12) throw new Error("decoder input width exceeds 12 bits");
+  const outputWidth = 2 ** input.width;
+  const selected = packedToUnsigned(input);
+  if (selected === null) return unknown(outputWidth);
+  const bits = Array.from({ length: outputWidth }, () => "0" as LogicValue);
+  bits[outputWidth - 1 - Number(selected)] = "1";
+  return createPackedLogicValue(bits);
+}
+
 export function packedFromUnsigned(width: number, input: bigint): PackedLogicValue {
   if (!Number.isSafeInteger(width) || width < 1 || width > PACKED_LOGIC_MAX_WIDTH || input < 0n) {
     throw new Error("invalid packed unsigned value");

@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use simulator_core::{
-    packed_add, packed_and, packed_concat, packed_equal, packed_mux, packed_not, packed_or,
-    packed_shift, packed_slice, packed_sub, packed_unsigned_less_than, packed_xor,
-    resolve_packed_drivers, PackedBitResolution, PackedLogic, PackedShiftDirection,
+    packed_add, packed_and, packed_concat, packed_decoder, packed_equal, packed_mux, packed_not,
+    packed_or, packed_shift, packed_slice, packed_split, packed_sub, packed_unsigned_less_than,
+    packed_xor, resolve_packed_drivers, PackedBitResolution, PackedLogic, PackedShiftDirection,
 };
 use std::{collections::BTreeMap, env, fs};
 
@@ -40,6 +40,9 @@ struct Support {
 #[serde(tag = "kind", rename_all = "kebab-case")]
 enum Operator {
     Not {
+        value: PackedLogic,
+    },
+    Decoder {
         value: PackedLogic,
     },
     And {
@@ -84,6 +87,11 @@ enum Operator {
         msb: usize,
         lsb: usize,
     },
+    #[serde(rename_all = "camelCase")]
+    Split {
+        value: PackedLogic,
+        widths_high_to_low: Vec<usize>,
+    },
     Shift {
         value: PackedLogic,
         amount: PackedLogic,
@@ -104,36 +112,51 @@ struct Driver {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct OperatorResult {
-    value: PackedLogic,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    value: Option<PackedLogic>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    values: Option<Vec<PackedLogic>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     resolution_bits: Option<Vec<PackedBitResolution>>,
 }
 
 fn run(operation: Operator) -> OperatorResult {
-    let (value, resolution_bits) = match operation {
-        Operator::Not { value } => (packed_not(&value), None),
-        Operator::And { left, right } => (packed_and(&left, &right).expect("and"), None),
-        Operator::Or { left, right } => (packed_or(&left, &right).expect("or"), None),
-        Operator::Xor { left, right } => (packed_xor(&left, &right).expect("xor"), None),
-        Operator::Add { left, right } => (packed_add(&left, &right).expect("add"), None),
-        Operator::Sub { left, right } => (packed_sub(&left, &right).expect("sub"), None),
-        Operator::Equal { left, right } => (packed_equal(&left, &right).expect("equal"), None),
-        Operator::UnsignedLessThan { left, right } => (
-            packed_unsigned_less_than(&left, &right).expect("unsigned less than"),
-            None,
-        ),
+    let value = |value| OperatorResult {
+        value: Some(value),
+        values: None,
+        resolution_bits: None,
+    };
+    match operation {
+        Operator::Not { value: input } => value(packed_not(&input)),
+        Operator::Decoder { value: input } => value(packed_decoder(&input).expect("decoder")),
+        Operator::And { left, right } => value(packed_and(&left, &right).expect("and")),
+        Operator::Or { left, right } => value(packed_or(&left, &right).expect("or")),
+        Operator::Xor { left, right } => value(packed_xor(&left, &right).expect("xor")),
+        Operator::Add { left, right } => value(packed_add(&left, &right).expect("add")),
+        Operator::Sub { left, right } => value(packed_sub(&left, &right).expect("sub")),
+        Operator::Equal { left, right } => value(packed_equal(&left, &right).expect("equal")),
+        Operator::UnsignedLessThan { left, right } => {
+            value(packed_unsigned_less_than(&left, &right).expect("unsigned less than"))
+        }
         Operator::Mux {
             when_zero,
             when_one,
             select,
-        } => (
-            packed_mux(&when_zero, &when_one, &select).expect("mux"),
-            None,
-        ),
-        Operator::Concat { values } => (packed_concat(&values).expect("concat"), None),
-        Operator::Slice { value, msb, lsb } => {
-            (packed_slice(&value, msb, lsb).expect("slice"), None)
-        }
+        } => value(packed_mux(&when_zero, &when_one, &select).expect("mux")),
+        Operator::Concat { values } => value(packed_concat(&values).expect("concat")),
+        Operator::Slice { value, msb, lsb } => OperatorResult {
+            value: Some(packed_slice(&value, msb, lsb).expect("slice")),
+            values: None,
+            resolution_bits: None,
+        },
+        Operator::Split {
+            value,
+            widths_high_to_low,
+        } => OperatorResult {
+            value: None,
+            values: Some(packed_split(&value, &widths_high_to_low).expect("split")),
+            resolution_bits: None,
+        },
         Operator::Shift {
             value,
             amount,
@@ -145,7 +168,11 @@ fn run(operation: Operator) -> OperatorResult {
                 "arithmetic-right" => PackedShiftDirection::ArithmeticRight,
                 _ => panic!("unsupported shift direction"),
             };
-            (packed_shift(&value, &amount, direction), None)
+            OperatorResult {
+                value: Some(packed_shift(&value, &amount, direction)),
+                values: None,
+                resolution_bits: None,
+            }
         }
         Operator::Resolve { drivers } => {
             let result = resolve_packed_drivers(
@@ -155,12 +182,12 @@ fn run(operation: Operator) -> OperatorResult {
                     .collect::<Vec<_>>(),
             )
             .expect("resolve");
-            (result.value, Some(result.bits))
+            OperatorResult {
+                value: Some(result.value),
+                values: None,
+                resolution_bits: Some(result.bits),
+            }
         }
-    };
-    OperatorResult {
-        value,
-        resolution_bits,
     }
 }
 

@@ -65,4 +65,8 @@ describe("SimulationContractV2 packed state", () => {
     expect(unknownControl.cells[2]!.bits).toEqual(["0", "X", "0"]);
     expect(unknownControl.cells[0]!.bits).toEqual(["1", "0", "1"]);
   });
+
+  it("rejects RAM capacity before allocating cells", () => {
+    expect(() => createPackedRamState(16, 4096)).toThrow(/capacity/);
+  });
 });

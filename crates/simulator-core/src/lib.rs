@@ -15,9 +15,10 @@ pub use logic::{and2, not1, or2, resolve_drivers, xnor2, xor2, Logic};
 pub use netlist::{Gate, GateId, GateKind, Netlist, NodeId};
 pub use packed::{
     create_packed_ram_state, create_packed_register_state, packed_add, packed_and, packed_concat,
-    packed_equal, packed_mux, packed_not, packed_or, packed_shift, packed_slice, packed_sub,
-    packed_unsigned_less_than, packed_xor, read_packed_ram, resolve_packed_drivers,
-    step_packed_counter, step_packed_register, write_packed_ram, PackedBitResolution, PackedLogic,
-    PackedLogicError, PackedRamState, PackedRegisterState, PackedResolution, PackedShiftDirection,
-    ResolutionClass, PACKED_LOGIC_MAX_WIDTH, PACKED_RAM_MAX_ADDRESS_WIDTH,
+    packed_decoder, packed_equal, packed_mux, packed_not, packed_or, packed_shift, packed_slice,
+    packed_split, packed_sub, packed_unsigned_less_than, packed_xor, read_packed_ram,
+    resolve_packed_drivers, step_packed_counter, step_packed_register, write_packed_ram,
+    PackedBitResolution, PackedLogic, PackedLogicError, PackedRamState, PackedRegisterState,
+    PackedResolution, PackedShiftDirection, ResolutionClass, PACKED_LOGIC_MAX_WIDTH,
+    PACKED_RAM_MAX_ADDRESS_WIDTH, PACKED_RAM_MAX_MEMORY_BITS,
 };

@@ -92,6 +92,41 @@
       "support": { "js": "executable", "rust": "executable" }
     },
     {
+      "id": "bitwise-or-and-xor-packed",
+      "category": "bitwise",
+      "operation": { "kind": "or", "left": { "width": 4, "bits": ["0", "1", "X", "Z"] }, "right": { "width": 4, "bits": ["0", "0", "1", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["0", "1", "1", "X"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "bitwise-xor-packed",
+      "category": "bitwise",
+      "operation": { "kind": "xor", "left": { "width": 4, "bits": ["0", "1", "1", "0"] }, "right": { "width": 4, "bits": ["1", "0", "1", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["1", "1", "0", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "decoder-one-hot-numeric-index",
+      "category": "structural",
+      "operation": { "kind": "decoder", "value": { "width": 2, "bits": ["1", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["0", "1", "0", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "decoder-unknown-taints-all-outputs",
+      "category": "structural",
+      "operation": { "kind": "decoder", "value": { "width": 2, "bits": ["X", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["X", "X", "X", "X"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "split-preserves-high-to-low-part-order",
+      "category": "structural",
+      "operation": { "kind": "split", "value": { "width": 5, "bits": ["1", "0", "X", "1", "Z"] }, "widthsHighToLow": [2, 3] },
+      "expected": { "values": [{ "width": 2, "bits": ["1", "0"] }, { "width": 3, "bits": ["X", "1", "Z"] }] },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
       "id": "strengthless-resolution-x-poisons-known",
       "category": "resolution",
       "operation": { "kind": "resolve", "drivers": [{ "driverId": "a", "value": { "width": 4, "bits": ["Z", "X", "1", "0"] } }, { "driverId": "b", "value": { "width": 4, "bits": ["Z", "1", "1", "1"] } }] },

@@ -58,6 +58,8 @@ assignments. V1 occurs in 13 files and remains a supported compatibility fixture
   each bit only when every possible cell agrees, otherwise `X`. An unknown write address or control
   merges every possible write/no-write outcome: only cells/bits whose possible outcomes differ become
   `X`; it is never treated as a silent no-op.
+- Memory capability is bounded independently from value width. The initial JS/Rust V2 kernels expose
+  `maxMemoryBits = 1048576` and reject capacity before allocating or enumerating cells.
 - Hierarchy elaboration preserves stable instance/port IDs, width, bit ordering, and source provenance.
   A hierarchy width mismatch is an elaboration error, not a simulator coercion.
 - Backends advertise contract version, gate/operation set, maximum width, timing, explanation,

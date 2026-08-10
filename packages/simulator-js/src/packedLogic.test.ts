@@ -4,6 +4,7 @@ import {
   packedAdd,
   packedAnd,
   packedConcat,
+  packedDecoder,
   packedEqual,
   packedFromUnsigned,
   packedMux,
@@ -51,6 +52,12 @@ describe("SimulationContractV2 packed operators", () => {
     expect(joined).toEqual({ width: 5, bits: ["1", "0", "X", "1", "Z"] });
     expect(packedSlice(joined, 3, 1).bits).toEqual(["0", "X", "1"]);
     expect(packedSplit(joined, [2, 3]).map((part) => part.bits)).toEqual([["1", "0"], ["X", "1", "Z"]]);
+  });
+
+  it("decodes known input and makes every output unknown for X/Z input", () => {
+    expect(packedDecoder(value(["1", "0"])).bits).toEqual(["0", "1", "0", "0"]);
+    expect(packedDecoder(value(["X", "0"])).bits).toEqual(["X", "X", "X", "X"]);
+    expect(() => packedDecoder(value(Array.from({ length: 13 }, () => "0" as const)))).toThrow(/12/);
   });
 
   it("wraps known arithmetic and preserves bits provable across X/Z possibilities", () => {
