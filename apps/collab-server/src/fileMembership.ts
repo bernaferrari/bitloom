@@ -125,6 +125,11 @@ export class FileMembershipDirectory implements MembershipDirectory {
     });
   }
 
+  async listMemberships(roomId: string): Promise<MembershipRecord[]> {
+    await this.queue;
+    return (await this.readState()).memberships.filter((membership) => membership.roomId === roomId);
+  }
+
   async isInviteRevoked(inviteId: string): Promise<boolean> {
     await this.queue;
     return (await this.readState()).revokedInviteIds.includes(inviteId);
@@ -133,6 +138,14 @@ export class FileMembershipDirectory implements MembershipDirectory {
   async revokeInvite(inviteId: string): Promise<void> {
     await this.mutate((state) => {
       if (!state.revokedInviteIds.includes(inviteId)) state.revokedInviteIds.push(inviteId);
+    });
+  }
+
+  async consumeInvite(inviteId: string): Promise<boolean> {
+    return this.mutate((state) => {
+      if (state.revokedInviteIds.includes(inviteId)) return false;
+      state.revokedInviteIds.push(inviteId);
+      return true;
     });
   }
 }

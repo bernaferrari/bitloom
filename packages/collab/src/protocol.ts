@@ -28,6 +28,7 @@ export type InviteClaims = {
 export type CollaborationSession = {
   roomId: string;
   userId: string;
+  displayName: string;
   role: CollaborationRole;
   membershipRevision: number;
   authenticatedAt: number;

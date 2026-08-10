@@ -1,0 +1,154 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import type { CollaborationServerEnvironment } from "./config";
+import { createServerRuntime } from "./runtime";
+
+const ROOM_SECRET = "room-secret-with-at-least-thirty-two-characters";
+const IDENTITY_SECRET = "identity-secret-with-at-least-thirty-two-chars";
+const ORIGIN = "https://studio.signal-foundry.test";
+const directories: string[] = [];
+const servers: Array<Awaited<ReturnType<typeof createServerRuntime>>["server"]> = [];
+
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map((server) => server.destroy()));
+  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true })));
+});
+
+async function startRuntime(directory: string) {
+  const config: CollaborationServerEnvironment = {
+    port: 0,
+    secret: ROOM_SECRET,
+    identitySecret: IDENTITY_SECRET,
+    dataDirectory: directory,
+    allowedOrigins: [ORIGIN],
+    bootstrapRoomId: "room-a",
+    bootstrapOwnerUserId: "owner-a",
+  };
+  const runtime = await createServerRuntime(config);
+  servers.push(runtime.server);
+  await runtime.server.listen();
+  return runtime;
+}
+
+function apiUrl(server: Awaited<ReturnType<typeof createServerRuntime>>["server"], path: string) {
+  return `http://127.0.0.1:${server.address.port}${path}`;
+}
+
+async function post(
+  server: Awaited<ReturnType<typeof createServerRuntime>>["server"],
+  path: string,
+  bearer: string | null,
+  body?: Record<string, unknown>,
+  origin = ORIGIN,
+) {
+  return fetch(apiUrl(server, path), {
+    method: "POST",
+    headers: {
+      Origin: origin,
+      ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+      ...(body ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
+describe("collaboration control plane", () => {
+  it("uses authenticated identity, one-time invites, and durable membership", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(directory);
+    const first = await startRuntime(directory);
+    const ownerIdentity = first.identities.issue("owner-a");
+    const inviteeIdentity = first.identities.issue("user-b");
+    const otherIdentity = first.identities.issue("user-c");
+
+    const inviteResponse = await post(first.server, "/v1/rooms/room-a/invites", ownerIdentity, {
+      role: "editor",
+      ttlSeconds: 60,
+      userId: "attacker-controlled-value-is-ignored",
+    });
+    expect(inviteResponse.status).toBe(201);
+    expect(inviteResponse.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    const invite = await inviteResponse.json() as { token: string; inviteId: string };
+
+    const acceptResponse = await post(first.server, "/v1/invites/accept", inviteeIdentity, {
+      inviteToken: invite.token,
+      userId: "user-c",
+    });
+    expect(acceptResponse.status).toBe(200);
+    expect(await acceptResponse.json()).toMatchObject({ roomId: "room-a", role: "editor" });
+
+    const replay = await post(first.server, "/v1/invites/accept", otherIdentity, {
+      inviteToken: invite.token,
+    });
+    expect(replay.status).toBe(401);
+    expect(await replay.json()).toEqual({ error: "request_rejected" });
+
+    await first.server.destroy();
+    servers.splice(servers.indexOf(first.server), 1);
+    const afterRestart = await startRuntime(directory);
+    const durableIdentity = afterRestart.identities.issue("user-b");
+    const session = await post(afterRestart.server, "/v1/rooms/room-a/session", durableIdentity);
+    expect(session.status).toBe(200);
+    expect((await session.json() as { token?: string }).token).toBeTypeOf("string");
+
+    const revocableResponse = await post(afterRestart.server, "/v1/rooms/room-a/invites", ownerIdentity, {
+      role: "viewer",
+      ttlSeconds: 60,
+    });
+    const revocable = await revocableResponse.json() as { token: string; inviteId: string };
+    const revoke = await post(
+      afterRestart.server,
+      `/v1/rooms/room-a/invites/${revocable.inviteId}/revoke`,
+      ownerIdentity,
+    );
+    expect(revoke.status).toBe(200);
+    const revokedAccept = await post(afterRestart.server, "/v1/invites/accept", otherIdentity, {
+      inviteToken: revocable.token,
+    });
+    expect(revokedAccept.status).toBe(401);
+  });
+
+  it("rejects unsigned identity, disallowed origins, and oversized JSON generically", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(directory);
+    const runtime = await startRuntime(directory);
+    const unsigned = await post(runtime.server, "/v1/rooms/room-a/session", null, { userId: "owner-a" });
+    expect(unsigned.status).toBe(401);
+    expect(await unsigned.json()).toEqual({ error: "request_rejected" });
+
+    const wrongCredentialClass = await runtime.access.issueSessionCredential(
+      "room-a",
+      "owner-a",
+      60_000,
+    );
+    const roomTokenAsIdentity = await post(
+      runtime.server,
+      "/v1/rooms/room-a/session",
+      wrongCredentialClass,
+    );
+    expect(roomTokenAsIdentity.status).toBe(401);
+    expect(await roomTokenAsIdentity.json()).toEqual({ error: "request_rejected" });
+
+    const ownerIdentity = runtime.identities.issue("owner-a");
+    const crossOrigin = await post(
+      runtime.server,
+      "/v1/rooms/room-a/session",
+      ownerIdentity,
+      undefined,
+      "https://attacker.invalid",
+    );
+    expect(crossOrigin.status).toBe(403);
+    expect(crossOrigin.headers.get("access-control-allow-origin")).toBeNull();
+    expect(await crossOrigin.json()).toEqual({ error: "request_rejected" });
+
+    const oversized = await post(runtime.server, "/v1/rooms/room-a/invites", ownerIdentity, {
+      role: "viewer",
+      ttlSeconds: 60,
+      padding: "x".repeat(17 * 1024),
+    });
+    expect(oversized.status).toBe(401);
+    expect(await oversized.json()).toEqual({ error: "request_rejected" });
+  });
+});

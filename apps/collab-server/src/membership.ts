@@ -28,8 +28,10 @@ export interface MembershipDirectory {
   getMembership(roomId: string, userId: string): Promise<MembershipRecord | null>;
   setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord>;
   revokeMembership(roomId: string, userId: string, revokedAt: number): Promise<void>;
+  listMemberships(roomId: string): Promise<MembershipRecord[]>;
   isInviteRevoked(inviteId: string): Promise<boolean>;
   revokeInvite(inviteId: string): Promise<void>;
+  consumeInvite(inviteId: string): Promise<boolean>;
 }
 
 export class MemoryMembershipDirectory implements MembershipDirectory {
@@ -72,12 +74,22 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
     });
   }
 
+  async listMemberships(roomId: string): Promise<MembershipRecord[]> {
+    return [...this.memberships.values()].filter((membership) => membership.roomId === roomId);
+  }
+
   async isInviteRevoked(inviteId: string): Promise<boolean> {
     return this.revokedInvites.has(inviteId);
   }
 
   async revokeInvite(inviteId: string): Promise<void> {
     this.revokedInvites.add(inviteId);
+  }
+
+  async consumeInvite(inviteId: string): Promise<boolean> {
+    if (this.revokedInvites.has(inviteId)) return false;
+    this.revokedInvites.add(inviteId);
+    return true;
   }
 }
 
@@ -117,6 +129,9 @@ export class RoomAccessService {
     }
     const inviter = await this.requireLiveMembership(claims.roomId, claims.invitedByUserId);
     if (inviter.role !== "owner") throw new CollaborationAuthError("permission_denied");
+    if (!(await this.directory.consumeInvite(claims.inviteId))) {
+      throw new CollaborationAuthError("invite_revoked");
+    }
     return this.directory.setMembership(claims.roomId, authenticatedUserId, claims.role);
   }
 
@@ -124,15 +139,18 @@ export class RoomAccessService {
     roomId: string,
     authenticatedUserId: string,
     ttlMs: number,
+    displayName = authenticatedUserId,
   ): Promise<string> {
     requireBoundedTtl(ttlMs, MAX_SESSION_TTL_MS);
     await this.requireLiveMembership(roomId, authenticatedUserId);
     const issuedAt = this.now();
     return createSignedToken({
+      kind: "room-session",
       version: COLLABORATION_PROTOCOL_VERSION,
       credentialId: randomUUID(),
       roomId,
       userId: authenticatedUserId,
+      displayName,
       issuedAt,
       expiresAt: issuedAt + ttlMs,
     }, this.secret);
@@ -145,6 +163,7 @@ export class RoomAccessService {
     return {
       roomId: claims.roomId,
       userId: claims.userId,
+      displayName: claims.displayName,
       role: membership.role,
       membershipRevision: membership.revision,
       authenticatedAt: this.now(),
@@ -161,6 +180,25 @@ export class RoomAccessService {
 
   async canWrite(session: CollaborationSession): Promise<boolean> {
     return canMutateDocument((await this.reauthorize(session)).role);
+  }
+
+  async revokeInvite(roomId: string, actorUserId: string, inviteId: string): Promise<void> {
+    const actor = await this.requireLiveMembership(roomId, actorUserId);
+    if (actor.role !== "owner") throw new CollaborationAuthError("permission_denied");
+    await this.directory.revokeInvite(inviteId);
+  }
+
+  async revokeMember(roomId: string, actorUserId: string, targetUserId: string): Promise<void> {
+    const actor = await this.requireLiveMembership(roomId, actorUserId);
+    if (actor.role !== "owner") throw new CollaborationAuthError("permission_denied");
+    const target = await this.requireLiveMembership(roomId, targetUserId);
+    if (target.role === "owner") {
+      const owners = (await this.directory.listMemberships(roomId)).filter(
+        (membership) => membership.role === "owner" && membership.revokedAt === null,
+      );
+      if (owners.length <= 1) throw new CollaborationAuthError("permission_denied");
+    }
+    await this.directory.revokeMembership(roomId, targetUserId, this.now());
   }
 
   private async requireLiveMembership(roomId: string, userId: string): Promise<MembershipRecord> {

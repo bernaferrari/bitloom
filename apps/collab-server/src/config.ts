@@ -3,7 +3,9 @@ import { resolve } from "node:path";
 export type CollaborationServerEnvironment = {
   port: number;
   secret: string;
+  identitySecret: string;
   dataDirectory: string;
+  allowedOrigins: string[];
   bootstrapRoomId: string | null;
   bootstrapOwnerUserId: string | null;
 };
@@ -13,6 +15,11 @@ export function readServerEnvironment(
 ): CollaborationServerEnvironment {
   const secret = environment.COLLAB_SECRET ?? "";
   if (secret.length < 32) throw new Error("COLLAB_SECRET must contain at least 32 characters");
+  const identitySecret = environment.COLLAB_IDENTITY_SECRET ?? "";
+  if (identitySecret.length < 32) {
+    throw new Error("COLLAB_IDENTITY_SECRET must contain at least 32 characters");
+  }
+  if (identitySecret === secret) throw new Error("identity and room secrets must be distinct");
   const port = Number(environment.COLLAB_PORT ?? 1234);
   if (!Number.isSafeInteger(port) || port < 0 || port > 65_535) {
     throw new Error("COLLAB_PORT must be an integer between 0 and 65535");
@@ -25,7 +32,12 @@ export function readServerEnvironment(
   return {
     port,
     secret,
+    identitySecret,
     dataDirectory: resolve(environment.COLLAB_DATA_DIR ?? ".collab-data"),
+    allowedOrigins: (environment.COLLAB_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     bootstrapRoomId,
     bootstrapOwnerUserId,
   };

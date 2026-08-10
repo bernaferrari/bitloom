@@ -4,6 +4,8 @@ import * as Y from "yjs";
 import type { DurableDocumentStore } from "./documentStore.js";
 import type { RoomAccessService } from "./membership.js";
 import { FixedWindowRateLimiter } from "./rateLimit.js";
+import type { ControlPlaneHandler } from "./controlPlane.js";
+import { sanitizeAwarenessStates } from "./awarenessPolicy.js";
 
 export const DEFAULT_MAX_PAYLOAD_BYTES = 512 * 1024;
 export const DEFAULT_MAX_MESSAGES_PER_MINUTE = 1_200;
@@ -16,6 +18,7 @@ export type CollaborationServerOptions = {
   maxMessagesPerMinute?: number;
   now?: () => number;
   onMessageHandled?: (session: CollaborationSession, update: Uint8Array) => void;
+  controlPlane?: ControlPlaneHandler;
 };
 
 export function createCollaborationServer(options: CollaborationServerOptions): Server<CollaborationSession> {
@@ -25,6 +28,7 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
     60_000,
     options.now,
   );
+  const awarenessClientIds = new Map<string, Set<number>>();
 
   return new Server<CollaborationSession>({
     port: options.port ?? 1234,
@@ -35,6 +39,11 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
     maxUnauthenticatedQueueSize: maxPayloadBytes,
     maxUnauthenticatedQueueMessages: 32,
     maxPendingDocuments: 1,
+    async onRequest({ request, response }) {
+      if (await options.controlPlane?.(request, response)) {
+        return Promise.reject(null);
+      }
+    },
     async onAuthenticate({ token, documentName, connectionConfig }) {
       const session = await options.access.authenticate(token, documentName);
       connectionConfig.readOnly = !(await options.access.canWrite(session));
@@ -46,11 +55,22 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
       const membership = await options.access.reauthorize(context);
       connection.readOnly = membership.role === "viewer";
     },
+    async beforeHandleAwareness({ context, states, socketId }) {
+      if (!context) return;
+      const membership = await options.access.reauthorize(context);
+      let clientIds = awarenessClientIds.get(socketId);
+      if (!clientIds) {
+        clientIds = new Set();
+        awarenessClientIds.set(socketId, clientIds);
+      }
+      sanitizeAwarenessStates(states, context, membership.role, clientIds);
+    },
     async afterHandleMessage({ context, update }) {
       options.onMessageHandled?.(context, update);
     },
     async onDisconnect({ socketId }) {
       limiter.release(socketId);
+      awarenessClientIds.delete(socketId);
     },
     async onLoadDocument({ documentName }) {
       return await options.documents.read(documentName) ?? undefined;

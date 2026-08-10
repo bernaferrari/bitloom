@@ -61,6 +61,14 @@ export {
   type LocalCollaborationProviderOptions,
 } from "./provider";
 export {
+  createRemoteCollaborationProvider,
+  type RemoteCollaborationProviderOptions,
+} from "./remoteProvider";
+export {
+  createReadOnlyDocumentMirror,
+  type ReadOnlyDocumentMirror,
+} from "./readOnlyMirror";
+export {
   COLLABORATION_PROTOCOL_VERSION,
   capabilitiesForRole,
   canMutateDocument,

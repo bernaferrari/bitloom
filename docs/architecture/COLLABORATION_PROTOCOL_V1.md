@@ -12,6 +12,8 @@ Provider `remoteSynchronized` means a remote handshake completed. Local mode alw
 
 An invite is not an identity credential. Invite acceptance requires an independently authenticated user ID. V1 signs compact JSON claims with HMAC-SHA-256, validates their complete shape, and rejects expiry, tampering, room mismatch, revoked invites, and invites whose issuing owner has lost authority.
 
+The HTTP control plane is Bearer-only and uses a distinct identity-session secret and claim type. It never accepts a user ID from a request body. Browser origins use an explicit allowlist; wildcard or credentialed CORS is not enabled. JSON routes require exact `Content-Type` and `Content-Length`, enforce a 16 KiB body limit, and return the same generic body for authentication and authorization failures. Invite acceptance is one-time and the consumed ID is persisted atomically.
+
 The server issues a short-lived room session credential only after a live membership lookup. Role is deliberately absent from that credential. `onAuthenticate` and every inbound document message query current membership, so role changes and revocation take effect without waiting for token expiry. A viewer connection is marked read-only by Hocuspocus; a demoted connection is changed to read-only before its next message is handled.
 
 ## Data lifecycle
@@ -31,8 +33,18 @@ Hocuspocus 4.5 additionally limits unauthenticated buffering to 512 KiB, 32 mess
 
 ## Required next gates
 
-1. Add authenticated HTTP join/invite/revoke endpoints backed by the durable membership directory.
-2. Complete owner, editor, and viewer raw WebSocket coverage, including a client-side viewer rollback strategy. The current transport test proves a live editor-to-viewer demotion rejects that same inbound update on the authoritative document.
-3. Prove two independent browser contexts converge, offline changes converge after reconnect, and server restart retains exact topology.
-4. Add the remote provider adapter with `sessionAwareness`, explicit connection states, and deterministic local fallback.
-5. Integrate accessible Studio room/share/presence UI only after the protocol gates pass.
+The server sanitizes presence payloads, bounds their size and client IDs, and replaces claimed user identity/name/role with values from the authenticated session and current membership. Awareness remains nonpersistent.
+
+## Verified transport behavior
+
+- A live editor-to-viewer demotion rejects that same inbound raw update on the authoritative Y.Doc.
+- Viewer UI uses an isolated network document and a replaceable read-only mirror; a local mutation synchronously replaces the contaminated view from authoritative state.
+- Two independent providers converge, including concurrent offline/online edits after reconnect.
+- A compact binary checkpoint reloads after server restart.
+- Signed awareness identity reaches another provider without forwarding arbitrary client fields.
+
+## Required next gates
+
+1. Integrate the remote provider and accessible room/share/presence UI in Studio without weakening the server boundary.
+2. Run the convergence, rollback, reconnect, and restart cases in independent Playwright browser contexts.
+3. Add production identity-verifier and storage adapters before multi-instance deployment; the signed verifier and atomic file stores are the single-node deployment profile.

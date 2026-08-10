@@ -1,19 +1,28 @@
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
+import { createRemoteCollaborationProvider, LocalAwareness } from "@signal-foundry/collab";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import WebSocket from "ws";
 import { afterEach, describe, expect, it } from "vitest";
 import * as Y from "yjs";
 import { MemoryMembershipDirectory, RoomAccessService } from "./membership";
 import { createCollaborationServer } from "./server";
+import { FileDocumentStore } from "./documentStore";
 
 const SECRET = "test-secret-with-at-least-thirty-two-characters";
 const servers: Array<ReturnType<typeof createCollaborationServer>> = [];
 const providers: HocuspocusProvider[] = [];
 const sockets: HocuspocusProviderWebsocket[] = [];
+const remoteProviders: Array<ReturnType<typeof createRemoteCollaborationProvider>> = [];
+const directories: string[] = [];
 
 afterEach(async () => {
   providers.splice(0).forEach((provider) => provider.destroy());
   sockets.splice(0).forEach((socket) => socket.destroy());
+  remoteProviders.splice(0).forEach((provider) => provider.destroy());
   await Promise.all(servers.splice(0).map((server) => server.destroy()));
+  await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true })));
 });
 
 function createProvider(url: string, roomId: string, token: string, document: Y.Doc) {
@@ -36,6 +45,19 @@ function createProvider(url: string, roomId: string, token: string, document: Y.
   return provider;
 }
 
+function waitForMapValue(doc: Y.Doc, key: string, expected: unknown): Promise<void> {
+  const map = doc.getMap("circuit");
+  if (map.get(key) === expected) return Promise.resolve();
+  return new Promise((resolve) => {
+    const observer = () => {
+      if (map.get(key) !== expected) return;
+      map.unobserve(observer);
+      resolve();
+    };
+    map.observe(observer);
+  });
+}
+
 function waitForSynced(provider: HocuspocusProvider): Promise<void> {
   if (provider.isSynced) return Promise.resolve();
   return new Promise((resolve) => {
@@ -45,6 +67,21 @@ function waitForSynced(provider: HocuspocusProvider): Promise<void> {
       resolve();
     };
     provider.on("synced", onSynced);
+  });
+}
+
+function waitForSocketStatus(
+  socket: HocuspocusProviderWebsocket,
+  expected: "connected" | "disconnected",
+): Promise<void> {
+  if (socket.status === expected) return Promise.resolve();
+  return new Promise((resolve) => {
+    const onStatus = ({ status }: { status: string }) => {
+      if (status !== expected) return;
+      socket.off("status", onStatus);
+      resolve();
+    };
+    socket.on("status", onStatus);
   });
 }
 
@@ -76,5 +113,199 @@ describe("raw Hocuspocus authorization", () => {
 
     const authoritative = server.hocuspocus.documents.get("room-a");
     expect(authoritative?.getMap("circuit").has("forbidden")).toBe(false);
+  });
+
+  it("rolls a viewer mirror back after a local mutation", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "viewer-a", "viewer");
+    const access = new RoomAccessService(directory, SECRET);
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    const token = await access.issueSessionCredential("room-a", "viewer-a", 60_000);
+    let replaced = new Y.Doc();
+    const remote = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url: `ws://127.0.0.1:${server.address.port}`,
+      token,
+      document: new Y.Doc(),
+      awareness: new LocalAwareness(),
+      writable: false,
+      WebSocketPolyfill: WebSocket,
+      onDocumentReplaced(document) {
+        replaced = document;
+      },
+    });
+    remoteProviders.push(remote);
+    await new Promise<void>((resolve) => {
+      if (remote.getSnapshot().remoteSynchronized) return resolve();
+      remote.subscribe((snapshot) => {
+        if (snapshot.remoteSynchronized) resolve();
+      });
+    });
+    const beforeMutation = remote.document;
+    beforeMutation.getMap("circuit").set("forbidden", true);
+    expect(remote.document).toBe(replaced);
+    expect(remote.document).not.toBe(beforeMutation);
+    expect(remote.document.getMap("circuit").has("forbidden")).toBe(false);
+  });
+
+  it("stamps awareness with authenticated identity and current role", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "user-a", "editor");
+    await directory.setMembership("room-a", "user-b", "viewer");
+    const access = new RoomAccessService(directory, SECRET);
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    const url = `ws://127.0.0.1:${server.address.port}`;
+    const providerA = createProvider(
+      url,
+      "room-a",
+      await access.issueSessionCredential("room-a", "user-a", 60_000, "Ada"),
+      new Y.Doc(),
+    );
+    const providerB = createProvider(
+      url,
+      "room-a",
+      await access.issueSessionCredential("room-a", "user-b", 60_000, "Ben"),
+      new Y.Doc(),
+    );
+    await Promise.all([waitForSynced(providerA), waitForSynced(providerB)]);
+    const stamped = new Promise<Record<string, unknown>>((resolve) => {
+      const onChange = () => {
+        for (const state of providerB.awareness?.getStates().values() ?? []) {
+          const user = state.user as Record<string, unknown> | undefined;
+          if (user?.id === "user-a") {
+            providerB.awareness?.off("change", onChange);
+            resolve(state);
+          }
+        }
+      };
+      providerB.awareness?.on("change", onChange);
+    });
+    providerA.awareness?.setLocalState({
+      user: { id: "owner-a", name: "Imposter", role: "owner" },
+      cursor: { x: 3, y: 4 },
+      arbitrary: "removed",
+    });
+    expect(await stamped).toEqual({
+      user: { id: "user-a", name: "Ada", role: "editor" },
+      cursor: { x: 3, y: 4 },
+      selection: [],
+      viewport: null,
+      softLock: null,
+      tool: null,
+    });
+  });
+});
+
+describe("remote convergence and durability", () => {
+  it("converges independent providers and concurrent offline edits without loss", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "user-a", "editor");
+    await directory.setMembership("room-a", "user-b", "editor");
+    const access = new RoomAccessService(directory, SECRET);
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    const url = `ws://127.0.0.1:${server.address.port}`;
+    const documentA = new Y.Doc();
+    const documentB = new Y.Doc();
+    const providerA = createProvider(
+      url,
+      "room-a",
+      await access.issueSessionCredential("room-a", "user-a", 60_000),
+      documentA,
+    );
+    const providerB = createProvider(
+      url,
+      "room-a",
+      await access.issueSessionCredential("room-a", "user-b", 60_000),
+      documentB,
+    );
+    await Promise.all([waitForSynced(providerA), waitForSynced(providerB)]);
+    const firstConvergence = waitForMapValue(documentB, "from-a", 1);
+    documentA.getMap("circuit").set("from-a", 1);
+    await firstConvergence;
+
+    const socketB = providerB.configuration.websocketProvider;
+    const disconnected = waitForSocketStatus(socketB, "disconnected");
+    socketB.disconnect();
+    await disconnected;
+    documentB.getMap("circuit").set("offline-b", 2);
+    documentA.getMap("circuit").set("online-a", 3);
+    await socketB.connect();
+    await waitForSynced(providerB);
+    await Promise.all([
+      waitForMapValue(documentA, "offline-b", 2),
+      waitForMapValue(documentB, "online-a", 3),
+    ]);
+    expect(documentA.getMap("circuit").toJSON()).toEqual(documentB.getMap("circuit").toJSON());
+  });
+
+  it("loads the exact persisted Yjs topology after server restart", async () => {
+    const dataDirectory = await mkdtemp(join(tmpdir(), "signal-foundry-restart-"));
+    directories.push(dataDirectory);
+    const membership = new MemoryMembershipDirectory();
+    await membership.setMembership("room-a", "user-a", "editor");
+    const access = new RoomAccessService(membership, SECRET);
+    const store = new FileDocumentStore(dataDirectory);
+    let stored!: () => void;
+    const storedState = new Promise<void>((resolve) => { stored = resolve; });
+    const firstServer = createCollaborationServer({
+      access,
+      documents: {
+        read: (documentName) => store.read(documentName),
+        async write(documentName, state) {
+          await store.write(documentName, state);
+          stored();
+        },
+      },
+      port: 0,
+    });
+    servers.push(firstServer);
+    await firstServer.listen();
+    const token = await access.issueSessionCredential("room-a", "user-a", 60_000);
+    const firstDocument = new Y.Doc();
+    const firstProvider = createProvider(
+      `ws://127.0.0.1:${firstServer.address.port}`,
+      "room-a",
+      token,
+      firstDocument,
+    );
+    await waitForSynced(firstProvider);
+    firstDocument.getMap("circuit").set("component-count", 2);
+    await storedState;
+    firstProvider.destroy();
+    providers.splice(providers.indexOf(firstProvider), 1);
+    await firstServer.destroy();
+    servers.splice(servers.indexOf(firstServer), 1);
+    expect(await store.read("room-a")).not.toBeNull();
+
+    const restarted = createCollaborationServer({ access, documents: store, port: 0 });
+    servers.push(restarted);
+    await restarted.listen();
+    const restoredDocument = new Y.Doc();
+    const restoredProvider = createProvider(
+      `ws://127.0.0.1:${restarted.address.port}`,
+      "room-a",
+      token,
+      restoredDocument,
+    );
+    await waitForSynced(restoredProvider);
+    expect(restoredDocument.getMap("circuit").get("component-count")).toBe(2);
   });
 });

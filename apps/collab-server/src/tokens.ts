@@ -3,15 +3,27 @@ import { COLLABORATION_PROTOCOL_VERSION, type InviteClaims } from "@signal-found
 import { CollaborationAuthError } from "./errors.js";
 
 export type SessionCredentialClaims = {
+  kind: "room-session";
   version: typeof COLLABORATION_PROTOCOL_VERSION;
   credentialId: string;
   roomId: string;
   userId: string;
+  displayName: string;
   issuedAt: number;
   expiresAt: number;
 };
 
-type SignedClaims = InviteClaims | SessionCredentialClaims;
+export type IdentityCredentialClaims = {
+  kind: "identity-session";
+  version: typeof COLLABORATION_PROTOCOL_VERSION;
+  credentialId: string;
+  userId: string;
+  displayName: string;
+  issuedAt: number;
+  expiresAt: number;
+};
+
+type SignedClaims = InviteClaims | SessionCredentialClaims | IdentityCredentialClaims;
 const MAX_CLOCK_SKEW_MS = 30_000;
 
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
@@ -68,7 +80,9 @@ export function verifySessionCredential(
 ): SessionCredentialClaims {
   const value = decodeSignedToken(token, secret);
   if (!isRecord(value) || !hasCommonClaims(value, now)
-    || !isNonEmptyString(value.credentialId) || !isNonEmptyString(value.userId)) {
+    || value.kind !== "room-session"
+    || !isNonEmptyString(value.credentialId) || !isNonEmptyString(value.userId)
+    || !isNonEmptyString(value.displayName)) {
     throw new CollaborationAuthError("credential_invalid");
   }
   if (now >= Number(value.expiresAt)) throw new CollaborationAuthError("credential_expired");
@@ -84,4 +98,22 @@ export function verifyInviteToken(token: string, secret: string, now: number): I
   }
   if (now >= Number(value.expiresAt)) throw new CollaborationAuthError("invite_expired");
   return value as InviteClaims;
+}
+
+export function verifyIdentityCredential(
+  token: string,
+  secret: string,
+  now: number,
+): IdentityCredentialClaims {
+  const value = decodeSignedToken(token, secret);
+  if (!isRecord(value) || value.version !== COLLABORATION_PROTOCOL_VERSION
+    || value.kind !== "identity-session" || !isNonEmptyString(value.credentialId)
+    || !isNonEmptyString(value.userId) || !isNonEmptyString(value.displayName)
+    || !isTimestamp(value.issuedAt)
+    || !isTimestamp(value.expiresAt) || value.expiresAt <= value.issuedAt
+    || value.issuedAt > now + MAX_CLOCK_SKEW_MS) {
+    throw new CollaborationAuthError("credential_invalid");
+  }
+  if (now >= value.expiresAt) throw new CollaborationAuthError("credential_expired");
+  return value as IdentityCredentialClaims;
 }

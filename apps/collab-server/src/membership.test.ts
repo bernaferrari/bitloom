@@ -30,6 +30,7 @@ describe("RoomAccessService", () => {
       userId: "user-b",
       role: "editor",
     });
+    await expectCode(access.acceptInvite(invite.token, "user-c"), "invite_revoked");
     now = 1_100;
     await expectCode(access.authenticate(credential, "room-a"), "credential_expired");
   });
@@ -88,5 +89,13 @@ describe("RoomAccessService", () => {
     const invite = await access.issueInvite("room-a", "owner-a", "editor", 1_000);
     await directory.setMembership("room-a", "owner-a", "viewer");
     await expectCode(access.acceptInvite(invite.token, "user-b"), "permission_denied");
+  });
+
+  it("does not revoke the room's last owner", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => 20_000);
+    await expectCode(access.revokeMember("room-a", "owner-a", "owner-a"), "permission_denied");
+    expect(await directory.getMembership("room-a", "owner-a")).toMatchObject({ revokedAt: null });
   });
 });
