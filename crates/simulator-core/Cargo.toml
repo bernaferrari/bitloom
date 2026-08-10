@@ -9,3 +9,4 @@ description = "Clean-room four-state event-driven circuit simulator"
 serde = { workspace = true }
 
 [dev-dependencies]
+serde_json = { workspace = true }

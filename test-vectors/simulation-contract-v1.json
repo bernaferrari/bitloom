@@ -1,0 +1,90 @@
+{
+  "contract": "SimulationContractV1",
+  "logicValues": ["0", "1", "X", "Z"],
+  "vectors": [
+    {
+      "id": "combinational-and",
+      "category": "combinational",
+      "netlist": {
+        "nodes": ["a", "b", "y"],
+        "gates": [
+          { "id": "a_in", "kind": "INPUT", "inputs": [], "output": "a", "drive": "1" },
+          { "id": "b_in", "kind": "INPUT", "inputs": [], "output": "b", "drive": "1" },
+          { "id": "and", "kind": "AND", "inputs": ["a", "b"], "output": "y" }
+        ]
+      },
+      "expected": { "values": { "y": "1" }, "oscillation": false },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "delta-not-chain",
+      "category": "delta_cycles",
+      "netlist": {
+        "nodes": ["a", "n1", "y"],
+        "gates": [
+          { "id": "a_in", "kind": "INPUT", "inputs": [], "output": "a", "drive": "0" },
+          { "id": "not1", "kind": "NOT", "inputs": ["a"], "output": "n1" },
+          { "id": "not2", "kind": "NOT", "inputs": ["n1"], "output": "y" }
+        ]
+      },
+      "expected": { "values": { "y": "0" }, "oscillation": false, "minimumDeltas": 2 },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "contention-known-drivers",
+      "category": "contention",
+      "netlist": {
+        "nodes": ["bus"],
+        "gates": [
+          { "id": "low", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "0" },
+          { "id": "high", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "1" }
+        ]
+      },
+      "expected": { "values": { "bus": "X" }, "oscillation": false },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "four-state-known-over-x",
+      "category": "four_state_resolution",
+      "netlist": {
+        "nodes": ["bus"],
+        "gates": [
+          { "id": "unknown", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "X" },
+          { "id": "high", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "1" }
+        ]
+      },
+      "expected": { "values": { "bus": "1" }, "oscillation": false },
+      "support": { "js": "executable", "rust": "known-divergence" }
+    },
+    {
+      "id": "dff-rising-edge",
+      "category": "sequential",
+      "expected": { "values": { "q": "1" }, "oscillation": false },
+      "support": { "js": "fixture-pending", "rust": "unsupported-gate" }
+    },
+    {
+      "id": "ram-write-read",
+      "category": "memory",
+      "expected": { "values": { "q": "1" }, "oscillation": false },
+      "support": { "js": "fixture-pending", "rust": "unsupported-gate" }
+    },
+    {
+      "id": "nested-port-elaboration",
+      "category": "hierarchy",
+      "expected": { "values": { "top.y": "1" }, "oscillation": false },
+      "support": { "js": "fixture-pending", "rust": "no-elaborator" }
+    },
+    {
+      "id": "inverter-feedback",
+      "category": "oscillation",
+      "expected": { "oscillation": true },
+      "support": { "js": "fixture-pending", "rust": "fixture-pending" }
+    },
+    {
+      "id": "transport-delay-order",
+      "category": "timing",
+      "expected": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 },
+      "support": { "js": "fixture-pending", "rust": "no-time-wheel" }
+    }
+  ]
+}
