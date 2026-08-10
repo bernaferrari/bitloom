@@ -1,6 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
-import { SimulationSession, SimulationSessionManager } from "./SimulationSession";
+import {
+  PackedSimulationSessionManager,
+  SimulationSession,
+  SimulationSessionManager,
+} from "./SimulationSession";
 
 beforeAll(async () => {
   expect((await tryLoadWasm()).available).toBe(true);
@@ -88,5 +92,30 @@ describe("SimulationSession", () => {
     expect(session.get("y")).toBe("0");
     expect(session.explain("y")?.value).toBe("0");
     session.dispose();
+  });
+
+  it("keeps a packed WASM session alive across input changes and revisions", () => {
+    const manager = new PackedSimulationSessionManager();
+    const netlist = {
+      version: "packed-netlist-v2" as const,
+      top: "main",
+      modules: {
+        main: {
+          nodes: [{ id: "a", width: 4 }, { id: "y", width: 4 }],
+          gates: [
+            { id: "input", kind: "input" as const, output: "a", value: { width: 4, bits: ["0", "0", "0", "0"] as const } },
+            { id: "not", kind: "unary" as const, op: "not" as const, input: "a", output: "y" },
+          ],
+        },
+      },
+    };
+    const config = { revision: 1, timed: false, netlist };
+    const first = manager.session(config);
+    expect(first.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
+    expect(first.run({ "main/input": { width: 4, bits: ["1", "0", "1", "0"] } }).values["main.y"]?.bits.join("")).toBe("0101");
+    expect(manager.session(config)).toBe(first);
+    expect(first.run({ "main/input": { width: 4, bits: ["0", "0", "1", "1"] } }).values["main.y"]?.bits.join("")).toBe("1100");
+    expect(manager.session({ ...config, revision: 2 })).not.toBe(first);
+    manager.dispose();
   });
 });

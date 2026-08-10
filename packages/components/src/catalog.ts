@@ -18,7 +18,100 @@ const gate = (
   ],
 });
 
+const busPins = (width: 4 | 8) => ({
+  input: { id: "a", name: `A[${width - 1}:0]`, direction: "in" as const, bitWidth: width },
+  output: { id: "y", name: `Y[${width - 1}:0]`, direction: "out" as const, bitWidth: width },
+});
+
+const busIo = (width: 4 | 8): readonly ComponentDef[] => {
+  const pins = busPins(width);
+  return [
+    {
+      typeId: `C-BUS${width}-INPUT`,
+      name: `Input [${width - 1}:0]`,
+      family: "io",
+      width: 72,
+      height: 32,
+      description: `Interactive ${width}-bit packed input`,
+      pins: [{ ...pins.output, offset: { x: 72, y: 16 } }],
+    },
+    {
+      typeId: `C-BUS${width}-OUTPUT`,
+      name: `Output [${width - 1}:0]`,
+      family: "io",
+      width: 72,
+      height: 32,
+      description: `${width}-bit packed output probe`,
+      pins: [{ ...pins.input, offset: { x: 0, y: 16 } }],
+    },
+  ];
+};
+
+const busGates = (width: 4 | 8): readonly ComponentDef[] => {
+  const pins = busPins(width);
+  const binary = (op: "AND" | "OR" | "XOR"): ComponentDef => ({
+    typeId: `C-BUS${width}-${op}`,
+    name: `${op} [${width - 1}:0]`,
+    family: "gates",
+    width: 76,
+    height: 44,
+    description: `Bitwise ${op} over two ${width}-bit packed values`,
+    pins: [
+      { ...pins.input, id: "a", name: `A[${width - 1}:0]`, offset: { x: 0, y: 12 } },
+      { ...pins.input, id: "b", name: `B[${width - 1}:0]`, offset: { x: 0, y: 32 } },
+      { ...pins.output, offset: { x: 76, y: 22 } },
+    ],
+  });
+  return [
+    {
+      typeId: `C-BUS${width}-NOT`,
+      name: `NOT [${width - 1}:0]`,
+      family: "gates",
+      width: 72,
+      height: 32,
+      description: `Bitwise inversion of a ${width}-bit packed value`,
+      pins: [
+        { ...pins.input, offset: { x: 0, y: 16 } },
+        { ...pins.output, offset: { x: 72, y: 16 } },
+      ],
+    },
+    binary("AND"),
+    binary("OR"),
+    binary("XOR"),
+  ];
+};
+
 export const P0_CATALOG: readonly ComponentDef[] = [
+  ...busIo(4),
+  ...busIo(8),
+  ...busGates(4),
+  ...busGates(8),
+  {
+    typeId: "C-BUS8-SPLIT4",
+    name: "Split 8 to 4+4",
+    family: "wiring",
+    width: 80,
+    height: 44,
+    description: "Explicitly split an 8-bit packed value into high and low 4-bit halves",
+    pins: [
+      { id: "a", name: "A[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 22 } },
+      { id: "hi", name: "HI[3:0]", direction: "out", bitWidth: 4, offset: { x: 80, y: 12 } },
+      { id: "lo", name: "LO[3:0]", direction: "out", bitWidth: 4, offset: { x: 80, y: 32 } },
+    ],
+  },
+  {
+    typeId: "C-BUS8-CONCAT4",
+    name: "Join 4+4 to 8",
+    family: "wiring",
+    width: 80,
+    height: 44,
+    description: "Explicitly combine high and low 4-bit halves into one 8-bit packed value",
+    pins: [
+      { id: "hi", name: "HI[3:0]", direction: "in", bitWidth: 4, offset: { x: 0, y: 12 } },
+      { id: "lo", name: "LO[3:0]", direction: "in", bitWidth: 4, offset: { x: 0, y: 32 } },
+      { id: "y", name: "Y[7:0]", direction: "out", bitWidth: 8, offset: { x: 80, y: 22 } },
+    ],
+  },
   {
     typeId: "C-INPUT",
     name: "Input",

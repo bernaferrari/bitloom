@@ -14,6 +14,7 @@ type ThemeColors = {
   wire0: string;
   wireX: string;
   wireZ: string;
+  wireBus: string;
   component: string;
   componentStroke: string;
   componentSel: string;
@@ -47,6 +48,7 @@ const DARK: ThemeColors = {
   wire0: "#5b6478",
   wireX: "#f5c542",
   wireZ: "#6c8cff",
+  wireBus: "#2fb8ad",
   component: "#151a24",
   componentStroke: "#6c8cff",
   componentSel: "#a78bfa",
@@ -80,6 +82,7 @@ const LIGHT: ThemeColors = {
   wire0: "#8b95a8",
   wireX: "#e67700",
   wireZ: "#4c6ef5",
+  wireBus: "#087f8c",
   component: "#ffffff",
   componentStroke: "#4c6ef5",
   componentSel: "#7950f2",
@@ -104,6 +107,12 @@ const LIGHT: ThemeColors = {
 };
 
 function valueColor(colors: ThemeColors, v?: LogicValue, fallback?: string): string {
+  if (typeof v === "string" && v.length > 1) {
+    if (v.includes("X")) return colors.wireX;
+    if (v.includes("Z")) return colors.wireZ;
+    if (/^0+$/.test(v)) return colors.wire0;
+    return colors.wireBus;
+  }
   if (v === "1") return colors.wire1;
   if (v === "0") return colors.wire0;
   if (v === "X") return colors.wireX;
@@ -112,6 +121,7 @@ function valueColor(colors: ThemeColors, v?: LogicValue, fallback?: string): str
 }
 
 function pinColor(colors: ThemeColors, v?: LogicValue): string {
+  if (typeof v === "string" && v.length > 1) return valueColor(colors, v, colors.pin);
   if (v === "1") return colors.pin1;
   if (v === "0") return colors.pin0;
   if (v === "X" || v === "Z") return colors.pinX;
@@ -250,12 +260,12 @@ export class CanvasRenderer {
       this.drawWire(
         wire.points,
         col,
-        wire.selected ? 2.75 : wire.value === "1" ? 2.35 : 2,
+        wire.selected ? 2.75 : (wire.bitWidth ?? 1) > 1 ? 3.25 : wire.value === "1" ? 2.35 : 2,
         animate,
         wire.flowT,
       );
-      if (wire.label && scene.showLabels !== false && !wire.layerDim) {
-        this.drawWireLabel(wire.points, wire.label, wire.bitWidth);
+      if ((wire.label || (wire.bitWidth ?? 1) > 1) && scene.showLabels !== false && !wire.layerDim) {
+        this.drawWireLabel(wire.points, wire.label ?? "", wire.bitWidth, wire.value);
       }
       ctx.restore();
     }
@@ -699,13 +709,18 @@ export class CanvasRenderer {
     }
   }
 
-  private drawWireLabel(points: Point[], label: string, bitWidth?: number): void {
+  private drawWireLabel(points: Point[], label: string, bitWidth?: number, value?: LogicValue): void {
     const { ctx, colors } = this;
     if (points.length < 2) return;
     const mid = points[Math.floor(points.length / 2)]!;
-    const text = bitWidth && bitWidth > 1 ? `${label}[${bitWidth}]` : label;
+    const bits = typeof value === "string" && value.length > 1
+      ? value.replace(/(.{4})(?=.)/g, "$1 ")
+      : "";
+    const text = bitWidth && bitWidth > 1
+      ? [label ? `${label}[${bitWidth}]` : `${bitWidth}b`, bits].filter(Boolean).join(" · ")
+      : label;
     ctx.save();
-    ctx.font = "650 9px IBM Plex Mono, ui-monospace, monospace";
+    ctx.font = "650 10px IBM Plex Mono, ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillStyle = "rgba(8,12,20,0.75)";

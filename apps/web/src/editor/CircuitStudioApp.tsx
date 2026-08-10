@@ -197,7 +197,16 @@ import { type Guide,
   snapToGrid,
   worldToScreen,
   zoomAt} from "@signal-foundry/renderer";
-import { createComponentId, createWireId, type CircuitId, type ComponentId, type Point, type WireId } from "@signal-foundry/core";
+import {
+  createComponentId,
+  createPackedLogicValue,
+  createWireId,
+  type CircuitId,
+  type ComponentId,
+  type PackedLogicValue,
+  type Point,
+  type WireId,
+} from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
   netlistFromCircuit,
@@ -209,10 +218,12 @@ import {
   type NodeExplanation} from "@signal-foundry/simulator-js";
 import { tryLoadWasm as loadWasmBackend } from "@signal-foundry/simulator-wasm";
 import {
+  PackedSimulationSessionManager,
   SimulationSessionManager,
   type SimulationDiagnostic,
   type SimulationSession,
 } from "./simulation/SimulationSession";
+import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
 import { Button } from "@signal-foundry/ui";
 import {
   modelBlueprintAnswer,
@@ -857,10 +868,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [magnet, setMagnet] = createSignal<Point | null>(null);
   const [status, setStatus] = createSignal(t("status.ready", configuredLocale()));
   const [simValues, setSimValues] = createSignal<Record<string, Logic>>({});
+  const [packedSimValues, setPackedSimValues] = createSignal<Record<string, PackedLogicValue>>({});
   const [nodeByCompPin, setNodeByCompPin] = createSignal<Record<string, string>>({});
   const [signalNames, setSignalNames] = createSignal<Record<string, string>>({});
   const [simRunning, setSimRunning] = createSignal(false);
   const [inputDrives, setInputDrives] = createSignal<Record<string, Logic>>({});
+  const [packedInputDrives, setPackedInputDrives] = createSignal<Record<string, PackedLogicValue>>({});
   const [clockPhase, setClockPhase] = createSignal<Logic>("0");
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
@@ -1909,6 +1922,7 @@ function playFailPulse() {
   }
   const scopeHistory = new Map<string, number[]>();
   const simulationSessions = new SimulationSessionManager();
+  const packedSimulationSessions = new PackedSimulationSessionManager();
   let lastEngine: SimulationSession | null = null;
 
   const palette = createMemo(() => listPalette());
@@ -2151,6 +2165,10 @@ function playFailPulse() {
       io: [
         "C-INPUT",
         "C-OUTPUT",
+        "C-BUS4-INPUT",
+        "C-BUS4-OUTPUT",
+        "C-BUS8-INPUT",
+        "C-BUS8-OUTPUT",
         "C-CLOCK",
         "C-SPEAKER",
         "C-PIXEL",
@@ -2177,9 +2195,13 @@ function playFailPulse() {
         "C-MUX2",
         "C-HALFADD",
         "C-ADDER",
+        "C-BUS4-NOT",
+        "C-BUS4-AND",
+        "C-BUS8-NOT",
+        "C-BUS8-AND",
       ],
       sequential: ["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
-      wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
+      wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-BUS8-SPLIT4", "C-BUS8-CONCAT4", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
       memory: ["C-ROM4", "C-RAM8"],
       plexers: ["C-MUX2", "C-DEMUX12", "C-DECODER24"],
       arith: ["C-HALFADD", "C-ADDER"],
@@ -2296,14 +2318,20 @@ function playFailPulse() {
   function observedComponentValues() {
     const nodes = nodeByCompPin();
     const values = simValues();
+    const packedValues = packedSimValues();
     return components().map((component) => {
       const geometry = geometryForComponent(component);
       const pin = geometry.pins.find((candidate) => candidate.direction === "out")
         ?? geometry.pins.find((candidate) => candidate.direction === "in");
       const node = pin ? nodes[`${component.id}.${pin.id}`] : undefined;
-      const value = component.typeId === "C-INPUT"
+      const value = /^C-BUS(4|8)-INPUT$/.test(component.typeId)
+        ? packedInputDrives()[component.id]?.bits.join("")
+          ?? "0".repeat(Number(/^C-BUS(4|8)-/.exec(component.typeId)?.[1] ?? 1))
+        : component.typeId === "C-INPUT"
         ? inputDrives()[component.id] ?? "0"
-        : node ? values[node] ?? "X" : "X";
+        : node && packedValues[node]
+          ? packedValues[node]!.bits.join("")
+          : node ? values[node] ?? "X" : "X";
       return { id: component.id, typeId: component.typeId, label: component.label ?? "", value };
     });
   }
@@ -2619,7 +2647,12 @@ function playFailPulse() {
         selectionCount: 0,
       })));
     }
-    const values = blueprintMode() || activeMission()?.scaffold === "blueprint" ? {} : simValues();
+    const packedValues = packedSimValues();
+    const values: Record<string, string> = blueprintMode() || activeMission()?.scaffold === "blueprint"
+      ? {}
+      : Object.keys(packedValues).length
+        ? Object.fromEntries(Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]))
+        : simValues();
     const pinMap = nodeByCompPin();
     const selected = new Set(selectedIds());
     const d = drag();
@@ -2666,7 +2699,7 @@ function playFailPulse() {
             y: p.y,
             dir: p.dir,
             ...(p.name ? { name: p.name } : {}),
-            ...(node && values[node] ? { value: values[node] } : {}),
+            ...(p.width === 1 && node && values[node] ? { value: values[node] } : {}),
             ...(isMag ? { magnet: true } : {})};
         });
         const geom = geometryForComponent(c);
@@ -2686,7 +2719,10 @@ function playFailPulse() {
             : undefined);
         const outNode = probePin ? pinMap[`${c.id}.${probePin.id}`] : undefined;
         let value = outNode ? values[outNode] : undefined;
-        if ((c.typeId === "C-INPUT" || c.typeId === "C-CLOCK") && (value == null || value === "X")) {
+        if (c.typeId.endsWith("-INPUT") && c.typeId.startsWith("C-BUS") && value == null) {
+          const width = Number(/^C-BUS(4|8)-/.exec(c.typeId)?.[1] ?? 1);
+          value = (packedInputDrives()[c.id as string] ?? createPackedLogicValue(Array(width).fill("0"))).bits.join("");
+        } else if ((c.typeId === "C-INPUT" || c.typeId === "C-CLOCK") && (value == null || value === "X")) {
           value = (inputDrives()[c.id as string] as Logic | undefined) ?? "0";
         }
         if ((c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PROBE" || c.typeId === "C-SCOPE" || c.typeId === "C-ASSERT" || c.typeId === "C-LABEL") && value == null) {
@@ -3393,8 +3429,56 @@ function runSim() {
   }
 
   function runSimSync() {
+    if (!binding) return;
+    const compsNow = listComponents(binding);
+    const packed = buildPackedStudioNetlist(compsNow, listWires(binding), circuitLibrary());
+    if (packed) {
+      if (!packed.ok) {
+        const statusKey: Record<
+          PackedStudioIssueCode,
+          "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
+        > = {
+          "mixed-simulation-models": "status.packedMixed",
+          "unsupported-packed-component": "status.packedUnsupported",
+          "wire-width-mismatch": "status.packedWidth",
+          "net-width-mismatch": "status.packedWidth",
+        };
+        setStatus(t(statusKey[packed.code], localeId()).replace("{detail}", packed.detail));
+        setSimRunning(false);
+        return;
+      }
+      const inputs: Record<string, PackedLogicValue> = {};
+      for (const component of compsNow) {
+        const gate = packed.build.inputGateByComponent[String(component.id)];
+        if (!gate) continue;
+        const width = Number(/^C-BUS(4|8)-/.exec(component.typeId)?.[1] ?? 1);
+        inputs[gate] = packedInputDrives()[String(component.id)]
+          ?? createPackedLogicValue(Array(width).fill("0"));
+      }
+      const session = packedSimulationSessions.session({
+        netlist: packed.build.netlist,
+        revision: documentRevision(),
+        timed: timedSim(),
+        defaultDelayPs: 100,
+      });
+      const result = session.run(inputs);
+      lastEngine = null;
+      setSimulationDiagnostic(session.diagnostic());
+      setSimTimePs("timePs" in result ? result.timePs : 0);
+      setWireFlow({});
+      setSimValues({});
+      setPackedSimValues({ ...result.values });
+      setNodeByCompPin({ ...packed.build.nodeByComponentPin });
+      setSignalNames(Object.fromEntries(
+        Object.entries(packed.build.nodeByComponentPin).map(([pin, node]) => [node, pin]),
+      ));
+      setSimRunning(true);
+      refresh();
+      return;
+    }
     const nl = buildNetlist();
-    if (!nl || !binding) return;
+    if (!nl) return;
+    setPackedSimValues({});
     const drives = inputDrives();
     const sessionInputs: Record<string, Logic> = {};
     for (const g of nl.gates) {
@@ -3417,7 +3501,6 @@ function runSim() {
     setSimTimePs(result.timePs ?? 0);
     setWireFlow(timedWireFlow(result.values, timedSim(), result.timePs));
     setSimValues(result.values);
-    const compsNow = listComponents(binding);
     const presentation = buildSignalPresentation(
       nl,
       compsNow,
@@ -3594,6 +3677,29 @@ function toggleClock() {
   }
 
   function toggleInputDrive(compId: string) {
+    const packedComponent = components().find(
+      (component) => component.id === compId && /^C-BUS(4|8)-INPUT$/.test(component.typeId),
+    );
+    if (packedComponent) {
+      const width = Number(/^C-BUS(4|8)-/.exec(packedComponent.typeId)?.[1] ?? 1);
+      const current = packedInputDrives()[compId] ?? createPackedLogicValue(Array(width).fill("0"));
+      const nextBits = [...current.bits];
+      for (let index = nextBits.length - 1; index >= 0; index--) {
+        if (nextBits[index] === "0") {
+          nextBits[index] = "1";
+          break;
+        }
+        nextBits[index] = "0";
+      }
+      const next = createPackedLogicValue(nextBits);
+      setPackedInputDrives({ ...packedInputDrives(), [compId]: next });
+      setStatus(t("status.packedInput", localeId())
+        .replace("{name}", componentDisplayName(packedComponent))
+        .replace("{value}", next.bits.join("")));
+      if (!simRunning()) setSimRunning(true);
+      queueMicrotask(() => runSim());
+      return;
+    }
     const cur = inputDrives()[compId] ?? "0";
     const next: Logic = cur === "0" ? "1" : "0";
     setInputDrives({ ...inputDrives(), [compId]: next });
@@ -3644,6 +3750,7 @@ function toggleClock() {
     void loadWasmBackend().then((backend) => {
       if (backend.available) {
         simulationSessions.dispose();
+        packedSimulationSessions.dispose();
         queueMicrotask(() => runSim());
       } else {
         setSimulationDiagnostic({
@@ -3753,11 +3860,30 @@ function toggleClock() {
     const onSemanticConnect = (event: Event) => {
       if (!binding) return;
       const request = (event as CustomEvent<SemanticConnectRequest>).detail;
+      const current = listComponents(binding);
       const points = request
-        ? resolveSemanticConnection(listComponents(binding), request, pinWorld)
+        ? resolveSemanticConnection(current, request, pinWorld)
         : null;
       if (!points) return;
-      dispatchDocumentCommand({ type: "wire.add", points: orthogonalize(points[0], points[1]) });
+      const fromComponent = current[request.from.componentIndex];
+      const toComponent = current[request.to.componentIndex];
+      const from = fromComponent && pinWorld(fromComponent).find((pin) => pin.id === request.from.pinId);
+      const to = toComponent && pinWorld(toComponent).find((pin) => pin.id === request.to.pinId);
+      if (!fromComponent || !toComponent || !from || !to) return;
+      const verdict = validateConnection(
+        { componentId: String(fromComponent.id), pinId: from.id, direction: from.dir, width: from.width },
+        { componentId: String(toComponent.id), pinId: to.id, direction: to.dir, width: to.width },
+      );
+      if (!verdict.valid) {
+        setStatus(connectionVerdictCopy(verdict));
+        return;
+      }
+      const routed = orthogonalize(points[0], points[1]);
+      if (verdict.width > 1) {
+        dispatchDocumentCommand({ type: "wire.add", points: routed, options: { bitWidth: verdict.width } });
+      } else {
+        dispatchDocumentCommand({ type: "wire.add", points: routed });
+      }
       refresh();
     };
     window.addEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
@@ -4040,7 +4166,8 @@ function toggleClock() {
     };
     const onToggleSelectedInput = () => {
       const component = selectedOne();
-      if (!component || !["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(component.typeId)) {
+      if (!component || (!["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(component.typeId)
+        && !/^C-BUS(4|8)-INPUT$/.test(component.typeId))) {
         setStatus(t("status.selectPartFirst", localeId()));
         return;
       }
@@ -4178,6 +4305,7 @@ function toggleClock() {
       installPersistenceForActiveDocument = undefined;
       undo?.destroy();
       simulationSessions.dispose();
+      packedSimulationSessions.dispose();
       binding?.doc.destroy();
     });
   });
@@ -5179,6 +5307,9 @@ function replaceSelectionType() {
           toggleInputDrive(hit);
           return;
         }
+      } else if (comp && /^C-BUS(4|8)-INPUT$/.test(comp.typeId) && e.detail >= 2) {
+        toggleInputDrive(hit);
+        return;
       } else if (comp && e.detail >= 2) {
         // Component code view (not hierarchical enter — leaf stub / live nets)
         setInspectorTab("code");
@@ -9675,7 +9806,8 @@ onOpenSupport={openSettingsSupport}
             locale={localeId()}
             position={ctxPos()}
             selectedCount={selectedIds().length}
-            inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")}
+            inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")
+              || /^C-BUS(4|8)-INPUT$/.test(selectedOne()?.typeId ?? "")}
             onDuplicate={() => duplicateSelection()}
             onFlipInput={() => selectedOne() && toggleInputDrive(selectedOne()!.id)}
             onDelete={deleteSelection}

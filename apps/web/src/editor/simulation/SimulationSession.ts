@@ -1,11 +1,25 @@
 import {
+  PackedEngineV2,
+  PackedTimedEngineV2,
   JsEngine,
+  elaboratePackedNetlistV2,
+  type HierarchicalPackedNetlistV2,
   type Logic,
   type Netlist,
   type NodeExplanation,
+  type PackedStepResultV2,
+  type PackedTimedStepResultV2,
   type StepResult,
 } from "@signal-foundry/simulator-js";
-import { createWasmEngine, type SimulatorEngine } from "@signal-foundry/simulator-wasm";
+import type { PackedLogicValue } from "@signal-foundry/core";
+import {
+  createPackedTimedWasmEngine,
+  createPackedWasmEngine,
+  createWasmEngine,
+  type PackedSimulatorEngine,
+  type PackedTimedSimulatorEngine,
+  type SimulatorEngine,
+} from "@signal-foundry/simulator-wasm";
 
 export type SimulationBackendName = "js" | "wasm";
 export type SimulationDiagnostic = {
@@ -130,6 +144,86 @@ export class SimulationSessionManager {
     if (this.current?.key !== key) {
       this.current?.dispose();
       this.current = new SimulationSession(config);
+    }
+    return this.current;
+  }
+
+  dispose(): void {
+    this.current?.dispose();
+    this.current = null;
+  }
+}
+
+export type PackedSimulationSessionConfig = Readonly<{
+  netlist: HierarchicalPackedNetlistV2;
+  revision: number;
+  timed: boolean;
+  defaultDelayPs?: number;
+}>;
+
+export type PackedSimulationStep = PackedStepResultV2 | PackedTimedStepResultV2;
+
+export class PackedSimulationSession {
+  readonly key: string;
+  private readonly untimed: PackedSimulatorEngine | PackedEngineV2 | null;
+  private readonly timed: PackedTimedSimulatorEngine | PackedTimedEngineV2 | null;
+  private readonly diagnosticValue: SimulationDiagnostic;
+  private timePs = 0;
+
+  constructor(private readonly config: PackedSimulationSessionConfig) {
+    const delay = config.defaultDelayPs ?? 100;
+    this.key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    if (config.timed) {
+      const wasm = createPackedTimedWasmEngine(config.netlist, delay);
+      this.timed = wasm ?? new PackedTimedEngineV2(elaboratePackedNetlistV2(config.netlist), delay);
+      this.untimed = null;
+      this.diagnosticValue = {
+        backend: wasm ? "wasm" : "js",
+        limitations: ["explain"],
+        ...(!wasm ? { reason: "packed-wasm-unavailable" } : {}),
+      };
+    } else {
+      const wasm = createPackedWasmEngine(config.netlist);
+      this.untimed = wasm ?? new PackedEngineV2(elaboratePackedNetlistV2(config.netlist));
+      this.timed = null;
+      this.diagnosticValue = {
+        backend: wasm ? "wasm" : "js",
+        limitations: ["explain"],
+        ...(!wasm ? { reason: "packed-wasm-unavailable" } : {}),
+      };
+    }
+  }
+
+  diagnostic(): SimulationDiagnostic {
+    return this.diagnosticValue;
+  }
+
+  run(inputs: Readonly<Record<string, PackedLogicValue>>): PackedSimulationStep {
+    if (this.untimed) {
+      for (const [gateId, value] of Object.entries(inputs)) this.untimed.setInput(gateId, value);
+      return this.untimed.settle();
+    }
+    const at = this.timePs;
+    for (const [gateId, value] of Object.entries(inputs)) this.timed!.scheduleInput(gateId, value, at);
+    const result = this.timed!.settleTimed();
+    this.timePs = result.timePs + 1;
+    return result;
+  }
+
+  dispose(): void {
+    if (this.untimed && "dispose" in this.untimed) this.untimed.dispose();
+    if (this.timed && "dispose" in this.timed) this.timed.dispose();
+  }
+}
+
+export class PackedSimulationSessionManager {
+  private current: PackedSimulationSession | null = null;
+
+  session(config: PackedSimulationSessionConfig): PackedSimulationSession {
+    const key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    if (this.current?.key !== key) {
+      this.current?.dispose();
+      this.current = new PackedSimulationSession(config);
     }
     return this.current;
   }
