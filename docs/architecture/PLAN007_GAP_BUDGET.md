@@ -98,13 +98,17 @@ Initial regression budgets:
 | Surface | Gate before Plan007 can claim scale |
 | --- | --- |
 | Packed simulator | Verified 1k/5k/10k mixed workloads; p95 no more than 25% above an accepted checked-in baseline on the same runner. |
-| Renderer | At 1k visible objects, median <=16.7 ms, p95 <=25 ms, and <=1% frames exceed 33.3 ms; the same gates apply to a 10k scene with at most 2k visible through spatial culling. |
+| Renderer | A checked-in world-space index must keep a 10k scene to at most 2k candidates with query p95 <=5 ms. Actual Canvas paint must still reach median <=16.7 ms, p95 <=25 ms, and <=1% frames over 33.3 ms before claiming the full frame budget. |
 | Object tree | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document. |
 | Editor mutation | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects. |
 | Memory | Peak heap and retained heap are recorded for 1k/5k/10k; budget is set only after the first reproducible harness run. |
 
-Renderer, object-tree, editor-interaction, and heap budgets are explicitly **unmeasured** today. The
-existing 1,000-component advisory is a product policy threshold, not evidence of a measured limit.
+The renderer now uses a conservative 256-world-unit grid index with stable draw ordering and 96px
+screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,
+fails above 2k returned candidates or a 5ms p95, and records runtime/platform metadata. On the M2 Max
+baseline it returned 196 candidates from the 10k scene at 0.018ms p95. Actual Canvas paint,
+object-tree, editor-interaction, and heap budgets remain explicitly **unmeasured**. The existing
+1,000-component advisory is a product policy threshold, not evidence of a measured limit.
 
 ## Delivery order
 

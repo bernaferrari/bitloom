@@ -24,6 +24,7 @@
     "gate1:smoke": "node scripts/gate1-smoke.mjs",
     "soak:gate1": "node scripts/soak-gate1.mjs",
     "smoke:web": "pnpm --filter @signal-foundry/web build",
+    "benchmark:renderer": "pnpm --filter @signal-foundry/renderer build && node scripts/renderer-scale-benchmark.mjs",
     "generate:docs": "node scripts/generate-docs.mjs",
     "check": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build",
     "pipeline": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",

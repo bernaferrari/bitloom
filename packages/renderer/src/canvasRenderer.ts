@@ -1,6 +1,7 @@
 import type { Point } from "@signal-foundry/core";
 import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./types";
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
+import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
 
 type ThemeName = "light" | "dark";
 
@@ -132,6 +133,7 @@ export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private graph: SceneGraph;
+  private spatialIndex: SceneSpatialIndex;
   private raf = 0;
   private dirty = true;
   private theme: ThemeName = "dark";
@@ -145,11 +147,13 @@ export class CanvasRenderer {
     this.canvas = canvas;
     this.ctx = ctx;
     this.graph = createSceneGraph(camera, scene, window.devicePixelRatio || 1);
+    this.spatialIndex = new SceneSpatialIndex(scene);
     this.resize();
   }
 
   setScene(scene: Scene): void {
     this.graph.scene = scene;
+    this.spatialIndex = new SceneSpatialIndex(scene);
     this.dirty = true;
   }
 
@@ -221,13 +225,14 @@ export class CanvasRenderer {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, w, h);
     this.drawGrid(w, h, camera, scene.gridSize || 20);
+    const visible = this.spatialIndex.query(viewportWorldBounds(camera, w, h));
 
     ctx.save();
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camera.x, -camera.y);
 
     // groups under components
-    for (const g of scene.groups ?? []) {
+    for (const g of visible.groups) {
       ctx.save();
       ctx.fillStyle = colors.group;
       ctx.strokeStyle = g.selected ? colors.componentSel : colors.componentStroke;
@@ -247,7 +252,7 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
-    for (const wire of scene.wires) {
+    for (const wire of visible.wires) {
       const col = wire.selected
         ? colors.wireSel
         : valueColor(colors, wire.value, colors.wire);
@@ -282,7 +287,7 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
-    for (const c of scene.components) {
+    for (const c of visible.components) {
       try {
         this.drawComponent(c, scene);
       } catch (err) {
