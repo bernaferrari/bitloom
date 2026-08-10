@@ -102,7 +102,8 @@ export class FileGuestRefreshStore implements GuestRefreshStore {
     return this.mutate((state) => {
       const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
       if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return null;
-      current.status = "rotated";
+      state.records = state.records.filter((candidate) => candidate.status === "active"
+        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
       state.records.push({
         ...replacement,
         userId: current.userId,
@@ -116,7 +117,8 @@ export class FileGuestRefreshStore implements GuestRefreshStore {
     return this.mutate((state) => {
       const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
       if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return false;
-      current.status = "revoked";
+      state.records = state.records.filter((candidate) => candidate.status === "active"
+        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
       return true;
     });
   }

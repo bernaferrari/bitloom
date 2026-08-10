@@ -40,8 +40,14 @@ describe("durable guest identity refresh", () => {
       .rejects.toMatchObject({ code: "credential_invalid" });
     await expect(restarted.refreshGuest(second.refreshCredential, "https://other.test"))
       .rejects.toMatchObject({ code: "credential_invalid" });
-    await restarted.forgetGuest(second.refreshCredential, "https://studio.test");
-    await expect(restarted.refreshGuest(second.refreshCredential, "https://studio.test"))
+    let current = second;
+    for (let rotation = 0; rotation < 20; rotation += 1) {
+      current = await restarted.refreshGuest(current.refreshCredential, "https://studio.test");
+      expect(JSON.parse(await readFile(path, "utf8")).records).toHaveLength(1);
+    }
+    await restarted.forgetGuest(current.refreshCredential, "https://studio.test");
+    expect(JSON.parse(await readFile(path, "utf8")).records).toHaveLength(0);
+    await expect(restarted.refreshGuest(current.refreshCredential, "https://studio.test"))
       .rejects.toMatchObject({ code: "credential_invalid" });
   });
 });

@@ -249,23 +249,64 @@ test("guest collaboration panel is accessible and contained at every viewport", 
     await page.locator("[data-collaboration-export-recovery]").click();
     const currentPath = await (await currentDownload).path();
     const currentRecovery = await readFile(currentPath!, "utf8");
-    await page.locator("[data-collaboration-forget]").click();
-    await page.locator("[data-collaboration-confirm-forget]").click();
-    await expect(page.locator("[data-collaboration-state=local]")).toBeVisible();
+    const importedRefresh = (JSON.parse(currentRecovery) as { refreshCredential: string }).refreshCredential;
+    const recovered = await browserContextForRecovery(page, currentRecovery, async (recoveryPage) => {
+      await recoveryPage.route("**/v1/rooms/*/session", (route) => route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "temporarily_unavailable" }),
+      }), { times: 1 });
+    });
+    await expect(recovered.locator("[data-collaboration-error]")).toBeVisible();
+    const retainedRefresh = await recovered.evaluate(() => Object.entries(localStorage)
+      .find(([key]) => key.endsWith(".identity:refresh"))?.[1] ?? null);
+    expect(retainedRefresh).not.toBeNull();
+    expect(retainedRefresh).not.toBe(importedRefresh);
+    await recovered.reload();
+    await openCollaborationPanel(recovered);
+    await expect(recovered.locator("[data-collaboration-state=connected]")).toBeVisible();
 
-    const forgotten = await browserContextForRecovery(page, currentRecovery);
+    const recoveredRoomId = await recovered.locator("[data-collaboration-room]").textContent();
+    expect(recoveredRoomId).toBeTruthy();
+    const guestMembership = (await runtime.memberships.listMemberships(recoveredRoomId!))
+      .find((membership) => membership.userId.startsWith("guest-"));
+    expect(guestMembership).toBeTruthy();
+    const latestDownload = recovered.waitForEvent("download");
+    await recovered.locator("[data-collaboration-export-recovery]").click();
+    const latestRecoveryPath = await (await latestDownload).path();
+    const latestRecovery = await readFile(latestRecoveryPath!, "utf8");
+
+    await recovered.locator("[data-collaboration-forget]").click();
+    await recovered.locator("[data-collaboration-confirm-forget]").click();
+    await expect(recovered.locator("[data-collaboration-error]")).toBeVisible();
+    await expect(recovered.locator("[data-collaboration-state=connected]")).toBeVisible();
+    expect(await recovered.evaluate(() => Object.keys(localStorage)
+      .some((key) => key.endsWith(".identity:refresh")))).toBe(true);
+
+    await runtime.memberships.setMembership(recoveredRoomId!, "backup-owner", "owner");
+    await runtime.memberships.setMembership(recoveredRoomId!, guestMembership!.userId, "editor");
+    await recovered.locator("[data-collaboration-confirm-forget]").click();
+    await expect(recovered.locator("[data-collaboration-state=local]")).toBeVisible();
+
+    const forgotten = await browserContextForRecovery(page, latestRecovery);
     await expect(forgotten.locator("[data-collaboration-error]")).toBeVisible();
     await forgotten.context().close();
+    await recovered.context().close();
   }
 });
 
-async function browserContextForRecovery(sourcePage: Page, recovery: string): Promise<Page> {
+async function browserContextForRecovery(
+  sourcePage: Page,
+  recovery: string,
+  beforeSubmit?: (page: Page) => Promise<void>,
+): Promise<Page> {
   const context = await sourcePage.context().browser()!.newContext({ baseURL: ORIGIN });
   const page = await context.newPage();
   await openBlankProject(page);
   await openCollaborationPanel(page);
   await page.getByText("Recover guest access", { exact: true }).click();
   await page.getByLabel("Recovery key", { exact: true }).fill(recovery);
+  await beforeSubmit?.(page);
   await page.locator("[data-collaboration-recover]").click();
   return page;
 }

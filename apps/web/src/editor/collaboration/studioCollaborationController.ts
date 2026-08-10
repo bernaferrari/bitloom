@@ -400,6 +400,7 @@ export function createStudioCollaborationController(options: ControllerOptions):
       });
       const created = await client.createRoom();
       room.roomId = created.roomId;
+      room.role = created.role;
       await connect({
         room,
         token: created.token,
@@ -483,30 +484,25 @@ export function createStudioCollaborationController(options: ControllerOptions):
         identityKind: "guest",
         displayName: recovery.displayName,
       };
-      const previousRoom = durableStorage.getItem(options.storageKey);
-      const previousRefresh = durableStorage.getItem(refreshKey);
-      const previousSession = credentialStorage.getItem(options.credentialKey);
+      const guest = await CollaborationControlClient.refreshGuest(
+        recovery.baseUrl,
+        recovery.refreshCredential,
+      );
       durableStorage.setItem(options.storageKey, JSON.stringify(room));
-      durableStorage.setItem(refreshKey, recovery.refreshCredential);
-      credentialStorage.removeItem(options.credentialKey);
-      try {
-        await resume();
-      } catch (error) {
-        if (previousRoom === null) durableStorage.removeItem(options.storageKey);
-        else durableStorage.setItem(options.storageKey, previousRoom);
-        if (previousRefresh === null) durableStorage.removeItem(refreshKey);
-        else durableStorage.setItem(refreshKey, previousRefresh);
-        if (previousSession === null) credentialStorage.removeItem(options.credentialKey);
-        else credentialStorage.setItem(options.credentialKey, previousSession);
-        throw error;
-      }
+      persistGuestIdentity(guest);
+      await resume();
     },
     async forgetGuest() {
       const raw = durableStorage.getItem(options.storageKey);
-      const refreshCredential = durableStorage.getItem(refreshKey);
-      if (!raw || !refreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
+      if (!raw || !durableStorage.getItem(refreshKey)) {
+        throw new Error("collaboration_guest_recovery_unavailable");
+      }
       const room = parseStoredRoom(raw);
-      await CollaborationControlClient.forgetGuest(room.baseUrl, refreshCredential);
+      const client = clientFor(room);
+      await client.leaveRoom(room.roomId);
+      const activeRefreshCredential = durableStorage.getItem(refreshKey);
+      if (!activeRefreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
+      await CollaborationControlClient.forgetGuest(room.baseUrl, activeRefreshCredential);
       returnToLocal(true);
     },
     async createInvite(role) {
