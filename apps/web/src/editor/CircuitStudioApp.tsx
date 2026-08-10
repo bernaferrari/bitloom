@@ -43,6 +43,10 @@ import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
 import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
+import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
+import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
+import { InspectorTabBar } from "./InspectorTabBar";
+import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -51,7 +55,7 @@ import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selec
 import { createSelectionClipboard, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
 import { componentIdsAtPoint, nearestPinAtPoint } from "./selection/hitTesting";
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
-import { centerCameraOnBounds, fitCameraToBounds } from "./workspace/camera";
+import { createCameraEffects } from "./workspace/effects";
 import {
   beginMarqueeGesture,
   beginMoveGesture,
@@ -72,6 +76,7 @@ import {
   componentGeometry as resolveComponentGeometry,
   componentSize as resolveComponentSize,
   componentWorldPins,
+  nextPortLabel,
 } from "./document/componentGeometry";
 import {
   appendWaveSample,
@@ -681,6 +686,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
         deleteWire: (id, origin) => deleteWire(binding!, id, origin),
         transact: (origin, run) => binding!.doc.transact(run, origin),
       }, undo?.undoManager ?? { stopCapturing() {} });
+  }
+
+  function openSettingsSupport(topic = "softlock") {
+    setSettingsSupportOpen(true);
+    setSettingsOpen(true);
+    setStatus(t("status.openSupportFaq", localeId()));
+    queueMicrotask(() => {
+      document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+      document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   const [tool, setTool] = createSignal<EditorTool>("select");
@@ -4353,9 +4368,9 @@ function replaceSelectionType() {
       const def = getComponentDef(placeType());
       const label =
         placeType() === "C-INPUT"
-          ? nextInputLabel()
+          ? nextPortLabel("C-INPUT", components())
           : placeType() === "C-OUTPUT"
-            ? nextOutputLabel()
+            ? nextPortLabel("C-OUTPUT", components())
             : placeType() === "C-TUNNEL"
               ? "net"
               : placeType() === "C-ROM4"
@@ -4700,95 +4715,37 @@ function replaceSelectionType() {
     setDrag(null);
   }
 
-  function onWheel(e: WheelEvent) {
-    if (!renderer) return;
-    e.preventDefault();
-    const cam = renderer.getCamera();
-    const screen = renderer.clientToScreen(e.clientX, e.clientY);
-    // smooth-ish exponential zoom (trackpads included)
-    const factor = Math.exp(-e.deltaY * 0.0015);
-    const next = zoomAt(cam, factor, screen.x, screen.y);
-    renderer.setCamera(next);
-    setZoomLabel(formatZoom(next.zoom));
-    refresh();
-  }
+  const cameraEffects = createCameraEffects({
+    renderer: () => renderer ?? null,
+    viewport: () => canvasEl ?? null,
+    bounds: () => {
+      const ids = selectedIds();
+      const all = components();
+      return {
+        bounds: selectionBoundsOf(ids.length ? ids : all.map((component) => component.id), all, componentSize),
+        selectionOnly: ids.length > 0,
+      };
+    },
+    onZoom: setZoomLabel,
+    onRefresh: refresh,
+    onStatus: (kind) => {
+      const keys = {
+        "empty-frame": ["status.nothingTo", "status.actionFrame"],
+        "empty-center": ["status.nothingTo", "status.actionCenter"],
+        "framed-selection": ["status.framedSelection"],
+        "framed-all": ["status.framedAll"],
+        centered: ["status.centered"],
+      } as const;
+      const [key, action] = keys[kind];
+      setStatus(action ? t(key, localeId()).replace("{action}", t(action, localeId())) : t(key, localeId()));
+    },
+  });
+  function onWheel(event: WheelEvent) { cameraEffects.wheel(event); }
+  function fitSelection() { cameraEffects.fit(); }
+  function centerOnSelection() { cameraEffects.center(); }
+  function nudgeZoom(direction: 1 | -1) { cameraEffects.nudge(direction); }
+  function resetZoom() { cameraEffects.reset(); }
 
-  function fitSelection() {
-    if (!renderer || !canvasEl) return;
-    const ids = selectedIds();
-    const comps = components();
-    const bounds = ids.length
-      ? selectionBoundsOf(ids, comps, componentSize)
-      : selectionBoundsOf(comps.map((c) => c.id as string), comps, componentSize);
-    if (!bounds) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionFrame", localeId())));
-      return;
-    }
-    const rect = canvasEl.getBoundingClientRect();
-    const next = fitCameraToBounds(bounds, rect, {
-      padding: 48,
-      minimumSpan: GRID * 4,
-      minZoom: 0.25,
-      maxZoom: 4,
-    });
-    renderer.setCamera(next);
-    setZoomLabel(formatZoom(next.zoom));
-    refresh();
-    setStatus(ids.length ? t("status.framedSelection", localeId()) : t("status.framedAll", localeId()));
-  }
-
-  function centerOnSelection() {
-    if (!renderer || !canvasEl) return;
-    const ids = selectedIds();
-    const comps = components();
-    const bounds = ids.length
-      ? selectionBoundsOf(ids, comps, componentSize)
-      : selectionBoundsOf(
-          comps.map((c) => c.id as string),
-          comps,
-          componentSize,
-        );
-    if (!bounds) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCenter", localeId())));
-      return;
-    }
-    const cam = renderer.getCamera();
-    const rect = canvasEl.getBoundingClientRect();
-    const next = centerCameraOnBounds(bounds, rect, cam.zoom);
-    renderer.setCamera(next);
-    setZoomLabel(formatZoom(next.zoom));
-    setStatus(t("status.centered", localeId()));
-    refresh();
-  }
-
-
-  function nudgeZoom(dir: 1 | -1) {
-    if (!renderer || !canvasEl) return;
-    const cam = renderer.getCamera();
-    const rect = canvasEl.getBoundingClientRect();
-    const screen = { x: rect.width / 2, y: rect.height / 2 };
-    const next = zoomAt(cam, dir > 0 ? 1.12 : 1 / 1.12, screen.x, screen.y);
-    renderer.setCamera(next);
-    setZoomLabel(formatZoom(next.zoom));
-    refresh();
-  }
-
-  function resetZoom() {
-    if (!renderer) return;
-    const cam = renderer.getCamera();
-    renderer.setCamera(createCamera({ x: cam.x, y: cam.y, zoom: 1 }));
-    setZoomLabel(formatZoom(1));
-    refresh();
-  }
-
-  function nextInputLabel(): string {
-    const n = components().filter((c) => c.typeId === "C-INPUT").length;
-    return String.fromCharCode(65 + (n % 26));
-  }
-  function nextOutputLabel(): string {
-    const n = components().filter((c) => c.typeId === "C-OUTPUT").length;
-    return n === 0 ? "Y" : `Y${n + 1}`;
-  }
 
   function onKeyDown(e: KeyboardEvent) {
     const element = e.target as HTMLElement | null;
@@ -7973,15 +7930,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             ownership={ownershipState()}
             ownershipFrontier={ownershipFrontierSnap()}
             achievements={achievements()}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onGhostOtherLayersChange={(ghost) => {
               setGhostOtherLayers(ghost);
               refresh();
@@ -8291,15 +8240,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         uiScale={uiScale()}
         onClose={() => setSettingsOpen(false)}
         onSupportOpenChange={setSettingsSupportOpen}
-        onOpenSupport={(topic) => {
-          setSettingsSupportOpen(true);
-          setSettingsOpen(true);
-          setStatus(t("status.openSupportFaq", localeId()));
-          queueMicrotask(() => {
-            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-            document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-          });
-        }}
+onOpenSupport={openSettingsSupport}
         onCleanModeChange={setCleanMode}
         onPerformanceModeChange={(enabled) => {
           setPerfMode(enabled);
@@ -8390,13 +8331,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             insideModule={moduleStack().length > 0}
             onPlaceStarter={seedDemo}
             onLeaveModule={leaveParentModule}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onFocusBlueprint={() => {
               setInspectorTab("mission"); setRightPanelOpen(true);
               queueMicrotask(() => document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus());
@@ -8466,15 +8401,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               support: t("coach.seedRescueSupport", localeId()),
             } : null}
             tip={notTipSnap()}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onOpenNextLab={() => {
               const id = clearNextLabId();
               if (id) openMissionById(id, { forceSeed: true });
@@ -8755,114 +8682,28 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               void foldModule();
             }}
             onArmModule={armFoundryModule}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
           />
 
-<Show when={wallMeterSnap()}>
-            <div class="pointer-events-auto absolute bottom-14 right-3 z-30" data-wall-meter>
-              <div class="mb-0.5 text-[9px] font-650 opacity-90" data-wall-job>
-                {wallMeterSnap()!.jobTitle}
-              </div>
-              <div class="flex flex-wrap gap-1">
-                <For each={wallMeterSnap()!.chips}>
-                  {(ch) => <span class="cs-chip cs-chip--xs">{ch.label}</span>}
-                </For>
-              </div>
-              <Show when={wallMeterSnap()!.stamp}>
-                <div class="mt-0.5 max-w-[220px] text-[9px] leading-snug opacity-85" data-wall-stamp-blurb>
-                  {wallMeterSnap()!.stamp!.blurb}
-                </div>
-              </Show>
-              <Show when={wallMeterSnap()!.stamp}>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1"
-                  data-width-stamp
-                  onClick={() => stampWidthModules()}
-                >
-                  {t("status.stampWidth", localeId())}
-                </button>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1 ml-1"
-                  data-width-chain
-                  onClick={() => chainWidthModules()}
-                >
-                  {t("status.chainWidth", localeId())}
-                </button>
-              </Show>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-wall-meter-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="factory"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("status.wallMeterSupport", localeId())}
-              </button>
-              <Show when={notTipSnap()}>
-                <div
-                  class="mt-1 max-w-[200px] rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[9px] leading-snug"
-                  data-width-wall-tip
-                  data-width-wall-tip-mission={notTipSnap()!.missionId}
-                >
-                  <div class="font-650 opacity-90" data-width-wall-tip-goal>
-                    {notTipSnap()!.goal}
-                  </div>
-                  <div class="opacity-85" data-width-wall-tip-blurb>
-                    {t("width.tipBlurb", localeId())}
-                  </div>
-                  <button
-                    type="button"
-                    class="cs-btn cs-btn--xs mt-1 w-full"
-                    data-width-wall-tip-support-faq
-                    onClick={() => {
-                      setSettingsSupportOpen(true);
-                      setSettingsOpen(true);
-                      setStatus(t("status.openSupportFaq", localeId()));
-                      queueMicrotask(() => {
-                        try {
-                          document
-                            .querySelector<HTMLElement>("[data-settings-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      });
-                    }}
-                  >
-                    {t("width.tipSupport", localeId())}
-                  </button>
-                </div>
-              </Show>
-            </div>
-          </Show>
+          <BoardDecisionOverlays
+            wall={wallMeterSnap() ? {
+              jobTitle: wallMeterSnap()!.jobTitle,
+              chips: wallMeterSnap()!.chips,
+              stampBlurb: wallMeterSnap()!.stamp?.blurb ?? null,
+              stampLabel: t("status.stampWidth", localeId()),
+              chainLabel: t("status.chainWidth", localeId()),
+              support: t("status.wallMeterSupport", localeId()),
+              tipBlurb: t("width.tipBlurb", localeId()),
+              tipSupport: t("width.tipSupport", localeId()),
+            } : null}
+            path={null}
+            tip={notTipSnap()}
+            onStamp={stampWidthModules}
+            onChain={chainWidthModules}
+            onContinuePath={() => {}}
+            onShowPaths={() => {}}
+onOpenSupport={openSettingsSupport}
+          />
           <SequentialCoachPanel
             locale={localeId()}
             visible={!!seqCoachSnap() && !labDockOpenChrome()}
@@ -8870,13 +8711,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             labelsRequired={missionWantsSeqLabels(activeMission())}
             edges={edgeWaveStrip().edges}
             timing={timingCoachSnap()}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onAddClock={() => setStatus(t("status.placeClockRegister", localeId()))}
             onDistributeClock={distributeClockTree}
             onStepEdge={stepClockEdge}
@@ -8952,15 +8787,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                 tip: notTipSnap(),
               };
             })()}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onFoldModule={() => {
               if (!binding) return;
               setSelectedIds(listComponents(binding).filter((component) => component.typeId !== CONTRACT_TYPE).map((component) => component.id as string));
@@ -8991,234 +8818,64 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             onKeepReviewing={() => setClearedToast(null)}
           />
 
-<Show when={pathChoiceNeeded()}>
-            <div
-              class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-20 z-50 flex justify-center"
-              data-path-choice-toast
-            >
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                <div>
-                  <span class="cs-toast-kicker">{t("clear.certComplete", localeId())}</span>
-                  <span class="cs-toast-title">{t("path.chooseToast", localeId())}</span>
-                  <span class="cs-toast-next">
-                    {t("rail.unlockStage1Mit", localeId())}
-                  </span>
-                  <div
-                    class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[9px] leading-snug"
-                    data-path-choice-tip
-                  >
-                    <div class="font-650 opacity-90" data-path-choice-tip-goal>
-                      {t("toast.pathChoiceGoal", localeId())}
-                    </div>
-                    <div class="opacity-85" data-path-choice-tip-blurb>
-                      {t("toast.pathChoiceBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-path-choice-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("toast.pathChoiceSupport", localeId())}
-                    </button>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-path-continue
-                  data-path-pick="logic_only"
-                  onClick={() => {
-                    setClearedToast(null);
-                    chooseArchitecturePath("logic_only", "standard");
-                    setCampaignTick((n) => n + 1);
-                    try {
-                      grantAchievement("path_walker");
-                    } catch {
-                      /* */
-                    }
-                    try {
-                      const camp = loadCampaign();
-                      const st = currentStage(camp.completed || completedMissions());
-                      const first = st?.labPath?.[0] ?? "sf.alu-or";
-                      openMissionById(String(first), { forceSeed: true });
-                      setStatus(t("status.pathLogicCraft", localeId()));
-                    } catch {
-                      setStatus(t("status.pathChosen", localeId()));
-                    }
-                    setInspectorTab("mission");
-                    setRightOpen(true);
-                  }}
-                >
-                  {t("cta.continueBoolean", localeId())}
-                </button>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-path-open-quest
-                  onClick={() => {
-                    setClearedToast(null);
-                    setInspectorTab("mission");
-                    setRightOpen(true);
-                    setStatus(t("status.questArchCards", localeId()));
-                  }}
-                  data-path-see-all
-                >
-                  {t("cta.seeAllPaths", localeId())}
-                </button>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-path-choice-support-faq
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="pathChoice"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
-                >
-                  {t("path.choiceSupport", localeId())}
-                </button>
-              </div>
-            </div>
-          </Show>
+          <BoardDecisionOverlays
+            wall={null}
+            path={pathChoiceNeeded() ? {
+              kicker: t("clear.certComplete", localeId()),
+              title: t("path.chooseToast", localeId()),
+              description: t("rail.unlockStage1Mit", localeId()),
+              goal: t("toast.pathChoiceGoal", localeId()),
+              blurb: t("toast.pathChoiceBlurb", localeId()),
+              tipSupport: t("toast.pathChoiceSupport", localeId()),
+              continueLabel: t("cta.continueBoolean", localeId()),
+              allPathsLabel: t("cta.seeAllPaths", localeId()),
+              support: t("path.choiceSupport", localeId()),
+            } : null}
+            tip={null}
+            onStamp={() => {}}
+            onChain={() => {}}
+            onContinuePath={() => {
+              setClearedToast(null);
+              chooseArchitecturePath("logic_only", "standard");
+              setCampaignTick((value) => value + 1);
+              grantAchievement("path_walker");
+              const campaign = loadCampaign();
+              const stage = currentStage(campaign.completed || completedMissions());
+              openMissionById(String(stage?.labPath?.[0] ?? "sf.alu-or"), { forceSeed: true });
+              setStatus(t("status.pathLogicCraft", localeId()));
+              setInspectorTab("mission");
+              setRightOpen(true);
+            }}
+            onShowPaths={() => {
+              setClearedToast(null);
+              setInspectorTab("mission");
+              setRightOpen(true);
+              setStatus(t("status.questArchCards", localeId()));
+            }}
+onOpenSupport={openSettingsSupport}
+          />
 
-<Show
-            when={(() => {
-              const m = activeMission();
-              if (!m) return false;
-              // Stuck rescue owns the center — don't cover Restore seed
-              if (stuckOpen()) return false;
-              // Cleared toast owns the center — don't stack a second primary CTA
-              if (clearedToast()) return false;
-              // Use mission store only — campaign merge can mark future certs done and hide coaches
-              const done = new Set(
-                loadMissionProgress().completed.map(String).concat(completedMissions()),
-              );
-              if (done.has(m.id)) return false;
-              if (m.id === "sf.blink" || m.id === "sf.first-light" || m.id === "sf.inverter") return true;
-              if (m.id === "sf.and" || m.id === "sf.mux21" || m.id === "sf.half-add") return true;
-              if (m.id === "sf.full-add" || m.id === "sf.cmp-eq") return true;
-              if (m.id === "sf.code-and" || m.id === "sf.cmos-inv") return true;
-              if (m.id === "sf.or-static" || m.id === "sf.voltage" || m.id === "sf.fsm-door") return true;
-              if (m.id === "sf.fsm-toggle" || m.id === "sf.shift-reg" || m.id === "sf.gate1-boss") return true;
-              if (m.id === "sf.rv32i-sum") return !coreLabPassed("sum3");
-              if (m.id === "sf.reg-hold" || m.id === "sf.timing-delay") return true;
-              if (m.id === "sf.alu-or") return true;
-              if (m.id === "sf.kmap2") return true;
-              if (m.id === "sf.pla-sop") return true;
-              if (m.id === "sf.shift2") return true;
-              if (m.id === "sf.counter4") return true;
-              if (m.id === "sf.ring3") return true;
-              if (m.id === "sf.gray2") return true;
-              if (m.id === "sf.setup-hold") return true;
-              if (m.id === "sf.uart-shift") return true;
-              if (m.id === "sf.alu-w4" || m.id === "sf.add-w4" || m.id === "sf.alu-w8") return true;
-              if (m.id === "sf.reg-w4") return true;
-              if (m.id === "sf.datapath1" || m.id === "sf.handshake") return true;
-              if (m.id === "sf.branch-pc" || m.id === "sf.regfile2") return true;
-              if (
-                m.id === "sf.rv-decode" ||
-                m.id === "sf.rv32i-build" ||
-                m.id === "sf.rv-explain" ||
-                m.id === "sf.pipe-hazard" ||
-                m.id === "sf.cpi-reflect" ||
-                m.id === "sf.path-synth"
-              )
-                return true;
-              // sf.rv32i-sum already covered by needsCoreLabSum / postboss earlier
-              if (m.id === "sf.rv32i-sum") return !coreLabPassed("sum3");
-              return false;
+          <PostBossCoachCard
+            visible={shouldShowPostBossCoach(
+              activeMission()?.id ?? null,
+              new Set(loadMissionProgress().completed.map(String).concat(completedMissions())),
+              stuckOpen() || !!clearedToast(),
+              coreLabPassed("sum3"),
+            )}
+            kicker={(() => {
+              const stage = postBossCoachStage(activeMission()?.id ?? "");
+              if (stage === "core") return "Core lab";
+              if (stage === "first") return t("coach.firstHour", localeId());
+              if (stage === "timing") return "Timing";
+              if (stage === "register") return "Register";
+              return t("coach.stageN", localeId()).replace("{n}", String(stage));
             })()}
-          >
-            <div
-              class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center"
-              data-postboss-coach
-            >
-              <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
-                <div>
-                  <span class="cs-toast-kicker">
-                    {activeMission()!.id === "sf.rv32i-sum"
-                      ? "Core lab"
-                      : activeMission()!.id === "sf.blink" ||
-                          activeMission()!.id === "sf.first-light" ||
-                          activeMission()!.id === "sf.inverter"
-                        ? t("coach.firstHour", localeId())
-                        : activeMission()!.id === "sf.pipe-hazard" ||
-                          activeMission()!.id === "sf.cpi-reflect" ||
-                          activeMission()!.id === "sf.path-synth"
-                        ? t("coach.stageN", localeId()).replace("{n}", "6")
-                        : activeMission()!.id === "sf.rv-decode" ||
-                            activeMission()!.id === "sf.rv32i-build" ||
-                            activeMission()!.id === "sf.rv-explain" ||
-                            activeMission()!.id === "sf.rv32i-sum"
-                          ? t("coach.stageN", localeId()).replace("{n}", "5")
-                          : activeMission()!.id === "sf.datapath1" ||
-                              activeMission()!.id === "sf.branch-pc" ||
-                              activeMission()!.id === "sf.regfile2" ||
-                              activeMission()!.id === "sf.handshake"
-                            ? t("coach.stageN", localeId()).replace("{n}", "4")
-                        : activeMission()!.id === "sf.alu-w4" ||
-                            activeMission()!.id === "sf.add-w4" ||
-                            activeMission()!.id === "sf.reg-w4" ||
-                            activeMission()!.id === "sf.alu-w8"
-                          ? t("coach.stageN", localeId()).replace("{n}", "3")
-                        : activeMission()!.id === "sf.counter4" ||
-                            activeMission()!.id === "sf.gray2" ||
-                            activeMission()!.id === "sf.setup-hold" ||
-                            activeMission()!.id === "sf.uart-shift"
-                          ? t("coach.stageN", localeId()).replace("{n}", "2")
-                        : activeMission()!.id === "sf.shift2" ||
-                            activeMission()!.id === "sf.pla-sop" ||
-                            activeMission()!.id === "sf.kmap2" ||
-                            activeMission()!.id === "sf.alu-or"
-                          ? t("coach.stageN", localeId()).replace("{n}", "1")
-                          : activeMission()!.id === "sf.timing-delay"
-                            ? "Timing"
-                            : "Register"}
-                  </span>
-                  <span class="cs-toast-title">
-                    {coachTitleLabel(activeMission()!.id, localeId())}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--sm w-full"
-                  data-wire-bridge
-                  data-postboss-cta
-                  onClick={runCoachAction}
-                >
-                  {activeMission()!.id === "sf.gate1-boss" ? gate1BossCtaLabel(typeof bossPhase === "function" ? bossPhase() : null, localeId()) : coachCtaLabel(activeMission()!.id, localeId())}</button>
-              </div>
-            </div>
-          </Show>
+            title={coachTitleLabel(activeMission()?.id ?? "", localeId())}
+            action={activeMission()?.id === "sf.gate1-boss"
+              ? gate1BossCtaLabel(bossPhase(), localeId())
+              : coachCtaLabel(activeMission()?.id ?? "", localeId())}
+            onAction={runCoachAction}
+          />
 <StuckHelpToast
             locale={localeId()}
             visible={stuckOpen() && !!activeMission()}
@@ -9250,13 +8907,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
               try { location.reload(); } catch { /* */ }
             }}
-            onOpenSupport={(topic) => {
-              setStuckOpen(false); setSettingsSupportOpen(true); setSettingsOpen(true); setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onDismiss={() => setStuckOpen(false)}
           />
           <StageCompletionToast
@@ -9328,16 +8979,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               setSettingsSupportOpen(false);
               setSettingsOpen(true);
             }}
-            onOpenSupport={(topic) => {
-              setPausedStudio(false);
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                if (topic) document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onQuitConfirmChange={setQuitConfirm}
           />
           <CollapseFailureToast
@@ -9379,15 +9021,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             onOpenWhy={askWhyOnFail}
             onFocusPredict={focusPredictCoach}
             onFocusCmosForge={focusCmosForge}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
             onCycleFocus={() => {
               const current = focusPref();
               const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
@@ -9439,50 +9073,16 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             }}
           />
 
-          <For each={peers()}>
-            {(p) => (
-              <div
-                class="cs-peer-cursor pointer-events-none absolute z-[6]"
-                style={{ ...peerScreen(p), "--peer": p.color }}
-              >
-                <svg class="cs-peer-arrow" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">
-                  <path
-                    d="M1 1l11 7.2-5.2 1.3L5.5 16 1 1z"
-                    fill="var(--peer)"
-                    stroke="white"
-                    stroke-width="1.2"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-                <div class="cs-peer-label">
-                  <span class="cs-peer-name">{p.name}</span>
-                  <Show when={p.tool}>
-                    <span class="cs-peer-tool">{p.tool}</span>
-                  </Show>
-                </div>
-              </div>
-            )}
-          </For>
-
-          <For each={threads().filter((th) => !th.resolved)}>
-            {(th) => {
-              const scr = () => peerScreen({ x: th.x, y: th.y });
-              return (
-                <button
-                  type="button"
-                  class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[11px] font-bold shadow-lg"
-                  style={{ left: scr().left, top: scr().top, "border-color": "#6c8cff" }}
-                  aria-label={t("comment.byAuthor", localeId()).replace("{name}", th.body.slice(0, 24))}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveThreadId(th.id);
-                  }}
-                >
-                  {th.replies.length}
-                </button>
-              );
-            }}
-          </For>
+          <CanvasCollaborationOverlay
+            peers={peers().map((peer) => ({ id: peer.clientID, name: peer.name, color: peer.color, tool: peer.tool, ...peerScreen(peer) }))}
+            threads={threads().filter((thread) => !thread.resolved).map((thread) => ({
+              id: thread.id,
+              label: t("comment.byAuthor", localeId()).replace("{name}", thread.body.slice(0, 24)),
+              replyCount: thread.replies.length,
+              ...peerScreen({ x: thread.x, y: thread.y }),
+            }))}
+            onOpenThread={setActiveThreadId}
+          />
 
           <SelectionToolbar
             visible={!!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select"}
@@ -9637,15 +9237,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             onRunSimulation={runSim}
             onEaseDemand={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
             onRaiseDemand={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
-            onOpenSupport={(topic) => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+onOpenSupport={openSettingsSupport}
           />
 
           <Show when={simRunning() && throughput()}>
@@ -9680,46 +9272,18 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
         class="cs-panel cs-studio-right max-[900px]:hidden"
         aria-label={t("aria.designPanel", localeId())}
       >
-        <div class="flex h-11 items-center gap-1 px-2 pt-1">
-          <div class="contents" role="tablist">
-          {(
-            (
-              [
-                ["mission", "tab.quest"],
-                ["props", "tab.design"],
-                ["code", "tab.code"],
-                ["debug", "tab.why"],
-                ["arch", "tab.arch"],
-                ["research", "tab.tree"],
-                ["share", "tab.share"],
-              ] as const
-            ).filter(([id]) => id !== "debug" || missionAssist().whyEnabled)
-          ).map(([id, labelKey]) => (
-            <button
-              type="button"
-              class="cs-tab"
-              role="tab"
-              aria-selected={inspectorTab() === id}
-              data-inspector data-focus-clamp-tabs={isFocusInspectorTab("mission") ? "1" : "0"} focus-clamp-tabs-tab={id}
-              onClick={() => setInspectorTab(id)}
-            >
-              {t(labelKey, localeId())}
-            </button>
-          ))}
-          </div>
-          <button
-            type="button"
-            class="cs-rail-btn size-8 shrink-0"
-            title={t("chrome.collapseInspector", localeId())}
-            aria-label={t("chrome.collapseInsp", localeId())}
-            onClick={() => setRightPanelOpen(false)}
-          >
-            <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.7">
-              <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-        </div>
-
+        <InspectorTabBar
+          tabs={([
+            ["mission", "tab.quest"], ["props", "tab.design"], ["code", "tab.code"],
+            ["debug", "tab.why"], ["arch", "tab.arch"], ["research", "tab.tree"], ["share", "tab.share"],
+          ] as const).filter(([id]) => id !== "debug" || missionAssist().whyEnabled).map(([id, key]) => ({ id, label: t(key, localeId()) }))}
+          active={inspectorTab()}
+          focusClamped={isFocusInspectorTab("mission")}
+          collapseTitle={t("chrome.collapseInspector", localeId())}
+          collapseLabel={t("chrome.collapseInsp", localeId())}
+          onSelect={setInspectorTab}
+          onCollapse={() => setRightPanelOpen(false)}
+        />
 
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">

@@ -131,3 +131,15 @@ export function componentWorldPins(
     };
   });
 }
+
+export function nextPortLabel(
+  typeId: "C-INPUT" | "C-OUTPUT",
+  components: readonly { typeId: string }[],
+): string {
+  const count = components.filter((component) => component.typeId === typeId).length;
+  return typeId === "C-INPUT"
+    ? String.fromCharCode(65 + (count % 26))
+    : count === 0
+      ? "Y"
+      : `Y${count + 1}`;
+}
