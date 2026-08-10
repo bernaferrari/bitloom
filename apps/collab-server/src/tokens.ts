@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { COLLABORATION_PROTOCOL_VERSION, type InviteClaims } from "@signal-foundry/collab";
-import { CollaborationAuthError } from "./errors";
+import { CollaborationAuthError } from "./errors.js";
 
 export type SessionCredentialClaims = {
   version: typeof COLLABORATION_PROTOCOL_VERSION;
@@ -12,6 +12,7 @@ export type SessionCredentialClaims = {
 };
 
 type SignedClaims = InviteClaims | SessionCredentialClaims;
+const MAX_CLOCK_SKEW_MS = 30_000;
 
 const encode = (value: string) => Buffer.from(value, "utf8").toString("base64url");
 const sign = (payload: string, secret: string) =>
@@ -51,12 +52,13 @@ function decodeSignedToken(token: string, secret: string): unknown {
   }
 }
 
-function hasCommonClaims(value: Record<string, unknown>): boolean {
+function hasCommonClaims(value: Record<string, unknown>, now: number): boolean {
   return value.version === COLLABORATION_PROTOCOL_VERSION
     && isNonEmptyString(value.roomId)
     && isTimestamp(value.issuedAt)
     && isTimestamp(value.expiresAt)
-    && value.expiresAt > value.issuedAt;
+    && value.expiresAt > value.issuedAt
+    && Number(value.issuedAt) <= now + MAX_CLOCK_SKEW_MS;
 }
 
 export function verifySessionCredential(
@@ -65,7 +67,7 @@ export function verifySessionCredential(
   now: number,
 ): SessionCredentialClaims {
   const value = decodeSignedToken(token, secret);
-  if (!isRecord(value) || !hasCommonClaims(value)
+  if (!isRecord(value) || !hasCommonClaims(value, now)
     || !isNonEmptyString(value.credentialId) || !isNonEmptyString(value.userId)) {
     throw new CollaborationAuthError("credential_invalid");
   }
@@ -75,7 +77,7 @@ export function verifySessionCredential(
 
 export function verifyInviteToken(token: string, secret: string, now: number): InviteClaims {
   const value = decodeSignedToken(token, secret);
-  if (!isRecord(value) || !hasCommonClaims(value)
+  if (!isRecord(value) || !hasCommonClaims(value, now)
     || !isNonEmptyString(value.inviteId) || !isNonEmptyString(value.invitedByUserId)
     || (value.role !== "editor" && value.role !== "viewer")) {
     throw new CollaborationAuthError("credential_invalid");

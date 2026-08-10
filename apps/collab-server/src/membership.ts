@@ -7,14 +7,22 @@ import {
   type InviteClaims,
   type RoomMembership,
 } from "@signal-foundry/collab";
-import { CollaborationAuthError } from "./errors";
+import { CollaborationAuthError } from "./errors.js";
 import {
   createSignedToken,
   verifyInviteToken,
   verifySessionCredential,
-} from "./tokens";
+} from "./tokens.js";
 
 export type MembershipRecord = RoomMembership & { revision: number };
+export const MAX_INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
+export const MAX_SESSION_TTL_MS = 60 * 60 * 1_000;
+
+function requireBoundedTtl(ttlMs: number, maximum: number): void {
+  if (!Number.isSafeInteger(ttlMs) || ttlMs <= 0 || ttlMs > maximum) {
+    throw new CollaborationAuthError("credential_invalid");
+  }
+}
 
 export interface MembershipDirectory {
   getMembership(roomId: string, userId: string): Promise<MembershipRecord | null>;
@@ -86,6 +94,7 @@ export class RoomAccessService {
     role: Exclude<CollaborationRole, "owner">,
     ttlMs: number,
   ): Promise<{ token: string; claims: InviteClaims }> {
+    requireBoundedTtl(ttlMs, MAX_INVITE_TTL_MS);
     const inviter = await this.requireLiveMembership(roomId, inviterUserId);
     if (inviter.role !== "owner") throw new CollaborationAuthError("permission_denied");
     const issuedAt = this.now();
@@ -116,6 +125,7 @@ export class RoomAccessService {
     authenticatedUserId: string,
     ttlMs: number,
   ): Promise<string> {
+    requireBoundedTtl(ttlMs, MAX_SESSION_TTL_MS);
     await this.requireLiveMembership(roomId, authenticatedUserId);
     const issuedAt = this.now();
     return createSignedToken({

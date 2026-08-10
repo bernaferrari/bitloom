@@ -11,7 +11,8 @@
   "scripts": {
     "dev": "pnpm --filter @signal-foundry/web dev",
     "dev:desktop": "pnpm --filter @signal-foundry/desktop dev",
-    "build": "pnpm --filter @signal-foundry/core build && pnpm --filter @signal-foundry/project-model build && pnpm --filter @signal-foundry/components build && pnpm --filter @signal-foundry/collab build && pnpm --filter @signal-foundry/renderer build && pnpm --filter @signal-foundry/simulator-js build && pnpm --filter @signal-foundry/hdl build && pnpm --filter @signal-foundry/agent-runtime build && pnpm --filter @signal-foundry/logisim-compat build && pnpm --filter @signal-foundry/ui build && pnpm --filter @signal-foundry/web build",
+    "dev:collab": "pnpm --filter @signal-foundry/collab-server dev",
+    "build": "pnpm --filter @signal-foundry/core build && pnpm --filter @signal-foundry/project-model build && pnpm --filter @signal-foundry/components build && pnpm --filter @signal-foundry/collab build && pnpm --filter @signal-foundry/collab-server build && pnpm --filter @signal-foundry/renderer build && pnpm --filter @signal-foundry/simulator-js build && pnpm --filter @signal-foundry/hdl build && pnpm --filter @signal-foundry/agent-runtime build && pnpm --filter @signal-foundry/logisim-compat build && pnpm --filter @signal-foundry/ui build && pnpm --filter @signal-foundry/web build",
     "build:all": "pnpm -r build",
     "test": "pnpm -r --no-bail --if-present test",
     "test:unit": "pnpm -r --no-bail --filter \"./packages/**\" --if-present test",

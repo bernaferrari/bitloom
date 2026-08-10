@@ -27,4 +27,16 @@ describe("signed collaboration credentials", () => {
     }, SECRET);
     expect(() => verifySessionCredential(malformed, SECRET, 150)).toThrow("credential_invalid");
   });
+
+  it("rejects credentials issued beyond the allowed clock skew", () => {
+    const token = createSignedToken({
+      version: COLLABORATION_PROTOCOL_VERSION,
+      credentialId: "credential-a",
+      roomId: "room-a",
+      userId: "user-a",
+      issuedAt: 40_001,
+      expiresAt: 50_000,
+    }, SECRET);
+    expect(() => verifySessionCredential(token, SECRET, 10_000)).toThrow("credential_invalid");
+  });
 });

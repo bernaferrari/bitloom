@@ -1,4 +1,4 @@
-import { CollaborationAuthError } from "./errors";
+import { CollaborationAuthError } from "./errors.js";
 
 export class FixedWindowRateLimiter {
   private readonly windows = new Map<string, { startsAt: number; count: number }>();

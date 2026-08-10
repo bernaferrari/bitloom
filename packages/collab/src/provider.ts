@@ -12,7 +12,7 @@ export type CollaborationProviderStatus =
 export type CollaborationProviderSnapshot = {
   kind: "local" | "remote";
   status: CollaborationProviderStatus;
-  synced: boolean;
+  remoteSynchronized: boolean;
   writable: boolean;
   limitation: string | null;
 };
@@ -41,7 +41,7 @@ export function createLocalCollaborationProvider(
   let snapshot: CollaborationProviderSnapshot = {
     kind: "local",
     status: "disconnected",
-    synced: false,
+    remoteSynchronized: false,
     writable: true,
     limitation: "device-only",
   };
@@ -50,7 +50,6 @@ export function createLocalCollaborationProvider(
     snapshot = {
       ...snapshot,
       status: connected ? "connected" : "disconnected",
-      synced: connected,
     };
     publish();
   };
@@ -77,7 +76,7 @@ export function createLocalCollaborationProvider(
       stopBroadcast?.();
       stopBroadcast = null;
       listeners.clear();
-      snapshot = { ...snapshot, status: "disconnected", synced: false };
+      snapshot = { ...snapshot, status: "disconnected", remoteSynchronized: false };
     },
   };
 }

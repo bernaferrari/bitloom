@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CollaborationAuthError } from "./errors";
-import { MemoryMembershipDirectory, RoomAccessService } from "./membership";
+import {
+  MAX_INVITE_TTL_MS,
+  MAX_SESSION_TTL_MS,
+  MemoryMembershipDirectory,
+  RoomAccessService,
+} from "./membership";
 
 const SECRET = "test-secret-with-at-least-thirty-two-characters";
 
@@ -42,6 +47,20 @@ describe("RoomAccessService", () => {
     const revoked = await access.issueInvite("room-a", "owner-a", "viewer", 100);
     await directory.revokeInvite(revoked.claims.inviteId);
     await expectCode(access.acceptInvite(revoked.token, "user-b"), "invite_revoked");
+  });
+
+  it("bounds invite and session credential lifetimes", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "owner-a", "owner");
+    const access = new RoomAccessService(directory, SECRET, () => 5_000);
+    await expectCode(
+      access.issueInvite("room-a", "owner-a", "viewer", MAX_INVITE_TTL_MS + 1),
+      "credential_invalid",
+    );
+    await expectCode(
+      access.issueSessionCredential("room-a", "owner-a", MAX_SESSION_TTL_MS + 1),
+      "credential_invalid",
+    );
   });
 
   it("rechecks current membership instead of trusting token role or connection context", async () => {

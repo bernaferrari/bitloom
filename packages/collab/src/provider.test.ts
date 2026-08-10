@@ -20,7 +20,7 @@ describe("local collaboration provider", () => {
     expect(provider.getSnapshot()).toMatchObject({
       kind: "local",
       status: "connected",
-      synced: true,
+      remoteSynchronized: false,
       writable: true,
       limitation: "device-only",
     });
