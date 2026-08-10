@@ -1,5 +1,9 @@
 import { HocuspocusProvider, HocuspocusProviderWebsocket } from "@hocuspocus/provider";
-import { createRemoteCollaborationProvider, LocalAwareness } from "@signal-foundry/collab";
+import {
+  createRemoteCollaborationProvider,
+  LocalAwareness,
+  markCollaborationRoom,
+} from "@signal-foundry/collab";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -70,6 +74,19 @@ function waitForSynced(provider: HocuspocusProvider): Promise<void> {
   });
 }
 
+function waitForRemoteSynced(
+  provider: ReturnType<typeof createRemoteCollaborationProvider>,
+): Promise<void> {
+  if (provider.getSnapshot().remoteSynchronized) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsubscribe = provider.subscribe((snapshot) => {
+      if (!snapshot.remoteSynchronized) return;
+      unsubscribe();
+      resolve();
+    });
+  });
+}
+
 function waitForSocketStatus(
   socket: HocuspocusProviderWebsocket,
   expected: "connected" | "disconnected",
@@ -135,6 +152,7 @@ describe("raw Hocuspocus authorization", () => {
       document: new Y.Doc(),
       awareness: new LocalAwareness(),
       writable: true,
+      hydrationIntent: { kind: "join-room" },
       WebSocketPolyfill: WebSocket,
       onDocumentReplaced(document) {
         replaced = document;
@@ -176,6 +194,7 @@ describe("raw Hocuspocus authorization", () => {
       document: new Y.Doc(),
       awareness: new LocalAwareness(),
       writable: true,
+      hydrationIntent: { kind: "create-room" },
       WebSocketPolyfill: WebSocket,
       onDocumentReplaced(document) {
         if (demotionStarted && !document.getMap("circuit").has("forbidden")) rolledBack();
@@ -251,6 +270,107 @@ describe("raw Hocuspocus authorization", () => {
 });
 
 describe("remote convergence and durability", () => {
+  it("keeps room hydration intent explicit across create, join, and resume", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-a", "creator", "owner");
+    await directory.setMembership("room-a", "joiner", "editor");
+    await directory.setMembership("room-a", "resumer", "editor");
+    const access = new RoomAccessService(directory, SECRET);
+    const server = createCollaborationServer({
+      access,
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+    });
+    servers.push(server);
+    await server.listen();
+    const url = `ws://127.0.0.1:${server.address.port}`;
+
+    const seed = new Y.Doc();
+    seed.getMap("circuit").set("canonical", "seed");
+    const creator = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url,
+      token: await access.issueSessionCredential("room-a", "creator", 60_000),
+      document: seed,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "create-room" },
+      WebSocketPolyfill: WebSocket,
+    });
+    remoteProviders.push(creator);
+    await waitForRemoteSynced(creator);
+    const authoritative = server.hocuspocus.documents.get("room-a")!;
+    await waitForMapValue(authoritative, "canonical", "seed");
+
+    const unrelated = new Y.Doc();
+    unrelated.getMap("circuit").set("unrelated", true);
+    const joiner = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url,
+      token: await access.issueSessionCredential("room-a", "joiner", 60_000),
+      document: unrelated,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "join-room" },
+      WebSocketPolyfill: WebSocket,
+    });
+    remoteProviders.push(joiner);
+    await waitForRemoteSynced(joiner);
+    expect(joiner.document.getMap("circuit").toJSON()).toEqual({ canonical: "seed" });
+    expect(authoritative.getMap("circuit").has("unrelated")).toBe(false);
+
+    const duplicateSeed = new Y.Doc();
+    duplicateSeed.getMap("circuit").set("duplicate-seed", true);
+    const secondCreator = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url,
+      token: await access.issueSessionCredential("room-a", "joiner", 60_000),
+      document: duplicateSeed,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "create-room" },
+      WebSocketPolyfill: WebSocket,
+    });
+    remoteProviders.push(secondCreator);
+    await waitForRemoteSynced(secondCreator);
+    expect(secondCreator.document.getMap("circuit").toJSON()).toEqual({ canonical: "seed" });
+    expect(authoritative.getMap("circuit").has("duplicate-seed")).toBe(false);
+
+    const cached = new Y.Doc();
+    markCollaborationRoom(cached, "room-a");
+    cached.getMap("circuit").set("offline-edit", "preserved");
+    const resumer = createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url,
+      token: await access.issueSessionCredential("room-a", "resumer", 60_000),
+      document: cached,
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "resume-room", cacheRoomId: "room-a" },
+      WebSocketPolyfill: WebSocket,
+    });
+    remoteProviders.push(resumer);
+    await waitForRemoteSynced(resumer);
+    await waitForMapValue(authoritative, "offline-edit", "preserved");
+    expect(resumer.document.getMap("circuit").toJSON()).toEqual({
+      canonical: "seed",
+      "offline-edit": "preserved",
+    });
+  });
+
+  it("rejects resume without a matching room cache marker", async () => {
+    expect(() => createRemoteCollaborationProvider({
+      roomId: "room-a",
+      url: "ws://127.0.0.1:1",
+      token: "unused",
+      document: new Y.Doc(),
+      awareness: new LocalAwareness(),
+      writable: true,
+      hydrationIntent: { kind: "resume-room", cacheRoomId: "room-a" },
+      WebSocketPolyfill: WebSocket,
+    })).toThrow("collaboration_room_cache_mismatch");
+  });
+
   it("converges independent providers and concurrent offline edits without loss", async () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "user-a", "editor");

@@ -203,6 +203,10 @@ export class RoomAccessService {
     return canMutateDocument((await this.reauthorize(session)).role);
   }
 
+  async getMembership(roomId: string, userId: string): Promise<MembershipRecord> {
+    return this.requireLiveMembership(roomId, userId);
+  }
+
   async revokeInvite(roomId: string, actorUserId: string, inviteId: string): Promise<void> {
     const actor = await this.requireLiveMembership(roomId, actorUserId);
     if (actor.role !== "owner") throw new CollaborationAuthError("permission_denied");

@@ -11,19 +11,41 @@ export type RemoteCollaborationProviderOptions = {
   awareness: LocalAwareness;
   /** Optimistic UI hint only. The authenticated server scope remains authoritative. */
   writable: boolean;
+  hydrationIntent:
+    | { kind: "create-room" }
+    | { kind: "join-room" }
+    | { kind: "resume-room"; cacheRoomId: string };
   onDocumentReplaced?: (document: Y.Doc) => void;
   WebSocketPolyfill?: unknown;
 };
 
+const ROOM_MARKER_MAP = "signal-foundry:collaboration";
+
+export function collaborationRoomMarker(document: Y.Doc): string | null {
+  const value = document.getMap(ROOM_MARKER_MAP).get("roomId");
+  return typeof value === "string" ? value : null;
+}
+
+export function markCollaborationRoom(document: Y.Doc, roomId: string): void {
+  document.getMap(ROOM_MARKER_MAP).set("roomId", roomId);
+}
+
 export function createRemoteCollaborationProvider(
   options: RemoteCollaborationProviderOptions,
 ): CollaborationProvider {
+  if (options.hydrationIntent.kind === "resume-room"
+    && (options.hydrationIntent.cacheRoomId !== options.roomId
+      || collaborationRoomMarker(options.document) !== options.roomId)) {
+    throw new Error("collaboration_room_cache_mismatch");
+  }
   let currentDocument = options.document;
   let networkDocument = new Y.Doc();
   let hocus: HocuspocusProvider;
   let generation = 0;
   let destroyed = false;
   let actualWritable = false;
+  let hydrationReady = false;
+  let forceAuthoritativeHydration = false;
   const listeners = new Set<(snapshot: CollaborationProviderSnapshot) => void>();
   let snapshot: CollaborationProviderSnapshot = {
     kind: "remote",
@@ -49,7 +71,7 @@ export function createRemoteCollaborationProvider(
 
   function onVisibleUpdate(update: Uint8Array, origin: unknown) {
     if (origin === "network-bridge") return;
-    if (!actualWritable) {
+    if (!actualWritable || !hydrationReady) {
       replaceVisibleFromNetwork();
       return;
     }
@@ -59,6 +81,23 @@ export function createRemoteCollaborationProvider(
   const onNetworkUpdate = (update: Uint8Array, origin: unknown) => {
     if (origin === "ui-bridge") return;
     Y.applyUpdate(currentDocument, update, "network-bridge");
+  };
+
+  const completeHydration = () => {
+    if (hydrationReady) return;
+    if (!actualWritable || forceAuthoritativeHydration || options.hydrationIntent.kind === "join-room") {
+      replaceVisibleFromNetwork();
+    } else if (options.hydrationIntent.kind === "resume-room") {
+      Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
+    } else if (collaborationRoomMarker(networkDocument) === null) {
+      markCollaborationRoom(networkDocument, options.roomId);
+      Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
+      Y.applyUpdate(currentDocument, Y.encodeStateAsUpdate(networkDocument), "network-bridge");
+    } else {
+      replaceVisibleFromNetwork();
+    }
+    hydrationReady = true;
+    publish({ writable: actualWritable, limitation: actualWritable ? null : "server-read-only" });
   };
 
   const publishLocalAwareness = () => {
@@ -87,10 +126,11 @@ export function createRemoteCollaborationProvider(
         if (myGeneration !== generation) return;
         const wasWritable = actualWritable;
         actualWritable = scope === "read-write";
-        publish({ writable: actualWritable, limitation: actualWritable ? null : "server-read-only" });
-        if (actualWritable) {
-          Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
-        } else if (wasWritable) {
+        publish({
+          writable: hydrationReady && actualWritable,
+          limitation: actualWritable ? "hydrating-room" : "server-read-only",
+        });
+        if (!actualWritable && wasWritable) {
           resetNetworkForReadOnly();
         }
       },
@@ -106,7 +146,7 @@ export function createRemoteCollaborationProvider(
       },
       onSynced: ({ state }) => {
         if (myGeneration !== generation) return;
-        if (state && !actualWritable) replaceVisibleFromNetwork();
+        if (state) completeHydration();
         publish({ remoteSynchronized: state });
       },
       onDisconnect: () => {
@@ -145,6 +185,8 @@ export function createRemoteCollaborationProvider(
     networkDocument = new Y.Doc();
     networkDocument.on("update", onNetworkUpdate);
     actualWritable = false;
+    hydrationReady = false;
+    forceAuthoritativeHydration = true;
     publish({
       status: "connecting",
       remoteSynchronized: false,

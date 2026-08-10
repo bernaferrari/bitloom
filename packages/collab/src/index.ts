@@ -61,13 +61,20 @@ export {
   type LocalCollaborationProviderOptions,
 } from "./provider";
 export {
+  collaborationRoomMarker,
   createRemoteCollaborationProvider,
+  markCollaborationRoom,
   type RemoteCollaborationProviderOptions,
 } from "./remoteProvider";
 export {
   createReadOnlyDocumentMirror,
   type ReadOnlyDocumentMirror,
 } from "./readOnlyMirror";
+export {
+  CollaborationControlClient,
+  CollaborationControlError,
+  type CollaborationControlClientOptions,
+} from "./controlClient";
 export {
   COLLABORATION_PROTOCOL_VERSION,
   capabilitiesForRole,

@@ -1,0 +1,90 @@
+import type { CollaborationRole } from "./protocol";
+
+export class CollaborationControlError extends Error {
+  constructor(readonly status: number) {
+    super("collaboration_request_rejected");
+    this.name = "CollaborationControlError";
+  }
+}
+
+export type CollaborationControlClientOptions = {
+  baseUrl: string;
+  identityCredential: string | (() => string | Promise<string>);
+  fetch?: typeof globalThis.fetch;
+};
+
+function isRole(value: unknown): value is CollaborationRole {
+  return value === "owner" || value === "editor" || value === "viewer";
+}
+
+export class CollaborationControlClient {
+  private readonly fetch: typeof globalThis.fetch;
+
+  constructor(private readonly options: CollaborationControlClientOptions) {
+    this.fetch = options.fetch ?? globalThis.fetch;
+  }
+
+  private async credential(): Promise<string> {
+    return typeof this.options.identityCredential === "function"
+      ? await this.options.identityCredential()
+      : this.options.identityCredential;
+  }
+
+  private async post(path: string, body?: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const response = await this.fetch(new URL(path, this.options.baseUrl), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${await this.credential()}`,
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) throw new CollaborationControlError(response.status);
+    const value: unknown = await response.json();
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new CollaborationControlError(502);
+    }
+    return value as Record<string, unknown>;
+  }
+
+  async openSession(roomId: string): Promise<{ token: string; role: CollaborationRole }> {
+    const value = await this.post(`/v1/rooms/${encodeURIComponent(roomId)}/session`);
+    if (typeof value.token !== "string" || !isRole(value.role)) {
+      throw new CollaborationControlError(502);
+    }
+    return { token: value.token, role: value.role };
+  }
+
+  async createInvite(
+    roomId: string,
+    role: "editor" | "viewer",
+    ttlSeconds: number,
+  ): Promise<{ token: string; inviteId: string }> {
+    const value = await this.post(`/v1/rooms/${encodeURIComponent(roomId)}/invites`, {
+      role,
+      ttlSeconds,
+    });
+    if (typeof value.token !== "string" || typeof value.inviteId !== "string") {
+      throw new CollaborationControlError(502);
+    }
+    return { token: value.token, inviteId: value.inviteId };
+  }
+
+  async acceptInvite(inviteToken: string): Promise<{
+    roomId: string;
+    role: CollaborationRole;
+    token: string;
+  }> {
+    const value = await this.post("/v1/invites/accept", { inviteToken });
+    if (typeof value.roomId !== "string" || typeof value.token !== "string" || !isRole(value.role)) {
+      throw new CollaborationControlError(502);
+    }
+    return { roomId: value.roomId, role: value.role, token: value.token };
+  }
+
+  async revokeInvite(roomId: string, inviteId: string): Promise<void> {
+    await this.post(
+      `/v1/rooms/${encodeURIComponent(roomId)}/invites/${encodeURIComponent(inviteId)}/revoke`,
+    );
+  }
+}
