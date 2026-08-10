@@ -88,7 +88,6 @@ pub fn xnor2(a: Logic, b: Logic) -> Logic {
     not1(xor2(a, b))
 }
 
-
 /// Wire resolution: multiple drivers onto one net.
 /// Strong 0/1 win over Z; conflicting 0+1 → X; any X → X if not pure Z.
 pub fn resolve_drivers(drivers: &[Logic]) -> Logic {

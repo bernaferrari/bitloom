@@ -23,5 +23,8 @@
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
   },
+  "dependencies": {
+    "@signal-foundry/core": "workspace:*"
+  },
   "main": "./src/index.ts"
 }

@@ -1,0 +1,351 @@
+use crate::logic::{and2, not1, or2, xor2, Logic};
+use serde::{Deserialize, Serialize};
+use std::fmt;
+
+pub const PACKED_LOGIC_MAX_WIDTH: usize = 4096;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct PackedLogic {
+    pub width: usize,
+    /// Most-significant bit first; the final entry is bit zero.
+    #[serde(with = "packed_bits")]
+    pub bits: Vec<Logic>,
+}
+
+#[derive(Deserialize)]
+struct PackedLogicWire {
+    width: usize,
+    #[serde(with = "packed_bits")]
+    bits: Vec<Logic>,
+}
+
+mod packed_bits {
+    use crate::logic::Logic;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S>(bits: &[Logic], serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        bits.iter()
+            .map(|bit| bit.as_char().to_string())
+            .collect::<Vec<_>>()
+            .serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<Vec<Logic>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Vec::<String>::deserialize(deserializer)?
+            .into_iter()
+            .map(|symbol| {
+                let mut characters = symbol.chars();
+                let character = characters
+                    .next()
+                    .filter(|_| characters.next().is_none())
+                    .ok_or_else(|| {
+                        serde::de::Error::custom("packed logic bit must be one symbol")
+                    })?;
+                Logic::from_char(character)
+                    .ok_or_else(|| serde::de::Error::custom("invalid packed logic bit"))
+            })
+            .collect()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PackedLogicError(pub &'static str);
+
+impl fmt::Display for PackedLogicError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.0)
+    }
+}
+
+impl std::error::Error for PackedLogicError {}
+
+impl TryFrom<PackedLogicWire> for PackedLogic {
+    type Error = PackedLogicError;
+
+    fn try_from(value: PackedLogicWire) -> Result<Self, Self::Error> {
+        if value.width != value.bits.len() {
+            return Err(PackedLogicError("packed logic width must match bits"));
+        }
+        PackedLogic::new(value.bits)
+    }
+}
+
+impl<'de> Deserialize<'de> for PackedLogic {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        PackedLogicWire::deserialize(deserializer)?
+            .try_into()
+            .map_err(serde::de::Error::custom)
+    }
+}
+
+impl PackedLogic {
+    pub fn new(bits: Vec<Logic>) -> Result<Self, PackedLogicError> {
+        if bits.is_empty() || bits.len() > PACKED_LOGIC_MAX_WIDTH {
+            return Err(PackedLogicError(
+                "packed logic width must be between 1 and 4096",
+            ));
+        }
+        Ok(Self {
+            width: bits.len(),
+            bits,
+        })
+    }
+
+    pub fn bit(&self, bit_index: usize) -> Result<Logic, PackedLogicError> {
+        self.bits
+            .get(
+                self.width
+                    .checked_sub(bit_index + 1)
+                    .ok_or(PackedLogicError("bit index outside width"))?,
+            )
+            .copied()
+            .ok_or(PackedLogicError("bit index outside width"))
+    }
+}
+
+fn map_binary(
+    left: &PackedLogic,
+    right: &PackedLogic,
+    operation: fn(Logic, Logic) -> Logic,
+) -> Result<PackedLogic, PackedLogicError> {
+    if left.width != right.width {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    PackedLogic::new(
+        left.bits
+            .iter()
+            .zip(&right.bits)
+            .map(|(&a, &b)| operation(a, b))
+            .collect(),
+    )
+}
+
+pub fn packed_not(value: &PackedLogic) -> PackedLogic {
+    PackedLogic::new(value.bits.iter().copied().map(not1).collect()).expect("validated width")
+}
+
+pub fn packed_and(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    map_binary(left, right, and2)
+}
+
+pub fn packed_or(left: &PackedLogic, right: &PackedLogic) -> Result<PackedLogic, PackedLogicError> {
+    map_binary(left, right, or2)
+}
+
+pub fn packed_xor(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    map_binary(left, right, xor2)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ResolutionClass {
+    Undriven,
+    Resolved,
+    Indeterminate,
+    Contention,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PackedBitResolution {
+    pub bit_index: usize,
+    pub value: Logic,
+    pub classification: ResolutionClass,
+    pub contributing_driver_ids: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PackedResolution {
+    pub value: PackedLogic,
+    pub bits: Vec<PackedBitResolution>,
+}
+
+pub fn resolve_packed_drivers(
+    drivers: &[(String, PackedLogic)],
+) -> Result<PackedResolution, PackedLogicError> {
+    let width = drivers
+        .first()
+        .ok_or(PackedLogicError("at least one packed value is required"))?
+        .1
+        .width;
+    if drivers.iter().any(|(_, value)| value.width != width) {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    let mut bits = Vec::with_capacity(width);
+    for bit_index in 0..width {
+        let active: Vec<_> = drivers
+            .iter()
+            .filter_map(|(driver_id, value)| {
+                let bit = value.bit(bit_index).expect("validated bit index");
+                (bit != Logic::Z).then_some((driver_id, bit))
+            })
+            .collect();
+        let contributing_driver_ids = active.iter().map(|(id, _)| (*id).clone()).collect();
+        let saw_zero = active.iter().any(|(_, bit)| *bit == Logic::Zero);
+        let saw_one = active.iter().any(|(_, bit)| *bit == Logic::One);
+        let (value, classification) = if active.is_empty() {
+            (Logic::Z, ResolutionClass::Undriven)
+        } else if saw_zero && saw_one {
+            (Logic::X, ResolutionClass::Contention)
+        } else if active.iter().any(|(_, bit)| *bit == Logic::X) {
+            (Logic::X, ResolutionClass::Indeterminate)
+        } else {
+            (
+                if saw_one { Logic::One } else { Logic::Zero },
+                ResolutionClass::Resolved,
+            )
+        };
+        bits.push(PackedBitResolution {
+            bit_index,
+            value,
+            classification,
+            contributing_driver_ids,
+        });
+    }
+    let value = PackedLogic::new(bits.iter().rev().map(|bit| bit.value).collect())?;
+    Ok(PackedResolution { value, bits })
+}
+
+pub fn packed_mux(
+    when_zero: &PackedLogic,
+    when_one: &PackedLogic,
+    select: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    if when_zero.width != when_one.width {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    if select.width != 1 {
+        return Err(PackedLogicError("mux select width must be one"));
+    }
+    match select.bits[0] {
+        Logic::Zero => Ok(when_zero.clone()),
+        Logic::One => Ok(when_one.clone()),
+        Logic::X | Logic::Z => PackedLogic::new(
+            when_zero
+                .bits
+                .iter()
+                .zip(&when_one.bits)
+                .map(|(&a, &b)| if a == b { a } else { Logic::X })
+                .collect(),
+        ),
+    }
+}
+
+pub fn packed_concat(values: &[PackedLogic]) -> Result<PackedLogic, PackedLogicError> {
+    if values.is_empty() {
+        return Err(PackedLogicError("concat requires at least one value"));
+    }
+    PackedLogic::new(
+        values
+            .iter()
+            .flat_map(|value| value.bits.iter().copied())
+            .collect(),
+    )
+}
+
+pub fn packed_slice(
+    value: &PackedLogic,
+    msb: usize,
+    lsb: usize,
+) -> Result<PackedLogic, PackedLogicError> {
+    if msb < lsb || msb >= value.width {
+        return Err(PackedLogicError("invalid packed slice"));
+    }
+    PackedLogic::new(value.bits[value.width - 1 - msb..value.width - lsb].to_vec())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn value(bits: &[Logic]) -> PackedLogic {
+        PackedLogic::new(bits.to_vec()).unwrap()
+    }
+
+    #[test]
+    fn strict_serde_and_lsb_indexing() {
+        let parsed: PackedLogic =
+            serde_json::from_str(r#"{"width":4,"bits":["1","0","X","Z"]}"#).unwrap();
+        assert_eq!(parsed.bit(0).unwrap(), Logic::Z);
+        assert_eq!(parsed.bit(3).unwrap(), Logic::One);
+        assert_eq!(
+            serde_json::to_string(&parsed).unwrap(),
+            r#"{"width":4,"bits":["1","0","X","Z"]}"#
+        );
+        assert!(serde_json::from_str::<PackedLogic>(r#"{"width":2,"bits":["1"]}"#).is_err());
+        assert!(serde_json::from_str::<PackedLogic>(r#"{"width":1,"bits":["ONE"]}"#).is_err());
+    }
+
+    #[test]
+    fn strengthless_resolution_tracks_per_bit_provenance() {
+        let result = resolve_packed_drivers(&[
+            (
+                "a".into(),
+                value(&[Logic::Z, Logic::X, Logic::One, Logic::Zero]),
+            ),
+            (
+                "b".into(),
+                value(&[Logic::Z, Logic::One, Logic::One, Logic::One]),
+            ),
+        ])
+        .unwrap();
+        assert_eq!(
+            result.value.bits,
+            vec![Logic::Z, Logic::X, Logic::One, Logic::X]
+        );
+        assert_eq!(
+            result
+                .bits
+                .iter()
+                .map(|bit| bit.classification)
+                .collect::<Vec<_>>(),
+            vec![
+                ResolutionClass::Contention,
+                ResolutionClass::Resolved,
+                ResolutionClass::Indeterminate,
+                ResolutionClass::Undriven
+            ]
+        );
+    }
+
+    #[test]
+    fn bitwise_mux_concat_and_slice_match_v2_ordering() {
+        let a = value(&[Logic::One, Logic::X, Logic::Z, Logic::Zero]);
+        let b = value(&[Logic::One, Logic::Zero, Logic::One, Logic::One]);
+        assert_eq!(
+            packed_and(&a, &b).unwrap().bits,
+            vec![Logic::One, Logic::Zero, Logic::X, Logic::Zero]
+        );
+        let muxed = packed_mux(
+            &value(&[Logic::One, Logic::Zero, Logic::One]),
+            &value(&[Logic::One, Logic::One, Logic::One]),
+            &value(&[Logic::X]),
+        )
+        .unwrap();
+        assert_eq!(muxed.bits, vec![Logic::One, Logic::X, Logic::One]);
+        let joined = packed_concat(&[
+            value(&[Logic::One, Logic::Zero]),
+            value(&[Logic::X, Logic::One, Logic::Z]),
+        ])
+        .unwrap();
+        assert_eq!(
+            packed_slice(&joined, 3, 1).unwrap().bits,
+            vec![Logic::Zero, Logic::X, Logic::One]
+        );
+    }
+}
