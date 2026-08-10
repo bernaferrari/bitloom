@@ -1,6 +1,7 @@
 export type { Logic } from "./logic";
 export { and2, not1, or2, resolveDrivers, xor2, xnor2 } from "./logic";
 export * from "./packedLogic";
+export * from "./contractV2";
 export {
   JsEngine,
   demoAnd2,

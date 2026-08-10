@@ -1,4 +1,5 @@
 import {
+  PACKED_LOGIC_MAX_WIDTH,
   createPackedLogicValue,
   packedLogicBit,
   type LogicValue,
@@ -73,6 +74,9 @@ function resolveBit(drivers: readonly { driverId: string; value: LogicValue }[],
 }
 
 export function resolvePackedDrivers(drivers: readonly PackedDriver[]): PackedResolution {
+  if (new Set(drivers.map((driver) => driver.driverId)).size !== drivers.length) {
+    throw new Error("packed driver ids must be unique");
+  }
   const width = assertSameWidth(drivers.map((driver) => driver.value));
   const resolutions = Array.from({ length: width }, (_, bitIndex) => resolveBit(
     drivers.map((driver) => ({ driverId: driver.driverId, value: packedLogicBit(driver.value, bitIndex) })),
@@ -92,9 +96,10 @@ export function packedMux(
   assertSameWidth([whenZero, whenOne]);
   if (select.width !== 1) throw new Error("mux select width must be one");
   const selection = select.bits[0]!;
-  if (selection === "0") return whenZero;
-  if (selection === "1") return whenOne;
-  return createPackedLogicValue(whenZero.bits.map((bit, index) => bit === whenOne.bits[index] ? bit : "X"));
+  if (selection === "0") return behavioralValue(whenZero);
+  if (selection === "1") return behavioralValue(whenOne);
+  return createPackedLogicValue(whenZero.bits.map((bit, index) =>
+    bit === whenOne.bits[index] && (bit === "0" || bit === "1") ? bit : "X"));
 }
 
 export function packedConcat(values: readonly PackedLogicValue[]): PackedLogicValue {
@@ -122,7 +127,9 @@ export function packedSplit(value: PackedLogicValue, widthsHighToLow: readonly n
 }
 
 export function packedFromUnsigned(width: number, input: bigint): PackedLogicValue {
-  if (!Number.isSafeInteger(width) || width < 1 || input < 0n) throw new Error("invalid packed unsigned value");
+  if (!Number.isSafeInteger(width) || width < 1 || width > PACKED_LOGIC_MAX_WIDTH || input < 0n) {
+    throw new Error("invalid packed unsigned value");
+  }
   const modulus = 1n << BigInt(width);
   const wrapped = input % modulus;
   return createPackedLogicValue(Array.from({ length: width }, (_, index) =>
@@ -138,20 +145,59 @@ function unknown(width: number): PackedLogicValue {
   return createPackedLogicValue(Array.from({ length: width }, () => "X"));
 }
 
-export function packedAdd(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
+function possibilities(bit: LogicValue): readonly boolean[] {
+  if (bit === "0") return [false];
+  if (bit === "1") return [true];
+  return [false, true];
+}
+
+function consensusBit(values: ReadonlySet<boolean>): LogicValue {
+  if (values.size !== 1) return "X";
+  return values.has(true) ? "1" : "0";
+}
+
+function behavioralBit(bit: LogicValue): LogicValue {
+  return bit === "Z" ? "X" : bit;
+}
+
+function behavioralValue(value: PackedLogicValue): PackedLogicValue {
+  return createPackedLogicValue(value.bits.map(behavioralBit));
+}
+
+function packedArithmetic(
+  left: PackedLogicValue,
+  right: PackedLogicValue,
+  mode: "add" | "sub",
+): PackedLogicValue {
   const width = assertSameWidth([left, right]);
-  const a = packedToUnsigned(left);
-  const b = packedToUnsigned(right);
-  return a === null || b === null ? unknown(width) : packedFromUnsigned(width, a + b);
+  let state = new Set([false]);
+  const bits: LogicValue[] = [];
+  for (let index = width - 1; index >= 0; index -= 1) {
+    const outputs = new Set<boolean>();
+    const nextState = new Set<boolean>();
+    for (const a of possibilities(left.bits[index]!)) {
+      for (const b of possibilities(right.bits[index]!)) {
+        for (const carryOrBorrow of state) {
+          outputs.add((a !== b) !== carryOrBorrow);
+          nextState.add(mode === "add"
+            ? (a && b) || (a && carryOrBorrow) || (b && carryOrBorrow)
+            : (!a && (b || carryOrBorrow)) || (b && carryOrBorrow));
+        }
+      }
+    }
+    bits.push(consensusBit(outputs));
+    state = nextState;
+  }
+  bits.reverse();
+  return createPackedLogicValue(bits);
+}
+
+export function packedAdd(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
+  return packedArithmetic(left, right, "add");
 }
 
 export function packedSub(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
-  const width = assertSameWidth([left, right]);
-  const a = packedToUnsigned(left);
-  const b = packedToUnsigned(right);
-  if (a === null || b === null) return unknown(width);
-  const modulus = 1n << BigInt(width);
-  return packedFromUnsigned(width, (a - b + modulus) % modulus);
+  return packedArithmetic(left, right, "sub");
 }
 
 export function packedEqual(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
@@ -170,9 +216,22 @@ export function packedEqual(left: PackedLogicValue, right: PackedLogicValue): Pa
 
 export function packedUnsignedLessThan(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
   assertSameWidth([left, right]);
-  const a = packedToUnsigned(left);
-  const b = packedToUnsigned(right);
-  return createPackedLogicValue([a === null || b === null ? "X" : a < b ? "1" : "0"]);
+  let relations = new Set<-1 | 0 | 1>([0]);
+  for (let index = 0; index < left.width; index += 1) {
+    const next = new Set<-1 | 0 | 1>();
+    for (const relation of relations) {
+      if (relation !== 0) {
+        next.add(relation);
+        continue;
+      }
+      for (const a of possibilities(left.bits[index]!)) {
+        for (const b of possibilities(right.bits[index]!)) next.add(a === b ? 0 : a ? 1 : -1);
+      }
+    }
+    relations = next;
+  }
+  const outcomes = new Set([...relations].map((relation) => relation < 0));
+  return createPackedLogicValue([consensusBit(outcomes)]);
 }
 
 export function packedShift(
@@ -183,10 +242,16 @@ export function packedShift(
   const shift = packedToUnsigned(amount);
   if (shift === null) return unknown(value.width);
   const count = shift >= BigInt(value.width) ? value.width : Number(shift);
-  const fill: LogicValue = direction === "arithmetic-right" ? value.bits[0]! : "0";
-  if (count === 0) return value;
+  const fill: LogicValue = direction === "arithmetic-right" ? behavioralBit(value.bits[0]!) : "0";
+  if (count === 0) return behavioralValue(value);
   if (direction === "left") {
-    return createPackedLogicValue([...value.bits.slice(count), ...Array.from({ length: count }, () => "0" as const)]);
+    return createPackedLogicValue([
+      ...value.bits.slice(count).map(behavioralBit),
+      ...Array.from({ length: count }, () => "0" as const),
+    ]);
   }
-  return createPackedLogicValue([...Array.from({ length: count }, () => fill), ...value.bits.slice(0, value.width - count)]);
+  return createPackedLogicValue([
+    ...Array.from({ length: count }, () => fill),
+    ...value.bits.slice(0, value.width - count).map(behavioralBit),
+  ]);
 }

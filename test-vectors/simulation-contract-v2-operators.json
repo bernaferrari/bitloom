@@ -1,0 +1,110 @@
+{
+  "contract": "SimulationContractV2",
+  "profile": "packed-operators-v1",
+  "signalModel": "packed-four-state",
+  "bitOrder": "msb-first",
+  "resolutionBitOrder": "lsb-first",
+  "widthPolicy": "exact",
+  "maxWidth": 4096,
+  "vectors": [
+    {
+      "id": "bitwise-and-dominance-and-z-normalization",
+      "category": "bitwise",
+      "operation": { "kind": "and", "left": { "width": 4, "bits": ["1", "X", "Z", "0"] }, "right": { "width": 4, "bits": ["1", "0", "1", "1"] } },
+      "expected": { "value": { "width": 4, "bits": ["1", "0", "X", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "bitwise-not-z-is-unknown",
+      "category": "bitwise",
+      "operation": { "kind": "not", "value": { "width": 4, "bits": ["0", "1", "X", "Z"] } },
+      "expected": { "value": { "width": 4, "bits": ["1", "0", "X", "X"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "unknown-mux-select-consensus",
+      "category": "mux",
+      "operation": { "kind": "mux", "whenZero": { "width": 4, "bits": ["1", "0", "Z", "1"] }, "whenOne": { "width": 4, "bits": ["1", "1", "Z", "1"] }, "select": { "width": 1, "bits": ["X"] } },
+      "expected": { "value": { "width": 4, "bits": ["1", "X", "X", "1"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "concat-preserves-structural-z",
+      "category": "structural",
+      "operation": { "kind": "concat", "values": [{ "width": 2, "bits": ["1", "0"] }, { "width": 3, "bits": ["X", "1", "Z"] }] },
+      "expected": { "value": { "width": 5, "bits": ["1", "0", "X", "1", "Z"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "slice-uses-numeric-lsb-index",
+      "category": "structural",
+      "operation": { "kind": "slice", "value": { "width": 5, "bits": ["1", "0", "X", "1", "Z"] }, "msb": 3, "lsb": 1 },
+      "expected": { "value": { "width": 3, "bits": ["0", "X", "1"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "add-wraps-to-declared-width",
+      "category": "arithmetic",
+      "operation": { "kind": "add", "left": { "width": 4, "bits": ["1", "1", "1", "1"] }, "right": { "width": 4, "bits": ["0", "0", "1", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["0", "0", "0", "1"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "add-preserves-provable-bits-around-z",
+      "category": "arithmetic",
+      "operation": { "kind": "add", "left": { "width": 4, "bits": ["0", "0", "Z", "0"] }, "right": { "width": 4, "bits": ["0", "0", "0", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["0", "0", "X", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "subtract-preserves-provable-bits-around-x",
+      "category": "arithmetic",
+      "operation": { "kind": "sub", "left": { "width": 4, "bits": ["1", "0", "X", "0"] }, "right": { "width": 4, "bits": ["0", "0", "0", "0"] } },
+      "expected": { "value": { "width": 4, "bits": ["1", "0", "X", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "equality-known-mismatch-is-decisive",
+      "category": "comparison",
+      "operation": { "kind": "equal", "left": { "width": 2, "bits": ["X", "0"] }, "right": { "width": 2, "bits": ["1", "1"] } },
+      "expected": { "value": { "width": 1, "bits": ["0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "unsigned-less-than-high-bit-is-decisive",
+      "category": "comparison",
+      "operation": { "kind": "unsigned-less-than", "left": { "width": 2, "bits": ["0", "X"] }, "right": { "width": 2, "bits": ["1", "X"] } },
+      "expected": { "value": { "width": 1, "bits": ["1"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "logical-shift-normalizes-retained-z",
+      "category": "shift",
+      "operation": { "kind": "shift", "value": { "width": 4, "bits": ["Z", "1", "0", "1"] }, "amount": { "width": 2, "bits": ["0", "0"] }, "direction": "left" },
+      "expected": { "value": { "width": 4, "bits": ["X", "1", "0", "1"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "arithmetic-shift-z-sign-is-unknown",
+      "category": "shift",
+      "operation": { "kind": "shift", "value": { "width": 4, "bits": ["Z", "1", "0", "1"] }, "amount": { "width": 1, "bits": ["1"] }, "direction": "arithmetic-right" },
+      "expected": { "value": { "width": 4, "bits": ["X", "X", "1", "0"] } },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "strengthless-resolution-x-poisons-known",
+      "category": "resolution",
+      "operation": { "kind": "resolve", "drivers": [{ "driverId": "a", "value": { "width": 4, "bits": ["Z", "X", "1", "0"] } }, { "driverId": "b", "value": { "width": 4, "bits": ["Z", "1", "1", "1"] } }] },
+      "expected": {
+        "value": { "width": 4, "bits": ["Z", "X", "1", "X"] },
+        "resolutionBits": [
+          { "bitIndex": 0, "value": "X", "classification": "contention", "contributingDriverIds": ["a", "b"] },
+          { "bitIndex": 1, "value": "1", "classification": "resolved", "contributingDriverIds": ["a", "b"] },
+          { "bitIndex": 2, "value": "X", "classification": "indeterminate", "contributingDriverIds": ["a", "b"] },
+          { "bitIndex": 3, "value": "Z", "classification": "undriven", "contributingDriverIds": [] }
+        ]
+      },
+      "support": { "js": "executable", "rust": "executable" }
+    }
+  ]
+}

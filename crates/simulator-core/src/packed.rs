@@ -1,5 +1,6 @@
 use crate::logic::{and2, not1, or2, xor2, Logic};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::fmt;
 
 pub const PACKED_LOGIC_MAX_WIDTH: usize = 4096;
@@ -51,6 +52,32 @@ mod packed_bits {
                     .ok_or_else(|| serde::de::Error::custom("invalid packed logic bit"))
             })
             .collect()
+    }
+}
+
+mod packed_bit {
+    use crate::logic::Logic;
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn serialize<S>(bit: &Logic, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_char(bit.as_char())
+    }
+
+    pub fn deserialize<'de, D>(deserializer: D) -> Result<Logic, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let symbol = String::deserialize(deserializer)?;
+        let mut characters = symbol.chars();
+        let character = characters
+            .next()
+            .filter(|_| characters.next().is_none())
+            .ok_or_else(|| serde::de::Error::custom("packed logic bit must be one symbol"))?;
+        Logic::from_char(character)
+            .ok_or_else(|| serde::de::Error::custom("invalid packed logic bit"))
     }
 }
 
@@ -163,7 +190,9 @@ pub enum ResolutionClass {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PackedBitResolution {
+    /// Numeric bit index; `PackedResolution::bits` is ordered LSB first.
     pub bit_index: usize,
+    #[serde(with = "packed_bit")]
     pub value: Logic,
     pub classification: ResolutionClass,
     pub contributing_driver_ids: Vec<String>,
@@ -178,6 +207,15 @@ pub struct PackedResolution {
 pub fn resolve_packed_drivers(
     drivers: &[(String, PackedLogic)],
 ) -> Result<PackedResolution, PackedLogicError> {
+    if drivers
+        .iter()
+        .map(|(id, _)| id)
+        .collect::<HashSet<_>>()
+        .len()
+        != drivers.len()
+    {
+        return Err(PackedLogicError("packed driver ids must be unique"));
+    }
     let width = drivers
         .first()
         .ok_or(PackedLogicError("at least one packed value is required"))?
@@ -233,14 +271,16 @@ pub fn packed_mux(
         return Err(PackedLogicError("mux select width must be one"));
     }
     match select.bits[0] {
-        Logic::Zero => Ok(when_zero.clone()),
-        Logic::One => Ok(when_one.clone()),
+        Logic::Zero => {
+            PackedLogic::new(when_zero.bits.iter().copied().map(behavioral_bit).collect())
+        }
+        Logic::One => PackedLogic::new(when_one.bits.iter().copied().map(behavioral_bit).collect()),
         Logic::X | Logic::Z => PackedLogic::new(
             when_zero
                 .bits
                 .iter()
                 .zip(&when_one.bits)
-                .map(|(&a, &b)| if a == b { a } else { Logic::X })
+                .map(|(&a, &b)| if a == b && a.is_known() { a } else { Logic::X })
                 .collect(),
         ),
     }
@@ -267,6 +307,222 @@ pub fn packed_slice(
         return Err(PackedLogicError("invalid packed slice"));
     }
     PackedLogic::new(value.bits[value.width - 1 - msb..value.width - lsb].to_vec())
+}
+
+fn unknown(width: usize) -> PackedLogic {
+    PackedLogic::new(vec![Logic::X; width]).expect("validated width")
+}
+
+fn known_bit(bit: Logic) -> Option<bool> {
+    match bit {
+        Logic::Zero => Some(false),
+        Logic::One => Some(true),
+        Logic::X | Logic::Z => None,
+    }
+}
+
+fn behavioral_bit(bit: Logic) -> Logic {
+    if bit == Logic::Z {
+        Logic::X
+    } else {
+        bit
+    }
+}
+
+fn possibilities(bit: Logic) -> &'static [bool] {
+    match bit {
+        Logic::Zero => &[false],
+        Logic::One => &[true],
+        Logic::X | Logic::Z => &[false, true],
+    }
+}
+
+fn consensus(values: &[bool]) -> Logic {
+    if values.iter().all(|value| *value == values[0]) {
+        if values[0] {
+            Logic::One
+        } else {
+            Logic::Zero
+        }
+    } else {
+        Logic::X
+    }
+}
+
+fn push_unique(values: &mut Vec<bool>, value: bool) {
+    if !values.contains(&value) {
+        values.push(value);
+    }
+}
+
+fn packed_arithmetic(
+    left: &PackedLogic,
+    right: &PackedLogic,
+    subtract: bool,
+) -> Result<PackedLogic, PackedLogicError> {
+    if left.width != right.width {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    let mut state = vec![false];
+    let mut bits = Vec::with_capacity(left.width);
+    for (&left_bit, &right_bit) in left.bits.iter().rev().zip(right.bits.iter().rev()) {
+        let mut outputs = Vec::new();
+        let mut next_state = Vec::new();
+        for &a in possibilities(left_bit) {
+            for &b in possibilities(right_bit) {
+                for &carry_or_borrow in &state {
+                    push_unique(&mut outputs, a ^ b ^ carry_or_borrow);
+                    push_unique(
+                        &mut next_state,
+                        if subtract {
+                            (!a && (b || carry_or_borrow)) || (b && carry_or_borrow)
+                        } else {
+                            (a && b) || (a && carry_or_borrow) || (b && carry_or_borrow)
+                        },
+                    );
+                }
+            }
+        }
+        bits.push(consensus(&outputs));
+        state = next_state;
+    }
+    bits.reverse();
+    PackedLogic::new(bits)
+}
+
+pub fn packed_add(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    packed_arithmetic(left, right, false)
+}
+
+pub fn packed_sub(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    packed_arithmetic(left, right, true)
+}
+
+pub fn packed_equal(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    if left.width != right.width {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    let mut unknown_bit = false;
+    for (&a, &b) in left.bits.iter().zip(&right.bits) {
+        if a.is_known() && b.is_known() && a != b {
+            return PackedLogic::new(vec![Logic::Zero]);
+        }
+        unknown_bit |= !a.is_known() || !b.is_known();
+    }
+    PackedLogic::new(vec![if unknown_bit { Logic::X } else { Logic::One }])
+}
+
+pub fn packed_unsigned_less_than(
+    left: &PackedLogic,
+    right: &PackedLogic,
+) -> Result<PackedLogic, PackedLogicError> {
+    if left.width != right.width {
+        return Err(PackedLogicError("packed logic width mismatch"));
+    }
+    let mut relations = vec![0i8];
+    for (&left_bit, &right_bit) in left.bits.iter().zip(&right.bits) {
+        let mut next = Vec::new();
+        for &relation in &relations {
+            if relation != 0 {
+                if !next.contains(&relation) {
+                    next.push(relation);
+                }
+                continue;
+            }
+            for &a in possibilities(left_bit) {
+                for &b in possibilities(right_bit) {
+                    let relation = if a == b {
+                        0
+                    } else if a {
+                        1
+                    } else {
+                        -1
+                    };
+                    if !next.contains(&relation) {
+                        next.push(relation);
+                    }
+                }
+            }
+        }
+        relations = next;
+    }
+    let outcomes: Vec<bool> = relations.iter().map(|relation| *relation < 0).collect();
+    PackedLogic::new(vec![consensus(&outcomes)])
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PackedShiftDirection {
+    Left,
+    LogicalRight,
+    ArithmeticRight,
+}
+
+fn shift_count(amount: &PackedLogic, width: usize) -> Option<usize> {
+    let mut count = 0usize;
+    for &bit in &amount.bits {
+        let value = known_bit(bit)?;
+        if count >= width {
+            return Some(width);
+        }
+        count = count.saturating_mul(2).saturating_add(usize::from(value));
+    }
+    Some(count.min(width))
+}
+
+pub fn packed_shift(
+    value: &PackedLogic,
+    amount: &PackedLogic,
+    direction: PackedShiftDirection,
+) -> PackedLogic {
+    let Some(count) = shift_count(amount, value.width) else {
+        return unknown(value.width);
+    };
+    if count >= value.width {
+        let fill = if direction == PackedShiftDirection::ArithmeticRight {
+            behavioral_bit(value.bits[0])
+        } else {
+            Logic::Zero
+        };
+        return PackedLogic::new(vec![fill; value.width]).expect("validated width");
+    }
+    if count == 0 {
+        return PackedLogic::new(value.bits.iter().copied().map(behavioral_bit).collect())
+            .expect("validated width");
+    }
+    let bits = match direction {
+        PackedShiftDirection::Left => value.bits[count..]
+            .iter()
+            .copied()
+            .map(behavioral_bit)
+            .chain(std::iter::repeat_n(Logic::Zero, count))
+            .collect(),
+        PackedShiftDirection::LogicalRight | PackedShiftDirection::ArithmeticRight => {
+            let fill = if direction == PackedShiftDirection::ArithmeticRight {
+                behavioral_bit(value.bits[0])
+            } else {
+                Logic::Zero
+            };
+            std::iter::repeat_n(fill, count)
+                .chain(
+                    value.bits[..value.width - count]
+                        .iter()
+                        .copied()
+                        .map(behavioral_bit),
+                )
+                .collect()
+        }
+    };
+    PackedLogic::new(bits).expect("validated width")
 }
 
 #[cfg(test)]
@@ -321,6 +577,21 @@ mod tests {
                 ResolutionClass::Undriven
             ]
         );
+        assert_eq!(
+            result
+                .bits
+                .iter()
+                .map(|bit| bit.bit_index)
+                .collect::<Vec<_>>(),
+            vec![0, 1, 2, 3]
+        );
+        let json = serde_json::to_value(&result).unwrap();
+        assert_eq!(json["bits"][0]["value"], "X");
+        assert!(resolve_packed_drivers(&[
+            ("same".into(), value(&[Logic::Zero])),
+            ("same".into(), value(&[Logic::One])),
+        ])
+        .is_err());
     }
 
     #[test]
@@ -338,6 +609,16 @@ mod tests {
         )
         .unwrap();
         assert_eq!(muxed.bits, vec![Logic::One, Logic::X, Logic::One]);
+        assert_eq!(
+            packed_mux(
+                &value(&[Logic::Z]),
+                &value(&[Logic::Z]),
+                &value(&[Logic::X])
+            )
+            .unwrap()
+            .bits,
+            vec![Logic::X]
+        );
         let joined = packed_concat(&[
             value(&[Logic::One, Logic::Zero]),
             value(&[Logic::X, Logic::One, Logic::Z]),
@@ -346,6 +627,78 @@ mod tests {
         assert_eq!(
             packed_slice(&joined, 3, 1).unwrap().bits,
             vec![Logic::Zero, Logic::X, Logic::One]
+        );
+    }
+
+    #[test]
+    fn arithmetic_comparison_and_shifts_are_width_preserving() {
+        let three = value(&[Logic::Zero, Logic::Zero, Logic::One, Logic::One]);
+        let five = value(&[Logic::Zero, Logic::One, Logic::Zero, Logic::One]);
+        assert_eq!(
+            packed_add(&three, &five).unwrap().bits,
+            value(&[Logic::One, Logic::Zero, Logic::Zero, Logic::Zero]).bits
+        );
+        assert_eq!(
+            packed_sub(&three, &five).unwrap().bits,
+            value(&[Logic::One, Logic::One, Logic::One, Logic::Zero]).bits
+        );
+        assert_eq!(
+            packed_unsigned_less_than(&three, &five).unwrap().bits,
+            vec![Logic::One]
+        );
+        assert_eq!(packed_equal(&three, &three).unwrap().bits, vec![Logic::One]);
+        assert_eq!(
+            packed_shift(&five, &value(&[Logic::One]), PackedShiftDirection::Left).bits,
+            value(&[Logic::One, Logic::Zero, Logic::One, Logic::Zero]).bits
+        );
+        assert_eq!(
+            packed_shift(
+                &value(&[Logic::One, Logic::Zero, Logic::One, Logic::Zero]),
+                &value(&[Logic::One]),
+                PackedShiftDirection::ArithmeticRight
+            )
+            .bits,
+            value(&[Logic::One, Logic::One, Logic::Zero, Logic::One]).bits
+        );
+    }
+
+    #[test]
+    fn z_and_x_are_unknown_outside_resolution() {
+        let uncertain = value(&[Logic::Zero, Logic::Z, Logic::One, Logic::X]);
+        assert_eq!(
+            packed_add(&uncertain, &uncertain).unwrap().bits,
+            vec![Logic::X; 4]
+        );
+        assert_eq!(
+            packed_add(
+                &value(&[Logic::Zero, Logic::Zero, Logic::Z, Logic::Zero]),
+                &value(&[Logic::Zero, Logic::Zero, Logic::Zero, Logic::Zero])
+            )
+            .unwrap()
+            .bits,
+            vec![Logic::Zero, Logic::Zero, Logic::X, Logic::Zero]
+        );
+        assert_eq!(
+            packed_unsigned_less_than(
+                &value(&[Logic::Zero, Logic::X]),
+                &value(&[Logic::One, Logic::X])
+            )
+            .unwrap()
+            .bits,
+            vec![Logic::One]
+        );
+        assert_eq!(
+            packed_shift(&uncertain, &value(&[Logic::X]), PackedShiftDirection::Left).bits,
+            vec![Logic::X; 4]
+        );
+        assert_eq!(
+            packed_shift(
+                &value(&[Logic::Z, Logic::One]),
+                &value(&[Logic::Zero]),
+                PackedShiftDirection::Left
+            )
+            .bits,
+            vec![Logic::X, Logic::One]
         );
     }
 }
