@@ -29,6 +29,7 @@ import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { StudioPauseOverlay } from "./StudioPauseOverlay";
 import { WorkspaceGuidance } from "./WorkspaceGuidance";
+import { StageCompletionToast } from "./StageCompletionToast";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -13199,104 +13200,30 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
               </div>
             </div>
           </Show>
-          <Show when={stageToast() && !clearedToast()}>
-            <div class="cs-toast-wrap pointer-events-auto absolute inset-x-0 top-40 z-40 flex justify-center" data-stage-toast>
-              <div class="cs-toast pointer-events-auto flex max-w-[min(440px,92vw)] flex-col gap-2" role="status" style="border-color: color-mix(in oklab, var(--primary) 45%, var(--border))">
-                <div>
-                  <span class="cs-toast-kicker">{t("toast.stageKicker", localeId())}</span>
-                  <span class="cs-toast-title">{stageToast()}</span>
-                  <div
-                    class="mt-1 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[9px] leading-snug"
-                    data-stage-toast-tip
-                  >
-                    <div class="font-650 opacity-90" data-stage-toast-tip-goal>
-                      {t("toast.stageGateGoal", localeId())}
-                    </div>
-                    <div class="opacity-85" data-stage-toast-tip-blurb>
-                      {t("toast.stageGateBlurb", localeId())}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-stage-toast-tip-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="progress"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("toast.stageGateSupport", localeId())}
-                    </button>
-                  </div>
-                  <Show when={stageToastUnlocks().length > 0}>
-                    <div class="mt-1 flex flex-wrap gap-1" data-stage-toast-unlocks>
-                      <span class="basis-full text-[9px] font-700 uppercase tracking-wide opacity-80">
-                        {t("toast.stageUnlocksLabel", localeId())}
-                      </span>
-                      <For each={stageToastUnlocks()}>
-                        {(title) => (
-                          <span class="cs-chip cs-chip--xs" data-stage-toast-unlock>
-                            {title}
-                          </span>
-                        )}
-                      </For>
-                    </div>
-                  </Show>
-                </div>
-                <Show when={stageToastNextId()}>
-                  <div class="flex w-full flex-col gap-1" data-stage-toast-go-wrap>
-                    <Show
-                      when={labBeatForCapsule(
-                        currentStage(completedMissions()),
-                        stageToastNextId(),
-                        localeId(),
-                      )}
-                    >
-                      {(b) => (
-                        <span
-                          class="text-center text-[9px] font-700 uppercase tracking-wide text-primary/90"
-                          data-stage-toast-beat
-                          data-stage-toast-beat-n={String(b().beat)}
-                        >
-                          {t("toast.stageStartBeat", localeId())
-                            .replace("{beat}", String(b().beat))
-                            .replace("{beats}", String(b().beats))
-                            .replace("{theme}", b().theme ? ` · ${b().theme}` : "")}
-                        </span>
-                      )}
-                    </Show>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-stage-toast-go
-                      onClick={() => {
-                        const id = stageToastNextId();
-                        if (id) openMissionById(id, { forceSeed: true });
-                        setStageToast(null);
-                        setStageToastNextId(null);
-                        setStageToastUnlocks([]);
-                      }}
-                    >
-                      {t("toast.stageStart", localeId())} {capsuleTitle(stageToastNextId()!, localeId())}
-                    </button>
-                  </div>
-                </Show>
-              </div>
-            </div>
-          </Show>
-          
+          <StageCompletionToast
+            visible={!!stageToast() && !clearedToast()}
+            locale={localeId()}
+            title={stageToast()}
+            unlocks={stageToastUnlocks()}
+            nextMissionTitle={stageToastNextId() ? capsuleTitle(stageToastNextId()!, localeId()) : null}
+            nextBeat={stageToastNextId() ? (labBeatForCapsule(currentStage(completedMissions()), stageToastNextId(), localeId()) ?? null) : null}
+            onOpenProgressSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onStartNext={() => {
+              const id = stageToastNextId();
+              if (id) openMissionById(id, { forceSeed: true });
+              setStageToast(null);
+              setStageToastNextId(null);
+              setStageToastUnlocks([]);
+            }}
+          />
           <WorkspaceGuidance
             locale={localeId()}
             desktopInfo={desktopInfo()}
