@@ -1,13 +1,81 @@
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Logic, Netlist } from "@signal-foundry/simulator-js";
-import { createWasmEngine, supportsWasmNetlist, tryLoadWasm } from "./index";
+import type { PackedLogicValue } from "@signal-foundry/core";
+import type { HierarchicalPackedNetlistV2, Logic, Netlist } from "@signal-foundry/simulator-js";
+import {
+  createPackedTimedWasmEngine,
+  createPackedWasmEngine,
+  createWasmEngine,
+  supportsWasmNetlist,
+  supportsWasmPackedNetlist,
+  tryLoadWasm,
+} from "./index";
 
 beforeAll(async () => {
   expect(await tryLoadWasm()).toMatchObject({ available: true, engine: "wasm" });
 });
 
 describe("capability-negotiated WASM simulator", () => {
+  it("advertises only the packaged packed contract", async () => {
+    expect(await tryLoadWasm()).toMatchObject({
+      packedCapabilities: {
+        contract: "SimulationContractV2",
+        profiles: ["packed-netlist-v1"],
+        timing: "transport",
+        explanation: false,
+      },
+    });
+    expect(supportsWasmPackedNetlist()).toBe(true);
+  });
+
+  it("replays every packed untimed checkpoint through the real WASM artifact", () => {
+    const document = JSON.parse(readFileSync(
+      new URL("../../../test-vectors/simulation-contract-v2-netlist-execution.json", import.meta.url), "utf8",
+    )) as {
+      vectors: { id: string; netlist: HierarchicalPackedNetlistV2; actions: (
+        { type: "setInput"; gateId: string; value: PackedLogicValue }
+        | { type: "settle"; expect: Record<string, string> }
+      )[] }[];
+    };
+    for (const vector of document.vectors) {
+      const engine = createPackedWasmEngine(vector.netlist)!;
+      for (const action of vector.actions) {
+        if (action.type === "setInput") engine.setInput(action.gateId, action.value);
+        else {
+          const result = engine.settle();
+          for (const [node, expected] of Object.entries(action.expect))
+            expect(result.values[node]?.bits.join(""), `${vector.id}:${node}`).toBe(expected);
+        }
+      }
+      engine.dispose();
+    }
+  });
+
+  it("replays every packed timing checkpoint through the real WASM artifact", () => {
+    const document = JSON.parse(readFileSync(
+      new URL("../../../test-vectors/simulation-contract-v2-timing.json", import.meta.url), "utf8",
+    )) as {
+      vectors: { id: string; netlist: HierarchicalPackedNetlistV2; actions: (
+        { type: "scheduleInput"; gateId: string; timePs: number; value: PackedLogicValue }
+        | { type: "settleTimed"; expect: { timePs: number; node: string; value: string }[] }
+      )[] }[];
+    };
+    for (const vector of document.vectors) {
+      const engine = createPackedTimedWasmEngine(vector.netlist)!;
+      for (const action of vector.actions) {
+        if (action.type === "scheduleInput") engine.scheduleInput(action.gateId, action.value, action.timePs);
+        else {
+          const result = engine.settleTimed();
+          const nodes = new Set(action.expect.map((item) => item.node));
+          expect(result.transitions.filter((transition) => nodes.has(transition.node)).map((transition) => ({
+            timePs: transition.timePs, node: transition.node, value: transition.value.bits.join(""),
+          })), vector.id).toEqual(action.expect);
+        }
+      }
+      engine.dispose();
+    }
+  });
+
   it("executes a supported scalar netlist", () => {
     const netlist = {
       nodes: ["a", "y"],

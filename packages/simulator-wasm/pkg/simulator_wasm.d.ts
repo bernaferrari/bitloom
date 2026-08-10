@@ -1,6 +1,24 @@
 /* tslint:disable */
 /* eslint-disable */
 
+export class PackedSimEngine {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    static fromNetlistJson(json: string): PackedSimEngine;
+    setInputJson(gate_id: string, value_json: string): void;
+    settleJson(): string;
+}
+
+export class PackedTimedSimEngine {
+    private constructor();
+    free(): void;
+    [Symbol.dispose](): void;
+    static fromNetlistJson(json: string, default_delay_ps: bigint): PackedTimedSimEngine;
+    scheduleInputJson(gate_id: string, value_json: string, time_ps: bigint): void;
+    settleTimedJson(): string;
+}
+
 /**
  * Opaque engine handle for JS.
  */
@@ -47,13 +65,23 @@ export function init(): void;
 
 export function simulationCapabilitiesJson(): string;
 
+export function simulationCapabilitiesV2Json(): string;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly __wbg_packedsimengine_free: (a: number, b: number) => void;
+    readonly __wbg_packedtimedsimengine_free: (a: number, b: number) => void;
     readonly __wbg_simengine_free: (a: number, b: number) => void;
     readonly demoAndNetlistJson: () => [number, number];
     readonly evalGate: (a: number, b: number, c: number, d: number, e: number, f: number) => [number, number];
+    readonly packedsimengine_fromNetlistJson: (a: number, b: number) => [number, number, number];
+    readonly packedsimengine_setInputJson: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+    readonly packedsimengine_settleJson: (a: number) => [number, number, number, number];
+    readonly packedtimedsimengine_fromNetlistJson: (a: number, b: number, c: bigint) => [number, number, number];
+    readonly packedtimedsimengine_scheduleInputJson: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number];
+    readonly packedtimedsimengine_settleTimedJson: (a: number) => [number, number, number, number];
     readonly simengine_fromDemoAnd: () => number;
     readonly simengine_fromDemoNot: () => number;
     readonly simengine_fromNetlistJson: (a: number, b: number) => [number, number, number];
@@ -64,6 +92,7 @@ export interface InitOutput {
     readonly simengine_settleTimed: (a: number, b: bigint) => [number, number, number];
     readonly simengine_valuesJson: (a: number) => [number, number, number, number];
     readonly simulationCapabilitiesJson: () => [number, number];
+    readonly simulationCapabilitiesV2Json: () => [number, number];
     readonly init: () => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;

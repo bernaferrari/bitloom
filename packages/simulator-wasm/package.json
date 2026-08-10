@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@signal-foundry/core": "workspace:*",
     "@signal-foundry/simulator-js": "workspace:*"
   }
 }

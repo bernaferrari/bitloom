@@ -1,5 +1,143 @@
 /* @ts-self-types="./simulator_wasm.d.ts" */
 
+export class PackedSimEngine {
+    static __wrap(ptr) {
+        const obj = Object.create(PackedSimEngine.prototype);
+        obj.__wbg_ptr = ptr;
+        PackedSimEngineFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        PackedSimEngineFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_packedsimengine_free(ptr, 0);
+    }
+    /**
+     * @param {string} json
+     * @returns {PackedSimEngine}
+     */
+    static fromNetlistJson(json) {
+        const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.packedsimengine_fromNetlistJson(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return PackedSimEngine.__wrap(ret[0]);
+    }
+    /**
+     * @param {string} gate_id
+     * @param {string} value_json
+     */
+    setInputJson(gate_id, value_json) {
+        const ptr0 = passStringToWasm0(gate_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(value_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.packedsimengine_setInputJson(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @returns {string}
+     */
+    settleJson() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.packedsimengine_settleJson(this.__wbg_ptr);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) PackedSimEngine.prototype[Symbol.dispose] = PackedSimEngine.prototype.free;
+
+export class PackedTimedSimEngine {
+    static __wrap(ptr) {
+        const obj = Object.create(PackedTimedSimEngine.prototype);
+        obj.__wbg_ptr = ptr;
+        PackedTimedSimEngineFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        PackedTimedSimEngineFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_packedtimedsimengine_free(ptr, 0);
+    }
+    /**
+     * @param {string} json
+     * @param {bigint} default_delay_ps
+     * @returns {PackedTimedSimEngine}
+     */
+    static fromNetlistJson(json, default_delay_ps) {
+        const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.packedtimedsimengine_fromNetlistJson(ptr0, len0, default_delay_ps);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return PackedTimedSimEngine.__wrap(ret[0]);
+    }
+    /**
+     * @param {string} gate_id
+     * @param {string} value_json
+     * @param {bigint} time_ps
+     */
+    scheduleInputJson(gate_id, value_json, time_ps) {
+        const ptr0 = passStringToWasm0(gate_id, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(value_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.packedtimedsimengine_scheduleInputJson(this.__wbg_ptr, ptr0, len0, ptr1, len1, time_ps);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * @returns {string}
+     */
+    settleTimedJson() {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.packedtimedsimengine_settleTimedJson(this.__wbg_ptr);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
+}
+if (Symbol.dispose) PackedTimedSimEngine.prototype[Symbol.dispose] = PackedTimedSimEngine.prototype.free;
+
 /**
  * Opaque engine handle for JS.
  */
@@ -197,6 +335,22 @@ export function simulationCapabilitiesJson() {
         wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
     }
 }
+
+/**
+ * @returns {string}
+ */
+export function simulationCapabilitiesV2Json() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.simulationCapabilitiesV2Json();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -297,6 +451,12 @@ function __wbg_get_imports() {
     };
 }
 
+const PackedSimEngineFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_packedsimengine_free(ptr, 1));
+const PackedTimedSimEngineFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_packedtimedsimengine_free(ptr, 1));
 const SimEngineFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_simengine_free(ptr, 1));

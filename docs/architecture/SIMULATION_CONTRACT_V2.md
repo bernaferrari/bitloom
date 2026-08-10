@@ -40,8 +40,8 @@ outcomes per affected cell and bit; it is never a silent no-op.
 | `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
 | `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
 | `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Not routed |
-| `packed-netlist-v1` execution | 6 checkpoints across 2 traces | Exact differential | Exact differential | Not routed |
-| Packed transport timing | 10 transitions across 3 traces | Exact differential | Exact differential | Not routed |
+| `packed-netlist-v1` execution | 6 checkpoints across 2 traces | Exact differential | Exact differential | WASM packaged; Studio not routed |
+| Packed transport timing | 10 transitions across 3 traces | Exact differential | Exact differential | WASM packaged; Studio not routed |
 
 `test-vectors/simulation-contract-v2-operators.json` covers bitwise gates, mux, decoder,
 add/subtract/compare, shifts, concat/slice/split, X/Z propagation, and per-bit resolution provenance.
@@ -57,6 +57,10 @@ Transport timing and causal explanation remain outside this profile.
 transport pulse shorter than its gate delay, and known plus ambiguous register/RAM edges. Event
 times are non-negative JSON-safe integers. The kernel capability accepts transport timing, while
 production routing remains disabled.
+
+The WASM package exposes only the `packed-netlist-v1` session profile, with an explicit gate and
+binary-operation set. The standalone operator and state fixtures prove the kernels but are not
+advertised as separate WASM endpoints.
 
 ## Capability negotiation
 

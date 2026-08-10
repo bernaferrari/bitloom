@@ -1,7 +1,9 @@
 //! WASM API for the clean-room simulator.
 
 use simulator_core::{
-    demo_and2, demo_not_chain, Engine, Gate, GateId, GateKind, Logic, Netlist, NodeId, StepResult,
+    demo_and2, demo_not_chain, elaborate_packed_netlist_v2, Engine, Gate, GateId, GateKind,
+    HierarchicalPackedNetlistV2, Logic, Netlist, NodeId, PackedEngineV2, PackedLogic,
+    PackedTimedEngineV2, StepResult,
 };
 use wasm_bindgen::prelude::*;
 
@@ -10,6 +12,84 @@ use wasm_bindgen::prelude::*;
 struct WebNetlist {
     gates: Vec<WebGate>,
     nodes: Vec<String>,
+}
+
+#[wasm_bindgen]
+pub struct PackedSimEngine {
+    inner: PackedEngineV2,
+}
+
+#[wasm_bindgen]
+impl PackedSimEngine {
+    #[wasm_bindgen(js_name = fromNetlistJson)]
+    pub fn from_netlist_json(json: &str) -> Result<PackedSimEngine, JsError> {
+        let hierarchy: HierarchicalPackedNetlistV2 =
+            serde_json::from_str(json).map_err(|error| JsError::new(&error.to_string()))?;
+        let flat = elaborate_packed_netlist_v2(&hierarchy).map_err(|error| JsError::new(&error))?;
+        Ok(PackedSimEngine {
+            inner: PackedEngineV2::new(flat).map_err(|error| JsError::new(&error))?,
+        })
+    }
+
+    #[wasm_bindgen(js_name = setInputJson)]
+    pub fn set_input_json(&mut self, gate_id: &str, value_json: &str) -> Result<(), JsError> {
+        let value: PackedLogic =
+            serde_json::from_str(value_json).map_err(|error| JsError::new(&error.to_string()))?;
+        self.inner
+            .set_input(gate_id, value)
+            .map_err(|error| JsError::new(&error))
+    }
+
+    #[wasm_bindgen(js_name = settleJson)]
+    pub fn settle_json(&mut self) -> Result<String, JsError> {
+        let result = self.inner.settle().map_err(|error| JsError::new(&error))?;
+        serde_json::to_string(&result).map_err(|error| JsError::new(&error.to_string()))
+    }
+}
+
+#[wasm_bindgen]
+pub struct PackedTimedSimEngine {
+    inner: PackedTimedEngineV2,
+}
+
+#[wasm_bindgen]
+impl PackedTimedSimEngine {
+    #[wasm_bindgen(js_name = fromNetlistJson)]
+    pub fn from_netlist_json(
+        json: &str,
+        default_delay_ps: u64,
+    ) -> Result<PackedTimedSimEngine, JsError> {
+        let hierarchy: HierarchicalPackedNetlistV2 =
+            serde_json::from_str(json).map_err(|error| JsError::new(&error.to_string()))?;
+        let flat = elaborate_packed_netlist_v2(&hierarchy).map_err(|error| JsError::new(&error))?;
+        Ok(PackedTimedSimEngine {
+            inner: PackedTimedEngineV2::new(flat, default_delay_ps)
+                .map_err(|error| JsError::new(&error))?,
+        })
+    }
+
+    #[wasm_bindgen(js_name = scheduleInputJson)]
+    pub fn schedule_input_json(
+        &mut self,
+        gate_id: &str,
+        value_json: &str,
+        time_ps: u64,
+    ) -> Result<(), JsError> {
+        let value: PackedLogic =
+            serde_json::from_str(value_json).map_err(|error| JsError::new(&error.to_string()))?;
+        self.inner
+            .schedule_input(gate_id, value, time_ps)
+            .map_err(|error| JsError::new(&error))
+    }
+
+    #[wasm_bindgen(js_name = settleTimedJson)]
+    pub fn settle_timed_json(&mut self) -> Result<String, JsError> {
+        let result = self
+            .inner
+            .settle_timed()
+            .map_err(|error| JsError::new(&error))?;
+        serde_json::to_string(&result).map_err(|error| JsError::new(&error.to_string()))
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -140,6 +220,29 @@ pub fn simulation_capabilities_json() -> String {
         "actions": ["setInput", "settle", "settleTimed"],
         "fourState": true,
         "timing": "transport-delay-v1"
+    })
+    .to_string()
+}
+
+#[wasm_bindgen(js_name = simulationCapabilitiesV2Json)]
+pub fn simulation_capabilities_v2_json() -> String {
+    serde_json::json!({
+        "contract": "SimulationContractV2",
+        "profiles": ["packed-netlist-v1"],
+        "signalModel": "packed-four-state",
+        "bitOrder": "msb-first",
+        "widthPolicy": "exact",
+        "maxWidth": 4096,
+        "maxMemoryBits": 1048576,
+        "timing": "transport",
+        "hierarchy": true,
+        "provenance": true,
+        "sequential": true,
+        "memory": true,
+        "explanation": false,
+        "gateKinds": ["input", "unary", "binary", "mux", "decoder", "concat", "slice", "split", "shift", "resolve", "register", "counter", "ram"],
+        "binaryOps": ["and", "or", "xor", "add", "sub", "equal", "unsigned-less-than"],
+        "actions": ["setInput", "settle", "scheduleInput", "settleTimed"]
     })
     .to_string()
 }
