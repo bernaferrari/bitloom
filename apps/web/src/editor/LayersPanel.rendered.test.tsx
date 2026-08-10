@@ -34,6 +34,11 @@ describe("LayersPanel", () => {
         layers={layers}
         activeLayerId="L0"
         components={components}
+        wires={[]}
+        nodeByCompPin={{ [`${componentId}.a`]: "n1" }}
+        values={{ n1: "1" }}
+        hierarchy={["Main"]}
+        selectedIds={[]}
         ghostOtherLayers={false}
         ownership={loadOwnership()}
         ownershipFrontier={{ owned: 0, borrowed: POCKET_MODULES.length, total: POCKET_MODULES.length }}
@@ -53,7 +58,7 @@ describe("LayersPanel", () => {
     (rendered.container.querySelector("[data-layers-add]") as HTMLButtonElement).click();
     (rendered.container.querySelector('[data-layer-visibility="L0"]') as HTMLButtonElement).click();
     (rendered.container.querySelector('[data-layer-select="L0"]') as HTMLButtonElement).click();
-    (rendered.container.querySelector(`[data-layer-component="${componentId}"]`) as HTMLButtonElement).click();
+    (rendered.container.querySelector(`[data-object-component="${componentId}"]`) as HTMLButtonElement).click();
     (rendered.container.querySelector(`[data-pocket-module="${POCKET_MODULES[0]!.id}"]`) as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-place-cpu-factory]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-achievements-support-faq]") as HTMLButtonElement).click();

@@ -457,6 +457,88 @@
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
+.cs-object-tree {
+  margin-top: 12px;
+  border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  padding-top: 10px;
+  font-size: 12px;
+}
+.cs-object-tree__header,
+.cs-object-tree__row {
+  display: grid;
+  grid-template-columns: minmax(68px, 1fr) 48px 34px 34px;
+  align-items: center;
+  min-height: 32px;
+  column-gap: 4px;
+}
+.cs-object-tree__header {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.cs-object-tree__row {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  text-align: left;
+}
+.cs-object-tree__row > [role="gridcell"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-object-tree__row > [role="gridcell"]:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cs-object-tree__button:hover,
+.cs-object-tree__button.is-selected {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.cs-object-tree__button.is-selected {
+  box-shadow: inset 2px 0 var(--primary);
+}
+.cs-object-tree__button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.cs-object-tree__toggle {
+  display: grid;
+  width: 18px;
+  height: 24px;
+  flex: 0 0 18px;
+  place-items: center;
+}
+.cs-object-tree__root {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.cs-object-tree__pin {
+  padding-left: 41px;
+  font-family: var(--font-mono);
+}
+.cs-object-tree__net {
+  padding-left: 23px;
+  font-family: var(--font-mono);
+}
+.cs-object-tree__section {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  margin-top: 4px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+.cs-object-tree [data-logic-value="1"] { color: var(--success); }
+.cs-object-tree [data-logic-value="X"],
+.cs-object-tree [data-logic-value="Z"] { color: var(--warning); }
+
 /* floating docks inside canvas */
 .cs-studio-canvas .cs-float,
 .cs-studio-canvas [class*="absolute"] {

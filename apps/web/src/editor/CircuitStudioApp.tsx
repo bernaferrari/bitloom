@@ -738,6 +738,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [selectedWireIds, setSelectedWireIds] = createSignal<string[]>([]);
   const [hoverId, setHoverId] = createSignal<string | null>(null);
   const [components, setComponents] = createSignal<YComponent[]>([]);
+  const [wires, setWires] = createSignal<YWire[]>([]);
   const [wireCount, setWireCount] = createSignal(0);
   const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
   const [wireDraft, setWireDraft] = createSignal<Point[] | null>(null);
@@ -2410,6 +2411,7 @@ function playFailPulse() {
     const wires = listWires(binding);
     const gs = listGroups(binding);
     setComponents(comps);
+    setWires(wires);
     setWireCount(wires.length);
     setGroups(gs);
     scheduleAutoCheckpoint();
@@ -8017,6 +8019,14 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             layers={circuitLayers()}
             activeLayerId={activeLayerId()}
             components={components()}
+            wires={wires()}
+            nodeByCompPin={nodeByCompPin()}
+            values={simValues()}
+            selectedIds={selectedIds()}
+            hierarchy={[
+              projectLive().circuits[0]?.name ?? "Main",
+              ...moduleStack().map((id) => projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id),
+            ]}
             ghostOtherLayers={ghostOtherLayers()}
             ownership={ownershipState()}
             ownershipFrontier={ownershipFrontierSnap()}
@@ -8045,6 +8055,10 @@ onOpenSupport={openSettingsSupport}
               setTool("select");
               setInspectorTab("props");
               setRightPanelOpen(true);
+              queueMicrotask(() => {
+                refresh();
+                fitSelection();
+              });
             }}
             onPlacePocketModule={placePocketModule}
             onPlaceCpuFactory={() => placeCpuFactory("rv32i-single")}

@@ -1,13 +1,12 @@
-import type { CircuitLayer, YComponent } from "@signal-foundry/collab";
+import type { CircuitLayer, YComponent, YWire } from "@signal-foundry/collab";
 import type { ComponentId } from "@signal-foundry/core";
 import { For, Show } from "solid-js";
-import { SymbolIcon } from "../components/SymbolIcon";
 import { ACHIEVEMENTS, type AchievementState } from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
 import { t, type LocaleId } from "../lib/i18n";
 import { POCKET_MODULES, type OwnershipState } from "../lib/ownership";
 import { moduleStateCopy, pocketModuleCopy } from "../lib/ownershipCopy";
-import { componentDisplayName } from "./labels";
+import { ObjectTreePanel } from "./ObjectTreePanel";
 
 type SupportTopic = "hierarchy" | "achievements";
 
@@ -16,6 +15,11 @@ type LayersPanelProps = {
   layers: readonly CircuitLayer[];
   activeLayerId: string;
   components: readonly YComponent[];
+  wires: readonly YWire[];
+  nodeByCompPin: Readonly<Record<string, string>>;
+  values: Readonly<Record<string, string>>;
+  hierarchy: readonly string[];
+  selectedIds: readonly string[];
   ghostOtherLayers: boolean;
   ownership: OwnershipState;
   ownershipFrontier: { owned: number; borrowed: number; total: number };
@@ -31,29 +35,23 @@ type LayersPanelProps = {
 };
 
 export function LayersPanel(props: LayersPanelProps) {
-  const activeComponents = () => props.components.filter((component) => (component.layerId ?? "L0") === props.activeLayerId);
   const layerName = (layer: CircuitLayer) => {
     const raw = String(layer.name || layer.id);
     const match = raw.match(/^(?:Floor|Layer)\s*(\d+)$/i);
     if (match) return t("layers.floorName", props.locale).replace("{n}", match[1]!);
     if (raw === "Layer" || raw === "Floor") return t("layers.floorName", props.locale).replace("{n}", "0");
-    if (raw === "Logic") return t("layers.logic", props.locale);
-    if (raw === "Control") return t("layers.control", props.locale);
-    if (raw === "Power") return t("layers.power", props.locale);
+    if (raw === "Logic" || raw === "Control" || raw === "Power") return raw;
     return raw;
   };
 
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2" data-layer-stack>
-      <div class="mb-1 px-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("layers.title", props.locale)}</div>
-      <p class="mb-2 px-1 text-[11px] leading-snug text-muted-foreground" data-layer-help>{t("layers.help", props.locale)}</p>
-      <p class="mb-2 px-1 text-[10px] leading-snug text-muted-foreground" data-layers-tip>{t("layers.tip", props.locale)}</p>
-      <button type="button" class="cs-btn cs-btn--xs mb-2 w-full" data-layers-tip-support-faq onClick={() => props.onOpenSupport("hierarchy")}>{t("layers.tipSupport", props.locale)}</button>
+      <div class="mb-2 px-1 text-[12px] font-700 text-foreground">{props.locale === "pt-BR" ? "Camadas" : "Layers"}</div>
       <div class="mb-2 flex items-center gap-2 px-1">
-        <button type="button" class="cs-btn cs-btn--ghost h-7 flex-1 text-[11px]" aria-pressed={props.ghostOtherLayers} data-layers-ghost onClick={() => props.onGhostOtherLayersChange(!props.ghostOtherLayers)}>
-          {props.ghostOtherLayers ? t("layers.ghost", props.locale) : t("layers.solo", props.locale)}
+        <button type="button" class="cs-btn cs-btn--ghost min-h-9 flex-1 px-2 text-[12px]" aria-pressed={props.ghostOtherLayers} data-layers-ghost onClick={() => props.onGhostOtherLayersChange(!props.ghostOtherLayers)}>
+          {props.ghostOtherLayers ? (props.locale === "pt-BR" ? "Atenuar outras" : "Ghost others") : (props.locale === "pt-BR" ? "Somente ativa" : "Solo active")}
         </button>
-        <button type="button" class="cs-btn h-7 shrink-0 px-2 text-[11px]" data-layers-add onClick={props.onAddLayer}>{t("layers.addFloor", props.locale)}</button>
+        <button type="button" class="cs-btn min-h-9 shrink-0 px-2 text-[12px]" data-layers-add onClick={props.onAddLayer}>{props.locale === "pt-BR" ? "+ Piso" : "+ Floor"}</button>
       </div>
       <ul class="flex flex-col gap-1">
         <For each={[...props.layers].reverse()}>
@@ -74,35 +72,25 @@ export function LayersPanel(props: LayersPanelProps) {
                     <div class="truncate text-[12px] font-600 text-foreground">{layerName(layer)}</div>
                     <div class="font-mono text-[10px] text-muted-foreground">{layer.id} · z={layer.z ?? 0} · {count()} parts</div>
                   </button>
-                  <Show when={props.activeLayerId === layer.id}><span class="pr-1 text-[10px] font-700 uppercase tracking-wide text-sky-300">{t("layers.active", props.locale)}</span></Show>
+                  <Show when={props.activeLayerId === layer.id}><span class="pr-1 text-[10px] font-700 uppercase text-sky-300">{props.locale === "pt-BR" ? "Ativa" : "Active"}</span></Show>
                 </div>
               </li>
             );
           }}
         </For>
       </ul>
-      <div class="mt-3 border-t border-border/60 px-1 pt-3">
-        <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground">{t("layers.onFloor", props.locale)}</div>
-        <Show when={activeComponents().length > 0} fallback={<p class="py-4 text-center text-[12px] text-muted-foreground">{t("layers.emptyFloor", props.locale)}</p>}>
-          <ul class="flex flex-col gap-0.5">
-            <For each={activeComponents()}>
-              {(component) => (
-                <li>
-                  <button type="button" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] text-muted-foreground transition-colors hover:bg-white/[0.04] hover:text-foreground" data-layer-component={component.id} onClick={() => props.onSelectComponent(component.id)}>
-                    <SymbolIcon typeId={component.typeId} class="!size-7 !rounded-lg" />
-                    <span class="min-w-0 flex-1 truncate">{componentDisplayName(component)}</span>
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
-        </Show>
-      </div>
-      <p class="mt-3 px-1 text-[10px] leading-snug text-muted-foreground" data-layers-via-tip>
-        {t("layers.viaTipBefore", props.locale)} <span class="text-foreground">{t("layers.viaWord", props.locale)}</span> {t("layers.viaTipMid", props.locale)} <kbd class="rounded border border-border px-1">Alt</kbd>+<kbd class="rounded border border-border px-1">[</kbd>/<kbd class="rounded border border-border px-1">]</kbd> {t("layers.viaTipKeys", props.locale)}
-      </p>
-      <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-layers-via-tip-support-faq onClick={() => props.onOpenSupport("hierarchy")}>{t("layers.viaTipSupport", props.locale)}</button>
-      <div class="mt-4 border-t border-border/60 px-1 pt-3" data-pocket-compose>
+      <ObjectTreePanel
+        hierarchy={props.hierarchy}
+        components={props.components}
+        wires={props.wires}
+        nodeByCompPin={props.nodeByCompPin}
+        values={props.values}
+        selectedIds={props.selectedIds}
+        onSelectComponent={props.onSelectComponent}
+      />
+      <details class="mt-3 border-t border-border/60 px-1 pt-2">
+        <summary class="min-h-9 cursor-pointer py-2 text-[12px] font-600 text-muted-foreground">{props.locale === "pt-BR" ? "Módulos e conquistas" : "Modules and achievements"}</summary>
+      <div class="pt-2" data-pocket-compose>
         <div class="mb-1 text-[10px] font-700 uppercase tracking-wide text-muted-foreground" data-pocket-title>{t("status.pocketModulesTitle", props.locale)}</div>
         <div class="mb-1 text-[9px] leading-snug text-muted-foreground" data-pocket-frontier data-pocket-owned={props.ownershipFrontier.owned} data-pocket-borrowed={props.ownershipFrontier.borrowed}>
           {t("status.pocketFrontier", props.locale).replace("{owned}", String(props.ownershipFrontier.owned)).replace("{total}", String(props.ownershipFrontier.total)).replace("{borrowed}", String(props.ownershipFrontier.borrowed))}
@@ -136,6 +124,7 @@ export function LayersPanel(props: LayersPanelProps) {
           </ul>
         </div>
       </div>
+      </details>
     </div>
   );
 }
