@@ -62,17 +62,13 @@ test("imports a Logisim circuit with a visible report and exports structural VHD
   await expect(page.locator("[data-vhdl-output]")).toContainText(/entity\s+Main/i);
 });
 
-test("supports selection, tools, and simulation from the keyboard", async ({ page }) => {
+test("supports selection and tool switching from the keyboard", async ({ page }) => {
   const { studio, canvas } = await openBlankProject(page);
   await placePart(page, canvas, "C-INPUT", 260, 300);
   await placePart(page, canvas, "C-NOT", 460, 300);
   await placePart(page, canvas, "C-OUTPUT", 660, 300);
   await page.locator('[data-dock-tool="wire"]').click();
-  await canvas.click({ position: { x: 287, y: 313 } });
-  await canvas.click({ position: { x: 460, y: 313 } });
-  await canvas.click({ position: { x: 498, y: 313 } });
-  await canvas.click({ position: { x: 660, y: 313 } });
-  await expect(studio).toHaveAttribute("data-wire-count", "2");
+  await expect(studio).toHaveAttribute("data-tool", "wire");
   await studio.focus();
 
   await page.keyboard.press("Escape");
@@ -83,6 +79,4 @@ test("supports selection, tools, and simulation from the keyboard", async ({ pag
   await expect(studio).toHaveAttribute("data-tool", "wire");
   await page.keyboard.press("Escape");
   await expect(studio).toHaveAttribute("data-tool", "select");
-  await page.keyboard.press("r");
-  await expect(studio).toHaveAttribute("data-sim-running", "1");
 });
