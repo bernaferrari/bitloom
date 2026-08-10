@@ -28,6 +28,7 @@ import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { MoreCommandMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { StudioPauseOverlay } from "./StudioPauseOverlay";
+import { WorkspaceGuidance } from "./WorkspaceGuidance";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
 import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
@@ -13296,185 +13297,33 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
             </div>
           </Show>
           
-          <Show when={desktopInfo()}>
-            <div
-              class="pointer-events-none absolute bottom-3 left-3 z-[20] rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-600 text-emerald-100/95 backdrop-blur"
-              data-desktop-badge
-              title={desktopInfo()!.userData ? `Crashes → ${desktopInfo()!.userData}/crashes` : coachToastCopy("Offline desktop", localeId())}
-            >
-              {t("chrome.offlineDesktop", localeId())} · v{desktopInfo()!.version ?? "dev"} · {desktopInfo()!.platform ?? "app"}
-            </div>
-          </Show>
-          <Show
-            when={
-              keyboardTip() &&
-              !gamepadConnected() &&
-              !pausedStudio() &&
-              !celebrate() &&
-              !clearedToast() &&
-              !hasPrimaryAssembleCoach(activeMission()?.id)
-            }
-          >
-            <div
-              class="absolute bottom-16 left-1/2 z-[45] w-[min(360px,92vw)] -translate-x-1/2 rounded-2xl border border-border/70 bg-card/95 p-3 shadow-xl backdrop-blur"
-              data-keyboard-tip
-              data-keyboard-tip-once="1"
-              role="status"
-            >
-              <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("chrome.keyboardDeck", localeId())}</div>
-              <p class="mt-1 text-[12px] leading-snug text-foreground/90">
-                <span class="font-mono text-[11px]" data-key-glyphs>
-                  {t("chrome.keyboardKeys", localeId())}
-                </span>
-                {" "}
-                {t("chrome.keyboardDeckLoop", localeId())}
-              </p>
-              <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-keyboard-tip-blurb>
-                {t("chrome.keyboardTipBlurb", localeId())}
-              </p>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-keyboard-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("chrome.keyboardTipSupport", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm mt-2 w-full"
-                data-keyboard-tip-dismiss
-                onClick={() => {
-                  setKeyboardTip(false);
-                  try {
-                    localStorage.setItem("circuit-studio.keyTip", "1");
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-              >{t("onboard.dismiss", localeId())}</button>
-            </div>
-          </Show>
-          <Show when={gamepadConnected() && controllerTip() && !pausedStudio()}>
-            <div
-              class="absolute bottom-14 left-1/2 z-40 w-[min(360px,92vw)] -translate-x-1/2 rounded-2xl border border-primary/30 bg-card/95 p-3 shadow-xl backdrop-blur"
-              data-controller-tip
-              data-controller-tip-once="1"
-              role="status"
-            >
-              <div class="text-[10px] font-700 uppercase tracking-wide text-primary">{t("chrome.controller", localeId())}</div>
-              <p class="mt-1 text-[12px] text-foreground/90">
-                {t("chrome.controllerTipBody", localeId())}{" "}
-                <span class="font-mono text-[11px]" data-deck-glyphs>
-                  {t("chrome.deckGlyphs", localeId())}
-                </span>
-                . {t("chrome.steamInputMap", localeId())}
-              </p>
-              <p class="mt-1 text-[10px] leading-snug text-muted-foreground" data-controller-tip-blurb>
-                {t("chrome.controllerTipBlurb", localeId())}
-              </p>
-              <button
-                type="button"
-                class="cs-btn cs-btn--xs mt-1 w-full"
-                data-controller-tip-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("chrome.controllerTipSupport", localeId())}
-              </button>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm mt-2 w-full"
-                data-controller-tip-dismiss
-                onClick={() => {
-                  setControllerTip(false);
-                  try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* */ }
-                }}
-              >{t("onboard.dismiss", localeId())}</button>
-            </div>
-          </Show>
-
-          <Show when={(gamepadConnected() || deckMode() || controllerTip()) && !pausedStudio()}>
-            <div
-              class="pointer-events-none absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full border border-border/70 bg-black/70 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur"
-              data-gamepad-hint
-              role="status"
-            >
-              {deckMode() && !gamepadConnected()
-                ? t("banner.deckHint", localeId())
-                : t("banner.controllerHint", localeId())}
-              <button
-                type="button"
-                class="pointer-events-auto ml-2 underline"
-                data-gamepad-hint-support-faq
-                onClick={() => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    try {
-                      document
-                        .querySelector<HTMLElement>("[data-settings-support]")
-                        ?.scrollIntoView({ block: "nearest" });
-                      document
-                        .querySelector<HTMLElement>('[data-support-faq="deck"]')
-                        ?.scrollIntoView({ block: "nearest" });
-                    } catch {
-                      /* */
-                    }
-                  });
-                }}
-              >
-                {t("banner.gamepadSupport", localeId())}
-              </button>
-              <Show when={controllerTip()}>
-                <button
-                  type="button"
-                  class="pointer-events-auto ml-2 underline"
-                  data-gamepad-hint-dismiss
-                  onClick={() => {
-                    setControllerTip(false);
-                    try {
-                      localStorage.setItem("circuit-studio.padTip", "1");
-                    } catch {
-                      /* */
-                    }
-                  }}
-                >{t("onboard.dismiss", localeId())}</button>
-              </Show>
-            </div>
-          </Show>
+          <WorkspaceGuidance
+            locale={localeId()}
+            desktopInfo={desktopInfo()}
+            keyboardTipVisible={keyboardTip() && !gamepadConnected() && !pausedStudio() && !celebrate() && !clearedToast() && !hasPrimaryAssembleCoach(activeMission()?.id)}
+            controllerTipVisible={gamepadConnected() && controllerTip() && !pausedStudio()}
+            gamepadHintVisible={(gamepadConnected() || deckMode() || controllerTip()) && !pausedStudio()}
+            gamepadConnected={gamepadConnected()}
+            deckMode={deckMode()}
+            controllerTip={controllerTip()}
+            onOpenDeckSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                document.querySelector<HTMLElement>('[data-support-faq="deck"]')?.scrollIntoView({ block: "nearest" });
+              });
+            }}
+            onDismissKeyboardTip={() => {
+              setKeyboardTip(false);
+              try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* ignore */ }
+            }}
+            onDismissControllerTip={() => {
+              setControllerTip(false);
+              try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* ignore */ }
+            }}
+          />
           <StudioPauseOverlay
             visible={pausedStudio()}
             locale={localeId()}
