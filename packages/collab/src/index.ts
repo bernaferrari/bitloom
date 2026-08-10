@@ -38,7 +38,20 @@ export {
   type AwarenessState,
   type AwarenessLike,
 } from "./awareness";
-export { bindIdbPersistence, loadDocFromIdb, saveDocToIdb } from "./persist";
+export {
+  bindIdbPersistence,
+  bindDebouncedDocPersistenceResult,
+  loadDocFromIdb,
+  loadDocFromIdbResult,
+  loadDocFromStore,
+  saveDocToIdb,
+  saveDocToIdbResult,
+  saveDocToStore,
+  withPersistenceDatabase,
+  type BinaryPersistenceStore,
+  type LoadDocResult,
+  type SaveDocResult,
+} from "./persist";
 export { bindBroadcastSync } from "./broadcast";
 export { createUndoStack, type UndoStack } from "./undo";
 export { captureVersion, applyVersionUpdate, type NamedVersion } from "./versions";
