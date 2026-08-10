@@ -100,6 +100,10 @@ impl Engine {
         self.values.get(node).copied().unwrap_or(Logic::X)
     }
 
+    pub fn preload_node(&mut self, node: &str, value: Logic) {
+        self.values.insert(node.to_owned(), value);
+    }
+
     pub fn values_map(&self) -> BTreeMap<String, char> {
         self.values
             .iter()

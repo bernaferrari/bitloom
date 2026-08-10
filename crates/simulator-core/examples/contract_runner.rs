@@ -48,7 +48,35 @@ fn main() {
                     .and_then(Logic::from_char),
             });
         }
-        let result = Engine::new(netlist).settle();
+        let mut engine = Engine::new(netlist);
+        let mut result = None;
+        if let Some(actions) = vector.get("actions").and_then(Value::as_array) {
+            for action in actions {
+                match action["type"].as_str().expect("action type") {
+                    "preload" => {
+                        let value = action["value"]
+                            .as_str()
+                            .and_then(|value| value.chars().next())
+                            .and_then(Logic::from_char)
+                            .expect("preload value");
+                        engine.preload_node(action["node"].as_str().expect("preload node"), value);
+                    }
+                    "setInput" => {
+                        let value = action["value"]
+                            .as_str()
+                            .and_then(|value| value.chars().next())
+                            .and_then(Logic::from_char)
+                            .expect("input value");
+                        engine
+                            .set_input(action["gateId"].as_str().expect("gate id"), value)
+                            .expect("set input");
+                    }
+                    "settle" => result = Some(engine.settle()),
+                    other => panic!("unsupported executable action {other}"),
+                }
+            }
+        }
+        let result = result.unwrap_or_else(|| engine.settle());
         results.insert(
             vector["id"].as_str().expect("id").into(),
             json!({

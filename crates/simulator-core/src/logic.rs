@@ -119,13 +119,17 @@ pub fn resolve_drivers(drivers: &[Logic]) -> Logic {
     if !saw_driven {
         return Logic::Z;
     }
-    if saw_x || (saw0 && saw1) {
+    if saw0 && saw1 {
         return Logic::X;
     }
     if saw1 {
         Logic::One
-    } else {
+    } else if saw0 {
         Logic::Zero
+    } else if saw_x {
+        Logic::X
+    } else {
+        Logic::Z
     }
 }
 
@@ -156,5 +160,7 @@ mod tests {
         assert_eq!(resolve_drivers(&[Logic::One, Logic::Z]), Logic::One);
         assert_eq!(resolve_drivers(&[Logic::Z, Logic::Z]), Logic::Z);
         assert_eq!(resolve_drivers(&[]), Logic::Z);
+        assert_eq!(resolve_drivers(&[Logic::X, Logic::One]), Logic::One);
+        assert_eq!(resolve_drivers(&[Logic::X, Logic::Zero]), Logic::Zero);
     }
 }

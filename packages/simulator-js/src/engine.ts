@@ -366,6 +366,7 @@ export class JsEngine {
         deltas += 1;
         if (!batchChanged && this.queue.length === 0) break;
       }
+      if (this.queue.length > 0) oscillation = true;
     }
     this.holdRegisters = false;
     this.queue.length = 0;

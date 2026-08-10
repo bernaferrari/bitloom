@@ -54,37 +54,93 @@
         ]
       },
       "expected": { "values": { "bus": "1" }, "oscillation": false },
-      "support": { "js": "executable", "rust": "known-divergence" }
+      "support": { "js": "executable", "rust": "executable" }
     },
     {
       "id": "dff-rising-edge",
       "category": "sequential",
+      "netlist": {
+        "nodes": ["d", "clk", "q"],
+        "gates": [
+          { "id": "d_in", "kind": "INPUT", "inputs": [], "output": "d", "drive": "1" },
+          { "id": "clk_in", "kind": "INPUT", "inputs": [], "output": "clk", "drive": "0" },
+          { "id": "dff", "kind": "DFF", "inputs": ["d", "clk"], "output": "q" }
+        ]
+      },
+      "actions": [
+        { "type": "settle" },
+        { "type": "setInput", "gateId": "clk_in", "value": "1" },
+        { "type": "settle" }
+      ],
       "expected": { "values": { "q": "1" }, "oscillation": false },
-      "support": { "js": "fixture-pending", "rust": "unsupported-gate" }
+      "support": { "js": "executable", "rust": "unsupported-gate" }
     },
     {
       "id": "ram-write-read",
       "category": "memory",
+      "netlist": {
+        "nodes": ["a2", "a1", "a0", "we", "d", "q"],
+        "gates": [
+          { "id": "a2_in", "kind": "INPUT", "inputs": [], "output": "a2", "drive": "0" },
+          { "id": "a1_in", "kind": "INPUT", "inputs": [], "output": "a1", "drive": "0" },
+          { "id": "a0_in", "kind": "INPUT", "inputs": [], "output": "a0", "drive": "0" },
+          { "id": "we_in", "kind": "INPUT", "inputs": [], "output": "we", "drive": "1" },
+          { "id": "d_in", "kind": "INPUT", "inputs": [], "output": "d", "drive": "1" },
+          {
+            "id": "ram",
+            "kind": "RAM8",
+            "inputs": ["a2", "a1", "a0", "we", "d"],
+            "output": "q",
+            "code": "00000000"
+          }
+        ]
+      },
+      "actions": [{ "type": "settle" }],
       "expected": { "values": { "q": "1" }, "oscillation": false },
-      "support": { "js": "fixture-pending", "rust": "unsupported-gate" }
+      "support": { "js": "executable", "rust": "unsupported-gate" }
     },
     {
       "id": "nested-port-elaboration",
       "category": "hierarchy",
+      "irVersion": "flat-netlist-v1",
+      "netlist": {
+        "nodes": ["top.a", "top.child.n", "top.y"],
+        "gates": [
+          { "id": "top/a", "kind": "INPUT", "inputs": [], "output": "top.a", "drive": "0" },
+          { "id": "top/child/not", "kind": "NOT", "inputs": ["top.a"], "output": "top.child.n" },
+          { "id": "top/y", "kind": "OUTPUT", "inputs": ["top.child.n"], "output": "top.y" }
+        ]
+      },
+      "actions": [{ "type": "settle" }],
       "expected": { "values": { "top.y": "1" }, "oscillation": false },
-      "support": { "js": "fixture-pending", "rust": "no-elaborator" }
+      "support": { "js": "executable", "rust": "executable" }
     },
     {
       "id": "inverter-feedback",
       "category": "oscillation",
+      "netlist": {
+        "nodes": ["ring"],
+        "gates": [{ "id": "not", "kind": "NOT", "inputs": ["ring"], "output": "ring" }]
+      },
+      "actions": [{ "type": "preload", "node": "ring", "value": "0" }, { "type": "settle" }],
       "expected": { "oscillation": true },
-      "support": { "js": "fixture-pending", "rust": "fixture-pending" }
+      "support": { "js": "executable", "rust": "executable" }
     },
     {
       "id": "transport-delay-order",
       "category": "timing",
+      "netlist": {
+        "nodes": ["a", "n", "y"],
+        "gates": [
+          { "id": "a_in", "kind": "INPUT", "inputs": [], "output": "a", "drive": "0" },
+          { "id": "not", "kind": "NOT", "inputs": ["a"], "output": "n", "delayPs": 100 },
+          { "id": "buffer", "kind": "BUF", "inputs": ["n"], "output": "y", "delayPs": 100 }
+        ]
+      },
+      "options": { "timed": true, "defaultDelayPs": 100 },
+      "actions": [{ "type": "settleTimed" }],
       "expected": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 },
-      "support": { "js": "fixture-pending", "rust": "no-time-wheel" }
+      "support": { "js": "executable", "rust": "no-time-wheel" }
     }
   ]
 }
