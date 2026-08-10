@@ -3,7 +3,18 @@ import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { YComponent, YWire } from "@signal-foundry/collab";
 import type { ComponentId } from "@signal-foundry/core";
 import type { LocaleId } from "../lib/i18n";
-import { buildObjectTreeModel } from "./workspace/objectTreeModel";
+import { buildObjectTreeModel, type ObjectTreeComponent, type ObjectTreeNet, type ObjectTreePin } from "./workspace/objectTreeModel";
+
+const TREE_ROW_HEIGHT = 44;
+const TREE_VIEWPORT_HEIGHT = 396;
+const TREE_OVERSCAN_ROWS = 4;
+const TREE_RENDERED_ROW_LIMIT = Math.ceil(TREE_VIEWPORT_HEIGHT / TREE_ROW_HEIGHT) + TREE_OVERSCAN_ROWS * 2;
+
+type ObjectTreeRow =
+  | { key: string; kind: "component"; component: ObjectTreeComponent }
+  | { key: string; kind: "pin"; component: ObjectTreeComponent; pin: ObjectTreePin }
+  | { key: "section:nets"; kind: "section" }
+  | { key: string; kind: "net"; net: ObjectTreeNet };
 
 type ObjectTreePanelProps = {
   focusRequest?: number;
@@ -40,9 +51,32 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
   const [expanded, setExpanded] = createSignal<ReadonlySet<string>>(new Set());
   const [announcement, setAnnouncement] = createSignal("");
   const [activeRow, setActiveRow] = createSignal("root");
+  const [scrollTop, setScrollTop] = createSignal(0);
   let section: HTMLElement | undefined;
+  let viewport: HTMLDivElement | undefined;
   let consumedFocusRequest = 0;
   let treeOwnsFocus = false;
+
+  const rows = createMemo<ObjectTreeRow[]>(() => {
+    const result: ObjectTreeRow[] = [];
+    for (const component of model().components) {
+      result.push({ key: `component:${component.id}`, kind: "component", component });
+      if (expanded().has(component.id)) {
+        for (const pin of component.pins) {
+          result.push({ key: `pin:${component.id}.${pin.id}`, kind: "pin", component, pin });
+        }
+      }
+    }
+    if (model().nets.length) {
+      result.push({ key: "section:nets", kind: "section" });
+      for (const net of model().nets) result.push({ key: `net:${net.id}`, kind: "net", net });
+    }
+    return result;
+  });
+  const visibleRows = createMemo(() => {
+    const start = Math.max(0, Math.floor(scrollTop() / TREE_ROW_HEIGHT) - TREE_OVERSCAN_ROWS);
+    return rows().slice(start, start + TREE_RENDERED_ROW_LIMIT).map((row, offset) => ({ row, index: start + offset }));
+  });
 
   const rowForKey = (key: string) => {
     if (key === "root") return section?.querySelector<HTMLElement>("[data-object-root]");
@@ -53,13 +87,27 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
     return section?.querySelector<HTMLElement>(`[${attribute}="${id}"]`);
   };
 
+  const focusLogicalRow = (index: number) => {
+    const row = rows()[index];
+    if (!row) return;
+    const firstVisible = Math.floor(scrollTop() / TREE_ROW_HEIGHT);
+    const visibleCount = Math.floor(TREE_VIEWPORT_HEIGHT / TREE_ROW_HEIGHT);
+    if (index < firstVisible || index >= firstVisible + visibleCount) {
+      const nextTop = Math.max(0, (index - Math.floor(visibleCount / 2)) * TREE_ROW_HEIGHT);
+      setScrollTop(nextTop);
+      if (viewport) viewport.scrollTop = nextTop;
+    }
+    setActiveRow(row.key);
+    rowForKey(row.key)?.focus({ preventScroll: true });
+  };
+
   createEffect(() => {
     const request = props.focusRequest ?? 0;
     const firstComponent = model().components[0];
     if (!firstComponent || request <= consumedFocusRequest) return;
-    const row = section?.querySelector<HTMLElement>(`[data-object-component="${firstComponent.id}"]`);
-    if (!row) return;
-    row.focus({ preventScroll: true });
+    const index = rows().findIndex((row) => row.kind === "component" && row.component.id === firstComponent.id);
+    if (index < 0) return;
+    focusLogicalRow(index);
     consumedFocusRequest = request;
   });
 
@@ -90,6 +138,7 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
 
   const toggle = (id: string) => {
     const component = model().components.find((candidate) => candidate.id === id);
+    const restoreFocus = activeRow();
     setExpanded((current) => {
       const next = new Set(current);
       if (next.has(id)) {
@@ -101,19 +150,22 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
       }
       return next;
     });
+    if (treeOwnsFocus) rowForKey(restoreFocus)?.focus({ preventScroll: true });
   };
   const moveFocus = (event: KeyboardEvent) => {
-    const rows = [...(section?.querySelectorAll<HTMLElement>("[data-object-row]") ?? [])];
-    const current = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-object-row]") ?? event.currentTarget as HTMLElement;
-    const index = rows.indexOf(current);
-    if (index < 0) return false;
-    const next = event.key === "ArrowDown" ? Math.min(rows.length - 1, index + 1)
-      : event.key === "ArrowUp" ? Math.max(0, index - 1)
-        : event.key === "Home" ? 0 : event.key === "End" ? rows.length - 1 : -1;
-    if (next < 0 || next === index) return false;
+    const current = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-object-row]");
+    const key = current?.dataset.objectKey ?? "root";
+    const index = key === "root" ? -1 : rows().findIndex((row) => row.key === key);
+    const next = event.key === "ArrowDown" ? Math.min(rows().length - 1, index + 1)
+      : event.key === "ArrowUp" ? Math.max(-1, index - 1)
+        : event.key === "Home" ? -1 : event.key === "End" ? rows().length - 1 : Number.NaN;
+    if (!Number.isFinite(next) || next === index) return false;
     event.preventDefault();
     event.stopPropagation();
-    rows[next]?.focus();
+    if (next === -1) {
+      setActiveRow("root");
+      rowForKey("root")?.focus({ preventScroll: true });
+    } else focusLogicalRow(next);
     return true;
   };
   const rowTabIndex = (key: string) => activeRow() === key ? 0 : -1;
@@ -133,62 +185,74 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
       <div class="cs-object-tree__header" role="row">
         <span role="columnheader">{copy().name}</span><span role="columnheader">{copy().kind}</span><span role="columnheader">{copy().net}</span><span role="columnheader">{copy().value}</span>
       </div>
-      <div class="cs-object-tree__row cs-object-tree__root" role="row" aria-level="1" tabindex={rowTabIndex("root")} data-object-row data-object-root onFocus={() => setActiveRow("root")} onKeyDown={moveFocus}>
+      <div class="cs-object-tree__row cs-object-tree__root" role="row" aria-level="1" tabindex={rowTabIndex("root")} data-object-row data-object-key="root" data-object-root onFocus={() => setActiveRow("root")} onKeyDown={moveFocus}>
         <span role="gridcell"><LucideGitBranch size={14} aria-hidden="true" />{model().hierarchy.join(" / ")}</span>
         <span role="gridcell">{copy().hierarchy}</span><span role="gridcell">-</span><span role="gridcell">-</span>
       </div>
-      <For each={model().components}>{(component) => {
-        const isExpanded = () => expanded().has(component.id);
-        const isSelected = () => props.selectedIds.includes(component.id);
-        return <>
-          <div
-            class="cs-object-tree__row cs-object-tree__button"
-            classList={{ "is-selected": isSelected() }}
-            role="row" aria-level="2" aria-expanded={isExpanded()} aria-selected={isSelected()}
-            tabindex={rowTabIndex(`component:${component.id}`)} data-object-row data-object-component={component.id}
-            onFocus={() => setActiveRow(`component:${component.id}`)}
-            onClick={() => props.onSelectComponent(component.id)} onDblClick={() => toggle(component.id)}
-            onKeyDown={(event) => {
-              if (moveFocus(event)) return;
-              if (event.key === "ArrowRight" && !isExpanded()) toggle(component.id);
-              else if (event.key === "ArrowLeft" && isExpanded()) toggle(component.id);
-              else if (event.key === "Enter" || event.key === " ") {
-                if (event.shiftKey && props.onToggleComponent) {
-                  setAnnouncement((isSelected() ? copy().removed : copy().added).replace("{name}", component.name));
-                  props.onToggleComponent(component.id);
-                } else props.onSelectComponent(component.id);
-              }
-              else return;
-              event.preventDefault();
-              event.stopPropagation();
-            }}
-          >
-            <span role="gridcell">
-              <button type="button" tabindex={-1} class="cs-object-tree__toggle" aria-label={(isExpanded() ? copy().collapse : copy().expand).replace("{name}", component.name)} onClick={(event) => { event.stopPropagation(); toggle(component.id); }}>
-                <Show when={isExpanded()} fallback={<LucideChevronRight size={14} aria-hidden="true" />}><LucideChevronDown size={14} aria-hidden="true" /></Show>
-              </button>
-              <LucideBox size={14} aria-hidden="true" /><span class="truncate">{component.name}</span>
-            </span>
-            <span role="gridcell">{component.hierarchyRef ? copy().module : component.typeId.replace(/^C-/, "")}</span>
-            <span role="gridcell">{component.pins.filter((pin) => pin.netId).length}</span><span role="gridcell">-</span>
-          </div>
-          <Show when={isExpanded()}><For each={component.pins}>{(pin) =>
-            <div class="cs-object-tree__row cs-object-tree__pin" role="row" aria-level="3" tabindex={rowTabIndex(`pin:${component.id}.${pin.id}`)} data-object-row data-object-pin={`${component.id}.${pin.id}`} onFocus={() => setActiveRow(`pin:${component.id}.${pin.id}`)} onKeyDown={moveFocus}>
-              <span role="gridcell">{pin.name}</span><span role="gridcell">{direction(pin.direction)}</span><span role="gridcell" title={pin.netId ?? copy().unconnected}>{pin.netId ?? "-"}</span><span role="gridcell" data-logic-value={pin.value}>{pin.value}</span>
-            </div>
-          }</For></Show>
-        </>;
-      }}</For>
-      <Show when={model().nets.length}>
-        <div class="cs-object-tree__section"><LucideNetwork size={13} aria-hidden="true" /> {copy().nets}</div>
-        <For each={model().nets}>{(net) =>
-          <div class="cs-object-tree__row cs-object-tree__net" classList={{ "is-selected": props.selectedWireIds.includes(net.id) }} role="row" aria-level="2" aria-selected={props.selectedWireIds.includes(net.id)} tabindex={rowTabIndex(`net:${net.id}`)} data-object-row data-object-net={net.id} data-object-net-source={net.source} onFocus={() => setActiveRow(`net:${net.id}`)}
-            onClick={() => net.source === "wire" && props.onSelectWire(net.id)}
-            onKeyDown={(event) => { if (moveFocus(event)) return; if ((event.key === "Enter" || event.key === " ") && net.source === "wire") { event.preventDefault(); event.stopPropagation(); props.onSelectWire(net.id); } }}>
-            <span role="gridcell" title={net.id}>{net.name}</span><span role="gridcell">{copy().net}</span><span role="gridcell">{net.connectionCount}</span><span role="gridcell" data-logic-value={net.value}>{net.value}</span>
-          </div>
-        }</For>
-      </Show>
+      <div
+        ref={viewport}
+        class="cs-object-tree__viewport"
+        style={{ height: `${TREE_VIEWPORT_HEIGHT}px` }}
+        onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+      >
+        <div class="cs-object-tree__virtual" style={{ height: `${rows().length * TREE_ROW_HEIGHT}px` }}>
+          <For each={visibleRows()}>{({ row, index }) => {
+            const position = { transform: `translateY(${index * TREE_ROW_HEIGHT}px)` };
+            if (row.kind === "component") {
+              const component = row.component;
+              const isExpanded = () => expanded().has(component.id);
+              const isSelected = () => props.selectedIds.includes(component.id);
+              return <div
+                class="cs-object-tree__row cs-object-tree__button cs-object-tree__virtual-row"
+                classList={{ "is-selected": isSelected() }} style={position}
+                role="row" aria-level="2" aria-rowindex={index + 3} aria-expanded={isExpanded()} aria-selected={isSelected()}
+                tabindex={rowTabIndex(row.key)} data-object-row data-object-key={row.key} data-object-component={component.id}
+                onFocus={() => setActiveRow(row.key)} onClick={() => props.onSelectComponent(component.id)} onDblClick={() => toggle(component.id)}
+                onKeyDown={(event) => {
+                  if (moveFocus(event)) return;
+                  if (event.key === "ArrowRight" && !isExpanded()) toggle(component.id);
+                  else if (event.key === "ArrowLeft" && isExpanded()) toggle(component.id);
+                  else if (event.key === "Enter" || event.key === " ") {
+                    if (event.shiftKey && props.onToggleComponent) {
+                      setAnnouncement((isSelected() ? copy().removed : copy().added).replace("{name}", component.name));
+                      props.onToggleComponent(component.id);
+                    } else props.onSelectComponent(component.id);
+                  } else return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                }}
+              >
+                <span role="gridcell">
+                  <button type="button" tabindex={-1} class="cs-object-tree__toggle" aria-label={(isExpanded() ? copy().collapse : copy().expand).replace("{name}", component.name)} onClick={(event) => { event.stopPropagation(); toggle(component.id); }}>
+                    <Show when={isExpanded()} fallback={<LucideChevronRight size={14} aria-hidden="true" />}><LucideChevronDown size={14} aria-hidden="true" /></Show>
+                  </button>
+                  <LucideBox size={14} aria-hidden="true" /><span class="truncate">{component.name}</span>
+                </span>
+                <span role="gridcell">{component.hierarchyRef ? copy().module : component.typeId.replace(/^C-/, "")}</span>
+                <span role="gridcell">{component.pins.filter((pin) => pin.netId).length}</span><span role="gridcell">-</span>
+              </div>;
+            }
+            if (row.kind === "pin") return <div
+              class="cs-object-tree__row cs-object-tree__pin cs-object-tree__virtual-row" style={position}
+              role="row" aria-level="3" aria-rowindex={index + 3} tabindex={rowTabIndex(row.key)} data-object-row data-object-key={row.key}
+              data-object-pin={`${row.component.id}.${row.pin.id}`} onFocus={() => setActiveRow(row.key)} onKeyDown={moveFocus}
+            >
+              <span role="gridcell">{row.pin.name}</span><span role="gridcell">{direction(row.pin.direction)}</span><span role="gridcell" title={row.pin.netId ?? copy().unconnected}>{row.pin.netId ?? "-"}</span><span role="gridcell" data-logic-value={row.pin.value}>{row.pin.value}</span>
+            </div>;
+            if (row.kind === "section") return <div class="cs-object-tree__section cs-object-tree__virtual-row" style={position} role="row" aria-rowindex={index + 3} data-object-row data-object-key={row.key}><LucideNetwork size={13} aria-hidden="true" /> {copy().nets}</div>;
+            const net = row.net;
+            return <div
+              class="cs-object-tree__row cs-object-tree__net cs-object-tree__virtual-row" classList={{ "is-selected": props.selectedWireIds.includes(net.id) }} style={position}
+              role="row" aria-level="2" aria-rowindex={index + 3} aria-selected={props.selectedWireIds.includes(net.id)} tabindex={rowTabIndex(row.key)}
+              data-object-row data-object-key={row.key} data-object-net={net.id} data-object-net-source={net.source} onFocus={() => setActiveRow(row.key)}
+              onClick={() => net.source === "wire" && props.onSelectWire(net.id)}
+              onKeyDown={(event) => { if (moveFocus(event)) return; if ((event.key === "Enter" || event.key === " ") && net.source === "wire") { event.preventDefault(); event.stopPropagation(); props.onSelectWire(net.id); } }}
+            >
+              <span role="gridcell" title={net.id}>{net.name}</span><span role="gridcell">{copy().net}</span><span role="gridcell">{net.connectionCount}</span><span role="gridcell" data-logic-value={net.value}>{net.value}</span>
+            </div>;
+          }}</For>
+        </div>
+      </div>
     </div>
     <div class="sr-only" aria-live="polite" aria-atomic="true" data-object-tree-announcement>{announcement()}</div>
   </section>;

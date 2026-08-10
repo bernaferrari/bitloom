@@ -107,8 +107,10 @@ The renderer now uses a conservative 256-world-unit grid index with stable draw 
 screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,
 fails above 2k returned candidates or a 5ms p95, and records runtime/platform metadata. On the M2 Max
 baseline it returned 196 candidates from the 10k scene at 0.018ms p95. Actual Canvas paint,
-object-tree, editor-interaction, and heap budgets remain explicitly **unmeasured**. The existing
-1,000-component advisory is a product policy threshold, not evidence of a measured limit.
+editor-interaction and heap budgets remain explicitly **unmeasured**. The object tree now virtualizes
+its logical rows into an 18-row overscanned DOM window; a rendered 10k-component contract proves the
+DOM stays below 20 rows while `Home`, `End`, arrows, expansion, and roving focus address the full model.
+The existing 1,000-component advisory is a product policy threshold, not evidence of a measured limit.
 
 ## Delivery order
 
