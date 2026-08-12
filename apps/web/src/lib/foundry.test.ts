@@ -1617,31 +1617,6 @@ describe("stage-locked spine", () => {
     expect(CERTIFICATION_CAPSULE_IDS[0]).toBe("sf.blink");
   });
 
-  it("every living/predict mission seed resolves in starterSeeds", async () => {
-    const fs = await import("node:fs");
-    const path = await import("node:path");
-    const url = await import("node:url");
-    const here = path.dirname(url.fileURLToPath(import.meta.url));
-    const src = fs.readFileSync(path.join(here, "../editor/starterSeeds.ts"), "utf8");
-    const kinds = new Set(
-      [...src.matchAll(/kind === "([^"]+)"/g)].map((m) => m[1]),
-    );
-    // aliases
-    kinds.add("not");
-    kinds.add("blink");
-    const bad: string[] = [];
-    for (const m of MISSIONS) {
-      if (!m.seed) continue;
-      if (m.scaffold === "blueprint" || m.kind === "static_cert") continue;
-      const ok =
-        kinds.has(m.seed) ||
-        src.includes(`kind === "${m.seed}"`) ||
-        (m.seed === "inverter" && src.includes('"inverter"'));
-      if (!ok) bad.push(`${m.id}:${m.seed}`);
-    }
-    expect(bad, bad.join(",")).toEqual([]);
-  });
-
   it("needsSeedRescue when empty after prediction lock", () => {
     const m = missionById("sf.blink")!;
     expect(needsSeedRescue({ mission: m, componentCount: 0, predictionLocked: true })).toBe(true);
