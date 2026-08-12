@@ -101,6 +101,7 @@ import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import { mountCanvasLifecycle } from "./workspace/canvasLifecycle";
 import { loadCircuitLibrary } from "./workspace/circuitLibrary";
+import { handleWirePointerDown } from "./workspace/wirePointer";
 import { evaluateMissionFeedback } from "./simulation/missionFeedback";
 import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
@@ -4625,29 +4626,28 @@ function replaceSelectionType() {
         nearestPin(world, wireMagnetPx(activeMission()?.id, MAGNET), prefer) ??
         nearestPin(worldRaw, wireMagnetPx(activeMission()?.id, MAGNET)) ??
         nearestPin(world, wireMagnetPx(activeMission()?.id, MAGNET));
-      if (!snap) {
-        setStatus(wireOrigin ? t("status.hoverPinConnect", localeId()) : t("status.clickPinStart", localeId()));
-        setMagnet(null);
-        return;
-      }
-      const pt = { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId, dir: snap.dir, width: snap.width };
-      setMagnet({ x: snap.x, y: snap.y });
-      if (!wireOrigin) {
-        wireOrigin = pt;
-        wireGesture = performance.now();
-        setWireActive(true);
-        setWireDraft([{ x: pt.x, y: pt.y }]);
-        setWirePreviewPts([{ x: pt.x, y: pt.y }, { x: pt.x, y: pt.y }]);
-        const src = components().find((c) => c.id === snap.compId);
-        const srcName = src ? componentDisplayName(src) : "port";
-        setStatus(t("status.fromPickTarget", localeId()).replace("{src}", `${srcName}.${snap.pinId.toUpperCase()}`));
-      } else {
-        if (Math.hypot(wireOrigin.x - pt.x, wireOrigin.y - pt.y) < 1) {
-          setStatus(t("status.pickDifferentPort", localeId()));
-          return;
-        }
-        finishWireTo(pt);
-      }
+      const pt = snap ? { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId, dir: snap.dir, width: snap.width } : null;
+      handleWirePointerDown({
+        origin: wireOrigin,
+        snap: pt,
+        setMagnet: (point) => setMagnet(point),
+        setOrigin: (pin) => { wireOrigin = pin; },
+        setGestureTime: (time) => { wireGesture = time; },
+        setActive: setWireActive,
+        setDraft: setWireDraft,
+        setPreview: setWirePreviewPts,
+        setStatus,
+        finish: finishWireTo,
+        messages: {
+          noPin: wireOrigin ? t("status.hoverPinConnect", localeId()) : t("status.clickPinStart", localeId()),
+          fromPickTarget: (source) => {
+            const src = components().find((component) => component.id === source.compId);
+            const srcName = src ? componentDisplayName(src) : "port";
+            return t("status.fromPickTarget", localeId()).replace("{src}", `${srcName}.${source.pinId.toUpperCase()}`);
+          },
+          pickDifferentPort: t("status.pickDifferentPort", localeId()),
+        },
+      });
       return;
     }
 
