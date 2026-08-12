@@ -3,6 +3,7 @@ import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./ty
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
 import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
 import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePerformance";
+import { renderDetailForZoom, renderLabelsAt, renderPinNamesAt, type RenderDetail } from "./lod";
 
 type ThemeName = "light" | "dark";
 
@@ -223,6 +224,7 @@ export class CanvasRenderer {
     const frameStarted = performance.now();
     const { ctx, canvas, graph, colors } = this;
     const { camera, scene, dpr } = graph;
+    const detail = renderDetailForZoom(camera.zoom);
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
 
@@ -249,7 +251,7 @@ export class CanvasRenderer {
       ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
-      if (g.name && scene.showLabels !== false) {
+      if (g.name && renderLabelsAt(detail, scene.showLabels !== false)) {
         ctx.fillStyle = colors.textMuted;
         ctx.font = "600 10px IBM Plex Sans, Inter, system-ui, sans-serif";
         ctx.textAlign = "left";
@@ -276,7 +278,7 @@ export class CanvasRenderer {
         animate,
         wire.flowT,
       );
-      if ((wire.label || (wire.bitWidth ?? 1) > 1) && scene.showLabels !== false && !wire.layerDim) {
+      if ((wire.label || (wire.bitWidth ?? 1) > 1) && renderLabelsAt(detail, scene.showLabels !== false) && !wire.layerDim) {
         this.drawWireLabel(wire.points, wire.label ?? "", wire.bitWidth, wire.value);
       }
       ctx.restore();
@@ -309,7 +311,7 @@ export class CanvasRenderer {
 
     for (const c of visible.components) {
       try {
-        this.drawComponent(c, scene);
+        this.drawComponent(c, scene, detail);
       } catch (err) {
         console.error("drawComponent failed", c?.typeId, c?.id, err);
       }
@@ -329,6 +331,7 @@ export class CanvasRenderer {
           pins: scene.preview.pins ?? [],
         },
         scene,
+        detail,
       );
       ctx.globalAlpha = 1;
     }
@@ -504,7 +507,7 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
-  private drawComponent(c: RenderComponent, scene: Scene): void {
+  private drawComponent(c: RenderComponent, scene: Scene, detail = renderDetailForZoom(this.graph.camera.zoom)): void {
     const { ctx, colors } = this;
     ctx.save();
     if (c.ghost) ctx.globalAlpha = 0.45;
@@ -549,7 +552,8 @@ export class CanvasRenderer {
     }
 
     const type = c.typeId;
-    if (type === "C-INPUT") this.drawInput(c, stroke);
+    if (detail === "overview") this.drawOverview(c, stroke);
+    else if (type === "C-INPUT") this.drawInput(c, stroke);
     else if (type === "C-OUTPUT") this.drawOutput(c, stroke);
     else if (type === "C-LED") this.drawLed(c, stroke);
     else if (type === "C-VIA") this.drawVia(c, stroke);
@@ -572,7 +576,14 @@ export class CanvasRenderer {
 
     // pins
     const pins = c.pins ?? [];
-    for (const p of pins) this.drawPin(p, !!scene.highlightPorts, scene.showPinNames !== false, !!scene.showValues);
+    for (const p of pins) {
+      this.drawPin(
+        p,
+        !!scene.highlightPorts,
+        renderPinNamesAt(detail, scene.showPinNames !== false),
+        detail === "detail" && !!scene.showValues,
+      );
+    }
 
     // fail highlight ring
     if (scene.failHighlightIds?.includes(c.id)) {
@@ -595,6 +606,18 @@ export class CanvasRenderer {
     }
 
     ctx.restore();
+  }
+
+  private drawOverview(c: RenderComponent, stroke: string): void {
+    const { ctx, colors } = this;
+    this.bodyStyle(stroke);
+    roundRect(ctx, c.x, c.y, c.width, c.height, Math.min(8, c.height / 4));
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colors.textMuted;
+    ctx.beginPath();
+    ctx.arc(c.x + c.width / 2, c.y + c.height / 2, Math.max(2.5, Math.min(c.width, c.height) * 0.11), 0, Math.PI * 2);
+    ctx.fill();
   }
 
   private drawPin(p: RenderPin, highlight: boolean, showName: boolean, showValues = false): void {
