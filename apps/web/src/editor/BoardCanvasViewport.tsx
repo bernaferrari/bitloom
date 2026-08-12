@@ -64,9 +64,10 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
             {node.label || node.typeId} · {node.typeId.replace(/^C-/, "")} · {node.pinCount} pins
           </div>
         }</For>
-        <div role="note" data-canvas-wire-summary>
-          {props.structure?.wireCount ?? 0} wires
-        </div>
+      </div>
+      <div role="status" data-canvas-wire-summary>
+        {props.structure?.wireCount ?? 0} wires · {props.structure?.totalNodeCount ?? 0} components
+        {props.structure?.truncated ? " · open Objects for the full tree" : ""}
       </div>
       <canvas
         ref={props.onCanvasRef}

@@ -233,6 +233,7 @@ import {
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
 import { runSimulationPipeline } from "./simulation/pipeline";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
+import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -3841,92 +3842,39 @@ function toggleClock() {
       } else if (hydrationState() === "ready" && binding) {
         await documentSession?.retryPersistence();
       }
-      let seed: string | null = null;
-      let missionHint: string | null = null;
-      try {
-        seed = sessionStorage.getItem(`cs:seed:${props.project.id}`);
-        missionHint = sessionStorage.getItem(`cs:mission:${props.project.id}`);
-        const openArch = sessionStorage.getItem(`cs:openArch:${props.project.id}`) === "1";
-        // Keep session keys until seed/mission applied — Strict-mode double mount
-        // was clearing them before applyStarterSeed ran.
-        if (openArch) {
-          queueMicrotask(() => {
-            setInspectorTab("arch");
-            setRightPanelOpen(true);
-          });
-        }
-      } catch {
-        /* ignore */
-      }
-      // Always restore mission pull (Factorio: never lose the active goal)
-      const prog = loadMissionProgress();
-      const camp = loadCampaign();
-      const merged = Array.from(
-        new Set([
-          ...(Array.isArray(prog.completed) ? prog.completed.map(String) : []),
-          ...(Array.isArray(camp.completed) ? camp.completed.map(String) : []),
-        ]),
-      );
-      setCompletedMissions(merged);
-      setCampaignTick((n) => n + 1);
-      if (merged.length > (Array.isArray(prog.completed) ? prog.completed.length : 0)) {
-        saveMissionProgress({ ...prog, completed: merged });
-      }
-      try {
-        patchSession({ completedIds: prog.completed ?? [] });
-      } catch {
-        /* */
-      }
-      try {
-        setResearchProg(syncMissionsToResearch(researchProg(), merged));
-      } catch {
-        /* */
-      }
-      try {
-        setUnlockProg(syncMissionsToUnlocks(unlockProg(), merged));
-      } catch {
-        /* */
-      }
-      const mod = await import("../lib/missions");
-      const launch = resolveWorkspaceLaunch({
-        metadata: projectLive().metadata,
-        sessionFreePlay: typeof sessionStorage !== "undefined" &&
-          sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1",
-        sessionMissionId: missionHint,
-        sessionSeed: seed,
+      const missionRestore = await hydrateMissionWorkspace({
+        projectId: props.project.id,
+        projectMetadata: projectLive().metadata,
+        sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
+        loadProgress: loadMissionProgress,
+        loadCampaign,
+        saveProgress: saveMissionProgress,
+        patchSession,
+        research: researchProg,
+        setResearch: setResearchProg,
+        syncResearch: syncMissionsToResearch,
+        unlocks: unlockProg,
+        setUnlocks: setUnlockProg,
+        syncUnlocks: syncMissionsToUnlocks,
+        setCompleted: setCompletedMissions,
+        bumpCampaign: () => setCampaignTick((n) => n + 1),
+        setActiveMission,
+        setActiveMissionId,
+        openMissionPanel: () => {
+          setInspectorTab("mission");
+          setRightPanelOpen(true);
+        },
+        openArchitecturePanel: () => {
+          setInspectorTab("arch");
+          setRightPanelOpen(true);
+        },
+        syncMissionUi,
+        setStatus: (message) => setStatus(message),
+        statusText: (key) => t(key === "blank" ? "status.blankCanvas" : "status.freePlay", localeId()),
+        loadMissions: () => import("../lib/missions"),
       });
-      missionHint = launch.missionId;
-      const fromSeed = mod.missionById(missionHint) ?? mod.missionBySeed(seed || undefined);
-      const active =
-        fromSeed ??
-        (launch.freePlay ? null : mod.missionById(prog.activeId) ?? mod.MISSIONS[0] ?? null);
-      if (launch.freePlay || launch.blank) {
-        setActiveMission(null);
-        setStatus(launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
-        try {
-          setActiveMissionId("");
-        } catch {
-          /* optional */
-        }
-      } else if (active) {
-        setActiveMission(active);
-        setInspectorTab("mission");
-        setRightPanelOpen(true);
-        try {
-          syncMissionUi(active);
-        } catch (e) {
-          console.warn("syncMissionUi", e);
-        }
-        if (fromSeed) {
-          try {
-            mod.saveMissionProgress({ completed: prog.completed ?? [], activeId: fromSeed.id });
-            sessionStorage.removeItem(`cs:mission:${props.project.id}`);
-            sessionStorage.removeItem(`cs:seed:${props.project.id}`);
-          } catch {
-            /* */
-          }
-        }
-      }
+      const seed = missionRestore.seed;
+      const active = missionRestore.loadedMission;
       try {
         setBlueprints(listBlueprints());
       } catch {
