@@ -28,6 +28,7 @@
     "soak:gate1": "node scripts/soak-gate1.mjs",
     "smoke:web": "pnpm --filter @signal-foundry/web build",
     "benchmark:renderer": "pnpm --filter @signal-foundry/renderer build && node scripts/renderer-scale-benchmark.mjs",
+    "benchmark:scale": "pnpm --filter @signal-foundry/simulator-js typecheck && pnpm exec tsx scripts/scale-workload-benchmark.mjs",
     "generate:docs": "node scripts/generate-docs.mjs",
     "check": "pnpm validate:manifest && pnpm security:scan && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build && pnpm test:rendered && PLAYWRIGHT_SKIP_BUILD=1 pnpm test:e2e:critical",
     "pipeline": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",

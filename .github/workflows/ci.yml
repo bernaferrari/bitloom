@@ -4,6 +4,9 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
 
 jobs:
   verification:
@@ -93,4 +96,27 @@ jobs:
           path: |
             apps/desktop/dist/
             apps/desktop/release/
+          if-no-files-found: ignore
+
+  scale-benchmark:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run scale workload benchmark
+        run: pnpm benchmark:scale -- --out .local/scale-workload.json
+      - name: Upload scale evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scale-workload-evidence
+          path: .local/scale-workload.json
           if-no-files-found: ignore
