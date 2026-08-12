@@ -7051,7 +7051,7 @@ function focusPredictCoach() {
   }
 
   function placePocketModule(moduleId: string) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const seed = pocketModuleSeed(moduleId);
     if (!seed) {
       setStatus(t("status.noSeedModule", localeId()));
@@ -7066,10 +7066,12 @@ function focusPredictCoach() {
     const n = components().length;
     const x = 180 + (n % 5) * 40;
     const y = 180 + Math.floor(n / 5) * 36;
-    placeComponent(binding, seed.typeId, { x, y }, {
-      label,
-      layerId: activeLayerId(),
-      ...(seed.code ? { code: seed.code } : {})});
+    dispatchDocumentCommand({
+      type: "component.place",
+      typeId: seed.typeId,
+      position: { x, y },
+      options: { label, layerId: activeLayerId(), ...(seed.code ? { code: seed.code } : {}) },
+    });
     setOwnershipState(advanceModule(ownershipState(), moduleId, "observed"));
     setStatus(
       t("status.pocket", localeId()).replace("{label}", label).replace("{id}", moduleId),
@@ -7264,7 +7266,7 @@ const seqCoachSnap = createMemo(() => {
   }
 
   function stampWidthModules() {
-    if (!binding) {
+    if (!binding || !collaborationController?.canMutate()) {
       setStatus(t("status.stampNoBoard", localeId()));
       return [];
     }
@@ -7295,15 +7297,14 @@ const seqCoachSnap = createMemo(() => {
       pitch: 140,
       grid: GRID,
     });
-    let placed = 0;
-    for (const o of origins) {
-      const at = snapToGrid(o, GRID);
-      placeComponent(binding, "C-SUBCIRCUIT", at, {
-        label: mod.name,
-        refCircuitId: mod.ref,
-      });
-      placed += 1;
-    }
+    const placement = origins.map((origin) => ({
+      typeId: "C-SUBCIRCUIT",
+      ...snapToGrid(origin, GRID),
+      label: mod.name,
+      refCircuitId: mod.ref,
+    }));
+    const placed = placement.length;
+    if (placed > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: placement, wires: [] }));
     if (placed > 0) {
       try {
         let next = floor;
@@ -7365,12 +7366,9 @@ const seqCoachSnap = createMemo(() => {
       return [];
     }
     const segs = stampChainSegments(modules);
-    let links = 0;
-    for (const pts of segs) {
-      if (!pts || pts.length < 2) continue;
-      addWire(binding, pts, { layerId: activeLayerId() });
-      links += 1;
-    }
+    const wires = segs.filter((points) => points && points.length >= 2).map((points) => ({ points, layerId: activeLayerId() }));
+    const links = wires.length;
+    if (links > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: [], wires }));
     setStatus(
       links <= 0
         ? t("status.chainNeedStamps", localeId())
@@ -7397,7 +7395,7 @@ const seqCoachSnap = createMemo(() => {
   }
 
   function distributeClockTree() {
-    if (!binding) {
+    if (!binding || !collaborationController?.canMutate()) {
       setStatus(t("status.clockTreeEmpty", localeId()));
       return [];
     }
@@ -7407,12 +7405,9 @@ const seqCoachSnap = createMemo(() => {
       y: Number(c.y) || 0,
     }));
     const segs = clockTreeSegments(comps as never);
-    let links = 0;
-    for (const pts of segs) {
-      if (!pts || pts.length < 2) continue;
-      addWire(binding, pts, { layerId: activeLayerId() });
-      links += 1;
-    }
+    const wires = segs.filter((points) => points && points.length >= 2).map((points) => ({ points, layerId: activeLayerId() }));
+    const links = wires.length;
+    if (links > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: [], wires }));
     setStatus(
       links <= 0
         ? t("status.clockTreeEmpty", localeId())
@@ -8043,7 +8038,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
   }
 
   async function foldModule() {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     if (role() === "viewer") {
       setStatus(t("banner.viewerStatus", localeId()));
       return;
@@ -8071,20 +8066,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       return;
     }
     setProjectLive(result.project);
-    // Remove folded parts from parent sheet
-    for (const id of result.selectedIds) {
-      try {
-        deleteComponent(binding, id as ComponentId);
-      } catch {
-        /* */
-      }
-    }
-    const subId = placeComponent(
-      binding,
-      "C-SUBCIRCUIT",
-      result.origin,
-      { label: result.childName, refCircuitId: result.childCircuitId },
-    ) as string;
+    // Remove folded parts and place the sealed module in one undoable action.
+    const subId = String(createComponentId());
+    dispatchDocumentCommand({
+      type: "batch",
+      commands: [
+        ...result.selectedIds.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+        {
+          type: "component.place" as const,
+          typeId: "C-SUBCIRCUIT",
+          position: result.origin,
+          options: { id: subId as ComponentId, label: result.childName, refCircuitId: result.childCircuitId },
+        },
+      ],
+    });
     // refresh library cache for child ports BEFORE promote (pins need lib)
     try {
       const lib: Record<string, CircuitLibEntry> = { ...circuitLibrary() };
