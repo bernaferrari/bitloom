@@ -30,14 +30,11 @@ import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { LayersPanel } from "./LayersPanel";
-import { WhyPanel } from "./WhyPanel";
-import { ComponentCodePanel } from "./ComponentCodePanel";
-import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
-import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { CanvasToolDock } from "./CanvasToolDock";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { DesignRailPanels } from "./DesignRailPanels";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { StudioPauseOverlay } from "./StudioPauseOverlay";
 import { WorkspaceGuidance } from "./WorkspaceGuidance";
@@ -60,7 +57,6 @@ import { BoardCanvasViewport } from "./BoardCanvasViewport";
 import { BoardThroughputHud } from "./BoardThroughputHud";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
-import { InspectorTabBar } from "./InspectorTabBar";
 import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
@@ -324,7 +320,6 @@ import {
 import { placementFromNetwork, placementFromVectorNetwork } from "../lib/elaboratePlace";
 import { CmosForgePanel } from "./CmosForgePanel";
 import { CoreLabPanel } from "./CoreLabPanel";
-import { ShareCard } from "./ShareCard";
 import type { StudioCollaborationState } from "./CollaborationPanel";
 import {
   createStudioCollaborationController,
@@ -9837,19 +9832,6 @@ onOpenSupport={openSettingsSupport}
         class="cs-panel cs-studio-right"
         aria-label={t("aria.designPanel", localeId())}
       >
-        <InspectorTabBar
-          tabs={([
-            ["mission", "tab.quest"], ["props", "tab.design"], ["code", "tab.code"],
-            ["debug", "tab.why"], ["arch", "tab.arch"], ["research", "tab.tree"], ["share", "tab.share"],
-          ] as const).filter(([id]) => id !== "debug" || missionAssist().whyEnabled).map(([id, key]) => ({ id, label: t(key, localeId()) }))}
-          active={inspectorTab()}
-          focusClamped={isFocusInspectorTab("mission")}
-          collapseTitle={t("chrome.collapseInspector", localeId())}
-          collapseLabel={t("chrome.collapseInsp", localeId())}
-          onSelect={setInspectorTab}
-          onCollapse={() => setRightPanelOpen(false)}
-        />
-
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
             <MissionPreludeRail
@@ -10168,69 +10150,82 @@ onOpenSupport={openSettingsSupport}
           </div>
         </Show>
 
-        
-        <Show when={inspectorTab() === "research"}>
-          <ResearchPanel
-            locale={localeId()}
-            unlocks={unlockProg()}
-            research={researchProg()}
-            onOpenSupport={() => openSettingsSupport("progress")}
-            onCrystallize={crystallizeUnlock}
-            onResearch={doResearch}
-          />
-        </Show>
-        <Show when={inspectorTab() === "arch"}>
-          <ArchitecturePanel
-            locale={localeId()}
-            isaFamily={isaFamily()}
-            onOpenSupport={() => openSettingsSupport("pathChoice")}
-            onIsaFamilyChange={(familyId) => {
-              setIsaFamily(familyId);
-              saveIsaFamily(familyId);
-              const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
-              setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
-            }}
-            onPlaceFsm={placeFsmExample}
-            onExportFsmBluespec={() => exportFsmBluespec("traffic")}
-            onCoreMetrics={(cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls })}
-            onCorePass={(programId) => {
-              markCoreLabPass(programId);
-              grantAchievement("core_runner");
-              setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
-              if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
-            }}
-            onPlaceCpuFactory={placeCpuFactory}
-            onExportNetlistBluespec={exportNetlistBluespec}
-            onExportVerilog={() => {
-              try {
-                const netlist = buildNetlist();
-                if (!netlist) {
-                  setStatus(t("status.noNetlist", localeId()));
-                  return;
+        <DesignRailPanels
+          tabs={([
+            ["mission", "tab.quest"], ["props", "tab.design"], ["code", "tab.code"],
+            ["debug", "tab.why"], ["arch", "tab.arch"], ["research", "tab.tree"], ["share", "tab.share"],
+          ] as const).filter(([id]) => id !== "debug" || missionAssist().whyEnabled).map(([id, key]) => ({ id, label: t(key, localeId()) }))}
+          active={inspectorTab()}
+          focusClamped={isFocusInspectorTab("mission")}
+          collapseTitle={t("chrome.collapseInspector", localeId())}
+          collapseLabel={t("chrome.collapseInsp", localeId())}
+          onSelect={setInspectorTab}
+          onCollapse={() => setRightPanelOpen(false)}
+          research={{
+            visible: inspectorTab() === "research",
+            props: {
+              locale: localeId(),
+              unlocks: unlockProg(),
+              research: researchProg(),
+              onOpenSupport: () => openSettingsSupport("progress"),
+              onCrystallize: crystallizeUnlock,
+              onResearch: doResearch,
+            },
+          }}
+          architecture={{
+            visible: inspectorTab() === "arch",
+            props: {
+              locale: localeId(),
+              isaFamily: isaFamily(),
+              onOpenSupport: () => openSettingsSupport("pathChoice"),
+              onIsaFamilyChange: (familyId) => {
+                setIsaFamily(familyId);
+                saveIsaFamily(familyId);
+                const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
+                setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
+              },
+              onPlaceFsm: placeFsmExample,
+              onExportFsmBluespec: () => exportFsmBluespec("traffic"),
+              onCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
+              onCorePass: (programId) => {
+                markCoreLabPass(programId);
+                grantAchievement("core_runner");
+                setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
+                if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
+              },
+              onPlaceCpuFactory: placeCpuFactory,
+              onExportNetlistBluespec: exportNetlistBluespec,
+              onExportVerilog: () => {
+                try {
+                  const netlist = buildNetlist();
+                  if (!netlist) {
+                    setStatus(t("status.noNetlist", localeId()));
+                    return;
+                  }
+                  void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
+                  setStatus(t("status.verilogStructural", localeId()));
+                } catch {
+                  setStatus(t("status.verilogFailed", localeId()));
                 }
-                void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
-                setStatus(t("status.verilogStructural", localeId()));
-              } catch {
-                setStatus(t("status.verilogFailed", localeId()));
-              }
-            }}
-          />
-        </Show>
-            <ShareCard
-              visible={inspectorTab() === "share"}
-              projectName={props.project.name}
-              circuitName={props.circuitName}
-              partCount={components().length}
-              wireCount={wireCount()}
-              onExportPng={exportPng}
-              onExportSvg={exportSvg}
-              onExportGit={exportGit}
-              onExportVhdl={exportVhdl}
-              onExportVerilog={exportVerilog}
-              onCopyRemix={copyRemixJson}
-              onImportCirc={importCircFile}
-              importReport={circImportReport()}
-              collaboration={{
+              },
+            },
+          }}
+          share={{
+            visible: inspectorTab() === "share",
+            props: {
+              projectName: props.project.name,
+              circuitName: props.circuitName,
+              partCount: components().length,
+              wireCount: wireCount(),
+              onExportPng: exportPng,
+              onExportSvg: exportSvg,
+              onExportGit: exportGit,
+              onExportVhdl: exportVhdl,
+              onExportVerilog: exportVerilog,
+              onCopyRemix: copyRemixJson,
+              onImportCirc: importCircFile,
+              importReport: circImportReport(),
+              collaboration: {
                 state: collaborationState(),
                 ...((window as unknown as {
                   signalFoundryCollaborationIdentity?: {
@@ -10261,209 +10256,213 @@ onOpenSupport={openSettingsSupport}
                 onForgetGuest: () => collaborationController!.forgetGuest(),
                 onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
                 onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
-              }}
-            />
-
-        <Show when={inspectorTab() === "debug" && missionAssist().whyEnabled}>
-          <WhyPanel
-            locale={localeId()}
-            hasSelection={!!selectedOne()}
-            stats={simStats()}
-            probes={probeRows()}
-            explanation={explanation()}
-            signalNames={signalNames()}
-            onRunExplain={() => {
-              if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
-                if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) askWhyOnFail();
-                else askWhy();
-                return;
-              }
-              runSim();
-              queueMicrotask(() => {
-                const rows = probeRows();
-                const preferred =
-                  rows.find((row) => /Y$|\.y$|\.q$|out/i.test(row.name)) ??
-                  rows.find((row) => !/^A$|^B$|^CLK$/i.test(row.name)) ??
-                  rows[0];
-                if (preferred) {
-                  try { inspectNode(preferred.node); } catch { askWhy(); }
+              },
+            },
+          }}
+          debug={{
+            visible: inspectorTab() === "debug" && missionAssist().whyEnabled,
+            props: {
+              locale: localeId(),
+              hasSelection: !!selectedOne(),
+              stats: simStats(),
+              probes: probeRows(),
+              explanation: explanation(),
+              signalNames: signalNames(),
+              onRunExplain: () => {
+                if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
+                  if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) askWhyOnFail();
+                  else askWhy();
+                  return;
+                }
+                runSim();
+                queueMicrotask(() => {
+                  const rows = probeRows();
+                  const preferred =
+                    rows.find((row) => /Y$|\.y$|\.q$|out/i.test(row.name)) ??
+                    rows.find((row) => !/^A$|^B$|^CLK$/i.test(row.name)) ??
+                    rows[0];
+                  if (preferred) {
+                    try { inspectNode(preferred.node); } catch { askWhy(); }
+                    setInspectorTab("debug");
+                    setRightPanelOpen(true);
+                  } else {
+                    askWhy();
+                  }
+                });
+              },
+              onOpenSupport: () => openSettingsSupport("testStructure"),
+              onInspectValue: (value) => {
+                setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
+                const row = probeRows().find((probe) => probe.val === value);
+                if (row?.node) inspectNode(row.node);
+                else {
                   setInspectorTab("debug");
                   setRightPanelOpen(true);
-                } else {
-                  askWhy();
                 }
-              });
-            }}
-            onOpenSupport={() => openSettingsSupport("testStructure")}
-            onInspectValue={(value) => {
-              setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
-              const row = probeRows().find((probe) => probe.val === value);
-              if (row?.node) inspectNode(row.node);
-              else {
+              },
+              onInspectNode: (node) => {
+                inspectNode(node);
                 setInspectorTab("debug");
                 setRightPanelOpen(true);
-              }
-            }}
-            onInspectNode={(node) => {
-              inspectNode(node);
-              setInspectorTab("debug");
-              setRightPanelOpen(true);
-            }}
-            onSelectDriver={(driver) => {
-              setSelectedIds([driver.gateId]);
-              const fan = driver.inputs?.find((input) => input.node)?.node;
-              if (fan) inspectNode(fan);
-              setStatus(t("status.whyDriver", localeId()).replace("{kind}", driver.kind).replace("{val}", String(driver.contribution)));
-            }}
-          />
-        </Show>
-        <Show when={inspectorTab() === "code"}>
-          <ComponentCodePanel
-            locale={localeId()}
-            representationMode={repMode()}
-            selected={selectedOne()}
-            components={components()}
-            language={codeLang()}
-            code={selectedComponentCode()}
-            onRepresentationModeChange={setRepMode}
-            onOpenSupport={() => openSettingsSupport("testStructure")}
-            onSelectComponent={(component) => {
-              setSelectedIds([String(component.id)]);
-              setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(component)));
-            }}
-            onOpenShare={() => {
-              setInspectorTab("share");
-              setRightPanelOpen(true);
-            }}
-            onCopy={async () => {
-              await navigator.clipboard.writeText(selectedComponentCode());
-              setStatus(t("status.componentCodeCopied", localeId()));
-            }}
-            onLanguageChange={setCodeLang}
-            onExport={(language) => {
-              if (language === "verilog") exportVerilog();
-              else if (language === "starlark") void exportStarlark();
-              else exportVhdl();
-            }}
-            onRunStarlarkExample={(example) => {
-              const program = example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
-              if (program.source) void runStarlarkSource(program.source, example);
-            }}
-          />
-        </Show>
-        <Show when={inspectorTab() === "props"}>
-          <InspectorPropertiesPanel
-            locale={localeId()}
-            selected={selectedOne()}
-            selectedCount={selectedIds().length}
-            components={components()}
-            wireCount={wireCount()}
-            simRunning={simRunning()}
-            probes={probeRows()}
-            implementationLevel={implLevel()}
-            inputDrives={inputDrives()}
-            packedInputDrives={Object.fromEntries(
-              components()
-                .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
-                .map((component) => [String(component.id), packedInputValueFor(component)]),
-            )}
-            onOpenSupport={() => openSettingsSupport("softlock")}
-            onSelectComponent={(component) => {
-              setSelectedIds([String(component.id)]);
-              setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(component)));
-            }}
-            onOpenQuest={() => {
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
-            }}
-            onAlign={alignSelection}
-            onDistribute={distributeSelection}
-            onGroup={groupSelection}
-            onUngroup={ungroupSelection}
-            onRotate={rotateSelection}
-            onFlip={flipSelection}
-            onSnapToGrid={snapSelectionToGrid}
-            onBringToFront={() => {
-              if (!binding) return;
-              bringToFront(binding, selectedIds());
-              refresh();
-            }}
-            onSendToBack={() => {
-              if (!binding) return;
-              sendToBack(binding, selectedIds());
-              refresh();
-            }}
-            onLabelChange={(id, label) => {
-              if (!binding) return;
-              dispatchDocumentCommand({ type: "component.update", id, fields: { label } });
-              refresh();
-            }}
-            onVariantChange={(id, variant) => {
-              if (!binding) return;
-              dispatchDocumentCommand({ type: "component.update", id, fields: { variant } });
-              refresh();
-            }}
-            onMove={(id, position) => {
-              if (!binding) return;
-              dispatchDocumentCommand({ type: "component.move", id, position });
-              refresh();
-            }}
-            onImplementationLevelChange={(level) => {
-              setImplLevel(level);
-              if (level === "cmos") {
-                markCmosForgeOpened();
-                grantAchievement("cmos_opened");
-              }
-            }}
-            onElaboratePlace={placeElaboratedNet}
-            onMinispecPlace={placeMinispecExample}
-            onCodeToCircuit={placeCodeToCircuit}
-            onAluBitPlace={placeAluBitNest}
-            onLockChange={(id, locked) => {
-              if (!binding) return;
-              dispatchDocumentCommand({ type: "component.update", id, fields: { locked } });
-              refresh();
-              setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
-            }}
-            onToggleInput={toggleInputDrive}
-            onPackedInputChange={(id, value) => {
-              if (!binding) return;
-              dispatchDocumentCommand({
-                type: "component.update",
-                id,
-                fields: { inputValue: value.bits.join("") },
-              });
-              refresh();
-              if (!simRunning()) setSimRunning(true);
-              queueMicrotask(() => runSim());
-            }}
-            onCodeChange={(id, code) => {
-              if (!binding) return;
-              const component = components().find((entry) => entry.id === id);
-              if (!component) return;
-              const model = parseCodeBlock(code);
-              dispatchDocumentCommand({
-                type: "component.update",
-                id,
-                fields: { code, label: model.name || component.label || "block" },
-              });
-              refresh();
-              queueMicrotask(() => runSim());
-              setStatus(
-                model.error
-                  ? t("status.codeError", localeId()).replace("{msg}", String(model.error))
-                  : t("status.codeIoSummary", localeId()).replace("{name}", model.name).replace("{ins}", String(model.inputs.length)).replace("{outs}", String(model.outputs.length)),
-              );
-            }}
-            onOpenSubcircuit={(component) => {
-              if (!component.refCircuitId) return;
-              setModuleStack(pushModuleParent(props.project.id, props.circuitId));
-              props.onSelectCircuit(component.refCircuitId);
-              setStatus(t("status.openModule", localeId()).replace("{name}", component.label || component.refCircuitId || "chip"));
-            }}
-            onOpenCode={() => setInspectorTab("code")}
-          />
-        </Show>
+              },
+              onSelectDriver: (driver) => {
+                setSelectedIds([driver.gateId]);
+                const fan = driver.inputs?.find((input) => input.node)?.node;
+                if (fan) inspectNode(fan);
+                setStatus(t("status.whyDriver", localeId()).replace("{kind}", driver.kind).replace("{val}", String(driver.contribution)));
+              },
+            },
+          }}
+          code={{
+            visible: inspectorTab() === "code",
+            props: {
+              locale: localeId(),
+              representationMode: repMode(),
+              selected: selectedOne(),
+              components: components(),
+              language: codeLang(),
+              code: selectedComponentCode(),
+              onRepresentationModeChange: setRepMode,
+              onOpenSupport: () => openSettingsSupport("testStructure"),
+              onSelectComponent: (component) => {
+                setSelectedIds([String(component.id)]);
+                setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(component)));
+              },
+              onOpenShare: () => {
+                setInspectorTab("share");
+                setRightPanelOpen(true);
+              },
+              onCopy: async () => {
+                await navigator.clipboard.writeText(selectedComponentCode());
+                setStatus(t("status.componentCodeCopied", localeId()));
+              },
+              onLanguageChange: setCodeLang,
+              onExport: (language) => {
+                if (language === "verilog") exportVerilog();
+                else if (language === "starlark") void exportStarlark();
+                else exportVhdl();
+              },
+              onRunStarlarkExample: (example) => {
+                const program = example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
+                if (program.source) void runStarlarkSource(program.source, example);
+              },
+            },
+          }}
+          properties={{
+            visible: inspectorTab() === "props",
+            props: {
+              locale: localeId(),
+              selected: selectedOne(),
+              selectedCount: selectedIds().length,
+              components: components(),
+              wireCount: wireCount(),
+              simRunning: simRunning(),
+              probes: probeRows(),
+              implementationLevel: implLevel(),
+              inputDrives: inputDrives(),
+              packedInputDrives: Object.fromEntries(
+                components()
+                  .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
+                  .map((component) => [String(component.id), packedInputValueFor(component)]),
+              ),
+              onOpenSupport: () => openSettingsSupport("softlock"),
+              onSelectComponent: (component) => {
+                setSelectedIds([String(component.id)]);
+                setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(component)));
+              },
+              onOpenQuest: () => {
+                setInspectorTab("mission");
+                setRightPanelOpen(true);
+              },
+              onAlign: alignSelection,
+              onDistribute: distributeSelection,
+              onGroup: groupSelection,
+              onUngroup: ungroupSelection,
+              onRotate: rotateSelection,
+              onFlip: flipSelection,
+              onSnapToGrid: snapSelectionToGrid,
+              onBringToFront: () => {
+                if (!binding) return;
+                bringToFront(binding, selectedIds());
+                refresh();
+              },
+              onSendToBack: () => {
+                if (!binding) return;
+                sendToBack(binding, selectedIds());
+                refresh();
+              },
+              onLabelChange: (id, label) => {
+                if (!binding) return;
+                dispatchDocumentCommand({ type: "component.update", id, fields: { label } });
+                refresh();
+              },
+              onVariantChange: (id, variant) => {
+                if (!binding) return;
+                dispatchDocumentCommand({ type: "component.update", id, fields: { variant } });
+                refresh();
+              },
+              onMove: (id, position) => {
+                if (!binding) return;
+                dispatchDocumentCommand({ type: "component.move", id, position });
+                refresh();
+              },
+              onImplementationLevelChange: (level) => {
+                setImplLevel(level);
+                if (level === "cmos") {
+                  markCmosForgeOpened();
+                  grantAchievement("cmos_opened");
+                }
+              },
+              onElaboratePlace: placeElaboratedNet,
+              onMinispecPlace: placeMinispecExample,
+              onCodeToCircuit: placeCodeToCircuit,
+              onAluBitPlace: placeAluBitNest,
+              onLockChange: (id, locked) => {
+                if (!binding) return;
+                dispatchDocumentCommand({ type: "component.update", id, fields: { locked } });
+                refresh();
+                setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
+              },
+              onToggleInput: toggleInputDrive,
+              onPackedInputChange: (id, value) => {
+                if (!binding) return;
+                dispatchDocumentCommand({
+                  type: "component.update",
+                  id,
+                  fields: { inputValue: value.bits.join("") },
+                });
+                refresh();
+                if (!simRunning()) setSimRunning(true);
+                queueMicrotask(() => runSim());
+              },
+              onCodeChange: (id, code) => {
+                if (!binding) return;
+                const component = components().find((entry) => entry.id === id);
+                if (!component) return;
+                const model = parseCodeBlock(code);
+                dispatchDocumentCommand({
+                  type: "component.update",
+                  id,
+                  fields: { code, label: model.name || component.label || "block" },
+                });
+                refresh();
+                queueMicrotask(() => runSim());
+                setStatus(
+                  model.error
+                    ? t("status.codeError", localeId()).replace("{msg}", String(model.error))
+                    : t("status.codeIoSummary", localeId()).replace("{name}", model.name).replace("{ins}", String(model.inputs.length)).replace("{outs}", String(model.outputs.length)),
+                );
+              },
+              onOpenSubcircuit: (component) => {
+                if (!component.refCircuitId) return;
+                setModuleStack(pushModuleParent(props.project.id, props.circuitId));
+                props.onSelectCircuit(component.refCircuitId);
+                setStatus(t("status.openModule", localeId()).replace("{name}", component.label || component.refCircuitId || "chip"));
+              },
+              onOpenCode: () => setInspectorTab("code"),
+            },
+          }}
+        />
 </aside>
       </Show>
 

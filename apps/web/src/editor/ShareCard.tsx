@@ -39,7 +39,7 @@ function importClassSummary(items: { classification: string }[], locale: ReturnT
   return parts.join(" · ");
 }
 
-export function ShareCard(props: {
+export type ShareCardProps = {
   visible?: boolean;
   projectName: string;
   circuitName: string;
@@ -58,7 +58,9 @@ export function ShareCard(props: {
   onImportCirc?: (file: File) => Promise<ImportReport | null> | ImportReport | null;
   importReport?: ImportReport | null;
   collaboration?: Omit<CollaborationPanelProps, "locale">;
-}) {
+};
+
+export function ShareCard(props: ShareCardProps) {
   const locale = () => configuredLocale();
   const [copied, setCopied] = createSignal<"link" | "remix" | null>(null);
   const [importing, setImporting] = createSignal(false);

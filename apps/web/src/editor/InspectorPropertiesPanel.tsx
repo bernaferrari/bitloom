@@ -15,7 +15,7 @@ type ProbeRow = { node: string; name: string; val: string };
 type AlignDirection = "left" | "right" | "top" | "bottom";
 type Axis = "h" | "v";
 
-type InspectorPropertiesPanelProps = {
+export type InspectorPropertiesPanelProps = {
   locale: LocaleId;
   selected: YComponent | null;
   selectedCount: number;

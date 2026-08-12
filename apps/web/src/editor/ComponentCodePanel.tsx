@@ -10,7 +10,7 @@ import { componentDisplayName } from "./labels";
 
 export type CodeLanguage = ComponentCodeLang;
 
-type ComponentCodePanelProps = {
+export type ComponentCodePanelProps = {
   locale: LocaleId;
   representationMode: RepresentationMode;
   selected: YComponent | null;

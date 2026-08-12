@@ -10,7 +10,7 @@ import { RESEARCH_NODES, isNodeResearched, type ResearchProgress } from "../lib/
 import { researchNodeCopy, researchTrackCopy, unlockCopy } from "../lib/researchCopy";
 import { UNLOCKS, isUnlocked, type UnlockProgress } from "../lib/unlocks";
 
-type ResearchPanelProps = {
+export type ResearchPanelProps = {
   locale: LocaleId;
   unlocks: UnlockProgress;
   research: ResearchProgress;
@@ -74,7 +74,7 @@ export function ResearchPanel(props: ResearchPanelProps) {
   );
 }
 
-type ArchitecturePanelProps = {
+export type ArchitecturePanelProps = {
   locale: LocaleId;
   isaFamily: IsaFamilyId;
   onOpenSupport: () => void;

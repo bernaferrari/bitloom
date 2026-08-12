@@ -6,7 +6,7 @@ import type { SimStats } from "./simulation/session";
 
 type ProbeRow = { node: string; name: string; val: string };
 
-type WhyPanelProps = {
+export type WhyPanelProps = {
   locale: LocaleId;
   hasSelection: boolean;
   stats: SimStats | null;
