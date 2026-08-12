@@ -25,18 +25,13 @@ import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { DesignRailPanels } from "./DesignRailPanels";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
-import { StudioPauseOverlay } from "./StudioPauseOverlay";
-import { WorkspaceGuidance } from "./WorkspaceGuidance";
-import { StageCompletionToast } from "./StageCompletionToast";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
-import { CollapseFailureToast } from "./CollapseFailureToast";
 import { MissionPreludeRail } from "./MissionPreludeRail";
-import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
-import { StuckHelpToast } from "./StuckHelpToast";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
+import { BoardRecoveryOverlays } from "./BoardRecoveryOverlays";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
@@ -8610,41 +8605,6 @@ onOpenSupport={openSettingsSupport}
               }}
             />
           </Suspense>
-          <MissionClearedToast
-            locale={localeId()}
-            model={missionClearedModel()}
-onOpenSupport={openSettingsSupport}
-            onFoldModule={() => {
-              if (!binding) return;
-              setSelectedIds(listComponents(binding).filter((component) => component.typeId !== CONTRACT_TYPE).map((component) => component.id as string));
-              void foldModule().then(() => setClearedToast((current) => current ? { ...current, offerFold: false } : current));
-            }}
-            onNextMission={() => {
-              const id = clearedToast()?.nextId;
-              setClearedToast(null);
-              if (!id) return;
-              try { goNextMission(); } catch { openMissionById(id, { forceSeed: true }); }
-            }}
-            onEnterFreePlay={() => {
-              setClearedToast(null);
-              setActiveMission(null);
-              try { setActiveMissionId(""); } catch { /* optional */ }
-              try {
-                sessionStorage.removeItem(`cs:mission:${props.project.id}`);
-                sessionStorage.setItem(`cs:seed:${props.project.id}`, "blank");
-                sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
-              } catch { /* private */ }
-              try { saveMissionProgress({ ...loadMissionProgress(), activeId: "" }); } catch { /* ignore */ }
-              persistWorkspaceMode("freeplay");
-              setBlueprintMode(false);
-              setMissionCheck(null);
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
-              setStatus(t("status.spineComplete", localeId()) + " · " + t("status.freePlay", localeId()));
-            }}
-            onKeepReviewing={() => setClearedToast(null)}
-          />
-
           <BoardDecisionOverlays
             wall={null}
             path={pathChoiceNeeded() ? {
@@ -8703,123 +8663,148 @@ onOpenSupport={openSettingsSupport}
               : coachCtaLabel(activeMission()?.id ?? "", localeId())}
             onAction={runCoachAction}
           />
-<StuckHelpToast
+          <BoardRecoveryOverlays
             locale={localeId()}
-            visible={stuckOpen() && !!activeMission()}
-            failureCount={stuckState().fails}
-            signature={stuckState().lastSig}
-            tip={notTipSnap()}
-            whyAvailable={stuckState().lastSig === "oscillation" || !!(missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length)}
-            nextLabLabel={(() => {
-              const id = clearNextLabId() || labHint()?.stepId;
-              if (!id) return null;
-              const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
-              return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
-            })()}
-            supportTopic={hierarchyBlock() ? "hierarchy" : "softlock"}
-            onRestoreSeed={() => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); }}
-            onOpenQuest={() => { setInspectorTab("mission"); setRightPanelOpen(true); setStuckOpen(false); }}
-            onOpenPrediction={() => { focusPredictCoach(); setStuckOpen(false); }}
-            onOpenWhy={() => {
-              if (stuckState().lastSig === "oscillation") { setInspectorTab("debug"); setRightPanelOpen(true); } else askWhyOnFail();
-              setStuckOpen(false);
+            cleared={{
+              model: missionClearedModel(),
+              onOpenSupport: openSettingsSupport,
+              onFoldModule: () => {
+                if (!binding) return;
+                setSelectedIds(listComponents(binding).filter((component) => component.typeId !== CONTRACT_TYPE).map((component) => component.id as string));
+                void foldModule().then(() => setClearedToast((current) => current ? { ...current, offerFold: false } : current));
+              },
+              onNextMission: () => {
+                const id = clearedToast()?.nextId;
+                setClearedToast(null);
+                if (!id) return;
+                try { goNextMission(); } catch { openMissionById(id, { forceSeed: true }); }
+              },
+              onEnterFreePlay: () => {
+                setClearedToast(null);
+                setActiveMission(null);
+                try { setActiveMissionId(""); } catch { /* optional */ }
+                try {
+                  sessionStorage.removeItem(`cs:mission:${props.project.id}`);
+                  sessionStorage.setItem(`cs:seed:${props.project.id}`, "blank");
+                  sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
+                } catch { /* private */ }
+                try { saveMissionProgress({ ...loadMissionProgress(), activeId: "" }); } catch { /* ignore */ }
+                persistWorkspaceMode("freeplay");
+                setBlueprintMode(false);
+                setMissionCheck(null);
+                setInspectorTab("mission");
+                setRightPanelOpen(true);
+                setStatus(t("status.spineComplete", localeId()) + " · " + t("status.freePlay", localeId()));
+              },
+              onKeepReviewing: () => setClearedToast(null),
             }}
-            onOpenNextLab={() => {
-              const id = clearNextLabId() || labHint()?.stepId;
-              if (id) openMissionById(id, { forceSeed: true });
-              setStuckOpen(false);
+            stuck={{
+              visible: stuckOpen() && !!activeMission(),
+              failureCount: stuckState().fails,
+              signature: stuckState().lastSig,
+              tip: notTipSnap(),
+              whyAvailable: stuckState().lastSig === "oscillation" || !!(missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length),
+              nextLabLabel: (() => {
+                const id = clearNextLabId() || labHint()?.stepId;
+                if (!id) return null;
+                const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
+                return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
+              })(),
+              supportTopic: hierarchyBlock() ? "hierarchy" : "softlock",
+              onRestoreSeed: () => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); },
+              onOpenQuest: () => { setInspectorTab("mission"); setRightPanelOpen(true); setStuckOpen(false); },
+              onOpenPrediction: () => { focusPredictCoach(); setStuckOpen(false); },
+              onOpenWhy: () => {
+                if (stuckState().lastSig === "oscillation") { setInspectorTab("debug"); setRightPanelOpen(true); } else askWhyOnFail();
+                setStuckOpen(false);
+              },
+              onOpenNextLab: () => {
+                const id = clearNextLabId() || labHint()?.stepId;
+                if (id) openMissionById(id, { forceSeed: true });
+                setStuckOpen(false);
+              },
+              onResetProgress: () => {
+                if (!window.confirm(t("confirm.resetCertDevice", localeId()))) return;
+                resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
+                try { location.reload(); } catch { /* */ }
+              },
+              onOpenSupport: openSettingsSupport,
+              onDismiss: () => setStuckOpen(false),
             }}
-            onResetProgress={() => {
-              if (!window.confirm(t("confirm.resetCertDevice", localeId()))) return;
-              resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
-              try { location.reload(); } catch { /* */ }
+            stage={{
+              visible: !!stageToast() && !clearedToast(),
+              title: stageToast(),
+              unlocks: stageToastUnlocks(),
+              nextMissionTitle: stageToastNextId() ? capsuleTitle(stageToastNextId()!, localeId()) : null,
+              nextBeat: stageToastNextId() ? (labBeatForCapsule(currentStage(completedMissions()), stageToastNextId(), localeId()) ?? null) : null,
+              onOpenProgressSupport: () => openSettingsSupport("progress"),
+              onStartNext: () => {
+                const id = stageToastNextId();
+                if (id) openMissionById(id, { forceSeed: true });
+                setStageToast(null);
+                setStageToastNextId(null);
+                setStageToastUnlocks([]);
+              },
             }}
-onOpenSupport={openSettingsSupport}
-            onDismiss={() => setStuckOpen(false)}
-          />
-          <StageCompletionToast
-            visible={!!stageToast() && !clearedToast()}
-            locale={localeId()}
-            title={stageToast()}
-            unlocks={stageToastUnlocks()}
-            nextMissionTitle={stageToastNextId() ? capsuleTitle(stageToastNextId()!, localeId()) : null}
-            nextBeat={stageToastNextId() ? (labBeatForCapsule(currentStage(completedMissions()), stageToastNextId(), localeId()) ?? null) : null}
-            onOpenProgressSupport={() => {
-              openSettingsSupport("progress");
+            guidance={{
+              desktopInfo: desktopInfo(),
+              keyboardTipVisible: keyboardTip() && !gamepadConnected() && !pausedStudio() && !celebrate() && !clearedToast() && !hasPrimaryAssembleCoach(activeMission()?.id),
+              controllerTipVisible: gamepadConnected() && controllerTip() && !pausedStudio(),
+              gamepadHintVisible: (gamepadConnected() || deckMode()) && !pausedStudio(),
+              gamepadConnected: gamepadConnected(),
+              deckMode: deckMode(),
+              controllerTip: controllerTip(),
+              onOpenDeckSupport: () => openSettingsSupport("deck"),
+              onDismissKeyboardTip: () => {
+                setKeyboardTip(false);
+                try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* ignore */ }
+              },
+              onDismissControllerTip: () => {
+                setControllerTip(false);
+                try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* ignore */ }
+              },
             }}
-            onStartNext={() => {
-              const id = stageToastNextId();
-              if (id) openMissionById(id, { forceSeed: true });
-              setStageToast(null);
-              setStageToastNextId(null);
-              setStageToastUnlocks([]);
+            pause={{
+              visible: pausedStudio(),
+              deckMode: deckMode(),
+              quitConfirm: quitConfirm(),
+              onResume: () => setPausedStudio(false),
+              onOpenKeymap: () => {
+                setPausedStudio(false);
+                setSettingsOpen(true);
+                queueMicrotask(() => document.querySelector("[data-keymap-card]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+              },
+              onOpenSettings: () => {
+                setPausedStudio(false);
+                setSettingsSupportOpen(false);
+                setSettingsOpen(true);
+              },
+              onOpenSupport: openSettingsSupport,
+              onQuitConfirmChange: setQuitConfirm,
             }}
-          />
-          <WorkspaceGuidance
-            locale={localeId()}
-            desktopInfo={desktopInfo()}
-            keyboardTipVisible={keyboardTip() && !gamepadConnected() && !pausedStudio() && !celebrate() && !clearedToast() && !hasPrimaryAssembleCoach(activeMission()?.id)}
-            controllerTipVisible={gamepadConnected() && controllerTip() && !pausedStudio()}
-            gamepadHintVisible={(gamepadConnected() || deckMode()) && !pausedStudio()}
-            gamepadConnected={gamepadConnected()}
-            deckMode={deckMode()}
-            controllerTip={controllerTip()}
-            onOpenDeckSupport={() => {
-              openSettingsSupport("deck");
-            }}
-            onDismissKeyboardTip={() => {
-              setKeyboardTip(false);
-              try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* ignore */ }
-            }}
-            onDismissControllerTip={() => {
-              setControllerTip(false);
-              try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* ignore */ }
-            }}
-          />
-          <StudioPauseOverlay
-            visible={pausedStudio()}
-            locale={localeId()}
-            deckMode={deckMode()}
-            quitConfirm={quitConfirm()}
-            onResume={() => setPausedStudio(false)}
-            onOpenKeymap={() => {
-              setPausedStudio(false);
-              setSettingsOpen(true);
-              queueMicrotask(() => {
-                document.querySelector("[data-keymap-card]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-              });
-            }}
-            onOpenSettings={() => {
-              setPausedStudio(false);
-              setSettingsSupportOpen(false);
-              setSettingsOpen(true);
-            }}
-onOpenSupport={openSettingsSupport}
-            onQuitConfirmChange={setQuitConfirm}
-          />
-          <CollapseFailureToast
-            locale={localeId()}
-            visible={collapse()}
-            model={collapseFailureModel()}
-            onOpenQuestLock={() => {
-              setRightOpen(true);
-              setInspectorTab("mission");
-              queueMicrotask(() => document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-            }}
-            onOpenQuestHint={() => {
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
-              setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || (missionCheck()?.failRow == null ? t("status.readCoachTip", localeId()) : t("status.checkFailingRow", localeId())));
-            }}
-            onOpenWhy={askWhyOnFail}
-            onFocusPredict={focusPredictCoach}
-            onFocusCmosForge={focusCmosForge}
-onOpenSupport={openSettingsSupport}
-            onCycleFocus={() => {
-              const current = focusPref();
-              const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
-              setFocusPref(next);
-              saveFocusPref(next);
+            failure={{
+              visible: collapse(),
+              model: collapseFailureModel(),
+              onOpenQuestLock: () => {
+                setRightOpen(true);
+                setInspectorTab("mission");
+                queueMicrotask(() => document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+              },
+              onOpenQuestHint: () => {
+                setInspectorTab("mission");
+                setRightPanelOpen(true);
+                setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || (missionCheck()?.failRow == null ? t("status.readCoachTip", localeId()) : t("status.checkFailingRow", localeId())));
+              },
+              onOpenWhy: askWhyOnFail,
+              onFocusPredict: focusPredictCoach,
+              onFocusCmosForge: focusCmosForge,
+              onOpenSupport: openSettingsSupport,
+              onCycleFocus: () => {
+                const current = focusPref();
+                const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
+                setFocusPref(next);
+                saveFocusPref(next);
+              },
             }}
           />
 

@@ -14,7 +14,7 @@ export type MissionClearedModel = {
   tip: { missionId: string; truth: string; blurb: string } | null;
 };
 
-type MissionClearedToastProps = {
+export type MissionClearedToastProps = {
   locale: LocaleId;
   model: MissionClearedModel | null;
   onOpenSupport: (topic: "progress" | "factory") => void;

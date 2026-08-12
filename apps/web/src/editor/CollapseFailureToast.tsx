@@ -22,7 +22,7 @@ export type CollapseFailureModel = {
   budget: { maxGates?: number; maxArea?: number } | null;
 };
 
-type CollapseFailureToastProps = {
+export type CollapseFailureToastProps = {
   locale: LocaleId;
   visible: boolean;
   model: CollapseFailureModel;

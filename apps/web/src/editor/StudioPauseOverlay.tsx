@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 
-type StudioPauseOverlayProps = {
+export type StudioPauseOverlayProps = {
   visible: boolean;
   locale: LocaleId;
   deckMode: boolean;

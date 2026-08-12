@@ -4,7 +4,7 @@ import { t, type LocaleId } from "../lib/i18n";
 
 type DesktopInfo = { version?: string; platform?: string; userData?: string };
 
-type WorkspaceGuidanceProps = {
+export type WorkspaceGuidanceProps = {
   locale: LocaleId;
   desktopInfo: DesktopInfo | null;
   keyboardTipVisible: boolean;

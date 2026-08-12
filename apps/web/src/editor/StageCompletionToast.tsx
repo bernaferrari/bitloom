@@ -3,7 +3,7 @@ import { t, type LocaleId } from "../lib/i18n";
 
 type StageBeat = { beat: number; beats: number; theme?: string | null };
 
-type StageCompletionToastProps = {
+export type StageCompletionToastProps = {
   visible: boolean;
   locale: LocaleId;
   title: string | null;

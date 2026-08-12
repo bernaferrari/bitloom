@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 
-type StuckHelpToastProps = {
+export type StuckHelpToastProps = {
   locale: LocaleId;
   visible: boolean;
   failureCount: number;
