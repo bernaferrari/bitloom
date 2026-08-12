@@ -1,0 +1,99 @@
+import type { PackedLogicValue } from "@signal-foundry/core";
+import type { Logic, Netlist, StepResult } from "@signal-foundry/simulator-js";
+import type { PackedStudioBuild } from "./packedStudioNetlist";
+import type { PackedSimulationStep } from "./SimulationSession";
+import {
+  buildPackedSignalPresentation,
+  buildSignalPresentation,
+  evaluateAssertions,
+  summarizePackedSimulation,
+  summarizeSimulation,
+  timedWireFlow,
+  updateBreakpoints,
+  type SignalPresentation,
+  type SimStats,
+} from "./session";
+
+type ComponentLike = Readonly<{ id: string; typeId: string }>;
+type BreakpointState = ReturnType<typeof updateBreakpoints>;
+
+export type PackedSimulationPresentation = Readonly<{
+  values: Readonly<Record<string, PackedLogicValue>>;
+  valueStrings: Record<string, string>;
+  signal: SignalPresentation;
+  stats: SimStats;
+  timePs: number;
+  waveTime: number;
+  breakpoint: BreakpointState;
+}>;
+
+export type ScalarSimulationPresentation = Readonly<{
+  values: Record<string, Logic>;
+  signal: SignalPresentation;
+  assertions: { count: number; failed: number };
+  stats: SimStats;
+  wireFlow: Record<string, number>;
+  timePs: number;
+  waveTime: number;
+  breakpoint: BreakpointState;
+}>;
+
+/**
+ * Convert one packed engine step into stable editor-facing data. This is
+ * deliberately free of Solid/Yjs state so the same transformation can be
+ * checked independently from the canvas and mission UI.
+ */
+export function presentPackedSimulation<T extends ComponentLike>(input: Readonly<{
+  build: PackedStudioBuild;
+  components: readonly T[];
+  result: PackedSimulationStep;
+  componentName: (component: T) => string;
+  breakpoints: readonly string[];
+  previousBreakValues: Readonly<Record<string, string>>;
+  previousWaveTime: number;
+  timed: boolean;
+}>): PackedSimulationPresentation {
+  const values = input.result.values;
+  const valueStrings = Object.fromEntries(
+    Object.entries(values).map(([node, value]) => [node, value.bits.join("")]),
+  );
+  const resultTime = "timePs" in input.result ? input.result.timePs : 0;
+  const waveTime = input.timed && resultTime > input.previousWaveTime
+    ? resultTime
+    : input.previousWaveTime + 1;
+  return {
+    values,
+    valueStrings,
+    signal: buildPackedSignalPresentation(input.build.nodeByComponentPin, input.components, input.componentName),
+    stats: summarizePackedSimulation(values, input.result),
+    timePs: resultTime,
+    waveTime,
+    breakpoint: updateBreakpoints(input.breakpoints, input.previousBreakValues, valueStrings),
+  };
+}
+
+/** Convert one scalar engine step into editor-facing signal and diagnostic data. */
+export function presentScalarSimulation<T extends ComponentLike>(input: Readonly<{
+  netlist: Netlist;
+  components: readonly T[];
+  result: StepResult;
+  componentName: (component: T) => string;
+  pinName: (component: T, pin: string) => string;
+  breakpoints: readonly string[];
+  previousBreakValues: Readonly<Record<string, string>>;
+  previousWaveTime: number;
+  timed: boolean;
+}>): ScalarSimulationPresentation {
+  const values = input.result.values;
+  const signal = buildSignalPresentation(input.netlist, input.components, input.componentName, input.pinName);
+  return {
+    values,
+    signal,
+    assertions: evaluateAssertions(input.components, signal.nodeByCompPin, values),
+    stats: summarizeSimulation(values, input.result),
+    wireFlow: timedWireFlow(values, input.timed, input.result.timePs),
+    timePs: input.result.timePs ?? 0,
+    waveTime: input.previousWaveTime + 1,
+    breakpoint: updateBreakpoints(input.breakpoints, input.previousBreakValues, values),
+  };
+}

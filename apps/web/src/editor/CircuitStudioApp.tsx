@@ -104,17 +104,11 @@ import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import {
   appendWaveSample,
-  buildPackedSignalPresentation,
-  buildSignalPresentation,
-  evaluateAssertions,
-  summarizePackedSimulation,
-  summarizeSimulation,
-  timedWireFlow,
-  updateBreakpoints,
   waveSamplesToVcd,
   type SimStats,
   type WaveSample,
 } from "./simulation/session";
+import { presentPackedSimulation, presentScalarSimulation } from "./simulation/resultPresentation";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
   addLayer,
@@ -3190,60 +3184,65 @@ function runSim() {
     if (packed) {
       const { build, session, result } = packed;
       prepareWaveSession(session.key);
-      const packedValues = Object.fromEntries(
-        Object.entries(result.values).map(([node, value]) => [node, value.bits.join("")]),
-      );
+      const presentation = presentPackedSimulation({
+        build,
+        components: compsNow,
+        result,
+        componentName: componentDisplayName,
+        breakpoints: breakpoints(),
+        previousBreakValues: prevBreakValues,
+        previousWaveTime: waveT,
+        timed: timedSim(),
+      });
       lastEngine = null;
       setSimulationDiagnostic(session.diagnostic());
-      setSimTimePs("timePs" in result ? result.timePs : 0);
+      setSimTimePs(presentation.timePs);
       setWireFlow({});
       setSimValues({});
-      setPackedSimValues({ ...result.values });
+      setPackedSimValues({ ...presentation.values });
       setNodeByCompPin({ ...packed.build.nodeByComponentPin });
-      const packedPresentation = buildPackedSignalPresentation(
-        packed.build.nodeByComponentPin,
-        compsNow,
-        componentDisplayName,
-      );
-      setSignalNames(packedPresentation.signalNames);
-      const resultTime = "timePs" in result ? result.timePs : 0;
-      waveT = timedSim() && resultTime > waveT ? resultTime : waveT + 1;
-      setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: packedValues }));
-      const breakpointState = updateBreakpoints(breakpoints(), prevBreakValues, packedValues);
-      prevBreakValues = breakpointState.previous;
-      setBreakArmed(breakpointState.armed);
-      if (breakpointState.hit) {
+      setSignalNames(presentation.signal.signalNames);
+      waveT = presentation.waveTime;
+      setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: presentation.valueStrings }));
+      prevBreakValues = presentation.breakpoint.previous;
+      setBreakArmed(presentation.breakpoint.armed);
+      if (presentation.breakpoint.hit) {
         if (clockTimer) {
           clearInterval(clockTimer);
           clockTimer = undefined;
         }
         setStatus(t("status.breakpoint", localeId()));
       }
-      setSimStats(summarizePackedSimulation(result.values, result));
+      setSimStats(presentation.stats);
       setSimRunning(true);
       refresh();
       return;
     }
     if (pipeline.kind !== "scalar") return;
     const { netlist: nl, session, result } = pipeline;
+    const presentation = presentScalarSimulation({
+      netlist: nl,
+      components: compsNow,
+      result,
+      componentName: componentDisplayName,
+      pinName: pinSignalName,
+      breakpoints: breakpoints(),
+      previousBreakValues: prevBreakValues,
+      previousWaveTime: waveT,
+      timed: timedSim(),
+    });
     setPackedSimValues({});
     prepareWaveSession(session.key);
     lastEngine = session;
     setSimulationDiagnostic(session.diagnostic());
-    setSimTimePs(result.timePs ?? 0);
-    setWireFlow(timedWireFlow(result.values, timedSim(), result.timePs));
-    setSimValues(result.values);
-    const presentation = buildSignalPresentation(
-      nl,
-      compsNow,
-      (component) => componentDisplayName(component),
-      (component, pin) => pinSignalName(component, pin),
-    );
-    setNodeByCompPin(presentation.nodeByCompPin);
-    setSignalNames(presentation.signalNames);
+    setSimTimePs(presentation.timePs);
+    setWireFlow(presentation.wireFlow);
+    setSimValues(presentation.values);
+    setNodeByCompPin(presentation.signal.nodeByCompPin);
+    setSignalNames(presentation.signal.signalNames);
     // Living Device verification lamps (C-ASSERT expect-high)
     try {
-      const assertions = evaluateAssertions(compsNow, presentation.nodeByCompPin, result.values);
+      const assertions = presentation.assertions;
       if (assertions.count > 0) {
         if (assertions.failed > 0) {
           setStatus(
@@ -3255,11 +3254,10 @@ function runSim() {
         }
       } else {
         // Four-state pedagogy when fabric is unsettled (no asserts on board)
-        const vals = Object.values(result.values as Record<string, string>);
+        const vals = Object.values(presentation.values as Record<string, string>);
         const u = vals.filter((v) => v === "X").length;
         const f = vals.filter((v) => v === "Z").length;
         if (u + f > 0 && result.oscillation !== true) {
-          const vals = Object.values(result.values as Record<string, string>);
           const hasX = vals.some((v) => v === "X");
           const hasZ = vals.some((v) => v === "Z");
           if (hasX || hasZ) {
@@ -3270,14 +3268,13 @@ function runSim() {
     } catch {
       /* binding/node map */
     }
-    pulseSpeakerFromValues(result.values as Record<string, string | number | undefined>);
-    waveT += 1;
-    setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: result.values }));
+    pulseSpeakerFromValues(presentation.values as Record<string, string | number | undefined>);
+    waveT = presentation.waveTime;
+    setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: presentation.values }));
     // Breakpoints: pause free-running clock when a watched node changes
-    const breakpointState = updateBreakpoints(breakpoints(), prevBreakValues, result.values);
-    prevBreakValues = breakpointState.previous;
-    setBreakArmed(breakpointState.armed);
-    if (breakpointState.hit) {
+    prevBreakValues = presentation.breakpoint.previous;
+    setBreakArmed(presentation.breakpoint.armed);
+    if (presentation.breakpoint.hit) {
       if (clockTimer) {
         clearInterval(clockTimer);
         clockTimer = undefined;
@@ -3285,7 +3282,7 @@ function runSim() {
       setStatus(t("status.breakpoint", localeId()));
     }
     setSimRunning(true);
-    const stats = summarizeSimulation(result.values, result);
+    const stats = presentation.stats;
     setSimStats(stats);
     track({
       type: "sim_run",
