@@ -33,6 +33,7 @@ import { BoardRecoveryOverlays } from "./BoardRecoveryOverlays";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
+import { resolveMissionCompletionGate } from "./features/missionCompletionGate";
 import { buildMissionReadinessModel } from "./features/missionReadinessModel";
 import {
   buildBuildRescueModel,
@@ -2904,63 +2905,54 @@ function buildNetlist(): Netlist | null {
 
   
   function completeMissionFoundry(m: Mission) {
-    try {
-      const snap = boardCostSnap();
-      const hier = checkHierarchyWall(m.id, { gates: snap.gates, modules: snap.modules }, foundryFloor());
-      if (!hier.ok) {
-        setStatus(localizeHierarchyMessage(hier, localeId()));
-        const failMsg = {
-          ok: false as const,
-          missingInputs: [] as string[],
-          missingOutputs: [] as string[],
-          rows: [] as never[],
-          passed: 0,
-          total: m.rows?.length || 0,
-          message: hier.message,
-        };
-        setMissionCheck(failMsg as never);
-        setMissionCheckGate(failMsg as never);
+    const hierarchyGate = (() => {
+      try {
+        const snap = boardCostSnap();
+        const result = checkHierarchyWall(m.id, { gates: snap.gates, modules: snap.modules }, foundryFloor());
+        return { ok: result.ok, message: localizeHierarchyMessage(result, localeId()) };
+      } catch {
+        return { ok: true, message: "" };
+      }
+    })();
+    const cmosSatisfied = cmosInvInspectSatisfied({
+      structureOk: true,
+      forgeOpened: hasCmosForgeOpened(),
+      implLevel: implLevel(),
+    });
+    const gate = resolveMissionCompletionGate({
+      hierarchyOk: hierarchyGate.ok,
+      hierarchyMessage: hierarchyGate.message,
+      cmosRequired: m.id === "sf.cmos-inv",
+      cmosSatisfied,
+      cmosMessage: t("status.openCmosFirst", localeId()),
+    });
+    if (gate.kind !== "ok") {
+      setStatus(gate.message);
+      const failureMessage = gate.kind === "cmos"
+        ? coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", localeId())
+        : gate.message;
+      const failMsg = {
+        ok: false as const,
+        missingInputs: [] as string[],
+        missingOutputs: [] as string[],
+        rows: [] as never[],
+        passed: 0,
+        total: m.rows?.length || 0,
+        message: failureMessage,
+      };
+      setMissionCheck(failMsg as never);
+      setMissionCheckGate(failMsg as never);
+      if (gate.kind === "hierarchy") {
         setFailKind("budget");
         try {
           playFailPulse();
         } catch {
           /* */
         }
-        setInspectorTab("mission");
-        setRightPanelOpen(true);
-        return;
+      } else {
+        focusCmosForge();
       }
-    } catch {
-      /* */
-    }
-
-    // Hard gate: CMOS inspect capsules require forge open before cert progress
-    if (
-      m.id === "sf.cmos-inv" &&
-      !cmosInvInspectSatisfied({
-        structureOk: true,
-        forgeOpened: hasCmosForgeOpened(),
-        implLevel: implLevel()})
-    ) {
-      setStatus(t("status.openCmosFirst", localeId()));
-      focusCmosForge();
-      setMissionCheck({
-        ok: false,
-        missingInputs: [],
-        missingOutputs: [],
-        rows: [],
-        passed: 0,
-        total: m.rows.length,
-        message: coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", localeId())} as never);
-      setMissionCheckGate({
-        ok: false,
-        missingInputs: [],
-        missingOutputs: [],
-        rows: [],
-        passed: 0,
-        total: m.rows.length,
-        message: coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", localeId())} as never);
-      setInspectorTab("props");
+      setInspectorTab(gate.focus);
       setRightPanelOpen(true);
       return;
     }
