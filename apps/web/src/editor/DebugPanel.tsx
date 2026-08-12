@@ -98,7 +98,7 @@ export function DebugPanel(props: {
                     <span class="min-w-0 flex-1">
                       {issue.severity} · {issue.code}{issue.objectId ? ` · ${issue.objectId}` : ""}{issue.pinId ? `.${issue.pinId}` : ""}
                       <Show when={issue.waiver}>
-                        {(waiver) => <span class="block text-[11px] text-muted-foreground">
+                        {(waiver) => <span class="block text-[12px] text-muted-foreground">
                           {t("debug.ercWaived", locale()).replace("{reason}", waiver().reason).replace("{author}", waiver().author)}
                         </span>}
                       </Show>
