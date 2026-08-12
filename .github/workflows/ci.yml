@@ -28,6 +28,8 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
       - run: pnpm check
+      - name: Enforce structural and UI quality ratchets
+        run: pnpm lint
       - name: gate1-smoke
         run: pnpm gate1:smoke
       - name: spine-smoke
