@@ -3855,7 +3855,9 @@ function toggleClock() {
       } else {
         dispatchDocumentCommand({ type: "wire.add", points: routed, options: endpointOptions });
       }
-      refresh();
+      // The document observer already schedules a coalesced refresh. Avoid rebuilding the
+      // 10k-object scene synchronously inside semantic connection events.
+      scheduleDocumentRefresh();
     };
     window.addEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
     window.addEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
