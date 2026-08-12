@@ -10,10 +10,8 @@ import {
   onCleanup,
   onMount,
   Show,
-  Suspense,
   untrack,
   ErrorBoundary,
-  lazy,
 } from "solid-js";
 import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
@@ -27,7 +25,6 @@ import { DesignRailPanels } from "./DesignRailPanels";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
 import { MissionPreludeRail } from "./MissionPreludeRail";
-import { BuildRescueToast } from "./BuildRescueToast";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
 import { StudioRecoverySurface } from "./StudioRecoverySurface";
@@ -46,12 +43,7 @@ import {
 import { coachScrollSelector } from "./features/coachScrollSelectors";
 import { buildMissionOpenPolicy } from "./features/missionOpenPolicy";
 import { createKeyboardHandler } from "./keyboard/runner";
-import { BoardEmptyState } from "./BoardEmptyState";
-import { SequentialCoachPanel } from "./SequentialCoachPanel";
-import { BoardProgressToasts } from "./BoardProgressToasts";
-import { BoardCoachOverlays } from "./BoardCoachOverlays";
-import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
-import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
+import { BoardCoachSurface } from "./BoardCoachSurface";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
@@ -507,7 +499,6 @@ import { patchSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/st
 
 import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
 import { SymbolIcon } from "../components/SymbolIcon";
-const LabCoachDock = lazy(() => import("./LabCoachDock").then((module) => ({ default: module.LabCoachDock })));
 import {
   CLEAR_AUTO_ADVANCE_MS,
   clearAdvanceLabel,
@@ -8269,190 +8260,59 @@ onOpenSupport={openSettingsSupport}
             }}
           />
 
-          <BoardWireBridgeCoach
-            locale={localeId()}
-            missionId={activeMission()?.id ?? null}
-            scaffold={activeMission()?.scaffold ?? null}
-            kind={activeMission()?.kind ?? null}
-            bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
-            cmosOpen={hasCmosForgeOpened() || implLevel() === "cmos"}
-            visible={boardWireBridgeModel().visible}
-            tip={notTipSnap()}
-            onRun={runCoachAction}
-            onOpenSupport={() => {
-              openSettingsSupport("softlock");
+          <BoardCoachSurface
+            wireBridge={{
+              locale: localeId(), missionId: activeMission()?.id ?? null,
+              scaffold: activeMission()?.scaffold ?? null, kind: activeMission()?.kind ?? null,
+              bossStatic: activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static",
+              cmosOpen: hasCmosForgeOpened() || implLevel() === "cmos",
+              visible: boardWireBridgeModel().visible, tip: notTipSnap(), onRun: runCoachAction,
+              onOpenSupport: () => openSettingsSupport("softlock"),
+            }}
+            overlays={{
+              primary: !isEmpty() && primaryNext() ? { verb: primaryNext()!.verb, label: localizePrimaryNextLabel(primaryNext()!.label, localeId()), detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()) } : null,
+              tip: notTipSnap(),
+              hierarchy: hierarchyBlock() ? {
+                label: localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId()),
+                message: localizeHierarchyMessage(hierarchyBlock()!, localeId()),
+                hint: localizeHierarchyReliefHint(hierarchyReliefHint(hierarchyBlock()!), localeId()),
+                fold: t("status.foldRelief", localeId()), support: t("status.hierarchySupportFaq", localeId()),
+                tipBlurb: t("hierarchy.tipBlurb", localeId()), tipSupport: t("hierarchy.tipSupport", localeId()),
+              } : null,
+              mode: armedFoundryMod() ? { kind: "stamp", goal: t("chrome.stampModeGoal", localeId()).replace("{name}", armedFoundryMod()!.name), blurb: t("chrome.stampModeBlurb", localeId()), support: t("chrome.stampModeSupport", localeId()) } : !pausedStudio() && tool() === "wire" ? { kind: "wire", goal: t("chrome.wireModeGoal", localeId()), blurb: t("chrome.wireModeBlurb", localeId()), support: t("chrome.wireModeSupport", localeId()) } : !pausedStudio() && tool() === "place" ? { kind: "place", goal: t("chrome.placeModeGoal", localeId()), blurb: t("chrome.placeModeBlurb", localeId()), support: t("chrome.placeModeSupport", localeId()) } : null,
+              inventory: foundryFloor().modules.length ? {
+                title: t("status.foundryInvTitle", localeId()), hint: t("status.foundryInvHint", localeId()), support: t("status.foundryInvSupport", localeId()),
+                modules: foundryFloor().modules.slice(0, 8).map((module) => ({ id: module.id, ref: module.ref, name: module.name || module.ref, armed: armedFoundryMod()?.id === module.id || armedFoundryMod()?.ref === module.ref, title: t("status.foundryStampTitle", localeId()).replace("{name}", module.name || module.ref) })),
+              } : null,
+              onPrimary: runPrimaryNext,
+              onFold: () => { if (!selectedIds().length) { setStatus(t("status.hierarchyFoldHint", localeId())); return; } void foldModule(); },
+              onArmModule: armFoundryModule, onOpenSupport: openSettingsSupport,
+            }}
+            wallDecision={{
+              wall: wallMeterSnap() ? { jobTitle: wallMeterSnap()!.jobTitle, chips: wallMeterSnap()!.chips, stampBlurb: wallMeterSnap()!.stamp?.blurb ?? null, stampLabel: t("status.stampWidth", localeId()), chainLabel: t("status.chainWidth", localeId()), support: t("status.wallMeterSupport", localeId()), tipBlurb: t("width.tipBlurb", localeId()), tipSupport: t("width.tipSupport", localeId()) } : null,
+              path: null, tip: notTipSnap(), onStamp: stampWidthModules, onChain: chainWidthModules,
+              onContinuePath: () => {}, onShowPaths: () => {}, onOpenSupport: openSettingsSupport,
+            }}
+            sequential={{
+              locale: localeId(), visible: !!seqCoachSnap() && !labDockOpenChrome(), level: seqCoachSnap()?.level ?? 0,
+              labelsRequired: missionWantsSeqLabels(activeMission()), edges: edgeWaveStrip().edges, timing: timingCoachSnap(),
+              onOpenSupport: openSettingsSupport, onAddClock: () => setStatus(t("status.placeClockRegister", localeId())), onDistributeClock: distributeClockTree, onStepEdge: stepClockEdge,
+              onTick: () => { if (!simRunning()) setSimRunning(true); try { runSim(); } catch { /* */ } const values = sampleSeqLabeledValues(); setEdgeWave([]); setEdgeWave((wave) => pushEdgeWaveSample(wave, { t: 1, edge: "tick", values: { ...values, CLK: String(clockPhase()), D: values.D ?? values.d ?? "0" } })); },
+            }}
+            foundryFloor={{ visible: completedCountChrome() >= 5, label: t("status.foundryFloorBtn", localeId()), onOpen: () => { armFoundryModule("latest"); goFoundryFloorNav(); } }}
+            labCoach={{
+              missionId: activeMission()?.id ?? null, completedCount: (loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0,
+              ...(loadCampaign().difficulty ? { pathDifficulty: loadCampaign().difficulty } : {}), onStatus: (msg) => setStatus(msg),
+              onApplyBoard: () => { const m = activeMission(); if (!m) return; try { seedMissionBoard(m, { force: true }); setStatus(t("status.seedApplied", localeId())); } catch { try { seedMissionBoard(m); } catch { setStatus(t("status.seedApplyFailed", localeId())); } } },
+            }}
+            pathDecision={{
+              wall: null,
+              path: pathChoiceNeeded() ? { kicker: t("clear.certComplete", localeId()), title: t("path.chooseToast", localeId()), description: t("rail.unlockStage1Mit", localeId()), goal: t("toast.pathChoiceGoal", localeId()), blurb: t("toast.pathChoiceBlurb", localeId()), tipSupport: t("toast.pathChoiceSupport", localeId()), continueLabel: t("cta.continueBoolean", localeId()), allPathsLabel: t("cta.seeAllPaths", localeId()), support: t("path.choiceSupport", localeId()) } : null,
+              tip: null, onStamp: () => {}, onChain: () => {},
+              onContinuePath: () => { setClearedToast(null); chooseArchitecturePath("logic_only", "standard"); setCampaignTick((value) => value + 1); grantAchievement("path_walker"); const campaign = loadCampaign(); const stage = currentStage(campaign.completed || completedMissions()); openMissionById(String(stage?.labPath?.[0] ?? "sf.alu-or"), { forceSeed: true }); setStatus(t("status.pathLogicCraft", localeId())); setInspectorTab("mission"); setRightOpen(true); },
+              onShowPaths: () => { setClearedToast(null); setInspectorTab("mission"); setRightOpen(true); setStatus(t("status.questArchCards", localeId())); }, onOpenSupport: openSettingsSupport,
             }}
           />
-
-
-          <BoardCoachOverlays
-            primary={!isEmpty() && primaryNext() ? {
-              verb: primaryNext()!.verb,
-              label: localizePrimaryNextLabel(primaryNext()!.label, localeId()),
-              detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()),
-            } : null}
-            tip={notTipSnap()}
-            hierarchy={hierarchyBlock() ? {
-              label: localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId()),
-              message: localizeHierarchyMessage(hierarchyBlock()!, localeId()),
-              hint: localizeHierarchyReliefHint(hierarchyReliefHint(hierarchyBlock()!), localeId()),
-              fold: t("status.foldRelief", localeId()),
-              support: t("status.hierarchySupportFaq", localeId()),
-              tipBlurb: t("hierarchy.tipBlurb", localeId()),
-              tipSupport: t("hierarchy.tipSupport", localeId()),
-            } : null}
-            mode={armedFoundryMod() ? {
-              kind: "stamp",
-              goal: t("chrome.stampModeGoal", localeId()).replace("{name}", armedFoundryMod()!.name),
-              blurb: t("chrome.stampModeBlurb", localeId()),
-              support: t("chrome.stampModeSupport", localeId()),
-            } : !pausedStudio() && tool() === "wire" ? {
-              kind: "wire",
-              goal: t("chrome.wireModeGoal", localeId()),
-              blurb: t("chrome.wireModeBlurb", localeId()),
-              support: t("chrome.wireModeSupport", localeId()),
-            } : !pausedStudio() && tool() === "place" ? {
-              kind: "place",
-              goal: t("chrome.placeModeGoal", localeId()),
-              blurb: t("chrome.placeModeBlurb", localeId()),
-              support: t("chrome.placeModeSupport", localeId()),
-            } : null}
-            inventory={foundryFloor().modules.length ? {
-              title: t("status.foundryInvTitle", localeId()),
-              hint: t("status.foundryInvHint", localeId()),
-              support: t("status.foundryInvSupport", localeId()),
-              modules: foundryFloor().modules.slice(0, 8).map((module) => ({
-                id: module.id,
-                ref: module.ref,
-                name: module.name || module.ref,
-                armed: armedFoundryMod()?.id === module.id || armedFoundryMod()?.ref === module.ref,
-                title: t("status.foundryStampTitle", localeId()).replace("{name}", module.name || module.ref),
-              })),
-            } : null}
-            onPrimary={runPrimaryNext}
-            onFold={() => {
-              if (!selectedIds().length) {
-                setStatus(t("status.hierarchyFoldHint", localeId()));
-                return;
-              }
-              void foldModule();
-            }}
-            onArmModule={armFoundryModule}
-onOpenSupport={openSettingsSupport}
-          />
-
-          <BoardDecisionOverlays
-            wall={wallMeterSnap() ? {
-              jobTitle: wallMeterSnap()!.jobTitle,
-              chips: wallMeterSnap()!.chips,
-              stampBlurb: wallMeterSnap()!.stamp?.blurb ?? null,
-              stampLabel: t("status.stampWidth", localeId()),
-              chainLabel: t("status.chainWidth", localeId()),
-              support: t("status.wallMeterSupport", localeId()),
-              tipBlurb: t("width.tipBlurb", localeId()),
-              tipSupport: t("width.tipSupport", localeId()),
-            } : null}
-            path={null}
-            tip={notTipSnap()}
-            onStamp={stampWidthModules}
-            onChain={chainWidthModules}
-            onContinuePath={() => {}}
-            onShowPaths={() => {}}
-onOpenSupport={openSettingsSupport}
-          />
-          <SequentialCoachPanel
-            locale={localeId()}
-            visible={!!seqCoachSnap() && !labDockOpenChrome()}
-            level={seqCoachSnap()?.level ?? 0}
-            labelsRequired={missionWantsSeqLabels(activeMission())}
-            edges={edgeWaveStrip().edges}
-            timing={timingCoachSnap()}
-onOpenSupport={openSettingsSupport}
-            onAddClock={() => setStatus(t("status.placeClockRegister", localeId()))}
-            onDistributeClock={distributeClockTree}
-            onStepEdge={stepClockEdge}
-            onTick={() => {
-              if (!simRunning()) setSimRunning(true);
-              try { runSim(); } catch { /* */ }
-              const values = sampleSeqLabeledValues();
-              setEdgeWave([]);
-              setEdgeWave((wave) => pushEdgeWaveSample(wave, { t: 1, edge: "tick", values: { ...values, CLK: String(clockPhase()), D: values.D ?? values.d ?? "0" } }));
-            }}
-          />
-          <Show when={completedCountChrome() >= 5}>
-            <button
-              type="button"
-              class="pointer-events-auto absolute left-3 top-3 z-30 cs-btn cs-btn--xs"
-              data-foundry-floor-nav
-              data-foundry-palette
-              data-foundry-bay
-              onClick={() => {
-                armFoundryModule("latest");
-                goFoundryFloorNav();
-              }}
-            >{t("status.foundryFloorBtn", localeId())}</button>
-          </Show>
-          <Suspense fallback={null}>
-            <LabCoachDock
-              missionId={activeMission()?.id ?? null}
-              completedCount={(loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0}
-              {...(loadCampaign().difficulty
-                ? { pathDifficulty: loadCampaign().difficulty }
-                : {})}
-              onStatus={(msg) => setStatus(msg)}
-              onApplyBoard={() => {
-                const m = activeMission();
-                if (!m) return;
-                try {
-                  seedMissionBoard(m, { force: true });
-                  setStatus(t("status.seedApplied", localeId()));
-                } catch {
-                  try {
-                    seedMissionBoard(m);
-                  } catch {
-                    setStatus(t("status.seedApplyFailed", localeId()));
-                  }
-                }
-              }}
-            />
-          </Suspense>
-          <BoardDecisionOverlays
-            wall={null}
-            path={pathChoiceNeeded() ? {
-              kicker: t("clear.certComplete", localeId()),
-              title: t("path.chooseToast", localeId()),
-              description: t("rail.unlockStage1Mit", localeId()),
-              goal: t("toast.pathChoiceGoal", localeId()),
-              blurb: t("toast.pathChoiceBlurb", localeId()),
-              tipSupport: t("toast.pathChoiceSupport", localeId()),
-              continueLabel: t("cta.continueBoolean", localeId()),
-              allPathsLabel: t("cta.seeAllPaths", localeId()),
-              support: t("path.choiceSupport", localeId()),
-            } : null}
-            tip={null}
-            onStamp={() => {}}
-            onChain={() => {}}
-            onContinuePath={() => {
-              setClearedToast(null);
-              chooseArchitecturePath("logic_only", "standard");
-              setCampaignTick((value) => value + 1);
-              grantAchievement("path_walker");
-              const campaign = loadCampaign();
-              const stage = currentStage(campaign.completed || completedMissions());
-              openMissionById(String(stage?.labPath?.[0] ?? "sf.alu-or"), { forceSeed: true });
-              setStatus(t("status.pathLogicCraft", localeId()));
-              setInspectorTab("mission");
-              setRightOpen(true);
-            }}
-            onShowPaths={() => {
-              setClearedToast(null);
-              setInspectorTab("mission");
-              setRightOpen(true);
-              setStatus(t("status.questArchCards", localeId()));
-            }}
-onOpenSupport={openSettingsSupport}
-          />
-
           <StudioRecoverySurface
             locale={localeId()}
             mission={activeMission}
