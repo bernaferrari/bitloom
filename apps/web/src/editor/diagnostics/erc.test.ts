@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeErc } from "./erc";
+import { analyzeErc, countUnwaivedErc } from "./erc";
 
 describe("structural ERC", () => {
   const components = [
@@ -28,6 +28,62 @@ describe("structural ERC", () => {
       ],
       ["legacy"],
     );
-    expect(issues.map((issue) => issue.code)).toEqual(["ambiguous-legacy-wire", "multiple-drivers", "width-mismatch"]);
+    expect(issues.map((issue) => issue.code)).toEqual([
+      "ambiguous-legacy-wire",
+      "multiple-drivers",
+      "unresolved-contention",
+      "width-mismatch",
+    ]);
+  });
+
+  it("reports clock/reset, loop, hierarchy, capability, memory, and bus diagnostics", () => {
+    const issues = analyzeErc(
+      [{
+        id: "reg",
+        kind: "C-REGISTER",
+        requiresClock: true,
+        requiresReset: true,
+        hierarchyPort: true,
+        reachable: false,
+        simulationSupport: "mixed",
+        hdlSupport: "unsupported",
+        memory: { addressWidth: 0, dataWidth: 8, depth: 1 },
+        pins: [
+          { id: "clk", name: "CLK", direction: "in" as const, width: 1 },
+          { id: "reset", name: "RESET", direction: "in" as const, width: 1 },
+          { id: "q", name: "Q", direction: "out" as const, width: 8 },
+        ],
+      }, {
+        id: "loop",
+        pins: [{ id: "a", name: "A", direction: "inout" as const, width: 1 }],
+      }],
+      [
+        { id: "cycle-a", start: { componentId: "reg", pinId: "q", role: "source" }, end: { componentId: "loop", pinId: "a", role: "target" } },
+        { id: "cycle-b", start: { componentId: "loop", pinId: "a", role: "source" }, end: { componentId: "reg", pinId: "q", role: "target" } },
+        { id: "tap", busTap: { sourceWidth: 8, offset: 7, width: 4 } },
+      ],
+    );
+    expect(issues.map((issue) => issue.code)).toEqual(expect.arrayContaining([
+      "combinational-loop",
+      "invalid-bus-tap",
+      "invalid-memory-parameter",
+      "missing-clock",
+      "missing-reset",
+      "unreachable-hierarchy-port",
+      "unsupported-hdl",
+      "unsupported-simulation",
+    ]));
+  });
+
+  it("keeps waived errors visible and counts only unwaived errors", () => {
+    const issues = analyzeErc(
+      [{ id: "out", pins: [{ id: "a", direction: "in" as const, width: 1 }] }],
+      [],
+      [],
+      { waivers: { "floating-input:out:a": { author: "alice", reason: "intentional test fixture" } } },
+    );
+    expect(issues[0]?.waiver).toEqual({ author: "alice", reason: "intentional test fixture" });
+    expect(issues[0]?.code).toBe("floating-input");
+    expect(countUnwaivedErc(issues)).toBe(0);
   });
 });

@@ -226,7 +226,8 @@ import {
   type SimulationSession,
 } from "./simulation/SimulationSession";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
-import { analyzeErc } from "./diagnostics/erc";
+import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
+import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
 import { Button } from "@signal-foundry/ui";
 import {
@@ -888,6 +889,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
   const [ercIssues, setErcIssues] = createSignal<ReturnType<typeof analyzeErc>>([]);
+  let ercWorkerClient: ErcWorkerClient | null = null;
+  let ercAnalysisToken = 0;
+  onCleanup(() => {
+    ercWorkerClient?.dispose();
+    ercWorkerClient = null;
+  });
   const [peers, setPeers] = createSignal<
     { clientID: number; name: string; color: string; x: number; y: number; tool: string | null; selection: string[] }[]
   >([]);
@@ -3466,24 +3473,69 @@ function runSim() {
     })();
   }
 
+  function updateErcDiagnostics(
+    componentsForErc: readonly ErcComponent[],
+    wiresForErc: readonly ErcWire[],
+    legacyAmbiguousWireIds: readonly string[],
+  ): void {
+    const revision = documentRevision();
+    const token = ++ercAnalysisToken;
+    if (componentsForErc.length + wiresForErc.length < 500) {
+      setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+      return;
+    }
+    ercWorkerClient ??= createErcWorkerClient();
+    if (!ercWorkerClient) {
+      setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+      return;
+    }
+    void ercWorkerClient.run(revision, componentsForErc, wiresForErc, legacyAmbiguousWireIds)
+      .then((issues) => {
+        if (token === ercAnalysisToken && revision === documentRevision()) setErcIssues([...issues]);
+      })
+      .catch(() => {
+        if (token === ercAnalysisToken && revision === documentRevision()) {
+          setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+        }
+      });
+  }
+
   async function runSimSync() {
     if (!binding) return;
     const runToken = ++simulationRunToken;
     const revisionAtStart = documentRevision();
     const compsNow = listComponents(binding);
     const wiresNow = listWires(binding);
-    setErcIssues(analyzeErc(
-      compsNow.map((component) => ({
+    const ercComponents: ErcComponent[] = compsNow.map((component) => {
+      const pins = resolveComponentGeometry(component, circuitLibrary()).pins;
+      const capability = componentSimulationCapability(component.typeId);
+      const memory = component.typeId === "C-RAM8"
+        ? { addressWidth: 3, dataWidth: 1, depth: 8 }
+        : component.typeId === "C-ROM4"
+          ? { addressWidth: 2, dataWidth: 1, depth: 4 }
+          : component.typeId === "C-BUS8-RAM16"
+            ? { addressWidth: 4, dataWidth: 8, depth: 16 }
+            : undefined;
+      return {
         id: String(component.id),
-        pins: resolveComponentGeometry(component, circuitLibrary()).pins.map((pin) => ({
+        kind: component.typeId,
+        requiresClock: pins.some((pin) => pin.direction === "in" && /^(clk|clock|tck)$/i.test(pin.id)),
+        requiresReset: pins.some((pin) => pin.direction === "in" && /^(reset|rst|clear|clr)$/i.test(pin.id)),
+        simulationSupport: capability === "scalar-v1" || capability === "packed-v2" ? "supported" : "unsupported",
+        ...(memory ? { memory } : {}),
+        pins: pins.map((pin) => ({
           id: pin.id,
+          name: pin.name,
           direction: pin.direction,
           width: pin.bitWidth ?? 1,
         })),
-      })),
+      };
+    });
+    updateErcDiagnostics(
+      ercComponents,
       wiresNow,
       wiresNow.filter((wire) => !wire.start || !wire.end).map((wire) => String(wire.id)),
-    ));
+    );
     const packed = buildPackedStudioNetlist(compsNow, wiresNow, circuitLibrary());
     if (packed) {
       if (!packed.ok) {
@@ -6336,6 +6388,24 @@ function inspectNode(node: string) {
     setDebugOpen(true);
     setInspectorTab("debug");
     track({ type: "debug_inspect", node });
+  }
+
+  function locateErcIssue(issue: ReturnType<typeof analyzeErc>[number]): void {
+    if (!binding || !issue.objectId) return;
+    const component = listComponents(binding).find((candidate) => String(candidate.id) === issue.objectId);
+    if (component) {
+      setSelectedIds([String(component.id)]);
+      setSelectedWireIds([]);
+    } else {
+      const wire = listWires(binding).find((candidate) => String(candidate.id) === issue.objectId);
+      if (!wire) return;
+      setSelectedIds([]);
+      setSelectedWireIds([String(wire.id)]);
+    }
+    setDebugOpen(true);
+    setInspectorTab("debug");
+    setStatus(t("status.ercLocated", localeId()).replace("{code}", issue.code));
+    queueMicrotask(() => fitSelection());
   }
 
 
@@ -9887,6 +9957,7 @@ onOpenSupport={openSettingsSupport}
               setBreakArmed(false);
             }}
             onInspect={inspectNode}
+            onLocateIssue={locateErcIssue}
             onClose={() => setDebugOpen(false)}
             onClearWave={() => {
               waveT = 0;

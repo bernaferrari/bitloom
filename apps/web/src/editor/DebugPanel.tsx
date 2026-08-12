@@ -42,6 +42,7 @@ export function DebugPanel(props: {
   onToggleWatch: (node: string) => void;
   onToggleBreakpoint: (node: string) => void;
   onInspect: (node: string) => void;
+  onLocateIssue?: (issue: ErcIssue) => void;
   onClearWave: () => void;
   onExportVcd: () => void;
   onClose: () => void;
@@ -85,14 +86,34 @@ export function DebugPanel(props: {
         <Show when={props.ercIssues && props.ercIssues.length > 0}>
           <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2" data-erc-panel>
             <div class="flex items-center justify-between gap-2 text-[12px]">
-              <span class="font-semibold">ERC</span>
-              <span class="font-mono text-muted-foreground">{props.ercIssues?.length}</span>
+              <span class="font-semibold">{t("debug.erc", locale())}</span>
+              <span class="font-mono text-muted-foreground">
+                {t("debug.ercCount", locale()).replace("{n}", String(props.ercIssues?.length ?? 0))}
+              </span>
             </div>
             <ul class="mt-1 space-y-1 text-[12px]" aria-label="ERC diagnostics">
               <For each={props.ercIssues?.slice(0, 8)}>
                 {(issue) => (
-                  <li class="font-mono text-amber-100">
-                    {issue.severity} · {issue.code}{issue.objectId ? ` · ${issue.objectId}` : ""}{issue.pinId ? `.${issue.pinId}` : ""}
+                  <li class="flex items-center gap-1.5 font-mono text-amber-100">
+                    <span class="min-w-0 flex-1">
+                      {issue.severity} · {issue.code}{issue.objectId ? ` · ${issue.objectId}` : ""}{issue.pinId ? `.${issue.pinId}` : ""}
+                      <Show when={issue.waiver}>
+                        {(waiver) => <span class="block text-[11px] text-muted-foreground">
+                          {t("debug.ercWaived", locale()).replace("{reason}", waiver().reason).replace("{author}", waiver().author)}
+                        </span>}
+                      </Show>
+                    </span>
+                    <Show when={issue.objectId && props.onLocateIssue}>
+                      <button
+                        type="button"
+                        class="grid min-h-7 min-w-7 place-items-center rounded-md text-muted-foreground hover:bg-background/70 hover:text-foreground"
+                        aria-label={t("debug.ercLocate", locale())}
+                        title={t("debug.ercLocate", locale())}
+                        onClick={() => props.onLocateIssue?.(issue)}
+                      >
+                        <LucideCircleDot size={13} aria-hidden="true" />
+                      </button>
+                    </Show>
                   </li>
                 )}
               </For>
