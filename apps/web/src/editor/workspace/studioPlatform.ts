@@ -30,11 +30,19 @@ function routeMenuMessage(message: DesktopMenuMessage, options: StudioPlatformOp
 /** Owns browser/Electron platform hooks shared by the editor shell. */
 export function mountStudioPlatform(options: StudioPlatformOptions): StudioPlatform {
   const bridge = (options.getBridge ?? getDesktopBridge)();
-  void (options.loadWasm ?? tryLoadWasm)().then(options.onWasmReady);
+  void (options.loadWasm ?? tryLoadWasm)()
+    .then(options.onWasmReady)
+    .catch(() =>
+      options.onWasmReady({ available: false, engine: "js-fallback", reason: "wasm-load-failed" }),
+    );
   try {
-    void bridge?.getInfo?.().then((info) => {
-      if (info) options.onDesktopInfo(info);
-    });
+    const infoPromise = bridge?.getInfo?.();
+    if (infoPromise)
+      void infoPromise
+        .then((info) => {
+          if (info) options.onDesktopInfo(info);
+        })
+        .catch(() => undefined);
   } catch {
     // Platform metadata is optional and must not block editor hydration.
   }

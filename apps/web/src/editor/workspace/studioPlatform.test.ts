@@ -45,4 +45,30 @@ describe("studio platform lifecycle", () => {
     platform.dispose();
     expect(unsubscribe).toHaveBeenCalledOnce();
   });
+
+  it("turns a rejected WASM loader into an explicit JS fallback", async () => {
+    const onWasmReady = vi.fn();
+    mountStudioPlatform({
+      getBridge: () => ({
+        isDesktop: false,
+        getInfo: async () => {
+          throw new Error("offline");
+        },
+      }),
+      loadWasm: async () => {
+        throw new Error("missing");
+      },
+      onWasmReady,
+      onDesktopInfo: vi.fn(),
+      onOpenCircuit: vi.fn(),
+      onSaveCircuit: vi.fn(),
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onWasmReady).toHaveBeenCalledWith({
+      available: false,
+      engine: "js-fallback",
+      reason: "wasm-load-failed",
+    });
+  });
 });
