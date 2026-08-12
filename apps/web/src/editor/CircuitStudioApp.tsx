@@ -211,6 +211,7 @@ import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulati
 import { runSimulationPipeline } from "./simulation/pipeline";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
+import { hydrateStudioDocument } from "./workspace/studioHydration";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -3615,21 +3616,17 @@ function toggleClock() {
     });
 
     void (async () => {
-      const loaded = await documentSession?.hydrate();
-      documentSession?.installPersistence();
-      collaborationController?.installLocal();
-      if (localStorage.getItem(collaborationStorageKey)) {
-        try {
-          await collaborationController?.reconnect();
-        } catch {
-          setCollaborationState((state) => ({ ...state, mode: "error", reason: "reconnect-failed" }));
-        }
-      }
-      if (loaded) {
-        setPersistedRevision(documentRevisionValue);
-      } else if (hydrationState() === "ready" && binding) {
-        await documentSession?.retryPersistence();
-      }
+      const loaded = await hydrateStudioDocument({
+        documentSession: documentSession!,
+        installLocalCollaboration: () => collaborationController?.installLocal(),
+        reconnectCollaboration: () => collaborationController?.reconnect() ?? Promise.resolve(),
+        hasStoredCollaborationSession: () => !!localStorage.getItem(collaborationStorageKey),
+        currentRevision: () => documentRevisionValue,
+        hydrationState,
+        onPersistedRevision: setPersistedRevision,
+        onReconnectFailure: () => setCollaborationState((state) => ({ ...state, mode: "error", reason: "reconnect-failed" })),
+        retryPersistence: () => documentSession?.retryPersistence() ?? Promise.resolve(false),
+      });
       const missionRestore = await hydrateMissionWorkspace({
         projectId: props.project.id,
         projectMetadata: projectLive().metadata,
