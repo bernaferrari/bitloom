@@ -73,7 +73,7 @@ users for waiting, repetition, or artificial scarcity.
 | Accessibility | 8.0 | Axe-clean tested flows, object tree, keyboard routes, touch-floor ratchets | Full inspectable circuit semantics, 200% zoom and assistive-tech validation |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
 | Professional utility | 6.4 | Hierarchy, packed circuits, waveforms, HDL, limited Logisim import | Limited interchange, no mature ERC, no full external equivalence workflow |
-| Maintainability | 7.2 | Typed command boundary, framework-free kernels, event adapters, accessible structure, extracted panel/chrome controllers, placement controller, and simulation result presentation | `CircuitStudioApp.tsx` is 9,766 physical lines / 9,086 AST function lines; right rail, board composition, and lifecycle setup remain |
+| Maintainability | 7.3 | Typed command boundary, framework-free kernels, event adapters, accessible structure, extracted panel/chrome controllers, placement controller, simulation result presentation, and mission-readiness model | `CircuitStudioApp.tsx` is 9,749 physical lines / 9,032 AST function lines; right rail, board composition, lifecycle setup, and mission routing remain |
 
 The overall score is the lowest release-critical category, not an average. On
 that rule the product is not yet 8.5.
@@ -172,15 +172,15 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
 | 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, placement controller, simulation result presentation, and kernels are green; Studio remains 9,766 physical lines / 9,086 AST function lines |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, placement controller, simulation result presentation, and mission-readiness model are green; Studio remains 9,749 physical lines / 9,032 AST function lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
-| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing, and 70 generated JS/Rust operator differential cases are executable; full production trace/catalog coverage remains |
+| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing, 70 generated JS/Rust operator differential cases, and 83 simulator tests are green; full production trace/catalog coverage remains |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
 | 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | DONE: bounded parser, reports, representative corpus, and browser import evidence pass |
 | 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | PARTIAL: fixtures and conditional gates pass; external tools are not installed here |
 | 10 | Finish Figma-grade editing mechanics | Editor interaction 8.7 | DONE: selection, wiring, junctions, buses, hierarchy, palette, keyboard, undo, and reload pass |
 | 11 | Complete the visual design system | Visual craft 8.7 | IN PROGRESS: responsive tokens, four-viewport baselines, synchronized object tree, and zoom-aware LOD pass; symbol polish remains |
-| 12 | Validate accessibility beyond Axe | Accessibility 8.7 | IN PROGRESS: rendered/Axe/keyboard/touch and automated effective-200% floors pass; manual AT/high-contrast evidence remains |
+| 12 | Validate accessibility beyond Axe | Accessibility 8.7 | IN PROGRESS: rendered/Axe/keyboard/touch/effective-200% and forced-colors browser floors pass; manual AT/high-contrast evidence remains |
 | 13 | Enforce end-to-end scale budgets | Reliability/Editor 8.7 | DONE: 10k, wire-heavy, diagnostic-heavy, heap, frame, ERC, undo, and soak gates pass |
 | 14 | Polish one coherent factory campaign | Student experience 8.2 | IN PROGRESS: executable spine and recovery exist; unfamiliar-user validation remains |
 | 15 | Replace content checks with learning evidence | Student experience 8.5 | DONE: held-out graders, delayed retrieval, transfer vectors, and mutation gates exist |
