@@ -101,6 +101,7 @@ import { completeMarqueeGesture } from "./workspace/pointerCompletion";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
+import { mountCanvasLifecycle } from "./workspace/canvasLifecycle";
 import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
   appendWaveSample,
@@ -698,6 +699,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   let canvasEl: HTMLCanvasElement | undefined;
   let renderer: CanvasRenderer | undefined;
+  let disposeCanvasLifecycle: (() => void) | undefined;
   let hoverRaf = 0;
   let binding: CircuitBinding | undefined;
   let documentSession: EditorDocumentSession | undefined;
@@ -3746,29 +3748,11 @@ function toggleClock() {
       refresh();
     })();
 
-    renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
-      components: [],
-      wires: [],
-      gridSize: showGrid() ? GRID : 0});
-    renderer.setTheme(themeResolved());
-    renderer.start();
-    const onTheme = () => {
-      renderer?.setTheme(themeResolved());
-      refresh();
-    };
-    window.addEventListener("cs:theme-changed", onTheme);
-    onCleanup(() => window.removeEventListener("cs:theme-changed", onTheme));
-    refresh();
-    queueMicrotask(() => fitCircuitToView());
-
     const onResize = () => {
-      renderer?.resize();
       setCameraRevision((revision) => revision + 1);
       refresh();
     };
-    const ro = new ResizeObserver(onResize);
-    ro.observe(canvasEl);
-    const disposeStudioEvents = bindStudioEvents(window, createStudioEventHandlers({
+    const studioEventHandlers = createStudioEventHandlers({
       resize: onResize,
       setTool: (nextTool) => setTool(nextTool),
       runSimulation: () => runSim(),
@@ -3867,14 +3851,27 @@ function toggleClock() {
                     : t("status.achievements", localeId());
         setStatus(message);
       },
-    }));
+    });
+    const canvasLifecycle = mountCanvasLifecycle({
+      canvas: canvasEl,
+      camera: createCamera({ x: -20, y: -10, zoom: 0.95 }),
+      scene: { components: [], wires: [], gridSize: showGrid() ? GRID : 0 },
+      gridSize: showGrid() ? GRID : 0,
+      theme: themeResolved,
+      events: studioEventHandlers,
+      onResize,
+      onThemeChanged: refresh,
+    });
+    renderer = canvasLifecycle.renderer;
+    disposeCanvasLifecycle = canvasLifecycle.dispose;
+    refresh();
+    queueMicrotask(() => fitCircuitToView());
 
     onCleanup(() => {
-      disposeStudioEvents();
-      ro.disconnect();
+      disposeCanvasLifecycle?.();
+      disposeCanvasLifecycle = undefined;
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
-      renderer?.stop();
       documentSession?.dispose();
       documentSession = undefined;
       collaborationController?.destroy();
