@@ -6,6 +6,7 @@ import type { SimulationDiagnostic } from "./simulation/SimulationSession";
 import type { WaveSample } from "./simulation/session";
 import { t, configuredLocale } from "../lib/i18n";
 import { WaveformPanel } from "./WaveformPanel";
+import type { ErcIssue } from "./diagnostics/erc";
 
 export type ProbeRow = { node: string; name: string; val: string };
 
@@ -34,6 +35,7 @@ export function DebugPanel(props: {
   watches: string[];
   explanation: NodeExplanation | null;
   simulationDiagnostic?: SimulationDiagnostic;
+  ercIssues?: readonly ErcIssue[];
   breakpoints?: string[];
   breakArmed?: boolean;
   wave: readonly WaveSample[];
@@ -80,6 +82,23 @@ export function DebugPanel(props: {
             </Show>
           </span>
         </div>
+        <Show when={props.ercIssues && props.ercIssues.length > 0}>
+          <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2" data-erc-panel>
+            <div class="flex items-center justify-between gap-2 text-[12px]">
+              <span class="font-semibold">ERC</span>
+              <span class="font-mono text-muted-foreground">{props.ercIssues?.length}</span>
+            </div>
+            <ul class="mt-1 space-y-1 text-[12px]" aria-label="ERC diagnostics">
+              <For each={props.ercIssues?.slice(0, 8)}>
+                {(issue) => (
+                  <li class="font-mono text-amber-100">
+                    {issue.severity} · {issue.code}{issue.objectId ? ` · ${issue.objectId}` : ""}{issue.pinId ? `.${issue.pinId}` : ""}
+                  </li>
+                )}
+              </For>
+            </ul>
+          </div>
+        </Show>
         <button
           type="button"
           class="cs-btn cs-btn--xs min-h-8 h-auto w-full whitespace-normal py-1.5 leading-snug"

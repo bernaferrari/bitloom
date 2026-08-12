@@ -226,6 +226,7 @@ import {
   type SimulationSession,
 } from "./simulation/SimulationSession";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
+import { analyzeErc } from "./diagnostics/erc";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
 import { Button } from "@signal-foundry/ui";
 import {
@@ -885,6 +886,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [clockPhase, setClockPhase] = createSignal<Logic>("0");
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
+  const [ercIssues, setErcIssues] = createSignal<ReturnType<typeof analyzeErc>>([]);
   const [peers, setPeers] = createSignal<
     { clientID: number; name: string; color: string; x: number; y: number; tool: string | null; selection: string[] }[]
   >([]);
@@ -3459,7 +3461,20 @@ function runSim() {
   function runSimSync() {
     if (!binding) return;
     const compsNow = listComponents(binding);
-    const packed = buildPackedStudioNetlist(compsNow, listWires(binding), circuitLibrary());
+    const wiresNow = listWires(binding);
+    setErcIssues(analyzeErc(
+      compsNow.map((component) => ({
+        id: String(component.id),
+        pins: resolveComponentGeometry(component, circuitLibrary()).pins.map((pin) => ({
+          id: pin.id,
+          direction: pin.direction,
+          width: pin.bitWidth ?? 1,
+        })),
+      })),
+      wiresNow,
+      wiresNow.filter((wire) => !wire.start || !wire.end).map((wire) => String(wire.id)),
+    ));
+    const packed = buildPackedStudioNetlist(compsNow, wiresNow, circuitLibrary());
     if (packed) {
       if (!packed.ok) {
         const statusKey: Record<
@@ -8613,6 +8628,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-selection-count={String(selectedIds().length)}
       data-undo-depth={String(undo?.undoManager.undoStack.length ?? 0)}
       data-sim-running={simRunning() ? "1" : "0"}
+      data-erc-error-count={String(ercIssues().filter((issue) => issue.severity === "error").length)}
+      data-erc-warning-count={String(ercIssues().filter((issue) => issue.severity === "warning").length)}
       data-simulation-backend={simulationDiagnostic().backend}
       data-simulation-limitations={simulationDiagnostic().limitations.join(",")}
       data-simulation-reason={simulationDiagnostic().reason ?? ""}
@@ -9842,6 +9859,7 @@ onOpenSupport={openSettingsSupport}
             breakArmed={breakArmed()}
             explanation={explanation()}
             simulationDiagnostic={simulationDiagnostic()}
+            ercIssues={ercIssues()}
             wave={waveHistory()}
             onToggleWatch={toggleWatch}
             onToggleBreakpoint={(node: string) => {

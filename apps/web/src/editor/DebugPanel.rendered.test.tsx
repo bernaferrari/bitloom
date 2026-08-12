@@ -36,4 +36,25 @@ describe("DebugPanel simulation diagnostic", () => {
       "no explain",
     );
   });
+
+  it("shows structural ERC diagnostics", () => {
+    rendered = renderSolid(() => (
+      <DebugPanel
+        open
+        stats={null}
+        probes={[]}
+        watches={[]}
+        wave={[]}
+        explanation={null}
+        ercIssues={[{ code: "floating-input", severity: "error", objectId: "out", pinId: "a" }]}
+        onToggleWatch={vi.fn()}
+        onToggleBreakpoint={vi.fn()}
+        onInspect={vi.fn()}
+        onClearWave={vi.fn()}
+        onExportVcd={vi.fn()}
+        onClose={vi.fn()}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-erc-panel]")?.textContent).toContain("floating-input");
+  });
 });
