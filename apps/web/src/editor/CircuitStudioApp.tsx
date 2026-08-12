@@ -111,6 +111,7 @@ import {
   nextPortLabel,
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
+import { buildStudioScene } from "./workspace/sceneModel";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -352,7 +353,6 @@ function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { tit
   if (meta?.blurb !== undefined) o.blurb = meta.blurb;
   return o;
 }
-
 function toLibComp(c: {
   id: string | ComponentId;
   typeId: string;
@@ -2617,390 +2617,170 @@ function playFailPulse() {
   function refresh() {
     if (!binding || !renderer) return;
     try {
-    const refreshStarted = performance.now();
-    const documentChanged = lastRefreshedDocumentRevision !== documentRevisionValue;
-    if (documentChanged) syncLayersFromDoc();
-    const cachedWires = readWires();
-    const cachedGroups = readGroups();
-    const comps = documentChanged ? listComponents(binding) : components();
-    const wires = documentChanged ? listWires(binding) : cachedWires;
-    const gs = documentChanged ? listGroups(binding) : cachedGroups;
-    const documentReadFinished = performance.now();
-    if (documentChanged) {
-      lastRefreshedDocumentRevision = documentRevisionValue;
-      setComponents(comps);
-      setComponentCount(comps.length);
-      setWires(wires);
-      setWireCount(wires.length);
-      setGroups(gs);
-      scheduleAutoCheckpoint();
-      setThreads(listThreads(binding));
-    }
-    if (awareness) {
-      setPeers(listRemoteCursors(awareness).map((p) => ({ ...p, tool: null, selection: [] })));
-      setPeerList(listPeers(awareness).map((p, i) => ({
-        clientID: Number(p.id) || i,
-        name: p.name ?? `User ${p.id}`,
-        color: p.color ?? "#6c8cff",
-        me: false,
-        tool: null,
-        selectionCount: 0,
-      })));
-    }
-    const packedValues = packedSimValues();
-    const values: Record<string, string> = blueprintMode() || activeMission()?.scaffold === "blueprint"
-      ? {}
-      : Object.keys(packedValues).length
-        ? Object.fromEntries(Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]))
-        : simValues();
-    const pinMap = nodeByCompPin();
-    const selected = new Set(selectedIds());
-    const d = drag();
-    const renderBounds = comps.length >= 1_000 && canvasEl
-      ? viewportWorldBounds(renderer.getCamera(), canvasEl.clientWidth || 1_440, canvasEl.clientHeight || 900, 96)
-      : null;
-    const intersectsRenderBounds = (x: number, y: number, width: number, height: number) => !renderBounds
-      || (x <= renderBounds.x + renderBounds.width
-        && x + width >= renderBounds.x
-        && y <= renderBounds.y + renderBounds.height
-        && y + height >= renderBounds.y);
-    const sceneComponents = renderBounds ? comps.filter((component) => {
-      const size = componentSize(component);
-      return intersectsRenderBounds(component.x, component.y, size.w, size.h);
-    }) : comps;
-    const sceneWires = renderBounds ? wires.filter((wire) => {
-      if (wire.points.length < 2) return false;
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-      for (let index = 0; index + 1 < wire.points.length; index += 2) {
-        minX = Math.min(minX, wire.points[index]!);
-        minY = Math.min(minY, wire.points[index + 1]!);
-        maxX = Math.max(maxX, wire.points[index]!);
-        maxY = Math.max(maxY, wire.points[index + 1]!);
-      }
-      return intersectsRenderBounds(minX, minY, maxX - minX, maxY - minY);
-    }) : wires;
-    const sceneGroups = renderBounds ? gs.filter((group) =>
-      intersectsRenderBounds(group.x, group.y, group.w, group.h)) : gs;
+      const refreshStarted = performance.now();
+      const documentChanged = lastRefreshedDocumentRevision !== documentRevisionValue;
+      if (documentChanged) syncLayersFromDoc();
+      const cachedWires = readWires();
+      const cachedGroups = readGroups();
+      const comps = documentChanged ? listComponents(binding) : components();
+      const currentWires = documentChanged ? listWires(binding) : cachedWires;
+      const gs = documentChanged ? listGroups(binding) : cachedGroups;
+      const documentReadFinished = performance.now();
 
-    const failHighlightIds = (() => {
-        const ck = missionCheck();
-        if (!ck || ck.ok || !ck.failOutputs?.length) return undefined;
-        // highlight outputs whose labels mismatch
+      if (documentChanged) {
+        lastRefreshedDocumentRevision = documentRevisionValue;
+        setComponents(comps);
+        setComponentCount(comps.length);
+        setWires(currentWires);
+        setWireCount(currentWires.length);
+        setGroups(gs);
+        scheduleAutoCheckpoint();
+        setThreads(listThreads(binding));
+      }
+      if (awareness) {
+        setPeers(listRemoteCursors(awareness).map((p) => ({ ...p, tool: null, selection: [] })));
+        setPeerList(
+          listPeers(awareness).map((p, i) => ({
+            clientID: Number(p.id) || i,
+            name: p.name ?? `User ${p.id}`,
+            color: p.color ?? "#6c8cff",
+            me: false,
+            tool: null,
+            selectionCount: 0,
+          })),
+        );
+      }
+
+      const packedValues = packedSimValues();
+      const values: Record<string, string> =
+        blueprintMode() || activeMission()?.scaffold === "blueprint"
+          ? {}
+          : Object.keys(packedValues).length
+            ? Object.fromEntries(
+                Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]),
+              )
+            : simValues();
+      const failHighlightIds = (() => {
+        const check = missionCheck();
+        if (!check || check.ok || !check.failOutputs?.length) return undefined;
         const ids: string[] = [];
-        for (const c of comps) {
-          const lab = String((c as { label?: string }).label ?? "").toUpperCase();
-          if (ck.failOutputs.some((o) => o.toUpperCase() === lab) && (c.typeId === "C-OUTPUT" || c.typeId === "C-LED")) {
-            ids.push(String(c.id));
+        for (const component of comps) {
+          const label = String(component.label ?? "").toUpperCase();
+          if (
+            check.failOutputs.some((output) => output.toUpperCase() === label) &&
+            (component.typeId === "C-OUTPUT" || component.typeId === "C-LED")
+          ) {
+            ids.push(String(component.id));
           }
         }
         return ids.length ? ids : undefined;
       })();
-    const sceneBuildStarted = performance.now();
-    const scene: Scene = {
-      gridSize: showGrid() ? GRID : 0,
-      animateFlow: flowAnim() && simRunning() && (vizLens() === "logic_propagation" || vizLens() === "teaching_electrons" || vizLens() === "power" || (vizLens() as string) === "electron_flow"),
-      showLabels: showLabels(),
-      showPinNames: showPinNames(),
-      showValues: showValues(),
-      highlightPorts: tool() === "wire",
-      ...(failHighlightIds ? { failHighlightIds } : {}),
-      components: [
-        ...sceneComponents.filter((c) => {
-          if (c.typeId === "C-VIA") return true;
-          const lid = c.layerId ?? "L0";
-          const layer = circuitLayers().find((l) => l.id === lid);
-          if (layer && layer.visible === false) return ghostOtherLayers();
-          if (lid !== activeLayerId() && !ghostOtherLayers()) return false;
-          return true;
-        }).map((c) => {
-        const def = getComponentDef(c.typeId);
-        const variant = getVariant(c.typeId, c.variant);
-        const pins = pinWorld(c).map((p) => {
-          const node = pinMap[`${c.id}.${p.id}`];
-          const mag = magnet();
-          const isMag = !!mag && Math.hypot(mag.x - p.x, mag.y - p.y) < 0.5;
-          return {
-            id: p.id,
-            x: p.x,
-            y: p.y,
-            dir: p.dir,
-            ...(p.name ? { name: p.name } : {}),
-            ...(p.width === 1 && node && values[node] ? { value: values[node] } : {}),
-            ...(isMag ? { magnet: true } : {})};
-        });
-        const geom = geometryForComponent(c);
-        const outPin = geom.pins.find((p) => p.direction === "out");
-        const probePin =
-          outPin ??
-          (c.typeId === "C-OUTPUT" ||
-            c.typeId === "C-LED" ||
-            c.typeId === "C-PROBE" ||
-            c.typeId === "C-HEXDIG" ||
-            c.typeId === "C-SEVEN_SEG" ||
-            c.typeId === "C-BITBAR" ||
-            c.typeId === "C-SCOPE" ||
-            c.typeId === "C-ASSERT" ||
-            c.typeId === "C-LABEL"
-            ? geom.pins.find((p) => p.direction === "in")
-            : undefined);
-        const outNode = probePin ? pinMap[`${c.id}.${probePin.id}`] : undefined;
-        let value = outNode ? values[outNode] : undefined;
-        if (c.typeId.endsWith("-INPUT") && c.typeId.startsWith("C-BUS") && value == null) {
-          value = packedInputValueFor(c).bits.join("");
-        } else if ((c.typeId === "C-INPUT" || c.typeId === "C-CLOCK") && (value == null || value === "X")) {
-          value = (inputDrives()[c.id as string] as Logic | undefined) ?? "0";
-        }
-        if ((c.typeId === "C-OUTPUT" || c.typeId === "C-LED" || c.typeId === "C-PROBE" || c.typeId === "C-SCOPE" || c.typeId === "C-ASSERT" || c.typeId === "C-LABEL") && value == null) {
-          const probe = pinMap[`${c.id}.a`] ?? pinMap[`${c.id}.probe`];
-          if (probe) value = values[probe];
-          // last resort: any value key ending with this output id
-          if (value == null) {
-            for (const [k, v] of Object.entries(values)) {
-              if (k.startsWith(`${c.id}.`) || k === `${c.id}`) { value = v; break; }
-            }
-          }
-        }
-        return {
-          id: c.id,
-          typeId: c.typeId,
-          rotation: c.rotation ?? 0,
-          locked: !!c.locked,
-          x: c.x,
-          y: c.y,
-          width: geometryForComponent(c).width,
-          height: geometryForComponent(c).height,
-          label: componentDisplayName(c),
-          selected: selected.has(c.id) || (!!c.groupId && c.groupId === selectedGroupId()),
-          hovered: hoverId() === c.id,
-          pins,
-          ...(value ? { value } : {}),
-          ...(c.typeId === "C-HEXDIG"
-            ? {
-                hexDigit: (() => {
-                  const bits = ["d3", "d2", "d1", "d0"].map((pid) => {
-                    const n = pinMap[`${c.id}.${pid}`];
-                    return n && values[n] === "1" ? 1 : 0;
-                  });
-                  const n = (bits[0]! << 3) | (bits[1]! << 2) | (bits[2]! << 1) | bits[3]!;
-                  return n.toString(16).toUpperCase();
-                })()}
-            : {}),
-          ...(c.typeId === "C-SEVEN_SEG"
-            ? {
-                segments: ["a", "b", "c", "d", "e", "f", "g"]
-                  .map((pid) => {
-                    const n = pinMap[`${c.id}.${pid}`];
-                    return n && values[n] === "1" ? "1" : "0";
-                  })
-                  .join("")}
-            : {}),
-          ...(c.typeId === "C-BITBAR"
-            ? {
-                bits: ["b3", "b2", "b1", "b0"]
-                  .map((pid) => {
-                    const n = pinMap[`${c.id}.${pid}`];
-                    const v = n ? values[n] : undefined;
-                    return v === "1" ? "1" : v === "0" ? "0" : "X";
-                  })
-                  .join("")}
-            : {}),
-          ...(c.typeId === "C-SCOPE"
-            ? {
-                scope: (() => {
-                  const id = String(c.id);
-                  const prev = scopeHistory.get(id) ?? [];
-                  const bit = value === "1" ? 1 : 0;
-                  const next = [...prev, bit].slice(-32);
-                  scopeHistory.set(id, next);
-                  return next;
-                })()}
-            : {}),
-          ...(c.typeId === "C-ASSERT"
-            ? {
-                assertOk: value === "1"}
-            : {}),
-          layerId: c.layerId ?? "L0",
-          layerDim: (() => {
-            if (c.typeId === "C-VIA") return false;
-            const lid = c.layerId ?? "L0";
-            const layer = circuitLayers().find((l) => l.id === lid);
-            if (layer && layer.visible === false) return true;
-            if (lid !== activeLayerId() && ghostOtherLayers()) return true;
-            if (lid !== activeLayerId() && !ghostOtherLayers()) return true;
-            return false;
-          })()};
-      }),
-        ...(proposalDraft()?.components ?? []).map((p, idx) => {
-          const def = getComponentDef(p.typeId);
-          const w = def?.width ?? 40;
-          const h = def?.height ?? 28;
-          return {
-            id: p.id ?? `proposal-ghost-${idx}`,
-            typeId: p.typeId,
-            x: p.x,
-            y: p.y,
-            width: w,
-            height: h,
-            label:
-              p.label ||
-              componentCopy(p.typeId, localeId(), {
-                name: p.typeId.replace(/^C-/, ""),
-              }).name ||
-              p.typeId.replace(/^C-/, ""),
-            ghost: true,
-            pins: []};
-        }),
-      ],
-      groups: sceneGroups.map((g) => ({
-        id: g.id,
-        name: g.name,
-        x: g.x,
-        y: g.y,
-        w: g.w,
-        h: g.h,
-        selected: selectedGroupId() === g.id})),
-      wires: sceneWires.filter((w) => {
-        const lid = (w as { layerId?: string }).layerId ?? "L0";
-        const layer = circuitLayers().find((l) => l.id === lid);
-        if (layer && layer.visible === false) return ghostOtherLayers();
-        if (lid !== activeLayerId() && !ghostOtherLayers()) return false;
-        return true;
-      }).map((w) => {
-        const pts: Point[] = [];
-        for (let i = 0; i + 1 < w.points.length; i += 2) {
-          pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-        }
-        const selected = selectedWireIds().includes(w.id as string);
-        let value: string | undefined;
-        if (pts[0]) {
-          const pin = nearestPin(pts[0], 18);
-          if (pin) {
-            const node = pinMap[`${pin.compId}.${pin.pinId}`];
-            if (node) value = values[node];
-          }
-        }
-        return {
-          id: w.id,
-          selected,
-          points: pts,
-          ...(value ? { value } : {}),
-          ...((w as { bitWidth?: number }).bitWidth
-            ? { bitWidth: (w as { bitWidth?: number }).bitWidth }
-            : {}),
-          ...((w as { label?: string }).label
-            ? { label: (w as { label?: string }).label }
-            : {}),
-          ...(timedSim()
-            ? {
-                flowT:
-                  wireFlow()[String(w.id)] ??
-                  (value === "1" ? Math.min(1, (simTimePs() % 800) / 800) : 0)}
-            : {}),
-          layerId: (w as { layerId?: string }).layerId ?? "L0",
-          layerDim: (() => {
-            const lid = (w as { layerId?: string }).layerId ?? "L0";
-            return lid !== activeLayerId() || (circuitLayers().find((l) => l.id === lid)?.visible === false);
-          })()};
-      }),
-      activeLayerId: activeLayerId()};
+      const sceneBuildStarted = performance.now();
+      const verdict = wireConnectionPreview();
+      const result = buildStudioScene({
+        components: comps,
+        wires: currentWires,
+        groups: gs,
+        camera: renderer.getCamera(),
+        viewport: {
+          width: canvasEl?.clientWidth || 1_440,
+          height: canvasEl?.clientHeight || 900,
+        },
+        selectedIds: selectedIds(),
+        selectedWireIds: selectedWireIds(),
+        selectedGroupId: selectedGroupId(),
+        hoverId: hoverId(),
+        drag: drag(),
+        values,
+        pinMap: nodeByCompPin(),
+        inputDrives: inputDrives(),
+        layers: circuitLayers(),
+        activeLayerId: activeLayerId(),
+        ghostOtherLayers: ghostOtherLayers(),
+        showGrid: showGrid(),
+        showLabels: showLabels(),
+        showPinNames: showPinNames(),
+        showValues: showValues(),
+        animateFlow:
+          flowAnim() &&
+          simRunning() &&
+          (vizLens() === "logic_propagation" ||
+            vizLens() === "teaching_electrons" ||
+            vizLens() === "power" ||
+            (vizLens() as string) === "electron_flow"),
+        highlightPorts: tool() === "wire",
+        tool: tool(),
+        placeType: placeType(),
+        cursorWorld: cursorWorld(),
+        wireDraft: wireDraft(),
+        wirePreviewPoints: wirePreviewPts(),
+        wireConnectionPreview: verdict
+          ? { valid: verdict.valid, reason: connectionVerdictCopy(verdict) }
+          : null,
+        wireFlash: wireFlash(),
+        wireOriginActive: !!wireOrigin,
+        magnetEnabled: magnetEnabled(),
+        magnet: magnet(),
+        guidesEnabled: guidesEnabled(),
+        guides: guides(),
+        timedSimulation: timedSim(),
+        wireFlow: wireFlow(),
+        simulationTimePs: simTimePs(),
+        proposalComponents: proposalDraft()?.components ?? [],
+        ...(failHighlightIds ? { failHighlightIds } : {}),
+        scopeHistory,
+        getComponentSize: componentSize,
+        getComponentGeometry: geometryForComponent,
+        getWorldPins: pinWorld,
+        getNearestPin: nearestPin,
+        getPackedInputValue: packedInputValueFor,
+        getComponentLabel: componentDisplayName,
+        getProposalLabel: (typeId, label) =>
+          label ||
+          componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name ||
+          typeId.replace(/^C-/, ""),
+        getWirePreviewRadius: () => wireMagnetPx(activeMission()?.id, MAGNET),
+        getWirePreviewReason: () => (verdict ? connectionVerdictCopy(verdict) : undefined),
+        snapPoint: (point) => snapToGrid(point, GRID),
+        orthogonalize,
+      });
+      if (result.nextMagnet !== undefined) setMagnet(result.nextMagnet);
+      updateCtxToolbar(result.selectionBounds);
+      setZoomLabel(formatZoom(renderer.getCamera().zoom));
+      renderer.setScene(result.scene);
 
-    if (tool() === "place") {
-      const def = getComponentDef(placeType());
-      const p = snapToGrid(cursorWorld(), GRID);
-      scene.preview = {
-        kind: "component",
-        typeId: placeType(),
-        x: p.x,
-        y: p.y,
-        width: def?.width ?? 40,
-        height: def?.height ?? 28,
-        pins: (def?.pins ?? []).map((pin) => ({
-          x: p.x + pin.offset.x,
-          y: p.y + pin.offset.y,
-          dir: pin.direction,
-          name: pin.name}))};
-    } else if (tool() === "wire" && wireDraft()) {
-      const draft = wireDraft()!;
-      const cached = wirePreviewPts();
-      const snap = nearestPin(cursorWorld(), wireMagnetPx(activeMission()?.id, MAGNET));
-      const end = snap ? { x: snap.x, y: snap.y } : cursorWorld();
-      if (snap) setMagnet({ x: snap.x, y: snap.y });
-      else setMagnet(null);
-      scene.preview = {
-        kind: "wire",
-        points: cached && cached.length >= 2 ? cached : orthogonalize(draft[0]!, end),
-        ...(wireConnectionPreview() ? {
-          valid: wireConnectionPreview()!.valid,
-          reason: connectionVerdictCopy(wireConnectionPreview()!),
-        } : {}),
-      };
-    }
-
-    if (d?.kind === "marquee") {
-      const x = Math.min(d.start.x, d.current.x);
-      const y = Math.min(d.start.y, d.current.y);
-      scene.marquee = {
-        x,
-        y,
-        w: Math.abs(d.current.x - d.start.x),
-        h: Math.abs(d.current.y - d.start.y)};
-    }
-
-    const m = magnetEnabled() ? magnet() : null;
-    if (m) scene.magnet = m;
-
-    const flash = wireFlash();
-    if (flash && flash.length >= 2 && !(tool() === "wire" && wireOrigin)) {
-      scene.preview = { kind: "wire", points: flash };
-    }
-
-    const g = guidesEnabled() ? guides() : [];
-    if (g.length) scene.guides = g;
-
-    const sb = selectionBoundsOf(selectedIds(), comps, componentSize);
-    if (sb) scene.selectionBounds = sb;
-    const selectedWire = wires.find((wire) => selectedWireIds().includes(String(wire.id)));
-    if (selectedWire) {
-      const points: Point[] = [];
-      for (let index = 0; index + 1 < selectedWire.points.length; index += 2)
-        points.push({ x: selectedWire.points[index]!, y: selectedWire.points[index + 1]! });
-      scene.wireHandles = wireSegmentHandles(points);
-    }
-    updateCtxToolbar(sb);
-    if (renderer) setZoomLabel(formatZoom(renderer.getCamera().zoom));
-
-    renderer.setScene(scene);
-    const refreshFinished = performance.now();
-    refreshUndoFlags();
-    try {
-      const diagnostics = window as unknown as {
-        __csSceneN?: number;
-        __csRefreshProfile?: { readMs: number; stateMs: number; sceneMs: number; totalMs: number };
-      };
-      diagnostics.__csSceneN = scene.components.length;
-      diagnostics.__csRefreshProfile = {
-        readMs: documentReadFinished - refreshStarted,
-        stateMs: sceneBuildStarted - documentReadFinished,
-        sceneMs: refreshFinished - sceneBuildStarted,
-        totalMs: refreshFinished - refreshStarted,
-      };
-    } catch {
-      /* */
-    }
+      const refreshFinished = performance.now();
+      refreshUndoFlags();
+      try {
+        const diagnostics = window as unknown as {
+          __csSceneN?: number;
+          __csRefreshProfile?: {
+            readMs: number;
+            stateMs: number;
+            sceneMs: number;
+            totalMs: number;
+          };
+        };
+        diagnostics.__csSceneN = result.scene.components.length;
+        diagnostics.__csRefreshProfile = {
+          readMs: documentReadFinished - refreshStarted,
+          stateMs: sceneBuildStarted - documentReadFinished,
+          sceneMs: refreshFinished - sceneBuildStarted,
+          totalMs: refreshFinished - refreshStarted,
+        };
+      } catch {
+        /* diagnostics are best effort */
+      }
     } catch (err) {
       console.error("refresh failed", err);
       try {
         (window as unknown as { __csRefreshErr?: string }).__csRefreshErr = String(err);
       } catch {
-        /* */
+        /* diagnostics are best effort */
       }
     }
   }
 
-  
   async function loadCircuitSnapshot(circuitId: string): Promise<CircuitLibEntry | null> {
     try {
       const doc = createCircuitDoc(circuitId as CircuitId, "tmp");
