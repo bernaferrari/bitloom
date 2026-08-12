@@ -199,7 +199,6 @@ import {
   type Logic,
   type Netlist,
   type NodeExplanation} from "@signal-foundry/simulator-js";
-import { tryLoadWasm as loadWasmBackend } from "@signal-foundry/simulator-wasm";
 import {
   type SimulationDiagnostic,
   type SimulationSession,
@@ -210,6 +209,7 @@ import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { hydrateStudioDocument } from "./workspace/studioHydration";
 import { createStudioRuntime, type StudioRuntime } from "./workspace/studioRuntime";
+import { mountStudioPlatform } from "./workspace/studioPlatform";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -3435,40 +3435,25 @@ function toggleClock() {
   onMount(() => {
     if (!canvasEl) return;
     if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
-    void loadWasmBackend().then((backend) => {
-      if (backend.available) {
-        simulationController.reset();
-        queueMicrotask(() => runSim());
-      } else {
-        setSimulationDiagnostic({
-          backend: "js",
-          limitations: [],
-          reason: backend.reason ?? "wasm-unavailable",
-        });
-      }
+    const platform = mountStudioPlatform({
+      onWasmReady: (backend) => {
+        if (backend.available) {
+          simulationController.reset();
+          queueMicrotask(() => runSim());
+        } else {
+          setSimulationDiagnostic({
+            backend: "js",
+            limitations: [],
+            reason: backend.reason ?? "wasm-unavailable",
+          });
+        }
+      },
+      onDesktopInfo: (info) => setDesktopInfo(info),
+      onOpenCircuit: () => void desktopOpenCircuit(),
+      onSaveCircuit: () => void desktopSaveCircuit(),
     });
+    onCleanup(() => platform.dispose());
     setVersions(loadVersions());
-    const desk = getDesktopBridge();
-    try {
-      const raw = (window as unknown as {
-        circuitStudioDesktop?: {
-          getInfo?: () => Promise<{ version?: string; platform?: string; name?: string; userData?: string }>;
-        };
-      }).circuitStudioDesktop;
-      void raw?.getInfo?.().then((info) => {
-        if (info) setDesktopInfo(info);
-      });
-    } catch {
-      /* ignore */
-    }
-    if (desk?.isDesktop) {
-      setDesktopInfo((prev) => prev ?? { name: "signal-foundry-desktop", platform: "desktop" });
-    }
-    const unmenu = desk?.onMenu?.((msg) => {
-      if (msg.action === "open") void desktopOpenCircuit();
-      if (msg.action === "save") void desktopSaveCircuit();
-    });
-    onCleanup(() => unmenu?.());
     const room = localCollaborationRoom;
     const injectedCollaborationIdentity = (window as unknown as {
       signalFoundryCollaborationIdentity?: {
