@@ -108,7 +108,7 @@ import {
   type SimStats,
   type WaveSample,
 } from "./simulation/session";
-import { presentPackedSimulation, presentScalarSimulation } from "./simulation/resultPresentation";
+import { presentPackedSimulation, presentScalarSimulation, scalarSimulationFeedback } from "./simulation/resultPresentation";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
   addLayer,
@@ -3240,33 +3240,19 @@ function runSim() {
     setSimValues(presentation.values);
     setNodeByCompPin(presentation.signal.nodeByCompPin);
     setSignalNames(presentation.signal.signalNames);
-    // Living Device verification lamps (C-ASSERT expect-high)
-    try {
-      const assertions = presentation.assertions;
-      if (assertions.count > 0) {
-        if (assertions.failed > 0) {
-          setStatus(
-            t("status.assertFail", localeId()).replace("{n}", String(assertions.failed)),
-          );
-        } else {
-          // soft OK — mission fail toasts can overwrite on next Test
-          setStatus(t("status.assertAllOk", localeId()));
-        }
-      } else {
-        // Four-state pedagogy when fabric is unsettled (no asserts on board)
-        const vals = Object.values(presentation.values as Record<string, string>);
-        const u = vals.filter((v) => v === "X").length;
-        const f = vals.filter((v) => v === "Z").length;
-        if (u + f > 0 && result.oscillation !== true) {
-          const hasX = vals.some((v) => v === "X");
-          const hasZ = vals.some((v) => v === "Z");
-          if (hasX || hasZ) {
-            setStatus(t("status.fourStateTip", localeId()));
-          }
-        }
-      }
-    } catch {
-      /* binding/node map */
+    // Living Device verification lamps and four-state pedagogy share one policy.
+    const feedback = scalarSimulationFeedback({
+      assertions: presentation.assertions,
+      values: presentation.values,
+      oscillation: result.oscillation,
+    });
+    if (feedback.kind === "assertion-failed") {
+      setStatus(t("status.assertFail", localeId()).replace("{n}", String(feedback.failed)));
+    } else if (feedback.kind === "assertions-ok") {
+      // soft OK — mission fail toasts can overwrite on next Test
+      setStatus(t("status.assertAllOk", localeId()));
+    } else if (feedback.kind === "four-state") {
+      setStatus(t("status.fourStateTip", localeId()));
     }
     pulseSpeakerFromValues(presentation.values as Record<string, string | number | undefined>);
     waveT = presentation.waveTime;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { presentPackedSimulation, presentScalarSimulation } from "./resultPresentation";
+import { presentPackedSimulation, presentScalarSimulation, scalarSimulationFeedback } from "./resultPresentation";
 
 describe("simulation result presentation", () => {
   it("keeps packed bit strings, time, and breakpoint transitions aligned", () => {
@@ -58,5 +58,18 @@ describe("simulation result presentation", () => {
     expect(result.assertions).toEqual({ count: 1, failed: 1 });
     expect(result.stats).toMatchObject({ unknown: 1, floating: 1, deltas: 2 });
     expect(result.waveTime).toBe(5);
+  });
+
+  it("prioritizes assertion outcomes before four-state guidance", () => {
+    expect(scalarSimulationFeedback({
+      assertions: { count: 1, failed: 1 },
+      values: { n0: "X" },
+      oscillation: false,
+    })).toEqual({ kind: "assertion-failed", failed: 1 });
+    expect(scalarSimulationFeedback({
+      assertions: { count: 0, failed: 0 },
+      values: { n0: "X", n1: "Z" },
+      oscillation: false,
+    })).toEqual({ kind: "four-state", unknown: 1, floating: 1 });
   });
 });

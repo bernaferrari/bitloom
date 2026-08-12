@@ -38,6 +38,30 @@ export type ScalarSimulationPresentation = Readonly<{
   breakpoint: BreakpointState;
 }>;
 
+export type ScalarSimulationFeedback =
+  | Readonly<{ kind: "assertion-failed"; failed: number }>
+  | Readonly<{ kind: "assertions-ok" }>
+  | Readonly<{ kind: "four-state"; unknown: number; floating: number }>
+  | Readonly<{ kind: "live" }>;
+
+/** Keep learner-facing status policy deterministic and independent of rendering. */
+export function scalarSimulationFeedback(input: Readonly<{
+  assertions: { count: number; failed: number };
+  values: Readonly<Record<string, Logic>>;
+  oscillation: boolean;
+}>): ScalarSimulationFeedback {
+  if (input.assertions.count > 0) {
+    return input.assertions.failed > 0
+      ? { kind: "assertion-failed", failed: input.assertions.failed }
+      : { kind: "assertions-ok" };
+  }
+  const values = Object.values(input.values);
+  const unknown = values.filter((value) => value === "X").length;
+  const floating = values.filter((value) => value === "Z").length;
+  if (!input.oscillation && unknown + floating > 0) return { kind: "four-state", unknown, floating };
+  return { kind: "live" };
+}
+
 /**
  * Convert one packed engine step into stable editor-facing data. This is
  * deliberately free of Solid/Yjs state so the same transformation can be
