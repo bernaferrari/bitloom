@@ -11,6 +11,10 @@ describe("CanvasWorkspaceSurface", () => {
         circuitName: "Main",
         cursor: "select",
         ariaDescription: "One component",
+        structure: {
+          nodes: [{ id: "input", label: "A", typeId: "C-INPUT", pinCount: 1, selected: true }],
+          wireCount: 1,
+        },
         handles: [],
         onCanvasRef: vi.fn(),
         onPointerMove: vi.fn(),
@@ -52,5 +56,7 @@ describe("CanvasWorkspaceSurface", () => {
     />, host);
     expect(host.querySelector("canvas.circuit-canvas")).toBeTruthy();
     expect(host.querySelector("[data-canvas-tool-dock] [data-dock-tool=select]")).toBeTruthy();
+    expect(host.querySelector("[data-canvas-structure] [data-canvas-node=input]")?.getAttribute("aria-selected")).toBe("true");
+    expect(host.querySelector("[data-canvas-wire-summary")?.textContent).toContain("1 wires");
   });
 });

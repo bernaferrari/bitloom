@@ -12,11 +12,23 @@ export type BoardWireHandleView = Readonly<{
   screen: BoardCanvasPoint;
 }>;
 
+export type BoardAccessibleNode = Readonly<{
+  id: string;
+  label: string;
+  typeId: string;
+  pinCount: number;
+  selected?: boolean;
+}>;
+
 export type BoardCanvasViewportProps = Readonly<{
   locale: LocaleId;
   circuitName: string;
   cursor: string;
   ariaDescription: string;
+  structure?: Readonly<{
+    nodes: readonly BoardAccessibleNode[];
+    wireCount: number;
+  }>;
   handles: readonly BoardWireHandleView[];
   onCanvasRef: (element: HTMLCanvasElement) => void;
   onPointerMove: (event: PointerEvent) => void;
@@ -44,6 +56,27 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
       <p id="circuit-canvas-description" class="sr-only" aria-live="polite">
         {props.ariaDescription}
       </p>
+      <div
+        id="circuit-canvas-structure"
+        class="sr-only"
+        role="tree"
+        aria-label={t("status.circuitAria", props.locale).replace("{name}", props.circuitName)}
+        data-canvas-structure
+      >
+        <For each={props.structure?.nodes ?? []}>{(node) =>
+          <div
+            role="treeitem"
+            aria-level="1"
+            aria-selected={node.selected ? "true" : "false"}
+            data-canvas-node={node.id}
+          >
+            {node.label || node.typeId} · {node.typeId.replace(/^C-/, "")} · {node.pinCount} pins
+          </div>
+        }</For>
+        <div role="note" data-canvas-wire-summary>
+          {props.structure?.wireCount ?? 0} wires
+        </div>
+      </div>
       <canvas
         ref={props.onCanvasRef}
         class="circuit-canvas absolute inset-0 size-full"
@@ -52,6 +85,7 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
         role="img"
         aria-label={t("status.circuitAria", props.locale).replace("{name}", props.circuitName)}
         aria-describedby="circuit-canvas-description"
+        aria-controls="circuit-canvas-structure"
         onPointerMove={props.onPointerMove}
         onPointerDown={props.onPointerDown}
         onPointerUp={props.onPointerUp}

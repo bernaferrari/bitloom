@@ -9584,6 +9584,16 @@ onOpenSupport={openSettingsSupport}
               ariaDescription: t("status.partsWires", localeId()).replace("{p}", String(components().length)).replace("{w}", String(wireCount()))
                 + (selectedIds().length > 0 ? " · " + t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length)) : "")
                 + (simRunning() ? " · " + simNote() : ""),
+              structure: {
+                nodes: components().map((component) => ({
+                  id: String(component.id),
+                  label: componentDisplayName(component),
+                  typeId: component.typeId,
+                  pinCount: resolveComponentGeometry(component, circuitLibrary()).pins.length,
+                  selected: selectedIds().includes(String(component.id)),
+                })),
+                wireCount: wireCount(),
+              },
               handles: selectedWireHandleViews(),
               onCanvasRef: (element) => { canvasEl = element; },
               onPointerMove,
