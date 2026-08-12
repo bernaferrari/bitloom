@@ -68,7 +68,7 @@ users for waiting, repetition, or artificial scarcity.
 | Reliability | 8.2 | Frozen install, typecheck, unit tests, Rust tests, seed smoke, and production build pass | Browser/rendered/package gates are absent from CI |
 | Editor interaction | 7.5 | Typed commands, robust selection/wiring, object tree, keyboard workflows, undo, hierarchy | Persisted connectivity and the remaining studio monolith |
 | Visual craft | 7.2 | Responsive shell, OKLCH tokens, viewport snapshots, accessible controls | Dense chrome, weak hierarchy, inconsistent component symbols and mobile discoverability |
-| Simulation correctness | 7.7 | V1 scalar parity, V2 packed vectors, Rust/WASM routing, timing and HDL fixtures | Production catalog parity, ERC, worker isolation, and broader equivalence |
+| Simulation correctness | 7.9 | V1 scalar parity, V2 packed vectors, Rust/WASM routing, timing and HDL fixtures; executable coverage for every scalar and packed production catalog part | Broader external equivalence and full production trace corpus |
 | Collaboration | 8.0 | Authenticated rooms, roles, invites, durable guest recovery, reconnect tests | Single-node operational profile and no production OIDC/shared infrastructure |
 | Accessibility | 8.0 | Axe-clean tested flows, object tree, keyboard routes, touch-floor ratchets | Full inspectable circuit semantics, 200% zoom and assistive-tech validation |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
@@ -174,7 +174,7 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
 | 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, placement controller, simulation result presentation, mission-readiness model, coach-scroll selectors, mission-open policy, semantic studio actions, and document hydration lifecycle are green; Studio remains 9,593 physical lines / 8,925 AST function lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
-| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing, 70 generated JS/Rust operator differential cases, and 83 simulator tests are green; full production trace/catalog coverage remains |
+| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing, 70 generated JS/Rust operator differential cases, 83 simulator tests, and executable web catalog coverage are green; full production trace corpus and external equivalence remain |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
 | 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | DONE: bounded parser, reports, representative corpus, and browser import evidence pass |
 | 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | PARTIAL: fixtures and conditional gates pass; external tools are not installed here |
