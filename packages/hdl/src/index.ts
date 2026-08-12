@@ -43,3 +43,14 @@ export {
   type FsmEdge,
   type FsmState,
 } from "./exportFormats";
+export {
+  createHdlExportManifest,
+  generateSystemVerilogTestbench,
+  generateVhdlTestbench,
+  parseVcd,
+  type HdlExportManifest,
+  type HdlTestVector,
+  type ImportedVcd,
+  type VcdSample,
+  type VcdSignal,
+} from "./workflow";
