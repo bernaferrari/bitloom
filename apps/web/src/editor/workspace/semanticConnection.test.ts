@@ -43,4 +43,14 @@ describe("planSemanticConnection", () => {
       (from, to) => [from, to],
     )).toBeNull();
   });
+
+  it("routes a reverse request from the resolved driver to the receiver", () => {
+    const plan = planSemanticConnection(
+      components,
+      { from: { componentIndex: 1, pinId: "in" }, to: { componentIndex: 0, pinId: "out" } },
+      (component) => pins[components.indexOf(component)] ?? [],
+      (from, to) => [from, to],
+    );
+    expect(plan?.routed).toEqual([{ x: 10, y: 20 }, { x: 90, y: 20 }]);
+  });
 });

@@ -51,10 +51,16 @@ export function planSemanticConnection<T extends { id: string }>(
 
   const role = (direction: "in" | "out" | "inout", source: boolean) =>
     direction === "inout" ? "inout" as const : source ? "source" as const : "target" as const;
+  const driverPoint = verdict.driver.componentId === String(fromComponent.id) && verdict.driver.pinId === from.id
+    ? points[0]
+    : points[1];
+  const receiverPoint = verdict.receiver.componentId === String(fromComponent.id) && verdict.receiver.pinId === from.id
+    ? points[0]
+    : points[1];
   return {
     verdict,
     points,
-    routed: route(points[0], points[1]),
+    routed: route(driverPoint, receiverPoint),
     endpointOptions: {
       start: {
         componentId: verdict.driver.componentId,

@@ -65,9 +65,6 @@ import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixels
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
 import {
-  viewportPlacementPoint,
-} from "./workspace/semanticCommands";
-import {
   beginMarqueeGesture,
   beginJunctionGesture,
   beginMoveGesture,
@@ -101,10 +98,10 @@ import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/plac
 import { resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { completeMarqueeGesture } from "./workspace/pointerCompletion";
-import { planSemanticConnection } from "./workspace/semanticConnection";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
+import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
   appendWaveSample,
   waveSamplesToVcd,
@@ -3556,88 +3553,63 @@ function toggleClock() {
         : {}),
     });
 
-    const onSemanticPlace = (request: { typeId: string; position: Point }) => {
-      if (!request?.typeId || !Number.isFinite(request.position?.x) || !Number.isFinite(request.position?.y)) return;
-      dispatchDocumentCommand({ type: "component.place", typeId: request.typeId, position: request.position });
-      setSeededEmpty(true);
-    };
-    const onInsertComponent = (typeId: string) => {
-      if (!renderer || !canvasEl || !binding) return;
-      if (role() === "viewer") {
-        setStatus(t("banner.viewerStatus", localeId()));
-        return;
-      }
-      const definition = typeId ? listPaletteAll().find((component) => component.typeId === typeId) : undefined;
-      if (!typeId || !definition) return;
-      const rect = canvasEl.getBoundingClientRect();
-      const screen = renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2);
-      const center = screenToWorld(renderer.getCamera(), screen);
-      const position = viewportPlacementPoint(
-        center,
-        { width: definition.width, height: definition.height },
-        listComponents(binding).map((component) => {
-          const size = componentSize(component);
-          return { x: component.x, y: component.y, width: size.w, height: size.h };
-        }),
-        GRID,
-      );
-      const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options: { layerId: activeLayerId() } });
-      if (!id) return;
-      setRecentTypeIds((previous) => {
-        const next = [typeId, ...previous.filter((candidate) => candidate !== typeId)].slice(0, 12);
-        try { localStorage.setItem("cs.recentParts", JSON.stringify(next)); } catch { /* storage is optional */ }
-        return next;
-      });
-      setPlaceType(typeId);
-      setLastPlaceType(typeId);
-      setSelectedIds([id]);
-      setSelectedWireIds([]);
-      setTool("select");
-      setSeededEmpty(true);
-      setStatus(t("status.placeArmed", localeId()).replace("{name}", componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name));
-      track({ type: "component_place", typeId });
-      refresh();
-      queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
-    };
-    const onSemanticConnect = (request: { from: { componentIndex: number; pinId: string }; to: { componentIndex: number; pinId: string } }) => {
-      if (!binding) return;
-      // Semantic test/keyboard connections arrive after the scene has been
-      // refreshed. Reuse that normalized cache instead of rebuilding and
-      // sorting the full document for every wire mutation on large boards.
-      const current = components();
-      if (!request) return;
-      const plan = planSemanticConnection(current, request, pinWorld, orthogonalize);
-      if (!plan) return;
-      if (!plan.verdict.valid || !plan.routed || !plan.endpointOptions) {
-        setStatus(connectionVerdictCopy(plan.verdict));
-        return;
-      }
-      const endpointOptions = {
-        start: {
-          componentId: plan.endpointOptions.start.componentId as ComponentId,
-          pinId: plan.endpointOptions.start.pinId,
-          role: plan.endpointOptions.start.role,
-        },
-        end: {
-          componentId: plan.endpointOptions.end.componentId as ComponentId,
-          pinId: plan.endpointOptions.end.pinId,
-          role: plan.endpointOptions.end.role,
-        },
-      };
-      if (plan.verdict.width > 1) {
-        dispatchDocumentCommand({ type: "wire.add", points: plan.routed, options: { ...endpointOptions, bitWidth: plan.verdict.width } });
-      } else {
-        dispatchDocumentCommand({ type: "wire.add", points: plan.routed, options: endpointOptions });
-      }
-      // The document observer already schedules a coalesced refresh. Avoid rebuilding the
-      // 10k-object scene synchronously inside semantic connection events.
-      scheduleDocumentRefresh();
-    };
-    const disposeSemanticEvents = bindStudioEvents(window, createSemanticEventHandlers({
-      place: onSemanticPlace,
-      connect: onSemanticConnect,
-      insert: onInsertComponent,
-    }));
+    const semanticActions = createSemanticStudioActions({
+      canInsert: () => !!binding && role() !== "viewer",
+      insertionCenter: () => {
+        if (!renderer || !canvasEl) return null;
+        const rect = canvasEl.getBoundingClientRect();
+        const screen = renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return screenToWorld(renderer.getCamera(), screen);
+      },
+      palette: listPaletteAll,
+      components,
+      componentSize,
+      activeLayerId,
+      placeComponent: (typeId, position, layerId) => {
+        const id = dispatchDocumentCommand({
+          type: "component.place",
+          typeId,
+          position,
+          ...(layerId ? { options: { layerId } } : {}),
+        });
+        return id ? String(id) : undefined;
+      },
+      addWire: (points, options) => {
+        dispatchDocumentCommand({
+          type: "wire.add",
+          points,
+          options: {
+            ...options,
+            start: { ...options.start, componentId: options.start.componentId as ComponentId },
+            end: { ...options.end, componentId: options.end.componentId as ComponentId },
+          },
+        });
+      },
+      pinWorld,
+      route: orthogonalize,
+      onPlaced: () => setSeededEmpty(true),
+      onInsertDenied: () => setStatus(t("banner.viewerStatus", localeId())),
+      onInserted: ({ typeId, id }) => {
+        setRecentTypeIds((previous) => {
+          const next = [typeId, ...previous.filter((candidate) => candidate !== typeId)].slice(0, 12);
+          try { localStorage.setItem("cs.recentParts", JSON.stringify(next)); } catch { /* storage is optional */ }
+          return next;
+        });
+        setPlaceType(typeId);
+        setLastPlaceType(typeId);
+        setSelectedIds([id]);
+        setSelectedWireIds([]);
+        setTool("select");
+        setSeededEmpty(true);
+        setStatus(t("status.placeArmed", localeId()).replace("{name}", componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name));
+        track({ type: "component_place", typeId });
+        refresh();
+        queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
+      },
+      onConnectionRejected: (verdict) => setStatus(connectionVerdictCopy(verdict)),
+      onConnected: scheduleDocumentRefresh,
+    });
+    const disposeSemanticEvents = bindStudioEvents(window, createSemanticEventHandlers(semanticActions));
     onCleanup(() => {
       disposeSemanticEvents();
     });
