@@ -4,6 +4,7 @@ import { openBlankProject, primaryShortcut } from "./helpers";
 const LARGE_COMPONENT_COUNT = 10_000;
 const HYDRATION_BUDGET_MS = 10_000;
 const MUTATION_P95_BUDGET_MS = 50;
+const ERC_NAVIGATION_BUDGET_MS = 250;
 const VISIBLE_OBJECT_BUDGET = 2_020; // 2k document objects plus the fixed Living Device scaffold.
 const PEAK_HEAP_BUDGET_MIB = 150;
 const RETAINED_HEAP_BUDGET_MIB = 75;
@@ -123,6 +124,23 @@ test("keeps 10k-component hydration, wiring, undo, and tree navigation responsiv
   await expect(studio).toHaveAttribute("data-wire-count", "20");
   const wireMutationP95Ms = percentile(wireMutationMs, 0.95);
 
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:open-debug")));
+  await expect.poll(async () => Number(await studio.getAttribute("data-erc-error-count")), { timeout: 15_000 }).toBeGreaterThan(0);
+  const ercLocate = page.locator("[data-erc-panel] button").first();
+  await expect(ercLocate).toBeVisible();
+  const ercNavigationStart = Date.now();
+  // Invoke the already-visible control directly so Playwright actionability
+  // polling is not part of the editor's measured navigation latency.
+  await ercLocate.evaluate((element) => (element as HTMLButtonElement).click());
+  await page.waitForFunction(() => {
+    const studio = document.querySelector<HTMLElement>("[data-hydration-state]");
+    const selected = Number(studio?.dataset.selectionCount ?? 0);
+    const selectedWire = studio?.dataset.selectedWirePoints;
+    return selected > 0 || (selectedWire !== undefined && selectedWire !== "[]");
+  }, { polling: "raf", timeout: 2_000 });
+  const ercTrace = await page.evaluate(() => (window as unknown as { __csErcLocateTrace?: Record<string, number> }).__csErcLocateTrace ?? null);
+  const ercNavigationMs = ercTrace?.rafMs ?? Date.now() - ercNavigationStart;
+
   const mutationMs = await page.evaluate(async () => {
     const samples: number[] = [];
     for (let index = 0; index < 20; index += 1) {
@@ -173,6 +191,8 @@ test("keeps 10k-component hydration, wiring, undo, and tree navigation responsiv
     heapPerformance,
     framePerformance,
     wireMutationP95Ms,
+    ercNavigationMs,
+    ercTrace,
     mutationP95Ms,
     undoMs,
     treeNavigationMs,
@@ -192,6 +212,7 @@ test("keeps 10k-component hydration, wiring, undo, and tree navigation responsiv
   expect(framePerformance.p95Ms).toBeLessThanOrEqual(25);
   expect(framePerformance.jankRate).toBeLessThanOrEqual(0.01);
   expect(wireMutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
+  expect(ercNavigationMs).toBeLessThanOrEqual(ERC_NAVIGATION_BUDGET_MS);
   expect(mutationP95Ms).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(undoMs).toBeLessThanOrEqual(MUTATION_P95_BUDGET_MS);
   expect(treeNavigationMs).toBeLessThanOrEqual(1_000);

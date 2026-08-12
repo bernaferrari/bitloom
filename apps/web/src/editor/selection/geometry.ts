@@ -21,14 +21,19 @@ export function selectionBoundsOf<T extends SelectableComponent>(
 ): SelectionBounds | null {
   if (ids.length === 0) return null;
 
-  const byId = new Map(components.map((component) => [component.id, component]));
+  // Diagnostic navigation and keyboard framing usually target one or two
+  // objects in a large document. Avoid allocating an index for that hot path;
+  // reserve the map for broad selection framing where it amortizes the lookup.
+  const selected = ids.length <= 8
+    ? ids.map((id) => components.find((component) => component.id === id)).filter((component): component is T => !!component)
+    : null;
+  const byId = selected ? null : new Map(components.map((component) => [component.id, component]));
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
 
-  for (const id of ids) {
-    const component = byId.get(id);
+  for (const component of selected ?? ids.map((id) => byId!.get(id)).filter((entry): entry is T => !!entry)) {
     if (!component) continue;
     const { w, h } = sizeOf(component);
     minX = Math.min(minX, component.x);

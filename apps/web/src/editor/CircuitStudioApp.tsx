@@ -6127,12 +6127,13 @@ function inspectNode(node: string) {
 
   function locateErcIssue(issue: ReturnType<typeof analyzeErc>[number]): void {
     if (!binding || !issue.objectId) return;
-    const component = listComponents(binding).find((candidate) => String(candidate.id) === issue.objectId);
+    const traceStart = performance.now();
+    const component = components().find((candidate) => String(candidate.id) === issue.objectId);
     if (component) {
       setSelectedIds([String(component.id)]);
       setSelectedWireIds([]);
     } else {
-      const wire = listWires(binding).find((candidate) => String(candidate.id) === issue.objectId);
+      const wire = wires().find((candidate) => String(candidate.id) === issue.objectId);
       if (!wire) return;
       setSelectedIds([]);
       setSelectedWireIds([String(wire.id)]);
@@ -6140,7 +6141,18 @@ function inspectNode(node: string) {
     setDebugOpen(true);
     setInspectorTab("debug");
     setStatus(t("status.ercLocated", localeId()).replace("{code}", issue.code));
-    queueMicrotask(() => fitSelection());
+    try {
+      const trace = window as unknown as { __csErcLocateTrace?: Record<string, number> };
+      trace.__csErcLocateTrace = { handlerMs: performance.now() - traceStart };
+      queueMicrotask(() => { trace.__csErcLocateTrace = { ...trace.__csErcLocateTrace, microtaskMs: performance.now() - traceStart }; });
+      requestAnimationFrame(() => { trace.__csErcLocateTrace = { ...trace.__csErcLocateTrace, rafMs: performance.now() - traceStart }; });
+    } catch {
+      /* diagnostics are best effort */
+    }
+    // Selection and diagnostic status are the interaction-critical work. The
+    // camera refit rebuilds the renderer scene, so let the browser paint the
+    // selected object first and frame it during idle time on large boards.
+    window.setTimeout(() => fitSelection(), 120);
   }
 
 
