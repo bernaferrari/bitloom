@@ -212,6 +212,7 @@ import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { hydrateStudioDocument } from "./workspace/studioHydration";
 import { createStudioRuntime, type StudioRuntime } from "./workspace/studioRuntime";
 import { mountStudioPlatform } from "./workspace/studioPlatform";
+import { restoreStudioWorkspace } from "./workspace/studioWorkspaceHydration";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -3627,85 +3628,34 @@ function toggleClock() {
       } catch {
         /* */
       }
-      const boardComponentCount = listComponents(binding!).length;
-      const emptyBoard = boardComponentCount === 0;
-      if (emptyBoard) {
-        if (activeMission()) setInspectorTab("mission");
-        setOnboard(markOnboardStep("open_quest"));
-        const missionSeed =
-          active && active.scaffold !== "blueprint" && active.kind !== "static_cert"
-            ? (seedForMissionId(active.id, active.seed) || active.seed || undefined)
-            : undefined;
-        const seedToApply =
-          seed && seed !== "blank" ? seed : missionSeed || undefined;
-        if (seedToApply) {
-          resetStarterSeedGuard();
-          applyStarterSeed(seedToApply as never);
-          try {
-            sessionStorage.removeItem(`cs:seed:${props.project.id}`);
-            sessionStorage.removeItem(`cs:mission:${props.project.id}`);
-          } catch { /* */ }
-          // Fit twice after geometry settles. Keep place tool if seed armed a part
-          // (first-light NOT) — never yank the learner back to select.
-          queueMicrotask(() => {
-            try {
-              const m = activeMission();
-              const comps = listComponents(binding!);
-              const rec = recommendedPlaceType(m, comps);
-              if (rec) {
-                choosePlaceType(rec);
-              } else if (tool() === "place" && comps.some((c) => c.typeId === "C-CODE")) {
-                // Wide CODE boards: select so place ghost doesn't hide pins
-                setTool("select");
-              }
-            } catch {
-              /* */
-            }
-            try {
-              const m2 = activeMission();
-              if (m2 && (m2.scaffold === "living" || effectiveRequirePrediction())) ensureContractFrame(m2);
-            } catch {
-              /* */
-            }
-            refresh();
-            fitCircuitToView(72);
-            setTimeout(() => {
-              try {
-                const m3 = activeMission();
-                if (m3 && (m3.scaffold === "living" || effectiveRequirePrediction())) ensureContractFrame(m3);
-              } catch {
-                /* */
-              }
-              refresh();
-              fitCircuitToView(72);
-            }, 160);
-          });
-        } else if (!loaded) {
-          setSeededEmpty(false);
-        } else {
-          setSeededEmpty(true);
-          queueMicrotask(() => {
-            fitCircuitToView();
-            runSim();
-          });
-        }
-      } else {
-        setSeededEmpty(true);
-        queueMicrotask(() => {
-          fitCircuitToView();
-          runSim();
-        });
-      }
-      try {
-        const raw = localStorage.getItem(`cs.versions.${props.circuitId}`);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) setVersions(parsed as NamedVersion[]);
-        }
-      } catch {
-        /* ignore */
-      }
-      refresh();
+      restoreStudioWorkspace({
+        projectId: props.project.id,
+        circuitId: props.circuitId,
+        loaded,
+        mission: { loadedMission: active, seed },
+        sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
+        listComponents: () => listComponents(binding!),
+        activeMission,
+        setInspectorTab,
+        setOnboard,
+        resetStarterSeedGuard,
+        applyStarterSeed: (kind) => applyStarterSeed(kind),
+        resolveMissionSeed: (mission) => seedForMissionId(mission.id, mission.seed) || mission.seed || undefined,
+        recommendedPlaceType: (mission, components) => recommendedPlaceType(mission, [...components]),
+        choosePlaceType,
+        tool,
+        setTool,
+        ensureContractFrame,
+        requiresPrediction: effectiveRequirePrediction,
+        setSeededEmpty,
+        refresh,
+        fitCircuitToView,
+        runSimulation: runSim,
+        readVersions: () => localStorage.getItem(`cs.versions.${props.circuitId}`),
+        setVersions,
+        queueMicrotask,
+        schedule: (task, delayMs) => setTimeout(task, delayMs),
+      });
     })();
 
     const onResize = () => {
