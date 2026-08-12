@@ -5,8 +5,9 @@ import { InspectorPropertiesPanel, type InspectorPropertiesPanelProps } from "./
 import { InspectorTabBar } from "./InspectorTabBar";
 import { ShareCard, type ShareCardProps } from "./ShareCard";
 import { WhyPanel, type WhyPanelProps } from "./WhyPanel";
+import type { DesignRailTab } from "./designRailModel";
 
-export type DesignRailTab = "mission" | "props" | "code" | "research" | "arch" | "debug" | "share";
+export type { DesignRailTab } from "./designRailModel";
 
 type VisiblePanel<T> = {
   visible: boolean;

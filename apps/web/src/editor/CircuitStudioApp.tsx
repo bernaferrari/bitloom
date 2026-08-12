@@ -54,6 +54,7 @@ import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
 import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
 import { BoardThroughputHud } from "./BoardThroughputHud";
 import { WireNameDialog } from "../components/WireNameDialog";
+import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
 import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
@@ -946,7 +947,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [watches, setWatches] = createSignal<string[]>([]);
   const [explanation, setExplanation] = createSignal<NodeExplanation | null>(null);
   const [simStats, setSimStats] = createSignal<SimStats | null>(null);
-  const [inspectorTab, setInspectorTab] = createSignal<"props" | "code" | "mission" | "research" | "arch" | "debug" | "share">("mission");
+  const [inspectorTab, setInspectorTab] = createSignal<DesignRailTab>("mission");
   const [codeLang, setCodeLang] = createSignal<ComponentCodeLang>("vhdl");
   /** Narrow screens hide the Design rail — open Code in a sheet instead. */
   const [mobileCodeOpen, setMobileCodeOpen] = createSignal(false);
@@ -1419,9 +1420,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
 
   createEffect(() => {
-    if (!missionAssist().whyEnabled && inspectorTab() === "debug") {
-      setInspectorTab("mission");
-    }
+    const active = inspectorTab();
+    const next = clampDesignRailTab(active, missionAssist().whyEnabled);
+    if (next !== active) setInspectorTab(next);
   });
 const [timedSim, setTimedSim] = createSignal(false);
   const [simTimePs, setSimTimePs] = createSignal(0);
@@ -9250,10 +9251,7 @@ onOpenSupport={openSettingsSupport}
         </Show>
 
         <DesignRailPanels
-          tabs={([
-            ["mission", "tab.quest"], ["props", "tab.design"], ["code", "tab.code"],
-            ["debug", "tab.why"], ["arch", "tab.arch"], ["research", "tab.tree"], ["share", "tab.share"],
-          ] as const).filter(([id]) => id !== "debug" || missionAssist().whyEnabled).map(([id, key]) => ({ id, label: t(key, localeId()) }))}
+          tabs={buildDesignRailTabs(localeId(), missionAssist().whyEnabled)}
           active={inspectorTab()}
           focusClamped={isFocusInspectorTab("mission")}
           collapseTitle={t("chrome.collapseInspector", localeId())}
