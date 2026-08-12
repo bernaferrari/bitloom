@@ -98,6 +98,33 @@ jobs:
             apps/desktop/release/
           if-no-files-found: ignore
 
+  collaboration-multi-instance:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify Redis-backed shared storage
+        env:
+          COLLAB_REDIS_TEST_URL: redis://127.0.0.1:6379
+        run: pnpm --filter @signal-foundry/collab-server test -- --runInBand
+
   scale-benchmark:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

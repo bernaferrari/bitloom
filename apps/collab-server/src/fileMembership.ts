@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 import type { CollaborationRole, InviteClaims } from "@signal-foundry/collab";
 import type { MembershipDirectory, MembershipRecord, RoomRecord } from "./membership.js";
 
-type StoredInvite = {
+export type StoredInvite = {
   inviteId: string;
   roomId: string | null;
   invitedByUserId: string | null;
@@ -14,14 +14,19 @@ type StoredInvite = {
   status: "active" | "revoked" | "consumed";
 };
 
-type PersistedMembershipState = {
+export type PersistedMembershipState = {
   version: 3;
   memberships: MembershipRecord[];
   invites: StoredInvite[];
   rooms: RoomRecord[];
 };
 
-const EMPTY_STATE: PersistedMembershipState = { version: 3, memberships: [], invites: [], rooms: [] };
+export const EMPTY_MEMBERSHIP_STATE: PersistedMembershipState = {
+  version: 3,
+  memberships: [],
+  invites: [],
+  rooms: [],
+};
 
 function isRole(value: unknown): value is CollaborationRole {
   return value === "owner" || value === "editor" || value === "viewer";
@@ -43,7 +48,7 @@ function parseMemberships(value: unknown): MembershipRecord[] {
   });
 }
 
-function parseState(value: unknown): PersistedMembershipState {
+export function parseMembershipState(value: unknown): PersistedMembershipState {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error("membership_store_invalid");
   }
@@ -109,9 +114,11 @@ export class FileMembershipDirectory implements MembershipDirectory {
 
   private async readState(): Promise<PersistedMembershipState> {
     try {
-      return parseState(JSON.parse(await readFile(this.path, "utf8")));
+      return parseMembershipState(JSON.parse(await readFile(this.path, "utf8")));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return structuredClone(EMPTY_STATE);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        return structuredClone(EMPTY_MEMBERSHIP_STATE);
+      }
       throw error;
     }
   }
