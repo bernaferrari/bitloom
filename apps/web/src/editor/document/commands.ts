@@ -1,5 +1,11 @@
 import type { EditorPoint } from "../selection/geometry";
-import type { ComponentId, WireId } from "@signal-foundry/core";
+import type { ComponentId, JunctionId, WireId } from "@signal-foundry/core";
+
+export type EditorWireEndpoint = Readonly<{
+  componentId: ComponentId;
+  pinId: string;
+  role: "source" | "target" | "inout";
+}>;
 
 export type PlaceComponentOptions = Readonly<{
   id?: ComponentId;
@@ -21,12 +27,18 @@ export type AddWireOptions = Readonly<{
   bitWidth?: number;
   label?: string;
   layerId?: string;
+  start?: EditorWireEndpoint;
+  end?: EditorWireEndpoint;
+  junctionIds?: readonly JunctionId[];
 }>;
 export type WireFields = Readonly<{
   points?: readonly EditorPoint[];
   bitWidth?: number | null;
   label?: string;
   layerId?: string;
+  start?: EditorWireEndpoint;
+  end?: EditorWireEndpoint;
+  junctionIds?: readonly JunctionId[];
 }>;
 export type ComponentFields = Readonly<{
   typeId?: string;
@@ -74,6 +86,14 @@ export type AddWireCommand = Readonly<{
 }>;
 export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
 export type UpdateWireCommand = Readonly<{ type: "wire.update"; id: WireId; fields: WireFields; origin?: string }>;
+export type AddJunctionCommand = Readonly<{
+  type: "junction.add";
+  position: EditorPoint;
+  wireIds?: readonly WireId[];
+  id?: JunctionId;
+  origin?: string;
+}>;
+export type DeleteJunctionCommand = Readonly<{ type: "junction.delete"; id: JunctionId; origin?: string }>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
   | MoveComponentCommand
@@ -81,7 +101,9 @@ export type AtomicEditorCommand =
   | UpdateComponentCommand
   | AddWireCommand
   | UpdateWireCommand
-  | DeleteWireCommand;
+  | DeleteWireCommand
+  | AddJunctionCommand
+  | DeleteJunctionCommand;
 export type BatchEditorCommand = Readonly<{
   type: "batch";
   commands: readonly AtomicEditorCommand[];
@@ -101,6 +123,8 @@ export type EditorCommandPorts = Readonly<{
   addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => WireId;
   updateWire: (id: WireId, fields: WireFields, origin?: string) => void;
   deleteWire: (id: WireId, origin?: string) => void;
+  addJunction: (position: EditorPoint, wireIds?: readonly WireId[], id?: JunctionId, origin?: string) => JunctionId;
+  deleteJunction: (id: JunctionId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
 }>;
 export type EditorCommandHistory = Readonly<{ stopCapturing: () => void }>;
@@ -110,6 +134,7 @@ export function dispatchEditorCommand(
   ports: EditorCommandPorts,
 ): ComponentId;
 export function dispatchEditorCommand(command: AddWireCommand, ports: EditorCommandPorts): WireId;
+export function dispatchEditorCommand(command: AddJunctionCommand, ports: EditorCommandPorts): JunctionId;
 export function dispatchEditorCommand(
   command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
   ports: EditorCommandPorts,
@@ -117,11 +142,11 @@ export function dispatchEditorCommand(
 export function dispatchEditorCommand(
   command: EditorCommand,
   ports: EditorCommandPorts,
-): ComponentId | WireId | void;
+): ComponentId | WireId | JunctionId | void;
 export function dispatchEditorCommand(
   command: EditorCommand,
   ports: EditorCommandPorts,
-): ComponentId | WireId | void {
+): ComponentId | WireId | JunctionId | void {
   switch (command.type) {
     case "component.place":
       return ports.placeComponent(command.typeId, command.position, command.options);
@@ -142,6 +167,11 @@ export function dispatchEditorCommand(
     case "wire.delete":
       ports.deleteWire(command.id, command.origin);
       return;
+    case "junction.add":
+      return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
+    case "junction.delete":
+      ports.deleteJunction(command.id, command.origin);
+      return;
     case "batch":
       ports.transact(command.origin ?? "local", () => {
         for (const child of command.commands) dispatchAtomicEditorCommand(child, ports);
@@ -161,6 +191,11 @@ export function dispatchUndoableEditorCommand(
   history: EditorCommandHistory,
 ): WireId;
 export function dispatchUndoableEditorCommand(
+  command: AddJunctionCommand,
+  ports: EditorCommandPorts,
+  history: EditorCommandHistory,
+): JunctionId;
+export function dispatchUndoableEditorCommand(
   command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
   ports: EditorCommandPorts,
   history: EditorCommandHistory,
@@ -169,12 +204,12 @@ export function dispatchUndoableEditorCommand(
   command: EditorCommand,
   ports: EditorCommandPorts,
   history: EditorCommandHistory,
-): ComponentId | WireId | void;
+): ComponentId | WireId | JunctionId | void;
 export function dispatchUndoableEditorCommand(
   command: EditorCommand,
   ports: EditorCommandPorts,
   history: EditorCommandHistory,
-): ComponentId | WireId | void {
+): ComponentId | WireId | JunctionId | void {
   history.stopCapturing();
   try {
     return dispatchEditorCommand(command, ports);
@@ -186,7 +221,7 @@ export function dispatchUndoableEditorCommand(
 function dispatchAtomicEditorCommand(
   command: AtomicEditorCommand,
   ports: EditorCommandPorts,
-): ComponentId | WireId | void {
+): ComponentId | WireId | JunctionId | void {
   switch (command.type) {
     case "component.place":
       return ports.placeComponent(command.typeId, command.position, command.options);
@@ -202,5 +237,13 @@ function dispatchAtomicEditorCommand(
       return ports.updateWire(command.id, command.fields, command.origin);
     case "wire.delete":
       return ports.deleteWire(command.id, command.origin);
+    case "junction.add":
+      return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
+    case "junction.delete":
+      return ports.deleteJunction(command.id, command.origin);
+    case "junction.add":
+      return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
+    case "junction.delete":
+      return ports.deleteJunction(command.id, command.origin);
   }
 }

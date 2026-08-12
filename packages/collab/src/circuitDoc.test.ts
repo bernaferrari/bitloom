@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import { createCircuitId } from "@signal-foundry/core";
 import {
   createCircuitDoc,
+  addJunction,
+  addWire,
   ensureDefaultLayers,
   LAYER_Z_SPACING,
   listComponents,
+  listJunctions,
+  listWires,
   mergeDocs,
   placeComponent,
   restoreSnapshot,
@@ -45,6 +49,27 @@ describe("Yjs circuit document", () => {
     const snapshot = snapshotCircuit(binding);
     restoreSnapshot(binding, snapshot);
     expect(listComponents(binding)[0]?.inputValue).toBe("01011010");
+  });
+
+  it("persists explicit endpoints and junctions without inferring crossings", () => {
+    const binding = createCircuitDoc(createCircuitId(() => 0), "Main");
+    const input = placeComponent(binding, "C-INPUT", { x: 0, y: 0 });
+    const output = placeComponent(binding, "C-OUTPUT", { x: 100, y: 0 });
+    const wire = addWire(binding, [{ x: 20, y: 0 }, { x: 100, y: 0 }], {
+      start: { componentId: input, pinId: "out", role: "source" },
+      end: { componentId: output, pinId: "in", role: "target" },
+    });
+    const junction = addJunction(binding, { x: 60, y: 0 }, [wire]);
+    const snapshot = snapshotCircuit(binding);
+    expect(listWires(binding)[0]).toMatchObject({
+      id: wire,
+      start: { componentId: input, pinId: "out", role: "source" },
+      end: { componentId: output, pinId: "in", role: "target" },
+      junctionIds: [junction],
+    });
+    expect(listJunctions(binding)).toEqual([{ id: junction, x: 60, y: 0, wireIds: [wire] }]);
+    restoreSnapshot(binding, snapshot);
+    expect(snapshotCircuit(binding).junctions).toEqual([{ id: junction, x: 60, y: 0, wireIds: [wire] }]);
   });
 });
 

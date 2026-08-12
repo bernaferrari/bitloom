@@ -1,12 +1,15 @@
 export {
   addWire,
+  addJunction,
   bringForward,
   bringToFront,
   createCircuitDoc,
   deleteComponent,
   deleteWire,
+  deleteJunction,
   listComponents,
   listWires,
+  listJunctions,
   mergeDocs,
   moveComponent,
   placeComponent,
@@ -30,6 +33,8 @@ export {
   type CircuitLayer,
   type YComponent,
   type YWire,
+  type YJunction,
+  type WireEndpoint,
 } from "./circuitDoc";
 export {
   LocalAwareness,

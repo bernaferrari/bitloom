@@ -2,9 +2,11 @@ import * as Y from "yjs";
 import { SYSTEM_TRANSACTION_ORIGIN } from "./transactionOrigins";
 import {
   createComponentId,
+  createJunctionId,
   createWireId,
   type CircuitId,
   type ComponentId,
+  type JunctionId,
   type Point,
   type Rotation,
   type WireId,
@@ -73,11 +75,27 @@ export type YComponent = {
 export type YWire = {
   id: WireId;
   points: number[];
+  start?: WireEndpoint;
+  end?: WireEndpoint;
+  junctionIds?: JunctionId[];
   bitWidth?: number;
   /** Optional net name shown on the wire. */
   label?: string;
   /** Floor id — default L0 Logic */
   layerId?: string;
+};
+
+export type WireEndpoint = {
+  componentId: ComponentId;
+  pinId: string;
+  role: "source" | "target" | "inout";
+};
+
+export type YJunction = {
+  id: JunctionId;
+  x: number;
+  y: number;
+  wireIds: WireId[];
 };
 
 export type CircuitBinding = {
@@ -86,6 +104,7 @@ export type CircuitBinding = {
   name: string;
   components: Y.Map<Y.Map<unknown>>;
   wires: Y.Map<Y.Map<unknown>>;
+  junctions: Y.Map<Y.Map<unknown>>;
   groups: Y.Map<Y.Map<unknown>>;
   threads: Y.Map<Y.Map<unknown>>;
   meta: Y.Map<unknown>;
@@ -104,15 +123,17 @@ export function createCircuitDoc(circuitId: CircuitId, name = "Main"): CircuitBi
   root.set("name", name);
   const components = new Y.Map<Y.Map<unknown>>();
   const wires = new Y.Map<Y.Map<unknown>>();
+  const junctions = new Y.Map<Y.Map<unknown>>();
   const groups = new Y.Map<Y.Map<unknown>>();
   const threads = new Y.Map<Y.Map<unknown>>();
   const meta = new Y.Map<unknown>();
   root.set("components", components);
   root.set("wires", wires);
+  root.set("junctions", junctions);
   root.set("groups", groups);
   root.set("threads", threads);
   root.set("meta", meta);
-  return { doc, circuitId, name, components, wires, groups, threads, meta };
+  return { doc, circuitId, name, components, wires, junctions, groups, threads, meta };
 }
 
 function readBindingMaps(binding: CircuitBinding) {
@@ -120,11 +141,13 @@ function readBindingMaps(binding: CircuitBinding) {
   const root = binding.doc.getMap("circuit");
   const comps = asMap(root.get("components")) as Y.Map<Y.Map<unknown>> | null;
   const wires = asMap(root.get("wires")) as Y.Map<Y.Map<unknown>> | null;
+  const junctions = asMap(root.get("junctions")) as Y.Map<Y.Map<unknown>> | null;
   const groups = asMap(root.get("groups")) as Y.Map<Y.Map<unknown>> | null;
   const threads = asMap(root.get("threads")) as Y.Map<Y.Map<unknown>> | null;
   const meta = asMap(root.get("meta"));
   if (comps) binding.components = comps;
   if (wires) binding.wires = wires;
+  if (junctions) binding.junctions = junctions;
   if (groups) binding.groups = groups;
   if (threads) binding.threads = threads;
   if (meta) binding.meta = meta;
@@ -217,7 +240,7 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
 export function addWire(
   binding: CircuitBinding,
   points: readonly Point[],
-  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string } = {},
+  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: readonly JunctionId[] } = {},
 ): WireId {
   readBindingMaps(binding);
   const id = options.id ?? (createWireId() as WireId);
@@ -226,6 +249,9 @@ export function addWire(
     const m = new Y.Map<unknown>();
     m.set("id", id);
     m.set("points", flat);
+    if (options.start) m.set("start", { ...options.start });
+    if (options.end) m.set("end", { ...options.end });
+    if (options.junctionIds?.length) m.set("junctionIds", [...options.junctionIds]);
     if (options.bitWidth) m.set("bitWidth", options.bitWidth);
     if (options.label) m.set("label", options.label);
     m.set("layerId", options.layerId ?? "L0");
@@ -284,11 +310,76 @@ export function listWires(binding: CircuitBinding): YWire[] {
       points: [...points],
       layerId: m.get("layerId") != null ? String(m.get("layerId")) : "L0",
     };
+    const start = m.get("start");
+    if (start && typeof start === "object") w.start = normalizeWireEndpoint(start);
+    const end = m.get("end");
+    if (end && typeof end === "object") w.end = normalizeWireEndpoint(end);
+    const junctionIds = m.get("junctionIds");
+    if (Array.isArray(junctionIds)) w.junctionIds = junctionIds.map(String) as JunctionId[];
     if (m.get("bitWidth") != null) w.bitWidth = Number(m.get("bitWidth"));
     if (m.get("label") != null) w.label = String(m.get("label"));
     out.push(w);
   });
   return out.sort((a, b) => (a.id as string).localeCompare(b.id as string));
+}
+
+function normalizeWireEndpoint(value: object): WireEndpoint {
+  const endpoint = value as Partial<WireEndpoint>;
+  return {
+    componentId: String(endpoint.componentId) as ComponentId,
+    pinId: String(endpoint.pinId ?? ""),
+    role: endpoint.role === "source" || endpoint.role === "target" || endpoint.role === "inout" ? endpoint.role : "inout",
+  };
+}
+
+export function listJunctions(binding: CircuitBinding): YJunction[] {
+  readBindingMaps(binding);
+  const out: YJunction[] = [];
+  binding.junctions.forEach((m) => {
+    out.push({
+      id: m.get("id") as JunctionId,
+      x: Number(m.get("x") ?? 0),
+      y: Number(m.get("y") ?? 0),
+      wireIds: Array.isArray(m.get("wireIds")) ? (m.get("wireIds") as string[]).map(String) as WireId[] : [],
+    });
+  });
+  return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+}
+
+export function addJunction(
+  binding: CircuitBinding,
+  position: Point,
+  wireIds: readonly WireId[] = [],
+  options: { id?: JunctionId; origin?: string } = {},
+): JunctionId {
+  readBindingMaps(binding);
+  const id = options.id ?? (createJunctionId() as JunctionId);
+  binding.doc.transact(() => {
+    const m = new Y.Map<unknown>();
+    m.set("id", id);
+    m.set("x", position.x);
+    m.set("y", position.y);
+    m.set("wireIds", [...wireIds]);
+    binding.junctions.set(id, m);
+    for (const wireId of wireIds) {
+      const wire = binding.wires.get(wireId);
+      if (!wire) continue;
+      const existing = Array.isArray(wire.get("junctionIds")) ? [...(wire.get("junctionIds") as string[])] : [];
+      if (!existing.includes(id)) wire.set("junctionIds", [...existing, id]);
+    }
+  }, options.origin ?? "local");
+  return id;
+}
+
+export function deleteJunction(binding: CircuitBinding, id: JunctionId, origin = "local"): void {
+  readBindingMaps(binding);
+  binding.doc.transact(() => {
+    binding.junctions.delete(id);
+    binding.wires.forEach((wire) => {
+      const ids = Array.isArray(wire.get("junctionIds")) ? (wire.get("junctionIds") as string[]) : [];
+      if (ids.includes(id)) wire.set("junctionIds", ids.filter((candidate) => candidate !== id));
+    });
+  }, origin);
 }
 
 export function setComponentFields(
@@ -421,6 +512,7 @@ export function snapshotCircuit(binding: CircuitBinding): {
   name: string;
   components: YComponent[];
   wires: YWire[];
+  junctions: YJunction[];
   layers?: CircuitLayer[];
   activeLayerId?: string;
 } {
@@ -430,6 +522,7 @@ export function snapshotCircuit(binding: CircuitBinding): {
     name: binding.name,
     components: listComponents(binding),
     wires: listWires(binding),
+    junctions: listJunctions(binding),
     layers: listLayers(binding),
     activeLayerId: getActiveLayerId(binding),
   };
@@ -439,7 +532,8 @@ export function restoreSnapshot(
   binding: CircuitBinding,
   snap: {
     components?: Array<Partial<YComponent> & { typeId: string; x: number; y: number }>;
-    wires?: Array<{ id?: string; points: number[] | Point[]; bitWidth?: number; label?: string; layerId?: string }>;
+    wires?: Array<{ id?: string; points: number[] | Point[]; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: string[] }>;
+    junctions?: Array<{ id?: string; x: number; y: number; wireIds?: string[] }>;
     name?: string;
     layers?: CircuitLayer[];
     activeLayerId?: string;
@@ -451,6 +545,7 @@ export function restoreSnapshot(
     // clear
     for (const key of [...binding.components.keys()]) binding.components.delete(key);
     for (const key of [...binding.wires.keys()]) binding.wires.delete(key);
+    for (const key of [...binding.junctions.keys()]) binding.junctions.delete(key);
     if (snap.name) {
       binding.name = snap.name;
       binding.doc.getMap("circuit").set("name", snap.name);
@@ -498,10 +593,22 @@ export function restoreSnapshot(
       const m = new Y.Map<unknown>();
       m.set("id", id);
       m.set("points", pts);
+      if (w.start) m.set("start", { ...w.start });
+      if (w.end) m.set("end", { ...w.end });
+      if (w.junctionIds?.length) m.set("junctionIds", [...w.junctionIds]);
       if (w.bitWidth) m.set("bitWidth", w.bitWidth);
       if (w.label) m.set("label", w.label);
       m.set("layerId", w.layerId ?? "L0");
       binding.wires.set(id as string, m);
+    }
+    for (const junction of snap.junctions ?? []) {
+      const id = (junction.id ?? (createJunctionId() as JunctionId)) as JunctionId;
+      const m = new Y.Map<unknown>();
+      m.set("id", id);
+      m.set("x", junction.x);
+      m.set("y", junction.y);
+      m.set("wireIds", [...(junction.wireIds ?? [])]);
+      binding.junctions.set(id, m);
     }
   }, origin);
 }
@@ -520,6 +627,7 @@ export function rebindCircuitDoc(binding: CircuitBinding): CircuitBinding {
   };
   binding.components = ensureMap("components");
   binding.wires = ensureMap("wires");
+  binding.junctions = ensureMap("junctions");
   binding.groups = ensureMap("groups");
   binding.threads = ensureMap("threads");
   const meta = root.get("meta");
@@ -611,7 +719,7 @@ export function setActiveLayerId(binding: CircuitBinding, id: string, origin = "
 export function setWireFields(
   binding: CircuitBinding,
   id: string,
-  fields: Partial<Omit<YWire, "bitWidth">> & { bitWidth?: number | null },
+  fields: Partial<Omit<YWire, "bitWidth" | "junctionIds">> & { bitWidth?: number | null; junctionIds?: readonly JunctionId[] },
   origin = "local",
 ): void {
   readBindingMaps(binding);
@@ -619,6 +727,9 @@ export function setWireFields(
   if (!m) return;
   binding.doc.transact(() => {
     if (fields.points !== undefined) m.set("points", [...fields.points]);
+    if (fields.start !== undefined) m.set("start", { ...fields.start });
+    if (fields.end !== undefined) m.set("end", { ...fields.end });
+    if (fields.junctionIds !== undefined) m.set("junctionIds", [...fields.junctionIds]);
     if (fields.bitWidth !== undefined) {
       if (fields.bitWidth == null) m.delete("bitWidth");
       else m.set("bitWidth", fields.bitWidth);

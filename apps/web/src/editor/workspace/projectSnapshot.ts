@@ -1,16 +1,17 @@
-import type { CircuitId, ComponentId, Rotation, WireId } from "@signal-foundry/core";
-import type { CircuitDocument } from "@signal-foundry/project-model";
-import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { CircuitId, ComponentId, JunctionId, Rotation, WireId } from "@signal-foundry/core";
+import { migrateCircuitConnectivity, type CircuitDocument } from "@signal-foundry/project-model";
+import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 
 export type LiveCircuitSnapshot = {
   circuitId: string;
   name: string;
   components: YComponent[];
   wires: YWire[];
+  junctions?: YJunction[];
 };
 
 export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument {
-  return {
+  const circuit: CircuitDocument = {
     id: snapshot.circuitId as CircuitId,
     name: snapshot.name,
     components: snapshot.components.map((component) => ({
@@ -40,9 +41,22 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
         ...(wire.label ? { label: wire.label } : {}),
         ...(wire.bitWidth ? { bitWidth: wire.bitWidth } : {}),
         ...(wire.layerId ? { layerId: wire.layerId } : {}),
+        ...(wire.start ? { startComponentId: String(wire.start.componentId), startPinId: wire.start.pinId, startRole: wire.start.role } : {}),
+        ...(wire.end ? { endComponentId: String(wire.end.componentId), endPinId: wire.end.pinId, endRole: wire.end.role } : {}),
+        ...(wire.junctionIds?.length ? { junctionIds: wire.junctionIds.join(",") } : {}),
       },
     })),
+    ...(snapshot.junctions?.length
+      ? {
+          junctions: snapshot.junctions.map((junction) => ({
+            id: junction.id,
+            position: { x: junction.x, y: junction.y },
+            wireIds: junction.wireIds,
+          })),
+        }
+      : {}),
   };
+  return migrateCircuitConnectivity(circuit).circuit;
 }
 
 export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapshot {
@@ -71,6 +85,25 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
       ...(typeof wire.properties?.label === "string" ? { label: wire.properties.label } : {}),
       ...(typeof wire.properties?.bitWidth === "number" ? { bitWidth: wire.properties.bitWidth } : {}),
       ...(typeof wire.properties?.layerId === "string" ? { layerId: wire.properties.layerId } : {}),
+      ...(typeof wire.properties?.startComponentId === "string" && typeof wire.properties?.startPinId === "string"
+        ? { start: { componentId: wire.properties.startComponentId as ComponentId, pinId: wire.properties.startPinId, role: wire.properties.startRole === "source" || wire.properties.startRole === "target" || wire.properties.startRole === "inout" ? wire.properties.startRole : "inout" } }
+        : {}),
+      ...(typeof wire.properties?.endComponentId === "string" && typeof wire.properties?.endPinId === "string"
+        ? { end: { componentId: wire.properties.endComponentId as ComponentId, pinId: wire.properties.endPinId, role: wire.properties.endRole === "source" || wire.properties.endRole === "target" || wire.properties.endRole === "inout" ? wire.properties.endRole : "inout" } }
+        : {}),
+      ...(typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
+        ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }
+        : {}),
     })),
+    ...(circuit.junctions
+      ? {
+          junctions: circuit.junctions.map((junction) => ({
+            id: junction.id as JunctionId,
+            x: junction.position.x,
+            y: junction.position.y,
+            wireIds: junction.wireIds as WireId[],
+          })),
+        }
+      : {}),
   };
 }

@@ -35,6 +35,7 @@ export type KeyboardIntent =
   | { type: "selection.lock-toggle" }
   | { type: "selection.group"; ungroup: boolean }
   | { type: "wire.rename" }
+  | { type: "junction.add" }
   | { type: "wire.keyboard" }
   | { type: "place.last" }
   | { type: "palette.search" }
@@ -107,6 +108,7 @@ export function resolveKeyboardIntent(stroke: KeyboardStroke, state: KeyboardSta
   if (!command && !stroke.altKey && lower === "l") return { type: "selection.lock-toggle" };
   if (command && lower === "g") return { type: "selection.group", ungroup: stroke.shiftKey };
   if (!command && !stroke.altKey && lower === "n") return { type: "wire.rename" };
+  if (!command && !stroke.altKey && lower === "j") return { type: "junction.add" };
   if (!command && !stroke.altKey && key === "Enter" && state.tool === "wire") return { type: "wire.keyboard" };
   if (!command && !stroke.altKey && lower === "q") return { type: "place.last" };
   if (!command && !stroke.altKey && (key === "/" || lower === "p")) return { type: "palette.search" };

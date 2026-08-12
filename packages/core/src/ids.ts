@@ -6,6 +6,7 @@ export type ProjectId = Brand<string, "ProjectId">;
 export type CircuitId = Brand<string, "CircuitId">;
 export type ComponentId = Brand<string, "ComponentId">;
 export type WireId = Brand<string, "WireId">;
+export type JunctionId = Brand<string, "JunctionId">;
 export type NetId = Brand<string, "NetId">;
 export type PinId = Brand<string, "PinId">;
 
@@ -54,6 +55,10 @@ export function createComponentId(random?: () => number): ComponentId {
 
 export function createWireId(random?: () => number): WireId {
   return createId(random) as WireId;
+}
+
+export function createJunctionId(random?: () => number): JunctionId {
+  return createId(random) as JunctionId;
 }
 
 export function isProductId(value: string): boolean {

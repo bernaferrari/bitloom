@@ -794,7 +794,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
-  function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | null | void {
+  function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | import("@signal-foundry/core").JunctionId | null | void {
     if (hydrationState() === "loading"
       || !collaborationController?.canMutate()) return null;
     const ports = editorCommandPorts();
@@ -2369,10 +2369,24 @@ function playFailPulse() {
       return false;
     }
     const pts = orthogonalize(a, pt);
+    const endpointOptions = {
+      layerId: activeLayerId(),
+      start: {
+        componentId: verdict.driver.componentId as ComponentId,
+        pinId: verdict.driver.pinId,
+        role: verdict.driver.direction === "inout" ? "inout" as const : "source" as const,
+      },
+      end: {
+        componentId: verdict.receiver.componentId as ComponentId,
+        pinId: verdict.receiver.pinId,
+        role: verdict.receiver.direction === "inout" ? "inout" as const : "target" as const,
+      },
+      ...(verdict.width > 1 ? { bitWidth: verdict.width } : {}),
+    };
     dispatchDocumentCommand({
       type: "wire.add",
       points: pts,
-      options: { layerId: activeLayerId(), ...(verdict.width > 1 ? { bitWidth: verdict.width } : {}) },
+      options: endpointOptions,
     });
     // success flash along new wire
     setWireFlash(pts);
@@ -3962,10 +3976,22 @@ function toggleClock() {
         return;
       }
       const routed = orthogonalize(points[0], points[1]);
+      const endpointOptions = {
+        start: {
+          componentId: verdict.driver.componentId as ComponentId,
+          pinId: verdict.driver.pinId,
+          role: verdict.driver.direction === "inout" ? "inout" as const : "source" as const,
+        },
+        end: {
+          componentId: verdict.receiver.componentId as ComponentId,
+          pinId: verdict.receiver.pinId,
+          role: verdict.receiver.direction === "inout" ? "inout" as const : "target" as const,
+        },
+      };
       if (verdict.width > 1) {
-        dispatchDocumentCommand({ type: "wire.add", points: routed, options: { bitWidth: verdict.width } });
+        dispatchDocumentCommand({ type: "wire.add", points: routed, options: { ...endpointOptions, bitWidth: verdict.width } });
       } else {
-        dispatchDocumentCommand({ type: "wire.add", points: routed });
+        dispatchDocumentCommand({ type: "wire.add", points: routed, options: endpointOptions });
       }
       refresh();
     };
@@ -5556,6 +5582,22 @@ function replaceSelectionType() {
       case "selection.lock-toggle": toggleLockSelection(); return;
       case "selection.group": intent.ungroup ? ungroupSelection() : groupSelection(); return;
       case "wire.rename": renameSelectedWire(); return;
+      case "junction.add": {
+        if (!binding) return;
+        const wire = listWires(binding).find((candidate) => selectedWireIds().includes(String(candidate.id)));
+        if (!wire || wire.points.length < 4) {
+          setStatus(t("status.selectWireName", localeId()));
+          return;
+        }
+        const midpoint = {
+          x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
+          y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
+        };
+        dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
+        setStatus(t("status.junctionAdded", localeId()));
+        refresh();
+        return;
+      }
       case "wire.keyboard": createWireFromKeyboard(); return;
       case "place.last": {
         const typeId = lastPlaceType(); choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);

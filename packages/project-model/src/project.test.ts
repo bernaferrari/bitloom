@@ -5,6 +5,7 @@ import {
   parseProject,
   serializeCanonical,
   validateProject,
+  migrateCircuitConnectivity,
 } from "./index";
 
 const fixedNow = () => new Date("2026-07-14T12:00:00.000Z");
@@ -84,5 +85,20 @@ describe("codec round-trip", () => {
     const top = keys.slice(0, 8);
     const sorted = [...top].sort();
     expect(top).toEqual(sorted);
+  });
+});
+
+describe("connectivity migration", () => {
+  it("marks legacy point-only wires as ambiguous without deleting them", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    const circuitId = project.circuits[0]!.id;
+    const circuit = {
+      ...project.circuitDocuments[circuitId]!,
+      wires: [{ id: "cs_00000000000000000000000000", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }] }],
+    } as typeof project.circuitDocuments[string];
+    const migrated = migrateCircuitConnectivity(circuit);
+    expect(migrated.report).toMatchObject({ migrated: true, ambiguousWireIds: ["cs_00000000000000000000000000"], preservedWireCount: 1 });
+    expect(migrated.circuit.wires).toHaveLength(1);
+    expect(migrated.circuit.connectivity?.version).toBe(1);
   });
 });

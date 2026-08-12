@@ -64,6 +64,36 @@ describe("hierarchical C-SUBCIRCUIT elaboration", () => {
     );
     expect(Array.isArray(nl.gates)).toBe(true);
   });
+
+  it("uses persisted endpoint metadata before geometry and reports legacy fallback", () => {
+    const explicit = netlistFromCircuit(
+      [
+        { id: "i", typeId: "C-INPUT", x: 0, y: 0 },
+        { id: "n", typeId: "C-NOT", x: 100, y: 0 },
+        { id: "o", typeId: "C-OUTPUT", x: 200, y: 0 },
+      ],
+      [
+        {
+          id: "w1",
+          points: [900, 900, 901, 901],
+          start: { componentId: "i", pinId: "y", role: "source" },
+          end: { componentId: "n", pinId: "a", role: "target" },
+        },
+        {
+          id: "w2",
+          points: [902, 902, 903, 903],
+          start: { componentId: "n", pinId: "y", role: "source" },
+          end: { componentId: "o", pinId: "a", role: "target" },
+        },
+      ],
+    );
+    expect(explicit.connectivityMode).toBe("explicit");
+    const legacy = netlistFromCircuit(
+      [{ id: "i", typeId: "C-INPUT", x: 0, y: 0 }],
+      [{ id: "w", points: [28, 14, 100, 14] }],
+    );
+    expect(legacy.connectivityMode).toBe("legacy-geometry");
+  });
 });
 
 describe("C-XNOR elaboration", () => {
@@ -84,4 +114,3 @@ describe("C-XNOR elaboration", () => {
     expect(nl.gates.some((g) => g.kind === "XNOR")).toBe(true);
   });
 });
-
