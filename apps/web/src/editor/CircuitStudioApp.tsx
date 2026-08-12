@@ -56,6 +56,8 @@ import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
 import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
+import { BoardCanvasViewport } from "./BoardCanvasViewport";
+import { BoardThroughputHud } from "./BoardThroughputHud";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
 import { InspectorTabBar } from "./InspectorTabBar";
@@ -9747,65 +9749,49 @@ onOpenSupport={openSettingsSupport}
             onZoom={nudgeZoom}
             onResetZoom={resetZoom}
           />
-          <p id="circuit-canvas-description" class="sr-only" aria-live="polite">
-            {t("status.partsWires", localeId())
+          <BoardCanvasViewport
+            locale={localeId()}
+            circuitName={props.circuitName}
+            cursor={commentMode() ? "comment" : spaceDown() || tool() === "pan" ? "pan" : tool()}
+            ariaDescription={`${t("status.partsWires", localeId())
               .replace("{p}", String(components().length))
-              .replace("{w}", String(wireCount()))}
-            {selectedIds().length > 0 ? ` · ${t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length))}` : ""}
-            {simRunning() ? ` · ${simNote()}` : ""}
-          </p>
-          <canvas
-            ref={(el) => {
-              canvasEl = el;
+              .replace("{w}", String(wireCount()))}${selectedIds().length > 0 ? ` · ${t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length))}` : ""}${simRunning() ? ` · ${simNote()}` : ""}`}
+            handles={selectedWireHandleViews()}
+            onCanvasRef={(element) => {
+              canvasEl = element;
             }}
-            class="circuit-canvas absolute inset-0 size-full"
-            data-cursor={commentMode() ? "comment" : spaceDown() || tool() === "pan" ? "pan" : tool()}
-            tabindex={0}
-            role="img"
-            aria-label={t("status.circuitAria", localeId()).replace("{name}", props.circuitName)}
-            aria-describedby="circuit-canvas-description"
             onPointerMove={onPointerMove}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}
             onPointerLeave={onPointerUp}
             onWheel={onWheel}
             onContextMenu={onCanvasContextMenu}
-            onDblClick={onCanvasDblClick}
+            onDoubleClick={onCanvasDblClick}
+            onHandlePointerDown={(handle, event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              beginGestureUndoCapture();
+              setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
+              (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+            }}
+            onHandlePointerMove={(event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); }}
+            onHandlePointerUp={onPointerUp}
+            onHandleClick={(handle) => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1)))}
+            onHandleKeyDown={(handle, event) => {
+              const start = handle.points[handle.segmentIndex];
+              const end = handle.points[handle.segmentIndex + 1];
+              if (!start || !end) return;
+              const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
+              const delta = event.shiftKey ? GRID * 5 : GRID;
+              const target = horizontal
+                ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
+                : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
+              if (!target) return;
+              event.preventDefault();
+              dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
+              refresh();
+            }}
           />
-          <For each={selectedWireHandleViews()}>{(handle) =>
-            <button
-              type="button"
-              class="cs-wire-reroute-handle"
-              aria-label={t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1))}
-              data-wire-reroute-handle={handle.segmentIndex}
-              style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
-              onPointerDown={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                beginGestureUndoCapture();
-                setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); }}
-              onPointerUp={() => onPointerUp()}
-              onPointerCancel={() => onPointerUp()}
-              onClick={() => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1)))}
-              onKeyDown={(event) => {
-                const start = handle.points[handle.segmentIndex];
-                const end = handle.points[handle.segmentIndex + 1];
-                if (!start || !end) return;
-                const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
-                const delta = event.shiftKey ? GRID * 5 : GRID;
-                const target = horizontal
-                  ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
-                  : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
-                if (!target) return;
-                event.preventDefault();
-                dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
-                refresh();
-              }}
-            />
-          }</For>
 
           <CanvasMissionOverlay
             locale={localeId()}
@@ -9848,16 +9834,7 @@ onOpenSupport={openSettingsSupport}
             simulationTimePs={simTimePs()}
           />
 
-          <Show when={simRunning() && throughput()}>
-            {(th) => (
-              <div class="cs-metrics-hud">
-                <div class="cs-metrics-title">{t("rail.throughput", localeId())}</div>
-                <div class="cs-metrics-row"><span>{t("metrics.cps", localeId())}</span><span>{formatRate(th().cps)}</span></div>
-                <div class="cs-metrics-row"><span>{t("rail.activity", localeId())}</span><span>{formatRate(th().activity)}</span></div>
-                <div class="cs-metrics-row"><span>{t("metrics.parts", localeId())}</span><span>{th().gateCount}</span></div>
-              </div>
-            )}
-          </Show>
+          <BoardThroughputHud locale={localeId()} visible={simRunning()} throughput={throughput()} />
 
 <Show when={tool() === "place" && !isEmpty()}>
             <div class="cs-pill pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
