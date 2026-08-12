@@ -135,7 +135,6 @@ import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from 
 import { A } from "@solidjs/router";
 import {
   addLayer,
-  addWire,
   bringForward,
   bringToFront,
   captureVersion,
@@ -143,9 +142,7 @@ import {
   createThread,
   createUndoStack,
   defaultAwarenessState,
-  deleteComponent,
   deleteThread,
-  deleteWire,
   diffCircuits,
   diffProposalDraft,
   ensureDefaultLayers,
@@ -161,9 +158,7 @@ import {
   listWires,
   loadDocFromIdb,
   LocalAwareness,
-  moveComponent,
   moveGroup,
-  placeComponent,
   rebindCircuitDoc,
   replyToThread,
   resolveThread,
@@ -171,7 +166,6 @@ import {
   sendBackward,
   sendToBack,
   setActiveLayerId,
-  setComponentFields,
   setLayers,
   snapshotCircuit,
   ungroup,
@@ -4425,40 +4419,43 @@ function copySelection() {
 
 
   function snapAllToGrid() {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     let n = 0;
+    const commands: AtomicEditorCommand[] = [];
     for (const c of components()) {
       if (c.locked) continue;
       const x = Math.round(c.x / GRID) * GRID;
       const y = Math.round(c.y / GRID) * GRID;
       if (x !== c.x || y !== c.y) {
-        moveComponent(binding, c.id as ComponentId, { x, y });
+        commands.push({ type: "component.move", id: c.id as ComponentId, position: { x, y } });
         n++;
       }
     }
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
     refresh();
     setStatus(n ? t("status.snappedN", localeId()).replace("{n}", String(n)) : t("status.alreadyOnGrid", localeId()));
   }
 
 function snapSelectionToGrid() {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const ids = selectedIds();
     if (!ids.length) {
       setStatus(t("status.selectSnap", localeId()));
       return;
     }
-    const b = binding;
     let n = 0;
+    const commands: AtomicEditorCommand[] = [];
     for (const id of ids) {
       const c = components().find((x) => x.id === id);
       if (!c || c.locked) continue;
       const x = Math.round(c.x / GRID) * GRID;
       const y = Math.round(c.y / GRID) * GRID;
       if (x !== c.x || y !== c.y) {
-        moveComponent(b, id as ComponentId, { x, y });
+        commands.push({ type: "component.move", id: id as ComponentId, position: { x, y } });
         n++;
       }
     }
+    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
     refresh();
     setStatus(n ? t("status.snappedN", localeId()).replace("{n}", String(n)) : t("status.alreadyOnGrid", localeId()));
   }
@@ -4805,13 +4802,12 @@ function replaceSelectionType() {
 
 
   function cutSelection() {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     if (!selectedIds().length) {
       setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCut", localeId())));
       return;
     }
     copySelection();
-    const b = binding;
     const ids = new Set(selectedIds());
     // delete internal wires first (both ends on selected pins)
     const comps = selectedIds()
@@ -4821,18 +4817,24 @@ function replaceSelectionType() {
     for (const c of comps) for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
     const nearPin = (x: number, y: number) =>
       pinPts.some((p) => Math.hypot(p.x - x, p.y - y) <= GRID * 0.6);
-    for (const w of listWires(b)) {
+    const wireIds: string[] = [];
+    for (const w of listWires(binding)) {
       const pts: { x: number; y: number }[] = [];
       for (let i = 0; i + 1 < w.points.length; i += 2) pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
       if (pts.length < 2) continue;
       const a = pts[0]!;
       const z = pts[pts.length - 1]!;
-      if (nearPin(a.x, a.y) && nearPin(z.x, z.y)) deleteWire(b, w.id);
+      if (nearPin(a.x, a.y) && nearPin(z.x, z.y)) wireIds.push(String(w.id));
     }
+    const componentIds: string[] = [];
     for (const id of ids) {
       if (components().find((c) => c.id === id)?.locked) continue;
-      deleteComponent(b, id as ComponentId);
+      componentIds.push(id);
     }
+    const junctionIds = listJunctions(binding)
+      .filter((junction) => junction.wireIds.some((wireId) => wireIds.includes(String(wireId))))
+      .map((junction) => String(junction.id));
+    if (componentIds.length || wireIds.length) dispatchDocumentCommand(clearCircuitCommand({ componentIds, wireIds, junctionIds }));
     setSelectedIds([]);
     refresh();
     setStatus(t("status.cut", localeId()));
@@ -5506,30 +5508,20 @@ function replaceSelectionType() {
     setCircImportReport(report);
     let placed = 0;
     let wires = 0;
-    if (report.ok && binding && report.placeables?.length) {
+    if (report.ok && binding && collaborationController?.canMutate() && report.placeables?.length) {
       try {
+        const generated = { components: [] as { typeId: string; x: number; y: number; label?: string }[], wires: [] as { points: Point[] }[] };
         for (const it of report.placeables) {
           if (it.kind === "component" && it.typeId && typeof it.x === "number" && typeof it.y === "number") {
-            placeComponent(
-              binding,
-              it.typeId,
-              { x: it.x, y: it.y },
-              { origin: "logisim-import", ...(it.label ? { label: it.label } : {}) },
-            );
-            placed++;
+            generated.components.push({ typeId: it.typeId, x: it.x, y: it.y, ...(it.label ? { label: it.label } : {}) });
           } else if (it.kind === "wire" && it.points && it.points.length >= 4) {
             const pts = it.points;
-            addWire(
-              binding,
-              [
-                { x: pts[0]!, y: pts[1]! },
-                { x: pts[2]!, y: pts[3]! },
-              ],
-              { origin: "logisim-import" },
-            );
-            wires++;
+            generated.wires.push({ points: [{ x: pts[0]!, y: pts[1]! }, { x: pts[2]!, y: pts[3]! }] });
           }
         }
+        dispatchDocumentCommand(generatedPlacementCommand(generated, { origin: "logisim-import" }));
+        placed = generated.components.length;
+        wires = generated.wires.length;
       } catch (e) {
         setStatus(t("status.logisimPlaceFailed", localeId()));
       }

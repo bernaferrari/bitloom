@@ -10,16 +10,19 @@ const mutationNames = [
   "deleteWire",
   "setComponentFields",
   "setWireFields",
+  "addJunction",
+  "moveJunction",
+  "deleteJunction",
 ];
 
 // CircuitStudioApp owns the one injected collab adapter while its remaining calls migrate.
 // Two pre-existing legacy modules are frozen at their current debt; every other production
 // editor module has a zero-call ceiling, including all newly extracted feature controllers.
 const debtCeilings = new Map([
-  ["CircuitStudioApp.tsx", { placeComponent: 27, moveComponent: 7, deleteComponent: 6, addWire: 65, deleteWire: 4, setComponentFields: 5, setWireFields: 0 }],
-  ["CircuitCanvas.tsx", { placeComponent: 4, moveComponent: 0, deleteComponent: 0, addWire: 3, deleteWire: 0, setComponentFields: 0, setWireFields: 0 }],
-  ["starterSeeds.ts", { placeComponent: 3790, moveComponent: 0, deleteComponent: 0, addWire: 28, deleteWire: 0, setComponentFields: 0, setWireFields: 0 }],
-  ["document/collabCommandPorts.ts", { placeComponent: 1, moveComponent: 1, deleteComponent: 1, addWire: 1, deleteWire: 1, setComponentFields: 1, setWireFields: 1 }],
+  ["CircuitStudioApp.tsx", { placeComponent: 0, moveComponent: 0, deleteComponent: 0, addWire: 0, deleteWire: 0, setComponentFields: 0, setWireFields: 0, addJunction: 0, moveJunction: 0, deleteJunction: 0 }],
+  ["CircuitCanvas.tsx", { placeComponent: 4, moveComponent: 0, deleteComponent: 0, addWire: 3, deleteWire: 0, setComponentFields: 0, setWireFields: 0, addJunction: 0, moveJunction: 0, deleteJunction: 0 }],
+  ["starterSeeds.ts", { placeComponent: 3790, moveComponent: 0, deleteComponent: 0, addWire: 28, deleteWire: 0, setComponentFields: 0, setWireFields: 0, addJunction: 0, moveJunction: 0, deleteJunction: 0 }],
+  ["document/collabCommandPorts.ts", { placeComponent: 1, moveComponent: 1, deleteComponent: 1, addWire: 1, deleteWire: 1, setComponentFields: 1, setWireFields: 1, addJunction: 1, moveJunction: 1, deleteJunction: 1 }],
 ]);
 
 async function sourceFiles(directory, prefix = "") {
