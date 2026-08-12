@@ -691,6 +691,7 @@ import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { factoryPlacementCommand } from "./workspace/factoryPlacement";
+import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -7003,23 +7004,12 @@ function focusPredictCoach() {
   }
 
   function placeElaboratedNet(kind: "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor") {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const net = elaborateExpr(
       kind === "not" ? { kind: "not", a: "A" } : { kind, a: "A", b: "B" },
     );
     const place = placementFromNetwork(net, { x: 220, y: 200 });
-    for (const c of place.components) {
-      placeComponent(binding, c.typeId, { x: c.x, y: c.y }, c.label ? { label: c.label } : {});
-    }
-    for (const w of place.wires) {
-      const pts = Array.isArray(w) ? w : w.points;
-      if (pts && pts.length >= 2) {
-        const opt: { label?: string; bitWidth?: number } = {};
-        if (!Array.isArray(w) && w.label) opt.label = w.label;
-        if (!Array.isArray(w) && w.bitWidth) opt.bitWidth = w.bitWidth;
-        addWire(binding, pts, opt);
-      }
-    }
+    dispatchDocumentCommand(generatedPlacementCommand(place, { layerId: activeLayerId() }));
     refresh();
     queueMicrotask(() => runSim());
     setStatus(t("status.elaborated", localeId()).replace("{expr}", String(net.expr ?? kind)));
@@ -7027,33 +7017,22 @@ function focusPredictCoach() {
   }
 
   function placeCodeToCircuit(src?: string) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const code =
       src ??
       selectedOne()?.code ??
       "y = a and b";
     const r = codeToCircuit(code, { x: 220, y: 200 });
     if (r.kind === "structure") {
-      for (const c of r.place.components) {
-        placeComponent(binding, c.typeId, { x: c.x, y: c.y }, {
-          layerId: activeLayerId(),
-          ...(c.label ? { label: c.label } : {})});
-      }
-      for (const w of r.place.wires) {
-        const pts = w.points;
-        if (pts.length >= 2) addWire(binding, pts, {
-          layerId: activeLayerId(),
-          ...(w.label ? { label: w.label } : {}),
-        });
-      }
+      dispatchDocumentCommand(generatedPlacementCommand(r.place, { layerId: activeLayerId() }));
       const ad = estimateAreaDelay(r.net);
       setStatus(t("status.codeToCircuit", localeId()).replace("{expr}", String(r.net.expr ?? r.net.title)).replace("{area}", String(ad.area)).replace("{delay}", String(ad.delay)));
       grantAchievement("code_is_structure");
     } else {
-      placeComponent(binding, "C-CODE", { x: r.codeBlock.x, y: r.codeBlock.y }, {
-        label: r.codeBlock.label,
-        code: r.codeBlock.code,
-        layerId: activeLayerId()});
+      dispatchDocumentCommand(generatedPlacementCommand({
+        components: [r.codeBlock],
+        wires: [],
+      }, { layerId: activeLayerId() }));
       setStatus(t("status.codeBlackbox", localeId()));
     }
     refresh();
@@ -7061,19 +7040,9 @@ function focusPredictCoach() {
   }
 
   function placeAluBitNest() {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const place = placeAluBitBlock({ x: 240, y: 200 });
-    for (const c of place.components) {
-      placeComponent(binding, c.typeId, { x: c.x, y: c.y }, {
-        layerId: activeLayerId(),
-        ...(c.label ? { label: c.label } : {})});
-    }
-    for (const w of place.wires) {
-      if (w.points.length >= 2) addWire(binding, w.points, {
-        layerId: activeLayerId(),
-        ...(w.label ? { label: w.label } : {}),
-      });
-    }
+    dispatchDocumentCommand(generatedPlacementCommand(place, { layerId: activeLayerId() }));
     setOwnershipState(advanceModule(ownershipState(), "alu_bit", "authored"));
     setStatus(t("status.blockNestAlu", localeId()));
     refresh();
@@ -7114,7 +7083,7 @@ function focusPredictCoach() {
   }
 
   function placeMinispecExample(src: string) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const r = elaborateMinispec(src);
     if (!r) {
       setStatus(t("status.minispecFail", localeId()));
@@ -7160,18 +7129,7 @@ function focusPredictCoach() {
             return placementFromVectorNetwork(scalar, w, { x: 200, y: 160 });
           })()
         : place;
-    for (const c of place2.components) {
-      placeComponent(binding, c.typeId, { x: c.x, y: c.y }, c.label ? { label: c.label } : {});
-    }
-    for (const ww of place2.wires) {
-      const pts = ww.points ?? ww;
-      if (pts.length >= 2) {
-        addWire(binding, pts as { x: number; y: number }[], {
-          ...((ww as { label?: string }).label ? { label: (ww as { label?: string }).label } : {}),
-          ...((ww as { bitWidth?: number }).bitWidth != null ? { bitWidth: (ww as { bitWidth?: number }).bitWidth } : {}),
-        });
-      }
-    }
+    dispatchDocumentCommand(generatedPlacementCommand(place2, { layerId: activeLayerId() }));
     const ad = estimateAreaDelay(r.net);
     refresh();
     queueMicrotask(() => runSim());
