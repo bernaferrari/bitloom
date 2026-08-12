@@ -8064,6 +8064,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     hasPrimaryAssembleCoach: hasPrimaryAssembleCoach(activeMission()?.id),
     bossStatic: activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static",
   });
+  const boardRescueModel = createMemo(() => buildBuildRescueModel(boardOverlayInput()));
+  const boardWireBridgeModel = createMemo(() => buildWireBridgeModel(boardOverlayInput()));
 
   return (
     <ErrorBoundary
@@ -8572,14 +8574,14 @@ onOpenSupport={openSettingsSupport}
           
             <BuildRescueToast
               locale={localeId()}
-              visible={buildBuildRescueModel(boardOverlayInput()).visible}
+              visible={boardRescueModel().visible}
               missionId={activeMission()?.id ?? null}
-              codeMode={buildBuildRescueModel(boardOverlayInput()).codeMode}
-              wireReady={buildBuildRescueModel(boardOverlayInput()).wireReady}
-              staticReview={buildBuildRescueModel(boardOverlayInput()).staticReview}
-              bossStatic={buildBuildRescueModel(boardOverlayInput()).bossStatic}
-              recommendedType={buildBuildRescueModel(boardOverlayInput()).recommendedType}
-              predictionRequired={buildBuildRescueModel(boardOverlayInput()).predictionRequired}
+              codeMode={boardRescueModel().codeMode}
+              wireReady={boardRescueModel().wireReady}
+              staticReview={boardRescueModel().staticReview}
+              bossStatic={boardRescueModel().bossStatic}
+              recommendedType={boardRescueModel().recommendedType}
+              predictionRequired={boardRescueModel().predictionRequired}
               tip={notTipSnap()}
               onOpenPrediction={() => {
                 setRightOpen(true);
@@ -8619,7 +8621,7 @@ onOpenSupport={openSettingsSupport}
             kind={activeMission()?.kind ?? null}
             bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
             cmosOpen={hasCmosForgeOpened() || implLevel() === "cmos"}
-            visible={buildWireBridgeModel(boardOverlayInput()).visible}
+            visible={boardWireBridgeModel().visible}
             tip={notTipSnap()}
             onRun={runCoachAction}
             onOpenSupport={() => {
