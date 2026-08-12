@@ -619,7 +619,6 @@ import {
   bindComponentNets,
   componentToCode,
   evaluateStarlarkSource,
-  materializeCircuit,
   exampleInverterProgram,
   exampleHalfAdderProgram,
   netlistToBlif,
@@ -5645,7 +5644,7 @@ function exportGit() {
       const report = parseCircXml(String(reader.result ?? ""));
       setImportReport(report);
       setImportOpen(true);
-      if (report.ok && binding && report.placeables.length) {
+      if (report.ok && binding && collaborationController?.canMutate() && report.placeables.length) {
         // Scale Logisim coords (often grid-10) into our board with a mild fit
         let minX = Infinity, minY = Infinity;
         for (const p of report.placeables) {
@@ -5654,25 +5653,28 @@ function exportGit() {
         }
         const ox = 120 - (Number.isFinite(minX) ? minX : 0);
         const oy = 160 - (Number.isFinite(minY) ? minY : 0);
-        let placedN = 0;
-        let wireN = 0;
+        const generated = {
+          components: [] as { typeId: string; x: number; y: number; label?: string }[],
+          wires: [] as { points: Point[] }[],
+        };
         for (const p of report.placeables) {
           if (p.kind === "component" && p.typeId && typeof p.x === "number" && typeof p.y === "number") {
-            placeComponent(
-              binding,
-              p.typeId,
-              { x: Math.round((p.x + ox) / 10) * 10, y: Math.round((p.y + oy) / 10) * 10 },
-              p.label ? { label: p.label } : {},
-            );
-            placedN++;
+            generated.components.push({
+              typeId: p.typeId,
+              x: Math.round((p.x + ox) / 10) * 10,
+              y: Math.round((p.y + oy) / 10) * 10,
+              ...(p.label ? { label: p.label } : {}),
+            });
           } else if (p.kind === "wire" && p.points && p.points.length >= 4) {
-            addWire(binding, [
+            generated.wires.push({ points: [
               { x: Math.round((p.points[0]! + ox) / 10) * 10, y: Math.round((p.points[1]! + oy) / 10) * 10 },
               { x: Math.round((p.points[2]! + ox) / 10) * 10, y: Math.round((p.points[3]! + oy) / 10) * 10 },
-            ]);
-            wireN++;
+            ] });
           }
         }
+        dispatchDocumentCommand(generatedPlacementCommand(generated));
+        const placedN = generated.components.length;
+        const wireN = generated.wires.length;
         setSeededEmpty(true);
         refresh();
         queueMicrotask(() => {
@@ -5811,7 +5813,7 @@ function exportGit() {
   function acceptProposal(onlySelected = false) {
     if (role() === "viewer") { setStatus(t("banner.viewerNoAccept", localeId())); return; }
     const draft = proposalDraft();
-    if (!binding || !draft?.components.length) return;
+    if (!binding || !collaborationController?.canMutate() || !draft?.components.length) return;
     const ids = onlySelected ? selectedGhostIds() : draft.components.map((c) => c.id);
     if (!ids.length) {
       setStatus(t("status.selectGhost", localeId()));
@@ -5821,44 +5823,40 @@ function exportGit() {
     let nw = 0;
     if (draft.agent && !onlySelected) {
       const snap = snapshotCircuit(draft.agent.proposal);
-      for (const p of snap.components) {
-        placeComponent(binding, p.typeId, { x: p.x, y: p.y }, {
-          origin: "agent:builder:accept",
-          ...(p.label ? { label: p.label } : {}),
-        });
-        n++;
-      }
-      for (const w of snap.wires) {
-        const pts: Point[] = [];
-        for (let i = 0; i + 1 < w.points.length; i += 2) {
-          pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-        }
-        if (pts.length >= 2) {
-          addWire(binding, pts, { origin: "agent:builder:accept" });
-          nw++;
-        }
-      }
+      const placement = {
+        components: snap.components.map((component) => ({
+          typeId: component.typeId,
+          x: component.x,
+          y: component.y,
+          ...(component.label ? { label: component.label } : {}),
+        })),
+        wires: snap.wires.flatMap((wire) => {
+          const points: Point[] = [];
+          for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
+          return points.length >= 2 ? [{ points }] : [];
+        }),
+      };
+      dispatchDocumentCommand(generatedPlacementCommand(placement, { origin: "agent:builder:accept" }));
+      n = placement.components.length;
+      nw = placement.wires.length;
     } else {
       const allow = new Set(ids);
-      for (const p of draft.components) {
-        if (!allow.has(p.id)) continue;
-        placeComponent(binding, p.typeId, { x: p.x, y: p.y }, {
-          ...(p.label ? { label: p.label } : {}),
-          origin: "agent:builder:accept"});
-        n++;
-      }
-      if (!onlySelected) {
-        for (const w of draft.wires) {
-          const pts: Point[] = [];
-          for (let i = 0; i + 1 < w.points.length; i += 2) {
-            pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-          }
-          if (pts.length >= 2) {
-            addWire(binding, pts, { origin: "agent:builder:accept" });
-            nw++;
-          }
-        }
-      }
+      const components = draft.components
+        .filter((component) => allow.has(component.id))
+        .map((component) => ({
+          typeId: component.typeId,
+          x: component.x,
+          y: component.y,
+          ...(component.label ? { label: component.label } : {}),
+        }));
+      const wires = !onlySelected ? draft.wires.flatMap((wire) => {
+        const points: Point[] = [];
+        for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
+        return points.length >= 2 ? [{ points }] : [];
+      }) : [];
+      dispatchDocumentCommand(generatedPlacementCommand({ components, wires }, { origin: "agent:builder:accept" }));
+      n = components.length;
+      nw = wires.length;
     }
     setProposalDraft(null);
     setProposalDiff(null);
@@ -6175,20 +6173,27 @@ function inspectNode(node: string) {
   }
 
   async function runStarlarkSource(source: string, label = "generator") {
-    if (!binding || role() === "viewer") return;
+    if (!binding || role() === "viewer" || !collaborationController?.canMutate()) return;
     try {
       setStatus(t("status.runningStarlark", localeId()).replace("{label}", label));
       const result = await evaluateStarlarkSource(source, `${label}.star`);
-      const origin = "starlark-generator";
-      materializeCircuit(result.circuit, {
-        place: (typeId, x, y, opts) => {
-          placeComponent(binding!, typeId, { x, y }, {
-            origin,
-            ...(opts?.label ? { label: opts.label } : {})});
-        },
-        wire: (points) => {
-          addWire(binding!, points, { origin });
-        }});
+      dispatchDocumentCommand(generatedPlacementCommand({
+        components: result.circuit.components.map((component) => ({
+          id: component.id as ComponentId,
+          typeId: component.typeId,
+          x: component.x,
+          y: component.y,
+          ...(component.label ? { label: component.label } : {}),
+          ...(component.rotation === 90 || component.rotation === 180 || component.rotation === 270
+            ? { rotation: component.rotation }
+            : {}),
+        })),
+        wires: result.circuit.wires.flatMap((wire) => {
+          const points: Point[] = [];
+          for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
+          return points.length >= 2 ? [{ points }] : [];
+        }),
+      }, { origin: "starlark-generator" }));
       refresh();
       fitCircuitToView();
       queueMicrotask(() => runSim());
@@ -6332,21 +6337,13 @@ function inspectNode(node: string) {
   function placeCircuitOps(
     ops: { kind: string; typeId?: string; x?: number; y?: number; label?: string; id?: string; points?: { x: number; y: number }[] }[],
   ) {
-    if (!binding) return;
-    for (const op of ops) {
-      if (op.kind === "component" && op.typeId && op.x != null && op.y != null) {
-        const opts: { label?: string } = {};
-        if (op.label) opts.label = op.label;
-        placeComponent(
-          binding,
-          op.typeId,
-          { x: op.x, y: op.y },
-          opts,
-        );
-      } else if (op.kind === "wire" && op.points && op.points.length >= 2) {
-        addWire(binding, op.points);
-      }
-    }
+    if (!binding || !collaborationController?.canMutate()) return;
+    dispatchDocumentCommand(generatedPlacementCommand({
+      components: ops.flatMap((op) => op.kind === "component" && op.typeId && op.x != null && op.y != null
+        ? [{ typeId: op.typeId, x: op.x, y: op.y, ...(op.label ? { label: op.label } : {}) }]
+        : []),
+      wires: ops.flatMap((op) => op.kind === "wire" && op.points && op.points.length >= 2 ? [{ points: op.points }] : []),
+    }, { layerId: activeLayerId() }));
     refresh();
     if (!simRunning()) setSimRunning(true);
     queueMicrotask(() => runSim());
@@ -8163,41 +8160,21 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
 
 
   function placeBlueprint(bp: Blueprint, at: { x: number; y: number }) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const origin = snapToGrid(at, GRID);
     const placement = buildBlueprintPlacement(bp, origin);
-    const created: string[] = [];
-    for (const c of placement.components) {
-      const opts: Parameters<typeof placeComponent>[3] = { rotation: c.rotation };
-      if (c.label !== undefined) opts.label = c.label;
-      if (c.variant !== undefined) opts.variant = c.variant;
-      if (c.locked !== undefined) opts.locked = c.locked;
-      if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
-      if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
-      if (c.code !== undefined) opts.code = c.code;
-      if (c.inputValue !== undefined) opts.inputValue = c.inputValue;
-      if (c.layerId !== undefined) opts.layerId = c.layerId;
-      const id = placeComponent(
-        binding,
-        c.typeId,
-        { x: c.x, y: c.y },
-        opts,
-      ) as string;
-      created.push(id);
-    }
-    for (const w of placement.wires) {
-      const pts: { x: number; y: number }[] = [];
-      for (let i = 0; i + 1 < w.points.length; i += 2) {
-        pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-      }
-      if (pts.length >= 2) {
-        const options: Parameters<typeof addWire>[2] = {};
-        if (w.bitWidth !== undefined) options.bitWidth = w.bitWidth;
-        if (w.label !== undefined) options.label = w.label;
-        if (w.layerId !== undefined) options.layerId = w.layerId;
-        addWire(binding, pts, options);
-      }
-    }
+    const created = placement.components.map(() => String(createComponentId()));
+    dispatchDocumentCommand(generatedPlacementCommand({
+      components: placement.components.map((component, index) => ({
+        ...component,
+        id: created[index] as ComponentId,
+      })),
+      wires: placement.wires.flatMap((wire) => {
+        const points: Point[] = [];
+        for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
+        return points.length >= 2 ? [{ ...wire, points }] : [];
+      }),
+    }));
     setSelectedIds(created);
     setBlueprintStamp(null);
     setTool("select");
