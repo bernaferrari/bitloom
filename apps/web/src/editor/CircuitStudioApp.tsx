@@ -39,6 +39,7 @@ import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
+import { planMissionCompletion } from "./features/missionCompletionPlan";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -2996,62 +2997,27 @@ function buildNetlist(): Netlist | null {
     } catch {
       /* */
     }
-    // Merge campaign+mission clears BEFORE next-mission / unlock toasts so cert flip unlocks Stage-1 correctly.
-    let completedForSync = prog.completed.map(String);
-    try {
-      const camp = loadCampaign();
-      const merged = Array.from(
-        new Set([...(camp.completed || []), ...prog.completed.map(String)]),
-      );
-      completedForSync = merged;
-      const certDone = camp.certificationComplete || certificationComplete(merged);
-      saveCampaign({
-        ...camp,
-        completed: merged,
-        certificationComplete: certDone});
-      // Start MIT delayed-retrieval cooldown as soon as Gate-1 cert finishes
-      if (certDone) markCertFinishedForDelay();
-      // Recompute pathChoiceNeeded / unlocked labs after cert flips
-      setCampaignTick((n) => n + 1);
-    } catch {
-      /* ignore */
-    }
+    // Calculate campaign/unlock/toast state before applying any UI updates so
+    // every surface observes the same completed mission set.
+    const completionPlan = planMissionCompletion({
+      mission: m,
+      beforeCompleted: before,
+      completedAfter: prog.completed.map(String),
+      campaign: loadCampaign(),
+      locale: localeId(),
+      catalogIds: MISSIONS.map((x) => x.id),
+      takeaway: clearTakeaway(m),
+      offerFold: shouldOfferFold(),
+      stageToastVisible: !!stageToast(),
+    });
+    const completedForSync = completionPlan.completedForSync;
+    saveCampaign(completionPlan.campaign);
+    if (completionPlan.campaign.certificationComplete) markCertFinishedForDelay();
+    setCampaignTick((n) => n + 1);
     setResearchProg(syncMissionsToResearch(researchProg(), completedForSync));
     setUnlockProg(syncMissionsToUnlocks(unlockProg(), completedForSync));
-    try {
-      const camp = campaignForUnlocks();
-      const unlocked = new Set(unlockedCapsuleIds(camp));
-      const catalog = MISSIONS.map((x) => x.id);
-      const nextId = nextMissionAfterClear({
-        completed: completedForSync,
-        currentId: m.id,
-        unlockedIds: unlocked,
-        catalogIds: catalog,
-        ...(camp.pathId != null ? { pathId: camp.pathId } : {})});
-      const next = nextId ? missionById(nextId) : undefined;
-      const nextTitle = next ? (missionCopy(next.id, localeId(), next).title || next.title) : undefined;
-      const takeaway = clearTakeaway(m);
-      setClearedToast({
-        title: missionCopy(m.id, localeId(), m).title || m.title,
-        offerFold: shouldOfferFold(),
-        spineDone:
-          !next &&
-          !!camp.pathId &&
-          (teachingSpineComplete(completedForSync) ||
-            highestClearedStageIndex(completedForSync) >= 6),
-        ...(next?.id ? { nextId: next.id } : {}),
-        ...(nextTitle ? { nextTitle } : {}),
-        ...(takeaway ? { takeaway } : {}),
-      });
-      maybeNudgeDemandAfterClear();
-    } catch {
-      setClearedToast({
-        title: missionCopy(m.id, localeId(), m).title || m.title,
-        takeaway: clearTakeaway(m),
-        offerFold: shouldOfferFold(),
-      });
-      maybeNudgeDemandAfterClear();
-    }
+    setClearedToast(completionPlan.clearedToast);
+    maybeNudgeDemandAfterClear();
 
     let ms = markCapsuleComplete(masteryState(), m.id);
     setMasteryState(ms);
@@ -3081,149 +3047,46 @@ function buildNetlist(): Netlist | null {
     } catch {
       /* */
     }
-    // Stage clear + next unlock toasts
-    try {
-      const ev = stageClearEvent(before, prog.completed, localeId());
-      if (ev) {
-        const clearedTitle = stageCopy(ev.cleared.id, localeId(), ev.cleared).title;
-        const nextTitle = ev.next ? stageCopy(ev.next.id, localeId(), ev.next).title : "";
-        const unlocked =
-          ev.unlockedTitles?.length
-            ? t("toast.stageOpens", localeId()).replace(
-                "{list}",
-                ev.unlockedTitles.slice(0, 4).join(", "),
-              )
-            : "";
-        const msg = ev.next
-          ? t("toast.stageClearedNext", localeId())
-              .replace("{index}", String(ev.cleared.index))
-              .replace("{cleared}", clearedTitle)
-              .replace("{next}", nextTitle)
-              .replace("{opens}", unlocked)
-          : t("toast.stageClearedSpine", localeId())
-              .replace("{index}", String(ev.cleared.index))
-              .replace("{cleared}", clearedTitle);
-        setStageToast(msg);
-        setStageToastUnlocks([...(ev.unlockedTitles ?? [])].slice(0, 6));
-        try {
-          markStageForPathDelay(ev.cleared.id);
-        } catch {
-          /* ignore */
-        }
-        const handoff = firstLabPathStep(ev.next);
-        setStageToastNextId(handoff);
-        if (handoff && ev.next) {
-          const hint = { stageId: ev.next.id, stepId: handoff };
-          setLabHint(hint);
-          sessionStorage.setItem(
-            `cs:labHint:${props.project.id}`,
-            JSON.stringify({ ...hint, at: Date.now() }),
-          );
-        }
-        window.setTimeout(() => {
-          setStageToast(null);
-          setStageToastNextId(null);
-          setStageToastUnlocks([]);
-        }, 8000);
-      } else {
-        // MIT lab-beat pacing: celebrate when a beat boundary clears without a full stage flip
-        const beforeBeat = labBeatProgress(currentStage(before), before);
-        const afterBeat = labBeatProgress(currentStage(prog.completed), prog.completed);
-        if (
-          beforeBeat &&
-          afterBeat &&
-          afterBeat.beat > beforeBeat.beat &&
-          !stageToast()
-        ) {
-          const theme =
-            labBeatHint(currentStage(before), beforeBeat.beat, localeId()) ?? "";
-          const beatMsg = (
-            theme
-              ? t("toast.beatCleared", localeId())
-                  .replace("{beat}", String(beforeBeat.beat))
-                  .replace("{beats}", String(beforeBeat.beats))
-                  .replace("{theme}", theme)
-              : t("toast.beatCleared", localeId())
-                  .replace("{beat}", String(beforeBeat.beat))
-                  .replace("{beats}", String(beforeBeat.beats))
-                  .replace(" · {theme}", "")
-                  .replace("{theme}", "")
-          );
-          setStageToast(beatMsg);
-          setStageToastUnlocks([]);
-          setStageToastNextId(nextLabPathStep(prog.completed));
-          window.setTimeout(() => {
-            setStageToast(null);
-            setStageToastNextId(null);
-            setStageToastUnlocks([]);
-          }, 5200);
-        }
-      }
-      const campNow = campaignForUnlocks();
-      const unlocked = unlockedCapsuleIds(campNow);
-      // Gate-1 spine first (mux21 after and) — never MISSIONS catalog order
-      const nextId = nextMissionAfterClear({
-        completed: completedForSync,
-        currentId: m.id,
-        unlockedIds: unlocked,
-        catalogIds: MISSIONS.map((x) => x.id),
-        ...(campNow.pathId != null ? { pathId: campNow.pathId } : {})});
-      const next = nextId ? MISSIONS.find((x) => x.id === nextId) : undefined;
-      if (next) {
-        const nb = labBeatForCapsule(currentStage(completedForSync), next.id, localeId());
-        const nextTitle = capsuleTitle(next.id, localeId()) || next.title;
-        setNextUnlockToast(
-          nb
-            ? t("toast.nextMissionBeat", localeId())
-                .replace("{title}", nextTitle)
-                .replace("{beat}", String(nb.beat))
-                .replace("{beats}", String(nb.beats))
-                .replace("{theme}", nb.theme ? ` · ${nb.theme}` : "")
-            : t("toast.nextMission", localeId()).replace("{title}", nextTitle),
+    // Apply the deterministic stage/next-lab plan through the editor-owned
+    // signals and persistence hooks.
+    if (completionPlan.stageToast) {
+      setStageToast(completionPlan.stageToast.message);
+      setStageToastUnlocks(completionPlan.stageToast.unlocks);
+      setStageToastNextId(completionPlan.stageToast.nextId);
+      if (completionPlan.stageToast.hint) {
+        setLabHint(completionPlan.stageToast.hint);
+        sessionStorage.setItem(
+          `cs:labHint:${props.project.id}`,
+          JSON.stringify({ ...completionPlan.stageToast.hint, at: Date.now() }),
         );
-        window.setTimeout(() => setNextUnlockToast(null), 4200);
-      } else if (highestClearedStageIndex(completedForSync) >= 6) {
-        setNextUnlockToast(t("toast.spineComplete", localeId()));
-        window.setTimeout(() => setNextUnlockToast(null), 5200);
       }
-      // Advance continue chip: lab path, else certification spine next
-      try {
-        const nxt =
-          nextLabPathStep(completedForSync, m.id) ||
-          certificationProgress(completedForSync).nextId ||
-          null;
-        const st = currentStage(completedForSync);
-        if (nxt) {
-          setClearNextLabId(nxt);
-          try {
-            const nextTitle =
-              capsuleTitle(nxt, localeId()) ||
-              missionCopy(nxt, localeId(), {}).title ||
-              nxt;
-            setStatus(
-              t("status.clearNextLab", localeId()).replace("{title}", String(nextTitle)),
-            );
-          } catch {
-            /* title best-effort */
-          }
-          if (st?.labPath?.includes(nxt)) {
-            const hint = { stageId: st.id, stepId: nxt };
-            setLabHint(hint);
-            sessionStorage.setItem(
-              `cs:labHint:${props.project.id}`,
-              JSON.stringify({ ...hint, at: Date.now() }),
-            );
-          }
-        } else {
-          setLabHint(null);
-          setClearNextLabId(null);
-          sessionStorage.removeItem(`cs:labHint:${props.project.id}`);
-        }
-      } catch {
-        /* ignore */
+      window.setTimeout(() => {
+        setStageToast(null);
+        setStageToastNextId(null);
+        setStageToastUnlocks([]);
+      }, completionPlan.stageToast.durationMs);
+      if (completionPlan.stageToast.clearedStageId) markStageForPathDelay(completionPlan.stageToast.clearedStageId);
+    }
+    if (completionPlan.nextUnlockToast) {
+      setNextUnlockToast(completionPlan.nextUnlockToast.message);
+      window.setTimeout(() => setNextUnlockToast(null), completionPlan.nextUnlockToast!.durationMs);
+    }
+    if (completionPlan.clearNextLabId) {
+      setClearNextLabId(completionPlan.clearNextLabId);
+      const nextTitle = capsuleTitle(completionPlan.clearNextLabId, localeId()) ||
+        missionCopy(completionPlan.clearNextLabId, localeId(), {}).title || completionPlan.clearNextLabId;
+      setStatus(t("status.clearNextLab", localeId()).replace("{title}", String(nextTitle)));
+      if (completionPlan.labHint) {
+        setLabHint(completionPlan.labHint);
+        sessionStorage.setItem(
+          `cs:labHint:${props.project.id}`,
+          JSON.stringify({ ...completionPlan.labHint, at: Date.now() }),
+        );
       }
-    } catch {
-      /* ignore */
+    } else {
+      setLabHint(null);
+      setClearNextLabId(null);
+      sessionStorage.removeItem(`cs:labHint:${props.project.id}`);
     }
 
     setCelebrate(true);
