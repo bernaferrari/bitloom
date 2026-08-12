@@ -117,6 +117,7 @@ import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
 import { createPlacementPlan } from "./workspace/placement";
 import { resolvePlacementFollowup } from "./workspace/placementFollowup";
+import { resolveSelectionPointer } from "./workspace/pointerRouting";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
@@ -5134,29 +5135,30 @@ function replaceSelectionType() {
     // select tool
     const hit = hitTest(worldRaw);
     const whit = !hit ? hitTestWire(worldRaw) : null;
-    if (hit) {
-      if (!e.shiftKey) {
-        setSelectedGroupId(null);
-        setSelectedWireIds([]);
+    const pointer = resolveSelectionPointer({
+      hitComponentId: hit,
+      hitWireId: whit,
+      selectedComponentIds: selectedIds(),
+      selectedWireIds: selectedWireIds(),
+      shiftKey: e.shiftKey,
+      altKey: e.altKey,
+      button: e.button,
+      clickCount: e.detail,
+      componentType: hit ? components().find((component) => component.id === hit)?.typeId : undefined,
+      componentVariant: hit ? components().find((component) => component.id === hit)?.variant : undefined,
+    });
+    if (pointer.kind === "component") {
+      if (pointer.clearGroup) setSelectedGroupId(null);
+      setSelectedIds([...pointer.selectedComponentIds]);
+      setSelectedWireIds([...pointer.selectedWireIds]);
+      if (pointer.selectedComponentIds.length === 1 && binding) {
+        const sel = components().find((c) => c.id === pointer.componentId);
+        if (sel?.typeId === "C-SUBCIRCUIT") setStatus(t("status.chipSelected", localeId()));
       }
-      const next = e.shiftKey
-        ? selectedIds().includes(hit)
-          ? selectedIds().filter((id) => id !== hit)
-          : [...selectedIds(), hit]
-        : selectedIds().includes(hit)
-          ? selectedIds()
-          : [hit];
-      setSelectedIds(next);
-      if (!e.shiftKey && next.length === 1 && binding) {
-        const sel = listComponents(binding).find((c) => c.id === hit);
-        if (sel?.typeId === "C-SUBCIRCUIT") {
-          setStatus(t("status.chipSelected", localeId()));
-        }
-      }
-      awareness?.setLocalStateField("selection", next);
-      awareness?.setLocalStateField("softLock", hit);
-      const comp = components().find((c) => c.id === hit);
-      if (e.altKey && e.button === 0) {
+      awareness?.setLocalStateField("selection", pointer.selectedComponentIds);
+      awareness?.setLocalStateField("softLock", pointer.componentId);
+      const comp = components().find((c) => c.id === pointer.componentId);
+      if (pointer.duplicate) {
         beginGestureUndoCapture();
         const created = duplicateSelection(true, true);
         const starts: Record<string, Point> = {};
@@ -5168,23 +5170,18 @@ function replaceSelectionType() {
         setStatus(t("sel.duplicated", localeId()));
         return;
       }
-      if (comp?.typeId === "C-INPUT") {
-        if (comp.variant === "button") {
-          // Momentary: press = 1
-          buttonHeldId = hit;
-          setInputDrives({ ...inputDrives(), [hit]: "1" });
-          setStatus(t("status.buttonDown", localeId()));
-          if (simRunning()) queueMicrotask(() => runSim());
-          return;
-        }
-        if (comp.variant === "switch" || e.detail >= 2) {
-          toggleInputDrive(hit);
-          return;
-        }
-      } else if (comp && /^C-BUS(1|4|8)-INPUT$/.test(comp.typeId) && e.detail >= 2) {
-        toggleInputDrive(hit);
+      if (pointer.inputAction === "momentary") {
+        buttonHeldId = pointer.componentId;
+        setInputDrives({ ...inputDrives(), [pointer.componentId]: "1" });
+        setStatus(t("status.buttonDown", localeId()));
+        if (simRunning()) queueMicrotask(() => runSim());
         return;
-      } else if (comp && e.detail >= 2) {
+      }
+      if (pointer.inputAction === "toggle") {
+        toggleInputDrive(pointer.componentId);
+        return;
+      }
+      if (pointer.openCode && comp) {
         // Component code view (not hierarchical enter — leaf stub / live nets)
         setInspectorTab("code");
         setRightPanelOpen(true);
@@ -5195,25 +5192,18 @@ function replaceSelectionType() {
         return; // do not start a drag on the second click of a double-click
       }
       const starts: Record<string, Point> = {};
-      for (const id of next) {
+      for (const id of pointer.selectedComponentIds) {
         const c = components().find((x) => x.id === id);
         if (c) starts[id] = { x: c.x, y: c.y };
       }
       beginGestureUndoCapture();
-      setDrag(beginMoveGesture(next, worldRaw, starts));
+      setDrag(beginMoveGesture(pointer.selectedComponentIds, worldRaw, starts));
       setStatus(comp ? componentDisplayName(comp) : t("status.selected", localeId()));
-    } else if (whit) {
-      if (!e.shiftKey) {
-        setSelectedIds([]);
-        setSelectedGroupId(null);
-      }
-      const wnext = e.shiftKey
-        ? selectedWireIds().includes(whit)
-          ? selectedWireIds().filter((id) => id !== whit)
-          : [...selectedWireIds(), whit]
-        : [whit];
-      setSelectedWireIds(wnext);
-      setStatus(wnext.length ? t("status.wiresN", localeId()).replace("{n}", String(wnext.length)) : t("status.wireDeselected", localeId()));
+    } else if (pointer.kind === "wire") {
+      if (pointer.clearGroup) setSelectedGroupId(null);
+      setSelectedIds([...pointer.selectedComponentIds]);
+      setSelectedWireIds([...pointer.selectedWireIds]);
+      setStatus(pointer.selectedWireIds.length ? t("status.wiresN", localeId()).replace("{n}", String(pointer.selectedWireIds.length)) : t("status.wireDeselected", localeId()));
       refresh();
       return;
     } else {
