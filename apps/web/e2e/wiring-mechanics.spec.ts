@@ -66,6 +66,22 @@ test("creates a wire from the keyboard and persists its undoable net name", asyn
   await expect(studio).toHaveAttribute("data-junction-count", "1");
   const junctionIds = await studio.getAttribute("data-junction-ids");
   expect(JSON.parse(junctionIds ?? "[]")).toHaveLength(1);
+  const originalJunctionPosition = await studio.getAttribute("data-junction-positions");
+  const screenJunction = JSON.parse((await studio.getAttribute("data-junction-screen-positions")) ?? "[]")[0] as { x: number; y: number } | undefined;
+  expect(screenJunction).toBeDefined();
+  const junctionCanvas = await page.locator("canvas.circuit-canvas").boundingBox();
+  expect(junctionCanvas).not.toBeNull();
+  await page.mouse.move(junctionCanvas!.x + screenJunction!.x, junctionCanvas!.y + screenJunction!.y);
+  await page.mouse.down();
+  await page.mouse.move(junctionCanvas!.x + screenJunction!.x + 36, junctionCanvas!.y + screenJunction!.y + 24, { steps: 3 });
+  await page.mouse.up();
+  await expect.poll(() => studio.getAttribute("data-junction-positions")).not.toBe(originalJunctionPosition);
+  const movedJunctionPosition = await studio.getAttribute("data-junction-positions");
+  await studio.focus();
+  await primaryShortcut(page, "z");
+  await expect(studio).toHaveAttribute("data-junction-positions", originalJunctionPosition!);
+  await primaryShortcut(page, "Shift+z");
+  await expect(studio).toHaveAttribute("data-junction-positions", movedJunctionPosition!);
 
   const revision = await studio.getAttribute("data-document-revision");
   expect(revision).not.toBeNull();

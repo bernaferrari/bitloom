@@ -8452,6 +8452,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-component-ids={JSON.stringify(components().map(({ id }) => String(id)))}
       data-wire-ids={JSON.stringify((binding ? listWires(binding) : []).map(({ id }) => String(id)))}
       data-junction-ids={JSON.stringify(junctions().map(({ id }) => String(id)))}
+      data-junction-positions={JSON.stringify(junctions().map(({ id, x, y }) => ({ id: String(id), x, y })))}
+      data-junction-screen-positions={JSON.stringify(junctions().map(({ id, x, y }) => ({ id: String(id), ...worldToScreen(renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 }, { x, y }) })))}
       data-selected-wire-points={JSON.stringify((binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [])}
       data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
       data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}

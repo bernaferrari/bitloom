@@ -13,10 +13,13 @@ export type UndoStack = {
 
 /** Per-user undo scoped to circuit maps; tracks only local origin transactions. */
 export function createUndoStack(binding: CircuitBinding, origin = USER_TRANSACTION_ORIGIN): UndoStack {
-  const undoManager = new Y.UndoManager([binding.components, binding.wires, binding.meta], {
+  const undoManager = new Y.UndoManager(
+    [binding.components, binding.wires, binding.junctions, binding.meta],
+    {
     trackedOrigins: new Set([origin]),
     captureTimeout: 300,
-  });
+    },
+  );
   return {
     undoManager,
     undo: () => undoManager.undo(),
