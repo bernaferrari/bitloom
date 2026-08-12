@@ -108,7 +108,6 @@ import {
   type SimStats,
   type WaveSample,
 } from "./simulation/session";
-import { presentPackedSimulation, presentScalarSimulation, scalarSimulationFeedback } from "./simulation/resultPresentation";
 import { applyPackedSimulationPresentation, applyScalarSimulationPresentation } from "./simulation/applyPresentation";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
@@ -202,13 +201,11 @@ import {
   type NodeExplanation} from "@signal-foundry/simulator-js";
 import { tryLoadWasm as loadWasmBackend } from "@signal-foundry/simulator-wasm";
 import {
-  PackedSimulationSessionManager,
-  SimulationSessionManager,
   type SimulationDiagnostic,
   type SimulationSession,
 } from "./simulation/SimulationSession";
+import { StudioSimulationController } from "./simulation/controller";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
-import { runSimulationPipeline } from "./simulation/pipeline";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { hydrateStudioDocument } from "./workspace/studioHydration";
@@ -1854,19 +1851,22 @@ function playFailPulse() {
     setStatus(t("status.achievement", localeId()).replace("{title}", achFace.title));
   }
   const scopeHistory = new Map<string, number[]>();
-  const simulationSessions = new SimulationSessionManager();
-  const packedSimulationSessions = new PackedSimulationSessionManager();
+  const simulationController = new StudioSimulationController();
   let lastEngine: SimulationSession | null = null;
-  let simulationRunToken = 0;
   let waveSessionKey = "";
 
-  function prepareWaveSession(key: string) {
-    if (key === waveSessionKey) return;
-    waveSessionKey = key;
-    waveT = 0;
-    prevBreakValues = {};
-    setBreakArmed(false);
-    setWaveHistory([]);
+  function prepareWaveSession(key: string): Readonly<{
+    previousBreakValues: Readonly<Record<string, string>>;
+    previousWaveTime: number;
+  }> {
+    if (key !== waveSessionKey) {
+      waveSessionKey = key;
+      waveT = 0;
+      prevBreakValues = {};
+      setBreakArmed(false);
+      setWaveHistory([]);
+    }
+    return { previousBreakValues: prevBreakValues, previousWaveTime: waveT };
   }
 
   const palette = createMemo(() => listPalette());
@@ -3126,11 +3126,10 @@ function runSim() {
 
   async function runSimSync() {
     if (!binding) return;
-    const runToken = ++simulationRunToken;
     const revisionAtStart = documentRevision();
     const compsNow = listComponents(binding);
     const wiresNow = listWires(binding);
-    const pipeline = await runSimulationPipeline({
+    const execution = await simulationController.run({
       components: compsNow,
       wires: wiresNow,
       junctions: listJunctions(binding),
@@ -3141,19 +3140,21 @@ function runSim() {
       clockPhase: clockPhase(),
       revision: revisionAtStart,
       timed: timedSim(),
-      simulationSessions,
-      packedSimulationSessions,
       defaultDelayPs: 100,
       requireExplanation: compsNow.some((component) => ["C-DFF", "C-RAM8"].includes(component.typeId)),
+      componentName: componentDisplayName,
+      pinName: pinSignalName,
+      breakpoints: breakpoints(),
+      prepareWaveSession,
+      isCurrent: () => revisionAtStart === documentRevision(),
     });
-    if (runToken !== simulationRunToken || revisionAtStart !== documentRevision() || !pipeline) return;
+    if (!execution) return;
     updateErcDiagnostics(
-      pipeline.erc.components,
-      pipeline.erc.wires,
-      pipeline.erc.legacyAmbiguousWireIds,
+      execution.erc.components,
+      execution.erc.wires,
+      execution.erc.legacyAmbiguousWireIds,
     );
-    const packed = pipeline.kind === "packed" ? pipeline : null;
-    if (pipeline.kind === "unsupported-packed") {
+    if (execution.kind === "unsupported-packed") {
       const statusKey: Record<
         PackedStudioIssueCode,
         "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
@@ -3163,23 +3164,12 @@ function runSim() {
         "wire-width-mismatch": "status.packedWidth",
         "net-width-mismatch": "status.packedWidth",
       };
-      setStatus(t(statusKey[pipeline.code], localeId()).replace("{detail}", pipeline.detail));
+      setStatus(t(statusKey[execution.code], localeId()).replace("{detail}", execution.detail));
       setSimRunning(false);
       return;
     }
-    if (packed) {
-      const { build, session, result } = packed;
-      prepareWaveSession(session.key);
-      const presentation = presentPackedSimulation({
-        build,
-        components: compsNow,
-        result,
-        componentName: componentDisplayName,
-        breakpoints: breakpoints(),
-        previousBreakValues: prevBreakValues,
-        previousWaveTime: waveT,
-        timed: timedSim(),
-      });
+    if (execution.kind === "packed") {
+      const { session, presentation } = execution;
       lastEngine = null;
       waveT = presentation.waveTime;
       prevBreakValues = presentation.breakpoint.previous;
@@ -3210,26 +3200,9 @@ function runSim() {
       });
       return;
     }
-    if (pipeline.kind !== "scalar") return;
-    const { netlist: nl, session, result } = pipeline;
-    const presentation = presentScalarSimulation({
-      netlist: nl,
-      components: compsNow,
-      result,
-      componentName: componentDisplayName,
-      pinName: pinSignalName,
-      breakpoints: breakpoints(),
-      previousBreakValues: prevBreakValues,
-      previousWaveTime: waveT,
-      timed: timedSim(),
-    });
+    const { session, result, presentation, feedback } = execution;
     lastEngine = session;
     // Living Device verification lamps and four-state pedagogy share one policy.
-    const feedback = scalarSimulationFeedback({
-      assertions: presentation.assertions,
-      values: presentation.values,
-      oscillation: result.oscillation,
-    });
     const feedbackStatus = feedback.kind === "assertion-failed"
       ? t("status.assertFail", localeId()).replace("{n}", String(feedback.failed))
       : feedback.kind === "assertions-ok"
@@ -3237,7 +3210,6 @@ function runSim() {
         : feedback.kind === "four-state"
           ? t("status.fourStateTip", localeId())
           : "";
-    prepareWaveSession(session.key);
     waveT = presentation.waveTime;
     prevBreakValues = presentation.breakpoint.previous;
     applyScalarSimulationPresentation({
@@ -3465,8 +3437,7 @@ function toggleClock() {
     if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
     void loadWasmBackend().then((backend) => {
       if (backend.available) {
-        simulationSessions.dispose();
-        packedSimulationSessions.dispose();
+        simulationController.reset();
         queueMicrotask(() => runSim());
       } else {
         setSimulationDiagnostic({
@@ -3883,8 +3854,7 @@ function toggleClock() {
       documentSession = undefined;
       collaborationController = undefined;
       undo?.destroy();
-      simulationSessions.dispose();
-      packedSimulationSessions.dispose();
+      simulationController.dispose();
       binding?.doc.destroy();
     });
   });
