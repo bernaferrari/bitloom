@@ -10,13 +10,13 @@ The script parses TSX with Babel and ranks named functions plus identifiable JSX
 
 | Rank | Kind | Region | Lines | Source range |
 | ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudio` | 8819 | `apps/web/src/editor/CircuitStudioApp.tsx:666-9484` |
-| 2 | jsx | `ErrorBoundary` | 1654 | `apps/web/src/editor/CircuitStudioApp.tsx:7829-9482` |
-| 3 | jsx | `div[data-hydration-state]` | 1617 | `apps/web/src/editor/CircuitStudioApp.tsx:7864-9480` |
-| 4 | jsx | `div[data-board-surface]` | 748 | `apps/web/src/editor/CircuitStudioApp.tsx:8236-8983` |
-| 5 | jsx | `StudioRightRail` | 425 | `apps/web/src/editor/CircuitStudioApp.tsx:8989-9413` |
+| 1 | function | `CircuitStudio` | 8816 | `apps/web/src/editor/CircuitStudioApp.tsx:666-9481` |
+| 2 | jsx | `ErrorBoundary` | 1654 | `apps/web/src/editor/CircuitStudioApp.tsx:7826-9479` |
+| 3 | jsx | `div[data-hydration-state]` | 1617 | `apps/web/src/editor/CircuitStudioApp.tsx:7861-9477` |
+| 4 | jsx | `div[data-board-surface]` | 748 | `apps/web/src/editor/CircuitStudioApp.tsx:8233-8980` |
+| 5 | jsx | `StudioRightRail` | 425 | `apps/web/src/editor/CircuitStudioApp.tsx:8986-9410` |
 | 6 | function | `anonymous` | 360 | `apps/web/src/editor/CircuitStudioApp.tsx:3433-3792` |
-| 7 | jsx | `DesignRailPanels` | 263 | `apps/web/src/editor/CircuitStudioApp.tsx:9149-9411` |
+| 7 | jsx | `DesignRailPanels` | 263 | `apps/web/src/editor/CircuitStudioApp.tsx:9146-9408` |
 | 8 | function | `onPointerDown` | 245 | `apps/web/src/editor/CircuitStudioApp.tsx:4508-4752` |
 | 9 | function | `runSimSync` | 217 | `apps/web/src/editor/CircuitStudioApp.tsx:3125-3341` |
 | 10 | function | `completeMissionFoundry` | 173 | `apps/web/src/editor/CircuitStudioApp.tsx:2906-3078` |
