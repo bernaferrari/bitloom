@@ -43,6 +43,7 @@ import { planMissionCompletion } from "./features/missionCompletionPlan";
 import { buildMissionReadinessModel } from "./features/missionReadinessModel";
 import { buildBuildRescueModel, buildWireBridgeModel } from "./boardOverlayModels";
 import { coachScrollSelector } from "./features/coachScrollSelectors";
+import { buildMissionOpenPolicy } from "./features/missionOpenPolicy";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -523,14 +524,6 @@ import {
   primaryNextVerb,
 } from "../lib/labCoachPolicy";
 import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
-import { isPipeCoachMission } from "../lib/pipeCoach";
-import { isCacheCoachMission } from "../lib/cacheCoach";
-import { isDatapathCoachMission } from "../lib/datapathCoach";
-import { isHandshakeCoachMission } from "../lib/handshakeCoach";
-import { isFsmCoachMission } from "../lib/fsmCoach";
-import { isRvCoachMission } from "../lib/rvCoach";
-import { isBranchPcCoachMission } from "../lib/branchPcCoach";
-import { preferredLabCoachTab } from "../lib/labCoachPolicy";
 import {
   analyzeEdgeTiming,
   chainStatusLine,
@@ -7322,7 +7315,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     }
     persistWorkspaceMode("mission", m.id);
     setActiveMission(m);
-    const isBlue = m.scaffold === "blueprint" || m.kind === "static_cert";
+    const missionOpenPolicy = buildMissionOpenPolicy(m);
+    const isBlue = missionOpenPolicy.isBlueprint;
     setBlueprintMode(isBlue);
     if (isBlue) {
       setSimValues({});
@@ -7350,39 +7344,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setInspectorTab("mission");
     setRightPanelOpen(true);
     const title = missionCopy(m.id, localeId(), m).title || m.title;
-    const seqLab = !isBlue && missionWantsSeqLabels(m);
-    const widthLab =
-      !isBlue &&
-      !seqLab &&
-      /alu-w|add-w|add2|sf\.alu-w|sf\.add-w|sf\.add2|width|ripple|stamp|chain|sf\.reg-w|regfile/i.test(
-        `${m.id} ${m.title ?? ""}`,
-      );
-    const pipeLab = !isBlue && isPipeCoachMission(m.id);
-    // Prefer exact MIT path instruments (avoid overlapping is* matchers stealing open status).
-    const pathOpenKey =
-      !isBlue && !seqLab && !pipeLab && !widthLab
-        ? m.id === "sf.cache-hit" || m.id === "sf.cache-sense"
-          ? "status.cacheOpen"
-          : m.id === "sf.datapath1" || m.id === "sf.rv32i-build"
-            ? "status.datapathOpen"
-            : m.id === "sf.handshake"
-              ? "status.handshakeOpen"
-              : m.id === "sf.branch-pc"
-                ? "status.branchPcOpen"
-                : isFsmCoachMission(m.id)
-                  ? "status.fsmOpen"
-                  : isRvCoachMission(m.id)
-                    ? "status.rvOpen"
-                    : isCacheCoachMission(m.id) && /cache|mem-bit/i.test(m.id)
-                      ? "status.cacheOpen"
-                      : isDatapathCoachMission(m.id)
-                        ? "status.datapathOpen"
-                        : isHandshakeCoachMission(m.id) && /handshake|ready|valid/i.test(m.id)
-                          ? "status.handshakeOpen"
-                          : isBranchPcCoachMission(m.id) && /branch|next-pc/i.test(m.id)
-                            ? "status.branchPcOpen"
-                            : null
-        : null;
+    const { sequential: seqLab, width: widthLab, pipeline: pipeLab, pathOpenKey } = missionOpenPolicy;
     if (seqLab) {
       // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
       setEdgeWave([]);
@@ -7397,7 +7359,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     } else if (pathOpenKey) {
       setStatus(t(pathOpenKey as never, localeId()).replace("{title}", title));
     } else {
-      const prefTab = !isBlue ? preferredLabCoachTab(m.id) : null;
+      const prefTab = missionOpenPolicy.preferredCoachTab;
       if (prefTab) {
         // MIT instrument: every preferred coach tab gets a Living Device open cue.
         const tabLabel = t(`coach.tab.${prefTab}` as never, localeId());
@@ -7444,8 +7406,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
                   : "[data-lab-coach-dock]";
         document.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: "nearest" });
       });
-    } else if (!isBlue && preferredLabCoachTab(m.id)) {
-      const tab = preferredLabCoachTab(m.id)!;
+    } else if (missionOpenPolicy.preferredCoachTab) {
+      const tab = missionOpenPolicy.preferredCoachTab;
       queueMicrotask(() => {
         document.querySelector<HTMLElement>(coachScrollSelector(tab))?.scrollIntoView({ block: "nearest" });
       });
