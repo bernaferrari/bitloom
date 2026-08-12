@@ -76,7 +76,6 @@ import {
   MAKE_CHIP_EVENT,
   OPEN_LAYERS_EVENT,
   PLACE_COMPONENT_EVENT,
-  resolveSemanticConnection,
   STEP_CLOCK_EVENT,
   TOGGLE_SELECTED_INPUT_EVENT,
   viewportPlacementPoint,
@@ -117,6 +116,7 @@ import { resolvePlacementFollowup } from "./workspace/placementFollowup";
 import { resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { completeMarqueeGesture } from "./workspace/pointerCompletion";
+import { planSemanticConnection } from "./workspace/semanticConnection";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
@@ -3838,40 +3838,29 @@ function toggleClock() {
       // refreshed. Reuse that normalized cache instead of rebuilding and
       // sorting the full document for every wire mutation on large boards.
       const current = components();
-      const points = request
-        ? resolveSemanticConnection(current, request, pinWorld)
-        : null;
-      if (!points) return;
-      const fromComponent = current[request.from.componentIndex];
-      const toComponent = current[request.to.componentIndex];
-      const from = fromComponent && pinWorld(fromComponent).find((pin) => pin.id === request.from.pinId);
-      const to = toComponent && pinWorld(toComponent).find((pin) => pin.id === request.to.pinId);
-      if (!fromComponent || !toComponent || !from || !to) return;
-      const verdict = validateConnection(
-        { componentId: String(fromComponent.id), pinId: from.id, direction: from.dir, width: from.width },
-        { componentId: String(toComponent.id), pinId: to.id, direction: to.dir, width: to.width },
-      );
-      if (!verdict.valid) {
-        setStatus(connectionVerdictCopy(verdict));
+      if (!request) return;
+      const plan = planSemanticConnection(current, request, pinWorld, orthogonalize);
+      if (!plan) return;
+      if (!plan.verdict.valid || !plan.routed || !plan.endpointOptions) {
+        setStatus(connectionVerdictCopy(plan.verdict));
         return;
       }
-      const routed = orthogonalize(points[0], points[1]);
       const endpointOptions = {
         start: {
-          componentId: verdict.driver.componentId as ComponentId,
-          pinId: verdict.driver.pinId,
-          role: verdict.driver.direction === "inout" ? "inout" as const : "source" as const,
+          componentId: plan.endpointOptions.start.componentId as ComponentId,
+          pinId: plan.endpointOptions.start.pinId,
+          role: plan.endpointOptions.start.role,
         },
         end: {
-          componentId: verdict.receiver.componentId as ComponentId,
-          pinId: verdict.receiver.pinId,
-          role: verdict.receiver.direction === "inout" ? "inout" as const : "target" as const,
+          componentId: plan.endpointOptions.end.componentId as ComponentId,
+          pinId: plan.endpointOptions.end.pinId,
+          role: plan.endpointOptions.end.role,
         },
       };
-      if (verdict.width > 1) {
-        dispatchDocumentCommand({ type: "wire.add", points: routed, options: { ...endpointOptions, bitWidth: verdict.width } });
+      if (plan.verdict.width > 1) {
+        dispatchDocumentCommand({ type: "wire.add", points: plan.routed, options: { ...endpointOptions, bitWidth: plan.verdict.width } });
       } else {
-        dispatchDocumentCommand({ type: "wire.add", points: routed, options: endpointOptions });
+        dispatchDocumentCommand({ type: "wire.add", points: plan.routed, options: endpointOptions });
       }
       // The document observer already schedules a coalesced refresh. Avoid rebuilding the
       // 10k-object scene synchronously inside semantic connection events.
