@@ -20,6 +20,10 @@ jobs:
       - name: Install HDL verification toolchain
         run: sudo apt-get update && sudo apt-get install -y iverilog ghdl yosys
       - run: pnpm install --frozen-lockfile
+      - name: Run tracked-secret scan
+        run: pnpm security:scan
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
       - run: pnpm check
       - name: gate1-smoke
         run: pnpm gate1:smoke

@@ -4,9 +4,17 @@ import {
   isTrustedRendererUrl,
   normalizeAchievementPayload,
   normalizeCrashPayload,
+  rendererContentSecurityPolicy,
 } from "../electron/security";
 
 describe("desktop security boundaries", () => {
+  it("ships a restrictive renderer policy", () => {
+    expect(rendererContentSecurityPolicy).toContain("default-src 'self'");
+    expect(rendererContentSecurityPolicy).toContain("object-src 'none'");
+    expect(rendererContentSecurityPolicy).toContain("frame-ancestors 'none'");
+    expect(rendererContentSecurityPolicy).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(rendererContentSecurityPolicy).not.toContain("script-src *");
+  });
   it("allows only credential-free http(s) external links", () => {
     expect(isAllowedExternalUrl("https://signal-foundry.dev/docs")).toBe(true);
     expect(isAllowedExternalUrl("http://localhost:5173/help")).toBe(true);

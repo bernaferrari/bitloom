@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, ipcMain, session, shell } from "electron";
 import { appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
@@ -7,6 +7,7 @@ import {
   isTrustedRendererUrl,
   normalizeAchievementPayload,
   normalizeCrashPayload,
+  rendererContentSecurityPolicy,
 } from "./security";
 
 const isDev = !app.isPackaged;
@@ -23,6 +24,23 @@ function isTrustedWindowUrl(url: unknown): boolean {
     url,
     process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173",
     join(__dirname, "../dist-renderer"),
+  );
+}
+
+function installRendererPolicies(): void {
+  session.defaultSession.webRequest.onHeadersReceived(
+    { urls: ["*://*/*", "file://*/*"] },
+    (details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          "Content-Security-Policy": [rendererContentSecurityPolicy],
+          "X-Content-Type-Options": ["nosniff"],
+          "Referrer-Policy": ["no-referrer"],
+          "Permissions-Policy": ["camera=(), microphone=(), geolocation=(), payment=()"],
+        },
+      });
+    },
   );
 }
 
@@ -57,6 +75,15 @@ function createWindow(): BrowserWindow {
     }
   });
 
+  win.webContents.on("will-attach-webview", (event) => {
+    event.preventDefault();
+  });
+
+  win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false);
+  });
+  win.webContents.session.setPermissionCheckHandler(() => false);
+
   if (isDev) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173");
   } else {
@@ -67,6 +94,7 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  installRendererPolicies();
   ipcMain.handle("desktop:getInfo", (event) => {
     if (!isTrustedWindowUrl(event.senderFrame?.url)) {
       throw new Error("Untrusted renderer");

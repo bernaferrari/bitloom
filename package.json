@@ -29,7 +29,7 @@
     "smoke:web": "pnpm --filter @signal-foundry/web build",
     "benchmark:renderer": "pnpm --filter @signal-foundry/renderer build && node scripts/renderer-scale-benchmark.mjs",
     "generate:docs": "node scripts/generate-docs.mjs",
-    "check": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build && pnpm test:rendered && PLAYWRIGHT_SKIP_BUILD=1 pnpm test:e2e:critical",
+    "check": "pnpm validate:manifest && pnpm security:scan && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm test:rust && pnpm build && pnpm test:rendered && PLAYWRIGHT_SKIP_BUILD=1 pnpm test:e2e:critical",
     "pipeline": "pnpm validate:manifest && pnpm typecheck && pnpm test && pnpm smoke:seeds && pnpm build",
     "test:rust": "cargo test -p simulator-core",
     "build:wasm": "wasm-pack build crates/simulator-wasm --target web --out-dir ../../packages/simulator-wasm/pkg --release",
@@ -43,7 +43,8 @@
     "steam:readiness": "node scripts/steam-readiness.mjs",
     "steam:appid": "node scripts/set-steam-appid.mjs",
     "steam:readiness:strict": "node scripts/steam-readiness.mjs --strict",
-    "steam:ship-check": "node scripts/gate1-smoke.mjs && node scripts/curriculum-spine-smoke.mjs && node scripts/deck-preflight-stamp.mjs && node scripts/steam-readiness.mjs"
+    "steam:ship-check": "node scripts/gate1-smoke.mjs && node scripts/curriculum-spine-smoke.mjs && node scripts/deck-preflight-stamp.mjs && node scripts/steam-readiness.mjs",
+    "security:scan": "node scripts/security-scan.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

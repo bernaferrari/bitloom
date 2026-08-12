@@ -6,6 +6,20 @@ const MAX_CRASH_PATH_LENGTH = 200;
 
 const achievementField = /^[A-Za-z0-9_.:-]+$/;
 
+export const rendererContentSecurityPolicy = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "connect-src 'self' http://localhost:* https: ws: wss:",
+].join("; ");
+
 export type ValidAchievementPayload = {
   id: string;
   api: string;
