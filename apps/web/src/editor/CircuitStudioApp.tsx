@@ -55,6 +55,7 @@ import { SequentialCoachPanel } from "./SequentialCoachPanel";
 import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
+import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
 import { InspectorTabBar } from "./InspectorTabBar";
@@ -9086,153 +9087,87 @@ onOpenSupport={openSettingsSupport}
               }}
             />
 
-                  <Show
-                    when={(() => {
-                      const mid0 = activeMission()?.id;
-                      if (mid0 && loadMissionProgress().completed.map(String).includes(mid0)) return false;
-                      const comps = components().map((c) => ({
-                        id: String(c.id),
-                        typeId: c.typeId,
-                        x: c.x,
-                        y: c.y,
-                        label: c.label}));
-                      const ws = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
-                      return (
-                        needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                        needsAndWireBridge(activeMission()?.id, comps, ws) ||
-                        needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
-                        needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
-                        needsMuxSpineWireBridge(activeMission()?.id, comps, ws) ||
-                        needsMuxWireBridge(activeMission()?.id, comps, ws) ||
-                        needsHalfAddWireBridge(activeMission()?.id, comps, ws) ||
-                        needsFullAddAssemble(activeMission()?.id, comps, ws) ||
-                        needsCmpEqWireBridge(activeMission()?.id, comps, ws) ||
-                        (activeMission()?.id === "sf.code-and" &&
-                          needsCodeAndFix(
-                            components().map((c) => ({
-                              id: String(c.id),
-                              typeId: c.typeId,
-                              x: c.x,
-                              y: c.y,
-                              ...(c.label ? { label: c.label } : {}),
-                              ...((c as { code?: string }).code !== undefined
-                                ? { code: (c as { code?: string }).code }
-                                : {})})),
-                          )) ||
-                        needsCmosOpen({
-                          missionId: activeMission()?.id,
-                          components: comps,
-                          wires: ws,
-                          forgeOpened: hasCmosForgeOpened(),
-                          implLevel: implLevel()}) ||
-                        needsFsmToggleWireBridge(activeMission()?.id, comps, ws) ||
-                        needsShiftRegWireBridge(activeMission()?.id, comps, ws) ||
-                        needsGate1BossWireBridge(activeMission()?.id, comps, ws) ||
-                        needsRegHoldWireBridge(activeMission()?.id, comps, ws) ||
-                        needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                        needsCoreLabSum(activeMission()?.id, coreLabPassed("sum3")) ||
-                                                ((activeMission()?.scaffold === "blueprint" ||
-                          activeMission()?.kind === "static_cert" ||
-                          (activeMission()?.id === "sf.gate1-boss" &&
-                            typeof bossPhase === "function" &&
-                            bossPhase() === "static")) &&
-                          !(
-                            typeof document !== "undefined" &&
-                            document.documentElement.dataset.blueprintComplete ===
-                              activeMission()?.id
-                          ))
-                      );
-                    })()}
-                  >
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-wire-bridge
-                      onClick={runCoachAction}
-                    >
-                      {activeMission()?.id === "sf.and"
-                        ? coachToastCopy("Wire A·B→AND→Y", localeId())
-                        : activeMission()?.id === "sf.mux21"
-                          ? coachToastCopy("Wire A/B/S→MUX→Y", localeId())
-                          : activeMission()?.id === "sf.half-add"
-                            ? coachToastCopy("Wire half-adder (XOR+AND)", localeId())
-                            : activeMission()?.id === "sf.full-add"
-                              ? coachToastCopy("Build full-adder · lock Sum=0 Cout=0", localeId())
-                              : activeMission()?.id === "sf.cmp-eq"
-                                ? coachToastCopy("Wire XNOR (XOR→NOT→Y)", localeId())
-                                : activeMission()?.id === "sf.code-and"
-                                  ? coachToastCopy("Write y = a and b", localeId())
-                                  : activeMission()?.id === "sf.cmos-inv"
-                                    ? hasCmosForgeOpened() || implLevel() === "cmos"
-                                      ? coachToastCopy("Wire A→NOT→Y", localeId())
-                                      : coachToastCopy("Wire NOT + open CMOS depth", localeId())
-                                    : activeMission()?.id === "sf.fsm-toggle"
-                                      ? coachToastCopy("Wire T-FF (XOR+REG)", localeId())
-                                      : activeMission()?.id === "sf.shift-reg"
-                                        ? coachToastCopy("Wire shift chain (2×REG)", localeId())
-                                        : activeMission()?.id === "sf.gate1-boss"
-                                          ? typeof bossPhase === "function" && bossPhase() === "static"
-                                            ? coachToastCopy("Open Mission · boss static finale", localeId())
-                                            : coachToastCopy("Wire boss NAND", localeId())
-                                          : activeMission()?.id === "sf.reg-hold"
-                                            ? coachToastCopy("Build register hold · lock Q=0", localeId())
-                                            : activeMission()?.id === "sf.timing-delay"
-                                              ? coachToastCopy("Build timed NOT · lock Y=1", localeId())
-                                              : activeMission()?.id === "sf.rv32i-sum"
-                                                ? coachToastCopy("Run Core lab Sum 1..3", localeId())
-                                                : activeMission()?.id === "sf.alu-or"
-                                                  ? coachToastCopy("Lock Y=0 · assemble ALU", localeId())
-                                                  : activeMission()?.id === "sf.kmap2"
-                                                    ? coachToastCopy("Fill K-map notes · submit", localeId())
-                                                    : activeMission()?.scaffold === "blueprint" ||
-                                                        activeMission()?.kind === "static_cert"
-                                                      ? coachToastCopy("Open Mission · static answer", localeId())
-                                                      : coachToastCopy("Wire A→NOT→Y", localeId())}
-                    </button>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--sm w-full"
-                      data-wire-bridge-support-faq
-                      onClick={() => {
-                        setSettingsSupportOpen(true);
-                        setSettingsOpen(true);
-                        setStatus(t("status.openSupportFaq", localeId()));
-                        queueMicrotask(() => {
-                          try {
-                            document
-                              .querySelector<HTMLElement>("[data-settings-support]")
-                              ?.scrollIntoView({ block: "nearest" });
-                            document
-                              .querySelector<HTMLElement>('[data-support-faq="softlock"]')
-                              ?.scrollIntoView({ block: "nearest" });
-                          } catch {
-                            /* */
-                          }
-                        });
-                      }}
-                    >
-                      {t("coach.wireBridgeSupport", localeId())}
-                    </button>
-                    <Show when={notTipSnap()}>
-                      <div
-                        class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
-                        data-wire-bridge-tip
-                        data-wire-bridge-tip-mission={notTipSnap()!.missionId}
-                      >
-                        <div class="font-650 opacity-90" data-wire-bridge-tip-goal>
-                          {notTipSnap()!.goal}
-                        </div>
-                        <div class="opacity-85" data-wire-bridge-tip-place>
-                          {notTipSnap()!.place}
-                        </div>
-                      </div>
-                    </Show>
+          <BoardWireBridgeCoach
+            locale={localeId()}
+            missionId={activeMission()?.id ?? null}
+            scaffold={activeMission()?.scaffold ?? null}
+            kind={activeMission()?.kind ?? null}
+            bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
+            cmosOpen={hasCmosForgeOpened() || implLevel() === "cmos"}
+            visible={(() => {
+              const mid0 = activeMission()?.id;
+              if (mid0 && loadMissionProgress().completed.map(String).includes(mid0)) return false;
+              const comps = components().map((c) => ({
+                id: String(c.id),
+                typeId: c.typeId,
+                x: c.x,
+                y: c.y,
+                label: c.label,
+              }));
+              const ws = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
+              return (
+                needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
+                needsAndWireBridge(activeMission()?.id, comps, ws) ||
+                needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
+                needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
+                needsMuxSpineWireBridge(activeMission()?.id, comps, ws) ||
+                needsMuxWireBridge(activeMission()?.id, comps, ws) ||
+                needsHalfAddWireBridge(activeMission()?.id, comps, ws) ||
+                needsFullAddAssemble(activeMission()?.id, comps, ws) ||
+                needsCmpEqWireBridge(activeMission()?.id, comps, ws) ||
+                (activeMission()?.id === "sf.code-and" &&
+                  needsCodeAndFix(
+                    components().map((c) => ({
+                      id: String(c.id),
+                      typeId: c.typeId,
+                      x: c.x,
+                      y: c.y,
+                      ...(c.label ? { label: c.label } : {}),
+                      ...((c as { code?: string }).code !== undefined
+                        ? { code: (c as { code?: string }).code }
+                        : {}),
+                    })),
+                  )) ||
+                needsCmosOpen({
+                  missionId: activeMission()?.id,
+                  components: comps,
+                  wires: ws,
+                  forgeOpened: hasCmosForgeOpened(),
+                  implLevel: implLevel(),
+                }) ||
+                needsFsmToggleWireBridge(activeMission()?.id, comps, ws) ||
+                needsShiftRegWireBridge(activeMission()?.id, comps, ws) ||
+                needsGate1BossWireBridge(activeMission()?.id, comps, ws) ||
+                needsRegHoldWireBridge(activeMission()?.id, comps, ws) ||
+                needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
+                needsCoreLabSum(activeMission()?.id, coreLabPassed("sum3")) ||
+                ((activeMission()?.scaffold === "blueprint" ||
+                  activeMission()?.kind === "static_cert" ||
+                  (activeMission()?.id === "sf.gate1-boss" &&
+                    typeof bossPhase === "function" &&
+                    bossPhase() === "static")) &&
+                  !(typeof document !== "undefined" &&
+                    document.documentElement.dataset.blueprintComplete === activeMission()?.id))
+              );
+            })()}
+            tip={notTipSnap()}
+            onRun={runCoachAction}
+            onOpenSupport={() => {
+              setSettingsSupportOpen(true);
+              setSettingsOpen(true);
+              setStatus(t("status.openSupportFaq", localeId()));
+              queueMicrotask(() => {
+                try {
+                  document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                  document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
+                } catch {
+                  /* */
+                }
+              });
+            }}
+          />
 
-                  </Show>
 
-          
-          
-          
           <BoardCoachOverlays
             primary={!isEmpty() && primaryNext() ? {
               verb: primaryNext()!.verb,
