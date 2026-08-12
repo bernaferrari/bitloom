@@ -7,10 +7,10 @@ if ((command !== "issue-session" || !first || !second)
   throw new Error("usage: pnpm admin issue-session <room-id> <user-id> | issue-identity <user-id>");
 }
 const config = readServerEnvironment();
-const { server, access, identities } = await createServerRuntime(config);
+const { server, access, signedIdentities } = await createServerRuntime(config);
 try {
   const token = command === "issue-identity"
-    ? identities.issue(first!)
+    ? signedIdentities.issue(first!)
     : await access.issueSessionCredential(first!, second!, 15 * 60 * 1_000);
   process.stdout.write(`${token}\n`);
 } finally {

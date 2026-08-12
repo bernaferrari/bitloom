@@ -43,10 +43,13 @@ namespace and protocol version until all old clients have drained.
 ## Required production identity boundary
 
 Guest identity is disabled unless `COLLAB_ALLOW_GUEST_IDENTITY=true` and an
-origin is allowlisted. A production multi-instance deployment should inject an
-OIDC or equivalent `IdentityVerifier` at the control-plane boundary. The server
-must never accept a user ID from a request body, and room authorization remains
-live on every inbound mutation even when the identity provider is external.
+origin is allowlisted. For production OIDC, set all three variables together:
+`COLLAB_OIDC_ISSUER`, `COLLAB_OIDC_AUDIENCE`, and
+`COLLAB_OIDC_JWKS_URL`. Issuer and JWKS endpoints must use HTTPS (localhost is
+allowed for development), and guest bootstrap is deliberately incompatible
+with OIDC mode. The server must never accept a user ID from a request body, and
+room authorization remains live on every inbound mutation even when the
+identity provider is external.
 
 ## Backups, restore, and deletion
 

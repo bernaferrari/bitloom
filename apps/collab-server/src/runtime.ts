@@ -9,6 +9,8 @@ import { SignedIdentityVerifier } from "./identity.js";
 import { DurableGuestIdentityIssuer, FileGuestRefreshStore } from "./guestIdentity.js";
 import { RedisCollaborationUpdateBus } from "./updateBus.js";
 import { RedisMembershipDirectory } from "./redisMembership.js";
+import { OidcIdentityVerifier } from "./oidc.js";
+import type { IdentityVerifier } from "./identity.js";
 
 export type ServerRuntimeOptions = { now?: () => number; sessionTtlMs?: number };
 
@@ -27,10 +29,17 @@ export async function createServerRuntime(
     await memberships.setMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId, "owner");
   }
   const access = new RoomAccessService(memberships, config.secret, options.now);
-  const identities = new SignedIdentityVerifier(config.identitySecret, options.now);
+  const signedIdentities = new SignedIdentityVerifier(config.identitySecret, options.now);
+  const identities: IdentityVerifier = config.oidcIssuer && config.oidcAudience && config.oidcJwksUrl
+    ? new OidcIdentityVerifier({
+      issuer: config.oidcIssuer,
+      audience: config.oidcAudience,
+      jwksUrl: config.oidcJwksUrl,
+    })
+    : signedIdentities;
   const guestIdentities = config.allowGuestIdentity
     ? new DurableGuestIdentityIssuer(
-      identities,
+      signedIdentities,
       new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json")),
       options.now,
     )
@@ -59,5 +68,5 @@ export async function createServerRuntime(
       (documents as { close?: () => Promise<void> }).close?.(),
     ]);
   };
-  return { server, memberships, documents, access, identities };
+  return { server, memberships, documents, access, identities, signedIdentities };
 }
