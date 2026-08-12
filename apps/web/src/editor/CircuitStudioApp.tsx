@@ -118,6 +118,7 @@ import { buildStudioScene } from "./workspace/sceneModel";
 import { createPlacementPlan } from "./workspace/placement";
 import { resolvePlacementFollowup } from "./workspace/placementFollowup";
 import { resolveSelectionPointer } from "./workspace/pointerRouting";
+import { resolveContextMenu } from "./workspace/contextMenu";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
@@ -4916,21 +4917,26 @@ function replaceSelectionType() {
     setLastPointerWorld(world);
     const hit = hitTest(world);
     const wireHit = hit ? null : hitTestWire(world);
-    if (hit && !selectedIds().includes(hit)) {
-      setSelectedIds([hit]);
-      setSelectedWireIds([]);
-      setSelectedGroupId(null);
-    } else if (wireHit && !selectedWireIds().includes(wireHit)) {
-      setSelectedIds([]);
-      setSelectedWireIds([wireHit]);
-      setSelectedGroupId(null);
-    } else if (!hit && !wireHit && !selectedIds().length && !selectedWireIds().length) {
+    const decision = resolveContextMenu({
+      clientX: e.clientX,
+      clientY: e.clientY,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      hitComponentId: hit,
+      hitWireId: wireHit,
+      selectedComponentIds: selectedIds(),
+      selectedWireIds: selectedWireIds(),
+    });
+    if (decision.kind === "dismiss") {
       setSelectionMenu(null);
       return;
     }
+    if (decision.clearGroup) setSelectedGroupId(null);
+    setSelectedIds([...decision.selectedComponentIds]);
+    setSelectedWireIds([...decision.selectedWireIds]);
     setSelectionMenu({
-      x: Math.max(8, Math.min(e.clientX, window.innerWidth - 248)),
-      y: Math.max(8, Math.min(e.clientY, window.innerHeight - 360)),
+      x: decision.position.x,
+      y: decision.position.y,
     });
   }
 
