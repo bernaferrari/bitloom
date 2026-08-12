@@ -8636,15 +8636,7 @@ onOpenSupport={openSettingsSupport}
             comparedVersionId={compareVersionId()}
             onNameChange={setVersionName}
             onSave={saveNamedVersion}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("progress")}
             onClearDiff={() => {
               setVersionDiff(null);
               setCompareVersionId(null);
@@ -8700,23 +8692,7 @@ onOpenSupport={openSettingsSupport}
                   data-module-tip-support-faq
                   title={t("module.tipSupport", localeId())}
                   aria-label={t("module.tipSupport", localeId())}
-                  onClick={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      try {
-                        document
-                          .querySelector<HTMLElement>("[data-settings-support]")
-                          ?.scrollIntoView({ block: "nearest" });
-                        document
-                          .querySelector<HTMLElement>('[data-support-faq="hierarchy"]')
-                          ?.scrollIntoView({ block: "nearest" });
-                      } catch {
-                        /* */
-                      }
-                    });
-                  }}
+                  onClick={() => openSettingsSupport("hierarchy")}
                 >
                   ?
                 </button>
@@ -8862,13 +8838,7 @@ onOpenSupport={openSettingsSupport}
                   setStatus(t("menu.achievementsStatus", localeId()));
                 } else if (command === "settings") setSettingsOpen(true);
                 else if (command === "support") {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-                  });
+                  openSettingsSupport("softlock");
                 } else if (command === "reset") {
                   setSettingsSupportOpen(true);
                   setSettingsOpen(true);
@@ -9125,13 +9095,7 @@ onOpenSupport={openSettingsSupport}
                 refresh();
               }}
               onOpenSupport={() => {
-                setSettingsSupportOpen(true);
-                setSettingsOpen(true);
-                setStatus(t("status.openSupportFaq", localeId()));
-                queueMicrotask(() => {
-                  document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                  document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-                });
+                openSettingsSupport("softlock");
               }}
             />
 
@@ -9201,17 +9165,7 @@ onOpenSupport={openSettingsSupport}
             tip={notTipSnap()}
             onRun={runCoachAction}
             onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                try {
-                  document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                  document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-                } catch {
-                  /* */
-                }
-              });
+              openSettingsSupport("softlock");
             }}
           />
 
@@ -9499,13 +9453,7 @@ onOpenSupport={openSettingsSupport}
             nextMissionTitle={stageToastNextId() ? capsuleTitle(stageToastNextId()!, localeId()) : null}
             nextBeat={stageToastNextId() ? (labBeatForCapsule(currentStage(completedMissions()), stageToastNextId(), localeId()) ?? null) : null}
             onOpenProgressSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
-              });
+              openSettingsSupport("progress");
             }}
             onStartNext={() => {
               const id = stageToastNextId();
@@ -9525,13 +9473,7 @@ onOpenSupport={openSettingsSupport}
             deckMode={deckMode()}
             controllerTip={controllerTip()}
             onOpenDeckSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="deck"]')?.scrollIntoView({ block: "nearest" });
-              });
+              openSettingsSupport("deck");
             }}
             onDismissKeyboardTip={() => {
               setKeyboardTip(false);
@@ -9928,15 +9870,7 @@ onOpenSupport={openSettingsSupport}
               freePlay={{
                 spineComplete: teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6,
                 firstLightComplete: completedMissions().includes("sf.blink"),
-                onOpenSupport: () => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>('[data-support-faq="emptyEndgame"]')?.scrollIntoView({ block: "nearest" });
-                  });
-                },
+                onOpenSupport: () => openSettingsSupport("emptyEndgame"),
                 onStartFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
                 onContinueBasics: () => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true }),
                 onOpenElective: () => {
@@ -9964,15 +9898,7 @@ onOpenSupport={openSettingsSupport}
                   try { localStorage.setItem("circuit-studio.tour.v1", String(step)); } catch { /* */ }
                 },
                 onDismissOnboarding: () => setOnboard(dismissOnboard()),
-                onOpenSupport: () => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-                  });
-                },
+                onOpenSupport: () => openSettingsSupport("softlock"),
               }}
               curriculum={{
                 completedMissionIds: completedMissions(),
@@ -10040,15 +9966,7 @@ onOpenSupport={openSettingsSupport}
                     })),
                   };
                 })(),
-                onOpenSupport: (topic: SupportTopic) => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
-                  });
-                },
+                onOpenSupport: (topic: SupportTopic) => openSettingsSupport(topic),
                 onOpenRelated: (missionId) => openMissionById(missionId, { forceSeed: true }),
                 onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
                 onCycleDifficulty: () => {
@@ -10065,15 +9983,7 @@ onOpenSupport={openSettingsSupport}
               pathHandoff={{
                 visible: pathChoiceNeeded(),
                 examPassed: examPassed(),
-                onOpenSupport: () => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>('[data-support-faq="pathChoice"]')?.scrollIntoView({ block: "nearest" });
-                  });
-                },
+                onOpenSupport: () => openSettingsSupport("pathChoice"),
                 onTakeExam: () => { window.location.href = "/quiz?mode=exam"; },
                 onChoosePath: (pathId) => {
                   chooseArchitecturePath(pathId, "standard");
@@ -10107,15 +10017,7 @@ onOpenSupport={openSettingsSupport}
                   return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
                 })()) : [],
                 focused: glossaryFocus(),
-                onOpenSupport: () => {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportFaq", localeId()));
-                  queueMicrotask(() => {
-                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                    document.querySelector<HTMLElement>('[data-support-faq="mit"]')?.scrollIntoView({ block: "nearest" });
-                  });
-                },
+                onOpenSupport: () => openSettingsSupport("mit"),
                 onToggleTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
               }}
             >
@@ -10272,15 +10174,7 @@ onOpenSupport={openSettingsSupport}
             locale={localeId()}
             unlocks={unlockProg()}
             research={researchProg()}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="progress"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("progress")}
             onCrystallize={crystallizeUnlock}
             onResearch={doResearch}
           />
@@ -10289,15 +10183,7 @@ onOpenSupport={openSettingsSupport}
           <ArchitecturePanel
             locale={localeId()}
             isaFamily={isaFamily()}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="pathChoice"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("pathChoice")}
             onIsaFamilyChange={(familyId) => {
               setIsaFamily(familyId);
               saveIsaFamily(familyId);
@@ -10408,15 +10294,7 @@ onOpenSupport={openSettingsSupport}
                 }
               });
             }}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="testStructure"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("testStructure")}
             onInspectValue={(value) => {
               setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
               const row = probeRows().find((probe) => probe.val === value);
@@ -10448,15 +10326,7 @@ onOpenSupport={openSettingsSupport}
             language={codeLang()}
             code={selectedComponentCode()}
             onRepresentationModeChange={setRepMode}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="testStructure"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("testStructure")}
             onSelectComponent={(component) => {
               setSelectedIds([String(component.id)]);
               setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(component)));
@@ -10497,15 +10367,7 @@ onOpenSupport={openSettingsSupport}
                 .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
                 .map((component) => [String(component.id), packedInputValueFor(component)]),
             )}
-            onOpenSupport={() => {
-              setSettingsSupportOpen(true);
-              setSettingsOpen(true);
-              setStatus(t("status.openSupportFaq", localeId()));
-              queueMicrotask(() => {
-                document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
-              });
-            }}
+            onOpenSupport={() => openSettingsSupport("softlock")}
             onSelectComponent={(component) => {
               setSelectedIds([String(component.id)]);
               setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(component)));
@@ -10653,15 +10515,7 @@ onOpenSupport={openSettingsSupport}
         onCloseImport={() => setImportOpen(false)}
         onCopiedVhdl={() => setStatus(t("status.copied", localeId()))}
         onImportFile={onImportFile}
-        onOpenImportSupport={() => {
-          setSettingsSupportOpen(true);
-          setSettingsOpen(true);
-          setStatus(t("status.openSupportFaq", localeId()));
-          queueMicrotask(() => {
-            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-            document.querySelector<HTMLElement>('[data-support-faq="logisim"]')?.scrollIntoView({ block: "nearest" });
-          });
-        }}
+        onOpenImportSupport={() => openSettingsSupport("logisim")}
       />
 
       <AgentProposalDialog
@@ -10676,15 +10530,7 @@ onOpenSupport={openSettingsSupport}
         onAcceptAll={() => acceptProposal(false)}
         onAcceptSelected={() => acceptProposal(true)}
         onReject={rejectProposal}
-        onOpenSupport={() => {
-          setSettingsSupportOpen(true);
-          setSettingsOpen(true);
-          setStatus(t("status.openSupportFaq", localeId()));
-          queueMicrotask(() => {
-            document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-            document.querySelector<HTMLElement>('[data-support-faq="ai"]')?.scrollIntoView({ block: "nearest" });
-          });
-        }}
+        onOpenSupport={() => openSettingsSupport("ai")}
       />
     </div>
     </div>
