@@ -95,7 +95,7 @@ import { buildStudioScene } from "./workspace/sceneModel";
 import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
 import { resolvePointerDownMode, resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
-import { completeMarqueeGesture } from "./workspace/pointerCompletion";
+import { resolvePointerRelease } from "./workspace/pointerRelease";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
@@ -4753,38 +4753,35 @@ function replaceSelectionType() {
 
   function onPointerUp() {
     placeGestureState.lockedUntilUp = false;
-    // While wiring, never fall into marquee/select pointerup paths
-    if (tool() === "wire") {
-      if (wireOrigin) {
-        const cur = cursorWorld();
-        const moved = Math.hypot(cur.x - wireOrigin.x, cur.y - wireOrigin.y);
-        if (moved > screenPixelsToWorldDistance(12, renderer?.getCamera().zoom ?? 1)) {
-          const snap = nearestPin(cur, wireMagnetPx(activeMission()?.id, MAGNET), "in") ?? nearestPin(cur, wireMagnetPx(activeMission()?.id, MAGNET));
-          if (snap && Math.hypot(snap.x - wireOrigin.x, snap.y - wireOrigin.y) > 1) {
-            finishWireTo(snap);
-          }
-        }
-      }
+    const release = resolvePointerRelease({
+      tool: tool(),
+      wireOrigin,
+      cursorWorld: cursorWorld(),
+      wireThreshold: screenPixelsToWorldDistance(12, renderer?.getCamera().zoom ?? 1),
+      findWireTarget: (point) => {
+        const magnet = wireMagnetPx(activeMission()?.id, MAGNET);
+        return nearestPin(point, magnet, "in") ?? nearestPin(point, magnet);
+      },
+      buttonHeldId,
+      drag: drag(),
+      components: components(),
+      wires: binding ? listWires(binding) : [],
+      selection: { componentIds: selectedIds(), wireIds: selectedWireIds() },
+      componentSize,
+    });
+    if (release.isWiring) {
+      if (release.wireTarget) finishWireTo(release.wireTarget);
       setDrag(null);
       return;
     }
-    if (buttonHeldId) {
-      const id = buttonHeldId;
+    if (release.releaseButtonId) {
+      const id = release.releaseButtonId;
       buttonHeldId = null;
       setInputDrives({ ...inputDrives(), [id]: "0" });
       setStatus(t("status.buttonUp", localeId()));
       if (simRunning()) queueMicrotask(() => runSim());
     }
-    const d = drag();
-    const marquee = d
-      ? completeMarqueeGesture(
-        d,
-        components(),
-        binding ? listWires(binding) : [],
-        { componentIds: selectedIds(), wireIds: selectedWireIds() },
-        componentSize,
-      )
-      : null;
+    const marquee = release.marquee;
     if (marquee) {
       setSelectedIds([...marquee.selection.componentIds]);
       setSelectedWireIds([...marquee.selection.wireIds]);
@@ -4806,7 +4803,7 @@ function replaceSelectionType() {
         );
       }
     }
-    if (d?.kind === "move" || d?.kind === "wire-segment" || d?.kind === "junction") endGestureUndoCapture();
+    if (release.endGestureUndo) endGestureUndoCapture();
     setGuides([]);
     setDrag(null);
   }
