@@ -11,6 +11,7 @@ import {
 } from "./security";
 
 const isDev = !app.isPackaged;
+const isSmoke = process.argv.includes("--signal-foundry-smoke");
 let steamClient: SteamworksClient = createSteamworksClient();
 
 function crashLogPath(): string {
@@ -52,6 +53,7 @@ function createWindow(): BrowserWindow {
     minHeight: 600,
     title: "Signal Foundry",
     backgroundColor: "#0c0e12",
+    show: !isSmoke,
     webPreferences: {
       preload: join(__dirname, "preload.mjs"),
       contextIsolation: true,
@@ -88,6 +90,12 @@ function createWindow(): BrowserWindow {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173");
   } else {
     void win.loadFile(join(__dirname, "../dist-renderer/index.html"));
+  }
+  if (isSmoke) {
+    win.webContents.once("did-finish-load", () => {
+      process.stdout.write("desktop launch smoke: renderer loaded\n");
+      setTimeout(() => app.quit(), 25);
+    });
   }
 
   return win;

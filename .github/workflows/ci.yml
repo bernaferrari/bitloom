@@ -88,6 +88,10 @@ jobs:
         run: pnpm build:desktop
       - name: Package unpacked desktop application
         run: pnpm pack:desktop
+      - name: Launch packaged desktop smoke
+        run: pnpm smoke:desktop
+      - name: Generate desktop artifact manifest
+        run: pnpm desktop:manifest
       - name: Upload desktop evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,6 +100,7 @@ jobs:
           path: |
             apps/desktop/dist/
             apps/desktop/release/
+            .local/desktop-release-manifest.json
           if-no-files-found: ignore
 
   collaboration-multi-instance:
