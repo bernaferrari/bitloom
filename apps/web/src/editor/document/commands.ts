@@ -249,9 +249,5 @@ function dispatchAtomicEditorCommand(
       return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
     case "junction.delete":
       return ports.deleteJunction(command.id, command.origin);
-    case "junction.add":
-      return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
-    case "junction.delete":
-      return ports.deleteJunction(command.id, command.origin);
   }
 }
