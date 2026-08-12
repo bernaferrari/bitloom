@@ -3,6 +3,8 @@ const MAX_ACHIEVEMENT_FIELD_LENGTH = 128;
 const MAX_CRASH_MESSAGE_LENGTH = 500;
 const MAX_CRASH_STACK_LENGTH = 4_000;
 const MAX_CRASH_PATH_LENGTH = 200;
+const MAX_FILE_NAME_LENGTH = 160;
+const MAX_FILE_BYTES = 16 * 1024 * 1024;
 
 const achievementField = /^[A-Za-z0-9_.:-]+$/;
 
@@ -30,6 +32,12 @@ export type ValidCrashPayload = {
   message: string;
   stack?: string;
   path?: string;
+};
+
+export type ValidFileSavePayload = {
+  name: string;
+  data: string | Uint8Array;
+  mime: string;
 };
 
 function boundedString(value: unknown, maxLength: number): string | undefined {
@@ -68,13 +76,33 @@ export function isTrustedRendererUrl(
     if (actual.protocol === "file:") {
       if (!packagedRoot) return true;
       const root = new URL(`file://${packagedRoot.replaceAll("\\", "/").replace(/\/$/, "")}/`);
-      return actual.pathname.startsWith(root.pathname);
+      return actual.pathname === root.pathname.slice(0, -1) || actual.pathname.startsWith(root.pathname);
     }
     const expected = new URL(configuredDevUrl);
     return (actual.protocol === "http:" || actual.protocol === "https:") && actual.origin === expected.origin;
   } catch {
     return false;
   }
+}
+
+export function normalizeFileSavePayload(value: unknown): ValidFileSavePayload | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const payload = value as { name?: unknown; data?: unknown; mime?: unknown };
+  if (typeof payload.name !== "string" || payload.name.length === 0 || payload.name.length > MAX_FILE_NAME_LENGTH
+    || payload.name.includes("\0") || payload.name.includes("/") || payload.name.includes("\\")
+    || payload.name === "." || payload.name === "..") return null;
+  const data = typeof payload.data === "string"
+    ? payload.data
+    : payload.data instanceof Uint8Array
+      ? new Uint8Array(payload.data)
+      : null;
+  if (data === null) return null;
+  const bytes = typeof data === "string" ? Buffer.byteLength(data, "utf8") : data.byteLength;
+  if (bytes > MAX_FILE_BYTES) return null;
+  const mime = typeof payload.mime === "string" && payload.mime.length <= 128 && !payload.mime.includes("\0")
+    ? payload.mime
+    : "application/octet-stream";
+  return { name: payload.name, data, mime };
 }
 
 export function normalizeAchievementPayload(value: unknown): ValidAchievementPayload | null {

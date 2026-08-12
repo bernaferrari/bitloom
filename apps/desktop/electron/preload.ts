@@ -14,14 +14,22 @@ export type CrashPayload = {
   at?: number;
 };
 
+export type FileSavePayload = {
+  name: string;
+  data: string | Uint8Array;
+  mime?: string;
+};
+
 export type DesktopBridge = {
   getInfo: () => Promise<DesktopInfo>;
+  saveFile: (payload: FileSavePayload) => Promise<{ ok: boolean; error?: string }>;
   reportCrash: (payload: CrashPayload) => Promise<{ ok: boolean; file?: string; error?: string }>;
   unlockAchievement: (payload: { id: string; api: string }) => Promise<{ ok: boolean; file?: string; error?: string }>;
 };
 
 const bridge: DesktopBridge = {
   getInfo: () => ipcRenderer.invoke("desktop:getInfo") as Promise<DesktopInfo>,
+  saveFile: (payload) => ipcRenderer.invoke("desktop:saveFile", payload) as Promise<{ ok: boolean; error?: string }>,
   reportCrash: (payload) =>
     ipcRenderer.invoke("desktop:reportCrash", payload) as Promise<{
       ok: boolean;

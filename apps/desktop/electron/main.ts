@@ -1,5 +1,5 @@
-import { app, BrowserWindow, ipcMain, session, shell } from "electron";
-import { appendFileSync, mkdirSync, existsSync } from "node:fs";
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
+import { appendFileSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
 import {
@@ -7,6 +7,7 @@ import {
   isTrustedRendererUrl,
   normalizeAchievementPayload,
   normalizeCrashPayload,
+  normalizeFileSavePayload,
   rendererContentSecurityPolicy,
 } from "./security";
 
@@ -115,6 +116,29 @@ app.whenReady().then(() => {
       steamAvailable: steamClient.available,
     };
   });
+
+  ipcMain.handle(
+    "desktop:saveFile",
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
+      const valid = normalizeFileSavePayload(payload);
+      if (!valid) return { ok: false, error: "Invalid file payload" };
+      const owner = BrowserWindow.fromWebContents(event.sender);
+      if (!owner) return { ok: false, error: "Window unavailable" };
+      try {
+        const result = await dialog.showSaveDialog(owner, {
+          title: "Save Signal Foundry file",
+          defaultPath: valid.name,
+          buttonLabel: "Save",
+        });
+        if (result.canceled || !result.filePath) return { ok: false, error: "cancelled" };
+        writeFileSync(result.filePath, typeof valid.data === "string" ? valid.data : Buffer.from(valid.data), { mode: 0o600 });
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "save_failed" };
+      }
+    },
+  );
 
   ipcMain.handle(
     "desktop:unlockAchievement",

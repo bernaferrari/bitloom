@@ -4,6 +4,7 @@ import {
   isTrustedRendererUrl,
   normalizeAchievementPayload,
   normalizeCrashPayload,
+  normalizeFileSavePayload,
   rendererContentSecurityPolicy,
 } from "../electron/security";
 
@@ -22,6 +23,15 @@ describe("desktop security boundaries", () => {
     expect(isAllowedExternalUrl("javascript:alert(1)")).toBe(false);
     expect(isAllowedExternalUrl("https://user:pass@example.com")).toBe(false);
     expect(isAllowedExternalUrl("not a URL")).toBe(false);
+  });
+
+  it("bounds save payloads and keeps the suggested name path-free", () => {
+    expect(normalizeFileSavePayload({ name: "backup.json", data: "{}", mime: "application/json" })).toEqual({
+      name: "backup.json", data: "{}", mime: "application/json",
+    });
+    expect(normalizeFileSavePayload({ name: "../escape.json", data: "{}" })).toBeNull();
+    expect(normalizeFileSavePayload({ name: "backup.json", data: new Uint8Array([1, 2]) })).toMatchObject({ name: "backup.json" });
+    expect(normalizeFileSavePayload({ name: "backup.json", data: "x".repeat(16 * 1024 * 1024 + 1) })).toBeNull();
   });
 
   it("accepts packaged files and only the configured development origin", () => {
