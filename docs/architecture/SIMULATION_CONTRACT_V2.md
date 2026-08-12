@@ -39,7 +39,7 @@ outcomes per affected cell and bit; it is never a silent no-op.
 | --- | ---: | --- | --- | --- |
 | `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
 | `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
-| `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Not routed |
+| `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Build-time boundary; execution consumes the elaborated form |
 | `packed-netlist-v1` execution | 6 checkpoints across 2 traces | Exact differential | Exact differential | WASM packaged and capability-routed in Studio |
 | Packed transport timing | 10 transitions across 3 traces | Exact differential | Exact differential | WASM packaged and available through Studio timed mode |
 
@@ -52,15 +52,18 @@ connections and widths, discriminated named gate ports, stable flat IDs, and nod
 It does not execute the resulting netlist.
 `test-vectors/simulation-contract-v2-netlist-execution.json` covers atomic packed resolution,
 nonblocking registers, known and ambiguous RAM edges, input changes, and an executed nested module.
-Transport timing and causal explanation remain outside this profile.
+Transport timing is routed through the packed timed WASM session when the packaged capability is
+available. Causal explanation remains outside this profile; the Studio explicitly switches an
+explanation request to the matching JS session rather than presenting a partial WASM explanation.
 `test-vectors/simulation-contract-v2-timing.json` proves same-timestamp atomic resolution, a
 transport pulse shorter than its gate delay, and known plus ambiguous register/RAM edges. Event
-times are non-negative JSON-safe integers. The kernel capability accepts transport timing, while
-production routing remains disabled.
+times are non-negative JSON-safe integers. The kernel and production packed session accept transport
+timing; when WASM is unavailable, the session reports a JS fallback reason in the Debug panel.
 
 The WASM package exposes only the `packed-netlist-v1` session profile, with an explicit gate and
 binary-operation set. The standalone operator and state fixtures prove the kernels but are not
-advertised as separate WASM endpoints.
+advertised as separate WASM endpoints. Production does not claim that every scalar catalog entry
+has a packed equivalent: mixed or unsupported documents fail closed with a diagnostic.
 
 Studio now compiles its exact-width packed catalog into this profile and retains one WASM session
 while source values change. The routed catalog includes 1/4/8-bit sources and probes, 4/8-bit logic,
