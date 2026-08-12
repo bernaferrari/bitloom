@@ -43,7 +43,7 @@ export function WorkspaceStateBar(props: WorkspaceStateBarProps) {
         <span class="cs-workspace-state is-error" role="alert" data-workspace-persistence-error>
           <LucideHardDrive size={15} aria-hidden="true" />
           {t("workspace.persistenceError", props.locale)}
-          <button type="button" class="cs-workspace-state__action" disabled={props.retryingPersistence} onClick={props.onRetryPersistence} title={t("workspace.retry", props.locale)} data-workspace-retry>
+          <button type="button" class="cs-workspace-state__action" disabled={props.retryingPersistence} onClick={() => queueMicrotask(props.onRetryPersistence)} title={t("workspace.retry", props.locale)} data-workspace-retry>
             <Show when={props.retryingPersistence} fallback={<LucideRefreshCw size={15} aria-hidden="true" />}>
               <LucideLoaderCircle class="cs-workspace-state__spinner" size={15} aria-hidden="true" />
             </Show>

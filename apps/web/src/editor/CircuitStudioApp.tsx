@@ -3821,7 +3821,10 @@ function toggleClock() {
     const onSemanticConnect = (event: Event) => {
       if (!binding) return;
       const request = (event as CustomEvent<SemanticConnectRequest>).detail;
-      const current = listComponents(binding);
+      // Semantic test/keyboard connections arrive after the scene has been
+      // refreshed. Reuse that normalized cache instead of rebuilding and
+      // sorting the full document for every wire mutation on large boards.
+      const current = components();
       const points = request
         ? resolveSemanticConnection(current, request, pinWorld)
         : null;
