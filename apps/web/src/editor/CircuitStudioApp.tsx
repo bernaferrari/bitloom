@@ -128,7 +128,6 @@ import { A } from "@solidjs/router";
 import {
   addLayer,
   addWire,
-  bindIdbPersistence,
   bringForward,
   bringToFront,
   captureVersion,
@@ -152,7 +151,6 @@ import {
   listThreads,
   listWires,
   loadDocFromIdb,
-  loadDocFromIdbResult,
   LocalAwareness,
   moveComponent,
   moveGroup,
@@ -167,7 +165,6 @@ import {
   setComponentFields,
   setLayers,
   snapshotCircuit,
-  saveDocToIdbResult,
   ungroup,
   applyVersionUpdate,
   type CircuitBinding,
@@ -179,6 +176,7 @@ import {
   type YGroup,
   type YThread,
   type YWire} from "@signal-foundry/collab";
+import { EditorDocumentSession } from "./document/session";
 import {
   getComponentDef,
   getVariant,
@@ -725,11 +723,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let renderer: CanvasRenderer | undefined;
   let hoverRaf = 0;
   let binding: CircuitBinding | undefined;
+  let documentSession: EditorDocumentSession | undefined;
   let awareness: LocalAwareness | undefined;
   let undo: UndoStack | undefined;
-  let unbindPersist: (() => void) | undefined;
   let collaborationController: StudioCollaborationController | undefined;
-  let installPersistenceForActiveDocument: (() => void) | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
   let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
   let documentRevisionValue = 0;
@@ -767,30 +764,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     refreshUndoFlags();
   }
 
-  const onDocumentUpdate = () => {
-    documentRevisionValue += 1;
-    setDocumentRevision(documentRevisionValue);
-    if (binding) setComponentCount(binding.components.size);
-    scheduleDocumentRefresh();
-  };
-
   function replaceActiveCollaborationDocument(nextDocument: import("yjs").Doc) {
-    if (!binding || binding.doc === nextDocument) return;
-    binding.doc.off("update", onDocumentUpdate);
-    unbindPersist?.();
-    unbindPersist = undefined;
-    binding.doc = nextDocument;
-    rebindCircuitDoc(binding);
-    resetUndoForActiveBinding();
-    lastRefreshedDocumentRevision = -1;
-    setComponentCount(binding.components.size);
-    binding.doc.on("update", onDocumentUpdate);
-    const componentIds = new Set(listComponents(binding).map((component) => String(component.id)));
-    const wireIds = new Set(listWires(binding).map((wire) => String(wire.id)));
-    setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
-    setSelectedWireIds((ids) => ids.filter((id) => wireIds.has(id)));
-    refresh();
-    installPersistenceForActiveDocument?.();
+    documentSession?.replaceDocument(nextDocument);
   }
 
   const localCollaborationRoom = `circuit:${props.circuitId}`;
@@ -3850,6 +3825,49 @@ function toggleClock() {
     onCleanup(() => unmenu?.());
     const room = localCollaborationRoom;
     binding = createCircuitDoc(props.circuitId as CircuitId, props.circuitName);
+    documentSession = new EditorDocumentSession({
+      roomId: room,
+      binding,
+      getFallbackSnapshot: () => {
+        const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
+        return fallbackCircuit ? fromProjectCircuit(fallbackCircuit) : undefined;
+      },
+      persistProject: (activeBinding) => {
+        const storedProject = loadProject(props.project.id);
+        if (!storedProject) return;
+        const nextProject = {
+          ...storedProject,
+          updatedAt: new Date().toISOString(),
+          circuitDocuments: {
+            ...storedProject.circuitDocuments,
+            [props.circuitId]: toProjectCircuit(snapshotCircuit(activeBinding)),
+          },
+        };
+        saveProject(nextProject);
+        setProjectLive(nextProject);
+      },
+      onRevision: (revision, activeBinding) => {
+        documentRevisionValue = revision;
+        setDocumentRevision(revision);
+        setComponentCount(activeBinding.components.size);
+        scheduleDocumentRefresh();
+      },
+      onPersisted: (revision) => setPersistedRevision(revision),
+      onState: setHydrationState,
+      onPersistenceError: (error) => setPersistenceError(error?.message ?? null),
+      onBindingReplaced: (activeBinding) => {
+        binding = activeBinding;
+        resetUndoForActiveBinding();
+        lastRefreshedDocumentRevision = -1;
+        setComponentCount(activeBinding.components.size);
+      },
+      onSelectionPrune: (componentIds, wireIds) => {
+        setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
+        setSelectedWireIds((ids) => ids.filter((id) => wireIds.has(id)));
+      },
+      refresh,
+    });
+    documentSession.attach();
     awareness = new LocalAwareness();
     const me = defaultAwarenessState();
     awareness.setLocalStateField("user", me.user);
@@ -3960,32 +3978,9 @@ function toggleClock() {
       window.removeEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
     });
 
-    const installPersistence = () => {
-      if (unbindPersist || !binding) return;
-      unbindPersist = bindIdbPersistence(room, binding.doc, () => {
-        const storedProject = loadProject(props.project.id);
-        if (storedProject && binding) {
-          const nextProject = {
-            ...storedProject,
-            updatedAt: new Date().toISOString(),
-            circuitDocuments: {
-              ...storedProject.circuitDocuments,
-              [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
-            },
-          };
-          saveProject(nextProject);
-          setProjectLive(nextProject);
-        }
-        setPersistedRevision(documentRevisionValue);
-        setPersistenceError(null);
-        setHydrationState("ready");
-      }, (error) => setPersistenceError(error.message));
-    };
-    installPersistenceForActiveDocument = installPersistence;
-
     void (async () => {
-      const loaded = await hydrateActiveDocument();
-      installPersistence();
+      const loaded = await documentSession?.hydrate();
+      documentSession?.installPersistence();
       collaborationController?.installLocal();
       if (localStorage.getItem(collaborationStorageKey)) {
         try {
@@ -3997,13 +3992,7 @@ function toggleClock() {
       if (loaded) {
         setPersistedRevision(documentRevisionValue);
       } else if (hydrationState() === "ready" && binding) {
-        const initialRevision = documentRevisionValue;
-        const initialSave = await saveDocToIdbResult(room, binding.doc);
-        if (initialSave.status === "saved" && documentRevisionValue === initialRevision) {
-          setPersistedRevision(initialRevision);
-        } else if (initialSave.status === "error") {
-          setPersistenceError(initialSave.error.message);
-        }
+        await documentSession?.retryPersistence();
       }
       let seed: string | null = null;
       let missionHint: string | null = null;
@@ -4177,7 +4166,6 @@ function toggleClock() {
       refresh();
     })();
 
-    binding.doc.on("update", onDocumentUpdate);
     renderer = new CanvasRenderer(canvasEl, createCamera({ x: -20, y: -10, zoom: 0.95 }), {
       components: [],
       wires: [],
@@ -4361,14 +4349,13 @@ function toggleClock() {
       window.removeEventListener(STEP_CLOCK_EVENT, onStepClock);
       window.removeEventListener("cs:open-support", onOpenSupport);
       ro.disconnect();
-      binding?.doc.off("update", onDocumentUpdate);
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
       renderer?.stop();
-      unbindPersist?.();
+      documentSession?.dispose();
+      documentSession = undefined;
       collaborationController?.destroy();
       collaborationController = undefined;
-      installPersistenceForActiveDocument = undefined;
       undo?.destroy();
       simulationSessions.dispose();
       packedSimulationSessions.dispose();
@@ -7076,63 +7063,12 @@ function focusPredictCoach() {
     }
   }
 
-  async function hydrateActiveDocument(): Promise<boolean> {
-    if (!binding) return false;
-    setHydrationState("loading");
-    const activeBinding = binding;
-    const result = await loadDocFromIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
-    rebindCircuitDoc(activeBinding);
-    resetUndoForActiveBinding();
-    lastRefreshedDocumentRevision = -1;
-    const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
-    const durableDocumentIsEmpty = listComponents(activeBinding).length === 0 && listWires(activeBinding).length === 0;
-    if (
-      fallbackCircuit &&
-      (fallbackCircuit.components.length > 0 || fallbackCircuit.wires.length > 0) &&
-      (result.status !== "loaded" || durableDocumentIsEmpty)
-    ) {
-      restoreSnapshot(activeBinding, fromProjectCircuit(fallbackCircuit), "project-fallback");
-    }
-    if (result.status === "error") {
-      setPersistenceError(result.error.message);
-      setHydrationState("error");
-    } else {
-      setPersistenceError(null);
-      setHydrationState("ready");
-    }
-    refresh();
-    return result.status === "loaded";
-  }
-
   async function retryCurrentDocumentPersistence(): Promise<void> {
-    if (!binding || retryingPersistence()) return;
-    const activeBinding = binding;
-    const revision = documentRevisionValue;
-    const circuitSnapshot = toProjectCircuit(snapshotCircuit(activeBinding));
+    if (!documentSession || retryingPersistence()) return;
     setRetryingPersistence(true);
-    const result = await saveDocToIdbResult(`circuit:${props.circuitId}`, activeBinding.doc);
+    const saved = await documentSession.retryPersistence();
     setRetryingPersistence(false);
-    if (result.status === "error") {
-      setPersistenceError(result.error.message);
-      return;
-    }
-    if (documentRevisionValue !== revision) return;
-    const storedProject = loadProject(props.project.id);
-    if (storedProject) {
-      const nextProject = {
-        ...storedProject,
-        updatedAt: new Date().toISOString(),
-        circuitDocuments: {
-          ...storedProject.circuitDocuments,
-          [props.circuitId]: circuitSnapshot,
-        },
-      };
-      saveProject(nextProject);
-      setProjectLive(nextProject);
-    }
-    setPersistedRevision(revision);
-    setPersistenceError(null);
-    setHydrationState("ready");
+    if (!saved) return;
   }
 
 

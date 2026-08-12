@@ -17,7 +17,7 @@ export const rendererContentSecurityPolicy = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
   "worker-src 'self' blob:",
-  "connect-src 'self' http://localhost:* https: ws: wss:",
+  "connect-src 'self' http://localhost:* http://127.0.0.1:* https: ws: wss:",
 ].join("; ");
 
 export type ValidAchievementPayload = {
