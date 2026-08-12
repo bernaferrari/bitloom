@@ -98,6 +98,7 @@ import {
   dispatchUndoableEditorCommand,
   type AddWireCommand,
   type AtomicEditorCommand,
+  type BatchEditorCommand,
   type EditorCommand,
   type EditorCommandPorts,
   type PlaceComponentCommand,
@@ -688,6 +689,7 @@ import { researchNodeCopy, unlockCopy, researchTrackCopy } from "../lib/research
 import { WorkspaceStateBar, type WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
+import { firstLightSeedCommand } from "./workspace/starterCircuit";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -804,6 +806,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
+  function dispatchDocumentCommand(command: BatchEditorCommand): void;
   function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
   function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | import("@signal-foundry/core").JunctionId | null | void {
     if (hydrationState() === "loading"
@@ -3643,20 +3646,8 @@ function toggleClock() {
   }
 
   function seedDemo() {
-    if (!binding) return;
-    // generous spacing — screenshot-friendly
-    // centered on default artboard, even rhythm
-    placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-NOT", { x: 360, y: 260 });
-    placeComponent(binding, "C-OUTPUT", { x: 520, y: 260 }, { label: "Y" });
-    addWire(binding, [
-      { x: 228, y: 274 },
-      { x: 360, y: 274 },
-    ]);
-    addWire(binding, [
-      { x: 400, y: 274 },
-      { x: 520, y: 274 },
-    ]);
+    if (!binding || !collaborationController?.canMutate()) return;
+    dispatchDocumentCommand(firstLightSeedCommand());
     track({ type: "component_place", typeId: "C-INPUT" });
     track({ type: "component_place", typeId: "C-NOT" });
     track({ type: "component_place", typeId: "C-OUTPUT" });
