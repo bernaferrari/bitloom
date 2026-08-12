@@ -692,6 +692,7 @@ import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { factoryPlacementCommand } from "./workspace/factoryPlacement";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
+import { clearCircuitCommand } from "./workspace/clearCircuit";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -2884,7 +2885,7 @@ function scopedMissionCheck(m: Mission) {
   }
 
   function ensureContractFrame(m: Mission) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const comps = listComponents(binding);
     const existing = comps.find(
       (c) =>
@@ -2904,12 +2905,12 @@ function scopedMissionCheck(m: Mission) {
       if (existing) {
         // Reposition frame to cover build; geometry is fixed catalog size — move origin only.
         if (existing.x > minX + 8 || existing.y > minY + 8) {
-          moveComponent(binding, existing.id as ComponentId, { x: minX, y: minY });
+          dispatchDocumentCommand({ type: "component.move", id: existing.id as ComponentId, position: { x: minX, y: minY } });
         }
         return;
       }
       const opts = makeContractFramePlaceOpts(m.id, m.title);
-      placeComponent(binding, CONTRACT_TYPE, { x: minX, y: minY }, opts);
+      dispatchDocumentCommand({ type: "component.place", typeId: CONTRACT_TYPE, position: { x: minX, y: minY }, options: opts });
       void needW;
       void needH;
       setStatus(t("status.contractFrame", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
@@ -2919,7 +2920,7 @@ function scopedMissionCheck(m: Mission) {
     if (existing) return;
     const opts = makeContractFramePlaceOpts(m.id, m.title);
     const at = placeFrameOrigin(comps, DEFAULT_FRAME_SIZE, pad);
-    placeComponent(binding, CONTRACT_TYPE, at, opts);
+    dispatchDocumentCommand({ type: "component.place", typeId: CONTRACT_TYPE, position: at, options: opts });
     setStatus(t("status.contractFrame", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
     refresh();
   }
@@ -6812,14 +6813,17 @@ function inspectNode(node: string) {
   }
 
 function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
-    if (!binding) return;
+    if (!binding || !collaborationController?.canMutate()) return;
     const seed = seedForMissionId(m.id, m.seed) || m.seed;
     if (!seed || seed === "blank") return;
     const comps = listComponents(binding);
     if (comps.length > 0 && !opts?.force) return;
     if (comps.length > 0 && opts?.force) {
-      for (const c of listComponents(binding)) deleteComponent(binding, c.id as never);
-      for (const w of listWires(binding)) deleteWire(binding, w.id as never);
+      dispatchDocumentCommand(clearCircuitCommand({
+        componentIds: listComponents(binding).map((component) => String(component.id)),
+        wireIds: listWires(binding).map((wire) => String(wire.id)),
+        junctionIds: listJunctions(binding).map((junction) => String(junction.id)),
+      }));
     }
     resetStarterSeedGuard();
     applyStarterSeed(seed);
@@ -7754,9 +7758,12 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     if (isBlue) {
       setSimValues({});
       // Calm board: remove prior living seed so Blueprint desk is the focus
-      if (binding && listComponents(binding).length > 0) {
-        for (const c of listComponents(binding)) deleteComponent(binding, c.id as never);
-        for (const w of listWires(binding)) deleteWire(binding, w.id as never);
+      if (binding && collaborationController?.canMutate() && listComponents(binding).length > 0) {
+        dispatchDocumentCommand(clearCircuitCommand({
+          componentIds: listComponents(binding).map((component) => String(component.id)),
+          wireIds: listWires(binding).map((wire) => String(wire.id)),
+          junctionIds: listJunctions(binding).map((junction) => String(junction.id)),
+        }));
         refresh();
       }
     }
