@@ -14,6 +14,12 @@ export type ImportItem = {
   kind: string;
   name: string;
   classification: ImportClass;
+  /** Stable clean-room provenance for reviewable imports. */
+  source?: {
+    tag: string;
+    ordinal: number;
+    attributes: Record<string, string>;
+  };
   detail?: string;
   /** Studio type id when mappable */
   typeId?: string;
@@ -108,6 +114,14 @@ function mapCompName(name: string): { typeId: string; classification: ImportClas
   return null;
 }
 
+function sourceMetadata(el: Element, ordinal: number): NonNullable<ImportItem["source"]> {
+  const attributes: Record<string, string> = {};
+  for (const attribute of Array.from(el.attributes).slice(0, 32)) {
+    attributes[attribute.name] = attribute.value.slice(0, 512);
+  }
+  return { tag: el.tagName, ordinal, attributes };
+}
+
 export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
   const warnings: string[] = [];
   const errors: string[] = [];
@@ -151,7 +165,18 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
         }
       }
 
+      const circuits = Array.from(doc.querySelectorAll("circuit, Circuit"));
+      circuits.forEach((el, index) => {
+        const name = el.getAttribute("name") || el.getAttribute("Name") || (index === 0 ? "main" : `circuit-${index}`);
+        items.push({
+          kind: "circuit",
+          name,
+          classification: "exact",
+          source: sourceMetadata(el, index),
+        });
+      });
       const comps = Array.from(doc.querySelectorAll("comp, component, Comp, Component"));
+      let componentOrdinal = 0;
       if (comps.length > (limits?.maxElements ?? DEFAULT_LIMITS.maxElements)) {
         return {
           ok: false,
@@ -189,6 +214,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             kind: "component",
             name,
             classification: mapped.classification,
+            source: sourceMetadata(el, componentOrdinal++),
             typeId: mapped.typeId,
             x: loc.x,
             y: loc.y,
@@ -202,6 +228,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             kind: "component",
             name,
             classification: "approximated",
+            source: sourceMetadata(el, componentOrdinal++),
             typeId: mapped.typeId,
             detail: "missing loc — not placed",
           });
@@ -211,6 +238,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             kind: "component",
             name,
             classification: "unsupported",
+            source: sourceMetadata(el, componentOrdinal++),
             detail: "no independent Studio mapping yet",
           };
           if (loc) {
@@ -223,7 +251,7 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
       }
 
       const wires = Array.from(doc.querySelectorAll("wire, Wire"));
-      for (const el of wires) {
+      for (const [wireOrdinal, el] of wires.entries()) {
         const from = parseLoc(el.getAttribute("from") || el.getAttribute("From"));
         const to = parseLoc(el.getAttribute("to") || el.getAttribute("To"));
         if (from && to) {
@@ -231,12 +259,13 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
             kind: "wire",
             name: "wire",
             classification: "exact",
+            source: sourceMetadata(el, wireOrdinal),
             points: [from.x, from.y, to.x, to.y],
           };
           items.push(item);
           placeables.push(item);
         } else {
-          items.push({ kind: "wire", name: "wire", classification: "opaque_preserved", detail: "bad endpoints" });
+          items.push({ kind: "wire", name: "wire", classification: "opaque_preserved", source: sourceMetadata(el, wireOrdinal), detail: "bad endpoints" });
           warnings.push("wire missing from/to");
         }
       }
@@ -251,9 +280,6 @@ export function parseCircXml(xml: string, limits?: ParseLimits): ImportReport {
         }
       }
 
-      if (!items.some((i) => i.kind === "circuit") && doc.querySelector("circuit, Circuit")) {
-        items.unshift({ kind: "circuit", name: "circuit", classification: "exact" });
-      }
     }
   } else {
     // Node/test fallback — tag scan only
