@@ -100,6 +100,7 @@ import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import { mountCanvasLifecycle } from "./workspace/canvasLifecycle";
+import { loadCircuitLibrary } from "./workspace/circuitLibrary";
 import { evaluateMissionFeedback } from "./simulation/missionFeedback";
 import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
@@ -2780,20 +2781,15 @@ function playFailPulse() {
 
   async function refreshCircuitLibrary() {
     const p = projectLive();
-    const lib: Record<string, CircuitLibEntry> = {};
-    for (const c of p.circuits) {
-      if (c.id === props.circuitId) {
-        // current circuit from live binding
-        if (binding) {
-          lib[c.id] = {
-            components: listComponents(binding).map((x) => toLibComp(x)),
-            wires: listWires(binding).map((w) => ({ id: w.id as string, points: w.points }))};
-        }
-        continue;
-      }
-      const snap = await loadCircuitSnapshot(c.id);
-      if (snap) lib[c.id] = snap;
-    }
+    const lib = await loadCircuitLibrary<LibComp>({
+      circuits: p.circuits,
+      activeCircuitId: props.circuitId,
+      active: binding ? {
+        components: listComponents(binding).map((component) => toLibComp(component)),
+        wires: listWires(binding).map((wire) => ({ id: String(wire.id), points: wire.points })),
+      } : null,
+      load: loadCircuitSnapshot,
+    });
     setCircuitLibrary(lib);
   }
 
