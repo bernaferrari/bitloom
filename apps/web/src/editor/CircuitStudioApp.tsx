@@ -103,6 +103,7 @@ import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import { mountCanvasLifecycle } from "./workspace/canvasLifecycle";
+import { evaluateMissionFeedback } from "./simulation/missionFeedback";
 import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
   appendWaveSample,
@@ -3297,25 +3298,32 @@ function runSim() {
       setStuckState(st);
       if (stuckThreshold(st, 2)) setStuckOpen(true);
     }
-    if (missionOpen() && activeMission() && !celebrate()) {
+    if (missionOpen()) {
       // Soft truth-table feedback. Auto-clear only when prediction rules allow.
       queueMicrotask(() => {
-        if (!binding || !activeMission()) return;
-        const m = activeMission()!;
-        const needsPred = effectiveRequirePrediction();
         const predOk =
           getPredictionLocked() ||
           (typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1") ||
           !!(globalThis as unknown as { __csPredGate?: { locked?: boolean } }).__csPredGate?.locked;
-        const result = scopedMissionCheck(m);
+        const decision = evaluateMissionFeedback({
+          bindingReady: !!binding,
+          missionOpen: missionOpen(),
+          celebrationActive: celebrate(),
+          mission: activeMission(),
+          requiresPrediction: effectiveRequirePrediction(),
+          predictionLocked: predOk,
+          check: scopedMissionCheck,
+        });
+        if (decision.kind === "skip") return;
         // Before prediction lock, keep check null so UI does not look "already cleared"
-        if (needsPred && !predOk) {
+        if (decision.kind === "prediction-pending") {
           setMissionCheck(null);
           setMissionCheckGate(null);
           return;
         }
+        const { mission: m, result } = decision;
         setMissionCheck(result);
-        recordFailTrace(result as never, m.id);
+        recordFailTrace(result, m.id);
         setMissionCheckGate(result);
         setCheckEpoch((n) => n + 1);
         patchSession({ check: result });
