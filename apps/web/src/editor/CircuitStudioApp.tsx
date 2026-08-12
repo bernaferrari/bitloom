@@ -46,7 +46,7 @@ import { MissionPreludeRail } from "./MissionPreludeRail";
 import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
-import { resolveKeyboardIntent, type KeyboardTarget } from "./keyboard/intents";
+import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
 import { BoardProgressToasts } from "./BoardProgressToasts";
@@ -5328,68 +5328,45 @@ function replaceSelectionType() {
   function nudgeZoom(direction: 1 | -1) { cameraEffects.nudge(direction); }
   function resetZoom() { cameraEffects.reset(); }
 
-
-  function onKeyDown(e: KeyboardEvent) {
-    const element = e.target as HTMLElement | null;
-    const target: KeyboardTarget = e.target instanceof HTMLInputElement
-      ? "input"
-      : e.target instanceof HTMLTextAreaElement
-        ? "textarea"
-        : element?.isContentEditable
-          ? "contenteditable"
-          : "other";
-    const hasDraftOrSelection = !!(
-      wireDraft() || wireActive() || magnet() || blueprintStamp() || drag() ||
-      selectedIds().length || selectedWireIds().length || selectedGroupId() ||
-      tool() !== "select" || armedFoundryMod()
-    );
-    const intent = resolveKeyboardIntent(
-      {
-        key: e.key,
-        code: e.code,
-        metaKey: e.metaKey,
-        ctrlKey: e.ctrlKey,
-        altKey: e.altKey,
-        shiftKey: e.shiftKey,
-        repeat: e.repeat,
-      },
-      {
-        target,
-        paused: pausedStudio(),
-        settingsOpen: settingsOpen(),
-        moreOpen: moreOpen(),
-        commentMode: commentMode(),
-        hasDraftOrSelection,
-        selectionCount: selectedIds().length,
-        tool: (["select", "place", "wire", "pan", "comment"] as const).includes(tool() as "select") ? tool() as "select" | "place" | "wire" | "pan" | "comment" : "select",
-      },
-    );
-    if (intent.type === "none") return;
-    e.preventDefault();
-    if (intent.type === "block") return;
-
-    switch (intent.type) {
-      case "pause.resume": setPausedStudio(false); setQuitConfirm(false); return;
-      case "pause.open": setPausedStudio(true); return;
-      case "settings.close": setSettingsOpen(false); return;
-      case "menu.close": setMoreOpen(false); return;
-      case "comment.close": setCommentMode(false); setStatus(t("dock.commentOff", localeId())); return;
-      case "workspace.clear":
+  const keyboardHandler = createKeyboardHandler({
+    getState: () => ({
+      paused: pausedStudio(),
+      settingsOpen: settingsOpen(),
+      moreOpen: moreOpen(),
+      commentMode: commentMode(),
+      hasDraftOrSelection: !!(
+        wireDraft() || wireActive() || magnet() || blueprintStamp() || drag() ||
+        selectedIds().length || selectedWireIds().length || selectedGroupId() ||
+        tool() !== "select" || armedFoundryMod()
+      ),
+      selectionCount: selectedIds().length,
+      tool: (["select", "place", "wire", "pan", "comment"] as const).includes(tool() as "select")
+        ? tool() as "select" | "place" | "wire" | "pan" | "comment"
+        : "select",
+    }),
+    actions: {
+      pauseResume: () => { setPausedStudio(false); setQuitConfirm(false); },
+      pauseOpen: () => setPausedStudio(true),
+      closeSettings: () => setSettingsOpen(false),
+      closeMenu: () => setMoreOpen(false),
+      closeComment: () => { setCommentMode(false); setStatus(t("dock.commentOff", localeId())); },
+      clearWorkspace: () => {
         setWireDraft(null); setWirePreviewPts(null); setMagnet(null); setWireActive(false);
         wireGesture = 0; wireOrigin = null; setBlueprintStamp(null); setTool("select"); setDrag(null);
         setSelectedIds([]); setSelectedWireIds([]); setSelectedGroupId(null);
         if (armedFoundryMod()) { setArmedFoundryMod(null); setStatus(t("chrome.stampModeCancel", localeId())); }
         else setStatus(t("status.selectionCleared", localeId()));
-        return;
-      case "keyboard.help":
+      },
+      keyboardHelp: () => {
         setSettingsSupportOpen(true); setSettingsOpen(true); setKeyboardTip(false);
         try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* */ }
-        setStatus(t("status.keyboardHelp", localeId())); return;
-      case "selection.invert": invertSelection(); return;
-      case "selection.lock-toggle": toggleLockSelection(); return;
-      case "selection.group": intent.ungroup ? ungroupSelection() : groupSelection(); return;
-      case "wire.rename": renameSelectedWire(); return;
-      case "junction.add": {
+        setStatus(t("status.keyboardHelp", localeId()));
+      },
+      invertSelection,
+      toggleLock: toggleLockSelection,
+      groupSelection: (ungroup) => ungroup ? ungroupSelection() : groupSelection(),
+      renameWire: renameSelectedWire,
+      addJunction: () => {
         if (!binding) return;
         const wire = listWires(binding).find((candidate) => selectedWireIds().includes(String(candidate.id)));
         if (!wire || wire.points.length < 4) {
@@ -5403,84 +5380,99 @@ function replaceSelectionType() {
         dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
         setStatus(t("status.junctionAdded", localeId()));
         refresh();
-        return;
-      }
-      case "wire.keyboard": createWireFromKeyboard(); return;
-      case "place.last": {
-        const typeId = lastPlaceType(); choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);
+      },
+      createWire: createWireFromKeyboard,
+      placeLast: () => {
+        const typeId = lastPlaceType();
+        choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);
         const name = componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name || typeId.replace(/^C-/, "");
-        setStatus(t("status.place", localeId()).replace("{name}", name)); return;
-      }
-      case "palette.search":
-        setLeftPanel("assets"); queueMicrotask(() => { const input = document.querySelector<HTMLInputElement>("[data-palette-search]"); input?.focus(); input?.select(); }); return;
-      case "simulation.freeze": freezeSim(); return;
-      case "pan.space": setSpaceDown(true); return;
-      case "history": intent.redo ? undo?.redo() : undo?.undo(); return;
-      case "zorder":
+        setStatus(t("status.place", localeId()).replace("{name}", name));
+      },
+      focusPaletteSearch: () => {
+        setLeftPanel("assets");
+        queueMicrotask(() => { const input = document.querySelector<HTMLInputElement>("[data-palette-search]"); input?.focus(); input?.select(); });
+      },
+      freezeSimulation: freezeSim,
+      beginSpacePan: () => setSpaceDown(true),
+      history: (redo) => redo ? undo?.redo() : undo?.undo(),
+      zOrder: (action) => {
         if (binding) {
-          if (intent.action === "front") bringToFront(binding, selectedIds());
-          else if (intent.action === "back") sendToBack(binding, selectedIds());
-          else if (intent.action === "forward") bringForward(binding, selectedIds());
+          if (action === "front") bringToFront(binding, selectedIds());
+          else if (action === "back") sendToBack(binding, selectedIds());
+          else if (action === "forward") bringForward(binding, selectedIds());
           else sendBackward(binding, selectedIds());
         }
-        setStatus(t(intent.action === "front" ? "status.broughtFront" : intent.action === "back" ? "status.sentBack" : intent.action === "forward" ? "status.broughtForward" : "status.sentBackward", localeId()));
-        refresh(); return;
-      case "layer.cycle": {
+        setStatus(t(action === "front" ? "status.broughtFront" : action === "back" ? "status.sentBack" : action === "forward" ? "status.broughtForward" : "status.sentBackward", localeId()));
+        refresh();
+      },
+      cycleLayer: (direction) => {
         const layers = circuitLayers();
         const index = Math.max(0, layers.findIndex((layer) => layer.id === activeLayerId()));
-        const next = layers[Math.max(0, Math.min(layers.length - 1, index + intent.direction))];
-        if (next) selectLayer(next.id); return;
-      }
-      case "style.copy": copyComponentStyle(); return;
-      case "style.paste": pasteComponentStyle(); return;
-      case "selection.copy-text": void copySelectionText(); return;
-      case "selection.copy": copySelection(); return;
-      case "selection.cut": cutSelection(); return;
-      case "selection.rotate": rotateSelection(intent.degrees); return;
-      case "selection.align": alignSelection(intent.edge); return;
-      case "flow.toggle":
-        setFlowAnim((value) => { const next = !value; setStatus(next ? t("status.flowOn", localeId()) : t("status.flowOff", localeId())); return next; }); refresh(); return;
-      case "selection.fit": {
-        if (!intent.all) { fitSelection(); return; }
-        const previous = selectedIds(); setSelectedIds([]); fitSelection(); setSelectedIds(previous); return;
-      }
-      case "guides.toggle":
-        setGuidesEnabled((value) => { const next = !value; setStatus(next ? t("status.guidesOn", localeId()) : t("status.guidesOff", localeId())); return next; }); refresh(); return;
-      case "magnet.toggle":
-        setMagnetEnabled((value) => { const next = !value; setStatus(next ? t("status.magnetOn", localeId()) : t("status.magnetOff", localeId())); if (!next) setMagnet(null); return next; }); refresh(); return;
-      case "grid.toggle":
-        setShowGrid((value) => { const next = !value; setStatus(next ? t("status.gridOn", localeId()) : t("status.gridOff", localeId())); return next; }); refresh(); return;
-      case "selection.snap": snapSelectionToGrid(); return;
-      case "selection.flip": flipSelection(intent.axis); return;
-      case "selection.paste": pasteSelection(intent.inPlace); return;
-      case "selection.duplicate":
-        if (intent.mirror) mirrorDuplicate(intent.mirror); else duplicateSelection(intent.offset); return;
-      case "selection.all": intent.wires ? selectAllWires() : selectAllComponents(); return;
-      case "selection.same-type": selectSameType(); return;
-      case "selection.replace-type": replaceSelectionType(); return;
-      case "selection.center": centerOnSelection(); return;
-      case "zoom.reset": resetZoom(); setStatus(t("status.zoom100", localeId())); return;
-      case "selection.cycle": cycleSelectionAtCursor(intent.reverse); return;
-      case "selection.delete": deleteSelection(); return;
-      case "selection.nudge": {
+        const next = layers[Math.max(0, Math.min(layers.length - 1, index + direction))];
+        if (next) selectLayer(next.id);
+      },
+      copyStyle: copyComponentStyle,
+      pasteStyle: pasteComponentStyle,
+      copySelectionText: () => { void copySelectionText(); },
+      copySelection,
+      cutSelection,
+      rotateSelection,
+      alignSelection,
+      toggleFlow: () => {
+        setFlowAnim((value) => { const next = !value; setStatus(next ? t("status.flowOn", localeId()) : t("status.flowOff", localeId())); return next; });
+        refresh();
+      },
+      fitSelection: (all) => {
+        if (!all) { fitSelection(); return; }
+        const previous = selectedIds(); setSelectedIds([]); fitSelection(); setSelectedIds(previous);
+      },
+      toggleGuides: () => {
+        setGuidesEnabled((value) => { const next = !value; setStatus(next ? t("status.guidesOn", localeId()) : t("status.guidesOff", localeId())); return next; });
+        refresh();
+      },
+      toggleMagnet: () => {
+        setMagnetEnabled((value) => { const next = !value; setStatus(next ? t("status.magnetOn", localeId()) : t("status.magnetOff", localeId())); if (!next) setMagnet(null); return next; });
+        refresh();
+      },
+      toggleGrid: () => {
+        setShowGrid((value) => { const next = !value; setStatus(next ? t("status.gridOn", localeId()) : t("status.gridOff", localeId())); return next; });
+        refresh();
+      },
+      snapSelection: snapSelectionToGrid,
+      flipSelection,
+      pasteSelection,
+      duplicateSelection: (mirror, offset) => mirror ? mirrorDuplicate(mirror) : duplicateSelection(offset),
+      selectAll: (wires) => wires ? selectAllWires() : selectAllComponents(),
+      selectSameType,
+      replaceSelectionType,
+      centerSelection: centerOnSelection,
+      resetZoom: () => { resetZoom(); setStatus(t("status.zoom100", localeId())); },
+      cycleSelection: cycleSelectionAtCursor,
+      deleteSelection,
+      nudgeSelection: (direction, multiplier) => {
         if (!binding || selectedIds().length === 0) return;
-        const step = GRID * intent.multiplier;
-        const dx = intent.direction === "left" ? -step : intent.direction === "right" ? step : 0;
-        const dy = intent.direction === "up" ? -step : intent.direction === "down" ? step : 0;
+        const step = GRID * multiplier;
+        const dx = direction === "left" ? -step : direction === "right" ? step : 0;
+        const dy = direction === "up" ? -step : direction === "down" ? step : 0;
         const commands: AtomicEditorCommand[] = selectedIds().flatMap((id) => {
           const component = components().find((candidate) => candidate.id === id);
           if (!component || component.locked) return [];
           return [{ type: "component.move" as const, id: id as ComponentId, position: { x: Math.round((component.x + dx) / GRID) * GRID, y: Math.round((component.y + dy) / GRID) * GRID } }];
         });
         if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-        refresh(); setStatus(t("status.movedParts", localeId()).replace("{n}", String(commands.length)).replace("{step}", String(step))); return;
-      }
-      case "tool.select": setTool("select"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
-      case "tool.wire": setTool("wire"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
-      case "tool.pan": setTool("pan"); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); return;
-      case "mission.test": (runMissionCheckRef.current ?? runMissionCheck)(); return;
-      case "comment.open": setCommentMode(true); setStatus(t("dock.commentOn", localeId())); return;
-    }
+        refresh(); setStatus(t("status.movedParts", localeId()).replace("{n}", String(commands.length)).replace("{step}", String(step)));
+      },
+      selectTool: (nextTool) => {
+        setTool(nextTool);
+        queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
+      },
+      testMission: () => (runMissionCheckRef.current ?? runMissionCheck)(),
+      openComment: () => { setCommentMode(true); setStatus(t("dock.commentOn", localeId())); },
+    },
+  });
+
+  function onKeyDown(e: KeyboardEvent) {
+    keyboardHandler(e);
   }
 
   function onKeyUp(e: KeyboardEvent) {
