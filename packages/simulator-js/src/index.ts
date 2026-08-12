@@ -29,6 +29,7 @@ export {
   type HierarchicalModuleV1,
   type HierarchicalInstanceV1,
 } from "./hierarchicalIr";
+export * from "./workerProtocol";
 export {
   defaultCodeBlockSource,
   parseCodeBlock,
