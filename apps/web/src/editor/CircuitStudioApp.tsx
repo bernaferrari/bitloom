@@ -112,6 +112,7 @@ import {
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
+import { createPlacementPlan } from "./workspace/placement";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -4964,48 +4965,19 @@ function replaceSelectionType() {
 
     if (tool() === "place") {
       const def = getComponentDef(placeType());
-      const label =
-        placeType() === "C-INPUT"
-          ? nextPortLabel("C-INPUT", components())
-          : placeType() === "C-OUTPUT"
-            ? nextPortLabel("C-OUTPUT", components())
-            : placeType() === "C-TUNNEL"
-              ? "net"
-              : placeType() === "C-ROM4"
-                ? "1010"
-                : placeType() === "C-BIT_CONST"
-                  ? "1"
-                  : placeType() === "C-BUS_CONST"
-                    ? "1010"
-                    : placeType() === "C-PULL"
-                      ? "up"
-                      : placeType() === "C-NOTE"
-                        ? t("common.note", localeId())
-                        : placeType() === "C-BUS4"
-                          ? "A"
-                          : placeType() === "C-DIP8"
-                            ? "FF"
-                            : undefined;
-      const placeOpts: { label?: string; refCircuitId?: string; code?: string; layerId?: string } = label ? { label } : {};
-      if (placeType() === "C-CODE") {
-        placeOpts.label = placeOpts.label || "block";
-        placeOpts.code = defaultCodeBlockSource();
-      }
-      if (placeType() === "C-SUBCIRCUIT") {
-        const armed = armedFoundryMod();
-        if (armed?.ref) {
-          placeOpts.refCircuitId = armed.ref;
-          placeOpts.label = placeOpts.label || armed.name;
-        } else {
-          const other = projectLive().circuits.find((c) => c.id !== props.circuitId);
-          if (other) {
-            placeOpts.refCircuitId = other.id;
-            placeOpts.label = placeOpts.label || other.name;
-          } else {
-            setStatus(t("status.createCircuitFirst", localeId()));
-            return;
-          }
-        }
+      const placement = createPlacementPlan({
+        typeId: placeType(),
+        components: components(),
+        layerId: activeLayerId(),
+        noteLabel: t("common.note", localeId()),
+        armedModule: armedFoundryMod()?.ref
+          ? { ref: armedFoundryMod()!.ref!, name: armedFoundryMod()!.name }
+          : null,
+        otherCircuit: projectLive().circuits.find((c) => c.id !== props.circuitId) ?? null,
+      });
+      if (placement.error === "create-circuit-first") {
+        setStatus(t("status.createCircuitFirst", localeId()));
+        return;
       }
       // Browsers often fire pointerdown + mousedown for one click — one place only
       const now = performance.now();
@@ -5022,7 +4994,7 @@ function replaceSelectionType() {
         type: "component.place",
         typeId: placeType(),
         position: world,
-        options: { ...placeOpts, layerId: activeLayerId() },
+        options: placement.options,
       });
       if (!id) return;
       // sticky place: Shift keeps tool armed without selecting (rapid multi-place)
