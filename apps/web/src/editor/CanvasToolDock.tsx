@@ -17,9 +17,9 @@ import { For, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { t, type LocaleId } from "../lib/i18n";
 
-type StudioTool = "select" | "place" | "wire" | "pan";
+export type StudioTool = "select" | "place" | "wire" | "pan";
 
-type CanvasToolDockProps = {
+export type CanvasToolDockProps = {
   locale: LocaleId;
   tool: string;
   commentMode: boolean;

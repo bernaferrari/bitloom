@@ -31,7 +31,7 @@ import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { LayersPanel } from "./LayersPanel";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
-import { CanvasToolDock } from "./CanvasToolDock";
+import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { DesignRailPanels } from "./DesignRailPanels";
@@ -53,7 +53,6 @@ import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
 import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
-import { BoardCanvasViewport } from "./BoardCanvasViewport";
 import { BoardThroughputHud } from "./BoardThroughputHud";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
@@ -9587,94 +9586,81 @@ onOpenSupport={openSettingsSupport}
               {connectionVerdictCopy(preview())}
             </div>
           }</Show>
-          <CanvasToolDock
-            locale={localeId()}
-            tool={tool()}
-            commentMode={commentMode()}
-            timedSimulation={timedSim()}
-            showValues={showValues()}
-            moreOpen={dockMoreOpen()}
-            zoomLabel={zoomLabel()}
-            onToolChange={(nextTool) => {
-              setCommentMode(false);
-              setTool(nextTool);
+          <CanvasWorkspaceSurface
+            dock={{
+              locale: localeId(),
+              tool: tool(),
+              commentMode: commentMode(),
+              timedSimulation: timedSim(),
+              showValues: showValues(),
+              moreOpen: dockMoreOpen(),
+              zoomLabel: zoomLabel(),
+              onToolChange: (nextTool) => { setCommentMode(false); setTool(nextTool); },
+              onCommentModeChange: (enabled) => {
+                setCommentMode(enabled);
+                setStatus(enabled ? t("dock.commentOn", localeId()) : t("dock.commentOff", localeId()));
+              },
+              onRun: runSim,
+              onTimedSimulationChange: (enabled) => {
+                setTimedSim(enabled);
+                setStatus(enabled ? t("status.timedPathOn", localeId()) : t("status.timedPathOff", localeId()));
+                queueMicrotask(() => runSim());
+              },
+              onShowValuesChange: (enabled) => {
+                setShowValues(enabled);
+                setStatus(enabled ? t("status.pinValuesOn", localeId()) : t("status.pinValuesHidden", localeId()));
+                queueMicrotask(() => refresh());
+              },
+              onOpenDebugger: () => { setInspectorTab("debug"); setRightPanelOpen(true); window.dispatchEvent(new CustomEvent("cs:open-debug")); },
+              onMoreOpenChange: setDockMoreOpen,
+              onOpenParts: () => setLeftPanelOpen(true),
+              onOpenInspector: () => { setRightPanelOpen(true); setInspectorTab("props"); },
+              onToggleIconParts: () => setIconOnlyAssets((value) => !value),
+              onToggleGrid: () => { setShowGrid((value) => !value); refresh(); },
+              onFrameSelection: fitSelection,
+              onZoom: nudgeZoom,
+              onResetZoom: resetZoom,
             }}
-            onCommentModeChange={(enabled) => {
-              setCommentMode(enabled);
-              setStatus(enabled ? t("dock.commentOn", localeId()) : t("dock.commentOff", localeId()));
-            }}
-            onRun={runSim}
-            onTimedSimulationChange={(enabled) => {
-              setTimedSim(enabled);
-              setStatus(enabled ? t("status.timedPathOn", localeId()) : t("status.timedPathOff", localeId()));
-              queueMicrotask(() => runSim());
-            }}
-            onShowValuesChange={(enabled) => {
-              setShowValues(enabled);
-              setStatus(enabled ? t("status.pinValuesOn", localeId()) : t("status.pinValuesHidden", localeId()));
-              queueMicrotask(() => refresh());
-            }}
-            onOpenDebugger={() => {
-              setInspectorTab("debug");
-              setRightPanelOpen(true);
-              window.dispatchEvent(new CustomEvent("cs:open-debug"));
-            }}
-            onMoreOpenChange={setDockMoreOpen}
-            onOpenParts={() => setLeftPanelOpen(true)}
-            onOpenInspector={() => {
-              setRightPanelOpen(true);
-              setInspectorTab("props");
-            }}
-            onToggleIconParts={() => setIconOnlyAssets((value) => !value)}
-            onToggleGrid={() => {
-              setShowGrid((value) => !value);
-              refresh();
-            }}
-            onFrameSelection={fitSelection}
-            onZoom={nudgeZoom}
-            onResetZoom={resetZoom}
-          />
-          <BoardCanvasViewport
-            locale={localeId()}
-            circuitName={props.circuitName}
-            cursor={commentMode() ? "comment" : spaceDown() || tool() === "pan" ? "pan" : tool()}
-            ariaDescription={`${t("status.partsWires", localeId())
-              .replace("{p}", String(components().length))
-              .replace("{w}", String(wireCount()))}${selectedIds().length > 0 ? ` · ${t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length))}` : ""}${simRunning() ? ` · ${simNote()}` : ""}`}
-            handles={selectedWireHandleViews()}
-            onCanvasRef={(element) => {
-              canvasEl = element;
-            }}
-            onPointerMove={onPointerMove}
-            onPointerDown={onPointerDown}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
-            onWheel={onWheel}
-            onContextMenu={onCanvasContextMenu}
-            onDoubleClick={onCanvasDblClick}
-            onHandlePointerDown={(handle, event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              beginGestureUndoCapture();
-              setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
-              (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-            }}
-            onHandlePointerMove={(event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); }}
-            onHandlePointerUp={onPointerUp}
-            onHandleClick={(handle) => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1)))}
-            onHandleKeyDown={(handle, event) => {
-              const start = handle.points[handle.segmentIndex];
-              const end = handle.points[handle.segmentIndex + 1];
-              if (!start || !end) return;
-              const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
-              const delta = event.shiftKey ? GRID * 5 : GRID;
-              const target = horizontal
-                ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
-                : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
-              if (!target) return;
-              event.preventDefault();
-              dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
-              refresh();
+            viewport={{
+              locale: localeId(),
+              circuitName: props.circuitName,
+              cursor: commentMode() ? "comment" : spaceDown() || tool() === "pan" ? "pan" : tool(),
+              ariaDescription: t("status.partsWires", localeId()).replace("{p}", String(components().length)).replace("{w}", String(wireCount()))
+                + (selectedIds().length > 0 ? " · " + t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length)) : "")
+                + (simRunning() ? " · " + simNote() : ""),
+              handles: selectedWireHandleViews(),
+              onCanvasRef: (element) => { canvasEl = element; },
+              onPointerMove,
+              onPointerDown,
+              onPointerUp,
+              onPointerLeave: onPointerUp,
+              onWheel,
+              onContextMenu: onCanvasContextMenu,
+              onDoubleClick: onCanvasDblClick,
+              onHandlePointerDown: (handle, event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                beginGestureUndoCapture();
+                setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
+                (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+              },
+              onHandlePointerMove: (event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); },
+              onHandlePointerUp: onPointerUp,
+              onHandleClick: (handle) => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1))),
+              onHandleKeyDown: (handle, event) => {
+                const start = handle.points[handle.segmentIndex];
+                const end = handle.points[handle.segmentIndex + 1];
+                if (!start || !end) return;
+                const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
+                const delta = event.shiftKey ? GRID * 5 : GRID;
+                const target = horizontal
+                  ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
+                  : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
+                if (!target) return;
+                event.preventDefault();
+                dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
+                refresh();
+              },
             }}
           />
 
