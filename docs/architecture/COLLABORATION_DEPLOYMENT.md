@@ -85,7 +85,10 @@ policy.
 
 The repository includes a two-server Hocuspocus integration test using an
 in-memory update bus and an optional Redis integration test enabled by
-`COLLAB_REDIS_TEST_URL`; CI runs the latter with a Redis service. The remaining
-operational work is host-specific: OIDC wiring, encrypted Redis provisioning,
-backup/restore execution, and load/rolling-deploy evidence must be completed by
-the deployment owner before claiming a production SLO.
+`COLLAB_REDIS_TEST_URL`; CI runs the latter with a Redis service. CI also runs
+`pnpm collab:backup:drill`, which reopens file stores, checks topology and
+membership recovery, and proves revoked guest credentials cannot rotate. The
+remaining operational work is host-specific: OIDC wiring, encrypted Redis
+provisioning, production backup/restore execution, and load/rolling-deploy
+evidence must be completed by the deployment owner before claiming a production
+SLO.

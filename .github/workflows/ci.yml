@@ -37,6 +37,8 @@ jobs:
         run: pnpm steam:readiness
       - name: soak-gate1
         run: pnpm soak:gate1 2
+      - name: collaboration file backup and restore drill
+        run: pnpm collab:backup:drill
 
   browser-matrix:
     runs-on: ubuntu-latest
