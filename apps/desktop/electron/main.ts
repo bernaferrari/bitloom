@@ -2,6 +2,12 @@ import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
+import {
+  isAllowedExternalUrl,
+  isTrustedRendererUrl,
+  normalizeAchievementPayload,
+  normalizeCrashPayload,
+} from "./security";
 
 const isDev = !app.isPackaged;
 let steamClient: SteamworksClient = createSteamworksClient();
@@ -10,6 +16,14 @@ function crashLogPath(): string {
   const dir = join(app.getPath("userData"), "crashes");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   return join(dir, "crashes.jsonl");
+}
+
+function isTrustedWindowUrl(url: unknown): boolean {
+  return isTrustedRendererUrl(
+    url,
+    process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173",
+    join(__dirname, "../dist-renderer"),
+  );
 }
 
 function createWindow(): BrowserWindow {
@@ -29,8 +43,18 @@ function createWindow(): BrowserWindow {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url);
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url).catch(() => undefined);
+    }
     return { action: "deny" };
+  });
+
+  win.webContents.on("will-navigate", (event, url) => {
+    if (isTrustedWindowUrl(url)) return;
+    event.preventDefault();
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url).catch(() => undefined);
+    }
   });
 
   if (isDev) {
@@ -43,31 +67,40 @@ function createWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
-  ipcMain.handle("desktop:getInfo", () => ({
-    platform: process.platform,
-    version: app.getVersion(),
-    name: "signal-foundry-desktop",
-    userData: app.getPath("userData"),
-    steamAvailable: steamClient.available,
-  }));
+  ipcMain.handle("desktop:getInfo", (event) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+      throw new Error("Untrusted renderer");
+    }
+    return {
+      platform: process.platform,
+      version: app.getVersion(),
+      name: "signal-foundry-desktop",
+      userData: app.getPath("userData"),
+      steamAvailable: steamClient.available,
+    };
+  });
 
   ipcMain.handle(
     "desktop:unlockAchievement",
-    async (_evt, payload: { id?: string; api?: string }) => {
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+        return { ok: false, error: "Untrusted renderer" };
+      }
+      const valid = normalizeAchievementPayload(payload);
+      if (!valid) return { ok: false, error: "Invalid achievement payload" };
       try {
         const dir = join(app.getPath("userData"), "steam");
         if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
         const file = join(dir, "achievements.jsonl");
-        const api = String(payload?.api ?? "");
         let steamOk = false;
-        if (api && steamClient.available) {
-          steamOk = await steamClient.unlock(api);
+        if (steamClient.available) {
+          steamOk = await steamClient.unlock(valid.api);
         }
         appendFileSync(
           file,
           JSON.stringify({
-            id: payload?.id,
-            api: payload?.api,
+            id: valid.id,
+            api: valid.api,
             at: Date.now(),
             steamOk,
           }) + "\n",
@@ -81,13 +114,18 @@ app.whenReady().then(() => {
 
   ipcMain.handle(
     "desktop:reportCrash",
-    (_evt, payload: { message?: string; stack?: string; path?: string; at?: number }) => {
+    (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+        return { ok: false, error: "Untrusted renderer" };
+      }
+      const valid = normalizeCrashPayload(payload);
+      if (!valid) return { ok: false, error: "Invalid crash payload" };
       try {
         const line = JSON.stringify({
-          at: payload?.at ?? Date.now(),
-          message: String(payload?.message ?? "unknown").slice(0, 500),
-          stack: payload?.stack ? String(payload.stack).slice(0, 4000) : undefined,
-          path: payload?.path ? String(payload.path).slice(0, 200) : undefined,
+          at: valid.at,
+          message: valid.message,
+          stack: valid.stack,
+          path: valid.path,
           version: app.getVersion(),
         });
         appendFileSync(crashLogPath(), `${line}\n`, "utf8");

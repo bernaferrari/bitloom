@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import {
+  isAllowedExternalUrl,
+  isTrustedRendererUrl,
+  normalizeAchievementPayload,
+  normalizeCrashPayload,
+} from "../electron/security";
+
+describe("desktop security boundaries", () => {
+  it("allows only credential-free http(s) external links", () => {
+    expect(isAllowedExternalUrl("https://signal-foundry.dev/docs")).toBe(true);
+    expect(isAllowedExternalUrl("http://localhost:5173/help")).toBe(true);
+    expect(isAllowedExternalUrl("file:///tmp/secret")).toBe(false);
+    expect(isAllowedExternalUrl("javascript:alert(1)")).toBe(false);
+    expect(isAllowedExternalUrl("https://user:pass@example.com")).toBe(false);
+    expect(isAllowedExternalUrl("not a URL")).toBe(false);
+  });
+
+  it("accepts packaged files and only the configured development origin", () => {
+    expect(isTrustedRendererUrl("file:///Applications/Signal Foundry.app/index.html")).toBe(true);
+    expect(
+      isTrustedRendererUrl(
+        "file:///Applications/Signal Foundry.app/dist-renderer/index.html",
+        "http://localhost:5173",
+        "/Applications/Signal Foundry.app/dist-renderer",
+      ),
+    ).toBe(true);
+    expect(
+      isTrustedRendererUrl(
+        "file:///tmp/escape.html",
+        "http://localhost:5173",
+        "/Applications/Signal Foundry.app/dist-renderer",
+      ),
+    ).toBe(false);
+    expect(isTrustedRendererUrl("http://localhost:5173/studio", "http://localhost:5173")).toBe(true);
+    expect(isTrustedRendererUrl("http://localhost:5174/studio", "http://localhost:5173")).toBe(false);
+    expect(isTrustedRendererUrl("https://evil.example", "http://localhost:5173")).toBe(false);
+  });
+
+  it("rejects malformed achievement payloads before touching disk or Steam", () => {
+    expect(normalizeAchievementPayload({ id: "first_light", api: "ACH_FIRST_LIGHT" })).toEqual({
+      id: "first_light",
+      api: "ACH_FIRST_LIGHT",
+    });
+    expect(normalizeAchievementPayload({ id: "../../crashes", api: "ACH" })).toBeNull();
+    expect(normalizeAchievementPayload({ id: "ok", api: "" })).toBeNull();
+    expect(normalizeAchievementPayload({ id: "ok\0", api: "ACH" })).toBeNull();
+  });
+
+  it("bounds crash records and uses a safe timestamp fallback", () => {
+    expect(normalizeCrashPayload({ message: "boom", at: Number.NaN }, 123)).toEqual({
+      message: "boom",
+      at: 123,
+    });
+    expect(normalizeCrashPayload({ message: "boom", stack: "stack", path: "/studio" })).toEqual({
+      message: "boom",
+      stack: "stack",
+      path: "/studio",
+      at: expect.any(Number),
+    });
+    expect(normalizeCrashPayload({ message: "x", stack: "\0" })).toBeNull();
+  });
+});
