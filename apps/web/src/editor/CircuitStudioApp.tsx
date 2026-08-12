@@ -10010,6 +10010,13 @@ onOpenSupport={openSettingsSupport}
             onZoom={nudgeZoom}
             onResetZoom={resetZoom}
           />
+          <p id="circuit-canvas-description" class="sr-only" aria-live="polite">
+            {t("status.partsWires", localeId())
+              .replace("{p}", String(components().length))
+              .replace("{w}", String(wireCount()))}
+            {selectedIds().length > 0 ? ` · ${t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length))}` : ""}
+            {simRunning() ? ` · ${simNote()}` : ""}
+          </p>
           <canvas
             ref={(el) => {
               canvasEl = el;
@@ -10019,6 +10026,7 @@ onOpenSupport={openSettingsSupport}
             tabindex={0}
             role="img"
             aria-label={t("status.circuitAria", localeId()).replace("{name}", props.circuitName)}
+            aria-describedby="circuit-canvas-description"
             onPointerMove={onPointerMove}
             onPointerDown={onPointerDown}
             onPointerUp={onPointerUp}

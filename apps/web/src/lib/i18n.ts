@@ -65,6 +65,7 @@ const en = {
 
 
   "status.partsWires": "Law: fabric count is parts and wires under Test. {p} part(s), {w} wire(s) · Living Device fabric.",
+  "a11y.selectedCount": "{n} selected",
   "status.partsWiresPlus": "Law: fabric grew; Test still owns honesty. {p} part(s), {w} wire(s) (+) · Living Device fabric.",
   "status.foldRelief": "Law: stamp grows fabric without redraw. Make Chip relief · Living Device fabric can grow when you stamp.",
   "status.hierarchyFoldHint": "Law: seal a working slice before width. Select a working Living Device slice, then Make Chip when you want width — hierarchy invites stamp, not redraw.",
@@ -2175,6 +2176,7 @@ const ptBR: Record<MessageKey, string> = {
 
 
   "status.partsWires": "Lei: contagem do tecido é peças e fios sob o Teste. {p} peça(s), {w} fio(s) · tecido do Dispositivo Vivo.",
+  "a11y.selectedCount": "{n} selecionado(s)",
   "status.partsWiresPlus": "Lei: o tecido cresceu; o Teste ainda dona a honestidade. {p} peça(s), {w} fio(s) (+) · tecido do Dispositivo Vivo.",
   "status.foldRelief": "Lei: carimbar cresce o tecido sem redesenhar. Alívio Make Chip · o tecido do Dispositivo Vivo pode crescer quando você carimba.",
   "status.hierarchyFoldHint": "Lei: sele um recorte que funciona antes da largura. Selecione um recorte do Dispositivo Vivo que funciona, depois Make Chip quando quiser largura — hierarquia convida carimbo, não redesenho.",
