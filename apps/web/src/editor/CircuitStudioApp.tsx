@@ -67,12 +67,7 @@ import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixels
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
 import {
-  CONNECT_PINS_EVENT,
-  INSERT_COMPONENT_EVENT,
-  PLACE_COMPONENT_EVENT,
   viewportPlacementPoint,
-  type SemanticConnectRequest,
-  type SemanticPlaceRequest,
 } from "./workspace/semanticCommands";
 import {
   beginMarqueeGesture,
@@ -112,6 +107,7 @@ import { completeMarqueeGesture } from "./workspace/pointerCompletion";
 import { planSemanticConnection } from "./workspace/semanticConnection";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
+import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import {
   appendWaveSample,
   buildPackedSignalPresentation,
@@ -3731,19 +3727,17 @@ function toggleClock() {
         : {}),
     });
 
-    const onSemanticPlace = (event: Event) => {
-      const request = (event as CustomEvent<SemanticPlaceRequest>).detail;
+    const onSemanticPlace = (request: { typeId: string; position: Point }) => {
       if (!request?.typeId || !Number.isFinite(request.position?.x) || !Number.isFinite(request.position?.y)) return;
       dispatchDocumentCommand({ type: "component.place", typeId: request.typeId, position: request.position });
       setSeededEmpty(true);
     };
-    const onInsertComponent = (event: Event) => {
+    const onInsertComponent = (typeId: string) => {
       if (!renderer || !canvasEl || !binding) return;
       if (role() === "viewer") {
         setStatus(t("banner.viewerStatus", localeId()));
         return;
       }
-      const typeId = (event as CustomEvent<{ typeId?: string }>).detail?.typeId;
       const definition = typeId ? listPaletteAll().find((component) => component.typeId === typeId) : undefined;
       if (!typeId || !definition) return;
       const rect = canvasEl.getBoundingClientRect();
@@ -3776,9 +3770,8 @@ function toggleClock() {
       refresh();
       queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
     };
-    const onSemanticConnect = (event: Event) => {
+    const onSemanticConnect = (request: { from: { componentIndex: number; pinId: string }; to: { componentIndex: number; pinId: string } }) => {
       if (!binding) return;
-      const request = (event as CustomEvent<SemanticConnectRequest>).detail;
       // Semantic test/keyboard connections arrive after the scene has been
       // refreshed. Reuse that normalized cache instead of rebuilding and
       // sorting the full document for every wire mutation on large boards.
@@ -3811,13 +3804,13 @@ function toggleClock() {
       // 10k-object scene synchronously inside semantic connection events.
       scheduleDocumentRefresh();
     };
-    window.addEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
-    window.addEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
-    window.addEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
+    const disposeSemanticEvents = bindStudioEvents(window, createSemanticEventHandlers({
+      place: onSemanticPlace,
+      connect: onSemanticConnect,
+      insert: onInsertComponent,
+    }));
     onCleanup(() => {
-      window.removeEventListener(PLACE_COMPONENT_EVENT, onSemanticPlace);
-      window.removeEventListener(CONNECT_PINS_EVENT, onSemanticConnect);
-      window.removeEventListener(INSERT_COMPONENT_EVENT, onInsertComponent);
+      disposeSemanticEvents();
     });
 
     void (async () => {
