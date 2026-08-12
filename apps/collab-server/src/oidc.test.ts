@@ -41,7 +41,9 @@ describe("OidcIdentityVerifier", () => {
       jwksUrl: `${issuer}/jwks.json`,
     });
     await expect(verifier.verify(token)).resolves.toEqual({ userId: "ada-1", displayName: "Ada Lovelace" });
-    await expect(verifier.verify(`${token.slice(0, -1)}x`)).rejects.toThrow("credential_invalid");
+    const [header, payload, signature] = token.split(".");
+    const invalidSignature = `${signature![0] === "A" ? "B" : "A"}${signature!.slice(1)}`;
+    await expect(verifier.verify(`${header}.${payload}.${invalidSignature}`)).rejects.toThrow("credential_invalid");
   });
 
   it("rejects non-TLS remote endpoints", () => {

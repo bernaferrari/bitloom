@@ -6,7 +6,7 @@ import { createCollaborationServer } from "./server.js";
 import type { CollaborationServerEnvironment } from "./config.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
-import { DurableGuestIdentityIssuer, FileGuestRefreshStore } from "./guestIdentity.js";
+import { DurableGuestIdentityIssuer, FileGuestRefreshStore, RedisGuestRefreshStore, type GuestRefreshStore } from "./guestIdentity.js";
 import { RedisCollaborationUpdateBus } from "./updateBus.js";
 import { RedisMembershipDirectory } from "./redisMembership.js";
 import { OidcIdentityVerifier } from "./oidc.js";
@@ -37,12 +37,13 @@ export async function createServerRuntime(
       jwksUrl: config.oidcJwksUrl,
     })
     : signedIdentities;
-  const guestIdentities = config.allowGuestIdentity
-    ? new DurableGuestIdentityIssuer(
-      signedIdentities,
-      new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json")),
-      options.now,
-    )
+  const guestStore: GuestRefreshStore & { close?: () => Promise<void> } | undefined = config.allowGuestIdentity
+    ? config.redisUrl
+      ? await RedisGuestRefreshStore.connect({ url: config.redisUrl })
+      : new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json"))
+    : undefined;
+  const guestIdentities = guestStore
+    ? new DurableGuestIdentityIssuer(signedIdentities, guestStore, options.now)
     : undefined;
   const updateBus = config.redisUrl
     ? await RedisCollaborationUpdateBus.connect({ url: config.redisUrl })
@@ -73,6 +74,7 @@ export async function createServerRuntime(
     await Promise.all([
       (memberships as { close?: () => Promise<void> }).close?.(),
       (documents as { close?: () => Promise<void> }).close?.(),
+      guestStore?.close?.(),
     ]);
   };
   return { server, memberships, documents, access, identities, signedIdentities };

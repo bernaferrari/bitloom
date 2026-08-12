@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { createClient, type RedisClientType } from "redis";
 import { CollaborationAuthError } from "./errors.js";
 import { normalizeIdentityText, type SignedIdentityVerifier } from "./identity.js";
 
@@ -121,6 +122,114 @@ export class FileGuestRefreshStore implements GuestRefreshStore {
         && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
       return true;
     });
+  }
+}
+
+export type RedisGuestRefreshStoreOptions = Readonly<{
+  url: string;
+  key?: string;
+  maxStateBytes?: number;
+  maxAttempts?: number;
+}>;
+
+const DEFAULT_REDIS_GUEST_STATE_BYTES = 1 * 1024 * 1024;
+
+/** Shared guest recovery storage; rotations and revocations are one Redis transaction. */
+export class RedisGuestRefreshStore implements GuestRefreshStore {
+  private readonly key: string;
+  private readonly maxStateBytes: number;
+  private readonly maxAttempts: number;
+  private readonly client: RedisClientType;
+  private queue: Promise<void> = Promise.resolve();
+  private connected = true;
+
+  private constructor(options: RedisGuestRefreshStoreOptions, client: RedisClientType) {
+    this.key = options.key ?? "signal-foundry:collaboration:guest-identities:v1";
+    this.maxStateBytes = options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES;
+    this.maxAttempts = options.maxAttempts ?? 8;
+    this.client = client;
+  }
+
+  static async connect(options: RedisGuestRefreshStoreOptions): Promise<RedisGuestRefreshStore> {
+    if (!options.url) throw new Error("COLLAB_REDIS_URL is required for Redis guest storage");
+    if (!Number.isSafeInteger(options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES)
+      || (options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES) < 1_024) {
+      throw new Error("invalid Redis guest state limit");
+    }
+    const client = createClient({ url: options.url });
+    await client.connect();
+    return new RedisGuestRefreshStore(options, client);
+  }
+
+  private async readState(): Promise<GuestRefreshState> {
+    const raw = await this.client.get(this.key);
+    return raw === null ? structuredClone(EMPTY_STATE) : parseState(JSON.parse(raw));
+  }
+
+  private async mutate<T>(operation: (state: GuestRefreshState) => T): Promise<T> {
+    let result!: T;
+    const next = this.queue.then(async () => {
+      for (let attempt = 0; attempt < this.maxAttempts; attempt += 1) {
+        await this.client.watch(this.key);
+        try {
+          const state = await this.readState();
+          result = operation(state);
+          const encoded = `${JSON.stringify(state)}\n`;
+          if (Buffer.byteLength(encoded) > this.maxStateBytes) throw new Error("guest_state_too_large");
+          const committed = await this.client.multi().set(this.key, encoded).exec();
+          if (committed !== null) return result;
+        } catch (error) {
+          await this.client.unwatch();
+          throw error;
+        }
+      }
+      throw new Error("guest_state_conflict");
+    });
+    this.queue = next.then(() => undefined, () => undefined);
+    await next;
+    return result;
+  }
+
+  async create(record: GuestRefreshRecord): Promise<void> {
+    await this.mutate((state) => {
+      if (state.records.some((candidate) => candidate.credentialHash === record.credentialHash)) {
+        throw new Error("guest_refresh_collision");
+      }
+      state.records.push(record);
+    });
+  }
+
+  async rotate(
+    credentialHash: string,
+    origin: string,
+    replacement: GuestRefreshReplacement,
+    now: number,
+  ): Promise<GuestRefreshRecord | null> {
+    return this.mutate((state) => {
+      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
+      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return null;
+      state.records = state.records.filter((candidate) => candidate.status === "active"
+        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
+      state.records.push({ ...replacement, userId: current.userId, displayName: current.displayName });
+      return { ...current };
+    });
+  }
+
+  async revoke(credentialHash: string, origin: string, now: number): Promise<boolean> {
+    return this.mutate((state) => {
+      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
+      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return false;
+      state.records = state.records.filter((candidate) => candidate.status === "active"
+        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
+      return true;
+    });
+  }
+
+  async close(): Promise<void> {
+    if (!this.connected) return;
+    this.connected = false;
+    await this.queue;
+    await this.client.quit();
   }
 }
 
