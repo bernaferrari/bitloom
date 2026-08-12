@@ -24,6 +24,7 @@ import {
 } from "../lib/firstHour";
 import type { BuildRescueToastProps } from "./BuildRescueToast";
 import type { BoardWireBridgeCoachProps } from "./BoardWireBridgeCoach";
+import type { MissionClearedModel } from "./MissionClearedToast";
 
 type SnapshotComponent = WireBridgeComp & { code?: string };
 
@@ -110,6 +111,40 @@ export function buildBuildRescueModel(input: BoardOverlayModelInput): BuildRescu
 }
 
 export type WireBridgeModel = Pick<BoardWireBridgeCoachProps, "visible">;
+
+export type MissionClearedState = Readonly<{
+  title: string;
+  nextId?: string;
+  nextTitle?: string;
+  takeaway?: string;
+  spineDone?: boolean;
+  offerFold?: boolean;
+}>;
+
+export type MissionClearedModelInput = Readonly<{
+  cleared: MissionClearedState | null;
+  nextTrack: string;
+  nextLabel: string;
+  pathChoiceNeeded: boolean;
+  tip: MissionClearedModel["tip"];
+}>;
+
+export function buildMissionClearedModel(input: MissionClearedModelInput): MissionClearedModel | null {
+  const cleared = input.cleared;
+  if (!cleared) return null;
+  return {
+    title: cleared.title,
+    nextTitle: cleared.nextTitle ?? null,
+    nextId: cleared.nextId ?? null,
+    nextTrack: input.nextTrack,
+    nextLabel: input.nextLabel,
+    takeaway: cleared.takeaway ?? null,
+    pathChoiceNeeded: input.pathChoiceNeeded,
+    offerFold: !!cleared.offerFold,
+    spineDone: !!cleared.spineDone,
+    tip: input.tip,
+  };
+}
 
 export function buildWireBridgeModel(input: BoardOverlayModelInput): WireBridgeModel {
   const mission = input.mission;

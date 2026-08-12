@@ -41,7 +41,12 @@ import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
 import { buildMissionReadinessModel } from "./features/missionReadinessModel";
-import { buildBuildRescueModel, buildWireBridgeModel } from "./boardOverlayModels";
+import {
+  buildBuildRescueModel,
+  buildMissionClearedModel,
+  buildWireBridgeModel,
+  type MissionClearedState,
+} from "./boardOverlayModels";
 import { coachScrollSelector } from "./features/coachScrollSelectors";
 import { buildMissionOpenPolicy } from "./features/missionOpenPolicy";
 import { createKeyboardHandler } from "./keyboard/runner";
@@ -1544,7 +1549,7 @@ const [timedSim, setTimedSim] = createSignal(false);
   const [checkEpoch, setCheckEpoch] = createSignal(0);
   const [completedMissions, setCompletedMissions] = createSignal<string[]>([]);
   const [campaignTick, setCampaignTick] = createSignal(0);
-  const [clearedToast, setClearedToast] = createSignal<{ title: string; nextId?: string; nextTitle?: string; takeaway?: string; spineDone?: boolean; offerFold?: boolean } | null>(null);
+  const [clearedToast, setClearedToast] = createSignal<MissionClearedState | null>(null);
   const [clearAdvanceLeft, setClearAdvanceLeft] = createSignal(0);
   let clearAdvanceTimer: ReturnType<typeof setInterval> | undefined;
   let clearAdvanceDeadline = 0;
@@ -6752,6 +6757,23 @@ function resetAllProgress() {
   
   const notTipSnap = createMemo(() => notTipForMission(activeMission()?.id, localeId()));
 
+  const missionClearedModel = createMemo(() => {
+    const cleared = clearedToast();
+    const nextMission = cleared?.nextId
+      ? MISSIONS.find((mission) => mission.id === cleared.nextId) ?? { id: cleared.nextId }
+      : null;
+    return buildMissionClearedModel({
+      cleared,
+      nextTrack: nextMission ? missionTrackOf(nextMission) ?? "lab" : "lab",
+      nextLabel: clearAdvanceLabel(
+        clearAdvanceLeft(),
+        `${t("clear.nextMissionBtn", localeId())}${cleared?.nextTitle ? ` · ${cleared.nextTitle}` : ""}`,
+      ),
+      pathChoiceNeeded: pathChoiceNeeded(),
+      tip: notTipSnap(),
+    });
+  });
+
   const primaryNext = createMemo(() => {
     const m = activeMission();
     return primaryNextAction({
@@ -8563,26 +8585,9 @@ onOpenSupport={openSettingsSupport}
               }}
             />
           </Suspense>
-<MissionClearedToast
+          <MissionClearedToast
             locale={localeId()}
-            model={(() => {
-              const cleared = clearedToast();
-              if (!cleared) return null;
-              const nextMission = MISSIONS.find((mission) => mission.id === cleared.nextId) ?? (cleared.nextId ? { id: cleared.nextId } : null);
-              const nextTrack = nextMission ? missionTrackOf(nextMission) ?? "lab" : "lab";
-              return {
-                title: cleared.title,
-                nextTitle: cleared.nextTitle ?? null,
-                nextId: cleared.nextId ?? null,
-                nextTrack,
-                nextLabel: clearAdvanceLabel(clearAdvanceLeft(), `${t("clear.nextMissionBtn", localeId())}${cleared.nextTitle ? ` · ${cleared.nextTitle}` : ""}`),
-                takeaway: cleared.takeaway ?? null,
-                pathChoiceNeeded: pathChoiceNeeded(),
-                offerFold: !!cleared.offerFold,
-                spineDone: !!cleared.spineDone,
-                tip: notTipSnap(),
-              };
-            })()}
+            model={missionClearedModel()}
 onOpenSupport={openSettingsSupport}
             onFoldModule={() => {
               if (!binding) return;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { missionById } from "../lib/missions";
 import {
   buildBuildRescueModel,
+  buildMissionClearedModel,
   buildWireBridgeModel,
   type BoardOverlayModelInput,
 } from "./boardOverlayModels";
@@ -37,5 +38,33 @@ describe("board overlay models", () => {
 
   it("does not show the bridge after the mission is already complete", () => {
     expect(buildWireBridgeModel({ ...input(), completedIds: ["sf.blink"] }).visible).toBe(false);
+  });
+
+  it("normalizes optional completion fields into the toast contract", () => {
+    expect(buildMissionClearedModel({
+      cleared: { title: "AND complete", nextId: "sf.or", offerFold: true },
+      nextTrack: "lab",
+      nextLabel: "Next mission",
+      pathChoiceNeeded: false,
+      tip: null,
+    })).toEqual({
+      title: "AND complete",
+      nextTitle: null,
+      nextId: "sf.or",
+      nextTrack: "lab",
+      nextLabel: "Next mission",
+      takeaway: null,
+      pathChoiceNeeded: false,
+      offerFold: true,
+      spineDone: false,
+      tip: null,
+    });
+    expect(buildMissionClearedModel({
+      cleared: null,
+      nextTrack: "lab",
+      nextLabel: "Next mission",
+      pathChoiceNeeded: false,
+      tip: null,
+    })).toBeNull();
   });
 });
