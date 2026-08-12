@@ -37,6 +37,11 @@ const manifest = {
   node: process.version,
   generatedAt: new Date().toISOString(),
   schemaGate: "project-model-v1",
+  updatePolicy: {
+    rollbackSupported: true,
+    projectSchemaMin: 1,
+    projectSchemaMax: 1,
+  },
   files,
 };
 mkdirSync(join(root, ".local"), { recursive: true });
