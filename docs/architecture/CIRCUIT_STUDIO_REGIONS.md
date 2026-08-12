@@ -10,16 +10,16 @@ The script parses TSX with Babel and ranks named functions plus identifiable JSX
 
 | Rank | Kind | Region | Lines | Source range |
 | ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudio` | 9032 | `apps/web/src/editor/CircuitStudioApp.tsx:677-9708` |
-| 2 | jsx | `ErrorBoundary` | 1715 | `apps/web/src/editor/CircuitStudioApp.tsx:7992-9706` |
-| 3 | jsx | `div[data-hydration-state]` | 1678 | `apps/web/src/editor/CircuitStudioApp.tsx:8027-9704` |
-| 4 | jsx | `div[data-board-surface]` | 806 | `apps/web/src/editor/CircuitStudioApp.tsx:8399-9204` |
-| 5 | function | `anonymous` | 470 | `apps/web/src/editor/CircuitStudioApp.tsx:3610-4079` |
-| 6 | jsx | `StudioRightRail` | 428 | `apps/web/src/editor/CircuitStudioApp.tsx:9210-9637` |
-| 7 | jsx | `DesignRailPanels` | 266 | `apps/web/src/editor/CircuitStudioApp.tsx:9370-9635` |
-| 8 | function | `onPointerDown` | 239 | `apps/web/src/editor/CircuitStudioApp.tsx:4640-4878` |
-| 9 | function | `runSimSync` | 224 | `apps/web/src/editor/CircuitStudioApp.tsx:3140-3363` |
-| 10 | jsx | `Show` | 197 | `apps/web/src/editor/CircuitStudioApp.tsx:9212-9368` |
+| 1 | function | `CircuitStudio` | 8954 | `apps/web/src/editor/CircuitStudioApp.tsx:671-9624` |
+| 2 | jsx | `ErrorBoundary` | 1715 | `apps/web/src/editor/CircuitStudioApp.tsx:7908-9622` |
+| 3 | jsx | `div[data-hydration-state]` | 1678 | `apps/web/src/editor/CircuitStudioApp.tsx:7943-9620` |
+| 4 | jsx | `div[data-board-surface]` | 806 | `apps/web/src/editor/CircuitStudioApp.tsx:8315-9120` |
+| 5 | function | `anonymous` | 470 | `apps/web/src/editor/CircuitStudioApp.tsx:3449-3918` |
+| 6 | jsx | `StudioRightRail` | 428 | `apps/web/src/editor/CircuitStudioApp.tsx:9126-9553` |
+| 7 | jsx | `DesignRailPanels` | 266 | `apps/web/src/editor/CircuitStudioApp.tsx:9286-9551` |
+| 8 | function | `onPointerDown` | 239 | `apps/web/src/editor/CircuitStudioApp.tsx:4634-4872` |
+| 9 | function | `runSimSync` | 224 | `apps/web/src/editor/CircuitStudioApp.tsx:3134-3357` |
+| 10 | function | `completeMissionFoundry` | 173 | `apps/web/src/editor/CircuitStudioApp.tsx:2915-3087` |
 
 ## Extraction order
 
