@@ -230,6 +230,7 @@ import {
   type SimulationSession,
 } from "./simulation/SimulationSession";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
+import { runSimulationPipeline } from "./simulation/pipeline";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -3303,65 +3304,46 @@ function runSim() {
     const revisionAtStart = documentRevision();
     const compsNow = listComponents(binding);
     const wiresNow = listWires(binding);
-    const ercComponents: ErcComponent[] = compsNow.map((component) => {
-      const pins = resolveComponentGeometry(component, circuitLibrary()).pins;
-      const capability = componentSimulationCapability(component.typeId);
-      const memory = component.typeId === "C-RAM8"
-        ? { addressWidth: 3, dataWidth: 1, depth: 8 }
-        : component.typeId === "C-ROM4"
-          ? { addressWidth: 2, dataWidth: 1, depth: 4 }
-          : component.typeId === "C-BUS8-RAM16"
-            ? { addressWidth: 4, dataWidth: 8, depth: 16 }
-            : undefined;
-      return {
-        id: String(component.id),
-        kind: component.typeId,
-        requiresClock: pins.some((pin) => pin.direction === "in" && /^(clk|clock|tck)$/i.test(pin.id)),
-        requiresReset: pins.some((pin) => pin.direction === "in" && /^(reset|rst|clear|clr)$/i.test(pin.id)),
-        simulationSupport: capability === "scalar-v1" || capability === "packed-v2" ? "supported" : "unsupported",
-        ...(memory ? { memory } : {}),
-        pins: pins.map((pin) => ({
-          id: pin.id,
-          name: pin.name,
-          direction: pin.direction,
-          width: pin.bitWidth ?? 1,
-        })),
-      };
+    const pipeline = await runSimulationPipeline({
+      components: compsNow,
+      wires: wiresNow,
+      junctions: listJunctions(binding),
+      circuitLibrary: circuitLibrary(),
+      buildNetlist,
+      packedInputValueFor,
+      inputDrives: inputDrives(),
+      clockPhase: clockPhase(),
+      revision: revisionAtStart,
+      timed: timedSim(),
+      simulationSessions,
+      packedSimulationSessions,
+      defaultDelayPs: 100,
+      requireExplanation: compsNow.some((component) => ["C-DFF", "C-RAM8"].includes(component.typeId)),
     });
+    if (runToken !== simulationRunToken || revisionAtStart !== documentRevision() || !pipeline) return;
     updateErcDiagnostics(
-      ercComponents,
-      wiresNow,
-      wiresNow.filter((wire) => !wire.start || !wire.end).map((wire) => String(wire.id)),
+      pipeline.erc.components,
+      pipeline.erc.wires,
+      pipeline.erc.legacyAmbiguousWireIds,
     );
-    const packed = buildPackedStudioNetlist(compsNow, wiresNow, circuitLibrary(), listJunctions(binding));
+    const packed = pipeline.kind === "packed" ? pipeline : null;
+    if (pipeline.kind === "unsupported-packed") {
+      const statusKey: Record<
+        PackedStudioIssueCode,
+        "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
+      > = {
+        "mixed-simulation-models": "status.packedMixed",
+        "unsupported-packed-component": "status.packedUnsupported",
+        "wire-width-mismatch": "status.packedWidth",
+        "net-width-mismatch": "status.packedWidth",
+      };
+      setStatus(t(statusKey[pipeline.code], localeId()).replace("{detail}", pipeline.detail));
+      setSimRunning(false);
+      return;
+    }
     if (packed) {
-      if (!packed.ok) {
-        const statusKey: Record<
-          PackedStudioIssueCode,
-          "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
-        > = {
-          "mixed-simulation-models": "status.packedMixed",
-          "unsupported-packed-component": "status.packedUnsupported",
-          "wire-width-mismatch": "status.packedWidth",
-          "net-width-mismatch": "status.packedWidth",
-        };
-        setStatus(t(statusKey[packed.code], localeId()).replace("{detail}", packed.detail));
-        setSimRunning(false);
-        return;
-      }
-      const inputs: Record<string, PackedLogicValue> = {};
-      for (const component of compsNow) {
-        const gate = packed.build.inputGateByComponent[String(component.id)];
-        if (!gate) continue;
-        inputs[gate] = packedInputValueFor(component);
-      }
-      const session = packedSimulationSessions.session({
-        netlist: packed.build.netlist,
-        timed: timedSim(),
-        defaultDelayPs: 100,
-      });
+      const { build, session, result } = packed;
       prepareWaveSession(session.key);
-      const result = session.run(inputs);
       const packedValues = Object.fromEntries(
         Object.entries(result.values).map(([node, value]) => [node, value.bits.join("")]),
       );
@@ -3398,28 +3380,10 @@ function runSim() {
       refresh();
       return;
     }
-    const nl = buildNetlist();
-    if (!nl) return;
+    if (pipeline.kind !== "scalar") return;
+    const { netlist: nl, session, result } = pipeline;
     setPackedSimValues({});
-    const drives = inputDrives();
-    const sessionInputs: Record<string, Logic> = {};
-    for (const g of nl.gates) {
-      if (g.kind === "INPUT") sessionInputs[g.id] = drives[g.id] ?? "0";
-      if (g.kind === "CLOCK" || (g.kind as string) === "CLOCKEN")
-        sessionInputs[g.id] = clockPhase();
-    }
-    const session = simulationSessions.session({
-      netlist: nl,
-      revision: documentRevision(),
-      timed: timedSim(),
-      defaultDelayPs: 100,
-      requireExplanation: nl.gates.some(
-        (gate) => gate.kind === "DFF" || gate.kind === "RAM8",
-      ),
-    });
     prepareWaveSession(session.key);
-    const result = await session.runAsync(sessionInputs);
-    if (runToken !== simulationRunToken || revisionAtStart !== documentRevision()) return;
     lastEngine = session;
     setSimulationDiagnostic(session.diagnostic());
     setSimTimePs(result.timePs ?? 0);
