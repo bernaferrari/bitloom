@@ -119,7 +119,6 @@ import {
   createCircuitDoc,
   createThread,
   createUndoStack,
-  defaultAwarenessState,
   deleteThread,
   diffCircuits,
   diffProposalDraft,
@@ -135,7 +134,7 @@ import {
   listThreads,
   listWires,
   loadDocFromIdb,
-  LocalAwareness,
+  type LocalAwareness,
   moveGroup,
   rebindCircuitDoc,
   replyToThread,
@@ -158,7 +157,7 @@ import {
   type YJunction,
   type YThread,
   type YWire} from "@signal-foundry/collab";
-import { EditorDocumentSession } from "./document/session";
+import type { EditorDocumentSession } from "./document/session";
 import {
   getComponentDef,
   getVariant,
@@ -213,6 +212,7 @@ import { runSimulationPipeline } from "./simulation/pipeline";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { hydrateStudioDocument } from "./workspace/studioHydration";
+import { createStudioRuntime, type StudioRuntime } from "./workspace/studioRuntime";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -295,10 +295,7 @@ import { placementFromNetwork, placementFromVectorNetwork } from "../lib/elabora
 import { CmosForgePanel } from "./CmosForgePanel";
 import { CoreLabPanel } from "./CoreLabPanel";
 import type { StudioCollaborationState } from "./CollaborationPanel";
-import {
-  createStudioCollaborationController,
-  type StudioCollaborationController,
-} from "./collaboration/studioCollaborationController";
+import type { StudioCollaborationController } from "./collaboration/studioCollaborationController";
 import { MissionPanel } from "./MissionPanel";
 import { TransferDialogs } from "./TransferDialogs";
 import { AgentProposalDialog } from "./AgentProposalDialog";
@@ -705,6 +702,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let awareness: LocalAwareness | undefined;
   let undo: UndoStack | undefined;
   let collaborationController: StudioCollaborationController | undefined;
+  let studioRuntime: StudioRuntime | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
   const placeGestureState: PlaceGestureState = {
     lastAt: 0,
@@ -743,10 +741,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     undo?.destroy();
     undo = binding ? createUndoStack(binding) : undefined;
     refreshUndoFlags();
-  }
-
-  function replaceActiveCollaborationDocument(nextDocument: import("yjs").Doc) {
-    documentSession?.replaceDocument(nextDocument);
   }
 
   const localCollaborationRoom = `circuit:${props.circuitId}`;
@@ -3505,10 +3499,18 @@ function toggleClock() {
     });
     onCleanup(() => unmenu?.());
     const room = localCollaborationRoom;
-    binding = createCircuitDoc(props.circuitId as CircuitId, props.circuitName);
-    documentSession = new EditorDocumentSession({
+    const injectedCollaborationIdentity = (window as unknown as {
+      signalFoundryCollaborationIdentity?: {
+        displayName: string;
+        getCredential: () => string | Promise<string>;
+      };
+    }).signalFoundryCollaborationIdentity;
+    studioRuntime = createStudioRuntime({
+      circuitId: props.circuitId as CircuitId,
+      circuitName: props.circuitName,
       roomId: room,
-      binding,
+      storageKey: collaborationStorageKey,
+      credentialKey: collaborationCredentialKey,
       getFallbackSnapshot: () => {
         const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
         return fallbackCircuit ? fromProjectCircuit(fallbackCircuit) : undefined;
@@ -3534,7 +3536,7 @@ function toggleClock() {
         scheduleDocumentRefresh();
       },
       onPersisted: (revision) => setPersistedRevision(revision),
-      onState: setHydrationState,
+      onHydrationState: setHydrationState,
       onPersistenceError: (error) => setPersistenceError(error?.message ?? null),
       onBindingReplaced: (activeBinding) => {
         binding = activeBinding;
@@ -3546,35 +3548,20 @@ function toggleClock() {
         setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
         setSelectedWireIds((ids) => ids.filter((id) => wireIds.has(id)));
       },
-      refresh,
-    });
-    documentSession.attach();
-    awareness = new LocalAwareness();
-    const me = defaultAwarenessState();
-    awareness.setLocalStateField("user", me.user);
-    awareness.setLocalStateField("tool", "select");
-    setMeUser(me.user);
-    resetUndoForActiveBinding();
-    const injectedCollaborationIdentity = (window as unknown as {
-      signalFoundryCollaborationIdentity?: {
-        displayName: string;
-        getCredential: () => string | Promise<string>;
-      };
-    }).signalFoundryCollaborationIdentity;
-    collaborationController = createStudioCollaborationController({
-      localRoomId: localCollaborationRoom,
-      storageKey: collaborationStorageKey,
-      credentialKey: collaborationCredentialKey,
-      awareness,
-      getDocument: () => binding!.doc,
-      replaceDocument: replaceActiveCollaborationDocument,
-      onState: setCollaborationState,
+      onRefresh: refresh,
+      onUser: (user) => setMeUser(user),
+      onCollaborationState: setCollaborationState,
       onRole: setRole,
       onAwarenessChange: updatePeerPresence,
       ...(injectedCollaborationIdentity
         ? { getExternalIdentityCredential: () => injectedCollaborationIdentity.getCredential() }
         : {}),
     });
+    binding = studioRuntime.binding;
+    documentSession = studioRuntime.documentSession;
+    awareness = studioRuntime.awareness;
+    collaborationController = studioRuntime.collaborationController;
+    resetUndoForActiveBinding();
 
     const semanticActions = createSemanticStudioActions({
       canInsert: () => !!binding && role() !== "viewer",
@@ -3891,9 +3878,9 @@ function toggleClock() {
       disposeCanvasLifecycle = undefined;
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
-      documentSession?.dispose();
+      studioRuntime?.dispose();
+      studioRuntime = undefined;
       documentSession = undefined;
-      collaborationController?.destroy();
       collaborationController = undefined;
       undo?.destroy();
       simulationSessions.dispose();
