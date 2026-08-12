@@ -1,0 +1,48 @@
+const COACH_SCROLL_SELECTORS: Readonly<Record<string, string>> = {
+  pipe: "[data-pipe-coach]",
+  fsm: "[data-fsm-coach]",
+  cache: "[data-cache-coach]",
+  bits: "[data-bits-coach]",
+  kmap: "[data-kmap-coach]",
+  cmos: "[data-cmos-coach]",
+  rv: "[data-rv-coach]",
+  hs: "[data-hs-coach]",
+  gray: "[data-gray-coach]",
+  meta: "[data-meta-coach]",
+  maj: "[data-maj-coach]",
+  delay: "[data-delay-coach]",
+  volt: "[data-volt-coach]",
+  cla: "[data-cla-coach]",
+  mutex: "[data-mutex-coach]",
+  pri: "[data-pri-coach]",
+  sr: "[data-sr-coach]",
+  rom: "[data-rom-coach]",
+  ring: "[data-ring-coach]",
+  fp: "[data-fp-coach]",
+  cpi: "[data-cpi-coach]",
+  seq: "[data-seq-coach]",
+  nand: "[data-nand-coach]",
+  syn: "[data-pathsynth-coach]",
+  add: "[data-add-coach]",
+  alu: "[data-alu-coach]",
+  mux: "[data-mux-coach]",
+  dp: "[data-datapath-coach]",
+  cnt: "[data-counter-coach]",
+  mem: "[data-mem-coach]",
+  hdl: "[data-hdl-coach]",
+  isa: "[data-isa-coach]",
+  run: "[data-corerun-coach]",
+  edge: "[data-edge-coach]",
+  su: "[data-edge-coach]",
+  rip: "[data-add-coach]",
+  shl: "[data-alu-coach]",
+  rf: "[data-mem-coach]",
+  npc: "[data-rv-coach]",
+  micro: "[data-micro-coach]",
+};
+
+/** Returns the coach tab target plus stable fallback anchors for a lab rail. */
+export function coachScrollSelector(tab: string): string {
+  const hit = COACH_SCROLL_SELECTORS[tab] ?? "";
+  return [hit, `[data-lab-coach-tab="${tab}"]`, "[data-lab-coach-dock]"].filter(Boolean).join(", ");
+}
