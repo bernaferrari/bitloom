@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { missionById } from "../lib/missions";
 import {
   buildBuildRescueModel,
+  buildCollapseFailureModel,
   buildMissionClearedModel,
   buildWireBridgeModel,
   type BoardOverlayModelInput,
@@ -66,5 +67,36 @@ describe("board overlay models", () => {
       pathChoiceNeeded: false,
       tip: null,
     })).toBeNull();
+  });
+
+  it("normalizes a failed check without leaking mutable check state", () => {
+    const check = {
+      message: "Y is low",
+      budgetFail: true,
+      failRow: 2,
+      failIn: { A: "1" },
+      failOutputs: ["Y"],
+    } as const;
+    const model = buildCollapseFailureModel({
+      kind: "budget",
+      title: "Budget check",
+      coach: "Reduce gates",
+      questHint: "Open the mission rail",
+      check,
+      notTip: null,
+      cmosForgeAvailable: false,
+      board: { gates: 4, wires: 2, delay: 3 },
+      factory: { label: "Workshop", total: 6, capacity: 10, blurb: "Compact" },
+      focusLabel: "Focus auto",
+      budget: { maxGates: 3 },
+    });
+    expect(model).toMatchObject({
+      message: "Y is low",
+      budgetFail: true,
+      failRow: 2,
+      failInputs: { A: "1" },
+      failOutputs: ["Y"],
+    });
+    expect(model.failOutputs).not.toBe(check.failOutputs);
   });
 });

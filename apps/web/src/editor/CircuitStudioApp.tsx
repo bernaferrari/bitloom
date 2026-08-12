@@ -43,6 +43,7 @@ import { planMissionCompletion } from "./features/missionCompletionPlan";
 import { buildMissionReadinessModel } from "./features/missionReadinessModel";
 import {
   buildBuildRescueModel,
+  buildCollapseFailureModel,
   buildMissionClearedModel,
   buildWireBridgeModel,
   type MissionClearedState,
@@ -6774,6 +6775,30 @@ function resetAllProgress() {
     });
   });
 
+  const collapseFailureModel = createMemo(() => {
+    const mission = activeMission();
+    const check = missionCheck();
+    const budget = boardBudget();
+    const score = factoryScore();
+    return buildCollapseFailureModel({
+      kind: failKind(),
+      title: mission ? missionCopy(mission.id, localeId(), mission).title : t("fail.structureFailed", localeId()),
+      coach: check ? coachFirstFail(check, mission, localeId()) : "",
+      questHint: mission ? scaffoldHintCopy(mission.id, localeId(), buildScaffoldHint(mission) || mission.hint || "") : "",
+      check,
+      notTip: notTipSnap(),
+      cmosForgeAvailable: mission?.id === "sf.cmos-inv" && !hasCmosForgeOpened(),
+      board: { gates: budget.gates, wires: budget.wires, delay: budget.delay },
+      factory: { label: score.label, total: score.total, capacity: score.capacity, blurb: score.blurb },
+      focusLabel: focusPref() === "on"
+        ? t("status.focusOn", localeId())
+        : focusPref() === "off"
+          ? t("status.focusFull", localeId())
+          : t("status.focusAuto", localeId()),
+      budget: mission?.budget ?? null,
+    });
+  });
+
   const primaryNext = createMemo(() => {
     const m = activeMission();
     return primaryNextAction({
@@ -8775,29 +8800,7 @@ onOpenSupport={openSettingsSupport}
           <CollapseFailureToast
             locale={localeId()}
             visible={collapse()}
-            model={(() => {
-              const mission = activeMission();
-              const check = missionCheck();
-              const budget = boardBudget();
-              const score = factoryScore();
-              return {
-                kind: failKind(),
-                title: mission ? missionCopy(mission.id, localeId(), mission).title : t("fail.structureFailed", localeId()),
-                message: check?.message ?? null,
-                coach: check ? coachFirstFail(check, mission, localeId()) : "",
-                questHint: mission ? scaffoldHintCopy(mission.id, localeId(), buildScaffoldHint(mission) || mission.hint || "") : "",
-                budgetFail: !!check?.budgetFail,
-                failRow: check?.failRow ?? null,
-                failInputs: check?.failIn ?? null,
-                failOutputs: check?.failOutputs ?? [],
-                notTip: notTipSnap(),
-                cmosForgeAvailable: mission?.id === "sf.cmos-inv" && !hasCmosForgeOpened(),
-                board: { gates: budget.gates, wires: budget.wires, delay: budget.delay },
-                factory: { label: score.label, total: score.total, capacity: score.capacity, blurb: score.blurb },
-                focusLabel: focusPref() === "on" ? t("status.focusOn", localeId()) : focusPref() === "off" ? t("status.focusFull", localeId()) : t("status.focusAuto", localeId()),
-                budget: mission?.budget ?? null,
-              };
-            })()}
+            model={collapseFailureModel()}
             onOpenQuestLock={() => {
               setRightOpen(true);
               setInspectorTab("mission");

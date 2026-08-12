@@ -1,5 +1,6 @@
 import type { YComponent } from "@signal-foundry/collab";
-import type { Mission } from "../lib/missions";
+import type { Mission, MissionCheck } from "../lib/missions";
+import type { CostSnap } from "../lib/foundryFloor";
 import {
   needsAndWireBridge,
   needsBinarySpineWireBridge,
@@ -25,6 +26,7 @@ import {
 import type { BuildRescueToastProps } from "./BuildRescueToast";
 import type { BoardWireBridgeCoachProps } from "./BoardWireBridgeCoach";
 import type { MissionClearedModel } from "./MissionClearedToast";
+import type { CollapseFailureModel, FailureKind } from "./CollapseFailureToast";
 
 type SnapshotComponent = WireBridgeComp & { code?: string };
 
@@ -143,6 +145,41 @@ export function buildMissionClearedModel(input: MissionClearedModelInput): Missi
     offerFold: !!cleared.offerFold,
     spineDone: !!cleared.spineDone,
     tip: input.tip,
+  };
+}
+
+export type CollapseFailureModelInput = Readonly<{
+  kind: FailureKind;
+  title: string;
+  coach: string;
+  questHint: string;
+  check: Pick<MissionCheck, "message" | "budgetFail" | "failRow" | "failIn" | "failOutputs"> | null;
+  notTip: CollapseFailureModel["notTip"];
+  cmosForgeAvailable: boolean;
+  board: Pick<CostSnap, "gates" | "wires" | "delay">;
+  factory: CollapseFailureModel["factory"];
+  focusLabel: string;
+  budget: CollapseFailureModel["budget"];
+}>;
+
+export function buildCollapseFailureModel(input: CollapseFailureModelInput): CollapseFailureModel {
+  const check = input.check;
+  return {
+    kind: input.kind,
+    title: input.title,
+    message: check?.message ?? null,
+    coach: input.coach,
+    questHint: input.questHint,
+    budgetFail: !!check?.budgetFail,
+    failRow: check?.failRow ?? null,
+    failInputs: check?.failIn ? { ...check.failIn } : null,
+    failOutputs: check?.failOutputs ? [...check.failOutputs] : [],
+    notTip: input.notTip,
+    cmosForgeAvailable: input.cmosForgeAvailable,
+    board: input.board,
+    factory: input.factory,
+    focusLabel: input.focusLabel,
+    budget: input.budget,
   };
 }
 
