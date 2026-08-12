@@ -29,7 +29,7 @@ import { MissionPreludeRail } from "./MissionPreludeRail";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
-import { BoardRecoveryOverlays } from "./BoardRecoveryOverlays";
+import { StudioRecoverySurface } from "./StudioRecoverySurface";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
@@ -53,7 +53,6 @@ import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
 import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
-import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
 import { cycleSelectionId } from "./selection/model";
@@ -388,7 +387,6 @@ import {
 import { achievementCopy } from "../lib/achievementCopy";
 import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
 import { t, availableLocales, configuredLocale, setLocale, type LocaleId } from "../lib/i18n";
-import { coachCtaLabel, gate1BossCtaLabel, coachTitleLabel } from "../lib/coachCta";
 import { missionCopy,
   scaffoldHintCopy
 } from "../lib/missionCopy";
@@ -8511,31 +8509,46 @@ onOpenSupport={openSettingsSupport}
 onOpenSupport={openSettingsSupport}
           />
 
-          <PostBossCoachCard
-            visible={shouldShowPostBossCoach(
-              activeMission()?.id ?? null,
-              new Set(loadMissionProgress().completed.map(String).concat(completedMissions())),
-              stuckOpen() || !!clearedToast(),
-              coreLabPassed("sum3"),
-            )}
-            kicker={(() => {
-              const stage = postBossCoachStage(activeMission()?.id ?? "");
-              if (stage === "core") return "Core lab";
-              if (stage === "first") return t("coach.firstHour", localeId());
-              if (stage === "timing") return "Timing";
-              if (stage === "register") return "Register";
-              return t("coach.stageN", localeId()).replace("{n}", String(stage));
-            })()}
-            title={coachTitleLabel(activeMission()?.id ?? "", localeId())}
-            action={activeMission()?.id === "sf.gate1-boss"
-              ? gate1BossCtaLabel(bossPhase(), localeId())
-              : coachCtaLabel(activeMission()?.id ?? "", localeId())}
-            onAction={runCoachAction}
-          />
-          <BoardRecoveryOverlays
+          <StudioRecoverySurface
             locale={localeId()}
-            cleared={{
-              model: missionClearedModel(),
+            mission={activeMission}
+            completedMissions={completedMissions}
+            storedCompletedMissions={() => loadMissionProgress().completed.map(String)}
+            stuckOpen={stuckOpen}
+            stuckState={stuckState}
+            clearedToast={clearedToast}
+            missionClearedModel={missionClearedModel}
+            stageToast={stageToast}
+            stageToastUnlocks={stageToastUnlocks}
+            stageToastNextId={stageToastNextId}
+            nextStageBeat={(id) => labBeatForCapsule(currentStage(completedMissions()), id, localeId()) ?? null}
+            stageNextTitle={(id) => capsuleTitle(id, localeId())}
+            nextLabLabel={() => {
+              const id = clearNextLabId() || labHint()?.stepId;
+              if (!id) return null;
+              const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
+              return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
+            }}
+            supportTopic={() => hierarchyBlock() ? "hierarchy" : "softlock"}
+            notTip={notTipSnap}
+            missionCheck={missionCheck}
+            lastFailureHasOutputs={() => !!lastFailTrace()?.outs?.length}
+            collapseVisible={collapse}
+            collapseModel={collapseFailureModel}
+            desktopInfo={desktopInfo}
+            keyboardTip={keyboardTip}
+            gamepadConnected={gamepadConnected}
+            controllerTip={controllerTip}
+            deckMode={deckMode}
+            pausedStudio={pausedStudio}
+            quitConfirm={quitConfirm}
+            celebrate={celebrate}
+            bossPhase={bossPhase}
+            primaryAssembleCoach={(id) => hasPrimaryAssembleCoach(id)}
+            focusPref={focusPref}
+            coreLabPassed={() => coreLabPassed("sum3")}
+            actions={{
+              onAction: runCoachAction,
               onOpenSupport: openSettingsSupport,
               onFoldModule: () => {
                 if (!binding) return;
@@ -8566,20 +8579,6 @@ onOpenSupport={openSettingsSupport}
                 setStatus(t("status.spineComplete", localeId()) + " · " + t("status.freePlay", localeId()));
               },
               onKeepReviewing: () => setClearedToast(null),
-            }}
-            stuck={{
-              visible: stuckOpen() && !!activeMission(),
-              failureCount: stuckState().fails,
-              signature: stuckState().lastSig,
-              tip: notTipSnap(),
-              whyAvailable: stuckState().lastSig === "oscillation" || !!(missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length),
-              nextLabLabel: (() => {
-                const id = clearNextLabId() || labHint()?.stepId;
-                if (!id) return null;
-                const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
-                return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
-              })(),
-              supportTopic: hierarchyBlock() ? "hierarchy" : "softlock",
               onRestoreSeed: () => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); },
               onOpenQuest: () => { setInspectorTab("mission"); setRightPanelOpen(true); setStuckOpen(false); },
               onOpenPrediction: () => { focusPredictCoach(); setStuckOpen(false); },
@@ -8597,15 +8596,7 @@ onOpenSupport={openSettingsSupport}
                 resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
                 try { location.reload(); } catch { /* */ }
               },
-              onOpenSupport: openSettingsSupport,
-              onDismiss: () => setStuckOpen(false),
-            }}
-            stage={{
-              visible: !!stageToast() && !clearedToast(),
-              title: stageToast(),
-              unlocks: stageToastUnlocks(),
-              nextMissionTitle: stageToastNextId() ? capsuleTitle(stageToastNextId()!, localeId()) : null,
-              nextBeat: stageToastNextId() ? (labBeatForCapsule(currentStage(completedMissions()), stageToastNextId(), localeId()) ?? null) : null,
+              onDismissStuck: () => setStuckOpen(false),
               onOpenProgressSupport: () => openSettingsSupport("progress"),
               onStartNext: () => {
                 const id = stageToastNextId();
@@ -8614,15 +8605,6 @@ onOpenSupport={openSettingsSupport}
                 setStageToastNextId(null);
                 setStageToastUnlocks([]);
               },
-            }}
-            guidance={{
-              desktopInfo: desktopInfo(),
-              keyboardTipVisible: keyboardTip() && !gamepadConnected() && !pausedStudio() && !celebrate() && !clearedToast() && !hasPrimaryAssembleCoach(activeMission()?.id),
-              controllerTipVisible: gamepadConnected() && controllerTip() && !pausedStudio(),
-              gamepadHintVisible: (gamepadConnected() || deckMode()) && !pausedStudio(),
-              gamepadConnected: gamepadConnected(),
-              deckMode: deckMode(),
-              controllerTip: controllerTip(),
               onOpenDeckSupport: () => openSettingsSupport("deck"),
               onDismissKeyboardTip: () => {
                 setKeyboardTip(false);
@@ -8632,11 +8614,6 @@ onOpenSupport={openSettingsSupport}
                 setControllerTip(false);
                 try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* ignore */ }
               },
-            }}
-            pause={{
-              visible: pausedStudio(),
-              deckMode: deckMode(),
-              quitConfirm: quitConfirm(),
               onResume: () => setPausedStudio(false),
               onOpenKeymap: () => {
                 setPausedStudio(false);
@@ -8648,12 +8625,7 @@ onOpenSupport={openSettingsSupport}
                 setSettingsSupportOpen(false);
                 setSettingsOpen(true);
               },
-              onOpenSupport: openSettingsSupport,
               onQuitConfirmChange: setQuitConfirm,
-            }}
-            failure={{
-              visible: collapse(),
-              model: collapseFailureModel(),
               onOpenQuestLock: () => {
                 setRightOpen(true);
                 setInspectorTab("mission");
@@ -8664,10 +8636,9 @@ onOpenSupport={openSettingsSupport}
                 setRightPanelOpen(true);
                 setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || (missionCheck()?.failRow == null ? t("status.readCoachTip", localeId()) : t("status.checkFailingRow", localeId())));
               },
-              onOpenWhy: askWhyOnFail,
+              onFocusWhy: askWhyOnFail,
               onFocusPredict: focusPredictCoach,
               onFocusCmosForge: focusCmosForge,
-              onOpenSupport: openSettingsSupport,
               onCycleFocus: () => {
                 const current = focusPref();
                 const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
