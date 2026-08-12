@@ -109,6 +109,7 @@ import {
   type WaveSample,
 } from "./simulation/session";
 import { presentPackedSimulation, presentScalarSimulation, scalarSimulationFeedback } from "./simulation/resultPresentation";
+import { applyPackedSimulationPresentation, applyScalarSimulationPresentation } from "./simulation/applyPresentation";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
   addLayer,
@@ -3186,27 +3187,33 @@ function runSim() {
         timed: timedSim(),
       });
       lastEngine = null;
-      setSimulationDiagnostic(session.diagnostic());
-      setSimTimePs(presentation.timePs);
-      setWireFlow({});
-      setSimValues({});
-      setPackedSimValues({ ...presentation.values });
-      setNodeByCompPin({ ...packed.build.nodeByComponentPin });
-      setSignalNames(presentation.signal.signalNames);
       waveT = presentation.waveTime;
-      setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: presentation.valueStrings }));
       prevBreakValues = presentation.breakpoint.previous;
-      setBreakArmed(presentation.breakpoint.armed);
-      if (presentation.breakpoint.hit) {
-        if (clockTimer) {
-          clearInterval(clockTimer);
-          clockTimer = undefined;
-        }
-        setStatus(t("status.breakpoint", localeId()));
-      }
-      setSimStats(presentation.stats);
-      setSimRunning(true);
-      refresh();
+      applyPackedSimulationPresentation({
+        diagnostic: session.diagnostic(),
+        presentation,
+        breakpointStatus: t("status.breakpoint", localeId()),
+      }, {
+        setSimulationDiagnostic,
+        setSimTimePs,
+        setWireFlow,
+        setSimValues,
+        setPackedSimValues,
+        setNodeByCompPin,
+        setSignalNames,
+        appendWaveSample: (sample) => setWaveHistory((previous) => appendWaveSample(previous, sample)),
+        setBreakArmed,
+        setSimStats,
+        setSimRunning,
+        setStatus,
+        onBreakpoint: () => {
+          if (clockTimer) {
+            clearInterval(clockTimer);
+            clockTimer = undefined;
+          }
+        },
+        refresh,
+      });
       return;
     }
     if (pipeline.kind !== "scalar") return;
@@ -3222,45 +3229,53 @@ function runSim() {
       previousWaveTime: waveT,
       timed: timedSim(),
     });
-    setPackedSimValues({});
-    prepareWaveSession(session.key);
     lastEngine = session;
-    setSimulationDiagnostic(session.diagnostic());
-    setSimTimePs(presentation.timePs);
-    setWireFlow(presentation.wireFlow);
-    setSimValues(presentation.values);
-    setNodeByCompPin(presentation.signal.nodeByCompPin);
-    setSignalNames(presentation.signal.signalNames);
     // Living Device verification lamps and four-state pedagogy share one policy.
     const feedback = scalarSimulationFeedback({
       assertions: presentation.assertions,
       values: presentation.values,
       oscillation: result.oscillation,
     });
-    if (feedback.kind === "assertion-failed") {
-      setStatus(t("status.assertFail", localeId()).replace("{n}", String(feedback.failed)));
-    } else if (feedback.kind === "assertions-ok") {
-      // soft OK — mission fail toasts can overwrite on next Test
-      setStatus(t("status.assertAllOk", localeId()));
-    } else if (feedback.kind === "four-state") {
-      setStatus(t("status.fourStateTip", localeId()));
-    }
-    pulseSpeakerFromValues(presentation.values as Record<string, string | number | undefined>);
+    const feedbackStatus = feedback.kind === "assertion-failed"
+      ? t("status.assertFail", localeId()).replace("{n}", String(feedback.failed))
+      : feedback.kind === "assertions-ok"
+        ? t("status.assertAllOk", localeId())
+        : feedback.kind === "four-state"
+          ? t("status.fourStateTip", localeId())
+          : "";
+    prepareWaveSession(session.key);
     waveT = presentation.waveTime;
-    setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: presentation.values }));
-    // Breakpoints: pause free-running clock when a watched node changes
     prevBreakValues = presentation.breakpoint.previous;
-    setBreakArmed(presentation.breakpoint.armed);
-    if (presentation.breakpoint.hit) {
-      if (clockTimer) {
-        clearInterval(clockTimer);
-        clockTimer = undefined;
-      }
-      setStatus(t("status.breakpoint", localeId()));
-    }
-    setSimRunning(true);
+    applyScalarSimulationPresentation({
+      diagnostic: session.diagnostic(),
+      presentation,
+      feedback,
+      feedbackStatus,
+      breakpointStatus: t("status.breakpoint", localeId()),
+      waveValues: presentation.values,
+    }, {
+      setSimulationDiagnostic,
+      setSimTimePs,
+      setWireFlow,
+      setSimValues,
+      setPackedSimValues,
+      setNodeByCompPin,
+      setSignalNames,
+      appendWaveSample: (sample) => setWaveHistory((previous) => appendWaveSample(previous, sample)),
+      setBreakArmed,
+      setSimStats,
+      setSimRunning,
+      setStatus,
+      onBreakpoint: () => {
+        if (clockTimer) {
+          clearInterval(clockTimer);
+          clockTimer = undefined;
+        }
+      },
+      refresh,
+    });
+    pulseSpeakerFromValues(presentation.values as Record<string, string | number | undefined>);
     const stats = presentation.stats;
-    setSimStats(stats);
     track({
       type: "sim_run",
       deltas: result.deltas,
