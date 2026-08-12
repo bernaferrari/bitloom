@@ -415,6 +415,7 @@ import { missionCopy,
   scaffoldHintCopy
 } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
+import { componentSimulationCapability } from "@signal-foundry/components";
 import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/localBackup";
 import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
 import { defaultDeckMode, persistDeckMode, applyDeckMode } from "../lib/deckDetect";
@@ -3114,6 +3115,12 @@ function scopedMissionCheck(m: Mission) {
 function buildNetlist(): Netlist | null {
     if (!binding) return null;
     const comps = listComponents(binding);
+    const unsupported = comps.find((component) => componentSimulationCapability(component.typeId) === "unsupported");
+    if (unsupported) {
+      setStatus(t("status.simUnsupported", localeId()).replace("{type}", unsupported.typeId));
+      setSimulationDiagnostic({ backend: "js", limitations: ["unsupported-component"], reason: unsupported.typeId });
+      return null;
+    }
     const wires = listWires(binding);
     // always include live current circuit in lib for nested self-refs guard
     const lib: Record<string, CircuitLibEntry> = { ...circuitLibrary() };
