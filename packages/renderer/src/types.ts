@@ -59,9 +59,18 @@ export type RenderWire = {
   layerDim?: boolean;
 };
 
+export type RenderJunction = {
+  id: string;
+  x: number;
+  y: number;
+  selected?: boolean;
+  layerDim?: boolean;
+};
+
 export type Scene = {
   components: RenderComponent[];
   wires: RenderWire[];
+  junctions?: RenderJunction[];
   gridSize: number;
   preview?:
     | {

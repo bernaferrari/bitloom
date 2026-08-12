@@ -282,6 +282,19 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
+    for (const junction of scene.junctions ?? []) {
+      ctx.save();
+      if (junction.layerDim) ctx.globalAlpha = 0.2;
+      ctx.fillStyle = junction.selected ? colors.componentSel : colors.pin1;
+      ctx.strokeStyle = colors.bg;
+      ctx.lineWidth = 1.25 / camera.zoom;
+      ctx.beginPath();
+      ctx.arc(junction.x, junction.y, 4.25 / camera.zoom, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (scene.preview?.kind === "wire") {
       ctx.save();
       if (scene.preview.valid === false) ctx.setLineDash([5 / camera.zoom, 4 / camera.zoom]);

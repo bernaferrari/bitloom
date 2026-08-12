@@ -151,6 +151,7 @@ import {
   groupComponents,
   listComponents,
   listGroups,
+  listJunctions,
   listLayers,
   listPeers,
   listRemoteCursors,
@@ -180,6 +181,7 @@ import {
   type UndoStack,
   type YComponent,
   type YGroup,
+  type YJunction,
   type YThread,
   type YWire} from "@signal-foundry/collab";
 import { EditorDocumentSession } from "./document/session";
@@ -865,6 +867,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [components, setComponents] = createSignal<YComponent[]>([]);
   const [componentCount, setComponentCount] = createSignal(0);
   const [wires, setWires] = createSignal<YWire[]>([]);
+  const [junctions, setJunctions] = createSignal<YJunction[]>([]);
   const readWires = wires;
   const [wireCount, setWireCount] = createSignal(0);
   const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
@@ -2629,6 +2632,7 @@ function playFailPulse() {
       const cachedGroups = readGroups();
       const comps = documentChanged ? listComponents(binding) : components();
       const currentWires = documentChanged ? listWires(binding) : cachedWires;
+      const currentJunctions = documentChanged ? listJunctions(binding) : junctions();
       const gs = documentChanged ? listGroups(binding) : cachedGroups;
       const documentReadFinished = performance.now();
 
@@ -2638,6 +2642,7 @@ function playFailPulse() {
         setComponentCount(comps.length);
         setWires(currentWires);
         setWireCount(currentWires.length);
+        setJunctions(currentJunctions);
         setGroups(gs);
         scheduleAutoCheckpoint();
         setThreads(listThreads(binding));
@@ -2685,6 +2690,7 @@ function playFailPulse() {
       const result = buildStudioScene({
         components: comps,
         wires: currentWires,
+        junctions: currentJunctions,
         groups: gs,
         camera: renderer.getCamera(),
         viewport: {
@@ -8406,8 +8412,10 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-wire-mode={tool() === "wire" ? "1" : "0"}
       data-component-count={String(componentCount())}
       data-wire-count={String(binding ? listWires(binding).length : 0)}
+      data-junction-count={String(junctions().length)}
       data-component-ids={JSON.stringify(components().map(({ id }) => String(id)))}
       data-wire-ids={JSON.stringify((binding ? listWires(binding) : []).map(({ id }) => String(id)))}
+      data-junction-ids={JSON.stringify(junctions().map(({ id }) => String(id)))}
       data-selected-wire-points={JSON.stringify((binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [])}
       data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
       data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}

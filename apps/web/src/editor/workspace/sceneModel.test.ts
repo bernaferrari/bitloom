@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPackedLogicValue, type ComponentId, type WireId } from "@signal-foundry/core";
-import type { YComponent, YGroup, YWire } from "@signal-foundry/collab";
+import type { YComponent, YGroup, YJunction, YWire } from "@signal-foundry/collab";
 import { buildStudioScene, type SceneBuildInput } from "./sceneModel";
 
 function makeInput(overrides: Partial<SceneBuildInput> = {}): SceneBuildInput {
@@ -116,6 +116,18 @@ describe("buildStudioScene", () => {
         { x: 60, y: 34 },
       ],
     });
+  });
+
+  it("carries explicit persisted junctions into the retained scene", () => {
+    const result = buildStudioScene(
+      makeInput({
+        junctions: [{ id: "j1", x: 50, y: 34, wireIds: ["w1"] } as YJunction],
+      }),
+    );
+
+    expect(result.scene.junctions).toEqual([
+      { id: "j1", x: 50, y: 34, selected: true },
+    ]);
   });
 
   it("does not render hidden inactive layers unless ghosting is enabled", () => {

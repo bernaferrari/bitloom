@@ -3,6 +3,7 @@ export type {
   Guide,
   LogicValue,
   RenderComponent,
+  RenderJunction,
   RenderPin,
   RenderWire,
   Scene,

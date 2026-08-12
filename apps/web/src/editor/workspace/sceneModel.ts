@@ -1,5 +1,5 @@
 import type { PackedLogicValue, Point } from "@signal-foundry/core";
-import type { YComponent, YGroup, YWire } from "@signal-foundry/collab";
+import type { YComponent, YGroup, YJunction, YWire } from "@signal-foundry/collab";
 import type { Logic } from "@signal-foundry/simulator-js";
 import type { Camera, Scene } from "@signal-foundry/renderer";
 import { getComponentDef } from "@signal-foundry/components";
@@ -34,6 +34,7 @@ export type SceneGeometry = Readonly<{
 export type SceneBuildInput = Readonly<{
   components: readonly YComponent[];
   wires: readonly YWire[];
+  junctions?: readonly YJunction[];
   groups: readonly YGroup[];
   camera: Camera;
   viewport: Readonly<{ width: number; height: number }>;
@@ -323,6 +324,13 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       shouldRenderLayer(input, wire.layerId ?? "L0")
     );
   });
+  const visibleJunctions = (input.junctions ?? []).filter((junction) =>
+    !renderBounds ||
+    (junction.x >= renderBounds.x - 12 &&
+      junction.x <= renderBounds.x + renderBounds.width + 12 &&
+      junction.y >= renderBounds.y - 12 &&
+      junction.y <= renderBounds.y + renderBounds.height + 12),
+  );
   const visibleGroups = input.groups.filter((group) =>
     intersects(renderBounds, group.x, group.y, group.w, group.h),
   );
@@ -396,6 +404,12 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
           !layerIsVisible(input.layers, wire.layerId ?? "L0"),
       };
     }),
+    junctions: visibleJunctions.map((junction) => ({
+      id: String(junction.id),
+      x: junction.x,
+      y: junction.y,
+      selected: input.selectedWireIds.some((wireId) => junction.wireIds.includes(wireId as YJunction["wireIds"][number])),
+    })),
     activeLayerId: input.activeLayerId,
   };
 

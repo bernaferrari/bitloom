@@ -61,10 +61,17 @@ test("creates a wire from the keyboard and persists its undoable net name", asyn
   await primaryShortcut(page, "Shift+z");
   await expect(net).toContainText("result_bus");
 
+  await studio.focus();
+  await page.keyboard.press("j");
+  await expect(studio).toHaveAttribute("data-junction-count", "1");
+  const junctionIds = await studio.getAttribute("data-junction-ids");
+  expect(JSON.parse(junctionIds ?? "[]")).toHaveLength(1);
+
   const revision = await studio.getAttribute("data-document-revision");
   expect(revision).not.toBeNull();
   await expect(studio).toHaveAttribute("data-persisted-revision", revision!);
   await page.reload();
   await page.locator('[data-left-panel="layers"]').click();
   await expect(page.locator('[data-object-net-source="wire"]').first()).toContainText("result_bus");
+  await expect(page.locator("[data-junction-count]")).toHaveAttribute("data-junction-count", "1");
 });
