@@ -94,8 +94,7 @@ import {
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
-import { createPlacementPlan } from "./workspace/placement";
-import { resolvePlacementFollowup } from "./workspace/placementFollowup";
+import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
 import { resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { completeMarqueeGesture } from "./workspace/pointerCompletion";
@@ -504,7 +503,6 @@ import {
   rvDecodeTextbookPlan,
   shift2TextbookPlan,
   shiftRegBridgeSegments,
-  shouldAcceptPlaceGesture,
   shouldArmWireAfterPlace,
   uartShiftTextbookPlan,
   widthCodeSolution,
@@ -515,9 +513,9 @@ import { codeToCircuit, placeAluBitBlock } from "../lib/codeToCircuit";
 import { detectFactoryOnBoard, scoreCpi } from "../lib/cpiModel";
 import { markCoreLabPass, subscribeCoreLab, coreLabPassed, resetCoreLabPass } from "../lib/coreLabGate";
 import { DEMO_PROGRAMS, runProgram, checkExpect } from "../lib/rv32iMini";
-import { patchSession, getStudioSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
+import { patchSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
 
-import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, getActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
+import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
 import { SymbolIcon } from "../components/SymbolIcon";
 const LabCoachDock = lazy(() => import("./LabCoachDock").then((module) => ({ default: module.LabCoachDock })));
 import {
@@ -722,7 +720,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let undo: UndoStack | undefined;
   let collaborationController: StudioCollaborationController | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
-  let placeGestureReadyTimer: ReturnType<typeof setTimeout> | undefined;
+  const placeGestureState: PlaceGestureState = {
+    lastAt: 0,
+    lockedUntilUp: false,
+  };
   let documentRevisionValue = 0;
   let gestureCaptureTimeout: number | null = null;
   let documentRefreshRaf = 0;
@@ -864,8 +865,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   /** Wire gesture — plain fields (not signals) so pointerdown is re-entrant safe */
   let wireGesture = 0;
   let wireOrigin: { x: number; y: number; compId: string; pinId: string; dir: "in" | "out" | "inout"; width: number } | null = null;
-  let lastPlaceGestureAt = 0;
-  let placeLockUntilUp = false;
   const [wirePreviewPts, setWirePreviewPts] = createSignal<Point[] | null>(null);
   const [wireConnectionPreview, setWireConnectionPreview] = createSignal<ConnectionVerdict | null>(null);
   const [wireHintPosition, setWireHintPosition] = createSignal<Point | null>(null);
@@ -3929,7 +3928,7 @@ function toggleClock() {
       disposeStudioEvents();
       ro.disconnect();
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
-      if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
+      if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
       renderer?.stop();
       documentSession?.dispose();
       documentSession = undefined;
@@ -4680,96 +4679,36 @@ function replaceSelectionType() {
     }
 
     if (tool() === "place") {
-      const def = getComponentDef(placeType());
-      const placement = createPlacementPlan({
-        typeId: placeType(),
+      handlePlacePointerDown({
+        event: e,
+        world,
+        locale: localeId(),
+        placeType: placeType(),
         components: components(),
         layerId: activeLayerId(),
-        noteLabel: t("common.note", localeId()),
-        armedModule: armedFoundryMod()?.ref
-          ? { ref: armedFoundryMod()!.ref!, name: armedFoundryMod()!.name }
-          : null,
+        armedModule: (() => {
+          const module = armedFoundryMod();
+          return module?.ref ? { ref: module.ref, name: module.name } : null;
+        })(),
         otherCircuit: projectLive().circuits.find((c) => c.id !== props.circuitId) ?? null,
+        gesture: placeGestureState,
+        getComponentsAfter: () => binding ? listComponents(binding).map((c) => ({ typeId: String(c.typeId) })) : [],
+        getMission: activeMission,
+        dispatchPlace: (typeId, position, options) => {
+          const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options });
+          return id ? String(id) : null;
+        },
+        choosePlaceType,
+        setPlaceGestureReady,
+        setSelectedIds,
+        setTool,
+        setSeededEmpty,
+        setLastPlaceType,
+        setStatus,
+        trackPlace: (typeId) => track({ type: "component_place", typeId }),
+        grantDebugKitAchievement: () => grantAchievement("debug_kit"),
+        refresh,
       });
-      if (placement.error === "create-circuit-first") {
-        setStatus(t("status.createCircuitFirst", localeId()));
-        return;
-      }
-      // Browsers often fire pointerdown + mousedown for one click — one place only
-      const now = performance.now();
-      if (placeLockUntilUp) return;
-      if (!shouldAcceptPlaceGesture(now, lastPlaceGestureAt, 100)) {
-        return;
-      }
-      lastPlaceGestureAt = now;
-      placeLockUntilUp = true;
-      setPlaceGestureReady(false);
-      if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
-      placeGestureReadyTimer = setTimeout(() => setPlaceGestureReady(true), 110);
-      const id = dispatchDocumentCommand({
-        type: "component.place",
-        typeId: placeType(),
-        position: world,
-        options: placement.options,
-      });
-      if (!id) return;
-      // sticky place: Shift keeps tool armed without selecting (rapid multi-place)
-      if (e.shiftKey) {
-        setSelectedIds([]);
-        setStatus(t("status.placeArmedShift", localeId()).replace("{name}", componentCopy(placeType(), localeId(), { name: def?.name ?? placeType() }).name || def?.name || placeType()));
-      } else {
-        setSelectedIds([id]);
-        const placedNow = placeType();
-        const placedName =
-          componentCopy(placedNow || placeType(), localeId(), {
-            name: def?.name ?? placedNow,
-          }).name ||
-          def?.name ||
-          placedNow;
-        // Defer handoff until Yjs/listComponents reflects this place
-        queueMicrotask(() => {
-          if (!binding) return;
-          const after = listComponents(binding).map((c) => ({ typeId: String(c.typeId) }));
-          const m =
-            activeMission() ||
-            missionById(String(getStudioSession().missionId || getActiveMissionId() || "")) ||
-            null;
-          const followup = resolvePlacementFollowup({
-            mission: m,
-            placedTypeId: placedNow,
-            components: after,
-          });
-          if (followup.kind === "wire") {
-            setTool("wire");
-            setStatus(t("status.placeArmedWire", localeId()).replace("{name}", placedName));
-            return;
-          }
-          if (followup.kind === "place") {
-            choosePlaceType(followup.typeId);
-            setTool("place");
-            setStatus(t("status.placeArmedNext", localeId())
-              .replace("{name}", placedName)
-              .replace("{next}", componentCopy(followup.typeId, localeId(), {
-                name: followup.typeId.replace(/^C-/, ""),
-              }).name || followup.typeId.replace(/^C-/, "")));
-            return;
-          }
-          setStatus(t("status.placeArmed", localeId()).replace("{name}", placedName));
-        });
-      }
-      setSeededEmpty(true);
-      setLastPlaceType(placeType());
-      track({ type: "component_place", typeId: placeType() });
-      if (["C-LED","C-PROBE","C-HEXDIG","C-SEVEN_SEG","C-BITBAR","C-SCOPE","C-ASSERT","C-LABEL","C-VIA"].includes(placeType())) {
-        grantAchievement("debug_kit");
-      }
-      if (placeType() === "C-ASSERT") {
-        setStatus(t("status.assertPlaced", localeId()));
-      }
-      if (placeType() === "C-NOT" || placeType() === "C-NAND") {
-        /* CMOS open is UI — grant when forge CMOS level chosen below */
-      }
-      refresh();
       return;
     }
 
@@ -4957,7 +4896,7 @@ function replaceSelectionType() {
   }
 
   function onPointerUp() {
-    placeLockUntilUp = false;
+    placeGestureState.lockedUntilUp = false;
     // While wiring, never fall into marquee/select pointerup paths
     if (tool() === "wire") {
       if (wireOrigin) {
