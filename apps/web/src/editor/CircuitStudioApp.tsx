@@ -116,6 +116,7 @@ import {
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
 import { createPlacementPlan } from "./workspace/placement";
+import { resolvePlacementFollowup } from "./workspace/placementFollowup";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -5023,49 +5024,27 @@ function replaceSelectionType() {
             activeMission() ||
             missionById(String(getStudioSession().missionId || getActiveMissionId() || "")) ||
             null;
-          const mid = m?.id || "";
-          if (mid === "sf.half-add") {
-            const hasXor = after.some((c) => c.typeId === "C-XOR");
-            const hasAnd =
-              after.some((c) => c.typeId === "C-AND") ||
-              (after.some((c) => c.typeId === "C-NAND") &&
-                after.some((c) => c.typeId === "C-NOT"));
-            if (hasXor && hasAnd) {
-              setTool("wire");
-              setStatus(t("status.placeArmedWire", localeId()).replace("{name}", placedName));
-              return;
-            }
-            const nextPart = !hasXor ? "C-XOR" : "C-AND";
-            choosePlaceType(nextPart);
-            setTool("place");
-            setStatus(t("status.placeArmedNext", localeId()).replace("{name}", placedName).replace("{next}", componentCopy(nextPart, localeId(), { name: nextPart.replace(/^C-/, "") }).name || nextPart.replace(/^C-/, "")));
-            return;
-          }
-          if (mid === "sf.full-add" || mid === "sf.cmp-eq" || mid === "sf.gate1-boss" || mid === "sf.reg-hold" || mid === "sf.shift-reg" || mid === "sf.fsm-toggle" || mid === "sf.timing-delay" || mid === "sf.sr-nor" || mid === "sf.edge-rise" || mid === "sf.counter2" || mid === "sf.jk-ff" || mid === "sf.traffic" || mid === "sf.dec24" || mid === "sf.alu-bit" || mid === "sf.seq-10" || mid === "sf.pri-enc" || mid === "sf.cmp-gt" || mid === "sf.rom-lut" || mid === "sf.rv-decode" || mid === "sf.setup-live" || mid === "sf.mem-bit" || mid === "sf.alu-or" || mid === "sf.ring3" || mid === "sf.uart-shift" || mid === "sf.gray2" || mid === "sf.branch-pc" || mid === "sf.shift2" || mid === "sf.regfile2" || mid === "sf.reg-w4" || mid === "sf.pla-sop" || mid === "sf.mutex-light" || mid === "sf.add2" || mid === "sf.alu-w4" || mid === "sf.add-w4" || mid === "sf.alu-w8" || mid === "sf.not" || mid === "sf.inverter" || mid === "sf.blink" || mid === "sf.first-light") {
-            const nextPart = recommendedPlaceType(m, after);
-            if (!nextPart) {
-              setTool("wire");
-              setStatus(t("status.placeArmedWire", localeId()).replace("{name}", placedName));
-              return;
-            }
-            choosePlaceType(nextPart);
-            setTool("place");
-            setStatus(t("status.placeArmedNext", localeId()).replace("{name}", placedName).replace("{next}", componentCopy(nextPart, localeId(), { name: nextPart.replace(/^C-/, "") }).name || nextPart.replace(/^C-/, "")));
-            return;
-          }
-          if (shouldArmWireAfterPlace(m, placedNow, after)) {
+          const followup = resolvePlacementFollowup({
+            mission: m,
+            placedTypeId: placedNow,
+            components: after,
+          });
+          if (followup.kind === "wire") {
             setTool("wire");
             setStatus(t("status.placeArmedWire", localeId()).replace("{name}", placedName));
             return;
           }
-          const nextPart = recommendedPlaceType(m, after);
-          if (nextPart) {
-            choosePlaceType(nextPart);
+          if (followup.kind === "place") {
+            choosePlaceType(followup.typeId);
             setTool("place");
-            setStatus(t("status.placeArmedNext", localeId()).replace("{name}", placedName).replace("{next}", componentCopy(nextPart, localeId(), { name: nextPart.replace(/^C-/, "") }).name || nextPart.replace(/^C-/, "")));
-          } else {
-            setStatus(t("status.placeArmed", localeId()).replace("{name}", placedName));
+            setStatus(t("status.placeArmedNext", localeId())
+              .replace("{name}", placedName)
+              .replace("{next}", componentCopy(followup.typeId, localeId(), {
+                name: followup.typeId.replace(/^C-/, ""),
+              }).name || followup.typeId.replace(/^C-/, "")));
+            return;
           }
+          setStatus(t("status.placeArmed", localeId()).replace("{name}", placedName));
         });
       }
       setSeededEmpty(true);
