@@ -287,6 +287,7 @@
   .cs-float {
     forced-color-adjust: auto;
   }
+  .cs-studio :where(button, a, [role="button"]):focus,
   .cs-studio :where(button, a, [role="button"]):focus-visible {
     outline: 3px solid Highlight;
     outline-offset: 3px;

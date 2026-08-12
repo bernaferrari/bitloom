@@ -200,3 +200,28 @@ test("home page has no rendered copy below 12px", async ({ page }, testInfo) => 
   await expect(home).toBeVisible();
   await expectFloors(home);
 });
+
+test("keeps workspace focus and form boundaries visible in forced colors", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "forced-colors is a focused accessibility regression gate");
+  await page.emulateMedia({ forcedColors: "active" });
+  const { studio } = await openBlankProject(page);
+  await expect(studio).toBeVisible();
+  const settingsButton = page.locator("[data-more-menu]");
+  await settingsButton.focus();
+  const focusStyle = await settingsButton.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
+  });
+  expect(focusStyle.outlineStyle).not.toBe("none");
+  expect(Number.parseFloat(focusStyle.outlineWidth)).toBeGreaterThanOrEqual(2);
+  await settingsButton.click();
+  await page.locator("[data-menu-settings]").click();
+  const settings = page.locator("[data-settings-panel]");
+  await expect(settings).toBeVisible();
+  const formStyle = await settings.locator("[data-locale-select]").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { borderStyle: style.borderStyle, borderWidth: style.borderWidth };
+  });
+  expect(formStyle.borderStyle).not.toBe("none");
+  expect(Number.parseFloat(formStyle.borderWidth)).toBeGreaterThanOrEqual(1);
+});
