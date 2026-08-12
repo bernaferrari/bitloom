@@ -117,6 +117,7 @@ import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
 import { createPlacementPlan } from "./workspace/placement";
 import { resolvePlacementFollowup } from "./workspace/placementFollowup";
+import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
   buildSignalPresentation,
@@ -4077,15 +4078,13 @@ function toggleClock() {
       setCameraRevision((revision) => revision + 1);
       refresh();
     };
-    window.addEventListener("resize", onResize);
-    const ro = new ResizeObserver(onResize);
-    ro.observe(canvasEl);
-
-    const onTool = (e: Event) => setTool((e as CustomEvent).detail as EditorTool);
+    const onTool = (event: Event) => setTool((event as CustomEvent).detail as EditorTool);
     const onSim = () => runSim();
     const onImp = () => setImportOpen(true);
     const onVhdl = () => exportVhdl();
     const onVerilog = () => exportVerilog();
+    const ro = new ResizeObserver(onResize);
+    ro.observe(canvasEl);
     const onAgent = () => {
       if (!missionAssist().aiEnabled) {
         setStatus(t("status.aiDisabledHardline", localeId()));
@@ -4171,11 +4170,6 @@ function toggleClock() {
         }
       });
     };
-    window.addEventListener("cs:tool", onTool);
-    window.addEventListener("cs:run-sim", onSim);
-    window.addEventListener("cs:import-logisim", onImp);
-    window.addEventListener("cs:export-vhdl", onVhdl);
-    window.addEventListener("cs:export-verilog", onVerilog);
     const onOff = () => {
       setOnline(false);
       collaborationController?.handleOffline();
@@ -4189,56 +4183,40 @@ function toggleClock() {
       const r = localStorage.getItem("cs.role");
       if (r === "owner" || r === "editor" || r === "viewer") setRole(r);
     };
-    window.addEventListener("offline", onOff);
-    window.addEventListener("online", onOn);
-    window.addEventListener("cs:settings-changed", onSettings);
     const onAch = () => {
       setLeftPanel("layers");
       setStatus(t("status.achievements", localeId()));
     };
-    window.addEventListener("cs:show-achievements", onAch);
-    window.addEventListener("cs:agent-panel", onAgent);
-    window.addEventListener("cs:open-debug", onDebug);
-    window.addEventListener("cs:open-share", onShare);
-    window.addEventListener("cs:open-parts", onOpenParts);
-    window.addEventListener("cs:open-inspector", onOpenInspector);
-    window.addEventListener("cs:frame-selection", onFrameSelection);
-    window.addEventListener("cs:toggle-grid", onToggleGrid);
-    window.addEventListener(EDIT_PROPERTIES_EVENT, onEditProperties);
-    window.addEventListener(MAKE_CHIP_EVENT, onMakeChip);
-    window.addEventListener(ENTER_MODULE_EVENT, onEnterModule);
-    window.addEventListener(EXIT_MODULE_EVENT, onExitModule);
-    window.addEventListener(OPEN_LAYERS_EVENT, onOpenLayers);
-    window.addEventListener(TOGGLE_SELECTED_INPUT_EVENT, onToggleSelectedInput);
-    window.addEventListener(STEP_CLOCK_EVENT, onStepClock);
-    window.addEventListener("cs:open-support", onOpenSupport);
+    const disposeStudioEvents = bindStudioEvents(window, {
+      resize: onResize,
+      "cs:tool": onTool,
+      "cs:run-sim": onSim,
+      "cs:import-logisim": onImp,
+      "cs:export-vhdl": onVhdl,
+      "cs:export-verilog": onVerilog,
+      offline: onOff,
+      online: onOn,
+      "cs:settings-changed": onSettings,
+      "cs:show-achievements": onAch,
+      "cs:agent-panel": onAgent,
+      "cs:open-debug": onDebug,
+      "cs:open-share": onShare,
+      "cs:open-parts": onOpenParts,
+      "cs:open-inspector": onOpenInspector,
+      "cs:frame-selection": onFrameSelection,
+      "cs:toggle-grid": onToggleGrid,
+      [EDIT_PROPERTIES_EVENT]: onEditProperties,
+      [MAKE_CHIP_EVENT]: onMakeChip,
+      [ENTER_MODULE_EVENT]: onEnterModule,
+      [EXIT_MODULE_EVENT]: onExitModule,
+      [OPEN_LAYERS_EVENT]: onOpenLayers,
+      [TOGGLE_SELECTED_INPUT_EVENT]: onToggleSelectedInput,
+      [STEP_CLOCK_EVENT]: onStepClock,
+      "cs:open-support": onOpenSupport,
+    });
 
     onCleanup(() => {
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("cs:tool", onTool);
-      window.removeEventListener("cs:run-sim", onSim);
-      window.removeEventListener("cs:import-logisim", onImp);
-      window.removeEventListener("cs:export-vhdl", onVhdl);
-      window.removeEventListener("cs:export-verilog", onVerilog);
-      window.removeEventListener("offline", onOff);
-      window.removeEventListener("online", onOn);
-      window.removeEventListener("cs:settings-changed", onSettings);
-      window.removeEventListener("cs:show-achievements", onAch);
-      window.removeEventListener("cs:agent-panel", onAgent);
-      window.removeEventListener("cs:open-debug", onDebug);
-      window.removeEventListener("cs:open-share", onShare);
-      window.removeEventListener("cs:open-parts", onOpenParts);
-      window.removeEventListener("cs:open-inspector", onOpenInspector);
-      window.removeEventListener("cs:frame-selection", onFrameSelection);
-      window.removeEventListener("cs:toggle-grid", onToggleGrid);
-      window.removeEventListener(EDIT_PROPERTIES_EVENT, onEditProperties);
-      window.removeEventListener(MAKE_CHIP_EVENT, onMakeChip);
-      window.removeEventListener(ENTER_MODULE_EVENT, onEnterModule);
-      window.removeEventListener(EXIT_MODULE_EVENT, onExitModule);
-      window.removeEventListener(OPEN_LAYERS_EVENT, onOpenLayers);
-      window.removeEventListener(TOGGLE_SELECTED_INPUT_EVENT, onToggleSelectedInput);
-      window.removeEventListener(STEP_CLOCK_EVENT, onStepClock);
-      window.removeEventListener("cs:open-support", onOpenSupport);
+      disposeStudioEvents();
       ro.disconnect();
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureReadyTimer) clearTimeout(placeGestureReadyTimer);
