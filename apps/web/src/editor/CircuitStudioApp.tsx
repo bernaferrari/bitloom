@@ -37,6 +37,7 @@ import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
+import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -9877,21 +9878,23 @@ onOpenSupport={openSettingsSupport}
           }}
           properties={{
             visible: inspectorTab() === "props",
-            props: {
+            props: createInspectorPropertiesProps({
               locale: localeId(),
-              selected: selectedOne(),
-              selectedCount: selectedIds().length,
-              components: components(),
-              wireCount: wireCount(),
-              simRunning: simRunning(),
-              probes: probeRows(),
-              implementationLevel: implLevel(),
-              inputDrives: inputDrives(),
-              packedInputDrives: Object.fromEntries(
-                components()
-                  .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
-                  .map((component) => [String(component.id), packedInputValueFor(component)]),
-              ),
+              state: {
+                selected: selectedOne(),
+                selectedCount: selectedIds().length,
+                components: components(),
+                wireCount: wireCount(),
+                simRunning: simRunning(),
+                probes: probeRows(),
+                implementationLevel: implLevel(),
+                inputDrives: inputDrives(),
+                packedInputDrives: Object.fromEntries(
+                  components()
+                    .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
+                    .map((component) => [String(component.id), packedInputValueFor(component)]),
+                ),
+              },
               onOpenSupport: () => openSettingsSupport("softlock"),
               onSelectComponent: (component) => {
                 setSelectedIds([String(component.id)]);
@@ -9918,17 +9921,12 @@ onOpenSupport={openSettingsSupport}
                 sendToBack(binding, selectedIds());
                 refresh();
               },
-              onLabelChange: (id, label) => {
+              updateComponent: (id, fields) => {
                 if (!binding) return;
-                dispatchDocumentCommand({ type: "component.update", id, fields: { label } });
+                dispatchDocumentCommand({ type: "component.update", id, fields });
                 refresh();
               },
-              onVariantChange: (id, variant) => {
-                if (!binding) return;
-                dispatchDocumentCommand({ type: "component.update", id, fields: { variant } });
-                refresh();
-              },
-              onMove: (id, position) => {
+              moveComponent: (id, position) => {
                 if (!binding) return;
                 dispatchDocumentCommand({ type: "component.move", id, position });
                 refresh();
@@ -9944,41 +9942,10 @@ onOpenSupport={openSettingsSupport}
               onMinispecPlace: placeMinispecExample,
               onCodeToCircuit: placeCodeToCircuit,
               onAluBitPlace: placeAluBitNest,
-              onLockChange: (id, locked) => {
-                if (!binding) return;
-                dispatchDocumentCommand({ type: "component.update", id, fields: { locked } });
-                refresh();
-                setStatus(locked ? t("status.locked", localeId()) : t("status.unlocked", localeId()));
-              },
               onToggleInput: toggleInputDrive,
-              onPackedInputChange: (id, value) => {
-                if (!binding) return;
-                dispatchDocumentCommand({
-                  type: "component.update",
-                  id,
-                  fields: { inputValue: value.bits.join("") },
-                });
-                refresh();
+              onRunSimulation: () => {
                 if (!simRunning()) setSimRunning(true);
-                queueMicrotask(() => runSim());
-              },
-              onCodeChange: (id, code) => {
-                if (!binding) return;
-                const component = components().find((entry) => entry.id === id);
-                if (!component) return;
-                const model = parseCodeBlock(code);
-                dispatchDocumentCommand({
-                  type: "component.update",
-                  id,
-                  fields: { code, label: model.name || component.label || "block" },
-                });
-                refresh();
-                queueMicrotask(() => runSim());
-                setStatus(
-                  model.error
-                    ? t("status.codeError", localeId()).replace("{msg}", String(model.error))
-                    : t("status.codeIoSummary", localeId()).replace("{name}", model.name).replace("{ins}", String(model.inputs.length)).replace("{outs}", String(model.outputs.length)),
-                );
+                runSim();
               },
               onOpenSubcircuit: (component) => {
                 if (!component.refCircuitId) return;
@@ -9987,7 +9954,8 @@ onOpenSupport={openSettingsSupport}
                 setStatus(t("status.openModule", localeId()).replace("{name}", component.label || component.refCircuitId || "chip"));
               },
               onOpenCode: () => setInspectorTab("code"),
-            },
+              setStatus,
+            }),
           }}
         />
         </>
