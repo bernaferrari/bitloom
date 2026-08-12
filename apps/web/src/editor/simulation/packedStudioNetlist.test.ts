@@ -48,6 +48,18 @@ describe("packed Studio netlist", () => {
     expect(mixed).toMatchObject({ ok: false, code: "mixed-simulation-models", detail: "C-NOT" });
   });
 
+  it("joins only wire nets named by an explicit junction", () => {
+    const result = buildPackedStudioNetlist(
+      [component("left", "C-BUS8-INPUT", 0, 0), component("right", "C-BUS8-INPUT", 0, 100)],
+      [wire("a", [72, 16, 140, 16], 8), wire("b", [72, 116, 140, 116], 8)],
+      {},
+      [{ wireIds: ["a" as YWire["id"], "b" as YWire["id"]] }],
+    );
+    expect(result?.ok).toBe(true);
+    if (!result?.ok) return;
+    expect(result.build.wireNodeById.a).toBe(result.build.wireNodeById.b);
+  });
+
   it("round-trips 8-bit values through explicit 4-bit split and concat", () => {
     const components = [
       component("input", "C-BUS8-INPUT", 0, 6),

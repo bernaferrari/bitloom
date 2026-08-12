@@ -42,6 +42,10 @@ describe("selection kernels", () => {
       componentIds: ["a", "b"],
       wireIds: ["wire"],
     });
+    expect(connectedWireIds(["a"], owners, [
+      { id: "a-wire", points: [0, 0, 10, 0] },
+      { id: "b-wire", points: [100, 100, 110, 100] },
+    ], 10, [{ wireIds: ["a-wire", "b-wire"] }])).toEqual(["a-wire", "b-wire"]);
     expect(wireIdAtPoint({ x: 50, y: 3 }, wires)).toBe("wire");
   });
 

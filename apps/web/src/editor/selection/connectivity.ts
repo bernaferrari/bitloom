@@ -1,6 +1,7 @@
 import type { EditorPoint, SelectableWire } from "./geometry";
 
 export type PinOwner = Readonly<{ id: string; pins: readonly EditorPoint[] }>;
+export type SelectionJunction = Readonly<{ wireIds: readonly string[] }>;
 
 function wireEnds(wire: SelectableWire): [EditorPoint, EditorPoint] | null {
   if (wire.points.length < 4) return null;
@@ -19,13 +20,20 @@ export function connectedWireIds(
   components: readonly PinOwner[],
   wires: readonly SelectableWire[],
   threshold = 10,
+  junctions: readonly SelectionJunction[] = [],
 ): string[] {
   const pins = components
     .filter((component) => componentIds.includes(component.id))
     .flatMap((component) => component.pins);
-  return wires
+  const connected = new Set(wires
     .filter((wire) => wireEnds(wire)?.some((end) => touches(pins, end, threshold)))
-    .map((wire) => wire.id);
+    .map((wire) => wire.id));
+  for (const junction of junctions) {
+    if (junction.wireIds.some((id) => connected.has(id))) {
+      for (const id of junction.wireIds) connected.add(id);
+    }
+  }
+  return wires.filter((wire) => connected.has(wire.id)).map((wire) => wire.id);
 }
 
 export function growConnectedSelection(
@@ -34,6 +42,7 @@ export function growConnectedSelection(
   components: readonly PinOwner[],
   wires: readonly SelectableWire[],
   threshold = 10,
+  junctions: readonly SelectionJunction[] = [],
 ): { componentIds: string[]; wireIds: string[] } {
   const selectedComponents = new Set(componentIds);
   const selectedWires = new Set(wireIds);
@@ -49,6 +58,11 @@ export function growConnectedSelection(
     if (!ends || !ends.some((end) => touches(points, end, threshold))) continue;
     selectedWires.add(wire.id);
     points.push(...ends);
+  }
+  for (const junction of junctions) {
+    if (junction.wireIds.some((id) => selectedWires.has(id))) {
+      for (const id of junction.wireIds) selectedWires.add(id);
+    }
   }
   for (const component of components) {
     if (component.pins.some((pin) => touches(points, pin, threshold)))

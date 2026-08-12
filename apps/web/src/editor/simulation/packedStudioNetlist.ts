@@ -1,4 +1,4 @@
-import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import {
   elaboratePackedNetlistV2,
@@ -156,6 +156,7 @@ export function buildPackedStudioNetlist(
   components: readonly YComponent[],
   wires: readonly YWire[],
   library: GeometryCircuitLibrary = {},
+  junctions: readonly Pick<YJunction, "wireIds">[] = [],
 ): PackedStudioBuildResult | null {
   const packedComponents = components.filter((component) => isPacked(component.typeId));
   if (!packedComponents.length) return null;
@@ -210,6 +211,14 @@ export function buildPackedStudioNetlist(
   }
   for (const colocated of wiresAt.values()) {
     for (const key of colocated.slice(1)) sets.union(colocated[0]!, key);
+  }
+  // Only persisted junction references join otherwise independent wire nets.
+  // Geometric crossings remain separate unless they share a routed endpoint.
+  for (const junction of junctions) {
+    const keys = junction.wireIds
+      .map((wireId) => wireKeys.get(String(wireId)))
+      .filter((key): key is string => key !== undefined);
+    for (const key of keys.slice(1)) sets.union(keys[0]!, key);
   }
 
   const widths = new Map<string, Set<number>>();

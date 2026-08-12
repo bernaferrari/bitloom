@@ -2562,6 +2562,8 @@ function playFailPulse() {
       selectedWireIds(),
       selectionPinOwners(),
       binding ? listWires(binding) : [],
+      10,
+      junctions(),
     );
     setSelectedIds(selection.componentIds);
     setSelectedWireIds(selection.wireIds);
@@ -2574,7 +2576,7 @@ function playFailPulse() {
       setStatus(t("status.selectPartFirst", localeId()));
       return;
     }
-    const ids = connectedWireIds(selectedIds(), selectionPinOwners(), binding ? listWires(binding) : []);
+    const ids = connectedWireIds(selectedIds(), selectionPinOwners(), binding ? listWires(binding) : [], 10, junctions());
     setSelectedWireIds(ids);
     setStatus(ids.length ? t("status.selectedConnectedWires", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
     refresh();
@@ -3338,7 +3340,7 @@ function runSim() {
       wiresNow,
       wiresNow.filter((wire) => !wire.start || !wire.end).map((wire) => String(wire.id)),
     );
-    const packed = buildPackedStudioNetlist(compsNow, wiresNow, circuitLibrary());
+    const packed = buildPackedStudioNetlist(compsNow, wiresNow, circuitLibrary(), listJunctions(binding));
     if (packed) {
       if (!packed.ok) {
         const statusKey: Record<
@@ -5641,7 +5643,7 @@ function exportGit() {
 
   function buildPackedHdlDesign(name: string): PackedHdlDesign | null | false {
     if (!binding) return false;
-    const packed = buildPackedStudioNetlist(listComponents(binding), listWires(binding), circuitLibrary());
+    const packed = buildPackedStudioNetlist(listComponents(binding), listWires(binding), circuitLibrary(), listJunctions(binding));
     if (!packed) return null;
     if (!packed.ok) {
       const statusKey: Record<
