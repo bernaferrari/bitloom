@@ -7,6 +7,7 @@ export type {
   ValidationIssue,
   WireEndpoint,
   WireSegment,
+  BusTap,
   ConnectivityMetadata,
 } from "./types";
 export { migrateCircuitConnectivity, type ConnectivityMigrationReport } from "./connectivity";

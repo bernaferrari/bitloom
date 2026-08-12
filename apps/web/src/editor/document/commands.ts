@@ -7,6 +7,12 @@ export type EditorWireEndpoint = Readonly<{
   role: "source" | "target" | "inout";
 }>;
 
+export type EditorWireBusTap = Readonly<{
+  sourceWidth: number;
+  offset: number;
+  width: number;
+}>;
+
 export type PlaceComponentOptions = Readonly<{
   id?: ComponentId;
   rotation?: 0 | 90 | 180 | 270;
@@ -30,6 +36,7 @@ export type AddWireOptions = Readonly<{
   start?: EditorWireEndpoint;
   end?: EditorWireEndpoint;
   junctionIds?: readonly JunctionId[];
+  busTap?: EditorWireBusTap;
 }>;
 export type WireFields = Readonly<{
   points?: readonly EditorPoint[];
@@ -39,6 +46,7 @@ export type WireFields = Readonly<{
   start?: EditorWireEndpoint;
   end?: EditorWireEndpoint;
   junctionIds?: readonly JunctionId[];
+  busTap?: EditorWireBusTap | null;
 }>;
 export type ComponentFields = Readonly<{
   typeId?: string;

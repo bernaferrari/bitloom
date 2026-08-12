@@ -28,7 +28,14 @@ export type WireSegment = Readonly<{
   start?: WireEndpoint;
   end?: WireEndpoint;
   junctionIds?: readonly JunctionId[];
+  busTap?: BusTap;
   properties?: Readonly<Record<string, string | number | boolean>>;
+}>;
+
+export type BusTap = Readonly<{
+  sourceWidth: number;
+  offset: number;
+  width: number;
 }>;
 
 export type WireEndpoint = Readonly<{

@@ -35,6 +35,7 @@ export {
   type YWire,
   type YJunction,
   type WireEndpoint,
+  type WireBusTap,
 } from "./circuitDoc";
 export {
   LocalAwareness,

@@ -45,6 +45,7 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
         ...(wire.end ? { endComponentId: String(wire.end.componentId), endPinId: wire.end.pinId, endRole: wire.end.role } : {}),
         ...(wire.junctionIds?.length ? { junctionIds: wire.junctionIds.join(",") } : {}),
       },
+      ...(wire.busTap ? { busTap: { ...wire.busTap } } : {}),
     })),
     ...(snapshot.junctions?.length
       ? {
@@ -94,6 +95,7 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
       ...(typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
         ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }
         : {}),
+      ...(wire.busTap ? { busTap: { ...wire.busTap } } : {}),
     })),
     ...(circuit.junctions
       ? {

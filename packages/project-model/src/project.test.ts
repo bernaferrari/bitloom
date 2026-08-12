@@ -101,4 +101,24 @@ describe("connectivity migration", () => {
     expect(migrated.circuit.wires).toHaveLength(1);
     expect(migrated.circuit.connectivity?.version).toBe(1);
   });
+
+  it("validates and round-trips explicit bus taps", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    const circuitId = project.circuits[0]!.id;
+    const circuit = {
+      ...project.circuitDocuments[circuitId]!,
+      wires: [{
+        id: "cs_00000000000000000000000000",
+        points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+        busTap: { sourceWidth: 8, offset: 4, width: 4 },
+      }],
+    };
+    const next = { ...project, circuitDocuments: { ...project.circuitDocuments, [circuitId]: circuit } };
+    expect(validateProject(next).ok).toBe(true);
+    expect(parseProject(serializeCanonical(next)).ok).toBe(true);
+    expect(validateProject({
+      ...next,
+      circuitDocuments: { ...next.circuitDocuments, [circuitId]: { ...circuit, wires: [{ ...circuit.wires[0], busTap: { sourceWidth: 8, offset: 7, width: 4 } }] } },
+    }).ok).toBe(false);
+  });
 });

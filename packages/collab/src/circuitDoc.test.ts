@@ -58,6 +58,7 @@ describe("Yjs circuit document", () => {
     const wire = addWire(binding, [{ x: 20, y: 0 }, { x: 100, y: 0 }], {
       start: { componentId: input, pinId: "out", role: "source" },
       end: { componentId: output, pinId: "in", role: "target" },
+      busTap: { sourceWidth: 8, offset: 4, width: 4 },
     });
     const junction = addJunction(binding, { x: 60, y: 0 }, [wire]);
     const snapshot = snapshotCircuit(binding);
@@ -66,6 +67,7 @@ describe("Yjs circuit document", () => {
       start: { componentId: input, pinId: "out", role: "source" },
       end: { componentId: output, pinId: "in", role: "target" },
       junctionIds: [junction],
+      busTap: { sourceWidth: 8, offset: 4, width: 4 },
     });
     expect(listJunctions(binding)).toEqual([{ id: junction, x: 60, y: 0, wireIds: [wire] }]);
     restoreSnapshot(binding, snapshot);

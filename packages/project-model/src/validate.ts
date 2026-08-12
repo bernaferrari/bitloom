@@ -152,6 +152,17 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
               message: "junctionIds must contain product ids",
             });
           }
+          if (wire.busTap !== undefined) {
+            const tap = wire.busTap;
+            const sourceWidth = isRecord(tap) && typeof tap.sourceWidth === "number" ? tap.sourceWidth : NaN;
+            const offset = isRecord(tap) && typeof tap.offset === "number" ? tap.offset : NaN;
+            const width = isRecord(tap) && typeof tap.width === "number" ? tap.width : NaN;
+            if (!Number.isSafeInteger(sourceWidth) || !Number.isSafeInteger(offset)
+              || !Number.isSafeInteger(width) || sourceWidth <= 0 || offset < 0 || width <= 0
+              || offset + width > sourceWidth) {
+              issues.push({ path: `circuitDocuments.${key}.wires[${i}].busTap`, message: "invalid bus tap" });
+            }
+          }
         });
       }
       if (doc.junctions !== undefined) {

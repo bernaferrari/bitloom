@@ -78,6 +78,7 @@ export type YWire = {
   start?: WireEndpoint;
   end?: WireEndpoint;
   junctionIds?: JunctionId[];
+  busTap?: WireBusTap;
   bitWidth?: number;
   /** Optional net name shown on the wire. */
   label?: string;
@@ -89,6 +90,12 @@ export type WireEndpoint = {
   componentId: ComponentId;
   pinId: string;
   role: "source" | "target" | "inout";
+};
+
+export type WireBusTap = {
+  sourceWidth: number;
+  offset: number;
+  width: number;
 };
 
 export type YJunction = {
@@ -240,7 +247,7 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
 export function addWire(
   binding: CircuitBinding,
   points: readonly Point[],
-  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: readonly JunctionId[] } = {},
+  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: readonly JunctionId[]; busTap?: WireBusTap } = {},
 ): WireId {
   readBindingMaps(binding);
   const id = options.id ?? (createWireId() as WireId);
@@ -252,6 +259,7 @@ export function addWire(
     if (options.start) m.set("start", { ...options.start });
     if (options.end) m.set("end", { ...options.end });
     if (options.junctionIds?.length) m.set("junctionIds", [...options.junctionIds]);
+    if (options.busTap) m.set("busTap", { ...options.busTap });
     if (options.bitWidth) m.set("bitWidth", options.bitWidth);
     if (options.label) m.set("label", options.label);
     m.set("layerId", options.layerId ?? "L0");
@@ -316,6 +324,17 @@ export function listWires(binding: CircuitBinding): YWire[] {
     if (end && typeof end === "object") w.end = normalizeWireEndpoint(end);
     const junctionIds = m.get("junctionIds");
     if (Array.isArray(junctionIds)) w.junctionIds = junctionIds.map(String) as JunctionId[];
+    const busTap = m.get("busTap");
+    if (busTap && typeof busTap === "object") {
+      const candidate = busTap as Partial<WireBusTap>;
+      if ([candidate.sourceWidth, candidate.offset, candidate.width].every(Number.isSafeInteger)) {
+        w.busTap = {
+          sourceWidth: Number(candidate.sourceWidth),
+          offset: Number(candidate.offset),
+          width: Number(candidate.width),
+        };
+      }
+    }
     if (m.get("bitWidth") != null) w.bitWidth = Number(m.get("bitWidth"));
     if (m.get("label") != null) w.label = String(m.get("label"));
     out.push(w);
@@ -532,7 +551,7 @@ export function restoreSnapshot(
   binding: CircuitBinding,
   snap: {
     components?: Array<Partial<YComponent> & { typeId: string; x: number; y: number }>;
-    wires?: Array<{ id?: string; points: number[] | Point[]; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: string[] }>;
+    wires?: Array<{ id?: string; points: number[] | Point[]; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: string[]; busTap?: WireBusTap }>;
     junctions?: Array<{ id?: string; x: number; y: number; wireIds?: string[] }>;
     name?: string;
     layers?: CircuitLayer[];
@@ -596,6 +615,7 @@ export function restoreSnapshot(
       if (w.start) m.set("start", { ...w.start });
       if (w.end) m.set("end", { ...w.end });
       if (w.junctionIds?.length) m.set("junctionIds", [...w.junctionIds]);
+      if (w.busTap) m.set("busTap", { ...w.busTap });
       if (w.bitWidth) m.set("bitWidth", w.bitWidth);
       if (w.label) m.set("label", w.label);
       m.set("layerId", w.layerId ?? "L0");
@@ -719,7 +739,7 @@ export function setActiveLayerId(binding: CircuitBinding, id: string, origin = "
 export function setWireFields(
   binding: CircuitBinding,
   id: string,
-  fields: Partial<Omit<YWire, "bitWidth" | "junctionIds">> & { bitWidth?: number | null; junctionIds?: readonly JunctionId[] },
+  fields: Partial<Omit<YWire, "bitWidth" | "junctionIds" | "busTap">> & { bitWidth?: number | null; junctionIds?: readonly JunctionId[]; busTap?: WireBusTap | null },
   origin = "local",
 ): void {
   readBindingMaps(binding);
@@ -730,6 +750,10 @@ export function setWireFields(
     if (fields.start !== undefined) m.set("start", { ...fields.start });
     if (fields.end !== undefined) m.set("end", { ...fields.end });
     if (fields.junctionIds !== undefined) m.set("junctionIds", [...fields.junctionIds]);
+    if (fields.busTap !== undefined) {
+      if (fields.busTap == null) m.delete("busTap");
+      else m.set("busTap", { ...fields.busTap });
+    }
     if (fields.bitWidth !== undefined) {
       if (fields.bitWidth == null) m.delete("bitWidth");
       else m.set("bitWidth", fields.bitWidth);
