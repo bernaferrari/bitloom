@@ -68,15 +68,8 @@ import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCom
 import { createCameraEffects } from "./workspace/effects";
 import {
   CONNECT_PINS_EVENT,
-  EDIT_PROPERTIES_EVENT,
-  ENTER_MODULE_EVENT,
-  EXIT_MODULE_EVENT,
   INSERT_COMPONENT_EVENT,
-  MAKE_CHIP_EVENT,
-  OPEN_LAYERS_EVENT,
   PLACE_COMPONENT_EVENT,
-  STEP_CLOCK_EVENT,
-  TOGGLE_SELECTED_INPUT_EVENT,
   viewportPlacementPoint,
   type SemanticConnectRequest,
   type SemanticPlaceRequest,
@@ -118,6 +111,7 @@ import { resolveContextMenu } from "./workspace/contextMenu";
 import { completeMarqueeGesture } from "./workspace/pointerCompletion";
 import { planSemanticConnection } from "./workspace/semanticConnection";
 import { bindStudioEvents } from "./workspace/eventBindings";
+import { createStudioEventHandlers } from "./workspace/studioEvents";
 import {
   appendWaveSample,
   buildPackedSignalPresentation,
@@ -3981,142 +3975,108 @@ function toggleClock() {
       setCameraRevision((revision) => revision + 1);
       refresh();
     };
-    const onTool = (event: Event) => setTool((event as CustomEvent).detail as EditorTool);
-    const onSim = () => runSim();
-    const onImp = () => setImportOpen(true);
-    const onVhdl = () => exportVhdl();
-    const onVerilog = () => exportVerilog();
     const ro = new ResizeObserver(onResize);
     ro.observe(canvasEl);
-    const onAgent = () => {
-      if (!missionAssist().aiEnabled) {
-        setStatus(t("status.aiDisabledHardline", localeId()));
-        return;
-      }
-      setAgentOpen(true);
-    };
-    const onDebug = () => {
-      setDebugOpen(true);
-      setInspectorTab("debug");
-      if (!simRunning()) runSim();
-    };
-    const onShare = () => { setRightPanelOpen(true); setInspectorTab("share"); };
-    const onOpenParts = () => { setLeftPanel("assets"); setLeftPanelOpen(true); };
-    const onOpenInspector = () => setRightPanelOpen(true);
-    const onFrameSelection = () => fitSelection();
-    const onToggleGrid = () => { setShowGrid((visible) => !visible); refresh(); };
-    const onOpenLayers = () => {
-      setLeftPanel("layers");
-      setLeftPanelOpen(true);
-      setTreeFocusRequest((request) => request + 1);
-    };
-    const onToggleSelectedInput = () => {
-      const component = selectedOne();
-      if (!component || (!["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(component.typeId)
-        && !/^C-BUS(1|4|8)-INPUT$/.test(component.typeId))) {
-        setStatus(t("status.selectPartFirst", localeId()));
-        return;
-      }
-      toggleInputDrive(component.id);
-    };
-    const onStepClock = () => stepClockEdge();
-    const onEditProperties = () => {
-      if (!selectedOne()) {
-        setStatus(t("status.selectPartFirst", localeId()));
-        return;
-      }
-      setInspectorTab("props");
-      setRightPanelOpen(true);
-      setStatus(t("status.editProperties", localeId()));
-      queueMicrotask(() => document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true }));
-    };
-    const onMakeChip = () => {
-      if (role() === "viewer") {
-        setStatus(t("banner.viewerStatus", localeId()));
-        return;
-      }
-      void foldModule();
-    };
-    const onEnterModule = () => {
-      const component = selectedOne();
-      if (!component || component.typeId !== "C-SUBCIRCUIT" || !component.refCircuitId) {
-        setStatus(t("status.selectModuleFirst", localeId()));
-        return;
-      }
-      enterModule(component);
-    };
-    const onExitModule = () => {
-      if (moduleStack().length === 0) {
-        setStatus(t("status.alreadyAtRoot", localeId()));
-        return;
-      }
-      leaveParentModule();
-    };
-    const onOpenSupport = (ev: Event) => {
-      const topic =
-        ev instanceof CustomEvent && ev.detail && typeof ev.detail.topic === "string"
-          ? String(ev.detail.topic)
-          : "softlock";
-      setSettingsSupportOpen(true);
-      setSettingsOpen(true);
-      setStatus(t("status.openSupportFaq", localeId()));
-      queueMicrotask(() => {
-        try {
-          document
-            .querySelector<HTMLElement>("[data-settings-support]")
-            ?.scrollIntoView({ block: "nearest" });
-          document
-            .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
-            ?.scrollIntoView({ block: "nearest" });
-        } catch {
-          /* */
-        }
-      });
-    };
-    const onOff = () => {
-      setOnline(false);
-      collaborationController?.handleOffline();
-    };
-    const onOn = () => {
-      setOnline(true);
-      collaborationController?.handleOnline();
-    };
-    const onSettings = () => {
-      if (collaborationState().mode !== "local" && collaborationState().mode !== "error") return;
-      const r = localStorage.getItem("cs.role");
-      if (r === "owner" || r === "editor" || r === "viewer") setRole(r);
-    };
-    const onAch = () => {
-      setLeftPanel("layers");
-      setStatus(t("status.achievements", localeId()));
-    };
-    const disposeStudioEvents = bindStudioEvents(window, {
+    const disposeStudioEvents = bindStudioEvents(window, createStudioEventHandlers({
       resize: onResize,
-      "cs:tool": onTool,
-      "cs:run-sim": onSim,
-      "cs:import-logisim": onImp,
-      "cs:export-vhdl": onVhdl,
-      "cs:export-verilog": onVerilog,
-      offline: onOff,
-      online: onOn,
-      "cs:settings-changed": onSettings,
-      "cs:show-achievements": onAch,
-      "cs:agent-panel": onAgent,
-      "cs:open-debug": onDebug,
-      "cs:open-share": onShare,
-      "cs:open-parts": onOpenParts,
-      "cs:open-inspector": onOpenInspector,
-      "cs:frame-selection": onFrameSelection,
-      "cs:toggle-grid": onToggleGrid,
-      [EDIT_PROPERTIES_EVENT]: onEditProperties,
-      [MAKE_CHIP_EVENT]: onMakeChip,
-      [ENTER_MODULE_EVENT]: onEnterModule,
-      [EXIT_MODULE_EVENT]: onExitModule,
-      [OPEN_LAYERS_EVENT]: onOpenLayers,
-      [TOGGLE_SELECTED_INPUT_EVENT]: onToggleSelectedInput,
-      [STEP_CLOCK_EVENT]: onStepClock,
-      "cs:open-support": onOpenSupport,
-    });
+      setTool: (nextTool) => setTool(nextTool),
+      runSimulation: () => runSim(),
+      openImport: () => setImportOpen(true),
+      exportVhdl: () => exportVhdl(),
+      exportVerilog: () => exportVerilog(),
+      setOnline: (nextOnline) => setOnline(nextOnline),
+      handleOffline: () => collaborationController?.handleOffline(),
+      handleOnline: () => collaborationController?.handleOnline(),
+      syncSettingsRole: () => {
+        if (collaborationState().mode !== "local" && collaborationState().mode !== "error") return;
+        const localRole = localStorage.getItem("cs.role");
+        if (localRole === "owner" || localRole === "editor" || localRole === "viewer") setRole(localRole);
+      },
+      showAchievements: () => {
+        setLeftPanel("layers");
+        setStatus(t("status.achievements", localeId()));
+      },
+      openAgent: () => {
+        if (!missionAssist().aiEnabled) {
+          setStatus(t("status.aiDisabledHardline", localeId()));
+          return;
+        }
+        setAgentOpen(true);
+      },
+      openDebug: () => {
+        setDebugOpen(true);
+        setInspectorTab("debug");
+        if (!simRunning()) runSim();
+      },
+      openShare: () => { setRightPanelOpen(true); setInspectorTab("share"); },
+      openParts: () => { setLeftPanel("assets"); setLeftPanelOpen(true); },
+      openInspector: () => setRightPanelOpen(true),
+      frameSelection: () => fitSelection(),
+      toggleGrid: () => { setShowGrid((visible) => !visible); refresh(); },
+      openLayers: () => {
+        setLeftPanel("layers");
+        setLeftPanelOpen(true);
+        setTreeFocusRequest((request) => request + 1);
+      },
+      selectedComponent: () => {
+        const component = selectedOne();
+        if (!component) return null;
+        return {
+          id: String(component.id),
+          typeId: component.typeId,
+          ...(component.refCircuitId ? { refCircuitId: component.refCircuitId } : {}),
+        };
+      },
+      toggleSelectedInput: (componentId) => toggleInputDrive(componentId),
+      stepClock: () => stepClockEdge(),
+      openEditProperties: () => {
+        setInspectorTab("props");
+        setRightPanelOpen(true);
+        setStatus(t("status.editProperties", localeId()));
+        queueMicrotask(() => document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true }));
+      },
+      role: () => role(),
+      makeChip: () => { void foldModule(); },
+      enterModule: (component) => {
+        const current = selectedOne();
+        if (current && String(current.id) === component.id) enterModule(current);
+      },
+      moduleDepth: () => moduleStack().length,
+      exitModule: () => leaveParentModule(),
+      openSupport: (topic) => {
+        setSettingsSupportOpen(true);
+        setSettingsOpen(true);
+        setStatus(t("status.openSupportFaq", localeId()));
+        queueMicrotask(() => {
+          try {
+            document
+              .querySelector<HTMLElement>("[data-settings-support]")
+              ?.scrollIntoView({ block: "nearest" });
+            document
+              .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
+              ?.scrollIntoView({ block: "nearest" });
+          } catch {
+            /* */
+          }
+        });
+      },
+      status: (key) => {
+        const message = key === "aiDisabledHardline"
+          ? t("status.aiDisabledHardline", localeId())
+          : key === "selectPartFirst"
+            ? t("status.selectPartFirst", localeId())
+            : key === "editProperties"
+              ? t("status.editProperties", localeId())
+              : key === "viewerStatus"
+                ? t("banner.viewerStatus", localeId())
+                : key === "selectModuleFirst"
+                  ? t("status.selectModuleFirst", localeId())
+                  : key === "alreadyAtRoot"
+                    ? t("status.alreadyAtRoot", localeId())
+                    : t("status.achievements", localeId());
+        setStatus(message);
+      },
+    }));
 
     onCleanup(() => {
       disposeStudioEvents();
