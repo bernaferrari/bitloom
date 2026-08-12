@@ -12,7 +12,7 @@ import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "../lib/softlockRec
 type UiScale = "100" | "115" | "130" | "150";
 type SupportTopic = "deck" | "crash" | "softlock";
 
-type StudioSettingsPanelProps = {
+export type StudioSettingsPanelProps = {
   open: boolean;
   locale: LocaleId;
   getBackupProject: () => ProjectDocument;

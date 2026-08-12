@@ -15,16 +15,6 @@ import {
   ErrorBoundary,
   lazy,
 } from "solid-js";
-import {
-  LucideEllipsis,
-  LucideHouse,
-  LucidePause,
-  LucideRedo2,
-  LucideShare2,
-  LucideUndo2,
-  LucideVolume2,
-  LucideVolumeX,
-} from "lucide-solid";
 import { MissionRailHost } from "./MissionRailHost";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
@@ -32,7 +22,7 @@ import { LayersPanel } from "./LayersPanel";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
-import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
 import { DesignRailPanels } from "./DesignRailPanels";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { StudioPauseOverlay } from "./StudioPauseOverlay";
@@ -45,7 +35,7 @@ import { MissionPreludeRail } from "./MissionPreludeRail";
 import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
-import { StudioCircuitSwitcher } from "./StudioCircuitSwitcher";
+import { StudioTopBar } from "./StudioTopBar";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -122,7 +112,6 @@ import {
   type WaveSample,
 } from "./simulation/session";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
-import { A } from "@solidjs/router";
 import {
   addLayer,
   bringForward,
@@ -317,8 +306,6 @@ import { MissionPanel } from "./MissionPanel";
 import { DebugPanel } from "./DebugPanel";
 import { TransferDialogs } from "./TransferDialogs";
 import { AgentProposalDialog } from "./AgentProposalDialog";
-import { StudioSettingsPanel } from "./StudioSettingsPanel";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { track } from "../lib/analytics";
 import { buildBlueprintPlacement, type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
 import { foldSelectionToModule } from "../lib/foldModule";
@@ -8409,228 +8396,153 @@ onOpenSupport={openSettingsSupport}
       </aside>
       </Show>
 
-      <div class="cs-studio-top pointer-events-none max-[700px]:left-3 max-[700px]:right-3 max-[700px]:translate-x-0 max-[700px]:max-w-none">
-
-        <div class="pointer-events-auto min-w-0 flex-1">
-<header class="cs-float flex h-11 w-full min-w-0 items-center gap-1 px-1.5">
-          <A
-            href="/"
-            class="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            aria-label={t("chrome.home", localeId())}
-            title={t("chrome.home", localeId())}
-          >
-            <LucideHouse size={16} strokeWidth={1.8} aria-hidden="true" />
-          </A>
-
-          <StudioCircuitSwitcher
-            locale={localeId()}
-            circuitId={props.circuitId}
-            circuitName={props.circuitName}
-            circuits={projectLive().circuits}
-            moduleStack={moduleStack()}
-            onSelectCircuit={(id) => {
-              const root = projectLive().circuits[0]?.id;
-              setModuleStack(navigateModuleStack(props.project.id, id, root));
-              props.onSelectCircuit(id);
-              const name = projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id;
-              setStatus(t("status.crumbChip", localeId()).replace("{name}", name));
-            }}
-            onOpenSupport={openSettingsSupport}
-            onCreateCircuit={() => {
-              const n = projectLive().circuits.length + 1;
-              const result = addCircuitToProject(props.project.id, t("status.circuitName", localeId()).replace("{n}", String(n)));
-              if (!result) return;
-              setProjectLive(result.project);
-              props.onSelectCircuit(result.circuitId);
-              setStatus(t("status.created", localeId()).replace("{name}", result.project.circuits.find((circuit) => circuit.id === result.circuitId)?.name ?? ""));
-              void refreshCircuitLibrary();
-            }}
-          />
-
-          <div class="mx-1 hidden h-5 w-px bg-border sm:block" />
-
-          <div class="hidden items-center gap-0.5 sm:flex">
-            <button type="button" class="cs-rail-btn size-8" data-undo title={`${t("chrome.undo", localeId())} (⌘Z)`} aria-label={t("chrome.undo", localeId())} disabled={!canUndo()} onClick={() => { undo?.undo(); }}>
-              <LucideUndo2 size={16} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-            <button type="button" class="cs-rail-btn size-8" data-redo title={`${t("chrome.redo", localeId())} (⌘⇧Z)`} aria-label={t("chrome.redo", localeId())} disabled={!canRedo()} onClick={() => { undo?.redo(); }}>
-              <LucideRedo2 size={16} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="flex-1" />
-
-          <span class="mr-1 hidden max-w-[14rem] truncate text-[12px] text-muted-foreground md:inline" role="status" aria-live="polite">{status()}</span>
-
-                    <button
-            type="button"
-            class="cs-rail-btn size-8 shrink-0"
-            title={muteSimSound() ? t("settings.unmuteChime", localeId()) : t("settings.muteChime", localeId())}
-            aria-label={muteSimSound() ? t("settings.unmuteSounds", localeId()) : t("settings.muteSounds", localeId())}
-            aria-pressed={muteSimSound()}
-            data-mute
-            data-mute-on={muteSimSound() ? "1" : "0"}
-            onClick={() => {
-              const v = !muteSimSound();
-              setMuteSimSound(v);
-              try {
-                localStorage.setItem("circuit-studio.mute", v ? "1" : "0");
-              } catch {
-                /* */
-              }
-              setStatus(v ? t("status.soundMuted", localeId()) : t("status.soundOn", localeId()));
-            }}
-          >
-            <Show when={muteSimSound()} fallback={<LucideVolume2 size={16} strokeWidth={1.8} aria-hidden="true" />}>
-              <LucideVolumeX size={16} strokeWidth={1.8} aria-hidden="true" />
-            </Show>
-          </button>
-          <button
-            type="button"
-            class="cs-rail-btn size-8 shrink-0"
-            title={`${t("chrome.pause", localeId())} (Esc)`}
-            aria-label={t("chrome.pauseStudio", localeId())}
-            data-studio-pause
-            onClick={() => setPausedStudio(true)}
-          >
-            <LucidePause size={16} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-          <ThemeToggle compact />
-
-          <div class="relative">
-            <button
-              type="button"
-              class="cs-rail-btn size-8"
-              data-more-menu
-              title={t("menu.more", localeId())}
-              aria-label={t("menu.more", localeId())}
-              aria-expanded={moreOpen()}
-              onClick={() => setMoreOpen(!moreOpen())}
-            >
-              <LucideEllipsis size={16} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-            <MoreCommandMenu
-              open={moreOpen()}
-              locale={localeId()}
-              aiEnabled={missionAssist().aiEnabled}
-              onCommand={(command) => {
-                setMoreOpen(false);
-                if (command === "run") runSim();
-                else if (command === "mission") setMissionOpen(true);
-                else if (command === "debug") {
-                  setInspectorTab("debug");
-                  setRightPanelOpen(true);
-                  window.dispatchEvent(new CustomEvent("cs:open-debug"));
-                } else if (command === "vhdl") exportVhdl();
-                else if (command === "verilog") exportVerilog();
-                else if (command === "blif") exportBlif();
-                else if (command === "ai") runAgentBuilder();
-                else if (command === "blueprint") saveBlueprint();
-                else if (command === "fold") void foldModule();
-                else if (command === "achievements") {
-                  setLeftPanel("layers");
-                  setStatus(t("menu.achievementsStatus", localeId()));
-                } else if (command === "settings") setSettingsOpen(true);
-                else if (command === "support") {
-                  openSettingsSupport("softlock");
-                } else if (command === "reset") {
-                  setSettingsSupportOpen(true);
-                  setSettingsOpen(true);
-                  setStatus(t("status.openSupportBeforeReset", localeId()));
-                } else if (command === "checkpoint") saveVersion();
-              }}
-            />
-      <StudioSettingsPanel
-        open={settingsOpen()}
+      <StudioTopBar
         locale={localeId()}
-        getBackupProject={currentWorkspaceProject}
-        desktopInfo={desktopInfo()}
-        playMs={playMs()}
-        supportOpen={settingsSupportOpen()}
-        unlockedAchievements={achievements().unlocked}
-        cleanMode={cleanMode()}
-        performanceMode={perfMode()}
-        stayOnClear={stayOnClear()}
-        reduceMotion={forceReduceMotion()}
+        circuitSwitcher={{
+          locale: localeId(),
+          circuitId: props.circuitId,
+          circuitName: props.circuitName,
+          circuits: projectLive().circuits,
+          moduleStack: moduleStack(),
+          onSelectCircuit: (id) => {
+            const root = projectLive().circuits[0]?.id;
+            setModuleStack(navigateModuleStack(props.project.id, id, root));
+            props.onSelectCircuit(id);
+            const name = projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id;
+            setStatus(t("status.crumbChip", localeId()).replace("{name}", name));
+          },
+          onOpenSupport: openSettingsSupport,
+          onCreateCircuit: () => {
+            const n = projectLive().circuits.length + 1;
+            const result = addCircuitToProject(props.project.id, t("status.circuitName", localeId()).replace("{n}", String(n)));
+            if (!result) return;
+            setProjectLive(result.project);
+            props.onSelectCircuit(result.circuitId);
+            setStatus(t("status.created", localeId()).replace("{name}", result.project.circuits.find((circuit) => circuit.id === result.circuitId)?.name ?? ""));
+            void refreshCircuitLibrary();
+          },
+        }}
+        canUndo={canUndo()}
+        canRedo={canRedo()}
+        status={status()}
         muted={muteSimSound()}
-        deckMode={deckMode()}
-        uiScale={uiScale()}
-        onClose={() => setSettingsOpen(false)}
-        onSupportOpenChange={setSettingsSupportOpen}
-onOpenSupport={openSettingsSupport}
-        onCleanModeChange={setCleanMode}
-        onPerformanceModeChange={(enabled) => {
-          setPerfMode(enabled);
-          try { localStorage.setItem("circuit-studio.perf", enabled ? "1" : "0"); } catch { /* */ }
+        moreOpen={moreOpen()}
+        aiEnabled={missionAssist().aiEnabled}
+        onUndo={() => undo?.undo()}
+        onRedo={() => undo?.redo()}
+        onMuteChange={(value) => {
+          setMuteSimSound(value);
+          try {
+            localStorage.setItem("circuit-studio.mute", value ? "1" : "0");
+          } catch {
+            /* local storage is optional */
+          }
+          setStatus(value ? t("status.soundMuted", localeId()) : t("status.soundOn", localeId()));
         }}
-        onStayOnClearChange={(enabled) => {
-          setStayOnClear(enabled);
-          try { localStorage.setItem("circuit-studio.stayOnClear", enabled ? "1" : "0"); } catch { /* */ }
+        onPause={() => setPausedStudio(true)}
+        onMoreOpenChange={setMoreOpen}
+        onCommand={(command) => {
+          setMoreOpen(false);
+          if (command === "run") runSim();
+          else if (command === "mission") setMissionOpen(true);
+          else if (command === "debug") {
+            setInspectorTab("debug");
+            setRightPanelOpen(true);
+            window.dispatchEvent(new CustomEvent("cs:open-debug"));
+          } else if (command === "vhdl") exportVhdl();
+          else if (command === "verilog") exportVerilog();
+          else if (command === "blif") exportBlif();
+          else if (command === "ai") runAgentBuilder();
+          else if (command === "blueprint") saveBlueprint();
+          else if (command === "fold") void foldModule();
+          else if (command === "achievements") {
+            setLeftPanel("layers");
+            setStatus(t("menu.achievementsStatus", localeId()));
+          } else if (command === "settings") setSettingsOpen(true);
+          else if (command === "support") openSettingsSupport("softlock");
+          else if (command === "reset") {
+            setSettingsSupportOpen(true);
+            setSettingsOpen(true);
+            setStatus(t("status.openSupportBeforeReset", localeId()));
+          } else if (command === "checkpoint") saveVersion();
         }}
-        onReduceMotionChange={(enabled) => {
-          setForceReduceMotion(enabled);
-          persistReduceMotion(enabled);
+        onShare={() => {
+          setRightPanelOpen(true);
+          setInspectorTab("share");
         }}
-        onMutedChange={(enabled) => {
-          setMuteSimSound(enabled);
-          try { localStorage.setItem("circuit-studio.mute", enabled ? "1" : "0"); } catch { /* */ }
+        settings={{
+          open: settingsOpen(),
+          locale: localeId(),
+          getBackupProject: currentWorkspaceProject,
+          desktopInfo: desktopInfo(),
+          playMs: playMs(),
+          supportOpen: settingsSupportOpen(),
+          unlockedAchievements: achievements().unlocked,
+          cleanMode: cleanMode(),
+          performanceMode: perfMode(),
+          stayOnClear: stayOnClear(),
+          reduceMotion: forceReduceMotion(),
+          muted: muteSimSound(),
+          deckMode: deckMode(),
+          uiScale: uiScale(),
+          onClose: () => setSettingsOpen(false),
+          onSupportOpenChange: setSettingsSupportOpen,
+          onOpenSupport: openSettingsSupport,
+          onCleanModeChange: setCleanMode,
+          onPerformanceModeChange: (enabled) => {
+            setPerfMode(enabled);
+            try { localStorage.setItem("circuit-studio.perf", enabled ? "1" : "0"); } catch { /* optional */ }
+          },
+          onStayOnClearChange: (enabled) => {
+            setStayOnClear(enabled);
+            try { localStorage.setItem("circuit-studio.stayOnClear", enabled ? "1" : "0"); } catch { /* optional */ }
+          },
+          onReduceMotionChange: (enabled) => {
+            setForceReduceMotion(enabled);
+            persistReduceMotion(enabled);
+          },
+          onMutedChange: (enabled) => {
+            setMuteSimSound(enabled);
+            try { localStorage.setItem("circuit-studio.mute", enabled ? "1" : "0"); } catch { /* optional */ }
+          },
+          onDeckModeChange: (enabled) => {
+            setDeckMode(enabled);
+            persistDeckMode(enabled);
+          },
+          onUiScaleChange: (scale) => {
+            setUiScale(scale);
+            persistUiScale(scale);
+          },
+          onLocaleChange: (id) => {
+            setLocale(id);
+            setLocaleId(id);
+            setStatus(id === "pt-BR" ? t("status.languagePt", id) : t("status.languageEn", id));
+          },
+          onStatus: setStatus,
+          onResetCertification: () => {
+            if (!confirm(t("confirm.resetCertShort", localeId()))) return;
+            resetLocalProgress("progress");
+            resetCoreLabPass();
+            setCompletedMissions([]);
+            setCampaignTick((value) => value + 1);
+            setStatus(t("status.progressResetHome", localeId()));
+            window.location.href = "/";
+          },
+          onResetProgress: () => {
+            if (!confirm(t("confirm.resetCertDevice", localeId()))) return;
+            resetLocalProgress("progress");
+            setStatus(t("status.progressResetQuest", localeId()));
+            location.reload();
+          },
+          onResetProgressAndPrefs: () => {
+            if (!confirm(t("confirm.resetCertAndPrefs", localeId()))) return;
+            resetLocalProgress("progress_and_prefs");
+            setStatus(t("status.progressResetQuest", localeId()));
+            location.reload();
+          },
+          onResetAll: resetAllProgress,
         }}
-        onDeckModeChange={(enabled) => {
-          setDeckMode(enabled);
-          persistDeckMode(enabled);
-        }}
-        onUiScaleChange={(scale) => {
-          setUiScale(scale);
-          persistUiScale(scale);
-        }}
-        onLocaleChange={(id) => {
-          setLocale(id);
-          setLocaleId(id);
-          setStatus(id === "pt-BR" ? t("status.languagePt", id) : t("status.languageEn", id));
-        }}
-        onStatus={setStatus}
-        onResetCertification={() => {
-          if (!confirm(t("confirm.resetCertShort", localeId()))) return;
-          resetLocalProgress("progress");
-          resetCoreLabPass();
-          setCompletedMissions([]);
-          setCampaignTick((value) => value + 1);
-          setStatus(t("status.progressResetHome", localeId()));
-          window.location.href = "/";
-        }}
-        onResetProgress={() => {
-          if (!confirm(t("confirm.resetCertDevice", localeId()))) return;
-          resetLocalProgress("progress");
-          setStatus(t("status.progressResetQuest", localeId()));
-          location.reload();
-        }}
-        onResetProgressAndPrefs={() => {
-          if (!confirm(t("confirm.resetCertAndPrefs", localeId()))) return;
-          resetLocalProgress("progress_and_prefs");
-          setStatus(t("status.progressResetQuest", localeId()));
-          location.reload();
-        }}
-        onResetAll={resetAllProgress}
       />
-
-          </div>
-
-          <button
-            type="button"
-            class="cs-rail-btn size-8 shrink-0"
-            aria-label={t("chrome.share", localeId())}
-            title={t("chrome.share", localeId())}
-            onClick={() => {
-              setRightPanelOpen(true);
-              setInspectorTab("share");
-            }}
-            data-open-share
-          >
-            <LucideShare2 size={16} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        </header>
-        </div>
-      </div>
 
       {/* Canvas — full-bleed board; chrome floats above */}
       <div class="cs-studio-canvas">

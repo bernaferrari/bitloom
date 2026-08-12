@@ -117,11 +117,13 @@ function MenuItem(props: { icon: JSX.Element; label: string; shortcut?: string; 
   </button>;
 }
 
-type MoreCommandMenuProps = {
+export type MoreCommand = "run" | "mission" | "debug" | "vhdl" | "verilog" | "blif" | "ai" | "blueprint" | "fold" | "achievements" | "settings" | "support" | "reset" | "checkpoint";
+
+export type MoreCommandMenuProps = {
   open: boolean;
   locale: LocaleId;
   aiEnabled: boolean;
-  onCommand: (command: "run" | "mission" | "debug" | "vhdl" | "verilog" | "blif" | "ai" | "blueprint" | "fold" | "achievements" | "settings" | "support" | "reset" | "checkpoint") => void;
+  onCommand: (command: MoreCommand) => void;
 };
 
 export function MoreCommandMenu(props: MoreCommandMenuProps) {
