@@ -63,8 +63,8 @@ import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "
 import { InspectorTabBar } from "./InspectorTabBar";
 import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
-import { componentIdsInRect, selectionBoundsOf, wireIdsInRect } from "./selection/geometry";
-import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
+import { selectionBoundsOf } from "./selection/geometry";
+import { cycleSelectionId } from "./selection/model";
 import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
 import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
@@ -120,6 +120,7 @@ import { createPlacementPlan } from "./workspace/placement";
 import { resolvePlacementFollowup } from "./workspace/placementFollowup";
 import { resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
+import { completeMarqueeGesture } from "./workspace/pointerCompletion";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
@@ -5281,34 +5282,32 @@ function replaceSelectionType() {
       if (simRunning()) queueMicrotask(() => runSim());
     }
     const d = drag();
-    if (d?.kind === "marquee") {
-      const ids = componentIdsInRect(d.start, d.current, components(), componentSize);
-      const wids = wireIdsInRect(d.start, d.current, binding ? listWires(binding) : []);
-      const nextSelection = applyMarqueeSelection(
+    const marquee = d
+      ? completeMarqueeGesture(
+        d,
+        components(),
+        binding ? listWires(binding) : [],
         { componentIds: selectedIds(), wireIds: selectedWireIds() },
-        { componentIds: ids, wireIds: wids },
-        d.additive === true,
-      );
-      if (d.additive) {
-        const merged = [...nextSelection.componentIds];
-        const wmerged = [...nextSelection.wireIds];
-        setSelectedIds(merged);
-        setSelectedWireIds(wmerged);
+        componentSize,
+      )
+      : null;
+    if (marquee) {
+      setSelectedIds([...marquee.selection.componentIds]);
+      setSelectedWireIds([...marquee.selection.wireIds]);
+      if (marquee.additive) {
         setStatus(
-          merged.length || wmerged.length
+          marquee.selection.componentIds.length || marquee.selection.wireIds.length
             ? t("status.partsWiresPlus", localeId())
-                .replace("{p}", String(merged.length))
-                .replace("{w}", String(wmerged.length))
+                .replace("{p}", String(marquee.selection.componentIds.length))
+                .replace("{w}", String(marquee.selection.wireIds.length))
             : coachToastCopy("Selection cleared", localeId()),
         );
       } else {
-        setSelectedIds([...nextSelection.componentIds]);
-        setSelectedWireIds([...nextSelection.wireIds]);
         setStatus(
-          ids.length || wids.length
+          marquee.hitComponentCount || marquee.hitWireCount
             ? t("status.partsWires", localeId())
-                .replace("{p}", String(ids.length))
-                .replace("{w}", String(wids.length))
+                .replace("{p}", String(marquee.hitComponentCount))
+                .replace("{w}", String(marquee.hitWireCount))
             : coachToastCopy("Selection cleared", localeId()),
         );
       }
