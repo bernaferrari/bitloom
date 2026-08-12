@@ -7,6 +7,7 @@ import type { CollaborationServerEnvironment } from "./config.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
 import { DurableGuestIdentityIssuer, FileGuestRefreshStore } from "./guestIdentity.js";
+import { RedisCollaborationUpdateBus } from "./updateBus.js";
 
 export type ServerRuntimeOptions = { now?: () => number; sessionTtlMs?: number };
 
@@ -28,6 +29,9 @@ export async function createServerRuntime(
       options.now,
     )
     : undefined;
+  const updateBus = config.redisUrl
+    ? await RedisCollaborationUpdateBus.connect({ url: config.redisUrl })
+    : undefined;
   const server = createCollaborationServer({
     access,
     documents: new FileDocumentStore(join(config.dataDirectory, "documents")),
@@ -39,6 +43,7 @@ export async function createServerRuntime(
       allowedOrigins: config.allowedOrigins,
       ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
     }),
+    ...(updateBus ? { updateBus } : {}),
   });
   return { server, memberships, access, identities };
 }

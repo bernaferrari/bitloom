@@ -9,6 +9,7 @@ export type CollaborationServerEnvironment = {
   allowGuestIdentity: boolean;
   bootstrapRoomId: string | null;
   bootstrapOwnerUserId: string | null;
+  redisUrl: string | null;
 };
 
 export function readServerEnvironment(
@@ -42,5 +43,6 @@ export function readServerEnvironment(
     allowGuestIdentity: environment.COLLAB_ALLOW_GUEST_IDENTITY === "true",
     bootstrapRoomId,
     bootstrapOwnerUserId,
+    redisUrl: environment.COLLAB_REDIS_URL?.trim() || null,
   };
 }

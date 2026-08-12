@@ -13,6 +13,7 @@ import * as Y from "yjs";
 import { MemoryMembershipDirectory, RoomAccessService } from "./membership";
 import { createCollaborationServer } from "./server";
 import { FileDocumentStore } from "./documentStore";
+import { MemoryCollaborationUpdateBus } from "./updateBus";
 
 const SECRET = "test-secret-with-at-least-thirty-two-characters";
 const servers: Array<ReturnType<typeof createCollaborationServer>> = [];
@@ -103,6 +104,36 @@ function waitForSocketStatus(
 }
 
 describe("raw Hocuspocus authorization", () => {
+  it("propagates an authorized update between two server instances", async () => {
+    const directory = new MemoryMembershipDirectory();
+    await directory.setMembership("room-multi", "user-a", "editor");
+    const bus = new MemoryCollaborationUpdateBus();
+    const serverA = createCollaborationServer({
+      access: new RoomAccessService(directory, SECRET),
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+      updateBus: bus,
+    });
+    const serverB = createCollaborationServer({
+      access: new RoomAccessService(directory, SECRET),
+      documents: { read: async () => null, write: async () => undefined },
+      port: 0,
+      updateBus: bus,
+    });
+    servers.push(serverA, serverB);
+    await Promise.all([serverA.listen(), serverB.listen()]);
+    const token = await new RoomAccessService(directory, SECRET).issueSessionCredential("room-multi", "user-a", 60_000);
+    const docA = new Y.Doc();
+    const docB = new Y.Doc();
+    const providerA = createProvider(`ws://127.0.0.1:${serverA.address.port}`, "room-multi", token, docA);
+    const providerB = createProvider(`ws://127.0.0.1:${serverB.address.port}`, "room-multi", token, docB);
+    await Promise.all([waitForSynced(providerA), waitForSynced(providerB)]);
+    docA.getMap("circuit").set("from-instance-a", true);
+    await waitForMapValue(serverB.hocuspocus.documents.get("room-multi")!, "from-instance-a", true);
+    await waitForMapValue(docB, "from-instance-a", true);
+    expect(docB.getMap("circuit").get("from-instance-a")).toBe(true);
+  }, 15_000);
+
   it("applies a live editor-to-viewer demotion to the same incoming update", async () => {
     const directory = new MemoryMembershipDirectory();
     await directory.setMembership("room-a", "user-a", "editor");
