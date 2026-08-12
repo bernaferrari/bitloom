@@ -24,6 +24,7 @@ Set `COLLAB_REDIS_URL` explicitly. The runtime then uses:
 
 - Redis optimistic transactions for the complete validated membership V3 record;
 - Redis WATCH/MULTI checkpoint writes that merge Yjs state before committing;
+- Redis WATCH/MULTI guest-recovery rotation and revocation records;
 - Redis room channels carrying true Yjs updates, tagged with the publishing
   instance ID so a process never replays its own update.
 
@@ -64,13 +65,16 @@ identity provider is external.
 
 ## Backups, restore, and deletion
 
-Back up the Redis membership key and all document keys together with the
-deployment's encryption and key-rotation metadata. A restore drill must verify:
+Back up the Redis membership, guest-recovery, and all document keys together
+with the deployment's encryption and key-rotation metadata. A restore drill
+must verify:
 
 1. membership revisions and consumed/revoked invites are restored atomically;
 2. a Yjs document opens with the same topology and revision;
 3. a revoked user cannot reconnect using a pre-restore credential;
-4. guest recovery records can be forgotten without leaving reusable hashes.
+4. guest recovery records can be forgotten without leaving reusable hashes;
+5. guest recovery uses the same Redis namespace in every instance (it must not
+   silently fall back to a local file store).
 
 Document keys are content-addressed by SHA-256 of the room ID and are never
 derived from unsanitized Redis key text. Deletion must remove membership,
