@@ -287,7 +287,6 @@ import {
   markCapsuleComplete,
   readinessPercent,
   saveMastery,
-  recordEvidence,
   setPrediction,
   type MasteryState} from "../lib/mastery";
 import { elaborateMinispec, estimateAreaDelay } from "../lib/minispec";
@@ -667,6 +666,7 @@ import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { factoryPlacementCommand } from "./workspace/factoryPlacement";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
+import { createMissionHostActions } from "./workspace/missionHostActions";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -8140,6 +8140,50 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     });
   }
 
+  const missionHostActions = createMissionHostActions({
+    locale: localeId,
+    activeMission,
+    predictionDraft,
+    setPredictionDraft,
+    setPredLocked,
+    setPredictionLocked,
+    setOnboard,
+    runSim,
+    setBlueprintMode,
+    setSimValues,
+    setBossPhase,
+    completedMissions,
+    completeMissionFoundry,
+    markMissionComplete,
+    setCompletedMissions,
+    masteryState,
+    setMasteryState,
+    setPrediction,
+    ownershipState,
+    setOwnershipState,
+    getPredictionLocked,
+    setStatus,
+    setMissionCheck,
+    setMissionCheckGate,
+    setCheckEpoch,
+    openMissionById,
+    goNextMission,
+    setInspectorTab,
+    setRightPanelOpen,
+    runMissionCheck: () => { void (runMissionCheckRef.current ?? runMissionCheck)(); },
+    missionTitle: (mission) => missionCopy(mission.id, localeId(), mission).title || mission.title,
+    onPathChosen: () => {
+      setCheckEpoch((n) => n + 1);
+      try {
+        const stage = CURRICULUM_STAGES.find((entry) => entry.id === "boolean") || CURRICULUM_STAGES[0];
+        const step = firstLabPathStep(stage) || stage?.labPath?.[0] || "sf.alu-or";
+        openMissionById(step, { forceSeed: true });
+        setStatus(t("status.pathLockedLab", localeId()).replace("{step}", capsuleTitle(step, localeId()) || step));
+      } catch {
+        setStatus(t("status.pathLocked", localeId()));
+      }
+    },
+  });
 
   return (
     <ErrorBoundary
@@ -9608,7 +9652,7 @@ onOpenSupport={openSettingsSupport}
             >
 
               <MissionRailHost
-                    celebrateActive={!!clearedToast()}
+                celebrateActive={!!clearedToast()}
                 epoch={checkEpoch()}
                 mission={activeMission()}
                 check={missionCheck()}
@@ -9618,136 +9662,16 @@ onOpenSupport={openSettingsSupport}
                 prediction={predictionDraft()}
                 predictionLocked={predLockedUi()}
                 blueprintMode={blueprintMode()}
-                onPredictionChange={(next) => setPredictionDraft(next)}
-                onCommitPrediction={() => {
-                  const m = activeMission();
-                  if (!m) return;
-                  const row = m.rows[0];
-                  const draft = { ...predictionDraft() };
-                  setPredictionDraft(draft);
-                  let correct = true;
-                  if (row) {
-                    for (const k of m.outputs) {
-                      const v = draft[k];
-                      if (v !== "0" && v !== "1") { correct = false; break; }
-                      if (v !== row.out[k]) correct = false;
-                    }
-                  }
-                  setPredLocked(true);
-                  setPredictionLocked(true);
-                  setOnboard(markOnboardStep("predict"));
-                  patchSession({ predictionLocked: true });
-                  setMasteryState(setPrediction(masteryState(), m.id, true, correct));
-                  setStatus(correct ? t("status.predLockedOk", localeId()) : t("status.predLockedCompare", localeId()));
-                  queueMicrotask(() => runSim());
-                }}
-                onToggleBlueprint={(on) => {
-                  setBlueprintMode(on);
-                  patchSession({ blueprintMode: on });
-                  setStatus(on ? t("status.blueprintDeskOffline", localeId()) : t("status.livingModelRestored", localeId()));
-                  if (!on) queueMicrotask(() => runSim());
-                  else setSimValues({});
-                }}
-                onBlueprintSubmit={(answer, result) => {
-                  const m = activeMission();
-                  if (!m) return;
-                  try {
-                    document.documentElement.dataset.bpParent = `${m.id}:${result.ok ? "1" : "0"}`;
-                  } catch {
-                    /* ignore */
-                  }
-                  if (result.ok) {
-                    try {
-                      document.documentElement.dataset.blueprintComplete = m.id;
-                    } catch {
-                      /* ignore */
-                    }
-                    if (m.id === "sf.gate1-boss") setBossPhase("static");
-                    // Complete first — mastery bookkeeping must not block cert progress
-                    if (!completedMissions().includes(m.id)) {
-                      try {
-                        completeMissionFoundry(m);
-                      } catch {
-                        const prog = markMissionComplete(m.id);
-                        setCompletedMissions(prog.completed);
-                        patchSession({ completedIds: prog.completed });
-                        try {
-                          const camp = loadCampaign();
-                          saveCampaign({
-                            ...camp,
-                            completed: Array.from(
-                              new Set([...(camp.completed || []), ...prog.completed]),
-                            )});
-                        } catch {
-                          /* ignore */
-                        }
-                      }
-                    }
-                    setStatus(t("status.blueprintCertified", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
-                  } else {
-                    setStatus(t("status.blueprintSharper", localeId()));
-                  }
-                  try {
-                    let ms = masteryState();
-                    for (const sid of m.skillIds ?? []) {
-                      ms = recordEvidence(ms, {
-                        skillId: sid,
-                        dim: "transfer",
-                        capsuleId: m.id,
-                        scaffold: "blueprint",
-                        score: result.score,
-                        note: answer.slice(0, 160)});
-                      ms = recordEvidence(ms, {
-                        skillId: sid,
-                        dim: "explain",
-                        capsuleId: m.id,
-                        scaffold: "blueprint",
-                        score: result.score});
-                    }
-                    if (result.ok) {
-                      ms = markCapsuleComplete(ms, m.id);
-                      setOwnershipState(
-                        applyCapsuleToOwnership(ownershipState(), m.id, {
-                          hadPrediction: getPredictionLocked(),
-                          staticOk: true}),
-                      );
-                    }
-                    setMasteryState(ms);
-                  } catch {
-                    /* mastery optional */
-                  }
-                }}
-                onCheck={() => {
-                  void (runMissionCheckRef.current ?? runMissionCheck)();
-                }}
-                onNext={() => goNextMission()}
-                onOpenArch={() => {
-                  setInspectorTab("arch");
-                  setRightPanelOpen(true);
-                  setStatus(t("arch.status", localeId()));
-                }}
-                onSelect={(m) => {
-                  // Free-play rail / dock picks must seed living labs (same path as Quest chips).
-                  openMissionById(m.id, { forceSeed: true });
-                }}
-                onReview={() => {
-                  setMissionCheck(null);
-                  setMissionCheckGate(null);
-                  patchSession({ check: null });
-                  setCheckEpoch((n) => n + 1);
-                }}
-                onPathChosen={() => {
-                  setCheckEpoch((n) => n + 1);
-                  // Drop into first post-cert lab step (boolean craft)
-                  try {
-                    const st = CURRICULUM_STAGES.find((s) => s.id === "boolean") || CURRICULUM_STAGES[0];
-                    const step = firstLabPathStep(st) || st?.labPath?.[0] || "sf.alu-or";
-                    openMissionById(step, { forceSeed: true });
-                    setStatus(t("status.pathLockedLab", localeId()).replace("{step}", capsuleTitle(step, localeId()) || step));
-                  } catch {
-                    setStatus(t("status.pathLocked", localeId()));
-                  }
-                }}
+                onPredictionChange={setPredictionDraft}
+                onCommitPrediction={missionHostActions.onCommitPrediction}
+                onToggleBlueprint={missionHostActions.onToggleBlueprint}
+                onBlueprintSubmit={missionHostActions.onBlueprintSubmit}
+                onCheck={missionHostActions.onCheck}
+                onNext={missionHostActions.onNext}
+                onOpenArch={missionHostActions.onOpenArch}
+                onSelect={missionHostActions.onSelect}
+                onReview={missionHostActions.onReview}
+                onPathChosen={missionHostActions.onPathChosen}
               />
             </MissionPreludeRail>
           </div>
