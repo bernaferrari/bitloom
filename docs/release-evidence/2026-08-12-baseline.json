@@ -1,0 +1,38 @@
+{
+  "recordedAt": "2026-08-12T00:00:00-03:00",
+  "commit": "60900cf17445d034b4046d3e44949886c39b6c92",
+  "environment": {
+    "os": "macOS (Darwin)",
+    "node": "22.23.2",
+    "pnpm": "11.10.0",
+    "rustc": "1.96.0",
+    "browser": "Chromium via Playwright project chromium-1440x900"
+  },
+  "gates": {
+    "frozenInstall": "pass",
+    "workspaceCheck": "pass",
+    "lint": "pass",
+    "webBuild": "pass",
+    "renderedUi": "pass",
+    "criticalBrowser": "pass on isolated rerun; one collaboration startup flake on first full run",
+    "rust": "pass",
+    "hdlExternalTools": "not installed; conditional syntax/equivalence checks skipped",
+    "formatCheck": "blocked by pre-existing repository-wide formatting drift"
+  },
+  "scale": {
+    "largeCircuitHydrationMs": 552,
+    "canvasMedianMs": 8.7,
+    "canvasP95Ms": 9.7,
+    "canvasMaxMs": 17.9,
+    "canvasJankRate": 0,
+    "peakHeapMiB": 93.06,
+    "retainedHeapMiB": 44.11,
+    "ercNavigationMs": 57.2,
+    "treeNavigationMs": 289
+  },
+  "honesty": [
+    "This is machine evidence, not a usability or educational-efficacy study.",
+    "External HDL-tool and signed cross-platform desktop evidence is not present on this host.",
+    "CircuitStudioApp remains above the definitive plan's 3000-line maintainability target."
+  ]
+}

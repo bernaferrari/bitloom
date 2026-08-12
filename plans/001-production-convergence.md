@@ -168,26 +168,26 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 
 | # | Milestone | Exit score effect | Status |
 |---:|---|---|---|
-| 0 | Integrate and freeze the validated baseline | trustworthy starting point | BLOCKED on operator branch choice |
-| 1 | Make release truth executable in CI | Reliability 8.7 | TODO |
-| 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | TODO |
-| 3 | Close desktop and web security gaps | Reliability 9.0 | TODO |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | TODO |
-| 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | TODO |
-| 6 | Establish complete production simulator authority | Simulation 8.7 | TODO |
-| 7 | Add professional ERC and diagnostics | Professional utility 8.5 | TODO |
-| 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | TODO |
-| 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | TODO |
-| 10 | Finish Figma-grade editing mechanics | Editor interaction 8.7 | TODO |
-| 11 | Complete the visual design system | Visual craft 8.7 | TODO |
-| 12 | Validate accessibility beyond Axe | Accessibility 8.7 | TODO |
-| 13 | Enforce end-to-end scale budgets | Reliability/Editor 8.7 | TODO |
-| 14 | Polish one coherent factory campaign | Student experience 8.2 | TODO |
-| 15 | Replace content checks with learning evidence | Student experience 8.5 | TODO |
-| 16 | Make collaboration deployable beyond one node | Collaboration 8.7 | TODO |
-| 17 | Ship a production desktop pipeline | Reliability 8.7 | TODO |
-| 18 | Run student and engineer studies | Defensible 9.0 evidence | TODO |
-| 19 | Run the final competitive release audit | Release decision | TODO |
+| 0 | Integrate and freeze the validated baseline | trustworthy starting point | DONE: frozen install/check baseline is green |
+| 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
+| 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
+| 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary and kernels are green; Studio remains ~10.4k lines |
+| 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
+| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix is executable; catalog-wide proof remains |
+| 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
+| 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | DONE: bounded parser, reports, representative corpus, and browser import evidence pass |
+| 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | PARTIAL: fixtures and conditional gates pass; external tools are not installed here |
+| 10 | Finish Figma-grade editing mechanics | Editor interaction 8.7 | DONE: selection, wiring, junctions, buses, hierarchy, palette, keyboard, undo, and reload pass |
+| 11 | Complete the visual design system | Visual craft 8.7 | IN PROGRESS: responsive tokens and four-viewport baselines pass; symbol/LOD polish remains |
+| 12 | Validate accessibility beyond Axe | Accessibility 8.7 | IN PROGRESS: rendered/Axe/keyboard/touch floors pass; manual AT and 200% evidence remain |
+| 13 | Enforce end-to-end scale budgets | Reliability/Editor 8.7 | DONE: 10k, wire-heavy, diagnostic-heavy, heap, frame, ERC, undo, and soak gates pass |
+| 14 | Polish one coherent factory campaign | Student experience 8.2 | IN PROGRESS: executable spine and recovery exist; unfamiliar-user validation remains |
+| 15 | Replace content checks with learning evidence | Student experience 8.5 | DONE: held-out graders, delayed retrieval, transfer vectors, and mutation gates exist |
+| 16 | Make collaboration deployable beyond one node | Collaboration 8.7 | PARTIAL: OIDC/Redis/pub-sub/multi-instance probes exist; production deployment drills remain |
+| 17 | Ship a production desktop pipeline | Reliability 8.7 | PARTIAL: packaged launch/update/security gates exist; signed cross-OS release evidence remains |
+| 18 | Run student and engineer studies | Defensible 9.0 evidence | BLOCKED: requires external participants and approved study protocol |
+| 19 | Run the final competitive release audit | Release decision | BLOCKED: depends on milestones 4, 6, 9, 11, 12, 14, 16, 17, and 18 |
 
 ## Execution steps
 
