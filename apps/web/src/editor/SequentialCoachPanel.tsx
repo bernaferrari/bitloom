@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 
-type SequentialCoachPanelProps = {
+export type SequentialCoachPanelProps = {
   locale: LocaleId;
   visible: boolean;
   level: string | number;

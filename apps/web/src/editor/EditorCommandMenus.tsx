@@ -18,7 +18,7 @@ import {
 import { t, type LocaleId } from "../lib/i18n";
 import { formatCommandShortcut } from "../lib/commandPalette";
 
-type SelectionToolbarProps = {
+export type SelectionToolbarProps = {
   visible: boolean;
   locale: LocaleId;
   position: { left: string; top: string } | null;

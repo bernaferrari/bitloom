@@ -28,7 +28,7 @@ function valClass(v: string) {
   return "text-muted-foreground";
 }
 
-export function DebugPanel(props: {
+export type DebugPanelProps = {
   open: boolean;
   stats: SimStats | null;
   probes: ProbeRow[];
@@ -46,7 +46,9 @@ export function DebugPanel(props: {
   onClearWave: () => void;
   onExportVcd: () => void;
   onClose: () => void;
-}) {
+};
+
+export function DebugPanel(props: DebugPanelProps) {
   const locale = () => configuredLocale();
   const watched = () =>
     props.probes.filter((p) => props.watches.includes(p.node) || props.watches.includes(p.name));

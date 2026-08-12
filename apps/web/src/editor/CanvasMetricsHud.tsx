@@ -7,7 +7,7 @@ type Limits = { maxGates?: number; maxArea?: number; maxDelay?: number };
 type Check = { ok: boolean; budgetFail?: boolean; passed: number; total: number };
 type Cpi = { cpi: number; ipc: number; stalls?: number; title?: string; stages?: number };
 
-type CanvasMetricsHudProps = {
+export type CanvasMetricsHudProps = {
   locale: LocaleId;
   cpi: Cpi | null;
   liveCpi: boolean;

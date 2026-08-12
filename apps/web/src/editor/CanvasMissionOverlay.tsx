@@ -7,7 +7,7 @@ import { missionCopy } from "../lib/missionCopy";
 import type { Mission } from "../lib/missions";
 import { VIZ_LENSES, type VizLens } from "../lib/productLenses";
 
-type CanvasMissionOverlayProps = {
+export type CanvasMissionOverlayProps = {
   locale: LocaleId;
   mission: Mission | null;
   completed: boolean;

@@ -21,10 +21,8 @@ import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPan
 import { LayersPanel } from "./LayersPanel";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
-import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
-import { SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
+import { BoardInteractionOverlays } from "./BoardInteractionOverlays";
 import { DesignRailPanels } from "./DesignRailPanels";
-import { CanvasMetricsHud } from "./CanvasMetricsHud";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
 import { MissionPreludeRail } from "./MissionPreludeRail";
@@ -52,11 +50,9 @@ import { BoardProgressToasts } from "./BoardProgressToasts";
 import { BoardCoachOverlays } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
 import { BoardWireBridgeCoach } from "./BoardWireBridgeCoach";
-import { BoardThroughputHud } from "./BoardThroughputHud";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
 import { PostBossCoachCard, postBossCoachStage, shouldShowPostBossCoach } from "./PostBossCoachCard";
-import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
 import { cycleSelectionId } from "./selection/model";
@@ -303,7 +299,6 @@ import {
   type StudioCollaborationController,
 } from "./collaboration/studioCollaborationController";
 import { MissionPanel } from "./MissionPanel";
-import { DebugPanel } from "./DebugPanel";
 import { TransferDialogs } from "./TransferDialogs";
 import { AgentProposalDialog } from "./AgentProposalDialog";
 import { track } from "../lib/analytics";
@@ -8826,126 +8821,6 @@ onOpenSupport={openSettingsSupport}
             </div>
           </Show>
 
-          <DebugPanel
-            open={debugOpen()}
-            stats={simStats()}
-            probes={probeRows()}
-            watches={watches()}
-            breakpoints={breakpoints()}
-            breakArmed={breakArmed()}
-            explanation={explanation()}
-            simulationDiagnostic={simulationDiagnostic()}
-            ercIssues={ercIssues()}
-            wave={waveHistory()}
-            onToggleWatch={toggleWatch}
-            onToggleBreakpoint={(node: string) => {
-              const removing = breakpoints().includes(node);
-              if (removing) {
-                const remaining = { ...prevBreakValues };
-                delete remaining[node];
-                prevBreakValues = remaining;
-              } else {
-                const current = packedSimValues()[node]?.bits.join("") ?? simValues()[node];
-                if (current !== undefined) prevBreakValues = { ...prevBreakValues, [node]: current };
-              }
-              setBreakpoints((prev) => removing ? prev.filter((entry) => entry !== node) : [...prev, node]);
-              setBreakArmed(false);
-            }}
-            onInspect={inspectNode}
-            onLocateIssue={locateErcIssue}
-            onClose={() => setDebugOpen(false)}
-            onClearWave={() => {
-              waveT = 0;
-              setWaveHistory([]);
-            }}
-            onExportVcd={() => {
-              const text = waveSamplesToVcd(waveHistory(), signalNames());
-              const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-              const anchor = document.createElement("a");
-              anchor.href = url;
-              anchor.download = `${props.circuitName.replace(/\W+/g, "_") || "circuit"}.vcd`;
-              anchor.click();
-              URL.revokeObjectURL(url);
-              setStatus(t("status.vcdExported", localeId()));
-            }}
-          />
-
-          <CanvasCollaborationOverlay
-            peers={peers().map((peer) => ({ id: peer.clientID, name: peer.name, color: peer.color, tool: peer.tool, ...peerScreen(peer) }))}
-            threads={threads().filter((thread) => !thread.resolved).map((thread) => ({
-              id: thread.id,
-              label: t("comment.byAuthor", localeId()).replace("{name}", thread.body.slice(0, 24)),
-              replyCount: thread.replies.length,
-              ...peerScreen({ x: thread.x, y: thread.y }),
-            }))}
-            onOpenThread={setActiveThreadId}
-          />
-
-          <SelectionToolbar
-            visible={!debugOpen() && !!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select"}
-            locale={localeId()}
-            position={ctxPos()}
-            selectedCount={selectedIds().length}
-            inputSelected={["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")
-              || /^C-BUS(1|4|8)-INPUT$/.test(selectedOne()?.typeId ?? "")}
-            onDuplicate={() => duplicateSelection()}
-            onFlipInput={() => selectedOne() && toggleInputDrive(selectedOne()!.id)}
-            onDelete={deleteSelection}
-            onRotate={() => rotateSelection(90)}
-            onGroup={groupSelection}
-            onAlignLeft={() => alignSelection("left")}
-            onBringFront={() => {
-              if (!binding) return;
-              bringToFront(binding, selectedIds());
-              refresh();
-            }}
-          />
-          <SelectionContextMenu
-            open={!!selectionMenu()}
-            locale={localeId()}
-            position={selectionMenu()}
-            selectedCount={selectedIds().length}
-            selectedWireCount={selectedWireIds().length}
-            isMac={typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)}
-            canEnterModule={selectedIds().length === 1 && selectedOne()?.typeId === "C-SUBCIRCUIT" && !!selectedOne()?.refCircuitId}
-            onClose={() => { setSelectionMenu(null); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); }}
-            onCopy={copySelection}
-            onCut={cutSelection}
-            onDuplicate={() => duplicateSelection()}
-            onDelete={deleteSelection}
-            onFrame={fitSelection}
-            onEnterModule={() => { const component = selectedOne(); if (component) enterModule(component); }}
-            onAlign={alignSelection}
-            onDistribute={distributeSelection}
-            onAddJunction={() => {
-              const wire = selectedWireIds().length === 1
-                ? (binding ? listWires(binding).find((candidate) => String(candidate.id) === selectedWireIds()[0]) : undefined)
-                : undefined;
-              if (!wire || wire.points.length < 4) {
-                setStatus(t("status.selectWireName", localeId()));
-                return;
-              }
-              const midpoint = {
-                x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
-                y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
-              };
-              dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
-              setStatus(t("status.junctionAdded", localeId()));
-              refresh();
-            }}
-          />
-          <Show when={wireConnectionPreview()}>{(preview) =>
-            <div
-              class="cs-wire-hint"
-              classList={{ "is-valid": preview().valid, "is-invalid": !preview().valid }}
-              style={{ left: `${(wireHintPosition()?.x ?? 0) + 14}px`, top: `${(wireHintPosition()?.y ?? 0) + 14}px` }}
-              role="status"
-              aria-live="polite"
-              data-wire-connection-hint
-            >
-              {connectionVerdictCopy(preview())}
-            </div>
-          }</Show>
           <CanvasWorkspaceSurface
             dock={{
               locale: localeId(),
@@ -9031,59 +8906,170 @@ onOpenSupport={openSettingsSupport}
             }}
           />
 
-          <CanvasMissionOverlay
-            locale={localeId()}
-            mission={activeMission()}
-            completed={!!activeMission() && completedMissions().includes(activeMission()!.id)}
-            predictionLocked={getPredictionLocked()}
-            checkPassed={!!missionCheck()?.ok}
-            vizLens={vizLens()}
-            activeLayerId={activeLayerId()}
-            layers={circuitLayers()}
-            onOpenMission={() => {
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
+          <BoardInteractionOverlays
+            debug={{
+              open: debugOpen(),
+              stats: simStats(),
+              probes: probeRows(),
+              watches: watches(),
+              breakpoints: breakpoints(),
+              breakArmed: breakArmed(),
+              explanation: explanation(),
+              simulationDiagnostic: simulationDiagnostic(),
+              ercIssues: ercIssues(),
+              wave: waveHistory(),
+              onToggleWatch: toggleWatch,
+              onToggleBreakpoint: (node: string) => {
+                const removing = breakpoints().includes(node);
+                if (removing) {
+                  const remaining = { ...prevBreakValues };
+                  delete remaining[node];
+                  prevBreakValues = remaining;
+                } else {
+                  const current = packedSimValues()[node]?.bits.join("") ?? simValues()[node];
+                  if (current !== undefined) prevBreakValues = { ...prevBreakValues, [node]: current };
+                }
+                setBreakpoints((prev) => removing ? prev.filter((entry) => entry !== node) : [...prev, node]);
+                setBreakArmed(false);
+              },
+              onInspect: inspectNode,
+              onLocateIssue: locateErcIssue,
+              onClose: () => setDebugOpen(false),
+              onClearWave: () => {
+                waveT = 0;
+                setWaveHistory([]);
+              },
+              onExportVcd: () => {
+                const text = waveSamplesToVcd(waveHistory(), signalNames());
+                const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+                const anchor = document.createElement("a");
+                anchor.href = url;
+                anchor.download = `${props.circuitName.replace(/\W+/g, "_") || "circuit"}.vcd`;
+                anchor.click();
+                URL.revokeObjectURL(url);
+                setStatus(t("status.vcdExported", localeId()));
+              },
             }}
-            onNextMission={goNextMission}
-            onTestStructure={() => {
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
-              (runMissionCheckRef.current ?? runMissionCheck)();
+            collaboration={{
+              peers: peers().map((peer) => ({ id: peer.clientID, name: peer.name, color: peer.color, tool: peer.tool, ...peerScreen(peer) })),
+              threads: threads().filter((thread) => !thread.resolved).map((thread) => ({
+                id: thread.id,
+                label: t("comment.byAuthor", localeId()).replace("{name}", thread.body.slice(0, 24)),
+                replyCount: thread.replies.length,
+                ...peerScreen({ x: thread.x, y: thread.y }),
+              })),
+              onOpenThread: setActiveThreadId,
             }}
-            onVizLensChange={(lens) => {
-              setVizLens(lens);
-              setStatus(t("status.lensLine", localeId()).replace("{title}", lensTitle(lens, localeId())).replace("{legend}", lensLegend(lens, localeId())));
+            selectionToolbar={{
+              visible: !debugOpen() && !!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select",
+              locale: localeId(),
+              position: ctxPos(),
+              selectedCount: selectedIds().length,
+              inputSelected: ["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")
+                || /^C-BUS(1|4|8)-INPUT$/.test(selectedOne()?.typeId ?? ""),
+              onDuplicate: () => duplicateSelection(),
+              onFlipInput: () => selectedOne() && toggleInputDrive(selectedOne()!.id),
+              onDelete: deleteSelection,
+              onRotate: () => rotateSelection(90),
+              onGroup: groupSelection,
+              onAlignLeft: () => alignSelection("left"),
+              onBringFront: () => {
+                if (!binding) return;
+                bringToFront(binding, selectedIds());
+                refresh();
+              },
             }}
-            onAskWhy={askWhy}
+            selectionMenu={{
+              open: !!selectionMenu(),
+              locale: localeId(),
+              position: selectionMenu(),
+              selectedCount: selectedIds().length,
+              selectedWireCount: selectedWireIds().length,
+              isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform),
+              canEnterModule: selectedIds().length === 1 && selectedOne()?.typeId === "C-SUBCIRCUIT" && !!selectedOne()?.refCircuitId,
+              onClose: () => { setSelectionMenu(null); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); },
+              onCopy: copySelection,
+              onCut: cutSelection,
+              onDuplicate: () => duplicateSelection(),
+              onDelete: deleteSelection,
+              onFrame: fitSelection,
+              onEnterModule: () => { const component = selectedOne(); if (component) enterModule(component); },
+              onAlign: alignSelection,
+              onDistribute: distributeSelection,
+              onAddJunction: () => {
+                const wire = selectedWireIds().length === 1
+                  ? (binding ? listWires(binding).find((candidate) => String(candidate.id) === selectedWireIds()[0]) : undefined)
+                  : undefined;
+                if (!wire || wire.points.length < 4) {
+                  setStatus(t("status.selectWireName", localeId()));
+                  return;
+                }
+                const midpoint = {
+                  x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
+                  y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
+                };
+                dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
+                setStatus(t("status.junctionAdded", localeId()));
+                refresh();
+              },
+            }}
+            wireHint={{
+              visible: !!wireConnectionPreview(),
+              valid: wireConnectionPreview()?.valid ?? false,
+              left: wireHintPosition()?.x ?? 0,
+              top: wireHintPosition()?.y ?? 0,
+              label: wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : "",
+            }}
+            mission={{
+              locale: localeId(),
+              mission: activeMission(),
+              completed: !!activeMission() && completedMissions().includes(activeMission()!.id),
+              predictionLocked: getPredictionLocked(),
+              checkPassed: !!missionCheck()?.ok,
+              vizLens: vizLens(),
+              activeLayerId: activeLayerId(),
+              layers: circuitLayers(),
+              onOpenMission: () => {
+                setInspectorTab("mission");
+                setRightPanelOpen(true);
+              },
+              onNextMission: goNextMission,
+              onTestStructure: () => {
+                setInspectorTab("mission");
+                setRightPanelOpen(true);
+                (runMissionCheckRef.current ?? runMissionCheck)();
+              },
+              onVizLensChange: (lens) => {
+                setVizLens(lens);
+                setStatus(t("status.lensLine", localeId()).replace("{title}", lensTitle(lens, localeId())).replace("{legend}", lensLegend(lens, localeId())));
+              },
+              onAskWhy: askWhy,
+            }}
+            metrics={{
+              locale: localeId(),
+              cpi: coreCpiLive() ?? (() => {
+                const factoryId = detectFactoryOnBoard(components().map((component) => String(component.label ?? "")));
+                const score = factoryId ? scoreCpi(factoryId) : null;
+                return score ? { cpi: score.cpi, ipc: score.ipc, stalls: score.hazards, title: score.title, stages: score.stages } : null;
+              })(),
+              liveCpi: !!coreCpiLive(),
+              budget: boardBudget(),
+              limits: activeMission()?.budget ?? null,
+              check: missionCheck(),
+              empty: isEmpty(),
+              timedSimulation: timedSim(),
+              simulationTimePs: simTimePs(),
+            }}
+            throughput={{ locale: localeId(), visible: simRunning(), throughput: throughput() }}
+            toolHints={{
+              placementVisible: tool() === "place" && !isEmpty(),
+              wireVisible: tool() === "wire",
+              wireActive: wireActive(),
+              placementLabel: t("coach.clickToPlace", localeId()),
+              wireActiveLabel: coachToastCopy("Select end pin", localeId()),
+              wireIdleLabel: coachToastCopy("Wire: pin → pin", localeId()),
+            }}
           />
-          <CanvasMetricsHud
-            locale={localeId()}
-            cpi={coreCpiLive() ?? (() => {
-              const factoryId = detectFactoryOnBoard(components().map((component) => String(component.label ?? "")));
-              const score = factoryId ? scoreCpi(factoryId) : null;
-              return score ? { cpi: score.cpi, ipc: score.ipc, stalls: score.hazards, title: score.title, stages: score.stages } : null;
-            })()}
-            liveCpi={!!coreCpiLive()}
-            budget={boardBudget()}
-            limits={activeMission()?.budget ?? null}
-            check={missionCheck()}
-            empty={isEmpty()}
-            timedSimulation={timedSim()}
-            simulationTimePs={simTimePs()}
-          />
-
-          <BoardThroughputHud locale={localeId()} visible={simRunning()} throughput={throughput()} />
-
-<Show when={tool() === "place" && !isEmpty()}>
-            <div class="cs-pill pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
-              {t("coach.clickToPlace", localeId())}
-            </div>
-          </Show>
-          <Show when={tool() === "wire"}>
-            <div class="cs-pill pointer-events-none absolute bottom-[4.75rem] left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-foreground/85 shadow-sm">
-              {wireActive() ? coachToastCopy("Select end pin", localeId()) : coachToastCopy("Wire: pin → pin", localeId())}
-            </div>
-          </Show>
         </div>
       
       </div>
