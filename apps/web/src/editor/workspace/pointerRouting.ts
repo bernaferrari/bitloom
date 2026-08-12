@@ -11,6 +11,27 @@ export type SelectionPointerInput = Readonly<{
   componentVariant?: string | undefined;
 }>;
 
+export type PointerDownMode = "context" | "stamp" | "pan" | "place" | "wire" | "comment" | "select";
+
+export type PointerDownModeInput = Readonly<{
+  button: number;
+  spaceDown: boolean;
+  tool: string;
+  blueprintArmed: boolean;
+  commentMode: boolean;
+}>;
+
+/** Resolve canvas gesture precedence before any document mutation occurs. */
+export function resolvePointerDownMode(input: PointerDownModeInput): PointerDownMode {
+  if (input.button === 2) return "context";
+  if (input.blueprintArmed && input.button === 0) return "stamp";
+  if (input.button === 1 || input.spaceDown || input.tool === "pan") return "pan";
+  if (input.tool === "place") return "place";
+  if (input.tool === "wire") return "wire";
+  if (input.commentMode || input.tool === "comment") return "comment";
+  return "select";
+}
+
 export type SelectionPointerDecision =
   | Readonly<{
       kind: "component";
@@ -52,15 +73,16 @@ export function resolveSelectionPointer(input: SelectionPointerInput): Selection
       : input.selectedComponentIds.includes(hitComponentId)
         ? input.selectedComponentIds
         : [hitComponentId];
-    const inputAction = input.componentType === "C-INPUT"
-      ? input.componentVariant === "button"
-        ? "momentary"
-        : input.componentVariant === "switch" || input.clickCount >= 2
+    const inputAction =
+      input.componentType === "C-INPUT"
+        ? input.componentVariant === "button"
+          ? "momentary"
+          : input.componentVariant === "switch" || input.clickCount >= 2
+            ? "toggle"
+            : null
+        : /^C-BUS(?:1|4|8)-INPUT$/.test(input.componentType ?? "") && input.clickCount >= 2
           ? "toggle"
-          : null
-      : /^C-BUS(?:1|4|8)-INPUT$/.test(input.componentType ?? "") && input.clickCount >= 2
-        ? "toggle"
-        : null;
+          : null;
     return {
       kind: "component",
       componentId: hitComponentId,
@@ -69,7 +91,11 @@ export function resolveSelectionPointer(input: SelectionPointerInput): Selection
       clearGroup: !input.shiftKey,
       duplicate: input.altKey && input.button === 0,
       inputAction,
-      openCode: !!input.componentType && input.clickCount >= 2 && input.componentType !== "C-INPUT" && !/^C-BUS(?:1|4|8)-INPUT$/.test(input.componentType),
+      openCode:
+        !!input.componentType &&
+        input.clickCount >= 2 &&
+        input.componentType !== "C-INPUT" &&
+        !/^C-BUS(?:1|4|8)-INPUT$/.test(input.componentType),
     };
   }
   if (hitWireId) {

@@ -93,7 +93,7 @@ import {
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
 import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
-import { resolveSelectionPointer } from "./workspace/pointerRouting";
+import { resolvePointerDownMode, resolveSelectionPointer } from "./workspace/pointerRouting";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { completeMarqueeGesture } from "./workspace/pointerCompletion";
 import { bindStudioEvents } from "./workspace/eventBindings";
@@ -4566,22 +4566,29 @@ function replaceSelectionType() {
     const world = snapToGrid(worldRaw, GRID);
     setCursorWorld(worldRaw);
     setLastPointerWorld(worldRaw);
-    if (e.button === 2) return;
+    const mode = resolvePointerDownMode({
+      button: e.button,
+      spaceDown: spaceDown(),
+      tool: tool(),
+      blueprintArmed: !!blueprintStamp(),
+      commentMode: commentMode(),
+    });
+    if (mode === "context") return;
 
     const stamp = blueprintStamp();
-    if (stamp && e.button === 0) {
+    if (mode === "stamp" && stamp) {
       placeBlueprint(stamp, world);
       e.preventDefault();
       return;
     }
 
-    if (e.button === 1 || spaceDown() || tool() === "pan") {
+    if (mode === "pan") {
       const cam = renderer.getCamera();
       setDrag(beginPanGesture({ x: e.clientX, y: e.clientY }, cam));
       return;
     }
 
-    if (tool() === "place") {
+    if (mode === "place") {
       handlePlacePointerDown({
         event: e,
         world,
@@ -4615,7 +4622,7 @@ function replaceSelectionType() {
       return;
     }
 
-    if (tool() === "wire") {
+    if (mode === "wire") {
       const prefer = wireOrigin ? "in" : "out";
       const snap =
         nearestPin(worldRaw, wireMagnetPx(activeMission()?.id, MAGNET), prefer) ??
@@ -4649,7 +4656,7 @@ function replaceSelectionType() {
     }
 
     // comment pin
-    if (commentMode() || tool() === "comment") {
+    if (mode === "comment") {
       if (!meUser()) return;
       const thread = createThread(
         binding,
