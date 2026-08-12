@@ -2,7 +2,7 @@ import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { notTipForMission } from "../lib/notTip";
 import { blueprintCopy, blueprintKeyPhrases } from "../lib/blueprintCopy";
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { hasPrimaryAssembleCoach } from "../lib/firstHour";
 import {
@@ -18,7 +18,6 @@ import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import { blueprintMisses } from "../lib/steamBridge";
 import { computeReadiness, type MasteryState, type ReadinessSnapshot } from "../lib/mastery";
 import { ownershipFrontier, type OwnershipState } from "../lib/ownership";
-import { AssessmentPanel, VoltagePanel } from "./AssessmentPanel";
 import { getStudioSession } from "../lib/studioSession";
 import { inferScaleRung, scaleProgressLabel } from "../lib/scaleLadder";
 import { scaleProgressLabelCopy } from "../lib/scaleCopy";
@@ -40,6 +39,9 @@ import {
   subscribePredGate,
   type MissionCheckLike,
 } from "../lib/predGate";
+
+const DeferredAssessmentPanel = lazy(() => import("./AssessmentPanel").then((module) => ({ default: module.AssessmentPanel })));
+const DeferredVoltagePanel = lazy(() => import("./AssessmentPanel").then((module) => ({ default: module.VoltagePanel })));
 
 export function MissionPanel(props: {
   mission: Mission;
@@ -973,7 +975,9 @@ export function MissionPanel(props: {
 
         <Show when={liveMission().id === "sf.voltage"}>
           <div class="mb-3">
-            <VoltagePanel />
+            <Suspense fallback={null}>
+              <DeferredVoltagePanel />
+            </Suspense>
           </div>
         </Show>
 
@@ -1100,7 +1104,9 @@ export function MissionPanel(props: {
         </Show>
 
         <Show when={liveMission().kind === "assessment" || liveMission().id.includes("quiz")}>
-          <AssessmentPanel />
+          <Suspense fallback={null}>
+            <DeferredAssessmentPanel />
+          </Suspense>
         </Show>
 
         <div class="mt-2" data-capsule-list>
