@@ -1,11 +1,12 @@
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
-import { createEffect, createMemo, createSignal, ErrorBoundary, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, ErrorBoundary, lazy, Show } from "solid-js";
 import { useParams, A } from "@solidjs/router";
 import { Button, StatePanel } from "@signal-foundry/ui";
 import { loadProject } from "../lib/projectStore";
 import type { ProjectDocument } from "@signal-foundry/project-model";
-import { CircuitStudio } from "../editor/CircuitStudioApp";
 import { track } from "../lib/analytics";
+
+const CircuitStudio = lazy(() => import("../editor/CircuitStudioApp").then((module) => ({ default: module.CircuitStudio })));
 
 export function ProjectPage() {
   const localeId = () => configuredLocale() as LocaleId;
