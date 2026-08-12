@@ -22,6 +22,7 @@ import { LayersPanel } from "./LayersPanel";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
 import { BoardInteractionOverlays } from "./BoardInteractionOverlays";
+import { BoardRescueSurface } from "./BoardRescueSurface";
 import { DesignRailPanels } from "./DesignRailPanels";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
@@ -8193,137 +8194,80 @@ onOpenSupport={openSettingsSupport}
           data-wire-mode={tool() === "wire" ? "1" : "0"}
           onPointerDown={() => moreOpen() && setMoreOpen(false)}
         >
-          <BoardEmptyState
+          <BoardRescueSurface
             locale={localeId()}
-            visible={isEmpty() && !clearedToast()}
-            blueprint={blueprintMode() || activeMission()?.scaffold === "blueprint"}
-            insideModule={moduleStack().length > 0}
-            onPlaceStarter={seedDemo}
-            onLeaveModule={leaveParentModule}
-onOpenSupport={openSettingsSupport}
-            onFocusBlueprint={() => {
-              setInspectorTab("mission"); setRightPanelOpen(true);
-              queueMicrotask(() => document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus());
+            empty={{
+              visible: isEmpty() && !clearedToast(),
+              blueprint: blueprintMode() || activeMission()?.scaffold === "blueprint",
+              insideModule: moduleStack().length > 0,
+              onPlaceStarter: seedDemo,
+              onLeaveModule: leaveParentModule,
+              onOpenSupport: openSettingsSupport,
+              onFocusBlueprint: () => {
+                setInspectorTab("mission"); setRightPanelOpen(true);
+                queueMicrotask(() => document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus());
+              },
             }}
-          />
-
-          <BoardProgressToasts
-            achievement={achToast() ? { ...achToast()!, blurb: achToast()!.blurb || undefined } : null}
-            achievementKicker={t("rail.achievement", localeId())}
-            achievementSaved={t("ach.savedLocal", localeId())}
-            achievementSupport={t("ach.toastSupport", localeId())}
-            ghost={ghostToast() && !celebrate() ? {
-              text: ghostToast()!,
-              kicker: t("status.ghostKicker", localeId()),
-              goalLabel: t("ghost.tipGoal", localeId()),
-              blurb: t("ghost.tipBlurb", localeId()),
-              support: t("ghost.tipSupport", localeId()),
-            } : null}
-            celebration={celebrate() ? {
-              fanfare: clearFanfareKind(),
-              kicker: clearFanfareKind() === "clear"
-                ? t("toast.bridgeHolds", localeId())
-                : clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en"),
-              title: activeMission()
-                ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title
-                : t("toast.levelCleared", localeId()),
-              budget: budgetCoachCopy(boardBudget(), activeMission()?.budget, localeId()) ??
-                t("budget.freeCost", localeId())
-                  .replace("{g}", String(boardBudget().gates))
-                  .replace("{w}", String(boardBudget().wires))
-                  .replace("{d}", String(boardBudget().delay)),
-              ghostBest: activeMission() && foundryFloor().ghosts[activeMission()!.id]
-                ? t("ghost.bestLine", localeId())
-                  .replace("{gates}", String(foundryFloor().ghosts[activeMission()!.id]!.gates))
-                  .replace("{wires}", String(foundryFloor().ghosts[activeMission()!.id]!.wires))
-                  .replace("{delay}", String(foundryFloor().ghosts[activeMission()!.id]!.delay))
-                : null,
-              nextLabLabel: clearNextLabId() ? (() => {
-                const id = clearNextLabId()!;
-                const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
-                const title = capsuleTitle(id, localeId());
-                return beat
-                  ? `${t("clear.nextLabBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "")} · ${title}`
-                  : `${t("clear.nextLabStep", localeId())} · ${title}`;
-              })() : null,
-            } : null}
-            celebrationTruthGreen={t("toast.truthGreen", localeId())}
-            celebrationSupport={t("toast.celebrateSupport", localeId())}
-            nextUnlock={nextUnlockToast() && !clearedToast() ? {
-              title: nextUnlockToast()!,
-              kicker: t("toast.unlockedPath", localeId()),
-              support: t("toast.nextUnlockSupport", localeId()),
-            } : null}
-            seedRescue={!stuckOpen() && !hasPrimaryAssembleCoach(activeMission()?.id) && needsSeedRescue({
-              mission: activeMission(),
-              componentCount: components().length,
-              gateCount: components().filter((component) =>
-                component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK"
-              ).length,
-              predictionLocked: getPredictionLocked(),
-            }) ? {
-              kicker: t("coach.firstHourRescue", localeId()),
-              title: t("coach.boardEmpty", localeId()),
-              description: t("coach.placeSeed", localeId()),
-              softlockTip: FIRST_HOUR_SOFTLOCK_TIP,
-              action: `${t("coach.placeStarter", localeId())} ${activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}`,
-              support: t("coach.seedRescueSupport", localeId()),
-            } : null}
-            tip={notTipSnap()}
-onOpenSupport={openSettingsSupport}
-            onOpenNextLab={() => {
-              const id = clearNextLabId();
-              if (id) openMissionById(id, { forceSeed: true });
-              setClearNextLabId(null);
-              setCelebrate(false);
+            progress={{
+              achievement: achToast() ? { ...achToast()!, blurb: achToast()!.blurb || undefined } : null,
+              achievementKicker: t("rail.achievement", localeId()),
+              achievementSaved: t("ach.savedLocal", localeId()),
+              achievementSupport: t("ach.toastSupport", localeId()),
+              ghost: ghostToast() && !celebrate() ? {
+                text: ghostToast()!, kicker: t("status.ghostKicker", localeId()), goalLabel: t("ghost.tipGoal", localeId()),
+                blurb: t("ghost.tipBlurb", localeId()), support: t("ghost.tipSupport", localeId()),
+              } : null,
+              celebration: celebrate() ? {
+                fanfare: clearFanfareKind(),
+                kicker: clearFanfareKind() === "clear" ? t("toast.bridgeHolds", localeId()) : clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en"),
+                title: activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("toast.levelCleared", localeId()),
+                budget: budgetCoachCopy(boardBudget(), activeMission()?.budget, localeId()) ?? t("budget.freeCost", localeId()).replace("{g}", String(boardBudget().gates)).replace("{w}", String(boardBudget().wires)).replace("{d}", String(boardBudget().delay)),
+                ghostBest: activeMission() && foundryFloor().ghosts[activeMission()!.id] ? t("ghost.bestLine", localeId()).replace("{gates}", String(foundryFloor().ghosts[activeMission()!.id]!.gates)).replace("{wires}", String(foundryFloor().ghosts[activeMission()!.id]!.wires)).replace("{delay}", String(foundryFloor().ghosts[activeMission()!.id]!.delay)) : null,
+                nextLabLabel: clearNextLabId() ? (() => {
+                  const id = clearNextLabId()!;
+                  const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
+                  const title = capsuleTitle(id, localeId());
+                  return beat ? `${t("clear.nextLabBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "")} · ${title}` : `${t("clear.nextLabStep", localeId())} · ${title}`;
+                })() : null,
+              } : null,
+              celebrationTruthGreen: t("toast.truthGreen", localeId()),
+              celebrationSupport: t("toast.celebrateSupport", localeId()),
+              nextUnlock: nextUnlockToast() && !clearedToast() ? { title: nextUnlockToast()!, kicker: t("toast.unlockedPath", localeId()), support: t("toast.nextUnlockSupport", localeId()) } : null,
+              seedRescue: !stuckOpen() && !hasPrimaryAssembleCoach(activeMission()?.id) && needsSeedRescue({ mission: activeMission(), componentCount: components().length, gateCount: components().filter((component) => component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK").length, predictionLocked: getPredictionLocked() }) ? {
+                kicker: t("coach.firstHourRescue", localeId()), title: t("coach.boardEmpty", localeId()), description: t("coach.placeSeed", localeId()), softlockTip: FIRST_HOUR_SOFTLOCK_TIP,
+                action: `${t("coach.placeStarter", localeId())} ${activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}`, support: t("coach.seedRescueSupport", localeId()),
+              } : null,
+              tip: notTipSnap(),
+              onOpenSupport: openSettingsSupport,
+              onOpenNextLab: () => { const id = clearNextLabId(); if (id) openMissionById(id, { forceSeed: true }); setClearNextLabId(null); setCelebrate(false); },
+              onSeedMission: () => { const mission = activeMission(); if (mission) openMissionById(mission.id, { forceSeed: true }); },
             }}
-            onSeedMission={() => {
-              const mission = activeMission();
-              if (mission) openMissionById(mission.id, { forceSeed: true });
-            }}
-          />
-          
-            <BuildRescueToast
-              locale={localeId()}
-              visible={boardRescueModel().visible}
-              missionId={activeMission()?.id ?? null}
-              codeMode={boardRescueModel().codeMode}
-              wireReady={boardRescueModel().wireReady}
-              staticReview={boardRescueModel().staticReview}
-              bossStatic={boardRescueModel().bossStatic}
-              recommendedType={boardRescueModel().recommendedType}
-              predictionRequired={boardRescueModel().predictionRequired}
-              tip={notTipSnap()}
-              onOpenPrediction={() => {
-                setRightOpen(true);
-                setInspectorTab("mission");
-                queueMicrotask(() => {
-                  document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-                  document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.();
-                });
+            rescue={{
+              visible: boardRescueModel().visible,
+              missionId: activeMission()?.id ?? null,
+              codeMode: boardRescueModel().codeMode,
+              wireReady: boardRescueModel().wireReady,
+              staticReview: boardRescueModel().staticReview,
+              bossStatic: boardRescueModel().bossStatic,
+              recommendedType: boardRescueModel().recommendedType,
+              predictionRequired: boardRescueModel().predictionRequired,
+              tip: notTipSnap(),
+              onOpenPrediction: () => {
+                setRightOpen(true); setInspectorTab("mission");
+                queueMicrotask(() => { document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.(); });
                 setStatus(t("status.questPickY", localeId()));
-              }}
-              onArmBuild={() => {
+              },
+              onArmBuild: () => {
                 const recommended = recommendedPlaceType(activeMission(), components());
-                if (recommended) {
-                  choosePlaceType(recommended);
-                  setStatus(t("status.clickPlace", localeId()).replace("{name}", recommended.replace(/^C-/, "")));
-                  return;
-                }
+                if (recommended) { choosePlaceType(recommended); setStatus(t("status.clickPlace", localeId()).replace("{name}", recommended.replace(/^C-/, ""))); return; }
                 if (!binding) return;
                 const code = listComponents(binding).find((component) => component.typeId === "C-CODE");
                 if (!code) return;
-                setSelectedIds([code.id as string]);
-                setInspectorTab("props");
-                setRightPanelOpen(true);
-                setTool("select");
-                setStatus(t("status.editCodeBody", localeId()));
-                refresh();
-              }}
-              onOpenSupport={() => {
-                openSettingsSupport("softlock");
-              }}
-            />
+                setSelectedIds([code.id as string]); setInspectorTab("props"); setRightPanelOpen(true); setTool("select"); setStatus(t("status.editCodeBody", localeId())); refresh();
+              },
+              onOpenSupport: () => openSettingsSupport("softlock"),
+            }}
+          />
 
           <BoardWireBridgeCoach
             locale={localeId()}

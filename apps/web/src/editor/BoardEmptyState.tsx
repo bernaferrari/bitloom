@@ -2,7 +2,7 @@ import { Show } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { t, type LocaleId } from "../lib/i18n";
 
-type BoardEmptyStateProps = {
+export type BoardEmptyStateProps = {
   locale: LocaleId;
   visible: boolean;
   blueprint: boolean;
