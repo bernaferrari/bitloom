@@ -40,6 +40,7 @@ import { StudioRightRail } from "./StudioRightRail";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
+import { buildMissionReadinessModel } from "./features/missionReadinessModel";
 import { buildBuildRescueModel, buildWireBridgeModel } from "./boardOverlayModels";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
@@ -235,14 +236,12 @@ import { statusToolFailed } from "../lib/statusErrorCopy";
 import { placeLabelsCopy, placeWhatCopy } from "../lib/placeTokenCopy";
 import { explainSummaryCopy } from "../lib/explainSummaryCopy";
 import { coachToastCopy } from "../lib/coachToastCopy";
-import { syllabusSummary, hoursForMission, pathHoursLabel } from "../lib/syllabusHours";
+import { syllabusSummary } from "../lib/syllabusHours";
 import { glossaryTermsIn, glossaryEntryCopy } from "../lib/glossary";
-import { missingSkillPrereqs, relatedMissionLinks } from "../lib/prereqs";
 import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint, labPathBeatChunks, labBeatForCapsule,
   teachingSpineComplete} from "../lib/curriculumStages";
 import { stageCopy } from "../lib/stageCopy";
-import { MASTERY_DIMS } from "../lib/foundryCurriculum";
-import { masteryDimCopy, domainCopy } from "../lib/foundryCopy";
+import { domainCopy } from "../lib/foundryCopy";
 import { markCertFinishedForDelay, delayedReadyOrDebug, msUntilDelayed, markStageForPathDelay, pathDelayedReady, markPathDelayedComplete } from "../lib/delayedRetrieval";
 import { examPassed } from "../lib/examGate";
 import {
@@ -9274,58 +9273,18 @@ onOpenSupport={openSettingsSupport}
               }}
               readiness={{
                 visible: showFullRailChrome(),
-                model: (() => {
-                  const summary = syllabusSummary(completedMissions(), loadCampaign().pathId, localeId());
-                  const mission = activeMission();
-                  const campaign = campaignForUnlocks();
-                  const unlocked = unlockedCapsuleIds(campaign);
-                  const path = ARCHITECTURE_PATHS.find((entry) => entry.id === campaign.pathId);
-                  const difficulty = campaign.difficulty || "standard";
-                  const difficultyEntry = PATH_DIFFICULTIES.find((entry) => entry.id === difficulty) ?? { title: difficulty, blurb: "" };
-                  const skillId = mission?.skillIds?.[0];
-                  return {
-                    certDone: summary.certDone,
-                    certTotal: summary.certTotal,
-                    hoursDone: summary.hoursDone,
-                    hoursLeft: summary.hoursLeft,
-                    currentHours: mission ? hoursForMission(mission.id) : summary.nextHours,
-                    pathLabel: pathHoursLabel(campaign.pathId, localeId()),
-                    pathHours: summary.totalArcHours,
-                    pathId: campaign.pathId ?? null,
-                    readiness: readinessPercent(masteryState()),
-                    track: missionTrackOf(mission),
-                    difficulty: mission?.difficulty ?? null,
-                    failTrace: (() => {
-                      const trace = lastFailTrace();
-                      return trace && trace.missionId === mission?.id && !missionCheck()?.ok
-                        ? { row: trace.row, inputs: trace.inn, outputs: trace.outs }
-                        : null;
-                    })(),
-                    prerequisites: missingSkillPrereqs(mission?.skillIds, completedMissions(), localeId()),
-                    related: relatedMissionLinks(mission?.relatedIds, localeId()).map((related) => {
-                      const open = unlocked.has(related.id) || completedMissions().includes(related.id);
-                      const reason = open ? "" : capsuleLockedReason(related.id, campaign.completed, !!campaign.certificationComplete, localeId()) || t("lock.generic", localeId());
-                      return { id: related.id, title: capsuleTitle(related.id, localeId()) || related.title, open, reason };
-                    }),
-                    sequentialTip: mission?.domainId === "sequential_timing" || mission?.domainId === "fsm",
-                    gateReadiness: missionCheck()?.ok && mission?.skillIds?.length ? gate1ReadinessPct() : null,
-                    pathMode: campaign.pathId || campaign.difficulty ? {
-                      id: campaign.pathId || "",
-                      epoch: campaignEpoch(),
-                      difficulty,
-                      difficultyTitle: difficultyCopy(difficulty, localeId(), copyTitleBlurb(difficultyEntry)).title,
-                      title: path ? pathCopy(path.id, localeId(), path).title : campaign.pathId || "",
-                      requirePrediction: effectiveRequirePrediction(),
-                      challengeScore: campaign.pathId && campaign.difficulty ? pathChallengeScore(campaign.pathId, difficulty) : null,
-                    } : null,
-                    mastery: MASTERY_DIMS.slice(0, 5).map((dimension) => ({
-                      id: dimension.id,
-                      title: masteryDimCopy(dimension.id, localeId(), dimension).title,
-                      blurb: masteryDimCopy(dimension.id, localeId(), dimension).blurb,
-                      score: skillId ? masteryState().skills[skillId]?.dims?.[dimension.id] ?? 0 : 0,
-                    })),
-                  };
-                })(),
+                model: buildMissionReadinessModel({
+                  mission: activeMission(),
+                  completedMissionIds: completedMissions(),
+                  campaign: campaignForUnlocks(),
+                  locale: localeId(),
+                  mastery: masteryState(),
+                  missionCheckOk: !!missionCheck()?.ok,
+                  gateReadiness: gate1ReadinessPct(),
+                  campaignEpoch: campaignEpoch(),
+                  effectiveRequirePrediction: effectiveRequirePrediction(),
+                  lastFailTrace: lastFailTrace(),
+                }),
                 onOpenSupport: (topic: SupportTopic) => openSettingsSupport(topic),
                 onOpenRelated: (missionId) => openMissionById(missionId, { forceSeed: true }),
                 onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
