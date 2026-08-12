@@ -35,8 +35,6 @@ import { ComponentCodePanel } from "./ComponentCodePanel";
 import { InspectorPropertiesPanel } from "./InspectorPropertiesPanel";
 import { ArchitecturePanel, ResearchPanel } from "./ProductLabsPanels";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
-import { FirstSessionGuidance, FreePlayRail } from "./MissionPreludePanels";
-import { MissionGlossary, PathHandoff } from "./CurriculumContextPanels";
 import { CanvasToolDock } from "./CanvasToolDock";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { MoreCommandMenu, SelectionContextMenu, SelectionToolbar } from "./EditorCommandMenus";
@@ -45,10 +43,9 @@ import { StudioPauseOverlay } from "./StudioPauseOverlay";
 import { WorkspaceGuidance } from "./WorkspaceGuidance";
 import { StageCompletionToast } from "./StageCompletionToast";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
-import { CurriculumSpine } from "./CurriculumSpine";
-import { MissionReadinessCard, type SupportTopic } from "./MissionReadinessCard";
+import type { SupportTopic } from "./MissionReadinessCard";
 import { CollapseFailureToast } from "./CollapseFailureToast";
-import { LivingDevicePanel } from "./LivingDevicePanel";
+import { MissionPreludeRail } from "./MissionPreludeRail";
 import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
@@ -9938,67 +9935,61 @@ onOpenSupport={openSettingsSupport}
 
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
-            <LivingDevicePanel
+            <MissionPreludeRail
               locale={localeId()}
-              demandLevel={demandLevel()}
-              demand={demand()}
-              device={livingDevice()}
-              simulationRunning={simRunning()}
-              demandSatisfied={demandSatisfied()}
-              guide={livingGuideTip()}
-              onRunSimulation={runSim}
-              onEaseDemand={() => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel)}
-              onRaiseDemand={() => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel)}
-              onOpenSupport={openSettingsSupport}
-            />
-            <Show
-              when={activeMission()}
-              fallback={
-                <FreePlayRail
-                  locale={localeId()}
-                  spineComplete={teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6}
-                  firstLightComplete={completedMissions().includes("sf.blink")}
-                  onOpenSupport={() => {
-                    setSettingsSupportOpen(true);
-                    setSettingsOpen(true);
-                    setStatus(t("status.openSupportFaq", localeId()));
-                    queueMicrotask(() => {
-                      document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-                      document.querySelector<HTMLElement>('[data-support-faq="emptyEndgame"]')?.scrollIntoView({ block: "nearest" });
-                    });
-                  }}
-                  onStartFirstLight={() => openMissionById("sf.blink", { forceSeed: true })}
-                  onContinueBasics={() => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true })}
-                  onOpenElective={() => {
-                    const mission = MISSIONS.find((entry) => entry.id === "sf.ring3") ?? MISSIONS.find((entry) => entry.id === "sf.meta-sync") ?? MISSIONS.find((entry) => !completedMissions().includes(entry.id));
-                    if (mission) openMissionById(mission.id, { forceSeed: true });
-                  }}
-                  onOpenArchitecture={() => {
-                    setInspectorTab("arch");
-                    setRightPanelOpen(true);
-                    setStatus(t("arch.status", localeId()));
-                  }}
-                  onOpenResearch={() => {
-                    setInspectorTab("research");
-                    setRightPanelOpen(true);
-                    setStatus(t("research.status", localeId()));
-                  }}
-                  onReplayFirstLight={() => openMissionById("sf.blink", { forceSeed: true })}
-                />
-              }
-            >
-              
-              <FirstSessionGuidance
-                locale={localeId()}
-                visible={!onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id)}
-                tourStep={tourStep()}
-                onboard={onboard()}
-                onTourStepChange={(step) => {
+              activeMission={activeMission()}
+              living={{
+                demandLevel: demandLevel(),
+                demand: demand(),
+                device: livingDevice(),
+                simulationRunning: simRunning(),
+                demandSatisfied: demandSatisfied(),
+                guide: livingGuideTip(),
+                onRunSimulation: runSim,
+                onEaseDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
+                onRaiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
+                onOpenSupport: openSettingsSupport,
+              }}
+              freePlay={{
+                spineComplete: teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6,
+                firstLightComplete: completedMissions().includes("sf.blink"),
+                onOpenSupport: () => {
+                  setSettingsSupportOpen(true);
+                  setSettingsOpen(true);
+                  setStatus(t("status.openSupportFaq", localeId()));
+                  queueMicrotask(() => {
+                    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
+                    document.querySelector<HTMLElement>('[data-support-faq="emptyEndgame"]')?.scrollIntoView({ block: "nearest" });
+                  });
+                },
+                onStartFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
+                onContinueBasics: () => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true }),
+                onOpenElective: () => {
+                  const mission = MISSIONS.find((entry) => entry.id === "sf.ring3") ?? MISSIONS.find((entry) => entry.id === "sf.meta-sync") ?? MISSIONS.find((entry) => !completedMissions().includes(entry.id));
+                  if (mission) openMissionById(mission.id, { forceSeed: true });
+                },
+                onOpenArchitecture: () => {
+                  setInspectorTab("arch");
+                  setRightPanelOpen(true);
+                  setStatus(t("arch.status", localeId()));
+                },
+                onOpenResearch: () => {
+                  setInspectorTab("research");
+                  setRightPanelOpen(true);
+                  setStatus(t("research.status", localeId()));
+                },
+                onReplayFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
+              }}
+              firstSession={{
+                visible: !onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id),
+                tourStep: tourStep(),
+                onboard: onboard(),
+                onTourStepChange: (step) => {
                   setTourStep(step);
                   try { localStorage.setItem("circuit-studio.tour.v1", String(step)); } catch { /* */ }
-                }}
-                onDismissOnboarding={() => setOnboard(dismissOnboard())}
-                onOpenSupport={() => {
+                },
+                onDismissOnboarding: () => setOnboard(dismissOnboard()),
+                onOpenSupport: () => {
                   setSettingsSupportOpen(true);
                   setSettingsOpen(true);
                   setStatus(t("status.openSupportFaq", localeId()));
@@ -10006,25 +9997,23 @@ onOpenSupport={openSettingsSupport}
                     document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
                     document.querySelector<HTMLElement>('[data-support-faq="softlock"]')?.scrollIntoView({ block: "nearest" });
                   });
-                }}
-              />
-              <CurriculumSpine
-                locale={localeId()}
-                completedMissionIds={completedMissions()}
-                activeMissionId={activeMission()?.id ?? null}
-                full={showFullRailChrome()}
-                delayedPathReady={pathDelayedReady()}
-                labHint={labHint()}
-                onRailModeChange={setRailChromeMode}
-                onSettingsSupportOpenChange={setSettingsSupportOpen}
-                onSettingsOpenChange={setSettingsOpen}
-                onStatusChange={setStatus}
-                onOpenMission={(missionId) => openMissionById(missionId, { forceSeed: true })}
-              />
-              <MissionReadinessCard
-                locale={localeId()}
-                visible={showFullRailChrome()}
-                model={(() => {
+                },
+              }}
+              curriculum={{
+                completedMissionIds: completedMissions(),
+                activeMissionId: activeMission()?.id ?? null,
+                full: showFullRailChrome(),
+                delayedPathReady: pathDelayedReady(),
+                labHint: labHint(),
+                onRailModeChange: setRailChromeMode,
+                onSettingsSupportOpenChange: setSettingsSupportOpen,
+                onSettingsOpenChange: setSettingsOpen,
+                onStatusChange: setStatus,
+                onOpenMission: (missionId) => openMissionById(missionId, { forceSeed: true }),
+              }}
+              readiness={{
+                visible: showFullRailChrome(),
+                model: (() => {
                   const summary = syllabusSummary(completedMissions(), loadCampaign().pathId, localeId());
                   const mission = activeMission();
                   const campaign = campaignForUnlocks();
@@ -10075,8 +10064,8 @@ onOpenSupport={openSettingsSupport}
                       score: skillId ? masteryState().skills[skillId]?.dims?.[dimension.id] ?? 0 : 0,
                     })),
                   };
-                })()}
-                onOpenSupport={(topic: SupportTopic) => {
+                })(),
+                onOpenSupport: (topic: SupportTopic) => {
                   setSettingsSupportOpen(true);
                   setSettingsOpen(true);
                   setStatus(t("status.openSupportFaq", localeId()));
@@ -10084,10 +10073,10 @@ onOpenSupport={openSettingsSupport}
                     document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
                     document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
                   });
-                }}
-                onOpenRelated={(missionId) => openMissionById(missionId, { forceSeed: true })}
-                onRelatedLocked={(reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId()))}
-                onCycleDifficulty={() => {
+                },
+                onOpenRelated: (missionId) => openMissionById(missionId, { forceSeed: true }),
+                onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
+                onCycleDifficulty: () => {
                   const order = ["gentle", "standard", "hardline"] as const;
                   const current = loadCampaign().difficulty || "standard";
                   const next = order[(order.indexOf(current as (typeof order)[number]) + 1) % order.length] ?? "standard";
@@ -10096,13 +10085,12 @@ onOpenSupport={openSettingsSupport}
                   const found = PATH_DIFFICULTIES.find((entry) => entry.id === next) ?? { title: next, blurb: "" };
                   setStatus(t("status.difficultyNow", localeId()).replace("{diff}", difficultyCopy(next, localeId(), copyTitleBlurb(found)).title));
                   setPredictionLockedSig(getPredictionLocked());
-                }}
-              />
-              <PathHandoff
-                visible={pathChoiceNeeded()}
-                locale={localeId()}
-                examPassed={examPassed()}
-                onOpenSupport={() => {
+                },
+              }}
+              pathHandoff={{
+                visible: pathChoiceNeeded(),
+                examPassed: examPassed(),
+                onOpenSupport: () => {
                   setSettingsSupportOpen(true);
                   setSettingsOpen(true);
                   setStatus(t("status.openSupportFaq", localeId()));
@@ -10110,9 +10098,9 @@ onOpenSupport={openSettingsSupport}
                     document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
                     document.querySelector<HTMLElement>('[data-support-faq="pathChoice"]')?.scrollIntoView({ block: "nearest" });
                   });
-                }}
-                onTakeExam={() => { window.location.href = "/quiz?mode=exam"; }}
-                onChoosePath={(pathId) => {
+                },
+                onTakeExam: () => { window.location.href = "/quiz?mode=exam"; },
+                onChoosePath: (pathId) => {
                   chooseArchitecturePath(pathId, "standard");
                   setCampaignTick((value) => value + 1);
                   grantAchievement("path_walker");
@@ -10135,17 +10123,16 @@ onOpenSupport={openSettingsSupport}
                   setCheckEpoch((value) => value + 1);
                   setInspectorTab("mission");
                   setRightOpen(true);
-                }}
-              />
-              <MissionGlossary
-                locale={localeId()}
-                terms={activeMission() ? glossaryTermsIn((() => {
+                },
+              }}
+              glossary={{
+                terms: activeMission() ? glossaryTermsIn((() => {
                   const mission = activeMission()!;
                   const copy = missionCopy(mission.id, localeId(), mission);
                   return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
-                })()) : []}
-                focused={glossaryFocus()}
-                onOpenSupport={() => {
+                })()) : [],
+                focused: glossaryFocus(),
+                onOpenSupport: () => {
                   setSettingsSupportOpen(true);
                   setSettingsOpen(true);
                   setStatus(t("status.openSupportFaq", localeId()));
@@ -10153,9 +10140,11 @@ onOpenSupport={openSettingsSupport}
                     document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
                     document.querySelector<HTMLElement>('[data-support-faq="mit"]')?.scrollIntoView({ block: "nearest" });
                   });
-                }}
-                onToggleTerm={(term) => setGlossaryFocus((current) => current?.term === term.term ? null : term)}
-              />
+                },
+                onToggleTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
+              }}
+            >
+
               <MissionRailHost
                     celebrateActive={!!clearedToast()}
                 epoch={checkEpoch()}
@@ -10298,7 +10287,7 @@ onOpenSupport={openSettingsSupport}
                   }
                 }}
               />
-            </Show>
+            </MissionPreludeRail>
           </div>
         </Show>
 

@@ -16,7 +16,7 @@ import { missionTrackOf } from "../lib/missionTrack";
 import { stageCopy } from "../lib/stageCopy";
 import { syllabusSummary } from "../lib/syllabusHours";
 
-type CurriculumSpineProps = {
+export type CurriculumSpineProps = {
   locale: LocaleId;
   completedMissionIds: readonly string[];
   activeMissionId: string | null;

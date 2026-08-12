@@ -33,7 +33,7 @@ export type MissionReadinessModel = {
   mastery: Array<{ id: string; title: string; blurb: string; score: number }>;
 };
 
-type MissionReadinessCardProps = {
+export type MissionReadinessCardProps = {
   locale: LocaleId;
   visible: boolean;
   model: MissionReadinessModel;

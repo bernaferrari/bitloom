@@ -4,7 +4,7 @@ import { t, type LocaleId } from "../lib/i18n";
 import { ONBOARD_STEPS, type OnboardState } from "../lib/onboardingChecklist";
 import { onboardStepCopy } from "../lib/onboardCopy";
 
-type FreePlayRailProps = {
+export type FreePlayRailProps = {
   locale: LocaleId;
   spineComplete: boolean;
   firstLightComplete: boolean;
@@ -43,7 +43,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
   );
 }
 
-type FirstSessionGuidanceProps = {
+export type FirstSessionGuidanceProps = {
   locale: LocaleId;
   visible: boolean;
   tourStep: number;

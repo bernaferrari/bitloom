@@ -4,7 +4,7 @@ import { glossaryEntryCopy } from "../lib/glossary";
 import { t, type LocaleId } from "../lib/i18n";
 import { pathCopy } from "../lib/pathCopy";
 
-type PathHandoffProps = {
+export type PathHandoffProps = {
   visible: boolean;
   locale: LocaleId;
   examPassed: boolean;
@@ -19,7 +19,7 @@ export function PathHandoff(props: PathHandoffProps) {
 
 export type GlossaryTerm = { term: string; def: string; example: string };
 
-type MissionGlossaryProps = {
+export type MissionGlossaryProps = {
   locale: LocaleId;
   terms: readonly GlossaryTerm[];
   focused: GlossaryTerm | null;

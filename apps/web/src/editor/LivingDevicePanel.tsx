@@ -24,7 +24,7 @@ export type DeviceDemandModel = {
   colorBits: number;
 };
 
-type LivingDevicePanelProps = {
+export type LivingDevicePanelProps = {
   locale: LocaleId;
   demandLevel: number;
   demand: DeviceDemandModel;
