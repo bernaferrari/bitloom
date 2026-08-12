@@ -1878,6 +1878,7 @@ function playFailPulse() {
   const simulationSessions = new SimulationSessionManager();
   const packedSimulationSessions = new PackedSimulationSessionManager();
   let lastEngine: SimulationSession | null = null;
+  let simulationRunToken = 0;
   let waveSessionKey = "";
 
   function prepareWaveSession(key: string) {
@@ -3465,8 +3466,10 @@ function runSim() {
     })();
   }
 
-  function runSimSync() {
+  async function runSimSync() {
     if (!binding) return;
+    const runToken = ++simulationRunToken;
+    const revisionAtStart = documentRevision();
     const compsNow = listComponents(binding);
     const wiresNow = listWires(binding);
     setErcIssues(analyzeErc(
@@ -3566,7 +3569,8 @@ function runSim() {
       ),
     });
     prepareWaveSession(session.key);
-    const result = session.run(sessionInputs);
+    const result = await session.runAsync(sessionInputs);
+    if (runToken !== simulationRunToken || revisionAtStart !== documentRevision()) return;
     lastEngine = session;
     setSimulationDiagnostic(session.diagnostic());
     setSimTimePs(result.timePs ?? 0);

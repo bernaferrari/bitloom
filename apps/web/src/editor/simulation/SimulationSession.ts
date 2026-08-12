@@ -12,6 +12,7 @@ import {
   type StepResult,
 } from "@signal-foundry/simulator-js";
 import type { PackedLogicValue } from "@signal-foundry/core";
+import { createSimulationWorkerClient, type SimulationWorkerClient } from "./workerClient";
 import {
   createPackedTimedWasmEngine,
   createPackedWasmEngine,
@@ -22,9 +23,11 @@ import {
 } from "@signal-foundry/simulator-wasm";
 
 export type SimulationBackendName = "js" | "wasm";
+export type SimulationExecutionLane = "main" | "worker";
 export type SimulationDiagnostic = {
   backend: SimulationBackendName;
   limitations: string[];
+  execution?: SimulationExecutionLane;
   reason?: string;
 };
 
@@ -72,17 +75,59 @@ function wasmPort(engine: SimulatorEngine): EnginePort {
   };
 }
 
+const WORKER_GATE_THRESHOLD = 500;
+
+/**
+ * Worker execution is deliberately limited to stateless scalar graphs. The
+ * persistent main-thread session remains authoritative for sequential,
+ * timed, explanatory, and packed designs until those state machines have a
+ * transfer-safe worker protocol of their own.
+ */
+export function isWorkerEligible(config: SimulationSessionConfig): boolean {
+  if (config.timed || config.requireExplanation || config.netlist.gates.length < WORKER_GATE_THRESHOLD) return false;
+  return !config.netlist.gates.some((gate) =>
+    gate.kind === "DFF" ||
+    gate.kind === "TFF" ||
+    gate.kind === "JKFF" ||
+    gate.kind === "LATCH" ||
+    gate.kind === "SR" ||
+    gate.kind === "REGISTER" ||
+    gate.kind === "RAM8" ||
+    gate.kind === "ROM4",
+  );
+}
+
 export class SimulationSession {
   readonly key: string;
   private engine: EnginePort;
   private diagnosticValue: SimulationDiagnostic;
   private readonly config: SimulationSessionConfig;
   private lastInputs: Record<string, Logic> = {};
+  private workerClient: SimulationWorkerClient | null = null;
+  private lastResult: StepResult | null = null;
 
   constructor(config: SimulationSessionConfig) {
     this.config = config;
     const delay = config.defaultDelayPs ?? 100;
     this.key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    const worker = isWorkerEligible(config) ? createSimulationWorkerClient() : null;
+    if (worker) {
+      this.workerClient = worker;
+      this.engine = {
+        setInput: () => {},
+        settle: () => { throw new Error("worker-backed simulation requires runAsync"); },
+        settleTimed: () => { throw new Error("worker-backed simulation does not support timed runs"); },
+        get: (node) => this.lastResult?.values[node] ?? "X",
+        dispose: () => worker.dispose(),
+      };
+      this.diagnosticValue = {
+        backend: "js",
+        execution: "worker",
+        limitations: ["worker"],
+        reason: "large-combinational-graph",
+      };
+      return;
+    }
     const wasm = config.requireExplanation
       ? null
       : createWasmEngine(config.netlist, { defaultDelayPs: delay });
@@ -104,12 +149,28 @@ export class SimulationSession {
   }
 
   run(inputs: Record<string, Logic>): StepResult {
+    if (this.workerClient) throw new Error("worker-backed simulation requires runAsync");
     this.lastInputs = { ...inputs };
     for (const gate of this.config.netlist.gates) {
       if (gate.kind === "INPUT" || gate.kind === "CLOCK")
         this.engine.setInput(gate.id, inputs[gate.id] ?? gate.drive ?? "0");
     }
-    return this.config.timed ? this.engine.settleTimed() : this.engine.settle();
+    this.lastResult = this.config.timed ? this.engine.settleTimed() : this.engine.settle();
+    return this.lastResult;
+  }
+
+  async runAsync(inputs: Record<string, Logic>): Promise<StepResult> {
+    this.lastInputs = { ...inputs };
+    if (this.workerClient) {
+      this.lastResult = await this.workerClient.run(
+        this.config.netlist,
+        inputs,
+        this.config.timed,
+        this.config.defaultDelayPs,
+      );
+      return this.lastResult;
+    }
+    return this.run(inputs);
   }
 
   get(node: string): Logic {
@@ -121,12 +182,20 @@ export class SimulationSession {
   }
 
   enableExplanation(): boolean {
+    if (this.workerClient) {
+      this.workerClient.dispose();
+      this.workerClient = null;
+      this.engine = jsPort(this.config.netlist, this.config.timed, this.config.defaultDelayPs ?? 100);
+      this.diagnosticValue = { backend: "js", execution: "main", limitations: [], reason: "explanation-requested" };
+      this.run(this.lastInputs);
+      return true;
+    }
     if (this.engine.explain) return true;
     if (this.config.netlist.gates.some((gate) => gate.kind === "DFF" || gate.kind === "RAM8"))
       return false;
     this.engine.dispose();
     this.engine = jsPort(this.config.netlist, this.config.timed, this.config.defaultDelayPs ?? 100);
-    this.diagnosticValue = { backend: "js", limitations: [], reason: "explanation-requested" };
+    this.diagnosticValue = { backend: "js", execution: "main", limitations: [], reason: "explanation-requested" };
     this.run(this.lastInputs);
     return true;
   }

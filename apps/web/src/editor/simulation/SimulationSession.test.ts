@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
 import {
   PackedSimulationSessionManager,
   SimulationSession,
   SimulationSessionManager,
+  isWorkerEligible,
 } from "./SimulationSession";
 
 beforeAll(async () => {
@@ -11,6 +12,50 @@ beforeAll(async () => {
 });
 
 describe("SimulationSession", () => {
+  it("only marks large stateless scalar graphs as worker eligible", () => {
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `buf-${index}`,
+      kind: "BUF" as const,
+      inputs: [index === 0 ? "input" : `n-${index - 1}`],
+      output: `n-${index}`,
+    }));
+    const base = { revision: 1, timed: false, netlist: { nodes: ["input", ...gates.map((gate) => gate.output)], gates } };
+    expect(isWorkerEligible(base)).toBe(true);
+    expect(isWorkerEligible({ ...base, timed: true })).toBe(false);
+    expect(isWorkerEligible({ ...base, requireExplanation: true })).toBe(false);
+    expect(isWorkerEligible({ ...base, netlist: { ...base.netlist, gates: [...gates, { id: "ff", kind: "DFF" as const, inputs: ["input", "input"], output: "q" }] } })).toBe(false);
+  });
+
+  it("applies revision-tagged worker results without constructing a second main-thread engine", async () => {
+    class FakeWorker {
+      onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      postMessage(message: { requestId: number }): void {
+        queueMicrotask(() => this.onmessage?.({
+          data: { type: "result", requestId: message.requestId, result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false } },
+        } as MessageEvent));
+      }
+      terminate(): void {}
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `buf-${index}`,
+      kind: "BUF" as const,
+      inputs: [index === 0 ? "input" : `n-${index - 1}`],
+      output: index === 499 ? "out" : `n-${index}`,
+    }));
+    const session = new SimulationSession({
+      revision: 4,
+      timed: false,
+      netlist: { nodes: ["input", "out", ...gates.map((gate) => gate.output)], gates },
+    });
+    expect(session.diagnostic()).toMatchObject({ backend: "js", execution: "worker", reason: "large-combinational-graph" });
+    expect((await session.runAsync({ input: "1" })).values.out).toBe("1");
+    expect(session.get("out")).toBe("1");
+    session.dispose();
+    vi.unstubAllGlobals();
+  });
+
   it("preserves DFF state in the explanation-capable JS session", () => {
     const session = new SimulationSession({
       revision: 1,
