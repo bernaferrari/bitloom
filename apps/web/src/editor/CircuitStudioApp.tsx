@@ -690,6 +690,7 @@ import { WorkspaceStateBar, type WorkspaceHydrationState } from "./WorkspaceStat
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
+import { factoryPlacementCommand } from "./workspace/factoryPlacement";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -6400,7 +6401,7 @@ function inspectNode(node: string) {
 
   function placeCpuFactory(id: string) {
     const f = factoryById(id);
-    if (!f || !binding) return;
+    if (!f || !binding || !collaborationController?.canMutate()) return;
     const prog = researchProg();
     const researched =
       prog.unlocked.includes(f.requiresResearch) ||
@@ -6415,21 +6416,7 @@ function inspectNode(node: string) {
           : t("research.factoryPreviewRec", localeId()),
       );
     }
-    for (const b of f.blocks) {
-      placeComponent(binding, b.typeId, { x: b.x, y: b.y }, {
-        layerId: activeLayerId(),
-        ...(b.label ? { label: b.label } : {}),
-        ...(b.typeId === "C-CODE" && (b as { code?: string }).code
-          ? { code: (b as { code?: string }).code }
-          : {})});
-    }
-    for (const w of f.wires) {
-      if (w.points.length >= 2) {
-        addWire(binding, w.points, {
-          layerId: activeLayerId(),
-          ...((w as { label?: string }).label ? { label: (w as { label?: string }).label } : {})});
-      }
-    }
+    dispatchDocumentCommand(factoryPlacementCommand(f, activeLayerId()));
     const cpi = scoreCpi(f.id);
     setStatus(
       cpi
