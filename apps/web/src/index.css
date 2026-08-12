@@ -256,6 +256,46 @@
   }
 }
 
+/* Keep the dense workspace legible when the operating system requests more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: oklch(0.38 0.025 265);
+    --border: oklch(0.72 0.02 265);
+    --sidebar-border: oklch(0.68 0.025 265);
+    --ring: oklch(0.45 0.18 250);
+  }
+  .dark {
+    --muted-foreground: oklch(0.86 0.02 255);
+    --border: oklch(0.62 0.025 255);
+    --sidebar-border: oklch(0.58 0.03 255);
+    --ring: oklch(0.84 0.15 250);
+  }
+  .cs-studio :where(button, a, [role="button"]) {
+    border-color: color-mix(in oklab, var(--border) 90%, currentColor);
+  }
+  :where(button, a, [role="button"], input, textarea, select):focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .cs-studio,
+  .cs-studio-shell,
+  .cs-studio-left,
+  .cs-studio-right,
+  .cs-float {
+    forced-color-adjust: auto;
+  }
+  .cs-studio :where(button, a, [role="button"]):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+  .cs-studio :where(input, textarea, select) {
+    border: 1px solid ButtonText;
+  }
+}
+
 
 
 
