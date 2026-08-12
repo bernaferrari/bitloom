@@ -11,38 +11,283 @@
         "modules": {
           "top": {
             "nodes": [
-              { "id": "a", "width": 2 }, { "id": "b", "width": 2 }, { "id": "y", "width": 2 },
-              { "id": "clock", "width": 1 }, { "id": "reset", "width": 1 },
-              { "id": "q0", "width": 2 }, { "id": "q1", "width": 2 },
-              { "id": "address", "width": 1 }, { "id": "data", "width": 2 },
-              { "id": "write_enable", "width": 1 }, { "id": "read", "width": 2 }
+              {
+                "id": "a",
+                "width": 2
+              },
+              {
+                "id": "b",
+                "width": 2
+              },
+              {
+                "id": "y",
+                "width": 2
+              },
+              {
+                "id": "clock",
+                "width": 1
+              },
+              {
+                "id": "reset",
+                "width": 1
+              },
+              {
+                "id": "q0",
+                "width": 2
+              },
+              {
+                "id": "q1",
+                "width": 2
+              },
+              {
+                "id": "address",
+                "width": 1
+              },
+              {
+                "id": "data",
+                "width": 2
+              },
+              {
+                "id": "write_enable",
+                "width": 1
+              },
+              {
+                "id": "read",
+                "width": 2
+              }
             ],
             "gates": [
-              { "id": "a_input", "kind": "input", "output": "a", "value": { "width": 2, "bits": ["1", "0"] } },
-              { "id": "b_input", "kind": "input", "output": "b", "value": { "width": 2, "bits": ["1", "1"] } },
-              { "id": "and_gate", "kind": "binary", "op": "and", "left": "a", "right": "b", "output": "y" },
-              { "id": "y_conflict", "kind": "input", "output": "y", "value": { "width": 2, "bits": ["0", "0"] } },
-              { "id": "clock_input", "kind": "input", "output": "clock", "value": { "width": 1, "bits": ["0"] } },
-              { "id": "reset_input", "kind": "input", "output": "reset", "value": { "width": 1, "bits": ["0"] } },
-              { "id": "r0", "kind": "register", "data": "q1", "clock": "clock", "reset": "reset", "output": "q0", "initial": { "width": 2, "bits": ["0", "1"] } },
-              { "id": "r1", "kind": "register", "data": "q0", "clock": "clock", "reset": "reset", "output": "q1", "initial": { "width": 2, "bits": ["1", "0"] } },
-              { "id": "address_input", "kind": "input", "output": "address", "value": { "width": 1, "bits": ["0"] } },
-              { "id": "data_input", "kind": "input", "output": "data", "value": { "width": 2, "bits": ["1", "1"] } },
-              { "id": "write_input", "kind": "input", "output": "write_enable", "value": { "width": 1, "bits": ["1"] } },
-              { "id": "memory", "kind": "ram", "address": "address", "writeData": "data", "writeEnable": "write_enable", "clock": "clock", "readData": "read", "addressWidth": 1, "dataWidth": 2 }
+              {
+                "id": "a_input",
+                "kind": "input",
+                "ports": {
+                  "output": "a"
+                },
+                "config": {
+                  "value": {
+                    "width": 2,
+                    "bits": ["1", "0"]
+                  }
+                }
+              },
+              {
+                "id": "b_input",
+                "kind": "input",
+                "ports": {
+                  "output": "b"
+                },
+                "config": {
+                  "value": {
+                    "width": 2,
+                    "bits": ["1", "1"]
+                  }
+                }
+              },
+              {
+                "id": "and_gate",
+                "kind": "binary",
+                "op": "and",
+                "ports": {
+                  "left": "a",
+                  "right": "b",
+                  "output": "y"
+                }
+              },
+              {
+                "id": "y_conflict",
+                "kind": "input",
+                "ports": {
+                  "output": "y"
+                },
+                "config": {
+                  "value": {
+                    "width": 2,
+                    "bits": ["0", "0"]
+                  }
+                }
+              },
+              {
+                "id": "clock_input",
+                "kind": "input",
+                "ports": {
+                  "output": "clock"
+                },
+                "config": {
+                  "value": {
+                    "width": 1,
+                    "bits": ["0"]
+                  }
+                }
+              },
+              {
+                "id": "reset_input",
+                "kind": "input",
+                "ports": {
+                  "output": "reset"
+                },
+                "config": {
+                  "value": {
+                    "width": 1,
+                    "bits": ["0"]
+                  }
+                }
+              },
+              {
+                "id": "r0",
+                "kind": "register",
+                "ports": {
+                  "data": "q1",
+                  "clock": "clock",
+                  "reset": "reset",
+                  "output": "q0"
+                },
+                "config": {
+                  "initial": {
+                    "width": 2,
+                    "bits": ["0", "1"]
+                  }
+                }
+              },
+              {
+                "id": "r1",
+                "kind": "register",
+                "ports": {
+                  "data": "q0",
+                  "clock": "clock",
+                  "reset": "reset",
+                  "output": "q1"
+                },
+                "config": {
+                  "initial": {
+                    "width": 2,
+                    "bits": ["1", "0"]
+                  }
+                }
+              },
+              {
+                "id": "address_input",
+                "kind": "input",
+                "ports": {
+                  "output": "address"
+                },
+                "config": {
+                  "value": {
+                    "width": 1,
+                    "bits": ["0"]
+                  }
+                }
+              },
+              {
+                "id": "data_input",
+                "kind": "input",
+                "ports": {
+                  "output": "data"
+                },
+                "config": {
+                  "value": {
+                    "width": 2,
+                    "bits": ["1", "1"]
+                  }
+                }
+              },
+              {
+                "id": "write_input",
+                "kind": "input",
+                "ports": {
+                  "output": "write_enable"
+                },
+                "config": {
+                  "value": {
+                    "width": 1,
+                    "bits": ["1"]
+                  }
+                }
+              },
+              {
+                "id": "memory",
+                "kind": "ram",
+                "ports": {
+                  "address": "address",
+                  "writeData": "data",
+                  "writeEnable": "write_enable",
+                  "clock": "clock",
+                  "readData": "read"
+                },
+                "config": {
+                  "addressWidth": 1,
+                  "dataWidth": 2
+                }
+              }
             ]
           }
         }
       },
       "actions": [
-        { "type": "settle", "expect": { "top.y": "X0", "top.q0": "01", "top.q1": "10", "top.read": "00" } },
-        { "type": "setInput", "gateId": "top/clock_input", "value": { "width": 1, "bits": ["1"] } },
-        { "type": "settle", "expect": { "top.q0": "10", "top.q1": "01", "top.read": "11" } },
-        { "type": "setInput", "gateId": "top/clock_input", "value": { "width": 1, "bits": ["0"] } },
-        { "type": "setInput", "gateId": "top/data_input", "value": { "width": 2, "bits": ["0", "0"] } },
-        { "type": "settle", "expect": { "top.q0": "10", "top.q1": "01", "top.read": "11" } },
-        { "type": "setInput", "gateId": "top/clock_input", "value": { "width": 1, "bits": ["X"] } },
-        { "type": "settle", "expect": { "top.q0": "XX", "top.q1": "XX", "top.read": "XX" } }
+        {
+          "type": "settle",
+          "expect": {
+            "top.y": "X0",
+            "top.q0": "01",
+            "top.q1": "10",
+            "top.read": "00"
+          }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/clock_input",
+          "value": {
+            "width": 1,
+            "bits": ["1"]
+          }
+        },
+        {
+          "type": "settle",
+          "expect": {
+            "top.q0": "10",
+            "top.q1": "01",
+            "top.read": "11"
+          }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/clock_input",
+          "value": {
+            "width": 1,
+            "bits": ["0"]
+          }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/data_input",
+          "value": {
+            "width": 2,
+            "bits": ["0", "0"]
+          }
+        },
+        {
+          "type": "settle",
+          "expect": {
+            "top.q0": "10",
+            "top.q1": "01",
+            "top.read": "11"
+          }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/clock_input",
+          "value": {
+            "width": 1,
+            "bits": ["X"]
+          }
+        },
+        {
+          "type": "settle",
+          "expect": {
+            "top.q0": "XX",
+            "top.q1": "XX",
+            "top.read": "XX"
+          }
+        }
       ]
     },
     {
@@ -52,21 +297,98 @@
         "top": "top",
         "modules": {
           "top": {
-            "nodes": [{ "id": "source", "width": 2 }, { "id": "result", "width": 2 }],
-            "gates": [{ "id": "source_input", "kind": "input", "output": "source", "value": { "width": 2, "bits": ["1", "0"] } }],
-            "instances": [{ "id": "u0", "module": "invert", "connections": { "A": "source", "Y": "result" } }]
+            "nodes": [
+              {
+                "id": "source",
+                "width": 2
+              },
+              {
+                "id": "result",
+                "width": 2
+              }
+            ],
+            "gates": [
+              {
+                "id": "source_input",
+                "kind": "input",
+                "ports": {
+                  "output": "source"
+                },
+                "config": {
+                  "value": {
+                    "width": 2,
+                    "bits": ["1", "0"]
+                  }
+                }
+              }
+            ],
+            "instances": [
+              {
+                "id": "u0",
+                "module": "invert",
+                "connections": {
+                  "A": "source",
+                  "Y": "result"
+                }
+              }
+            ]
           },
           "invert": {
-            "nodes": [{ "id": "a", "width": 2 }, { "id": "y", "width": 2 }],
-            "ports": { "A": { "node": "a", "direction": "input" }, "Y": { "node": "y", "direction": "output" } },
-            "gates": [{ "id": "not_gate", "kind": "unary", "op": "not", "input": "a", "output": "y" }]
+            "nodes": [
+              {
+                "id": "a",
+                "width": 2
+              },
+              {
+                "id": "y",
+                "width": 2
+              }
+            ],
+            "ports": {
+              "A": {
+                "node": "a",
+                "direction": "input"
+              },
+              "Y": {
+                "node": "y",
+                "direction": "output"
+              }
+            },
+            "gates": [
+              {
+                "id": "not_gate",
+                "kind": "unary",
+                "op": "not",
+                "ports": {
+                  "input": "a",
+                  "output": "y"
+                }
+              }
+            ]
           }
         }
       },
       "actions": [
-        { "type": "settle", "expect": { "top.result": "01" } },
-        { "type": "setInput", "gateId": "top/source_input", "value": { "width": 2, "bits": ["0", "1"] } },
-        { "type": "settle", "expect": { "top.result": "10" } }
+        {
+          "type": "settle",
+          "expect": {
+            "top.result": "01"
+          }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/source_input",
+          "value": {
+            "width": 2,
+            "bits": ["0", "1"]
+          }
+        },
+        {
+          "type": "settle",
+          "expect": {
+            "top.result": "10"
+          }
+        }
       ]
     }
   ]

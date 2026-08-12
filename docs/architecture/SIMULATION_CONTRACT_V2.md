@@ -13,6 +13,18 @@ capabilities it passes; availability is not parity.
   register data, and shifts treat `Z` as unknown.
 - Widths must match exactly. Resize, slice, concat, and split are explicit operations.
 
+## Hierarchical netlist shape
+
+The `packed-netlist-v2` hierarchy is strict JSON. Every gate is a discriminated union with a
+canonical local `id`, named `ports`, and an explicit `config` object when the operation has
+configuration. For example, an inverter is represented as
+`{"id":"inv","kind":"unary","op":"not","ports":{"input":"a","output":"y"}}`;
+an input uses `ports.output` plus `config.value`; a slice uses `ports.input/output` plus
+`config.msb/lsb`; and a RAM uses named address/data/control ports plus
+`config.addressWidth/dataWidth/initial`. Unknown fields and the legacy positional gate shape are
+rejected before elaboration. Multi-output operations use named arrays (`concat.inputs` and
+`split.outputs`), while exact node widths remain declared once in the module node table.
+
 ## Resolution
 
 V2 is strengthless. `Z` contributes no drive. Equal known drives remain known, opposing known drives

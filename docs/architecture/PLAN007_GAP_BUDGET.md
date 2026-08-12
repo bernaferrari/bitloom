@@ -10,8 +10,8 @@ condition: metadata, UI labels, or category fixtures do not count as packed simu
 | Shared model | `packages/core/src/schema.ts` defines one scalar `LogicValue`. | Add one canonical packed value and width contract; keep the scalar alias for V1 compatibility. |
 | Component catalog | `PinDef.bitWidth` is optional, but `catalog.ts` assigns it to zero pins. | Real bus-bearing definitions must declare widths or a typed width parameter. |
 | Document/wires | Yjs wires persist optional `bitWidth`; commands can set or clear it. | Width must derive from typed endpoints/net IR and be validated at import and mutation boundaries. |
-| JS simulator | `logic.ts` and the 919-line engine evaluate scalar `Logic`; `Netlist.nodes` are strings. | Independent packed operators, typed nodes/ports, per-bit resolution provenance, and V2 scheduling. |
-| Rust/WASM | The 652-line Rust engine and WASM JSON boundary use scalar `Logic` and V1 netlists. | Native packed representation, V2 runner/bindings, persistent state, and proven capability negotiation. |
+| JS simulator | Packed operators/state/netlist/timing engines are executable; the flat execution IR remains normalized for the engines. | Route every production document through the canonical packed hierarchy where capability negotiation permits. |
+| Rust/WASM | Native packed representation, strict canonical hierarchy parser, independent elaborator, and differential runners are green. | Keep the canonical schema and WASM capability surface synchronized as production coverage expands. |
 | Renderer | `LogicValue` admits arbitrary strings; wire width is presentational metadata. | Typed packed summaries, zoom-stable bus strokes, bit/radix presentation, and no arbitrary string values. |
 | Editor | Connection validation compares numeric endpoint widths, which currently default to one. | Catalog-backed endpoints, explicit adapters, navigable ERC findings, and truthful bus tools. |
 | Logisim | Parser has no width/data-bit mapping. | Import widths and classify exact/equivalent/approximated/unsupported vector behavior. |
@@ -27,7 +27,9 @@ rg -n 'bitWidth\s*:' packages/components/src/catalog.ts | wc -l
 ```
 
 Baseline result: 13 scalar-type files; 15 files and 93 occurrences of `bitWidth`; zero catalog
-assignments. V1 occurs in 13 files and remains a supported compatibility fixture.
+assignments. V1 occurs in 13 files and remains a supported compatibility fixture. The current
+packed boundary additionally rejects legacy positional gates and normalizes strict named-port
+specifications into one flat JS/Rust execution IR with stable source provenance.
 
 ## SimulationContractV2 decisions
 

@@ -55,6 +55,226 @@ pub enum PackedShiftDirectionV2 {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct InputPortsV2 {
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct UnaryPortsV2 {
+    pub input: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct BinaryPortsV2 {
+    pub left: String,
+    pub right: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct MuxPortsV2 {
+    pub when_zero: String,
+    pub when_one: String,
+    pub select: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct DecoderPortsV2 {
+    pub input: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct ConcatPortsV2 {
+    pub inputs: Vec<String>,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct SlicePortsV2 {
+    pub input: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct SliceConfigV2 {
+    pub msb: usize,
+    pub lsb: usize,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct SplitPortsV2 {
+    pub input: String,
+    pub outputs: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct ShiftPortsV2 {
+    pub value: String,
+    pub amount: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct ResolvePortsV2 {
+    pub inputs: Vec<String>,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct RegisterPortsV2 {
+    pub data: String,
+    pub clock: String,
+    pub reset: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct CounterPortsV2 {
+    pub clock: String,
+    pub reset: String,
+    pub enable: String,
+    pub output: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct RamPortsV2 {
+    pub address: String,
+    pub write_data: String,
+    pub write_enable: String,
+    pub clock: String,
+    pub read_data: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct InputConfigV2 {
+    pub value: PackedLogic,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct StateConfigV2 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub initial: Option<PackedLogic>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct RamConfigV2 {
+    pub address_width: usize,
+    pub data_width: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub initial: Option<Vec<PackedLogic>>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(
+    deny_unknown_fields,
+    tag = "kind",
+    rename_all = "kebab-case",
+    rename_all_fields = "camelCase"
+)]
+pub enum PackedGateSpecV2 {
+    Input {
+        id: String,
+        ports: InputPortsV2,
+        config: InputConfigV2,
+    },
+    Unary {
+        id: String,
+        op: PackedUnaryOpV2,
+        ports: UnaryPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Binary {
+        id: String,
+        op: PackedBinaryOpV2,
+        ports: BinaryPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Mux {
+        id: String,
+        ports: MuxPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Decoder {
+        id: String,
+        ports: DecoderPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Concat {
+        id: String,
+        ports: ConcatPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Slice {
+        id: String,
+        ports: SlicePortsV2,
+        config: SliceConfigV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Split {
+        id: String,
+        ports: SplitPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Shift {
+        id: String,
+        direction: PackedShiftDirectionV2,
+        ports: ShiftPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Resolve {
+        id: String,
+        ports: ResolvePortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        delay_ps: Option<u64>,
+    },
+    Register {
+        id: String,
+        ports: RegisterPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        config: Option<StateConfigV2>,
+    },
+    Counter {
+        id: String,
+        ports: CounterPortsV2,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        config: Option<StateConfigV2>,
+    },
+    Ram {
+        id: String,
+        ports: RamPortsV2,
+        config: RamConfigV2,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     deny_unknown_fields,
     tag = "kind",
@@ -267,6 +487,148 @@ impl PackedGateV2 {
     }
 }
 
+impl PackedGateSpecV2 {
+    fn normalize(&self) -> PackedGateV2 {
+        match self {
+            Self::Input { id, ports, config } => PackedGateV2::Input {
+                id: id.clone(),
+                output: ports.output.clone(),
+                value: config.value.clone(),
+            },
+            Self::Unary {
+                id,
+                op,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Unary {
+                id: id.clone(),
+                op: *op,
+                input: ports.input.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Binary {
+                id,
+                op,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Binary {
+                id: id.clone(),
+                op: *op,
+                left: ports.left.clone(),
+                right: ports.right.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Mux {
+                id,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Mux {
+                id: id.clone(),
+                when_zero: ports.when_zero.clone(),
+                when_one: ports.when_one.clone(),
+                select: ports.select.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Decoder {
+                id,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Decoder {
+                id: id.clone(),
+                input: ports.input.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Concat {
+                id,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Concat {
+                id: id.clone(),
+                inputs: ports.inputs.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Slice {
+                id,
+                ports,
+                config,
+                delay_ps,
+            } => PackedGateV2::Slice {
+                id: id.clone(),
+                input: ports.input.clone(),
+                output: ports.output.clone(),
+                msb: config.msb,
+                lsb: config.lsb,
+                delay_ps: *delay_ps,
+            },
+            Self::Split {
+                id,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Split {
+                id: id.clone(),
+                input: ports.input.clone(),
+                outputs: ports.outputs.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Shift {
+                id,
+                direction,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Shift {
+                id: id.clone(),
+                value: ports.value.clone(),
+                amount: ports.amount.clone(),
+                output: ports.output.clone(),
+                direction: *direction,
+                delay_ps: *delay_ps,
+            },
+            Self::Resolve {
+                id,
+                ports,
+                delay_ps,
+            } => PackedGateV2::Resolve {
+                id: id.clone(),
+                inputs: ports.inputs.clone(),
+                output: ports.output.clone(),
+                delay_ps: *delay_ps,
+            },
+            Self::Register { id, ports, config } => PackedGateV2::Register {
+                id: id.clone(),
+                data: ports.data.clone(),
+                clock: ports.clock.clone(),
+                reset: ports.reset.clone(),
+                output: ports.output.clone(),
+                initial: config.as_ref().and_then(|value| value.initial.clone()),
+            },
+            Self::Counter { id, ports, config } => PackedGateV2::Counter {
+                id: id.clone(),
+                clock: ports.clock.clone(),
+                reset: ports.reset.clone(),
+                enable: ports.enable.clone(),
+                output: ports.output.clone(),
+                initial: config.as_ref().and_then(|value| value.initial.clone()),
+            },
+            Self::Ram { id, ports, config } => PackedGateV2::Ram {
+                id: id.clone(),
+                address: ports.address.clone(),
+                write_data: ports.write_data.clone(),
+                write_enable: ports.write_enable.clone(),
+                clock: ports.clock.clone(),
+                read_data: ports.read_data.clone(),
+                address_width: config.address_width,
+                data_width: config.data_width,
+                initial: config.initial.clone(),
+            },
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackedInstanceV2 {
@@ -281,9 +643,24 @@ pub struct PackedModuleV2 {
     pub nodes: Vec<PackedNodeV2>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ports: BTreeMap<String, PackedPortV2>,
-    pub gates: Vec<PackedGateV2>,
+    pub gates: Vec<PackedGateSpecV2>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub instances: Vec<PackedInstanceV2>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct NormalizedPackedModuleV2 {
+    nodes: Vec<PackedNodeV2>,
+    ports: BTreeMap<String, PackedPortV2>,
+    gates: Vec<PackedGateV2>,
+    instances: Vec<PackedInstanceV2>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct NormalizedHierarchicalPackedNetlistV2 {
+    version: String,
+    top: String,
+    modules: BTreeMap<String, NormalizedPackedModuleV2>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -537,7 +914,35 @@ fn validate_gate(
     }
 }
 
-pub fn validate_packed_netlist_v2(ir: &HierarchicalPackedNetlistV2) -> Result<(), String> {
+fn normalize_hierarchy(ir: &HierarchicalPackedNetlistV2) -> NormalizedHierarchicalPackedNetlistV2 {
+    NormalizedHierarchicalPackedNetlistV2 {
+        version: ir.version.clone(),
+        top: ir.top.clone(),
+        modules: ir
+            .modules
+            .iter()
+            .map(|(name, module)| {
+                (
+                    name.clone(),
+                    NormalizedPackedModuleV2 {
+                        nodes: module.nodes.clone(),
+                        ports: module.ports.clone(),
+                        gates: module
+                            .gates
+                            .iter()
+                            .map(PackedGateSpecV2::normalize)
+                            .collect(),
+                        instances: module.instances.clone(),
+                    },
+                )
+            })
+            .collect(),
+    }
+}
+
+fn validate_normalized_packed_netlist_v2(
+    ir: &NormalizedHierarchicalPackedNetlistV2,
+) -> Result<(), String> {
     if ir.version != "packed-netlist-v2" || !ir.modules.contains_key(&ir.top) {
         return Err("invalid packed hierarchy root".into());
     }
@@ -611,7 +1016,7 @@ pub fn validate_packed_netlist_v2(ir: &HierarchicalPackedNetlistV2) -> Result<()
     }
     fn visit(
         name: &str,
-        modules: &BTreeMap<String, PackedModuleV2>,
+        modules: &BTreeMap<String, NormalizedPackedModuleV2>,
         active: &mut BTreeSet<String>,
         visited: &mut BTreeSet<String>,
     ) -> Result<(), String> {
@@ -635,6 +1040,11 @@ pub fn validate_packed_netlist_v2(ir: &HierarchicalPackedNetlistV2) -> Result<()
         visit(name, &ir.modules, &mut active, &mut visited)?;
     }
     Ok(())
+}
+
+pub fn validate_packed_netlist_v2(ir: &HierarchicalPackedNetlistV2) -> Result<(), String> {
+    let normalized = normalize_hierarchy(ir);
+    validate_normalized_packed_netlist_v2(&normalized)
 }
 
 fn mapped_gate(gate: &PackedGateV2, id: String, resolve: &dyn Fn(&str) -> String) -> PackedGateV2 {
@@ -818,7 +1228,8 @@ fn mapped_gate(gate: &PackedGateV2, id: String, resolve: &dyn Fn(&str) -> String
 pub fn elaborate_packed_netlist_v2(
     ir: &HierarchicalPackedNetlistV2,
 ) -> Result<FlatPackedNetlistV2, String> {
-    validate_packed_netlist_v2(ir)?;
+    let normalized = normalize_hierarchy(ir);
+    validate_normalized_packed_netlist_v2(&normalized)?;
     let mut nodes = BTreeMap::new();
     let mut gates = Vec::new();
     let mut gate_sources = BTreeMap::new();
@@ -828,7 +1239,7 @@ pub fn elaborate_packed_netlist_v2(
         module_name: &str,
         path: &str,
         external: &BTreeMap<String, String>,
-        ir: &HierarchicalPackedNetlistV2,
+        ir: &NormalizedHierarchicalPackedNetlistV2,
         nodes: &mut BTreeMap<String, usize>,
         gates: &mut Vec<PackedGateV2>,
         gate_sources: &mut BTreeMap<String, PackedSourceRefV2>,
@@ -896,10 +1307,10 @@ pub fn elaborate_packed_netlist_v2(
         Ok(())
     }
     visit(
-        &ir.top,
+        &normalized.top,
         &ir.top,
         &BTreeMap::new(),
-        ir,
+        &normalized,
         &mut nodes,
         &mut gates,
         &mut gate_sources,
@@ -989,7 +1400,13 @@ mod tests {
 
     #[test]
     fn strict_deserialization_rejects_unknown_gate_fields() {
-        let input = r#"{"version":"packed-netlist-v2","top":"top","modules":{"top":{"nodes":[{"id":"a","width":1}],"gates":[{"id":"source","kind":"input","output":"a","value":{"width":1,"bits":["0"]},"delayPs":1}]}}}"#;
+        let input = r#"{"version":"packed-netlist-v2","top":"top","modules":{"top":{"nodes":[{"id":"a","width":1}],"gates":[{"id":"source","kind":"input","ports":{"output":"a"},"config":{"value":{"width":1,"bits":["0"],"surprise":true}}}]}}}"#;
+        assert!(serde_json::from_str::<HierarchicalPackedNetlistV2>(input).is_err());
+    }
+
+    #[test]
+    fn strict_deserialization_rejects_legacy_positional_gate_fields() {
+        let input = r#"{"version":"packed-netlist-v2","top":"top","modules":{"top":{"nodes":[{"id":"a","width":1},{"id":"y","width":1}],"gates":[{"id":"invert","kind":"unary","op":"not","input":"a","output":"y"}]}}}"#;
         assert!(serde_json::from_str::<HierarchicalPackedNetlistV2>(input).is_err());
     }
 }

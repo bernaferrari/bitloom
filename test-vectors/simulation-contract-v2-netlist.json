@@ -12,13 +12,34 @@
         "modules": {
           "top": {
             "nodes": [
-              { "id": "bus", "width": 4 },
-              { "id": "hi", "width": 2 },
-              { "id": "lo", "width": 2 },
-              { "id": "clock", "width": 1 },
-              { "id": "reset", "width": 1 },
-              { "id": "enable", "width": 1 },
-              { "id": "count", "width": 4 }
+              {
+                "id": "bus",
+                "width": 4
+              },
+              {
+                "id": "hi",
+                "width": 2
+              },
+              {
+                "id": "lo",
+                "width": 2
+              },
+              {
+                "id": "clock",
+                "width": 1
+              },
+              {
+                "id": "reset",
+                "width": 1
+              },
+              {
+                "id": "enable",
+                "width": 1
+              },
+              {
+                "id": "count",
+                "width": 4
+              }
             ],
             "gates": [],
             "instances": [
@@ -39,26 +60,86 @@
           },
           "worker": {
             "nodes": [
-              { "id": "bus", "width": 4 },
-              { "id": "hi", "width": 2 },
-              { "id": "lo", "width": 2 },
-              { "id": "clock", "width": 1 },
-              { "id": "reset", "width": 1 },
-              { "id": "enable", "width": 1 },
-              { "id": "count", "width": 4 }
+              {
+                "id": "bus",
+                "width": 4
+              },
+              {
+                "id": "hi",
+                "width": 2
+              },
+              {
+                "id": "lo",
+                "width": 2
+              },
+              {
+                "id": "clock",
+                "width": 1
+              },
+              {
+                "id": "reset",
+                "width": 1
+              },
+              {
+                "id": "enable",
+                "width": 1
+              },
+              {
+                "id": "count",
+                "width": 4
+              }
             ],
             "ports": {
-              "BUS": { "node": "bus", "direction": "input" },
-              "HI": { "node": "hi", "direction": "output" },
-              "LO": { "node": "lo", "direction": "output" },
-              "CLK": { "node": "clock", "direction": "input" },
-              "RST": { "node": "reset", "direction": "input" },
-              "EN": { "node": "enable", "direction": "input" },
-              "COUNT": { "node": "count", "direction": "output" }
+              "BUS": {
+                "node": "bus",
+                "direction": "input"
+              },
+              "HI": {
+                "node": "hi",
+                "direction": "output"
+              },
+              "LO": {
+                "node": "lo",
+                "direction": "output"
+              },
+              "CLK": {
+                "node": "clock",
+                "direction": "input"
+              },
+              "RST": {
+                "node": "reset",
+                "direction": "input"
+              },
+              "EN": {
+                "node": "enable",
+                "direction": "input"
+              },
+              "COUNT": {
+                "node": "count",
+                "direction": "output"
+              }
             },
             "gates": [
-              { "id": "split_bus", "kind": "split", "input": "bus", "outputs": ["hi", "lo"], "delayPs": 3 },
-              { "id": "count_reg", "kind": "counter", "clock": "clock", "reset": "reset", "enable": "enable", "output": "count" }
+              {
+                "id": "split_bus",
+                "kind": "split",
+                "ports": {
+                  "input": "bus",
+                  "outputs": ["hi", "lo"]
+                },
+                "delayPs": 3
+              },
+              {
+                "id": "count_reg",
+                "kind": "counter",
+                "ports": {
+                  "clock": "clock",
+                  "reset": "reset",
+                  "enable": "enable",
+                  "output": "count"
+                },
+                "config": {}
+              }
             ]
           }
         }
@@ -72,7 +153,10 @@
         "version": "packed-netlist-v2",
         "top": "top/root",
         "modules": {
-          "top": { "nodes": [], "gates": [] }
+          "top": {
+            "nodes": [],
+            "gates": []
+          }
         }
       }
     },
@@ -83,8 +167,28 @@
         "top": "top",
         "modules": {
           "top": {
-            "nodes": [{ "id": "a", "width": 1 }],
-            "gates": [{ "id": "source", "kind": "input", "output": "a", "value": { "width": 1, "bits": ["0"], "surprise": true } }]
+            "nodes": [
+              {
+                "id": "a",
+                "width": 1
+              }
+            ],
+            "gates": [
+              {
+                "id": "source",
+                "kind": "input",
+                "ports": {
+                  "output": "a"
+                },
+                "config": {
+                  "value": {
+                    "width": 1,
+                    "bits": ["0"],
+                    "surprise": true
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -97,12 +201,36 @@
         "modules": {
           "top": {
             "nodes": [
-              { "id": "clock", "width": 2 },
-              { "id": "reset", "width": 1 },
-              { "id": "enable", "width": 1 },
-              { "id": "count", "width": 4 }
+              {
+                "id": "clock",
+                "width": 2
+              },
+              {
+                "id": "reset",
+                "width": 1
+              },
+              {
+                "id": "enable",
+                "width": 1
+              },
+              {
+                "id": "count",
+                "width": 4
+              }
             ],
-            "gates": [{ "id": "counter", "kind": "counter", "clock": "clock", "reset": "reset", "enable": "enable", "output": "count" }]
+            "gates": [
+              {
+                "id": "counter",
+                "kind": "counter",
+                "ports": {
+                  "clock": "clock",
+                  "reset": "reset",
+                  "enable": "enable",
+                  "output": "count"
+                },
+                "config": {}
+              }
+            ]
           }
         }
       }
