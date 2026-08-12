@@ -10,16 +10,16 @@ The script parses TSX with Babel and ranks named functions plus identifiable JSX
 
 | Rank | Kind | Region | Lines | Source range |
 | ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudio` | 10028 | `apps/web/src/editor/CircuitStudioApp.tsx:702-10729` |
-| 2 | jsx | `ErrorBoundary` | 2374 | `apps/web/src/editor/CircuitStudioApp.tsx:8354-10727` |
-| 3 | jsx | `div[data-hydration-state]` | 2337 | `apps/web/src/editor/CircuitStudioApp.tsx:8389-10725` |
-| 4 | jsx | `div[data-board-surface]` | 987 | `apps/web/src/editor/CircuitStudioApp.tsx:8929-9915` |
-| 5 | jsx | `Show` | 722 | `apps/web/src/editor/CircuitStudioApp.tsx:9921-10642` |
-| 6 | jsx | `aside[aria-label]` | 720 | `apps/web/src/editor/CircuitStudioApp.tsx:9922-10641` |
-| 7 | function | `anonymous` | 571 | `apps/web/src/editor/CircuitStudioApp.tsx:3667-4237` |
-| 8 | jsx | `Show` | 365 | `apps/web/src/editor/CircuitStudioApp.tsx:9939-10303` |
-| 9 | jsx | `Show` | 348 | `apps/web/src/editor/CircuitStudioApp.tsx:9954-10301` |
-| 10 | function | `completeMissionFoundry` | 311 | `apps/web/src/editor/CircuitStudioApp.tsx:2933-3243` |
+| 1 | function | `CircuitStudio` | 9984 | `apps/web/src/editor/CircuitStudioApp.tsx:708-10691` |
+| 2 | jsx | `ErrorBoundary` | 2294 | `apps/web/src/editor/CircuitStudioApp.tsx:8396-10689` |
+| 3 | jsx | `div[data-hydration-state]` | 2257 | `apps/web/src/editor/CircuitStudioApp.tsx:8431-10687` |
+| 4 | jsx | `div[data-board-surface]` | 913 | `apps/web/src/editor/CircuitStudioApp.tsx:8973-9885` |
+| 5 | jsx | `Show` | 714 | `apps/web/src/editor/CircuitStudioApp.tsx:9891-10604` |
+| 6 | jsx | `aside[aria-label]` | 712 | `apps/web/src/editor/CircuitStudioApp.tsx:9892-10603` |
+| 7 | function | `anonymous` | 571 | `apps/web/src/editor/CircuitStudioApp.tsx:3682-4252` |
+| 8 | jsx | `Show` | 357 | `apps/web/src/editor/CircuitStudioApp.tsx:9909-10265` |
+| 9 | jsx | `MissionPreludeRail` | 353 | `apps/web/src/editor/CircuitStudioApp.tsx:9911-10263` |
+| 10 | function | `completeMissionFoundry` | 311 | `apps/web/src/editor/CircuitStudioApp.tsx:2948-3258` |
 
 ## Extraction order
 
