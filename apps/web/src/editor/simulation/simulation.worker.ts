@@ -7,13 +7,19 @@ type WorkerScope = {
 };
 
 const scope = self as unknown as WorkerScope;
+let newestRevision = -1;
 
 scope.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
   const request = event.data;
-  if (request.type === "dispose") {
-    scope.postMessage({ type: "result", requestId: request.requestId, result: { deltas: 0, changed: [], oscillation: false, values: {} } } satisfies SimulationWorkerResponse);
+  if (request.type === "cancel") {
+    newestRevision = Math.max(newestRevision, request.revision);
     return;
   }
+  if (request.type === "dispose") {
+    scope.postMessage({ type: "result", requestId: request.requestId, revision: Math.max(0, newestRevision), result: { deltas: 0, changed: [], oscillation: false, values: {} } } satisfies SimulationWorkerResponse);
+    return;
+  }
+  newestRevision = Math.max(newestRevision, request.revision);
   try {
     const engine = new JsEngine(request.netlist, {
       timed: request.timed,
@@ -23,11 +29,14 @@ scope.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
       if (gate.kind === "INPUT" || gate.kind === "CLOCK") engine.setInput(gate.id, request.inputs[gate.id] ?? gate.drive ?? "0");
     }
     const result = request.timed ? engine.settleTimed() : engine.settle();
-    scope.postMessage({ type: "result", requestId: request.requestId, result } satisfies SimulationWorkerResponse);
+    if (request.revision < newestRevision) return;
+    scope.postMessage({ type: "result", requestId: request.requestId, revision: request.revision, result } satisfies SimulationWorkerResponse);
   } catch (error) {
+    if (request.revision < newestRevision) return;
     scope.postMessage({
       type: "error",
       requestId: request.requestId,
+      revision: request.revision,
       message: error instanceof Error ? error.message : String(error),
     } satisfies SimulationWorkerResponse);
   }

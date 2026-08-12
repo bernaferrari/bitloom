@@ -1,7 +1,7 @@
 import type { Logic, Netlist, SimulationWorkerResponse, StepResult } from "@signal-foundry/simulator-js";
 import { isSimulationWorkerResponse } from "@signal-foundry/simulator-js";
 
-type Pending = { resolve: (result: StepResult) => void; reject: (error: Error) => void };
+type Pending = { revision: number; resolve: (result: StepResult) => void; reject: (error: Error) => void };
 
 /** Revision-tagged worker bridge. A stale result can never resolve a newer run. */
 export class SimulationWorkerClient {
@@ -20,13 +20,25 @@ export class SimulationWorkerClient {
     };
   }
 
-  public run(netlist: Netlist, inputs: Readonly<Record<string, Logic>>, timed: boolean, defaultDelayPs = 100): Promise<StepResult> {
+  public run(netlist: Netlist, inputs: Readonly<Record<string, Logic>>, timed: boolean, revision: number, defaultDelayPs = 100): Promise<StepResult> {
     if (this.disposed) return Promise.reject(new Error("Simulation worker disposed"));
     const requestId = this.nextRequestId++;
     return new Promise<StepResult>((resolve, reject) => {
-      this.pending.set(requestId, { resolve, reject });
-      this.worker.postMessage({ type: "run", requestId, netlist, inputs, timed, defaultDelayPs });
+      this.pending.set(requestId, { revision, resolve, reject });
+      this.worker.postMessage({ type: "run", requestId, revision, netlist, inputs, timed, defaultDelayPs });
     });
+  }
+
+  /** Cancel in-flight work at or before a document revision. */
+  public cancelPending(revision: number): void {
+    if (this.disposed) return;
+    const requestId = this.nextRequestId++;
+    for (const [pendingId, pending] of this.pending) {
+      if (pending.revision > revision) continue;
+      pending.reject(new Error("Simulation worker request superseded"));
+      this.pending.delete(pendingId);
+    }
+    this.worker.postMessage({ type: "cancel", requestId, revision });
   }
 
   public dispose(): void {
@@ -42,6 +54,10 @@ export class SimulationWorkerClient {
     const pending = this.pending.get(value.requestId);
     if (!pending) return;
     this.pending.delete(value.requestId);
+    if (pending.revision !== value.revision) {
+      pending.reject(new Error("Simulation worker returned a stale revision"));
+      return;
+    }
     if (value.type === "error") pending.reject(new Error(value.message));
     else pending.resolve(value.result);
   }

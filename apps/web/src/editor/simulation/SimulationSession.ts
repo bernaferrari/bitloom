@@ -162,10 +162,12 @@ export class SimulationSession {
   async runAsync(inputs: Record<string, Logic>): Promise<StepResult> {
     this.lastInputs = { ...inputs };
     if (this.workerClient) {
+      this.workerClient.cancelPending(this.config.revision);
       this.lastResult = await this.workerClient.run(
         this.config.netlist,
         inputs,
         this.config.timed,
+        this.config.revision,
         this.config.defaultDelayPs,
       );
       return this.lastResult;

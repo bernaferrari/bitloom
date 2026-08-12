@@ -30,9 +30,10 @@ describe("SimulationSession", () => {
     class FakeWorker {
       onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
       onerror: ((event: ErrorEvent) => void) | null = null;
-      postMessage(message: { requestId: number }): void {
+      postMessage(message: { requestId: number; revision?: number; type?: string }): void {
+        if (message.type === "cancel") return;
         queueMicrotask(() => this.onmessage?.({
-          data: { type: "result", requestId: message.requestId, result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false } },
+          data: { type: "result", requestId: message.requestId, revision: message.revision, result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false } },
         } as MessageEvent));
       }
       terminate(): void {}
