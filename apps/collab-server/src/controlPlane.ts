@@ -18,6 +18,7 @@ export type ControlPlaneOptions = {
   maxBodyBytes?: number;
   maxGuestIdentitiesPerMinute?: number;
   sessionTtlMs?: number;
+  readiness?: () => Readonly<{ ready: boolean; storage: "file" | "redis"; oidc: boolean }>;
 };
 
 const ROOM_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -93,6 +94,21 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
 
   return async (request, response) => {
     const url = new URL(request.url ?? "/", "http://collaboration.invalid");
+    if (url.pathname === "/healthz" || url.pathname === "/readyz") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        response.writeHead(405, { Allow: "GET, HEAD", "Cache-Control": "no-store" });
+        response.end();
+        return true;
+      }
+      const status = options.readiness?.() ?? { ready: true, storage: "file" as const, oidc: false };
+      const ready = url.pathname === "/healthz" || status.ready;
+      sendJson(response, ready ? 200 : 503, {
+        status: ready ? "ok" : "not_ready",
+        service: "signal-foundry-collaboration",
+        ...status,
+      });
+      return true;
+    }
     if (!url.pathname.startsWith("/v1/")) return false;
     const origin = request.headers.origin;
     const acceptedOrigin = typeof origin === "string" && allowedOrigins.has(origin) ? origin : undefined;

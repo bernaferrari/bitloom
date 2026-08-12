@@ -40,6 +40,17 @@ updates are propagated through Redis. Awareness is intentionally ephemeral and
 must not be used as durable state. Rolling deploys must keep the same Redis
 namespace and protocol version until all old clients have drained.
 
+### Probes and rollout contract
+
+`GET /healthz` is an unauthenticated liveness probe and returns `200` with
+`Cache-Control: no-store` while the process is serving requests. `GET /readyz`
+is an unauthenticated readiness probe; it returns `503` once shutdown begins and
+includes the selected storage profile and whether OIDC verification is enabled.
+Neither endpoint grants room access or accepts mutation requests. A load
+balancer should remove an instance on `/readyz` failure, allow existing sockets
+to drain, then terminate it. Deployments must verify both probes after every
+configuration change and before advertising a new instance.
+
 ## Required production identity boundary
 
 Guest identity is disabled unless `COLLAB_ALLOW_GUEST_IDENTITY=true` and an

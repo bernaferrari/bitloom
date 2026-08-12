@@ -247,4 +247,23 @@ describe("collaboration control plane", () => {
     expect(oversized.status).toBe(401);
     expect(await oversized.json()).toEqual({ error: "request_rejected" });
   });
+
+  it("exposes cacheable liveness and readiness probes without an auth token", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
+    directories.push(directory);
+    const runtime = await startRuntime(directory);
+    const health = await fetch(apiUrl(runtime.server, "/healthz"));
+    expect(health.status).toBe(200);
+    expect(health.headers.get("cache-control")).toBe("no-store");
+    expect(await health.json()).toMatchObject({
+      status: "ok",
+      service: "signal-foundry-collaboration",
+      storage: "file",
+      oidc: false,
+    });
+    const ready = await fetch(apiUrl(runtime.server, "/readyz"));
+    expect(ready.status).toBe(200);
+    expect(await ready.json()).toMatchObject({ status: "ok" });
+    expect((await fetch(apiUrl(runtime.server, "/healthz"), { method: "POST" })).status).toBe(405);
+  });
 });

@@ -47,6 +47,7 @@ export async function createServerRuntime(
   const updateBus = config.redisUrl
     ? await RedisCollaborationUpdateBus.connect({ url: config.redisUrl })
     : undefined;
+  let ready = true;
   const server = createCollaborationServer({
     access,
     documents,
@@ -56,12 +57,18 @@ export async function createServerRuntime(
       identities,
       ...(guestIdentities ? { guestIdentities } : {}),
       allowedOrigins: config.allowedOrigins,
+      readiness: () => ({
+        ready,
+        storage: config.redisUrl ? "redis" : "file",
+        oidc: !!config.oidcIssuer,
+      }),
       ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
     }),
     ...(updateBus ? { updateBus } : {}),
   });
   const destroy = server.destroy.bind(server);
   server.destroy = async () => {
+    ready = false;
     await destroy();
     await Promise.all([
       (memberships as { close?: () => Promise<void> }).close?.(),
