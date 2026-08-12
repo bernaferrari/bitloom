@@ -51,4 +51,11 @@ The server sanitizes presence payloads, bounds their size and client IDs, and re
 
 ## Deployment scope
 
-The signed verifier and atomic file stores are the single-node deployment profile. Multi-instance deployment still requires an external identity verifier plus shared transactional membership and document storage adapters.
+The signed verifier and atomic file stores are the single-node deployment
+profile. Setting `COLLAB_REDIS_URL` switches the runtime to shared optimistic
+membership transactions, merged Yjs checkpoints, and instance-tagged room
+update propagation; the deployment contract and restore requirements are in
+`docs/architecture/COLLABORATION_DEPLOYMENT.md`. Multi-instance production
+still requires the host's external identity verifier, encrypted Redis
+provisioning, backup/restore drills, and load evidence. Redis configuration
+never silently falls back to local files.
