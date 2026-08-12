@@ -231,6 +231,7 @@ import {
 } from "./simulation/SimulationSession";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
 import { runSimulationPipeline } from "./simulation/pipeline";
+import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
@@ -9584,16 +9585,13 @@ onOpenSupport={openSettingsSupport}
               ariaDescription: t("status.partsWires", localeId()).replace("{p}", String(components().length)).replace("{w}", String(wireCount()))
                 + (selectedIds().length > 0 ? " · " + t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length)) : "")
                 + (simRunning() ? " · " + simNote() : ""),
-              structure: {
-                nodes: components().map((component) => ({
-                  id: String(component.id),
-                  label: componentDisplayName(component),
-                  typeId: component.typeId,
-                  pinCount: resolveComponentGeometry(component, circuitLibrary()).pins.length,
-                  selected: selectedIds().includes(String(component.id)),
-                })),
-                wireCount: wireCount(),
-              },
+              structure: buildAccessibleCircuitStructure(
+                components(),
+                circuitLibrary(),
+                selectedIds(),
+                wireCount(),
+                componentDisplayName,
+              ),
               handles: selectedWireHandleViews(),
               onCanvasRef: (element) => { canvasEl = element; },
               onPointerMove,

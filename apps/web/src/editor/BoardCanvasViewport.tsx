@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
+import type { AccessibleCircuitStructure } from "./workspace/accessibleStructure";
 
 export type BoardCanvasPoint = Readonly<{ x: number; y: number }>;
 
@@ -12,23 +13,13 @@ export type BoardWireHandleView = Readonly<{
   screen: BoardCanvasPoint;
 }>;
 
-export type BoardAccessibleNode = Readonly<{
-  id: string;
-  label: string;
-  typeId: string;
-  pinCount: number;
-  selected?: boolean;
-}>;
 
 export type BoardCanvasViewportProps = Readonly<{
   locale: LocaleId;
   circuitName: string;
   cursor: string;
   ariaDescription: string;
-  structure?: Readonly<{
-    nodes: readonly BoardAccessibleNode[];
-    wireCount: number;
-  }>;
+  structure?: AccessibleCircuitStructure;
   handles: readonly BoardWireHandleView[];
   onCanvasRef: (element: HTMLCanvasElement) => void;
   onPointerMove: (event: PointerEvent) => void;
