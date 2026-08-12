@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
-import { appendFileSync, mkdirSync, existsSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, mkdirSync, existsSync, writeFileSync, readFileSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
 import {
   isAllowedExternalUrl,
@@ -8,6 +8,7 @@ import {
   normalizeAchievementPayload,
   normalizeCrashPayload,
   normalizeFileSavePayload,
+  normalizeFileOpenOptions,
   rendererContentSecurityPolicy,
 } from "./security";
 
@@ -136,6 +137,32 @@ app.whenReady().then(() => {
         return { ok: true };
       } catch (error) {
         return { ok: false, error: error instanceof Error ? error.message : "save_failed" };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    "desktop:openFile",
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
+      if (!normalizeFileOpenOptions(payload)) return { ok: false, error: "Invalid file options" };
+      const owner = BrowserWindow.fromWebContents(event.sender);
+      if (!owner) return { ok: false, error: "Window unavailable" };
+      try {
+        const result = await dialog.showOpenDialog(owner, {
+          title: "Open Signal Foundry file",
+          properties: ["openFile"],
+          filters: [{ name: "Signal Foundry circuits", extensions: ["json", "circ"] }],
+        });
+        if (result.canceled || !result.filePaths[0]) return null;
+        const filePath = result.filePaths[0];
+        const size = statSync(filePath).size;
+        if (!Number.isSafeInteger(size) || size < 0 || size > 16 * 1024 * 1024) {
+          return { ok: false, error: "File too large" };
+        }
+        return { ok: true, name: basename(filePath), data: readFileSync(filePath, "utf8") };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "open_failed" };
       }
     },
   );

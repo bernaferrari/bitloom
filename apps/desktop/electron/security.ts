@@ -40,6 +40,8 @@ export type ValidFileSavePayload = {
   mime: string;
 };
 
+export type ValidFileOpenOptions = Readonly<{ accept?: string }>;
+
 function boundedString(value: unknown, maxLength: number): string | undefined {
   if (typeof value !== "string" || value.length === 0 || value.length > maxLength) return undefined;
   if (value.includes("\0")) return undefined;
@@ -103,6 +105,16 @@ export function normalizeFileSavePayload(value: unknown): ValidFileSavePayload |
     ? payload.mime
     : "application/octet-stream";
   return { name: payload.name, data, mime };
+}
+
+export function normalizeFileOpenOptions(value: unknown): ValidFileOpenOptions | null {
+  if (value === undefined || value === null) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const accept = (value as { accept?: unknown }).accept;
+  if (accept === undefined) return {};
+  if (typeof accept !== "string" || accept.length === 0 || accept.length > 128 || accept.includes("\0")) return null;
+  if (!/^[A-Za-z0-9_.,+\-/*\s]+$/.test(accept)) return null;
+  return { accept };
 }
 
 export function normalizeAchievementPayload(value: unknown): ValidAchievementPayload | null {
