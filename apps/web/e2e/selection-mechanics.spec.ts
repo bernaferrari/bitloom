@@ -45,6 +45,9 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   const menu = page.getByRole("menu", { name: "Selection actions" });
   await expect(menu.getByRole("menuitem", { name: "Align left" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Distribute horizontally" })).toBeVisible();
+  // Solid icon components mount after the menu shell; wait for the complete
+  // visual affordance before taking a pixel baseline.
+  await expect(menu.locator("svg")).toHaveCount(9);
   await expect(menu).toHaveScreenshot("selection-context-menu.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 });
   const revision = await studio.getAttribute("data-document-revision");
   expect(revision).not.toBeNull();
