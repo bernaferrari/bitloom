@@ -86,4 +86,23 @@ describe("structural ERC", () => {
     expect(issues[0]?.code).toBe("floating-input");
     expect(countUnwaivedErc(issues)).toBe(0);
   });
+
+  it("handles a 10k-node acyclic graph without recursive stack overflow", () => {
+    const count = 10_000;
+    const components = Array.from({ length: count }, (_, index) => ({
+      id: `c-${index}`,
+      kind: "BUF",
+      pins: [
+        { id: "a", direction: "in" as const, width: 1 },
+        { id: "y", direction: "out" as const, width: 1 },
+      ],
+    }));
+    const wires = Array.from({ length: count - 1 }, (_, index) => ({
+      id: `w-${index}`,
+      start: { componentId: `c-${index}`, pinId: "y", role: "source" as const },
+      end: { componentId: `c-${index + 1}`, pinId: "a", role: "target" as const },
+    }));
+    expect(() => analyzeErc(components, wires)).not.toThrow();
+    expect(analyzeErc(components, wires).some((issue) => issue.code === "combinational-loop")).toBe(false);
+  });
 });

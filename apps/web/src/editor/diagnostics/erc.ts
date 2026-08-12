@@ -166,21 +166,37 @@ export function analyzeErc(
   const visiting = new Set<string>();
   const visited = new Set<string>();
   const cycleNodes = new Set<string>();
-  const visit = (node: string): void => {
-    if (visiting.has(node)) {
-      cycleNodes.add(node);
-      return;
+  type CycleFrame = { node: string; next: string[]; index: number };
+  for (const component of components) {
+    if (visited.has(component.id)) continue;
+    const stack: CycleFrame[] = [{ node: component.id, next: [...(graph.get(component.id) ?? [])], index: 0 }];
+    visiting.add(component.id);
+    while (stack.length) {
+      const frame = stack[stack.length - 1]!;
+      const next = frame.next[frame.index++];
+      if (next === undefined) {
+        visiting.delete(frame.node);
+        visited.add(frame.node);
+        stack.pop();
+        continue;
+      }
+      if (visiting.has(next)) {
+        const cycleStart = stack.findIndex((candidate) => candidate.node === next);
+        if (cycleStart >= 0) {
+          for (let index = cycleStart; index < stack.length; index += 1) {
+            cycleNodes.add(stack[index]!.node);
+          }
+        }
+        continue;
+      }
+      if (visited.has(next)) {
+        if (cycleNodes.has(next)) cycleNodes.add(frame.node);
+        continue;
+      }
+      visiting.add(next);
+      stack.push({ node: next, next: [...(graph.get(next) ?? [])], index: 0 });
     }
-    if (visited.has(node)) return;
-    visiting.add(node);
-    for (const next of graph.get(node) ?? []) {
-      visit(next);
-      if (cycleNodes.has(next)) cycleNodes.add(node);
-    }
-    visiting.delete(node);
-    visited.add(node);
-  };
-  for (const component of components) visit(component.id);
+  }
   for (const componentId of cycleNodes) {
     issues.push({ code: "combinational-loop", severity: "error", objectId: componentId });
   }

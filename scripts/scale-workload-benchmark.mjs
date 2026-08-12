@@ -3,11 +3,13 @@ import { performance } from "node:perf_hooks";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { JsEngine, elaborateHierarchicalNetlist } from "../packages/simulator-js/src/index.ts";
+import { analyzeErc } from "../apps/web/src/editor/diagnostics/erc.ts";
 
 const ITERATIONS = 20;
 const WARMUP = 5;
 const COUNTS = [1_000, 5_000, 10_000];
 const P95_BUDGET_MS = 250;
+const WAVEFORM_SAMPLES = 256;
 const outputIndex = process.argv.indexOf("--out");
 const outputPath = outputIndex >= 0 ? process.argv[outputIndex + 1] : undefined;
 
@@ -65,6 +67,38 @@ function runEngine(netlist) {
   return result;
 }
 
+function runWaveform(count) {
+  const samples = new Float32Array(count * WAVEFORM_SAMPLES);
+  let checksum = 0;
+  for (let signal = 0; signal < count; signal += 1) {
+    const phase = signal % 32;
+    for (let sample = 0; sample < WAVEFORM_SAMPLES; sample += 1) {
+      const value = ((sample + phase) & 15) < 8 ? 1 : 0;
+      samples[signal * WAVEFORM_SAMPLES + sample] = value;
+      checksum += value;
+    }
+  }
+  return { deltas: checksum, oscillation: false };
+}
+
+function runDiagnostics(count) {
+  const components = Array.from({ length: count }, (_, index) => ({
+    id: `c-${index}`,
+    kind: "BUF",
+    pins: [
+      { id: "a", direction: "in", width: 1, required: true },
+      { id: "y", direction: "out", width: 1 },
+    ],
+  }));
+  const wires = Array.from({ length: Math.max(0, count - 1) }, (_, index) => ({
+    id: `w-${index}`,
+    start: { componentId: `c-${index}`, pinId: "y", role: "source" },
+    end: { componentId: `c-${index + 1}`, pinId: "a", role: "target" },
+  }));
+  const issues = analyzeErc(components, wires);
+  return { deltas: issues.length, oscillation: false };
+}
+
 function measure(label, count, execute) {
   for (let index = 0; index < WARMUP; index += 1) execute();
   const samples = [];
@@ -91,6 +125,8 @@ const results = [];
 for (const count of COUNTS) {
   results.push(measure("scalar-chain", count, () => runEngine(scalarNetlist(count, "chain"))));
   results.push(measure("wire-fanout", count, () => runEngine(scalarNetlist(count, "fanout"))));
+  results.push(measure("waveform-window", count, () => runWaveform(count)));
+  results.push(measure("erc-diagnostics", count, () => runDiagnostics(count)));
   results.push(measure("hierarchy-elaboration", count, () => {
     const start = performance.now();
     const flat = elaborateHierarchicalNetlist(hierarchyIr(count));
@@ -101,11 +137,12 @@ for (const count of COUNTS) {
 }
 
 const report = {
-  schema: "scale-workload-v1",
+  schema: "scale-workload-v2",
   runtime: process.version,
   platform: `${process.platform}/${process.arch}`,
   iterations: ITERATIONS,
   warmup: WARMUP,
+  waveformSamples: WAVEFORM_SAMPLES,
   p95BudgetMs: P95_BUDGET_MS,
   heapMiB: Number((process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)),
   results,
