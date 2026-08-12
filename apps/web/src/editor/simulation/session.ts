@@ -19,6 +19,22 @@ export type SignalPresentation = {
   signalNames: Record<string, string>;
 };
 
+export function buildPackedSignalPresentation<T extends { id: string }>(
+  nodeByComponentPin: Readonly<Record<string, string>>,
+  components: readonly T[],
+  componentName: (component: T) => string,
+): SignalPresentation {
+  const byId = new Map(components.map((component) => [component.id, component]));
+  const signalNames: Record<string, string> = {};
+  for (const [key, node] of Object.entries(nodeByComponentPin)) {
+    const separator = key.lastIndexOf(".");
+    const component = byId.get(key.slice(0, separator));
+    const pin = key.slice(separator + 1);
+    signalNames[node] = component ? `${componentName(component)}.${pin}` : key;
+  }
+  return { nodeByCompPin: { ...nodeByComponentPin }, signalNames };
+}
+
 export function summarizeSimulation(
   values: Record<string, Logic>,
   result: { deltas?: number; oscillation?: boolean } = {},

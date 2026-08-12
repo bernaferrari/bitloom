@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Logic, Netlist } from "@signal-foundry/simulator-js";
 import {
   appendWaveSample,
+  buildPackedSignalPresentation,
   buildSignalPresentation,
   evaluateAssertions,
   summarizeSimulation,
@@ -46,6 +47,17 @@ describe("simulation session kernel", () => {
     expect(vcd).toContain("b10xz !");
     expect(vcd).toContain("#5");
     expect(vcd).toContain("1\"");
+  });
+
+  it("maps packed component pins to stable display names", () => {
+    expect(buildPackedSignalPresentation(
+      { "input.y": "main.n0", "output.a": "main.n1" },
+      [{ id: "input" }, { id: "output" }],
+      (component) => component.id.toUpperCase(),
+    )).toEqual({
+      nodeByCompPin: { "input.y": "main.n0", "output.a": "main.n1" },
+      signalNames: { "main.n0": "INPUT.y", "main.n1": "OUTPUT.a" },
+    });
   });
 
   it("detects watched transitions and resets without breakpoints", () => {

@@ -120,6 +120,7 @@ import { planSemanticConnection } from "./workspace/semanticConnection";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import {
   appendWaveSample,
+  buildPackedSignalPresentation,
   buildSignalPresentation,
   evaluateAssertions,
   summarizePackedSimulation,
@@ -3355,14 +3356,12 @@ function runSim() {
       setSimValues({});
       setPackedSimValues({ ...result.values });
       setNodeByCompPin({ ...packed.build.nodeByComponentPin });
-      const componentById = new Map(compsNow.map((component) => [String(component.id), component]));
-      const packedNames = Object.fromEntries(Object.entries(packed.build.nodeByComponentPin).map(([key, node]) => {
-        const separator = key.lastIndexOf(".");
-        const component = componentById.get(key.slice(0, separator));
-        const pin = key.slice(separator + 1);
-        return [node, component ? `${componentDisplayName(component)}.${pin}` : key];
-      }));
-      setSignalNames(packedNames);
+      const packedPresentation = buildPackedSignalPresentation(
+        packed.build.nodeByComponentPin,
+        compsNow,
+        componentDisplayName,
+      );
+      setSignalNames(packedPresentation.signalNames);
       const resultTime = "timePs" in result ? result.timePs : 0;
       waveT = timedSim() && resultTime > waveT ? resultTime : waveT + 1;
       setWaveHistory((previous) => appendWaveSample(previous, { t: waveT, values: packedValues }));
