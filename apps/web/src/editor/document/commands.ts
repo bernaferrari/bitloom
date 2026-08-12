@@ -101,6 +101,12 @@ export type AddJunctionCommand = Readonly<{
   id?: JunctionId;
   origin?: string;
 }>;
+export type MoveJunctionCommand = Readonly<{
+  type: "junction.move";
+  id: JunctionId;
+  position: EditorPoint;
+  origin?: string;
+}>;
 export type DeleteJunctionCommand = Readonly<{ type: "junction.delete"; id: JunctionId; origin?: string }>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
@@ -111,6 +117,7 @@ export type AtomicEditorCommand =
   | UpdateWireCommand
   | DeleteWireCommand
   | AddJunctionCommand
+  | MoveJunctionCommand
   | DeleteJunctionCommand;
 export type BatchEditorCommand = Readonly<{
   type: "batch";
@@ -132,6 +139,7 @@ export type EditorCommandPorts = Readonly<{
   updateWire: (id: WireId, fields: WireFields, origin?: string) => void;
   deleteWire: (id: WireId, origin?: string) => void;
   addJunction: (position: EditorPoint, wireIds?: readonly WireId[], id?: JunctionId, origin?: string) => JunctionId;
+  moveJunction: (id: JunctionId, position: EditorPoint, origin?: string) => void;
   deleteJunction: (id: JunctionId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
 }>;
@@ -177,6 +185,9 @@ export function dispatchEditorCommand(
       return;
     case "junction.add":
       return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
+    case "junction.move":
+      ports.moveJunction(command.id, command.position, command.origin);
+      return;
     case "junction.delete":
       ports.deleteJunction(command.id, command.origin);
       return;
@@ -247,6 +258,8 @@ function dispatchAtomicEditorCommand(
       return ports.deleteWire(command.id, command.origin);
     case "junction.add":
       return ports.addJunction(command.position, command.wireIds, command.id, command.origin);
+    case "junction.move":
+      return ports.moveJunction(command.id, command.position, command.origin);
     case "junction.delete":
       return ports.deleteJunction(command.id, command.origin);
   }

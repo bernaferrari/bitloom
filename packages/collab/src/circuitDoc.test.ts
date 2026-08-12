@@ -9,6 +9,7 @@ import {
   listComponents,
   listJunctions,
   listWires,
+  moveJunction,
   mergeDocs,
   placeComponent,
   restoreSnapshot,
@@ -70,6 +71,8 @@ describe("Yjs circuit document", () => {
       busTap: { sourceWidth: 8, offset: 4, width: 4 },
     });
     expect(listJunctions(binding)).toEqual([{ id: junction, x: 60, y: 0, wireIds: [wire] }]);
+    moveJunction(binding, junction, { x: 80, y: 20 });
+    expect(listJunctions(binding)).toEqual([{ id: junction, x: 80, y: 20, wireIds: [wire] }]);
     restoreSnapshot(binding, snapshot);
     expect(snapshotCircuit(binding).junctions).toEqual([{ id: junction, x: 60, y: 0, wireIds: [wire] }]);
   });

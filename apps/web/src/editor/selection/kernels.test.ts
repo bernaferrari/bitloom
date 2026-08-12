@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { alignmentGuides, snapMoveToAlignment } from "./alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./connectivity";
 import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands } from "./clipboard";
-import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./hitTesting";
+import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./hitTesting";
 import {
   alignSelectionCommands,
   distributeSelectionCommands,
@@ -142,5 +142,7 @@ describe("selection kernels", () => {
     ).toBe("near-input");
     expect(screenPixelsToWorldDistance(28, 0.5)).toBe(56);
     expect(screenPixelsToWorldDistance(28, 2)).toBe(14);
+    expect(junctionIdAtPoint({ x: 20, y: 10 }, [{ id: "j1", x: 20, y: 10 }], 8)).toBe("j1");
+    expect(junctionIdAtPoint({ x: 40, y: 40 }, [{ id: "j1", x: 20, y: 10 }], 8)).toBeNull();
   });
 });

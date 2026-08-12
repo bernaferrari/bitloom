@@ -4,6 +4,7 @@ import {
   deleteComponent,
   deleteWire,
   deleteJunction,
+  moveJunction,
   moveComponent,
   placeComponent,
   setComponentFields,
@@ -37,6 +38,7 @@ export function createCollabCommandPorts(binding: CircuitBinding): EditorCommand
         ...(origin === undefined ? {} : { origin }),
       },
     ),
+    moveJunction: (id, position, origin) => moveJunction(binding, id, position, origin),
     deleteJunction: (id, origin) => deleteJunction(binding, id, origin),
     transact: (origin, run) => binding.doc.transact(run, origin),
   };

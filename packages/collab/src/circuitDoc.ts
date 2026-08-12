@@ -390,6 +390,21 @@ export function addJunction(
   return id;
 }
 
+export function moveJunction(
+  binding: CircuitBinding,
+  id: JunctionId,
+  position: Point,
+  origin = "local",
+): void {
+  readBindingMaps(binding);
+  const junction = binding.junctions.get(id);
+  if (!junction) return;
+  binding.doc.transact(() => {
+    junction.set("x", position.x);
+    junction.set("y", position.y);
+  }, origin);
+}
+
 export function deleteJunction(binding: CircuitBinding, id: JunctionId, origin = "local"): void {
   readBindingMaps(binding);
   binding.doc.transact(() => {

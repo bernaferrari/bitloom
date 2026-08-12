@@ -8,6 +8,7 @@ export type HitComponent = Readonly<{
 }>;
 export type HitPin = Readonly<{ id: string; x: number; y: number; dir: "in" | "out" | "inout"; width?: number }>;
 export type PinHitOwner = Readonly<{ id: string; pins: readonly HitPin[] }>;
+export type HitJunction = Readonly<{ id: string; x: number; y: number }>;
 
 export function screenPixelsToWorldDistance(screenPixels: number, zoom: number): number {
   return Math.max(0, screenPixels) / Math.max(0.05, zoom);
@@ -28,6 +29,23 @@ export function componentIdsAtPoint(
         point.y <= component.y + component.height + padding,
     )
     .map((component) => component.id);
+}
+
+export function junctionIdAtPoint(
+  point: EditorPoint,
+  junctions: readonly HitJunction[],
+  threshold = 8,
+): string | null {
+  let closest: string | null = null;
+  let closestDistance = threshold;
+  for (const junction of junctions) {
+    const distance = Math.hypot(junction.x - point.x, junction.y - point.y);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closest = junction.id;
+    }
+  }
+  return closest;
 }
 
 export function nearestPinAtPoint(

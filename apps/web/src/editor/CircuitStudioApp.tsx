@@ -68,7 +68,7 @@ import { applyMarqueeSelection, cycleSelectionId } from "./selection/model";
 import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
 import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
-import { componentIdsAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
+import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
 import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import { createCameraEffects } from "./workspace/effects";
 import {
@@ -89,6 +89,7 @@ import {
 } from "./workspace/semanticCommands";
 import {
   beginMarqueeGesture,
+  beginJunctionGesture,
   beginMoveGesture,
   beginPanGesture,
   beginWireSegmentGesture,
@@ -219,6 +220,7 @@ import {
   type PackedLogicValue,
   type Point,
   type WireId,
+  type JunctionId,
 } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
@@ -2582,6 +2584,11 @@ function playFailPulse() {
     return wireIdAtPoint(world, binding ? listWires(binding) : [], threshold);
   }
 
+  function hitTestJunction(world: Point, thresholdPx = 10): string | null {
+    const threshold = screenPixelsToWorldDistance(thresholdPx, renderer?.getCamera().zoom ?? 1);
+    return junctionIdAtPoint(world, junctions(), threshold);
+  }
+
   function cycleSelectionAtCursor(reverse = false) {
     const world = cursorWorld();
     const hits = world ? hitTestAll(world) : [];
@@ -4321,6 +4328,15 @@ function toggleClock() {
       refresh();
       return;
     }
+    if (d?.kind === "junction") {
+      dispatchGestureDocumentCommand({
+        type: "junction.move",
+        id: d.junctionId as JunctionId,
+        position: snapToGrid(world, GRID),
+      });
+      refresh();
+      return;
+    }
 
     // Idle hover — magnet + rubber-band + hover (refresh paints)
     if (tool() === "wire" || tool() === "place") {
@@ -5107,6 +5123,21 @@ function replaceSelectionType() {
       return;
     }
 
+    const junctionHit = tool() === "select" ? hitTestJunction(worldRaw) : null;
+    if (junctionHit) {
+      const junction = junctions().find((candidate) => String(candidate.id) === junctionHit);
+      if (junction) {
+        setSelectedIds([]);
+        setSelectedWireIds(junction.wireIds.map(String));
+        setSelectedGroupId(null);
+        awareness?.setLocalStateField("selection", junction.wireIds.map(String));
+        beginGestureUndoCapture();
+        setDrag(beginJunctionGesture(junctionHit, { x: junction.x, y: junction.y }));
+        setStatus(t("status.junctionSelected", localeId()));
+        return;
+      }
+    }
+
     const selectedWire = (binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)));
     if (tool() === "select" && selectedWire) {
       const points: Point[] = [];
@@ -5282,7 +5313,7 @@ function replaceSelectionType() {
         );
       }
     }
-    if (d?.kind === "move" || d?.kind === "wire-segment") endGestureUndoCapture();
+    if (d?.kind === "move" || d?.kind === "wire-segment" || d?.kind === "junction") endGestureUndoCapture();
     setGuides([]);
     setDrag(null);
   }

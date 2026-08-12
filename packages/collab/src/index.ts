@@ -10,6 +10,7 @@ export {
   listComponents,
   listWires,
   listJunctions,
+  moveJunction,
   mergeDocs,
   moveComponent,
   placeComponent,
