@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { openBlankProject, primaryShortcut } from "./helpers";
+import { dismissWelcome, openBlankProject, primaryShortcut } from "./helpers";
 
 async function runCommand(page: Page, query: string, name?: string) {
   await primaryShortcut(page, "k");
@@ -142,8 +142,7 @@ test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
-  const welcome = page.locator("[data-first-run]");
-  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
   const studio = page.locator("[data-component-count]");
   await expect(studio).toHaveAttribute("data-hydration-state", "loading");
@@ -169,8 +168,7 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   await page.goto("/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
-  const welcome = page.locator("[data-first-run]");
-  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
   const studio = page.locator("[data-component-count]");
   await expect(studio).toHaveAttribute("data-hydration-state", "error");
@@ -227,8 +225,7 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
     sessionStorage.setItem("cs:mission:other-project", "sf.and");
     sessionStorage.setItem("cs:seed:other-project", "and");
   });
-  const restoredWelcome = recoveryPage.locator("[data-first-run]");
-  if (await restoredWelcome.isVisible()) await recoveryPage.locator("[data-welcome-browse]").click();
+  await dismissWelcome(recoveryPage);
   const importChooser = recoveryPage.waitForEvent("filechooser");
   await recoveryPage.locator("[data-home-backup-import]").click();
   const chooser = await importChooser;

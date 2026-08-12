@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openBlankProject, primaryShortcut } from "./helpers";
+import { dismissWelcome, openBlankProject, primaryShortcut } from "./helpers";
 
 async function expectSelectionChromeInsideBoard(page: import("@playwright/test").Page) {
   const board = await page.locator("[data-board-surface]").boundingBox();
@@ -98,8 +98,7 @@ test("component commands are scoped out of non-studio routes", async ({ page }, 
   await page.goto("/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
-  const welcome = page.locator("[data-first-run]");
-  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await dismissWelcome(page);
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
   const search = dialog.getByRole("searchbox", { name: "Search commands" });

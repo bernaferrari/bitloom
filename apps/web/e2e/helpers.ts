@@ -9,8 +9,7 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
   }, options);
   await page.reload();
 
-  const welcome = page.locator("[data-first-run]");
-  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
 
   const studio = page.locator("[data-component-count]");
@@ -21,6 +20,15 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
   const keyboardTipDismiss = page.locator("[data-keyboard-tip-dismiss]");
   if (await keyboardTipDismiss.isVisible()) await keyboardTipDismiss.click();
   return { studio, canvas };
+}
+
+export async function dismissWelcome(page: Page) {
+  const welcome = page.locator("[data-first-run]");
+  await page.locator("[data-first-run], [data-home-blank]").first().waitFor({ state: "visible" });
+  if (await welcome.isVisible()) {
+    await page.locator("[data-welcome-browse]").click();
+    await expect(welcome).toBeHidden();
+  }
 }
 
 export async function placePart(page: Page, canvas: Locator, typeId: string, x: number, y: number) {

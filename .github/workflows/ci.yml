@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  build:
+  verification:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +30,63 @@ jobs:
         run: pnpm steam:readiness
       - name: soak-gate1
         run: pnpm soak:gate1 2
+
+  browser-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install HDL verification toolchain
+        run: sudo apt-get update && sudo apt-get install -y iverilog ghdl yosys
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build web production bundle
+        run: pnpm --filter @signal-foundry/web build
+      - name: Run rendered interaction tests
+        run: pnpm test:rendered
+      - name: Run browser viewport matrix
+        env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
+        run: pnpm test:e2e:matrix
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: |
+            apps/web/test-results/
+            apps/web/playwright-report/
+          if-no-files-found: ignore
+
+  desktop-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build desktop
+        run: pnpm build:desktop
+      - name: Package unpacked desktop application
+        run: pnpm pack:desktop
+      - name: Upload desktop evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-package
+          path: |
+            apps/desktop/dist/
+            apps/desktop/release/
+          if-no-files-found: ignore

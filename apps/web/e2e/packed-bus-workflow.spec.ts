@@ -75,7 +75,7 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await expect(page.getByRole("status").filter({ hasText: "Breakpoint hit" })).toBeVisible();
   await page.getByRole("button", { name: /Close.*Living Device/ }).click();
   const accessibility = await new AxeBuilder({ page }).include(".cs-studio").analyze();
-  expect(accessibility.violations.map(({ id }) => id)).toEqual([]);
+  expect(accessibility.violations.map(({ id }) => id), JSON.stringify(accessibility.violations, null, 2)).toEqual([]);
   await page.evaluate(() => (window as unknown as { __csFit?: (padding?: number) => void }).__csFit?.(96));
   await expect.poll(() => page.getByTitle(/Reset zoom/).textContent()).not.toBe("400%");
   await expect(page.locator("[data-board-surface]")).toHaveScreenshot("packed-bus-workflow.png", {

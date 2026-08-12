@@ -243,7 +243,7 @@ export function ObjectTreePanel(props: ObjectTreePanelProps) {
             >
               <span role="gridcell">{row.pin.name}</span><span role="gridcell">{direction(row.pin.direction)}</span><span role="gridcell" title={row.pin.netId ?? copy().unconnected}>{row.pin.netId ?? "-"}</span><span role="gridcell" data-logic-value={row.pin.value}>{row.pin.value}</span>
             </div>;
-            if (row.kind === "section") return <div class="cs-object-tree__section cs-object-tree__virtual-row" style={position} role="row" aria-rowindex={index + 3} data-object-row data-object-key={row.key}><LucideNetwork size={13} aria-hidden="true" /> {copy().nets}</div>;
+            if (row.kind === "section") return <div class="cs-object-tree__section cs-object-tree__virtual-row" style={position} role="row" aria-level="2" aria-rowindex={index + 3} data-object-row data-object-key={row.key}><span role="gridcell" aria-colspan="4"><LucideNetwork size={13} aria-hidden="true" /> {copy().nets}</span></div>;
             const net = row.net;
             return <div
               class="cs-object-tree__row cs-object-tree__net cs-object-tree__virtual-row" classList={{ "is-selected": props.selectedWireIds.includes(net.id) }} style={position}

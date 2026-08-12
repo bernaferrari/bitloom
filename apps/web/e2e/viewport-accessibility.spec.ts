@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator } from "@playwright/test";
-import { openBlankProject } from "./helpers";
+import { dismissWelcome, openBlankProject } from "./helpers";
 
 async function computedFloors(root: Locator) {
   return root.evaluate((container) => {
@@ -195,8 +195,7 @@ test("home page has no rendered copy below 12px", async ({ page }, testInfo) => 
   await page.goto("/");
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
-  const welcome = page.locator("[data-first-run]");
-  if (await welcome.isVisible()) await page.locator("[data-welcome-browse]").click();
+  await dismissWelcome(page);
   const home = page.locator("[data-home-page]");
   await expect(home).toBeVisible();
   await expectFloors(home);
