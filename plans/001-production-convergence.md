@@ -73,7 +73,7 @@ users for waiting, repetition, or artificial scarcity.
 | Accessibility | 8.0 | Axe-clean tested flows, object tree, keyboard routes, touch-floor ratchets | Full inspectable circuit semantics, 200% zoom and assistive-tech validation |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
 | Professional utility | 6.4 | Hierarchy, packed circuits, waveforms, HDL, limited Logisim import | Limited interchange, no mature ERC, no full external equivalence workflow |
-| Maintainability | 7.4 | Typed command boundary, framework-free kernels, event adapters, accessible structure, extracted panel/chrome controllers, placement controller, simulation result presentation, mission-readiness model, coach-scroll selectors, and mission-open policy | `CircuitStudioApp.tsx` is 9,624 physical lines / 8,954 AST function lines; right rail, board composition, lifecycle setup, and simulation lifecycle remain |
+| Maintainability | 7.5 | Typed command boundary, framework-free kernels, event adapters, accessible structure, extracted panel/chrome controllers, placement controller, simulation result presentation, mission-readiness model, coach-scroll selectors, mission-open policy, and semantic studio actions | `CircuitStudioApp.tsx` is 9,596 physical lines / 8,929 AST function lines; right rail, board composition, lifecycle setup, and simulation lifecycle remain |
 
 The overall score is the lowest release-critical category, not an average. On
 that rule the product is not yet 8.5.
@@ -172,7 +172,7 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
 | 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, placement controller, simulation result presentation, mission-readiness model, coach-scroll selectors, and mission-open policy are green; Studio remains 9,624 physical lines / 8,954 AST function lines |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, placement controller, simulation result presentation, mission-readiness model, coach-scroll selectors, mission-open policy, and semantic studio actions are green; Studio remains 9,596 physical lines / 8,929 AST function lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
 | 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing, 70 generated JS/Rust operator differential cases, and 83 simulator tests are green; full production trace/catalog coverage remains |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
