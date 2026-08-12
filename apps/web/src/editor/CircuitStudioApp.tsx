@@ -36,6 +36,7 @@ import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
 import { StudioTopBar } from "./StudioTopBar";
+import { StudioRightRail } from "./StudioRightRail";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -9432,11 +9433,8 @@ onOpenSupport={openSettingsSupport}
 
 
       {/* Design panel */}
-      <Show when={rightPanelOpen()}>
-      <aside
-        class="cs-panel cs-studio-right"
-        aria-label={t("aria.designPanel", localeId())}
-      >
+      <StudioRightRail open={rightPanelOpen()} locale={localeId()}>
+        <>
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
             <MissionPreludeRail
@@ -10068,8 +10066,8 @@ onOpenSupport={openSettingsSupport}
             },
           }}
         />
-</aside>
-      </Show>
+        </>
+      </StudioRightRail>
 
       
       {/* Mobile Code sheet — Design rail is hidden under 1100px */}
