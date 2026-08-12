@@ -5,6 +5,7 @@ import {
   parseProject,
   serializeCanonical,
   validateProject,
+  migrateCircuitConnectivity,
 } from "./index";
 
 const fixedNow = () => new Date("2026-07-14T12:00:00.000Z");
@@ -47,6 +48,11 @@ describe("validateProject", () => {
     const r = validateProject({ ...p, name: "" });
     expect(r.ok).toBe(false);
   });
+
+  it("rejects non-string metadata values", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    expect(validateProject({ ...project, metadata: { workspaceMode: 42 } }).ok).toBe(false);
+  });
 });
 
 describe("codec round-trip", () => {
@@ -79,5 +85,40 @@ describe("codec round-trip", () => {
     const top = keys.slice(0, 8);
     const sorted = [...top].sort();
     expect(top).toEqual(sorted);
+  });
+});
+
+describe("connectivity migration", () => {
+  it("marks legacy point-only wires as ambiguous without deleting them", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    const circuitId = project.circuits[0]!.id;
+    const circuit = {
+      ...project.circuitDocuments[circuitId]!,
+      wires: [{ id: "cs_00000000000000000000000000", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }] }],
+    } as typeof project.circuitDocuments[string];
+    const migrated = migrateCircuitConnectivity(circuit);
+    expect(migrated.report).toMatchObject({ migrated: true, ambiguousWireIds: ["cs_00000000000000000000000000"], preservedWireCount: 1 });
+    expect(migrated.circuit.wires).toHaveLength(1);
+    expect(migrated.circuit.connectivity?.version).toBe(1);
+  });
+
+  it("validates and round-trips explicit bus taps", () => {
+    const project = createEmptyProject({ now: fixedNow, random: fixedRandom });
+    const circuitId = project.circuits[0]!.id;
+    const circuit = {
+      ...project.circuitDocuments[circuitId]!,
+      wires: [{
+        id: "cs_00000000000000000000000000",
+        points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+        busTap: { sourceWidth: 8, offset: 4, width: 4 },
+      }],
+    };
+    const next = { ...project, circuitDocuments: { ...project.circuitDocuments, [circuitId]: circuit } };
+    expect(validateProject(next).ok).toBe(true);
+    expect(parseProject(serializeCanonical(next)).ok).toBe(true);
+    expect(validateProject({
+      ...next,
+      circuitDocuments: { ...next.circuitDocuments, [circuitId]: { ...circuit, wires: [{ ...circuit.wires[0], busTap: { sourceWidth: 8, offset: 7, width: 4 } }] } },
+    }).ok).toBe(false);
   });
 });

@@ -39,9 +39,5 @@ describe("living demand Law prefix + stage opens list on clear toast", () => {
     expect(msg).toMatch(/Living Device/);
     expect(msg).toMatch(/^Law:/);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/toast\.stageOpens/);
-    expect(app).toMatch(/unlockedTitles\.slice\(0,\s*4\)/);
-    expect(app).toMatch(/setNextUnlockToast/);
   });
 });

@@ -20,12 +20,13 @@
     "lint": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@signal-foundry/core": "workspace:*",
     "@signal-foundry/simulator-js": "workspace:*",
     "@signal-foundry/starlark-wasm": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.8.3",
-    "vitest": "^3.1.4"
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
   },
   "main": "./src/index.ts"
 }

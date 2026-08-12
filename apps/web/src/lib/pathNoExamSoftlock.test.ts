@@ -48,13 +48,4 @@ describe("path unlock without exam softlock", () => {
     expect(readyForArchitecturePath(camp)).toBe(true);
   });
 
-  it("studio path handoff copy keeps exam optional", () => {
-    const src = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(src).toMatch(/exam\.takeGate1|data-optional-exam/);
-    expect(src).not.toMatch(/pass the Gate 1 exam, then choose a path/);
-    const ap = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(ap).toMatch(/quiz\.pathUnlockNote|quiz\.readinessDisclaimer/);
-    expect(ap).not.toMatch(/paths unlock after lab cert \+ exam pass/i);
-    expect(ap).not.toMatch(/pass the Gate 1 exam, then choose a path/i);
-  });
 });

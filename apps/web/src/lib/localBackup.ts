@@ -1,8 +1,8 @@
 
-/**
- * Local-first backup for Steam/desktop machine switches.
- * No cloud — export/import JSON the user controls.
- */
+import { validateProject, type ProjectDocument } from "@signal-foundry/project-model";
+import { listValidProjects, mergeProjects } from "./projectStore";
+
+/** Local-first, user-controlled backup for progress and project documents. */
 
 export const BACKUP_KEYS = [
   "circuit-studio.missions.v1",
@@ -49,7 +49,14 @@ export type LocalBackupV2 = {
   project?: unknown;
 };
 
-export function collectLocalBackup(project?: unknown): LocalBackupV2 {
+export type LocalBackupV3 = Omit<LocalBackupV2, "version" | "project"> & {
+  version: 3;
+  projects: readonly ProjectDocument[];
+};
+
+export type LocalBackup = LocalBackupV2 | LocalBackupV3;
+
+export function collectLocalBackup(project?: ProjectDocument): LocalBackupV3 {
   const local: Record<string, string | null> = {};
   if (typeof localStorage !== "undefined") {
     for (const k of BACKUP_KEYS) {
@@ -69,10 +76,11 @@ export function collectLocalBackup(project?: unknown): LocalBackupV2 {
       /* */
     }
   }
-  const backup: LocalBackupV2 = {
+  const backup: LocalBackupV3 = {
     exportedAt: new Date().toISOString(),
-    version: 2,
+    version: 3,
     local,
+    projects: project ? [project] : listValidProjects(),
   };
   const missions = local["circuit-studio.missions.v1"];
   const campaign = local["circuit-studio.campaign.v1"];
@@ -82,31 +90,106 @@ export function collectLocalBackup(project?: unknown): LocalBackupV2 {
   if (campaign !== undefined) backup.campaign = campaign;
   if (achievements !== undefined) backup.achievements = achievements;
   if (mastery !== undefined) backup.mastery = mastery;
-  if (project !== undefined) backup.project = project;
   return backup;
 }
 
-export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>): { ok: boolean; error?: string } {
-  try {
-    const write = (k: string, v: unknown) => {
-      if (v == null || v === "") return;
-      const s = typeof v === "string" ? v : JSON.stringify(v);
-      if (k.startsWith("session:")) {
-        if (typeof sessionStorage !== "undefined") sessionStorage.setItem(k.slice("session:".length), s);
-        return;
-      }
-      if (typeof localStorage !== "undefined") localStorage.setItem(k, s);
-    };
+export function downloadLocalBackup(project?: ProjectDocument): void {
+  const payload = collectLocalBackup(project);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const anchor = document.createElement("a");
+  anchor.href = URL.createObjectURL(blob);
+  anchor.download = `circuit-studio-backup-${Date.now()}.json`;
+  anchor.click();
+  URL.revokeObjectURL(anchor.href);
+}
 
-    const local = (data as LocalBackupV2).local;
-    if (local && typeof local === "object") {
-      for (const [k, v] of Object.entries(local)) write(k, v);
-    } else {
-      const d = data as LocalBackupV2;
-      write("circuit-studio.missions.v1", d.missions);
-      write("circuit-studio.campaign.v1", d.campaign);
-      write("circuit-studio.achievements.v1", d.achievements);
-      write("circuit-foundry.mastery.v1", d.mastery);
+type StorageWrite = Readonly<{ storage: "local" | "session"; key: string; value: string }>;
+
+type RestorePlan = Readonly<{
+  projects: readonly ProjectDocument[];
+  writes: readonly StorageWrite[];
+}>;
+
+const SESSION_KEYS = new Set([
+  "session:circuit-studio.coreLab.v1",
+  "session:circuit-studio.examWeakDomains",
+  "session:circuit-studio.examDraft.v1",
+]);
+const LOCAL_KEYS = new Set<string>(BACKUP_KEYS);
+
+function validatedProjects(data: Record<string, unknown>): ProjectDocument[] {
+  const version = data.version;
+  if (version !== undefined && version !== 2 && version !== 3) {
+    throw new Error(`Unsupported backup version: ${String(version)}`);
+  }
+  const candidates = data.version === 3
+    ? data.projects
+    : data.project === undefined
+      ? []
+      : [data.project];
+  if (!Array.isArray(candidates)) throw new Error("Backup projects must be an array");
+  const ids = new Set<string>();
+  return candidates.map((candidate, index) => {
+    const result = validateProject(candidate);
+    if (!result.ok) {
+      const detail = result.error.map((issue) => issue.path || issue.message).join(", ");
+      throw new Error(`Invalid backup project ${index + 1}: ${detail}`);
+    }
+    if (ids.has(result.value.id)) throw new Error(`Duplicate backup project id: ${result.value.id}`);
+    ids.add(result.value.id);
+    return result.value;
+  });
+}
+
+function buildRestorePlan(data: Record<string, unknown>): RestorePlan {
+  const writes: StorageWrite[] = [];
+  const addWrite = (key: string, value: unknown) => {
+    if (value == null || value === "") return;
+    if (typeof value !== "string") throw new Error(`Invalid backup value for ${key}`);
+    if (SESSION_KEYS.has(key)) {
+      writes.push({ storage: "session", key: key.slice("session:".length), value });
+    } else if (LOCAL_KEYS.has(key)) {
+      writes.push({ storage: "local", key, value });
+    }
+  };
+
+  if (data.local !== undefined) {
+    if (!data.local || typeof data.local !== "object" || Array.isArray(data.local)) {
+      throw new Error("Backup local data must be an object");
+    }
+    for (const [key, value] of Object.entries(data.local)) addWrite(key, value);
+  } else {
+    addWrite("circuit-studio.missions.v1", data.missions);
+    addWrite("circuit-studio.campaign.v1", data.campaign);
+    addWrite("circuit-studio.achievements.v1", data.achievements);
+    addWrite("circuit-foundry.mastery.v1", data.mastery);
+  }
+  return { projects: validatedProjects(data), writes };
+}
+
+export function applyLocalBackup(data: LocalBackup | Record<string, unknown>): { ok: boolean; error?: string } {
+  try {
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid backup JSON");
+    const plan = buildRestorePlan(data as Record<string, unknown>);
+    const previous = plan.writes.map((write) => ({
+      ...write,
+      value: (write.storage === "local" ? localStorage : sessionStorage).getItem(write.key),
+    }));
+    const priorProjects = localStorage.getItem("circuit-studio.m0.projects");
+    try {
+      mergeProjects(plan.projects);
+      for (const write of plan.writes) {
+        (write.storage === "local" ? localStorage : sessionStorage).setItem(write.key, write.value);
+      }
+    } catch (error) {
+      if (priorProjects === null) localStorage.removeItem("circuit-studio.m0.projects");
+      else localStorage.setItem("circuit-studio.m0.projects", priorProjects);
+      for (const item of previous) {
+        const storage = item.storage === "local" ? localStorage : sessionStorage;
+        if (item.value === null) storage.removeItem(item.key);
+        else storage.setItem(item.key, item.value);
+      }
+      throw error;
     }
     return { ok: true };
   } catch (e) {
@@ -114,8 +197,8 @@ export function applyLocalBackup(data: LocalBackupV2 | Record<string, unknown>):
   }
 }
 
-export function parseBackupJson(text: string): LocalBackupV2 {
-  const data = JSON.parse(text) as LocalBackupV2;
+export function parseBackupJson(text: string): LocalBackup {
+  const data = JSON.parse(text) as LocalBackup;
   if (!data || typeof data !== "object") throw new Error("Invalid backup JSON");
   return data;
 }

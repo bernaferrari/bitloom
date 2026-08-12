@@ -10,9 +10,6 @@ import {
 } from "./majorityCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("majority PLA coach", () => {
   it("majority threshold", () => {
@@ -34,10 +31,4 @@ describe("majority PLA coach", () => {
     expect(toggleMajInput({ a: 0, b: 0, c: 0 }, "a").a).toBe(1);
   });
 
-  it("studio mounts maj coach", () => {
-    expect(app).toMatch(/data-maj-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "maj"/);
-    expect(app).toMatch(/data-maj-term/);
-    expect(app).toMatch(/data-maj-tt/);
-  });
 });

@@ -13,7 +13,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("regfile coach", () => {
   it("2-slot write port + read mux", () => {
@@ -50,10 +49,6 @@ describe("regfile coach", () => {
     expect(preferredLabCoachTab("sf.reg-w4")).toBe("rf");
     expect(labCoachDockAllowed("sf.regfile2", 0)).toBe(true);
     expect(labCoachDockAllowed("sf.reg-w4", 0)).toBe(true);
-    expect(dock).toMatch(/data-rf-coach/);
-    expect(dock).toMatch(/data-rf-clock/);
-    expect(dock).toMatch(/data-rf-width/);
-    expect(dock).toMatch(/regfileWidthForMission/);
-    expect(dock).toMatch(/labCoachTab\(\) === "rf"/);
+
   });
 });

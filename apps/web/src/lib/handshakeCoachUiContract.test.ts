@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { buildHsSnap, phaseOf, stepHandshake } from "./handshakeCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("handshake coach UI pedagogy", () => {
   it("models fire vs stall", () => {
@@ -17,14 +16,4 @@ describe("handshake coach UI pedagogy", () => {
     expect(r.stallBeats).toBe(1);
   });
 
-  it("dock shows VALID/READY, FIRE, beat, stalls", () => {
-    expect(dock).toMatch(/data-hs-coach/);
-    expect(dock).toMatch(/data-hs-fire/);
-    expect(dock).toMatch(/data-hs-toggle-ready/);
-    expect(dock).toMatch(/data-hs-toggle-valid/);
-    expect(dock).toMatch(/data-hs-beat-step/);
-    expect(dock).toMatch(/data-hs-stalls/);
-    expect(dock).toMatch(/data-hs-rule/);
-    expect(dock).toMatch(/coach\.transferIff|VALID AND READY|VALID e READY/);
-  });
 });

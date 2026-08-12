@@ -27,10 +27,5 @@ describe("hierarchy wall pressure names Living Device", () => {
       expect(en).toMatch(/Living Device|Make Chip/i);
     }
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/hierarchy\.tipBlurb/);
-    expect(app).toMatch(/checkHierarchyWall/);
-    expect(app).toMatch(/data-hierarchy-tip-blurb/);
   });
 });

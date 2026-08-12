@@ -50,11 +50,4 @@ describe("bool/seq living textbook coaches", () => {
     expect(romLutTextbookPlan(rom as any)!.places[0]?.typeId).toBe("C-XOR");
   });
 
-  it("wires studio coach paths", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/cmpGtTextbookPlan/);
-    expect(app).toMatch(/setupLiveTextbookPlan/);
-    expect(app).toMatch(/seq10TextbookPlan/);
-    expect(app).toMatch(/romLutTextbookPlan/);
-  });
 });

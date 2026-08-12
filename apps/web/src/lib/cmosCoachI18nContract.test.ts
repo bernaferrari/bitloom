@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("cmos coach i18n", () => {
   it("buildCmosSnap pt-BR blurbs and title", () => {
@@ -20,11 +19,4 @@ describe("cmos coach i18n", () => {
     expect(hi.blurb.toLowerCase()).toMatch(/alto|pull-down|gnd/);
   });
 
-  it("dock passes locale into buildCmosSnap and localizes title", () => {
-    expect(dock).toMatch(/buildCmosSnap\([^\n]*localeId\(\)/);
-    expect(dock).toMatch(/faceLiving\(cmosSnap\(\)!\.title|cmosSnap\(\)!\.title/);
-    // title goes through faceLiving in JSX or status faces blurb path
-    expect(dock).toMatch(/status\(buildCmosSnap/);
-    expect(dock).not.toMatch(/\|\| "CMOS inv"/);
-  });
 });

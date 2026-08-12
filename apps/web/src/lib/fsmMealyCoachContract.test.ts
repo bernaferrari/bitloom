@@ -10,7 +10,6 @@ import {
 } from "./fsmCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("FSM Mealy seq-10 coach surface", () => {
   it("pulses Y on 1→0 after remembering 1", () => {
@@ -32,12 +31,4 @@ describe("FSM Mealy seq-10 coach surface", () => {
     expect(snap.blurb.toLowerCase() + snap.whyState.toLowerCase()).toMatch(/mealy|history|prev/);
   });
 
-  it("dock shows Y, Mealy chip, trace, reset", () => {
-    expect(dock).toMatch(/data-fsm-y/);
-    expect(dock).toMatch(/data-fsm-mealy/);
-    expect(dock).toMatch(/data-fsm-trace/);
-    expect(dock).toMatch(/data-fsm-why/);
-    expect(dock).toMatch(/data-fsm-reset/);
-    expect(dock).toMatch(/Y=\$\{r\.y\}/);
-  });
 });

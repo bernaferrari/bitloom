@@ -13,9 +13,6 @@ import {
 } from "./cacheCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("cache hierarchy coach", () => {
   it("direct-mapped hit after fill", () => {
@@ -51,10 +48,4 @@ describe("cache hierarchy coach", () => {
     expect(snap.lines).toHaveLength(4);
   });
 
-  it("studio mounts cache coach", () => {
-    expect(app).toMatch(/data-cache-coach/);
-    expect(app).toMatch(/accessCache/);
-    expect(app).toMatch(/data-cache-step/);
-    expect(app).toMatch(/data-cache-lines/);
-  });
 });

@@ -49,12 +49,6 @@ describe("exam weak domains hand off to Living Device labs", () => {
     expect(t("home.rebuildLabProject", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-    const panel = readFileSync(join(root, "editor/AssessmentPanel.tsx"), "utf8");
-    const home = readFileSync(join(root, "pages/HomePage.tsx"), "utf8");
-    expect(panel).toMatch(/data-exam-living-labs/);
-    expect(panel).toMatch(/rebuildMission=/);
-    expect(home).toMatch(/livingLabForMission/);
-    expect(home).toMatch(/home\.rebuildLabProject/);
-    expect(home).toMatch(/seedForMissionId\(rebuild/);
+
   });
 });

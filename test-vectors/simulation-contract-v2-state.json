@@ -1,0 +1,63 @@
+{
+  "contract": "SimulationContractV2",
+  "profile": "packed-state-v1",
+  "signalModel": "packed-four-state",
+  "bitOrder": "msb-first",
+  "vectors": [
+    {
+      "id": "two-register-nonblocking-bank",
+      "kind": "register-bank",
+      "width": 2,
+      "initial": [{ "width": 2, "bits": ["0", "0"] }, { "width": 2, "bits": ["0", "0"] }],
+      "actions": [
+        { "clock": "1", "reset": "0", "data": [{ "value": { "width": 2, "bits": ["1", "0"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["1", "0"] }, { "width": 2, "bits": ["0", "0"] }] },
+        { "clock": "1", "reset": "0", "data": [{ "value": { "width": 2, "bits": ["0", "1"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["1", "0"] }, { "width": 2, "bits": ["0", "0"] }] },
+        { "clock": "0", "reset": "0", "data": [{ "value": { "width": 2, "bits": ["0", "1"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["1", "0"] }, { "width": 2, "bits": ["0", "0"] }] },
+        { "clock": "1", "reset": "0", "data": [{ "value": { "width": 2, "bits": ["0", "1"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["0", "1"] }, { "width": 2, "bits": ["1", "0"] }] },
+        { "clock": "0", "reset": "0", "data": [{ "value": { "width": 2, "bits": ["1", "1"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["0", "1"] }, { "width": 2, "bits": ["1", "0"] }] },
+        { "clock": "1", "reset": "X", "data": [{ "value": { "width": 2, "bits": ["0", "0"] } }, { "registerIndex": 0 }], "expect": [{ "width": 2, "bits": ["0", "0"] }, { "width": 2, "bits": ["0", "X"] }] }
+      ],
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "counter-enable-reset-trace",
+      "kind": "counter-trace",
+      "initial": { "width": 3, "bits": ["0", "1", "1"] },
+      "actions": [
+        { "clock": "1", "reset": "0", "enable": "1", "expect": { "width": 3, "bits": ["1", "0", "0"] } },
+        { "clock": "0", "reset": "0", "enable": "1", "expect": { "width": 3, "bits": ["1", "0", "0"] } },
+        { "clock": "1", "reset": "0", "enable": "X", "expect": { "width": 3, "bits": ["1", "0", "X"] } },
+        { "clock": "0", "reset": "0", "enable": "1", "expect": { "width": 3, "bits": ["1", "0", "X"] } },
+        { "clock": "1", "reset": "1", "enable": "1", "expect": { "width": 3, "bits": ["0", "0", "0"] } }
+      ],
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
+      "id": "ram-conservative-unknown-trace",
+      "kind": "ram-trace",
+      "addressWidth": 2,
+      "dataWidth": 3,
+      "initial": [
+        { "width": 3, "bits": ["1", "0", "1"] },
+        { "width": 3, "bits": ["1", "0", "0"] },
+        { "width": 3, "bits": ["0", "1", "0"] },
+        { "width": 3, "bits": ["0", "1", "1"] }
+      ],
+      "actions": [
+        { "type": "read", "address": { "width": 2, "bits": ["0", "X"] }, "expect": { "value": { "width": 3, "bits": ["1", "0", "X"] } } },
+        { "type": "write", "address": { "width": 2, "bits": ["0", "X"] }, "writeEnable": "1", "data": { "width": 3, "bits": ["1", "1", "1"] }, "expect": { "cells": [
+          { "width": 3, "bits": ["1", "X", "1"] }, { "width": 3, "bits": ["1", "X", "X"] }, { "width": 3, "bits": ["0", "1", "0"] }, { "width": 3, "bits": ["0", "1", "1"] }
+        ] } },
+        { "type": "read", "address": { "width": 2, "bits": ["0", "X"] }, "expect": { "value": { "width": 3, "bits": ["1", "X", "X"] } } },
+        { "type": "write", "address": { "width": 2, "bits": ["1", "0"] }, "writeEnable": "X", "data": { "width": 3, "bits": ["0", "1", "0"] }, "expect": { "cells": [
+          { "width": 3, "bits": ["1", "X", "1"] }, { "width": 3, "bits": ["1", "X", "X"] }, { "width": 3, "bits": ["0", "1", "0"] }, { "width": 3, "bits": ["0", "1", "1"] }
+        ] } },
+        { "type": "write", "address": { "width": 2, "bits": ["1", "1"] }, "writeEnable": "X", "data": { "width": 3, "bits": ["1", "1", "1"] }, "expect": { "cells": [
+          { "width": 3, "bits": ["1", "X", "1"] }, { "width": 3, "bits": ["1", "X", "X"] }, { "width": 3, "bits": ["0", "1", "0"] }, { "width": 3, "bits": ["X", "1", "1"] }
+        ] } },
+        { "type": "read", "address": { "width": 2, "bits": ["X", "1"] }, "expect": { "value": { "width": 3, "bits": ["X", "X", "X"] } } }
+      ],
+      "support": { "js": "executable", "rust": "executable" }
+    }
+  ]
+}

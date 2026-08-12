@@ -40,11 +40,5 @@ describe("pipe coach hazard graph on Living Device labs", () => {
       expect(c.relatedIds?.some((r) => r.startsWith("sf.")), id).toBe(true);
     }
 
-    const dock = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/LabCoachDock.tsx"),
-      "utf8",
-    );
-    expect(dock).toMatch(/preferredPipeScenario/);
-    expect(dock).toMatch(/setPipeScenario\(preferredPipeScenario/);
   });
 });

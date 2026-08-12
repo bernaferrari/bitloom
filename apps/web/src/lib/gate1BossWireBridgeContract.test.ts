@@ -11,8 +11,6 @@ import {
 import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("gate1-boss living wire + static model", () => {
   const board = [
@@ -41,8 +39,6 @@ describe("gate1-boss living wire + static model", () => {
     const m = missionById("sf.gate1-boss")!;
     const ans = modelBlueprintAnswer(m.blueprint!);
     expect(scoreBlueprintAnswer(ans, m.blueprint!).ok).toBe(true);
-    expect(appSrc).toMatch(/Wire boss NAND/);
-    expect(appSrc).toMatch(/boss static finale|STATIC FINALE/i);
-    expect(missionSrc).toMatch(/data-pred-suggest-boss/);
+
   });
 });

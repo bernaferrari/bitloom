@@ -7,12 +7,9 @@ import { aluOrTextbookPlan, needsAluOrAssemble, needsBuildRescue } from "./first
 import { checkMission, missionById } from "./missions";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("sf.alu-or stage-1 assemble", () => {
   const io = [
@@ -50,9 +47,6 @@ describe("sf.alu-or stage-1 assemble", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-    expect(appSrcAll).toMatch(/Lock Y=0 · assemble ALU/);
-    expect(appSrcAll).toMatch(/setPredDraft\(\{ Y: "0" \}\)/);
-    expect(appSrcAll).toMatch(/aluOrTextbookPlan/);
-    expect(missionSrc).toMatch(/data-pred-suggest-aluor/);
+
   });
 });

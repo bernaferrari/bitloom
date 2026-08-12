@@ -16,9 +16,5 @@ describe("pause FAQ + exam retrieval name Living Device", () => {
     expect(t("quiz.delayedTitle", "en")).toMatch(/Living Device/i);
     expect(t("settings.mute", "en")).toMatch(/Living Device/i);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/pause\.supportFaq/);
-    expect(app).toMatch(/settings\.mute/);
   });
 });

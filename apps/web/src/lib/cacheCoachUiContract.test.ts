@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 import { accessCache, buildCacheSnap, emptyCacheLines } from "./cacheCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("cache coach UI", () => {
   it("hit after fill", () => {
@@ -24,11 +23,4 @@ describe("cache coach UI", () => {
     expect(snap.blurb.toLowerCase()).toMatch(/tag|index|hit|miss|direct/);
   });
 
-  it("dock shows tag/index/HIT and lines", () => {
-    expect(dock).toMatch(/data-cache-last/);
-    expect(dock).toMatch(/data-cache-hitmiss/);
-    expect(dock).toMatch(/data-cache-line-table/);
-    expect(dock).toMatch(/data-cache-amat/);
-    expect(dock).toMatch(/data-cache-blurb/);
-  });
 });

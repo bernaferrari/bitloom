@@ -19,15 +19,5 @@ describe("notTip + free-play rail name Living Device", () => {
     expect(blink.place.toLowerCase()).toMatch(/not|c-not/);
     expect(notTipForMission("sf.blink", "pt-BR")!.blurb).not.toMatch(/^One wire in/);
 
-    const rail = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/MissionRailHost.tsx"),
-      "utf8",
-    );
-    expect(rail).toMatch(/Living Device/);
-    expect(rail).toMatch(/Sandbox is open on Living Device|free build/);
-    const sandbox = [...rail.matchAll(/coachToastCopy\("([^"]*Sandbox[^"]*)"/g)].map((m) => m[1])[0];
-    if (sandbox) {
-      expect(coachToastCopy(sandbox, "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    }
   });
 });

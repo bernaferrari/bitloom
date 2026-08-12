@@ -38,7 +38,6 @@ export function flattenWirePoints(points: unknown): number[] {
   }
   return out;
 }
-
 function wiresForNetlist(wires: YWire[]): { id: string; points: number[] }[] {
   return wires.map((w) => ({
     id: w.id as string,
@@ -1945,6 +1944,20 @@ export function checkMission(
   );
 }
 
+/**
+ * Grade an assessment vector set without changing the mission's practice
+ * rows. Assessment callers own the held-out rows and can version them
+ * independently of the learner-facing curriculum copy.
+ */
+export function checkMissionOnRows(
+  mission: Mission,
+  components: YComponent[],
+  wires: YWire[],
+  rows: MissionRow[],
+): MissionCheck {
+  return checkMission({ ...mission, rows }, components, wires);
+}
+
 
 /** Static build hint for I/O-only scaffolds (before first Test). */
 export function buildScaffoldHint(mission?: Mission | null): string {
@@ -2240,4 +2253,3 @@ export function coachFirstFail(check: MissionCheck, mission?: Mission | null, lo
   }
   return line;
 }
-

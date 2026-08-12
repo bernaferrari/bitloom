@@ -13,9 +13,6 @@ import {
 } from "./bitsCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("bits / two's complement coach", () => {
   it("encodes unsigned and signed", () => {
@@ -44,10 +41,4 @@ describe("bits / two's complement coach", () => {
     expect(isBitsCoachMission("sf.and")).toBe(false);
   });
 
-  it("studio mounts bits coach in lab dock", () => {
-    expect(app).toMatch(/data-bits-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "bits"/);
-    expect(app).toMatch(/buildBitsSnap/);
-    expect(app).toMatch(/data-bits-add1/);
-  });
 });

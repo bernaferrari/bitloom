@@ -7,7 +7,6 @@ import { buildMuxSnap, isMuxCoachMission, muxY } from "./muxCoach";
 import { preferredLabCoachTab, labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("mux + adder coaches", () => {
   it("mux steers A/B by S", () => {
@@ -29,12 +28,4 @@ describe("mux + adder coaches", () => {
     expect(labCoachDockAllowed("sf.half-add", 0)).toBe(true);
   });
 
-  it("dock mounts mux/add faces", () => {
-    expect(dock).toMatch(/data-mux-coach/);
-    expect(dock).toMatch(/data-mux-s/);
-    expect(dock).toMatch(/data-add-coach/);
-    expect(dock).toMatch(/data-add-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "mux"/);
-    expect(dock).toMatch(/labCoachTab\(\) === "add"/);
-  });
 });

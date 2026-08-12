@@ -17,41 +17,34 @@ export function netlistToVhdl(entityNameOrNetlist: string | Netlist, maybeNetlis
     signals.add(g.output);
     for (const i of g.inputs) signals.add(i);
   }
-  // ports already cover some
-  for (const g of inputs) signals.delete(g.output);
-  for (const g of outputs) {
-    for (const i of g.inputs) {
-      /* keep */
-    }
-  }
-
-  const signalLines = [...signals]
-    .filter((s) => !inputs.some((g) => g.output === s))
-    .map((s) => `  signal ${sanitize(s)} : std_logic;`);
+  const signalLines = [...signals].map((s) => `  signal ${netName(s)} : std_logic;`);
 
   const assigns: string[] = [];
   for (const g of netlist.gates) {
-    const y = sanitize(g.output);
-    if (g.kind === "INPUT") continue;
+    const y = netName(g.output);
+    if (g.kind === "INPUT") {
+      assigns.push(`  ${y} <= ${sanitize(g.id)};`);
+      continue;
+    }
     if (g.kind === "OUTPUT") {
-      const a = sanitize(g.inputs[0] ?? g.output);
+      const a = netName(g.inputs[0] ?? g.output);
       assigns.push(`  ${sanitize(g.id)} <= ${a};`);
       continue;
     }
     if (g.kind === "NOT") {
-      assigns.push(`  ${y} <= not ${sanitize(g.inputs[0]!)};`);
+      assigns.push(`  ${y} <= not ${netName(g.inputs[0]!)};`);
     } else if (g.kind === "AND") {
       assigns.push(
-        `  ${y} <= ${g.inputs.map(sanitize).join(" and ")};`,
+        `  ${y} <= ${g.inputs.map(netName).join(" and ")};`,
       );
     } else if (g.kind === "OR") {
-      assigns.push(`  ${y} <= ${g.inputs.map(sanitize).join(" or ")};`);
+      assigns.push(`  ${y} <= ${g.inputs.map(netName).join(" or ")};`);
     } else if (g.kind === "XOR") {
-      assigns.push(`  ${y} <= ${g.inputs.map(sanitize).join(" xor ")};`);
+      assigns.push(`  ${y} <= ${g.inputs.map(netName).join(" xor ")};`);
     } else if (g.kind === "XNOR") {
-      assigns.push(`  ${y} <= not (${g.inputs.map(sanitize).join(" xor ")});`);
+      assigns.push(`  ${y} <= not (${g.inputs.map(netName).join(" xor ")});`);
     } else if (g.kind === "BUF") {
-      assigns.push(`  ${y} <= ${sanitize(g.inputs[0]!)};`);
+      assigns.push(`  ${y} <= ${netName(g.inputs[0]!)};`);
     }
   }
 
@@ -78,4 +71,8 @@ export function netlistToVhdl(entityNameOrNetlist: string | Netlist, maybeNetlis
 function sanitize(id: string): string {
   const s = id.replace(/[^A-Za-z0-9_]/g, "_");
   return /^[A-Za-z]/.test(s) ? s : `n_${s}`;
+}
+
+function netName(id: string): string {
+  return `net_${sanitize(id)}`;
 }

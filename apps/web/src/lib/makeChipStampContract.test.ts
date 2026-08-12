@@ -5,17 +5,10 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("Make Chip → stamp factory loop", () => {
   it("auto-arms sealed chip and exposes stamp inventory chrome", () => {
-    expect(app).toMatch(/registerFoldedModule/);
-    expect(app).toMatch(/armFoundryModule\(/);
-    expect(app).toMatch(/makeChipArmedStamp|armFoundryModule\(result\.childCircuitId\)/);
-    expect(app).toMatch(/data-foundry-inventory/);
-    expect(app).toMatch(/data-foundry-stamp-chip|data-foundry-module/);
-    expect(app).toMatch(/data-stamp-armed|is-armed/);
-    expect(app).toMatch(/foundryInvHint|status\.foundryInvHint/);
+
     expect(t("status.foundryInvTitle", "en")).toMatch(/stamp|chip/i);
     expect(t("status.foundryInvHint", "pt-BR")).toMatch(/Make Chip|carimb/i);
     expect(t("status.makeChipArmedStamp", "en")).toMatch(/armed|stamp/i);

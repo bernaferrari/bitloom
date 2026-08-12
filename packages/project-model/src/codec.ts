@@ -48,6 +48,9 @@ export function canonicalizeProject(project: ProjectDocument): ProjectDocument {
       ...doc,
       components: [...doc.components].sort((a, b) => a.id.localeCompare(b.id)),
       wires: [...doc.wires].sort((a, b) => a.id.localeCompare(b.id)),
+      ...(doc.junctions
+        ? { junctions: [...doc.junctions].sort((a, b) => a.id.localeCompare(b.id)) }
+        : {}),
     };
   }
   return {

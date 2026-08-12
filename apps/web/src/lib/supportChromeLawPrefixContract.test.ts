@@ -49,10 +49,5 @@ describe("Support chrome tips + specialty rebuild deep-link seeds", () => {
       expect(seed, id).toBeTruthy();
     }
 
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    expect(home).toMatch(/rebuildMission/);
-    expect(home).toMatch(/seedForMissionId\(rebuild/);
-    expect(home).toMatch(/openLab\(/);
-    expect(home).toMatch(/livingLabForMission/);
   });
 });

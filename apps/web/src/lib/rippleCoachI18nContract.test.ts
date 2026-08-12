@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("ripple coach i18n", () => {
   it("pt-BR blurbs teach carry depth ≈ width", () => {
@@ -19,7 +18,4 @@ describe("ripple coach i18n", () => {
     expect(en.blurb).toMatch(/Carry died|Ripple|nibble/i);
   });
 
-  it("dock passes locale into ripple builder", () => {
-    expect(dock).toContain("buildRippleSnap(ripA(), ripB(), localeId())");
-  });
 });

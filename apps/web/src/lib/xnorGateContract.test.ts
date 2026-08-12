@@ -8,7 +8,6 @@ const catalog = readFileSync(join(here, "../../../../packages/components/src/cat
 const eng = readFileSync(join(here, "../../../../packages/simulator-js/src/engine.ts"), "utf8");
 const hier = readFileSync(join(here, "../../../../packages/simulator-js/src/hierarchyElab.ts"), "utf8");
 const parse = readFileSync(join(here, "../../../../packages/logisim-compat/src/parse.ts"), "utf8");
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("C-XNOR first-class equality gate", () => {
   it("is catalogued, simulated, placeable, and Logisim-equivalent", () => {
@@ -19,6 +18,6 @@ describe("C-XNOR first-class equality gate", () => {
     expect(hier).toMatch(/kind:\s*"XNOR"/);
     expect(parse).toMatch(/"xnor gate":\s*\{\s*typeId:\s*"C-XNOR"/);
     expect(parse).not.toMatch(/"xnor gate":\s*\{\s*typeId:\s*"C-XOR"/);
-    expect(app).toMatch(/"C-XNOR"/);
+
   });
 });

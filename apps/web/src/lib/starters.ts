@@ -1,3 +1,5 @@
+import type { MissionStarterSeed } from "./missionSeed";
+
 export type StarterSpec = {
   id: string;
   title: string;
@@ -5,7 +7,7 @@ export type StarterSpec = {
   tag: string;
   accent: string;
   projectName: string;
-  seed: "add-w4" | "add2" | "alu-bit" | "alu-or" | "alu-w4" | "alu-w8" | "and" | "blink" | "branch-pc" | "cmos-inv" | "cmp-eq" | "cmp-gt" | "code-and" | "counter2" | "counter4" | "dec24" | "edge-rise" | "fsm-toggle" | "full-add" | "gate1-boss" | "gray2" | "half-add" | "inverter" | "jk-ff" | "mem-bit" | "mutex-light" | "mux21" | "not" | "or" | "pla-sop" | "pri-enc" | "reg-hold" | "reg-w4" | "regfile2" | "ring3" | "rom-lut" | "rv-decode" | "rv32i-build" | "rv32i-core" | "seq-10" | "setup-live" | "shift-reg" | "shift2" | "sr" | "sr-nor" | "timing-not" | "traffic" | "uart-shift" | "blank";
+  seed: MissionStarterSeed | "blank";
 };
 
 export const STARTERS: StarterSpec[] = [

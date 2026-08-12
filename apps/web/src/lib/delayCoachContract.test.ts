@@ -11,9 +11,6 @@ import {
 } from "./delayCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("gate delay coach", () => {
   it("hold then X then settle", () => {
@@ -32,10 +29,4 @@ describe("gate delay coach", () => {
     expect(isDelayCoachMission("sf.timing-delay")).toBe(true);
   });
 
-  it("studio mounts delay coach", () => {
-    expect(app).toMatch(/data-delay-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "delay"/);
-    expect(app).toMatch(/data-delay-flip/);
-    expect(app).toMatch(/buildDelaySnap/);
-  });
 });

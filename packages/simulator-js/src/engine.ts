@@ -1,5 +1,10 @@
 import { and2, not1, or2, resolveDrivers, xor2, xnor2, type Logic } from "./logic";
-import { defaultCodeBlockSource, evalCodeBlock, layoutCodeBlock, parseCodeBlock } from "./codeBlock";
+import {
+  defaultCodeBlockSource,
+  evalCodeBlock,
+  layoutCodeBlock,
+  parseCodeBlock,
+} from "./codeBlock";
 
 function defaultCodeSource(): string {
   return defaultCodeBlockSource();
@@ -27,11 +32,13 @@ function evalSimple(expr: string, env: Record<string, Logic>): Logic {
   ] as const) {
     const parts = e.split(re);
     if (parts.length > 1) {
-      return parts.map((p) => evalSimple(p, env)).reduce((a, b) => {
-        if (op === "and") return and2(a, b);
-        if (op === "or") return or2(a, b);
-        return xor2(a, b);
-      });
+      return parts
+        .map((p) => evalSimple(p, env))
+        .reduce((a, b) => {
+          if (op === "and") return and2(a, b);
+          if (op === "or") return or2(a, b);
+          return xor2(a, b);
+        });
     }
   }
   if (e === "1" || e.toLowerCase() === "true") return "1";
@@ -42,8 +49,43 @@ function evalSimple(expr: string, env: Record<string, Logic>): Logic {
   return key ? env[key]! : "X";
 }
 
-
-export type GateKind = "AND" | "OR" | "NOT" | "XOR" | "XNOR" | "NAND" | "NOR" | "MUX2" | "INPUT" | "OUTPUT" | "BUF" | "TRI" | "PULL" | "DEMUX12" | "DECODER24" | "HALFADD" | "ADDER" | "LED" | "PROBE" | "HEXDIG" | "SEVENSEG" | "BITBAR" | "SCOPE" | "ASSERT" | "LABEL" | "VIA" | "CLOCK" | "REGISTER" | "DFF" | "TFF" | "JKFF" | "LATCH" | "SR" | "ROM4" | "RAM8" | "CODE";
+export type GateKind =
+  | "AND"
+  | "OR"
+  | "NOT"
+  | "XOR"
+  | "XNOR"
+  | "NAND"
+  | "NOR"
+  | "MUX2"
+  | "INPUT"
+  | "OUTPUT"
+  | "BUF"
+  | "TRI"
+  | "PULL"
+  | "DEMUX12"
+  | "DECODER24"
+  | "HALFADD"
+  | "ADDER"
+  | "LED"
+  | "PROBE"
+  | "HEXDIG"
+  | "SEVENSEG"
+  | "BITBAR"
+  | "SCOPE"
+  | "ASSERT"
+  | "LABEL"
+  | "VIA"
+  | "CLOCK"
+  | "REGISTER"
+  | "DFF"
+  | "TFF"
+  | "JKFF"
+  | "LATCH"
+  | "SR"
+  | "ROM4"
+  | "RAM8"
+  | "CODE";
 
 export type Gate = {
   id: string;
@@ -75,19 +117,22 @@ export type NodeExplanation = {
     gateId: string;
     kind: string;
     contribution: Logic;
+    drive?: Logic;
     /** Fan-in nets for causal walk (MIT Why). */
     inputs?: { node: string; value: Logic }[];
   }[];
+  fanoutGateIds?: string[];
 };
-
 
 export type StepResult = {
   deltas: number;
   changed: string[];
   oscillation: boolean;
   values: Record<string, Logic>;
+  stats?: Record<string, number>;
   /** Simulation time advanced this step (ps), timed mode only. */
   timePs?: number;
+  transitions?: TimedEvent[];
 };
 
 export type TimedEvent = { timePs: number; gateId: string; value: Logic; node: string };
@@ -101,11 +146,10 @@ function clkInput(gate: Gate): string | undefined {
   return gate.inputs[1];
 }
 
-function sampleEdgeNext(
-  gate: Gate,
-  get: (n: string) => Logic,
-  prevQ: Logic,
-): Logic {
+function sampleEdgeNext(gate: Gate, get: (n: string) => Logic, prevQ: Logic): Logic {
+  const reset = gate.inputs[2] ? get(gate.inputs[2]) : "0";
+  if ((gate.kind === "REGISTER" || gate.kind === "DFF") && reset === "1") return "0";
+  if ((gate.kind === "REGISTER" || gate.kind === "DFF") && reset !== "0") return "X";
   const q = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
   if (gate.kind === "TFF") {
     const t = gate.inputs[0] ? get(gate.inputs[0]) : "0";
@@ -124,7 +168,6 @@ function sampleEdgeNext(
   }
   return gate.inputs[0] ? get(gate.inputs[0]) : "X";
 }
-
 
 const MAX_DELTA = 10_000;
 
@@ -159,7 +202,8 @@ export class JsEngine {
       for (const o of g.outputs ?? []) if (!this.values.has(o)) this.values.set(o, "X");
       for (const i of g.inputs) if (!this.values.has(i)) this.values.set(i, "X");
       // Sequential elements power up low — avoids X-poisoned feedback on first delta
-      if (isEdgeSeq(g.kind) || g.kind === "LATCH" || g.kind === "SR" || g.kind === "RAM8") this.values.set(g.output, "0");
+      if (isEdgeSeq(g.kind) || g.kind === "LATCH" || g.kind === "SR" || g.kind === "RAM8")
+        this.values.set(g.output, "0");
       for (const o of g.outputs ?? []) {
         if (isEdgeSeq(g.kind)) this.values.set(o, "0");
       }
@@ -190,9 +234,18 @@ export class JsEngine {
     const idx = this.netlist.gates.findIndex((g) => g.id === gateId);
     if (idx < 0) throw new Error(`unknown gate ${gateId}`);
     const g = this.netlist.gates[idx]!;
-    if (g.kind !== "INPUT" && g.kind !== "CLOCK") throw new Error(`gate ${gateId} is not INPUT/CLOCK`);
+    if (g.kind !== "INPUT" && g.kind !== "CLOCK")
+      throw new Error(`gate ${gateId} is not INPUT/CLOCK`);
     g.drive = value;
     this.enqueue(idx);
+  }
+
+  scheduleInput(gateId: string, value: Logic, timePs: number): void {
+    const gate = this.netlist.gates.find((candidate) => candidate.id === gateId);
+    if (!gate || (gate.kind !== "INPUT" && gate.kind !== "CLOCK"))
+      throw new Error(`gate ${gateId} is not INPUT/CLOCK`);
+    this.wheel.push({ timePs, gateId, node: gate.output, value });
+    this.wheel.sort((a, b) => a.timePs - b.timePs || a.gateId.localeCompare(b.gateId));
   }
 
   get(node: string): Logic {
@@ -219,6 +272,7 @@ export class JsEngine {
         gateId: g.id,
         kind: g.kind,
         contribution,
+        drive: contribution,
         inputs: (g.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
       });
     }
@@ -232,6 +286,7 @@ export class JsEngine {
             gateId,
             kind: g?.kind ?? "?",
             contribution,
+            drive: contribution,
             inputs: (g?.inputs ?? []).map((n) => ({ node: n, value: this.get(n) })),
           });
         }
@@ -298,7 +353,10 @@ export class JsEngine {
       }
     }
 
-    return { summary, value, node, drivers };
+    const fanoutGateIds = this.netlist.gates
+      .filter((gate) => gate.inputs.includes(node))
+      .map((gate) => gate.id);
+    return { summary, value, node, drivers, fanoutGateIds };
   }
 
   valuesObject(): Record<string, Logic> {
@@ -358,6 +416,7 @@ export class JsEngine {
         deltas += 1;
         if (!batchChanged && this.queue.length === 0) break;
       }
+      if (this.queue.length > 0) oscillation = true;
     }
     this.holdRegisters = false;
     this.queue.length = 0;
@@ -374,7 +433,10 @@ export class JsEngine {
       const prev = this.prevClk.get(g.id) ?? "0";
       if (prev === "0" && clk === "1") {
         anyRise = true;
-        samples.set(g.id, sampleEdgeNext(g, (n) => this.get(n), this.values.get(g.output) ?? "0"));
+        samples.set(
+          g.id,
+          sampleEdgeNext(g, (n) => this.get(n), this.values.get(g.output) ?? "0"),
+        );
       }
     }
     if (anyRise) {
@@ -411,7 +473,7 @@ export class JsEngine {
       if (!isEdgeSeq(g.kind)) continue;
       const clkN = clkInput(g);
       const clk = clkN ? this.get(clkN) : "0";
-      if (clk === "0" || clk === "1") this.prevClk.set(g.id, clk);
+      this.prevClk.set(g.id, clk);
     }
     this.regSample = null;
 
@@ -423,7 +485,6 @@ export class JsEngine {
       timePs: this.timePs,
     };
   }
-
 
   private evalGate(idx: number): string[] | null {
     const gate = this.netlist.gates[idx]!;
@@ -488,7 +549,9 @@ export class JsEngine {
       }
       case "RAM8": {
         // inputs: a2,a1,a0,we,d — storage in gate.code as 8-char 01 string
-        const bits = ((gate.code && /^[01]{8}$/.test(gate.code) ? gate.code : "00000000")).split("") as Logic[];
+        const bits = (gate.code && /^[01]{8}$/.test(gate.code) ? gate.code : "00000000").split(
+          "",
+        ) as Logic[];
         const a2 = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
         const a1 = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
         const a0 = gate.inputs[2] ? this.get(gate.inputs[2]) : "0";
@@ -499,6 +562,10 @@ export class JsEngine {
           break;
         }
         const idx = (a2 === "1" ? 4 : 0) + (a1 === "1" ? 2 : 0) + (a0 === "1" ? 1 : 0);
+        if (we !== "0" && we !== "1") {
+          out = "X";
+          break;
+        }
         if (we === "1" && (d === "0" || d === "1")) {
           bits[idx] = d;
           gate.code = bits.join("");
@@ -536,10 +603,7 @@ export class JsEngine {
         const prevClk = this.prevClk.get(gate.id) ?? "0";
         const rise = prevClk === "0" && clk === "1";
         const sampled = this.regSample?.get(gate.id);
-        const d =
-          sampled !== undefined
-            ? sampled
-            : sampleEdgeNext(gate, (n) => this.get(n), prevQ);
+        const d = sampled !== undefined ? sampled : sampleEdgeNext(gate, (n) => this.get(n), prevQ);
         out = rise ? d : prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
         break;
       }
@@ -584,8 +648,28 @@ export class JsEngine {
       return this.evalMultiOut(gate);
     }
 
-
     const node = gate.output;
+    if (
+      this.timed &&
+      gate.kind !== "INPUT" &&
+      gate.kind !== "OUTPUT" &&
+      gate.kind !== "CLOCK" &&
+      gate.kind !== "LED" &&
+      gate.kind !== "PROBE" &&
+      gate.kind !== "HEXDIG" &&
+      gate.kind !== "SEVENSEG" &&
+      gate.kind !== "BITBAR" &&
+      gate.kind !== "SCOPE" &&
+      gate.kind !== "ASSERT" &&
+      gate.kind !== "LABEL"
+    ) {
+      const dly = gate.delayPs ?? this.defaultDelayPs;
+      // Transport events carry this gate's contribution. Resolution happens
+      // atomically when all events at the timestamp are committed.
+      this.wheel.push({ timePs: this.timePs + dly, node, value: out, gateId: gate.id });
+      this.wheel.sort((a, b) => a.timePs - b.timePs || a.gateId.localeCompare(b.gateId));
+      return null;
+    }
     let m = this.drives.get(node);
     if (!m) {
       m = new Map();
@@ -594,13 +678,6 @@ export class JsEngine {
     m.set(gate.id, out);
     const resolved = resolveDrivers([...m.values()]);
     const prev = this.values.get(node);
-    if (this.timed && gate.kind !== "INPUT" && gate.kind !== "OUTPUT" && gate.kind !== "CLOCK" && gate.kind !== "LED" && gate.kind !== "PROBE" && gate.kind !== "HEXDIG" && gate.kind !== "SEVENSEG" && gate.kind !== "BITBAR" && gate.kind !== "SCOPE" && gate.kind !== "ASSERT" && gate.kind !== "LABEL") {
-      const dly = gate.delayPs ?? this.defaultDelayPs;
-      // schedule future commit; keep current value until then
-      this.wheel.push({ timePs: this.timePs + dly, node, value: resolved, gateId: gate.id });
-      this.wheel.sort((a, b) => a.timePs - b.timePs || a.gateId.localeCompare(b.gateId));
-      return null;
-    }
     this.values.set(node, resolved);
     return prev !== resolved ? [node] : null;
   }
@@ -627,25 +704,31 @@ export class JsEngine {
     let deltas = 0;
     const changedAll = new Set<string>();
     let events = 0;
+    const transitions: TimedEvent[] = [];
     while (this.wheel.length && events < maxEvents) {
       const t0 = this.wheel[0]!.timePs;
       this.timePs = t0;
       const batch = [];
       while (this.wheel.length && this.wheel[0]!.timePs === t0) batch.push(this.wheel.shift()!);
+      const affected = new Map<string, TimedEvent>();
       for (const ev of batch) {
-        const prev = this.values.get(ev.node);
-        // apply drive commit
         let m = this.drives.get(ev.node);
         if (!m) {
           m = new Map();
           this.drives.set(ev.node, m);
         }
         m.set(ev.gateId, ev.value);
+        affected.set(ev.node, ev);
+      }
+      for (const [node, ev] of affected) {
+        const prev = this.values.get(node);
+        const m = this.drives.get(node)!;
         const resolved = resolveDrivers([...m.values()]);
         if (prev !== resolved) {
-          this.values.set(ev.node, resolved);
-          changedAll.add(ev.node);
-          for (const gidx of this.fanout.get(ev.node) ?? []) this.enqueue(gidx);
+          this.values.set(node, resolved);
+          changedAll.add(node);
+          transitions.push({ ...ev, value: resolved });
+          for (const gidx of this.fanout.get(node) ?? []) this.enqueue(gidx);
         }
       }
       // propagate combinational scheduling for newly dirty gates
@@ -660,13 +743,11 @@ export class JsEngine {
       oscillation: events >= maxEvents,
       values: this.valuesObject(),
       timePs: this.timePs,
+      transitions,
     };
   }
 
-  private writeOutNodes(
-    gate: Gate,
-    pairs: { node: string; value: Logic }[],
-  ): string[] | null {
+  private writeOutNodes(gate: Gate, pairs: { node: string; value: Logic }[]): string[] | null {
     const changed: string[] = [];
     pairs.forEach((p, i) => {
       let dm = this.drives.get(p.node);

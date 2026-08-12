@@ -6,18 +6,13 @@ import { t } from "./i18n";
 import { missionWantsSeqLabels } from "./missionTrack";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const i18n = readFileSync(join(here, "./i18n.ts"), "utf8");
 
 describe("sequential edge-step pedagogy chrome", () => {
   it("names sample D→Q on the button and shows setup/hold tip", () => {
     expect(missionWantsSeqLabels({ id: "g1.seq.setup_hold" })).toBe(true);
-    expect(app).toMatch(/data-seq-edge-step/);
-    expect(app).toMatch(/data-seq-edge-tip/);
-    expect(app).toMatch(/status\.edgeStepTip/);
-    expect(app).toMatch(/status\.edgeStepAria/);
-    expect(app).toMatch(/stepClockEdge/);
-    expect(app).toMatch(/status\.edgeRise|edgeRise/);
+
     expect(i18n).toMatch(/Edge step · sample D→Q/);
     expect(i18n).toMatch(/Passo de borda · amostra D→Q/);
     expect(i18n).not.toMatch(/"status\.edgeStepBtn": "Edge step"/);

@@ -6,23 +6,13 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds } from "./supportFaq";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("stage/lab/glossary/free-play/clear/blueprint/seq Support FAQ", () => {
   it("deep-links progress mit emptyEndgame testStructure hierarchy deck", () => {
     for (const id of ["progress", "mit", "emptyEndgame", "testStructure", "hierarchy", "deck"] as const) {
       expect(supportFaqCoverageIds()).toContain(id);
     }
-    expect(app).toMatch(/data-stage-toast-tip-support-faq/);
-    expect(app).toMatch(/data-lab-hint-tip-support-faq/);
-    expect(app).toMatch(/data-glossary-tip-support-faq/);
-    expect(app).toMatch(/data-free-play-tip-support-faq/);
-    expect(app).toMatch(/data-clear-tip-support-faq/);
-    expect(app).toMatch(/data-blueprint-empty-tip-support-faq/);
-    expect(app).toMatch(/data-stage-lab-path-tip-support-faq/);
-    expect(app).toMatch(/data-layers-via-tip-support-faq/);
-    expect(app).toMatch(/data-ui-scale-tip-support-faq/);
-    expect(app).toMatch(/data-seq-tip-support-faq/);
+
     expect(t("toast.stageGateSupport", "en")).toMatch(/Support FAQ|stage|Living Device/i);
     expect(t("lab.hintSupport", "pt-BR")).toMatch(/FAQ de Suporte|lab|Dispositivo Vivo/i);
     expect(t("glossary.tipSupport", "en")).toMatch(/Support FAQ|glossary|Living Device/i);

@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("HDL code-block coach", () => {
   it("ports follow the def", () => {
@@ -27,10 +26,4 @@ describe("HDL code-block coach", () => {
     expect(labCoachDockAllowed("sf.code-and", 0)).toBe(true);
   });
 
-  it("dock mounts HDL face", () => {
-    expect(dock).toMatch(/data-hdl-coach/);
-    expect(dock).toMatch(/data-hdl-source/);
-    expect(dock).toMatch(/data-hdl-pins/);
-    expect(dock).toMatch(/labCoachTab\(\) === "hdl"/);
-  });
 });

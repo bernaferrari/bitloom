@@ -1,0 +1,90 @@
+{
+  "contract": "SimulationContractV2",
+  "profile": "packed-timing-combinational-v1",
+  "timing": "transport",
+  "vectors": [
+    {
+      "id": "short-transport-pulse",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [{ "id": "a", "width": 2 }, { "id": "y", "width": 2 }],
+            "gates": [
+              { "id": "source", "kind": "input", "output": "a", "value": { "width": 2, "bits": ["0", "0"] } },
+              { "id": "invert", "kind": "unary", "op": "not", "input": "a", "output": "y", "delayPs": 10 }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "scheduleInput", "gateId": "top/source", "timePs": 5, "value": { "width": 2, "bits": ["1", "1"] } },
+        { "type": "scheduleInput", "gateId": "top/source", "timePs": 8, "value": { "width": 2, "bits": ["0", "0"] } },
+        { "type": "settleTimed", "expect": [
+          { "timePs": 10, "node": "top.y", "value": "11" },
+          { "timePs": 15, "node": "top.y", "value": "00" },
+          { "timePs": 18, "node": "top.y", "value": "11" }
+        ] }
+      ]
+    },
+    {
+      "id": "same-time-contention",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [{ "id": "bus", "width": 1 }],
+            "gates": [
+              { "id": "left", "kind": "input", "output": "bus", "value": { "width": 1, "bits": ["0"] } },
+              { "id": "right", "kind": "input", "output": "bus", "value": { "width": 1, "bits": ["1"] } }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "settleTimed", "expect": [{ "timePs": 0, "node": "top.bus", "value": "X" }] }
+      ]
+    },
+    {
+      "id": "timed-register-and-memory-edge",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [
+              { "id": "clock", "width": 1 }, { "id": "reset", "width": 1 },
+              { "id": "address", "width": 1 }, { "id": "data", "width": 2 },
+              { "id": "write_enable", "width": 1 }, { "id": "q", "width": 2 }, { "id": "read", "width": 2 }
+            ],
+            "gates": [
+              { "id": "clock_input", "kind": "input", "output": "clock", "value": { "width": 1, "bits": ["0"] } },
+              { "id": "reset_input", "kind": "input", "output": "reset", "value": { "width": 1, "bits": ["0"] } },
+              { "id": "address_input", "kind": "input", "output": "address", "value": { "width": 1, "bits": ["0"] } },
+              { "id": "data_input", "kind": "input", "output": "data", "value": { "width": 2, "bits": ["1", "1"] } },
+              { "id": "write_input", "kind": "input", "output": "write_enable", "value": { "width": 1, "bits": ["1"] } },
+              { "id": "register", "kind": "register", "data": "data", "clock": "clock", "reset": "reset", "output": "q", "initial": { "width": 2, "bits": ["0", "0"] } },
+              { "id": "memory", "kind": "ram", "address": "address", "writeData": "data", "writeEnable": "write_enable", "clock": "clock", "readData": "read", "addressWidth": 1, "dataWidth": 2 }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "scheduleInput", "gateId": "top/clock_input", "timePs": 5, "value": { "width": 1, "bits": ["1"] } },
+        { "type": "scheduleInput", "gateId": "top/clock_input", "timePs": 8, "value": { "width": 1, "bits": ["0"] } },
+        { "type": "scheduleInput", "gateId": "top/data_input", "timePs": 9, "value": { "width": 2, "bits": ["0", "0"] } },
+        { "type": "scheduleInput", "gateId": "top/clock_input", "timePs": 10, "value": { "width": 1, "bits": ["X"] } },
+        { "type": "settleTimed", "expect": [
+          { "timePs": 0, "node": "top.q", "value": "00" },
+          { "timePs": 0, "node": "top.read", "value": "00" },
+          { "timePs": 5, "node": "top.q", "value": "11" },
+          { "timePs": 5, "node": "top.read", "value": "11" },
+          { "timePs": 10, "node": "top.q", "value": "XX" },
+          { "timePs": 10, "node": "top.read", "value": "XX" }
+        ] }
+      ]
+    }
+  ]
+}

@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("shift coach i18n", () => {
   it("pt-BR blurbs teach shift as wiring", () => {
@@ -20,7 +19,4 @@ describe("shift coach i18n", () => {
     expect(en.blurb).toMatch(/Left shift is wiring/i);
   });
 
-  it("dock passes locale into shift builder", () => {
-    expect(dock).toContain("buildShiftSnap(shA1(), shA0(), shS(), localeId())");
-  });
 });

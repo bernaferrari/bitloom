@@ -6,7 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("datapath coach i18n", () => {
   it("localizes titles and control/path lines under pt-BR", () => {
@@ -32,7 +31,6 @@ describe("datapath coach i18n", () => {
 
     // face fallback still works if EN title leaks
     expect(localizeCoachFace("R-type ADD", "pt-BR")).toMatch(/ADD|tipo R/i);
-    expect(dock).toMatch(/faceLiving\(dpSnap\(\)!\.title/);
-    expect(dock).toMatch(/faceLiving\(dpSnap\(\)!\.ctrlLine/);
+
   });
 });

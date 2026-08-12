@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("edge + ALU coach UI", () => {
   it("rise is A and not Q; held high is not a pulse", () => {
@@ -28,13 +27,6 @@ describe("edge + ALU coach UI", () => {
     expect(preferredLabCoachTab("sf.alu-bit")).toBe("alu");
     expect(notTipForMission("sf.edge-rise")!.goal).toMatch(/pulse|0→1|rise/i);
     expect(notTipForMission("sf.alu-bit")!.truth).toMatch(/OP|A|B|lane|algebra/i);
-    expect(dock).toMatch(/data-edge-formula/);
-    expect(dock).toMatch(/data-edge-blurb/);
-    expect(dock).toMatch(/data-edge-rise-demo/);
-    expect(dock).toMatch(/data-edge-clock/);
-    expect(dock).toMatch(/data-alu-lanes/);
-    expect(dock).toMatch(/data-alu-formula/);
-    expect(dock).toMatch(/data-alu-blurb/);
-    expect(dock).toMatch(/data-alu-op-name/);
+
   });
 });

@@ -1,18 +1,22 @@
 import { t, configuredLocale, type LocaleId } from "./lib/i18n";
 import type { RouteSectionProps } from "@solidjs/router";
 import { A, useNavigate, useLocation } from "@solidjs/router";
-import { createSignal, onCleanup, onMount, For, Show, ErrorBoundary } from "solid-js";
-import { Button, Kbd, cn } from "@signal-foundry/ui";
+import { createSignal, onCleanup, onMount, Show, ErrorBoundary } from "solid-js";
+import { Button, Kbd } from "@signal-foundry/ui";
 import { track } from "./lib/analytics";
 import { initTheme } from "./lib/theme";
 import { installGlobalCrashHandlers, markLaunch, isOffline } from "./lib/telemetry";
 import { applyUiScale, readUiScale } from "./lib/uiScale";
 import { applyReduceMotion, readReduceMotion } from "./lib/reduceMotion";
 import { applyDeckMode, defaultDeckMode } from "./lib/deckDetect";
+import { CommandPalette } from "./components/CommandPalette";
+import { formatCommandShortcut, type CommandItem } from "./lib/commandPalette";
+import { shortcutForStudioCommand } from "./editor/keyboard/intents";
+import { EDIT_PROPERTIES_EVENT, ENTER_MODULE_EVENT, EXIT_MODULE_EVENT, INSERT_COMPONENT_EVENT, MAKE_CHIP_EVENT, OPEN_LAYERS_EVENT, STEP_CLOCK_EVENT, TOGGLE_SELECTED_INPUT_EVENT } from "./editor/workspace/semanticCommands";
+import { listPaletteAll } from "@signal-foundry/components";
+import { componentCopy } from "./lib/componentCopy";
 
 const localeId = () => configuredLocale() as LocaleId;
-
-type Cmd = { id: string; label: string; hint?: string; run: () => void };
 
 export function App(props: RouteSectionProps) {
   initTheme();
@@ -34,64 +38,123 @@ export function App(props: RouteSectionProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [cmdOpen, setCmdOpen] = createSignal(false);
-  const [query, setQuery] = createSignal("");
-  const [active, setActive] = createSignal(0);
   const [offline, setOffline] = createSignal(isOffline());
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+  let commandReturnFocus: HTMLElement | null = null;
 
   const inStudio = () => location.pathname.startsWith("/project/");
 
-  const commands = (): Cmd[] => [
-    { id: "home", label: t("cmd.home", localeId()), hint: "G H", run: () => navigate("/") },
+  const insertComponent = (typeId: string) => window.dispatchEvent(new CustomEvent(INSERT_COMPONENT_EVENT, { detail: { typeId } }));
+
+  const commands = (): CommandItem[] => {
+    const navigationCommands: CommandItem[] = [
+    { id: "home", label: t("cmd.home", localeId()), category: "navigation", keywords: ["projects"], run: () => navigate("/") },
     {
       id: "new",
       label: t("cmd.new", localeId()),
-      hint: "N",
+      category: "navigation",
+      keywords: ["create", "blank"],
       run: () => {
         window.dispatchEvent(new CustomEvent("cs:new-project"));
         navigate("/");
       },
     },
-    { id: "analytics", label: t("cmd.analytics", localeId()), run: () => navigate("/analytics") },
+    { id: "analytics", label: t("cmd.analytics", localeId()), category: "navigation", keywords: ["usage"], run: () => navigate("/analytics") },
+    ];
+    if (!inStudio()) return navigationCommands;
+
+    const priority = new Map(["C-INPUT", "C-NOT", "C-OUTPUT", "C-CLOCK", "C-DFF"].map((typeId, index) => [typeId, index]));
+    const uniqueCatalog = [...new Map(listPaletteAll().map((component) => [component.typeId, component])).values()];
+    const componentCommands: CommandItem[] = uniqueCatalog
+      .map((component, index) => ({ component, index }))
+      .sort((left, right) => (priority.get(left.component.typeId) ?? 100 + left.index) - (priority.get(right.component.typeId) ?? 100 + right.index))
+      .map(({ component }) => {
+        const copy = componentCopy(component.typeId, localeId(), component);
+        return {
+          id: `insert-${component.typeId.toLowerCase()}`,
+          label: localeId() === "pt-BR" ? `Inserir ${copy.name}` : `Insert ${copy.name}`,
+          category: "components" as const,
+          focusPolicy: "managed" as const,
+          keywords: [component.typeId, component.family, component.name, component.description, copy.description],
+          run: () => insertComponent(component.typeId),
+        };
+      });
+
+    return [...navigationCommands, ...componentCommands,
+    { id: "edit-properties", label: t("cmd.editProperties", localeId()), category: "tools", keywords: ["rename", "label", "inspector"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(EDIT_PROPERTIES_EVENT)) },
+    { id: "make-chip", label: t("cmd.makeChip", localeId()), category: "tools", keywords: ["module", "hierarchy", "fold"], run: () => window.dispatchEvent(new CustomEvent(MAKE_CHIP_EVENT)) },
+    { id: "enter-module", label: t("cmd.enterModule", localeId()), category: "navigation", keywords: ["open", "hierarchy", "chip"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(ENTER_MODULE_EVENT)) },
+    { id: "exit-module", label: t("cmd.exitModule", localeId()), category: "navigation", keywords: ["up", "parent", "hierarchy"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(EXIT_MODULE_EVENT)) },
+    { id: "open-layers", label: t("cmd.openLayers", localeId()), category: "view", keywords: ["objects", "tree", "components"], focusPolicy: "managed", run: () => window.dispatchEvent(new CustomEvent(OPEN_LAYERS_EVENT)) },
+    { id: "toggle-input", label: t("cmd.toggleInput", localeId()), category: "simulation", keywords: ["switch", "drive", "bit"], run: () => window.dispatchEvent(new CustomEvent(TOGGLE_SELECTED_INPUT_EVENT)) },
+    { id: "step-clock", label: t("cmd.stepClock", localeId()), category: "simulation", keywords: ["tick", "edge", "sequential"], run: () => window.dispatchEvent(new CustomEvent(STEP_CLOCK_EVENT)) },
     {
       id: "palette-select",
       label: t("cmd.toolMove", localeId()),
-      hint: "V",
+      category: "tools",
+      keywords: ["move", "pointer"],
+      shortcut: shortcutForStudioCommand("palette-select"),
       run: () => window.dispatchEvent(new CustomEvent("cs:tool", { detail: "select" })),
     },
     {
       id: "palette-place",
       label: t("cmd.toolPlace", localeId()),
-      hint: "P",
+      category: "tools",
+      keywords: ["component", "gate"],
       run: () => window.dispatchEvent(new CustomEvent("cs:tool", { detail: "place" })),
     },
     {
       id: "palette-wire",
       label: t("cmd.toolWire", localeId()),
-      hint: "W",
+      category: "tools",
+      keywords: ["connect", "net"],
+      shortcut: shortcutForStudioCommand("palette-wire"),
       run: () => window.dispatchEvent(new CustomEvent("cs:tool", { detail: "wire" })),
     },
     {
       id: "sim",
       label: t("cmd.runSim", localeId()),
-      hint: "R",
+      category: "simulation",
+      keywords: ["run", "settle"],
       run: () => window.dispatchEvent(new CustomEvent("cs:run-sim")),
     },
     {
       id: "debug",
       label: t("cmd.debug", localeId()),
+      category: "simulation",
+      keywords: ["trace", "explain"],
       run: () => window.dispatchEvent(new CustomEvent("cs:open-debug")),
     },
     {
       id: "share",
       label: t("cmd.share", localeId()),
+      category: "export",
+      keywords: ["collaborate", "link"],
       run: () => window.dispatchEvent(new CustomEvent("cs:open-share")),
     },
-  ];
+    { id: "export-vhdl", label: "Export VHDL", category: "export", keywords: ["hdl"], run: () => window.dispatchEvent(new CustomEvent("cs:export-vhdl")) },
+    { id: "export-verilog", label: "Export Verilog", category: "export", keywords: ["hdl"], run: () => window.dispatchEvent(new CustomEvent("cs:export-verilog")) },
+    { id: "open-parts", label: localeId() === "pt-BR" ? "Abrir componentes" : "Open components", category: "view", keywords: ["parts", "library"], run: () => window.dispatchEvent(new CustomEvent("cs:open-parts")) },
+    { id: "open-inspector", label: localeId() === "pt-BR" ? "Abrir inspetor" : "Open inspector", category: "view", keywords: ["properties", "right rail"], run: () => window.dispatchEvent(new CustomEvent("cs:open-inspector")) },
+    { id: "frame-selection", label: localeId() === "pt-BR" ? "Enquadrar seleção" : "Frame selection", category: "view", keywords: ["zoom", "fit"], shortcut: shortcutForStudioCommand("frame-selection"), run: () => window.dispatchEvent(new CustomEvent("cs:frame-selection")) },
+    { id: "toggle-grid", label: localeId() === "pt-BR" ? "Alternar grade" : "Toggle grid", category: "view", keywords: ["canvas", "dots"], shortcut: shortcutForStudioCommand("toggle-grid"), run: () => window.dispatchEvent(new CustomEvent("cs:toggle-grid")) },
+    ];
+  };
 
-  const filtered = () => {
-    const q = query().trim().toLowerCase();
-    if (!q) return commands();
-    return commands().filter((c) => c.label.toLowerCase().includes(q));
+  const openCommandPalette = () => {
+    commandReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setCmdOpen(true);
+  };
+  const closeCommandPalette = (restoreFocus = true) => {
+    if (!cmdOpen()) return;
+    setCmdOpen(false);
+    const target = commandReturnFocus;
+    commandReturnFocus = null;
+    if (!restoreFocus) return;
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body || active.closest(".cs-command-palette")) target?.focus({ preventScroll: true });
+    });
   };
 
   onMount(() => {
@@ -106,11 +169,9 @@ export function App(props: RouteSectionProps) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCmdOpen(true);
-        setQuery("");
-        setActive(0);
+        openCommandPalette();
       }
-      if (e.key === "Escape") setCmdOpen(false);
+      if (e.key === "Escape") closeCommandPalette();
     };
     window.addEventListener("keydown", onKey);
     onCleanup(() => {
@@ -120,14 +181,6 @@ export function App(props: RouteSectionProps) {
       uncrash();
     });
   });
-
-  function runActive() {
-    const list = filtered();
-    const cmd = list[active()] ?? list[0];
-    if (!cmd) return;
-    setCmdOpen(false);
-    cmd.run();
-  }
 
   return (
     <div class="flex h-full min-h-0 flex-col bg-background">
@@ -149,9 +202,9 @@ export function App(props: RouteSectionProps) {
                 <path d="M3 8h4l2-3 2 6 2-3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
-            <span class="text-[13px] font-semibold tracking-tight">{t("app.brand", configuredLocale())}</span>
+            <span class="text-[13px] font-semibold tracking-normal">{t("app.brand", configuredLocale())}</span>
           <Show when={offline()}>
-            <span class="rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-600 uppercase tracking-wide text-amber-100" data-offline>{t("banner.offline", localeId())}</span>
+            <span class="rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[12px] font-600 uppercase tracking-wide text-amber-100" data-offline>{t("banner.offline", localeId())}</span>
           </Show>
           </A>
 
@@ -159,8 +212,8 @@ export function App(props: RouteSectionProps) {
             <A href="/analytics">
               <Button variant="ghost" size="sm">{t("shell.analytics", localeId())}</Button>
             </A>
-            <Button variant="ghost" size="sm" onClick={() => setCmdOpen(true)} aria-keyshortcuts="Meta+K">
-              <Kbd>⌘K</Kbd>
+            <Button variant="ghost" size="sm" onClick={openCommandPalette} aria-keyshortcuts="Meta+K Control+K" aria-label={t("shell.commandPaletteAria", localeId())}>
+              <Kbd>{formatCommandShortcut(["primary", "K"], isMac)}</Kbd>
             </Button>
           </div>
         </header>
@@ -171,7 +224,7 @@ export function App(props: RouteSectionProps) {
           fallback={(err, reset) => (
             <div class="grid h-full place-items-center p-6" data-app-crash role="alert">
               <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-                <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("app.crashTitle", localeId())}</div>
+                <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("app.crashTitle", localeId())}</div>
                 <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
                   {t("app.crashBody", localeId()).replace("{msg}", String(err instanceof Error ? err.message : err).slice(0, 180))}
                 </p>
@@ -191,73 +244,7 @@ export function App(props: RouteSectionProps) {
         </ErrorBoundary>
       </main>
 
-      <Show when={cmdOpen()}>
-        <div
-          class="fixed inset-0 z-50 grid place-items-start justify-center bg-black/55 pt-[12vh] backdrop-blur-sm"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setCmdOpen(false);
-          }}
-        >
-          <div
-            class="w-[min(480px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("shell.commandPaletteAria", localeId())}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setActive((i) => Math.min(i + 1, filtered().length - 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive((i) => Math.max(i - 1, 0));
-              } else if (e.key === "Enter") {
-                e.preventDefault();
-                runActive();
-              }
-            }}
-          >
-            <input
-              autofocus
-              class="h-11 w-full border-b border-border bg-transparent px-4 text-[13px] outline-none placeholder:text-muted-foreground"
-              placeholder={t("shell.searchActions", localeId())}
-              value={query()}
-              onInput={(e) => {
-                setQuery(e.currentTarget.value);
-                setActive(0);
-              }}
-            />
-            <ul class="cs-scroll max-h-72 overflow-auto p-1.5">
-              <For
-                each={filtered()}
-                fallback={<li class="px-3 py-3 text-[13px] text-muted-foreground">{t("cmd.noResults", localeId())}</li>}
-              >
-                {(c, i) => (
-                  <li>
-                    <button
-                      type="button"
-                      class={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-[13px]",
-                        i() === active() ? "bg-muted text-foreground" : "hover:bg-muted/60",
-                      )}
-                      onMouseEnter={() => setActive(i())}
-                      onClick={() => {
-                        setCmdOpen(false);
-                        c.run();
-                      }}
-                    >
-                      <span>{c.label}</span>
-                      <Show when={c.hint}>
-                        <span class="font-mono text-[10px] text-muted-foreground">{c.hint}</span>
-                      </Show>
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </div>
-        </div>
-      </Show>
+      <CommandPalette open={cmdOpen()} locale={localeId()} commands={commands()} isMac={isMac} onClose={closeCommandPalette} />
     </div>
   );
 }

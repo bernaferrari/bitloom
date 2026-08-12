@@ -5,6 +5,10 @@ function sanitize(id: string): string {
   return /^[A-Za-z]/.test(s) ? s : `n_${s}`;
 }
 
+function netName(id: string): string {
+  return `net_${sanitize(id)}`;
+}
+
 export function netlistToVerilog(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
   const netlist = typeof entityNameOrNetlist === "string" ? maybeNetlist! : entityNameOrNetlist;
   const entityName = typeof entityNameOrNetlist === "string" ? entityNameOrNetlist : "circuit";
@@ -20,30 +24,28 @@ export function netlistToVerilog(entityNameOrNetlist: string | Netlist, maybeNet
     wires.add(g.output);
     for (const i of g.inputs) wires.add(i);
   }
-  for (const g of inputs) wires.delete(g.output);
-
-  const wireLines = [...wires].map((w) => `  wire ${sanitize(w)};`);
+  const wireLines = [...wires].map((w) => `  wire ${netName(w)};`);
   const assigns: string[] = [];
   for (const g of netlist.gates) {
-    const y = sanitize(g.output);
+    const y = netName(g.output);
     if (g.kind === "INPUT" || g.kind === "CLOCK") {
       assigns.push(`  assign ${y} = ${sanitize(g.id)};`);
       continue;
     }
     if (g.kind === "OUTPUT" || g.kind === "LED") {
-      assigns.push(`  assign ${sanitize(g.id)} = ${sanitize(g.inputs[0] ?? g.output)};`);
+      assigns.push(`  assign ${sanitize(g.id)} = ${netName(g.inputs[0] ?? g.output)};`);
       continue;
     }
-    if (g.kind === "NOT") assigns.push(`  assign ${y} = ~${sanitize(g.inputs[0]!)};`);
-    else if (g.kind === "AND") assigns.push(`  assign ${y} = ${g.inputs.map(sanitize).join(" & ")};`);
-    else if (g.kind === "OR") assigns.push(`  assign ${y} = ${g.inputs.map(sanitize).join(" | ")};`);
-    else if (g.kind === "XOR") assigns.push(`  assign ${y} = ${g.inputs.map(sanitize).join(" ^ ")};`);
-    else if (g.kind === "XNOR") assigns.push(`  assign ${y} = ~(${g.inputs.map(sanitize).join(" ^ ")});`);
-    else if (g.kind === "BUF") assigns.push(`  assign ${y} = ${sanitize(g.inputs[0]!)};`);
+    if (g.kind === "NOT") assigns.push(`  assign ${y} = ~${netName(g.inputs[0]!)};`);
+    else if (g.kind === "AND") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" & ")};`);
+    else if (g.kind === "OR") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" | ")};`);
+    else if (g.kind === "XOR") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" ^ ")};`);
+    else if (g.kind === "XNOR") assigns.push(`  assign ${y} = ~(${g.inputs.map(netName).join(" ^ ")});`);
+    else if (g.kind === "BUF") assigns.push(`  assign ${y} = ${netName(g.inputs[0]!)};`);
     else if (g.kind === "REGISTER") {
       assigns.push(`  // register ${sanitize(g.id)}`);
       assigns.push(`  reg ${y}_q;`);
-      assigns.push(`  always @(posedge ${sanitize(g.inputs[1] ?? "clk")}) ${y}_q <= ${sanitize(g.inputs[0] ?? y)};`);
+      assigns.push(`  always @(posedge ${netName(g.inputs[1] ?? "clk")}) ${y}_q <= ${netName(g.inputs[0] ?? g.output)};`);
       assigns.push(`  assign ${y} = ${y}_q;`);
     }
   }

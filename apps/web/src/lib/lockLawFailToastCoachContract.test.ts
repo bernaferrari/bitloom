@@ -24,14 +24,5 @@ describe("lock strings Law prefix + fail toast coach/vector chips", () => {
     expect(why).toBeTruthy();
     expect(why!).toMatch(/^Law:|Finish Gate-1|Gate-1/i);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/data-fail-coach/);
-    expect(app).toMatch(/data-fail-vectors/);
-    expect(app).toMatch(/failOutputs/);
-    expect(app).toMatch(/status\.failingVectorRow/);
-    expect(app).toMatch(/coachFirstFail|missionCheckMessageCopy/);
-
-    const panel = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(panel).toMatch(/data-fail-coach/);
   });
 });

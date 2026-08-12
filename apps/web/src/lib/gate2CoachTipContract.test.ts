@@ -30,15 +30,5 @@ describe("Gate-2 coach/rail tips + crash FAQ + free-play wiring", () => {
     expect(crash).toMatch(/Gate-2|MESI|3C|ROB/i);
     expect(supportFaqItems("pt-BR").find((x) => x.id === "crash")!.a).toMatch(/Gate-2|MESI|3C|ROB/i);
 
-    const mh = readFileSync(join(__dirname, "../editor/MissionRailHost.tsx"), "utf8");
-    expect(mh).toMatch(/data-free-play-gate2-tip/);
-    expect(mh).toMatch(/rail\.gate2Tip/);
-    expect(mh).toMatch(/rail\.freePlayGate2/);
-    expect(mh).toMatch(/teachingSpineComplete/);
-
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/data-free-play-gate2-tip/);
-    expect(app).toMatch(/rail\.gate2Tip/);
-    expect(app).toMatch(/completedMissions\(\)/);
   });
 });

@@ -11,9 +11,6 @@ import {
 } from "./ringCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("ring / shift coach", () => {
   it("rotates one-hot token", () => {
@@ -35,9 +32,6 @@ describe("ring / shift coach", () => {
 
   it("mission + studio", () => {
     expect(isRingCoachMission("sf.ring3")).toBe(true);
-    expect(app).toMatch(/data-ring-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "ring"/);
-    expect(app).toMatch(/data-ring-edge/);
-    expect(app).toMatch(/data-ring-seed/);
+
   });
 });

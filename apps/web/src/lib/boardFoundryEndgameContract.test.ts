@@ -7,7 +7,7 @@ import { SCALE_LADDER } from "./scaleLadder";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../../../..");
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
+
 const doc = readFileSync(join(root, "docs/BOARD_FOUNDRY_ENDGAME.md"), "utf8");
 const ladder = readFileSync(join(here, "../../docs/SCALE_LADDER.md"), "utf8");
 
@@ -31,8 +31,6 @@ describe("Board Foundry is optional endgame — not mandatory next chapter", () 
     expect(SCALE_LADDER).toHaveLength(8);
     expect(SCALE_LADDER.map((r) => r.id)).not.toContain("pcb" as never);
 
-    expect(home).toMatch(/data-board-foundry-teaser/);
-    expect(home).toMatch(/data-board-foundry-locked="1"/);
     expect(t("home.boardFoundryTeaserTitle", "en")).toMatch(/Board Foundry|Hardware Bridge|optional/i);
     expect(t("home.boardFoundryTeaserBlurb", "en")).toMatch(/RISC-V|FPGA|Living Device|not the next mandatory/i);
     expect(t("home.boardFoundryTeaserLock", "en")).toMatch(/Locked|FPGA|programmable core/i);

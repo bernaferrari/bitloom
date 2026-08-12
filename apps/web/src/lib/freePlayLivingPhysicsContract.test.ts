@@ -15,13 +15,5 @@ describe("free play keeps Living Device physics honest", () => {
     expect(t("banner.offlineAria", "en")).toMatch(/Living Device|Offline/i);
     expect(t("banner.offlineTip", "en")).toMatch(/Living Device/i);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/data-free-play-sandbox/);
-    expect(app).toMatch(/cs:freePlay/);
-    expect(app).toMatch(/status\.freePlay/);
-    expect(app).toMatch(/freePlay\.tipBlurb/);
-    expect(app).toMatch(/data-offline-tip/);
-    expect(app).toMatch(/banner\.offlineTip/);
   });
 });

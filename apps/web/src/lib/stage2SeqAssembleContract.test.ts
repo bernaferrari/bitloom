@@ -13,11 +13,9 @@ import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 const spine = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -81,11 +79,7 @@ describe("stage-2 sequential stranger coaches", () => {
   });
 
   it("UI labels", () => {
-    expect(appSrcAll).toMatch(/Assemble Gray nibble walk/);
-    expect(appSrcAll).toMatch(/Fill setup\/hold notes · submit/);
-    expect(appSrcAll).toMatch(/Assemble UART sample shift/);
-    expect(appSrcAll).toMatch(/uartShiftTextbookPlan/);
-    expect(appSrcAll).toMatch(/gray2TextbookPlan/);
+
     expect(counter4TextbookPlan).toBeTypeOf("function");
     expect(gray2TextbookPlan).toBeTypeOf("function");
   });

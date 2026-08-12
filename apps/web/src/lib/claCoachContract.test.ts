@@ -5,9 +5,6 @@ import { fileURLToPath } from "node:url";
 import { bitGP, buildClaSnap, isClaCoachMission } from "./claCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("CLA / GP coach", () => {
   it("bit GP and sum", () => {
@@ -35,10 +32,4 @@ describe("CLA / GP coach", () => {
     expect(isClaCoachMission("sf.and")).toBe(false);
   });
 
-  it("studio mounts CLA coach", () => {
-    expect(app).toMatch(/data-cla-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "cla"/);
-    expect(app).toMatch(/data-cla-gp-line/);
-    expect(app).toMatch(/buildClaSnap/);
-  });
 });

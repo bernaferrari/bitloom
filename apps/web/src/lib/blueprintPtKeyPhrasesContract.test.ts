@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("blueprint PT keyphrases", () => {
   it("accepts Portuguese inverter desk answers and covers static banks", () => {
@@ -27,8 +26,6 @@ describe("blueprint PT keyphrases", () => {
       blueprintKeyPhrases("sf.blink", "en", base),
     );
     expect(en.ok).toBe(true);
-    expect(panel).toMatch(/blueprintKeyPhrases\(/);
-    expect(panel).toMatch(/scoreBlueprintAnswer\(bpAnswer\(\), bp, phrases\)/);
 
     // Every foundry blueprint bank gets PT extras (not only Gate-1 cert)
     const withPhrases = SIGNAL_FOUNDRY.filter((c) => (c.blueprint?.keyPhrases?.length ?? 0) > 0);

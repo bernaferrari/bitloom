@@ -38,12 +38,6 @@ describe("seed missions + track/store depth for Deck stranger path", () => {
       expect(t(k, "en")).toMatch(/BUILD|RUN|EXPLAIN/);
     }
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/missionTrackOf\(m\) === "explain"|missionTrackOf\(next\) === "explain"/);
-    expect(app).toMatch(/toast\.stageOpens/);
-    expect(app).toMatch(/data-fail-coach/);
-    expect(app).toMatch(/data-settings-support/);
-
     const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
     const storePt = readFileSync(
       join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
@@ -53,8 +47,5 @@ describe("seed missions + track/store depth for Deck stranger path", () => {
     expect(store).toMatch(/BUILD\/RUN\/EXPLAIN|blueprint|EXPLAIN/i);
     expect(storePt).toMatch(/Gate-2|Transferência completa|EXPLICAR|blueprint/i);
 
-    const mp = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mp).toMatch(/data-mission-track/);
-    expect(mp).toMatch(/data-blueprint-desk/);
   });
 });

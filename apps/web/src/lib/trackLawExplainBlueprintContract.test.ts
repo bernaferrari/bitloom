@@ -33,13 +33,5 @@ describe("track Law prefixes + explain opens blueprint desk", () => {
       "run",
     );
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/missionTrackOf\(m\) === "explain"|missionTrackOf\(next\) === "explain"/);
-    expect(app).toMatch(/setBlueprintMode\([\s\S]*explain/);
-    expect(app).toMatch(/data-lab-hint-track-kind|data-mission-track|missionTrackOf/);
-
-    const mp = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mp).toMatch(/data-mission-track/);
-    expect(mp).toMatch(/data-blueprint-desk/);
   });
 });

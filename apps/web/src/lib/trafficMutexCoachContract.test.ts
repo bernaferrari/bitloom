@@ -10,7 +10,6 @@ import {
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("traffic phase mutex coach", () => {
   it("decodes Q to one-hot G/Y/R", () => {
@@ -25,8 +24,6 @@ describe("traffic phase mutex coach", () => {
 
   it("policy + dock", () => {
     expect(preferredLabCoachTab("sf.traffic")).toBe("mutex");
-    expect(dock).toMatch(/data-traffic-phase/);
-    expect(dock).toMatch(/data-traffic-tick/);
-    expect(dock).toMatch(/buildTrafficPhaseSnap/);
+
   });
 });

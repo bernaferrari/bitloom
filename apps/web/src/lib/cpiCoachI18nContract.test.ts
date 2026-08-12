@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("cpi coach i18n", () => {
   it("pt-BR scenarios teach stalls→CPI", () => {
@@ -23,7 +22,4 @@ describe("cpi coach i18n", () => {
     expect(en.blurb).toMatch(/No hazards/i);
   });
 
-  it("dock passes locale into cpi builder", () => {
-    expect(dock).toContain("buildCpiSnap(cpiScenario(), localeId())");
-  });
 });

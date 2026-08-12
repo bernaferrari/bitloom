@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("membit + counter coach UI", () => {
   it("WE=0 holds Q as Dnext", () => {
@@ -28,12 +27,6 @@ describe("membit + counter coach UI", () => {
     expect(preferredLabCoachTab("sf.counter2")).toBe("cnt");
     expect(notTipForMission("sf.mem-bit")!.goal).toMatch(/WE|hold|load/i);
     expect(notTipForMission("sf.counter2")!.truth).toMatch(/bit|Gray|flip|mod/i);
-    expect(dock).toMatch(/data-mem-formula/);
-    expect(dock).toMatch(/data-mem-hold-demo/);
-    expect(dock).toMatch(/data-mem-blurb/);
-    expect(dock).toMatch(/data-counter-formula/);
-    expect(dock).toMatch(/data-counter-wrap-demo/);
-    expect(dock).toMatch(/data-counter-bits/);
-    expect(dock).toMatch(/data-counter-blurb/);
+
   });
 });

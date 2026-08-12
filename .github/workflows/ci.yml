@@ -4,9 +4,79 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
 
 jobs:
-  build:
+  verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install HDL verification toolchain
+        run: sudo apt-get update && sudo apt-get install -y iverilog ghdl yosys
+      - run: pnpm install --frozen-lockfile
+      - name: Run tracked-secret scan
+        run: pnpm security:scan
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+      - run: pnpm check
+      - name: Enforce structural and UI quality ratchets
+        run: pnpm lint
+      - name: gate1-smoke
+        run: pnpm gate1:smoke
+      - name: spine-smoke
+        run: pnpm spine:smoke
+      - name: steam-readiness
+        # Non-strict only. Strict AppID gate stays a human/release step, not PR CI.
+        run: pnpm steam:readiness
+      - name: soak-gate1
+        run: pnpm soak:gate1 2
+      - name: collaboration file backup and restore drill
+        run: pnpm collab:backup:drill
+
+  browser-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install HDL verification toolchain
+        run: sudo apt-get update && sudo apt-get install -y iverilog ghdl yosys
+      - run: pnpm install --frozen-lockfile
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build web production bundle
+        run: pnpm --filter @signal-foundry/web build
+      - name: Run rendered interaction tests
+        run: pnpm test:rendered
+      - name: Run browser viewport matrix
+        env:
+          PLAYWRIGHT_SKIP_BUILD: "1"
+        run: pnpm test:e2e:matrix
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-evidence
+          path: |
+            apps/web/test-results/
+            apps/web/playwright-report/
+          if-no-files-found: ignore
+
+  desktop-package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,13 +88,73 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - name: gate1-smoke
-        run: pnpm gate1:smoke
-      - name: spine-smoke
-        run: pnpm spine:smoke
-      - name: steam-readiness
-        # Non-strict only. Strict AppID gate stays a human/release step, not PR CI.
-        run: pnpm steam:readiness
-      - name: soak-gate1
-        run: pnpm soak:gate1 2
+      - name: Build desktop
+        run: pnpm build:desktop
+      - name: Package unpacked desktop application
+        run: pnpm pack:desktop
+      - name: Launch packaged desktop smoke
+        run: pnpm smoke:desktop
+      - name: Generate desktop artifact manifest
+        run: pnpm desktop:manifest
+      - name: Verify desktop release policy
+        run: pnpm desktop:release:verify
+      - name: Upload desktop evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-package
+          path: |
+            apps/desktop/dist/
+            apps/desktop/release/
+            .local/desktop-release-manifest.json
+          if-no-files-found: ignore
+
+  collaboration-multi-instance:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify Redis-backed shared storage
+        env:
+          COLLAB_REDIS_TEST_URL: redis://127.0.0.1:6379
+        run: pnpm --filter @signal-foundry/collab-server test -- --runInBand
+
+  scale-benchmark:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.10.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run scale workload benchmark
+        run: pnpm benchmark:scale:verify
+      - name: Upload scale evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scale-workload-evidence
+          path: .local/scale-workload.json
+          if-no-files-found: ignore

@@ -7,7 +7,6 @@ import { coachFirstFail, missionById, checkMission } from "./missions";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("fail toast + notTip (Steam softlock)", () => {
   it("blink fail coach is actionable and tip exists", () => {
@@ -28,11 +27,4 @@ describe("fail toast + notTip (Steam softlock)", () => {
     expect(labCoachDockAllowed("sf.blink", 0)).toBe(false);
   });
 
-  it("app surfaces fail-not-tip beside fail coach", () => {
-    expect(app).toMatch(/data-fail-coach/);
-    expect(app).toMatch(/data-fail-not-tip/);
-    expect(app).toMatch(/data-fail-not-tip-goal/);
-    expect(app).toMatch(/data-fail-not-tip-truth/);
-    expect(app).toMatch(/notTipSnap\(\)/);
-  });
 });

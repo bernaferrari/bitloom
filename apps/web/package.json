@@ -6,11 +6,14 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-bundle-budget.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint": "tsc -p tsconfig.json --noEmit"
+    "test:rendered": "vitest run --config vitest.rendered.config.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:critical": "playwright test --project=chromium-1440x900 --workers=1",
+    "lint": "node scripts/check-editor-command-boundary.mjs && node scripts/check-ui-source-contracts.mjs && node scripts/check-test-quality.mjs && node scripts/check-editor-ui-quality.mjs && node scripts/check-shared-ui-styles.mjs && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@signal-foundry/agent-runtime": "workspace:*",
@@ -23,19 +26,23 @@
     "@signal-foundry/renderer": "workspace:*",
     "@signal-foundry/simulator-js": "workspace:*",
     "@signal-foundry/simulator-wasm": "workspace:*",
+    "@signal-foundry/starlark-wasm": "workspace:*",
     "@signal-foundry/ui": "workspace:*",
-    "@solidjs/router": "^0.15.3",
-    "solid-js": "^1.9.7",
-    "yjs": "^13.6.27",
-    "@signal-foundry/starlark-wasm": "workspace:*"
+    "@solidjs/router": "^1.0.0",
+    "lucide-solid": "^1.30.0",
+    "solid-js": "^1.9.14",
+    "yjs": "^13.6.32"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.2",
-    "jsdom": "^26.1.0",
-    "tailwindcss": "^4.3.2",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.5",
-    "vite-plugin-solid": "^2.11.6",
-    "vitest": "^3.1.4"
+    "@axe-core/playwright": "^4.12.1",
+    "@babel/parser": "^8.0.4",
+    "@playwright/test": "^1.62.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "jsdom": "^30.0.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1",
+    "vite-plugin-solid": "^2.11.14",
+    "vitest": "^4.1.10"
   }
 }

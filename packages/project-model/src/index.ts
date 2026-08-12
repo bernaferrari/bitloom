@@ -3,9 +3,14 @@ export type {
   CircuitSummary,
   ComponentInstance,
   ProjectDocument,
+  Junction,
   ValidationIssue,
+  WireEndpoint,
   WireSegment,
+  BusTap,
+  ConnectivityMetadata,
 } from "./types";
+export { migrateCircuitConnectivity, type ConnectivityMigrationReport } from "./connectivity";
 export { createEmptyProject, type CreateProjectOptions } from "./create";
 export { validateProject } from "./validate";
 export {

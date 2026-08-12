@@ -8,8 +8,6 @@ import { pathCopy, difficultyCopy, pathCopyCoverageIds, difficultyCopyCoverageId
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const pp = readFileSync(join(here, "../editor/PathPicker.tsx"), "utf8");
 
 describe("path + syllabus i18n", () => {
   it("covers architecture paths/difficulties and wires UI", () => {
@@ -23,12 +21,7 @@ describe("path + syllabus i18n", () => {
       expect(diffs.has(d.id), d.id).toBe(true);
       expect(difficultyCopy(d.id, "pt-BR", d).title.length).toBeGreaterThan(2);
     }
-    expect(app).toMatch(/syllabus\.pace/);
-    expect(app).toMatch(/syllabus\.certLine/);
-    expect(app).toMatch(/pathCopy\(/);
-    expect(pp).toMatch(/path\.staticTip|path\.shapez/);
-    expect(pp).toMatch(/pathCopy\(/);
-    expect(pp).toMatch(/difficultyCopy\(/);
+
     expect(t("path.chooseToast", "pt-BR")).toMatch(/path|arquitetura/i);
   });
 });

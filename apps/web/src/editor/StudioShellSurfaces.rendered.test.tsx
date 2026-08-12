@@ -1,0 +1,107 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderSolid, type RenderedSolid } from "../test/renderSolid";
+import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
+import { CanvasCollaborationOverlay } from "./CanvasCollaborationOverlay";
+import { InspectorTabBar } from "./InspectorTabBar";
+import {
+  PostBossCoachCard,
+  postBossCoachStage,
+  shouldShowPostBossCoach,
+} from "./PostBossCoachCard";
+
+let rendered: RenderedSolid | undefined;
+afterEach(() => {
+  rendered?.dispose();
+  rendered = undefined;
+});
+
+describe("studio shell surfaces", () => {
+  it("routes board decision actions", () => {
+    const onContinuePath = vi.fn();
+    const onOpenSupport = vi.fn();
+    rendered = renderSolid(() => (
+      <BoardDecisionOverlays
+        wall={null}
+        path={{
+          kicker: "Complete",
+          title: "Choose",
+          description: "Paths",
+          goal: "Pick",
+          blurb: "Specialize",
+          tipSupport: "Why",
+          continueLabel: "Continue",
+          allPathsLabel: "All paths",
+          support: "Help",
+        }}
+        tip={null}
+        onStamp={vi.fn()}
+        onChain={vi.fn()}
+        onContinuePath={onContinuePath}
+        onShowPaths={vi.fn()}
+        onOpenSupport={onOpenSupport}
+      />
+    ));
+    (rendered.container.querySelector("[data-path-continue]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-path-choice-support-faq]") as HTMLButtonElement
+    ).click();
+    expect(onContinuePath).toHaveBeenCalledOnce();
+    expect(onOpenSupport).toHaveBeenCalledWith("pathChoice");
+  });
+
+  it("routes inspector tabs and collapse", () => {
+    const onSelect = vi.fn();
+    const onCollapse = vi.fn();
+    rendered = renderSolid(() => (
+      <InspectorTabBar
+        tabs={[
+          { id: "mission", label: "Quest" },
+          { id: "props", label: "Design" },
+        ]}
+        active="mission"
+        focusClamped={false}
+        collapseTitle="Collapse"
+        collapseLabel="Collapse inspector"
+        onSelect={onSelect}
+        onCollapse={onCollapse}
+      />
+    ));
+    (rendered.container.querySelectorAll("[role=tab]")[1] as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[aria-label='Collapse inspector']") as HTMLButtonElement
+    ).click();
+    expect(onSelect).toHaveBeenCalledWith("props");
+    expect(onCollapse).toHaveBeenCalledOnce();
+  });
+
+  it("renders collaboration state and opens a thread", () => {
+    const onOpenThread = vi.fn();
+    rendered = renderSolid(() => (
+      <CanvasCollaborationOverlay
+        peers={[{ id: 1, name: "Ada", color: "#fff", tool: "wire", left: "10px", top: "20px" }]}
+        threads={[{ id: "thread", label: "Comment", replyCount: 2, left: "20px", top: "30px" }]}
+        onOpenThread={onOpenThread}
+      />
+    ));
+    expect(rendered.container.textContent).toContain("Ada");
+    (rendered.container.querySelector("[aria-label=Comment]") as HTMLButtonElement).click();
+    expect(onOpenThread).toHaveBeenCalledWith("thread");
+  });
+
+  it("characterizes post-boss visibility and action", () => {
+    const onAction = vi.fn();
+    expect(shouldShowPostBossCoach("sf.rv32i-sum", new Set(), false, true)).toBe(false);
+    expect(postBossCoachStage("sf.pipe-hazard")).toBe(6);
+    rendered = renderSolid(() => (
+      <PostBossCoachCard
+        visible
+        kicker="Stage 6"
+        title="Pipeline"
+        action="Build"
+        onAction={onAction}
+      />
+    ));
+    (rendered.container.querySelector("[data-postboss-cta]") as HTMLButtonElement).click();
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+});

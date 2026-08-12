@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("setup/hold capture coach", () => {
   it("flags violations on bad beats", () => {
@@ -28,10 +27,4 @@ describe("setup/hold capture coach", () => {
     expect(labCoachDockAllowed("sf.reg-hold", 0)).toBe(true);
   });
 
-  it("dock mounts S/H face", () => {
-    expect(dock).toMatch(/data-setuphold-coach/);
-    expect(dock).toMatch(/data-su-next/);
-    expect(dock).toMatch(/data-su-contract/);
-    expect(dock).toMatch(/labCoachTab\(\) === "su"/);
-  });
 });

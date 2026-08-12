@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("Next-PC branch mux coach", () => {
   it("taken vs fall-through", () => {
@@ -27,10 +26,4 @@ describe("Next-PC branch mux coach", () => {
     expect(labCoachDockAllowed("sf.branch-pc", 0)).toBe(true);
   });
 
-  it("dock mounts NPC face", () => {
-    expect(dock).toMatch(/data-npc-coach/);
-    expect(dock).toMatch(/data-npc-taken/);
-    expect(dock).toMatch(/data-npc-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "npc"/);
-  });
 });

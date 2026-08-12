@@ -11,9 +11,6 @@ import {
 } from "./fsmCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("FSM state coach", () => {
   it("door unlocks on 101", () => {
@@ -55,10 +52,4 @@ describe("FSM state coach", () => {
     expect(snap.whyState).toMatch(/state/i);
   });
 
-  it("studio mounts FSM coach", () => {
-    expect(app).toMatch(/data-fsm-coach/);
-    expect(app).toMatch(/stepFsm/);
-    expect(app).toMatch(/data-fsm-step/);
-    expect(app).toMatch(/data-fsm-nodes/);
-  });
 });

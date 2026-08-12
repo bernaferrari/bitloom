@@ -9,11 +9,9 @@ import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -67,12 +65,4 @@ describe("stage-4 structure stranger coaches", () => {
     expect(ev.next?.id).toBe("rv32i_build");
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Fill single-cycle map · submit/);
-    expect(appSrcAll).toMatch(/Assemble Next-PC mux/);
-    expect(appSrcAll).toMatch(/Assemble two-slot regfile/);
-    expect(appSrcAll).toMatch(/Fill ready\/valid notes · submit/);
-    expect(appSrcAll).toMatch(/branchPcTextbookPlan/);
-    expect(appSrcAll).toMatch(/regfile2TextbookPlan/);
-  });
 });

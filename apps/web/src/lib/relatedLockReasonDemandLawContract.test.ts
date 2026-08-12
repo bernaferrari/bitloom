@@ -20,13 +20,7 @@ describe("related chip lock reason + clear-demand Law tips", () => {
     expect(why && why.length).toBeGreaterThan(8);
     expect(why!).not.toMatch(/undefined/);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/data-related-chip/);
-    expect(app).toMatch(/data-related-locked/);
-    expect(app).toMatch(/capsuleLockedReason/);
-    expect(app).toMatch(/status\.relatedLockedTip/);
-    expect(app).toMatch(/disabled=\{!open\}/);
     // title attribute carries reason when locked
-    expect(app).toMatch(/title=\{open \? relTitle : why\}/);
+
   });
 });

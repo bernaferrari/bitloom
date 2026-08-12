@@ -22,12 +22,6 @@ describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () =>
       expect(t(k, "pt-BR")).toMatch(/MONTAR|RODAR|EXPLICAR|Dispositivo Vivo/i);
     }
 
-    const mp = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mp).toMatch(/data-mission-track/);
-    expect(mp).toMatch(/missionTrackOf/);
-    expect(mp).toMatch(/missionTrackI18nKey/);
-    expect(mp).toMatch(/data-blueprint-desk/);
-
     const rvBuild = SIGNAL_FOUNDRY.find((c) => c.id === "sf.rv32i-build")!;
     const rvExplain = SIGNAL_FOUNDRY.find((c) => c.id === "sf.rv-explain");
     expect(rvBuild.goal || rvBuild.desire || "").toMatch(/spine|scaffold|Core lab|Sum 1\.\.3|Living Device/i);

@@ -9822,11 +9822,9 @@ function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {
     truth: tip.truth.length > 40 ? stamp(tip.truth) : tip.truth,
   };
 }
-
 export function localizeNotTip(tip: NotTip, locale: LocaleId = "en"): NotTip {
   if (locale === "en") return withNotTipLiving(tip, locale);
   const o = PT[tip.missionId];
   if (!o) return withNotTipLiving(tip, locale);
   return withNotTipLiving({ ...tip, ...o, missionId: tip.missionId }, locale);
 }
-

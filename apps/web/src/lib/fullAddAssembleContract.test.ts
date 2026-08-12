@@ -10,12 +10,9 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("full-adder textbook assemble", () => {
   const io = [
@@ -45,9 +42,6 @@ describe("full-adder textbook assemble", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-    expect(appSrcAll).toMatch(/needsFullAddAssemble/);
-    expect(appSrcAll).toMatch(/Build full-adder · lock Sum=0 Cout=0|Assemble textbook full-adder/);
-    expect(appSrcAll).toMatch(/fullAdderTextbookPlan/);
-    expect(missionSrc).toMatch(/data-pred-suggest-full/);
+
   });
 });

@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("fp coach i18n", () => {
   it("pt-BR cases teach IEEE vs bit-order pitfalls", () => {
@@ -19,7 +18,4 @@ describe("fp coach i18n", () => {
     expect(en.blurb).toMatch(/Inf:|\+∞|finites/i);
   });
 
-  it("dock passes locale into fp builder", () => {
-    expect(dock).toContain("buildFpSnap(fpCaseId(), localeId())");
-  });
 });

@@ -1,6 +1,9 @@
 import type { Point } from "@signal-foundry/core";
 import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./types";
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
+import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
+import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePerformance";
+import { renderDetailForZoom, renderLabelsAt, renderPinNamesAt, type RenderDetail } from "./lod";
 
 type ThemeName = "light" | "dark";
 
@@ -14,6 +17,7 @@ type ThemeColors = {
   wire0: string;
   wireX: string;
   wireZ: string;
+  wireBus: string;
   component: string;
   componentStroke: string;
   componentSel: string;
@@ -25,6 +29,8 @@ type ThemeColors = {
   pin0: string;
   pinX: string;
   preview: string;
+  previewValid: string;
+  previewInvalid: string;
   group: string;
   marquee: string;
   guide: string;
@@ -45,6 +51,7 @@ const DARK: ThemeColors = {
   wire0: "#5b6478",
   wireX: "#f5c542",
   wireZ: "#6c8cff",
+  wireBus: "#2fb8ad",
   component: "#151a24",
   componentStroke: "#6c8cff",
   componentSel: "#a78bfa",
@@ -56,6 +63,8 @@ const DARK: ThemeColors = {
   pin0: "#64708a",
   pinX: "#f5c542",
   preview: "rgba(108, 140, 255, 0.45)",
+  previewValid: "oklch(0.75 0.14 165)",
+  previewInvalid: "oklch(0.70 0.18 25)",
   group: "rgba(108, 140, 255, 0.18)",
   marquee: "rgba(108, 140, 255, 0.15)",
   guide: "rgba(167, 139, 250, 0.75)",
@@ -76,6 +85,7 @@ const LIGHT: ThemeColors = {
   wire0: "#8b95a8",
   wireX: "#e67700",
   wireZ: "#4c6ef5",
+  wireBus: "#087f8c",
   component: "#ffffff",
   componentStroke: "#4c6ef5",
   componentSel: "#7950f2",
@@ -87,6 +97,8 @@ const LIGHT: ThemeColors = {
   pin0: "#868e96",
   pinX: "#e67700",
   preview: "rgba(76, 110, 245, 0.4)",
+  previewValid: "oklch(0.50 0.13 165)",
+  previewInvalid: "oklch(0.52 0.19 25)",
   group: "rgba(76, 110, 245, 0.12)",
   marquee: "rgba(76, 110, 245, 0.12)",
   guide: "rgba(121, 80, 242, 0.7)",
@@ -98,6 +110,12 @@ const LIGHT: ThemeColors = {
 };
 
 function valueColor(colors: ThemeColors, v?: LogicValue, fallback?: string): string {
+  if (typeof v === "string" && v.length > 1) {
+    if (v.includes("X")) return colors.wireX;
+    if (v.includes("Z")) return colors.wireZ;
+    if (/^0+$/.test(v)) return colors.wire0;
+    return colors.wireBus;
+  }
   if (v === "1") return colors.wire1;
   if (v === "0") return colors.wire0;
   if (v === "X") return colors.wireX;
@@ -106,6 +124,7 @@ function valueColor(colors: ThemeColors, v?: LogicValue, fallback?: string): str
 }
 
 function pinColor(colors: ThemeColors, v?: LogicValue): string {
+  if (typeof v === "string" && v.length > 1) return valueColor(colors, v, colors.pin);
   if (v === "1") return colors.pin1;
   if (v === "0") return colors.pin0;
   if (v === "X" || v === "Z") return colors.pinX;
@@ -116,12 +135,14 @@ export class CanvasRenderer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private graph: SceneGraph;
+  private spatialIndex: SceneSpatialIndex;
   private raf = 0;
   private dirty = true;
   private theme: ThemeName = "dark";
   private colors: ThemeColors = { ...DARK };
   private flowPhase = 0;
   private lastTs = 0;
+  private readonly framePerformance = new FramePerformanceWindow();
 
   constructor(canvas: HTMLCanvasElement, camera: Camera, scene: Scene) {
     const ctx = canvas.getContext("2d");
@@ -129,11 +150,13 @@ export class CanvasRenderer {
     this.canvas = canvas;
     this.ctx = ctx;
     this.graph = createSceneGraph(camera, scene, window.devicePixelRatio || 1);
+    this.spatialIndex = new SceneSpatialIndex(scene);
     this.resize();
   }
 
   setScene(scene: Scene): void {
     this.graph.scene = scene;
+    this.spatialIndex = new SceneSpatialIndex(scene);
     this.dirty = true;
   }
 
@@ -148,6 +171,10 @@ export class CanvasRenderer {
 
   getCamera(): Camera {
     return this.graph.camera;
+  }
+
+  getFramePerformance(): FramePerformanceSnapshot {
+    return this.framePerformance.snapshot();
   }
 
   setTheme(theme: "light" | "dark" | string): void {
@@ -194,8 +221,10 @@ export class CanvasRenderer {
   }
 
   private draw(): void {
+    const frameStarted = performance.now();
     const { ctx, canvas, graph, colors } = this;
     const { camera, scene, dpr } = graph;
+    const detail = renderDetailForZoom(camera.zoom);
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
 
@@ -205,13 +234,14 @@ export class CanvasRenderer {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, w, h);
     this.drawGrid(w, h, camera, scene.gridSize || 20);
+    const visible = this.spatialIndex.query(viewportWorldBounds(camera, w, h));
 
     ctx.save();
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(-camera.x, -camera.y);
 
     // groups under components
-    for (const g of scene.groups ?? []) {
+    for (const g of visible.groups) {
       ctx.save();
       ctx.fillStyle = colors.group;
       ctx.strokeStyle = g.selected ? colors.componentSel : colors.componentStroke;
@@ -221,7 +251,7 @@ export class CanvasRenderer {
       ctx.fill();
       ctx.stroke();
       ctx.setLineDash([]);
-      if (g.name && scene.showLabels !== false) {
+      if (g.name && renderLabelsAt(detail, scene.showLabels !== false)) {
         ctx.fillStyle = colors.textMuted;
         ctx.font = "600 10px IBM Plex Sans, Inter, system-ui, sans-serif";
         ctx.textAlign = "left";
@@ -231,7 +261,7 @@ export class CanvasRenderer {
       ctx.restore();
     }
 
-    for (const wire of scene.wires) {
+    for (const wire of visible.wires) {
       const col = wire.selected
         ? colors.wireSel
         : valueColor(colors, wire.value, colors.wire);
@@ -244,23 +274,44 @@ export class CanvasRenderer {
       this.drawWire(
         wire.points,
         col,
-        wire.selected ? 2.75 : wire.value === "1" ? 2.35 : 2,
+        wire.selected ? 2.75 : (wire.bitWidth ?? 1) > 1 ? 3.25 : wire.value === "1" ? 2.35 : 2,
         animate,
         wire.flowT,
       );
-      if (wire.label && scene.showLabels !== false && !wire.layerDim) {
-        this.drawWireLabel(wire.points, wire.label, wire.bitWidth);
+      if ((wire.label || (wire.bitWidth ?? 1) > 1) && renderLabelsAt(detail, scene.showLabels !== false) && !wire.layerDim) {
+        this.drawWireLabel(wire.points, wire.label ?? "", wire.bitWidth, wire.value);
       }
       ctx.restore();
     }
 
-    if (scene.preview?.kind === "wire") {
-      this.drawWire(scene.preview.points, colors.preview, 2, false);
+    for (const junction of scene.junctions ?? []) {
+      ctx.save();
+      if (junction.layerDim) ctx.globalAlpha = 0.2;
+      ctx.fillStyle = junction.selected ? colors.componentSel : colors.pin1;
+      ctx.strokeStyle = colors.bg;
+      ctx.lineWidth = 1.25 / camera.zoom;
+      ctx.beginPath();
+      ctx.arc(junction.x, junction.y, 4.25 / camera.zoom, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
-    for (const c of scene.components) {
+    if (scene.preview?.kind === "wire") {
+      ctx.save();
+      if (scene.preview.valid === false) ctx.setLineDash([5 / camera.zoom, 4 / camera.zoom]);
+      this.drawWire(
+        scene.preview.points,
+        scene.preview.valid === true ? colors.previewValid : scene.preview.valid === false ? colors.previewInvalid : colors.preview,
+        2 / camera.zoom,
+        false,
+      );
+      ctx.restore();
+    }
+
+    for (const c of visible.components) {
       try {
-        this.drawComponent(c, scene);
+        this.drawComponent(c, scene, detail);
       } catch (err) {
         console.error("drawComponent failed", c?.typeId, c?.id, err);
       }
@@ -280,6 +331,7 @@ export class CanvasRenderer {
           pins: scene.preview.pins ?? [],
         },
         scene,
+        detail,
       );
       ctx.globalAlpha = 1;
     }
@@ -291,6 +343,18 @@ export class CanvasRenderer {
       ctx.lineWidth = 1.25;
       ctx.setLineDash([4, 3]);
       roundRect(ctx, b.x - 4, b.y - 4, b.w + 8, b.h + 8, 8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const handle of scene.wireHandles ?? []) {
+      ctx.save();
+      ctx.fillStyle = colors.bg;
+      ctx.strokeStyle = colors.componentSel;
+      ctx.lineWidth = 1.5 / camera.zoom;
+      ctx.beginPath();
+      ctx.arc(handle.x, handle.y, 5 / camera.zoom, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
@@ -329,14 +393,21 @@ export class CanvasRenderer {
     if (scene.magnet) {
       ctx.save();
       ctx.strokeStyle = colors.pin1;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 / camera.zoom;
       ctx.beginPath();
-      ctx.arc(scene.magnet.x, scene.magnet.y, 7, 0, Math.PI * 2);
+      ctx.arc(scene.magnet.x, scene.magnet.y, 7 / camera.zoom, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
 
     ctx.restore();
+    const frame = this.framePerformance.record(performance.now() - frameStarted);
+    this.canvas.dataset.renderFrameSamples = String(frame.samples);
+    this.canvas.dataset.renderFrameMedianMs = frame.medianMs.toFixed(3);
+    this.canvas.dataset.renderFrameP95Ms = frame.p95Ms.toFixed(3);
+    this.canvas.dataset.renderFrameMaxMs = frame.maxMs.toFixed(3);
+    this.canvas.dataset.renderFrameJankRate = frame.jankRate.toFixed(4);
+    this.canvas.dataset.renderVisibleObjects = String(visible.components.length + visible.wires.length);
   }
 
   private drawGrid(w: number, h: number, camera: Camera, grid: number): void {
@@ -349,6 +420,8 @@ export class CanvasRenderer {
     const bottom = camera.y + h / camera.zoom;
     const startX = Math.floor(left / grid) * grid;
     const startY = Math.floor(top / grid) * grid;
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-camera.x, -camera.y);
     for (let x = startX; x <= right; x += grid) {
       const major = Math.round(x / grid) % 5 === 0;
       ctx.strokeStyle = major ? colors.gridMajor : colors.grid;
@@ -434,7 +507,7 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
-  private drawComponent(c: RenderComponent, scene: Scene): void {
+  private drawComponent(c: RenderComponent, scene: Scene, detail = renderDetailForZoom(this.graph.camera.zoom)): void {
     const { ctx, colors } = this;
     ctx.save();
     if (c.ghost) ctx.globalAlpha = 0.45;
@@ -479,7 +552,8 @@ export class CanvasRenderer {
     }
 
     const type = c.typeId;
-    if (type === "C-INPUT") this.drawInput(c, stroke);
+    if (detail === "overview") this.drawOverview(c, stroke);
+    else if (type === "C-INPUT") this.drawInput(c, stroke);
     else if (type === "C-OUTPUT") this.drawOutput(c, stroke);
     else if (type === "C-LED") this.drawLed(c, stroke);
     else if (type === "C-VIA") this.drawVia(c, stroke);
@@ -502,7 +576,14 @@ export class CanvasRenderer {
 
     // pins
     const pins = c.pins ?? [];
-    for (const p of pins) this.drawPin(p, !!scene.highlightPorts, scene.showPinNames !== false, !!scene.showValues);
+    for (const p of pins) {
+      this.drawPin(
+        p,
+        !!scene.highlightPorts,
+        renderPinNamesAt(detail, scene.showPinNames !== false),
+        detail === "detail" && !!scene.showValues,
+      );
+    }
 
     // fail highlight ring
     if (scene.failHighlightIds?.includes(c.id)) {
@@ -527,16 +608,29 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
+  private drawOverview(c: RenderComponent, stroke: string): void {
+    const { ctx, colors } = this;
+    this.bodyStyle(stroke);
+    roundRect(ctx, c.x, c.y, c.width, c.height, Math.min(8, c.height / 4));
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colors.textMuted;
+    ctx.beginPath();
+    ctx.arc(c.x + c.width / 2, c.y + c.height / 2, Math.max(2.5, Math.min(c.width, c.height) * 0.11), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   private drawPin(p: RenderPin, highlight: boolean, showName: boolean, showValues = false): void {
     const { ctx, colors } = this;
-    const r = p.magnet ? 4.5 : highlight ? 3.6 : 3.1;
+    const zoom = this.graph.camera.zoom;
+    const r = (p.magnet ? 4.5 : highlight ? 3.6 : 3.1) / zoom;
     ctx.beginPath();
     ctx.fillStyle = pinColor(colors, p.value);
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
     ctx.fill();
     if (p.magnet || highlight) {
       ctx.strokeStyle = colors.componentHover;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1 / zoom;
       ctx.stroke();
     }
     if (showValues && p.value != null && p.value !== "") {
@@ -670,13 +764,18 @@ export class CanvasRenderer {
     }
   }
 
-  private drawWireLabel(points: Point[], label: string, bitWidth?: number): void {
+  private drawWireLabel(points: Point[], label: string, bitWidth?: number, value?: LogicValue): void {
     const { ctx, colors } = this;
     if (points.length < 2) return;
     const mid = points[Math.floor(points.length / 2)]!;
-    const text = bitWidth && bitWidth > 1 ? `${label}[${bitWidth}]` : label;
+    const bits = typeof value === "string" && value.length > 1
+      ? value.replace(/(.{4})(?=.)/g, "$1 ")
+      : "";
+    const text = bitWidth && bitWidth > 1
+      ? [label ? `${label}[${bitWidth}]` : `${bitWidth}b`, bits].filter(Boolean).join(" · ")
+      : label;
     ctx.save();
-    ctx.font = "650 9px IBM Plex Mono, ui-monospace, monospace";
+    ctx.font = "650 10px IBM Plex Mono, ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillStyle = "rgba(8,12,20,0.75)";

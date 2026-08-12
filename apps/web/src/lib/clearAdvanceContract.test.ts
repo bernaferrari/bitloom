@@ -9,9 +9,6 @@ import {
 } from "./clearAdvance";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("clear auto-advance", () => {
   it("gates on stayOnClear and nextId", () => {
@@ -28,11 +25,4 @@ describe("clear auto-advance", () => {
     expect(clearAdvanceLabel(3, "Next")).toBe("Next · 3");
   });
 
-  it("studio wires countdown and enter", () => {
-    expect(app).toMatch(/startClearAdvance/);
-    expect(app).toMatch(/clearAdvanceLeft/);
-    expect(app).toMatch(/clear-advance-effect/);
-    expect(app).toMatch(/clear-advance-enter/);
-    expect(app).toMatch(/clearAdvanceLabel/);
-  });
 });

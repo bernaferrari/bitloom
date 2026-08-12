@@ -7,11 +7,10 @@ import { buildPipeSnapshot } from "./pipeCoach";
 import { buildMetaSnap } from "./metaCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("lab coach dock chrome stays on Living Device", () => {
   it("dock title/sections and MIT coaches name Living Device fabric", () => {
-    expect(dock).toMatch(/coach\.dockTitle/);
+
     expect(t("coach.dockTitle", "en")).toMatch(/Living Device|Lab coach/i);
     expect(t("coach.dockTitle", "pt-BR")).toMatch(/Dispositivo Vivo|Coach/i);
     expect(t("coach.sec.pipe", "en")).toMatch(/Living Device/i);

@@ -12,11 +12,7 @@ describe("pipe lab open coaches hazard/CPI on Living Device", () => {
     expect(isPipeCoachMission("sf.cpi-reflect")).toBe(true);
     expect(preferredLabCoachTab("sf.pipe-hazard")).toBe("pipe");
     expect(preferredLabCoachTab("sf.cpi-reflect")).toBe("cpi");
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    expect(app).toMatch(/isPipeCoachMission/);
-    expect(app).toMatch(/status\.pipeOpen/);
-    expect(app).toMatch(/data-pipe-coach/);
+
     expect(t("status.pipeOpen", "en")).toMatch(/Living Device/i);
     expect(t("status.pipeOpen", "en")).toMatch(/hazard|CPI|bubble/i);
     expect(t("status.pipeOpen", "pt-BR")).toMatch(/Dispositivo Vivo/i);

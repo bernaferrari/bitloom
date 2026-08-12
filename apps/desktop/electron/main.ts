@@ -1,15 +1,50 @@
-import { app, BrowserWindow, ipcMain, shell } from "electron";
-import { appendFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
+import { appendFileSync, mkdirSync, existsSync, writeFileSync, readFileSync, statSync } from "node:fs";
+import { basename, join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
+import {
+  isAllowedExternalUrl,
+  isTrustedRendererUrl,
+  normalizeAchievementPayload,
+  normalizeCrashPayload,
+  normalizeFileSavePayload,
+  normalizeFileOpenOptions,
+  rendererContentSecurityPolicy,
+} from "./security";
 
 const isDev = !app.isPackaged;
+const isSmoke = process.argv.includes("--signal-foundry-smoke");
 let steamClient: SteamworksClient = createSteamworksClient();
 
 function crashLogPath(): string {
   const dir = join(app.getPath("userData"), "crashes");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   return join(dir, "crashes.jsonl");
+}
+
+function isTrustedWindowUrl(url: unknown): boolean {
+  return isTrustedRendererUrl(
+    url,
+    process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173",
+    join(__dirname, "../dist-renderer"),
+  );
+}
+
+function installRendererPolicies(): void {
+  session.defaultSession.webRequest.onHeadersReceived(
+    { urls: ["*://*/*", "file://*/*"] },
+    (details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          "Content-Security-Policy": [rendererContentSecurityPolicy],
+          "X-Content-Type-Options": ["nosniff"],
+          "Referrer-Policy": ["no-referrer"],
+          "Permissions-Policy": ["camera=(), microphone=(), geolocation=(), payment=()"],
+        },
+      });
+    },
+  );
 }
 
 function createWindow(): BrowserWindow {
@@ -20,6 +55,7 @@ function createWindow(): BrowserWindow {
     minHeight: 600,
     title: "Signal Foundry",
     backgroundColor: "#0c0e12",
+    show: !isSmoke,
     webPreferences: {
       preload: join(__dirname, "preload.mjs"),
       contextIsolation: true,
@@ -29,45 +65,129 @@ function createWindow(): BrowserWindow {
   });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url);
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url).catch(() => undefined);
+    }
     return { action: "deny" };
   });
+
+  win.webContents.on("will-navigate", (event, url) => {
+    if (isTrustedWindowUrl(url)) return;
+    event.preventDefault();
+    if (isAllowedExternalUrl(url)) {
+      void shell.openExternal(url).catch(() => undefined);
+    }
+  });
+
+  win.webContents.on("will-attach-webview", (event) => {
+    event.preventDefault();
+  });
+
+  win.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false);
+  });
+  win.webContents.session.setPermissionCheckHandler(() => false);
 
   if (isDev) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173");
   } else {
     void win.loadFile(join(__dirname, "../dist-renderer/index.html"));
   }
+  if (isSmoke) {
+    win.webContents.once("did-finish-load", () => {
+      process.stdout.write("desktop launch smoke: renderer loaded\n");
+      setTimeout(() => app.quit(), 25);
+    });
+  }
 
   return win;
 }
 
 app.whenReady().then(() => {
-  ipcMain.handle("desktop:getInfo", () => ({
-    platform: process.platform,
-    version: app.getVersion(),
-    name: "signal-foundry-desktop",
-    userData: app.getPath("userData"),
-    steamAvailable: steamClient.available,
-  }));
+  installRendererPolicies();
+  ipcMain.handle("desktop:getInfo", (event) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+      throw new Error("Untrusted renderer");
+    }
+    return {
+      platform: process.platform,
+      version: app.getVersion(),
+      name: "signal-foundry-desktop",
+      userData: app.getPath("userData"),
+      steamAvailable: steamClient.available,
+    };
+  });
+
+  ipcMain.handle(
+    "desktop:saveFile",
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
+      const valid = normalizeFileSavePayload(payload);
+      if (!valid) return { ok: false, error: "Invalid file payload" };
+      const owner = BrowserWindow.fromWebContents(event.sender);
+      if (!owner) return { ok: false, error: "Window unavailable" };
+      try {
+        const result = await dialog.showSaveDialog(owner, {
+          title: "Save Signal Foundry file",
+          defaultPath: valid.name,
+          buttonLabel: "Save",
+        });
+        if (result.canceled || !result.filePath) return { ok: false, error: "cancelled" };
+        writeFileSync(result.filePath, typeof valid.data === "string" ? valid.data : Buffer.from(valid.data), { mode: 0o600 });
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "save_failed" };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    "desktop:openFile",
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
+      if (!normalizeFileOpenOptions(payload)) return { ok: false, error: "Invalid file options" };
+      const owner = BrowserWindow.fromWebContents(event.sender);
+      if (!owner) return { ok: false, error: "Window unavailable" };
+      try {
+        const result = await dialog.showOpenDialog(owner, {
+          title: "Open Signal Foundry file",
+          properties: ["openFile"],
+          filters: [{ name: "Signal Foundry circuits", extensions: ["json", "circ"] }],
+        });
+        if (result.canceled || !result.filePaths[0]) return null;
+        const filePath = result.filePaths[0];
+        const size = statSync(filePath).size;
+        if (!Number.isSafeInteger(size) || size < 0 || size > 16 * 1024 * 1024) {
+          return { ok: false, error: "File too large" };
+        }
+        return { ok: true, name: basename(filePath), data: readFileSync(filePath, "utf8") };
+      } catch (error) {
+        return { ok: false, error: error instanceof Error ? error.message : "open_failed" };
+      }
+    },
+  );
 
   ipcMain.handle(
     "desktop:unlockAchievement",
-    async (_evt, payload: { id?: string; api?: string }) => {
+    async (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+        return { ok: false, error: "Untrusted renderer" };
+      }
+      const valid = normalizeAchievementPayload(payload);
+      if (!valid) return { ok: false, error: "Invalid achievement payload" };
       try {
         const dir = join(app.getPath("userData"), "steam");
         if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
         const file = join(dir, "achievements.jsonl");
-        const api = String(payload?.api ?? "");
         let steamOk = false;
-        if (api && steamClient.available) {
-          steamOk = await steamClient.unlock(api);
+        if (steamClient.available) {
+          steamOk = await steamClient.unlock(valid.api);
         }
         appendFileSync(
           file,
           JSON.stringify({
-            id: payload?.id,
-            api: payload?.api,
+            id: valid.id,
+            api: valid.api,
             at: Date.now(),
             steamOk,
           }) + "\n",
@@ -81,13 +201,18 @@ app.whenReady().then(() => {
 
   ipcMain.handle(
     "desktop:reportCrash",
-    (_evt, payload: { message?: string; stack?: string; path?: string; at?: number }) => {
+    (event, payload: unknown) => {
+      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+        return { ok: false, error: "Untrusted renderer" };
+      }
+      const valid = normalizeCrashPayload(payload);
+      if (!valid) return { ok: false, error: "Invalid crash payload" };
       try {
         const line = JSON.stringify({
-          at: payload?.at ?? Date.now(),
-          message: String(payload?.message ?? "unknown").slice(0, 500),
-          stack: payload?.stack ? String(payload.stack).slice(0, 4000) : undefined,
-          path: payload?.path ? String(payload.path).slice(0, 200) : undefined,
+          at: valid.at,
+          message: valid.message,
+          stack: valid.stack,
+          path: valid.path,
           version: app.getVersion(),
         });
         appendFileSync(crashLogPath(), `${line}\n`, "utf8");

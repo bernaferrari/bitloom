@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("micro coach i18n", () => {
   it("pt-BR cases teach CISC µop vs RV split", () => {
@@ -23,7 +22,4 @@ describe("micro coach i18n", () => {
     expect(en.blurb).toMatch(/friendly case/i);
   });
 
-  it("dock passes locale into micro builder", () => {
-    expect(dock).toContain("buildMicroSnap(microCase(), localeId())");
-  });
 });

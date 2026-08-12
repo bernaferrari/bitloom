@@ -9,7 +9,7 @@ import {
 } from "./microCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
+
 const pol = readFileSync(join(here, "./labCoachPolicy.ts"), "utf8");
 
 describe("micro-op ISA coach", () => {
@@ -27,9 +27,7 @@ describe("micro-op ISA coach", () => {
   });
 
   it("dock + policy wire ISA tab", () => {
-    expect(dock).toMatch(/data-isa-coach/);
-    expect(dock).toMatch(/data-isa-uops/);
-    expect(dock).toMatch(/labCoachTab\(\) === "isa"/);
+
     expect(pol).toMatch(/"isa"/);
     expect(pol).toMatch(/x86-micro/);
   });

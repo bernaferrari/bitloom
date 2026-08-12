@@ -62,17 +62,17 @@ export function QuizPage() {
     >
       <div class="mb-4 flex items-center justify-between gap-2">
         <div>
-          <div class="text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+          <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
             {t("quiz.foundry", localeId())}
           </div>
-          <h1 id="quiz-page-title" class="text-lg font-650 tracking-tight" data-quiz-title>
+          <h1 id="quiz-page-title" class="text-lg font-650 tracking-normal" data-quiz-title>
             {title()}
           </h1>
           <p class="mt-1 text-[12px] text-muted-foreground">
             {t("quiz.disclaimer", localeId())}
           </p>
           <div
-            class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[11px] leading-snug"
+            class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-snug"
             data-quiz-mode-tip
             data-quiz-mode={mode()}
           >
@@ -114,7 +114,7 @@ export function QuizPage() {
           </A>
           </div>
           <Show when={mode() === "practice" && domainIds().length > 0}>
-            <p class="mt-1 text-[11px] text-amber-100/90" data-practice-domains>
+            <p class="mt-1 text-[12px] text-amber-100/90" data-practice-domains>
               {t("quiz.focusing", localeId()).replace(
                 "{domains}",
                 domainIds().map((d) => humanizeDomain(d, localeId())).join(" · "),
@@ -128,7 +128,7 @@ export function QuizPage() {
       </div>
       <Show when={mode() === "exam" || mode() === "heldout" || mode() === "delayed" || mode() === "path"}>
         <div
-          class="mb-3 rounded-xl border border-sky-500/20 bg-sky-500/10 px-2.5 py-2 text-[10px] leading-snug"
+          class="mb-3 rounded-xl border border-sky-500/20 bg-sky-500/10 px-2.5 py-2 text-[12px] leading-snug"
           data-quiz-support-tip
         >
           <div class="font-650 opacity-90" data-quiz-support-tip-goal>
@@ -138,7 +138,7 @@ export function QuizPage() {
             {t("quiz.supportTipBlurb", localeId())}
           </div>
           <a
-            class="mt-1 inline-block text-[10px] font-600 text-sky-200/90 underline-offset-2 hover:underline"
+            class="mt-1 inline-block text-[12px] font-600 text-sky-200/90 underline-offset-2 hover:underline"
             href="/#support"
             data-quiz-support-link
           >

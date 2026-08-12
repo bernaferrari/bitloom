@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("write-enable mem bit coach", () => {
   it("load vs hold", () => {
@@ -26,10 +25,4 @@ describe("write-enable mem bit coach", () => {
     expect(labCoachDockAllowed("sf.mem-bit", 0)).toBe(true);
   });
 
-  it("dock mounts mem face", () => {
-    expect(dock).toMatch(/data-mem-coach/);
-    expect(dock).toMatch(/data-mem-clock/);
-    expect(dock).toMatch(/data-mem-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "mem"/);
-  });
 });

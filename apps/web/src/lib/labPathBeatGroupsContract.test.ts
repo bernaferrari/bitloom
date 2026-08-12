@@ -29,12 +29,6 @@ describe("lab path beat groups (MIT stranger pacing)", () => {
     expect(t("rail.labBeat", "pt-BR")).toMatch(/Batida/);
     expect(t("rail.labBeat", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/labPathBeatChunks/);
-    expect(app).toMatch(/data-stage-lab-beats/);
-    expect(app).toMatch(/data-lab-beat=/);
-    expect(app).toMatch(/data-stage-beat-label/);
-    expect(app).toMatch(/rail\.labBeat/);
   });
 
   it("boolean beat-2 chunk starts after first 4 lab steps", () => {

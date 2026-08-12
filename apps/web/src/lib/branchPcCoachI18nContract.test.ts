@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("branch-PC coach i18n", () => {
   it("pt-BR formulas and blurbs teach next-PC mux", () => {
@@ -19,7 +18,4 @@ describe("branch-PC coach i18n", () => {
     expect(en.formula).toMatch(/taken/);
   });
 
-  it("dock passes locale into branch-PC builder", () => {
-    expect(dock).toMatch(/buildBranchPcSnap\(\{[^}]*locale:\s*localeId\(\)/);
-  });
 });

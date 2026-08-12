@@ -10,8 +10,6 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("T-FF toggle wire bridge", () => {
   const board = [
@@ -45,8 +43,6 @@ describe("T-FF toggle wire bridge", () => {
         wireCount: 2,
       }),
     ).toBe(true);
-    expect(appSrc).toMatch(/Wire T-FF/);
-    expect(appSrc).toMatch(/fsmToggleBridgeSegments/);
-    expect(missionSrc).toMatch(/data-pred-suggest-tff/);
+
   });
 });

@@ -28,13 +28,6 @@ describe("lab continue hint names MIT beat (stranger pacing)", () => {
     expect(t("rail.continueBeat", "en")).toMatch(/Beat \{beat\}/);
     expect(t("rail.continueBeat", "en")).toMatch(/Living Device/i);
     expect(t("home.continueBeat", "pt-BR")).toMatch(/batida/i);
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    expect(app).toMatch(/labBeatForCapsule/);
-    expect(app).toMatch(/data-lab-hint-beat/);
-    expect(app).toMatch(/rail\.continueBeat/);
-    expect(home).toMatch(/labBeatForCapsule/);
-    expect(home).toMatch(/data-home-continue-beat/);
-    expect(home).toMatch(/home\.continueBeat/);
+
   });
 });

@@ -15,8 +15,8 @@ describe("toggle step, desire, seed, and palette name Living Device", () => {
     expect(t("home.continue", "en")).toMatch(/Living Device|Continue/i);
     expect(t("mission.fillFirstRow", "en")).toMatch(/Living Device|bits|fail/i);
     expect(t("mission.fillNotes", "en")).toMatch(/Living Device|notes/i);
-    expect(t("palette.search", "en")).toMatch(/Living Device|gates|chips/i);
-    expect(t("palette.search", "pt-BR")).toMatch(/Dispositivo Vivo|portas|chips/i);
+    expect(t("palette.search", "en")).toBe("Search components…");
+    expect(t("palette.search", "pt-BR")).toBe("Buscar componentes…");
     // full MIT loop still coherent
     expect(t("coach.stepPredict", "en")).toMatch(/Living Device/i);
     expect(t("coach.stepTest", "en")).toMatch(/Living Device/i);

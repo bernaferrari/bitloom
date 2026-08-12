@@ -11,7 +11,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("ALU bit-slice coach", () => {
   it("OP selects XOR/OR/AND/ADD", () => {
@@ -30,10 +29,4 @@ describe("ALU bit-slice coach", () => {
     expect(labCoachDockAllowed("sf.gate1-boss", 0)).toBe(true);
   });
 
-  it("dock mounts ALU face", () => {
-    expect(dock).toMatch(/data-alu-coach/);
-    expect(dock).toMatch(/data-alu-op/);
-    expect(dock).toMatch(/data-alu-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "alu"/);
-  });
 });

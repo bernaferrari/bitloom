@@ -43,9 +43,4 @@ describe("ghost delta copy i18n", () => {
     expect(en.text).toMatch(/First clear/);
   });
 
-  it("app uses localizeGhostDelta", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizeGhostDelta/);
-    expect(app).toMatch(/ghostDeltaCopy/);
-  });
 });

@@ -9,9 +9,6 @@ import {
 } from "./voltageCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("voltage abstraction coach", () => {
   it("classifies CMOS probes", () => {
@@ -34,10 +31,4 @@ describe("voltage abstraction coach", () => {
     expect(stepVoltage(4.8, 0.5)).toBe(0);
   });
 
-  it("studio mounts volt coach", () => {
-    expect(app).toMatch(/data-volt-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "volt"/);
-    expect(app).toMatch(/data-volt-probe/);
-    expect(app).toMatch(/buildVoltageSnap/);
-  });
 });

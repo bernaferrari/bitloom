@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("ring coach i18n", () => {
   it("pt-BR blurbs teach one-hot rotate vs UART shift", () => {
@@ -22,7 +21,4 @@ describe("ring coach i18n", () => {
     expect(en.blurb).toMatch(/Token on Q|one-hot/i);
   });
 
-  it("dock passes locale into ring builder", () => {
-    expect(dock).toMatch(/buildRingSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

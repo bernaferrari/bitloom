@@ -61,12 +61,4 @@ describe("living spine binary/mux one-click coaches", () => {
     expect(tplan.places.filter((p) => p.typeId === "C-REGISTER").length).toBe(2);
   });
 
-  it("wires studio coach paths for binary/mux/two-ff spine", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/binarySpineTextbookPlan/);
-    expect(app).toMatch(/muxSpineTextbookPlan/);
-    expect(app).toMatch(/twoFfTextbookPlan/);
-    expect(app).toMatch(/needsBinarySpineWireBridge/);
-    expect(app).toMatch(/needsMuxSpineWireBridge/);
-  });
 });

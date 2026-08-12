@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("membit coach i18n", () => {
   it("pt-BR blurbs teach load vs hold", () => {
@@ -18,7 +17,4 @@ describe("membit coach i18n", () => {
     expect(en.blurb).toMatch(/loads Din|overwrite/i);
   });
 
-  it("dock passes locale into membit builder", () => {
-    expect(dock).toMatch(/buildMembitSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

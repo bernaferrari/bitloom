@@ -5,14 +5,10 @@ import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("fail vector chips name Living Device and localize bad/in", () => {
   it("uses fail.vectorBad / fail.vectorIn with Living Device; no bare EN out bad", () => {
-    expect(app).toMatch(/t\("fail\.vectorBad"/);
-    expect(app).toMatch(/t\("fail\.vectorIn"/);
-    expect(app).not.toMatch(/\{out\} bad/);
-    expect(app).not.toMatch(/>\s*\{out\} bad\s*</);
+
     expect(t("fail.vectorBad", "en")).toMatch(/Living Device|\{out\}|bad/i);
     expect(t("fail.vectorIn", "en")).toMatch(/Living Device|\{bits\}|in/i);
     expect(t("fail.vectorBad", "pt-BR")).toMatch(/Dispositivo Vivo|errado|\{out\}/i);

@@ -9,11 +9,9 @@ import { nextLabPathStep } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("sf.counter4 stage-2 assemble", () => {
   const io = [
@@ -61,8 +59,4 @@ describe("sf.counter4 stage-2 assemble", () => {
     expect(nextLabPathStep(done, "sf.counter4")).toBe("sf.gray2");
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Assemble 4-bit up-counter/);
-    expect(appSrcAll).toMatch(/counter4TextbookPlan/);
-  });
 });

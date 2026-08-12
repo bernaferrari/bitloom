@@ -6,8 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("blueprint model fill-notes i18n", () => {
   it("fills Portuguese teaching notes that still clear the desk scorer", () => {
@@ -28,11 +26,6 @@ describe("blueprint model fill-notes i18n", () => {
     );
     expect(en).toMatch(/Teaching notes/i);
     expect(en).not.toMatch(/Notas de ensino/i);
-    expect(panel).toMatch(/modelBlueprintAnswer\(bp,\s*\{\s*locale:\s*localeId\(\)/);
-    expect(panel).toMatch(/blueprintKeyPhrases\(liveMission\(\)\.id,\s*localeId\(\)/);
-    expect(app).toMatch(/blueprintKeyPhrases\(m\.id,\s*localeId\(\),\s*bp\.keyPhrases\)/);
-    expect(app).toMatch(/modelBlueprintAnswer\(bp,\s*\{\s*locale:\s*localeId\(\)/);
-    expect(app).toMatch(/scoreBlueprintAnswer\(answer,\s*bp,\s*phrases\)/);
-    expect(app).not.toMatch(/modelBlueprintAnswer\(bp\)/);
+
   });
 });

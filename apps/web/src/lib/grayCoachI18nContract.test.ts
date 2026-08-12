@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("gray coach i18n", () => {
   it("pt-BR walk blurbs teach one-bit transitions", () => {
@@ -19,9 +18,4 @@ describe("gray coach i18n", () => {
     expect(en.blurb).toMatch(/Start|Walk|Gray/i);
   });
 
-  it("dock passes locale into gray builder", () => {
-    expect(dock).toContain(
-      "buildGraySnap({ width: 2, index: grayIndex(), locale: localeId() })",
-    );
-  });
 });

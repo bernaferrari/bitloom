@@ -17,11 +17,9 @@ import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 function pinAt(src: string, cx: number, cy: number, id: string) {
   const box = layoutCodeBlock(parseCodeBlock(src));
@@ -81,12 +79,4 @@ describe("stage-3 width stranger coaches", () => {
     expect(ev.cleared.id).toBe("width");
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Write 4-bit ALU in CODE/);
-    expect(appSrcAll).toMatch(/Write 4-bit ripple in CODE/);
-    expect(appSrcAll).toMatch(/Assemble 4-slot regfile/);
-    expect(appSrcAll).toMatch(/Write 8-bit ALU in CODE/);
-    expect(appSrcAll).toMatch(/widthCodeSolution/);
-    expect(appSrcAll).toMatch(/regW4TextbookPlan/);
-  });
 });

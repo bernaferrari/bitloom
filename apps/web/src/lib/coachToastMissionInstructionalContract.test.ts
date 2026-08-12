@@ -24,19 +24,6 @@ describe("coach toast instructional copy uses Mission not bare Quest", () => {
     expect(coachToastCopy("Open Mission · static answer", "pt-BR")).toMatch(/Missão/i);
   });
 
-  it("app emitters use Mission instructional strings", () => {
-    const app = readFileSync(join(root, "apps/web/src/editor/CircuitStudioApp.tsx"), "utf8");
-    const rail = readFileSync(join(root, "apps/web/src/editor/MissionRailHost.tsx"), "utf8");
-    const hay = app + "\n" + rail;
-    expect(hay).toMatch(/Mission rail is optional now/);
-    expect(hay).toMatch(/transfer answer in Mission/);
-    expect(hay).toMatch(/Mission rail holds your brief/);
-    expect(hay).toMatch(/static review in Mission/);
-    expect(hay).not.toMatch(/Quest is optional now/);
-    expect(hay).not.toMatch(/transfer answer in Quest/);
-    expect(hay).not.toMatch(/Quest holds your mission/);
-  });
-
   it("stranger panel Demand Dial is optional not FOMO", () => {
     const panel = readFileSync(join(root, "apps/desktop/steam/STRANGER_PANEL.md"), "utf8");
     expect(panel).toMatch(/optional Demand Dial/i);

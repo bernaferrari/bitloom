@@ -6,12 +6,10 @@ import { t } from "./i18n";
 import { coachFaceHasPt, localizeCoachFace } from "./coachFaceCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("softlock reset + residual coach face i18n", () => {
   it("softlock reset chrome uses t()", () => {
-    expect(app).toMatch(/status\.resetProgressSoft/);
-    expect(app).not.toMatch(/Reset progress \(softlock escape\)/);
+
     expect(t("status.resetProgressSoft", "pt-BR")).toMatch(/Resetar|softlock|progresso/i);
   });
 

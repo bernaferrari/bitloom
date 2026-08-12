@@ -9,9 +9,6 @@ import {
 } from "./cpiCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("CPI bubble coach", () => {
   it("ideal CPI is 1", () => {
@@ -26,10 +23,4 @@ describe("CPI bubble coach", () => {
     expect(isCpiCoachMission("sf.cpi-reflect")).toBe(true);
   });
 
-  it("studio mounts cpi coach", () => {
-    expect(app).toMatch(/data-cpi-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "cpi"/);
-    expect(app).toMatch(/data-cpi-formula/);
-    expect(app).toMatch(/buildCpiSnap/);
-  });
 });

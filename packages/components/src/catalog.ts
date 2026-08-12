@@ -18,7 +18,201 @@ const gate = (
   ],
 });
 
+const busPins = (width: 4 | 8) => ({
+  input: { id: "a", name: `A[${width - 1}:0]`, direction: "in" as const, bitWidth: width },
+  output: { id: "y", name: `Y[${width - 1}:0]`, direction: "out" as const, bitWidth: width },
+});
+
+const busIo = (width: 4 | 8): readonly ComponentDef[] => {
+  const pins = busPins(width);
+  return [
+    {
+      typeId: `C-BUS${width}-INPUT`,
+      name: `Input [${width - 1}:0]`,
+      family: "io",
+      width: 72,
+      height: 32,
+      description: `Interactive ${width}-bit packed input`,
+      pins: [{ ...pins.output, offset: { x: 72, y: 16 } }],
+    },
+    {
+      typeId: `C-BUS${width}-OUTPUT`,
+      name: `Output [${width - 1}:0]`,
+      family: "io",
+      width: 72,
+      height: 32,
+      description: `${width}-bit packed output probe`,
+      pins: [{ ...pins.input, offset: { x: 0, y: 16 } }],
+    },
+  ];
+};
+
+const busGates = (width: 4 | 8): readonly ComponentDef[] => {
+  const pins = busPins(width);
+  const binary = (op: "AND" | "OR" | "XOR"): ComponentDef => ({
+    typeId: `C-BUS${width}-${op}`,
+    name: `${op} [${width - 1}:0]`,
+    family: "gates",
+    width: 76,
+    height: 44,
+    description: `Bitwise ${op} over two ${width}-bit packed values`,
+    pins: [
+      { ...pins.input, id: "a", name: `A[${width - 1}:0]`, offset: { x: 0, y: 12 } },
+      { ...pins.input, id: "b", name: `B[${width - 1}:0]`, offset: { x: 0, y: 32 } },
+      { ...pins.output, offset: { x: 76, y: 22 } },
+    ],
+  });
+  return [
+    {
+      typeId: `C-BUS${width}-NOT`,
+      name: `NOT [${width - 1}:0]`,
+      family: "gates",
+      width: 72,
+      height: 32,
+      description: `Bitwise inversion of a ${width}-bit packed value`,
+      pins: [
+        { ...pins.input, offset: { x: 0, y: 16 } },
+        { ...pins.output, offset: { x: 72, y: 16 } },
+      ],
+    },
+    binary("AND"),
+    binary("OR"),
+    binary("XOR"),
+  ];
+};
+
 export const P0_CATALOG: readonly ComponentDef[] = [
+  {
+    typeId: "C-BUS1-INPUT",
+    name: "Control input",
+    family: "io",
+    width: 72,
+    height: 32,
+    description: "Interactive one-bit control for packed mux, clock, reset, and enable ports",
+    pins: [{ id: "y", name: "Y", direction: "out", bitWidth: 1, offset: { x: 72, y: 16 } }],
+  },
+  {
+    typeId: "C-BUS1-OUTPUT",
+    name: "Control output",
+    family: "io",
+    width: 72,
+    height: 32,
+    description: "One-bit packed comparison or control probe",
+    pins: [{ id: "a", name: "A", direction: "in", bitWidth: 1, offset: { x: 0, y: 16 } }],
+  },
+  ...busIo(4),
+  ...busIo(8),
+  ...busGates(4),
+  ...busGates(8),
+  {
+    typeId: "C-BUS8-SPLIT4",
+    name: "Split 8 to 4+4",
+    family: "wiring",
+    width: 80,
+    height: 44,
+    description: "Explicitly split an 8-bit packed value into high and low 4-bit halves",
+    pins: [
+      { id: "a", name: "A[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 22 } },
+      { id: "hi", name: "HI[3:0]", direction: "out", bitWidth: 4, offset: { x: 80, y: 12 } },
+      { id: "lo", name: "LO[3:0]", direction: "out", bitWidth: 4, offset: { x: 80, y: 32 } },
+    ],
+  },
+  {
+    typeId: "C-BUS8-CONCAT4",
+    name: "Join 4+4 to 8",
+    family: "wiring",
+    width: 80,
+    height: 44,
+    description: "Explicitly combine high and low 4-bit halves into one 8-bit packed value",
+    pins: [
+      { id: "hi", name: "HI[3:0]", direction: "in", bitWidth: 4, offset: { x: 0, y: 12 } },
+      { id: "lo", name: "LO[3:0]", direction: "in", bitWidth: 4, offset: { x: 0, y: 32 } },
+      { id: "y", name: "Y[7:0]", direction: "out", bitWidth: 8, offset: { x: 80, y: 22 } },
+    ],
+  },
+  {
+    typeId: "C-BUS8-MUX",
+    name: "MUX [7:0]",
+    family: "plexers",
+    width: 84,
+    height: 52,
+    description: "Select one of two 8-bit values with an exact one-bit control",
+    pins: [
+      { id: "a", name: "A[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 12 } },
+      { id: "b", name: "B[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 28 } },
+      { id: "s", name: "S", direction: "in", bitWidth: 1, offset: { x: 0, y: 44 } },
+      { id: "y", name: "Y[7:0]", direction: "out", bitWidth: 8, offset: { x: 84, y: 28 } },
+    ],
+  },
+  ...(["ADD", "SUB"] as const).map((op): ComponentDef => ({
+    typeId: `C-BUS8-${op}`,
+    name: `${op} [7:0]`,
+    family: "arith",
+    width: 76,
+    height: 44,
+    description: `${op === "ADD" ? "Add" : "Subtract"} two 8-bit packed values`,
+    pins: [
+      { id: "a", name: "A[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 12 } },
+      { id: "b", name: "B[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 32 } },
+      { id: "y", name: "Y[7:0]", direction: "out", bitWidth: 8, offset: { x: 76, y: 22 } },
+    ],
+  })),
+  ...(["EQ", "LT"] as const).map((op): ComponentDef => ({
+    typeId: `C-BUS8-${op}`,
+    name: `${op} [7:0]`,
+    family: "arith",
+    width: 76,
+    height: 44,
+    description: `${op === "EQ" ? "Equality" : "Unsigned less-than"} comparison over 8-bit packed values`,
+    pins: [
+      { id: "a", name: "A[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 12 } },
+      { id: "b", name: "B[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 32 } },
+      { id: "y", name: "Y", direction: "out", bitWidth: 1, offset: { x: 76, y: 22 } },
+    ],
+  })),
+  {
+    typeId: "C-BUS8-REGISTER",
+    name: "Register [7:0]",
+    family: "sequential",
+    width: 88,
+    height: 60,
+    description: "Eight-bit rising-edge register with synchronous reset",
+    pins: [
+      { id: "d", name: "D[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 12 } },
+      { id: "clk", name: "CLK", direction: "in", bitWidth: 1, offset: { x: 0, y: 30 } },
+      { id: "reset", name: "RESET", direction: "in", bitWidth: 1, offset: { x: 0, y: 48 } },
+      { id: "q", name: "Q[7:0]", direction: "out", bitWidth: 8, offset: { x: 88, y: 30 } },
+    ],
+  },
+  {
+    typeId: "C-BUS8-COUNTER",
+    name: "Counter [7:0]",
+    family: "sequential",
+    width: 88,
+    height: 60,
+    description: "Eight-bit rising-edge counter with enable and synchronous reset",
+    pins: [
+      { id: "clk", name: "CLK", direction: "in", bitWidth: 1, offset: { x: 0, y: 12 } },
+      { id: "reset", name: "RESET", direction: "in", bitWidth: 1, offset: { x: 0, y: 30 } },
+      { id: "enable", name: "ENABLE", direction: "in", bitWidth: 1, offset: { x: 0, y: 48 } },
+      { id: "q", name: "Q[7:0]", direction: "out", bitWidth: 8, offset: { x: 88, y: 30 } },
+    ],
+  },
+  {
+    typeId: "C-BUS8-RAM16",
+    name: "RAM 16 x 8",
+    family: "memory",
+    width: 104,
+    height: 84,
+    description: "Sixteen-word by eight-bit synchronous-write packed memory",
+    pins: [
+      { id: "address", name: "A[3:0]", direction: "in", bitWidth: 4, offset: { x: 0, y: 12 } },
+      { id: "writeData", name: "D[7:0]", direction: "in", bitWidth: 8, offset: { x: 0, y: 30 } },
+      { id: "writeEnable", name: "WE", direction: "in", bitWidth: 1, offset: { x: 0, y: 48 } },
+      { id: "clk", name: "CLK", direction: "in", bitWidth: 1, offset: { x: 0, y: 66 } },
+      { id: "readData", name: "Q[7:0]", direction: "out", bitWidth: 8, offset: { x: 104, y: 42 } },
+    ],
+  },
   {
     typeId: "C-INPUT",
     name: "Input",

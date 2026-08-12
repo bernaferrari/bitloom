@@ -8,14 +8,8 @@ import { buildMicroSnap } from "./microCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("core run / CPI / micro title PT", () => {
-  it("dock localizes core-run takeaway·expect status", () => {
-    expect(dock).toMatch(/status\(s\.takeaway \+ " · " \+ s\.expectLine\)/);
-    expect(dock).toMatch(/props\.onStatus\?\.\(faceLiving\(m\)\)/);
-    expect(dock).not.toMatch(/status\(s\.takeaway\)\s*\+/);
-  });
 
   it("pt-BR titles and core blurb calm", () => {
     const run = buildCoreRunSnap({

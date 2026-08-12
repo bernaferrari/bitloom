@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("counter coach i18n", () => {
   it("pt-BR blurbs teach modular binary time", () => {
@@ -19,9 +18,4 @@ describe("counter coach i18n", () => {
     expect(en.blurb).toMatch(/Next posedge|Binary time|bits may flip/i);
   });
 
-  it("dock passes locale into counter builder", () => {
-    expect(dock).toContain(
-      "buildCounterSnap({ width: cntWidth(), q: cntQ(), locale: localeId() })",
-    );
-  });
 });

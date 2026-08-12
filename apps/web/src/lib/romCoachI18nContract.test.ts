@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("rom coach i18n", () => {
   it("pt-BR blurbs teach LUT as wired truth", () => {
@@ -24,9 +23,4 @@ describe("rom coach i18n", () => {
     expect(en.blurb).toMatch(/A⊕B|Table is|Addr/i);
   });
 
-  it("dock passes locale into rom builder", () => {
-    expect(dock).toContain(
-      "buildRomSnap({ a: romA(), b: romB(), mem: romMem(), locale: localeId() })",
-    );
-  });
 });

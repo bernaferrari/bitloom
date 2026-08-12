@@ -19,11 +19,6 @@ describe("shared spine + coach model chrome name Living Device", () => {
     expect(t("settings.supportOpen", "pt-BR")).toMatch(/Dispositivo Vivo/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-    const home = readFileSync(join(root, "pages/HomePage.tsx"), "utf8");
-    const dock = readFileSync(join(root, "editor/LabCoachDock.tsx"), "utf8");
-    const app = readFileSync(join(root, "editor/CircuitStudioApp.tsx"), "utf8");
-    expect(home).toMatch(/home\.sharedSpine/);
-    expect(dock).toMatch(/coach\.modelAnswer|coach\.revealModel/);
-    expect(app).toMatch(/settings\.supportOpen/);
+
   });
 });

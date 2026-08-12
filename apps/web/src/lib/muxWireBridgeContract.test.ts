@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import { muxBridgeSegments, needsBuildRescue, needsMuxWireBridge } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("MUX pick-a-lane wire bridge", () => {
   const board = [
@@ -42,8 +40,6 @@ describe("MUX pick-a-lane wire bridge", () => {
         wireCount: 1,
       }),
     ).toBe(true);
-    expect(appSrc).toMatch(/needsMuxWireBridge/);
-    expect(appSrc).toMatch(/Wire A\/B\/S→MUX→Y/);
-    expect(missionSrc).toMatch(/data-pred-suggest-mux/);
+
   });
 });

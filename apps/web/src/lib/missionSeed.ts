@@ -208,7 +208,7 @@ const KNOWN = [
   "ratio2", "aoi2", "oai2", "tg2", "keeper2", "seed",
 ];
 
-type MissionStarterSeed = (typeof KNOWN)[number];
+export type MissionStarterSeed = (typeof KNOWN)[number];
 
 /** Id suffix → starter seed when mission.seed is absent. */
 const ALIAS: Record<string, MissionStarterSeed> = {

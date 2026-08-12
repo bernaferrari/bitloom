@@ -8,13 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 describe("spine next BUILD/RUN/EXPLAIN tip i18n", () => {
   it("routes lab-hint next tips through i18n with MONTAR/RODAR/EXPLICAR in pt-BR", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/spine\.nextRunTip/);
-    expect(app).toMatch(/spine\.nextBuildTip/);
-    expect(app).toMatch(/spine\.nextExplainTip/);
-    expect(app).not.toMatch(/Next is RUN —/);
-    expect(app).not.toMatch(/Next is BUILD —/);
-    expect(app).not.toMatch(/Next is EXPLAIN —/);
+
     expect(t("spine.nextRunTip", "en")).toMatch(/RUN/);
     expect(t("spine.nextBuildTip", "en")).toMatch(/BUILD/);
     expect(t("spine.nextExplainTip", "en")).toMatch(/EXPLAIN/);

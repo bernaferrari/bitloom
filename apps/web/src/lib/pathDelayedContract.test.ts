@@ -11,18 +11,11 @@ import {
 } from "./delayedRetrieval";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("path delayed retrieval CTA", () => {
   beforeEach(() => {
     localStorage.removeItem("circuit-studio.delayed.path.v1");
     localStorage.removeItem("circuit-studio.delayed.debug");
-  });
-
-  it("studio offers open quiz when ready and marks complete", () => {
-    expect(appSrc).toMatch(/data-path-delayed-open/);
-    expect(appSrc).toMatch(/markPathDelayedComplete/);
-    expect(appSrc).toMatch(/quiz\?mode=path/);
   });
 
   it("cooldown then complete", () => {

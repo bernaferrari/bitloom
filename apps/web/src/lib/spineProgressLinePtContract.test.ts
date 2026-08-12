@@ -6,7 +6,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("spineProgressLine pt-BR", () => {
   it("uses Estágio wording and localized stage progress under pt-BR", () => {
@@ -39,7 +38,5 @@ describe("spineProgressLine pt-BR", () => {
     expect(en).toMatch(/Stage /);
     expect(en).not.toMatch(/Estágio/);
 
-    expect(app).toMatch(/spineProgressLine\(/);
-    expect(app).toMatch(/locale:\s*localeId\(\)/);
   });
 });

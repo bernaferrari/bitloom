@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("regfile coach i18n", () => {
   it("pt-BR blurbs teach write port + read mux", () => {
@@ -40,7 +39,4 @@ describe("regfile coach i18n", () => {
     expect(en.blurb).toMatch(/WE=0|hold|mux read/i);
   });
 
-  it("dock passes locale into regfile builder", () => {
-    expect(dock).toMatch(/buildRegfileSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

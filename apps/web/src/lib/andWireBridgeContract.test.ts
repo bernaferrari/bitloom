@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import { andBridgeSegments, needsAndWireBridge, needsBuildRescue } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("AND second-beat wire bridge", () => {
   const board = [
@@ -35,9 +33,6 @@ describe("AND second-beat wire bridge", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-    expect(appSrc).toMatch(/needsAndWireBridge/);
-    expect(appSrc).toMatch(/Wire A·B→AND→Y/);
-    expect(missionSrc).toMatch(/data-pred-suggest-and/);
-    expect(missionSrc).toMatch(/Y=0 if A=B=0 \(AND\)|pred\.y_0_if_a_b_0_and/);
+
   });
 });

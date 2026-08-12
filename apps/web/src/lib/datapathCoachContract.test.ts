@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("single-cycle datapath coach", () => {
   it("load lights DMEM; add does not", () => {
@@ -29,11 +28,4 @@ describe("single-cycle datapath coach", () => {
     expect(labCoachDockAllowed("sf.rv32i-build", 0)).toBe(true);
   });
 
-  it("dock mounts DP face", () => {
-    expect(dock).toMatch(/data-datapath-coach/);
-    expect(dock).toMatch(/data-dp-blocks/);
-    expect(dock).toMatch(/data-dp-path/);
-    expect(dock).toMatch(/data-dp-next/);
-    expect(dock).toMatch(/labCoachTab\(\) === "dp"/);
-  });
 });

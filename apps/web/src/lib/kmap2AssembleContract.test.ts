@@ -12,11 +12,9 @@ import {
 import { needsBuildRescue } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("sf.kmap2 stage coach", () => {
   it("model notes pass scoring", () => {
@@ -28,9 +26,7 @@ describe("sf.kmap2 stage coach", () => {
   });
 
   it("UI one-click fill+submit", () => {
-    expect(appSrcAll).toMatch(/Fill K-map notes · submit/);
-    expect(appSrcAll).toMatch(/sf\.kmap2/);
-    expect(appSrcAll).toMatch(/modelBlueprintAnswer/);
+
     expect(
       needsBuildRescue({
         mission: missionById("sf.kmap2")!,

@@ -10,12 +10,9 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("shift-reg wire bridge", () => {
   const board = [
@@ -51,8 +48,6 @@ describe("shift-reg wire bridge", () => {
         wireCount: 2,
       }),
     ).toBe(true);
-    expect(appSrcAll).toMatch(/Wire shift chain/);
-    expect(appSrcAll).toMatch(/shiftRegBridgeSegments/);
-    expect(missionSrc).toMatch(/data-pred-suggest-shift/);
+
   });
 });

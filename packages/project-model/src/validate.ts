@@ -126,12 +126,71 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
           path: `circuitDocuments.${key}.wires`,
           message: "wires must be array",
         });
+      } else {
+        doc.wires.forEach((wire, i) => {
+          if (!isRecord(wire)) return;
+          for (const endpointKey of ["start", "end"] as const) {
+            const endpoint = wire[endpointKey];
+            if (endpoint === undefined) continue;
+            if (
+              !isRecord(endpoint) ||
+              typeof endpoint.componentId !== "string" ||
+              !isProductId(endpoint.componentId) ||
+              typeof endpoint.pinId !== "string" ||
+              endpoint.pinId.length === 0 ||
+              !["source", "target", "inout"].includes(String(endpoint.role))
+            ) {
+              issues.push({
+                path: `circuitDocuments.${key}.wires[${i}].${endpointKey}`,
+                message: "endpoint must reference a component pin with a valid role",
+              });
+            }
+          }
+          if (wire.junctionIds !== undefined && (!Array.isArray(wire.junctionIds) || wire.junctionIds.some((id) => typeof id !== "string" || !isProductId(id)))) {
+            issues.push({
+              path: `circuitDocuments.${key}.wires[${i}].junctionIds`,
+              message: "junctionIds must contain product ids",
+            });
+          }
+          if (wire.busTap !== undefined) {
+            const tap = wire.busTap;
+            const sourceWidth = isRecord(tap) && typeof tap.sourceWidth === "number" ? tap.sourceWidth : NaN;
+            const offset = isRecord(tap) && typeof tap.offset === "number" ? tap.offset : NaN;
+            const width = isRecord(tap) && typeof tap.width === "number" ? tap.width : NaN;
+            if (!Number.isSafeInteger(sourceWidth) || !Number.isSafeInteger(offset)
+              || !Number.isSafeInteger(width) || sourceWidth <= 0 || offset < 0 || width <= 0
+              || offset + width > sourceWidth) {
+              issues.push({ path: `circuitDocuments.${key}.wires[${i}].busTap`, message: "invalid bus tap" });
+            }
+          }
+        });
+      }
+      if (doc.junctions !== undefined) {
+        if (!Array.isArray(doc.junctions)) {
+          issues.push({ path: `circuitDocuments.${key}.junctions`, message: "junctions must be array" });
+        } else {
+          doc.junctions.forEach((junction, i) => {
+            if (!isRecord(junction) || typeof junction.id !== "string" || !isProductId(junction.id) || !isPoint(junction.position) || !Array.isArray(junction.wireIds) || junction.wireIds.some((id) => typeof id !== "string" || !isProductId(id))) {
+              issues.push({ path: `circuitDocuments.${key}.junctions[${i}]`, message: "invalid junction" });
+            }
+          });
+        }
+      }
+      if (doc.connectivity !== undefined &&
+        (!isRecord(doc.connectivity) || doc.connectivity.version !== 1 || !Array.isArray(doc.connectivity.legacyAmbiguousWireIds) || doc.connectivity.legacyAmbiguousWireIds.some((id) => typeof id !== "string" || !isProductId(id)))) {
+        issues.push({ path: `circuitDocuments.${key}.connectivity`, message: "invalid connectivity metadata" });
       }
     }
   }
 
   if (!isRecord(input.metadata)) {
     issues.push({ path: "metadata", message: "metadata must be an object" });
+  } else {
+    for (const [key, value] of Object.entries(input.metadata)) {
+      if (typeof value !== "string") {
+        issues.push({ path: `metadata.${key}`, message: "metadata values must be strings" });
+      }
+    }
   }
 
   if (issues.length > 0) {

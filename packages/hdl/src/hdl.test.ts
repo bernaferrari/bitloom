@@ -38,7 +38,6 @@ for i in range(3):
     expect(ops.filter((o) => o.op === "place")).toHaveLength(3);
   }, 20_000);
 });
-
 describe("vhdl export", () => {
   it("emits entity with not assign", () => {
     const vhdl = netlistToVhdl("demo_not", demoNotChain());
@@ -72,4 +71,3 @@ describe("XNOR equality HDL", () => {
     expect(blif).toContain("11 1");
   });
 });
-

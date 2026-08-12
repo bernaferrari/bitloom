@@ -50,7 +50,8 @@ MIT 6.1910–**aligned** Academy route is optional (Gate 1 readiness). See `docs
 ```bash
 cd ~/Downloads/logigood   # or your checkout
 pnpm install
-pnpm check          # validate manifest, typecheck, test, rust tests, build
+pnpm exec playwright install chromium  # once per machine for browser gates
+pnpm check          # validate, typecheck, unit + rendered + critical browser tests, Rust, build
 pnpm dev            # http://127.0.0.1:5173
 cargo test -p simulator-core
 pnpm build:wasm     # optional WASM package

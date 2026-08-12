@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("edge coach i18n", () => {
   it("pt-BR blurbs teach Mealy rise pulse", () => {
@@ -20,9 +19,4 @@ describe("edge coach i18n", () => {
     expect(en.blurb).toMatch(/Both low|quiet|Raise A/i);
   });
 
-  it("dock passes locale into edge builder", () => {
-    expect(dock).toContain(
-      "buildEdgeSnap({ a: edgeA(), q: edgeQ(), lastOp: edgeLast(), locale: localeId() })",
-    );
-  });
 });

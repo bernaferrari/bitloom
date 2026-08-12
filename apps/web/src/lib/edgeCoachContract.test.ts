@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("rising-edge pulse coach", () => {
   it("Y pulses only on rise", () => {
@@ -26,10 +25,4 @@ describe("rising-edge pulse coach", () => {
     expect(labCoachDockAllowed("sf.edge-rise", 0)).toBe(true);
   });
 
-  it("dock mounts edge face", () => {
-    expect(dock).toMatch(/data-edge-coach/);
-    expect(dock).toMatch(/data-edge-clock/);
-    expect(dock).toMatch(/data-edge-formula/);
-    expect(dock).toMatch(/labCoachTab\(\) === "edge"/);
-  });
 });

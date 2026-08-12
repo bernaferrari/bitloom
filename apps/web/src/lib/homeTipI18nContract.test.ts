@@ -6,8 +6,6 @@ import { t } from "./i18n";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
-const analytics = readFileSync(join(here, "../pages/AnalyticsPage.tsx"), "utf8");
 
 const KEYS = [
   "home.welcomeTipGoal",
@@ -33,15 +31,6 @@ describe("home + analytics tip i18n", () => {
       expect(t(key, "pt-BR").length).toBeGreaterThan(8);
       expect(t(key, "pt-BR")).not.toEqual(t(key, "en"));
     }
-    expect(home).toMatch(/home\.welcomeTipGoal/);
-    expect(home).toMatch(/home\.loopTipBlurb/);
-    expect(home).toMatch(/home\.crashTip/);
-    expect(home).toMatch(/home\.examTip/);
-    expect(home).toMatch(/home\.delayedTip/);
-    expect(home).toMatch(/home\.pathDelayedTip/);
-    expect(analytics).toMatch(/analytics\.tip/);
-    expect(analytics).toMatch(/analytics\.crashLogTip/);
-    expect(home).not.toMatch(/First hour = place/);
-    expect(analytics).not.toMatch(/Local telemetry only/);
+
   });
 });

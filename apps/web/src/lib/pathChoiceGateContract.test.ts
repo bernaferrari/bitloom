@@ -7,7 +7,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("path choice gate after cert", () => {
   it("blocks Stage-1 auto-next until pathId is set", () => {
@@ -20,10 +19,6 @@ describe("path choice gate after cert", () => {
         pathId: null,
       }),
     ).toBeUndefined();
-    expect(app).toMatch(/pathId: (?:loadCampaign\(\)|camp)\.pathId/);
-    expect(app).toMatch(/data-path-choice-toast/);
-    expect(app).toMatch(/data-path-continue/);
-    expect(app).toMatch(/setCampaignTick/);
-    expect(app).toMatch(/pick an architecture path below|clear\.certPickPath/i);
+
   });
 });

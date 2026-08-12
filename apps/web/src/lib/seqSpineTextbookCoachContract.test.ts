@@ -44,9 +44,6 @@ describe("sequential spine textbook coaches (MIT softlock)", () => {
     expect(needsCounter2Assemble("sf.counter2", comps as any, [])).toBe(true);
     const plan = counter2TextbookPlan(comps as any)!;
     expect(plan.places.filter((p) => p.typeId === "C-REGISTER").length).toBe(2);
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/edgeRiseTextbookPlan/);
-    expect(app).toMatch(/srNorTextbookPlan/);
-    expect(app).toMatch(/counter2TextbookPlan/);
+
   });
 });

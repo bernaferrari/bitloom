@@ -6,6 +6,7 @@ import type {
   ProjectSchemaVersion,
   Rotation,
   WireId,
+  JunctionId,
 } from "@signal-foundry/core";
 
 export type CircuitSummary = Readonly<{
@@ -24,6 +25,35 @@ export type ComponentInstance = Readonly<{
 export type WireSegment = Readonly<{
   id: WireId;
   points: readonly Point[];
+  start?: WireEndpoint;
+  end?: WireEndpoint;
+  junctionIds?: readonly JunctionId[];
+  busTap?: BusTap;
+  properties?: Readonly<Record<string, string | number | boolean>>;
+}>;
+
+export type BusTap = Readonly<{
+  sourceWidth: number;
+  offset: number;
+  width: number;
+}>;
+
+export type WireEndpoint = Readonly<{
+  componentId: ComponentId;
+  pinId: string;
+  role: "source" | "target" | "inout";
+}>;
+
+export type Junction = Readonly<{
+  id: JunctionId;
+  position: Point;
+  wireIds: readonly WireId[];
+}>;
+
+export type ConnectivityMetadata = Readonly<{
+  version: 1;
+  /** Legacy point-only wires are retained but must be reviewed before simulation. */
+  legacyAmbiguousWireIds: readonly WireId[];
 }>;
 
 /** Full circuit document (normalized). M0 keeps collections empty-capable. */
@@ -32,6 +62,8 @@ export type CircuitDocument = Readonly<{
   name: string;
   components: readonly ComponentInstance[];
   wires: readonly WireSegment[];
+  junctions?: readonly Junction[];
+  connectivity?: ConnectivityMetadata;
 }>;
 
 export type ProjectDocument = Readonly<{

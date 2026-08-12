@@ -1,0 +1,146 @@
+import { describe, expect, it } from "vitest";
+import { createPackedLogicValue, type ComponentId, type WireId } from "@signal-foundry/core";
+import type { YComponent, YGroup, YJunction, YWire } from "@signal-foundry/collab";
+import { buildStudioScene, type SceneBuildInput } from "./sceneModel";
+
+function makeInput(overrides: Partial<SceneBuildInput> = {}): SceneBuildInput {
+  const component: YComponent = {
+    id: "c1" as ComponentId,
+    typeId: "C-AND",
+    x: 20,
+    y: 20,
+    rotation: 0,
+    label: "AND",
+  };
+  const wire: YWire = {
+    id: "w1" as WireId,
+    points: [20, 34, 80, 34],
+  };
+  const geometry = {
+    width: 40,
+    height: 28,
+    pins: [
+      { id: "a", direction: "in" as const },
+      { id: "out", direction: "out" as const },
+    ],
+  };
+  return {
+    components: [component],
+    wires: [wire],
+    groups: [] as YGroup[],
+    camera: { x: 0, y: 0, zoom: 1 },
+    viewport: { width: 800, height: 600 },
+    selectedIds: ["c1"],
+    selectedWireIds: ["w1"],
+    selectedGroupId: null,
+    hoverId: null,
+    drag: null,
+    values: { n1: "1" },
+    pinMap: { "c1.out": "n1" },
+    inputDrives: {},
+    layers: [{ id: "L0", visible: true }],
+    activeLayerId: "L0",
+    ghostOtherLayers: true,
+    showGrid: true,
+    showLabels: true,
+    showPinNames: false,
+    showValues: true,
+    animateFlow: false,
+    highlightPorts: false,
+    tool: "select",
+    placeType: "C-AND",
+    cursorWorld: { x: 100, y: 100 },
+    wireDraft: null,
+    wirePreviewPoints: null,
+    wireConnectionPreview: null,
+    wireFlash: null,
+    wireOriginActive: false,
+    magnetEnabled: true,
+    magnet: null,
+    guidesEnabled: true,
+    guides: [],
+    timedSimulation: false,
+    wireFlow: {},
+    simulationTimePs: 0,
+    proposalComponents: [],
+    scopeHistory: new Map(),
+    getComponentSize: () => ({ w: 40, h: 28 }),
+    getComponentGeometry: () => geometry,
+    getWorldPins: () => [
+      { id: "a", dir: "in" as const, width: 1, x: 20, y: 34 },
+      { id: "out", dir: "out" as const, width: 1, x: 60, y: 34 },
+    ],
+    getNearestPin: () => ({ compId: "c1", pinId: "out", x: 60, y: 34 }),
+    getPackedInputValue: () => createPackedLogicValue(["0"]),
+    getComponentLabel: (value) => value.label,
+    getProposalLabel: (_typeId, label) => label ?? "proposal",
+    getWirePreviewRadius: () => 26,
+    getWirePreviewReason: () => undefined,
+    snapPoint: (point) => ({ x: Math.round(point.x / 10) * 10, y: Math.round(point.y / 10) * 10 }),
+    orthogonalize: (start, end) => [start, { x: end.x, y: start.y }, end],
+    ...overrides,
+  };
+}
+
+describe("buildStudioScene", () => {
+  it("builds selected components, values, wires, and bounds from one document snapshot", () => {
+    const result = buildStudioScene(makeInput());
+
+    expect(result.scene.components).toHaveLength(1);
+    expect(result.scene.components[0]).toMatchObject({ id: "c1", selected: true, value: "1" });
+    expect(result.scene.components[0]?.pins?.[1]).toMatchObject({ id: "out", value: "1" });
+    expect(result.scene.wires[0]).toMatchObject({ id: "w1", selected: true, value: "1" });
+    expect(result.selectionBounds).toEqual({ x: 20, y: 20, w: 40, h: 28 });
+    expect(result.scene.selectionBounds).toEqual(result.selectionBounds);
+    expect(result.scene.wireHandles).toHaveLength(1);
+  });
+
+  it("keeps wire previews zoom-stable and reports the snapped endpoint", () => {
+    const result = buildStudioScene(
+      makeInput({
+        tool: "wire",
+        cursorWorld: { x: 60, y: 34 },
+        wireDraft: [{ x: 20, y: 34 }],
+        wireConnectionPreview: { valid: true, reason: "connected" },
+      }),
+    );
+
+    expect(result.nextMagnet).toEqual({ x: 60, y: 34 });
+    expect(result.scene.preview).toMatchObject({
+      kind: "wire",
+      valid: true,
+      reason: "connected",
+      points: [
+        { x: 20, y: 34 },
+        { x: 60, y: 34 },
+        { x: 60, y: 34 },
+      ],
+    });
+  });
+
+  it("carries explicit persisted junctions into the retained scene", () => {
+    const result = buildStudioScene(
+      makeInput({
+        junctions: [{ id: "j1", x: 50, y: 34, wireIds: ["w1"] } as YJunction],
+      }),
+    );
+
+    expect(result.scene.junctions).toEqual([
+      { id: "j1", x: 50, y: 34, selected: true },
+    ]);
+  });
+
+  it("does not render hidden inactive layers unless ghosting is enabled", () => {
+    const hidden = makeInput({
+      activeLayerId: "L1",
+      ghostOtherLayers: false,
+      layers: [
+        { id: "L0", visible: true },
+        { id: "L1", visible: true },
+      ],
+    });
+    const result = buildStudioScene(hidden);
+    expect(result.scene.components).toHaveLength(0);
+    expect(result.scene.wires).toHaveLength(0);
+  });
+});

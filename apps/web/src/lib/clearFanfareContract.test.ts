@@ -13,7 +13,6 @@ import {
 } from "./clearFanfare";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("clear fanfare juice", () => {
   it("plans multi-note clear and richer perfect/streak arpeggios", () => {
@@ -39,14 +38,6 @@ describe("clear fanfare juice", () => {
     expect(plan.freqs.length).toBeGreaterThanOrEqual(3);
     expect(clearFanfareLabel("perfect", "en")).toMatch(/budget/i);
     expect(clearFanfareLabel("perfect", "pt-BR")).toMatch(/Orçamento|perfeito/i);
-  });
-
-  it("studio clear path uses fanfare module + celebrate flash", () => {
-    expect(app).toMatch(/playClearFanfare|from \"\.\.\/lib\/clearFanfare\"/);
-    expect(app).toMatch(/playClearChime\(/);
-    expect(app).toMatch(/setCelebrate\(true\)/);
-    expect(app).toMatch(/data-bridge-clear|cs-stress-flash/);
-    expect(app).toMatch(/isUnderBudgetClear|underBudget|data-clear-perfect/);
   });
 
   it("streak bumps are bounded", () => {

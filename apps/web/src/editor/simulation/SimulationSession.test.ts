@@ -1,0 +1,168 @@
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
+import {
+  PackedSimulationSessionManager,
+  SimulationSession,
+  SimulationSessionManager,
+  isWorkerEligible,
+} from "./SimulationSession";
+
+beforeAll(async () => {
+  expect((await tryLoadWasm()).available).toBe(true);
+});
+
+describe("SimulationSession", () => {
+  it("only marks large stateless scalar graphs as worker eligible", () => {
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `buf-${index}`,
+      kind: "BUF" as const,
+      inputs: [index === 0 ? "input" : `n-${index - 1}`],
+      output: `n-${index}`,
+    }));
+    const base = { revision: 1, timed: false, netlist: { nodes: ["input", ...gates.map((gate) => gate.output)], gates } };
+    expect(isWorkerEligible(base)).toBe(true);
+    expect(isWorkerEligible({ ...base, timed: true })).toBe(false);
+    expect(isWorkerEligible({ ...base, requireExplanation: true })).toBe(false);
+    expect(isWorkerEligible({ ...base, netlist: { ...base.netlist, gates: [...gates, { id: "ff", kind: "DFF" as const, inputs: ["input", "input"], output: "q" }] } })).toBe(false);
+  });
+
+  it("applies revision-tagged worker results without constructing a second main-thread engine", async () => {
+    class FakeWorker {
+      onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      postMessage(message: { requestId: number; revision?: number; type?: string }): void {
+        if (message.type === "cancel") return;
+        queueMicrotask(() => this.onmessage?.({
+          data: { type: "result", requestId: message.requestId, revision: message.revision, result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false } },
+        } as MessageEvent));
+      }
+      terminate(): void {}
+    }
+    vi.stubGlobal("Worker", FakeWorker);
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `buf-${index}`,
+      kind: "BUF" as const,
+      inputs: [index === 0 ? "input" : `n-${index - 1}`],
+      output: index === 499 ? "out" : `n-${index}`,
+    }));
+    const session = new SimulationSession({
+      revision: 4,
+      timed: false,
+      netlist: { nodes: ["input", "out", ...gates.map((gate) => gate.output)], gates },
+    });
+    expect(session.diagnostic()).toMatchObject({ backend: "js", execution: "worker", reason: "large-combinational-graph" });
+    expect((await session.runAsync({ input: "1" })).values.out).toBe("1");
+    expect(session.get("out")).toBe("1");
+    session.dispose();
+    vi.unstubAllGlobals();
+  });
+
+  it("preserves DFF state in the explanation-capable JS session", () => {
+    const session = new SimulationSession({
+      revision: 1,
+      timed: false,
+      requireExplanation: true,
+      netlist: {
+        nodes: ["d", "clk", "q"],
+        gates: [
+          { id: "d", kind: "INPUT", inputs: [], output: "d", drive: "1" },
+          { id: "clk", kind: "INPUT", inputs: [], output: "clk", drive: "0" },
+          { id: "ff", kind: "DFF", inputs: ["d", "clk"], output: "q" },
+        ],
+      },
+    });
+    expect(session.diagnostic()).toMatchObject({ backend: "js", reason: "explanation-required" });
+    expect(session.run({ d: "1", clk: "0" }).values.q).toBe("0");
+    expect(session.run({ d: "1", clk: "1" }).values.q).toBe("1");
+    expect(session.run({ d: "0", clk: "1" }).values.q).toBe("1");
+    session.dispose();
+  });
+
+  it("preserves RAM and recreates only when the revision changes", () => {
+    const manager = new SimulationSessionManager();
+    const config = {
+      revision: 3,
+      timed: false,
+      requireExplanation: true,
+      netlist: {
+        nodes: ["a2", "a1", "a0", "we", "d", "q"],
+        gates: [
+          { id: "a2", kind: "INPUT" as const, inputs: [], output: "a2", drive: "0" as const },
+          { id: "a1", kind: "INPUT" as const, inputs: [], output: "a1", drive: "0" as const },
+          { id: "a0", kind: "INPUT" as const, inputs: [], output: "a0", drive: "0" as const },
+          { id: "we", kind: "INPUT" as const, inputs: [], output: "we", drive: "1" as const },
+          { id: "d", kind: "INPUT" as const, inputs: [], output: "d", drive: "1" as const },
+          { id: "ram", kind: "RAM8" as const, inputs: ["a2", "a1", "a0", "we", "d"], output: "q" },
+        ],
+      },
+    };
+    const first = manager.session(config);
+    expect(first.run({ we: "1", d: "1" }).values.q).toBe("1");
+    expect(manager.session(config)).toBe(first);
+    expect(first.run({ we: "0", d: "0" }).values.q).toBe("1");
+    const recreated = manager.session({ ...config, revision: 4 });
+    expect(recreated).not.toBe(first);
+    expect(recreated.run({ we: "0", d: "0" }).values.q).toBe("0");
+    manager.dispose();
+  });
+
+  it("falls back for unsupported gates and reports the active backend", () => {
+    const session = new SimulationSession({
+      revision: 1,
+      timed: false,
+      netlist: {
+        nodes: ["y"],
+        gates: [{ id: "mux", kind: "MUX2", inputs: [], output: "y" }],
+      },
+    });
+    expect(session.diagnostic()).toMatchObject({ backend: "js", limitations: [] });
+    session.dispose();
+  });
+
+  it("switches a stateless WASM session to JS for an honest explanation", () => {
+    const session = new SimulationSession({
+      revision: 1,
+      timed: false,
+      netlist: {
+        nodes: ["a", "y"],
+        gates: [
+          { id: "a", kind: "INPUT", inputs: [], output: "a", drive: "0" },
+          { id: "not", kind: "NOT", inputs: ["a"], output: "y" },
+        ],
+      },
+    });
+    expect(session.diagnostic().backend).toBe("wasm");
+    expect(session.run({ a: "1" }).values.y).toBe("0");
+    expect(session.enableExplanation()).toBe(true);
+    expect(session.diagnostic()).toMatchObject({ backend: "js", reason: "explanation-requested" });
+    expect(session.get("y")).toBe("0");
+    expect(session.explain("y")?.value).toBe("0");
+    session.dispose();
+  });
+
+  it("keeps a packed WASM session alive across topology-stable input changes", () => {
+    const manager = new PackedSimulationSessionManager();
+    const netlist = {
+      version: "packed-netlist-v2" as const,
+      top: "main",
+      modules: {
+        main: {
+          nodes: [{ id: "a", width: 4 }, { id: "y", width: 4 }],
+          gates: [
+            { id: "input", kind: "input" as const, output: "a", value: { width: 4, bits: ["0", "0", "0", "0"] as const } },
+            { id: "not", kind: "unary" as const, op: "not" as const, input: "a", output: "y" },
+          ],
+        },
+      },
+    };
+    const config = { timed: false, netlist };
+    const first = manager.session(config);
+    expect(first.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
+    expect(first.run({ "main/input": { width: 4, bits: ["1", "0", "1", "0"] } }).values["main.y"]?.bits.join("")).toBe("0101");
+    expect(manager.session(config)).toBe(first);
+    expect(first.run({ "main/input": { width: 4, bits: ["0", "0", "1", "1"] } }).values["main.y"]?.bits.join("")).toBe("1100");
+    expect(manager.session(config)).toBe(first);
+    expect(manager.session({ ...config, defaultDelayPs: 200 })).not.toBe(first);
+    manager.dispose();
+  });
+});

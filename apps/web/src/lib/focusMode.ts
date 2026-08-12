@@ -31,9 +31,9 @@ export function saveFocusPref(p: FocusPref): void {
  */
 export function shouldFocusChrome(opts: {
   pref: FocusPref;
-  missionId?: string | null;
-  scaffold?: string | null;
-  kind?: string | null;
+  missionId?: string | null | undefined;
+  scaffold?: string | null | undefined;
+  kind?: string | null | undefined;
   celebrate?: boolean;
   stuckOpen?: boolean;
 }): boolean {

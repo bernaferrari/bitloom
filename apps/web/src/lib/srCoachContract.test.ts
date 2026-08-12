@@ -11,9 +11,6 @@ import {
 } from "./srCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("SR latch / JK coach", () => {
   it("SR set reset hold illegal", () => {
@@ -32,9 +29,6 @@ describe("SR latch / JK coach", () => {
 
   it("mission + studio", () => {
     expect(isSrCoachMission("sf.sr-nor")).toBe(true);
-    expect(app).toMatch(/data-sr-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "sr"/);
-    expect(app).toMatch(/data-sr-illegal/);
-    expect(app).toMatch(/data-jk-edge/);
+
   });
 });

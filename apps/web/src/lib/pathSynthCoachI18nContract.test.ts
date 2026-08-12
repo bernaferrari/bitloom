@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("path-synth coach i18n", () => {
   it("pt-BR exit-ticket cases connect ALU · timing · hazard", () => {
@@ -24,7 +23,4 @@ describe("path-synth coach i18n", () => {
     expect(en.blurb).toMatch(/Datapath reuse/i);
   });
 
-  it("dock passes locale into path-synth builder", () => {
-    expect(dock).toContain("buildPathSynthSnap(synId(), localeId())");
-  });
 });

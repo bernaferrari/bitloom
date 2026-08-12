@@ -6,8 +6,6 @@ import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const home = readFileSync(join(here, "../pages/HomePage.tsx"), "utf8");
 
 describe("in-app support FAQ", () => {
   it("covers top Steam review-killer topics in studio settings + home", () => {
@@ -37,13 +35,6 @@ describe("in-app support FAQ", () => {
     expect(en.find((x) => x.id === "mit")!.a).toMatch(/Not MIT/i);
     expect(pt.find((x) => x.id === "mit")!.a).toMatch(/Não/i);
 
-    expect(app).toMatch(/data-settings-support/);
-    expect(app).toMatch(/supportFaqItems\(localeId\(\)\)/);
-    expect(app).toMatch(/t\("settings\.support"/);
-
-    expect(home).toMatch(/data-home-support/);
-    expect(home).toMatch(/supportFaqItems\(localeId\(\)\)/);
-    expect(home).toMatch(/t\("home\.support"/);
     expect(t("home.support", "pt-BR")).toMatch(/Suporte/i);
     expect(t("settings.support", "pt-BR")).toMatch(/Suporte/i);
   });

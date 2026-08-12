@@ -1,12 +1,15 @@
 /* @refresh reload */
 import { render } from "solid-js/web";
 import { Router, Route } from "@solidjs/router";
+import { lazy } from "solid-js";
 import { App } from "./App";
-import { HomePage } from "./pages/HomePage";
-import { ProjectPage } from "./pages/ProjectPage";
-import { QuizPage } from "./pages/QuizPage";
-import { AnalyticsPage } from "./pages/AnalyticsPage";
+import "@signal-foundry/ui/styles.css";
 import "./index.css";
+
+const HomePage = lazy(() => import("./pages/HomePage").then((module) => ({ default: module.HomePage })));
+const ProjectPage = lazy(() => import("./pages/ProjectPage").then((module) => ({ default: module.ProjectPage })));
+const QuizPage = lazy(() => import("./pages/QuizPage").then((module) => ({ default: module.QuizPage })));
+const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage").then((module) => ({ default: module.AnalyticsPage })));
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Root element #root not found");

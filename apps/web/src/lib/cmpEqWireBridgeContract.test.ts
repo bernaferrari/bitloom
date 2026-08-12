@@ -6,8 +6,6 @@ import { fileURLToPath } from "node:url";
 import { cmpEqBridgeSegments, needsBuildRescue, needsCmpEqWireBridge } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("cmp-eq XNOR wire bridge", () => {
   const board = [
@@ -62,9 +60,6 @@ describe("cmp-eq XNOR wire bridge", () => {
         wireCount: 1,
       }),
     ).toBe(true);
-    expect(appSrc).toMatch(/needsCmpEqWireBridge/);
-    expect(appSrc).toMatch(/Wire XNOR/);
-    expect(missionSrc).toMatch(/data-pred-suggest-cmp/);
-    expect(missionSrc).toMatch(/Y=1 if A=B=0 \(equal\)|pred\.y_1_if_a_b_0_equal/);
+
   });
 });

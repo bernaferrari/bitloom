@@ -1,12 +1,16 @@
 export {
   addWire,
+  addJunction,
   bringForward,
   bringToFront,
   createCircuitDoc,
   deleteComponent,
   deleteWire,
+  deleteJunction,
   listComponents,
   listWires,
+  listJunctions,
+  moveJunction,
   mergeDocs,
   moveComponent,
   placeComponent,
@@ -30,6 +34,9 @@ export {
   type CircuitLayer,
   type YComponent,
   type YWire,
+  type YJunction,
+  type WireEndpoint,
+  type WireBusTap,
 } from "./circuitDoc";
 export {
   LocalAwareness,
@@ -38,9 +45,58 @@ export {
   type AwarenessState,
   type AwarenessLike,
 } from "./awareness";
-export { bindIdbPersistence, loadDocFromIdb, saveDocToIdb } from "./persist";
+export {
+  bindIdbPersistence,
+  bindDebouncedDocPersistenceResult,
+  loadDocFromIdb,
+  loadDocFromIdbResult,
+  loadDocFromStore,
+  saveDocToIdb,
+  saveDocToIdbResult,
+  saveDocToStore,
+  withPersistenceDatabase,
+  type BinaryPersistenceStore,
+  type LoadDocResult,
+  type SaveDocResult,
+} from "./persist";
 export { bindBroadcastSync } from "./broadcast";
+export {
+  createLocalCollaborationProvider,
+  type CollaborationProvider,
+  type CollaborationProviderSnapshot,
+  type CollaborationProviderStatus,
+  type LocalCollaborationProviderOptions,
+} from "./provider";
+export {
+  clearCollaborationRoomMarker,
+  collaborationRoomMarker,
+  createRemoteCollaborationProvider,
+  markCollaborationRoom,
+  seedCollaborationRoom,
+  type RemoteCollaborationProviderOptions,
+} from "./remoteProvider";
+export {
+  createReadOnlyDocumentMirror,
+  type ReadOnlyDocumentMirror,
+} from "./readOnlyMirror";
+export {
+  CollaborationControlClient,
+  CollaborationControlError,
+  type CollaborationControlClientOptions,
+  type GuestIdentity,
+} from "./controlClient";
+export {
+  COLLABORATION_PROTOCOL_VERSION,
+  capabilitiesForRole,
+  canMutateDocument,
+  type CollaborationCapability,
+  type CollaborationRole,
+  type CollaborationSession,
+  type InviteClaims,
+  type RoomMembership,
+} from "./protocol";
 export { createUndoStack, type UndoStack } from "./undo";
+export { SYSTEM_TRANSACTION_ORIGIN, USER_TRANSACTION_ORIGIN } from "./transactionOrigins";
 export { captureVersion, applyVersionUpdate, type NamedVersion } from "./versions";
 export {
   bindYjsProvider,

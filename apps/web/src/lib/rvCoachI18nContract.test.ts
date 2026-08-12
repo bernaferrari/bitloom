@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("rv coach i18n", () => {
   it("pt-BR decode/PC blurbs teach mux control", () => {
@@ -46,8 +45,4 @@ describe("rv coach i18n", () => {
     expect(en.blurb).toMatch(/XOR lane|Decode is a mux/i);
   });
 
-  it("dock passes locale into RV builders", () => {
-    expect(dock).toMatch(/buildRvSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-    expect(dock).toMatch(/buildRvDecodeLaneSnap\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

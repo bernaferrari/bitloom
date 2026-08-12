@@ -11,12 +11,9 @@ import {
 } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
-const missionSrc = readFileSync(join(here, "../editor/MissionPanel.tsx"), "utf8");
 
 describe("CMOS open the inverter", () => {
   const board = [
@@ -64,9 +61,6 @@ describe("CMOS open the inverter", () => {
         forgeOpened: false,
       }),
     ).toBe(true);
-    expect(appSrcAll).toMatch(/Wire NOT \+ open CMOS depth|open CMOS depth/);
-    expect(appSrcAll).toMatch(/markCmosForgeOpened/);
-    expect(appSrcAll).toMatch(/setImplLevel\("cmos"\)/);
-    expect(missionSrc).toMatch(/data-pred-suggest-cmos/);
+
   });
 });

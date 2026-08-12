@@ -1,5 +1,6 @@
 import * as Y from "yjs";
 import type { CircuitBinding } from "./circuitDoc";
+import { USER_TRANSACTION_ORIGIN } from "./transactionOrigins";
 
 export type UndoStack = {
   undoManager: Y.UndoManager;
@@ -11,11 +12,14 @@ export type UndoStack = {
 };
 
 /** Per-user undo scoped to circuit maps; tracks only local origin transactions. */
-export function createUndoStack(binding: CircuitBinding, origin = "local"): UndoStack {
-  const undoManager = new Y.UndoManager([binding.components, binding.wires, binding.meta], {
-    trackedOrigins: new Set([origin, null]),
+export function createUndoStack(binding: CircuitBinding, origin = USER_TRANSACTION_ORIGIN): UndoStack {
+  const undoManager = new Y.UndoManager(
+    [binding.components, binding.wires, binding.junctions, binding.meta],
+    {
+    trackedOrigins: new Set([origin]),
     captureTimeout: 300,
-  });
+    },
+  );
   return {
     undoManager,
     undo: () => undoManager.undo(),

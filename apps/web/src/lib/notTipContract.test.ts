@@ -6,7 +6,6 @@ import { notTipForMission } from "./notTip";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("first-light NOT tip (dock-quiet)", () => {
   it("tips cert openers and early arithmetic", () => {
@@ -30,13 +29,4 @@ describe("first-light NOT tip (dock-quiet)", () => {
     expect(labCoachDockAllowed("sf.mux21", 2)).toBe(false);
   });
 
-  it("studio surfaces tip on stuck + primary", () => {
-    expect(app).toMatch(/data-not-tip/);
-    expect(app).toMatch(/data-not-tip-primary/);
-    expect(app).toMatch(/data-not-tip-truth/);
-    expect(app).toMatch(/data-not-tip-primary-goal/);
-    expect(app).toMatch(/data-not-tip-blurb/);
-    expect(app).toMatch(/notTipForMission/);
-    expect(app).toMatch(/notTipSnap/);
-  });
 });

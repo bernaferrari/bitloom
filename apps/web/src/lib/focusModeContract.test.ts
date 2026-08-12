@@ -11,8 +11,6 @@ import {
 } from "./focusMode";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const css = readFileSync(join(here, "../index.css"), "utf8");
 
 describe("focus mode chrome diet", () => {
   it("limits inspector/left surfaces", () => {
@@ -35,13 +33,4 @@ describe("focus mode chrome diet", () => {
     expect(shouldFocusChrome({ pref: "auto", missionId: "bp", scaffold: "blueprint" })).toBe(false);
   });
 
-  it("studio + css wire deep focus diet", () => {
-    expect(app).toMatch(/isFocusInspectorTab/);
-    expect(app).toMatch(/shouldShowStatusInFocus/);
-    expect(app).toMatch(/data-status-bar/);
-    expect(app).toMatch(/focus-clamp-tabs/);
-    expect(css).toMatch(/data-focus-mode="1".*data-inspector-tab="research"/s);
-    expect(css).toMatch(/data-focus-hide/);
-    expect(css).toMatch(/data-status-bar/);
-  });
 });

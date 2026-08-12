@@ -59,9 +59,18 @@ export type RenderWire = {
   layerDim?: boolean;
 };
 
+export type RenderJunction = {
+  id: string;
+  x: number;
+  y: number;
+  selected?: boolean;
+  layerDim?: boolean;
+};
+
 export type Scene = {
   components: RenderComponent[];
   wires: RenderWire[];
+  junctions?: RenderJunction[];
   gridSize: number;
   preview?:
     | {
@@ -76,6 +85,8 @@ export type Scene = {
     | {
         kind: "wire";
         points: Point[];
+        valid?: boolean;
+        reason?: string;
       };
   groups?: {
     id: string;
@@ -90,6 +101,7 @@ export type Scene = {
   magnet?: { x: number; y: number } | null;
   guides?: { kind?: string; value?: number; x1?: number; y1?: number; x2?: number; y2?: number }[];
   selectionBounds?: { x: number; y: number; w: number; h: number } | null;
+  wireHandles?: Point[];
   animateFlow?: boolean;
   showLabels?: boolean;
   showPinNames?: boolean;
@@ -110,4 +122,6 @@ export type Guide = {
   y1?: number;
   x2?: number;
   y2?: number;
+  orientation?: "horizontal" | "vertical";
+  pos?: number;
 };

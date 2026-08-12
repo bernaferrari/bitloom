@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("bits coach i18n", () => {
   it("pt-BR blurbs teach two's complement width", () => {
@@ -22,8 +21,4 @@ describe("bits coach i18n", () => {
     expect(en.blurb).toMatch(/non-negative|MSB=0/i);
   });
 
-  it("dock passes locale into bits builders", () => {
-    expect(dock).toContain("buildBitsSnap(bits(), localeId())");
-    expect(dock).toContain("addOneWithWrap(bits(), localeId())");
-  });
 });

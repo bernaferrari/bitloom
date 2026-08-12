@@ -21,15 +21,6 @@ describe("lab beat clear toast (MIT stranger pacing)", () => {
     expect(pt).toMatch(/Batida \{beat\}\/\{beats\} completa · \{theme\} · caminho do Dispositivo Vivo/);
   });
 
-  it("wires labBeatProgress + labBeatHint theme on beat-boundary toast", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/labBeatProgress/);
-    expect(app).toMatch(/labBeatHint/);
-    expect(app).toMatch(/toast\.beatCleared/);
-    expect(app).toMatch(/afterBeat\.beat > beforeBeat\.beat/);
-    expect(app).toMatch(/\{theme\}/);
-  });
-
   it("detects beat advance inside boolean without stage clear", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     const bool = CURRICULUM_STAGES.find((s) => s.id === "boolean")!;

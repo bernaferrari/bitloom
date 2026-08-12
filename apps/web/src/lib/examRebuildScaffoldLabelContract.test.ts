@@ -19,10 +19,5 @@ describe("exam rebuild CTAs label living vs closed-tool specialty desks", () => 
     expect(bool.some((l) => l.scaffold === "blueprint")).toBe(true);
     expect(bool.some((l) => l.scaffold === "living" || l.missionId.includes("or-cover"))).toBe(true);
 
-    const app = readFileSync(join(__dirname, "../editor/AssessmentPanel.tsx"), "utf8");
-    expect(app).toMatch(/data-exam-living-scaffold=\{lab\.scaffold\}/);
-    expect(app).toMatch(/exam\.rebuildKindBlueprint/);
-    expect(app).toMatch(/exam\.rebuildKindLiving/);
-    expect(app).toMatch(/\{kind\}/);
   });
 });

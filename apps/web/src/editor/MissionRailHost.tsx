@@ -76,10 +76,10 @@ export function MissionRailHost(props: HostProps) {
         dispose = render(
           () => (
             <div class="flex h-full min-h-0 flex-col px-3 py-4" data-free-play-rail="1" role="complementary" aria-label={t("rail.freePlayPlain", localeId())}>
-              <div class="mb-1 text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+              <div class="mb-1 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
                 {t("rail.freePlayPlain", localeId())}
               </div>
-              <div class="text-[15px] font-650 tracking-tight" data-free-play-title>
+              <div class="text-[15px] font-650 tracking-normal" data-free-play-title>
                 {(() => {
                   const done = [
                     ...props.completedIds,
@@ -103,7 +103,7 @@ export function MissionRailHost(props: HostProps) {
                     : coachToastCopy("Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.", localeId());
                 })()}
               </p>
-              <p class="mt-2 text-[11px] leading-snug text-muted-foreground" data-free-play-rail-tip>
+              <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-free-play-rail-tip>
                 {t("rail.freePlayTip", localeId())}
               </p>
               <Show
@@ -116,13 +116,13 @@ export function MissionRailHost(props: HostProps) {
                   return teachingSpineComplete(done) || highestClearedStageIndex(done) >= 6;
                 })()}
               >
-                <p class="mt-1.5 text-[11px] leading-snug text-muted-foreground" data-free-play-gate2-tip>
+                <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-free-play-gate2-tip>
                   {t("rail.gate2Tip", localeId())}
                 </p>
-                <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-blurb>
+                <p class="mt-1 text-[12px] leading-snug text-muted-foreground/90" data-free-play-gate2-blurb>
                   {t("rail.freePlayGate2", localeId())}
                 </p>
-                <p class="mt-1 text-[10px] leading-snug text-muted-foreground/90" data-free-play-gate2-elective>
+                <p class="mt-1 text-[12px] leading-snug text-muted-foreground/90" data-free-play-gate2-elective>
                   {t("living.gate2Elective", localeId())}
                 </p>
                 <a
@@ -203,7 +203,7 @@ export function MissionRailHost(props: HostProps) {
                       }
                     >
                       <p
-                        class="mt-3 text-[11px] leading-snug text-muted-foreground"
+                        class="mt-3 text-[12px] leading-snug text-muted-foreground"
                         data-free-play-hint
                       >
                         
@@ -253,7 +253,7 @@ export function MissionRailHost(props: HostProps) {
                 >
                   {t("rail.replayFirstLight", localeId())}
                 </button>
-                <p class="mt-3 text-[11px] leading-snug text-muted-foreground" data-free-play-hint>
+                <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
                   {t("railHost.spineDone", localeId())}
                 </p>
               </Show>

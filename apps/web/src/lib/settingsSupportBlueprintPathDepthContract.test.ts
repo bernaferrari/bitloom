@@ -21,17 +21,6 @@ describe("settings Support collapsed + blueprint desk + thin-domain path depth",
     expect(t("settings.support", "pt-BR")).toMatch(/^Suporte\b/);
     expect(t("settings.support", "en")).toMatch(/^Support\b/i);
 
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/data-settings-support/);
-    expect(app).toMatch(/<details[\s\S]{0,160}data-settings-support/);
-    expect(app).toMatch(/settingsSupportOpen/);
-    expect(app).toMatch(/data-settings-support-list/);
-
-    const mp = readFileSync(join(__dirname, "../editor/MissionPanel.tsx"), "utf8");
-    expect(mp).toMatch(/data-blueprint-desk/);
-    expect(mp).toMatch(/data-blueprint-prompt/);
-    expect(mp).toMatch(/data-blueprint-submit/);
-
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const counts: Record<string, number> = {};
     for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {

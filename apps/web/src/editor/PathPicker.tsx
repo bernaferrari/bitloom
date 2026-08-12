@@ -49,16 +49,16 @@ export function PathPicker(props: {
 
   return (
     <div class="flex h-full min-h-0 flex-col px-3 py-4" data-path-picker="1">
-      <div class="mb-1 text-[10px] font-700 uppercase tracking-[0.08em] text-emerald-400/90">
+      <div class="mb-1 text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-400/90">
         {t("path.certComplete", configuredLocale())}
       </div>
       <Show when={!readyForArchitecturePath(loadCampaign())}>
-        <p class="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-50/90" data-path-static-tip>
+        <p class="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[12px] text-amber-50/90" data-path-static-tip>
 {t("path.staticTip", localeId())}
         </p>
       </Show>
-      <div class="text-[15px] font-650 tracking-tight">{t("path.choose", configuredLocale())}</div>
-      <p class="mt-2 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1.5 text-[10px] leading-snug" data-path-picker-tip>
+      <div class="text-[15px] font-650 tracking-normal">{t("path.choose", configuredLocale())}</div>
+      <p class="mt-2 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1.5 text-[12px] leading-snug" data-path-picker-tip>
         {t("path.pickerTip", localeId())}
       </p>
       <button
@@ -77,7 +77,7 @@ export function PathPicker(props: {
 {t("path.shapez", localeId())}
       </p>
 
-      <div class="mt-4 text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="mt-4 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
         {t("path.difficulty", configuredLocale())}
       </div>
       <div class="mt-1.5 flex flex-col gap-1.5">
@@ -94,13 +94,13 @@ export function PathPicker(props: {
               onClick={() => setDiff(d.id)}
             >
               <div class="text-[12px] font-600">{difficultyCopy(d.id, localeId(), d).title}</div>
-              <div class="mt-0.5 text-[11px] leading-snug text-muted-foreground">{difficultyCopy(d.id, localeId(), d).blurb}</div>
+              <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">{difficultyCopy(d.id, localeId(), d).blurb}</div>
             </button>
           )}
         </For>
       </div>
 
-      <div class="mt-4 text-[10px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="mt-4 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
         {t("path.section", localeId())}
       </div>
       <div class="mt-1.5 min-h-0 flex-1 space-y-1.5 overflow-auto pr-0.5">
@@ -120,16 +120,16 @@ export function PathPicker(props: {
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[12px] font-600">{pathCopy(p.id, localeId(), p).title}</span>
-                  <span class="font-mono text-[10px] text-muted-foreground">
+                  <span class="font-mono text-[12px] text-muted-foreground">
                     ★ {score().toFixed(1)}
                   </span>
                 </div>
-                <div class="mt-0.5 text-[11px] leading-snug text-muted-foreground">{pathCopy(p.id, localeId(), p).blurb}</div>
+                <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">{pathCopy(p.id, localeId(), p).blurb}</div>
                 <Show when={p.topics.length}>
                   <div class="mt-1 flex flex-wrap gap-1">
                     <For each={p.topics.slice(0, 3)}>
                       {(topic) => (
-                        <span class="rounded-md bg-muted/50 px-1.5 py-0.5 text-[9px] text-muted-foreground">
+                        <span class="rounded-md bg-muted/50 px-1.5 py-0.5 text-[12px] text-muted-foreground">
                           {pathTopicCopy(topic, localeId())}
                         </span>
                       )}
@@ -151,7 +151,7 @@ export function PathPicker(props: {
           })(),
         )}
       </button>
-      <p class="mt-2 text-[10px] leading-snug text-muted-foreground" data-path-isa-skin>
+      <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-path-isa-skin>
         {t("path.isaSkinLine", localeId()).replace("{isa}", String(loadIsaFamily()))}
       </p>
     </div>

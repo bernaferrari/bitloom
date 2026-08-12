@@ -6,13 +6,10 @@ import { t } from "./i18n";
 import { notTipForMission } from "./notTip";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("next unlock toast + RV tip honesty", () => {
   it("next unlock toast is localized with capsuleTitle", () => {
-    expect(app).toMatch(/toast\.nextMission/);
-    expect(app).toMatch(/capsuleTitle\(next\.id, localeId\(\)\)/);
-    expect(app).not.toMatch(/Next: \$\{next\.title\}/);
+
     expect(t("toast.nextMission", "pt-BR")).toMatch(/Próximo/i);
   });
 

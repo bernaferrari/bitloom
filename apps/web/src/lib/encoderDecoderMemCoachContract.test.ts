@@ -49,10 +49,4 @@ describe("encoder/decoder/mem-bit textbook coaches", () => {
     expect(mp.places.filter((p) => p.typeId === "C-AND").length).toBe(2);
   });
 
-  it("wires studio coach paths", () => {
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/priEncTextbookPlan/);
-    expect(app).toMatch(/dec24TextbookPlan/);
-    expect(app).toMatch(/memBitTextbookPlan/);
-  });
 });

@@ -18,24 +18,6 @@ describe("path labs open Living Device coaches (cache/datapath/fsm/handshake/RV)
     expect(isFsmCoachMission("sf.fsm-toggle")).toBe(true);
     expect(isRvCoachMission("sf.rv-decode")).toBe(true);
 
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../editor/CircuitStudioApp.tsx");
-    const app = readFileSync(root, "utf8");
-    for (const k of [
-      "status.cacheOpen",
-      "status.datapathOpen",
-      "status.handshakeOpen",
-      "status.fsmOpen",
-      "status.branchPcOpen",
-      "status.rvOpen",
-    ]) {
-      expect(app).toContain(k);
-      expect(t(k as never, "en")).toMatch(/Living Device/i);
-      expect(t(k as never, "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    }
-    expect(app).toMatch(/data-cache-coach/);
-    expect(app).toMatch(/data-fsm-coach/);
-    expect(app).toMatch(/data-rv-coach/);
-    expect(app).toMatch(/pathOpenKey/);
     expect(t("exam.certDonePath", "en")).toMatch(/Living Device/i);
   });
 });

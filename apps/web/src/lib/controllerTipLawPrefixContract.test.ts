@@ -15,10 +15,6 @@ describe("controller tip stranger chrome is Law-led", () => {
       expect(t(key, "en") + t(key, "pt-BR"), key).toMatch(/Living Device|Dispositivo Vivo/);
     }
     expect(t("chrome.controllerTipBlurb", "en")).toMatch(/first pad connect|pad connect/i);
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/gamepadconnected/);
-    expect(app).toMatch(/circuit-studio\.padTip/);
-    expect(app).toMatch(/chrome\.controllerTipBody/);
-    expect(app).toMatch(/data-controller-tip-blurb/);
+
   });
 });

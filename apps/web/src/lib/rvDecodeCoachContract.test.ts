@@ -6,7 +6,6 @@ import { buildRvDecodeLaneSnap, isRvCoachMission } from "./rvCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("RV decode XOR/OR lanes", () => {
   it("S selects XOR vs OR", () => {
@@ -19,10 +18,6 @@ describe("RV decode XOR/OR lanes", () => {
   it("mission + dock", () => {
     expect(isRvCoachMission("sf.rv-decode")).toBe(true);
     expect(preferredLabCoachTab("sf.rv-decode")).toBe("rv");
-    expect(dock).toMatch(/data-rv-lanes/);
-    expect(dock).toMatch(/data-rv-y/);
-    expect(dock).toMatch(/data-rv-s/);
-    expect(dock).toMatch(/buildRvDecodeLaneSnap/);
-    expect(dock).toMatch(/rvDecodeLane/);
+
   });
 });

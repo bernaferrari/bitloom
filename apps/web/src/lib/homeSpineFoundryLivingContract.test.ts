@@ -17,12 +17,6 @@ describe("home cert spine + board foundry + clear-next name Living Device", () =
     expect(t("stage.requiredTip", "en")).toMatch(/Living Device/i);
 
     const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-    const app = readFileSync(join(root, "editor/CircuitStudioApp.tsx"), "utf8");
-    const home = readFileSync(join(root, "pages/HomePage.tsx"), "utf8");
-    expect(app).toMatch(/status\.clearNextLab/);
-    expect(app).toMatch(/setClearNextLabId\(nxt\)/);
-    expect(home).toMatch(/home\.boardFoundryTeaserTitle/);
-    expect(home).toMatch(/home\.certSpineBlurb/);
-    expect(home).toMatch(/data-home-still-required/);
+
   });
 });

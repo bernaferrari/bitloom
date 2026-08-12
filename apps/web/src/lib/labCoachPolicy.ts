@@ -120,8 +120,8 @@ export function primaryNextVerb(id: string): PrimaryNextAction["verb"] {
 export function primaryNextAction(opts: {
   onboardDone: string[];
   onboardDismissed?: boolean;
-  missionId?: string | null;
-  missionTitle?: string | null;
+  missionId?: string | null | undefined;
+  missionTitle?: string | null | undefined;
   needsPredict?: boolean;
   predictionLocked?: boolean;
   hasComponents?: boolean;

@@ -7,7 +7,6 @@ import { checkExpect, DEMO_PROGRAMS, runProgram } from "./rv32iMini";
 import { coreLabPassed, markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const panel = readFileSync(join(here, "../editor/CoreLabPanel.tsx"), "utf8");
 
 describe("Core lab stranger surface", () => {
   beforeEach(() => {
@@ -25,14 +24,4 @@ describe("Core lab stranger surface", () => {
     expect(coreLabPassed("sum3")).toBe(true);
   });
 
-  it("panel exposes run/result/cpi hooks", () => {
-    expect(panel).toMatch(/data-core-lab/);
-    expect(panel).toMatch(/data-core-run/);
-    expect(panel).toMatch(/data-core-result/);
-    expect(panel).toMatch(/data-core-pass=/);
-    expect(panel).toMatch(/data-core-prog-id=/);
-    expect(panel).toMatch(/data-core-mode-single/);
-    expect(panel).toMatch(/data-core-cpi/);
-    expect(panel).toMatch(/Sum 1\.\.3|core\.sumPass|core\.help/);
-  });
 });

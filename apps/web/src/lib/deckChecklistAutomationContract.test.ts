@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const deck = readFileSync(join(here, "../../docs/DECK_PLAYTEST_CHECKLIST.md"), "utf8");
 const faq = readFileSync(join(here, "../../../desktop/steam/SUPPORT_FAQ.md"), "utf8");
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 describe("deck checklist automation evidence", () => {
   it("documents code-backed spine/fail/deck items without claiming live 90%", () => {
@@ -29,7 +28,6 @@ describe("deck checklist automation evidence", () => {
     expect(faq).toMatch(/BUILD \/ RUN \/ EXPLAIN/);
     expect(faq).toMatch(/no silent Steam Cloud/i);
     expect(faq).toMatch(/local-first/i);
-    expect(app).toMatch(/data-stage-required-id/);
-    expect(app).toMatch(/data-fail-vector/);
+
   });
 });

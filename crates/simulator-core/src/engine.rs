@@ -1,6 +1,6 @@
 //! Event-driven four-state simulator with deterministic delta cycles.
 
-use crate::logic::{and2, not1, or2, resolve_drivers, xor2, Logic, xnor2};
+use crate::logic::{and2, not1, or2, resolve_drivers, xnor2, xor2, Logic};
 use crate::netlist::{Gate, GateId, GateKind, Netlist, NodeId};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -20,6 +20,25 @@ pub struct StepResult {
     pub changed: Vec<String>,
     pub oscillation: bool,
     pub values: BTreeMap<String, char>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub time_ps: Option<u64>,
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
+    pub transitions: Vec<TimedTransition>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct TimedTransition {
+    pub time_ps: u64,
+    pub gate_id: String,
+    pub node: String,
+    pub value: char,
+}
+
+#[derive(Clone, Debug)]
+struct TimedDrive {
+    gate_id: String,
+    node: String,
+    value: Logic,
 }
 
 pub struct Engine {
@@ -33,6 +52,12 @@ pub struct Engine {
     /// Dirty gates queue (indices).
     queue: VecDeque<usize>,
     in_queue: BTreeSet<usize>,
+    prev_clk: BTreeMap<String, Logic>,
+    dff_samples: BTreeMap<String, Logic>,
+    memory: BTreeMap<String, [Logic; 8]>,
+    gate_delays: BTreeMap<String, u64>,
+    time_ps: u64,
+    timed_events: BTreeMap<u64, Vec<TimedDrive>>,
 }
 
 impl Engine {
@@ -40,6 +65,11 @@ impl Engine {
         let mut values = BTreeMap::new();
         for n in &netlist.nodes {
             values.insert(n.0.clone(), Logic::X);
+        }
+        for gate in &netlist.gates {
+            if matches!(gate.kind, GateKind::Dff | GateKind::Ram8) {
+                values.insert(gate.output.0.clone(), Logic::Zero);
+            }
         }
         let mut fanout: BTreeMap<String, Vec<usize>> = BTreeMap::new();
         for (i, g) in netlist.gates.iter().enumerate() {
@@ -58,6 +88,12 @@ impl Engine {
             fanout,
             queue: VecDeque::new(),
             in_queue: BTreeSet::new(),
+            prev_clk: BTreeMap::new(),
+            dff_samples: BTreeMap::new(),
+            memory: BTreeMap::new(),
+            gate_delays: BTreeMap::new(),
+            time_ps: 0,
+            timed_events: BTreeMap::new(),
         };
         // schedule all gates initially
         for i in 0..eng.netlist.gates.len() {
@@ -100,6 +136,41 @@ impl Engine {
         self.values.get(node).copied().unwrap_or(Logic::X)
     }
 
+    pub fn preload_node(&mut self, node: &str, value: Logic) {
+        self.values.insert(node.to_owned(), value);
+    }
+
+    pub fn set_gate_delay(&mut self, gate_id: &str, delay_ps: u64) {
+        self.gate_delays.insert(gate_id.to_owned(), delay_ps);
+    }
+
+    pub fn schedule_input(
+        &mut self,
+        gate_id: &str,
+        value: Logic,
+        time_ps: u64,
+    ) -> Result<(), SimError> {
+        let gate = self
+            .netlist
+            .gates
+            .iter()
+            .find(|gate| gate.id.0 == gate_id && gate.kind == GateKind::Input)
+            .ok_or_else(|| SimError {
+                kind: "invalid_input".into(),
+                message: format!("gate {gate_id} is not INPUT"),
+                node: None,
+            })?;
+        self.timed_events
+            .entry(time_ps)
+            .or_default()
+            .push(TimedDrive {
+                gate_id: gate_id.to_owned(),
+                node: gate.output.0.clone(),
+                value,
+            });
+        Ok(())
+    }
+
     pub fn values_map(&self) -> BTreeMap<String, char> {
         self.values
             .iter()
@@ -122,6 +193,49 @@ impl Engine {
             let batch: Vec<usize> = self.queue.drain(..).collect();
             self.in_queue.clear();
             let mut batch_changed = false;
+
+            // Sample every edge-triggered element before any Q output mutates.
+            // This gives a batch nonblocking semantics independent of gate order.
+            for idx in &batch {
+                let gate = &self.netlist.gates[*idx];
+                if gate.kind != GateKind::Dff {
+                    continue;
+                }
+                let clock = gate
+                    .inputs
+                    .get(1)
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::Zero);
+                let previous_clock = self
+                    .prev_clk
+                    .get(&gate.id.0)
+                    .copied()
+                    .unwrap_or(Logic::Zero);
+                let previous_q = self.get(&gate.output.0);
+                let reset = gate
+                    .inputs
+                    .get(2)
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::Zero);
+                let data = gate
+                    .inputs
+                    .first()
+                    .map(|node| self.get(&node.0))
+                    .unwrap_or(Logic::X);
+                let sampled = if previous_clock == Logic::Zero && clock == Logic::One {
+                    match reset {
+                        Logic::One => Logic::Zero,
+                        Logic::Zero => data,
+                        Logic::X | Logic::Z => Logic::X,
+                    }
+                } else if previous_q.is_known() {
+                    previous_q
+                } else {
+                    Logic::X
+                };
+                self.dff_samples.insert(gate.id.0.clone(), sampled);
+                self.prev_clk.insert(gate.id.0.clone(), clock);
+            }
 
             for idx in batch {
                 if let Some(ch) = self.eval_gate(idx) {
@@ -147,6 +261,96 @@ impl Engine {
             changed: changed_all.into_iter().collect(),
             oscillation,
             values: self.values_map(),
+            time_ps: None,
+            transitions: Vec::new(),
+        }
+    }
+
+    /// Deterministic transport-delay execution in integer picoseconds.
+    pub fn settle_timed(&mut self, default_delay_ps: u64) -> StepResult {
+        self.schedule_timed_dirty(default_delay_ps);
+        let mut changed = BTreeSet::new();
+        let mut events = 0u32;
+        let mut transitions = Vec::new();
+        while let Some((&time, _)) = self.timed_events.first_key_value() {
+            if events >= MAX_DELTA {
+                break;
+            }
+            self.time_ps = time;
+            let batch = self.timed_events.remove(&time).unwrap_or_default();
+            let mut affected = BTreeMap::<String, String>::new();
+            for event in batch {
+                events += 1;
+                self.drives
+                    .entry(event.node.clone())
+                    .or_default()
+                    .insert(event.gate_id.clone(), event.value);
+                affected.insert(event.node, event.gate_id);
+            }
+            for (node, gate_id) in affected {
+                let drivers = self
+                    .drives
+                    .get(&node)
+                    .map(|drives| drives.values().copied().collect::<Vec<_>>())
+                    .unwrap_or_default();
+                let resolved = resolve_drivers(&drivers);
+                if self.values.insert(node.clone(), resolved) != Some(resolved) {
+                    changed.insert(node.clone());
+                    transitions.push(TimedTransition {
+                        time_ps: time,
+                        gate_id,
+                        node: node.clone(),
+                        value: resolved.as_char(),
+                    });
+                    for fanout in self.fanout.get(&node).cloned().unwrap_or_default() {
+                        self.enqueue(fanout);
+                    }
+                }
+            }
+            self.schedule_timed_dirty(default_delay_ps);
+        }
+        StepResult {
+            deltas: events,
+            changed: changed.into_iter().collect(),
+            oscillation: events >= MAX_DELTA,
+            values: self.values_map(),
+            time_ps: Some(self.time_ps),
+            transitions,
+        }
+    }
+
+    fn schedule_timed_dirty(&mut self, default_delay_ps: u64) {
+        while !self.queue.is_empty() {
+            let batch = self.queue.drain(..).collect::<Vec<_>>();
+            self.in_queue.clear();
+            let (inputs, delayed): (Vec<_>, Vec<_>) = batch
+                .into_iter()
+                .partition(|index| self.netlist.gates[*index].kind == GateKind::Input);
+            for index in inputs {
+                if let Some(nodes) = self.eval_gate(index) {
+                    for node in nodes {
+                        for fanout in self.fanout.get(&node).cloned().unwrap_or_default() {
+                            self.enqueue(fanout);
+                        }
+                    }
+                }
+            }
+            for index in delayed {
+                let gate = &self.netlist.gates[index];
+                let delay = self
+                    .gate_delays
+                    .get(&gate.id.0)
+                    .copied()
+                    .unwrap_or(default_delay_ps);
+                self.timed_events
+                    .entry(self.time_ps + delay)
+                    .or_default()
+                    .push(TimedDrive {
+                        gate_id: gate.id.0.clone(),
+                        node: gate.output.0.clone(),
+                        value: timed_gate_output(gate, &self.values),
+                    });
+            }
         }
     }
 
@@ -172,8 +376,53 @@ impl Engine {
             GateKind::Or => reduce_bin(&gate, &self.values, or2),
             GateKind::Xor => reduce_bin(&gate, &self.values, xor2),
             GateKind::Xnor => reduce_bin(&gate, &self.values, xnor2),
+            GateKind::Dff => {
+                let previous_q = self.get(&gate.output.0);
+                self.dff_samples.remove(&gate.id.0).unwrap_or(previous_q)
+            }
+            GateKind::Ram8 => {
+                let address = gate
+                    .inputs
+                    .iter()
+                    .take(3)
+                    .map(|node| self.get(&node.0))
+                    .collect::<Vec<_>>();
+                if address.iter().any(|value| !value.is_known()) {
+                    Logic::X
+                } else {
+                    let index = (usize::from(address[0] == Logic::One) << 2)
+                        | (usize::from(address[1] == Logic::One) << 1)
+                        | usize::from(address[2] == Logic::One);
+                    let write_enable = gate
+                        .inputs
+                        .get(3)
+                        .map(|node| self.get(&node.0))
+                        .unwrap_or(Logic::Zero);
+                    let data = gate
+                        .inputs
+                        .get(4)
+                        .map(|node| self.get(&node.0))
+                        .unwrap_or(Logic::X);
+                    if !write_enable.is_known() {
+                        Logic::X
+                    } else {
+                        let words = self
+                            .memory
+                            .entry(gate.id.0.clone())
+                            .or_insert([Logic::Zero; 8]);
+                        if write_enable == Logic::One {
+                            words[index] = if data.is_known() { data } else { Logic::X };
+                        }
+                        words[index]
+                    }
+                }
+            }
         };
 
+        self.apply_drive(&gate, out_val)
+    }
+
+    fn apply_drive(&mut self, gate: &Gate, out_val: Logic) -> Option<Vec<String>> {
         // record drive from this gate
         let node = gate.output.0.clone();
         let gate_key = gate.id.0.clone();
@@ -205,15 +454,31 @@ fn reduce_bin(
     if gate.inputs.is_empty() {
         return Logic::X;
     }
-    let mut acc = values
-        .get(&gate.inputs[0].0)
-        .copied()
-        .unwrap_or(Logic::X);
+    let mut acc = values.get(&gate.inputs[0].0).copied().unwrap_or(Logic::X);
     for inp in gate.inputs.iter().skip(1) {
         let v = values.get(&inp.0).copied().unwrap_or(Logic::X);
         acc = f(acc, v);
     }
     acc
+}
+
+fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    match gate.kind {
+        GateKind::Output | GateKind::Buf => get(0),
+        GateKind::Not => not1(get(0)),
+        GateKind::And => reduce_bin(gate, values, and2),
+        GateKind::Or => reduce_bin(gate, values, or2),
+        GateKind::Xor => reduce_bin(gate, values, xor2),
+        GateKind::Xnor => reduce_bin(gate, values, xnor2),
+        GateKind::Input | GateKind::Dff | GateKind::Ram8 => Logic::X,
+    }
 }
 
 /// Build a tiny netlist: A -> NOT -> Y  plus optional second path.
@@ -305,5 +570,83 @@ mod tests {
         eng.set_input("in_b", Logic::One).unwrap();
         eng.settle();
         assert_eq!(eng.get("y"), Logic::X);
+    }
+
+    #[test]
+    fn dff_captures_on_rising_edge_and_honors_sync_reset() {
+        let mut netlist = Netlist::new();
+        for (id, node, drive) in [
+            ("d_in", "d", Logic::One),
+            ("clk_in", "clk", Logic::Zero),
+            ("rst_in", "rst", Logic::Zero),
+        ] {
+            netlist.add_gate(Gate {
+                id: GateId(id.into()),
+                kind: GateKind::Input,
+                inputs: vec![],
+                output: NodeId(node.into()),
+                drive: Some(drive),
+            });
+        }
+        netlist.add_gate(Gate {
+            id: GateId("dff".into()),
+            kind: GateKind::Dff,
+            inputs: vec![
+                NodeId("d".into()),
+                NodeId("clk".into()),
+                NodeId("rst".into()),
+            ],
+            output: NodeId("q".into()),
+            drive: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        engine.set_input("clk_in", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::One);
+        engine.set_input("clk_in", Logic::Zero).unwrap();
+        engine.set_input("rst_in", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::One);
+        engine.set_input("clk_in", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::Zero);
+    }
+
+    #[test]
+    fn ram8_persists_a_written_bit() {
+        let mut netlist = Netlist::new();
+        for (id, node, drive) in [
+            ("a2", "a2", Logic::Zero),
+            ("a1", "a1", Logic::Zero),
+            ("a0", "a0", Logic::Zero),
+            ("we", "we", Logic::One),
+            ("data", "data", Logic::One),
+        ] {
+            netlist.add_gate(Gate {
+                id: GateId(id.into()),
+                kind: GateKind::Input,
+                inputs: vec![],
+                output: NodeId(node.into()),
+                drive: Some(drive),
+            });
+        }
+        netlist.add_gate(Gate {
+            id: GateId("ram".into()),
+            kind: GateKind::Ram8,
+            inputs: ["a2", "a1", "a0", "we", "data"]
+                .iter()
+                .map(|node| NodeId((*node).into()))
+                .collect(),
+            output: NodeId("q".into()),
+            drive: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::One);
+        engine.set_input("we", Logic::Zero).unwrap();
+        engine.set_input("data", Logic::Zero).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::One);
     }
 }

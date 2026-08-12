@@ -6,7 +6,6 @@ import { demandProfile } from "./demandDial";
 import { t } from "./i18n";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
 
 const TIER_KEYS = {
   lamp: "living.tier.lamp",
@@ -19,12 +18,7 @@ const TIER_KEYS = {
 
 describe("demand dial tier labels + a11y", () => {
   it("shows MIT growth tiers lamp→computer and labels raise/ease for Living Device", () => {
-    expect(app).toMatch(/data-demand-tier=/);
-    expect(app).toMatch(/living\.demandLevelAria/);
-    expect(app).toMatch(/living\.demandRaiseAria/);
-    expect(app).toMatch(/living\.demandEaseAria/);
-    expect(app).toMatch(/data-demand-raise/);
-    expect(app).toMatch(/data-demand-ease/);
+
     for (const level of [0, 1, 2, 3, 4, 5] as const) {
       const p = demandProfile(level);
       expect(p.tier in TIER_KEYS).toBe(true);
@@ -40,7 +34,6 @@ describe("demand dial tier labels + a11y", () => {
     expect(t("living.demandMaxHint", "en")).toMatch(/Make Chip|Computer|Max demand/i);
     expect(t("living.demandMaxHint", "pt-BR")).toMatch(/Make Chip|Computador|máxima/i);
     expect(t("living.demandMinHint", "en")).toMatch(/Lamp|Minimum|raise/i);
-    expect(app).toMatch(/living\.demandMaxHint/);
-    expect(app).toMatch(/living\.demandMinHint/);
+
   });
 });

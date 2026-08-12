@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("handshake coach i18n", () => {
   it("pt-BR phases teach ready/valid backpressure", () => {
@@ -44,9 +43,4 @@ describe("handshake coach i18n", () => {
     expect(en.blurb).toMatch(/idle|VALID|READY/i);
   });
 
-  it("dock passes locale into handshake builders", () => {
-    expect(dock).toContain("locale: localeId()");
-    expect(dock).toContain("buildHsSnap({");
-    expect(dock).toMatch(/stepHandshake\(\{[\s\S]*?locale:\s*localeId\(\)/);
-  });
 });

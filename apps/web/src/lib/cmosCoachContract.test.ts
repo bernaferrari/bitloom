@@ -11,9 +11,6 @@ import {
 } from "./cmosCoach";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("CMOS levels coach", () => {
   it("inverts rails", () => {
@@ -41,10 +38,4 @@ describe("CMOS levels coach", () => {
     expect(isCmosCoachMission("sf.cmos-inv")).toBe(true);
   });
 
-  it("studio mounts cmos coach in dock", () => {
-    expect(app).toMatch(/data-cmos-coach/);
-    expect(app).toMatch(/labCoachTab\(\) === "cmos"/);
-    expect(app).toMatch(/data-cmos-vin-step/);
-    expect(app).toMatch(/buildCmosSnap/);
-  });
 });

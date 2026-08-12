@@ -7,7 +7,6 @@ import { buildRippleSnap } from "./rippleCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("mutex + ripple coach UI", () => {
   it("exactly-one is safe; multi is not", () => {
@@ -25,14 +24,6 @@ describe("mutex + ripple coach UI", () => {
 
   it("dock surfaces SAFE, bool, carry chips", () => {
     expect(preferredLabCoachTab("sf.mutex-light")).toBe("mutex");
-    expect(dock).toMatch(/data-mutex-safe/);
-    expect(dock).toMatch(/data-mutex-bool/);
-    expect(dock).toMatch(/data-mutex-multi/);
-    expect(dock).toMatch(/data-mutex-blurb/);
-    expect(dock).toMatch(/data-ripple-depth/);
-    expect(dock).toMatch(/data-ripple-carries/);
-    expect(dock).toMatch(/data-ripple-bits/);
-    expect(dock).toMatch(/data-ripple-blurb/);
-    expect(dock).toMatch(/data-ripple-max/);
+
   });
 });

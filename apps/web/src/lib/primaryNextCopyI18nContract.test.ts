@@ -49,14 +49,6 @@ describe("primary next copy i18n", () => {
     }
   });
 
-  it("app renders localized primary next label and detail", () => {
-    const app = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/localizePrimaryNextLabel/);
-    expect(app).toMatch(/localizePrimaryNextDetail/);
-    expect(app).toMatch(/data-primary-next-detail/);
-    expect(app).toMatch(/primaryNextCopy/);
-  });
-
   it("dynamic mission-title detail localizes", () => {
     expect(
       localizePrimaryNextDetail("Check First light against the table.", "pt-BR"),

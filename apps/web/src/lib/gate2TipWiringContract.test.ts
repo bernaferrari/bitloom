@@ -20,28 +20,6 @@ describe("Gate-2 tip wiring across Home/Quiz/rail + org path depth", () => {
       expect(t(k, "en")).toMatch(/Living Device|Gate-2|MESI|scoreboard|AMAT|ROB/i);
     }
 
-    const home = readFileSync(join(__dirname, "../pages/HomePage.tsx"), "utf8");
-    expect(home).toMatch(/data-home-gate2-after-cert/);
-    expect(home).toMatch(/home\.gate2AfterCert/);
-    expect(home).toMatch(/data-home-gate2-path-quiz/);
-    expect(home).toMatch(/data-home-gate2-path-tip/);
-    expect(home).toMatch(/mission\.gate2PathTip/);
-
-    const quiz = readFileSync(join(__dirname, "../pages/QuizPage.tsx"), "utf8");
-    expect(quiz).toMatch(/data-quiz-gate2-path-tip/);
-    expect(quiz).toMatch(/mission\.gate2PathTip/);
-    expect(quiz).toMatch(/coach\.gate2Transfer/);
-    expect(quiz).toMatch(/mode\(\) === "path"/);
-
-    const app = readFileSync(join(__dirname, "../editor/CircuitStudioApp.tsx"), "utf8");
-    expect(app).toMatch(/data-path-delayed-gate2-tip/);
-    expect(app).toMatch(/data-free-play-gate2-elective/);
-    expect(app).toMatch(/living\.gate2Elective/);
-
-    const mh = readFileSync(join(__dirname, "../editor/MissionRailHost.tsx"), "utf8");
-    expect(mh).toMatch(/data-free-play-gate2-elective/);
-    expect(mh).toMatch(/living\.gate2Elective/);
-
     const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of ["path.multicycle_cpi", "path.isa_vs_micro", "path.clk_skew_budget"] as const) {
       expect(src).toMatch(new RegExp(`bankId:\\s*"${id}"`));

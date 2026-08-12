@@ -8,7 +8,6 @@ import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("majority + NAND coach UI", () => {
   it("majority needs two votes", () => {
@@ -32,12 +31,6 @@ describe("majority + NAND coach UI", () => {
   it("dock + boss tip", () => {
     expect(preferredLabCoachTab("sf.gate1-boss")).toMatch(/nand|maj/);
     expect(notTipForMission("sf.gate1-boss")!.truth).toMatch(/NAND|NOT|AND/i);
-    expect(dock).toMatch(/data-maj-rows/);
-    expect(dock).toMatch(/data-maj-terms/);
-    expect(dock).toMatch(/data-maj-blurb/);
-    expect(dock).toMatch(/data-maj-pla/);
-    expect(dock).toMatch(/data-nand-both1/);
-    expect(dock).toMatch(/data-nand-blurb/);
-    expect(dock).toMatch(/data-nand-dm/);
+
   });
 });

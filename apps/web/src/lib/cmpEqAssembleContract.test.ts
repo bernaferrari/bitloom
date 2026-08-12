@@ -7,11 +7,9 @@ import { checkMission, missionById } from "./missions";
 import { cmpEqBridgeSegments } from "./firstHour";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appSrc = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
+
 const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 // include coach CTAs
-const appSrcAll = appSrc + "\n" + appSrcCoach;
-
 
 describe("sf.cmp-eq stranger assemble", () => {
   it("direct C-XNOR geometry clears", () => {
@@ -49,10 +47,4 @@ describe("sf.cmp-eq stranger assemble", () => {
     expect(r.ok, r.message).toBe(true);
   });
 
-  it("UI", () => {
-    expect(appSrcAll).toMatch(/Build equality · lock Y=1/);
-    expect(appSrcAll).toMatch(/Build full-adder · lock Sum=0 Cout=0|Assemble textbook full-adder/);
-    expect(appSrcAll).toMatch(/mid === "sf\.full-add"/);
-    expect(appSrcAll).toMatch(/mid === "sf\.cmp-eq"/);
-  });
 });

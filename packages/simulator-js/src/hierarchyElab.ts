@@ -54,7 +54,7 @@ export type CircuitBodyLib = Record<
         refCircuitId?: string;
         code?: string;
       }[];
-      wires?: readonly { id: string; points: number[] | { x: number; y: number }[] }[];
+      wires?: readonly { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
     }
   | unknown
 >;
@@ -72,18 +72,18 @@ type ElabComp = {
 
 function asCircuitBody(entry: unknown): {
   components: ElabComp[];
-  wires: { id: string; points: number[] | { x: number; y: number }[] }[];
+  wires: { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
 } | null {
   if (!entry || typeof entry !== "object") return null;
   const e = entry as {
     components?: ElabComp[];
-    wires?: { id: string; points: number[] | { x: number; y: number }[] }[];
+    wires?: { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
   };
   if (!Array.isArray(e.components)) return null;
   return {
     components: e.components as ElabComp[],
     wires: Array.isArray(e.wires)
-      ? (e.wires as { id: string; points: number[] | { x: number; y: number }[] }[])
+      ? (e.wires as { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[])
       : [],
   };
 }
@@ -145,7 +145,14 @@ function subcircuitPorts(components: readonly ElabComp[]): {
 type ElabResult = Netlist & {
   /** Maps local `${compId}.${pin}` (no prefix) → canonical node after UF. */
   aliases?: Record<string, string>;
+  connectivityMode?: "explicit" | "legacy-geometry" | "mixed";
 };
+
+type CircuitWireEndpoint = Readonly<{
+  componentId: string;
+  pinId: string;
+  role?: "source" | "target" | "inout";
+}>;
 
 export function netlistFromCircuit(
   components: readonly {
@@ -158,7 +165,7 @@ export function netlistFromCircuit(
     refCircuitId?: string;
     code?: string;
   }[],
-  wires: readonly { id: string; points: number[] | { x: number; y: number }[] }[],
+  wires: readonly { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[],
   lib?: CircuitBodyLib | Record<string, unknown>,
   opts?: { prefix?: string; stack?: string[]; nested?: boolean },
 ): ElabResult {
@@ -759,7 +766,21 @@ export function netlistFromCircuit(
     return best;
   };
 
+  let explicitWireCount = 0;
+  let legacyWireCount = 0;
+  const explicitWireNodes = new Map<string, string[]>();
   for (const w of wires) {
+    const explicit = [w.start, w.end].filter((endpoint): endpoint is CircuitWireEndpoint => !!endpoint);
+    if (explicit.length > 0) {
+      explicitWireCount += 1;
+      const nodes = explicit
+        .map((endpoint) => `${pid(endpoint.componentId)}.${endpoint.pinId}`)
+        .filter((node) => parent.has(node));
+      explicitWireNodes.set(w.id, nodes);
+      if (nodes.length >= 2) union(nodes[0]!, nodes[1]!);
+      continue;
+    }
+    legacyWireCount += 1;
     const pts = normPts(w.points as never);
     if (pts.length < 4) continue;
     const x0 = pts[0]!;
@@ -769,6 +790,21 @@ export function netlistFromCircuit(
     const a = hit(x0, y0);
     const b = hit(x1, y1);
     if (a && b) union(a, b);
+  }
+
+  // A junction is the only persisted way for more than two wire segments to
+  // share a net. Crossings without this metadata remain separate nets.
+  const junctionGroups = new Map<string, string[]>();
+  for (const wire of wires) {
+    for (const junctionId of wire.junctionIds ?? []) {
+      const members = junctionGroups.get(junctionId) ?? [];
+      members.push(wire.id);
+      junctionGroups.set(junctionId, members);
+    }
+  }
+  for (const members of junctionGroups.values()) {
+    const anchors = members.flatMap((wireId) => explicitWireNodes.get(wireId) ?? []);
+    for (let index = 1; index < anchors.length; index += 1) union(anchors[0]!, anchors[index]!);
   }
 
   const rename = (n: string) => find(n);
@@ -793,7 +829,16 @@ export function netlistFromCircuit(
   }
 
   if (nested) {
-    return { gates, nodes: nodeList, aliases };
+    return {
+      gates,
+      nodes: nodeList,
+      aliases,
+      connectivityMode: explicitWireCount > 0 && legacyWireCount > 0 ? "mixed" : explicitWireCount > 0 ? "explicit" : "legacy-geometry",
+    };
   }
-  return { gates, nodes: nodeList };
+  return {
+    gates,
+    nodes: nodeList,
+    connectivityMode: explicitWireCount > 0 && legacyWireCount > 0 ? "mixed" : explicitWireCount > 0 ? "explicit" : "legacy-geometry",
+  };
 }

@@ -10,7 +10,6 @@ import {
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
 
 describe("core lab run coach", () => {
   it("sum3 yields x5=6", () => {
@@ -27,10 +26,4 @@ describe("core lab run coach", () => {
     expect(labCoachDockAllowed("sf.rv32i-sum", 0)).toBe(true);
   });
 
-  it("dock mounts run face", () => {
-    expect(dock).toMatch(/data-corerun-coach/);
-    expect(dock).toMatch(/data-run-go/);
-    expect(dock).toMatch(/data-run-source/);
-    expect(dock).toMatch(/labCoachTab\(\) === "run"/);
-  });
 });

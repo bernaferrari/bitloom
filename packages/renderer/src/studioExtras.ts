@@ -163,6 +163,12 @@ export function sceneToSvg(scene: Scene, _opts?: unknown): string {
       maxY = Math.max(maxY, p.y);
     }
   }
+  for (const junction of scene.junctions ?? []) {
+    minX = Math.min(minX, junction.x);
+    minY = Math.min(minY, junction.y);
+    maxX = Math.max(maxX, junction.x);
+    maxY = Math.max(maxY, junction.y);
+  }
   if (!Number.isFinite(minX)) {
     minX = 0;
     minY = 0;
@@ -186,6 +192,9 @@ export function sceneToSvg(scene: Scene, _opts?: unknown): string {
     .join("");
 
   const comps = scene.components.map(compSvg).join("");
+  const junctions = (scene.junctions ?? [])
+    .map((junction) => `<circle cx="${junction.x}" cy="${junction.y}" r="4" fill="#3dd68c" stroke="#0b0e14" stroke-width="1.25"/>`)
+    .join("");
   const pins = scene.components
     .flatMap((c) => c.pins ?? [])
     .map((p) => {
@@ -199,6 +208,7 @@ export function sceneToSvg(scene: Scene, _opts?: unknown): string {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${minX} ${minY} ${width} ${height}" fill="none">`,
     `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#0b0e14"/>`,
     wires,
+    junctions,
     comps,
     pins,
     `</svg>`,

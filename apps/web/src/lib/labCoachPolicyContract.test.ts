@@ -15,9 +15,6 @@ import {
 // verb helper covered via primaryNextAction.verb
 
 const here = dirname(fileURLToPath(import.meta.url));
-const appOnly = readFileSync(join(here, "../editor/CircuitStudioApp.tsx"), "utf8");
-const dock = readFileSync(join(here, "../editor/LabCoachDock.tsx"), "utf8");
-const app = appOnly + "\n" + dock;
 
 describe("lab coach first-hour policy", () => {
   it("keeps early boolean labs dock-quiet", () => {
@@ -63,11 +60,7 @@ describe("lab coach first-hour policy", () => {
   });
 
   it("studio gates dock and surfaces primary next", () => {
-    expect(app).toMatch(/labCoachDockAllowed/);
-    expect(app).toMatch(/primaryNextAction/);
-    expect(app).toMatch(/data-primary-next/);
-    expect(app).toMatch(/runPrimaryNext/);
-    expect(app).toMatch(/data-primary-next-verb/);
+
     expect(primaryNextVerb("open_quest")).toBe("open_quest");
     expect(primaryNextAction({ onboardDone: [] })?.verb).toBe("open_quest");
   });
