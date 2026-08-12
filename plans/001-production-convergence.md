@@ -17,7 +17,7 @@
 - **Plan authored in documentation checkout**: commit `74da64fd`, 2026-08-11
 - **Required implementation baseline**: commit `e3859cc3`
 - **Overall state at that baseline**: approximately 7.2/10
-- **Current implementation evidence**: commit `8892c003`, 2026-08-12
+- **Current implementation evidence**: commit `2448e68a`, 2026-08-12
 - **Target**: software gate >=8.5; independently supported product score >=9.0
 
 ## Mandatory baseline check
@@ -74,7 +74,7 @@ users for waiting, repetition, or artificial scarcity.
 | Accessibility | 8.2 | Axe-clean rendered flows, object tree, keyboard routes, touch floors, forced colors and effective 200% browser gates pass | Manual VoiceOver/NVDA evidence remains |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
 | Professional utility | 7.2 | Hierarchy, packed circuits, waveforms, typed ERC, HDL fixtures, and measured Logisim import reports pass | External HDL equivalence and broader interchange corpus remain |
-| Maintainability | 7.8 | Typed command boundary, framework-free kernels, document/canvas hydration coordinators, typed simulation controller, simulation/panel models, and extracted board chrome are green | `CircuitStudioApp.tsx` is 9,546 physical lines / 8,884 AST function lines; hydration, right rail and callback assembly remain |
+| Maintainability | 7.8 | Typed command boundary, framework-free kernels, document/canvas hydration coordinators, typed simulation and platform controllers, simulation/panel models, and extracted board chrome are green | `CircuitStudioApp.tsx` is 9,531 physical lines / 8,869 AST function lines; hydration, right rail and callback assembly remain |
 
 The overall score is the lowest release-critical category, not an average. On
 that rule the product is not yet 8.5.
@@ -173,7 +173,7 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
 | 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, hydration/canvas lifecycle, simulation controller, feedback and board overlays are green; Studio remains 9,546 physical / 8,884 AST lines |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, hydration/canvas/platform lifecycle, simulation controller, feedback and board overlays are green; Studio remains 9,531 physical / 8,869 AST lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
 | 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing and 83 simulator tests are executable; full production trace corpus and broader equivalence remain |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
