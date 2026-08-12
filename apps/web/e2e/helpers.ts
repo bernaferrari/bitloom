@@ -54,6 +54,14 @@ export async function placePartAtWorld(page: Page, typeId: string, x: number, y:
     { typeId, x, y },
   );
   await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
+  await expect
+    .poll(async () => {
+      const observed = JSON.parse(
+        (await studio.getAttribute("data-observed-values")) ?? "[]",
+      ) as Array<{ typeId?: string }>;
+      return observed.some((component) => component.typeId === typeId);
+    })
+    .toBe(true);
 }
 
 export async function connectPins(
