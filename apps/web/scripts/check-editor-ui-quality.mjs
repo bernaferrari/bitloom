@@ -18,7 +18,7 @@ async function files(directory, prefix) {
 
 function inspectText(relative, text, location) {
   const checks = [
-    [/text-\[(?:[0-9]|1[01])px\]/g, "normal copy below 12px"],
+    [/text-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/g, "normal copy below 12px"],
     [/tracking-(?:tight|tighter)|tracking-\[-/g, "negative letter spacing"],
     [/transition-all/g, "transition-all"],
   ];

@@ -905,7 +905,7 @@ export function MissionPanel(props: {
                   <p class="mt-1 text-[12px] leading-snug text-foreground/90">{prompt()}</p>
                   <Show when={blueprintCopy(liveMission().id, localeId(), liveMission().blueprint).hint}>
                     {(hint) => (
-                      <p class="mt-1.5 text-[10.5px] leading-snug text-muted-foreground" data-blueprint-hint>
+                      <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-blueprint-hint>
                         <span class="font-600 text-violet-200/80">{t("mission.blueprintHintLabel", localeId())}: </span>
                         {hint()}
                       </p>

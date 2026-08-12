@@ -39,7 +39,7 @@ export function CodeView(props: {
       >
         {t("code.supportFaq", locale())}
       </button>
-      <pre class="cs-scroll m-0 min-h-0 flex-1 overflow-auto p-0 text-[11.5px] leading-[1.55] font-mono">
+      <pre class="cs-scroll m-0 min-h-0 flex-1 overflow-auto p-0 text-[12px] leading-[1.55] font-mono">
         <code class="grid grid-cols-[auto_1fr]">
           {lines().map((line, i) => (
             <>
