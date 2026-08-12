@@ -10,8 +10,11 @@ import {
   onCleanup,
   onMount,
   Show,
+  Suspense,
   untrack,
-  ErrorBoundary} from "solid-js";
+  ErrorBoundary,
+  lazy,
+} from "solid-js";
 import {
   LucideEllipsis,
   LucideHouse,
@@ -533,7 +536,7 @@ import { patchSession, getStudioSession, markCmosForgeOpened, hasCmosForgeOpened
 
 import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, getActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
 import { SymbolIcon } from "../components/SymbolIcon";
-import { LabCoachDock } from "./LabCoachDock";
+const LabCoachDock = lazy(() => import("./LabCoachDock").then((module) => ({ default: module.LabCoachDock })));
 import {
   CLEAR_AUTO_ADVANCE_MS,
   clearAdvanceLabel,
@@ -9388,28 +9391,30 @@ onOpenSupport={openSettingsSupport}
               }}
             >{t("status.foundryFloorBtn", localeId())}</button>
           </Show>
-          <LabCoachDock
-            missionId={activeMission()?.id ?? null}
-            completedCount={(loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0}
-            {...(loadCampaign().difficulty
-              ? { pathDifficulty: loadCampaign().difficulty }
-              : {})}
-            onStatus={(msg) => setStatus(msg)}
-            onApplyBoard={() => {
-              const m = activeMission();
-              if (!m) return;
-              try {
-                seedMissionBoard(m, { force: true });
-                setStatus(t("status.seedApplied", localeId()));
-              } catch {
+          <Suspense fallback={null}>
+            <LabCoachDock
+              missionId={activeMission()?.id ?? null}
+              completedCount={(loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0}
+              {...(loadCampaign().difficulty
+                ? { pathDifficulty: loadCampaign().difficulty }
+                : {})}
+              onStatus={(msg) => setStatus(msg)}
+              onApplyBoard={() => {
+                const m = activeMission();
+                if (!m) return;
                 try {
-                  seedMissionBoard(m);
+                  seedMissionBoard(m, { force: true });
+                  setStatus(t("status.seedApplied", localeId()));
                 } catch {
-                  setStatus(t("status.seedApplyFailed", localeId()));
+                  try {
+                    seedMissionBoard(m);
+                  } catch {
+                    setStatus(t("status.seedApplyFailed", localeId()));
+                  }
                 }
-              }
-            }}
-          />
+              }}
+            />
+          </Suspense>
 <MissionClearedToast
             locale={localeId()}
             model={(() => {
