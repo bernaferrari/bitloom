@@ -10,6 +10,7 @@ const WARMUP = 5;
 const COUNTS = [1_000, 5_000, 10_000];
 const P95_BUDGET_MS = 250;
 const WAVEFORM_SAMPLES = 256;
+const HEAP_BUDGET_MIB = 150;
 const outputIndex = process.argv.indexOf("--out");
 const outputPath = outputIndex >= 0 ? process.argv[outputIndex + 1] : undefined;
 
@@ -99,6 +100,31 @@ function runDiagnostics(count) {
   return { deltas: issues.length, oscillation: false };
 }
 
+function runWireRouting(count) {
+  let checksum = 0;
+  for (let index = 0; index < count; index += 1) {
+    const x = (index % 200) * 20;
+    const y = Math.floor(index / 200) * 20;
+    const points = [
+      { x, y },
+      { x: x + 20, y },
+      { x: x + 20, y: y + 20 },
+      { x: x + 40, y: y + 20 },
+    ];
+    for (let point = 1; point < points.length; point += 1) {
+      const a = points[point - 1];
+      const b = points[point];
+      checksum += Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+    }
+    const minX = Math.min(...points.map((point) => point.x));
+    const maxX = Math.max(...points.map((point) => point.x));
+    const minY = Math.min(...points.map((point) => point.y));
+    const maxY = Math.max(...points.map((point) => point.y));
+    if (maxX < minX || maxY < minY) throw new Error("wire bounds inverted");
+  }
+  return { deltas: checksum, oscillation: false };
+}
+
 function measure(label, count, execute) {
   for (let index = 0; index < WARMUP; index += 1) execute();
   const samples = [];
@@ -125,6 +151,7 @@ const results = [];
 for (const count of COUNTS) {
   results.push(measure("scalar-chain", count, () => runEngine(scalarNetlist(count, "chain"))));
   results.push(measure("wire-fanout", count, () => runEngine(scalarNetlist(count, "fanout"))));
+  results.push(measure("wire-routing", count, () => runWireRouting(count)));
   results.push(measure("waveform-window", count, () => runWaveform(count)));
   results.push(measure("erc-diagnostics", count, () => runDiagnostics(count)));
   results.push(measure("hierarchy-elaboration", count, () => {
@@ -144,9 +171,13 @@ const report = {
   warmup: WARMUP,
   waveformSamples: WAVEFORM_SAMPLES,
   p95BudgetMs: P95_BUDGET_MS,
+  heapBudgetMiB: HEAP_BUDGET_MIB,
   heapMiB: Number((process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2)),
   results,
 };
+if (report.heapMiB > HEAP_BUDGET_MIB) {
+  throw new Error(`heap ${report.heapMiB}MiB exceeded ${HEAP_BUDGET_MIB}MiB budget`);
+}
 if (outputPath) {
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`);

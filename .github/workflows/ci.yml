@@ -144,7 +144,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run scale workload benchmark
-        run: pnpm benchmark:scale -- --out .local/scale-workload.json
+        run: pnpm benchmark:scale:verify
       - name: Upload scale evidence
         if: always()
         uses: actions/upload-artifact@v4
