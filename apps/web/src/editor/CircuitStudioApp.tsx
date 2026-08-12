@@ -38,6 +38,7 @@ import { StuckHelpToast } from "./StuckHelpToast";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
+import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -9789,36 +9790,27 @@ onOpenSupport={openSettingsSupport}
           }}
           debug={{
             visible: inspectorTab() === "debug" && missionAssist().whyEnabled,
-            props: {
+            props: createWhyPanelProps({
               locale: localeId(),
-              hasSelection: !!selectedOne(),
-              stats: simStats(),
-              probes: probeRows(),
-              explanation: explanation(),
-              signalNames: signalNames(),
-              onRunExplain: () => {
-                if (selectedOne() || missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) {
-                  if (missionCheck()?.failOutputs?.length || lastFailTrace()?.outs?.length) askWhyOnFail();
-                  else askWhy();
-                  return;
-                }
-                runSim();
-                queueMicrotask(() => {
-                  const rows = probeRows();
-                  const preferred =
-                    rows.find((row) => /Y$|\.y$|\.q$|out/i.test(row.name)) ??
-                    rows.find((row) => !/^A$|^B$|^CLK$/i.test(row.name)) ??
-                    rows[0];
-                  if (preferred) {
-                    try { inspectNode(preferred.node); } catch { askWhy(); }
-                    setInspectorTab("debug");
-                    setRightPanelOpen(true);
-                  } else {
-                    askWhy();
-                  }
-                });
+              state: {
+                hasSelection: !!selectedOne(),
+                stats: simStats(),
+                probes: probeRows(),
+                explanation: explanation(),
+                signalNames: signalNames(),
               },
-              onOpenSupport: () => openSettingsSupport("testStructure"),
+              hasMissionFailure: !!missionCheck()?.failOutputs?.length,
+              hasLastFailure: !!lastFailTrace()?.outs?.length,
+              getProbes: probeRows,
+              runSimulation: runSim,
+              askWhyOnFail,
+              askWhy,
+              openDebug: () => {
+                setInspectorTab("debug");
+                setRightPanelOpen(true);
+              },
+              inspectNode,
+              openSupport: () => openSettingsSupport("testStructure"),
               onInspectValue: (value) => {
                 setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
                 const row = probeRows().find((probe) => probe.val === value);
@@ -9828,22 +9820,17 @@ onOpenSupport={openSettingsSupport}
                   setRightPanelOpen(true);
                 }
               },
-              onInspectNode: (node) => {
-                inspectNode(node);
-                setInspectorTab("debug");
-                setRightPanelOpen(true);
-              },
               onSelectDriver: (driver) => {
                 setSelectedIds([driver.gateId]);
                 const fan = driver.inputs?.find((input) => input.node)?.node;
                 if (fan) inspectNode(fan);
                 setStatus(t("status.whyDriver", localeId()).replace("{kind}", driver.kind).replace("{val}", String(driver.contribution)));
               },
-            },
+            }),
           }}
           code={{
             visible: inspectorTab() === "code",
-            props: {
+            props: createComponentCodePanelProps({
               locale: localeId(),
               representationMode: repMode(),
               selected: selectedOne(),
@@ -9874,7 +9861,7 @@ onOpenSupport={openSettingsSupport}
                 const program = example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
                 if (program.source) void runStarlarkSource(program.source, example);
               },
-            },
+            }),
           }}
           properties={{
             visible: inspectorTab() === "props",
