@@ -19,7 +19,6 @@ import {
   LucideEllipsis,
   LucideHouse,
   LucidePause,
-  LucidePlus,
   LucideRedo2,
   LucideShare2,
   LucideUndo2,
@@ -46,6 +45,7 @@ import { MissionPreludeRail } from "./MissionPreludeRail";
 import { MissionClearedToast } from "./MissionClearedToast";
 import { BuildRescueToast } from "./BuildRescueToast";
 import { StuckHelpToast } from "./StuckHelpToast";
+import { StudioCircuitSwitcher } from "./StudioCircuitSwitcher";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -324,7 +324,7 @@ import { buildBlueprintPlacement, type Blueprint, listBlueprints, saveBlueprint,
 import { foldSelectionToModule } from "../lib/foldModule";
 import { promoteFoldPorts, childHasIoPorts } from "../lib/promoteFoldPorts";
 import { scopeToContractFrame, makeContractFramePlaceOpts, placeFrameOrigin, CONTRACT_TYPE, DEFAULT_FRAME_SIZE } from "../lib/contractFrame";
-import { loadModuleStack, pushModuleParent, navigateModuleStack, clearModuleStack } from "../lib/modulePath";
+import { loadModuleStack, pushModuleParent, navigateModuleStack } from "../lib/modulePath";
 import { getDesktopBridge } from "../lib/desktop";
 import { themeResolved } from "../lib/theme";
 import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
@@ -8422,97 +8422,30 @@ onOpenSupport={openSettingsSupport}
             <LucideHouse size={16} strokeWidth={1.8} aria-hidden="true" />
           </A>
 
-          <div class="flex min-w-0 shrink items-center gap-1">
-            <select
-              class="h-8 min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-normal outline-none hover:bg-accent"
-              value={props.circuitId}
-              onChange={(e) => {
-                const id = e.currentTarget.value;
-                const root = projectLive().circuits[0]?.id;
-                setModuleStack(navigateModuleStack(props.project.id, id, root));
-                props.onSelectCircuit(id);
-              }}
-              title={t("chrome.switchCircuit", localeId())}
-              aria-label={t("chrome.switchCircuit", localeId())}
-              data-circuit-switch
-            >
-              <For each={projectLive().circuits}>{(c) => <option value={c.id}>{c.name}</option>}</For>
-            </select>
-            <Show when={moduleStack().length > 0}>
-              <div
-                class="ml-1 flex max-w-[14rem] items-center gap-0.5 overflow-hidden text-[12px] text-muted-foreground"
-                data-module-breadcrumb
-                title={t("module.path", localeId())}
-              >
-                <span class="sr-only" data-module-tip>
-                  {t("module.tip", localeId())}
-                </span>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--ghost cs-btn--xs shrink-0 px-1.5"
-                  data-module-tip-support-faq
-                  title={t("module.tipSupport", localeId())}
-                  aria-label={t("module.tipSupport", localeId())}
-                  onClick={() => openSettingsSupport("hierarchy")}
-                >
-                  ?
-                </button>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--ghost cs-btn--sm shrink-0 px-1.5"
-                  data-module-up
-                  aria-label={t("module.up", localeId())}
-                  title={t("module.tip", localeId())}
-                  onClick={() => leaveParentModule()}
-                >
-                  ← {t("module.up", localeId())}
-                </button>
-                <For each={moduleStack()}>
-                  {(id) => (
-                    <button
-                      type="button"
-                      class="truncate rounded px-1 hover:bg-accent hover:text-foreground"
-                      data-module-crumb={id}
-                      onClick={() => {
-                        const root = projectLive().circuits[0]?.id;
-                        setModuleStack(navigateModuleStack(props.project.id, id, root));
-                        props.onSelectCircuit(id);
-                        const name =
-                          projectLive().circuits.find((c) => c.id === id)?.name ?? id;
-                        setStatus(
-                          t("status.crumbChip", localeId()).replace("{name}", name),
-                        );
-                      }}
-                    >
-                      {projectLive().circuits.find((c) => c.id === id)?.name ?? "···"}
-                      <span class="opacity-40"> /</span>
-                    </button>
-                  )}
-                </For>
-                <span class="truncate font-600 text-foreground/90">
-                  {projectLive().circuits.find((c) => c.id === props.circuitId)?.name ?? props.circuitName}
-                </span>
-              </div>
-            </Show>
-            <button
-              type="button"
-              class="cs-rail-btn size-7"
-              data-new-circuit
-              title={t("chrome.newCircuit", localeId())}
-              aria-label={t("chrome.newCircuit", localeId())}
-              onClick={() => {
-                const n = projectLive().circuits.length + 1;
-                const res = addCircuitToProject(props.project.id, t("status.circuitName", localeId()).replace("{n}", String(n)));
-                if (!res) return;
-                setProjectLive(res.project);
-                props.onSelectCircuit(res.circuitId);
-                setStatus(t("status.created", localeId()).replace("{name}", res.project.circuits.find((c) => c.id === res.circuitId)?.name ?? ""));
-                void refreshCircuitLibrary();
-              }}
-            >
-              <LucidePlus size={16} strokeWidth={1.8} aria-hidden="true" />
-            </button>
-          </div>
+          <StudioCircuitSwitcher
+            locale={localeId()}
+            circuitId={props.circuitId}
+            circuitName={props.circuitName}
+            circuits={projectLive().circuits}
+            moduleStack={moduleStack()}
+            onSelectCircuit={(id) => {
+              const root = projectLive().circuits[0]?.id;
+              setModuleStack(navigateModuleStack(props.project.id, id, root));
+              props.onSelectCircuit(id);
+              const name = projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id;
+              setStatus(t("status.crumbChip", localeId()).replace("{name}", name));
+            }}
+            onOpenSupport={openSettingsSupport}
+            onCreateCircuit={() => {
+              const n = projectLive().circuits.length + 1;
+              const result = addCircuitToProject(props.project.id, t("status.circuitName", localeId()).replace("{n}", String(n)));
+              if (!result) return;
+              setProjectLive(result.project);
+              props.onSelectCircuit(result.circuitId);
+              setStatus(t("status.created", localeId()).replace("{name}", result.project.circuits.find((circuit) => circuit.id === result.circuitId)?.name ?? ""));
+              void refreshCircuitLibrary();
+            }}
+          />
 
           <div class="mx-1 hidden h-5 w-px bg-border sm:block" />
 
