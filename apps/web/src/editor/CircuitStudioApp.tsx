@@ -3855,7 +3855,6 @@ function toggleClock() {
     const canvasLifecycle = mountCanvasLifecycle({
       canvas: canvasEl,
       camera: createCamera({ x: -20, y: -10, zoom: 0.95 }),
-      scene: { components: [], wires: [], gridSize: showGrid() ? GRID : 0 },
       gridSize: showGrid() ? GRID : 0,
       theme: themeResolved,
       events: studioEventHandlers,

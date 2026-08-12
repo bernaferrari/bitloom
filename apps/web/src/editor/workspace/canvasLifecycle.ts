@@ -1,14 +1,12 @@
 import {
   CanvasRenderer,
   type Camera,
-  type Scene,
 } from "@signal-foundry/renderer";
 import { bindStudioEvents, type StudioEventHandlers } from "./eventBindings";
 
 export type CanvasLifecycleOptions = Readonly<{
   canvas: HTMLCanvasElement;
   camera: Camera;
-  scene: Scene;
   gridSize: number;
   theme: () => string;
   events: StudioEventHandlers;
