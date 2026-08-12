@@ -19,7 +19,8 @@ Public Mac/Windows Steam builds need real certs. Do **not** commit secrets.
    pnpm pack:desktop
    ```
 3. Notarize the `.app` / `.dmg` before SteamPipe upload.
-4. `scripts/steam-readiness.mjs` warns while `identity: null`.
+4. `scripts/steam-readiness.mjs` warns while `identity: null`; the normal desktop
+   release policy records this as `unsigned-local` and the strict verifier fails.
 
 ## Windows
 1. Authenticode certificate (`.pfx`).
@@ -34,6 +35,9 @@ Public Mac/Windows Steam builds need real certs. Do **not** commit secrets.
 ## Honesty
 - Do **not** invent or commit certificates, passwords, or AppIDs.
 - Local `pack:desktop` with `identity: null` is fine for **internal** Deck QA.
+- `pnpm desktop:release:verify:strict` is the public-release gate. It must pass
+  only after the artifact is signed and the signing identity is present in the
+  generated manifest.
 - **Public** depot / store builds require the certs above.
 - Signing does **not** replace stranger/Deck soak for 90%+ review claims — automation keeps `readyForNinetyPlusClaim: false` until humans file soaks.
 
@@ -44,4 +48,3 @@ pnpm steam:ship-check
 ```
 
 Signing does not replace stranger/Deck human gates.
-

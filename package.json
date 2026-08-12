@@ -40,6 +40,8 @@
     "build:desktop": "pnpm --filter @signal-foundry/desktop build",
     "pack:desktop": "pnpm --filter @signal-foundry/desktop pack:dir",
     "desktop:manifest": "node scripts/desktop-release-manifest.mjs",
+    "desktop:release:verify": "node scripts/verify-desktop-release-policy.mjs",
+    "desktop:release:verify:strict": "node scripts/verify-desktop-release-policy.mjs --strict",
     "smoke:desktop": "node scripts/desktop-launch-smoke.mjs",
     "pack:steam": "pnpm pack:desktop && node apps/desktop/scripts/steam-pack-note.mjs && node scripts/steam-readiness.mjs",
     "smoke:seeds": "node apps/web/scripts/smoke-seeds.mjs",

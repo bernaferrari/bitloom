@@ -42,6 +42,15 @@ const manifest = {
     projectSchemaMin: 1,
     projectSchemaMax: 1,
   },
+  signing: {
+    status: process.env.CSC_LINK || process.env.CSC_NAME ? "configured" : "unsigned-local",
+    identity: process.env.CSC_NAME ?? null,
+    requiredForPublicRelease: true,
+  },
+  provenance: {
+    generatedBy: "scripts/desktop-release-manifest.mjs",
+    reproducibleInputs: ["apps/desktop/electron-builder.yml", "pnpm-lock.yaml"],
+  },
   files,
 };
 mkdirSync(join(root, ".local"), { recursive: true });

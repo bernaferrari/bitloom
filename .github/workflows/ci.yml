@@ -94,6 +94,8 @@ jobs:
         run: pnpm smoke:desktop
       - name: Generate desktop artifact manifest
         run: pnpm desktop:manifest
+      - name: Verify desktop release policy
+        run: pnpm desktop:release:verify
       - name: Upload desktop evidence
         if: always()
         uses: actions/upload-artifact@v4
