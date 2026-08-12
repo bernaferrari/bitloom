@@ -40,6 +40,7 @@ import { StudioRightRail } from "./StudioRightRail";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
 import { planMissionCompletion } from "./features/missionCompletionPlan";
+import { buildBuildRescueModel, buildWireBridgeModel } from "./boardOverlayModels";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardEmptyState } from "./BoardEmptyState";
 import { SequentialCoachPanel } from "./SequentialCoachPanel";
@@ -8050,6 +8051,20 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     },
   });
 
+  const boardOverlayInput = () => ({
+    mission: activeMission(),
+    components: components(),
+    wireCount: wireCount(),
+    completedIds: loadMissionProgress().completed.map(String),
+    predictionLocked: !!predLockedUi(),
+    failCount: stuckState().fails,
+    forgeOpened: hasCmosForgeOpened(),
+    implLevel: implLevel(),
+    coreLabOk: coreLabPassed("sum3"),
+    hasPrimaryAssembleCoach: hasPrimaryAssembleCoach(activeMission()?.id),
+    bossStatic: activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static",
+  });
+
   return (
     <ErrorBoundary
       fallback={(err, reset) => (
@@ -8557,32 +8572,14 @@ onOpenSupport={openSettingsSupport}
           
             <BuildRescueToast
               locale={localeId()}
-              visible={
-                !hasPrimaryAssembleCoach(activeMission()?.id) &&
-                needsBuildRescue({
-                  mission: activeMission(),
-                  components: components(),
-                  predictionLocked: !!predLockedUi(),
-                  failCount: stuckState().fails,
-                  wireCount: wireCount(),
-                  forgeOpened: hasCmosForgeOpened(),
-                  implLevel: implLevel(),
-                  blueprintComplete: typeof document !== "undefined" && document.documentElement.dataset.blueprintComplete === activeMission()?.id,
-                  completedIds: loadMissionProgress().completed.map(String),
-                  coreLabOk: coreLabPassed("sum3"),
-                })
-              }
+              visible={buildBuildRescueModel(boardOverlayInput()).visible}
               missionId={activeMission()?.id ?? null}
-              codeMode={activeMission()?.id === "sf.code-and" || (components().some((component) => component.typeId === "C-CODE") && !recommendedPlaceType(activeMission(), components()))}
-              wireReady={(() => {
-                const comps = components().map((component) => ({ id: String(component.id), typeId: component.typeId, x: component.x, y: component.y, label: component.label }));
-                const wires = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
-                return needsFirstLightWireBridge(activeMission()?.id, comps, wires) || needsAndWireBridge(activeMission()?.id, comps, wires) || needsOrCoverWireBridge(activeMission()?.id, comps, wires) || needsBinarySpineWireBridge(activeMission()?.id, comps, wires) || needsMuxSpineWireBridge(activeMission()?.id, comps, wires);
-              })()}
-              staticReview={activeMission()?.scaffold === "blueprint" || activeMission()?.kind === "static_cert"}
-              bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
-              recommendedType={recommendedPlaceType(activeMission(), components()) ?? null}
-              predictionRequired={!!activeMission()?.requirePrediction && !predLockedUi() && !getPredictionLocked() && !hasPrimaryAssembleCoach(activeMission()?.id)}
+              codeMode={buildBuildRescueModel(boardOverlayInput()).codeMode}
+              wireReady={buildBuildRescueModel(boardOverlayInput()).wireReady}
+              staticReview={buildBuildRescueModel(boardOverlayInput()).staticReview}
+              bossStatic={buildBuildRescueModel(boardOverlayInput()).bossStatic}
+              recommendedType={buildBuildRescueModel(boardOverlayInput()).recommendedType}
+              predictionRequired={buildBuildRescueModel(boardOverlayInput()).predictionRequired}
               tip={notTipSnap()}
               onOpenPrediction={() => {
                 setRightOpen(true);
@@ -8622,62 +8619,7 @@ onOpenSupport={openSettingsSupport}
             kind={activeMission()?.kind ?? null}
             bossStatic={activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static"}
             cmosOpen={hasCmosForgeOpened() || implLevel() === "cmos"}
-            visible={(() => {
-              const mid0 = activeMission()?.id;
-              if (mid0 && loadMissionProgress().completed.map(String).includes(mid0)) return false;
-              const comps = components().map((c) => ({
-                id: String(c.id),
-                typeId: c.typeId,
-                x: c.x,
-                y: c.y,
-                label: c.label,
-              }));
-              const ws = Array.from({ length: wireCount() }, () => ({ points: [0, 0, 1, 1] }));
-              return (
-                needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                needsAndWireBridge(activeMission()?.id, comps, ws) ||
-                needsOrCoverWireBridge(activeMission()?.id, comps, ws) ||
-                needsBinarySpineWireBridge(activeMission()?.id, comps, ws) ||
-                needsMuxSpineWireBridge(activeMission()?.id, comps, ws) ||
-                needsMuxWireBridge(activeMission()?.id, comps, ws) ||
-                needsHalfAddWireBridge(activeMission()?.id, comps, ws) ||
-                needsFullAddAssemble(activeMission()?.id, comps, ws) ||
-                needsCmpEqWireBridge(activeMission()?.id, comps, ws) ||
-                (activeMission()?.id === "sf.code-and" &&
-                  needsCodeAndFix(
-                    components().map((c) => ({
-                      id: String(c.id),
-                      typeId: c.typeId,
-                      x: c.x,
-                      y: c.y,
-                      ...(c.label ? { label: c.label } : {}),
-                      ...((c as { code?: string }).code !== undefined
-                        ? { code: (c as { code?: string }).code }
-                        : {}),
-                    })),
-                  )) ||
-                needsCmosOpen({
-                  missionId: activeMission()?.id,
-                  components: comps,
-                  wires: ws,
-                  forgeOpened: hasCmosForgeOpened(),
-                  implLevel: implLevel(),
-                }) ||
-                needsFsmToggleWireBridge(activeMission()?.id, comps, ws) ||
-                needsShiftRegWireBridge(activeMission()?.id, comps, ws) ||
-                needsGate1BossWireBridge(activeMission()?.id, comps, ws) ||
-                needsRegHoldWireBridge(activeMission()?.id, comps, ws) ||
-                needsFirstLightWireBridge(activeMission()?.id, comps, ws) ||
-                needsCoreLabSum(activeMission()?.id, coreLabPassed("sum3")) ||
-                ((activeMission()?.scaffold === "blueprint" ||
-                  activeMission()?.kind === "static_cert" ||
-                  (activeMission()?.id === "sf.gate1-boss" &&
-                    typeof bossPhase === "function" &&
-                    bossPhase() === "static")) &&
-                  !(typeof document !== "undefined" &&
-                    document.documentElement.dataset.blueprintComplete === activeMission()?.id))
-              );
-            })()}
+            visible={buildWireBridgeModel(boardOverlayInput()).visible}
             tip={notTipSnap()}
             onRun={runCoachAction}
             onOpenSupport={() => {

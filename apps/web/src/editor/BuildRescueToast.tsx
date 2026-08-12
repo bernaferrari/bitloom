@@ -3,7 +3,7 @@ import { t, type LocaleId } from "../lib/i18n";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "../lib/firstHour";
 
-type BuildRescueToastProps = {
+export type BuildRescueToastProps = {
   locale: LocaleId;
   visible: boolean;
   missionId: string | null;
