@@ -37,6 +37,7 @@ describe("canvas chrome", () => {
       locale="en"
       position={{ x: 20, y: 30 }}
       selectedCount={3}
+      selectedWireCount={1}
       isMac={false}
       canEnterModule
       onClose={onClose}
@@ -48,6 +49,7 @@ describe("canvas chrome", () => {
       onEnterModule={vi.fn()}
       onAlign={vi.fn()}
       onDistribute={vi.fn()}
+      onAddJunction={vi.fn()}
     />);
     await Promise.resolve();
     const menu = rendered.container.querySelector("[role=menu]") as HTMLElement;

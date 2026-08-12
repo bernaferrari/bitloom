@@ -8,6 +8,7 @@ import {
   LucideCopy,
   LucideCopyPlus,
   LucideGroup,
+  LucideGitBranch,
   LucideLogIn,
   LucideRotateCw,
   LucideScan,
@@ -43,6 +44,7 @@ export type SelectionContextMenuProps = {
   locale: LocaleId;
   position: { x: number; y: number } | null;
   selectedCount: number;
+  selectedWireCount: number;
   isMac: boolean;
   canEnterModule: boolean;
   onClose: () => void;
@@ -54,6 +56,7 @@ export type SelectionContextMenuProps = {
   onEnterModule: () => void;
   onAlign: (edge: "left" | "top") => void;
   onDistribute: (axis: "h" | "v") => void;
+  onAddJunction: () => void;
 };
 
 export function SelectionContextMenu(props: SelectionContextMenuProps) {
@@ -95,6 +98,10 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
       <Show when={props.selectedCount > 2}>
         <MenuItem icon={<LucideAlignHorizontalSpaceBetween size={15} />} label={label("Distribute horizontally", "Distribuir horizontalmente")} onClick={() => run(() => props.onDistribute("h"))} />
         <MenuItem icon={<LucideAlignVerticalSpaceBetween size={15} />} label={label("Distribute vertically", "Distribuir verticalmente")} onClick={() => run(() => props.onDistribute("v"))} />
+      </Show>
+      <Show when={props.selectedWireCount === 1}>
+        <div class="cs-selection-menu-separator" role="separator" />
+        <MenuItem icon={<LucideGitBranch size={15} />} label={label("Add junction", "Adicionar junção")} shortcut="J" onClick={() => run(props.onAddJunction)} />
       </Show>
       <div class="cs-selection-menu-separator" role="separator" />
       <MenuItem danger icon={<LucideTrash2 size={15} />} label={label("Delete", "Apagar")} shortcut="⌫" onClick={() => run(props.onDelete)} />

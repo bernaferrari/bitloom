@@ -9659,6 +9659,7 @@ onOpenSupport={openSettingsSupport}
             locale={localeId()}
             position={selectionMenu()}
             selectedCount={selectedIds().length}
+            selectedWireCount={selectedWireIds().length}
             isMac={typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)}
             canEnterModule={selectedIds().length === 1 && selectedOne()?.typeId === "C-SUBCIRCUIT" && !!selectedOne()?.refCircuitId}
             onClose={() => { setSelectionMenu(null); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); }}
@@ -9670,6 +9671,22 @@ onOpenSupport={openSettingsSupport}
             onEnterModule={() => { const component = selectedOne(); if (component) enterModule(component); }}
             onAlign={alignSelection}
             onDistribute={distributeSelection}
+            onAddJunction={() => {
+              const wire = selectedWireIds().length === 1
+                ? (binding ? listWires(binding).find((candidate) => String(candidate.id) === selectedWireIds()[0]) : undefined)
+                : undefined;
+              if (!wire || wire.points.length < 4) {
+                setStatus(t("status.selectWireName", localeId()));
+                return;
+              }
+              const midpoint = {
+                x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
+                y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
+              };
+              dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
+              setStatus(t("status.junctionAdded", localeId()));
+              refresh();
+            }}
           />
           <Show when={wireConnectionPreview()}>{(preview) =>
             <div
