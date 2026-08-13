@@ -64,6 +64,9 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
 
   server = new Server<CollaborationSession>({
     port: options.port ?? 1234,
+    // The executable owns process signals. Library instances are also created
+    // in tests and embedded runtimes, where global listeners would accumulate.
+    stopOnSignals: false,
     quiet: true,
     debounce: 1_000,
     maxDebounce: 5_000,

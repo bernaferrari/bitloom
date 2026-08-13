@@ -13,4 +13,5 @@ const stop = async () => {
   await server.destroy();
 };
 process.once("SIGINT", () => void stop());
+process.once("SIGQUIT", () => void stop());
 process.once("SIGTERM", () => void stop());
