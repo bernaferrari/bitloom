@@ -23,6 +23,7 @@ type PackedWorkerResponse =
   | Readonly<{ type: "error"; requestId: number; revision: number; message: string }>;
 
 type Pending = {
+  sessionKey: string;
   revision: number;
   resolve: (result: PackedStepResultV2) => void;
   reject: (error: Error) => void;
@@ -63,7 +64,7 @@ export class PackedSimulationWorkerClient {
     if (this.disposed) return Promise.reject(new Error("Packed simulation worker disposed"));
     const requestId = this.nextRequestId++;
     return new Promise<PackedStepResultV2>((resolve, reject) => {
-      this.pending.set(requestId, { revision, resolve, reject });
+      this.pending.set(requestId, { sessionKey, revision, resolve, reject });
       const request: PackedWorkerRequest = {
         type: "run",
         requestId,
@@ -80,6 +81,7 @@ export class PackedSimulationWorkerClient {
     if (this.disposed) return;
     const requestId = this.nextRequestId++;
     for (const [pendingId, pending] of this.pending) {
+      if (pending.sessionKey !== sessionKey) continue;
       if (pending.revision > revision) continue;
       pending.reject(new Error("Packed simulation worker request superseded"));
       this.pending.delete(pendingId);

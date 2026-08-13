@@ -82,4 +82,43 @@ describe("PackedSimulationWorkerClient", () => {
     );
     client.dispose("session");
   });
+
+  it("cancels one session without suppressing another session's revision", async () => {
+    const listeners: { message?: (event: MessageEvent<unknown>) => void } = {};
+    const worker = {
+      onmessage: undefined,
+      onerror: undefined,
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+    } as unknown as Worker;
+    Object.defineProperty(worker, "onmessage", {
+      set(value) {
+        listeners.message = value;
+      },
+    });
+    Object.defineProperty(worker, "onerror", { set() {} });
+    const client = new PackedSimulationWorkerClient(worker);
+    const first = client.run(netlist, "first", {}, 4);
+    const second = client.run(netlist, "second", {}, 2);
+    client.cancelPending("first", 4);
+    await expect(first).rejects.toThrow("superseded");
+
+    const runRequest = (worker.postMessage as ReturnType<typeof vi.fn>).mock.calls
+      .map(
+        ([request]) =>
+          request as { type: string; requestId: number; revision?: number; sessionKey?: string },
+      )
+      .find((request) => request.type === "run" && request.sessionKey === "second");
+    expect(runRequest).toBeDefined();
+    listeners.message?.({
+      data: {
+        type: "result",
+        requestId: runRequest!.requestId,
+        revision: 2,
+        result: { deltas: 2, oscillation: false, changed: [], values: {}, resolution: {} },
+      },
+    } as MessageEvent);
+    await expect(second).resolves.toMatchObject({ deltas: 2 });
+    client.dispose("first");
+  });
 });
