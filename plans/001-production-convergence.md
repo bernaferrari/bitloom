@@ -17,7 +17,7 @@
 - **Plan authored in documentation checkout**: commit `74da64fd`, 2026-08-11
 - **Required implementation baseline**: commit `e3859cc3`
 - **Overall state at that baseline**: approximately 7.2/10
-- **Current implementation evidence**: commit `69c9fdb3`, 2026-08-12
+- **Current implementation evidence**: commit `e14dd1b5`, 2026-08-12
 - **Target**: software gate >=8.5; independently supported product score >=9.0
 
 ## Mandatory baseline check
@@ -74,7 +74,7 @@ users for waiting, repetition, or artificial scarcity.
 | Accessibility | 8.2 | Axe-clean rendered flows, object tree, keyboard routes, touch floors, forced colors and effective 200% browser gates pass | Manual VoiceOver/NVDA evidence remains |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
 | Professional utility | 7.2 | Hierarchy, packed circuits, waveforms, typed ERC, HDL fixtures, and measured Logisim import reports pass | External HDL equivalence and broader interchange corpus remain |
-| Maintainability | 7.9 | Typed command boundary, framework-free kernels, document/canvas lifecycle coordinators, typed simulation execution and platform controllers, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, typed mission rail surface, mission completion gates, recovery surface, workspace restore, and typed board rescue/coach surfaces are green | `CircuitStudioApp.tsx` is 9,181 physical lines / 8,523 AST function lines; design rail, mount assembly, and callback ownership remain |
+| Maintainability | 7.9 | Typed command boundary, framework-free kernels, document/canvas lifecycle coordinators, typed simulation execution and platform controllers, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, typed mission rail surface, mission completion gates, recovery surface, workspace restore, typed board rescue/coach surfaces, and the idempotent studio mount boundary are green | `CircuitStudioApp.tsx` is 9,182 physical lines / 8,524 AST function lines; design rail, mount construction, and callback ownership remain |
 
 The overall score is the lowest release-critical category, not an average. On
 that rule the product is not yet 8.5.
@@ -173,7 +173,7 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
 | 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, document/canvas/platform lifecycle, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, typed mission rail surface, simulation controller and execution routing, mission completion gates, recovery surface, workspace restore, and board rescue/coach surfaces are green; Studio remains 9,181 physical / 8,523 AST lines |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, document/canvas/platform lifecycle, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, typed mission rail surface, simulation controller and execution routing, mission completion gates, recovery surface, workspace restore, typed board rescue/coach surfaces, and idempotent mount teardown are green; Studio remains 9,182 physical / 8,524 AST lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
 | 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, canonical named-port Studio netlists, every packed catalog part settling through JS and WASM, packed catalog routing and 84 simulator tests are executable; full production trace corpus and broader equivalence remain |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
