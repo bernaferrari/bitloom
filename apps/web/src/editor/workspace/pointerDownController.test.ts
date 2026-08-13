@@ -1,0 +1,116 @@
+import { describe, expect, it, vi } from "vitest";
+import { createPointerDownController, type PointerDownControllerPorts } from "./pointerDownController";
+
+function makeController(overrides: Partial<PointerDownControllerPorts> = {}) {
+  const setDrag = vi.fn();
+  const ports = {
+    grid: 10,
+    magnet: 20,
+    renderer: () => ({
+      clientToScreen: (x: number, y: number) => ({ x, y }),
+      getCamera: () => ({ x: 0, y: 0, zoom: 1 }),
+    }),
+    canvas: () => undefined,
+    binding: () => ({}) as never,
+    locale: () => "en",
+    tool: () => "select",
+    spaceDown: () => false,
+    commentMode: () => false,
+    blueprintStamp: () => null,
+    placeType: () => "C-AND",
+    components: () => [],
+    wires: () => [],
+    junctions: () => [],
+    groups: () => [],
+    activeLayerId: () => "L0",
+    armedModule: () => null,
+    otherCircuit: () => null,
+    activeMission: () => null,
+    selectedComponentIds: () => [],
+    selectedWireIds: () => [],
+    wireOrigin: () => null,
+    setWireOrigin: vi.fn(),
+    setWireGestureTime: vi.fn(),
+    setButtonHeldId: vi.fn(),
+    placeGesture: { lastAt: 0, lockedUntilUp: false },
+    meUser: () => null,
+    commentDraft: () => "",
+    awareness: () => null,
+    dispatchPlace: vi.fn(),
+    choosePlaceType: vi.fn(),
+    setPlaceGestureReady: vi.fn(),
+    setSelectedIds: vi.fn(),
+    setSelectedWireIds: vi.fn(),
+    setSelectedGroupId: vi.fn(),
+    setTool: vi.fn(),
+    setSeededEmpty: vi.fn(),
+    setLastPlaceType: vi.fn(),
+    setStatus: vi.fn(),
+    setCursorWorld: vi.fn(),
+    setLastPointerWorld: vi.fn(),
+    setDrag,
+    setMagnet: vi.fn(),
+    setWireActive: vi.fn(),
+    setWireDraft: vi.fn(),
+    setWirePreview: vi.fn(),
+    setActiveThreadId: vi.fn(),
+    setCommentDraft: vi.fn(),
+    setCommentMode: vi.fn(),
+    track: vi.fn(),
+    grantDebugKitAchievement: vi.fn(),
+    refresh: vi.fn(),
+    fitBlueprint: vi.fn(),
+    finishWire: vi.fn(),
+    onToggleInput: vi.fn(),
+    onOpenCode: vi.fn(),
+    onSimulationRequested: vi.fn(),
+    simulationRunning: () => false,
+    nearestPin: vi.fn(),
+    hitTest: vi.fn(() => null),
+    hitTestWire: vi.fn(() => null),
+    hitTestJunction: vi.fn(() => null),
+    beginGestureUndoCapture: vi.fn(),
+    beginMoveGesture: vi.fn(),
+    beginJunctionGesture: vi.fn(),
+    beginWireSegmentGesture: vi.fn(),
+    beginMarqueeGesture: vi.fn(),
+    duplicateSelection: vi.fn(() => []),
+    setInputDrive: vi.fn(),
+    updatePointerMessage: vi.fn((key: string) => key),
+    ...overrides,
+  } as unknown as PointerDownControllerPorts;
+  return { controller: createPointerDownController(ports), ports, setDrag };
+}
+
+function event(button: number, extra: Partial<PointerEvent> = {}) {
+  return { button, clientX: 12, clientY: 18, detail: 1, shiftKey: false, altKey: false, preventDefault: vi.fn(), ...extra } as unknown as PointerEvent;
+}
+
+describe("pointer-down controller", () => {
+  it("short-circuits context clicks before selection effects", () => {
+    const { controller, ports } = makeController();
+    controller.handle(event(2));
+    expect(ports.hitTest).not.toHaveBeenCalled();
+    expect(ports.setCursorWorld).toHaveBeenCalledWith({ x: 12, y: 18 });
+  });
+
+  it("starts a pan gesture for a middle click or held-space select", () => {
+    const first = makeController();
+    first.controller.handle(event(1));
+    expect(first.setDrag).toHaveBeenCalledWith(expect.objectContaining({ kind: "pan" }));
+
+    const second = makeController({ spaceDown: () => true });
+    second.controller.handle(event(0));
+    expect(second.setDrag).toHaveBeenCalledWith(expect.objectContaining({ kind: "pan" }));
+  });
+
+  it("snaps world coordinates before invoking a blueprint stamp", () => {
+    const fitBlueprint = vi.fn();
+    const blueprint = { id: "bp", name: "Adder", components: [], wires: [] } as never;
+    const { controller } = makeController({ blueprintStamp: () => blueprint, fitBlueprint });
+    const click = event(0);
+    controller.handle(click);
+    expect(fitBlueprint).toHaveBeenCalledWith(blueprint, { x: 10, y: 20 });
+    expect(click.preventDefault).toHaveBeenCalledOnce();
+  });
+});

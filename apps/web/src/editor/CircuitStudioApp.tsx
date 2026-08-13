@@ -61,7 +61,6 @@ import {
   beginMarqueeGesture,
   beginJunctionGesture,
   beginMoveGesture,
-  beginPanGesture,
   beginWireSegmentGesture,
   cameraForPanGesture,
   updateMarqueeGesture,
@@ -87,10 +86,8 @@ import {
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
-import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
-import { resolvePointerDownMode } from "./workspace/pointerRouting";
-import { planPointerDownSelection } from "./workspace/pointerDownSelection";
-import { applyPointerDownSelection } from "./workspace/pointerDownEffects";
+import { type PlaceGestureState } from "./workspace/placePointer";
+import { createPointerDownController } from "./workspace/pointerDownController";
 import { mountStudioEditor } from "./workspace/studioEditorMount";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { resolvePointerRelease } from "./workspace/pointerRelease";
@@ -98,7 +95,6 @@ import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
 import { loadCircuitLibrary } from "./workspace/circuitLibrary";
-import { handleWirePointerDown } from "./workspace/wirePointer";
 import { evaluateMissionFeedback } from "./simulation/missionFeedback";
 import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
@@ -4463,211 +4459,112 @@ function replaceSelectionType() {
     });
   }
 
-  function onPointerDown(e: PointerEvent) {
-    if (!renderer || !binding) return;
-    canvasEl?.focus();
-    const screen = renderer.clientToScreen(e.clientX, e.clientY);
-    const worldRaw = screenToWorld(renderer.getCamera(), screen);
-    const world = snapToGrid(worldRaw, GRID);
-    setCursorWorld(worldRaw);
-    setLastPointerWorld(worldRaw);
-    const mode = resolvePointerDownMode({
-      button: e.button,
-      spaceDown: spaceDown(),
-      tool: tool(),
-      blueprintArmed: !!blueprintStamp(),
-      commentMode: commentMode(),
-    });
-    if (mode === "context") return;
+  const pointerDownController = createPointerDownController({
+    grid: GRID,
+    magnet: MAGNET,
+    renderer: () => renderer ?? null,
+    canvas: () => canvasEl,
+    binding: () => binding ?? null,
+    locale: localeId,
+    tool,
+    spaceDown,
+    commentMode,
+    blueprintStamp,
+    placeType,
+    components,
+    wires: () => binding ? listWires(binding) : [],
+    junctions,
+    groups,
+    activeLayerId,
+    armedModule: () => armedFoundryMod(),
+    otherCircuit: () => projectLive().circuits.find((c) => c.id !== props.circuitId) ?? null,
+    activeMission,
+    selectedComponentIds: selectedIds,
+    selectedWireIds,
+    wireOrigin: () => wireOrigin,
+    setWireOrigin: (pin) => { wireOrigin = pin; },
+    setWireGestureTime: (time) => { wireGesture = time; },
+    setButtonHeldId: (id) => { buttonHeldId = id; },
+    placeGesture: placeGestureState,
+    meUser,
+    commentDraft,
+    awareness: () => awareness ?? null,
+    dispatchPlace: (typeId, position, options) => {
+      const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options });
+      return id ? String(id) : null;
+    },
+    choosePlaceType,
+    setPlaceGestureReady,
+    setSelectedIds: (ids) => setSelectedIds([...ids]),
+    setSelectedWireIds: (ids) => setSelectedWireIds([...ids]),
+    setSelectedGroupId,
+    setTool,
+    setSeededEmpty,
+    setLastPlaceType,
+    setStatus,
+    setCursorWorld,
+    setLastPointerWorld,
+    setDrag: (gesture) => setDrag(gesture),
+    setMagnet,
+    setWireActive,
+    setWireDraft,
+    setWirePreview: setWirePreviewPts,
+    setActiveThreadId,
+    setCommentDraft,
+    setCommentMode,
+    track,
+    grantDebugKitAchievement: () => grantAchievement("debug_kit"),
+    refresh,
+    fitBlueprint: placeBlueprint,
+    finishWire: finishWireTo,
+    onToggleInput: toggleInputDrive,
+    onOpenCode: (component) => {
+      const selected = components().find((candidate) => String(candidate.id) === component.id);
+      if (!selected) return;
+      setInspectorTab("code");
+      setRightPanelOpen(true);
+      if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) setMobileCodeOpen(true);
+      setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(selected)));
+    },
+    onSimulationRequested: () => queueMicrotask(() => runSim()),
+    simulationRunning: simRunning,
+    nearestPin: (point, maxDistance, prefer) => nearestPin(point, maxDistance, prefer),
+    hitTest,
+    hitTestWire,
+    hitTestJunction,
+    beginGestureUndoCapture,
+    beginMoveGesture,
+    beginJunctionGesture,
+    beginWireSegmentGesture,
+    beginMarqueeGesture,
+    duplicateSelection: (includeWires, preserveSelection) => duplicateSelection(includeWires, preserveSelection),
+    setInputDrive: (componentId, value) => setInputDrives({ ...inputDrives(), [componentId]: value as Logic }),
+    updatePointerMessage: (key, value) => {
+      const locale = localeId();
+      const messages: Record<string, string> = {
+        hoverPinConnect: t("status.hoverPinConnect", locale),
+        clickPinStart: t("status.clickPinStart", locale),
+        pickDifferentPort: t("status.pickDifferentPort", locale),
+        commentDefault: t("comment.newDefault", locale),
+        commentAdded: t("status.commentAdded", locale),
+        chipSelected: t("status.chipSelected", locale),
+        junctionSelected: t("status.junctionSelected", locale),
+        selected: t("status.selected", locale),
+        duplicated: t("sel.duplicated", locale),
+        buttonDown: t("status.buttonDown", locale),
+        wireDeselected: t("status.wireDeselected", locale),
+        shiftDragAdd: t("status.shiftDragAdd", locale),
+        dragToSelect: t("status.dragToSelect", locale),
+      };
+      if (key === "fromPickTarget") return t("status.fromPickTarget", locale).replace("{src}", value ?? "port");
+      if (key === "groupMove") return t("status.groupMove", locale).replace("{name}", value ?? "group");
+      if (key === "wiresN") return t("status.wiresN", locale).replace("{n}", value ?? "0");
+      return messages[key] ?? t("status.selected", locale);
+    },
+  });
 
-    const stamp = blueprintStamp();
-    if (mode === "stamp" && stamp) {
-      placeBlueprint(stamp, world);
-      e.preventDefault();
-      return;
-    }
-
-    if (mode === "pan") {
-      const cam = renderer.getCamera();
-      setDrag(beginPanGesture({ x: e.clientX, y: e.clientY }, cam));
-      return;
-    }
-
-    if (mode === "place") {
-      handlePlacePointerDown({
-        event: e,
-        world,
-        locale: localeId(),
-        placeType: placeType(),
-        components: components(),
-        layerId: activeLayerId(),
-        armedModule: (() => {
-          const module = armedFoundryMod();
-          return module?.ref ? { ref: module.ref, name: module.name } : null;
-        })(),
-        otherCircuit: projectLive().circuits.find((c) => c.id !== props.circuitId) ?? null,
-        gesture: placeGestureState,
-        getComponentsAfter: () => binding ? listComponents(binding).map((c) => ({ typeId: String(c.typeId) })) : [],
-        getMission: activeMission,
-        dispatchPlace: (typeId, position, options) => {
-          const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options });
-          return id ? String(id) : null;
-        },
-        choosePlaceType,
-        setPlaceGestureReady,
-        setSelectedIds,
-        setTool,
-        setSeededEmpty,
-        setLastPlaceType,
-        setStatus,
-        trackPlace: (typeId) => track({ type: "component_place", typeId }),
-        grantDebugKitAchievement: () => grantAchievement("debug_kit"),
-        refresh,
-      });
-      return;
-    }
-
-    if (mode === "wire") {
-      const prefer = wireOrigin ? "in" : "out";
-      const snap =
-        nearestPin(worldRaw, wireMagnetPx(activeMission()?.id, MAGNET), prefer) ??
-        nearestPin(world, wireMagnetPx(activeMission()?.id, MAGNET), prefer) ??
-        nearestPin(worldRaw, wireMagnetPx(activeMission()?.id, MAGNET)) ??
-        nearestPin(world, wireMagnetPx(activeMission()?.id, MAGNET));
-      const pt = snap ? { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId, dir: snap.dir, width: snap.width } : null;
-      handleWirePointerDown({
-        origin: wireOrigin,
-        snap: pt,
-        setMagnet: (point) => setMagnet(point),
-        setOrigin: (pin) => { wireOrigin = pin; },
-        setGestureTime: (time) => { wireGesture = time; },
-        setActive: setWireActive,
-        setDraft: setWireDraft,
-        setPreview: setWirePreviewPts,
-        setStatus,
-        finish: finishWireTo,
-        messages: {
-          noPin: wireOrigin ? t("status.hoverPinConnect", localeId()) : t("status.clickPinStart", localeId()),
-          fromPickTarget: (source) => {
-            const src = components().find((component) => component.id === source.compId);
-            const srcName = src ? componentDisplayName(src) : "port";
-            return t("status.fromPickTarget", localeId()).replace("{src}", `${srcName}.${source.pinId.toUpperCase()}`);
-          },
-          pickDifferentPort: t("status.pickDifferentPort", localeId()),
-        },
-      });
-      return;
-    }
-
-    // comment pin
-    if (mode === "comment") {
-      if (!meUser()) return;
-      const thread = createThread(
-        binding,
-        commentDraft().trim() || t("comment.newDefault", localeId()),
-        world,
-      );
-      setActiveThreadId(thread.id);
-      setCommentDraft("");
-      setCommentMode(false);
-      setStatus(t("status.commentAdded", localeId()));
-      track({ type: "comment_add" });
-      refresh();
-      return;
-    }
-
-    const junctionHit = tool() === "select" ? hitTestJunction(worldRaw) : null;
-
-    const selectedWire = (binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id))) ?? null;
-    const hit = hitTest(worldRaw);
-    const whit = !hit ? hitTestWire(worldRaw) : null;
-    const plan = planPointerDownSelection({
-      worldRaw,
-      tool: tool(),
-      hitComponentId: hit,
-      hitWireId: whit,
-      hitJunction: junctionHit ? junctions().find((candidate) => String(candidate.id) === junctionHit) ?? null : null,
-      selectedWire: selectedWire ? { id: String(selectedWire.id), points: selectedWire.points } : null,
-      groups: groups().map((group) => ({ id: group.id, x: group.x, y: group.y, w: group.w, h: group.h, name: group.name, memberIds: group.memberIds })),
-      components: components().map((component) => ({
-        id: String(component.id),
-        typeId: component.typeId,
-        ...(component.variant === undefined ? {} : { variant: component.variant }),
-        x: component.x,
-        y: component.y,
-      })),
-      selectedComponentIds: selectedIds(),
-      selectedWireIds: selectedWireIds(),
-      shiftKey: e.shiftKey,
-      altKey: e.altKey,
-      button: e.button,
-      clickCount: e.detail,
-      wireHandleThresholdWorld: screenPixelsToWorldDistance(9, renderer.getCamera().zoom),
-    });
-    applyPointerDownSelection(
-      plan,
-      worldRaw,
-      {
-        components: () => components().map((component) => ({
-          id: String(component.id),
-          typeId: component.typeId,
-          ...(component.variant === undefined ? {} : { variant: component.variant }),
-          x: component.x,
-          y: component.y,
-        })),
-        setSelectedIds: (ids) => setSelectedIds([...ids]),
-        setSelectedWireIds: (ids) => setSelectedWireIds([...ids]),
-        setSelectedGroupId,
-        setDrag,
-        setStatus,
-        setAwarenessSelection: (ids) => awareness?.setLocalStateField("selection", [...ids]),
-        setAwarenessSoftLock: (id) => awareness?.setLocalStateField("softLock", id),
-        beginGestureUndoCapture,
-        beginMoveGesture,
-        beginJunctionGesture,
-        beginWireSegmentGesture,
-        beginMarqueeGesture,
-        duplicateSelection: (includeWires, preserveSelection) => duplicateSelection(includeWires, preserveSelection),
-        onMomentaryInput: (componentId) => {
-          buttonHeldId = componentId;
-          setInputDrives({ ...inputDrives(), [componentId]: "1" });
-        },
-        onToggleInput: toggleInputDrive,
-        onOpenCode: (component) => {
-          const selected = components().find((candidate) => String(candidate.id) === component.id);
-          if (!selected) return;
-          setInspectorTab("code");
-          setRightPanelOpen(true);
-          if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
-            setMobileCodeOpen(true);
-          }
-          setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(selected)));
-        },
-        onComponentSelected: (component, selectedCount) => {
-          if (selectedCount === 1 && component?.typeId === "C-SUBCIRCUIT") {
-            setStatus(t("status.chipSelected", localeId()));
-          }
-        },
-        onSimulationRequested: () => queueMicrotask(() => runSim()),
-        simulationRunning: simRunning,
-        onRefresh: refresh,
-      },
-      {
-        junctionSelected: t("status.junctionSelected", localeId()),
-        selected: t("status.selected", localeId()),
-        groupMove: (name) => t("status.groupMove", localeId()).replace("{name}", name),
-        duplicated: t("sel.duplicated", localeId()),
-        buttonDown: t("status.buttonDown", localeId()),
-        wires: (count) => t("status.wiresN", localeId()).replace("{n}", String(count)),
-        wireDeselected: t("status.wireDeselected", localeId()),
-        shiftDragAdd: t("status.shiftDragAdd", localeId()),
-        dragToSelect: t("status.dragToSelect", localeId()),
-        componentSelected: (component) => {
-          const selected = component ? components().find((candidate) => String(candidate.id) === component.id) : null;
-          return selected ? componentDisplayName(selected) : t("status.selected", localeId());
-        },
-      },
-    );
+  function onPointerDown(event: PointerEvent) {
+    pointerDownController.handle(event);
   }
 
   function onPointerUp() {
