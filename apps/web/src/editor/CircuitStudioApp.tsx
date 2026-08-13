@@ -21,7 +21,7 @@ import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
 import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
 import { BoardInteractionOverlays } from "./BoardInteractionOverlays";
 import { BoardRescueSurface } from "./BoardRescueSurface";
-import { DesignRailPanels } from "./DesignRailPanels";
+import { StudioDesignRailSurface } from "./StudioDesignRailSurface";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
 import { MissionPreludeRail } from "./MissionPreludeRail";
@@ -1208,7 +1208,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       e.preventDefault();
     };
     window.addEventListener("keydown", onWinEsc, true);
-   
+
     const onWinHelp = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (!(e.key === "?" || (e.shiftKey && e.key === "/"))) return;
@@ -1759,7 +1759,7 @@ const [timedSim, setTimedSim] = createSignal(false);
     stalls: number;
   } | null>(null);
 
-  
+
   const speakerPrev = new Map<string, string>();
   function pulseSpeakerFromValues(values: Record<string, string | number | undefined>) {
     if (muteSimSound()) return;
@@ -1883,7 +1883,7 @@ function playFailPulse() {
       ]
         .join(" ")
         .toLowerCase();
-    
+
 
   onMount(() => {
     const onAch = (ev: Event) => {
@@ -2254,7 +2254,7 @@ function playFailPulse() {
     setCanRedo(undo?.canRedo() ?? false);
   }
 
-  
+
   function componentSize(component: YComponent) {
     return resolveComponentSize(component);
   }
@@ -2566,7 +2566,7 @@ function playFailPulse() {
   }
 
 
-  
+
   function syncLayersFromDoc() {
     if (!binding) return;
     const layers = ensureDefaultLayers(binding);
@@ -2789,7 +2789,7 @@ function playFailPulse() {
   }
 
 
-  
+
 function scopedMissionCheck(m: Mission) {
     if (!binding) {
       return checkMission(m, [], []);
@@ -2895,7 +2895,7 @@ function buildNetlist(): Netlist | null {
     );
   }
 
-  
+
   function completeMissionFoundry(m: Mission) {
     const hierarchyGate = (() => {
       try {
@@ -3290,7 +3290,7 @@ function runSim() {
 
   }
 
-  
+
   function freezeSim() {
     if (clockTimer) {
       clearInterval(clockTimer);
@@ -3883,7 +3883,7 @@ function toggleClock() {
     refresh();
   }
 
-  
+
   async function copySelectionText() {
     const ids = selectedIds();
     if (!ids.length) {
@@ -4126,7 +4126,7 @@ function toggleLockSelection() {
     setStatus(next.length ? t("status.invertedN", localeId()).replace("{n}", String(next.length)) : t("status.nothingSelect", localeId()));
   }
 
-  
+
   function selectAllWires() {
     if (!binding) {
       setStatus(t("status.noCircuit", localeId()));
@@ -4147,7 +4147,7 @@ function selectAllComponents() {
     setStatus(ids.length ? t("status.selectedN", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
   }
 
-  
+
   function copyComponentStyle() {
     const id = selectedIds()[0];
     if (!id) {
@@ -4936,7 +4936,7 @@ function replaceSelectionType() {
     setStatus(t("status.savedFile", localeId()).replace("{name}", v.name));
   }
 
-  
+
   async function importCircFile(file: File): Promise<ImportReport | null> {
     const text = await file.text();
     const report = parseCircXml(text);
@@ -5312,7 +5312,7 @@ function exportGit() {
     return { left: `${s.x}px`, top: `${s.y}px` };
   };
 
-  
+
   function askWhy() {
     // Prefer selected component output net, else first probe
     const one = selectedOne();
@@ -5760,7 +5760,7 @@ function inspectNode(node: string) {
     }
   }
 
-  
+
   function placeCircuitOps(
     ops: { kind: string; typeId?: string; x?: number; y?: number; label?: string; id?: string; points?: { x: number; y: number }[] }[],
   ) {
@@ -6224,7 +6224,7 @@ function inspectNode(node: string) {
     return result;
   }
 
-  
+
   // Always expose latest check for browser QA / Steam smoke
   try {
     const w = window as unknown as {
@@ -6276,7 +6276,7 @@ function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
   }
 
   /** Softlock / fail: open Quest predict coach so strangers can lock a forecast. */
-  
+
   /** CMOS inspect lab: select NOT and open props so strangers find pMOS/nMOS depth. */
   function focusCmosForge() {
     if (!binding) return;
@@ -6420,7 +6420,7 @@ function focusPredictCoach() {
     }
   }
 
-  
+
 
 
   function enterBossStaticFinale() {
@@ -6594,7 +6594,7 @@ function resetAllProgress() {
     setCheckEpoch((n) => n + 1);
   }
 
-  
+
   const notTipSnap = createMemo(() => notTipForMission(activeMission()?.id, localeId()));
 
   const missionClearedModel = createMemo(() => {
@@ -6653,7 +6653,7 @@ function resetAllProgress() {
     });
   });
 
-  
+
   // --- Foundry floor / width / seq HUD bridge (Steam factory spine) ---
   const [hierarchyBlock, setHierarchyBlock] = createSignal<Extract<HierarchyGateResult, { ok: false }> | null>(null);
   const [edgeWave, setEdgeWave] = createSignal<EdgeWaveSample[]>([]);
@@ -7275,8 +7275,8 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setCheckEpoch((n) => n + 1);
   }
 
-  
-  
+
+
   // CMOS inspect: each entry to sf.cmos-inv requires re-opening forge
   let lastCmosMission = "";
   createEffect(() => {
@@ -8696,7 +8696,7 @@ onOpenSupport={openSettingsSupport}
             }}
           />
         </div>
-      
+
       </div>
 
 
@@ -8844,7 +8844,7 @@ onOpenSupport={openSettingsSupport}
           </div>
         </Show>
 
-        <DesignRailPanels
+        <StudioDesignRailSurface
           tabs={buildDesignRailTabs(localeId(), missionAssist().whyEnabled)}
           active={inspectorTab()}
           focusClamped={isFocusInspectorTab("mission")}
@@ -8853,70 +8853,62 @@ onOpenSupport={openSettingsSupport}
           onSelect={setInspectorTab}
           onCollapse={() => setRightPanelOpen(false)}
           research={{
-            visible: inspectorTab() === "research",
-            props: {
-              locale: localeId(),
-              unlocks: unlockProg(),
-              research: researchProg(),
-              onOpenSupport: () => openSettingsSupport("progress"),
-              onCrystallize: crystallizeUnlock,
-              onResearch: doResearch,
-            },
+            locale: localeId(),
+            unlocks: unlockProg(),
+            research: researchProg(),
+            onOpenSupport: () => openSettingsSupport("progress"),
+            onCrystallize: crystallizeUnlock,
+            onResearch: doResearch,
           }}
           architecture={{
-            visible: inspectorTab() === "arch",
-            props: {
-              locale: localeId(),
-              isaFamily: isaFamily(),
-              onOpenSupport: () => openSettingsSupport("pathChoice"),
-              onIsaFamilyChange: (familyId) => {
-                setIsaFamily(familyId);
-                saveIsaFamily(familyId);
-                const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
-                setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
-              },
-              onPlaceFsm: placeFsmExample,
-              onExportFsmBluespec: () => exportFsmBluespec("traffic"),
-              onCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
-              onCorePass: (programId) => {
-                markCoreLabPass(programId);
-                grantAchievement("core_runner");
-                setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
-                if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
-              },
-              onPlaceCpuFactory: placeCpuFactory,
-              onExportNetlistBluespec: exportNetlistBluespec,
-              onExportVerilog: () => {
-                try {
-                  const netlist = buildNetlist();
-                  if (!netlist) {
-                    setStatus(t("status.noNetlist", localeId()));
-                    return;
-                  }
-                  void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
-                  setStatus(t("status.verilogStructural", localeId()));
-                } catch {
-                  setStatus(t("status.verilogFailed", localeId()));
+            locale: localeId(),
+            isaFamily: isaFamily(),
+            onOpenSupport: () => openSettingsSupport("pathChoice"),
+            onIsaFamilyChange: (familyId) => {
+              setIsaFamily(familyId);
+              saveIsaFamily(familyId);
+              const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
+              setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
+            },
+            onPlaceFsm: placeFsmExample,
+            onExportFsmBluespec: () => exportFsmBluespec("traffic"),
+            onCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
+            onCorePass: (programId) => {
+              markCoreLabPass(programId);
+              grantAchievement("core_runner");
+              setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
+              if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
+            },
+            onPlaceCpuFactory: placeCpuFactory,
+            onExportNetlistBluespec: exportNetlistBluespec,
+            onExportVerilog: () => {
+              try {
+                const netlist = buildNetlist();
+                if (!netlist) {
+                  setStatus(t("status.noNetlist", localeId()));
+                  return;
                 }
-              },
+                void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
+                setStatus(t("status.verilogStructural", localeId()));
+              } catch {
+                setStatus(t("status.verilogFailed", localeId()));
+              }
             },
           }}
           share={{
-            visible: inspectorTab() === "share",
-            props: {
-              projectName: props.project.name,
-              circuitName: props.circuitName,
-              partCount: components().length,
-              wireCount: wireCount(),
-              onExportPng: exportPng,
-              onExportSvg: exportSvg,
-              onExportGit: exportGit,
-              onExportVhdl: exportVhdl,
-              onExportVerilog: exportVerilog,
-              onCopyRemix: copyRemixJson,
-              onImportCirc: importCircFile,
-              importReport: circImportReport(),
-              collaboration: {
+            projectName: props.project.name,
+            circuitName: props.circuitName,
+            partCount: components().length,
+            wireCount: wireCount(),
+            onExportPng: exportPng,
+            onExportSvg: exportSvg,
+            onExportGit: exportGit,
+            onExportVhdl: exportVhdl,
+            onExportVerilog: exportVerilog,
+            onCopyRemix: copyRemixJson,
+            onImportCirc: importCircFile,
+            importReport: circImportReport(),
+            collaboration: {
                 state: collaborationState(),
                 ...((window as unknown as {
                   signalFoundryCollaborationIdentity?: {
@@ -8948,11 +8940,9 @@ onOpenSupport={openSettingsSupport}
                 onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
                 onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
               },
-            },
           }}
           debug={{
-            visible: inspectorTab() === "debug" && missionAssist().whyEnabled,
-            props: createWhyPanelProps({
+            ...createWhyPanelProps({
               locale: localeId(),
               state: {
                 hasSelection: !!selectedOne(),
@@ -8991,8 +8981,7 @@ onOpenSupport={openSettingsSupport}
             }),
           }}
           code={{
-            visible: inspectorTab() === "code",
-            props: createComponentCodePanelProps({
+            ...createComponentCodePanelProps({
               locale: localeId(),
               representationMode: repMode(),
               selected: selectedOne(),
@@ -9026,8 +9015,7 @@ onOpenSupport={openSettingsSupport}
             }),
           }}
           properties={{
-            visible: inspectorTab() === "props",
-            props: createInspectorPropertiesProps({
+            ...createInspectorPropertiesProps({
               locale: localeId(),
               state: {
                 selected: selectedOne(),
@@ -9110,7 +9098,7 @@ onOpenSupport={openSettingsSupport}
         </>
       </StudioRightRail>
 
-      
+
       {/* Mobile Code sheet — Design rail is hidden under 1100px */}
       <MobileCodeSheet
         open={mobileCodeOpen()}
