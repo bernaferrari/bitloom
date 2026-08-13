@@ -89,6 +89,7 @@ import { buildStudioScene } from "./workspace/sceneModel";
 import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
 import { resolvePointerDownMode } from "./workspace/pointerRouting";
 import { planPointerDownSelection } from "./workspace/pointerDownSelection";
+import { applyPointerDownSelection } from "./workspace/pointerDownEffects";
 import { mountStudioEditor } from "./workspace/studioEditorMount";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { resolvePointerRelease } from "./workspace/pointerRelease";
@@ -4597,91 +4598,70 @@ function replaceSelectionType() {
       clickCount: e.detail,
       wireHandleThresholdWorld: screenPixelsToWorldDistance(9, renderer.getCamera().zoom),
     });
-    if (plan.kind === "junction") {
-      setSelectedIds([]);
-      setSelectedWireIds(plan.junction.wireIds.map(String));
-      setSelectedGroupId(null);
-      awareness?.setLocalStateField("selection", plan.junction.wireIds.map(String));
-      beginGestureUndoCapture();
-      setDrag(beginJunctionGesture(plan.junction.id, { x: plan.junction.x, y: plan.junction.y }));
-      setStatus(t("status.junctionSelected", localeId()));
-      return;
-    }
-    if (plan.kind === "wire-segment") {
-      beginGestureUndoCapture();
-      setDrag(beginWireSegmentGesture(plan.wireId, plan.segmentIndex, plan.points));
-      setStatus(t("status.selected", localeId()));
-      return;
-    }
-    if (plan.kind === "group") {
-      setSelectedGroupId(plan.group.id);
-      setSelectedIds([...plan.group.memberIds]);
-      beginGestureUndoCapture();
-      setDrag(beginMoveGesture(plan.group.memberIds, worldRaw, plan.starts));
-      setStatus(t("status.groupMove", localeId()).replace("{name}", plan.group.name));
-      return;
-    }
-
-    const pointer = plan.decision;
-    if (pointer.kind === "component") {
-      if (pointer.clearGroup) setSelectedGroupId(null);
-      setSelectedIds([...pointer.selectedComponentIds]);
-      setSelectedWireIds([...pointer.selectedWireIds]);
-      if (pointer.selectedComponentIds.length === 1 && binding) {
-        const sel = components().find((c) => c.id === pointer.componentId);
-        if (sel?.typeId === "C-SUBCIRCUIT") setStatus(t("status.chipSelected", localeId()));
-      }
-      awareness?.setLocalStateField("selection", pointer.selectedComponentIds);
-      awareness?.setLocalStateField("softLock", pointer.componentId);
-      const comp = components().find((c) => c.id === pointer.componentId);
-      if (pointer.duplicate) {
-        beginGestureUndoCapture();
-        const created = duplicateSelection(true, true);
-        const starts: Record<string, Point> = {};
-        for (const id of created) {
-          const duplicate = components().find((candidate) => candidate.id === id);
-          if (duplicate) starts[id] = { x: duplicate.x, y: duplicate.y };
-        }
-        setDrag(beginMoveGesture(created, worldRaw, starts));
-        setStatus(t("sel.duplicated", localeId()));
-        return;
-      }
-      if (pointer.inputAction === "momentary") {
-        buttonHeldId = pointer.componentId;
-        setInputDrives({ ...inputDrives(), [pointer.componentId]: "1" });
-        setStatus(t("status.buttonDown", localeId()));
-        if (simRunning()) queueMicrotask(() => runSim());
-        return;
-      }
-      if (pointer.inputAction === "toggle") {
-        toggleInputDrive(pointer.componentId);
-        return;
-      }
-      if (pointer.openCode && comp) {
-        // Component code view (not hierarchical enter — leaf stub / live nets)
-        setInspectorTab("code");
-        setRightPanelOpen(true);
-        if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
-          setMobileCodeOpen(true);
-        }
-        setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(comp)));
-        return; // do not start a drag on the second click of a double-click
-      }
-      beginGestureUndoCapture();
-      setDrag(beginMoveGesture(pointer.selectedComponentIds, worldRaw, plan.starts));
-      setStatus(comp ? componentDisplayName(comp) : t("status.selected", localeId()));
-    } else if (pointer.kind === "wire") {
-      if (pointer.clearGroup) setSelectedGroupId(null);
-      setSelectedIds([...pointer.selectedComponentIds]);
-      setSelectedWireIds([...pointer.selectedWireIds]);
-      setStatus(pointer.selectedWireIds.length ? t("status.wiresN", localeId()).replace("{n}", String(pointer.selectedWireIds.length)) : t("status.wireDeselected", localeId()));
-      refresh();
-      return;
-    } else {
-      setSelectedIds([]);
-      setDrag(beginMarqueeGesture(worldRaw, e.shiftKey));
-      setStatus(e.shiftKey ? t("status.shiftDragAdd", localeId()) : t("status.dragToSelect", localeId()));
-    }
+    applyPointerDownSelection(
+      plan,
+      worldRaw,
+      {
+        components: () => components().map((component) => ({
+          id: String(component.id),
+          typeId: component.typeId,
+          ...(component.variant === undefined ? {} : { variant: component.variant }),
+          x: component.x,
+          y: component.y,
+        })),
+        setSelectedIds: (ids) => setSelectedIds([...ids]),
+        setSelectedWireIds: (ids) => setSelectedWireIds([...ids]),
+        setSelectedGroupId,
+        setDrag,
+        setStatus,
+        setAwarenessSelection: (ids) => awareness?.setLocalStateField("selection", [...ids]),
+        setAwarenessSoftLock: (id) => awareness?.setLocalStateField("softLock", id),
+        beginGestureUndoCapture,
+        beginMoveGesture,
+        beginJunctionGesture,
+        beginWireSegmentGesture,
+        beginMarqueeGesture,
+        duplicateSelection: (includeWires, preserveSelection) => duplicateSelection(includeWires, preserveSelection),
+        onMomentaryInput: (componentId) => {
+          buttonHeldId = componentId;
+          setInputDrives({ ...inputDrives(), [componentId]: "1" });
+        },
+        onToggleInput: toggleInputDrive,
+        onOpenCode: (component) => {
+          const selected = components().find((candidate) => String(candidate.id) === component.id);
+          if (!selected) return;
+          setInspectorTab("code");
+          setRightPanelOpen(true);
+          if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
+            setMobileCodeOpen(true);
+          }
+          setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(selected)));
+        },
+        onComponentSelected: (component, selectedCount) => {
+          if (selectedCount === 1 && component?.typeId === "C-SUBCIRCUIT") {
+            setStatus(t("status.chipSelected", localeId()));
+          }
+        },
+        onSimulationRequested: () => queueMicrotask(() => runSim()),
+        simulationRunning: simRunning,
+        onRefresh: refresh,
+      },
+      {
+        junctionSelected: t("status.junctionSelected", localeId()),
+        selected: t("status.selected", localeId()),
+        groupMove: (name) => t("status.groupMove", localeId()).replace("{name}", name),
+        duplicated: t("sel.duplicated", localeId()),
+        buttonDown: t("status.buttonDown", localeId()),
+        wires: (count) => t("status.wiresN", localeId()).replace("{n}", String(count)),
+        wireDeselected: t("status.wireDeselected", localeId()),
+        shiftDragAdd: t("status.shiftDragAdd", localeId()),
+        dragToSelect: t("status.dragToSelect", localeId()),
+        componentSelected: (component) => {
+          const selected = component ? components().find((candidate) => String(candidate.id) === component.id) : null;
+          return selected ? componentDisplayName(selected) : t("status.selected", localeId());
+        },
+      },
+    );
   }
 
   function onPointerUp() {
