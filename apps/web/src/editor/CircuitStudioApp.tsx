@@ -86,7 +86,8 @@ import {
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import { buildStudioScene } from "./workspace/sceneModel";
 import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
-import { resolvePointerDownMode, resolveSelectionPointer } from "./workspace/pointerRouting";
+import { resolvePointerDownMode } from "./workspace/pointerRouting";
+import { planPointerDownSelection } from "./workspace/pointerDownSelection";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { resolvePointerRelease } from "./workspace/pointerRelease";
 import { bindStudioEvents } from "./workspace/eventBindings";
@@ -4567,72 +4568,59 @@ function replaceSelectionType() {
     }
 
     const junctionHit = tool() === "select" ? hitTestJunction(worldRaw) : null;
-    if (junctionHit) {
-      const junction = junctions().find((candidate) => String(candidate.id) === junctionHit);
-      if (junction) {
-        setSelectedIds([]);
-        setSelectedWireIds(junction.wireIds.map(String));
-        setSelectedGroupId(null);
-        awareness?.setLocalStateField("selection", junction.wireIds.map(String));
-        beginGestureUndoCapture();
-        setDrag(beginJunctionGesture(junctionHit, { x: junction.x, y: junction.y }));
-        setStatus(t("status.junctionSelected", localeId()));
-        return;
-      }
-    }
 
-    const selectedWire = (binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)));
-    if (tool() === "select" && selectedWire) {
-      const points: Point[] = [];
-      for (let index = 0; index + 1 < selectedWire.points.length; index += 2)
-        points.push({ x: selectedWire.points[index]!, y: selectedWire.points[index + 1]! });
-      const threshold = screenPixelsToWorldDistance(9, renderer.getCamera().zoom);
-      const handle = wireSegmentHandles(points).find((candidate) => Math.hypot(candidate.x - worldRaw.x, candidate.y - worldRaw.y) <= threshold);
-      if (handle) {
-        beginGestureUndoCapture();
-        setDrag(beginWireSegmentGesture(String(selectedWire.id), handle.segmentIndex, points));
-        setStatus(t("status.selected", localeId()));
-        return;
-      }
-    }
-
-    // group hit
-    const ghit = groups().find(
-      (g) =>
-        worldRaw.x >= g.x &&
-        worldRaw.x <= g.x + g.w &&
-        worldRaw.y >= g.y &&
-        worldRaw.y <= g.y + g.h,
-    );
-    if (ghit && !hitTest(worldRaw)) {
-      setSelectedGroupId(ghit.id);
-      setSelectedIds([...ghit.memberIds]);
-      const starts: Record<string, Point> = {};
-      for (const id of ghit.memberIds) {
-        const c = components().find((x) => x.id === id);
-        if (c) starts[id] = { x: c.x, y: c.y };
-      }
-      beginGestureUndoCapture();
-      setDrag(beginMoveGesture(ghit.memberIds, worldRaw, starts));
-      setStatus(t("status.groupMove", localeId()).replace("{name}", ghit.name));
-      return;
-    }
-
-    // select tool
+    const selectedWire = (binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id))) ?? null;
     const hit = hitTest(worldRaw);
     const whit = !hit ? hitTestWire(worldRaw) : null;
-    const pointer = resolveSelectionPointer({
+    const plan = planPointerDownSelection({
+      worldRaw,
+      tool: tool(),
       hitComponentId: hit,
       hitWireId: whit,
+      hitJunction: junctionHit ? junctions().find((candidate) => String(candidate.id) === junctionHit) ?? null : null,
+      selectedWire: selectedWire ? { id: String(selectedWire.id), points: selectedWire.points } : null,
+      groups: groups().map((group) => ({ id: group.id, x: group.x, y: group.y, w: group.w, h: group.h, name: group.name, memberIds: group.memberIds })),
+      components: components().map((component) => ({
+        id: String(component.id),
+        typeId: component.typeId,
+        ...(component.variant === undefined ? {} : { variant: component.variant }),
+        x: component.x,
+        y: component.y,
+      })),
       selectedComponentIds: selectedIds(),
       selectedWireIds: selectedWireIds(),
       shiftKey: e.shiftKey,
       altKey: e.altKey,
       button: e.button,
       clickCount: e.detail,
-      componentType: hit ? components().find((component) => component.id === hit)?.typeId : undefined,
-      componentVariant: hit ? components().find((component) => component.id === hit)?.variant : undefined,
+      wireHandleThresholdWorld: screenPixelsToWorldDistance(9, renderer.getCamera().zoom),
     });
+    if (plan.kind === "junction") {
+      setSelectedIds([]);
+      setSelectedWireIds(plan.junction.wireIds.map(String));
+      setSelectedGroupId(null);
+      awareness?.setLocalStateField("selection", plan.junction.wireIds.map(String));
+      beginGestureUndoCapture();
+      setDrag(beginJunctionGesture(plan.junction.id, { x: plan.junction.x, y: plan.junction.y }));
+      setStatus(t("status.junctionSelected", localeId()));
+      return;
+    }
+    if (plan.kind === "wire-segment") {
+      beginGestureUndoCapture();
+      setDrag(beginWireSegmentGesture(plan.wireId, plan.segmentIndex, plan.points));
+      setStatus(t("status.selected", localeId()));
+      return;
+    }
+    if (plan.kind === "group") {
+      setSelectedGroupId(plan.group.id);
+      setSelectedIds([...plan.group.memberIds]);
+      beginGestureUndoCapture();
+      setDrag(beginMoveGesture(plan.group.memberIds, worldRaw, plan.starts));
+      setStatus(t("status.groupMove", localeId()).replace("{name}", plan.group.name));
+      return;
+    }
+
+    const pointer = plan.decision;
     if (pointer.kind === "component") {
       if (pointer.clearGroup) setSelectedGroupId(null);
       setSelectedIds([...pointer.selectedComponentIds]);
@@ -4677,13 +4665,8 @@ function replaceSelectionType() {
         setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(comp)));
         return; // do not start a drag on the second click of a double-click
       }
-      const starts: Record<string, Point> = {};
-      for (const id of pointer.selectedComponentIds) {
-        const c = components().find((x) => x.id === id);
-        if (c) starts[id] = { x: c.x, y: c.y };
-      }
       beginGestureUndoCapture();
-      setDrag(beginMoveGesture(pointer.selectedComponentIds, worldRaw, starts));
+      setDrag(beginMoveGesture(pointer.selectedComponentIds, worldRaw, plan.starts));
       setStatus(comp ? componentDisplayName(comp) : t("status.selected", localeId()));
     } else if (pointer.kind === "wire") {
       if (pointer.clearGroup) setSelectedGroupId(null);
