@@ -89,12 +89,12 @@ import { buildStudioScene } from "./workspace/sceneModel";
 import { handlePlacePointerDown, type PlaceGestureState } from "./workspace/placePointer";
 import { resolvePointerDownMode } from "./workspace/pointerRouting";
 import { planPointerDownSelection } from "./workspace/pointerDownSelection";
+import { mountStudioEditor } from "./workspace/studioEditorMount";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { resolvePointerRelease } from "./workspace/pointerRelease";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
-import { mountCanvasLifecycle } from "./workspace/canvasLifecycle";
 import { loadCircuitLibrary } from "./workspace/circuitLibrary";
 import { handleWirePointerDown } from "./workspace/wirePointer";
 import { evaluateMissionFeedback } from "./simulation/missionFeedback";
@@ -3400,7 +3400,6 @@ function toggleClock() {
       onOpenCircuit: () => void desktopOpenCircuit(),
       onSaveCircuit: () => void desktopSaveCircuit(),
     });
-    onCleanup(() => platform.dispose());
     setVersions(loadVersions());
     const room = localCollaborationRoom;
     const injectedCollaborationIdentity = (window as unknown as {
@@ -3712,8 +3711,11 @@ function toggleClock() {
         setStatus(message);
       },
     });
-    const canvasLifecycle = mountCanvasLifecycle({
+    const editorMount = mountStudioEditor({
       canvas: canvasEl,
+      focusOnMount: false,
+      platform,
+      runtime: studioRuntime!,
       camera: createCamera({ x: -20, y: -10, zoom: 0.95 }),
       gridSize: showGrid() ? GRID : 0,
       theme: themeResolved,
@@ -3721,8 +3723,8 @@ function toggleClock() {
       onResize,
       onThemeChanged: refresh,
     });
-    renderer = canvasLifecycle.renderer;
-    disposeCanvasLifecycle = canvasLifecycle.dispose;
+    renderer = editorMount.renderer;
+    disposeCanvasLifecycle = editorMount.dispose;
     refresh();
     queueMicrotask(() => fitCircuitToView());
 
@@ -3731,7 +3733,6 @@ function toggleClock() {
       disposeCanvasLifecycle = undefined;
       if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
       if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
-      studioRuntime?.dispose();
       studioRuntime = undefined;
       documentSession = undefined;
       collaborationController = undefined;
