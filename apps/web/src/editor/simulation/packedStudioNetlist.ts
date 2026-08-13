@@ -2,10 +2,9 @@ import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import {
   elaboratePackedNetlistV2,
-  parseHierarchicalPackedNetlistV2,
   type FlatPackedNetlistV2,
   type HierarchicalPackedNetlistV2,
-  type PackedGateV2,
+  type PackedGateSpecV2,
 } from "@signal-foundry/simulator-js";
 import { componentWorldPins, type GeometryCircuitLibrary } from "../document/componentGeometry";
 
@@ -32,7 +31,12 @@ export type PackedStudioIssueCode =
 export type PackedStudioBuild = Readonly<{
   netlist: HierarchicalPackedNetlistV2;
   flat: FlatPackedNetlistV2;
-  ports: readonly Readonly<{ id: string; node: string; direction: "input" | "output"; width: number }>[];
+  ports: readonly Readonly<{
+    id: string;
+    node: string;
+    direction: "input" | "output";
+    width: number;
+  }>[];
   inputGateByComponent: Readonly<Record<string, string>>;
   componentByGate: Readonly<Record<string, string>>;
   nodeByComponentPin: Readonly<Record<string, string>>;
@@ -86,33 +90,46 @@ function isPacked(typeId: string): boolean {
   return PACKED_TYPE.test(typeId) || PACKED_ADAPTERS.has(typeId) || PACKED_ADVANCED.has(typeId);
 }
 
-function packedGate(component: YComponent, id: string, node: (pinId: string) => string): PackedGateV2 | null {
+function packedGate(
+  component: YComponent,
+  id: string,
+  node: (pinId: string) => string,
+): PackedGateSpecV2 | null {
   const match = PACKED_TYPE.exec(component.typeId);
   if (match) {
     const width = Number(match[1]!);
     const kind = match[2]!;
     if (kind === "INPUT") {
-      return { id, kind: "input", output: node("y"), value: createPackedLogicValue(Array(width).fill("0")) };
+      return {
+        id,
+        kind: "input",
+        ports: { output: node("y") },
+        config: { value: createPackedLogicValue(Array(width).fill("0")) },
+      };
     }
     if (kind === "OUTPUT") return null;
-    if (kind === "NOT") return { id, kind: "unary", op: "not", input: node("a"), output: node("y") };
+    if (kind === "NOT") {
+      return { id, kind: "unary", op: "not", ports: { input: node("a"), output: node("y") } };
+    }
     return {
       id,
       kind: "binary",
       op: kind.toLowerCase() as "and" | "or" | "xor",
-      left: node("a"),
-      right: node("b"),
-      output: node("y"),
+      ports: { left: node("a"), right: node("b"), output: node("y") },
     };
   }
   if (component.typeId === "C-BUS8-SPLIT4") {
-    return { id, kind: "split", input: node("a"), outputs: [node("hi"), node("lo")] };
+    return { id, kind: "split", ports: { input: node("a"), outputs: [node("hi"), node("lo")] } };
   }
   if (component.typeId === "C-BUS8-CONCAT4") {
-    return { id, kind: "concat", inputs: [node("hi"), node("lo")], output: node("y") };
+    return { id, kind: "concat", ports: { inputs: [node("hi"), node("lo")], output: node("y") } };
   }
   if (component.typeId === "C-BUS8-MUX") {
-    return { id, kind: "mux", whenZero: node("a"), whenOne: node("b"), select: node("s"), output: node("y") };
+    return {
+      id,
+      kind: "mux",
+      ports: { whenZero: node("a"), whenOne: node("b"), select: node("s"), output: node("y") },
+    };
   }
   const binary = {
     "C-BUS8-ADD": "add",
@@ -125,28 +142,40 @@ function packedGate(component: YComponent, id: string, node: (pinId: string) => 
       id,
       kind: "binary",
       op: binary[component.typeId as keyof typeof binary],
-      left: node("a"),
-      right: node("b"),
-      output: node("y"),
+      ports: { left: node("a"), right: node("b"), output: node("y") },
     };
   }
   if (component.typeId === "C-BUS8-REGISTER") {
-    return { id, kind: "register", data: node("d"), clock: node("clk"), reset: node("reset"), output: node("q") };
+    return {
+      id,
+      kind: "register",
+      ports: { data: node("d"), clock: node("clk"), reset: node("reset"), output: node("q") },
+    };
   }
   if (component.typeId === "C-BUS8-COUNTER") {
-    return { id, kind: "counter", clock: node("clk"), reset: node("reset"), enable: node("enable"), output: node("q") };
+    return {
+      id,
+      kind: "counter",
+      ports: {
+        clock: node("clk"),
+        reset: node("reset"),
+        enable: node("enable"),
+        output: node("q"),
+      },
+    };
   }
   if (component.typeId === "C-BUS8-RAM16") {
     return {
       id,
       kind: "ram",
-      address: node("address"),
-      writeData: node("writeData"),
-      writeEnable: node("writeEnable"),
-      clock: node("clk"),
-      readData: node("readData"),
-      addressWidth: 4,
-      dataWidth: 8,
+      ports: {
+        address: node("address"),
+        writeData: node("writeData"),
+        writeEnable: node("writeEnable"),
+        clock: node("clk"),
+        readData: node("readData"),
+      },
+      config: { addressWidth: 4, dataWidth: 8 },
     };
   }
   return null;
@@ -190,7 +219,8 @@ export function buildPackedStudioNetlist(
     }),
   );
   const pinsAt = new Map<string, Pin[]>();
-  for (const pin of pins) pinsAt.set(pointKey(pin.x, pin.y), [...(pinsAt.get(pointKey(pin.x, pin.y)) ?? []), pin]);
+  for (const pin of pins)
+    pinsAt.set(pointKey(pin.x, pin.y), [...(pinsAt.get(pointKey(pin.x, pin.y)) ?? []), pin]);
   for (const colocated of pinsAt.values()) {
     for (const pin of colocated.slice(1)) sets.union(colocated[0]!.key, pin.key);
   }
@@ -230,14 +260,22 @@ export function buildPackedStudioNetlist(
   for (const wire of wires) addWidth(wireKeys.get(String(wire.id))!, wire.bitWidth ?? 1);
   for (const values of widths.values()) {
     if (values.size > 1) {
-      return { ok: false, code: "net-width-mismatch", detail: [...values].sort((a, b) => a - b).join(" vs ") };
+      return {
+        ok: false,
+        code: "net-width-mismatch",
+        detail: [...values].sort((a, b) => a - b).join(" vs "),
+      };
     }
   }
   for (const wire of wires) {
     const root = sets.find(wireKeys.get(String(wire.id))!);
     const expected = [...(widths.get(root) ?? [1])][0]!;
     if ((wire.bitWidth ?? 1) !== expected) {
-      return { ok: false, code: "wire-width-mismatch", detail: `${wire.id}: ${wire.bitWidth ?? 1} vs ${expected}` };
+      return {
+        ok: false,
+        code: "wire-width-mismatch",
+        detail: `${wire.id}: ${wire.bitWidth ?? 1} vs ${expected}`,
+      };
     }
   }
 
@@ -249,7 +287,9 @@ export function buildPackedStudioNetlist(
   ].sort();
   const nodeByRoot = new Map(roots.map((root, index) => [root, `n_${index}`]));
   const localNode = (componentId: string, pinId: string) => {
-    const pin = pins.find((candidate) => candidate.componentId === componentId && candidate.pinId === pinId);
+    const pin = pins.find(
+      (candidate) => candidate.componentId === componentId && candidate.pinId === pinId,
+    );
     if (!pin) throw new Error(`missing packed pin ${componentId}.${pinId}`);
     return nodeByRoot.get(sets.find(pin.key))!;
   };
@@ -259,32 +299,38 @@ export function buildPackedStudioNetlist(
       .map((component, index) => [String(component.id), `g_${index}`]),
   );
   const gates = packedComponents
-    .map((component) => packedGate(
-      component,
-      gateIdByComponent.get(String(component.id))!,
-      (pinId) => localNode(String(component.id), pinId),
-    ))
-    .filter((gate): gate is PackedGateV2 => gate !== null);
+    .map((component) =>
+      packedGate(component, gateIdByComponent.get(String(component.id))!, (pinId) =>
+        localNode(String(component.id), pinId),
+      ),
+    )
+    .filter((gate): gate is PackedGateSpecV2 => gate !== null);
   const module = {
     nodes: roots.map((root) => ({ id: nodeByRoot.get(root)!, width: [...widths.get(root)!][0]! })),
     gates,
   };
-  const netlist = parseHierarchicalPackedNetlistV2({
+  const netlist: HierarchicalPackedNetlistV2 = {
     version: "packed-netlist-v2",
     top: "main",
     modules: { main: module },
-  });
+  };
   const flat = elaboratePackedNetlistV2(netlist);
   const nodeByComponentPin = Object.fromEntries(
-    pins.map((pin) => [`${pin.componentId}.${pin.pinId}`, `main.${localNode(pin.componentId, pin.pinId)}`]),
+    pins.map((pin) => [
+      `${pin.componentId}.${pin.pinId}`,
+      `main.${localNode(pin.componentId, pin.pinId)}`,
+    ]),
   );
   const portNames = new Map<string, number>();
   const ports = [...packedComponents]
     .filter((component) => /^C-BUS(1|4|8)-(INPUT|OUTPUT)$/.test(component.typeId))
-    .sort((left, right) => left.x - right.x || left.y - right.y || String(left.id).localeCompare(String(right.id)))
+    .sort(
+      (left, right) =>
+        left.x - right.x || left.y - right.y || String(left.id).localeCompare(String(right.id)),
+    )
     .map((component) => {
       const match = /^C-BUS(1|4|8)-(INPUT|OUTPUT)$/.exec(component.typeId)!;
-      const direction = match[2] === "INPUT" ? "input" as const : "output" as const;
+      const direction = match[2] === "INPUT" ? ("input" as const) : ("output" as const);
       const pinId = direction === "input" ? "y" : "a";
       const base = component.label.trim() || direction;
       const next = (portNames.get(base.toLowerCase()) ?? 0) + 1;
@@ -305,16 +351,25 @@ export function buildPackedStudioNetlist(
       inputGateByComponent: Object.fromEntries(
         packedComponents
           .filter((component) => component.typeId.endsWith("-INPUT"))
-          .map((component) => [String(component.id), `main/${gateIdByComponent.get(String(component.id))}`]),
+          .map((component) => [
+            String(component.id),
+            `main/${gateIdByComponent.get(String(component.id))}`,
+          ]),
       ),
       componentByGate: Object.fromEntries(
-        gates.map((gate) => [`main/${gate.id}`, packedComponents.find(
-          (component) => gateIdByComponent.get(String(component.id)) === gate.id,
-        )!.id]),
+        gates.map((gate) => [
+          `main/${gate.id}`,
+          packedComponents.find(
+            (component) => gateIdByComponent.get(String(component.id)) === gate.id,
+          )!.id,
+        ]),
       ),
       nodeByComponentPin,
       wireNodeById: Object.fromEntries(
-        wires.map((wire) => [String(wire.id), `main.${nodeByRoot.get(sets.find(wireKeys.get(String(wire.id))!))}`]),
+        wires.map((wire) => [
+          String(wire.id),
+          `main.${nodeByRoot.get(sets.find(wireKeys.get(String(wire.id))!))}`,
+        ]),
       ),
     },
   };

@@ -19,11 +19,26 @@ describe("SimulationSession", () => {
       inputs: [index === 0 ? "input" : `n-${index - 1}`],
       output: `n-${index}`,
     }));
-    const base = { revision: 1, timed: false, netlist: { nodes: ["input", ...gates.map((gate) => gate.output)], gates } };
+    const base = {
+      revision: 1,
+      timed: false,
+      netlist: { nodes: ["input", ...gates.map((gate) => gate.output)], gates },
+    };
     expect(isWorkerEligible(base)).toBe(true);
     expect(isWorkerEligible({ ...base, timed: true })).toBe(false);
     expect(isWorkerEligible({ ...base, requireExplanation: true })).toBe(false);
-    expect(isWorkerEligible({ ...base, netlist: { ...base.netlist, gates: [...gates, { id: "ff", kind: "DFF" as const, inputs: ["input", "input"], output: "q" }] } })).toBe(false);
+    expect(
+      isWorkerEligible({
+        ...base,
+        netlist: {
+          ...base.netlist,
+          gates: [
+            ...gates,
+            { id: "ff", kind: "DFF" as const, inputs: ["input", "input"], output: "q" },
+          ],
+        },
+      }),
+    ).toBe(false);
   });
 
   it("applies revision-tagged worker results without constructing a second main-thread engine", async () => {
@@ -32,9 +47,16 @@ describe("SimulationSession", () => {
       onerror: ((event: ErrorEvent) => void) | null = null;
       postMessage(message: { requestId: number; revision?: number; type?: string }): void {
         if (message.type === "cancel") return;
-        queueMicrotask(() => this.onmessage?.({
-          data: { type: "result", requestId: message.requestId, revision: message.revision, result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false } },
-        } as MessageEvent));
+        queueMicrotask(() =>
+          this.onmessage?.({
+            data: {
+              type: "result",
+              requestId: message.requestId,
+              revision: message.revision,
+              result: { values: { out: "1" }, changed: ["out"], deltas: 1, oscillation: false },
+            },
+          } as MessageEvent),
+        );
       }
       terminate(): void {}
     }
@@ -50,7 +72,11 @@ describe("SimulationSession", () => {
       timed: false,
       netlist: { nodes: ["input", "out", ...gates.map((gate) => gate.output)], gates },
     });
-    expect(session.diagnostic()).toMatchObject({ backend: "js", execution: "worker", reason: "large-combinational-graph" });
+    expect(session.diagnostic()).toMatchObject({
+      backend: "js",
+      execution: "worker",
+      reason: "large-combinational-graph",
+    });
     expect((await session.runAsync({ input: "1" })).values.out).toBe("1");
     expect(session.get("out")).toBe("1");
     session.dispose();
@@ -147,10 +173,23 @@ describe("SimulationSession", () => {
       top: "main",
       modules: {
         main: {
-          nodes: [{ id: "a", width: 4 }, { id: "y", width: 4 }],
+          nodes: [
+            { id: "a", width: 4 },
+            { id: "y", width: 4 },
+          ],
           gates: [
-            { id: "input", kind: "input" as const, output: "a", value: { width: 4, bits: ["0", "0", "0", "0"] as const } },
-            { id: "not", kind: "unary" as const, op: "not" as const, input: "a", output: "y" },
+            {
+              id: "input",
+              kind: "input" as const,
+              ports: { output: "a" },
+              config: { value: { width: 4, bits: ["0", "0", "0", "0"] as const } },
+            },
+            {
+              id: "not",
+              kind: "unary" as const,
+              op: "not" as const,
+              ports: { input: "a", output: "y" },
+            },
           ],
         },
       },
@@ -158,9 +197,17 @@ describe("SimulationSession", () => {
     const config = { timed: false, netlist };
     const first = manager.session(config);
     expect(first.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
-    expect(first.run({ "main/input": { width: 4, bits: ["1", "0", "1", "0"] } }).values["main.y"]?.bits.join("")).toBe("0101");
+    expect(
+      first
+        .run({ "main/input": { width: 4, bits: ["1", "0", "1", "0"] } })
+        .values["main.y"]?.bits.join(""),
+    ).toBe("0101");
     expect(manager.session(config)).toBe(first);
-    expect(first.run({ "main/input": { width: 4, bits: ["0", "0", "1", "1"] } }).values["main.y"]?.bits.join("")).toBe("1100");
+    expect(
+      first
+        .run({ "main/input": { width: 4, bits: ["0", "0", "1", "1"] } })
+        .values["main.y"]?.bits.join(""),
+    ).toBe("1100");
     expect(manager.session(config)).toBe(first);
     expect(manager.session({ ...config, defaultDelayPs: 200 })).not.toBe(first);
     manager.dispose();
