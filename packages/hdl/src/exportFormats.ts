@@ -1,4 +1,9 @@
 import type { Netlist } from "@signal-foundry/simulator-js";
+import {
+  createScalarHdlExportResult,
+  requireScalarHdlCode,
+  type ScalarHdlExportResult,
+} from "./scalarHdl";
 
 function sanitize(id: string): string {
   const s = id.replace(/[^A-Za-z0-9_]/g, "_");
@@ -9,9 +14,23 @@ function netName(id: string): string {
   return `net_${sanitize(id)}`;
 }
 
-export function netlistToVerilog(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+export function exportNetlistToVerilog(
+  entityNameOrNetlist: string | Netlist,
+  maybeNetlist?: Netlist,
+): ScalarHdlExportResult {
   const netlist = typeof entityNameOrNetlist === "string" ? maybeNetlist! : entityNameOrNetlist;
   const entityName = typeof entityNameOrNetlist === "string" ? entityNameOrNetlist : "circuit";
+  return createScalarHdlExportResult("verilog", entityName, netlist, () =>
+    emitNetlistToVerilog(entityName, netlist),
+  );
+}
+
+/** Legacy string API. Throws ScalarHdlExportError instead of returning incomplete HDL. */
+export function netlistToVerilog(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+  return requireScalarHdlCode(exportNetlistToVerilog(entityNameOrNetlist, maybeNetlist));
+}
+
+function emitNetlistToVerilog(entityName: string, netlist: Netlist): string {
   const safe = sanitize(entityName || "circuit");
   const inputs = netlist.gates.filter((g) => g.kind === "INPUT" || g.kind === "CLOCK");
   const outputs = netlist.gates.filter((g) => g.kind === "OUTPUT" || g.kind === "LED");

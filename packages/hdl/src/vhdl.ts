@@ -1,9 +1,28 @@
 import type { Netlist } from "@signal-foundry/simulator-js";
+import {
+  createScalarHdlExportResult,
+  requireScalarHdlCode,
+  type ScalarHdlExportResult,
+} from "./scalarHdl";
 
 /** Structural VHDL entity from a flat netlist (M6 slice). */
-export function netlistToVhdl(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+export function exportNetlistToVhdl(
+  entityNameOrNetlist: string | Netlist,
+  maybeNetlist?: Netlist,
+): ScalarHdlExportResult {
   const netlist = typeof entityNameOrNetlist === "string" ? maybeNetlist! : entityNameOrNetlist;
   const entityName = typeof entityNameOrNetlist === "string" ? entityNameOrNetlist : "circuit";
+  return createScalarHdlExportResult("vhdl", entityName, netlist, () =>
+    emitNetlistToVhdl(entityName, netlist),
+  );
+}
+
+/** Legacy string API. Throws ScalarHdlExportError instead of returning incomplete HDL. */
+export function netlistToVhdl(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+  return requireScalarHdlCode(exportNetlistToVhdl(entityNameOrNetlist, maybeNetlist));
+}
+
+function emitNetlistToVhdl(entityName: string, netlist: Netlist): string {
   const safe = entityName.replace(/[^A-Za-z0-9_]/g, "_") || "circuit";
   const inputs = netlist.gates.filter((g) => g.kind === "INPUT");
   const outputs = netlist.gates.filter((g) => g.kind === "OUTPUT");

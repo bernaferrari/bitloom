@@ -12,7 +12,24 @@ export {
   type GeneratorResult,
   type StarlarkCircuit,
 } from "./starlark";
-export { netlistToVhdl } from "./vhdl";
+export { exportNetlistToVhdl, netlistToVhdl } from "./vhdl";
+export {
+  SCALAR_HDL_GATE_CAPABILITIES,
+  ScalarHdlExportError,
+  createScalarHdlExportResult,
+  diagnoseScalarHdlNetlist,
+  getScalarHdlCapability,
+  requireScalarHdlCode,
+  type ScalarHdlCapability,
+  type ScalarHdlDiagnostic,
+  type ScalarHdlDiagnosticCode,
+  type ScalarHdlExportFailure,
+  type ScalarHdlExportResult,
+  type ScalarHdlExportSuccess,
+  type ScalarHdlGateCapability,
+  type ScalarHdlLanguage,
+} from "./scalarHdl";
+export { exportScalarNetlistToHdl } from "./scalarHdlExport";
 export {
   packedDesignToSystemVerilog,
   packedDesignToVhdl,
@@ -35,6 +52,7 @@ export {
   exampleCounterFsm,
   exampleTrafficFsm,
   fsmToBluespec,
+  exportNetlistToVerilog,
   netlistToBlif,
   netlistToBluespec,
   netlistToVerilog,

@@ -574,8 +574,6 @@ import {
   exampleInverterProgram,
   exampleHalfAdderProgram,
   netlistToBlif,
-  netlistToVhdl,
-  netlistToVerilog,
   packedDesignToSystemVerilog,
   packedDesignToVhdl,
   type ComponentCodeLang,
@@ -599,6 +597,7 @@ import { CPU_FACTORIES, factoryById } from "../lib/cpuFactoriesMulti";
 import { ISA_FAMILIES, loadIsaFamily, saveIsaFamily, type IsaFamilyId } from "../lib/isaLab";
 import { isaFamilyCopy } from "../lib/isaCopy";
 import { cpuFactoryCopy } from "../lib/cpuFactoryCopy";
+import { prepareScalarStudioHdlExport } from "./hdl/scalarExport";
 import { computeThroughput, formatRate, type ThroughputSnapshot } from "../lib/throughput";
 import {
   demandMet,
@@ -4884,7 +4883,8 @@ function exportGit() {
     if (packed === false) return;
     const nl = packed ? null : buildNetlist();
     if (!packed && !nl) return;
-    const text = packed ? packedDesignToVhdl(packed) : netlistToVhdl(name, nl!);
+    const text = packed ? packedDesignToVhdl(packed) : scalarHdlCodeOrReport("vhdl", name, nl!);
+    if (text === null) return;
     setVhdlText(text);
     setVhdlOpen(true);
     setStatus(t("status.vhdlReady", localeId()));
@@ -4897,11 +4897,38 @@ function exportGit() {
     if (packed === false) return;
     const nl = packed ? null : buildNetlist();
     if (!packed && !nl) return;
-    const text = packed ? packedDesignToSystemVerilog(packed) : netlistToVerilog(name, nl!);
+    const text = packed ? packedDesignToSystemVerilog(packed) : scalarHdlCodeOrReport("verilog", name, nl!);
+    if (text === null) return;
     void navigator.clipboard.writeText(text).then(() => {
       setStatus(t("status.verilogCopied", localeId()));
       track({ type: "export", kind: "verilog" });
     });
+  }
+
+  function scalarHdlCodeOrReport(
+    language: "verilog" | "vhdl",
+    name: string,
+    netlist: Netlist,
+  ): string | null {
+    const currentIds = new Set(binding ? listComponents(binding).map((component) => String(component.id)) : []);
+    const result = prepareScalarStudioHdlExport(language, name, netlist, currentIds);
+    if (result.ok) return result.code;
+
+    if (result.visibleComponentIds.length > 0) {
+      setSelectedIds([...result.visibleComponentIds]);
+      setSelectedWireIds([]);
+      setSelectedGroupId(null);
+      setInspectorTab("props");
+      setRightPanelOpen(true);
+      fitSelection();
+    }
+    setStatus(
+      t("status.hdlExportBlocked", localeId())
+        .replace("{language}", language === "vhdl" ? "VHDL" : "Verilog")
+        .replace("{kinds}", result.gateKinds.join(", "))
+        .replace("{count}", String(result.diagnosticCount)),
+    );
+    return null;
   }
 
   function buildPackedHdlDesign(name: string): PackedHdlDesign | null | false {
@@ -8740,17 +8767,15 @@ onOpenSupport={openSettingsSupport}
             onPlaceCpuFactory: placeCpuFactory,
             onExportNetlistBluespec: exportNetlistBluespec,
             onExportVerilog: () => {
-              try {
-                const netlist = buildNetlist();
-                if (!netlist) {
-                  setStatus(t("status.noNetlist", localeId()));
-                  return;
-                }
-                void navigator.clipboard?.writeText(netlistToVerilog(props.circuitName || "circuit", netlist));
-                setStatus(t("status.verilogStructural", localeId()));
-              } catch {
-                setStatus(t("status.verilogFailed", localeId()));
+              const netlist = buildNetlist();
+              if (!netlist) {
+                setStatus(t("status.noNetlist", localeId()));
+                return;
               }
+              const code = scalarHdlCodeOrReport("verilog", props.circuitName || "circuit", netlist);
+              if (code === null) return;
+              void navigator.clipboard?.writeText(code);
+              setStatus(t("status.verilogStructural", localeId()));
             },
           }}
           share={{
