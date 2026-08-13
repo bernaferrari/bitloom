@@ -207,8 +207,8 @@ import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulati
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
 import { hydrateStudioDocument } from "./workspace/studioHydration";
-import { createStudioRuntime, type StudioRuntime } from "./workspace/studioRuntime";
-import { mountStudioPlatform } from "./workspace/studioPlatform";
+import { type StudioRuntime } from "./workspace/studioRuntime";
+import { bootstrapStudioRuntime } from "./workspace/studioRuntimeBootstrap";
 import { restoreStudioWorkspace } from "./workspace/studioWorkspaceHydration";
 import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
@@ -3385,7 +3385,16 @@ function toggleClock() {
   onMount(() => {
     if (!canvasEl) return;
     if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
-    const platform = mountStudioPlatform({
+    setVersions(loadVersions());
+    const room = localCollaborationRoom;
+    const injectedCollaborationIdentity = (window as unknown as {
+      signalFoundryCollaborationIdentity?: {
+        displayName: string;
+        getCredential: () => string | Promise<string>;
+      };
+    }).signalFoundryCollaborationIdentity;
+    const bootstrap = bootstrapStudioRuntime({
+      platform: {
       onWasmReady: (backend) => {
         if (backend.available) {
           simulationController.reset();
@@ -3401,16 +3410,8 @@ function toggleClock() {
       onDesktopInfo: (info) => setDesktopInfo(info),
       onOpenCircuit: () => void desktopOpenCircuit(),
       onSaveCircuit: () => void desktopSaveCircuit(),
-    });
-    setVersions(loadVersions());
-    const room = localCollaborationRoom;
-    const injectedCollaborationIdentity = (window as unknown as {
-      signalFoundryCollaborationIdentity?: {
-        displayName: string;
-        getCredential: () => string | Promise<string>;
-      };
-    }).signalFoundryCollaborationIdentity;
-    studioRuntime = createStudioRuntime({
+      },
+      runtime: {
       circuitId: props.circuitId as CircuitId,
       circuitName: props.circuitName,
       roomId: room,
@@ -3461,7 +3462,10 @@ function toggleClock() {
       ...(injectedCollaborationIdentity
         ? { getExternalIdentityCredential: () => injectedCollaborationIdentity.getCredential() }
         : {}),
+      },
     });
+    const platform = bootstrap.platform;
+    studioRuntime = bootstrap.runtime;
     binding = studioRuntime.binding;
     documentSession = studioRuntime.documentSession;
     awareness = studioRuntime.awareness;
@@ -3724,6 +3728,7 @@ function toggleClock() {
       events: studioEventHandlers,
       onResize,
       onThemeChanged: refresh,
+      ownerDispose: bootstrap.dispose,
     });
     renderer = editorMount.renderer;
     disposeCanvasLifecycle = editorMount.dispose;

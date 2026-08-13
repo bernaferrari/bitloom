@@ -23,6 +23,7 @@ export type StudioEditorMountOptions = Readonly<{
   events: StudioEventHandlers;
   onResize: () => void;
   onThemeChanged: () => void;
+  ownerDispose?: () => void;
 }>;
 
 export type StudioEditorMount = Readonly<{
@@ -39,15 +40,24 @@ export function mountStudioEditor(options: StudioEditorMountOptions): StudioEdit
     "dispose" in options.platform ? options.platform : mountStudioPlatform(options.platform);
   const runtime =
     "dispose" in options.runtime ? options.runtime : createStudioRuntime(options.runtime);
-  const canvas = mountCanvasLifecycle({
-    canvas: options.canvas,
-    camera: options.camera,
-    gridSize: options.gridSize,
-    theme: options.theme,
-    events: options.events,
-    onResize: options.onResize,
-    onThemeChanged: options.onThemeChanged,
-  });
+  let canvas: ReturnType<typeof mountCanvasLifecycle>;
+  try {
+    canvas = mountCanvasLifecycle({
+      canvas: options.canvas,
+      camera: options.camera,
+      gridSize: options.gridSize,
+      theme: options.theme,
+      events: options.events,
+      onResize: options.onResize,
+      onThemeChanged: options.onThemeChanged,
+    });
+  } catch (error) {
+    (options.ownerDispose ?? (() => {
+      runtime.dispose();
+      platform.dispose();
+    }))();
+    throw error;
+  }
   let disposed = false;
   return {
     runtime,
@@ -57,8 +67,10 @@ export function mountStudioEditor(options: StudioEditorMountOptions): StudioEdit
       if (disposed) return;
       disposed = true;
       canvas.dispose();
-      runtime.dispose();
-      platform.dispose();
+      (options.ownerDispose ?? (() => {
+        runtime.dispose();
+        platform.dispose();
+      }))();
     },
   };
 }

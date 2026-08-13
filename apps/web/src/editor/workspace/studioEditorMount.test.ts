@@ -95,4 +95,32 @@ describe("studio editor mount boundary", () => {
     expect(runtimeDispose).toHaveBeenCalledOnce();
     expect(platformDispose).toHaveBeenCalledOnce();
   });
+
+  it("uses a shared owner disposer when bootstrap owns both platform and runtime", () => {
+    const canvasDispose = vi.fn();
+    const ownerDispose = vi.fn();
+    const runtimeDispose = vi.fn();
+    const platformDispose = vi.fn();
+    const renderer = { id: "shared-owner-renderer" };
+    mocks.mountCanvasLifecycle.mockReturnValueOnce({ renderer, dispose: canvasDispose });
+
+    const mount = mountStudioEditor({
+      canvas: { focus: vi.fn() } as unknown as HTMLCanvasElement,
+      focusOnMount: false,
+      platform: existingPlatform(platformDispose),
+      runtime: existingRuntime(runtimeDispose),
+      camera: {} as Camera,
+      gridSize: 0,
+      theme: () => "dark",
+      events,
+      onResize: vi.fn(),
+      onThemeChanged: vi.fn(),
+      ownerDispose,
+    });
+
+    mount.dispose();
+    expect(ownerDispose).toHaveBeenCalledOnce();
+    expect(runtimeDispose).not.toHaveBeenCalled();
+    expect(platformDispose).not.toHaveBeenCalled();
+  });
 });
