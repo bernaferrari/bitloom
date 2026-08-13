@@ -10,16 +10,16 @@ The script parses TSX with Babel and ranks named functions plus identifiable JSX
 
 | Rank | Kind | Region | Lines | Source range |
 | ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudio` | 8540 | `apps/web/src/editor/CircuitStudioApp.tsx:658-9197` |
-| 2 | jsx | `ErrorBoundary` | 1439 | `apps/web/src/editor/CircuitStudioApp.tsx:7757-9195` |
-| 3 | jsx | `div[data-hydration-state]` | 1402 | `apps/web/src/editor/CircuitStudioApp.tsx:7792-9193` |
-| 4 | jsx | `div[data-board-surface]` | 533 | `apps/web/src/editor/CircuitStudioApp.tsx:8164-8696` |
-| 5 | jsx | `StudioRightRail` | 425 | `apps/web/src/editor/CircuitStudioApp.tsx:8702-9126` |
-| 6 | function | `anonymous` | 360 | `apps/web/src/editor/CircuitStudioApp.tsx:3382-3741` |
-| 7 | jsx | `DesignRailPanels` | 263 | `apps/web/src/editor/CircuitStudioApp.tsx:8862-9124` |
-| 8 | function | `onPointerDown` | 227 | `apps/web/src/editor/CircuitStudioApp.tsx:4457-4683` |
-| 9 | function | `runSimSync` | 183 | `apps/web/src/editor/CircuitStudioApp.tsx:3108-3290` |
-| 10 | function | `refresh` | 169 | `apps/web/src/editor/CircuitStudioApp.tsx:2591-2759` |
+| 1 | function | `CircuitStudio` | 8523 | `apps/web/src/editor/CircuitStudioApp.tsx:659-9181` |
+| 2 | jsx | `ErrorBoundary` | 1422 | `apps/web/src/editor/CircuitStudioApp.tsx:7758-9179` |
+| 3 | jsx | `div[data-hydration-state]` | 1385 | `apps/web/src/editor/CircuitStudioApp.tsx:7793-9177` |
+| 4 | jsx | `div[data-board-surface]` | 533 | `apps/web/src/editor/CircuitStudioApp.tsx:8165-8697` |
+| 5 | jsx | `StudioRightRail` | 408 | `apps/web/src/editor/CircuitStudioApp.tsx:8703-9110` |
+| 6 | function | `anonymous` | 360 | `apps/web/src/editor/CircuitStudioApp.tsx:3383-3742` |
+| 7 | jsx | `DesignRailPanels` | 263 | `apps/web/src/editor/CircuitStudioApp.tsx:8846-9108` |
+| 8 | function | `onPointerDown` | 227 | `apps/web/src/editor/CircuitStudioApp.tsx:4458-4684` |
+| 9 | function | `runSimSync` | 183 | `apps/web/src/editor/CircuitStudioApp.tsx:3109-3291` |
+| 10 | function | `refresh` | 169 | `apps/web/src/editor/CircuitStudioApp.tsx:2592-2760` |
 
 ## Extraction order
 
