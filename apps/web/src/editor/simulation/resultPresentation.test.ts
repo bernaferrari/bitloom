@@ -32,6 +32,7 @@ describe("simulation result presentation", () => {
     expect(result.signal.signalNames.n0).toBe("C-BUS1-INPUT.y");
     expect(result.timePs).toBe(200);
     expect(result.waveTime).toBe(200);
+    expect(result.waveSamples).toEqual([{ t: 200, values: { n0: "1X" } }]);
     expect(result.breakpoint.hit).toBe(true);
   });
 
@@ -58,6 +59,38 @@ describe("simulation result presentation", () => {
     expect(result.assertions).toEqual({ count: 1, failed: 1 });
     expect(result.stats).toMatchObject({ unknown: 1, floating: 1, deltas: 2 });
     expect(result.waveTime).toBe(5);
+  });
+
+  it("preserves ordered scalar transitions at their real picosecond timestamps", () => {
+    const result = presentScalarSimulation({
+      netlist: { nodes: ["a", "y"], gates: [] },
+      components: [],
+      result: {
+        deltas: 3,
+        changed: ["a", "y"],
+        oscillation: false,
+        timePs: 250,
+        transitions: [
+          { timePs: 100, gateId: "source", node: "a", value: "1" },
+          { timePs: 200, gateId: "gate", node: "y", value: "0" },
+          { timePs: 200, gateId: "gate", node: "y", value: "1" },
+        ],
+        values: { a: "1", y: "1", floating: "Z" },
+      },
+      componentName: () => "component",
+      pinName: () => "pin",
+      breakpoints: [],
+      previousBreakValues: {},
+      previousWaveTime: 0,
+      timed: true,
+    });
+
+    expect(result.waveTime).toBe(250);
+    expect(result.waveSamples).toEqual([
+      { t: 100, values: { floating: "Z", a: "1" } },
+      { t: 200, values: { floating: "Z", a: "1", y: "1" } },
+      { t: 250, values: { a: "1", y: "1", floating: "Z" } },
+    ]);
   });
 
   it("prioritizes assertion outcomes before four-state guidance", () => {

@@ -3,6 +3,21 @@
  * Never blocks UI; ring-buffer in localStorage for crash notes.
  */
 
+export {
+  createStudyEventRecorder,
+  exportStudyEvents,
+  loadStudyEvents,
+  summarizeStudyTasks,
+  STUDY_EVENT_SCHEMA,
+  STUDY_EVENT_SCHEMA_VERSION,
+} from "./studyTelemetry";
+export type {
+  StudyEventExportV1,
+  StudyEventRecorder,
+  StudyEventV1,
+  StudyTaskSummary,
+} from "./studyTelemetry";
+
 const CRASH_KEY = "circuit-studio.crashes.v1";
 const FIRST_KEY = "circuit-studio.firstRun.v1";
 const MAX_CRASHES = 20;

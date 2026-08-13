@@ -15,11 +15,7 @@ import type { SimulationErcInput } from "./pipeline";
 export type StudioSimulationRunPorts = Readonly<{
   controller: Pick<StudioSimulationController, "run">;
   request: StudioSimulationRequest;
-  updateErcDiagnostics: (
-    components: SimulationErcInput["components"],
-    wires: SimulationErcInput["wires"],
-    legacyAmbiguousWireIds: SimulationErcInput["legacyAmbiguousWireIds"],
-  ) => void;
+  updateErcDiagnostics: (input: SimulationErcInput) => void;
   presentation: SimulationPresentationApplyPorts;
   feedbackStatus: (execution: ScalarSimulationExecution) => string;
   breakpointStatus: string;
@@ -28,22 +24,20 @@ export type StudioSimulationRunPorts = Readonly<{
   onScalarPresented: (execution: ScalarSimulationExecution) => void;
 }>;
 
+export type PresentedSimulationExecution = PackedSimulationExecution | ScalarSimulationExecution;
+
 /**
  * Owns the backend branch and presentation handoff for one revision-scoped
  * simulation. The editor remains responsible for mission feedback and other
- * product side effects after a scalar result is returned.
+ * product side effects after either proven backend has presented a result.
  */
 export async function runStudioSimulation(
   ports: StudioSimulationRunPorts,
-): Promise<ScalarSimulationExecution | null> {
+): Promise<PresentedSimulationExecution | null> {
   const execution = await ports.controller.run(ports.request);
   if (!execution) return null;
 
-  ports.updateErcDiagnostics(
-    execution.erc.components,
-    execution.erc.wires,
-    execution.erc.legacyAmbiguousWireIds,
-  );
+  ports.updateErcDiagnostics(execution.erc);
 
   if (execution.kind === "unsupported-packed") {
     ports.onUnsupported(execution.code, execution.detail);
@@ -60,7 +54,7 @@ export async function runStudioSimulation(
       },
       ports.presentation,
     );
-    return null;
+    return execution;
   }
 
   ports.onScalarPresented(execution);
@@ -71,7 +65,6 @@ export async function runStudioSimulation(
       feedback: execution.feedback,
       feedbackStatus: ports.feedbackStatus(execution),
       breakpointStatus: ports.breakpointStatus,
-      waveValues: execution.presentation.values,
     },
     ports.presentation,
   );

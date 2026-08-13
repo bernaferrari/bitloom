@@ -12,7 +12,15 @@ import {
 } from "./SimulationSession";
 import type { GeometryCircuitLibrary } from "../document/componentGeometry";
 import { componentGeometry } from "../document/componentGeometry";
-import type { ErcComponent, ErcWire } from "../diagnostics/erc";
+import {
+  buildErcNets,
+  isStatefulErcKind,
+  type ErcComponent,
+  type ErcJunction,
+  type ErcNet,
+  type ErcSupport,
+  type ErcWire,
+} from "../diagnostics/erc";
 
 export type SimulationPipelineRequest = Readonly<{
   components: readonly YComponent[];
@@ -34,8 +42,38 @@ export type SimulationPipelineRequest = Readonly<{
 export type SimulationErcInput = Readonly<{
   components: readonly ErcComponent[];
   wires: readonly ErcWire[];
+  junctions: readonly ErcJunction[];
+  nets: readonly ErcNet[];
   legacyAmbiguousWireIds: readonly string[];
 }>;
+
+const HDL_EXACT_SCALAR = new Set([
+  "C-INPUT",
+  "C-OUTPUT",
+  "C-NOT",
+  "C-AND",
+  "C-OR",
+  "C-XOR",
+  "C-XNOR",
+  "C-BUF",
+]);
+
+const HDL_SINGLE_FORMAT_SCALAR = new Set(["C-CLOCK", "C-LED", "C-REGISTER"]);
+
+/**
+ * Component-to-export-route adapter. The authoritative scalar gate matrix lives
+ * in @signal-foundry/hdl; this stays fail-closed until elaboration exposes a
+ * shared component-to-GateKind map.
+ */
+export function componentHdlSupport(
+  typeId: string,
+  simulationCapability: ReturnType<typeof componentSimulationCapability> = componentSimulationCapability(typeId),
+): ErcSupport {
+  if (simulationCapability === "packed-v2") return "supported";
+  if (HDL_EXACT_SCALAR.has(typeId)) return "supported";
+  if (HDL_SINGLE_FORMAT_SCALAR.has(typeId)) return "mixed";
+  return "unsupported";
+}
 
 export type SimulationPipelineResult =
   | Readonly<{
@@ -64,10 +102,18 @@ export function buildSimulationErcInput(
   components: readonly YComponent[],
   wires: readonly YWire[],
   library: GeometryCircuitLibrary,
+  junctions: readonly YJunction[] = [],
 ): SimulationErcInput {
   const ercComponents: ErcComponent[] = components.map((component) => {
     const pins = componentGeometry(component, library).pins;
     const capability = componentSimulationCapability(component.typeId);
+    const hierarchyPort = component.typeId === "C-SUBCIRCUIT";
+    const hierarchyReachable = Boolean(component.refCircuitId && library[component.refCircuitId]);
+    const simulationSupport: ErcSupport = hierarchyPort && hierarchyReachable
+      ? "mixed"
+      : capability === "scalar-v1" || capability === "packed-v2"
+        ? "supported"
+        : "unsupported";
     const memory = component.typeId === "C-RAM8"
       ? { addressWidth: 3, dataWidth: 1, depth: 8 }
       : component.typeId === "C-ROM4"
@@ -78,9 +124,12 @@ export function buildSimulationErcInput(
     return {
       id: String(component.id),
       kind: component.typeId,
+      stateful: isStatefulErcKind(component.typeId),
       requiresClock: pins.some((pin) => pin.direction === "in" && /^(clk|clock|tck)$/i.test(pin.id)),
       requiresReset: pins.some((pin) => pin.direction === "in" && /^(reset|rst|clear|clr)$/i.test(pin.id)),
-      simulationSupport: capability === "scalar-v1" || capability === "packed-v2" ? "supported" : "unsupported",
+      simulationSupport,
+      hdlSupport: hierarchyPort ? "unsupported" : componentHdlSupport(component.typeId, capability),
+      ...(hierarchyPort ? { hierarchyPort: true, reachable: hierarchyReachable } : {}),
       ...(memory ? { memory } : {}),
       pins: pins.map((pin) => ({
         id: pin.id,
@@ -90,10 +139,16 @@ export function buildSimulationErcInput(
       })),
     };
   });
+  const ercJunctions: ErcJunction[] = junctions.map((junction) => ({
+    id: String(junction.id),
+    wireIds: junction.wireIds.map(String),
+  }));
   return {
     components: ercComponents,
     wires,
-    legacyAmbiguousWireIds: wires.filter((wire) => !wire.start || !wire.end).map((wire) => String(wire.id)),
+    junctions: ercJunctions,
+    nets: buildErcNets(wires, ercJunctions),
+    legacyAmbiguousWireIds: wires.filter((wire) => !wire.start && !wire.end).map((wire) => String(wire.id)),
   };
 }
 
@@ -127,7 +182,12 @@ function scalarInputs(netlist: Netlist, request: SimulationPipelineRequest): Rec
 export async function runSimulationPipeline(
   request: SimulationPipelineRequest,
 ): Promise<SimulationPipelineResult | null> {
-  const erc = buildSimulationErcInput(request.components, request.wires, request.circuitLibrary);
+  const erc = buildSimulationErcInput(
+    request.components,
+    request.wires,
+    request.circuitLibrary,
+    request.junctions,
+  );
   const packedResult: PackedStudioBuildResult | null = buildPackedStudioNetlist(
     request.components,
     request.wires,

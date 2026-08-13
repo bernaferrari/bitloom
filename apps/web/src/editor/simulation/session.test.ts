@@ -35,6 +35,16 @@ describe("simulation session kernel", () => {
     expect(first.values.n).toBe("0");
   });
 
+  it("carries unchanged signals forward and coalesces same-time transitions", () => {
+    const first = appendWaveSample([], { t: 10, values: { a: "0", b: "1" } });
+    const second = appendWaveSample(first, { t: 20, values: { a: "1" } });
+    const coalesced = appendWaveSample(second, { t: 20, values: { b: "0" } });
+    expect(coalesced).toEqual([
+      { t: 10, values: { a: "0", b: "1" } },
+      { t: 20, values: { a: "1", b: "0" } },
+    ]);
+  });
+
   it("summarizes packed values per bit and exports standard VCD vectors", () => {
     expect(summarizePackedSimulation({
       bus: { width: 4, bits: ["1", "0", "X", "Z"] },

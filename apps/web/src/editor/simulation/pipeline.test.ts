@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
 import type { Netlist } from "@signal-foundry/simulator-js";
@@ -9,6 +9,7 @@ import {
 } from "./SimulationSession";
 import {
   buildSimulationErcInput,
+  componentHdlSupport,
   runSimulationPipeline,
 } from "./pipeline";
 
@@ -25,6 +26,13 @@ const wire = (id: string, points: number[], bitWidth = 1): YWire => ({
   id: id as YWire["id"],
   points,
   bitWidth,
+});
+
+const junction = (id: string, wireIds: string[]): YJunction => ({
+  id: id as YJunction["id"],
+  x: 0,
+  y: 0,
+  wireIds: wireIds as YJunction["wireIds"],
 });
 
 const requestBase = () => ({
@@ -49,10 +57,67 @@ describe("simulation pipeline", () => {
     const components = [component("in", "C-INPUT")];
     const dangling = wire("dangling", [0, 0, 20, 0]);
     expect(buildSimulationErcInput(components, [dangling], {})).toMatchObject({
-      components: [{ id: "in", kind: "C-INPUT", simulationSupport: "supported" }],
+      components: [{
+        id: "in",
+        kind: "C-INPUT",
+        stateful: false,
+        simulationSupport: "supported",
+        hdlSupport: "supported",
+      }],
       wires: [dangling],
+      junctions: [],
+      nets: [{ wireIds: ["dangling"] }],
       legacyAmbiguousWireIds: ["dangling"],
     });
+  });
+
+  it("publishes canonical joined nets and conservative hierarchy/capability facts", () => {
+    const source = component("source", "C-INPUT");
+    const register = component("register", "C-REGISTER", 100);
+    const missingChild = {
+      ...component("child", "C-SUBCIRCUIT", 220),
+      refCircuitId: "missing",
+    };
+    const sourceWire: YWire = {
+      ...wire("source-wire", [40, 14, 80, 14]),
+      start: { componentId: source.id, pinId: "y", role: "source" },
+    };
+    const registerWire: YWire = {
+      ...wire("register-wire", [80, 14, 100, 14]),
+      end: { componentId: register.id, pinId: "d", role: "target" },
+    };
+    const facts = buildSimulationErcInput(
+      [source, register, missingChild],
+      [sourceWire, registerWire],
+      {},
+      [junction("join", ["source-wire", "register-wire"])],
+    );
+    expect(facts.nets).toMatchObject([{
+      wireIds: ["register-wire", "source-wire"],
+      junctionIds: ["join"],
+      endpoints: [
+        { componentId: "register", pinId: "d" },
+        { componentId: "source", pinId: "y" },
+      ],
+    }]);
+    expect(facts.components.find((entry) => entry.id === "register")).toMatchObject({
+      stateful: true,
+      simulationSupport: "supported",
+      hdlSupport: "mixed",
+    });
+    expect(facts.components.find((entry) => entry.id === "child")).toMatchObject({
+      hierarchyPort: true,
+      reachable: false,
+      simulationSupport: "unsupported",
+      hdlSupport: "unsupported",
+    });
+  });
+
+  it("keeps the component-to-HDL adapter fail-closed", () => {
+    expect(componentHdlSupport("C-NOT")).toBe("supported");
+    expect(componentHdlSupport("C-REGISTER")).toBe("mixed");
+    expect(componentHdlSupport("C-DFF")).toBe("unsupported");
+    expect(componentHdlSupport("C-NOT-A-REAL-PART")).toBe("unsupported");
   });
 
   it("uses the scalar session for legacy circuits and returns a settled result", async () => {

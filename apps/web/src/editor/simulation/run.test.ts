@@ -68,6 +68,7 @@ describe("runStudioSimulation", () => {
         wireFlow: {},
         timePs: 0,
         waveTime: 0,
+        waveSamples: [{ t: 0, values: {} }],
         signal: { nodeByCompPin: {}, signalNames: {} },
         breakpoint: { armed: false, hit: false, previous: {} },
         stats: { total: 0, ones: 0, zeros: 0, unknown: 0, floating: 0 },
@@ -79,6 +80,31 @@ describe("runStudioSimulation", () => {
     const ports = basePorts(execution);
     expect(await runStudioSimulation(ports)).toBe(execution);
     expect(ports.onScalarPresented).toHaveBeenCalledWith(execution);
+    expect(ports.presentation.setSimulationDiagnostic).toHaveBeenCalled();
+    expect(ports.presentation.setSimRunning).toHaveBeenCalledWith(true);
+  });
+
+  it("returns packed executions after applying the shared presentation adapter", async () => {
+    const execution = {
+      kind: "packed",
+      erc: { components: [], wires: [], junctions: [], nets: [], legacyAmbiguousWireIds: [] },
+      session: { diagnostic: () => ({ backend: "js", limitations: ["explain"] }) },
+      result: { values: {}, deltas: 0, oscillation: false },
+      presentation: {
+        values: {},
+        valueStrings: {},
+        timePs: 0,
+        waveTime: 0,
+        waveSamples: [{ t: 0, values: {} }],
+        signal: { nodeByCompPin: {}, signalNames: {} },
+        breakpoint: { armed: false, hit: false, previous: {} },
+        stats: { nodeCount: 0, high: 0, low: 0, unknown: 0, floating: 0 },
+      },
+    } as unknown as PackedSimulationExecution;
+    const ports = basePorts(execution);
+
+    expect(await runStudioSimulation(ports)).toBe(execution);
+    expect(ports.onPackedPresented).toHaveBeenCalledWith(execution);
     expect(ports.presentation.setSimulationDiagnostic).toHaveBeenCalled();
     expect(ports.presentation.setSimRunning).toHaveBeenCalledWith(true);
   });

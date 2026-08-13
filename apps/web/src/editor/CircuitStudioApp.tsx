@@ -202,6 +202,7 @@ import {
 } from "./simulation/SimulationSession";
 import { StudioSimulationController } from "./simulation/controller";
 import { runStudioSimulation } from "./simulation/run";
+import type { SimulationErcInput } from "./simulation/pipeline";
 import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { hydrateMissionWorkspace } from "./workspace/missionHydration";
@@ -209,7 +210,7 @@ import { hydrateStudioDocument } from "./workspace/studioHydration";
 import { type StudioRuntime } from "./workspace/studioRuntime";
 import { bootstrapStudioRuntime } from "./workspace/studioRuntimeBootstrap";
 import { restoreStudioWorkspace } from "./workspace/studioWorkspaceHydration";
-import { analyzeErc, type ErcComponent, type ErcWire } from "./diagnostics/erc";
+import { analyzeErc } from "./diagnostics/erc";
 import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
 import { Button } from "@signal-foundry/ui";
@@ -598,7 +599,7 @@ import { ISA_FAMILIES, loadIsaFamily, saveIsaFamily, type IsaFamilyId } from "..
 import { isaFamilyCopy } from "../lib/isaCopy";
 import { cpuFactoryCopy } from "../lib/cpuFactoryCopy";
 import { prepareScalarStudioHdlExport } from "./hdl/scalarExport";
-import { computeThroughput, formatRate, type ThroughputSnapshot } from "../lib/throughput";
+import { computeExecutedTraceThroughput, formatRate, type ThroughputSnapshot } from "../lib/throughput";
 import {
   demandMet,
   demandProfile,
@@ -1321,11 +1322,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
         c.typeId !== "C-CONTRACT" &&
         c.typeId !== "C-SUBCIRCUIT",
     ).length;
+    const packedValues = packedSimValues();
+    const values = Object.keys(packedValues).length > 0
+      ? Object.fromEntries(
+          Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]),
+        )
+      : simValues();
     return sampleLivingDevice({
       profile: demand(),
       emitters: livingEmitters(),
-      values: simValues() as Record<string, string>,
-      cps: throughput()?.cps ?? 0,
+      values,
+      throughput: throughput(),
       simRunning: simRunning(),
       board: {
         emitters: livingEmitters().length,
@@ -1364,7 +1371,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
 
 
-  let thrWindow = { t0: 0, cycles: 0, toggles: 0 };
+  let throughputTrace = { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 };
   const [missionCheck, setMissionCheck] = createSignal<MissionCheck | null>(null);
   const [missionOpen, setMissionOpen] = createSignal(true);
   const [masteryState, setMasteryState] = createSignal<MasteryState>(loadMastery());
@@ -1862,6 +1869,8 @@ function playFailPulse() {
       prevBreakValues = {};
       setBreakArmed(false);
       setWaveHistory([]);
+      throughputTrace = { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 };
+      setThroughput(null);
     }
     return { previousBreakValues: prevBreakValues, previousWaveTime: waveT };
   }
@@ -2914,29 +2923,26 @@ function runSim() {
     })();
   }
 
-  function updateErcDiagnostics(
-    componentsForErc: readonly ErcComponent[],
-    wiresForErc: readonly ErcWire[],
-    legacyAmbiguousWireIds: readonly string[],
-  ): void {
+  function updateErcDiagnostics(input: SimulationErcInput): void {
+    const { components, wires, junctions, nets, legacyAmbiguousWireIds } = input;
     const revision = documentRevision();
     const token = ++ercAnalysisToken;
-    if (componentsForErc.length + wiresForErc.length < 500) {
-      setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+    if (components.length + wires.length < 500) {
+      setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
       return;
     }
     ercWorkerClient ??= createErcWorkerClient();
     if (!ercWorkerClient) {
-      setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+      setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
       return;
     }
-    void ercWorkerClient.run(revision, componentsForErc, wiresForErc, legacyAmbiguousWireIds)
+    void ercWorkerClient.run(revision, components, wires, legacyAmbiguousWireIds, junctions, nets)
       .then((issues) => {
         if (token === ercAnalysisToken && revision === documentRevision()) setErcIssues([...issues]);
       })
       .catch(() => {
         if (token === ercAnalysisToken && revision === documentRevision()) {
-          setErcIssues(analyzeErc(componentsForErc, wiresForErc, legacyAmbiguousWireIds));
+          setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
         }
       });
   }
@@ -3022,19 +3028,23 @@ function runSim() {
       },
     });
     if (!execution) return;
-    const { result, presentation, feedback } = execution;
-    pulseSpeakerFromValues(presentation.values as Record<string, string | number | undefined>);
+    const { result, presentation } = execution;
+    const presentedValues = execution.kind === "packed"
+      ? execution.presentation.valueStrings
+      : execution.presentation.values;
+    pulseSpeakerFromValues(presentedValues);
     const stats = presentation.stats;
+    const workUnits = "deltas" in result ? result.deltas : result.events;
     track({
       type: "sim_run",
-      deltas: result.deltas,
+      deltas: workUnits,
       nodes: Object.keys(result.values ?? {}).length,
       oscillation: result.oscillation});
 
     setSimNote(
       result.oscillation
-        ? t("status.oscillationDeltas", localeId()).replace("{n}", String(result.deltas ?? 0))
-        : t("status.settledDeltas", localeId()).replace("{n}", String(result.deltas ?? 0)),
+        ? t("status.oscillationDeltas", localeId()).replace("{n}", String(workUnits))
+        : t("status.settledDeltas", localeId()).replace("{n}", String(workUnits)),
     );
     if (result.oscillation) {
       setStatus(t("status.oscillation", localeId()));
@@ -3107,21 +3117,30 @@ function runSim() {
     }
     refresh();
 
-    // throughput window
-    const now = performance.now();
-    if (!thrWindow.t0) thrWindow.t0 = now;
-    thrWindow.cycles += 1;
-    if (now - thrWindow.t0 > 500) {
-      setThroughput(
-        computeThroughput({
-          cycles: thrWindow.cycles,
-          wallMs: now - thrWindow.t0,
-          gateCount: components().length,
-          wireCount: wireCount(),
-          toggles: thrWindow.toggles}),
-      );
-      thrWindow = { t0: now, cycles: 0, toggles: 0 };
-    }
+    const transitionCount = "transitions" in result
+      ? result.transitions?.length ?? 0
+      : "changed" in result
+        ? result.changed.length
+        : 0;
+    const currentTimePs = presentation.timePs;
+    const modeledDeltaPs = timedSim()
+      ? Math.max(0, currentTimePs - throughputTrace.previousTimePs)
+      : 0;
+    throughputTrace = {
+      previousTimePs: currentTimePs,
+      executedCycles: throughputTrace.executedCycles + 1,
+      simulatedTimePs: throughputTrace.simulatedTimePs + modeledDeltaPs,
+      toggles: throughputTrace.toggles + transitionCount,
+    };
+    setThroughput(computeExecutedTraceThroughput({
+      executedCycles: throughputTrace.executedCycles,
+      gateCount: components().length,
+      wireCount: wireCount(),
+      toggles: throughputTrace.toggles,
+      ...(throughputTrace.simulatedTimePs > 0
+        ? { simulatedTimePs: throughputTrace.simulatedTimePs }
+        : {}),
+    }));
 
   }
 

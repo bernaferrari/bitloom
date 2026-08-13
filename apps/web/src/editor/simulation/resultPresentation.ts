@@ -12,6 +12,7 @@ import {
   updateBreakpoints,
   type SignalPresentation,
   type SimStats,
+  type WaveSample,
 } from "./session";
 
 type ComponentLike = Readonly<{ id: string; typeId: string }>;
@@ -24,6 +25,7 @@ export type PackedSimulationPresentation = Readonly<{
   stats: SimStats;
   timePs: number;
   waveTime: number;
+  waveSamples: readonly WaveSample[];
   breakpoint: BreakpointState;
 }>;
 
@@ -35,6 +37,7 @@ export type ScalarSimulationPresentation = Readonly<{
   wireFlow: Record<string, number>;
   timePs: number;
   waveTime: number;
+  waveSamples: readonly WaveSample[];
   breakpoint: BreakpointState;
 }>;
 
@@ -62,6 +65,60 @@ export function scalarSimulationFeedback(input: Readonly<{
   return { kind: "live" };
 }
 
+type WaveTransition<T> = Readonly<{ timePs: number; node: string; value: T }>;
+
+function timedWaveSamples<T>(input: Readonly<{
+  finalValues: Readonly<Record<string, T>>;
+  transitions: readonly WaveTransition<T>[];
+  stringify: (value: T) => string;
+  resultTime: number;
+}>): WaveSample[] {
+  const transitionNodes = new Set(input.transitions.map((transition) => transition.node));
+  const stableValues = Object.fromEntries(
+    Object.entries(input.finalValues)
+      .filter(([node]) => !transitionNodes.has(node))
+      .map(([node, value]) => [node, input.stringify(value)]),
+  );
+  const samples: WaveSample[] = [];
+  for (const transition of input.transitions) {
+    const last = samples.at(-1);
+    const values = last?.t === transition.timePs
+      ? last.values
+      : { ...(last?.values ?? stableValues) };
+    values[transition.node] = input.stringify(transition.value);
+    if (last?.t === transition.timePs) continue;
+    samples.push({ t: transition.timePs, values });
+  }
+
+  const finalValues = Object.fromEntries(
+    Object.entries(input.finalValues).map(([node, value]) => [node, input.stringify(value)]),
+  );
+  const last = samples.at(-1);
+  if (last?.t === input.resultTime) last.values = finalValues;
+  else samples.push({ t: input.resultTime, values: finalValues });
+  return samples;
+}
+
+function simulationWaveSamples<T>(input: Readonly<{
+  finalValues: Readonly<Record<string, T>>;
+  transitions: readonly WaveTransition<T>[] | undefined;
+  stringify: (value: T) => string;
+  resultTime: number;
+  previousWaveTime: number;
+  timed: boolean;
+}>): WaveSample[] {
+  const finalValues = Object.fromEntries(
+    Object.entries(input.finalValues).map(([node, value]) => [node, input.stringify(value)]),
+  );
+  if (!input.timed) return [{ t: input.previousWaveTime + 1, values: finalValues }];
+  return timedWaveSamples({
+    finalValues: input.finalValues,
+    transitions: input.transitions ?? [],
+    stringify: input.stringify,
+    resultTime: input.resultTime,
+  });
+}
+
 /**
  * Convert one packed engine step into stable editor-facing data. This is
  * deliberately free of Solid/Yjs state so the same transformation can be
@@ -82,9 +139,15 @@ export function presentPackedSimulation<T extends ComponentLike>(input: Readonly
     Object.entries(values).map(([node, value]) => [node, value.bits.join("")]),
   );
   const resultTime = "timePs" in input.result ? input.result.timePs : 0;
-  const waveTime = input.timed && resultTime > input.previousWaveTime
-    ? resultTime
-    : input.previousWaveTime + 1;
+  const waveSamples = simulationWaveSamples({
+    finalValues: values,
+    transitions: "transitions" in input.result ? input.result.transitions : undefined,
+    stringify: (value) => value.bits.join(""),
+    resultTime,
+    previousWaveTime: input.previousWaveTime,
+    timed: input.timed,
+  });
+  const waveTime = waveSamples.at(-1)?.t ?? input.previousWaveTime;
   return {
     values,
     valueStrings,
@@ -92,6 +155,7 @@ export function presentPackedSimulation<T extends ComponentLike>(input: Readonly
     stats: summarizePackedSimulation(values, input.result),
     timePs: resultTime,
     waveTime,
+    waveSamples,
     breakpoint: updateBreakpoints(input.breakpoints, input.previousBreakValues, valueStrings),
   };
 }
@@ -110,14 +174,24 @@ export function presentScalarSimulation<T extends ComponentLike>(input: Readonly
 }>): ScalarSimulationPresentation {
   const values = input.result.values;
   const signal = buildSignalPresentation(input.netlist, input.components, input.componentName, input.pinName);
+  const resultTime = input.result.timePs ?? 0;
+  const waveSamples = simulationWaveSamples({
+    finalValues: values,
+    transitions: input.result.transitions,
+    stringify: (value) => value,
+    resultTime,
+    previousWaveTime: input.previousWaveTime,
+    timed: input.timed,
+  });
   return {
     values,
     signal,
     assertions: evaluateAssertions(input.components, signal.nodeByCompPin, values),
     stats: summarizeSimulation(values, input.result),
     wireFlow: timedWireFlow(values, input.timed, input.result.timePs),
-    timePs: input.result.timePs ?? 0,
-    waveTime: input.previousWaveTime + 1,
+    timePs: resultTime,
+    waveTime: waveSamples.at(-1)?.t ?? input.previousWaveTime,
+    waveSamples,
     breakpoint: updateBreakpoints(input.breakpoints, input.previousBreakValues, values),
   };
 }

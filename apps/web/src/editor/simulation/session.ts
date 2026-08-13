@@ -106,7 +106,14 @@ export function appendWaveSample(
   sample: WaveSample,
   limit = 96,
 ): WaveSample[] {
-  const next = [...history, { t: sample.t, values: { ...sample.values } }];
+  const previous = history.at(-1);
+  const normalized = {
+    t: sample.t,
+    values: { ...(previous?.values ?? {}), ...sample.values },
+  };
+  const next = previous?.t === sample.t
+    ? [...history.slice(0, -1), normalized]
+    : [...history, normalized];
   return next.length > limit ? next.slice(next.length - limit) : next;
 }
 

@@ -3,6 +3,7 @@ import { t } from "./i18n";
 import { demandProfile } from "./demandDial";
 import { sampleLivingDevice } from "./livingDevice";
 import { livingDeviceGuide } from "./livingDeviceGuide";
+import { computeExecutedTraceThroughput } from "./throughput";
 
 const KEYS = [
   "living.coachFirstGlowGoal",
@@ -41,7 +42,11 @@ describe("Living Device guide + demand chrome Law-prefix", () => {
         emitters: [{ id: "led0", typeId: "C-LED", x: 0, y: 0, nodeKey: "led0.a" }],
         values: { "led0.a": "1" },
         simRunning: true,
-        cps: 10,
+        throughput: computeExecutedTraceThroughput({
+          executedCycles: 1,
+          declaredClockHz: 10,
+          gateCount: 1,
+        }),
       }),
       demandLevel: 0,
       simRunning: true,

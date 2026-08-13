@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import { demandProfile } from "./demandDial";
 import { sampleLivingDevice } from "./livingDevice";
 import { livingDeviceGuide } from "./livingDeviceGuide";
+import { computeExecutedTraceThroughput } from "./throughput";
 
 function living(partial: Parameters<typeof sampleLivingDevice>[0]) {
   return sampleLivingDevice(partial);
+}
+
+function throughput(cps: number) {
+  return computeExecutedTraceThroughput({ executedCycles: 1, declaredClockHz: cps, gateCount: 8 });
 }
 
 describe("livingDeviceGuide", () => {
@@ -26,7 +31,7 @@ describe("livingDeviceGuide", () => {
         emitters: baseEmitters.slice(0, 1),
         values: { "led0.a": "1" },
         simRunning: true,
-        cps: 10,
+        throughput: throughput(10),
       }),
       demandLevel: 0,
       simRunning: true,
@@ -43,7 +48,7 @@ describe("livingDeviceGuide", () => {
         emitters: baseEmitters.slice(0, 1),
         values,
         simRunning: true,
-        cps: 10,
+        throughput: throughput(10),
       }),
       demandLevel: 1,
       simRunning: true,
@@ -60,7 +65,7 @@ describe("livingDeviceGuide", () => {
         emitters: baseEmitters,
         values,
         simRunning: true,
-        cps: 60,
+        throughput: throughput(60),
         board: { emitters: 8, sealedChips: 0, moduleDefs: 0 },
       }),
       demandLevel: 3,
@@ -78,7 +83,7 @@ describe("livingDeviceGuide", () => {
         emitters: baseEmitters,
         values,
         simRunning: true,
-        cps: 60,
+        throughput: throughput(60),
       }),
       demandLevel: 1,
       simRunning: true,
@@ -95,7 +100,7 @@ describe("livingDeviceGuide", () => {
         emitters: baseEmitters,
         values,
         simRunning: true,
-        cps: 60,
+        throughput: throughput(60),
       }),
       demandLevel: 1,
       simRunning: true,

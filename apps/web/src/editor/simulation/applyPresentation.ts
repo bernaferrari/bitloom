@@ -43,7 +43,7 @@ export function applyPackedSimulationPresentation(
   ports.setPackedSimValues({ ...presentation.values });
   ports.setNodeByCompPin({ ...presentation.signal.nodeByCompPin });
   ports.setSignalNames(presentation.signal.signalNames);
-  ports.appendWaveSample({ t: presentation.waveTime, values: presentation.valueStrings });
+  for (const sample of presentation.waveSamples) ports.appendWaveSample(sample);
   ports.setBreakArmed(presentation.breakpoint.armed);
   if (presentation.breakpoint.hit) {
     ports.onBreakpoint();
@@ -60,7 +60,6 @@ export type ScalarPresentationApplication = Readonly<{
   feedback: ScalarSimulationFeedback;
   feedbackStatus: string;
   breakpointStatus: string;
-  waveValues: Record<string, string>;
 }>;
 
 export function applyScalarSimulationPresentation(
@@ -76,7 +75,7 @@ export function applyScalarSimulationPresentation(
   ports.setNodeByCompPin(presentation.signal.nodeByCompPin);
   ports.setSignalNames(presentation.signal.signalNames);
   if (input.feedbackStatus) ports.setStatus(input.feedbackStatus);
-  ports.appendWaveSample({ t: presentation.waveTime, values: input.waveValues });
+  for (const sample of presentation.waveSamples) ports.appendWaveSample(sample);
   ports.setBreakArmed(presentation.breakpoint.armed);
   if (presentation.breakpoint.hit) {
     ports.onBreakpoint();

@@ -33,6 +33,7 @@ describe("simulation result application", () => {
         stats: { nodeCount: 1, high: 1, low: 0, unknown: 0, floating: 0 },
         timePs: 20,
         waveTime: 20,
+        waveSamples: [{ t: 20, values: { n: "1" } }],
         breakpoint: { armed: true, hit: true, previous: { n: "0" } },
       },
     }, apply);
@@ -50,7 +51,6 @@ describe("simulation result application", () => {
       feedback: { kind: "assertions-ok" },
       feedbackStatus: "all ok",
       breakpointStatus: "breakpoint",
-      waveValues: { out: "1" },
       presentation: {
         values: { out: "1" },
         signal: { nodeByCompPin: { "c.out": "out" }, signalNames: { out: "OUT" } },
@@ -59,6 +59,7 @@ describe("simulation result application", () => {
         wireFlow: { out: 0.5 },
         timePs: 5,
         waveTime: 1,
+        waveSamples: [{ t: 1, values: { out: "1" } }],
         breakpoint: { armed: false, hit: false, previous: { out: "1" } },
       },
     }, apply);

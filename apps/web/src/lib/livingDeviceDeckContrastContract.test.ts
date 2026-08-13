@@ -6,6 +6,7 @@ import { livingDeviceGuide } from "./livingDeviceGuide";
 import { demandProfile } from "./demandDial";
 import { sampleLivingDevice } from "./livingDevice";
 import { t } from "./i18n";
+import { computeExecutedTraceThroughput } from "./throughput";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -19,7 +20,11 @@ describe("Living Device Deck contrast + i18n guide", () => {
         emitters: [{ id: "led0", typeId: "C-LED", x: 0, y: 0, nodeKey: "led0.a" }],
         values: { "led0.a": "1" },
         simRunning: true,
-        cps: 10,
+        throughput: computeExecutedTraceThroughput({
+          executedCycles: 1,
+          declaredClockHz: 10,
+          gateCount: 1,
+        }),
       }),
       demandLevel: 0,
       simRunning: true,

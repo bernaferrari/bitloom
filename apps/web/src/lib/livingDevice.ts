@@ -10,6 +10,7 @@ import {
   estimateBoardCapacity,
   estimatePixelHz,
 } from "./demandDial";
+import type { ThroughputSnapshot } from "./throughput";
 export type LivingLogic = "0" | "1" | "X" | "Z" | string;
 
 export type LivingEmitter = {
@@ -44,6 +45,8 @@ export type LivingDeviceSnapshot = {
   coverageMet: boolean;
   /** Throughput-style score used with demandMet(). */
   measuredPixelHz: number;
+  /** True only for simulated-time or declared-clock trace measurements. */
+  throughputVerified: boolean;
   flowing: boolean;
   /** Board-derived factory capacity units. */
   capacity: number;
@@ -110,7 +113,12 @@ export function sampleLivingDevice(args: {
   profile: DemandProfile;
   emitters: LivingEmitter[];
   values?: Record<string, LivingLogic> | null;
-  /** Sim cycles/sec proxy from throughput HUD; 0 if idle. */
+  /** Deterministic trace/design measurement used to prove refresh throughput. */
+  throughput?: Pick<ThroughputSnapshot, "cps" | "demandEligible"> | null;
+  /**
+   * @deprecated Host-observed calls/sec cannot prove modeled circuit throughput.
+   * Kept temporarily so older callers render coverage without granting demand.
+   */
   cps?: number;
   simRunning?: boolean;
   /** Optional factory facts for Demand Dial teeth (chips / depth). */
@@ -153,24 +161,21 @@ export function sampleLivingDevice(args: {
   // Soft demand target: sockets × refresh (not full resolution²) so Act I stays fair.
   const targetPixelHz = Math.max(1, socketsNeeded * profile.refreshHz);
   const pixelsPerCycle = Math.max(1, coverage);
-  const cps = Math.max(0, args.cps ?? 0);
-  let measuredPixelHz = 0;
-  if (args.simRunning && cps > 0) {
-    measuredPixelHz = estimatePixelHz(cps, pixelsPerCycle);
-  } else if (coverageMet && capacityOk) {
-    // Preview: fabric + capacity in place counts as meeting refresh until sim proves otherwise.
-    measuredPixelHz = targetPixelHz;
-  } else {
-    measuredPixelHz = estimatePixelHz(profile.refreshHz, coverage);
-  }
+  const throughputVerified = Boolean(
+    args.simRunning
+      && args.throughput?.demandEligible
+      && Number.isFinite(args.throughput.cps)
+      && args.throughput.cps > 0,
+  );
+  const modeledCps = throughputVerified ? Math.max(0, args.throughput?.cps ?? 0) : 0;
+  const measuredPixelHz = estimatePixelHz(modeledCps, pixelsPerCycle);
+  const pixelsOk = throughputVerified
+    && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
 
-  const pixelsOk = args.simRunning
-    ? demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz)
-    : coverageMet;
-
-  // Flowing: enough emitters AND capacity for this tier. While sim runs, also require soft target.
-  const glowing = !args.simRunning || litCount > 0 || cps > 0;
-  const flowing = coverageMet && capacityOk && glowing && (args.simRunning ? pixelsOk : true);
+  // Coverage/capacity remain useful while paused, but only an executed,
+  // time-based trace can put the device in Flowing state.
+  const glowing = Boolean(args.simRunning && (litCount > 0 || modeledCps > 0));
+  const flowing = coverageMet && capacityOk && glowing && pixelsOk;
 
   const bottleneck = classifyDemandBottleneck({
     profile,
@@ -189,6 +194,7 @@ export function sampleLivingDevice(args: {
     coverage,
     coverageMet,
     measuredPixelHz,
+    throughputVerified,
     flowing,
     capacity,
     capacityNeed: profile.capacityNeed,

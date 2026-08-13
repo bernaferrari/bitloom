@@ -1,4 +1,11 @@
-import { analyzeErc, type ErcComponent, type ErcIssue, type ErcWire } from "./erc";
+import {
+  analyzeErc,
+  type ErcComponent,
+  type ErcIssue,
+  type ErcJunction,
+  type ErcNet,
+  type ErcWire,
+} from "./erc";
 
 export type ErcWorkerRequest = Readonly<{
   type: "analyze";
@@ -7,6 +14,8 @@ export type ErcWorkerRequest = Readonly<{
   components: readonly ErcComponent[];
   wires: readonly ErcWire[];
   legacyAmbiguousWireIds: readonly string[];
+  junctions?: readonly ErcJunction[];
+  nets?: readonly ErcNet[];
 }>;
 
 export type ErcWorkerResponse =
@@ -44,6 +53,8 @@ export class ErcWorkerClient {
     components: readonly ErcComponent[],
     wires: readonly ErcWire[],
     legacyAmbiguousWireIds: readonly string[],
+    junctions: readonly ErcJunction[] = [],
+    nets?: readonly ErcNet[],
   ): Promise<readonly ErcIssue[]> {
     if (this.disposed) return Promise.reject(new Error("ERC worker disposed"));
     const requestId = this.nextRequestId++;
@@ -54,6 +65,8 @@ export class ErcWorkerClient {
       components,
       wires,
       legacyAmbiguousWireIds,
+      junctions,
+      ...(nets ? { nets } : {}),
     };
     return new Promise((resolve, reject) => {
       this.pending.set(requestId, { resolve, reject });
@@ -88,6 +101,11 @@ export function analyzeErcSynchronously(
   components: readonly ErcComponent[],
   wires: readonly ErcWire[],
   legacyAmbiguousWireIds: readonly string[],
+  junctions: readonly ErcJunction[] = [],
+  nets?: readonly ErcNet[],
 ): ErcIssue[] {
-  return analyzeErc(components, wires, legacyAmbiguousWireIds);
+  return analyzeErc(components, wires, legacyAmbiguousWireIds, {
+    junctions,
+    ...(nets ? { nets } : {}),
+  });
 }

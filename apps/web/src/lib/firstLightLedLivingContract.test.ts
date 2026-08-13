@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { firstLightTextbookPlan, needsFirstLightAssemble } from "./firstHour";
 import { sampleLivingDevice } from "./livingDevice";
+import { computeExecutedTraceThroughput } from "./throughput";
 import { demandProfile } from "./demandDial";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -36,7 +37,11 @@ describe("first light LED Living Device", () => {
       emitters: [{ id: "y", typeId: "C-LED", x: 520, y: 260, nodeKey: "y.a" }],
       values: { "y.a": "1" },
       simRunning: true,
-      cps: 10,
+      throughput: computeExecutedTraceThroughput({
+        executedCycles: 1,
+        declaredClockHz: 10,
+        gateCount: 1,
+      }),
     });
     expect(living.litCount).toBe(1);
     expect(living.coverageMet).toBe(true);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demandProfile } from "./demandDial";
+import { computeExecutedTraceThroughput, computeThroughput } from "./throughput";
 import {
   gridEdgeForDemand,
   isLitValue,
@@ -9,6 +10,12 @@ import {
 } from "./livingDevice";
 
 describe("livingDevice", () => {
+  const verifiedThroughput = computeExecutedTraceThroughput({
+    executedCycles: 1,
+    declaredClockHz: 30,
+    gateCount: 8,
+  });
+
   it("maps board emitters onto the demand grid and scores fabric pressure", () => {
     const d1 = demandProfile(1);
     expect(socketsForDemand(d1)).toBe(8);
@@ -26,7 +33,7 @@ describe("livingDevice", () => {
       profile: d1,
       emitters,
       values,
-      cps: 30,
+      throughput: verifiedThroughput,
       simRunning: true,
     });
     expect(snap.grid).toBe(8);
@@ -41,7 +48,7 @@ describe("livingDevice", () => {
       profile: d1,
       emitters: emitters.slice(0, 2),
       values,
-      cps: 30,
+      throughput: verifiedThroughput,
       simRunning: true,
     });
     expect(starved.coverageMet).toBe(false);
@@ -53,5 +60,43 @@ describe("livingDevice", () => {
       { id: "b", typeId: "C-LED", x: 0, y: 20 },
       { id: "a", typeId: "C-LED", x: 0, y: 10 },
     ]).map((e) => e.id)).toEqual(["a", "b"]);
+  });
+
+  it("never marks preview or wall-clock compatibility samples as flowing", () => {
+    const profile = demandProfile(0);
+    const emitters = [{ id: "led0", typeId: "C-LED", x: 0, y: 0, nodeKey: "led0.a" }];
+
+    const paused = sampleLivingDevice({
+      profile,
+      emitters,
+      values: { "led0.a": "1" },
+      simRunning: false,
+      throughput: verifiedThroughput,
+    });
+    const legacy = sampleLivingDevice({
+      profile,
+      emitters,
+      values: { "led0.a": "1" },
+      simRunning: true,
+      throughput: computeThroughput({
+        cycles: 1_000,
+        wallMs: 1,
+        gateCount: 1,
+      }),
+    });
+
+    expect(paused).toMatchObject({
+      coverageMet: true,
+      capacityOk: true,
+      measuredPixelHz: 0,
+      throughputVerified: false,
+      flowing: false,
+    });
+    expect(legacy).toMatchObject({
+      measuredPixelHz: 0,
+      throughputVerified: false,
+      flowing: false,
+      bottleneck: "throughput",
+    });
   });
 });
