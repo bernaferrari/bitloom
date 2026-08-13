@@ -1,11 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   expectedV2StateTrace,
   parseSimulationContractV2State,
   runV2StateVector,
+  type V2StateVector,
   type V2StateCheckpoint,
 } from "./contractV2State";
 
@@ -14,6 +16,124 @@ const vectorPath = fileURLToPath(
 );
 const rawDocument = JSON.parse(readFileSync(vectorPath, "utf8")) as unknown;
 const document = parseSimulationContractV2State(rawDocument);
+const workspace = fileURLToPath(new URL("../../..", import.meta.url));
+let temporaryDirectory: string | undefined;
+
+function nextRandom(seed: { value: number }): number {
+  seed.value = (seed.value * 1664525 + 1013904223) >>> 0;
+  return seed.value / 0x1_0000_0000;
+}
+
+function randomLogic(seed: { value: number }): "0" | "1" | "X" | "Z" {
+  const values = ["0", "1", "X", "Z"] as const;
+  return values[Math.floor(nextRandom(seed) * values.length)]!;
+}
+
+function randomPacked(seed: { value: number }, width: number) {
+  return {
+    width,
+    bits: Array.from({ length: width }, () => randomLogic(seed)),
+  };
+}
+
+function generatedStateVectors(): V2StateVector[] {
+  const seed = { value: 0x7a11_ce55 };
+  const registerWidth = 4;
+  const registerInitial = Array.from({ length: 3 }, () => randomPacked(seed, registerWidth));
+  const registerActions = Array.from({ length: 28 }, () => ({
+    clock: randomLogic(seed),
+    reset: randomLogic(seed),
+    data: Array.from({ length: registerInitial.length }, (_, index) =>
+      index % 2 === 0
+        ? { value: randomPacked(seed, registerWidth) }
+        : { registerIndex: Math.floor(nextRandom(seed) * registerInitial.length) },
+    ),
+    expect: registerInitial.map((value) => value),
+  }));
+  const registerVector: V2StateVector = {
+    id: "generated-register-bank",
+    kind: "register-bank",
+    width: registerWidth,
+    initial: registerInitial,
+    actions: registerActions,
+  };
+  const registerTrace = runV2StateVector(registerVector);
+  const completedRegister = {
+    ...registerVector,
+    actions: registerActions.map((action, index) => ({
+      ...action,
+      expect: registerTrace[index]!.values!,
+    })),
+  } satisfies V2StateVector;
+
+  const counterInitial = randomPacked(seed, 5);
+  const counterActions = Array.from({ length: 28 }, () => ({
+    clock: randomLogic(seed),
+    reset: randomLogic(seed),
+    enable: randomLogic(seed),
+    expect: counterInitial,
+  }));
+  const counterVector: V2StateVector = {
+    id: "generated-counter",
+    kind: "counter-trace",
+    initial: counterInitial,
+    actions: counterActions,
+  };
+  const counterTrace = runV2StateVector(counterVector);
+  const completedCounter = {
+    ...counterVector,
+    actions: counterActions.map((action, index) => ({
+      ...action,
+      expect: counterTrace[index]!.value!,
+    })),
+  } satisfies V2StateVector;
+
+  const addressWidth = 3;
+  const dataWidth = 4;
+  const ramInitial = Array.from({ length: 2 ** addressWidth }, () => randomPacked(seed, dataWidth));
+  const ramActions = Array.from({ length: 32 }, (_, index) => {
+    const address = randomPacked(seed, addressWidth);
+    if (index % 3 === 0) {
+      return {
+        type: "read" as const,
+        address,
+        expect: { value: randomPacked(seed, dataWidth) },
+      };
+    }
+    return {
+      type: "write" as const,
+      address,
+      writeEnable: randomLogic(seed),
+      data: randomPacked(seed, dataWidth),
+      expect: { cells: ramInitial.map((value) => value) },
+    };
+  });
+  const ramVector: V2StateVector = {
+    id: "generated-ram",
+    kind: "ram-trace",
+    addressWidth,
+    dataWidth,
+    initial: ramInitial,
+    actions: ramActions,
+  };
+  const ramTrace = runV2StateVector(ramVector);
+  const completedRam = {
+    ...ramVector,
+    actions: ramActions.map((action, index) => {
+      const checkpoint = ramTrace[index]!;
+      return action.type === "read"
+        ? { ...action, expect: { value: checkpoint.value! } }
+        : { ...action, expect: { cells: checkpoint.cells! } };
+    }),
+  } satisfies V2StateVector;
+
+  return [completedRegister, completedCounter, completedRam];
+}
+
+afterEach(() => {
+  if (temporaryDirectory) rmSync(temporaryDirectory, { recursive: true, force: true });
+  temporaryDirectory = undefined;
+});
 
 describe("SimulationContractV2 packed state vectors", () => {
   it("executes register, counter, and RAM checkpoints in JavaScript", () => {
@@ -25,7 +145,6 @@ describe("SimulationContractV2 packed state vectors", () => {
   });
 
   it("matches the independent Rust state transitions at every checkpoint", () => {
-    const workspace = fileURLToPath(new URL("../../..", import.meta.url));
     const rust = JSON.parse(execFileSync(
       "cargo",
       ["run", "--quiet", "-p", "simulator-core", "--example", "contract_v2_state_runner", "--", vectorPath],
@@ -35,6 +154,30 @@ describe("SimulationContractV2 packed state vectors", () => {
       expect(rust[vector.id], vector.id).toEqual(runV2StateVector(vector));
     }
   }, 30_000);
+
+  it("matches Rust across deterministic randomized stateful traces", () => {
+    const vectors = generatedStateVectors();
+    const generated = {
+      contract: "SimulationContractV2",
+      profile: "packed-state-v1",
+      signalModel: "packed-four-state",
+      bitOrder: "msb-first",
+      vectors: vectors.map((vector) => ({ ...vector, support: { js: "executable", rust: "executable" } })),
+    };
+    const parsed = parseSimulationContractV2State(generated);
+    expect(parsed.vectors).toHaveLength(3);
+    temporaryDirectory = mkdtempSync(`${tmpdir()}/signal-foundry-v2-state-`);
+    const generatedPath = `${temporaryDirectory}/generated-state.json`;
+    writeFileSync(generatedPath, JSON.stringify(generated));
+    const rust = JSON.parse(execFileSync(
+      "cargo",
+      ["run", "--quiet", "-p", "simulator-core", "--example", "contract_v2_state_runner", "--", generatedPath],
+      { cwd: workspace, encoding: "utf8" },
+    )) as Record<string, V2StateCheckpoint[]>;
+    for (const vector of parsed.vectors) {
+      expect(rust[vector.id], vector.id).toEqual(runV2StateVector(vector));
+    }
+  }, 60_000);
 
   it("rejects unknown fields and duplicate vector ids", () => {
     const unknown = structuredClone(rawDocument) as { ignored?: boolean };
