@@ -1,4 +1,5 @@
 import { createEmptyProject } from "@signal-foundry/project-model";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { StudioSettingsPanel } from "./StudioSettingsPanel";
@@ -12,14 +13,16 @@ afterEach(() => {
 });
 
 describe("StudioSettingsPanel", () => {
-  it("routes preference, support, locale, and close interactions", () => {
+  it("routes interactions, contains focus, and restores the opener", async () => {
     const onPerformanceModeChange = vi.fn();
     const onOpenSupport = vi.fn();
     const onLocaleChange = vi.fn();
     const onClose = vi.fn();
-    rendered = renderSolid(() => (
+    const [open, setOpen] = createSignal(false);
+    rendered = renderSolid(() => (<>
+      <button type="button" data-settings-trigger onClick={() => setOpen(true)}>Open settings</button>
       <StudioSettingsPanel
-        open
+        open={open()}
         locale="en"
         getBackupProject={() => createEmptyProject({ name: "Settings test" })}
         desktopInfo={null}
@@ -33,7 +36,7 @@ describe("StudioSettingsPanel", () => {
         muted={false}
         deckMode={false}
         uiScale="100"
-        onClose={onClose}
+        onClose={() => { onClose(); setOpen(false); }}
         onSupportOpenChange={vi.fn()}
         onOpenSupport={onOpenSupport}
         onCleanModeChange={vi.fn()}
@@ -50,20 +53,38 @@ describe("StudioSettingsPanel", () => {
         onResetProgressAndPrefs={vi.fn()}
         onResetAll={vi.fn()}
       />
-    ));
+    </>));
 
     expect(rendered.container.querySelector("[data-settings-panel]")).toBeNull();
+    const trigger = rendered.container.querySelector("[data-settings-trigger]") as HTMLButtonElement;
+    trigger.focus();
+    trigger.click();
+    await Promise.resolve();
+    const dialog = document.querySelector("[data-settings-panel]") as HTMLElement;
+    const close = document.querySelector("[data-settings-close]") as HTMLButtonElement;
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(document.activeElement).toBe(close);
+    const dialogButtons = [...dialog.querySelectorAll<HTMLButtonElement>("button")];
+    const lastButton = dialogButtons.at(-1)!;
+    lastButton.focus();
+    lastButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    expect(document.activeElement).toBe(close);
+    close.focus();
+    close.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
+    expect(document.activeElement).toBe(lastButton);
     (document.querySelector("[data-settings-perf]") as HTMLInputElement).click();
     (document.querySelector("[data-settings-deck-tip-support-faq]") as HTMLButtonElement).click();
     const locale = document.querySelector("[data-locale-select]") as HTMLSelectElement;
     locale.value = "pt-BR";
     locale.dispatchEvent(new Event("change", { bubbles: true }));
-    (document.querySelector("[data-settings-close]") as HTMLButtonElement).click();
+    close.click();
+    await Promise.resolve();
 
     expect(onPerformanceModeChange).toHaveBeenCalledWith(true);
     expect(onOpenSupport).toHaveBeenCalledWith("deck");
     expect(onLocaleChange).toHaveBeenCalledWith("pt-BR");
     expect(onClose).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("requests the current project snapshot at backup click time", async () => {

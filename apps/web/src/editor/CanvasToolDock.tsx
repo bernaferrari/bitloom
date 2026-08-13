@@ -16,6 +16,7 @@ import {
 import { For, Show } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { t, type LocaleId } from "../lib/i18n";
+import { createMenuFocusOwner } from "./accessibility/focusOwnership";
 
 export type StudioTool = "select" | "place" | "wire" | "pan";
 
@@ -51,9 +52,18 @@ const TOOLS = [
 ] as const;
 
 export function CanvasToolDock(props: CanvasToolDockProps) {
+  let moreTrigger: HTMLButtonElement | undefined;
+  let moreMenu: HTMLDivElement | undefined;
+  const menuFocusOwner = createMenuFocusOwner({
+    open: () => props.moreOpen,
+    menu: () => moreMenu,
+    trigger: () => moreTrigger,
+    onClose: () => props.onMoreOpenChange(false),
+  });
+
   const closeAnd = (action: () => void) => {
-    action();
     props.onMoreOpenChange(false);
+    action();
   };
 
   return (
@@ -86,11 +96,11 @@ export function CanvasToolDock(props: CanvasToolDockProps) {
           <LucideBug size={18} stroke-width={1.8} aria-hidden="true" />
         </button>
         <div class="relative">
-          <button type="button" title={t("chrome.moreTools", props.locale)} aria-label={t("chrome.moreTools", props.locale)} aria-expanded={props.moreOpen} class="cs-rail-btn" data-dock-more onClick={() => props.onMoreOpenChange(!props.moreOpen)}>
+          <button ref={moreTrigger} type="button" title={t("chrome.moreTools", props.locale)} aria-label={t("chrome.moreTools", props.locale)} aria-haspopup="menu" aria-controls="canvas-tool-dock-more-menu" aria-expanded={props.moreOpen} class="cs-rail-btn" data-dock-more onClick={() => props.onMoreOpenChange(!props.moreOpen)}>
             <LucideMoreHorizontal size={18} stroke-width={1.8} aria-hidden="true" />
           </button>
           <Show when={props.moreOpen}>
-            <div class="cs-float absolute bottom-[calc(100%+8px)] left-1/2 z-30 min-w-[11rem] -translate-x-1/2 p-1" role="menu">
+            <div ref={moreMenu} id="canvas-tool-dock-more-menu" class="cs-float absolute bottom-[calc(100%+8px)] left-1/2 z-30 min-w-[11rem] -translate-x-1/2 p-1" role="menu" aria-label={t("chrome.moreTools", props.locale)} onKeyDown={menuFocusOwner.onKeyDown}>
               <MenuButton onClick={() => closeAnd(props.onOpenParts)}>{t("chrome.partsLibrary", props.locale)}</MenuButton>
               <MenuButton onClick={() => closeAnd(props.onOpenInspector)}>{t("rail.inspector", props.locale)}</MenuButton>
               <MenuButton onClick={() => closeAnd(props.onToggleIconParts)}>{t("rail.toggleIconParts", props.locale)}</MenuButton>
@@ -110,5 +120,5 @@ export function CanvasToolDock(props: CanvasToolDockProps) {
 }
 
 function MenuButton(props: { onClick: () => void; children: string }) {
-  return <button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={props.onClick}>{props.children}</button>;
+  return <button type="button" role="menuitem" tabIndex={-1} class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" onClick={props.onClick}>{props.children}</button>;
 }

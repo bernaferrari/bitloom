@@ -129,6 +129,8 @@ export function StudioTopBar(props: StudioTopBarProps) {
               data-more-menu
               title={t("menu.more", props.locale)}
               aria-label={t("menu.more", props.locale)}
+              aria-haspopup="menu"
+              aria-controls="studio-more-command-menu"
               aria-expanded={props.moreOpen}
               onClick={() => props.onMoreOpenChange(!props.moreOpen)}
             >
@@ -138,6 +140,7 @@ export function StudioTopBar(props: StudioTopBarProps) {
               open={props.moreOpen}
               locale={props.locale}
               aiEnabled={props.aiEnabled}
+              onOpenChange={props.onMoreOpenChange}
               onCommand={props.onCommand}
             />
             <StudioSettingsPanel {...props.settings} />

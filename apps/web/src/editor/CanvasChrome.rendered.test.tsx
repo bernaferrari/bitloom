@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MISSIONS } from "../lib/missions";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
@@ -23,7 +24,7 @@ describe("canvas chrome", () => {
 
   it("routes selection and top command menus", () => {
     const onDelete = vi.fn(); const onCommand = vi.fn();
-    rendered = renderSolid(() => <><SelectionToolbar visible locale="en" position={{ left: "20px", top: "30px" }} selectedCount={2} inputSelected onDuplicate={vi.fn()} onFlipInput={vi.fn()} onDelete={onDelete} onRotate={vi.fn()} onGroup={vi.fn()} onAlignLeft={vi.fn()} onBringFront={vi.fn()} /><MoreCommandMenu open locale="en" aiEnabled onCommand={onCommand} /></>);
+    rendered = renderSolid(() => <><SelectionToolbar visible locale="en" position={{ left: "20px", top: "30px" }} selectedCount={2} inputSelected onDuplicate={vi.fn()} onFlipInput={vi.fn()} onDelete={onDelete} onRotate={vi.fn()} onGroup={vi.fn()} onAlignLeft={vi.fn()} onBringFront={vi.fn()} /><MoreCommandMenu open locale="en" aiEnabled onOpenChange={vi.fn()} onCommand={onCommand} /></>);
     (rendered.container.querySelector(".cs-sel-danger") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-menu-settings]") as HTMLButtonElement).click();
     expect(onDelete).toHaveBeenCalledOnce(); expect(onCommand).toHaveBeenCalledWith("settings");
@@ -60,6 +61,46 @@ describe("canvas chrome", () => {
     (document.activeElement as HTMLButtonElement).click();
     expect(onFrame).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("uses roving focus and restores both More menu triggers", async () => {
+    const [dockOpen, setDockOpen] = createSignal(false);
+    const [topOpen, setTopOpen] = createSignal(false);
+    rendered = renderSolid(() => <>
+      <CanvasToolDock locale="en" tool="select" commentMode={false} timedSimulation={false} showValues={false} moreOpen={dockOpen()} zoomLabel="100%" onToolChange={vi.fn()} onCommentModeChange={vi.fn()} onRun={vi.fn()} onTimedSimulationChange={vi.fn()} onShowValuesChange={vi.fn()} onOpenDebugger={vi.fn()} onMoreOpenChange={setDockOpen} onOpenParts={vi.fn()} onOpenInspector={vi.fn()} onToggleIconParts={vi.fn()} onToggleGrid={vi.fn()} onFrameSelection={vi.fn()} onZoom={vi.fn()} onResetZoom={vi.fn()} />
+      <div class="relative">
+        <button type="button" data-top-more onClick={() => setTopOpen(!topOpen())}>More</button>
+        <MoreCommandMenu open={topOpen()} locale="en" aiEnabled onOpenChange={setTopOpen} onCommand={vi.fn()} />
+      </div>
+    </>);
+
+    const dockTrigger = rendered.container.querySelector("[data-dock-more]") as HTMLButtonElement;
+    dockTrigger.click();
+    await Promise.resolve();
+    const dockMenu = rendered.container.querySelector("#canvas-tool-dock-more-menu") as HTMLElement;
+    const dockItems = [...dockMenu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(document.activeElement).toBe(dockItems[0]);
+    expect(dockItems.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    dockMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    expect(document.activeElement).toBe(dockItems.at(-1));
+    dockMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(document.activeElement).toBe(dockItems[0]);
+    dockMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await Promise.resolve();
+    expect(dockOpen()).toBe(false);
+    expect(document.activeElement).toBe(dockTrigger);
+
+    const topTrigger = rendered.container.querySelector("[data-top-more]") as HTMLButtonElement;
+    topTrigger.click();
+    await Promise.resolve();
+    const topMenu = rendered.container.querySelector("#studio-more-command-menu") as HTMLElement;
+    const topItems = [...topMenu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(document.activeElement).toBe(topItems[0]);
+    topMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement).toBe(topItems[1]);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await Promise.resolve();
+    expect(topOpen()).toBe(false);
   });
 
   it("routes curriculum path and glossary interactions", () => {

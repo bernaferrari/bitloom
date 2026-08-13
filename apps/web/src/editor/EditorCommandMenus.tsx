@@ -1,4 +1,4 @@
-import { createEffect, Show, type JSX } from "solid-js";
+import { Show, type JSX } from "solid-js";
 import {
   LucideAlignHorizontalSpaceBetween,
   LucideAlignStartHorizontal,
@@ -17,6 +17,7 @@ import {
 } from "lucide-solid";
 import { t, type LocaleId } from "../lib/i18n";
 import { formatCommandShortcut } from "../lib/commandPalette";
+import { createMenuFocusOwner } from "./accessibility/focusOwnership";
 
 export type SelectionToolbarProps = {
   visible: boolean;
@@ -61,8 +62,12 @@ export type SelectionContextMenuProps = {
 
 export function SelectionContextMenu(props: SelectionContextMenuProps) {
   let menu: HTMLDivElement | undefined;
-  createEffect(() => {
-    if (props.open) queueMicrotask(() => menu?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true }));
+  const menuFocusOwner = createMenuFocusOwner({
+    open: () => props.open,
+    menu: () => menu,
+    trigger: () => undefined,
+    restoreFocus: false,
+    onClose: props.onClose,
   });
   const label = (en: string, pt: string) => props.locale === "pt-BR" ? pt : en;
   const run = (action: () => void) => { action(); props.onClose(); };
@@ -75,15 +80,7 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
       aria-label={label("Selection actions", "Ações da seleção")}
       data-selection-context-menu
       onPointerDown={(event) => event.stopPropagation()}
-      onKeyDown={(event) => {
-        const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
-        const index = items.indexOf(document.activeElement as HTMLButtonElement);
-        if (event.key === "Escape") { event.preventDefault(); props.onClose(); }
-        else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          event.preventDefault();
-          items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
-        }
-      }}
+      onKeyDown={menuFocusOwner.onKeyDown}
     >
       <MenuItem icon={<LucideCopy size={15} />} label={label("Copy", "Copiar")} shortcut={formatCommandShortcut(["primary", "C"], props.isMac)} onClick={() => run(props.onCopy)} />
       <MenuItem icon={<LucideScissors size={15} />} label={label("Cut", "Recortar")} shortcut={formatCommandShortcut(["primary", "X"], props.isMac)} onClick={() => run(props.onCut)} />
@@ -110,7 +107,7 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
 }
 
 function MenuItem(props: { icon: JSX.Element; label: string; shortcut?: string; danger?: boolean; onClick: () => void }) {
-  return <button type="button" class="cs-selection-menu-item" classList={{ "is-danger": props.danger }} role="menuitem" onClick={props.onClick}>
+  return <button type="button" tabIndex={-1} class="cs-selection-menu-item" classList={{ "is-danger": props.danger }} role="menuitem" onClick={props.onClick}>
     <span class="cs-selection-menu-icon" aria-hidden="true">{props.icon}</span>
     <span>{props.label}</span>
     <Show when={props.shortcut}><kbd>{props.shortcut}</kbd></Show>
@@ -123,10 +120,21 @@ export type MoreCommandMenuProps = {
   open: boolean;
   locale: LocaleId;
   aiEnabled: boolean;
+  onOpenChange: (open: boolean) => void;
   onCommand: (command: MoreCommand) => void;
 };
 
 export function MoreCommandMenu(props: MoreCommandMenuProps) {
+  let menu: HTMLDivElement | undefined;
+  const menuFocusOwner = createMenuFocusOwner({
+    open: () => props.open,
+    menu: () => menu,
+    onClose: () => props.onOpenChange(false),
+  });
+  const run = (command: MoreCommand) => {
+    props.onOpenChange(false);
+    props.onCommand(command);
+  };
   const items = [ ["run", "menu.runSim"], ["mission", "menu.mission"], ["debug", "menu.debugger"], ["vhdl", "menu.exportVhdl"], ["verilog", "menu.copyVerilog"], ["blif", "menu.copyBlif"], ["blueprint", "menu.saveBlueprint"], ["fold", "menu.foldModule"], ["achievements", "menu.achievements"], ["settings", "menu.settings"], ["support", "menu.supportFaq"], ["reset", "menu.resetProgress"], ["checkpoint", "menu.checkpoint"] ] as const;
-  return <Show when={props.open}><div class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1" role="menu">{items.map(([command, key]) => <button type="button" role="menuitem" class={`flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent ${command === "reset" ? "text-rose-200/90" : ""}`} data-menu-settings={command === "settings" ? "" : undefined} data-menu-support-faq={command === "support" ? "" : undefined} data-menu-reset-via-support={command === "reset" ? "" : undefined} data-fold-module={command === "fold" ? "" : undefined} data-make-chip={command === "fold" ? "" : undefined} onClick={() => props.onCommand(command)}>{t(key, props.locale)}</button>)}<Show when={props.aiEnabled}><button type="button" role="menuitem" class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-ai-assist onClick={() => props.onCommand("ai")}>{t("menu.aiAssist", props.locale)}</button></Show></div></Show>;
+  return <Show when={props.open}><div ref={menu} id="studio-more-command-menu" class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1" role="menu" aria-label={t("menu.more", props.locale)} onKeyDown={menuFocusOwner.onKeyDown}>{items.map(([command, key]) => <button type="button" role="menuitem" tabIndex={-1} class={`flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent ${command === "reset" ? "text-rose-200/90" : ""}`} data-menu-settings={command === "settings" ? "" : undefined} data-menu-support-faq={command === "support" ? "" : undefined} data-menu-reset-via-support={command === "reset" ? "" : undefined} data-fold-module={command === "fold" ? "" : undefined} data-make-chip={command === "fold" ? "" : undefined} onClick={() => run(command)}>{t(key, props.locale)}</button>)}<Show when={props.aiEnabled}><button type="button" role="menuitem" tabIndex={-1} class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-ai-assist onClick={() => run("ai")}>{t("menu.aiAssist", props.locale)}</button></Show></div></Show>;
 }

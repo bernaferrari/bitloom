@@ -8,6 +8,7 @@ import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/l
 import { formatPlaytime } from "../lib/playtime";
 import { gate2TransferCatalog, supportFaqItems } from "../lib/supportFaq";
 import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "../lib/softlockRecovery";
+import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 
 type UiScale = "100" | "115" | "130" | "150";
 type SupportTopic = "deck" | "crash" | "softlock";
@@ -67,7 +68,15 @@ function Preference(props: PreferenceProps) {
 }
 
 export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
+  let panel: HTMLDivElement | undefined;
+  let closeButton: HTMLButtonElement | undefined;
   const locale = () => props.locale;
+  const focusOwner = createDialogFocusOwner({
+    open: () => props.open,
+    container: () => panel,
+    initialFocus: () => closeButton,
+    onEscape: props.onClose,
+  });
 
   const downloadBackup = () => {
     try {
@@ -93,13 +102,15 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
     <Show when={props.open}>
       <Portal>
       <div
+        ref={panel}
         class="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4"
         data-settings-panel
         role="dialog"
         aria-modal="true"
         aria-label={t("settings.aria", locale())}
+        tabIndex={-1}
         onClick={(event) => event.target === event.currentTarget && props.onClose()}
-        onKeyDown={(event) => event.key === "Escape" && props.onClose()}
+        onKeyDown={focusOwner.onKeyDown}
       >
         <div class="max-h-[85vh] w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl" role="document">
           <div class="sticky top-0 z-10 -mx-1 flex items-start justify-between gap-2 bg-card px-1 pb-2">
@@ -113,7 +124,7 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
                   : t("settings.web", locale())}
               </div>
             </div>
-            <button type="button" class="cs-btn cs-btn--sm" data-settings-close onClick={props.onClose} aria-label={t("settings.closeAria", locale())}>
+            <button ref={closeButton} type="button" class="cs-btn cs-btn--sm" data-settings-close onClick={props.onClose} aria-label={t("settings.closeAria", locale())}>
               {t("settings.close", locale())}
             </button>
           </div>

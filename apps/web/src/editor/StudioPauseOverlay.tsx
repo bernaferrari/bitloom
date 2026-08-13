@@ -1,5 +1,6 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
+import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 
 export type StudioPauseOverlayProps = {
   visible: boolean;
@@ -14,14 +15,26 @@ export type StudioPauseOverlayProps = {
 };
 
 export function StudioPauseOverlay(props: StudioPauseOverlayProps) {
+  let dialog: HTMLDivElement | undefined;
+  let resumeButton: HTMLButtonElement | undefined;
+  const focusOwner = createDialogFocusOwner({
+    open: () => props.visible,
+    container: () => dialog,
+    initialFocus: () => resumeButton,
+    onEscape: props.onResume,
+  });
+
   return (
     <Show when={props.visible}>
       <div
+        ref={dialog}
         class="absolute inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm"
         data-pause-overlay
         role="dialog"
         aria-modal="true"
         aria-label={t("pause.aria", props.locale)}
+        tabIndex={-1}
+        onKeyDown={focusOwner.onKeyDown}
       >
         <div class="w-[min(360px,92vw)] rounded-2xl border border-border bg-card p-5 shadow-2xl">
           <div class="text-[12px] font-700 uppercase tracking-wide text-primary">
@@ -48,7 +61,7 @@ export function StudioPauseOverlay(props: StudioPauseOverlayProps) {
             </button>
           </div>
           <div class="mt-4 flex flex-col gap-2">
-            <button type="button" class="cs-btn w-full" data-pause-resume onClick={props.onResume}>
+            <button ref={resumeButton} type="button" class="cs-btn w-full" data-pause-resume onClick={props.onResume}>
               {t("pause.resume", props.locale)}
             </button>
             <button type="button" class="cs-btn cs-btn--sm w-full" data-pause-keymap onClick={props.onOpenKeymap}>

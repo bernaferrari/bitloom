@@ -2,6 +2,7 @@ import { For, Show } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { componentCopy } from "../lib/componentCopy";
 import { t, type LocaleId } from "../lib/i18n";
+import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 
 type ProposalPart = { typeId: string; x?: number; y?: number; label?: string };
 
@@ -25,6 +26,14 @@ function proposalPartName(part: ProposalPart, locale: LocaleId) {
 }
 
 export function AgentProposalDialog(props: AgentProposalDialogProps) {
+  let dialog: HTMLDivElement | undefined;
+  const focusOwner = createDialogFocusOwner({
+    open: () => props.open,
+    container: () => dialog,
+    initialFocus: () => dialog?.querySelector<HTMLButtonElement>("[data-share-draft-ai]"),
+    onEscape: props.onDismiss,
+  });
+
   return (
     <Show when={props.open}>
       <div
@@ -32,9 +41,13 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
         onMouseDown={(event) => event.target === event.currentTarget && props.onDismiss()}
       >
         <div
+          ref={dialog}
           class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl"
           role="dialog"
+          aria-modal="true"
           aria-label={t("props.aiProposal", props.locale)}
+          tabIndex={-1}
+          onKeyDown={focusOwner.onKeyDown}
         >
           <h2 class="text-base font-semibold tracking-normal">{t("share.aiAssist", props.locale)}</h2>
           <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
@@ -100,7 +113,7 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
             </For>
           </ul>
           <div class="mt-3 flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => { props.onReject(); props.onDismiss(); }}>
+            <Button variant="ghost" data-agent-close onClick={() => { props.onReject(); props.onDismiss(); }}>
               {t("common.close", props.locale)}
             </Button>
           </div>

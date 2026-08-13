@@ -2,6 +2,7 @@ import { For, Show } from "solid-js";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { Button } from "@signal-foundry/ui";
 import { t, type LocaleId } from "../lib/i18n";
+import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 
 type TransferDialogsProps = {
   locale: LocaleId;
@@ -17,6 +18,21 @@ type TransferDialogsProps = {
 };
 
 export function TransferDialogs(props: TransferDialogsProps) {
+  let vhdlDialog: HTMLDivElement | undefined;
+  let importDialog: HTMLDivElement | undefined;
+  const vhdlFocusOwner = createDialogFocusOwner({
+    open: () => props.vhdlOpen,
+    container: () => vhdlDialog,
+    initialFocus: () => vhdlDialog?.querySelector<HTMLButtonElement>("[data-vhdl-copy]"),
+    onEscape: props.onCloseVhdl,
+  });
+  const importFocusOwner = createDialogFocusOwner({
+    open: () => props.importOpen,
+    container: () => importDialog,
+    initialFocus: () => importDialog?.querySelector<HTMLInputElement>("[data-import-file]"),
+    onEscape: props.onCloseImport,
+  });
+
   const copyVhdl = async () => {
     await navigator.clipboard.writeText(props.vhdlText);
     props.onCopiedVhdl();
@@ -30,10 +46,14 @@ export function TransferDialogs(props: TransferDialogsProps) {
           onMouseDown={(event) => event.target === event.currentTarget && props.onCloseVhdl()}
         >
           <div
+            ref={vhdlDialog}
             class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl"
             role="dialog"
+            aria-modal="true"
             aria-label={t("props.vhdlExport", props.locale)}
+            tabIndex={-1}
             data-vhdl-dialog
+            onKeyDown={vhdlFocusOwner.onKeyDown}
           >
             <h2 class="text-base font-semibold tracking-normal">{t("share.structuralVhdl", props.locale)}</h2>
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
@@ -46,8 +66,8 @@ export function TransferDialogs(props: TransferDialogsProps) {
               {props.vhdlText}
             </pre>
             <div class="mt-3 flex justify-end gap-2">
-              <Button variant="ghost" onClick={copyVhdl}>{t("common.copy", props.locale)}</Button>
-              <Button onClick={props.onCloseVhdl}>{t("common.close", props.locale)}</Button>
+              <Button variant="ghost" data-vhdl-copy onClick={copyVhdl}>{t("common.copy", props.locale)}</Button>
+              <Button data-vhdl-close onClick={props.onCloseVhdl}>{t("common.close", props.locale)}</Button>
             </div>
           </div>
         </div>
@@ -59,9 +79,14 @@ export function TransferDialogs(props: TransferDialogsProps) {
           onMouseDown={(event) => event.target === event.currentTarget && props.onCloseImport()}
         >
           <div
+            ref={importDialog}
             class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl"
             role="dialog"
+            aria-modal="true"
             aria-label={t("props.logisimImport", props.locale)}
+            tabIndex={-1}
+            data-import-dialog
+            onKeyDown={importFocusOwner.onKeyDown}
           >
             <h2 class="text-base font-semibold tracking-normal">{t("share.importLogisim", props.locale)}</h2>
             <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
@@ -77,6 +102,8 @@ export function TransferDialogs(props: TransferDialogsProps) {
             </button>
             <input
               type="file"
+              data-import-file
+              aria-label={t("share.importLogisim", props.locale)}
               accept=".circ,.xml,text/xml"
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0];
@@ -107,7 +134,7 @@ export function TransferDialogs(props: TransferDialogsProps) {
               )}
             </Show>
             <div class="mt-3 flex justify-end gap-2">
-              <Button onClick={props.onCloseImport}>{t("common.close", props.locale)}</Button>
+              <Button data-import-close onClick={props.onCloseImport}>{t("common.close", props.locale)}</Button>
             </div>
           </div>
         </div>
