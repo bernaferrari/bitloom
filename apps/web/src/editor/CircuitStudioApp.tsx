@@ -85,7 +85,10 @@ import {
   nextPortLabel,
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
-import { buildStudioScene } from "./workspace/sceneModel";
+import {
+  createStudioRefreshController,
+  type StudioRefreshProfile,
+} from "./workspace/studioRefresh";
 import { type PlaceGestureState } from "./workspace/placePointer";
 import { createPointerDownController } from "./workspace/pointerDownController";
 import { mountStudioEditor } from "./workspace/studioEditorMount";
@@ -694,6 +697,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let undo: UndoStack | undefined;
   let collaborationController: StudioCollaborationController | undefined;
   let studioRuntime: StudioRuntime | undefined;
+  let studioRefreshController: ReturnType<typeof createStudioRefreshController> | undefined;
   let clockTimer: ReturnType<typeof setInterval> | undefined;
   const placeGestureState: PlaceGestureState = {
     lastAt: 0,
@@ -2588,173 +2592,7 @@ function playFailPulse() {
   }
 
   function refresh() {
-    if (!binding || !renderer) return;
-    try {
-      const refreshStarted = performance.now();
-      const documentChanged = lastRefreshedDocumentRevision !== documentRevisionValue;
-      if (documentChanged) syncLayersFromDoc();
-      const cachedWires = readWires();
-      const cachedGroups = readGroups();
-      const comps = documentChanged ? listComponents(binding) : components();
-      const currentWires = documentChanged ? listWires(binding) : cachedWires;
-      const currentJunctions = documentChanged ? listJunctions(binding) : junctions();
-      const gs = documentChanged ? listGroups(binding) : cachedGroups;
-      const documentReadFinished = performance.now();
-
-      if (documentChanged) {
-        lastRefreshedDocumentRevision = documentRevisionValue;
-        setComponents(comps);
-        setComponentCount(comps.length);
-        setWires(currentWires);
-        setWireCount(currentWires.length);
-        setJunctions(currentJunctions);
-        setGroups(gs);
-        scheduleAutoCheckpoint();
-        setThreads(listThreads(binding));
-      }
-      if (awareness) {
-        setPeers(listRemoteCursors(awareness).map((p) => ({ ...p, tool: null, selection: [] })));
-        setPeerList(
-          listPeers(awareness).map((p, i) => ({
-            clientID: Number(p.id) || i,
-            name: p.name ?? `User ${p.id}`,
-            color: p.color ?? "#6c8cff",
-            me: false,
-            tool: null,
-            selectionCount: 0,
-          })),
-        );
-      }
-
-      const packedValues = packedSimValues();
-      const values: Record<string, string> =
-        blueprintMode() || activeMission()?.scaffold === "blueprint"
-          ? {}
-          : Object.keys(packedValues).length
-            ? Object.fromEntries(
-                Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]),
-              )
-            : simValues();
-      const failHighlightIds = (() => {
-        const check = missionCheck();
-        if (!check || check.ok || !check.failOutputs?.length) return undefined;
-        const ids: string[] = [];
-        for (const component of comps) {
-          const label = String(component.label ?? "").toUpperCase();
-          if (
-            check.failOutputs.some((output) => output.toUpperCase() === label) &&
-            (component.typeId === "C-OUTPUT" || component.typeId === "C-LED")
-          ) {
-            ids.push(String(component.id));
-          }
-        }
-        return ids.length ? ids : undefined;
-      })();
-      const sceneBuildStarted = performance.now();
-      const verdict = wireConnectionPreview();
-      const result = buildStudioScene({
-        components: comps,
-        wires: currentWires,
-        junctions: currentJunctions,
-        groups: gs,
-        camera: renderer.getCamera(),
-        viewport: {
-          width: canvasEl?.clientWidth || 1_440,
-          height: canvasEl?.clientHeight || 900,
-        },
-        selectedIds: selectedIds(),
-        selectedWireIds: selectedWireIds(),
-        selectedGroupId: selectedGroupId(),
-        hoverId: hoverId(),
-        drag: drag(),
-        values,
-        pinMap: nodeByCompPin(),
-        inputDrives: inputDrives(),
-        layers: circuitLayers(),
-        activeLayerId: activeLayerId(),
-        ghostOtherLayers: ghostOtherLayers(),
-        showGrid: showGrid(),
-        showLabels: showLabels(),
-        showPinNames: showPinNames(),
-        showValues: showValues(),
-        animateFlow:
-          flowAnim() &&
-          simRunning() &&
-          (vizLens() === "logic_propagation" ||
-            vizLens() === "teaching_electrons" ||
-            vizLens() === "power" ||
-            (vizLens() as string) === "electron_flow"),
-        highlightPorts: tool() === "wire",
-        tool: tool(),
-        placeType: placeType(),
-        cursorWorld: cursorWorld(),
-        wireDraft: wireDraft(),
-        wirePreviewPoints: wirePreviewPts(),
-        wireConnectionPreview: verdict
-          ? { valid: verdict.valid, reason: connectionVerdictCopy(verdict) }
-          : null,
-        wireFlash: wireFlash(),
-        wireOriginActive: !!wireOrigin,
-        magnetEnabled: magnetEnabled(),
-        magnet: magnet(),
-        guidesEnabled: guidesEnabled(),
-        guides: guides(),
-        timedSimulation: timedSim(),
-        wireFlow: wireFlow(),
-        simulationTimePs: simTimePs(),
-        proposalComponents: proposalDraft()?.components ?? [],
-        ...(failHighlightIds ? { failHighlightIds } : {}),
-        scopeHistory,
-        getComponentSize: componentSize,
-        getComponentGeometry: geometryForComponent,
-        getWorldPins: pinWorld,
-        getNearestPin: nearestPin,
-        getPackedInputValue: packedInputValueFor,
-        getComponentLabel: componentDisplayName,
-        getProposalLabel: (typeId, label) =>
-          label ||
-          componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name ||
-          typeId.replace(/^C-/, ""),
-        getWirePreviewRadius: () => wireMagnetPx(activeMission()?.id, MAGNET),
-        getWirePreviewReason: () => (verdict ? connectionVerdictCopy(verdict) : undefined),
-        snapPoint: (point) => snapToGrid(point, GRID),
-        orthogonalize,
-      });
-      if (result.nextMagnet !== undefined) setMagnet(result.nextMagnet);
-      updateCtxToolbar(result.selectionBounds);
-      setZoomLabel(formatZoom(renderer.getCamera().zoom));
-      renderer.setScene(result.scene);
-
-      const refreshFinished = performance.now();
-      refreshUndoFlags();
-      try {
-        const diagnostics = window as unknown as {
-          __csSceneN?: number;
-          __csRefreshProfile?: {
-            readMs: number;
-            stateMs: number;
-            sceneMs: number;
-            totalMs: number;
-          };
-        };
-        diagnostics.__csSceneN = result.scene.components.length;
-        diagnostics.__csRefreshProfile = {
-          readMs: documentReadFinished - refreshStarted,
-          stateMs: sceneBuildStarted - documentReadFinished,
-          sceneMs: refreshFinished - sceneBuildStarted,
-          totalMs: refreshFinished - refreshStarted,
-        };
-      } catch {
-        /* diagnostics are best effort */
-      }
-    } catch (err) {
-      console.error("refresh failed", err);
-      try {
-        (window as unknown as { __csRefreshErr?: string }).__csRefreshErr = String(err);
-      } catch {
-        /* diagnostics are best effort */
-      }
-    }
+    studioRefreshController?.refresh();
   }
 
   async function loadCircuitSnapshot(circuitId: string): Promise<CircuitLibEntry | null> {
@@ -4458,6 +4296,144 @@ function replaceSelectionType() {
       y: decision.position.y,
     });
   }
+
+  studioRefreshController = createStudioRefreshController({
+    binding: () => binding,
+    renderer: () => renderer,
+    documentRevision: () => documentRevisionValue,
+    lastRefreshedDocumentRevision: () => lastRefreshedDocumentRevision,
+    setLastRefreshedDocumentRevision: (revision) => {
+      lastRefreshedDocumentRevision = revision;
+    },
+    syncLayersFromDoc,
+    cachedComponents: components,
+    cachedWires: readWires,
+    cachedJunctions: junctions,
+    cachedGroups: readGroups,
+    applyDocumentSnapshot: ({ components: nextComponents, wires: nextWires, junctions: nextJunctions, groups: nextGroups }) => {
+      setComponents([...nextComponents]);
+      setComponentCount(nextComponents.length);
+      setWires([...nextWires]);
+      setWireCount(nextWires.length);
+      setJunctions([...nextJunctions]);
+      setGroups([...nextGroups]);
+    },
+    scheduleAutoCheckpoint,
+    setThreads: (nextThreads) => setThreads([...nextThreads]),
+    syncPresence: () => {
+      if (!awareness) return;
+      setPeers(listRemoteCursors(awareness).map((peer) => ({ ...peer, tool: null, selection: [] })));
+      setPeerList(
+        listPeers(awareness).map((peer, index) => ({
+          clientID: Number(peer.id) || index,
+          name: peer.name ?? `User ${peer.id}`,
+          color: peer.color ?? "#6c8cff",
+          me: false,
+          tool: null,
+          selectionCount: 0,
+        })),
+      );
+    },
+    scene: {
+      camera: () => renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
+      pinMap: nodeByCompPin,
+      viewport: () => ({
+        width: canvasEl?.clientWidth || 1_440,
+        height: canvasEl?.clientHeight || 900,
+      }),
+      selectedIds,
+      selectedWireIds,
+      selectedGroupId,
+      hoverId,
+      drag,
+      packedSimValues,
+      simValues,
+      inputDrives,
+      blueprintMode,
+      activeMissionScaffold: () => activeMission()?.scaffold,
+      missionCheck,
+      circuitLayers,
+      activeLayerId,
+      ghostOtherLayers,
+      showGrid,
+      showLabels,
+      showPinNames,
+      showValues,
+      animateFlow: () =>
+        flowAnim() &&
+        simRunning() &&
+        (vizLens() === "logic_propagation" ||
+          vizLens() === "teaching_electrons" ||
+          vizLens() === "power" ||
+          (vizLens() as string) === "electron_flow"),
+      highlightPorts: () => tool() === "wire",
+      tool,
+      placeType,
+      cursorWorld,
+      wireDraft,
+      wirePreviewPoints: wirePreviewPts,
+      wireConnectionPreview: () => {
+        const verdict = wireConnectionPreview();
+        return verdict ? { valid: verdict.valid, reason: connectionVerdictCopy(verdict) } : null;
+      },
+      wireFlash,
+      wireOriginActive: () => !!wireOrigin,
+      magnetEnabled,
+      magnet,
+      guidesEnabled,
+      guides,
+      timedSimulation: timedSim,
+      wireFlow,
+      simulationTimePs: simTimePs,
+      proposalComponents: () => proposalDraft()?.components ?? [],
+      scopeHistory,
+      getComponentSize: componentSize,
+      getComponentGeometry: geometryForComponent,
+      getWorldPins: pinWorld,
+      getNearestPin: nearestPin,
+      getPackedInputValue: packedInputValueFor,
+      getComponentLabel: componentDisplayName,
+      getProposalLabel: (typeId, label) =>
+        label ||
+        componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name ||
+        typeId.replace(/^C-/, ""),
+      getWirePreviewRadius: () => wireMagnetPx(activeMission()?.id, MAGNET),
+      snapPoint: (point) => snapToGrid(point, GRID),
+      orthogonalize,
+    },
+    setMagnet: (point) => {
+      if (point !== undefined) setMagnet(point);
+    },
+    updateContextToolbar: updateCtxToolbar,
+    setZoomLabel,
+    formatZoom,
+    refreshUndoFlags,
+    commitProfile: (profile: StudioRefreshProfile) => {
+      try {
+        const diagnostics = window as unknown as {
+          __csSceneN?: number;
+          __csRefreshProfile?: Omit<StudioRefreshProfile, "sceneComponents">;
+        };
+        diagnostics.__csSceneN = profile.sceneComponents;
+        diagnostics.__csRefreshProfile = {
+          readMs: profile.readMs,
+          stateMs: profile.stateMs,
+          sceneMs: profile.sceneMs,
+          totalMs: profile.totalMs,
+        };
+      } catch {
+        /* diagnostics are best effort */
+      }
+    },
+    reportError: (error) => {
+      console.error("refresh failed", error);
+      try {
+        (window as unknown as { __csRefreshErr?: string }).__csRefreshErr = String(error);
+      } catch {
+        /* diagnostics are best effort */
+      }
+    },
+  });
 
   const pointerDownController = createPointerDownController({
     grid: GRID,
