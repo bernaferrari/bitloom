@@ -27,6 +27,7 @@ import type { SupportTopic } from "./MissionReadinessCard";
 import { MissionPreludeRail } from "./MissionPreludeRail";
 import { StudioTopBar } from "./StudioTopBar";
 import { StudioRightRail } from "./StudioRightRail";
+import { StudioMissionRailSurface } from "./StudioMissionRailSurface";
 import { StudioRecoverySurface } from "./StudioRecoverySurface";
 import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
@@ -8703,7 +8704,7 @@ onOpenSupport={openSettingsSupport}
         <>
         <Show when={inspectorTab() === "mission"}>
           <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
-            <MissionPreludeRail
+            <StudioMissionRailSurface
               locale={localeId()}
               activeMission={activeMission()}
               living={{
@@ -8713,15 +8714,63 @@ onOpenSupport={openSettingsSupport}
                 simulationRunning: simRunning(),
                 demandSatisfied: demandSatisfied(),
                 guide: livingGuideTip(),
-                onRunSimulation: runSim,
-                onEaseDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
-                onRaiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
-                onOpenSupport: openSettingsSupport,
               }}
               freePlay={{
                 spineComplete: teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6,
                 firstLightComplete: completedMissions().includes("sf.blink"),
-                onOpenSupport: () => openSettingsSupport("emptyEndgame"),
+              }}
+              firstSession={{
+                visible: !onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id),
+                tourStep: tourStep(),
+                onboard: onboard(),
+              }}
+              curriculum={{
+                completedMissionIds: completedMissions(),
+                activeMissionId: activeMission()?.id ?? null,
+                full: showFullRailChrome(),
+                delayedPathReady: pathDelayedReady(),
+                labHint: labHint(),
+              }}
+              readiness={{
+                visible: showFullRailChrome(),
+                model: buildMissionReadinessModel({
+                  mission: activeMission(),
+                  completedMissionIds: completedMissions(),
+                  campaign: campaignForUnlocks(),
+                  locale: localeId(),
+                  mastery: masteryState(),
+                  missionCheckOk: !!missionCheck()?.ok,
+                  gateReadiness: gate1ReadinessPct(),
+                  campaignEpoch: campaignEpoch(),
+                  effectiveRequirePrediction: effectiveRequirePrediction(),
+                  lastFailTrace: lastFailTrace(),
+                }),
+              }}
+              pathHandoff={{ visible: pathChoiceNeeded(), examPassed: examPassed() }}
+              glossary={{
+                terms: activeMission() ? glossaryTermsIn((() => {
+                  const mission = activeMission()!;
+                  const copy = missionCopy(mission.id, localeId(), mission);
+                  return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
+                })()) : [],
+                focused: glossaryFocus(),
+              }}
+              host={{
+                celebrateActive: !!clearedToast(),
+                epoch: checkEpoch(),
+                check: missionCheck(),
+                completedIds: completedMissions(),
+                mastery: masteryState(),
+                ownership: ownershipState(),
+                prediction: predictionDraft(),
+                predictionLocked: predLockedUi(),
+                blueprintMode: blueprintMode(),
+              }}
+              actions={{
+                onRunSimulation: runSim,
+                onEaseDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
+                onRaiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
+                onOpenSupport: openSettingsSupport,
                 onStartFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
                 onContinueBasics: () => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true }),
                 onOpenElective: () => {
@@ -8739,45 +8788,16 @@ onOpenSupport={openSettingsSupport}
                   setStatus(t("research.status", localeId()));
                 },
                 onReplayFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
-              }}
-              firstSession={{
-                visible: !onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id),
-                tourStep: tourStep(),
-                onboard: onboard(),
                 onTourStepChange: (step) => {
                   setTourStep(step);
                   try { localStorage.setItem("circuit-studio.tour.v1", String(step)); } catch { /* */ }
                 },
                 onDismissOnboarding: () => setOnboard(dismissOnboard()),
-                onOpenSupport: () => openSettingsSupport("softlock"),
-              }}
-              curriculum={{
-                completedMissionIds: completedMissions(),
-                activeMissionId: activeMission()?.id ?? null,
-                full: showFullRailChrome(),
-                delayedPathReady: pathDelayedReady(),
-                labHint: labHint(),
                 onRailModeChange: setRailChromeMode,
                 onSettingsSupportOpenChange: setSettingsSupportOpen,
                 onSettingsOpenChange: setSettingsOpen,
                 onStatusChange: setStatus,
                 onOpenMission: (missionId) => openMissionById(missionId, { forceSeed: true }),
-              }}
-              readiness={{
-                visible: showFullRailChrome(),
-                model: buildMissionReadinessModel({
-                  mission: activeMission(),
-                  completedMissionIds: completedMissions(),
-                  campaign: campaignForUnlocks(),
-                  locale: localeId(),
-                  mastery: masteryState(),
-                  missionCheckOk: !!missionCheck()?.ok,
-                  gateReadiness: gate1ReadinessPct(),
-                  campaignEpoch: campaignEpoch(),
-                  effectiveRequirePrediction: effectiveRequirePrediction(),
-                  lastFailTrace: lastFailTrace(),
-                }),
-                onOpenSupport: (topic: SupportTopic) => openSettingsSupport(topic),
                 onOpenRelated: (missionId) => openMissionById(missionId, { forceSeed: true }),
                 onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
                 onCycleDifficulty: () => {
@@ -8790,11 +8810,6 @@ onOpenSupport={openSettingsSupport}
                   setStatus(t("status.difficultyNow", localeId()).replace("{diff}", difficultyCopy(next, localeId(), copyTitleBlurb(found)).title));
                   setPredictionLockedSig(getPredictionLocked());
                 },
-              }}
-              pathHandoff={{
-                visible: pathChoiceNeeded(),
-                examPassed: examPassed(),
-                onOpenSupport: () => openSettingsSupport("pathChoice"),
                 onTakeExam: () => { window.location.href = "/quiz?mode=exam"; },
                 onChoosePath: (pathId) => {
                   chooseArchitecturePath(pathId, "standard");
@@ -8820,42 +8835,11 @@ onOpenSupport={openSettingsSupport}
                   setInspectorTab("mission");
                   setRightOpen(true);
                 },
+                onToggleGlossaryTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
+                onPredictionChange: setPredictionDraft,
+                missionHost: missionHostActions,
               }}
-              glossary={{
-                terms: activeMission() ? glossaryTermsIn((() => {
-                  const mission = activeMission()!;
-                  const copy = missionCopy(mission.id, localeId(), mission);
-                  return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
-                })()) : [],
-                focused: glossaryFocus(),
-                onOpenSupport: () => openSettingsSupport("mit"),
-                onToggleTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
-              }}
-            >
-
-              <MissionRailHost
-                celebrateActive={!!clearedToast()}
-                epoch={checkEpoch()}
-                mission={activeMission()}
-                check={missionCheck()}
-                completedIds={completedMissions()}
-                mastery={masteryState()}
-                ownership={ownershipState()}
-                prediction={predictionDraft()}
-                predictionLocked={predLockedUi()}
-                blueprintMode={blueprintMode()}
-                onPredictionChange={setPredictionDraft}
-                onCommitPrediction={missionHostActions.onCommitPrediction}
-                onToggleBlueprint={missionHostActions.onToggleBlueprint}
-                onBlueprintSubmit={missionHostActions.onBlueprintSubmit}
-                onCheck={missionHostActions.onCheck}
-                onNext={missionHostActions.onNext}
-                onOpenArch={missionHostActions.onOpenArch}
-                onSelect={missionHostActions.onSelect}
-                onReview={missionHostActions.onReview}
-                onPathChosen={missionHostActions.onPathChosen}
-              />
-            </MissionPreludeRail>
+            />
           </div>
         </Show>
 
