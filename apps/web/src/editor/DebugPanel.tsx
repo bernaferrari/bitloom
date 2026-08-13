@@ -75,6 +75,9 @@ export function DebugPanel(props: DebugPanelProps) {
           <span class="text-muted-foreground">Simulation</span>
           <span class="font-mono" data-simulation-active-backend>
             {props.simulationDiagnostic?.backend ?? "js"}
+            <Show when={props.simulationDiagnostic?.execution}>
+              {(execution) => <span class="text-muted-foreground"> · {execution()}</span>}
+            </Show>
             <Show when={props.simulationDiagnostic?.reason}>
               {(reason) => <span class="text-muted-foreground"> · {reason()}</span>}
             </Show>

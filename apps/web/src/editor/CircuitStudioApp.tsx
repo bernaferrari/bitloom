@@ -7828,6 +7828,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
       data-erc-error-count={String(ercIssues().filter((issue) => issue.severity === "error").length)}
       data-erc-warning-count={String(ercIssues().filter((issue) => issue.severity === "warning").length)}
       data-simulation-backend={simulationDiagnostic().backend}
+      data-simulation-execution={simulationDiagnostic().execution ?? "main"}
       data-simulation-limitations={simulationDiagnostic().limitations.join(",")}
       data-simulation-reason={simulationDiagnostic().reason ?? ""}
       data-place-ready={placeGestureReady() ? "true" : "false"}

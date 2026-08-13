@@ -19,7 +19,7 @@ describe("DebugPanel simulation diagnostic", () => {
         watches={[]}
         wave={[]}
         explanation={null}
-        simulationDiagnostic={{ backend: "wasm", limitations: ["explain"] }}
+        simulationDiagnostic={{ backend: "wasm", execution: "main", limitations: ["explain"] }}
         onToggleWatch={vi.fn()}
         onToggleBreakpoint={vi.fn()}
         onInspect={vi.fn()}
@@ -31,6 +31,9 @@ describe("DebugPanel simulation diagnostic", () => {
 
     expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
       "wasm",
+    );
+    expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
+      "main",
     );
     expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
       "no explain",
