@@ -7,7 +7,6 @@ import type { WhyPanelProps } from "./WhyPanel";
 import type { DesignRailTab } from "./designRailModel";
 
 type VisiblePanel<T> = { visible: boolean; props: T };
-type DirectOrVisible<T> = T | VisiblePanel<T>;
 
 export type StudioDesignRailSurfaceProps = Readonly<{
   tabs: readonly { id: DesignRailTab; label: string }[];
@@ -17,24 +16,15 @@ export type StudioDesignRailSurfaceProps = Readonly<{
   collapseLabel: string;
   onSelect: (tab: DesignRailTab) => void;
   onCollapse: () => void;
-  research: DirectOrVisible<ResearchPanelProps>;
-  architecture: DirectOrVisible<ArchitecturePanelProps>;
-  share: DirectOrVisible<Omit<ShareCardProps, "visible">>;
-  debug: DirectOrVisible<WhyPanelProps>;
-  code: DirectOrVisible<ComponentCodePanelProps>;
-  properties: DirectOrVisible<InspectorPropertiesPanelProps>;
+  research: ResearchPanelProps;
+  architecture: ArchitecturePanelProps;
+  share: Omit<ShareCardProps, "visible">;
+  debug: WhyPanelProps;
+  code: ComponentCodePanelProps;
+  properties: InspectorPropertiesPanelProps;
 }>;
 
-function isVisiblePanel<T>(value: DirectOrVisible<T>): value is VisiblePanel<T> {
-  return typeof value === "object" && value !== null && "visible" in value && "props" in value;
-}
-
-function visiblePanel<T>(
-  value: DirectOrVisible<T>,
-  active: DesignRailTab,
-  id: DesignRailTab,
-): VisiblePanel<T> {
-  if (isVisiblePanel(value)) return value;
+function visiblePanel<T>(value: T, active: DesignRailTab, id: DesignRailTab): VisiblePanel<T> {
   return { visible: active === id, props: value };
 }
 
@@ -44,22 +34,20 @@ function visiblePanel<T>(
  */
 export function StudioDesignRailSurface(props: StudioDesignRailSurfaceProps) {
   return (
-    <>
-      <DesignRailPanels
-        tabs={props.tabs}
-        active={props.active}
-        focusClamped={props.focusClamped}
-        collapseTitle={props.collapseTitle}
-        collapseLabel={props.collapseLabel}
-        onSelect={props.onSelect}
-        onCollapse={props.onCollapse}
-        research={visiblePanel(props.research, props.active, "research")}
-        architecture={visiblePanel(props.architecture, props.active, "arch")}
-        share={visiblePanel(props.share, props.active, "share")}
-        debug={visiblePanel(props.debug, props.active, "debug")}
-        code={visiblePanel(props.code, props.active, "code")}
-        properties={visiblePanel(props.properties, props.active, "props")}
-      />
-    </>
+    <DesignRailPanels
+      tabs={props.tabs}
+      active={props.active}
+      focusClamped={props.focusClamped}
+      collapseTitle={props.collapseTitle}
+      collapseLabel={props.collapseLabel}
+      onSelect={props.onSelect}
+      onCollapse={props.onCollapse}
+      research={visiblePanel(props.research, props.active, "research")}
+      architecture={visiblePanel(props.architecture, props.active, "arch")}
+      share={visiblePanel(props.share, props.active, "share")}
+      debug={visiblePanel(props.debug, props.active, "debug")}
+      code={visiblePanel(props.code, props.active, "code")}
+      properties={visiblePanel(props.properties, props.active, "props")}
+    />
   );
 }

@@ -35,11 +35,11 @@ describe("Studio design rail surface", () => {
           onCrystallize: vi.fn(),
           onResearch: vi.fn(),
         }}
-        architecture={{ visible: false, props: {} as never }}
-        share={{ visible: false, props: {} as never }}
-        debug={{ visible: false, props: {} as never }}
-        code={{ visible: false, props: {} as never }}
-        properties={{ visible: false, props: {} as never }}
+        architecture={{} as never}
+        share={{} as never}
+        debug={{} as never}
+        code={{} as never}
+        properties={{} as never}
       />
     ));
 
