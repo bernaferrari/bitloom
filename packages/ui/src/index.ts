@@ -1,4 +1,4 @@
-export { Button, type ButtonProps } from "./Button";
+export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
 export { StatePanel, type ShellState, type StatePanelProps } from "./StatePanel";
 export { Badge, type BadgeProps } from "./Badge";
 export { SectionLabel } from "./SectionLabel";

@@ -1,8 +1,36 @@
 import { splitProps, type JSX } from "solid-js";
 
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "soft"
+  | "ghost"
+  | "destructive";
+
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon-sm" | "icon-xs";
+
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: "cs-btn--primary",
+  secondary: "cs-btn--secondary",
+  outline: "cs-btn--outline",
+  soft: "cs-btn--soft",
+  ghost: "cs-btn--ghost",
+  destructive: "cs-btn--destructive",
+};
+
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  xs: "cs-btn--xs",
+  sm: "cs-btn--sm",
+  md: "cs-btn--md",
+  lg: "cs-btn--lg",
+  "icon-sm": "cs-btn--icon-sm",
+  "icon-xs": "cs-btn--icon-xs",
+};
+
 export type ButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "ghost" | "outline" | "soft" | "secondary" | "destructive";
-  size?: "xs" | "sm" | "md" | "lg" | "icon-sm" | "icon-xs" | string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 };
 
 export function Button(props: ButtonProps) {
@@ -10,15 +38,10 @@ export function Button(props: ButtonProps) {
   const variant = () => local.variant ?? "primary";
   const size = () => local.size ?? "md";
   const className = () => {
-    const v = variant();
-    const ghostish = v === "ghost" || v === "outline" || v === "soft" || v === "secondary";
     return [
       "cs-btn",
-      v === "primary" ? "cs-btn--primary" : "",
-      v === "destructive" ? "cs-btn--destructive" : "",
-      ghostish ? "cs-btn--ghost" : "",
-      size() === "lg" ? "cs-btn--lg" : "",
-      size() === "sm" || size() === "xs" ? "cs-btn--sm" : "",
+      VARIANT_CLASS[variant()],
+      SIZE_CLASS[size()],
       local.class ?? "",
     ]
       .filter(Boolean)
