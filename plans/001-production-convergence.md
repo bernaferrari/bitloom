@@ -17,7 +17,7 @@
 - **Plan authored in documentation checkout**: commit `74da64fd`, 2026-08-11
 - **Required implementation baseline**: commit `e3859cc3`
 - **Overall state at that baseline**: approximately 7.2/10
-- **Current implementation evidence**: commit `7f453df0`, 2026-08-12
+- **Current implementation evidence**: commit `6956bbe5`, 2026-08-12
 - **Target**: software gate >=8.5; independently supported product score >=9.0
 
 ## Mandatory baseline check
@@ -69,12 +69,12 @@ users for waiting, repetition, or artificial scarcity.
 | Reliability | 8.7 | Frozen install/check, rendered UI, 29 critical Chromium flows, Rust, HDL fixtures, desktop and scale gates pass | Cross-OS signed release evidence remains |
 | Editor interaction | 8.2 | Typed commands, persisted connectivity/junctions, object tree, keyboard workflows, undo, hierarchy, buses and zoom-aware mechanics pass | Remaining editor ownership and advanced reroute ergonomics |
 | Visual craft | 8.0 | Responsive OKLCH shell, synchronized object tree, four-viewport snapshots, touch/zoom floors pass | Symbol LOD polish and denser rail hierarchy remain |
-| Simulation correctness | 8.1 | V1 scalar and V2 packed JS/Rust/WASM vectors, catalog routing, timing and HDL fixtures pass | Full production trace corpus, worker isolation and external equivalence remain |
+| Simulation correctness | 8.1 | V1 scalar and V2 packed JS/Rust/WASM vectors, canonical named-port Studio routing, catalog routing, timing and HDL fixtures pass | Full production trace corpus, worker isolation and external equivalence remain |
 | Collaboration | 8.1 | Authenticated rooms, roles, invites, durable guest recovery, reconnect, Redis/multi-instance probes pass | Production OIDC/deployment and operational drills remain |
 | Accessibility | 8.2 | Axe-clean rendered flows, object tree, keyboard routes, touch floors, forced colors and effective 200% browser gates pass | Manual VoiceOver/NVDA evidence remains |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
 | Professional utility | 7.2 | Hierarchy, packed circuits, waveforms, typed ERC, HDL fixtures, and measured Logisim import reports pass | External HDL equivalence and broader interchange corpus remain |
-| Maintainability | 7.9 | Typed command boundary, framework-free kernels, document/canvas lifecycle coordinators, typed simulation execution and platform controllers, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, mission completion gates, recovery surface, workspace restore, and typed board rescue/coach surfaces are green | `CircuitStudioApp.tsx` is 9,214 physical lines / 8,558 AST function lines; right rail, mount assembly, and callback ownership remain |
+| Maintainability | 7.9 | Typed command boundary, framework-free kernels, document/canvas lifecycle coordinators, typed simulation execution and platform controllers, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, mission completion gates, recovery surface, workspace restore, and typed board rescue/coach surfaces are green | `CircuitStudioApp.tsx` is 9,197 physical lines / 8,540 AST function lines; right rail, mount assembly, and callback ownership remain |
 
 The overall score is the lowest release-critical category, not an average. On
 that rule the product is not yet 8.5.
@@ -173,9 +173,9 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 1 | Make release truth executable in CI | Reliability 8.7 | DONE: CI runs static, rendered, browser, simulator, desktop, and scale gates |
 | 2 | Replace remaining source-presence tests | Reliability/Maintainability 8.7 | DONE: UI source-reader ratchet is zero; domain/content readers remain justified |
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
-| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, document/canvas/platform lifecycle, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, simulation controller and execution routing, mission completion gates, recovery surface, workspace restore, and board rescue/coach surfaces are green; Studio remains 9,214 physical / 8,558 AST lines |
+| 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, document/canvas/platform lifecycle, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning, simulation controller and execution routing, mission completion gates, recovery surface, workspace restore, and board rescue/coach surfaces are green; Studio remains 9,197 physical / 8,540 AST lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
-| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, packed catalog routing and 83 simulator tests are executable; full production trace corpus and broader equivalence remain |
+| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, canonical named-port Studio netlists, packed catalog routing and 83 simulator tests are executable; full production trace corpus and broader equivalence remain |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
 | 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | DONE: bounded parser, reports, representative corpus, and browser import evidence pass |
 | 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | PARTIAL: fixtures and conditional gates pass; external tools are not installed in this checkout |
