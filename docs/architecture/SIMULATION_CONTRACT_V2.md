@@ -59,6 +59,9 @@ outcomes per affected cell and bit; it is never a silent no-op.
 add/subtract/compare, shifts, concat/slice/split, X/Z propagation, and per-bit resolution provenance.
 `test-vectors/simulation-contract-v2-state.json` covers simultaneous register sampling, counter
 control, and conservative RAM traces with an expectation at every action.
+The simulator suite also generates a deterministic seeded register-bank, counter, and RAM trace
+at runtime and compares every checkpoint against the independent Rust runner; the generated trace
+is evidence of broader stateful coverage, not a replacement for checked-in contract fixtures.
 `test-vectors/simulation-contract-v2-netlist.json` proves strict canonical local IDs, exact instance
 connections and widths, discriminated named gate ports, stable flat IDs, and node/gate provenance.
 It does not execute the resulting netlist.

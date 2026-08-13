@@ -17,7 +17,7 @@
 - **Plan authored in documentation checkout**: commit `74da64fd`, 2026-08-11
 - **Required implementation baseline**: commit `e3859cc3`
 - **Overall state at that baseline**: approximately 7.2/10
-- **Current implementation evidence**: commit `57d26bc8`, 2026-08-12
+- **Current implementation evidence**: commit `9a67ed77`, 2026-08-12
 - **Target**: software gate >=8.5; independently supported product score >=9.0
 
 ## Mandatory baseline check
@@ -69,7 +69,7 @@ users for waiting, repetition, or artificial scarcity.
 | Reliability | 8.7 | Frozen install/check, rendered UI, 29 critical Chromium flows, Rust, HDL fixtures, desktop and scale gates pass | Cross-OS signed release evidence remains |
 | Editor interaction | 8.2 | Typed commands, persisted connectivity/junctions, object tree, keyboard workflows, undo, hierarchy, buses and zoom-aware mechanics pass | Remaining editor ownership and advanced reroute ergonomics |
 | Visual craft | 8.0 | Responsive OKLCH shell, synchronized object tree, four-viewport snapshots, touch/zoom floors pass | Symbol LOD polish and denser rail hierarchy remain |
-| Simulation correctness | 8.1 | V1 scalar and V2 packed JS/Rust/WASM vectors, canonical named-port Studio routing, every packed catalog part settling through JS and the production WASM artifact, persisted multi-gate and clocked-register production traces, deterministic randomized JS/Rust operator differentials, and a Chromium proof of session-scoped revision-tagged worker execution for a 500-stage packed graph; timing and HDL fixtures pass | Full production trace corpus, broader stateful/property coverage, and external equivalence remain |
+| Simulation correctness | 8.1 | V1 scalar and V2 packed JS/Rust/WASM vectors, canonical named-port Studio routing, every packed catalog part settling through JS and the production WASM artifact, persisted multi-gate and clocked-register production traces, deterministic randomized JS/Rust operator and register/counter/RAM differentials, and a Chromium proof of session-scoped revision-tagged worker execution for a 500-stage packed graph; timing and HDL fixtures pass | Full production trace corpus, richer property-based netlist coverage, and external equivalence remain |
 | Collaboration | 8.1 | Authenticated rooms, roles, invites, durable guest recovery, reconnect, Redis/multi-instance probes pass | Production OIDC/deployment and operational drills remain |
 | Accessibility | 8.2 | Axe-clean rendered flows, object tree, keyboard routes, touch floors, forced colors and effective 200% browser gates pass | Manual VoiceOver/NVDA evidence remains |
 | Student experience | 6.8 | Deep curriculum and executable mission machinery | No controlled first-time learner evidence; content breadth exceeds proven usability |
@@ -175,7 +175,7 @@ Milestone 18 may begin early, but study sessions must use the release candidate.
 | 3 | Close desktop and web security gaps | Reliability 9.0 | DONE: URL, IPC, CSP, navigation, permission, import, and packaged smoke gates pass |
 | 4 | Finish the editor kernel decomposition | Maintainability 8.5 | IN PROGRESS: typed command boundary, event adapters, workspace chrome, document/canvas/platform lifecycle, pointer precedence, reusable circuit loading, wire pointer state, pointer release planning, pointer selection planning and effects, typed mission rail surface, typed design-rail visibility, simulation controller and execution routing, mission completion gates, recovery surface, workspace restore, typed board rescue/coach surfaces, board-shell composition, and idempotent mount teardown are green; Studio remains 9,151 physical / 8,490 AST lines |
 | 5 | Persist typed connectivity and junctions | Editor/Correctness 8.5 | DONE: typed endpoints, widths, junctions, migrations, undo, reload, and collaboration pass |
-| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, canonical named-port Studio netlists, every packed catalog part settling through JS and WASM, packed catalog routing, session-scoped revision-tagged large-graph worker execution with Chromium coverage, deterministic randomized operator differentials, and 85 simulator tests are executable; full production trace corpus, broader stateful/property coverage, and broader equivalence remain |
+| 6 | Establish complete production simulator authority | Simulation 8.7 | IN PROGRESS: scalar/packed JS-Rust-WASM matrix, canonical named-port Studio netlists, every packed catalog part settling through JS and WASM, packed catalog routing, session-scoped revision-tagged large-graph worker execution with Chromium coverage, deterministic randomized operator plus register/counter/RAM differentials, and 85 simulator tests are executable; full production trace corpus, richer property-based netlist coverage, and broader equivalence remain |
 | 7 | Add professional ERC and diagnostics | Professional utility 8.5 | DONE: typed incremental worker ERC and 10k navigation budget pass |
 | 8 | Build a measured Logisim interchange corpus | Professional utility 8.5 | DONE: bounded parser, reports, representative corpus, and browser import evidence pass |
 | 9 | Complete HDL/testbench/equivalence workflows | Professional utility 8.7 | PARTIAL: fixtures and conditional gates pass; external tools are not installed in this checkout |
