@@ -146,7 +146,10 @@ export async function runSimulationPipeline(
       erc,
       build: packedResult.build,
       session,
-      result: session.run(packedInputs(request.components, packedResult.build, request.packedInputValueFor)),
+      result: await session.runAsync(
+        packedInputs(request.components, packedResult.build, request.packedInputValueFor),
+        request.revision,
+      ),
     };
   }
 

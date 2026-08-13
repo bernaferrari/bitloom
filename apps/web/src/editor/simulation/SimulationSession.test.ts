@@ -4,6 +4,7 @@ import {
   PackedSimulationSessionManager,
   SimulationSession,
   SimulationSessionManager,
+  isPackedWorkerEligible,
   isWorkerEligible,
 } from "./SimulationSession";
 
@@ -211,5 +212,99 @@ describe("SimulationSession", () => {
     expect(manager.session(config)).toBe(first);
     expect(manager.session({ ...config, defaultDelayPs: 200 })).not.toBe(first);
     manager.dispose();
+  });
+
+  it("only opts large stateless packed graphs into the worker lane", () => {
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `not-${index}`,
+      kind: "unary" as const,
+      op: "not" as const,
+      ports: { input: `n-${index}`, output: `n-${index + 1}` },
+    }));
+    const netlist = {
+      version: "packed-netlist-v2" as const,
+      top: "main",
+      modules: {
+        main: {
+          nodes: Array.from({ length: 501 }, (_, index) => ({ id: `n-${index}`, width: 1 })),
+          gates,
+        },
+      },
+    };
+    expect(isPackedWorkerEligible({ netlist, timed: false }, true)).toBe(true);
+    expect(isPackedWorkerEligible({ netlist, timed: true }, true)).toBe(false);
+    expect(
+      isPackedWorkerEligible(
+        {
+          netlist: {
+            ...netlist,
+            modules: {
+              main: {
+                ...netlist.modules.main,
+                gates: [
+                  ...gates.slice(0, -1),
+                  {
+                    id: "register",
+                    kind: "register" as const,
+                    ports: { data: "n-0", clock: "n-1", reset: "n-2", output: "n-500" },
+                  },
+                ],
+              },
+            },
+          },
+          timed: false,
+        },
+        true,
+      ),
+    ).toBe(false);
+  });
+
+  it("executes an eligible packed session through its revision-tagged worker", async () => {
+    class FakePackedWorker {
+      onmessage: ((event: MessageEvent<unknown>) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      postMessage(message: { type: string; requestId: number; revision?: number }): void {
+        if (message.type !== "run") return;
+        queueMicrotask(() =>
+          this.onmessage?.({
+            data: {
+              type: "result",
+              requestId: message.requestId,
+              revision: message.revision,
+              result: { deltas: 1, oscillation: false, changed: [], values: {}, resolution: {} },
+            },
+          } as MessageEvent),
+        );
+      }
+      terminate(): void {}
+    }
+    vi.stubGlobal("Worker", FakePackedWorker);
+    const gates = Array.from({ length: 500 }, (_, index) => ({
+      id: `not-${index}`,
+      kind: "unary" as const,
+      op: "not" as const,
+      ports: { input: `n-${index}`, output: `n-${index + 1}` },
+    }));
+    const session = new PackedSimulationSessionManager().session({
+      timed: false,
+      netlist: {
+        version: "packed-netlist-v2",
+        top: "main",
+        modules: {
+          main: {
+            nodes: Array.from({ length: 501 }, (_, index) => ({ id: `n-${index}`, width: 1 })),
+            gates,
+          },
+        },
+      },
+    });
+    expect(session.diagnostic()).toMatchObject({
+      backend: "js",
+      execution: "worker",
+      reason: "large-packed-combinational-graph",
+    });
+    expect((await session.runAsync({}, 12)).deltas).toBe(1);
+    session.dispose();
+    vi.unstubAllGlobals();
   });
 });

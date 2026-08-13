@@ -14,6 +14,10 @@ import {
 import type { PackedLogicValue } from "@signal-foundry/core";
 import { createSimulationWorkerClient, type SimulationWorkerClient } from "./workerClient";
 import {
+  createPackedSimulationWorkerClient,
+  type PackedSimulationWorkerClient,
+} from "./packedWorkerClient";
+import {
   createPackedTimedWasmEngine,
   createPackedWasmEngine,
   createWasmEngine,
@@ -233,16 +237,55 @@ export type PackedSimulationSessionConfig = Readonly<{
 
 export type PackedSimulationStep = PackedStepResultV2 | PackedTimedStepResultV2;
 
+const PACKED_WORKER_GATE_THRESHOLD = 500;
+
+/**
+ * Packed worker execution is limited to stateless, untimed graphs. Sequential,
+ * memory, and transport-timed graphs retain their persistent WASM/JS session
+ * on the main thread until their worker protocol carries state checkpoints.
+ */
+export function isPackedWorkerEligible(
+  config: PackedSimulationSessionConfig,
+  workerAvailable = typeof Worker !== "undefined",
+): boolean {
+  if (!workerAvailable || config.timed || config.netlist.modules[config.netlist.top] === undefined)
+    return false;
+  const gates = Object.values(config.netlist.modules).flatMap((module) => module.gates);
+  if (gates.length < PACKED_WORKER_GATE_THRESHOLD) return false;
+  return gates.every(
+    (gate) =>
+      gate.kind !== "register" &&
+      gate.kind !== "counter" &&
+      gate.kind !== "ram" &&
+      !("delayPs" in gate && gate.delayPs !== undefined),
+  );
+}
+
 export class PackedSimulationSession {
   readonly key: string;
   private readonly untimed: PackedSimulatorEngine | PackedEngineV2 | null;
   private readonly timed: PackedTimedSimulatorEngine | PackedTimedEngineV2 | null;
   private readonly diagnosticValue: SimulationDiagnostic;
+  private readonly workerClient: PackedSimulationWorkerClient | null;
   private timePs = 0;
 
   constructor(private readonly config: PackedSimulationSessionConfig) {
     const delay = config.defaultDelayPs ?? 100;
     this.key = `${config.timed ? 1 : 0}:${delay}:${JSON.stringify(config.netlist)}`;
+    const worker = isPackedWorkerEligible(config) ? createPackedSimulationWorkerClient() : null;
+    if (worker) {
+      this.workerClient = worker;
+      this.untimed = null;
+      this.timed = null;
+      this.diagnosticValue = {
+        backend: "js",
+        execution: "worker",
+        limitations: ["explain", "worker"],
+        reason: "large-packed-combinational-graph",
+      };
+      return;
+    }
+    this.workerClient = null;
     if (config.timed) {
       const wasm = createPackedTimedWasmEngine(config.netlist, delay);
       this.timed = wasm ?? new PackedTimedEngineV2(elaboratePackedNetlistV2(config.netlist), delay);
@@ -269,6 +312,7 @@ export class PackedSimulationSession {
   }
 
   run(inputs: Readonly<Record<string, PackedLogicValue>>): PackedSimulationStep {
+    if (this.workerClient) throw new Error("packed worker-backed simulation requires runAsync");
     if (this.untimed) {
       for (const [gateId, value] of Object.entries(inputs)) this.untimed.setInput(gateId, value);
       return this.untimed.settle();
@@ -280,7 +324,22 @@ export class PackedSimulationSession {
     return result;
   }
 
+  async runAsync(
+    inputs: Readonly<Record<string, PackedLogicValue>>,
+    revision: number,
+  ): Promise<PackedSimulationStep> {
+    if (this.workerClient) {
+      this.workerClient.cancelPending(this.key, revision);
+      return this.workerClient.run(this.config.netlist, this.key, inputs, revision);
+    }
+    return this.run(inputs);
+  }
+
   dispose(): void {
+    if (this.workerClient) {
+      this.workerClient.dispose(this.key);
+      return;
+    }
     if (this.untimed && "dispose" in this.untimed) this.untimed.dispose();
     if (this.timed && "dispose" in this.timed) this.timed.dispose();
   }
