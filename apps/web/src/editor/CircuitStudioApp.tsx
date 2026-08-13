@@ -18,9 +18,9 @@ import { AssetPalettePanel } from "./AssetPalettePanel";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { LayersPanel } from "./LayersPanel";
 import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
+import { BoardRescueSurface } from "./BoardRescueSurface";
 import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
 import { BoardInteractionOverlays } from "./BoardInteractionOverlays";
-import { BoardRescueSurface } from "./BoardRescueSurface";
 import { StudioDesignRailSurface } from "./StudioDesignRailSurface";
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { SupportTopic } from "./MissionReadinessCard";
@@ -45,6 +45,7 @@ import { coachScrollSelector } from "./features/coachScrollSelectors";
 import { buildMissionOpenPolicy } from "./features/missionOpenPolicy";
 import { createKeyboardHandler } from "./keyboard/runner";
 import { BoardCoachSurface } from "./BoardCoachSurface";
+import { StudioBoardSurface } from "./StudioBoardSurface";
 import { WireNameDialog } from "../components/WireNameDialog";
 import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
@@ -8144,11 +8145,9 @@ onOpenSupport={openSettingsSupport}
       <div class="cs-studio-canvas">
 
 
-        <div
-          class="absolute inset-0 overflow-hidden bg-canvas"
-          data-board-surface
-          data-stamp-mode={armedFoundryMod() ? "1" : "0"}
-          data-wire-mode={tool() === "wire" ? "1" : "0"}
+        <StudioBoardSurface
+          stampMode={!!armedFoundryMod()}
+          wireMode={tool() === "wire"}
           onPointerDown={() => moreOpen() && setMoreOpen(false)}
         >
           <BoardRescueSurface
@@ -8676,7 +8675,7 @@ onOpenSupport={openSettingsSupport}
               wireIdleLabel: coachToastCopy("Wire: pin → pin", localeId()),
             }}
           />
-        </div>
+        </StudioBoardSurface>
 
       </div>
 
