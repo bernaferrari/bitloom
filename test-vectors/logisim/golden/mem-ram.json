@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mem-ram",
+  "title": "RAM stays fail-closed",
+  "category": "memory",
+  "fixture": "test-vectors/logisim/fixtures/mem-ram.circ",
+  "mode": "classification",
+  "semantics": "A RAM stores 2^addrWidth words of dataWidth bits; writes occur on the clock edge when WE is asserted and reads present the addressed word. Stateful memory with address/data buses is outside the mapped subset, so RAM is classified unsupported and its declaration preserved instead of being reduced to registers.",
+  "fourStateRules": [
+    "Memory contents are persistent state; a wrong silent model would fabricate data.",
+    "Address/data buses are multi-bit; scalar substitution would lose information, so no mapping is claimed."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "RAM",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

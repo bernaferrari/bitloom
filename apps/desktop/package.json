@@ -11,9 +11,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "pack:dir": "electron-vite build && electron-builder --dir --config electron-builder.yml",
-    "dist": "electron-vite build && electron-builder --dir --config electron-builder.yml",
-    "pack:steam": "pnpm run pack:dir && node ./scripts/steam-pack-note.mjs"
+    "pack:dir": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir --config electron-builder.yml",
+    "dist": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --dir --config electron-builder.yml",
+    "dist:signed": "electron-vite build && electron-builder --dir --config electron-builder.yml"
   },
   "dependencies": {
     "@signal-foundry/web": "workspace:*"

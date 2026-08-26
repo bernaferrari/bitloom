@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "seq-t-flipflop",
+  "title": "T flip-flop approximation stays visible; no simulation leg",
+  "category": "sequential",
+  "fixture": "test-vectors/logisim/fixtures/seq-t-flipflop.circ",
+  "mode": "classification",
+  "semantics": "A T flip-flop toggles its stored bit on each rising clock edge when T=1 and holds when T=0 (power-up 0). The import maps the component onto the generic register primitive as a visible approximation. A generic register samples T as data and does not toggle, so simulating this fixture through the imported-truth runner would produce WRONG toggle semantics; the honest golden therefore asserts only the classification. Toggle behavior belongs to engines implementing TFF natively. Note: the current import catalog does not yet map the 'T Flip-Flop' name at all, so the visible classification is unsupported; if a future promotion maps it onto the register primitive, that mapping must be classified approximated and remain visible.",
+  "fourStateRules": [
+    "Documented toggle semantics: rising edge with T=1 inverts Q; T=0 holds; power-up Q=0.",
+    "T=X at the edge leaves the next state unknown (X).",
+    "An approximation must never be exercised as if it were exact behavior."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "T Flip-Flop",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

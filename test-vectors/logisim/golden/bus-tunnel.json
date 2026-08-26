@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "bus-tunnel",
+  "title": "Tunnel stays fail-closed",
+  "category": "buses/widths",
+  "fixture": "test-vectors/logisim/fixtures/bus-tunnel.circ",
+  "mode": "classification",
+  "semantics": "Tunnels connect all nets sharing the same tunnel label without drawing wires. Because label-based connectivity is global state the import subset does not model, tunnels are classified unsupported and preserved; treating a tunnel as an ordinary wire would silently disconnect the labeled group.",
+  "fourStateRules": [
+    "Tunnel connectivity is by label equality across the circuit, not geometry.",
+    "Unsupported tunnels must remain visible; no implicit net merging is permitted."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Tunnel",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

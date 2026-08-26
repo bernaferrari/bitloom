@@ -1,11 +1,7 @@
 import { JsEngine, netlistFromCircuit, type Logic } from "@signal-foundry/simulator-js";
 import { t, type LocaleId } from "./i18n";
 import type { YComponent, YWire } from "@signal-foundry/collab";
-import {
-  SIGNAL_FOUNDRY,
-  type ChallengeCapsule,
-  type ScaffoldLevel,
-} from "./foundryCurriculum";
+import { SIGNAL_FOUNDRY, type ChallengeCapsule, type ScaffoldLevel } from "./foundryCurriculum";
 import { loadCampaign, syncCampaignFromMissions } from "./campaignPaths";
 import { nextMissionAfterClear } from "./nextMission";
 import { coreLabPassed } from "./coreLabGate";
@@ -17,6 +13,8 @@ import {
   addWidthBodyOk,
   codeBlockSource,
 } from "./codeLabBody";
+import { demandProfile, type DemandLevel } from "./demandDial";
+import { socketsForDemand } from "./livingDevice";
 
 export type Bit = "0" | "1";
 
@@ -65,6 +63,8 @@ export type Mission = {
   skillIds?: string[];
   domainId?: string;
   kind?: string;
+  /** Foundry missions: optional delivered-items target inside the probe window. */
+  throughputGoal?: number;
   /** Poly Bridge construction limits */
   budget?: ChallengeCapsule["budget"];
   difficulty?: 1 | 2 | 3 | 4 | 5;
@@ -103,7 +103,10 @@ export type MissionProgress = {
 
 const STORAGE_KEY = "circuit-studio.missions.v1";
 
-function assignDefined<T extends object>(target: T, patch: { [K in keyof T]?: T[K] | undefined }): T {
+function assignDefined<T extends object>(
+  target: T,
+  patch: { [K in keyof T]?: T[K] | undefined },
+): T {
   for (const key of Object.keys(patch) as (keyof T)[]) {
     const v = patch[key];
     if (v !== undefined) (target as Record<string, unknown>)[key as string] = v;
@@ -150,6 +153,23 @@ function emptyCheck(
   return check;
 }
 
+/**
+ * Foundry throughput goal derived from the Living Device demand dial: the
+ * mission's soft socket tier decides demand pressure, and the target is the
+ * settled items the probe should see per window. Deterministic from the
+ * DemandProfile table; non-foundry scaffolds stay goal-free.
+ */
+export function deriveThroughputGoal(capsule: {
+  domainId: string;
+  scaffold?: ScaffoldLevel;
+}): number | undefined {
+  if (capsule.domainId !== "microarchitecture" || capsule.scaffold !== "living") return undefined;
+  const tiersByDomainPressure: readonly DemandLevel[] = [1, 1, 2, 3];
+  const level = tiersByDomainPressure[0] ?? 1;
+  const sockets = socketsForDemand(demandProfile(level));
+  return Math.max(4, Math.ceil(sockets / 2));
+}
+
 function capsuleToMission(c: ChallengeCapsule): Mission {
   const scaffold = c.scaffold;
   const requirePrediction =
@@ -171,6 +191,7 @@ function capsuleToMission(c: ChallengeCapsule): Mission {
       skillIds: c.skillIds,
       domainId: c.domainId,
       kind: c.kind,
+      throughputGoal: deriveThroughputGoal(c),
     } as Mission,
     {
       hint: c.hint,
@@ -303,17 +324,108 @@ export function isEligibleBlueprintPhrase(phrase: string): boolean {
   if (s.length >= 5) return true;
   // 3–4 letter pure tokens: drop English/glue + over-broad ISA chips
   const freepass = new Set([
-    "and", "or", "not", "xor", "the", "for", "you", "can", "with", "from", "into",
-    "that", "this", "then", "than", "also", "only", "both", "when", "what", "why",
-    "how", "yes", "hit", "use", "bit", "bus", "mux", "alu", "cpi", "sop", "pos",
-    "neg", "clk", "reg", "mem", "add", "sub", "all", "any", "one", "two", "out",
-    "end", "run", "set", "get", "new", "old", "if", "id", "ex", "wb", "pc", "rd",
-    "gi", "pi", "lut", "rom", "ram", "fsm", "cdc", "ttl", "led", "nor",
-    "nand", "xnor",
-    "cover", "group", "float", "logic", "stall", "bubble", "hazard", "data",
-    "path", "time", "next", "stage", "wire", "gate", "term", "cell",
-    "sum", "sel", "tag", "hit", "hot", "one", "two", "yes", "set", "hold",
-    "edge", "flop", "read", "write", "count", "state", "safe", "open", "line",
+    "and",
+    "or",
+    "not",
+    "xor",
+    "the",
+    "for",
+    "you",
+    "can",
+    "with",
+    "from",
+    "into",
+    "that",
+    "this",
+    "then",
+    "than",
+    "also",
+    "only",
+    "both",
+    "when",
+    "what",
+    "why",
+    "how",
+    "yes",
+    "hit",
+    "use",
+    "bit",
+    "bus",
+    "mux",
+    "alu",
+    "cpi",
+    "sop",
+    "pos",
+    "neg",
+    "clk",
+    "reg",
+    "mem",
+    "add",
+    "sub",
+    "all",
+    "any",
+    "one",
+    "two",
+    "out",
+    "end",
+    "run",
+    "set",
+    "get",
+    "new",
+    "old",
+    "if",
+    "id",
+    "ex",
+    "wb",
+    "pc",
+    "rd",
+    "gi",
+    "pi",
+    "lut",
+    "rom",
+    "ram",
+    "fsm",
+    "cdc",
+    "ttl",
+    "led",
+    "nor",
+    "nand",
+    "xnor",
+    "cover",
+    "group",
+    "float",
+    "logic",
+    "stall",
+    "bubble",
+    "hazard",
+    "data",
+    "path",
+    "time",
+    "next",
+    "stage",
+    "wire",
+    "gate",
+    "term",
+    "cell",
+    "sum",
+    "sel",
+    "tag",
+    "hit",
+    "hot",
+    "one",
+    "two",
+    "yes",
+    "set",
+    "hold",
+    "edge",
+    "flop",
+    "read",
+    "write",
+    "count",
+    "state",
+    "safe",
+    "open",
+    "line",
   ]);
   return !freepass.has(s.toLowerCase());
 }
@@ -383,12 +495,24 @@ const IO_SKIP = new Set([
   "C-LABEL",
 ]);
 const AREA_W: Record<string, number> = {
-  "C-NOT": 1, "C-NAND": 2, "C-NOR": 2, "C-AND": 3, "C-OR": 3, "C-XOR": 4,
-  "C-REGISTER": 6, "C-CODE": 4,
+  "C-NOT": 1,
+  "C-NAND": 2,
+  "C-NOR": 2,
+  "C-AND": 3,
+  "C-OR": 3,
+  "C-XOR": 4,
+  "C-REGISTER": 6,
+  "C-CODE": 4,
 };
 const DELAY_W: Record<string, number> = {
-  "C-NOT": 1, "C-NAND": 1, "C-NOR": 1, "C-AND": 2, "C-OR": 2, "C-XOR": 3,
-  "C-REGISTER": 2, "C-CODE": 2,
+  "C-NOT": 1,
+  "C-NAND": 1,
+  "C-NOR": 1,
+  "C-AND": 2,
+  "C-OR": 2,
+  "C-XOR": 3,
+  "C-REGISTER": 2,
+  "C-CODE": 2,
 };
 
 /** Teaching notes that pass scoreBlueprintAnswer without freepass tokens. */
@@ -399,16 +523,19 @@ export function modelBlueprintAnswer(
     phrases?: string[] | null;
   },
 ): string {
-  const pool =
-    opts?.phrases && opts.phrases.length > 0 ? opts.phrases : blueprint.keyPhrases;
-  const phrases = pool
-    .map((p) => p.trim())
-    .filter((p) => isEligibleBlueprintPhrase(p));
+  const pool = opts?.phrases && opts.phrases.length > 0 ? opts.phrases : blueprint.keyPhrases;
+  const phrases = pool.map((p) => p.trim()).filter((p) => isEligibleBlueprintPhrase(p));
   const need = Math.max(blueprint.minPhrases ?? 2, 2);
   // Prefer longer anchors; for pt-BR prefer non-ASCII / PT-looking tokens when present
   const sorted = [...phrases].sort((a, b) => {
-    const aPt = /[áàâãéêíóôõúç]|não|nao|invers|complement|bolha|parada|caminho|estado|registrador/i.test(a) ? 1 : 0;
-    const bPt = /[áàâãéêíóôõúç]|não|nao|invers|complement|bolha|parada|caminho|estado|registrador/i.test(b) ? 1 : 0;
+    const aPt =
+      /[áàâãéêíóôõúç]|não|nao|invers|complement|bolha|parada|caminho|estado|registrador/i.test(a)
+        ? 1
+        : 0;
+    const bPt =
+      /[áàâãéêíóôõúç]|não|nao|invers|complement|bolha|parada|caminho|estado|registrador/i.test(b)
+        ? 1
+        : 0;
     if (opts?.locale === "pt-BR" && aPt !== bPt) return bPt - aPt;
     return b.length - a.length;
   });
@@ -426,14 +553,14 @@ export function modelBlueprintAnswer(
   );
 }
 
-export function blueprintModelPasses(
-  blueprint: NonNullable<Mission["blueprint"]>,
-): boolean {
+export function blueprintModelPasses(blueprint: NonNullable<Mission["blueprint"]>): boolean {
   return scoreBlueprintAnswer(modelBlueprintAnswer(blueprint), blueprint).ok;
 }
 
-
-export function measureConstructionCost(components: YComponent[], _wires?: YWire[]): {
+export function measureConstructionCost(
+  components: YComponent[],
+  _wires?: YWire[],
+): {
   gates: number;
   area: number;
   delay: number;
@@ -462,7 +589,6 @@ function budgetViolations(
     v.push(`τ ${cost.delay}>${budget.maxDelay}`);
   return v;
 }
-
 
 /** Sequential latch vectors: each row continues from prior engine state when CLK holds. */
 function checkRegisterHold(
@@ -565,8 +691,7 @@ function checkRegisterHold(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message:
-            "Width ALU CODE: OP selects XOR vs OR (or gate the bit-slice) · Living Device",
+          message: "Width ALU CODE: OP selects XOR vs OR (or gate the bit-slice) · Living Device",
         };
       }
     } else if (mission.id === "sf.add-w4") {
@@ -590,10 +715,7 @@ function checkRegisterHold(
   const outputIds = Object.fromEntries(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
-  const nl = netlistFromCircuit(
-    compsForNetlist(components),
-    wiresForNetlist(wires),
-  );
+  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires));
   const eng = new JsEngine(nl);
   // Ring counters need a one-hot seed — force Q0=1 before vectors when present
   if (mission.id === "sf.ring3") {
@@ -694,7 +816,9 @@ function checkTimedInverter(
       message: "Label A and Y, wire a NOT between them · Living Device",
     };
   }
-  const hasNot = components.some((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND" || c.typeId === "C-NOR");
+  const hasNot = components.some(
+    (c) => c.typeId === "C-NOT" || c.typeId === "C-NAND" || c.typeId === "C-NOR",
+  );
   if (!hasNot) {
     return {
       ok: false,
@@ -712,10 +836,7 @@ function checkTimedInverter(
   const outputIds = Object.fromEntries(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
-  const nl = netlistFromCircuit(
-    compsForNetlist(components),
-    wiresForNetlist(wires),
-  );
+  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires));
   // Functional correctness first (untimed)
   const rows: RowResult[] = [];
   let passed = 0;
@@ -803,11 +924,7 @@ function checkTimedInverter(
 /** Run the mission truth table against the live circuit topology. */
 
 /** Cross-coupled latch: one engine across rows (no C-REGISTER required). */
-function checkSrLatch(
-  mission: Mission,
-  components: YComponent[],
-  wires: YWire[],
-): MissionCheck {
+function checkSrLatch(mission: Mission, components: YComponent[], wires: YWire[]): MissionCheck {
   const isDLatch = mission.id === "sf.d-latch";
   const missingInputs = mission.inputs.filter((l) => !labeled(components, "C-INPUT", l));
   const missingOutputs = mission.outputs.filter((l) => !findDriverOutput(components, l));
@@ -847,10 +964,7 @@ function checkSrLatch(
   const outputIds = Object.fromEntries(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
-  const nl = netlistFromCircuit(
-    compsForNetlist(components),
-    wiresForNetlist(wires),
-  );
+  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires));
   const eng = new JsEngine(nl);
   const rows: RowResult[] = [];
   let passed = 0;
@@ -903,7 +1017,6 @@ function checkSrLatch(
   );
 }
 
-
 /** Approximate: two labeled parts share a wire endpoint near each body. */
 function componentAnchor(c: YComponent): { x: number; y: number } {
   return { x: Number(c.x) + 40, y: Number(c.y) + 28 };
@@ -912,7 +1025,8 @@ function componentAnchor(c: YComponent): { x: number; y: number } {
 function wireTouches(points: number[], x: number, y: number, tol = 56): boolean {
   if (!points || points.length < 2) return false;
   for (let i = 0; i + 1 < points.length; i += 2) {
-    const px = points[i]!, py = points[i + 1]!;
+    const px = points[i]!,
+      py = points[i + 1]!;
     if (Math.hypot(px - x, py - y) <= tol) return true;
   }
   // also check segment midpoints lightly
@@ -961,8 +1075,15 @@ export function checkMission(
   }
 
   // First light — must place the inverter (no free NOT)
-  if (mission.id === "sf.not" || mission.id === "sf.inverter" || mission.id === "sf.blink" || mission.id === "sf.first-light") {
-    if (!components.some((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND" || c.typeId === "C-NOR")) {
+  if (
+    mission.id === "sf.not" ||
+    mission.id === "sf.inverter" ||
+    mission.id === "sf.blink" ||
+    mission.id === "sf.first-light"
+  ) {
+    if (
+      !components.some((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND" || c.typeId === "C-NOR")
+    ) {
       return {
         ok: false,
         missingInputs: [],
@@ -992,7 +1113,10 @@ export function checkMission(
     return checkSrLatch(mission, components, wires);
   }
   if (mission.id === "sf.sr-nor") {
-    if (components.filter((c) => c.typeId === "C-NOR").length < 2 && !components.some((c) => c.typeId === "C-SR")) {
+    if (
+      components.filter((c) => c.typeId === "C-NOR").length < 2 &&
+      !components.some((c) => c.typeId === "C-SR")
+    ) {
       return {
         ok: false,
         missingInputs: [],
@@ -1005,7 +1129,29 @@ export function checkMission(
     }
     return checkSrLatch(mission, components, wires);
   }
-  if (mission.id === "sf.reg-hold" || mission.id === "sf.fsm-toggle" || mission.id === "sf.shift-reg" || mission.id === "sf.counter2" || mission.id === "sf.seq-10" || mission.id === "sf.edge-rise" || mission.id === "sf.setup-live" || mission.id === "sf.jk-ff" || mission.id === "sf.ring3" || mission.id === "sf.mem-bit" || mission.id === "sf.counter4" || mission.id === "sf.regfile2" || mission.id === "sf.uart-shift" || mission.id === "sf.gray2" || mission.id === "sf.two-ff" || mission.id === "sf.t-ff" || mission.id === "sf.por-sync" || mission.id === "sf.sipo2" || mission.id === "sf.piso2" || mission.id === "sf.clk-en" || mission.id === "sf.async-rst") {
+  if (
+    mission.id === "sf.reg-hold" ||
+    mission.id === "sf.fsm-toggle" ||
+    mission.id === "sf.shift-reg" ||
+    mission.id === "sf.counter2" ||
+    mission.id === "sf.seq-10" ||
+    mission.id === "sf.edge-rise" ||
+    mission.id === "sf.setup-live" ||
+    mission.id === "sf.jk-ff" ||
+    mission.id === "sf.ring3" ||
+    mission.id === "sf.mem-bit" ||
+    mission.id === "sf.counter4" ||
+    mission.id === "sf.regfile2" ||
+    mission.id === "sf.uart-shift" ||
+    mission.id === "sf.gray2" ||
+    mission.id === "sf.two-ff" ||
+    mission.id === "sf.t-ff" ||
+    mission.id === "sf.por-sync" ||
+    mission.id === "sf.sipo2" ||
+    mission.id === "sf.piso2" ||
+    mission.id === "sf.clk-en" ||
+    mission.id === "sf.async-rst"
+  ) {
     if (mission.id === "sf.reg-hold") {
       if (!components.some((c) => isRegType(c.typeId))) {
         return {
@@ -1059,7 +1205,8 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Edge detect needs REGISTER (delay A) + NOT + AND so Y = A ∧ ¬prev · Living Device",
+          message:
+            "Edge detect needs REGISTER (delay A) + NOT + AND so Y = A ∧ ¬prev · Living Device",
         };
       }
     }
@@ -1145,7 +1292,8 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "4-bit counter needs 4×REGISTER + NOT/XOR (and AND for enable chain) · Living Device",
+          message:
+            "4-bit counter needs 4×REGISTER + NOT/XOR (and AND for enable chain) · Living Device",
         };
       }
     }
@@ -1212,7 +1360,8 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Mem bit needs REGISTER + NOT + 2×AND + OR (write-enable mux into D) · Living Device",
+          message:
+            "Mem bit needs REGISTER + NOT + 2×AND + OR (write-enable mux into D) · Living Device",
         };
       }
     }
@@ -1261,13 +1410,28 @@ export function checkMission(
           rows: [],
           passed: 0,
           total: mission.rows.length,
-          message: "Regfile2 needs 2×REGISTER + MUX2 + NOT + 2×AND (write decode + read) · Living Device",
+          message:
+            "Regfile2 needs 2×REGISTER + MUX2 + NOT + 2×AND (write decode + read) · Living Device",
         };
       }
     }
     return checkRegisterHold(mission, components, wires);
   }
-  if (mission.id === "sf.mux21" || mission.id === "sf.alu-bit" || mission.id === "sf.rv-decode" || mission.id === "sf.alu-or" || mission.id === "sf.branch-pc" || mission.id === "sf.forward-mux" || mission.id === "sf.shift2" || mission.id === "sf.load-use-stall" || mission.id === "sf.ready-valid" || mission.id === "sf.tag-hit" || mission.id === "sf.or-cover" || mission.id === "sf.wb-mux" || mission.id === "sf.stall-tax") {
+  if (
+    mission.id === "sf.mux21" ||
+    mission.id === "sf.alu-bit" ||
+    mission.id === "sf.rv-decode" ||
+    mission.id === "sf.alu-or" ||
+    mission.id === "sf.branch-pc" ||
+    mission.id === "sf.forward-mux" ||
+    mission.id === "sf.shift2" ||
+    mission.id === "sf.load-use-stall" ||
+    mission.id === "sf.ready-valid" ||
+    mission.id === "sf.tag-hit" ||
+    mission.id === "sf.or-cover" ||
+    mission.id === "sf.wb-mux" ||
+    mission.id === "sf.stall-tax"
+  ) {
     if (mission.id === "sf.alu-bit") {
       const hasXor = components.some((c) => c.typeId === "C-XOR");
       const hasMux = components.some((c) => c.typeId === "C-MUX2");
@@ -1436,7 +1600,8 @@ export function checkMission(
   if (mission.id === "sf.and") {
     const hasAnd =
       components.some((c) => c.typeId === "C-AND") ||
-      (components.some((c) => c.typeId === "C-NAND") && components.some((c) => c.typeId === "C-NOT"));
+      (components.some((c) => c.typeId === "C-NAND") &&
+        components.some((c) => c.typeId === "C-NOT"));
     if (!hasAnd) {
       return {
         ok: false,
@@ -1454,7 +1619,8 @@ export function checkMission(
     const hasXor = components.some((c) => c.typeId === "C-XOR");
     const hasAnd =
       components.some((c) => c.typeId === "C-AND") ||
-      (components.some((c) => c.typeId === "C-NAND") && components.some((c) => c.typeId === "C-NOT"));
+      (components.some((c) => c.typeId === "C-NAND") &&
+        components.some((c) => c.typeId === "C-NOT"));
     if (!native && (!hasXor || !hasAnd)) {
       return {
         ok: false,
@@ -1584,8 +1750,7 @@ export function checkMission(
   if (mission.id === "sf.gate1-boss") {
     const hasNand = components.some((c) => c.typeId === "C-NAND");
     const hasAndNot =
-      components.some((c) => c.typeId === "C-AND") &&
-      components.some((c) => c.typeId === "C-NOT");
+      components.some((c) => c.typeId === "C-AND") && components.some((c) => c.typeId === "C-NOT");
     if (!hasNand && !hasAndNot) {
       return {
         ok: false,
@@ -1643,7 +1808,8 @@ export function checkMission(
         rows: [],
         passed: 0,
         total: mission.rows.length,
-        message: "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets) · Living Device",
+        message:
+          "Wire the RF: WE×SEL decode into each r*, hold path, MUX tree → Q (≥12 nets) · Living Device",
         cost: measureConstructionCost(components, wires),
       };
     }
@@ -1652,7 +1818,13 @@ export function checkMission(
 
   if (mission.id === "sf.rv32i-build") {
     const labels = new Set(
-      components.map((c) => String(c.label || "").trim().toUpperCase()).filter(Boolean),
+      components
+        .map((c) =>
+          String(c.label || "")
+            .trim()
+            .toUpperCase(),
+        )
+        .filter(Boolean),
     );
     const need = ["PC", "IMEM", "REGFILE", "ALU", "DMEM", "WB_MUX"];
     const missing = need.filter((n) => !labels.has(n));
@@ -1671,7 +1843,9 @@ export function checkMission(
       ["ALU", "DMEM"],
       ["DMEM", "WB_MUX"],
     ];
-    const missingEdges = edges.filter(([a, b]) => !datapathBlocksConnected(components, wires, a, b));
+    const missingEdges = edges.filter(
+      ([a, b]) => !datapathBlocksConnected(components, wires, a, b),
+    );
     if (missingEdges.length) {
       const show = missingEdges
         .slice(0, 3)
@@ -1717,7 +1891,8 @@ export function checkMission(
         const aa = componentAnchor(a);
         const bb = componentAnchor(b);
         const yy = componentAnchor(y);
-        let touchA = false, touchY = false;
+        let touchA = false,
+          touchY = false;
         for (const w of wires) {
           const pts = (w.points as number[]) || [];
           if (wireTouches(pts, aa.x, aa.y) && wireTouches(pts, bb.x, bb.y)) touchA = true;
@@ -1736,7 +1911,12 @@ export function checkMission(
         const yGate = nl.gates.find((g) => {
           const comp = components.find((c) => c.id === g.id);
           if (!comp || comp.label !== "Y") return false;
-          return g.kind === "OUTPUT" || g.kind === "LED" || comp.typeId === "C-LED" || comp.typeId === "C-PIXEL";
+          return (
+            g.kind === "OUTPUT" ||
+            g.kind === "LED" ||
+            comp.typeId === "C-LED" ||
+            comp.typeId === "C-PIXEL"
+          );
         });
         if (aGate && yGate) {
           eng.setInput(aGate.id, "1");
@@ -1839,7 +2019,8 @@ export function checkMission(
     }
     if (mission.id === "sf.code-and" && code) {
       const body = String((code as { code?: string }).code || "").toLowerCase();
-      const hasAnd = body.includes(" and ") || body.includes("&&") || /y\s*=\s*a\s*&\s*b/.test(body);
+      const hasAnd =
+        body.includes(" and ") || body.includes("&&") || /y\s*=\s*a\s*&\s*b/.test(body);
       const refsA = body.includes("a");
       const refsB = body.includes("b");
       if (!hasAnd || !refsA || !refsB) {
@@ -1863,10 +2044,7 @@ export function checkMission(
     mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
   );
 
-  const nl = netlistFromCircuit(
-    compsForNetlist(components),
-    wiresForNetlist(wires),
-  );
+  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires));
 
   const rows: RowResult[] = [];
   let passed = 0;
@@ -1957,7 +2135,6 @@ export function checkMissionOnRows(
 ): MissionCheck {
   return checkMission({ ...mission, rows }, components, wires);
 }
-
 
 /** Static build hint for I/O-only scaffolds (before first Test). */
 export function buildScaffoldHint(mission?: Mission | null): string {
@@ -2101,13 +2278,25 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (check.missingInputs?.length || check.missingOutputs?.length) return "coach.labelPins";
   const msg = (check.message || "").toLowerCase();
   // CODE stub / body fail-fast (checkMission structure gates)
-  if (msg.includes("majority code") || msg.includes("pairwise") || (mission?.id === "sf.pla-sop" && msg.includes("sop")))
+  if (
+    msg.includes("majority code") ||
+    msg.includes("pairwise") ||
+    (mission?.id === "sf.pla-sop" && msg.includes("sop"))
+  )
     return "coach.plaMajority";
-  if (msg.includes("one-hot") || msg.includes("safe code") || (mission?.id === "sf.mutex-light" && msg.includes("safe")))
+  if (
+    msg.includes("one-hot") ||
+    msg.includes("safe code") ||
+    (mission?.id === "sf.mutex-light" && msg.includes("safe"))
+  )
     return "coach.mutexMultiHot";
   if (msg.includes("2-bit add") || msg.includes("ripple") || msg.includes("s0/s1/cout"))
     return "coach.rippleAdd";
-  if (msg.includes("width alu") || msg.includes("op selects") || (mission?.id === "sf.alu-w4" || mission?.id === "sf.alu-w8") && msg.includes("xor"))
+  if (
+    msg.includes("width alu") ||
+    msg.includes("op selects") ||
+    ((mission?.id === "sf.alu-w4" || mission?.id === "sf.alu-w8") && msg.includes("xor"))
+  )
     return "coach.aluWidth";
   if (msg.includes("width add") && msg.includes("cout")) return "coach.rippleAdd";
   // Combinational fail with a concrete row: teach backward tracing from the bad output.
@@ -2121,11 +2310,18 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (mission?.id === "sf.mutex-light") {
     return "coach.mutexMultiHot";
   }
-  if (msg.includes("place and") || (mission?.id === "sf.and" && msg.includes("and"))) return "coach.andBuild";
-  if (msg.includes("half-adder") || (mission?.id === "sf.half-add" && (msg.includes("xor") || msg.includes("half")))) return "coach.halfAdd";
-  if (msg.includes("mux") || (mission?.id === "sf.mux21" && msg.includes("place"))) return "coach.muxDrop";
+  if (msg.includes("place and") || (mission?.id === "sf.and" && msg.includes("and")))
+    return "coach.andBuild";
+  if (
+    msg.includes("half-adder") ||
+    (mission?.id === "sf.half-add" && (msg.includes("xor") || msg.includes("half")))
+  )
+    return "coach.halfAdd";
+  if (msg.includes("mux") || (mission?.id === "sf.mux21" && msg.includes("place")))
+    return "coach.muxDrop";
   if (mission?.id === "sf.blink") return "coach.blinkNot";
-  if (msg.includes("place not") || (msg.includes("not") && msg.includes("place"))) return "coach.placeNot";
+  if (msg.includes("place not") || (msg.includes("not") && msg.includes("place")))
+    return "coach.placeNot";
   if (msg.includes("place ") || msg.includes("wire")) return "coach.buildFirst";
   if (mission?.id === "sf.reg-hold") return "coach.regHold";
   if (mission?.id === "sf.timing-delay") return "coach.timingDelay";
@@ -2192,11 +2388,7 @@ export function coachFirstFailKey(check: MissionCheck, mission?: Mission | null)
   if (mission?.id === "sf.rv-decode") return "coach.rvDecode";
   if (mission?.id === "sf.x86-micro") return "coach.x86Micro";
   // Alias / legacy ids used by first-hour, floors, and coaches
-  if (
-    mission?.id === "sf.not" ||
-    mission?.id === "sf.inverter" ||
-    mission?.id === "sf.first-light"
-  )
+  if (mission?.id === "sf.not" || mission?.id === "sf.inverter" || mission?.id === "sf.first-light")
     return "coach.blinkNot";
   if (mission?.id === "sf.or") return "coach.orStatic";
   if (mission?.id === "sf.nand") return "coach.gate1Boss";
@@ -2226,7 +2418,11 @@ function formatFailVector(check: MissionCheck): { out: string; vector: string } 
   return { out, vector };
 }
 
-export function coachFirstFail(check: MissionCheck, mission?: Mission | null, locale: LocaleId = "en"): string {
+export function coachFirstFail(
+  check: MissionCheck,
+  mission?: Mission | null,
+  locale: LocaleId = "en",
+): string {
   const key = coachFirstFailKey(check, mission);
   if (!key) return "";
   let line = t(key as never, locale);

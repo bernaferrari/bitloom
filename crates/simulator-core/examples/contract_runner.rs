@@ -150,6 +150,16 @@ fn main() {
                     .map(|node| NodeId(node.as_str().expect("input").into()))
                     .collect(),
                 output: NodeId(raw_gate["output"].as_str().expect("output").into()),
+                extra_outputs: raw_gate
+                    .get("outputs")
+                    .and_then(Value::as_array)
+                    .map(|nodes| {
+                        nodes
+                            .iter()
+                            .map(|node| NodeId(node.as_str().expect("extra output").into()))
+                            .collect()
+                    })
+                    .unwrap_or_default(),
                 drive: raw_gate
                     .get("drive")
                     .and_then(Value::as_str)

@@ -1,10 +1,6 @@
 import type { ComponentDef } from "./types";
 
-const gate = (
-  typeId: string,
-  name: string,
-  description: string,
-): ComponentDef => ({
+const gate = (typeId: string, name: string, description: string): ComponentDef => ({
   typeId,
   name,
   family: "gates",
@@ -374,7 +370,8 @@ export const P0_CATALOG: readonly ComponentDef[] = [
     family: "debug",
     width: 48,
     height: 32,
-    description: "Verification lamp on Living Device — green when A==1 (expect high); red = FAIL ≠1",
+    description:
+      "Verification lamp on Living Device — green when A==1 (expect high); red = FAIL ≠1",
     pins: [{ id: "a", name: "A", direction: "in", offset: { x: 0, y: 16 } }],
   },
   {
@@ -496,6 +493,37 @@ export const P0_CATALOG: readonly ComponentDef[] = [
       { id: "s", name: "S", direction: "in", offset: { x: 0, y: 30 } },
       { id: "y0", name: "Y0", direction: "out", offset: { x: 56, y: 14 } },
       { id: "y1", name: "Y1", direction: "out", offset: { x: 56, y: 30 } },
+    ],
+  },
+  {
+    typeId: "C-DEMUX",
+    name: "1:2 Demultiplexer",
+    family: "plexers",
+    width: 60,
+    height: 44,
+    description:
+      "1:2 demultiplexer — routes D to Y0 or Y1 by S; the unselected output drives 0, an unknown select makes both outputs unknown",
+    pins: [
+      { id: "d", name: "D", direction: "in", offset: { x: 0, y: 14 } },
+      { id: "s", name: "S", direction: "in", offset: { x: 0, y: 30 } },
+      { id: "y0", name: "Y0", direction: "out", offset: { x: 60, y: 14 } },
+      { id: "y1", name: "Y1", direction: "out", offset: { x: 60, y: 30 } },
+    ],
+  },
+  {
+    typeId: "C-COMPARATOR",
+    name: "Comparator",
+    family: "arith",
+    width: 64,
+    height: 52,
+    description:
+      "Unsigned magnitude comparator — exactly one of GT/EQ/LT is asserted for known operands; any unknown operand leaves all three flags unknown",
+    pins: [
+      { id: "a", name: "A", direction: "in", offset: { x: 0, y: 12 } },
+      { id: "b", name: "B", direction: "in", offset: { x: 0, y: 32 } },
+      { id: "lt", name: "LT", direction: "out", offset: { x: 64, y: 10 } },
+      { id: "gt", name: "GT", direction: "out", offset: { x: 64, y: 26 } },
+      { id: "eq", name: "EQ", direction: "out", offset: { x: 64, y: 42 } },
     ],
   },
   {

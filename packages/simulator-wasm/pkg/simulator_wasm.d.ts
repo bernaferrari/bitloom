@@ -25,6 +25,10 @@ export class PackedTimedSimEngine {
 export class SimEngine {
     free(): void;
     [Symbol.dispose](): void;
+    /**
+     * Causal why payload for a node, as JSON NodeExplanation.
+     */
+    explainNodeJson(node: string): string;
     static fromDemoAnd(): SimEngine;
     static fromDemoNot(): SimEngine;
     /**
@@ -82,6 +86,7 @@ export interface InitOutput {
     readonly packedtimedsimengine_fromNetlistJson: (a: number, b: number, c: bigint) => [number, number, number];
     readonly packedtimedsimengine_scheduleInputJson: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number];
     readonly packedtimedsimengine_settleTimedJson: (a: number) => [number, number, number, number];
+    readonly simengine_explainNodeJson: (a: number, b: number, c: number) => [number, number, number, number];
     readonly simengine_fromDemoAnd: () => number;
     readonly simengine_fromDemoNot: () => number;
     readonly simengine_fromNetlistJson: (a: number, b: number) => [number, number, number];

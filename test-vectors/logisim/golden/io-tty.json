@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "io-tty",
+  "title": "TTY stays unmapped",
+  "category": "I/O",
+  "fixture": "test-vectors/logisim/fixtures/io-tty.circ",
+  "mode": "classification",
+  "semantics": "A TTY is a text terminal sink that appends the ASCII character formed by its 7-bit input on each write event. Character-stream semantics are outside the electrical simulation contract, so the component is classified unsupported and preserved at import.",
+  "fourStateRules": [
+    "TTY behavior is event-sequential (write strobes), not level-settling, so it cannot ride the truth-vector model.",
+    "Unsupported sinks stay visible; no silent substitution by a Probe is allowed."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "TTY",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

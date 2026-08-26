@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "approx-constant",
+  "title": "Constant imports as a visible approximation",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/approx-constant.circ",
+  "mode": "classification",
+  "semantics": "A Constant component drives its net at a fixed configured value (here 0x1) and never changes it. Studio models constants differently (typed constant sources), so the documented import policy is a visible approximation, not a claimed equivalence: the component must stay inspectable in the report and export must fail closed.",
+  "fourStateRules": [
+    "A constant drives a fixed binary value; it has no inputs and never produces Z.",
+    "Because the mapping is an approximation, no engine-level truth is claimed from the import alone."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Constant",
+          "classifications": [
+            "approximated"
+          ]
+        }
+      ],
+      "note": "Fail-closed approximation keeps the constant visible; no simulation leg is claimed."
+    }
+  }
+}

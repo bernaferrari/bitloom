@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-comparator",
+  "title": "Scalar comparator golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-comparator.circ",
+  "mode": "truth",
+  "semantics": "A magnitude comparator evaluates its two scalar inputs as unsigned values: LT=1 when A<B, GT=1 when A>B, EQ=1 when A=B. Exactly one of the three flags is asserted for known binary inputs. The fixture's pins declare width=4 but the imported-truth contract carries one four-state scalar per labeled net, so this golden specifies single-bit compare behavior.",
+  "fourStateRules": [
+    "Comparison is undecidable if either input is X or Z: all three outputs are X together — never a partial answer on some flags only.",
+    "For known inputs the outputs are mutually exclusive: exactly one of LT/GT/EQ equals 1."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0"
+        },
+        "outputs": {
+          "LT": "0",
+          "GT": "0",
+          "EQ": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1"
+        },
+        "outputs": {
+          "LT": "1",
+          "GT": "0",
+          "EQ": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0"
+        },
+        "outputs": {
+          "LT": "0",
+          "GT": "1",
+          "EQ": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1"
+        },
+        "outputs": {
+          "LT": "0",
+          "GT": "0",
+          "EQ": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X",
+          "B": "0"
+        },
+        "outputs": {
+          "LT": "X",
+          "GT": "X",
+          "EQ": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "Z"
+        },
+        "outputs": {
+          "LT": "X",
+          "GT": "X",
+          "EQ": "X"
+        }
+      }
+    ]
+  }
+}

@@ -2266,30 +2266,156 @@
       "inputs": ["A", "B", "C"],
       "outputs": ["P"],
       "vectors": [
-        { "set": { "A": "0", "B": "0", "C": "0" }, "expect": { "P": "0" } },
-        { "set": { "A": "1", "B": "0", "C": "0" }, "expect": { "P": "1" } },
-        { "set": { "A": "1", "B": "1", "C": "0" }, "expect": { "P": "0" } },
-        { "set": { "A": "1", "B": "0", "C": "1" }, "expect": { "P": "0" } },
-        { "set": { "A": "1", "B": "1", "C": "1" }, "expect": { "P": "1" } }
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "C": "0"
+          },
+          "expect": {
+            "P": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "0"
+          },
+          "expect": {
+            "P": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "0"
+          },
+          "expect": {
+            "P": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "1"
+          },
+          "expect": {
+            "P": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "1"
+          },
+          "expect": {
+            "P": "1"
+          }
+        }
       ],
       "truth": {
         "mode": "truth",
         "vectors": [
-          { "inputs": { "A": "0", "B": "0", "C": "0" }, "outputs": { "P": "0" } },
-          { "inputs": { "A": "1", "B": "0", "C": "0" }, "outputs": { "P": "1" } },
-          { "inputs": { "A": "1", "B": "1", "C": "0" }, "outputs": { "P": "0" } },
-          { "inputs": { "A": "1", "B": "0", "C": "1" }, "outputs": { "P": "0" } },
-          { "inputs": { "A": "1", "B": "1", "C": "1" }, "outputs": { "P": "1" } }
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "C": "0"
+            },
+            "outputs": {
+              "P": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "0"
+            },
+            "outputs": {
+              "P": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "0"
+            },
+            "outputs": {
+              "P": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "1"
+            },
+            "outputs": {
+              "P": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "1"
+            },
+            "outputs": {
+              "P": "1"
+            }
+          }
         ]
       },
       "netlist": {
         "gates": [
-          { "id": "in_A", "kind": "INPUT", "inputs": [], "out": "A", "drive": "0" },
-          { "id": "in_B", "kind": "INPUT", "inputs": [], "out": "B", "drive": "0" },
-          { "id": "in_C", "kind": "INPUT", "inputs": [], "out": "C", "drive": "0" },
-          { "id": "xor1", "kind": "XOR", "inputs": ["A", "B"], "out": "ab", "drive": null },
-          { "id": "xor2", "kind": "XOR", "inputs": ["ab", "C"], "out": "p", "drive": null },
-          { "id": "obs_P", "kind": "BUF", "inputs": ["p"], "out": "obs_P", "drive": null }
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "in_C",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "C",
+            "drive": "0"
+          },
+          {
+            "id": "xor1",
+            "kind": "XOR",
+            "inputs": ["A", "B"],
+            "out": "ab",
+            "drive": null
+          },
+          {
+            "id": "xor2",
+            "kind": "XOR",
+            "inputs": ["ab", "C"],
+            "out": "p",
+            "drive": null
+          },
+          {
+            "id": "obs_P",
+            "kind": "BUF",
+            "inputs": ["p"],
+            "out": "obs_P",
+            "drive": null
+          }
         ]
       }
     },
@@ -2300,32 +2426,797 @@
       "inputs": ["A", "B", "C"],
       "outputs": ["Y"],
       "vectors": [
-        { "set": { "A": "0", "B": "X", "C": "X" }, "expect": { "Y": "X" } },
-        { "set": { "A": "1", "B": "1", "C": "X" }, "expect": { "Y": "1" } },
-        { "set": { "A": "1", "B": "0", "C": "Z" }, "expect": { "Y": "X" } },
-        { "set": { "A": "0", "B": "X", "C": "1" }, "expect": { "Y": "1" } },
-        { "set": { "A": "1", "B": "X", "C": "0" }, "expect": { "Y": "X" } },
-        { "set": { "A": "1", "B": "1", "C": "0" }, "expect": { "Y": "1" } }
+        {
+          "set": {
+            "A": "0",
+            "B": "X",
+            "C": "X"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "X"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "Z"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "X",
+            "C": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "X",
+            "C": "0"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
       ],
       "truth": {
         "mode": "truth",
         "vectors": [
-          { "inputs": { "A": "0", "B": "X", "C": "X" }, "outputs": { "Y": "X" } },
-          { "inputs": { "A": "1", "B": "1", "C": "X" }, "outputs": { "Y": "1" } },
-          { "inputs": { "A": "1", "B": "0", "C": "Z" }, "outputs": { "Y": "X" } },
-          { "inputs": { "A": "0", "B": "X", "C": "1" }, "outputs": { "Y": "1" } },
-          { "inputs": { "A": "1", "B": "X", "C": "0" }, "outputs": { "Y": "X" } },
-          { "inputs": { "A": "1", "B": "1", "C": "0" }, "outputs": { "Y": "1" } }
+          {
+            "inputs": {
+              "A": "0",
+              "B": "X",
+              "C": "X"
+            },
+            "outputs": {
+              "Y": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "X"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "Z"
+            },
+            "outputs": {
+              "Y": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "X",
+              "C": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "X",
+              "C": "0"
+            },
+            "outputs": {
+              "Y": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
         ]
       },
       "netlist": {
         "gates": [
-          { "id": "in_A", "kind": "INPUT", "inputs": [], "out": "A", "drive": "0" },
-          { "id": "in_B", "kind": "INPUT", "inputs": [], "out": "B", "drive": "0" },
-          { "id": "in_C", "kind": "INPUT", "inputs": [], "out": "C", "drive": "0" },
-          { "id": "and1", "kind": "AND", "inputs": ["A", "B"], "out": "ab", "drive": null },
-          { "id": "or1", "kind": "OR", "inputs": ["ab", "C"], "out": "y", "drive": null },
-          { "id": "obs_Y", "kind": "BUF", "inputs": ["y"], "out": "obs_Y", "drive": null }
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "in_C",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "C",
+            "drive": "0"
+          },
+          {
+            "id": "and1",
+            "kind": "AND",
+            "inputs": ["A", "B"],
+            "out": "ab",
+            "drive": null
+          },
+          {
+            "id": "or1",
+            "kind": "OR",
+            "inputs": ["ab", "C"],
+            "out": "y",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["y"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "comb-adder": {
+      "fixture": "test-vectors/logisim/fixtures/comb-adder.circ",
+      "rust": "Adder",
+      "js": "ADDER",
+      "inputs": ["A", "B", "CIN"],
+      "outputs": ["SUM", "COUT"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "CIN": "0"
+          },
+          "expect": {
+            "SUM": "0",
+            "COUT": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "CIN": "0"
+          },
+          "expect": {
+            "SUM": "1",
+            "COUT": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "CIN": "0"
+          },
+          "expect": {
+            "SUM": "1",
+            "COUT": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "CIN": "0"
+          },
+          "expect": {
+            "SUM": "0",
+            "COUT": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "CIN": "1"
+          },
+          "expect": {
+            "SUM": "1",
+            "COUT": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "X",
+            "B": "1",
+            "CIN": "1"
+          },
+          "expect": {
+            "SUM": "X",
+            "COUT": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "Z",
+            "B": "1",
+            "CIN": "0"
+          },
+          "expect": {
+            "SUM": "X",
+            "COUT": "X"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "CIN": "0"
+            },
+            "outputs": {
+              "SUM": "0",
+              "COUT": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "CIN": "0"
+            },
+            "outputs": {
+              "SUM": "1",
+              "COUT": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1",
+              "CIN": "0"
+            },
+            "outputs": {
+              "SUM": "1",
+              "COUT": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "CIN": "0"
+            },
+            "outputs": {
+              "SUM": "0",
+              "COUT": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "CIN": "1"
+            },
+            "outputs": {
+              "SUM": "1",
+              "COUT": "1"
+            }
+          }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          {
+            "id": "adder1",
+            "kind": "Adder",
+            "inputs": ["A", "B", "CIN"],
+            "out": "sum",
+            "outputs": ["cout"],
+            "drive": null
+          },
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "in_CIN",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CIN",
+            "drive": "0"
+          },
+          {
+            "id": "obs_SUM",
+            "kind": "BUF",
+            "inputs": ["sum"],
+            "out": "obs_SUM",
+            "drive": null
+          },
+          {
+            "id": "obs_COUT",
+            "kind": "BUF",
+            "inputs": ["cout"],
+            "out": "obs_COUT",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "comb-odd-parity": {
+      "fixture": "test-vectors/logisim/fixtures/comb-odd-parity.circ",
+      "rust": "OddParity",
+      "js": "ODDPARITY",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "X",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "Z"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "X",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "parity1",
+            "kind": "OddParity",
+            "inputs": ["A", "B"],
+            "out": "y",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["y"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "comb-demux12": {
+      "fixture": "test-vectors/logisim/fixtures/comb-demux12.circ",
+      "rust": "Demux",
+      "js": "DEMUX",
+      "inputs": ["D", "SEL"],
+      "outputs": ["Y0", "Y1"],
+      "vectors": [
+        {
+          "set": {
+            "D": "1",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y0": "1",
+            "Y1": "0"
+          }
+        },
+        {
+          "set": {
+            "D": "0",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y0": "0",
+            "Y1": "0"
+          }
+        },
+        {
+          "set": {
+            "D": "1",
+            "SEL": "1"
+          },
+          "expect": {
+            "Y0": "0",
+            "Y1": "1"
+          }
+        },
+        {
+          "set": {
+            "D": "X",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y0": "X",
+            "Y1": "0"
+          }
+        },
+        {
+          "set": {
+            "D": "Z",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y0": "Z",
+            "Y1": "0"
+          }
+        },
+        {
+          "set": {
+            "D": "1",
+            "SEL": "X"
+          },
+          "expect": {
+            "Y0": "X",
+            "Y1": "X"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "D": "1",
+              "SEL": "0"
+            },
+            "outputs": {
+              "Y0": "1",
+              "Y1": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "SEL": "1"
+            },
+            "outputs": {
+              "Y0": "0",
+              "Y1": "1"
+            }
+          }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "in_SEL",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "SEL",
+            "drive": "0"
+          },
+          {
+            "id": "demux1",
+            "kind": "Demux",
+            "inputs": ["D", "SEL"],
+            "out": "y0",
+            "outputs": ["y1"],
+            "drive": null
+          },
+          {
+            "id": "obs_Y0",
+            "kind": "BUF",
+            "inputs": ["y0"],
+            "out": "obs_Y0",
+            "drive": null
+          },
+          {
+            "id": "obs_Y1",
+            "kind": "BUF",
+            "inputs": ["y1"],
+            "out": "obs_Y1",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "comb-comparator": {
+      "fixture": "test-vectors/logisim/fixtures/comb-comparator.circ",
+      "rust": "Comparator",
+      "js": "COMPARATOR",
+      "inputs": ["A", "B"],
+      "outputs": ["LT", "GT", "EQ"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "LT": "0",
+            "GT": "0",
+            "EQ": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "LT": "1",
+            "GT": "0",
+            "EQ": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "LT": "0",
+            "GT": "1",
+            "EQ": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "LT": "0",
+            "GT": "0",
+            "EQ": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "X",
+            "B": "0"
+          },
+          "expect": {
+            "LT": "X",
+            "GT": "X",
+            "EQ": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "Z",
+            "B": "1"
+          },
+          "expect": {
+            "LT": "X",
+            "GT": "X",
+            "EQ": "X"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "LT": "0",
+              "GT": "0",
+              "EQ": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "LT": "0",
+              "GT": "1",
+              "EQ": "0"
+            }
+          }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "cmp1",
+            "kind": "Comparator",
+            "inputs": ["A", "B"],
+            "out": "eq",
+            "outputs": ["gt", "lt"],
+            "drive": null
+          },
+          {
+            "id": "obs_EQ",
+            "kind": "BUF",
+            "inputs": ["eq"],
+            "out": "obs_EQ",
+            "drive": null
+          },
+          {
+            "id": "obs_GT",
+            "kind": "BUF",
+            "inputs": ["gt"],
+            "out": "obs_GT",
+            "drive": null
+          },
+          {
+            "id": "obs_LT",
+            "kind": "BUF",
+            "inputs": ["lt"],
+            "out": "obs_LT",
+            "drive": null
+          }
         ]
       }
     }
@@ -2346,10 +3237,6 @@
     "io-hex-digit": "'Hex Digit Display' is unmapped; excluded.",
     "io-tty": "'TTY' is unmapped; excluded.",
     "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and').",
-    "comb-adder": "Adder is parsed but classified unsupported at import; no engine mapping is claimed, so no differential may legitimize one.",
-    "comb-comparator": "Comparator is parsed but classified unsupported at import; excluded by design.",
-    "comb-odd-parity": "'Odd Parity Gate' is parsed but classified unsupported at import; excluded by design.",
-    "comb-demux12": "'Demultiplexer' is parsed but classified unsupported at import; excluded by design.",
     "seq-jk-flipflop": "'JK Flip-Flop' is parsed but mapped only as an approximation in logisim-compat; a scalar differential would silently legitimize the approximation.",
     "seq-sr-flipflop": "'SR Flip-Flop' is parsed but classified unsupported at import; excluded by design.",
     "seq-shift-register": "'Shift Register' is parsed but classified unsupported at import; excluded by design."

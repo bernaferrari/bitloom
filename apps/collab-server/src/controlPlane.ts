@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { CollaborationRole } from "@signal-foundry/collab";
+import type { CollaborationAuthMode } from "./config.js";
 import type { IdentityVerifier } from "./identity.js";
 import type { GuestCredentialPair, GuestIdentityIssuer } from "./guestIdentity.js";
 import type { RoomAccessService } from "./membership.js";
@@ -18,7 +19,12 @@ export type ControlPlaneOptions = {
   maxBodyBytes?: number;
   maxGuestIdentitiesPerMinute?: number;
   sessionTtlMs?: number;
-  readiness?: () => Readonly<{ ready: boolean; storage: "file" | "redis"; oidc: boolean }>;
+  readiness?: () => Readonly<{
+    ready: boolean;
+    storage: "file" | "redis";
+    oidc: boolean;
+    authMode: CollaborationAuthMode;
+  }>;
 };
 
 const ROOM_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
@@ -44,13 +50,18 @@ function sendGuestCredential(
   guest: GuestCredentialPair,
   origin: string,
 ): void {
-  sendJson(response, status, {
-    credential: guest.credential,
-    displayName: guest.identity.displayName,
-    expiresAt: guest.expiresAt,
-    refreshCredential: guest.refreshCredential,
-    refreshExpiresAt: guest.refreshExpiresAt,
-  }, origin);
+  sendJson(
+    response,
+    status,
+    {
+      credential: guest.credential,
+      displayName: guest.identity.displayName,
+      expiresAt: guest.expiresAt,
+      refreshCredential: guest.refreshCredential,
+      refreshExpiresAt: guest.refreshExpiresAt,
+    },
+    origin,
+  );
 }
 
 async function readJsonBody(
@@ -82,14 +93,20 @@ async function readJsonBody(
 
 function bearerCredential(request: IncomingMessage): string | null {
   const authorization = request.headers.authorization;
-  const match = typeof authorization === "string" ? /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(authorization) : null;
+  const match =
+    typeof authorization === "string"
+      ? /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(authorization)
+      : null;
   return match?.[1] ?? null;
 }
 
 export function createControlPlaneHandler(options: ControlPlaneOptions): ControlPlaneHandler {
   const allowedOrigins = new Set(options.allowedOrigins);
   const maxBodyBytes = options.maxBodyBytes ?? 16 * 1024;
-  const guestLimiter = new FixedWindowRateLimiter(options.maxGuestIdentitiesPerMinute ?? 10, 60_000);
+  const guestLimiter = new FixedWindowRateLimiter(
+    options.maxGuestIdentitiesPerMinute ?? 10,
+    60_000,
+  );
   const sessionTtlMs = options.sessionTtlMs ?? 15 * 60 * 1_000;
 
   return async (request, response) => {
@@ -100,7 +117,12 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         response.end();
         return true;
       }
-      const status = options.readiness?.() ?? { ready: true, storage: "file" as const, oidc: false };
+      const status = options.readiness?.() ?? {
+        ready: true,
+        storage: "file" as const,
+        oidc: false,
+        authMode: "noop" as const,
+      };
       const ready = url.pathname === "/healthz" || status.ready;
       sendJson(response, ready ? 200 : 503, {
         status: ready ? "ok" : "not_ready",
@@ -111,7 +133,8 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
     }
     if (!url.pathname.startsWith("/v1/")) return false;
     const origin = request.headers.origin;
-    const acceptedOrigin = typeof origin === "string" && allowedOrigins.has(origin) ? origin : undefined;
+    const acceptedOrigin =
+      typeof origin === "string" && allowedOrigins.has(origin) ? origin : undefined;
     if (origin !== undefined && !acceptedOrigin) {
       rejectRequest(response, 403);
       return true;
@@ -151,7 +174,10 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
         const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
         if (typeof body.refreshCredential !== "string") throw new Error("invalid_identity");
-        const guest = await options.guestIdentities.refreshGuest(body.refreshCredential, acceptedOrigin);
+        const guest = await options.guestIdentities.refreshGuest(
+          body.refreshCredential,
+          acceptedOrigin,
+        );
         sendGuestCredential(response, 200, guest, acceptedOrigin);
         return true;
       }
@@ -183,7 +209,10 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         const roomId = decodeURIComponent(sessionMatch[1]!);
         if (!ROOM_ID.test(roomId)) throw new Error("invalid_room");
         const membership = await options.access.getMembership(roomId, identity.userId);
-        const initializationId = await options.access.pendingInitializationForOwner(roomId, identity.userId);
+        const initializationId = await options.access.pendingInitializationForOwner(
+          roomId,
+          identity.userId,
+        );
         const token = await options.access.issueSessionCredential(
           roomId,
           identity.userId,
@@ -194,7 +223,9 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         sendJson(response, 200, { token, role: membership.role }, acceptedOrigin);
         return true;
       }
-      const revokeInviteMatch = /^\/v1\/rooms\/([^/]+)\/invites\/([^/]+)\/revoke$/.exec(url.pathname);
+      const revokeInviteMatch = /^\/v1\/rooms\/([^/]+)\/invites\/([^/]+)\/revoke$/.exec(
+        url.pathname,
+      );
       if (revokeInviteMatch) {
         const roomId = decodeURIComponent(revokeInviteMatch[1]!);
         const inviteId = decodeURIComponent(revokeInviteMatch[2]!);
@@ -227,7 +258,12 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
           role,
           Number(ttlSeconds) * 1_000,
         );
-        sendJson(response, 201, { token: invite.token, inviteId: invite.claims.inviteId }, acceptedOrigin);
+        sendJson(
+          response,
+          201,
+          { token: invite.token, inviteId: invite.claims.inviteId },
+          acceptedOrigin,
+        );
         return true;
       }
       if (url.pathname === "/v1/invites/accept") {
@@ -240,7 +276,12 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
           sessionTtlMs,
           identity.displayName,
         );
-        sendJson(response, 200, { roomId: membership.roomId, role: membership.role, token }, acceptedOrigin);
+        sendJson(
+          response,
+          200,
+          { roomId: membership.roomId, role: membership.role, token },
+          acceptedOrigin,
+        );
         return true;
       }
     } catch {

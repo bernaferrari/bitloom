@@ -113,5 +113,9 @@ describe("BoardProgressToasts", () => {
     expect(items.every((item) => !item.classList.contains("absolute"))).toBe(true);
     expect(items.every((item) => !item.style.top && !item.style.bottom)).toBe(true);
     expect(rendered.container.querySelector('[data-fanfare="perfect"]')).not.toBeNull();
+    const stack = regions[0]!.querySelector(".cs-board-overlay-stack--progress");
+    expect(stack?.getAttribute("role")).toBe("status");
+    expect(regions[0]!.querySelectorAll("[role='status'], [aria-live]")).toHaveLength(1);
+    expect(regions[0]!.querySelector("[role='status']")).toBe(stack);
   });
 });

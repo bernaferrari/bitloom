@@ -33,6 +33,34 @@ pub struct TimedTransition {
     pub node: String,
     pub value: char,
 }
+/// Causal why payload for signal interrogation (Rust port of JsEngine.explain).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeInputValue {
+    pub node: String,
+    pub value: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DriverEntry {
+    pub gate_id: String,
+    pub kind: String,
+    pub contribution: String,
+    pub drive: String,
+    /// Fan-in nets for causal walk.
+    pub inputs: Vec<NodeInputValue>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NodeExplanation {
+    pub summary: String,
+    pub value: String,
+    pub node: String,
+    pub drivers: Vec<DriverEntry>,
+    pub fanout_gate_ids: Vec<String>,
+}
 
 #[derive(Clone, Debug)]
 struct TimedDrive {
@@ -141,6 +169,206 @@ impl Engine {
 
     pub fn preload_node(&mut self, node: &str, value: Logic) {
         self.values.insert(node.to_owned(), value);
+    }
+
+    fn kind_str(kind: GateKind) -> String {
+        match kind {
+            GateKind::And => "AND",
+            GateKind::Or => "OR",
+            GateKind::Not => "NOT",
+            GateKind::Xor => "XOR",
+            GateKind::Xnor => "XNOR",
+            GateKind::Nand => "NAND",
+            GateKind::Nor => "NOR",
+            GateKind::Mux2 => "MUX2",
+            GateKind::Input => "INPUT",
+            GateKind::Output => "OUTPUT",
+            GateKind::Buf => "BUF",
+            GateKind::Dff => "DFF",
+            GateKind::Tff => "TFF",
+            GateKind::Jkff => "JKFF",
+            GateKind::Latch => "LATCH",
+            GateKind::Rom4 => "ROM4",
+            GateKind::Ram8 => "RAM8",
+            GateKind::Adder => "ADDER",
+            GateKind::OddParity => "ODDPARITY",
+            GateKind::Demux => "DEMUX",
+            GateKind::Comparator => "COMPARATOR",
+        }
+        .to_string()
+    }
+
+    /// Causal "why does this net have this value?" — drive resolution + driving gates.
+    /// Mirrors `JsEngine.explain` in packages/simulator-js; summary is English and
+    /// the UI localizes/humanizes for display.
+    pub fn explain(&self, node: &str) -> NodeExplanation {
+        let value = self.get(node);
+        let mut drivers: Vec<DriverEntry> = Vec::new();
+        for g in &self.netlist.gates {
+            let writes_node = g.output.0 == node || g.extra_outputs.iter().any(|o| o.0 == node);
+            if !writes_node {
+                continue;
+            }
+            // contribution: current drive this gate pushes onto the net
+            let contribution = match g.kind {
+                GateKind::Input => g.drive.unwrap_or_else(|| self.get(&g.output.0)),
+                GateKind::Output | GateKind::Buf => {
+                    g.inputs.first().map(|n| self.get(&n.0)).unwrap_or(Logic::X)
+                }
+                _ => self.get(&g.output.0),
+            };
+            drivers.push(DriverEntry {
+                gate_id: g.id.0.clone(),
+                kind: Self::kind_str(g.kind),
+                contribution: contribution.as_char().to_string(),
+                drive: contribution.as_char().to_string(),
+                inputs: g
+                    .inputs
+                    .iter()
+                    .map(|n| NodeInputValue {
+                        node: n.0.clone(),
+                        value: self.get(&n.0).as_char().to_string(),
+                    })
+                    .collect(),
+            });
+        }
+        // Surface gates recorded in the drives map but not yet listed.
+        if let Some(drive_map) = self.drives.get(node) {
+            for (gate_id, contribution) in drive_map {
+                if drivers.iter().any(|d| &d.gate_id == gate_id) {
+                    continue;
+                }
+                let g = self.netlist.gates.iter().find(|x| x.id.0 == *gate_id);
+                let kind = g.map(|x| Self::kind_str(x.kind)).unwrap_or_else(|| "?".into());
+                drivers.push(DriverEntry {
+                    gate_id: gate_id.clone(),
+                    kind,
+                    contribution: contribution.as_char().to_string(),
+                    drive: contribution.as_char().to_string(),
+                    inputs: g
+                        .map(|x| {
+                            x.inputs
+                                .iter()
+                                .map(|n| NodeInputValue {
+                                    node: n.0.clone(),
+                                    value: self.get(&n.0).as_char().to_string(),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                });
+            }
+        }
+
+        let list = |pred: &dyn Fn(&DriverEntry) -> bool| -> String {
+            drivers
+                .iter()
+                .filter(|d| pred(d))
+                .map(|d| format!("{}:{}", d.kind, d.gate_id))
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let value_ch = value.as_char();
+        let mut summary = if drivers.is_empty() {
+            if value == Logic::Z || value == Logic::X {
+                format!("{node} is {value_ch} with no recorded drivers — floating or not yet settled.")
+            } else {
+                format!("{node} is {value_ch} but no gate output maps to this net.")
+            }
+        } else if value == Logic::One {
+            let who = list(&|d| d.contribution == "1");
+            if !who.is_empty() {
+                format!("{node} is 1. Strong-1 driver(s): {who}.")
+            } else {
+                format!(
+                    "{node} is 1 after resolution among {} driver(s): {}.",
+                    drivers.len(),
+                    drivers
+                        .iter()
+                        .map(|d| format!("{}={}", d.kind, d.contribution))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+        } else if value == Logic::Zero {
+            let who = list(&|d| d.contribution == "0");
+            if !who.is_empty() {
+                format!("{node} is 0. Driver(s) holding low: {who}.")
+            } else {
+                format!(
+                    "{node} is 0 after resolution among {} driver(s): {}.",
+                    drivers.len(),
+                    drivers
+                        .iter()
+                        .map(|d| format!("{}={}", d.kind, d.contribution))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+        } else if value == Logic::X {
+            let highs = list(&|d| d.contribution == "1");
+            let lows = list(&|d| d.contribution == "0");
+            if !highs.is_empty() && !lows.is_empty() {
+                format!(
+                    "{node} is X — contention: strong-1 ({highs}) fights strong-0 ({lows}). \
+                     Remove or isolate one driver; two gates may not legally fight on one net."
+                )
+            } else {
+                format!(
+                    "{node} is X (contention or unknown). Drivers: {}.",
+                    drivers
+                        .iter()
+                        .map(|d| format!("{}:{}={}", d.kind, d.gate_id, d.contribution))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )
+            }
+        } else {
+            format!("{node} is Z (undriven/high-Z). Check wires into this net.")
+        };
+
+        // Gate-aware pedagogy for a single producer.
+        if drivers.len() == 1 {
+            let d = &drivers[0];
+            if let Some(g) = self.netlist.gates.iter().find(|x| x.id.0 == d.gate_id) {
+                let ins = g
+                    .inputs
+                    .iter()
+                    .map(|n| format!("{}={}", n.0, self.get(&n.0).as_char()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let ins = if ins.is_empty() { "…".to_string() } else { ins };
+                summary = match g.kind {
+                    GateKind::Xnor => format!("{node} is {value_ch} from XNOR({ins}). Equality: Y=1 iff inputs match."),
+                    GateKind::Xor => format!("{node} is {value_ch} from XOR({ins}). Parity: Y=1 iff inputs differ."),
+                    GateKind::And | GateKind::Nand => format!(
+                        "{node} is {value_ch} from {}({ins}). AND needs all inputs 1 to rise.",
+                        Self::kind_str(g.kind)
+                    ),
+                    GateKind::Or | GateKind::Nor => format!(
+                        "{node} is {value_ch} from {}({ins}). OR rises if any input is 1.",
+                        Self::kind_str(g.kind)
+                    ),
+                    GateKind::Not => format!("{node} is {value_ch} from NOT({ins}). Inverted input."),
+                    _ => summary,
+                };
+            }
+        }
+
+        let fanout_gate_ids = self
+            .netlist
+            .gates
+            .iter()
+            .filter(|gate| gate.inputs.iter().any(|n| n.0 == node))
+            .map(|gate| gate.id.0.clone())
+            .collect();
+        NodeExplanation {
+            summary,
+            value: value_ch.to_string(),
+            node: node.to_owned(),
+            drivers,
+            fanout_gate_ids,
+        }
     }
 
     pub fn set_gate_delay(&mut self, gate_id: &str, delay_ps: u64) {
@@ -320,7 +548,14 @@ impl Engine {
             self.in_queue.clear();
             let (inputs, delayed): (Vec<_>, Vec<_>) = batch
                 .into_iter()
-                .partition(|index| self.netlist.gates[*index].kind == GateKind::Input);
+                .partition(|index| {
+                    let kind = self.netlist.gates[*index].kind;
+                    kind == GateKind::Input
+                        // Multi-output gates write several nodes; the timed
+                        // wheel carries one node per entry, so they evaluate
+                        // immediately (mirrors the JS engine's early return).
+                        || matches!(kind, GateKind::Demux | GateKind::Comparator | GateKind::Adder)
+                });
             for index in inputs {
                 if let Some(nodes) = self.eval_gate(index) {
                     for node in nodes {
@@ -380,6 +615,12 @@ impl Engine {
             }
             GateKind::Latch => eval_latch(&gate, &self.values),
             GateKind::Rom4 => eval_rom4(&gate, &self.values),
+            GateKind::Demux | GateKind::Comparator | GateKind::Adder => {
+                // Multi-output: primary + positional extras written below.
+                let outs = self.eval_multi_output(&gate);
+                return outs;
+            }
+            GateKind::OddParity => eval_odd_parity(&gate, &self.values),
             GateKind::Ram8 => {
                 let address = gate
                     .inputs
@@ -418,8 +659,55 @@ impl Engine {
                 }
             }
         };
-
         self.apply_drive(&gate, out_val)
+    }
+
+    /// Multi-output writeback: drives `gate.output` plus each positional
+    /// `extra_outputs` node, resolving drivers per node like `apply_drive`.
+    fn eval_multi_output(&mut self, gate: &Gate) -> Option<Vec<String>> {
+        let (primary, extras) = match gate.kind {
+            GateKind::Demux => eval_demux(gate, &self.values),
+            GateKind::Comparator => eval_comparator(gate, &self.values),
+            GateKind::Adder => eval_adder(gate, &self.values),
+            _ => return None,
+        };
+        let mut nodes = Vec::new();
+        if let Some(changed) = self.apply_drive_at(gate, &gate.output, primary) {
+            nodes.push(changed);
+        }
+        for (index, extra) in extras.iter().enumerate() {
+            let Some(node) = gate.extra_outputs.get(index) else {
+                break;
+            };
+            if let Some(changed) = self.apply_drive_at(gate, node, *extra) {
+                nodes.push(changed);
+            }
+        }
+        if nodes.is_empty() {
+            None
+        } else {
+            Some(nodes)
+        }
+    }
+
+    /// Like `apply_drive` but targeting an arbitrary node owned by this gate.
+    fn apply_drive_at(&mut self, gate: &Gate, node: &NodeId, out_val: Logic) -> Option<String> {
+        let node_key = node.0.clone();
+        let gate_key = format!("{}#{}", gate.id.0, node_key);
+        let entry = self.drives.entry(node_key.clone()).or_default();
+        let prev_drive = entry.insert(gate_key, out_val);
+        let drivers: Vec<Logic> = self
+            .drives
+            .get(&node_key)
+            .map(|m| m.values().copied().collect())
+            .unwrap_or_default();
+        let resolved = resolve_drivers(&drivers);
+        let prev = self.values.insert(node_key.clone(), resolved);
+        if prev != Some(resolved) || prev_drive != Some(out_val) {
+            Some(node_key)
+        } else {
+            None
+        }
     }
 
     fn apply_drive(&mut self, gate: &Gate, out_val: Logic) -> Option<Vec<String>> {
@@ -490,12 +778,16 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         GateKind::Not => not1(get(0)),
         GateKind::And => reduce_bin(gate, values, and2),
         GateKind::Or => reduce_bin(gate, values, or2),
+        GateKind::Mux2 => mux2(gate, values),
         GateKind::Xor => reduce_bin(gate, values, xor2),
         GateKind::Xnor => reduce_bin(gate, values, xnor2),
         GateKind::Nand => not1(reduce_bin(gate, values, and2)),
         GateKind::Nor => not1(reduce_bin(gate, values, or2)),
-        GateKind::Mux2 => mux2(gate, values),
         GateKind::Rom4 => eval_rom4(gate, values),
+        // Multi-output kinds never reach the delayed wheel (see
+        // schedule_timed_dirty); if they ever do, X is the honest answer.
+        GateKind::Demux | GateKind::Comparator | GateKind::Adder => Logic::X,
+        GateKind::OddParity => reduce_bin(gate, values, xor2),
         GateKind::Input
         | GateKind::Dff
         | GateKind::Tff
@@ -529,21 +821,34 @@ fn sample_edge_next(
     };
     match kind {
         GateKind::Dff => {
-            let reset = inputs.get(2).map(|node| get(&node.0)).unwrap_or(Logic::Zero);
+            let reset = inputs
+                .get(2)
+                .map(|node| get(&node.0))
+                .unwrap_or(Logic::Zero);
             match reset {
                 Logic::One => Logic::Zero,
                 Logic::Zero => inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::X),
                 Logic::X | Logic::Z => Logic::X,
             }
         }
-        GateKind::Tff => match inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::Zero) {
+        GateKind::Tff => match inputs
+            .first()
+            .map(|node| get(&node.0))
+            .unwrap_or(Logic::Zero)
+        {
             Logic::One => not1(q),
             Logic::Zero => q,
             Logic::X | Logic::Z => Logic::X,
         },
         GateKind::Jkff => {
-            let j = inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::Zero);
-            let k = inputs.get(1).map(|node| get(&node.0)).unwrap_or(Logic::Zero);
+            let j = inputs
+                .first()
+                .map(|node| get(&node.0))
+                .unwrap_or(Logic::Zero);
+            let k = inputs
+                .get(1)
+                .map(|node| get(&node.0))
+                .unwrap_or(Logic::Zero);
             match (j, k) {
                 (Logic::Zero, Logic::Zero) => q,
                 (Logic::Zero, Logic::One) => Logic::Zero,
@@ -593,6 +898,102 @@ fn eval_rom4(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
     [Logic::One, Logic::Zero, Logic::One, Logic::Zero][index]
 }
 
+/// 1:2 demultiplexer. Inputs are D (0), S (1); primary output is Y0, the
+/// first extra output is Y1.
+///
+/// Four-state rules (authored clean-room semantics):
+/// - S=0: Y0=D, Y1=0. S=1: Y0=0, Y1=D — the unselected leg drives 0, never Z.
+/// - S=X or S=Z: both legs X. The select cannot resolve which leg is active,
+///   so neither output may claim a definite value even when D is known.
+/// - Missing select net defaults to 0 (unconnected select = always leg 0),
+///   matching how `mux2` treats a missing input as decisive-zero.
+fn eval_demux(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logic>) {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    let d = get(0);
+    let s = get(1);
+    match s {
+        Logic::Zero => (d, vec![Logic::Zero]),
+        Logic::One => (Logic::Zero, vec![d]),
+        Logic::X | Logic::Z => (Logic::X, vec![Logic::X]),
+    }
+}
+
+/// Scalar magnitude comparator. Inputs are A (0), B (1); primary output is
+/// EQ, extras carry GT then LT.
+///
+/// Four-state rules (authored clean-room semantics):
+/// - A and B both known: exactly one of GT/EQ/LT is 1, the other two are 0.
+/// - Any operand X or Z: all three outputs X. This scalar gate sees only one
+///   bit per operand, so there is no other bit that could disprove equality;
+///   equality is undecidable under an unknown operand.
+fn eval_comparator(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logic>) {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    let a = get(0);
+    let b = get(1);
+    if !a.is_known() || !b.is_known() {
+        return (Logic::X, vec![Logic::X, Logic::X]);
+    }
+    match (a, b) {
+        (Logic::One, Logic::One) | (Logic::Zero, Logic::Zero) => {
+            (Logic::One, vec![Logic::Zero, Logic::Zero])
+        }
+        (Logic::One, Logic::Zero) => (Logic::Zero, vec![Logic::One, Logic::Zero]),
+        (Logic::Zero, Logic::One) => (Logic::Zero, vec![Logic::Zero, Logic::One]),
+        _ => (Logic::X, vec![Logic::X, Logic::X]),
+    }
+}
+
+/// One-bit full adder. Inputs are A (0), B (1), CIN (2); primary output is
+/// SUM, the first extra output carries COUT.
+///
+/// Four-state rules (authored clean-room semantics, IEEE-1364 style):
+/// - SUM = A xor B xor CIN: XOR has no controlling value, so any X/Z
+///   operand leaves SUM unknown.
+/// - COUT = majority(A,B,CIN) computed with AND/OR dominance: a controlling
+///   input resolves the carry even when another operand is unknown
+///   (A=1,B=1 forces COUT=1 with CIN=X; A=0,B=1,CIN=X leaves COUT=X).
+fn eval_adder(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logic>) {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    let a = get(0);
+    let b = get(1);
+    let cin = get(2);
+    let sum = xor2(xor2(a, b), cin);
+    let cout = or2(and2(a, b), or2(and2(a, cin), and2(b, cin)));
+    (sum, vec![cout])
+}
+
+/// N-input odd parity. Output is 1 when an odd number of inputs is 1, 0
+/// when an even number is 1. Z counts as neither 0 nor 1; any X or Z input
+/// makes the parity undecidable, so the output is X.
+fn eval_odd_parity(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    if gate.inputs.is_empty() {
+        // Zero inputs: zero ones is even, so parity is 0.
+        return Logic::Zero;
+    }
+    if gate.inputs.iter().any(|node| !values.get(&node.0).copied().unwrap_or(Logic::X).is_known()) {
+        return Logic::X;
+    }
+    reduce_bin(gate, values, xor2)
+}
+
 /// Build a tiny netlist: A -> NOT -> Y  plus optional second path.
 pub fn demo_not_chain() -> Netlist {
     let mut n = Netlist::new();
@@ -602,6 +1003,7 @@ pub fn demo_not_chain() -> Netlist {
         inputs: vec![],
         output: NodeId("a".into()),
         drive: Some(Logic::Zero),
+        extra_outputs: vec![],
     });
     n.add_gate(Gate {
         id: GateId("g_not".into()),
@@ -609,6 +1011,7 @@ pub fn demo_not_chain() -> Netlist {
         inputs: vec![NodeId("a".into())],
         output: NodeId("n1".into()),
         drive: None,
+        extra_outputs: vec![],
     });
     n.add_gate(Gate {
         id: GateId("out_y".into()),
@@ -616,6 +1019,7 @@ pub fn demo_not_chain() -> Netlist {
         inputs: vec![NodeId("n1".into())],
         output: NodeId("y".into()),
         drive: None,
+        extra_outputs: vec![],
     });
     n
 }
@@ -628,6 +1032,7 @@ pub fn demo_and2() -> Netlist {
         inputs: vec![],
         output: NodeId("a".into()),
         drive: Some(Logic::One),
+        extra_outputs: vec![],
     });
     n.add_gate(Gate {
         id: GateId("in_b".into()),
@@ -635,6 +1040,7 @@ pub fn demo_and2() -> Netlist {
         inputs: vec![],
         output: NodeId("b".into()),
         drive: Some(Logic::One),
+        extra_outputs: vec![],
     });
     n.add_gate(Gate {
         id: GateId("g_and".into()),
@@ -642,6 +1048,7 @@ pub fn demo_and2() -> Netlist {
         inputs: vec![NodeId("a".into()), NodeId("b".into())],
         output: NodeId("y".into()),
         drive: None,
+        extra_outputs: vec![],
     });
     n
 }
@@ -698,6 +1105,7 @@ mod tests {
                 inputs: vec![],
                 output: NodeId(node.into()),
                 drive: Some(drive),
+                extra_outputs: vec![],
             });
         }
         netlist.add_gate(Gate {
@@ -710,6 +1118,7 @@ mod tests {
             ],
             output: NodeId("q".into()),
             drive: None,
+            extra_outputs: vec![],
         });
         let mut engine = Engine::new(netlist);
         engine.settle();
@@ -741,6 +1150,7 @@ mod tests {
                 inputs: vec![],
                 output: NodeId(node.into()),
                 drive: Some(drive),
+                extra_outputs: vec![],
             });
         }
         netlist.add_gate(Gate {
@@ -752,6 +1162,7 @@ mod tests {
                 .collect(),
             output: NodeId("q".into()),
             drive: None,
+            extra_outputs: vec![],
         });
         let mut engine = Engine::new(netlist);
         engine.settle();
@@ -776,6 +1187,7 @@ mod tests {
                 inputs: vec![],
                 output: NodeId(node.into()),
                 drive: Some(drive),
+                extra_outputs: vec![],
             });
         }
         netlist.add_gate(Gate {
@@ -784,6 +1196,7 @@ mod tests {
             inputs: vec![NodeId("a".into()), NodeId("b".into())],
             output: NodeId("nand_y".into()),
             drive: None,
+            extra_outputs: vec![],
         });
         netlist.add_gate(Gate {
             id: GateId("nor".into()),
@@ -791,6 +1204,7 @@ mod tests {
             inputs: vec![NodeId("a".into()), NodeId("b".into())],
             output: NodeId("nor_y".into()),
             drive: None,
+            extra_outputs: vec![],
         });
         netlist.add_gate(Gate {
             id: GateId("mux".into()),
@@ -798,6 +1212,7 @@ mod tests {
             inputs: vec![NodeId("a".into()), NodeId("b".into()), NodeId("s".into())],
             output: NodeId("mux_y".into()),
             drive: None,
+            extra_outputs: vec![],
         });
         let mut engine = Engine::new(netlist);
         engine.settle();

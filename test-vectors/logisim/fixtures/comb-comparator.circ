@@ -10,5 +10,8 @@
     <comp lib="0" loc="(160,60)" name="Pin"><a name="output" val="true"/><a name="label" val="EQ"/></comp>
     <wire from="(10,10)" to="(50,10)"/>
     <wire from="(10,30)" to="(50,30)"/>
+    <wire from="(130,20)" to="(160,20)"/>
+    <wire from="(130,40)" to="(160,40)"/>
+    <wire from="(130,60)" to="(160,60)"/>
   </circuit>
 </project>

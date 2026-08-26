@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { t } from "../lib/i18n";
 import { MISSIONS } from "../lib/missions";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
@@ -53,6 +54,42 @@ describe("canvas chrome", () => {
     expect(onRun).toHaveBeenCalledOnce();
     expect(onTimedSimulationChange).toHaveBeenCalledWith(true);
     expect(onZoom).toHaveBeenCalledWith(1);
+  });
+
+  it("gives every icon-only dock control a localized aria-label", () => {
+    rendered = renderSolid(() => (
+      <CanvasToolDock
+        locale="en"
+        tool="select"
+        commentMode={false}
+        timedSimulation={false}
+        showValues={false}
+        moreOpen={false}
+        zoomLabel="100%"
+        onToolChange={vi.fn()}
+        onCommentModeChange={vi.fn()}
+        onRun={vi.fn()}
+        onTimedSimulationChange={vi.fn()}
+        onShowValuesChange={vi.fn()}
+        onOpenDebugger={vi.fn()}
+        onMoreOpenChange={vi.fn()}
+        onOpenParts={vi.fn()}
+        onOpenInspector={vi.fn()}
+        onToggleIconParts={vi.fn()}
+        onToggleGrid={vi.fn()}
+        onFrameSelection={vi.fn()}
+        onZoom={vi.fn()}
+        onResetZoom={vi.fn()}
+      />
+    ));
+    const iconOnly = rendered.container.querySelectorAll<HTMLButtonElement>(
+      "[data-canvas-tool-dock] [data-dock-tool], [data-canvas-tool-dock] [data-dock-comment], [data-canvas-tool-dock] [data-dock-run], [data-canvas-tool-dock] [data-dock-timed], [data-canvas-tool-dock] [data-show-values-toggle], [data-canvas-tool-dock] [data-dock-debug], [data-canvas-tool-dock] [data-dock-more]",
+    );
+    expect(iconOnly.length).toBeGreaterThanOrEqual(10);
+    expect([...iconOnly].every((button) => button.getAttribute("aria-label")?.trim())).toBe(true);
+    expect(
+      rendered.container.querySelector('[data-dock-tool="wire"]')?.getAttribute("aria-label"),
+    ).toBe(t("dock.wireAria", "en"));
   });
 
   it("routes selection and top command menus", () => {

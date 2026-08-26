@@ -4,6 +4,15 @@ export type ContentIssue = Readonly<{
   message: string;
 }>;
 
+export type QuizOptionRecord = Readonly<{
+  id?: string;
+}>;
+
+export type QuizMisconceptionRecord = Readonly<{
+  distractor?: string;
+  repairHint?: string;
+}>;
+
 export type QuizRecord = Readonly<{
   id?: string;
   bankId?: string;
@@ -13,6 +22,8 @@ export type QuizRecord = Readonly<{
   minPhrases?: number;
   heldOut?: boolean;
   difficulty?: number;
+  options?: readonly QuizOptionRecord[];
+  misconception?: QuizMisconceptionRecord;
 }>;
 
 export type CapsuleRecord = Readonly<{
@@ -42,6 +53,39 @@ function requireText(itemId: string, path: string, value: unknown, errors: Conte
   }
 }
 
+/**
+ * Optional per-question misconception metadata: when present the repair hint
+ * must be a non-empty string and the distractor must reference an existing
+ * option id whenever the question's options carry ids.
+ */
+function requireMisconception(
+  itemId: string,
+  path: string,
+  record: Pick<QuizRecord, "options" | "misconception">,
+  errors: ContentIssue[],
+) {
+  const misconception = record.misconception;
+  if (!misconception) return;
+  requireText(itemId, `${path}.misconception.distractor`, misconception.distractor, errors);
+  requireText(itemId, `${path}.misconception.repairHint`, misconception.repairHint, errors);
+  const optionIds = new Set(
+    (record.options ?? [])
+      .map((option) => option?.id)
+      .filter((id): id is string => typeof id === "string" && id.trim().length > 0),
+  );
+  const distractor = misconception.distractor;
+  if (
+    optionIds.size > 0 &&
+    typeof distractor === "string" &&
+    distractor.trim().length > 0 &&
+    !optionIds.has(distractor)
+  ) {
+    errors.push(
+      issue(itemId, `${path}.misconception.distractor`, `dangling distractor ${distractor}`),
+    );
+  }
+}
+
 function requirePhrases(
   itemId: string,
   path: string,
@@ -54,7 +98,9 @@ function requirePhrases(
     return;
   }
   if (typeof minPhrases !== "number" || minPhrases < 1 || minPhrases > phrases.length) {
-    errors.push(issue(itemId, `${path}.minPhrases`, "minPhrases must be between 1 and keyPhrases.length"));
+    errors.push(
+      issue(itemId, `${path}.minPhrases`, "minPhrases must be between 1 and keyPhrases.length"),
+    );
   }
 }
 
@@ -79,6 +125,7 @@ export function validateQuizRecords(
     if (record.difficulty !== 1 && record.difficulty !== 2 && record.difficulty !== 3) {
       errors.push(issue(itemId, `${path}.difficulty`, "difficulty must be 1, 2, or 3"));
     }
+    requireMisconception(itemId, path, record, errors);
   });
   return errors;
 }
@@ -90,7 +137,9 @@ export function validateCapsuleRecords(
 ): ContentIssue[] {
   const errors: ContentIssue[] = [];
   const seen = new Set<string>();
-  const ids = new Set(records.map((record) => record.id).filter((id): id is string => typeof id === "string"));
+  const ids = new Set(
+    records.map((record) => record.id).filter((id): id is string => typeof id === "string"),
+  );
   records.forEach((record, index) => {
     const itemId = record.id ?? `index:${index}`;
     const path = `$[${index}]`;
@@ -108,7 +157,9 @@ export function validateCapsuleRecords(
     } else {
       record.skillIds.forEach((skillId, skillIndex) => {
         if (!skills.has(skillId)) {
-          errors.push(issue(itemId, `${path}.skillIds[${skillIndex}]`, `dangling skill ${skillId}`));
+          errors.push(
+            issue(itemId, `${path}.skillIds[${skillIndex}]`, `dangling skill ${skillId}`),
+          );
         }
       });
     }
@@ -120,7 +171,9 @@ export function validateCapsuleRecords(
     }
     record.relatedIds?.forEach((relatedId, relatedIndex) => {
       if (!ids.has(relatedId)) {
-        errors.push(issue(itemId, `${path}.relatedIds[${relatedIndex}]`, `dangling relatedId ${relatedId}`));
+        errors.push(
+          issue(itemId, `${path}.relatedIds[${relatedIndex}]`, `dangling relatedId ${relatedId}`),
+        );
       }
     });
     if (record.blueprint) {

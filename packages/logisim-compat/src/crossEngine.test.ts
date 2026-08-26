@@ -20,7 +20,15 @@ type TruthLeg =
       steps: { inputs: Record<string, LogicLevel>; outputs: Record<string, LogicLevel> }[];
     };
 type NetlistSpec = {
-  gates: { id: string; kind: string; inputs: string[]; out: string; drive: string | null }[];
+  gates: {
+    id: string;
+    kind: string;
+    inputs: string[];
+    out: string;
+    /** Positional auxiliary outputs after `out` for multi-output gates. */
+    outputs?: string[];
+    drive: string | null;
+  }[];
 };
 type EngineRow = {
   fixture: string;
@@ -59,6 +67,10 @@ const RUST_TO_JS_GATE: Record<string, GateKind> = {
   OUTPUT: "OUTPUT",
   Dff: "DFF",
   Tff: "TFF",
+  Adder: "ADDER",
+  OddParity: "ODDPARITY",
+  Demux: "DEMUX",
+  Comparator: "COMPARATOR",
 };
 
 const asLogic = (value: string): Logic => {
@@ -80,6 +92,7 @@ function buildJsNetlist(spec: NetlistSpec): {
       throw new Error(`no JS gate mapping for Rust kind ${g.kind}; extend the table explicitly`);
     for (const input of g.inputs) nodes[input] = true;
     nodes[g.out] = true;
+    for (const extra of g.outputs ?? []) nodes[extra] = true;
     if (kind === "INPUT") inputGateIds.push([g.id, g.out]);
     gates.push({
       id: g.id,
@@ -87,6 +100,11 @@ function buildJsNetlist(spec: NetlistSpec): {
       inputs: [...g.inputs],
       output: g.out,
       ...(kind === "INPUT" && g.drive ? { drive: asLogic(g.drive) } : {}),
+      // Ledger JSON uses the Rust convention (out + extras); the JS engine's
+      // `outputs` array includes the primary output as its first element.
+      ...(g.outputs && g.outputs.length > 0
+        ? { outputs: [g.out, ...g.outputs.filter((n) => n !== g.out)] }
+        : {}),
     });
   }
   return { netlist: { gates, nodes: Object.keys(nodes) }, inputGateIds };

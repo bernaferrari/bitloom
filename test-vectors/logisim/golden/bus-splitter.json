@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "bus-splitter",
+  "title": "Splitter stays fail-closed",
+  "category": "buses/widths",
+  "fixture": "test-vectors/logisim/fixtures/bus-splitter.circ",
+  "mode": "classification",
+  "semantics": "A Splitter divides an N-bit bus into fan-out bit groups, combining them in the reverse direction. Bit-range attribution is positional metadata the import subset does not yet interpret, so the splitter is classified unsupported (fail-closed) and preserved verbatim rather than approximated as a wire.",
+  "fourStateRules": [
+    "Bus components are width-aware; silently flattening them to single scalars would lose bits.",
+    "An unsupported bus component blocks simulation of the containing circuit rather than corrupting it."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Splitter",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -553,9 +553,7 @@
       "expectedImportClass": "supported",
       "expectedTruth": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "mux-evaluation"
-      ]
+      "unsupportedConstructs": ["mux-evaluation"]
     },
     {
       "id": "approx-constant",
@@ -570,9 +568,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "constant-approximation"
-      ]
+      "unsupportedConstructs": ["constant-approximation"]
     },
     {
       "id": "unsupported-pla",
@@ -587,9 +583,7 @@
       "expectedImportClass": "unsupported",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "PLA"
-      ]
+      "unsupportedConstructs": ["PLA"]
     },
     {
       "id": "bus-width8-and",
@@ -604,9 +598,7 @@
       "expectedImportClass": "supported",
       "expectedTruth": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "multi-bit-evaluation"
-      ]
+      "unsupportedConstructs": ["multi-bit-evaluation"]
     },
     {
       "id": "bus-splitter",
@@ -621,9 +613,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Splitter"
-      ]
+      "unsupportedConstructs": ["Splitter"]
     },
     {
       "id": "bus-tunnel",
@@ -638,9 +628,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Tunnel"
-      ]
+      "unsupportedConstructs": ["Tunnel"]
     },
     {
       "id": "bus-bit-extender",
@@ -655,9 +643,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Bit Extender"
-      ]
+      "unsupportedConstructs": ["Bit Extender"]
     },
     {
       "id": "seq-register",
@@ -733,9 +719,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "D Flip-Flop approximation"
-      ]
+      "unsupportedConstructs": ["D Flip-Flop approximation"]
     },
     {
       "id": "seq-t-flipflop",
@@ -750,9 +734,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "T Flip-Flop approximation"
-      ]
+      "unsupportedConstructs": ["T Flip-Flop approximation"]
     },
     {
       "id": "clock-led",
@@ -807,9 +789,7 @@
       "expectedImportClass": "supported",
       "expectedTrace": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "unconnected-clock-probe"
-      ]
+      "unsupportedConstructs": ["unconnected-clock-probe"]
     },
     {
       "id": "mem-ram",
@@ -824,9 +804,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "RAM"
-      ]
+      "unsupportedConstructs": ["RAM"]
     },
     {
       "id": "mem-rom",
@@ -841,9 +819,7 @@
       "expectedImportClass": "unsupported",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "ROM"
-      ]
+      "unsupportedConstructs": ["ROM"]
     },
     {
       "id": "mem-counter",
@@ -858,9 +834,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Counter"
-      ]
+      "unsupportedConstructs": ["Counter"]
     },
     {
       "id": "existing-supported-roundtrip",
@@ -875,9 +849,7 @@
       "expectedImportClass": "supported",
       "expectedTruth": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "hierarchy-not-flattened"
-      ]
+      "unsupportedConstructs": ["hierarchy-not-flattened"]
     },
     {
       "id": "existing-multi-circuit",
@@ -892,10 +864,7 @@
       "expectedImportClass": "supported",
       "expectedTruth": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "hierarchy-not-flattened",
-        "multi-bit-evaluation"
-      ]
+      "unsupportedConstructs": ["hierarchy-not-flattened", "multi-bit-evaluation"]
     },
     {
       "id": "hier-subcircuit-attr",
@@ -910,9 +879,7 @@
       "expectedImportClass": "supported",
       "expectedTruth": [],
       "roundTrip": "exact",
-      "unsupportedConstructs": [
-        "hierarchy-not-flattened"
-      ]
+      "unsupportedConstructs": ["hierarchy-not-flattened"]
     },
     {
       "id": "tri-controlled-buffer",
@@ -927,9 +894,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Controlled Buffer"
-      ]
+      "unsupportedConstructs": ["Controlled Buffer"]
     },
     {
       "id": "tri-transmission-gate",
@@ -944,9 +909,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Transmission Gate"
-      ]
+      "unsupportedConstructs": ["Transmission Gate"]
     },
     {
       "id": "tri-pull-resistor",
@@ -961,9 +924,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Pull Resistor"
-      ]
+      "unsupportedConstructs": ["Pull Resistor"]
     },
     {
       "id": "labels-facing",
@@ -1096,9 +1057,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Button"
-      ]
+      "unsupportedConstructs": ["Button"]
     },
     {
       "id": "io-hex-digit",
@@ -1113,9 +1072,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Hex Digit Display"
-      ]
+      "unsupportedConstructs": ["Hex Digit Display"]
     },
     {
       "id": "io-tty",
@@ -1130,9 +1087,7 @@
       "expectedImportClass": "mixed",
       "expectedTruth": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "TTY"
-      ]
+      "unsupportedConstructs": ["TTY"]
     },
     {
       "id": "comb-xor-parity3",
@@ -1220,12 +1175,19 @@
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Adder"
-      ]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0", "B": "0", "CIN": "0" }, "outputs": { "SUM": "0", "COUT": "0" } },
+        { "inputs": { "A": "1", "B": "0", "CIN": "0" }, "outputs": { "SUM": "1", "COUT": "0" } },
+        { "inputs": { "A": "0", "B": "1", "CIN": "0" }, "outputs": { "SUM": "1", "COUT": "0" } },
+        { "inputs": { "A": "1", "B": "1", "CIN": "0" }, "outputs": { "SUM": "0", "COUT": "1" } },
+        { "inputs": { "A": "1", "B": "1", "CIN": "1" }, "outputs": { "SUM": "1", "COUT": "1" } },
+        { "inputs": { "A": "X", "B": "1", "CIN": "1" }, "outputs": { "SUM": "X", "COUT": "1" } },
+        { "inputs": { "A": "Z", "B": "1", "CIN": "0" }, "outputs": { "SUM": "X", "COUT": "X" } },
+        { "inputs": { "A": "X", "B": "X", "CIN": "0" }, "outputs": { "SUM": "X", "COUT": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "comb-comparator",
@@ -1237,12 +1199,17 @@
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Comparator"
-      ]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0", "B": "0" }, "outputs": { "LT": "0", "GT": "0", "EQ": "1" } },
+        { "inputs": { "A": "0", "B": "1" }, "outputs": { "LT": "1", "GT": "0", "EQ": "0" } },
+        { "inputs": { "A": "1", "B": "0" }, "outputs": { "LT": "0", "GT": "1", "EQ": "0" } },
+        { "inputs": { "A": "1", "B": "1" }, "outputs": { "LT": "0", "GT": "0", "EQ": "1" } },
+        { "inputs": { "A": "X", "B": "0" }, "outputs": { "LT": "X", "GT": "X", "EQ": "X" } },
+        { "inputs": { "A": "Z", "B": "1" }, "outputs": { "LT": "X", "GT": "X", "EQ": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "comb-odd-parity",
@@ -1254,12 +1221,18 @@
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Odd Parity Gate"
-      ]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0", "B": "0" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A": "0", "B": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A": "1", "B": "0" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A": "1", "B": "1" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A": "X", "B": "0" }, "outputs": { "Y": "X" } },
+        { "inputs": { "A": "0", "B": "Z" }, "outputs": { "Y": "X" } },
+        { "inputs": { "A": "X", "B": "1" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "comb-demux12",
@@ -1271,12 +1244,18 @@
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Demultiplexer"
-      ]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "D": "1", "SEL": "0" }, "outputs": { "Y0": "1", "Y1": "0" } },
+        { "inputs": { "D": "0", "SEL": "0" }, "outputs": { "Y0": "0", "Y1": "0" } },
+        { "inputs": { "D": "1", "SEL": "1" }, "outputs": { "Y0": "0", "Y1": "1" } },
+        { "inputs": { "D": "0", "SEL": "1" }, "outputs": { "Y0": "0", "Y1": "0" } },
+        { "inputs": { "D": "X", "SEL": "0" }, "outputs": { "Y0": "X", "Y1": "0" } },
+        { "inputs": { "D": "Z", "SEL": "0" }, "outputs": { "Y0": "Z", "Y1": "0" } },
+        { "inputs": { "D": "1", "SEL": "X" }, "outputs": { "Y0": "X", "Y1": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "seq-jk-flipflop",
@@ -1291,9 +1270,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "JK Flip-Flop approximation"
-      ]
+      "unsupportedConstructs": ["JK Flip-Flop approximation"]
     },
     {
       "id": "seq-sr-flipflop",
@@ -1308,9 +1285,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "SR Flip-Flop approximation"
-      ]
+      "unsupportedConstructs": ["SR Flip-Flop approximation"]
     },
     {
       "id": "seq-shift-register",
@@ -1325,9 +1300,7 @@
       "expectedImportClass": "mixed",
       "expectedTrace": [],
       "roundTrip": "reject",
-      "unsupportedConstructs": [
-        "Shift Register"
-      ]
+      "unsupportedConstructs": ["Shift Register"]
     }
   ]
 }

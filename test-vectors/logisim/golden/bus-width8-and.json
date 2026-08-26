@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "bus-width8-and",
+  "title": "8-bit bus AND import is supported; width evaluation out of measured subset",
+  "category": "buses/widths",
+  "fixture": "test-vectors/logisim/fixtures/bus-width8-and.circ",
+  "mode": "classification",
+  "semantics": "The fixture wires two 8-bit input pins through an 8-bit AND gate to an 8-bit output pin. Bitwise AND of buses is Y[i]=A[i] AND B[i] per bit lane. Import maps every component (width attributes preserved), so this golden asserts a blocking-free report. Per-lane scalar truth vectors are intentionally omitted: single-scalar evaluation would silently ignore the width attribute, which the measured subset does not claim.",
+  "fourStateRules": [
+    "Bus lanes are independent: each bit position evaluates the scalar AND rules separately.",
+    "X or Z on any lane propagates per-lane; other lanes are unaffected.",
+    "Width attributes must survive import unchanged."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "Mapping complete; behavioral evidence lives in the engine ledger, not scalar truth."
+    }
+  }
+}

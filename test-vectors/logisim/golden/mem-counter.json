@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mem-counter",
+  "title": "Counter stays fail-closed",
+  "category": "memory",
+  "fixture": "test-vectors/logisim/fixtures/mem-counter.circ",
+  "mode": "classification",
+  "semantics": "A Counter increments (or loads/decrements per control attributes) on rising clock edges and wraps modulo 2^width. Control attributes and width state are outside the mapped subset, so Counter is classified unsupported and preserved rather than approximated by a register chain.",
+  "fourStateRules": [
+    "Counter behavior depends on width and control attributes; defaults would be silent approximation.",
+    "Sequential unsupported components block the containing circuit's simulation leg."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Counter",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

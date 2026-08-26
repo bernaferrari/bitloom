@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "io-button",
+  "title": "Button stays unmapped",
+  "category": "I/O",
+  "fixture": "test-vectors/logisim/fixtures/io-button.circ",
+  "mode": "classification",
+  "semantics": "A Button is a momentary user-input device: pressed it drives 1, released it drives 0, with the level owned by interactive input rather than circuit logic. Because the harness-driven truth interface only drives labeled Pins/Clocks, buttons are classified unsupported at import.",
+  "fourStateRules": [
+    "Button state is user-owned; automated traces must not fake presses through circuit nets.",
+    "An unmapped input device blocks simulation rather than reading a fabricated default."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Button",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

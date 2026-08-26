@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "clock-led",
+  "title": "Clock-to-LED timing golden trace",
+  "category": "clocks",
+  "fixture": "test-vectors/logisim/fixtures/clock-led.circ",
+  "mode": "timing",
+  "semantics": "The Clock component presents its current logic level at its output; an LED observes it. Observable behavior: Y tracks the supplied CLK level on every step, with no stored state involved.",
+  "fourStateRules": [
+    "Clock levels are binary drive values supplied per step by the harness.",
+    "If a harness ever supplies X as the clock level, observers see X; no hidden latching occurs."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "CLK": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "CLK": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "CLK": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      }
+    ]
+  }
+}

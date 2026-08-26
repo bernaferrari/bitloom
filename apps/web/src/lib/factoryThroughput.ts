@@ -57,7 +57,9 @@ export function measureFactoryThroughput(
 ): FactoryThroughput {
   const sinks = architecture.nodes.filter((node) => node.kind === "sink").map((node) => node.id);
   const sinkSet = new Set(sinks);
-  const deliveredEvents = events.filter((event) => sinkSet.has(event.outputId) && event.value === "1");
+  const deliveredEvents = events.filter(
+    (event) => sinkSet.has(event.outputId) && event.value === "1",
+  );
   const start = events[0]?.atPs ?? 0;
   const end = events.at(-1)?.atPs ?? start;
   const windowPs = Math.max(1, end - start);
@@ -78,7 +80,13 @@ export function measureFactoryThroughput(
     windowPs,
     itemsPerNs: deliveredEvents.length / (windowPs / 1000),
     bottleneckNodeId,
-    bottleneckReason: contended ? "contention" : starved ? "starved" : bottleneckNodeId ? "critical-path" : "none",
+    bottleneckReason: contended
+      ? "contention"
+      : starved
+        ? "starved"
+        : bottleneckNodeId
+          ? "critical-path"
+          : "none",
   };
 }
 
@@ -126,6 +134,58 @@ export function inverterFactoryArchitectures(): readonly FactoryArchitecture[] {
         { from: "in", to: "chip-1" },
         { from: "chip-1", to: "chip-2" },
         { from: "chip-2", to: "out" },
+      ],
+    },
+  ];
+}
+// APPEND to end of apps/web/src/lib/factoryThroughput.ts
+// (after inverterFactoryArchitectures, line 132 at snapshot #5222)
+
+/**
+ * Contention tradeoff slice: two architectures chasing the same demand.
+ * `contended-hub` funnels both stamp lanes through ONE shared-node arbiter
+ * chip; drivers fight on its net (X/Z on the shared sink) so the probe reads
+ * bottleneckReason "contention". `rerouted-lanes` duplicates the arbiter per
+ * lane — same parts count as the hub plus one, but no shared net. Both are
+ * legal builds; the reroute simply ships more because it never collides.
+ */
+export function contentionFactoryArchitectures(): readonly FactoryArchitecture[] {
+  return [
+    {
+      id: "contended-hub",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "lane-a", kind: "chip", delayPs: 20 },
+        { id: "lane-b", kind: "chip", delayPs: 20 },
+        { id: "hub", kind: "chip", delayPs: 30 },
+        { id: "out", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "lane-a" },
+        { from: "in", to: "lane-b" },
+        { from: "lane-a", to: "hub" },
+        { from: "lane-b", to: "hub" },
+        { from: "hub", to: "out" },
+      ],
+    },
+    {
+      id: "rerouted-lanes",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "lane-a", kind: "chip", delayPs: 20 },
+        { id: "lane-b", kind: "chip", delayPs: 20 },
+        { id: "arbiter-a", kind: "chip", delayPs: 30 },
+        { id: "arbiter-b", kind: "chip", delayPs: 30 },
+        { id: "out-a", kind: "sink", delayPs: 0 },
+        { id: "out-b", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "lane-a" },
+        { from: "in", to: "lane-b" },
+        { from: "lane-a", to: "arbiter-a" },
+        { from: "lane-b", to: "arbiter-b" },
+        { from: "arbiter-a", to: "out-a" },
+        { from: "arbiter-b", to: "out-b" },
       ],
     },
   ];

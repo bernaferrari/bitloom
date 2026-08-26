@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "tri-controlled-buffer",
+  "title": "Controlled buffer stays fail-closed pending resolution",
+  "category": "tri-state/contention",
+  "fixture": "test-vectors/logisim/fixtures/tri-controlled-buffer.circ",
+  "mode": "classification",
+  "semantics": "A three-state controlled buffer drives Y=A when EN=1 and presents high impedance Z when EN=0; EN=X leaves the output indeterminate (X). The component is not yet in the mapped subset, so the import classifies it unsupported: Z-resolution across shared nets must exist in every engine before a mapping can be claimed honestly.",
+  "fourStateRules": [
+    "Documented target semantics: EN=1 -> Y=A; EN=0 -> Y=Z; EN=X -> Y=X.",
+    "Until mapped, the component must appear as unsupported in the import report and no engine may drive its output."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Controlled Buffer",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

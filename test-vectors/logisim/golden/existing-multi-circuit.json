@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "existing-multi-circuit",
+  "title": "Multi-circuit project keeps every circuit classified",
+  "category": "hierarchy",
+  "fixture": "packages/logisim-compat/src/__fixtures__/multi-circuit.circ",
+  "mode": "classification",
+  "semantics": "A project with several circuits where the main circuit drives one AND fan-in inside a child. Import must classify every circuit and component across all circuits (not only the main one). Hierarchy is not flattened; the engine ledger owns the 0&X=0 / 1&X=X observation. This golden asserts the report is blocking-free across all circuits.",
+  "fourStateRules": [
+    "Report items carry their owning circuit identity; nothing is dropped for non-main circuits.",
+    "Partial driving through hierarchy produces X on undriven fan-ins at engine level.",
+    "Multi-bit declarations remain unclaimed by the scalar truth runner."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "All circuits' items classified; no blocking classifications permitted."
+    }
+  }
+}

@@ -50,6 +50,30 @@ function gateOutput(typeId: string, inputs: readonly LogicLevel[]): LogicLevel {
   return "X";
 }
 
+/// Four-state full-adder bit. Clean-room semantics (IEEE-1364 style):
+/// sum = a XOR b XOR cin; cout = majority(a,b,cin). AND/OR dominance means
+/// a controlling 0 (AND) or 1 (OR) resolves the carry even if another
+/// operand is X/Z; otherwise any unknown propagates to X.
+function fullAdder(
+  a: LogicLevel,
+  b: LogicLevel,
+  cin: LogicLevel,
+): { sum: LogicLevel; cout: LogicLevel } {
+  return {
+    sum: xor2(xor2(a, b), cin),
+    cout: or2(and2(a, b), or2(and2(a, cin), and2(b, cin))),
+  };
+}
+
+/// Four-state N-input odd parity: result is 1 when an odd number of inputs
+/// is 1, 0 when an even number is 1 (Z counts as neither); any X input makes
+/// the parity undecidable, so the output is X.
+function oddParity(inputs: readonly LogicLevel[]): LogicLevel {
+  if (inputs.some((value) => value === "X" || value === "Z")) return "X";
+  const ones = inputs.filter((value) => value === "1").length;
+  return ones % 2 === 1 ? "1" : "0";
+}
+
 function mainCircuit(project: LogisimProject): LogisimCircuit | undefined {
   return project.circuits.find((circuit) => circuit.name === project.mainCircuit);
 }
@@ -146,15 +170,103 @@ function evaluateStep(
     let changed = false;
     for (const item of placed) {
       const typeId = item.component.mapping.typeId;
-      if (!typeId || typeId === "C-INPUT" || typeId === "C-CLOCK" || typeId === "C-REGISTER") continue;
+      if (!typeId || typeId === "C-INPUT" || typeId === "C-CLOCK" || typeId === "C-REGISTER")
+        continue;
       if (typeId === "C-OUTPUT" || typeId === "C-LED" || typeId === "C-PROBE") continue;
       const inputValues = item.ports
         .filter((port) => port.direction === "in")
         .map((port) => values.get(portNet(nets, item.component, port.id) ?? "") ?? "X");
+      // Multi-output components write several nets and are handled below;
+      // they have no single "y" output net.
+      const multiOut = typeId === "C-ADDER" || typeId === "C-DEMUX" || typeId === "C-COMPARATOR";
       const outNet = portNet(nets, item.component, "y");
-      if (!outNet) continue;
+      if (!multiOut && !outNet) continue;
+      if (typeId === "C-ADDER") {
+        // Ports: a, b, cin in; sum on "y", carry on "cout".
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const result = fullAdder(read("a"), read("b"), read("cin"));
+        const coutNet = portNet(nets, item.component, "cout");
+        const nextCout = values.get(coutNet ?? "");
+        const changedCout = coutNet !== undefined && nextCout !== result.cout;
+        if (coutNet !== undefined && nextCout !== result.cout) {
+          values.set(coutNet, result.cout);
+        }
+        if (outNet !== undefined && (values.get(outNet) !== result.sum || changedCout)) {
+          values.set(outNet, result.sum);
+          changed = true;
+        }
+        continue;
+      }
+      if (typeId === "C-DEMUX") {
+        // Ports: d, s in; y0, y1 out. Four-state rules: S=0 → Y0=D, Y1=0;
+        // S=1 → Y0=0, Y1=D — the unselected leg drives 0. S=X/Z → both legs
+        // X (the select cannot resolve which leg is active). D=X flows into
+        // the selected leg only.
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const d = read("d");
+        const s = read("s");
+        const results: [string, LogicLevel][] = [
+          ["y0", s === "0" ? d : s === "1" ? "0" : "X"],
+          ["y1", s === "1" ? d : s === "0" ? "0" : "X"],
+        ];
+        for (const [portId, next] of results) {
+          const net = portNet(nets, item.component, portId);
+          if (net === undefined) continue;
+          if (values.get(net) !== next) {
+            values.set(net, next);
+            changed = true;
+          }
+        }
+        continue;
+      }
+      if (typeId === "C-COMPARATOR") {
+        // Ports: a, b in; lt, gt, eq out (fixture pin order). Four-state
+        // rules: both operands known → exactly one flag is 1. Any operand
+        // X or Z → all three flags X: with one scalar bit per operand there
+        // is no other bit that could disprove equality, so it stays
+        // undecidable.
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const a = read("a");
+        const b = read("b");
+        let eq: LogicLevel;
+        let gt: LogicLevel;
+        let lt: LogicLevel;
+        if ((a !== "0" && a !== "1") || (b !== "0" && b !== "1")) {
+          eq = "X";
+          gt = "X";
+          lt = "X";
+        } else {
+          eq = a === b ? "1" : "0";
+          gt = a === "1" && b === "0" ? "1" : "0";
+          lt = a === "0" && b === "1" ? "1" : "0";
+        }
+        for (const [portId, next] of [
+          ["lt", lt],
+          ["gt", gt],
+          ["eq", eq],
+        ] as [string, LogicLevel][]) {
+          const net = portNet(nets, item.component, portId);
+          if (net === undefined) continue;
+          if (values.get(net) !== next) {
+            values.set(net, next);
+            changed = true;
+          }
+        }
+        continue;
+      }
+      if (typeId === "C-ODDPARITY") {
+        const next = oddParity(inputValues);
+        if (outNet !== undefined && values.get(outNet) !== next) {
+          values.set(outNet, next);
+          changed = true;
+        }
+        continue;
+      }
       const next = gateOutput(typeId, inputValues);
-      if (values.get(outNet) !== next) {
+      if (outNet !== undefined && values.get(outNet) !== next) {
         values.set(outNet, next);
         changed = true;
       }
@@ -198,7 +310,9 @@ function readOutputs(
   return undefined;
 }
 
-function prepare(project: LogisimProject): { placed: Placed[]; nets: Map<string, string> } | string {
+function prepare(
+  project: LogisimProject,
+): { placed: Placed[]; nets: Map<string, string> } | string {
   const circuit = mainCircuit(project);
   if (!circuit) return `missing main circuit ${project.mainCircuit}`;
   const placed = place(circuit);

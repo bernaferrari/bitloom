@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-mux",
+  "title": "Multiplexer import is supported; truth-runner leg deferred",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-mux.circ",
+  "mode": "classification",
+  "semantics": "A 2-to-1 multiplexer: Y=B when SEL=1 and Y=A when SEL=0; SEL=X yields Y=X (selection unknown). The component maps equivalently at import, so this golden asserts a fully mapped, blocking-free report. The scalar truth-runner does not yet evaluate the MUX primitive, so the behavioral leg is owned by the engine-level ledger row instead.",
+  "fourStateRules": [
+    "SEL=1 selects B; SEL=0 selects A; the unselected input never affects Y.",
+    "SEL=X makes the output X even when both data inputs agree (selection itself is the unknown)."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "Every component maps exact/equivalent; no blocking classifications permitted."
+    }
+  }
+}

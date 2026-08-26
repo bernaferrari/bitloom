@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-and-or",
+  "title": "AND-OR sum-of-products golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-and-or.circ",
+  "mode": "truth",
+  "semantics": "Sum-of-products chain: two AND gates feed an OR gate, Y = (A AND B) OR (C AND D). Exercises multi-gate settle: the OR output may require a second evaluation pass after its AND fan-ins resolve.",
+  "fourStateRules": [
+    "Each gate applies its own dominance rules locally; X propagates through whichever gate cannot resolve.",
+    "Example consequences: (0,X,0,0)->0 because the first AND dominates to 0 and 0 OR 0 = 0; (1,X,0,0)->X because AND(1,X)=X and X OR 0 = X."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "0",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "0",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "1",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "1",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "0",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "0",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "1",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "1",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "0",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "0",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "1",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "1",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "0",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "0",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "1",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "1",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "X",
+          "C": "0",
+          "D": "0"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "Z",
+          "C": "1",
+          "D": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      }
+    ]
+  }
+}

@@ -184,7 +184,12 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   "2-to-1 multiplexer": { typeId: "C-MUX2", classification: "equivalent" },
   constant: { typeId: "C-INPUT", classification: "approximated" },
   "d flip-flop": { typeId: "C-REGISTER", classification: "approximated" },
-  "t flip-flop": { typeId: "C-REGISTER", classification: "approximated" },
+  adder: { typeId: "C-ADDER", classification: "equivalent" },
+  "odd parity gate": { typeId: "C-ODDPARITY", classification: "equivalent" },
+  oddparity: { typeId: "C-ODDPARITY", classification: "equivalent" },
+  demultiplexer: { typeId: "C-DEMUX", classification: "equivalent" },
+  "1-to-2 demultiplexer": { typeId: "C-DEMUX", classification: "equivalent" },
+  comparator: { typeId: "C-COMPARATOR", classification: "equivalent" },
 };
 
 export function mapComponentName(name: string): LogisimComponentMapping | undefined {

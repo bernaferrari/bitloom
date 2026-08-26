@@ -1,7 +1,12 @@
 /**
  * Path / Gate-2 style practice (post-cert). Not MIT questions.
  */
-import { scoreQuizAnswer, pathHeldOutQuiz, type QuizItem } from "./quiz1Bank";
+import {
+  scoreQuizAnswer,
+  pathHeldOutQuiz,
+  misconceptionRepairHint,
+  type QuizItem,
+} from "./quiz1Bank";
 import { READINESS } from "./foundryCurriculum";
 import quiz2PathRecords from "./content-data/quiz2-path.json" with { type: "json" };
 
@@ -187,14 +192,20 @@ function pathEligiblePhrases(phrases: string[]): string[] {
 export function scorePathQuizAnswer(
   item: QuizItem,
   answer: string,
-): { ok: boolean; score: number; hits: string[] } {
+): { ok: boolean; score: number; hits: string[]; repairHint?: string } {
   const text = answer.toLowerCase();
   const eligible = pathEligiblePhrases(item.keyPhrases);
   const pool = eligible.length ? eligible : item.keyPhrases;
   const hits = pool.filter((p) => text.includes(p.toLowerCase()));
   const need = Math.min(item.minPhrases, pool.length);
   const score = pool.length ? hits.length / pool.length : 0;
-  return { ok: hits.length >= need, score, hits };
+  const repairHint = misconceptionRepairHint(item, answer);
+  return {
+    ok: hits.length >= need,
+    score,
+    hits,
+    ...(repairHint ? { repairHint } : {}),
+  };
 }
 
 export function scorePathQuiz(

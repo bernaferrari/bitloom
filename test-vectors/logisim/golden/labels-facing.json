@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "labels-facing",
+  "title": "Labels/facing cosmetic transparency golden truth",
+  "category": "labels/attributes",
+  "fixture": "test-vectors/logisim/fixtures/labels-facing.circ",
+  "mode": "truth",
+  "semantics": "Same inverter function as comb-not but with explicit facing and label attributes on every component plus a circuit-level label attribute. Facing and labels are placement metadata and MUST NOT change the boolean function: Y = NOT A.",
+  "fourStateRules": [
+    "Attribute changes (facing, label, labelloc) never alter logic values, including X/Z propagation.",
+    "NOT(X)=X and NOT(Z)=X as in comb-not."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      }
+    ]
+  }
+}

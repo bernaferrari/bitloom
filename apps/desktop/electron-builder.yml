@@ -27,8 +27,21 @@ mac:
       arch:
         - arm64
         - x64
-  identity: null
+  # Signing contract:
+  # - No `identity:` is hardcoded. electron-builder natively discovers
+  #   CSC_NAME (keychain) or CSC_LINK + CSC_KEY_PASSWORD (cert file) when provided.
+  # - Unsigned/local/CI paths MUST set CSC_IDENTITY_AUTO_DISCOVERY=false so
+  #   keychain probing is skipped cleanly instead of failing (see package.json
+  #   pack/dist scripts).
+  # - afterSign runs our gated notarization skeleton: a no-op without
+  #   APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD.
   icon: build/icon.png
+  # afterSign hook module: imported at build startup, invoked only when signing
+  # actually occurred. Clean skip unless APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD
+  # (+ APPLE_TEAM_ID optional) are present; with credentials set it fails the
+  # build loudly until @electron/notarize is wired (see
+  # docs/release-evidence/steam-gap-list.md).
+  afterSign: scripts/notarize.mjs
 linux:
   target:
     - target: dir

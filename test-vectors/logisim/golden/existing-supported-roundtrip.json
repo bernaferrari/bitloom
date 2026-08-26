@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "existing-supported-roundtrip",
+  "title": "Hierarchy refusal preserves round-trip honesty",
+  "category": "hierarchy",
+  "fixture": "packages/logisim-compat/src/__fixtures__/supported-roundtrip.circ",
+  "mode": "classification",
+  "semantics": "Parent circuit contains a Pin, a NOT gate, and a child subcircuit instance whose AND gate has one undriven fan-in. Policy: hierarchy is parsed and classified exactly, but never silently flattened for simulation; the child's undriven input yields X (NOT(0)&X=X, NOT(1)&X=0 at engine level). This golden asserts the import report is fully mapped with the subcircuit reference visible.",
+  "fourStateRules": [
+    "Subcircuit instances classify exact with the referenced circuit name preserved.",
+    "Flattening is refused, not approximated: no truth leg runs through hierarchy.",
+    "Undriven fan-ins inside the child read X under engine evaluation."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "SubcircuitRef must remain visible; no blocking classifications permitted."
+    }
+  }
+}

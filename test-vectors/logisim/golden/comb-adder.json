@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-adder",
+  "title": "Full-adder golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-adder.circ",
+  "mode": "truth",
+  "semantics": "One-bit full adder: SUM = A xor B xor CIN (sum of the three input bits modulo two) and COUT = majority(A, B, CIN), i.e. COUT=1 when at least two of the three inputs are 1. This is the standard carry-save datasheet behavior of a single full-adder slice.",
+  "fourStateRules": [
+    "SUM has no dominant value: any X or Z among A/B/CIN propagates X into SUM.",
+    "COUT uses AND/OR dominance: a controlling value on any majority term resolves the carry — e.g. A=1 with B=1 gives COUT=1 even if CIN is X/Z; A=0 with both remaining terms unresolved gives X.",
+    "Example consequences from the spec: A=X,B=1,CIN=1 -> COUT=1 (majority already reached), SUM=X; A=X,B=X,CIN=0 -> no term resolves, so SUM=X and COUT=X."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "0",
+          "COUT": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "1",
+          "COUT": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "1",
+          "COUT": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "0",
+          "COUT": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "CIN": "1"
+        },
+        "outputs": {
+          "SUM": "1",
+          "COUT": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X",
+          "B": "1",
+          "CIN": "1"
+        },
+        "outputs": {
+          "SUM": "X",
+          "COUT": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "Z",
+          "B": "1",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "X",
+          "COUT": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X",
+          "B": "X",
+          "CIN": "0"
+        },
+        "outputs": {
+          "SUM": "X",
+          "COUT": "X"
+        }
+      }
+    ]
+  }
+}

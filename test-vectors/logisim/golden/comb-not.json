@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-not",
+  "title": "Inverter golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-not.circ",
+  "mode": "truth",
+  "semantics": "Inverter (NOT). Single-input combinational gate. The output is the logical complement of the input: Y=1 if and only if A=0, and Y=0 if and only if A=1. This is the canonical reference for attribute transparency: facing and label attributes never alter the boolean function.",
+  "fourStateRules": [
+    "NOT(X)=X and NOT(Z)=X: an unknown or undriven input yields an unknown output.",
+    "The inverter drives a strong 0 or 1 whenever the input is binary; it never emits Z."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "Z"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      }
+    ]
+  }
+}

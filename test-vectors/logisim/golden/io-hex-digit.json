@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "io-hex-digit",
+  "title": "Hex digit display stays unmapped",
+  "category": "I/O",
+  "fixture": "test-vectors/logisim/fixtures/io-hex-digit.circ",
+  "mode": "classification",
+  "semantics": "A Hex Digit Display renders a 4-bit nibble as one hexadecimal character. It is a pure output sink: it consumes its input bus and drives nothing. Display rendering semantics are presentation-layer and outside the simulation contract, so the component is classified unsupported at import.",
+  "fourStateRules": [
+    "Displays consume but never drive; their absence must not perturb net values.",
+    "Rendering fidelity is not simulated; only electrical behavior is in scope."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Hex Digit Display",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

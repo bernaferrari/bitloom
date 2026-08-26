@@ -11,7 +11,7 @@ import { timedGate2PathExam } from "../lib/quiz2Bank";
 
 export type AssessmentMode = "practice" | "heldout" | "exam" | "path" | "delayed";
 
-export type ExamResultRow = { id: string; ok: boolean; score: number };
+export type ExamResultRow = { id: string; ok: boolean; score: number; repairHint?: string };
 
 export type ExamDraft = {
   mode: string;
@@ -52,7 +52,11 @@ export function humanizeDomain(id: string, locale: LocaleId = "en"): string {
   return id.replace(/_/g, " ");
 }
 
-export function parseExamDraft(raw: string | null, mode: string, now = Date.now()): ExamDraft | null {
+export function parseExamDraft(
+  raw: string | null,
+  mode: string,
+  now = Date.now(),
+): ExamDraft | null {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw) as ExamDraft;
@@ -121,7 +125,10 @@ export function examSecondsForMode(mode: AssessmentMode): number {
   return 15 * 60;
 }
 
-export function initialExamSeconds(mode: AssessmentMode, draft: Pick<ExamDraft, "seconds"> | null): number {
+export function initialExamSeconds(
+  mode: AssessmentMode,
+  draft: Pick<ExamDraft, "seconds"> | null,
+): number {
   return draft && draft.seconds > 0 ? draft.seconds : examSecondsForMode(mode);
 }
 
@@ -132,7 +139,7 @@ export function formatExamMmss(seconds: number): string {
 }
 
 export function nextExamSessionSeed(current: number): number {
-  return (current + 9973) % 100000 + 1;
+  return ((current + 9973) % 100000) + 1;
 }
 
 export function clampExamIdx(idx: number, itemCount: number): number {
@@ -161,7 +168,10 @@ export function shouldPersistExamDraft(opts: {
 }
 
 export function shortResultId(id: string): string {
-  return id.replace(/^hold\.path\./, "").replace(/^hold\.q1\./, "").replace(/^prac\./, "");
+  return id
+    .replace(/^hold\.path\./, "")
+    .replace(/^hold\.q1\./, "")
+    .replace(/^prac\./, "");
 }
 
 export function practiceWeakHref(weak: string[]): string {
@@ -175,7 +185,10 @@ export function rebuildMissionHref(missionId: string): string {
   return `/?rebuildMission=${encodeURIComponent(missionId)}`;
 }
 
-export function resolvePracticeWeakDomains(domainFail: string[] | undefined, stored: string[]): string[] {
+export function resolvePracticeWeakDomains(
+  domainFail: string[] | undefined,
+  stored: string[],
+): string[] {
   return domainFail?.length ? domainFail : stored;
 }
 
@@ -184,7 +197,8 @@ export function selectAssessmentItems(
   seed: number,
   domainIds?: string[],
 ): QuizItem[] {
-  if (mode === "exam" || mode === "delayed") return timedGate1Exam(mode === "delayed" ? 5 : 8, seed);
+  if (mode === "exam" || mode === "delayed")
+    return timedGate1Exam(mode === "delayed" ? 5 : 8, seed);
   if (mode === "heldout") return heldOutQuiz1();
   if (mode === "path") return timedGate2PathExam(20, seed);
   return generatePracticeQuiz(seed, 5, domainIds);
@@ -194,13 +208,18 @@ export function fillMissingExamResults<T extends { id: string }>(
   items: readonly T[],
   answers: Record<string, string>,
   existing: ExamResultRow[],
-  score: (item: T, answer: string) => { ok: boolean; score: number },
+  score: (item: T, answer: string) => { ok: boolean; score: number; repairHint?: string },
 ): ExamResultRow[] {
   const res = [...existing];
   for (const q of items) {
     if (!res.some((r) => r.id === q.id)) {
       const r = score(q, answers[q.id] ?? "");
-      res.push({ id: q.id, ok: r.ok, score: r.score });
+      res.push({
+        id: q.id,
+        ok: r.ok,
+        score: r.score,
+        ...(r.repairHint ? { repairHint: r.repairHint } : {}),
+      });
     }
   }
   return res;
@@ -212,7 +231,8 @@ export function practiceSessionOutcome(results: readonly ExamResultRow[]): {
   pass: boolean;
 } {
   const avg = results.reduce((a, b) => a + b.score, 0) / Math.max(1, results.length);
-  const markReady = avg >= 0.5 || results.filter((x) => x.ok).length >= Math.ceil(results.length * 0.6);
+  const markReady =
+    avg >= 0.5 || results.filter((x) => x.ok).length >= Math.ceil(results.length * 0.6);
   return { avg, markReady, pass: avg >= READINESS.examOverall };
 }
 
@@ -308,7 +328,15 @@ export function buildAutosaveDraft(input: {
 export function appendSubmitRow(
   results: ExamResultRow[],
   itemId: string,
-  scored: { ok: boolean; score: number },
+  scored: { ok: boolean; score: number; repairHint?: string },
 ): ExamResultRow[] {
-  return [...results, { id: itemId, ok: scored.ok, score: scored.score }];
+  return [
+    ...results,
+    {
+      id: itemId,
+      ok: scored.ok,
+      score: scored.score,
+      ...(scored.repairHint ? { repairHint: scored.repairHint } : {}),
+    },
+  ];
 }

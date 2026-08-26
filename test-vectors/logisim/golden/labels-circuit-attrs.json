@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "labels-circuit-attrs",
+  "title": "Circuit attributes transparency golden truth",
+  "category": "labels/attributes",
+  "fixture": "test-vectors/logisim/fixtures/labels-circuit-attrs.circ",
+  "mode": "truth",
+  "semantics": "Circuit-level attributes (circuitlabel, appearance box, bounds/appear metadata) and a south-facing input pin must not affect behavior. The fixture connects Pin A directly to LED Y, so the observed value equals the driven value: Y = A.",
+  "fourStateRules": [
+    "Metadata elements are inert: they contribute no logic and no drive.",
+    "Pin-to-LED passthrough reproduces the driven value including X/Z."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      }
+    ]
+  }
+}

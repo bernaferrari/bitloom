@@ -12,6 +12,7 @@ export const packedsimengine_settleJson: (a: number) => [number, number, number,
 export const packedtimedsimengine_fromNetlistJson: (a: number, b: number, c: bigint) => [number, number, number];
 export const packedtimedsimengine_scheduleInputJson: (a: number, b: number, c: number, d: number, e: number, f: bigint) => [number, number];
 export const packedtimedsimengine_settleTimedJson: (a: number) => [number, number, number, number];
+export const simengine_explainNodeJson: (a: number, b: number, c: number) => [number, number, number, number];
 export const simengine_fromDemoAnd: () => number;
 export const simengine_fromDemoNot: () => number;
 export const simengine_fromNetlistJson: (a: number, b: number) => [number, number, number];

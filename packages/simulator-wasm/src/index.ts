@@ -47,7 +47,21 @@ export type SimulationCapabilitiesV2 = {
   sequential: true;
   memory: true;
   explanation: false;
-  gateKinds: ("input" | "unary" | "binary" | "mux" | "decoder" | "concat" | "slice" | "split" | "shift" | "resolve" | "register" | "counter" | "ram")[];
+  gateKinds: (
+    | "input"
+    | "unary"
+    | "binary"
+    | "mux"
+    | "decoder"
+    | "concat"
+    | "slice"
+    | "split"
+    | "shift"
+    | "resolve"
+    | "register"
+    | "counter"
+    | "ram"
+  )[];
   binaryOps: ("and" | "or" | "xor" | "add" | "sub" | "equal" | "unsigned-less-than")[];
   actions: ("setInput" | "settle" | "scheduleInput" | "settleTimed")[];
 };
@@ -56,10 +70,28 @@ export type SimulatorEngine = {
   setInput: (gateId: string, value: Logic) => void;
   settle: () => StepResult;
   settleTimed: () => StepResult;
+  explainNode: (node: string) => NodeExplanation;
   dispose: () => void;
 };
 
-let ready: Promise<{ scalar: SimulationCapabilitiesV1; packed: SimulationCapabilitiesV2 }> | null = null;
+/** Causal why payload (mirrors JsEngine's NodeExplanation, camelCase JSON from wasm). */
+export type NodeExplanation = {
+  summary: string;
+  value: Logic;
+  node: string;
+  drivers: {
+    gateId: string;
+    kind: string;
+    contribution: Logic;
+    drive: Logic;
+    /** Fan-in nets for causal walk. */
+    inputs: { node: string; value: Logic }[];
+  }[];
+  fanoutGateIds: string[];
+};
+
+let ready: Promise<{ scalar: SimulationCapabilitiesV1; packed: SimulationCapabilitiesV2 }> | null =
+  null;
 let capabilities: SimulationCapabilitiesV1 | null = null;
 let packedCapabilities: SimulationCapabilitiesV2 | null = null;
 
@@ -85,15 +117,24 @@ export async function tryLoadWasm(): Promise<WasmBackend> {
       const packed = JSON.parse(simulationCapabilitiesV2Json()) as SimulationCapabilitiesV2;
       if (scalar.contract !== "SimulationContractV1" || scalar.signalModel !== "scalar-four-state")
         throw new Error("unsupported WASM simulation contract");
-      if (packed.contract !== "SimulationContractV2" || packed.signalModel !== "packed-four-state"
-        || !packed.profiles.includes("packed-netlist-v1") || packed.timing !== "transport")
+      if (
+        packed.contract !== "SimulationContractV2" ||
+        packed.signalModel !== "packed-four-state" ||
+        !packed.profiles.includes("packed-netlist-v1") ||
+        packed.timing !== "transport"
+      )
         throw new Error("unsupported packed WASM simulation contract");
       capabilities = scalar;
       packedCapabilities = packed;
       return { scalar, packed };
     })();
     const loaded = await ready;
-    return { available: true, engine: "wasm", capabilities: loaded.scalar, packedCapabilities: loaded.packed };
+    return {
+      available: true,
+      engine: "wasm",
+      capabilities: loaded.scalar,
+      packedCapabilities: loaded.packed,
+    };
   } catch (error) {
     ready = null;
     capabilities = null;
@@ -122,7 +163,9 @@ export function supportsWasmPackedNetlist(): boolean {
   return packedCapabilities?.profiles.includes("packed-netlist-v1") === true;
 }
 
-export function createPackedWasmEngine(netlist: HierarchicalPackedNetlistV2): PackedSimulatorEngine | null {
+export function createPackedWasmEngine(
+  netlist: HierarchicalPackedNetlistV2,
+): PackedSimulatorEngine | null {
   if (!supportsWasmPackedNetlist()) return null;
   const engine = PackedSimEngine.fromNetlistJson(JSON.stringify(netlist));
   return {
@@ -137,11 +180,16 @@ export function createPackedTimedWasmEngine(
   defaultDelayPs = 100,
 ): PackedTimedSimulatorEngine | null {
   if (!supportsWasmPackedNetlist() || packedCapabilities?.timing !== "transport") return null;
-  if (!Number.isSafeInteger(defaultDelayPs) || defaultDelayPs < 0) throw new Error("default delay must be a non-negative safe integer");
-  const engine = PackedTimedSimEngine.fromNetlistJson(JSON.stringify(netlist), BigInt(defaultDelayPs));
+  if (!Number.isSafeInteger(defaultDelayPs) || defaultDelayPs < 0)
+    throw new Error("default delay must be a non-negative safe integer");
+  const engine = PackedTimedSimEngine.fromNetlistJson(
+    JSON.stringify(netlist),
+    BigInt(defaultDelayPs),
+  );
   return {
     scheduleInput: (gateId, value, timePs) => {
-      if (!Number.isSafeInteger(timePs) || timePs < 0) throw new Error("input time must be a non-negative safe integer");
+      if (!Number.isSafeInteger(timePs) || timePs < 0)
+        throw new Error("input time must be a non-negative safe integer");
       engine.scheduleInputJson(gateId, JSON.stringify(value), BigInt(timePs));
     },
     settleTimed: () => JSON.parse(engine.settleTimedJson()) as PackedTimedStepResultV2,
@@ -189,6 +237,7 @@ export function createWasmEngine(
     setInput: (gateId, value) => engine.setInput(gateId, value),
     settle: () => normalize(engine.settle()),
     settleTimed: () => normalize(engine.settleTimed(BigInt(options?.defaultDelayPs ?? 100))),
+    explainNode: (node) => JSON.parse(engine.explainNodeJson(node)) as NodeExplanation,
     dispose: () => engine.free(),
   };
 }

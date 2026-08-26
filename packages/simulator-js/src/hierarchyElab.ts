@@ -54,7 +54,13 @@ export type CircuitBodyLib = Record<
         refCircuitId?: string;
         code?: string;
       }[];
-      wires?: readonly { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
+      wires?: readonly {
+        id: string;
+        points: number[] | { x: number; y: number }[];
+        start?: CircuitWireEndpoint;
+        end?: CircuitWireEndpoint;
+        junctionIds?: readonly string[];
+      }[];
     }
   | unknown
 >;
@@ -72,18 +78,36 @@ type ElabComp = {
 
 function asCircuitBody(entry: unknown): {
   components: ElabComp[];
-  wires: { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
+  wires: {
+    id: string;
+    points: number[] | { x: number; y: number }[];
+    start?: CircuitWireEndpoint;
+    end?: CircuitWireEndpoint;
+    junctionIds?: readonly string[];
+  }[];
 } | null {
   if (!entry || typeof entry !== "object") return null;
   const e = entry as {
     components?: ElabComp[];
-    wires?: { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[];
+    wires?: {
+      id: string;
+      points: number[] | { x: number; y: number }[];
+      start?: CircuitWireEndpoint;
+      end?: CircuitWireEndpoint;
+      junctionIds?: readonly string[];
+    }[];
   };
   if (!Array.isArray(e.components)) return null;
   return {
     components: e.components as ElabComp[],
     wires: Array.isArray(e.wires)
-      ? (e.wires as { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[])
+      ? (e.wires as {
+          id: string;
+          points: number[] | { x: number; y: number }[];
+          start?: CircuitWireEndpoint;
+          end?: CircuitWireEndpoint;
+          junctionIds?: readonly string[];
+        }[])
       : [],
   };
 }
@@ -165,7 +189,13 @@ export function netlistFromCircuit(
     refCircuitId?: string;
     code?: string;
   }[],
-  wires: readonly { id: string; points: number[] | { x: number; y: number }[]; start?: CircuitWireEndpoint; end?: CircuitWireEndpoint; junctionIds?: readonly string[] }[],
+  wires: readonly {
+    id: string;
+    points: number[] | { x: number; y: number }[];
+    start?: CircuitWireEndpoint;
+    end?: CircuitWireEndpoint;
+    junctionIds?: readonly string[];
+  }[],
   lib?: CircuitBodyLib | Record<string, unknown>,
   opts?: { prefix?: string; stack?: string[]; nested?: boolean },
 ): ElabResult {
@@ -345,6 +375,28 @@ export function netlistFromCircuit(
         { id: "y1", dir: "out", ox: 56, oy: 30 },
       ],
     },
+    "C-DEMUX": {
+      w: 60,
+      h: 44,
+      pins: [
+        { id: "d", dir: "in", ox: 0, oy: 14 },
+        { id: "s", dir: "in", ox: 0, oy: 30 },
+        { id: "y0", dir: "out", ox: 60, oy: 14 },
+        { id: "y1", dir: "out", ox: 60, oy: 30 },
+      ],
+    },
+    "C-COMPARATOR": {
+      w: 64,
+      h: 52,
+      pins: [
+        { id: "a", dir: "in", ox: 0, oy: 12 },
+        { id: "b", dir: "in", ox: 0, oy: 32 },
+        // Pin order matches the fixture output pin layout: LT, GT, EQ.
+        { id: "lt", dir: "out", ox: 64, oy: 10 },
+        { id: "gt", dir: "out", ox: 64, oy: 26 },
+        { id: "eq", dir: "out", ox: 64, oy: 42 },
+      ],
+    },
     "C-DECODER24": {
       w: 64,
       h: 56,
@@ -475,8 +527,7 @@ export function netlistFromCircuit(
       for (const p of ports) {
         const parentNode = `${cid}.${p.id}`;
         const localKey = `${p.childCompId}.${p.childPin}`;
-        const childNode =
-          childNl.aliases?.[localKey] ?? `${cid}/${p.childCompId}.${p.childPin}`;
+        const childNode = childNl.aliases?.[localKey] ?? `${cid}/${p.childCompId}.${p.childPin}`;
         ties.push([parentNode, childNode]);
       }
       continue;
@@ -638,7 +689,9 @@ export function netlistFromCircuit(
         delayPs: defaultGateDelayPs("TRI"),
       });
     } else if (c.typeId === "C-PULL") {
-      const drive = String((c as { label?: string }).label || "up").toLowerCase().includes("down")
+      const drive = String((c as { label?: string }).label || "up")
+        .toLowerCase()
+        .includes("down")
         ? ("0" as const)
         : ("1" as const);
       gates.push({
@@ -682,7 +735,9 @@ export function netlistFromCircuit(
         delayPs: defaultGateDelayPs("SR"),
       });
     } else if (c.typeId === "C-ROM4") {
-      const code = String((c as { label?: string; code?: string }).code || (c as { label?: string }).label || "1010");
+      const code = String(
+        (c as { label?: string; code?: string }).code || (c as { label?: string }).label || "1010",
+      );
       gates.push({
         id: cid,
         kind: "ROM4",
@@ -704,7 +759,9 @@ export function netlistFromCircuit(
       c.typeId === "C-DEMUX12" ||
       c.typeId === "C-DECODER24" ||
       c.typeId === "C-HALFADD" ||
-      c.typeId === "C-ADDER"
+      c.typeId === "C-ADDER" ||
+      c.typeId === "C-DEMUX" ||
+      c.typeId === "C-COMPARATOR"
     ) {
       const kind =
         c.typeId === "C-DEMUX12"
@@ -713,7 +770,11 @@ export function netlistFromCircuit(
             ? "DECODER24"
             : c.typeId === "C-HALFADD"
               ? "HALFADD"
-              : "ADDER";
+              : c.typeId === "C-ADDER"
+                ? "ADDER"
+                : c.typeId === "C-DEMUX"
+                  ? "DEMUX"
+                  : "COMPARATOR";
       const outNodes = layout.pins.filter((p) => p.dir === "out").map((p) => `${cid}.${p.id}`);
       gates.push({
         id: cid,
@@ -722,6 +783,14 @@ export function netlistFromCircuit(
         output: outNodes[0] ?? outNode,
         outputs: outNodes,
         delayPs: defaultGateDelayPs(kind),
+      });
+    } else if (c.typeId === "C-ODDPARITY") {
+      gates.push({
+        id: cid,
+        kind: "ODDPARITY",
+        inputs: inNodes,
+        output: outNode,
+        delayPs: defaultGateDelayPs("ODDPARITY"),
       });
     }
   }
@@ -770,7 +839,9 @@ export function netlistFromCircuit(
   let legacyWireCount = 0;
   const explicitWireNodes = new Map<string, string[]>();
   for (const w of wires) {
-    const explicit = [w.start, w.end].filter((endpoint): endpoint is CircuitWireEndpoint => !!endpoint);
+    const explicit = [w.start, w.end].filter(
+      (endpoint): endpoint is CircuitWireEndpoint => !!endpoint,
+    );
     if (explicit.length > 0) {
       explicitWireCount += 1;
       const nodes = explicit
@@ -833,12 +904,22 @@ export function netlistFromCircuit(
       gates,
       nodes: nodeList,
       aliases,
-      connectivityMode: explicitWireCount > 0 && legacyWireCount > 0 ? "mixed" : explicitWireCount > 0 ? "explicit" : "legacy-geometry",
+      connectivityMode:
+        explicitWireCount > 0 && legacyWireCount > 0
+          ? "mixed"
+          : explicitWireCount > 0
+            ? "explicit"
+            : "legacy-geometry",
     };
   }
   return {
     gates,
     nodes: nodeList,
-    connectivityMode: explicitWireCount > 0 && legacyWireCount > 0 ? "mixed" : explicitWireCount > 0 ? "explicit" : "legacy-geometry",
+    connectivityMode:
+      explicitWireCount > 0 && legacyWireCount > 0
+        ? "mixed"
+        : explicitWireCount > 0
+          ? "explicit"
+          : "legacy-geometry",
   };
 }

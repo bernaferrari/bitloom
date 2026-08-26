@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "tri-transmission-gate",
+  "title": "Transmission gate stays fail-closed pending resolution",
+  "category": "tri-state/contention",
+  "fixture": "test-vectors/logisim/fixtures/tri-transmission-gate.circ",
+  "mode": "classification",
+  "semantics": "A transmission gate is an analog-style bilateral switch: when enabled it passes the level in both directions, when disabled the terminals float (Z). Bidirectional net coupling is outside the mapped subset, so the component is classified unsupported and preserved.",
+  "fourStateRules": [
+    "Documented target semantics: EN=1 couples the nets; EN=0 leaves them independently driven or Z.",
+    "Bilateral (non-directional) flow is not representable in the directed gate model; hence no mapping yet."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Transmission Gate",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

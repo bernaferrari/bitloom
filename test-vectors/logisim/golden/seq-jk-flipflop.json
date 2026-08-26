@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "seq-jk-flipflop",
+  "title": "JK flip-flop stays classified; no simulation leg",
+  "category": "sequential",
+  "fixture": "test-vectors/logisim/fixtures/seq-jk-flipflop.circ",
+  "mode": "classification",
+  "semantics": "A JK flip-flop resolves, on each rising clock edge: J=0,K=0 hold; J=1,K=0 set; J=0,K=1 reset; J=1,K=1 toggle (power-up 0). The component is not claimed by the imported-truth subset, so the golden asserts its blocking classification instead of simulating; JK native semantics belong to engines implementing JKFF. Note: the current import catalog does not map the 'JK Flip-Flop' name at all, so the visible classification is unsupported; a future promotion onto the register primitive must be classified approximated and remain visible.",
+  "fourStateRules": [
+    "The J=K=1 toggle case is the distinguishing behavior versus SR and must never collapse to hold or set.",
+    "J or K unknown at the edge yields an unknown next state.",
+    "Blocking classification (approximated or unsupported) must remain visible."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "JK Flip-Flop",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

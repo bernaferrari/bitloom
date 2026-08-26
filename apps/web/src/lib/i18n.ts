@@ -2458,6 +2458,8 @@ const en = {
     "Law: circuits often survive the crash. Last error: {msg}. Your Living Device circuits should still be on this device. If a lab is stuck, Support FAQ → softlock before reset.",
   "coach.genericFail":
     "Law: one failing row is enough. Structure still disagrees — read the first failing row, fix that pin on Living Device lamps, re-test. Don’t rewire everything. Support FAQ → Test structure if the pin law is unclear.",
+  "coach.throughputBottleneck":
+    "Throughput says the limit is {node} ({reason}). Check that part's delay or reroute around it before re-testing.",
   "coach.vectorBackward":
     "Law: reverse from the bad lamp. Bad {out} on Living Device for {vector} — trace that output backward pin-to-pin, fix the first wrong driver.",
   "coach.failVectorTip":
@@ -5688,6 +5690,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: circuitos costumam sobreviver ao crash. Último erro: {msg}. Seus circuitos do Dispositivo Vivo devem continuar neste aparelho. Se um lab travar, FAQ de Suporte → trava antes de resetar.",
   "coach.genericFail":
     "Lei: uma linha que falha basta. A estrutura ainda discorda — leia a primeira linha, corrija esse pino nas lâmpadas do Dispositivo Vivo, re-teste. Não refaça tudo. FAQ de Suporte → Estrutura de teste se a lei do pino estiver obscura.",
+  "coach.throughputBottleneck":
+    "A vazão diz que o limite é {node} ({reason}). Verifique o atraso dessa peça ou contorne-a antes de re-testar.",
   "coach.vectorBackward":
     "Lei: volte da lâmpada errada. {out} ruim no Dispositivo Vivo para {vector} — siga essa saída pino a pino para trás e corrija o primeiro driver errado.",
   "coach.failVectorTip":

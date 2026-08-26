@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "bus-bit-extender",
+  "title": "Bit Extender stays fail-closed",
+  "category": "buses/widths",
+  "fixture": "test-vectors/logisim/fixtures/bus-bit-extender.circ",
+  "mode": "classification",
+  "semantics": "A Bit Extender widens an N-bit input to a wider output by zero-fill, sign-fill, or one-fill according to its extension type attribute. The extension-type attribute carries arithmetic semantics the import subset does not interpret, so the component is classified unsupported and preserved.",
+  "fourStateRules": [
+    "Extension type (zero/sign/one) changes results and must never be defaulted silently.",
+    "Width-changing components stay unsupported until widths are modeled end to end."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Bit Extender",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

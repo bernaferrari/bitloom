@@ -17,20 +17,20 @@ its human evidence.
 | Type safety and package boundaries |        8.2 |    1 | `pnpm typecheck` passes across 15 projects                                             | Editor mutation boundary currently regressed                                       |
 | Automated test breadth             |        8.0 |    2 | 1,850 web test files, 52 rendered tests, 36 browser specs, 18,566 `expect` calls       | Full web run is slow; current lint is red                                          |
 | Performance engineering            |        7.8 |    3 | 10k-component and workload-shape browser/benchmark gates exist                         | Needs release-hardware evidence                                                    |
-| Simulation architecture            |        7.7 |    4 | Independent JS/Rust/WASM paths, four-state logic, packed/timed engines                 | External equivalence corpus is still small                                         |
+| Simulation architecture            |        8.3 |    4 | WASM/Rust serves ALL production paths incl. explain(); JS demoted to fallback + test oracle; 41-fixture cross-engine differential; 45-row matrix with golden corpus | Reference-CLI comparison absent; unsupported majority still classified-only |
 | Security posture                   |        7.6 |    5 | Bounded XML parser, XXE rejection, CI audit and secret scan; production audit is clean | Deployment and desktop signing remain                                              |
-| Accessibility engineering          |        7.4 |    6 | Axe, keyboard, touch, forced-colors and zoom tests exist                               | No filed VoiceOver/NVDA usability evidence                                         |
+| Accessibility engineering          |        7.7 |    6 | Axe, keyboard, touch, forced-colors and zoom tests; live-region dedupe, icon-button labels, focus-return shipped with rendered coverage | No filed VoiceOver/NVDA usability evidence                                         |
 | Visual craft                       |        7.1 |    7 | Coherent canvas shell and four viewport snapshots                                      | Dense chrome, weak symbol differentiation, poor narrow-screen tool presentation    |
 | Editor workflow                    |        7.0 |    8 | Selection, buses, hierarchy, undo, palette, command menu and keyboard E2E exist        | Not benchmarked against expert Logisim/Figma users                                 |
-| Educational breadth                |        6.9 |    9 | Gate-1 through pipeline curriculum and transfer-oriented assessment machinery          | Breadth is not efficacy; no learner study                                          |
-| Collaboration                      |        6.8 |   10 | Yjs, IndexedDB, multi-tab and Redis/multi-instance tests exist                         | No production OIDC/ops evidence                                                    |
+| Educational breadth                |        7.2 |    9 | Misconception-repair grading + SM-2-lite retrieval scheduling with deterministic tests | Breadth is not efficacy; no learner study                                          |
+| Collaboration                      |        7.4 |   10 | Yjs, IndexedDB, multi-tab, Redis tests; COLLAB_AUTH_MODE=noop\|oidc selection with config/integration tests; ops runbook filed | No production deployment evidence yet                                              |
 | Logisim interoperability           |        7.4 |   11 | 45-fixture classified matrix, Rust+JS cross-engine differential suite, import-edit-export-import e2e, fail-closed export | Unsupported majority (PLA/ROM/RAM/splitters) still classified-only; no reference-CLI comparison |
 | Maintainability                    |        6.8 |   12 | Architecture ratchets; app extracted 9k→4.1k lines into 16 tested port modules                          | View at 1,651 and curriculum/quiz data still large; extraction continues            |
-| Factory/game depth                 |        6.4 |   13 | Emergent throughput model (bottleneck classification from executed traces) wired to HUD + two-architecture tradeoff mission proven in tests | One tradeoff slice; no voluntary-continuation human evidence yet                   |
-| Release readiness                  |        4.8 |   14 | CI and Steam readiness scripts are extensive                                           | AppID 0, unsigned builds, no stranger/Deck study, dirty red-lint worktree          |
+| Factory/game depth                 |        6.9 |   13 | Contention tradeoff slice w/ reroute strategy; bottleneck-on-fail coach from executed traces; per-mission throughput goals from DemandProfile | Two slices; no voluntary-continuation human evidence yet                          |
+| Release readiness                  |        5.9 |   14 | Env-gated signing/notarization plumbing, release policy pass (247 hashed files), CI parity, honest Steam gap list | AppID 0, no certs, stranger/Deck studies human-gated                              |
 | External product evidence          |        3.0 |   15 | Honest study templates and disclaimers exist                                           | No completed comparative usability, retention, or learning study                   |
 
-The conservative overall score is **7.0/10**. This is deliberately not an
+The conservative overall score is **7.3/10**. This is deliberately not an
 average of feature count. Release-critical confidence is limited by the lowest
 validated product outcomes.
 

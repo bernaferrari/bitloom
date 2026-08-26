@@ -5,6 +5,7 @@ const config = readServerEnvironment();
 const { server } = await createServerRuntime(config);
 await server.listen();
 process.stdout.write(`Signal Foundry collaboration server listening on ${server.webSocketURL}\n`);
+process.stdout.write(`collaboration auth mode: ${config.authMode}\n`);
 
 let stopping = false;
 const stop = async () => {

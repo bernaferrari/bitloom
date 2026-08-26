@@ -7,6 +7,7 @@ fn input(id: &str, node: &str, drive: Logic) -> Gate {
         inputs: vec![],
         output: NodeId(node.into()),
         drive: Some(drive),
+        extra_outputs: vec![],
     }
 }
 
@@ -17,6 +18,7 @@ fn seq_gate(id: &str, kind: GateKind, inputs: &[&str], output: &str) -> Gate {
         inputs: inputs.iter().map(|node| NodeId((*node).into())).collect(),
         output: NodeId(output.into()),
         drive: None,
+        extra_outputs: vec![],
     }
 }
 

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-demux12",
+  "title": "1-to-2 demultiplexer golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-demux12.circ",
+  "mode": "truth",
+  "semantics": "A 1-to-2 demultiplexer routes its data input D to exactly one of two outputs, chosen by the select input SEL: SEL=0 drives Y0=D and SEL=1 drives Y1=D. The unselected output is actively driven to 0 (it does not float), so each output is always a defined function of (D, SEL).",
+  "fourStateRules": [
+    "The unselected leg drives a strong 0 regardless of D, including when D is X or Z.",
+    "D unknown (X) or undriven (Z) is routed verbatim into the selected output only; the other stays 0. Z passthrough is the canonical engine behavior: the demux is a routing element, not a logic gate, so it does not coerce Z to X.",
+    "SEL=X leaves the routing decision unknown: both outputs are X because either could be selected (the selected one would carry D, and which one is selected cannot be resolved)."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "D": "0",
+          "SEL": "0"
+        },
+        "outputs": {
+          "Y0": "0",
+          "Y1": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "1",
+          "SEL": "0"
+        },
+        "outputs": {
+          "Y0": "1",
+          "Y1": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "0",
+          "SEL": "1"
+        },
+        "outputs": {
+          "Y0": "0",
+          "Y1": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "1",
+          "SEL": "1"
+        },
+        "outputs": {
+          "Y0": "0",
+          "Y1": "1"
+        }
+      },
+      {
+        "inputs": {
+          "D": "X",
+          "SEL": "0"
+        },
+        "outputs": {
+          "Y0": "X",
+          "Y1": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "Z",
+          "SEL": "0"
+        },
+        "outputs": {
+          "Y0": "Z",
+          "Y1": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "0",
+          "SEL": "X"
+        },
+        "outputs": {
+          "Y0": "X",
+          "Y1": "X"
+        }
+      },
+      {
+        "inputs": {
+          "D": "1",
+          "SEL": "X"
+        },
+        "outputs": {
+          "Y0": "X",
+          "Y1": "X"
+        }
+      }
+    ]
+  }
+}

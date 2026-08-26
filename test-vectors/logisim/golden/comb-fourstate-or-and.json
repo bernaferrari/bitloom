@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-fourstate-or-and",
+  "title": "Four-state AND-OR chain golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-fourstate-or-and.circ",
+  "mode": "truth",
+  "semantics": "Y = (A AND B) OR C with deliberate X and Z stimulus. This row is the reference for dominance interacting across a gate boundary: an AND that resolves to 0 lets a downstream OR dominate to 1 when C=1, while an unresolved AND passes X into the OR.",
+  "fourStateRules": [
+    "AND zero-dominance and OR one-dominance compose left to right.",
+    "Z is treated as unknown at gate inputs (it is an undriven net, not a third logic value), so (1,0,Z) -> AND=0, OR(0,Z)=X."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0",
+          "B": "X",
+          "C": "X"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "X"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "Z"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "X",
+          "C": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "X",
+          "C": "0"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "Z"
+        },
+        "outputs": {
+          "Y": "X"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X",
+          "B": "1",
+          "C": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      }
+    ]
+  }
+}

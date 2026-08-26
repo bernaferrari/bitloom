@@ -9,11 +9,14 @@ pub mod engine;
 pub mod logic;
 pub mod netlist;
 pub mod packed;
-pub mod packed_engine_v2;
 pub mod packed_netlist_v2;
+pub mod packed_engine_v2;
 pub mod packed_timed_engine_v2;
 
-pub use engine::{demo_and2, demo_not_chain, Engine, SimError, StepResult};
+pub use engine::{
+    demo_and2, demo_not_chain, DriverEntry, Engine, NodeExplanation, NodeInputValue, SimError,
+    StepResult,
+};
 pub use logic::{and2, not1, or2, resolve_drivers, xnor2, xor2, Logic};
 pub use netlist::{Gate, GateId, GateKind, Netlist, NodeId};
 pub use packed::{

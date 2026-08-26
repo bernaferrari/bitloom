@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mem-rom",
+  "title": "ROM stays unsupported",
+  "category": "memory",
+  "fixture": "test-vectors/logisim/fixtures/mem-rom.circ",
+  "mode": "classification",
+  "semantics": "A ROM presents pre-programmed contents at the addressed word and has no write path. Contents live in opaque program data the import subset does not decode, so ROM is classified unsupported; the entire circuit is outside the simulable subset.",
+  "fourStateRules": [
+    "ROM contents are external program data; guessing defaults would fabricate behavior.",
+    "Unsupported classification must survive round trips: export refuses rather than dropping the ROM."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "unsupported",
+      "visibleItems": [
+        {
+          "name": "ROM",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

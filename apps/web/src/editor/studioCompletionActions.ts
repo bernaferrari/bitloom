@@ -42,11 +42,9 @@ import { runStudioSimSync, studioOscillationStuck } from "./studioSimSync";
 import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
 import type { SimulationDiagnostic, SimulationSession } from "./simulation/SimulationSession";
 import { netlistFromCircuit, type Logic, type Netlist } from "@signal-foundry/simulator-js";
+import type { ThroughputBottleneck } from "../lib/throughput";
 import type { PackedLogicValue } from "@signal-foundry/core";
-import {
-  componentSimulationCapability,
-  getComponentDef,
-} from "@signal-foundry/components";
+import { componentSimulationCapability, getComponentDef } from "@signal-foundry/components";
 import {
   listComponents,
   listWires,
@@ -196,16 +194,14 @@ export type StudioCompletionPorts = Readonly<{
   missionOpen: () => boolean;
   recordError: (id: string, code: string) => void;
   stuckState: () => StuckState;
-  noteMissionCheckFail: (
-    state: StuckState,
-    missionId: string,
-    signature: string,
-  ) => StuckState;
+  noteMissionCheckFail: (state: StuckState, missionId: string, signature: string) => StuckState;
   setStuckState: (next: StuckState) => void;
   setStuckOpen: (open: boolean) => void;
   throughput: () => ThroughputTrace;
   setThroughput: (next: ThroughputSnapshot | null) => void;
   commitThroughput: (next: ThroughputTrace) => void;
+  /** Live factory diagnosis from the last executed run; null when unknown. Optional keeps ports narrow. */
+  lastBottleneck?: () => ThroughputBottleneck | null;
   components: () => YComponent[];
   wireCount: () => number;
   // applyMissionSimulationFeedback
@@ -227,9 +223,7 @@ export interface StudioCompletionActions {
  * clockTimer, lastEngine, waveT, prevBreakValues and throughputTrace stay app-owned
  * via closure ports, mirroring the studioSimClockActions split.
  */
-export function createStudioCompletionActions(
-  p: StudioCompletionPorts,
-): StudioCompletionActions {
+export function createStudioCompletionActions(p: StudioCompletionPorts): StudioCompletionActions {
   function recordFailTrace(result: StudioFailCheckResult, missionId: string) {
     if (result?.ok) {
       p.setLastFailTrace(null);
@@ -258,17 +252,31 @@ export function createStudioCompletionActions(
       wantsFrame: m.scaffold === "living" || p.effectiveRequirePrediction(),
       ensureFrame: ensureContractFrame,
       scope: (missionId) =>
-        scopeToContractFrame(missionId, listComponents(p.binding()!), listWires(p.binding()!), (c) => {
-          const def = getComponentDef(c.typeId);
-          return { w: def?.width ?? 40, h: def?.height ?? 40 };
-        }),
+        scopeToContractFrame(
+          missionId,
+          listComponents(p.binding()!),
+          listWires(p.binding()!),
+          (c) => {
+            const def = getComponentDef(c.typeId);
+            return { w: def?.width ?? 40, h: def?.height ?? 40 };
+          },
+        ),
       check: (mission, comps, wires) => checkMission(mission, comps as never, wires as never),
       framedMessage: scopedFramedMessage,
-      baseMessage: (result) =>
-        result.message
+      baseMessage: (result) => {
+        const base = result.message
           ? missionCheckMessageCopy(result.message, p.locale()) ||
             t("coach.genericFail", p.locale())
-          : "",
+          : "";
+        // Bottleneck-on-fail coaching: one localized sentence naming the live
+        // bottleneck when a check fails while a diagnosis exists. Diagnosis
+        // only — never gates completion.
+        const suffix =
+          !result.ok && p.lastBottleneck?.()
+            ? bottleneckCoachSuffix(p.lastBottleneck(), p.locale())
+            : "";
+        return base + suffix;
+      },
       scopedFail: t("status.scopedContractFrame", p.locale()),
       clearSuffix: t("status.contractFrameClearSuffix", p.locale()),
       framedClear: coachToastCopy("Contract frame clear", p.locale()),
@@ -342,8 +350,27 @@ export function createStudioCompletionActions(
     );
   }
 
+  /** One localized coach sentence naming the live bottleneck. Pure — unit-testable without a binding. */
+  function bottleneckCoachSuffix(
+    bottleneck: ThroughputBottleneck | null | undefined,
+    locale: LocaleId,
+  ): string {
+    if (!bottleneck || bottleneck.reason === "none") return "";
+    return (
+      " " +
+      t("coach.throughputBottleneck", locale)
+        .replace("{node}", bottleneck.label)
+        .replace("{reason}", t(`throughput.reason.${bottleneck.reason}` as const, locale))
+    );
+  }
+
   function completeMissionFoundry(m: Mission) {
-    const hierarchyGate = hierarchyGateForClear(m.id, p.boardCostSnap(), p.foundryFloor(), p.locale());
+    const hierarchyGate = hierarchyGateForClear(
+      m.id,
+      p.boardCostSnap(),
+      p.foundryFloor(),
+      p.locale(),
+    );
     runMissionFoundryCompletion(m, {
       locale: p.locale(),
       projectId: p.projectId,

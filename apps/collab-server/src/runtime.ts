@@ -1,12 +1,21 @@
 import { join } from "node:path";
-import { FileDocumentStore, RedisDocumentStore, type DurableDocumentStore } from "./documentStore.js";
+import {
+  FileDocumentStore,
+  RedisDocumentStore,
+  type DurableDocumentStore,
+} from "./documentStore.js";
 import { FileMembershipDirectory } from "./fileMembership.js";
 import { RoomAccessService, type MembershipDirectory } from "./membership.js";
 import { createCollaborationServer } from "./server.js";
 import type { CollaborationServerEnvironment } from "./config.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
-import { DurableGuestIdentityIssuer, FileGuestRefreshStore, RedisGuestRefreshStore, type GuestRefreshStore } from "./guestIdentity.js";
+import {
+  DurableGuestIdentityIssuer,
+  FileGuestRefreshStore,
+  RedisGuestRefreshStore,
+  type GuestRefreshStore,
+} from "./guestIdentity.js";
 import { RedisCollaborationUpdateBus } from "./updateBus.js";
 import { RedisMembershipDirectory } from "./redisMembership.js";
 import { OidcIdentityVerifier } from "./oidc.js";
@@ -24,24 +33,29 @@ export async function createServerRuntime(
   const documents: DurableDocumentStore = config.redisUrl
     ? await RedisDocumentStore.connect({ url: config.redisUrl })
     : new FileDocumentStore(join(config.dataDirectory, "documents"));
-  if (config.bootstrapRoomId && config.bootstrapOwnerUserId
-    && !(await memberships.getMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId))) {
+  if (
+    config.bootstrapRoomId &&
+    config.bootstrapOwnerUserId &&
+    !(await memberships.getMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId))
+  ) {
     await memberships.setMembership(config.bootstrapRoomId, config.bootstrapOwnerUserId, "owner");
   }
   const access = new RoomAccessService(memberships, config.secret, options.now);
   const signedIdentities = new SignedIdentityVerifier(config.identitySecret, options.now);
-  const identities: IdentityVerifier = config.oidcIssuer && config.oidcAudience && config.oidcJwksUrl
-    ? new OidcIdentityVerifier({
-      issuer: config.oidcIssuer,
-      audience: config.oidcAudience,
-      jwksUrl: config.oidcJwksUrl,
-    })
-    : signedIdentities;
-  const guestStore: GuestRefreshStore & { close?: () => Promise<void> } | undefined = config.allowGuestIdentity
-    ? config.redisUrl
-      ? await RedisGuestRefreshStore.connect({ url: config.redisUrl })
-      : new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json"))
-    : undefined;
+  const identities: IdentityVerifier =
+    config.authMode === "oidc" && config.oidcIssuer && config.oidcAudience && config.oidcJwksUrl
+      ? new OidcIdentityVerifier({
+          issuer: config.oidcIssuer,
+          audience: config.oidcAudience,
+          jwksUrl: config.oidcJwksUrl,
+        })
+      : signedIdentities;
+  const guestStore: (GuestRefreshStore & { close?: () => Promise<void> }) | undefined =
+    config.allowGuestIdentity
+      ? config.redisUrl
+        ? await RedisGuestRefreshStore.connect({ url: config.redisUrl })
+        : new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json"))
+      : undefined;
   const guestIdentities = guestStore
     ? new DurableGuestIdentityIssuer(signedIdentities, guestStore, options.now)
     : undefined;
@@ -61,7 +75,8 @@ export async function createServerRuntime(
       readiness: () => ({
         ready,
         storage: config.redisUrl ? "redis" : "file",
-        oidc: !!config.oidcIssuer,
+        oidc: config.authMode === "oidc",
+        authMode: config.authMode,
       }),
       ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
     }),

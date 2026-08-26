@@ -11,7 +11,7 @@ export function BoardGhostToast(props: {
 }) {
   return (
     <div class="cs-toast-wrap" data-ghost-cost="true" data-overlay-item={toastOverlayItem("ghost")}>
-      <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
+      <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1">
         <span class="cs-toast-kicker">{props.ghost.kicker}</span>
         <span class="cs-toast-title">{props.ghost.text}</span>
         <Show when={props.tip} keyed>
@@ -24,7 +24,9 @@ export function BoardGhostToast(props: {
               <div class="font-650 opacity-90" data-ghost-tip-goal>
                 {props.ghost.goalLabel} — {tip.place}
               </div>
-              <div class="opacity-85" data-ghost-tip-blurb>{props.ghost.blurb}</div>
+              <div class="opacity-85" data-ghost-tip-blurb>
+                {props.ghost.blurb}
+              </div>
               <button
                 type="button"
                 class="cs-btn cs-btn--xs mt-1 w-full"

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "seq-shift-register",
+  "title": "Shift register stays fail-closed",
+  "category": "sequential",
+  "fixture": "test-vectors/logisim/fixtures/seq-shift-register.circ",
+  "mode": "classification",
+  "semantics": "A shift register of given length moves its contents one stage toward the output on each rising clock edge, presenting the last stage at its serial/multi-bit output. Stage-count state beyond a single bit is outside the mapped subset, so the component is classified unsupported and preserved rather than expanded into registers.",
+  "fourStateRules": [
+    "Shift-in happens on the rising edge; between edges contents are stable.",
+    "Length>1 state cannot be represented by the single-bit register primitive without loss, hence no mapping."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Shift Register",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

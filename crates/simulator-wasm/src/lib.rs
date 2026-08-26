@@ -163,6 +163,7 @@ impl SimEngine {
                 inputs: gate.inputs.into_iter().map(NodeId).collect(),
                 output: NodeId(gate.output),
                 drive,
+                extra_outputs: Vec::new(),
             });
         }
         let mut inner = Engine::new(netlist);
@@ -207,6 +208,12 @@ impl SimEngine {
     #[wasm_bindgen(js_name = valuesJson)]
     pub fn values_json(&self) -> Result<String, JsError> {
         serde_json::to_string(&self.inner.values_map()).map_err(|e| JsError::new(&e.to_string()))
+    }
+
+    /// Causal why payload for a node, as JSON NodeExplanation.
+    #[wasm_bindgen(js_name = explainNodeJson)]
+    pub fn explain_node_json(&self, node: &str) -> Result<String, JsError> {
+        serde_json::to_string(&self.inner.explain(node)).map_err(|e| JsError::new(&e.to_string()))
     }
 }
 
@@ -279,6 +286,7 @@ fn _types() -> (Gate, GateId, GateKind, NodeId) {
             inputs: vec![],
             output: NodeId("y".into()),
             drive: None,
+            extra_outputs: vec![],
         },
         GateId("x".into()),
         GateKind::Buf,

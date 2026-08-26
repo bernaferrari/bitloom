@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "seq-register",
+  "title": "Register rising-edge timing golden trace",
+  "category": "sequential",
+  "fixture": "test-vectors/logisim/fixtures/seq-register.circ",
+  "mode": "timing",
+  "semantics": "Positively edge-triggered D register. On each 0->1 transition of CLK the register samples D; between rising edges the stored state Q holds regardless of D. The observable output is Q through output pin Y.",
+  "fourStateRules": [
+    "Power-up state is 0.",
+    "CLK stable high or falling edges hold Q; only 0->1 captures.",
+    "The sampled value is the D present at the edge instant; later D changes wait for the next edge.",
+    "A sample of X or Z stores X (unknown captured data yields unknown state)."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "D": "1",
+          "CLK": "0"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      },
+      {
+        "inputs": {
+          "D": "1",
+          "CLK": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "D": "0",
+          "CLK": "1"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "D": "0",
+          "CLK": "0"
+        },
+        "outputs": {
+          "Y": "1"
+        }
+      },
+      {
+        "inputs": {
+          "D": "0",
+          "CLK": "1"
+        },
+        "outputs": {
+          "Y": "0"
+        }
+      }
+    ]
+  }
+}

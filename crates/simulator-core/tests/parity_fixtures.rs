@@ -90,6 +90,10 @@ struct GateSpec {
     kind: String,
     inputs: Vec<String>,
     out: String,
+    /// Positional auxiliary outputs after `out` for multi-output gates
+    /// (Demux: Y1; Comparator: GT, LT).
+    #[serde(default)]
+    outputs: Vec<String>,
     drive: Option<String>,
 }
 
@@ -116,6 +120,10 @@ fn gate_kind(name: &str) -> GateKind {
         "OUTPUT" => GateKind::Output,
         "Dff" => GateKind::Dff,
         "Tff" => GateKind::Tff,
+        "Adder" => GateKind::Adder,
+        "OddParity" => GateKind::OddParity,
+        "Demux" => GateKind::Demux,
+        "Comparator" => GateKind::Comparator,
         other => panic!("expectations use Rust gate kind `{other}`, which the engine does not expose; extend the mapping explicitly instead of defaulting"),
     }
 }
@@ -144,6 +152,7 @@ fn build_netlist(spec: &NetlistSpec) -> (Netlist, Vec<(String, String)>) {
             inputs: g.inputs.iter().map(|n| NodeId(n.clone())).collect(),
             output: NodeId(g.out.clone()),
             drive,
+            extra_outputs: g.outputs.iter().map(|n| NodeId(n.clone())).collect(),
         });
     }
     (netlist, input_gate_ids)
@@ -307,4 +316,132 @@ fn packed_bus_width8_and_agrees_with_committed_vectors() {
             vector.a, vector.b
         );
     }
+}
+
+/// Rust-side scalar differential for the promoted Adder fixture: a flat
+/// full-adder netlist driven through INPUT gates and observed via BUFs,
+/// mirroring the committed comb-adder expectations row.
+#[test]
+fn rust_adder_netlist_matches_committed_vectors() {
+    let mut netlist = Netlist::new();
+    for (id, node, drive) in [
+        ("in_A", "A", Logic::Zero),
+        ("in_B", "B", Logic::One),
+        ("in_CIN", "CIN", Logic::X),
+    ] {
+        netlist.add_gate(Gate {
+            id: GateId(id.into()),
+            kind: GateKind::Input,
+            inputs: vec![],
+            output: NodeId(node.into()),
+            drive: Some(drive),
+            extra_outputs: vec![],
+        });
+    }
+    netlist.add_gate(Gate {
+        id: GateId("adder1".into()),
+        kind: GateKind::Adder,
+        inputs: vec![NodeId("A".into()), NodeId("B".into()), NodeId("CIN".into())],
+        output: NodeId("sum".into()),
+        extra_outputs: vec![NodeId("cout".into())],
+        drive: None,
+    });
+    netlist.add_gate(Gate {
+        id: GateId("obs_SUM".into()),
+        kind: GateKind::Buf,
+        inputs: vec![NodeId("sum".into())],
+        output: NodeId("obs_SUM".into()),
+        drive: None,
+        extra_outputs: vec![],
+    });
+    netlist.add_gate(Gate {
+        id: GateId("obs_COUT".into()),
+        kind: GateKind::Buf,
+        inputs: vec![NodeId("cout".into())],
+        output: NodeId("obs_COUT".into()),
+        drive: None,
+        extra_outputs: vec![],
+    });
+    let mut engine = Engine::new(netlist);
+    engine.settle();
+    // A=0, B=1, CIN=X: sum is undecidable (XOR), but majority(0,1,X) has no
+    // controlling pair (only B=1 with two unknowns), so carry stays X.
+    assert_eq!(engine.get("obs_SUM"), Logic::X);
+    assert_eq!(engine.get("obs_COUT"), Logic::X);
+
+    // CIN=1: A=0,B=1,CIN=1 -> sum 0, cout 1.
+    engine.set_input("in_CIN", Logic::One).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_SUM"), Logic::Zero);
+    assert_eq!(engine.get("obs_COUT"), Logic::One);
+
+    // A=1: A=1,B=1,CIN=1 -> sum 1, cout 1.
+    engine.set_input("in_A", Logic::One).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_SUM"), Logic::One);
+    assert_eq!(engine.get("obs_COUT"), Logic::One);
+
+    // A=1,B=1,CIN=0: sum = 1 xor 1 xor 0 = 0, cout = majority(1,1,0) = 1
+    // (AND dominance resolves the carry despite nothing else changing).
+    engine.set_input("in_A", Logic::One).unwrap();
+    engine.set_input("in_CIN", Logic::Zero).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_SUM"), Logic::Zero);
+    assert_eq!(engine.get("obs_COUT"), Logic::One);
+}
+
+/// Rust-side scalar differential for the promoted Odd Parity fixture:
+/// N-input odd parity over INPUT gates, observed via a BUF.
+#[test]
+fn rust_odd_parity_netlist_matches_committed_vectors() {
+    let mut netlist = Netlist::new();
+    for (id, node, drive) in [
+        ("in_A", "A", Logic::Zero),
+        ("in_B", "B", Logic::Zero),
+        ("in_C", "C", Logic::One),
+    ] {
+        netlist.add_gate(Gate {
+            id: GateId(id.into()),
+            kind: GateKind::Input,
+            inputs: vec![],
+            output: NodeId(node.into()),
+            drive: Some(drive),
+            extra_outputs: vec![],
+        });
+    }
+    netlist.add_gate(Gate {
+        id: GateId("parity3".into()),
+        kind: GateKind::OddParity,
+        inputs: vec![NodeId("A".into()), NodeId("B".into()), NodeId("C".into())],
+        output: NodeId("y".into()),
+        drive: None,
+        extra_outputs: vec![],
+    });
+    netlist.add_gate(Gate {
+        id: GateId("obs_Y".into()),
+        kind: GateKind::Buf,
+        inputs: vec![NodeId("y".into())],
+        output: NodeId("obs_Y".into()),
+        drive: None,
+        extra_outputs: vec![],
+    });
+    let mut engine = Engine::new(netlist);
+    engine.settle();
+    // 0,0,1 -> one 1 -> odd parity -> 1.
+    assert_eq!(engine.get("obs_Y"), Logic::One);
+
+    // 0,1,1 -> two 1s -> even parity -> 0.
+    engine.set_input("in_B", Logic::One).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_Y"), Logic::Zero);
+
+    // Any unknown input makes parity undecidable -> X.
+    engine.set_input("in_C", Logic::X).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_Y"), Logic::X);
+
+    // Z likewise counts as neither 0 nor 1 -> X.
+    engine.set_input("in_C", Logic::Z).unwrap();
+    engine.settle();
+    assert_eq!(engine.get("obs_Y"), Logic::X);
 }

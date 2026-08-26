@@ -3,6 +3,21 @@ import quiz1HeldOutRecords from "./content-data/quiz1-held-out.json" with { type
 import { canBeSingleStaticCmos } from "./implementationDepth";
 import { READINESS } from "./foundryCurriculum";
 
+export type QuizOption = {
+  /** Stable option id; distractor references this when present. */
+  id: string;
+};
+
+export type QuizMisconception = {
+  /**
+   * The recorded wrong answer: an option id for choice items, or the echoed
+   * misconception phrase for free-text items.
+   */
+  distractor: string;
+  /** Repair copy surfaced when the learner chooses/echoes the distractor. */
+  repairHint: string;
+};
+
 export type QuizItem = {
   id: string;
   /** Stable bank key for i18n (practice). */
@@ -14,6 +29,10 @@ export type QuizItem = {
   minPhrases: number;
   heldOut?: boolean;
   difficulty: 1 | 2 | 3;
+  /** Choice options; free-text items omit them. */
+  options?: readonly QuizOption[];
+  /** Misconception-repair metadata for distractor feedback. */
+  misconception?: QuizMisconception;
 };
 
 function mulberry32(a: number) {
@@ -239,10 +258,28 @@ export function quizEligiblePhrases(phrases: string[]): string[] {
   });
 }
 
+/**
+ * Repair hint surfaced when the learner's answer matches the recorded
+ * distractor: exact option id for choice items, or an echoed misconception
+ * phrase for free-text items. Undefined when nothing is recorded or matched.
+ */
+export function misconceptionRepairHint(item: QuizItem, answer: string): string | undefined {
+  const m = item.misconception;
+  if (!m) return undefined;
+  const needle = m.distractor.trim().toLowerCase();
+  const chosen = answer.trim().toLowerCase();
+  if (!needle || !chosen) return undefined;
+  const optionIds = (item.options ?? [])
+    .map((option) => option.id.trim().toLowerCase())
+    .filter(Boolean);
+  if (optionIds.length > 0) return chosen === needle ? m.repairHint : undefined;
+  return chosen.includes(needle) ? m.repairHint : undefined;
+}
+
 export function scoreQuizAnswer(
   item: QuizItem,
   answer: string,
-): { ok: boolean; score: number; hits: string[] } {
+): { ok: boolean; score: number; hits: string[]; repairHint?: string } {
   const text = answer.toLowerCase();
   const tokens = text.split(/[^a-z0-9+¬⊕∧∨]+/i).filter(Boolean);
   const eligible = quizEligiblePhrases(item.keyPhrases);
@@ -273,7 +310,13 @@ export function scoreQuizAnswer(
   // Held-out also needs ≥35% phrase coverage so two lucky tokens cannot clear a deep bank.
   const coverageOk =
     !held || score >= 0.35 || hits.length >= Math.max(need + 1, Math.ceil(pool.length * 0.35));
-  return { ok: hits.length >= need && longEnough && coverageOk, score, hits };
+  const repairHint = misconceptionRepairHint(item, answer);
+  return {
+    ok: hits.length >= need && longEnough && coverageOk,
+    score,
+    hits,
+    ...(repairHint ? { repairHint } : {}),
+  };
 }
 
 export type ExamResult = {

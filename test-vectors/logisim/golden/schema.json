@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://signal-foundry.local/test-vectors/logisim/golden/schema.json",
+  "title": "Logisim golden reference-output corpus",
+  "description": "Validates every golden trace file. Golden files document expected observable behavior derived from clean-room, datasheet-style semantic specs — never from our own evaluators. A golden file must exist for every useful-subset matrix id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "category",
+    "fixture",
+    "mode",
+    "semantics",
+    "fourStateRules",
+    "provenance",
+    "expectation"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string", "minLength": 1 },
+    "category": {
+      "enum": [
+        "combinational",
+        "buses/widths",
+        "sequential",
+        "clocks",
+        "memory",
+        "hierarchy",
+        "tri-state/contention",
+        "labels/attributes",
+        "I/O"
+      ]
+    },
+    "fixture": { "type": "string", "minLength": 1 },
+    "mode": { "enum": ["truth", "timing", "classification"] },
+    "semantics": {
+      "type": "string",
+      "minLength": 80,
+      "description": "Clean-room datasheet-style behavioral spec authored for this corpus."
+    },
+    "fourStateRules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 20 }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "authoredOn", "author", "license"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 1 },
+        "authoredOn": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "license": { "const": "MIT" }
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "vectors": {
+          "description": "Truth vectors (mode=truth) or ordered timing steps (mode=timing). Required for those modes; forbidden for mode=classification.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/vector" }
+        },
+        "classification": { "$ref": "#/$defs/classification" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "classification": { "not": {} } }, "required": [] },
+          "then": {}
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "logicLevel": { "enum": ["0", "1", "X", "Z"] },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "outputs"],
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/logicLevel" }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/logicLevel" }
+        }
+      }
+    },
+    "visibleItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "classifications"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "classifications": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["exact", "equivalent", "approximated", "opaque_preserved", "unsupported"]
+          }
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["supported", "mixed", "unsupported"] },
+        "visibleItems": { "type": "array", "items": { "$ref": "#/$defs/visibleItem" } },
+        "opaqueXmlPreserved": { "type": "boolean" },
+        "note": { "type": "string", "minLength": 10 }
+      }
+    }
+  }
+}

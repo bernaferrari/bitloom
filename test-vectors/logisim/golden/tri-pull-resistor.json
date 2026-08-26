@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "tri-pull-resistor",
+  "title": "Pull resistor stays fail-closed; weak-drive note recorded",
+  "category": "tri-state/contention",
+  "fixture": "test-vectors/logisim/fixtures/tri-pull-resistor.circ",
+  "mode": "classification",
+  "semantics": "A Pull Resistor imposes a weak default level (configured here as pull=1) on its net: alone it establishes that level, but any strongly driven opposite value wins and two opposing strong drivers contend to X. Weak-vs-strong resolution is not part of the mapped subset, so the import classifies the resistor unsupported; the documented stand-alone observable for this fixture is Y=1, owned by the engine-level ledger.",
+  "fourStateRules": [
+    "Weak drive loses to any strong driver; two strong conflicts resolve to X.",
+    "Alone on a net, a pull-up establishes 1 and a pull-down establishes 0.",
+    "The component remains unsupported at import until strength-aware resolution ships."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "Pull Resistor",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -3321,6 +3321,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     commitThroughput: (next) => {
       throughputTrace = next as typeof throughputTrace;
     },
+    lastBottleneck: () => throughput()?.bottleneck ?? null,
     components,
     wireCount,
     bossPhase,

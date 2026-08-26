@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "existing-opaque-payload",
+  "title": "Opaque payloads are preserved verbatim",
+  "category": "labels/attributes",
+  "fixture": "packages/logisim-compat/src/__fixtures__/opaque-payload.circ",
+  "mode": "classification",
+  "semantics": "The fixture mixes an unknown component ('Future Magic') with nested foreign elements, an invalid wire, a custom widget element, and project-level future data. Documented policy: nothing unrecognized may disappear or be repaired silently. Unknown components classify unsupported, foreign elements and invalid wires classify opaque_preserved, and the original XML fragments must be recoverable from the report.",
+  "fourStateRules": [
+    "Opaque preservation is byte-faithful: raw XML fragments are retained, not normalized.",
+    "An invalid wire endpoint is preserved as-is, never coerced to coordinates.",
+    "Round-trip export must refuse the project rather than emit a lossy copy."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "unsupported",
+      "visibleItems": [
+        {
+          "name": "Future Magic",
+          "classifications": [
+            "unsupported"
+          ]
+        },
+        {
+          "name": "wire",
+          "classifications": [
+            "opaque_preserved"
+          ]
+        },
+        {
+          "name": "custom-widget",
+          "classifications": [
+            "opaque_preserved"
+          ]
+        }
+      ],
+      "opaqueXmlPreserved": true
+    }
+  }
+}

@@ -16,7 +16,11 @@ afterEach(async () => {
   await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true })));
 });
 
-async function startRuntime(directory: string, allowGuestIdentity = true) {
+async function startRuntime(
+  directory: string,
+  allowGuestIdentity = true,
+  authMode: "noop" | "oidc" = "noop",
+) {
   const config: CollaborationServerEnvironment = {
     port: 0,
     secret: ROOM_SECRET,
@@ -24,8 +28,16 @@ async function startRuntime(directory: string, allowGuestIdentity = true) {
     dataDirectory: directory,
     allowedOrigins: [ORIGIN],
     allowGuestIdentity,
+    authMode,
     bootstrapRoomId: "room-a",
     bootstrapOwnerUserId: "owner-a",
+    ...(authMode === "oidc"
+      ? {
+          oidcIssuer: "https://issuer.signal-foundry.test",
+          oidcAudience: "signal-foundry-collab",
+          oidcJwksUrl: "https://issuer.signal-foundry.test/jwks.json",
+        }
+      : {}),
   };
   const runtime = await createServerRuntime(config);
   servers.push(runtime.server);
@@ -60,9 +72,11 @@ describe("collaboration control plane", () => {
     const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(directory);
     const runtime = await startRuntime(directory);
-    const response = await post(runtime.server, "/v1/identity/guest", null, { displayName: "  Ada  " });
+    const response = await post(runtime.server, "/v1/identity/guest", null, {
+      displayName: "  Ada  ",
+    });
     expect(response.status).toBe(201);
-    const guest = await response.json() as {
+    const guest = (await response.json()) as {
       credential: string;
       displayName: string;
       expiresAt: number;
@@ -96,30 +110,47 @@ describe("collaboration control plane", () => {
       refreshCredential: guest.refreshCredential,
     });
     expect(refreshed.status).toBe(200);
-    expect((await refreshed.json() as { refreshCredential: string }).refreshCredential)
-      .not.toBe(guest.refreshCredential);
-    expect((await post(runtime.server, "/v1/identity/guest/refresh", null, {
-      refreshCredential: guest.refreshCredential,
-    })).status).toBe(401);
+    expect(((await refreshed.json()) as { refreshCredential: string }).refreshCredential).not.toBe(
+      guest.refreshCredential,
+    );
+    expect(
+      (
+        await post(runtime.server, "/v1/identity/guest/refresh", null, {
+          refreshCredential: guest.refreshCredential,
+        })
+      ).status,
+    ).toBe(401);
 
     const rateDirectory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(rateDirectory);
     const rateRuntime = await startRuntime(rateDirectory);
     for (let request = 0; request < 10; request += 1) {
-      expect((await post(rateRuntime.server, "/v1/identity/guest", null, {
-        displayName: `Guest ${request}`,
-      })).status).toBe(201);
+      expect(
+        (
+          await post(rateRuntime.server, "/v1/identity/guest", null, {
+            displayName: `Guest ${request}`,
+          })
+        ).status,
+      ).toBe(201);
     }
-    expect((await post(rateRuntime.server, "/v1/identity/guest", null, {
-      displayName: "Rate limited",
-    })).status).toBe(401);
+    expect(
+      (
+        await post(rateRuntime.server, "/v1/identity/guest", null, {
+          displayName: "Rate limited",
+        })
+      ).status,
+    ).toBe(401);
 
     const disabledDirectory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(disabledDirectory);
     const disabled = await startRuntime(disabledDirectory, false);
-    expect((await post(disabled.server, "/v1/identity/guest", null, {
-      displayName: "Unavailable",
-    })).status).toBe(401);
+    expect(
+      (
+        await post(disabled.server, "/v1/identity/guest", null, {
+          displayName: "Unavailable",
+        })
+      ).status,
+    ).toBe(401);
   });
 
   it("creates a server-named room and durable owner membership from signed identity", async () => {
@@ -129,18 +160,20 @@ describe("collaboration control plane", () => {
     const identity = runtime.identities.issue("new-owner", "New Owner");
     const response = await post(runtime.server, "/v1/rooms", identity);
     expect(response.status).toBe(201);
-    const created = await response.json() as { roomId: string; token: string; role: string };
+    const created = (await response.json()) as { roomId: string; token: string; role: string };
     expect(created).toMatchObject({ role: "owner" });
     expect(created.roomId).toMatch(/^room-/);
-    expect(await runtime.memberships.getMembership(created.roomId, "new-owner"))
-      .toMatchObject({ role: "owner", revokedAt: null });
+    expect(await runtime.memberships.getMembership(created.roomId, "new-owner")).toMatchObject({
+      role: "owner",
+      revokedAt: null,
+    });
     expect(await runtime.access.authenticate(created.token, created.roomId)).toMatchObject({
       userId: "new-owner",
       initializationId: expect.any(String),
     });
     const resumed = await post(runtime.server, `/v1/rooms/${created.roomId}/session`, identity);
     expect(resumed.status).toBe(200);
-    const resumedToken = (await resumed.json() as { token: string }).token;
+    const resumedToken = ((await resumed.json()) as { token: string }).token;
     expect(await runtime.access.authenticate(resumedToken, created.roomId)).toMatchObject({
       initializationId: expect.any(String),
     });
@@ -161,7 +194,7 @@ describe("collaboration control plane", () => {
     });
     expect(inviteResponse.status).toBe(201);
     expect(inviteResponse.headers.get("access-control-allow-origin")).toBe(ORIGIN);
-    const invite = await inviteResponse.json() as { token: string; inviteId: string };
+    const invite = (await inviteResponse.json()) as { token: string; inviteId: string };
 
     const acceptResponse = await post(first.server, "/v1/invites/accept", inviteeIdentity, {
       inviteToken: invite.token,
@@ -182,13 +215,18 @@ describe("collaboration control plane", () => {
     const durableIdentity = afterRestart.identities.issue("user-b");
     const session = await post(afterRestart.server, "/v1/rooms/room-a/session", durableIdentity);
     expect(session.status).toBe(200);
-    expect((await session.json() as { token?: string }).token).toBeTypeOf("string");
+    expect(((await session.json()) as { token?: string }).token).toBeTypeOf("string");
 
-    const revocableResponse = await post(afterRestart.server, "/v1/rooms/room-a/invites", ownerIdentity, {
-      role: "viewer",
-      ttlSeconds: 60,
-    });
-    const revocable = await revocableResponse.json() as { token: string; inviteId: string };
+    const revocableResponse = await post(
+      afterRestart.server,
+      "/v1/rooms/room-a/invites",
+      ownerIdentity,
+      {
+        role: "viewer",
+        ttlSeconds: 60,
+      },
+    );
+    const revocable = (await revocableResponse.json()) as { token: string; inviteId: string };
     const revoke = await post(
       afterRestart.server,
       `/v1/rooms/room-a/invites/${revocable.inviteId}/revoke`,
@@ -210,7 +248,9 @@ describe("collaboration control plane", () => {
     const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(directory);
     const runtime = await startRuntime(directory);
-    const unsigned = await post(runtime.server, "/v1/rooms/room-a/session", null, { userId: "owner-a" });
+    const unsigned = await post(runtime.server, "/v1/rooms/room-a/session", null, {
+      userId: "owner-a",
+    });
     expect(unsigned.status).toBe(401);
     expect(await unsigned.json()).toEqual({ error: "request_rejected" });
 
@@ -252,6 +292,7 @@ describe("collaboration control plane", () => {
     const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-"));
     directories.push(directory);
     const runtime = await startRuntime(directory);
+    expect(runtime.identities).toBe(runtime.signedIdentities);
     const health = await fetch(apiUrl(runtime.server, "/healthz"));
     expect(health.status).toBe(200);
     expect(health.headers.get("cache-control")).toBe("no-store");
@@ -260,10 +301,29 @@ describe("collaboration control plane", () => {
       service: "signal-foundry-collaboration",
       storage: "file",
       oidc: false,
+      authMode: "noop",
     });
     const ready = await fetch(apiUrl(runtime.server, "/readyz"));
     expect(ready.status).toBe(200);
     expect(await ready.json()).toMatchObject({ status: "ok" });
     expect((await fetch(apiUrl(runtime.server, "/healthz"), { method: "POST" })).status).toBe(405);
+  });
+
+  it("activates the OIDC verifier and reports it in readiness probes", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "signal-foundry-control-oidc-"));
+    directories.push(directory);
+    const runtime = await startRuntime(directory, false, "oidc");
+    expect(runtime.identities).not.toBe(runtime.signedIdentities);
+    const health = await fetch(apiUrl(runtime.server, "/healthz"));
+    expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({
+      status: "ok",
+      storage: "file",
+      oidc: true,
+      authMode: "oidc",
+    });
+    const ready = await fetch(apiUrl(runtime.server, "/readyz"));
+    expect(ready.status).toBe(200);
+    expect(await ready.json()).toMatchObject({ oidc: true, authMode: "oidc" });
   });
 });

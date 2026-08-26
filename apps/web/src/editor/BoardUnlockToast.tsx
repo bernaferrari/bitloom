@@ -11,7 +11,7 @@ export function BoardUnlockToast(props: {
 }) {
   return (
     <div class="cs-toast-wrap" data-next-unlock data-overlay-item={toastOverlayItem("unlock")}>
-      <div class="cs-toast pointer-events-auto flex max-w-[min(360px,92vw)] flex-col gap-1" role="status">
+      <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1">
         <span class="cs-toast-kicker">{props.unlock.kicker}</span>
         <span class="cs-toast-title">{props.unlock.title}</span>
         <Show when={props.tip} keyed>
@@ -21,8 +21,12 @@ export function BoardUnlockToast(props: {
               data-next-unlock-tip
               data-next-unlock-tip-mission={tip.missionId}
             >
-              <div class="font-650 opacity-90" data-next-unlock-tip-goal>{tip.goal}</div>
-              <div class="opacity-85" data-next-unlock-tip-place>{tip.place}</div>
+              <div class="font-650 opacity-90" data-next-unlock-tip-goal>
+                {tip.goal}
+              </div>
+              <div class="opacity-85" data-next-unlock-tip-place>
+                {tip.place}
+              </div>
             </div>
           )}
         </Show>

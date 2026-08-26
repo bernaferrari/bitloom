@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "seq-sr-flipflop",
+  "title": "SR flip-flop stays classified; no simulation leg",
+  "category": "sequential",
+  "fixture": "test-vectors/logisim/fixtures/seq-sr-flipflop.circ",
+  "mode": "classification",
+  "semantics": "An SR flip-flop sets on S=1 (R=0), resets on R=1 (S=0), and holds when both are 0. S=R=1 is the forbidden combination: the documented four-state model represents it as an unknown/invalid output (X), not as a preferred value. The component is not claimed by the imported-truth subset, so the golden asserts classification only. Note: the current import catalog does not map the 'SR Flip-Flop' name at all, so the visible classification is unsupported; a future promotion must be classified approximated and remain visible.",
+  "fourStateRules": [
+    "S=R=1 resolves to X (invalid input condition), never to a silent last-wins choice.",
+    "Hold requires both controls 0; power-up state is 0.",
+    "Blocking classification must remain visible in the import report."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "mixed",
+      "visibleItems": [
+        {
+          "name": "SR Flip-Flop",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

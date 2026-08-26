@@ -75,6 +75,7 @@ function wasmPort(engine: SimulatorEngine): EnginePort {
     settle: () => record(engine.settle()),
     settleTimed: () => record(engine.settleTimed()),
     get: (node) => values[node] ?? "X",
+    explain: (node) => engine.explainNode(node),
     dispose: engine.dispose,
   };
 }
@@ -88,16 +89,22 @@ const WORKER_GATE_THRESHOLD = 500;
  * transfer-safe worker protocol of their own.
  */
 export function isWorkerEligible(config: SimulationSessionConfig): boolean {
-  if (config.timed || config.requireExplanation || config.netlist.gates.length < WORKER_GATE_THRESHOLD) return false;
-  return !config.netlist.gates.some((gate) =>
-    gate.kind === "DFF" ||
-    gate.kind === "TFF" ||
-    gate.kind === "JKFF" ||
-    gate.kind === "LATCH" ||
-    gate.kind === "SR" ||
-    gate.kind === "REGISTER" ||
-    gate.kind === "RAM8" ||
-    gate.kind === "ROM4",
+  if (
+    config.timed ||
+    config.requireExplanation ||
+    config.netlist.gates.length < WORKER_GATE_THRESHOLD
+  )
+    return false;
+  return !config.netlist.gates.some(
+    (gate) =>
+      gate.kind === "DFF" ||
+      gate.kind === "TFF" ||
+      gate.kind === "JKFF" ||
+      gate.kind === "LATCH" ||
+      gate.kind === "SR" ||
+      gate.kind === "REGISTER" ||
+      gate.kind === "RAM8" ||
+      gate.kind === "ROM4",
   );
 }
 
@@ -119,8 +126,12 @@ export class SimulationSession {
       this.workerClient = worker;
       this.engine = {
         setInput: () => {},
-        settle: () => { throw new Error("worker-backed simulation requires runAsync"); },
-        settleTimed: () => { throw new Error("worker-backed simulation does not support timed runs"); },
+        settle: () => {
+          throw new Error("worker-backed simulation requires runAsync");
+        },
+        settleTimed: () => {
+          throw new Error("worker-backed simulation does not support timed runs");
+        },
         get: (node) => this.lastResult?.values[node] ?? "X",
         dispose: () => worker.dispose(),
       };
@@ -132,19 +143,16 @@ export class SimulationSession {
       };
       return;
     }
-    const wasm = config.requireExplanation
-      ? null
-      : createWasmEngine(config.netlist, { defaultDelayPs: delay });
+    // Rust/WASM serves every design now that explain() ships in the WASM
+    // engine; the JS engine stays only as the fallback for netlists the
+    // WASM loader rejects (and as the cross-engine test oracle).
+    const wasm = createWasmEngine(config.netlist, { defaultDelayPs: delay });
     if (wasm) {
       this.engine = wasmPort(wasm);
-      this.diagnosticValue = { backend: "wasm", limitations: ["explain"] };
+      this.diagnosticValue = { backend: "wasm", limitations: [] };
     } else {
       this.engine = jsPort(config.netlist, config.timed, delay);
-      this.diagnosticValue = {
-        backend: "js",
-        limitations: [],
-        ...(config.requireExplanation ? { reason: "explanation-required" } : {}),
-      };
+      this.diagnosticValue = { backend: "js", limitations: [], reason: "wasm-netlist-unsupported" };
     }
   }
 
@@ -191,8 +199,17 @@ export class SimulationSession {
     if (this.workerClient) {
       this.workerClient.dispose();
       this.workerClient = null;
-      this.engine = jsPort(this.config.netlist, this.config.timed, this.config.defaultDelayPs ?? 100);
-      this.diagnosticValue = { backend: "js", execution: "main", limitations: [], reason: "explanation-requested" };
+      this.engine = jsPort(
+        this.config.netlist,
+        this.config.timed,
+        this.config.defaultDelayPs ?? 100,
+      );
+      this.diagnosticValue = {
+        backend: "js",
+        execution: "main",
+        limitations: [],
+        reason: "explanation-requested",
+      };
       this.run(this.lastInputs);
       return true;
     }
@@ -201,7 +218,12 @@ export class SimulationSession {
       return false;
     this.engine.dispose();
     this.engine = jsPort(this.config.netlist, this.config.timed, this.config.defaultDelayPs ?? 100);
-    this.diagnosticValue = { backend: "js", execution: "main", limitations: [], reason: "explanation-requested" };
+    this.diagnosticValue = {
+      backend: "js",
+      execution: "main",
+      limitations: [],
+      reason: "explanation-requested",
+    };
     this.run(this.lastInputs);
     return true;
   }
@@ -318,7 +340,8 @@ export class PackedSimulationSession {
       return this.untimed.settle();
     }
     const at = this.timePs;
-    for (const [gateId, value] of Object.entries(inputs)) this.timed!.scheduleInput(gateId, value, at);
+    for (const [gateId, value] of Object.entries(inputs))
+      this.timed!.scheduleInput(gateId, value, at);
     const result = this.timed!.settleTimed();
     this.timePs = result.timePs + 1;
     return result;

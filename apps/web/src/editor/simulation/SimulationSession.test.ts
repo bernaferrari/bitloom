@@ -84,7 +84,7 @@ describe("SimulationSession", () => {
     vi.unstubAllGlobals();
   });
 
-  it("preserves DFF state in the explanation-capable JS session", () => {
+  it("preserves DFF state in the explanation-capable WASM session", () => {
     const session = new SimulationSession({
       revision: 1,
       timed: false,
@@ -98,7 +98,7 @@ describe("SimulationSession", () => {
         ],
       },
     });
-    expect(session.diagnostic()).toMatchObject({ backend: "js", reason: "explanation-required" });
+    expect(session.diagnostic()).toMatchObject({ backend: "wasm", limitations: [] });
     expect(session.run({ d: "1", clk: "0" }).values.q).toBe("0");
     expect(session.run({ d: "1", clk: "1" }).values.q).toBe("1");
     expect(session.run({ d: "0", clk: "1" }).values.q).toBe("1");
@@ -133,7 +133,7 @@ describe("SimulationSession", () => {
     manager.dispose();
   });
 
-  it("uses wasm for combinational mux and reports the explain limitation", () => {
+  it("uses wasm for combinational mux with explain available", () => {
     const session = new SimulationSession({
       revision: 1,
       timed: false,
@@ -142,11 +142,12 @@ describe("SimulationSession", () => {
         gates: [{ id: "mux", kind: "MUX2", inputs: [], output: "y" }],
       },
     });
-    expect(session.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
+    expect(session.diagnostic()).toMatchObject({ backend: "wasm", limitations: [] });
+    expect(session.explain("y")).not.toBeNull();
     session.dispose();
   });
 
-  it("switches a stateless WASM session to JS for an honest explanation", () => {
+  it("serves an honest explanation from the stateless WASM session", () => {
     const session = new SimulationSession({
       revision: 1,
       timed: false,
@@ -161,7 +162,8 @@ describe("SimulationSession", () => {
     expect(session.diagnostic().backend).toBe("wasm");
     expect(session.run({ a: "1" }).values.y).toBe("0");
     expect(session.enableExplanation()).toBe(true);
-    expect(session.diagnostic()).toMatchObject({ backend: "js", reason: "explanation-requested" });
+    // WASM explains natively now — no JS switch required.
+    expect(session.diagnostic().backend).toBe("wasm");
     expect(session.get("y")).toBe("0");
     expect(session.explain("y")?.value).toBe("0");
     session.dispose();

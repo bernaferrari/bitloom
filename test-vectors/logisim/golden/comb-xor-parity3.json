@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-xor-parity3",
+  "title": "3-input odd-parity tree golden truth",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-xor-parity3.circ",
+  "mode": "truth",
+  "semantics": "Odd-parity tree of two cascaded XOR gates: P = A xor B xor C. P=1 exactly when an odd number of the inputs is 1. Exercises iterated settle across chained gates.",
+  "fourStateRules": [
+    "XOR chains have no dominant value: a single X anywhere in the tree makes P=X.",
+    "All inputs must settle binary before P is defined."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "0"
+        },
+        "outputs": {
+          "P": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "0",
+          "C": "1"
+        },
+        "outputs": {
+          "P": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "0"
+        },
+        "outputs": {
+          "P": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "0",
+          "B": "1",
+          "C": "1"
+        },
+        "outputs": {
+          "P": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "0"
+        },
+        "outputs": {
+          "P": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "0",
+          "C": "1"
+        },
+        "outputs": {
+          "P": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "0"
+        },
+        "outputs": {
+          "P": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1",
+          "B": "1",
+          "C": "1"
+        },
+        "outputs": {
+          "P": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X",
+          "B": "1",
+          "C": "1"
+        },
+        "outputs": {
+          "P": "X"
+        }
+      }
+    ]
+  }
+}

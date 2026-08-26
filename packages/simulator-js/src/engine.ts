@@ -66,7 +66,10 @@ export type GateKind =
   | "DEMUX12"
   | "DECODER24"
   | "HALFADD"
+  | "ODDPARITY"
   | "ADDER"
+  | "DEMUX"
+  | "COMPARATOR"
   | "LED"
   | "PROBE"
   | "HEXDIG"
@@ -626,10 +629,23 @@ export class JsEngine {
         else out = prevQ === "X" || prevQ === "Z" ? "0" : prevQ;
         break;
       }
+      case "ODDPARITY": {
+        // N-input odd parity: 1 when an odd count of inputs is 1; Z counts
+        // as neither 0 nor 1, so any X or Z input makes parity undecidable → X.
+        const bits = gate.inputs.map((n) => this.get(n));
+        out = bits.some((v) => v === "X" || v === "Z")
+          ? "X"
+          : bits.filter((v) => v === "1").length % 2 === 1
+            ? "1"
+            : "0";
+        break;
+      }
       case "DEMUX12":
       case "DECODER24":
       case "HALFADD":
       case "ADDER":
+      case "DEMUX":
+      case "COMPARATOR":
       case "CODE": {
         // evaluated below with multi-output writeback
         break;
@@ -643,7 +659,9 @@ export class JsEngine {
       gate.kind === "DEMUX12" ||
       gate.kind === "DECODER24" ||
       gate.kind === "HALFADD" ||
-      gate.kind === "ADDER"
+      gate.kind === "ADDER" ||
+      gate.kind === "DEMUX" ||
+      gate.kind === "COMPARATOR"
     ) {
       return this.evalMultiOut(gate);
     }
@@ -815,6 +833,42 @@ export class JsEngine {
         { node: outs[1] ?? outs[0]!, value: cout },
       ]);
     }
+    if (gate.kind === "DEMUX") {
+      // 1:2 demux, inputs D (0), S (1); outputs Y0 then Y1.
+      // Four-state rules: S=0 → Y0=D, Y1=0; S=1 → Y0=0, Y1=D — the
+      // unselected leg drives 0, never Z. S=X/Z → both legs X (the select
+      // cannot resolve which leg is active). D=X flows into the selected
+      // leg only.
+      const d = g(0);
+      const s = g(1);
+      return this.writeOutNodes(gate, [
+        { node: outs[0]!, value: s === "0" ? d : s === "1" ? "0" : "X" },
+        { node: outs[1] ?? outs[0]!, value: s === "1" ? d : s === "0" ? "0" : "X" },
+      ]);
+    }
+    if (gate.kind === "COMPARATOR") {
+      // Scalar magnitude comparator, inputs A (0), B (1); primary output EQ,
+      // extras GT then LT.
+      // Four-state rules: both known → exactly one of GT/EQ/LT is 1. Any
+      // operand X or Z → all three X: with a single bit per operand there is
+      // no other bit that could disprove equality, so it stays undecidable.
+      const a = g(0);
+      const b = g(1);
+      if ((a !== "0" && a !== "1") || (b !== "0" && b !== "1")) {
+        return this.writeOutNodes(gate, [
+          { node: outs[0]!, value: "X" },
+          { node: outs[1] ?? outs[0]!, value: "X" },
+          { node: outs[2] ?? outs[0]!, value: "X" },
+        ]);
+      }
+      const gt = a === "1" && b === "0";
+      const lt = a === "0" && b === "1";
+      return this.writeOutNodes(gate, [
+        { node: outs[0]!, value: (a === b ? "1" : "0") as Logic },
+        { node: outs[1] ?? outs[0]!, value: (gt ? "1" : "0") as Logic },
+        { node: outs[2] ?? outs[0]!, value: (lt ? "1" : "0") as Logic },
+      ]);
+    }
     return null;
   }
 
@@ -893,6 +947,7 @@ export function defaultGateDelayPs(kind: GateKind): number {
     case "PULL":
       return 120;
     case "XOR":
+      return 140;
     case "XNOR":
     case "HALFADD":
       return 160;
@@ -900,6 +955,9 @@ export function defaultGateDelayPs(kind: GateKind): number {
     case "DEMUX12":
     case "DECODER24":
     case "ADDER":
+    case "DEMUX":
+    case "COMPARATOR":
+    case "ODDPARITY":
     case "ROM4":
     case "RAM8":
       return 140;

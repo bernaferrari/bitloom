@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "io-led-probe",
+  "title": "LED and Probe observation golden truth",
+  "category": "I/O",
+  "fixture": "test-vectors/logisim/fixtures/io-led-probe.circ",
+  "mode": "truth",
+  "semantics": "LED and Probe are pure observation points wired to the same net as input Pin A. Neither loads nor drives the net: each reports the driven level verbatim. An LED is lit (observable 1) when its net is logic 1 and dark (0) when logic 0.",
+  "fourStateRules": [
+    "Observers never drive: an undriven observed net reads X, never 0.",
+    "X and Z on the observed net are reported as X by the observable-value model."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      {
+        "inputs": {
+          "A": "0"
+        },
+        "outputs": {
+          "Y": "0",
+          "P": "0"
+        }
+      },
+      {
+        "inputs": {
+          "A": "1"
+        },
+        "outputs": {
+          "Y": "1",
+          "P": "1"
+        }
+      },
+      {
+        "inputs": {
+          "A": "X"
+        },
+        "outputs": {
+          "Y": "X",
+          "P": "X"
+        }
+      }
+    ]
+  }
+}

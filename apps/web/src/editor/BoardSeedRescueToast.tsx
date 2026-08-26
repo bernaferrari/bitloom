@@ -19,7 +19,7 @@ export function BoardSeedRescueToast(props: {
 }) {
   return (
     <div class="cs-toast-wrap" data-seed-rescue data-overlay-item={toastOverlayItem("rescue")}>
-      <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2" role="status">
+      <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2">
         <div>
           <span class="cs-toast-kicker">{props.rescue.kicker}</span>
           <span class="cs-toast-title">{props.rescue.title}</span>
@@ -39,12 +39,21 @@ export function BoardSeedRescueToast(props: {
               data-seed-rescue-tip
               data-seed-rescue-tip-mission={tip.missionId}
             >
-              <div class="font-650 opacity-90" data-seed-rescue-tip-goal>{tip.goal}</div>
-              <div class="opacity-85" data-seed-rescue-tip-place>{tip.place}</div>
+              <div class="font-650 opacity-90" data-seed-rescue-tip-goal>
+                {tip.goal}
+              </div>
+              <div class="opacity-85" data-seed-rescue-tip-place>
+                {tip.place}
+              </div>
             </div>
           )}
         </Show>
-        <button type="button" class="cs-btn cs-btn--sm w-full" data-seed-rescue-go onClick={props.onSeedMission}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--sm w-full"
+          data-seed-rescue-go
+          onClick={props.onSeedMission}
+        >
           {props.rescue.action}
         </button>
         <button

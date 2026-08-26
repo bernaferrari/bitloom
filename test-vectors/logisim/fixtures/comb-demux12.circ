@@ -9,5 +9,7 @@
     <comp lib="0" loc="(150,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y1"/></comp>
     <wire from="(10,10)" to="(50,10)"/>
     <wire from="(10,40)" to="(50,40)"/>
+    <wire from="(110,10)" to="(150,10)"/>
+    <wire from="(110,30)" to="(150,30)"/>
   </circuit>
 </project>

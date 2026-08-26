@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "unsupported-pla",
+  "title": "PLA stays unsupported and visible",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/unsupported-pla.circ",
+  "mode": "classification",
+  "semantics": "A Programmable Logic Array implements a user-programmed two-level AND-OR plane over its input bits. The import subset deliberately excludes PLA semantics; the documented correct outcome is an unsupported classification with the raw XML preserved for review, and no engine may claim behavior for it.",
+  "fourStateRules": [
+    "Unsupported means invisible-to-engines but visible-to-users: the report must show it.",
+    "No default logic value may be fabricated for an unsupported component's outputs."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "unsupported",
+      "visibleItems": [
+        {
+          "name": "PLA",
+          "classifications": [
+            "unsupported"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "hier-subcircuit-attr",
+  "title": "Evolution-profile subcircuit attribute parses exactly",
+  "category": "hierarchy",
+  "fixture": "test-vectors/logisim/fixtures/hier-subcircuit-attr.circ",
+  "mode": "classification",
+  "semantics": "A logisim-evolution profile project where the parent instantiates 'child' through the explicit circuit attribute. The reference resolves by name and the instance classifies exact. Behavior (child AND with undriven fan-ins reads X) is owned by the engine ledger; this golden asserts the mapping and visibility of the reference.",
+  "fourStateRules": [
+    "Explicit circuit attributes take precedence over name-based matching.",
+    "Unresolved references would classify differently; here the target circuit exists.",
+    "Hierarchy is never flattened for the imported-truth runner."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "authoredOn": "2026-08-26",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "Child circuit and its components map exactly; reference stays visible."
+    }
+  }
+}

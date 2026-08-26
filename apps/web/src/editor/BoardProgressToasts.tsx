@@ -20,7 +20,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
   return (
     <>
       <BoardOverlayRegion slot="progress">
-        <div class="cs-board-overlay-stack cs-board-overlay-stack--progress">
+        <div class="cs-board-overlay-stack cs-board-overlay-stack--progress" role="status">
           <Show when={props.achievement} keyed>
             {(achievement) => (
               <BoardAchievementToast
