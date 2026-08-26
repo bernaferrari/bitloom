@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -17,7 +15,8 @@ describe("exam rebuild CTAs label living vs closed-tool specialty desks", () => 
 
     const bool = livingLabsForWeakDomains(["boolean_algebra"], 4);
     expect(bool.some((l) => l.scaffold === "blueprint")).toBe(true);
-    expect(bool.some((l) => l.scaffold === "living" || l.missionId.includes("or-cover"))).toBe(true);
-
+    expect(bool.some((l) => l.scaffold === "living" || l.missionId.includes("or-cover"))).toBe(
+      true,
+    );
   });
 });

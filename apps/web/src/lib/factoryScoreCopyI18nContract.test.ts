@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { emptyFoundryFloor, scoreFactory } from "./foundryFloor";
 import { localizeFactoryScore } from "./factoryScoreCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("factory score copy i18n", () => {
   it("localizes workbench label/blurb for pt-BR", () => {
@@ -16,5 +11,4 @@ describe("factory score copy i18n", () => {
     expect(pt.blurb).not.toEqual(raw.blurb);
     expect(localizeFactoryScore(raw, "en").label).toBe(raw.label);
   });
-
 });

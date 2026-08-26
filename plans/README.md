@@ -1,10 +1,84 @@
-# Signal Foundry Definitive Plan
+# Signal Foundry Product Plan
 
-The previous Plans 001-008 were replaced on 2026-08-11 by one canonical,
-evidence-driven program:
+This directory is the only active roadmap. The former multi-release
+`001-production-convergence.md` plan was retired on 2026-08-21 because its
+baselines and line counts had drifted and its nineteen milestones were too
+broad for reliable execution.
 
-- [`001-production-convergence.md`](./001-production-convergence.md)
+## Current verdict
 
-That document is the sole roadmap and release rubric. Do not create parallel
-roadmaps or mark the product 8.5/10 from feature count. Update its milestone
-table and evidence links as work lands.
+Signal Foundry is a strong pre-release engineering prototype, not yet a proven
+replacement for Logisim, a Figma-easy editor, a Factorio-grade game, or an
+MIT-class learning experience. Its automated breadth is substantially ahead of
+its human evidence.
+
+| Dimension                          | Score / 10 | Rank | Evidence                                                                               | Main constraint                                                                    |
+| ---------------------------------- | ---------: | ---: | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Type safety and package boundaries |        8.2 |    1 | `pnpm typecheck` passes across 15 projects                                             | Editor mutation boundary currently regressed                                       |
+| Automated test breadth             |        8.0 |    2 | 1,850 web test files, 52 rendered tests, 36 browser specs, 18,566 `expect` calls       | Full web run is slow; current lint is red                                          |
+| Performance engineering            |        7.8 |    3 | 10k-component and workload-shape browser/benchmark gates exist                         | Needs release-hardware evidence                                                    |
+| Simulation architecture            |        7.7 |    4 | Independent JS/Rust/WASM paths, four-state logic, packed/timed engines                 | External equivalence corpus is still small                                         |
+| Security posture                   |        7.6 |    5 | Bounded XML parser, XXE rejection, CI audit and secret scan; production audit is clean | Deployment and desktop signing remain                                              |
+| Accessibility engineering          |        7.4 |    6 | Axe, keyboard, touch, forced-colors and zoom tests exist                               | No filed VoiceOver/NVDA usability evidence                                         |
+| Visual craft                       |        7.1 |    7 | Coherent canvas shell and four viewport snapshots                                      | Dense chrome, weak symbol differentiation, poor narrow-screen tool presentation    |
+| Editor workflow                    |        7.0 |    8 | Selection, buses, hierarchy, undo, palette, command menu and keyboard E2E exist        | Not benchmarked against expert Logisim/Figma users                                 |
+| Educational breadth                |        6.9 |    9 | Gate-1 through pipeline curriculum and transfer-oriented assessment machinery          | Breadth is not efficacy; no learner study                                          |
+| Collaboration                      |        6.8 |   10 | Yjs, IndexedDB, multi-tab and Redis/multi-instance tests exist                         | No production OIDC/ops evidence                                                    |
+| Logisim interoperability           |        7.4 |   11 | 45-fixture classified matrix, Rust+JS cross-engine differential suite, import-edit-export-import e2e, fail-closed export | Unsupported majority (PLA/ROM/RAM/splitters) still classified-only; no reference-CLI comparison |
+| Maintainability                    |        6.8 |   12 | Architecture ratchets; app extracted 9k→4.1k lines into 16 tested port modules                          | View at 1,651 and curriculum/quiz data still large; extraction continues            |
+| Factory/game depth                 |        6.4 |   13 | Emergent throughput model (bottleneck classification from executed traces) wired to HUD + two-architecture tradeoff mission proven in tests | One tradeoff slice; no voluntary-continuation human evidence yet                   |
+| Release readiness                  |        4.8 |   14 | CI and Steam readiness scripts are extensive                                           | AppID 0, unsigned builds, no stranger/Deck study, dirty red-lint worktree          |
+| External product evidence          |        3.0 |   15 | Honest study templates and disclaimers exist                                           | No completed comparative usability, retention, or learning study                   |
+
+The conservative overall score is **7.0/10**. This is deliberately not an
+average of feature count. Release-critical confidence is limited by the lowest
+validated product outcomes.
+
+## Benchmark verdicts
+
+| Claim                             | Current score | Verdict                                                                                                                                      |
+| --------------------------------- | ------------: | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| As capable as Logisim             |        6.3/10 | No. The architecture is promising, but component/interchange/equivalence breadth is not yet comparable.                                      |
+| As easy as Figma                  |        6.0/10 | No. The interaction vocabulary is broad, but has not met time-on-task/error benchmarks and narrow-screen chrome is weak.                     |
+| As addictive as Factorio          |        4.7/10 | No evidence. The loop exists, but authored mission walls dominate over emergent throughput optimization.                                     |
+| As smart as an MIT circuits class |        6.8/10 | Broad and ambitious, but not equivalent. Closed-tool transfer, misconception repair and retained learning need independent learner evidence. |
+
+## Execution order
+
+| Plan                                          | Priority | Depends on | Status | Outcome                                                       |
+| --------------------------------------------- | -------- | ---------- | ------ | ------------------------------------------------------------- |
+| [001](./001-restore-green-baseline.md)        | P0       | none       | IN PROGRESS | Typed canvas commands + `check:pr`; e2e unverified locally |
+| [002](./002-consolidate-product-kernel.md)    | P0       | 001        | IN PROGRESS | View + content JSON done; App still 4,150 |
+| [003](./003-prove-logisim-parity.md)          | P1       | 001, 002   | IN PROGRESS | Corpus matrix in flight |
+| [004](./004-prove-editor-and-factory-loop.md) | P1       | 001, 002   | IN PROGRESS | Protocol + throughput slice; no human sessions |
+| [005](./005-prove-learning-outcomes.md)       | P1       | 003, 004   | IN PROGRESS | Instruments + claim matrix; no learner study |
+
+```text
+001 -> 002 -> 003 --\
+                 +--> 005
+           004 --/
+```
+
+## Operating rules
+
+1. Freeze new curriculum topics and new game systems until Plans 001 and 002
+   are complete. Existing defects and localization fixes remain allowed.
+2. Do not increase a score from source lines, test counts, or content counts.
+   Raise it only with a passing behavioral gate or filed human study evidence.
+3. Do not market parity with Logisim, Figma, Factorio, or MIT. Report measured
+   task results and supported subsets instead.
+4. Keep each implementation PR scoped to one plan step and keep `pnpm lint`,
+   `pnpm typecheck`, relevant tests, and `git diff --check` green.
+5. Human evidence files must record protocol, sample, raw observations,
+   exclusions and analysis. A checklist without sessions is not evidence.
+
+## Considered and rejected
+
+- **More curriculum breadth now**: rejected. The repository already contains
+  more content than it can validate or maintain credibly.
+- **Full Logisim feature cloning**: rejected. Prioritize observed project
+  corpora and exact common workflows; fail visibly outside the supported set.
+- **Engagement dark patterns**: rejected. Retention should come from expressive
+  systems, mastery and useful iteration, not streaks, scarcity or waiting.
+- **A second rewrite**: rejected. Preserve the Rust/TypeScript/Yjs architecture
+  and tighten ownership around it.

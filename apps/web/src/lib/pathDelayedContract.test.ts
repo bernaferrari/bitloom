@@ -1,16 +1,10 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   loadPathDelayed,
   markStageForPathDelay,
   pathDelayedReady,
   markPathDelayedComplete,
 } from "./delayedRetrieval";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path delayed retrieval CTA", () => {
   beforeEach(() => {

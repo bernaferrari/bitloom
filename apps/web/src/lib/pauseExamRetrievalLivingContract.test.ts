@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("pause FAQ + exam retrieval name Living Device", () => {
   it("pause support and exam practice/delayed blurbs are not bare stubs", () => {
@@ -15,6 +12,5 @@ describe("pause FAQ + exam retrieval name Living Device", () => {
     expect(t("home.delayedRetrieval", "en")).toMatch(/Living Device/i);
     expect(t("quiz.delayedTitle", "en")).toMatch(/Living Device/i);
     expect(t("settings.mute", "en")).toMatch(/Living Device/i);
-
   });
 });

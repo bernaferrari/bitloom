@@ -1,16 +1,10 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   gate1BossNandBridgeSegments,
   needsBuildRescue,
   needsGate1BossWireBridge,
 } from "./firstHour";
 import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("gate1-boss living wire + static model", () => {
   const board = [
@@ -39,6 +33,5 @@ describe("gate1-boss living wire + static model", () => {
     const m = missionById("sf.gate1-boss")!;
     const ans = modelBlueprintAnswer(m.blueprint!);
     expect(scoreBlueprintAnswer(ans, m.blueprint!).ok).toBe(true);
-
   });
 });

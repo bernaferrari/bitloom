@@ -1,17 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {
-  CURRICULUM_STAGES,
-  remainingRequiredInCurrentStage,
-} from "./curriculumStages";
+import { remainingRequiredInCurrentStage } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { t } from "./i18n";
 
 describe("still-required chips carry MIT lab-beat context", () => {
   it("annotates remaining required with beat index + theme", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
-    // boolean stage just unlocked — all required still open
     const left = remainingRequiredInCurrentStage(cert, "en");
     expect(left.length).toBeGreaterThan(0);
     const withBeat = left.filter((x) => x.beat != null);
@@ -27,6 +21,5 @@ describe("still-required chips carry MIT lab-beat context", () => {
   it("exposes rail.requiredBeat and wires home + studio chips", () => {
     expect(t("rail.requiredBeat", "en")).toMatch(/Beat \{beat\}\/\{beats\}/);
     expect(t("rail.requiredBeat", "pt-BR")).toMatch(/Batida/);
-
   });
 });

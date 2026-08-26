@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
@@ -18,6 +15,5 @@ describe("CMOS depth + factory chain/clock name Living Device", () => {
     expect(t("cmos.forgeTip", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("cmos.pmos", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("status.makeChipArmedStamp", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-
   });
 });

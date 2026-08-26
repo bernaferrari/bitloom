@@ -1,32 +1,31 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
+import { coachToastCopy } from "./coachToastCopy";
 
 describe("studio bare-EN coach/layer chrome", () => {
   it("gates-armed toast and layer floor titles use i18n", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    for (const k of ["toast.gateArmed", "toast.gateFallback", "layers.showFloor", "layers.hideFloor"]) {
-      expect(i18n.split(`"${k}"`).length).toBeGreaterThanOrEqual(3);
-    }
-    expect(i18n).toContain("armado");
-    expect(i18n).toContain("Mostrar andar");
+    expect(t("toast.gateArmed", "en").length).toBeGreaterThan(0);
+    expect(t("toast.gateFallback", "en").length).toBeGreaterThan(0);
+    expect(t("layers.showFloor", "en").length).toBeGreaterThan(0);
+    expect(t("layers.hideFloor", "en").length).toBeGreaterThan(0);
+    expect(t("toast.gateArmed", "pt-BR")).toMatch(/armad/i);
+    expect(t("layers.showFloor", "pt-BR")).toMatch(/Mostrar andar/i);
+    expect(t("toast.gateArmed", "pt-BR")).not.toBe(t("toast.gateArmed", "en"));
   });
 
   it("CMOS depth and predict-gate mission messages go through coachToastCopy", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const coach = readFileSync(join(root, "src/lib/coachToastCopy.ts"), "utf8");
-    // bare EN mission-check strings must not appear outside coachToastCopy(...)
-
-    expect(coach).toContain(
-      '"Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)"',
+    const cmos = coachToastCopy(
+      "Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)",
+      "en",
     );
-    expect(coach).toContain(
-      '"Prediction required before testing — MIT-style commit then verify"',
+    const pred = coachToastCopy(
+      "Prediction required before testing — MIT-style commit then verify",
+      "en",
     );
+    expect(cmos).toMatch(/CMOS|NOT|pMOS|nMOS/i);
+    expect(pred).toMatch(/Prediction required|MIT-style/i);
+    expect(
+      coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", "pt-BR"),
+    ).not.toBe(cmos);
   });
 });

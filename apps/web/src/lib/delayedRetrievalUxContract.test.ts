@@ -1,16 +1,10 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   delayedStatus,
   formatDelayedCountdown,
   markCertFinishedForDelay,
   markDelayedComplete,
 } from "./delayedRetrieval";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("delayed retrieval stranger UX", () => {
   beforeEach(() => {
@@ -26,6 +20,5 @@ describe("delayed retrieval stranger UX", () => {
     expect(formatDelayedCountdown()).toMatch(/h|m/);
     markDelayedComplete();
     expect(delayedStatus()).toBe("done");
-
   });
 });

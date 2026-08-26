@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMuxSnap, muxY } from "./muxCoach";
 import { buildBranchPcSnap, nextPc } from "./branchPcCoach";
 import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mux + next-PC coach UI", () => {
   it("S picks A or B", () => {
@@ -26,6 +21,5 @@ describe("mux + next-PC coach UI", () => {
     expect(preferredLabCoachTab("sf.mux21")).toBe("mux");
     expect(preferredLabCoachTab("sf.branch-pc")).toBe("npc");
     expect(notTipForMission("sf.branch-pc")!.goal).toMatch(/NEXT|mux/i);
-
   });
 });

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -14,27 +12,23 @@ const IDS = [
 
 describe("cache/branch Gate-2 path depth", () => {
   it("indirect branch, write combining, capacity/critical-word, way prediction grade", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts: Record<string, number> = {};
+    for (const bankId of pathQuizBankIds()) {
+      const d = pathQuizItemByBankId(bankId)?.domainId;
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(src.indexOf(id) - 40, src.indexOf(id) + 400), id).toMatch(/Living Device/);
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(24);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(19);
     expect(counts.computer_org).toBeGreaterThanOrEqual(13);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.capacity_miss");
     expect(sample).toBeTruthy();

@@ -1,17 +1,15 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seed = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
+import { missionById } from "./missions";
+import { recommendedPlaceType } from "./firstHour";
 
 describe("code-and seed teaches code not gate skin", () => {
   it("labels the C-CODE block CODE", () => {
-    const block = seed.split('kind === "code-and"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/C-CODE/);
-    expect(block).toMatch(/label:\s*"CODE"/);
-    expect(block).not.toMatch(/label:\s*"AND"/);
+    expect(seedForMissionId("sf.code-and")).toBe("code-and");
+    const m = missionById("sf.code-and")!;
+    expect(m).toBeTruthy();
+    expect(`${m.title} ${m.goal} ${m.blurb}`).toMatch(/CODE|code|HDL|Y\s*=/i);
+    expect(recommendedPlaceType(m, [])).toBeNull();
+    expect(recommendedPlaceType(m, [{ typeId: "C-CODE" } as never])).toBeNull();
   });
 });

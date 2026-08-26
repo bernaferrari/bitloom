@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  isPipeCoachMission,
-  preferredPipeScenario,
-  buildPipeSnapshot,
-} from "./pipeCoach";
+import { isPipeCoachMission, preferredPipeScenario, buildPipeSnapshot } from "./pipeCoach";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("pipe coach hazard graph on Living Device labs", () => {
   it("opens coach on forward/load-use/pipe labs with matching scenarios and relatedIds", () => {
@@ -37,8 +30,10 @@ describe("pipe coach hazard graph on Living Device labs", () => {
     ]) {
       const c = SIGNAL_FOUNDRY.find((x) => x.id === id)!;
       expect(c.relatedIds?.length ?? 0, id).toBeGreaterThanOrEqual(2);
-      expect(c.relatedIds?.some((r) => r.startsWith("sf.")), id).toBe(true);
+      expect(
+        c.relatedIds?.some((r) => r.startsWith("sf.")),
+        id,
+      ).toBe(true);
     }
-
   });
 });

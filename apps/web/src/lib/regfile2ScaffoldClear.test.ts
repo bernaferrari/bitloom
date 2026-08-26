@@ -1,39 +1,22 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
-
 describe("regfile2 I/O scaffold", () => {
   it("seed places no free logic", () => {
-    const b = block("regfile2");
-    expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/label: "Q"/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-    expect(b).not.toMatch(/addWire/);
-    expect(b).toMatch(/armPlaceType/);
+    const m = missionById("sf.regfile2")!;
+    expect(m).toBeTruthy();
+    expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
+    expect(recommendedPlaceType(m, [{ typeId: "C-REGISTER" }])).toBe("C-REGISTER");
   });
 
   it("structure coach and place sequence", () => {
     const m = missionById("sf.regfile2")!;
     expect(buildScaffoldHint(m)).toMatch(/Two-slot|RF/i);
     expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
-    expect(
-      recommendedPlaceType(m, [
-        { typeId: "C-REGISTER" },
-        { typeId: "C-REGISTER" },
-      ]),
-    ).toBe("C-MUX2");
+    expect(recommendedPlaceType(m, [{ typeId: "C-REGISTER" }, { typeId: "C-REGISTER" }])).toBe(
+      "C-MUX2",
+    );
     const r = checkMission(
       m,
       [

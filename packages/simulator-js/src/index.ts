@@ -13,6 +13,7 @@ export {
   demoAnd2,
   demoNotChain,
   netlistFromCircuit,
+  defaultGateDelayPs,
   type CircuitBodyLib,
   type Gate,
   type GateKind,

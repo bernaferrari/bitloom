@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMutexSnap } from "./mutexCoach";
 import { buildRippleSnap } from "./rippleCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mutex + ripple coach UI", () => {
   it("exactly-one is safe; multi is not", () => {
@@ -24,6 +19,5 @@ describe("mutex + ripple coach UI", () => {
 
   it("dock surfaces SAFE, bool, carry chips", () => {
     expect(preferredLabCoachTab("sf.mutex-light")).toBe("mutex");
-
   });
 });

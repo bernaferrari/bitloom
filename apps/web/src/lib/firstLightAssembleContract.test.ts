@@ -1,15 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { firstLightTextbookPlan, needsFirstLightAssemble } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("first-light stranger one-click", () => {
   const io = [
@@ -31,5 +22,4 @@ describe("first-light stranger one-click", () => {
     const r = checkMission(missionById("sf.blink")!, [...io, not] as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
   });
-
 });

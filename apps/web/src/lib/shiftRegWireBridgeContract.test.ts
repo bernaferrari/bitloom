@@ -1,18 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  needsBuildRescue,
-  needsShiftRegWireBridge,
-  shiftRegBridgeSegments,
-} from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
+import { needsBuildRescue, needsShiftRegWireBridge, shiftRegBridgeSegments } from "./firstHour";
 
 describe("shift-reg wire bridge", () => {
   const board = [
@@ -48,6 +35,5 @@ describe("shift-reg wire bridge", () => {
         wireCount: 2,
       }),
     ).toBe(true);
-
   });
 });

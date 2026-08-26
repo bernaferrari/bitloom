@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildJkSnap, buildSrSnap, jkNext, stepSr } from "./srCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("SR/JK + D-FF coach UI", () => {
   it("S=R=1 is illegal; hold is 00", () => {
@@ -23,7 +18,10 @@ describe("SR/JK + D-FF coach UI", () => {
   });
 
   it("dock surfaces modes, illegal, D-FF rule", () => {
-    expect(preferredLabCoachTab("sf.sr-latch") === "sr" || preferredLabCoachTab("sf.sr-nor") === "sr" || preferredLabCoachTab("sf.jk-ff") === "sr").toBe(true);
-
+    expect(
+      preferredLabCoachTab("sf.sr-latch") === "sr" ||
+        preferredLabCoachTab("sf.sr-nor") === "sr" ||
+        preferredLabCoachTab("sf.jk-ff") === "sr",
+    ).toBe(true);
   });
 });

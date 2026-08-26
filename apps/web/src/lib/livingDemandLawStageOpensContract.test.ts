@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { stageClearEvent, CURRICULUM_STAGES } from "./curriculumStages";
 
@@ -38,6 +36,5 @@ describe("living demand Law prefix + stage opens list on clear toast", () => {
     expect(msg).toMatch(/opens /);
     expect(msg).toMatch(/Living Device/);
     expect(msg).toMatch(/^Law:/);
-
   });
 });

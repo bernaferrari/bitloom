@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp>
+    <comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp>
+    <comp lib="1" loc="(80,20)" name="XOR Gate"></comp>
+    <comp lib="0" loc="(120,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(10,10)" to="(40,10)"/>
+    <wire from="(10,30)" to="(40,30)"/>
+    <wire from="(80,20)" to="(120,20)"/>
+  </circuit>
+</project>

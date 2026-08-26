@@ -80,6 +80,7 @@ export type Scene = {
         y: number;
         width: number;
         height: number;
+        label?: string;
         pins?: RenderPin[];
       }
     | {

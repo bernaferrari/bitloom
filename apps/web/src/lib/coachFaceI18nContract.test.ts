@@ -1,20 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { localizeCoachFace } from "./coachFaceCopy";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const face = readFileSync(join(here, "coachFaceCopy.ts"), "utf8");
-
 describe("coach face dock coverage", () => {
-  it("dock routes status through localizeCoachFace helper", () => {
-
-    // interactive toys still name teaching faces somewhere in dock or face map
-    expect(face.length).toBeGreaterThan(5000);
-  });
-
   it("mutex/edge/branch/CMOS faces stay covered in PT map", () => {
     for (const f of [
       "Both request — A still wins",

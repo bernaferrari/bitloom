@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildShiftSnap,
-  isShiftCoachMission,
-  shift2,
-} from "./shiftCoach";
+import { buildShiftSnap, isShiftCoachMission, shift2 } from "./shiftCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("2-bit shift mux coach", () => {
   it("pass vs left shift zero-fill", () => {
@@ -26,5 +17,4 @@ describe("2-bit shift mux coach", () => {
     expect(preferredLabCoachTab("sf.uart-shift")).toBe("ring");
     expect(labCoachDockAllowed("sf.shift2", 0)).toBe(true);
   });
-
 });

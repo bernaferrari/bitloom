@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMajSnap } from "./majorityCoach";
 import { buildNandSnap } from "./nandCoach";
 import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("majority + NAND coach UI", () => {
   it("majority needs two votes", () => {
@@ -31,6 +26,5 @@ describe("majority + NAND coach UI", () => {
   it("dock + boss tip", () => {
     expect(preferredLabCoachTab("sf.gate1-boss")).toMatch(/nand|maj/);
     expect(notTipForMission("sf.gate1-boss")!.truth).toMatch(/NAND|NOT|AND/i);
-
   });
 });

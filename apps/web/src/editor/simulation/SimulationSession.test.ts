@@ -133,7 +133,7 @@ describe("SimulationSession", () => {
     manager.dispose();
   });
 
-  it("falls back for unsupported gates and reports the active backend", () => {
+  it("uses wasm for combinational mux and reports the explain limitation", () => {
     const session = new SimulationSession({
       revision: 1,
       timed: false,
@@ -142,7 +142,7 @@ describe("SimulationSession", () => {
         gates: [{ id: "mux", kind: "MUX2", inputs: [], output: "y" }],
       },
     });
-    expect(session.diagnostic()).toMatchObject({ backend: "js", limitations: [] });
+    expect(session.diagnostic()).toMatchObject({ backend: "wasm", limitations: ["explain"] });
     session.dispose();
   });
 

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMutexSnap, buildTrafficPhaseSnap } from "./mutexCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mutex coach i18n", () => {
   it("pt-BR one-hot and traffic phases teach SAFE encoding", () => {
@@ -21,5 +16,4 @@ describe("mutex coach i18n", () => {
     const en = buildMutexSnap({ g: 0, y: 1, r: 0 }, "en");
     expect(en.blurb).toMatch(/SAFE=1|only Y/i);
   });
-
 });

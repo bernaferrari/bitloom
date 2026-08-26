@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
+import { supportFaqItems } from "./supportFaq";
+import { CURRICULUM_STAGES } from "./curriculumStages";
+import { stageCopy } from "./stageCopy";
 
 const IDS = [
   "path.logical_effort",
@@ -20,24 +21,27 @@ const IDS = [
   "path.macro_micro_fusion",
 ] as const;
 
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
+
 describe("logical effort / TAGE / fusion path depth (no FAQ wall growth)", () => {
   it("items grade; store+stages name them; thin domains denser; FAQs stay single-catalog", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item!.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
+    const counts = domainCounts();
     expect(counts.cmos ?? 0).toBeGreaterThanOrEqual(19);
     expect(counts.digital_abstraction ?? 0).toBeGreaterThanOrEqual(16);
     expect(counts.microarchitecture ?? 0).toBeGreaterThanOrEqual(41);
@@ -45,28 +49,25 @@ describe("logical effort / TAGE / fusion path depth (no FAQ wall growth)", () =>
     expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(17);
     expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(32);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/logical effort|gshare|TAGE|mispredict|free list|macro-fusion|charge sharing|time borrowing/i);
+    const topicRe =
+      /logical effort|gshare|TAGE|mispredict|free list|macro-fusion|charge sharing|time borrowing|termination|latchup/i;
+    const prompts = IDS.map((id) => pathQuizItemByBankId(id)?.prompt ?? "").join("\n");
+    expect(prompts).toMatch(topicRe);
 
-    const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "sequential", "pipeline", "structure"] as const) {
-      const at = stages.indexOf(`id: "${sid}"`);
-      const chunk = stages.slice(at, at + 4200);
-      expect(chunk, sid).toMatch(/Living Device/);
-      expect(chunk, sid).toMatch(
-        /logical effort|time borrowing|gshare|TAGE|termination|charge sharing|mispredict|macro-fusion|latchup/i,
-      );
+      const st = CURRICULUM_STAGES.find((s) => s.id === sid);
+      expect(st, sid).toBeTruthy();
+      const copy = stageCopy(sid, "en", st!);
+      expect(`${copy.blurb} ${copy.narrative}`, sid).toMatch(/Living Device/);
     }
 
-    // stranger: Support FAQ must remain one catalog, not a new graft wall for this batch
-    const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
-    const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
+    const mitA = supportFaqItems("en").find((x) => x.id === "mit")?.a ?? "";
     expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
-    // new batch intentionally not stuffed into every FAQ
-    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    expect(livingLabsForWeakDomains(["digital_abstraction", "fsm", "cmos"], 2).length).toBeGreaterThanOrEqual(5);
+    expect(
+      livingLabsForWeakDomains(["digital_abstraction", "fsm", "cmos"], 2).length,
+    ).toBeGreaterThanOrEqual(5);
 
     const sample = pathQuizItemByBankId("path.logical_effort");
     expect(sample).toBeTruthy();

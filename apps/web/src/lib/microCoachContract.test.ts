@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildMicroSnap,
-  isMicroCoachMission,
-  nextMicroCase,
-} from "./microCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const pol = readFileSync(join(here, "./labCoachPolicy.ts"), "utf8");
+import { buildMicroSnap, isMicroCoachMission, nextMicroCase } from "./microCoach";
+import { preferredLabCoachTab } from "./labCoachPolicy";
 
 describe("micro-op ISA coach", () => {
   it("load form splits into load+add µops", () => {
@@ -27,8 +17,6 @@ describe("micro-op ISA coach", () => {
   });
 
   it("dock + policy wire ISA tab", () => {
-
-    expect(pol).toMatch(/"isa"/);
-    expect(pol).toMatch(/x86-micro/);
+    expect(preferredLabCoachTab("sf.x86-micro")).toBe("isa");
   });
 });

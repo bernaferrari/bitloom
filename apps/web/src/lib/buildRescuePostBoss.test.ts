@@ -1,12 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { hasPrimaryAssembleCoach, needsBuildRescue } from "./firstHour";
 import { missionById } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("build rescue postboss", () => {
   it("reg-hold still needs rescue helper; UI suppresses dual CTA", () => {
@@ -24,6 +18,5 @@ describe("build rescue postboss", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-
   });
 });

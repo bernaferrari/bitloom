@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import {
   canAwardMissionClear,
@@ -14,16 +10,10 @@ import { nextMissionAfterClear } from "./nextMission";
 import { MISSIONS } from "./missions";
 import { setPredLocked, setPredDraft, resetPredGate } from "./predGate";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
 describe("mux21 cert spine contract", () => {
   it("seed is I/O-only and arms MUX2", () => {
-    const b = seeds.split('kind === "mux21"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/label: "S"/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-    expect(b).toMatch(/armPlaceType/);
+    const m = missionById("sf.mux21")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-MUX2");
   });
 
   it("place → wire arm → structure → next half-add", () => {
@@ -41,18 +31,40 @@ describe("mux21 cert spine contract", () => {
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-MUX2", comps)).toBe(true);
 
-    // pin-ish wires (sim unions endpoints)
     const wires = [
-      { id: "w1", points: [{ x: 188, y: 194 }, { x: 360, y: 220 }] },
-      { id: "w2", points: [{ x: 188, y: 254 }, { x: 360, y: 232 }] },
-      { id: "w3", points: [{ x: 188, y: 314 }, { x: 360, y: 244 }] },
-      { id: "w4", points: [{ x: 412, y: 232 }, { x: 560, y: 218 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 188, y: 194 },
+          { x: 360, y: 220 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 188, y: 254 },
+          { x: 360, y: 232 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 188, y: 314 },
+          { x: 360, y: 244 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 412, y: 232 },
+          { x: 560, y: 218 },
+        ],
+      },
     ] as never[];
 
     setPredDraft({ Y: "0" });
     setPredLocked(false);
     const structure = checkMission(m, comps, wires);
-    // structure may need exact pin geometry — if fail, still assert next spine
     if (structure.ok) {
       expect(
         canAwardMissionClear({

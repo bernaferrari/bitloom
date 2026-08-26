@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  binToGray,
-  bitFlips,
-  buildGraySnap,
-  grayToBin,
-  isGrayCoachMission,
-} from "./grayCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { binToGray, bitFlips, buildGraySnap, grayToBin, isGrayCoachMission } from "./grayCoach";
 
 describe("Gray-code coach", () => {
   it("bin/gray round-trip and single-bit steps", () => {
@@ -32,5 +21,4 @@ describe("Gray-code coach", () => {
     expect(isGrayCoachMission("sf.gray2")).toBe(true);
     expect(isGrayCoachMission("sf.and")).toBe(false);
   });
-
 });

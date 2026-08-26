@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildNandSnap, isNandCoachMission } from "./nandCoach";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { DOMAINS, GATE1_SKILLS, SIGNAL_FOUNDRY } from "./foundryCurriculum";
 
 describe("NAND De Morgan coach leads with Law/Lei on Living Device", () => {
   it("blurbs and formula prefix Law/Lei and name De Morgan dual", () => {
@@ -23,11 +22,11 @@ describe("NAND De Morgan coach leads with Law/Lei on Living Device", () => {
   });
 
   it("foundry minimize and domain boolean labs keep De Morgan path", () => {
-    const fc = readFileSync(join(__dirname, "foundryCurriculum.ts"), "utf8");
-    const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
-    expect(fc).toMatch(/g1\.bool\.minimize/);
-    expect(fc).toMatch(/Law:.*De Morgan|De Morgan on Living Device/);
-    expect(dl).toMatch(/boolean_algebra/);
-    expect(dl).toMatch(/sf\.gate1-boss|sf\.cmos-nand|sf\.and/);
+    const skill = GATE1_SKILLS.find((entry) => entry.id === "g1.bool.minimize");
+    expect(skill?.blurb).toMatch(/Law:.*De Morgan|De Morgan on Living Device/);
+    expect(DOMAINS.some((domain) => domain.id === "boolean_algebra")).toBe(true);
+    expect(SIGNAL_FOUNDRY.some((capsule) => capsule.id === "sf.gate1-boss")).toBe(true);
+    expect(SIGNAL_FOUNDRY.some((capsule) => capsule.id === "sf.cmos-nand")).toBe(true);
+    expect(SIGNAL_FOUNDRY.some((capsule) => capsule.id === "sf.and")).toBe(true);
   });
 });

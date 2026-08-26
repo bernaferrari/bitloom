@@ -1,11 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { muxBridgeSegments, needsBuildRescue, needsMuxWireBridge } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("MUX pick-a-lane wire bridge", () => {
   const board = [
@@ -40,6 +34,5 @@ describe("MUX pick-a-lane wire bridge", () => {
         wireCount: 1,
       }),
     ).toBe(true);
-
   });
 });

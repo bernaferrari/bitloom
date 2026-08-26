@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildClaSnap } from "./claCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CLA coach UI", () => {
   it("contrasts ripple hops vs CLA depth", () => {
@@ -18,6 +13,5 @@ describe("CLA coach UI", () => {
 
   it("dock shows GP, depth, bit sums", () => {
     expect(preferredLabCoachTab("sf.cla-idea")).toBe("cla");
-
   });
 });

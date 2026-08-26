@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildCmosSnap,
-  classifyVin,
-  inverterVout,
-  isCmosCoachMission,
-  nextVin,
-} from "./cmosCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildCmosSnap, classifyVin, inverterVout, isCmosCoachMission, nextVin } from "./cmosCoach";
 
 describe("CMOS levels coach", () => {
   it("inverts rails", () => {
@@ -37,5 +26,4 @@ describe("CMOS levels coach", () => {
     expect(nextVin(0)).toBe(0.25);
     expect(isCmosCoachMission("sf.cmos-inv")).toBe(true);
   });
-
 });

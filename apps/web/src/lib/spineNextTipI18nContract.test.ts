@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("spine next BUILD/RUN/EXPLAIN tip i18n", () => {
   it("routes lab-hint next tips through i18n with MONTAR/RODAR/EXPLICAR in pt-BR", () => {
-
     expect(t("spine.nextRunTip", "en")).toMatch(/RUN/);
     expect(t("spine.nextBuildTip", "en")).toMatch(/BUILD/);
     expect(t("spine.nextExplainTip", "en")).toMatch(/EXPLAIN/);

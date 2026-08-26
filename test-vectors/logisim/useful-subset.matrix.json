@@ -1,0 +1,1333 @@
+{
+  "schemaVersion": 1,
+  "title": "Measured Logisim useful-subset matrix",
+  "measuredAt": "2026-08-25",
+  "disclaimer": "This matrix records a measured supported subset of Logisim-compatible circuits. It is not a full Logisim or Logisim-evolution parity claim. Unsupported constructs stay visible and export fails closed.",
+  "rows": [
+    {
+      "id": "comb-not",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-not.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-and",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-and.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-or",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-or.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-xor",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-xor.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-nand",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-nand.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-nor",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-nor.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-xnor",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-xnor.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-and-or",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-and-or.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0",
+            "C": "1",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "0",
+            "C": "1",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1",
+            "C": "0",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1",
+            "C": "0",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1",
+            "C": "1",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "0",
+            "B": "1",
+            "C": "1",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0",
+            "C": "0",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0",
+            "C": "1",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "0",
+            "C": "1",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1",
+            "C": "0",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1",
+            "C": "0",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1",
+            "C": "1",
+            "D": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1",
+            "B": "1",
+            "C": "1",
+            "D": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-mux",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-mux.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "mux-evaluation"
+      ]
+    },
+    {
+      "id": "approx-constant",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/approx-constant.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "constant-approximation"
+      ]
+    },
+    {
+      "id": "unsupported-pla",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/unsupported-pla.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "unsupported",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "PLA"
+      ]
+    },
+    {
+      "id": "bus-width8-and",
+      "category": "buses/widths",
+      "fixture": "test-vectors/logisim/fixtures/bus-width8-and.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "multi-bit-evaluation"
+      ]
+    },
+    {
+      "id": "bus-splitter",
+      "category": "buses/widths",
+      "fixture": "test-vectors/logisim/fixtures/bus-splitter.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Splitter"
+      ]
+    },
+    {
+      "id": "bus-tunnel",
+      "category": "buses/widths",
+      "fixture": "test-vectors/logisim/fixtures/bus-tunnel.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Tunnel"
+      ]
+    },
+    {
+      "id": "bus-bit-extender",
+      "category": "buses/widths",
+      "fixture": "test-vectors/logisim/fixtures/bus-bit-extender.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Bit Extender"
+      ]
+    },
+    {
+      "id": "seq-register",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-register.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        {
+          "inputs": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "D": "0",
+            "CLK": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "seq-d-flipflop",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-d-flipflop.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "D Flip-Flop approximation"
+      ]
+    },
+    {
+      "id": "seq-t-flipflop",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-t-flipflop.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "T Flip-Flop approximation"
+      ]
+    },
+    {
+      "id": "clock-led",
+      "category": "clocks",
+      "fixture": "test-vectors/logisim/fixtures/clock-led.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        {
+          "inputs": {
+            "CLK": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "CLK": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "CLK": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "clock-unconnected",
+      "category": "clocks",
+      "fixture": "test-vectors/logisim/fixtures/clock-unconnected.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTrace": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "unconnected-clock-probe"
+      ]
+    },
+    {
+      "id": "mem-ram",
+      "category": "memory",
+      "fixture": "test-vectors/logisim/fixtures/mem-ram.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "RAM"
+      ]
+    },
+    {
+      "id": "mem-rom",
+      "category": "memory",
+      "fixture": "test-vectors/logisim/fixtures/mem-rom.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "unsupported",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "ROM"
+      ]
+    },
+    {
+      "id": "mem-counter",
+      "category": "memory",
+      "fixture": "test-vectors/logisim/fixtures/mem-counter.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Counter"
+      ]
+    },
+    {
+      "id": "existing-supported-roundtrip",
+      "category": "hierarchy",
+      "fixture": "packages/logisim-compat/src/__fixtures__/supported-roundtrip.circ",
+      "provenance": {
+        "origin": "packages/logisim-compat/src/__fixtures__/supported-roundtrip.circ; authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "hierarchy-not-flattened"
+      ]
+    },
+    {
+      "id": "existing-multi-circuit",
+      "category": "hierarchy",
+      "fixture": "packages/logisim-compat/src/__fixtures__/multi-circuit.circ",
+      "provenance": {
+        "origin": "packages/logisim-compat/src/__fixtures__/multi-circuit.circ; authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "hierarchy-not-flattened",
+        "multi-bit-evaluation"
+      ]
+    },
+    {
+      "id": "hier-subcircuit-attr",
+      "category": "hierarchy",
+      "fixture": "test-vectors/logisim/fixtures/hier-subcircuit-attr.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": [
+        "hierarchy-not-flattened"
+      ]
+    },
+    {
+      "id": "tri-controlled-buffer",
+      "category": "tri-state/contention",
+      "fixture": "test-vectors/logisim/fixtures/tri-controlled-buffer.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Controlled Buffer"
+      ]
+    },
+    {
+      "id": "tri-transmission-gate",
+      "category": "tri-state/contention",
+      "fixture": "test-vectors/logisim/fixtures/tri-transmission-gate.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Transmission Gate"
+      ]
+    },
+    {
+      "id": "tri-pull-resistor",
+      "category": "tri-state/contention",
+      "fixture": "test-vectors/logisim/fixtures/tri-pull-resistor.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Pull Resistor"
+      ]
+    },
+    {
+      "id": "labels-facing",
+      "category": "labels/attributes",
+      "fixture": "test-vectors/logisim/fixtures/labels-facing.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "labels-circuit-attrs",
+      "category": "labels/attributes",
+      "fixture": "test-vectors/logisim/fixtures/labels-circuit-attrs.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0"
+          },
+          "outputs": {
+            "Y": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1"
+          },
+          "outputs": {
+            "Y": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "existing-opaque-payload",
+      "category": "labels/attributes",
+      "fixture": "packages/logisim-compat/src/__fixtures__/opaque-payload.circ",
+      "provenance": {
+        "origin": "packages/logisim-compat/src/__fixtures__/opaque-payload.circ; authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "unsupported",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Future Magic",
+        "invalid-wire",
+        "custom-widget",
+        "future-project-data"
+      ]
+    },
+    {
+      "id": "io-led-probe",
+      "category": "I/O",
+      "fixture": "test-vectors/logisim/fixtures/io-led-probe.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": {
+            "A": "0"
+          },
+          "outputs": {
+            "Y": "0",
+            "P": "0"
+          }
+        },
+        {
+          "inputs": {
+            "A": "1"
+          },
+          "outputs": {
+            "Y": "1",
+            "P": "1"
+          }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "io-button",
+      "category": "I/O",
+      "fixture": "test-vectors/logisim/fixtures/io-button.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Button"
+      ]
+    },
+    {
+      "id": "io-hex-digit",
+      "category": "I/O",
+      "fixture": "test-vectors/logisim/fixtures/io-hex-digit.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Hex Digit Display"
+      ]
+    },
+    {
+      "id": "io-tty",
+      "category": "I/O",
+      "fixture": "test-vectors/logisim/fixtures/io-tty.circ",
+      "provenance": {
+        "origin": "authored 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "TTY"
+      ]
+    },
+    {
+      "id": "comb-xor-parity3",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-xor-parity3.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": { "A": "0", "B": "0", "C": "0" },
+          "outputs": { "P": "0" }
+        },
+        {
+          "inputs": { "A": "1", "B": "0", "C": "0" },
+          "outputs": { "P": "1" }
+        },
+        {
+          "inputs": { "A": "1", "B": "1", "C": "0" },
+          "outputs": { "P": "0" }
+        },
+        {
+          "inputs": { "A": "1", "B": "0", "C": "1" },
+          "outputs": { "P": "0" }
+        },
+        {
+          "inputs": { "A": "1", "B": "1", "C": "1" },
+          "outputs": { "P": "1" }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-fourstate-or-and",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-fourstate-or-and.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        {
+          "inputs": { "A": "0", "B": "X", "C": "X" },
+          "outputs": { "Y": "X" }
+        },
+        {
+          "inputs": { "A": "1", "B": "1", "C": "X" },
+          "outputs": { "Y": "1" }
+        },
+        {
+          "inputs": { "A": "1", "B": "0", "C": "Z" },
+          "outputs": { "Y": "X" }
+        },
+        {
+          "inputs": { "A": "0", "B": "X", "C": "1" },
+          "outputs": { "Y": "1" }
+        },
+        {
+          "inputs": { "A": "1", "B": "X", "C": "0" },
+          "outputs": { "Y": "X" }
+        },
+        {
+          "inputs": { "A": "1", "B": "1", "C": "0" },
+          "outputs": { "Y": "1" }
+        }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
+    },
+    {
+      "id": "comb-adder",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-adder.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Adder"
+      ]
+    },
+    {
+      "id": "comb-comparator",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-comparator.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Comparator"
+      ]
+    },
+    {
+      "id": "comb-odd-parity",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-odd-parity.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Odd Parity Gate"
+      ]
+    },
+    {
+      "id": "comb-demux12",
+      "category": "combinational",
+      "fixture": "test-vectors/logisim/fixtures/comb-demux12.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTruth": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Demultiplexer"
+      ]
+    },
+    {
+      "id": "seq-jk-flipflop",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-jk-flipflop.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "JK Flip-Flop approximation"
+      ]
+    },
+    {
+      "id": "seq-sr-flipflop",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-sr-flipflop.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "SR Flip-Flop approximation"
+      ]
+    },
+    {
+      "id": "seq-shift-register",
+      "category": "sequential",
+      "fixture": "test-vectors/logisim/fixtures/seq-shift-register.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
+        "authoredOn": "2026-08-25",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "mixed",
+      "expectedTrace": [],
+      "roundTrip": "reject",
+      "unsupportedConstructs": [
+        "Shift Register"
+      ]
+    }
+  ]
+}

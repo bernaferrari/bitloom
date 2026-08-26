@@ -1,12 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { hasPrimaryAssembleCoach, needsBuildRescue } from "./firstHour";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("single primary CTA per cert mission", () => {
   it("every cert capsule has a primary assemble coach", () => {
@@ -16,16 +10,10 @@ describe("single primary CTA per cert mission", () => {
   });
 
   it("studio hides build-rescue when primary coach owns mission", () => {
-
-    // helper still true for unfinished boards (wire-bridge tests rely on this)
     expect(
       needsBuildRescue({
         mission: { id: "sf.and", requirePrediction: true } as never,
-        components: [
-          { typeId: "C-INPUT" },
-          { typeId: "C-INPUT" },
-          { typeId: "C-OUTPUT" },
-        ],
+        components: [{ typeId: "C-INPUT" }, { typeId: "C-INPUT" }, { typeId: "C-OUTPUT" }],
         predictionLocked: false,
         wireCount: 0,
       }),

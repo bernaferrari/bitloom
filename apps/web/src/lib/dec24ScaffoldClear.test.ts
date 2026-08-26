@@ -1,21 +1,14 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
+import { seedForMissionId } from "./missionSeed";
 
 describe("sf.dec24 I/O scaffold", () => {
   it("seed is I/O only", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "dec24"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/Y0/);
-    expect(block).toMatch(/Y3/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-AND/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-NOT/);
-    expect(block).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.dec24")).toBe("dec24");
+    const m = missionById("sf.dec24")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-NOT");
+    expect(recommendedPlaceType(m, [{ typeId: "C-NOT" }, { typeId: "C-NOT" }])).toBe("C-AND");
   });
 
   it("needs 2 NOT + 4 AND", () => {

@@ -1,14 +1,6 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { BACKUP_KEYS } from "./localBackup";
 import { defaultDeckMode, looksLikeSteamDeck, persistDeckMode, readDeckPref } from "./deckDetect";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const faqSrc = readFileSync(join(here, "../../../desktop/steam/SUPPORT_FAQ.md"), "utf8");
 
 describe("Steam Deck layout mode", () => {
   beforeEach(() => {
@@ -16,9 +8,9 @@ describe("Steam Deck layout mode", () => {
   });
 
   it("settings toggle + data attribute + larger targets", () => {
-
-    expect(BACKUP_KEYS).toEqual(expect.arrayContaining(["circuit-studio.deck", "circuit-studio.uiScale"]));
-    expect(faqSrc.toLowerCase()).toMatch(/deck/);
+    expect(BACKUP_KEYS).toEqual(
+      expect.arrayContaining(["circuit-studio.deck", "circuit-studio.uiScale"]),
+    );
   });
 
   it("UA heuristic defaults on; explicit pref wins", () => {

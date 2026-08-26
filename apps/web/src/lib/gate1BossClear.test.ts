@@ -1,33 +1,46 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { checkMission, missionById, buildScaffoldHint, scoreBlueprintAnswer, MISSIONS } from "./missions";
-import { recommendedPlaceType, shouldArmWireAfterPlace, scaffoldMissingTaughtGate, canAwardMissionClear } from "./firstHour";
+import {
+  checkMission,
+  missionById,
+  buildScaffoldHint,
+  scoreBlueprintAnswer,
+  MISSIONS,
+} from "./missions";
+import {
+  recommendedPlaceType,
+  shouldArmWireAfterPlace,
+  scaffoldMissingTaughtGate,
+  canAwardMissionClear,
+} from "./firstHour";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
+import { seedForMissionId } from "./missionSeed";
 
 describe("sf.gate1-boss living contract", () => {
   it("seed is I/O only — no free NAND", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "gate1-boss"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/C-INPUT/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-NAND/);
-    expect(block).not.toMatch(/addWire/);
-    expect(block).toMatch(/armPlaceType/);
+    expect(seedForMissionId("sf.gate1-boss")).toBe("gate1-boss");
+    const m = missionById("sf.gate1-boss")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-NAND");
+    expect(
+      scaffoldMissingTaughtGate(m, [
+        { typeId: "C-INPUT" },
+        { typeId: "C-INPUT" },
+        { typeId: "C-LED" },
+      ]),
+    ).toBe(true);
   });
 
   it("sequences NAND place; I/O fails; full NAND can pass table", () => {
     const m = missionById("sf.gate1-boss")!;
     expect(buildScaffoldHint(m)).toMatch(/NAND/i);
     expect(recommendedPlaceType(m, [])).toBe("C-NAND");
-    expect(scaffoldMissingTaughtGate(m, [
-      { typeId: "C-INPUT" },
-      { typeId: "C-INPUT" },
-      { typeId: "C-LED" },
-    ])).toBe(true);
+    expect(
+      scaffoldMissingTaughtGate(m, [
+        { typeId: "C-INPUT" },
+        { typeId: "C-INPUT" },
+        { typeId: "C-LED" },
+      ]),
+    ).toBe(true);
     const io = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
       { id: "b", typeId: "C-INPUT", x: 180, y: 300, label: "B" },
@@ -37,14 +50,29 @@ describe("sf.gate1-boss living contract", () => {
     expect(fail.ok).toBe(false);
     expect(fail.message || "").toMatch(/NAND|Boss living/i);
 
-    const comps = [
-      ...io,
-      { id: "n", typeId: "C-NAND", x: 380, y: 240, label: "" },
-    ] as never[];
+    const comps = [...io, { id: "n", typeId: "C-NAND", x: 380, y: 240, label: "" }] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 208, y: 214 }, { x: 380, y: 252 }] },
-      { id: "w2", points: [{ x: 208, y: 314 }, { x: 380, y: 268 }] },
-      { id: "w3", points: [{ x: 428, y: 260 }, { x: 560, y: 260 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 208, y: 214 },
+          { x: 380, y: 252 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 208, y: 314 },
+          { x: 380, y: 268 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 428, y: 260 },
+          { x: 560, y: 260 },
+        ],
+      },
     ] as never[];
     expect(shouldArmWireAfterPlace(m, "C-NAND", [{ typeId: "C-NAND" }])).toBe(true);
     const ok = checkMission(m, comps, wires);
@@ -61,9 +89,27 @@ describe("sf.gate1-boss living contract", () => {
       { id: "n", typeId: "C-NAND", x: 380, y: 240, label: "" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 208, y: 214 }, { x: 380, y: 252 }] },
-      { id: "w2", points: [{ x: 208, y: 314 }, { x: 380, y: 268 }] },
-      { id: "w3", points: [{ x: 428, y: 260 }, { x: 560, y: 260 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 208, y: 214 },
+          { x: 380, y: 252 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 208, y: 314 },
+          { x: 380, y: 268 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 428, y: 260 },
+          { x: 560, y: 260 },
+        ],
+      },
     ] as never[];
     expect(checkMission(m, comps, wires).ok).toBe(true);
     setPredDraft({ Y: "1" });

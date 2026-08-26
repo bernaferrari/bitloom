@@ -1,16 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  GLOSSARY,
-  glossaryCoverageIds,
-  glossaryEntryCopy,
-  glossaryTermsIn,
-} from "./glossary";
+import { GLOSSARY, glossaryCoverageIds, glossaryEntryCopy, glossaryTermsIn } from "./glossary";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const MIT_TERMS = [
   "mux",
@@ -1256,8 +1246,15 @@ describe("glossary MIT depth", () => {
     // mission text should surface CLA / pipeline chips when those words appear
     const hits = glossaryTermsIn("CLA shortens ripple; pipeline hazard needs forwarding");
     expect(hits.map((h) => h.term).join(" ")).toMatch(/cla|ripple|pipeline|hazard|forwarding/i);
-    const sys = glossaryTermsIn("AXI handshake after CDC into an async FIFO; MESI and ROB with SIMD prefetch");
-    expect(sys.map((h) => h.term).join(" ").toLowerCase()).toMatch(/axi|cdc|async fifo|mesi|rob|simd|prefetch/);
+    const sys = glossaryTermsIn(
+      "AXI handshake after CDC into an async FIFO; MESI and ROB with SIMD prefetch",
+    );
+    expect(
+      sys
+        .map((h) => h.term)
+        .join(" ")
+        .toLowerCase(),
+    ).toMatch(/axi|cdc|async fifo|mesi|rob|simd|prefetch/);
 
     expect(t("glossary.exampleLabel", "pt-BR")).toMatch(/Exemplo/i);
   });

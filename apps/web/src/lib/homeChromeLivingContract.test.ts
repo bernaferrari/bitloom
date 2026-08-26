@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("home chrome names Living Device", () => {
   it("support/recent/spine/lab continue are not bare stubs", () => {
-
     expect(t("home.support", "en")).toMatch(/Living Device/i);
     expect(t("home.support", "en")).not.toBe("Support");
     expect(t("home.recent", "en")).toMatch(/Living Device/i);

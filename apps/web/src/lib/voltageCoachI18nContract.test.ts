@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildVoltageSnap, clsLabel } from "./voltageCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("voltage coach i18n", () => {
   it("buildVoltageSnap pt-BR blurbs and labels", () => {
@@ -17,11 +12,14 @@ describe("voltage coach i18n", () => {
     expect(clsLabel("invalid", "pt-BR")).toMatch(/INVÁLIDO|invalido/i);
     const mid = buildVoltageSnap({ family: "ttl", v: 2.0, locale: "pt-BR" });
     expect(mid.probes.some((p) => /suspeito|perto/i.test(p.note))).toBe(true);
-    // compose fail path localizes warn prefix
-    const bad = buildVoltageSnap({ family: "ttl", v: 4.0, receiverFamily: "cmos5", locale: "pt-BR" });
+    const bad = buildVoltageSnap({
+      family: "ttl",
+      v: 4.0,
+      receiverFamily: "cmos5",
+      locale: "pt-BR",
+    });
     if (!bad.composeOk) {
       expect(bad.blurb).toMatch(/composição|reconhecido/i);
     }
   });
-
 });

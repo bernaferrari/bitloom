@@ -1,17 +1,11 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("quit-to-home confirm i18n", () => {
-  it("studio quit confirm uses t() for prompt and cancel in EN+pt-BR", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    expect(i18n.split('"cta.quitHomeConfirm"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n.split('"cta.cancel"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toMatch(/Sair do studio para o Início\?/);
-    expect(i18n).toContain("Cancelar");
+  it("resolves quit prompt and cancel in EN and pt-BR", () => {
+    expect(t("cta.quitHomeConfirm", "en")).not.toBe("cta.quitHomeConfirm");
+    expect(t("cta.cancel", "en")).not.toBe("cta.cancel");
+    expect(t("cta.quitHomeConfirm", "pt-BR")).toMatch(/Sair do studio para o Início\?/);
+    expect(t("cta.cancel", "pt-BR")).toContain("Cancelar");
   });
 });

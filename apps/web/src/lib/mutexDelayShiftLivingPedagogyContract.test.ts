@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMutexSnap, mutexKind } from "./mutexCoach";
 import { buildDelaySnap } from "./delayCoach";
 import { buildShiftSnap, shift2 } from "./shiftCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const mu = readFileSync(join(here, "./mutexCoach.ts"), "utf8");
-const de = readFileSync(join(here, "./delayCoach.ts"), "utf8");
-const sh = readFileSync(join(here, "./shiftCoach.ts"), "utf8");
 
 describe("mutex one-hot, tcd/tpd delay, shift wiring on Living Device", () => {
   it("names SAFE multi-hot, contamination window, and wiring shift", () => {
@@ -41,8 +33,5 @@ describe("mutex one-hot, tcd/tpd delay, shift wiring on Living Device", () => {
 
     expect(missionWantsPinValues({ id: "sf.mutex-light" })).toBe(true);
     expect(missionWantsPinValues({ id: "sf.shift2" })).toBe(true);
-    expect(mu).toMatch(/Living Device/);
-    expect(de).toMatch(/Living Device/);
-    expect(sh).toMatch(/Living Device/);
   });
 });

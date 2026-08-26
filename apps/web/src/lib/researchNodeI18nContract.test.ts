@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { RESEARCH_NODES } from "./researchTree";
 import { UNLOCKS } from "./unlocks";
 import {
@@ -12,8 +8,6 @@ import {
   unlockCoverageIds,
 } from "./researchCopy";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("research nodes + unlocks i18n", () => {
   it("covers nodes/unlocks and wires research panel", () => {

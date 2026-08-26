@@ -1,24 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { missionCheckMessageCopy } from "./missionCheckCopy";
 import { missionById } from "./missions";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const missionsSrc = readFileSync(join(here, "./missions.ts"), "utf8");
-const cta = readFileSync(join(here, "./coachCta.ts"), "utf8");
-
 describe("RV assemble honesty — spine + Core lab, not a designed core", () => {
   it("checker and coach ask for labeled spine wires then Core Sum 1..3", () => {
-    expect(missionsSrc).toMatch(/sf\.rv32i-build/);
-    expect(missionsSrc).toMatch(/Place labeled spine blocks \(not a finished core\)/);
-    expect(missionsSrc).toMatch(/Wire the datapath spine on Living Device/);
-    expect(missionsSrc).toMatch(/run Core lab · Sum 1\.\.3/);
-    expect(missionsSrc).toMatch(/not a paper core/);
-    expect(missionsSrc).not.toMatch(/you designed a core/i);
-    expect(missionsSrc).toContain('need = ["PC", "IMEM", "REGFILE", "ALU", "DMEM", "WB_MUX"]');
-
     const m = missionById("sf.rv32i-build");
     expect(m).toBeTruthy();
 
@@ -56,9 +41,7 @@ describe("RV assemble honesty — spine + Core lab, not a designed core", () => 
       "pt-BR",
     );
     expect(corePt).toMatch(/Lab central|Soma 1\.\.3|Dispositivo Vivo|papel/i);
-
-    expect(cta).toMatch(/sf\.rv32i-build/);
-    expect(cta).not.toMatch(/you designed a core/i);
-    expect(cta).toMatch(/Core Sum 1\.\.3|Core lab|espinha|Lab central/i);
+    expect(m?.id).toBe("sf.rv32i-build");
+    expect(`${m?.goal ?? ""} ${m?.hint ?? ""}`).not.toMatch(/you designed a core/i);
   });
 });

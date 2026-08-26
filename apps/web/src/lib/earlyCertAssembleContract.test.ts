@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import {
   andTextbookPlan,
@@ -12,11 +8,6 @@ import {
   needsMuxAssemble,
   needsHalfAddAssemble,
 } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("early cert stranger assemble", () => {
   it("AND plan clears", () => {
@@ -29,8 +20,13 @@ describe("early cert stranger assemble", () => {
     const p0 = andTextbookPlan(io)!;
     const and = { id: "g", typeId: "C-AND", x: p0.places[0]!.x, y: p0.places[0]!.y };
     const p = andTextbookPlan([...io, and])!;
-    const wires = p.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((q) => [q.x, q.y]) }));
-    expect(checkMission(missionById("sf.and")!, [...io, and] as never[], wires as never[]).ok).toBe(true);
+    const wires = p.wires.map((pts, i) => ({
+      id: `w${i}`,
+      points: pts.flatMap((q) => [q.x, q.y]),
+    }));
+    expect(checkMission(missionById("sf.and")!, [...io, and] as never[], wires as never[]).ok).toBe(
+      true,
+    );
   });
 
   it("MUX and half-add plans clear", () => {
@@ -45,7 +41,9 @@ describe("early cert stranger assemble", () => {
     const mux = { id: "m", typeId: "C-MUX2", x: mp0.places[0]!.x, y: mp0.places[0]!.y };
     const mp = muxTextbookPlan([...muxIo, mux])!;
     const mw = mp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((q) => [q.x, q.y]) }));
-    expect(checkMission(missionById("sf.mux21")!, [...muxIo, mux] as never[], mw as never[]).ok).toBe(true);
+    expect(
+      checkMission(missionById("sf.mux21")!, [...muxIo, mux] as never[], mw as never[]).ok,
+    ).toBe(true);
 
     const hIo = [
       { id: "a", typeId: "C-INPUT", x: 180, y: 200, label: "A" },
@@ -58,7 +56,8 @@ describe("early cert stranger assemble", () => {
     const gates = hp0.places.map((p, i) => ({ id: `g${i}`, ...p }));
     const hp = halfAddTextbookPlan([...hIo, ...gates])!;
     const hw = hp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((q) => [q.x, q.y]) }));
-    expect(checkMission(missionById("sf.half-add")!, [...hIo, ...gates] as never[], hw as never[]).ok).toBe(true);
+    expect(
+      checkMission(missionById("sf.half-add")!, [...hIo, ...gates] as never[], hw as never[]).ok,
+    ).toBe(true);
   });
-
 });

@@ -1,21 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
-import {
-  gray2TextbookPlan,
-  uartShiftTextbookPlan,
-  counter4TextbookPlan,
-} from "./firstHour";
+import { gray2TextbookPlan, uartShiftTextbookPlan, counter4TextbookPlan } from "./firstHour";
 import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 const spine = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -79,7 +66,6 @@ describe("stage-2 sequential stranger coaches", () => {
   });
 
   it("UI labels", () => {
-
     expect(counter4TextbookPlan).toBeTypeOf("function");
     expect(gray2TextbookPlan).toBeTypeOf("function");
   });

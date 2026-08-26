@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain } from "./domainLivingLabs";
+import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { achievementsForMission } from "./achievements";
 import { gate2TransferCatalog } from "./supportFaq";
+import { t } from "./i18n";
 
 const IDS = [
   "sf.ethernet-mac",
@@ -33,31 +32,26 @@ describe("infra platform blueprint living labs + achievement mapping", () => {
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
-    expect(specialtyElectiveIdsForDomain("interconnect")).toContain(
-      "sf.ethernet-mac",
-    );
-    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
-      "sf.dram-ctrl",
-    );
+    expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.ethernet-mac");
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain("sf.dram-ctrl");
     expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining(["sf.tpm-puf", "sf.nvme-queue", "sf.hypervisor-vm"]),
     );
-    expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain(
-      "sf.linker-elf",
-    );
-    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
-      "sf.frac-pll",
-    );
+    expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain("sf.linker-elf");
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain("sf.frac-pll");
 
-    // specialty spine labs also map (no silent empty Steam unlocks)
-    for (const id of ["sf.virtio-queue", "sf.mesi-coherence", "sf.usb-device", "sf.hazard-forward"]) {
+    for (const id of [
+      "sf.virtio-queue",
+      "sf.mesi-coherence",
+      "sf.usb-device",
+      "sf.hazard-forward",
+    ]) {
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/Ethernet MAC|DRAM controller|SerDes\/CDR|TPM\/PUF|NVMe queues|linker\/ELF|hypervisor VM|fractional PLL/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /Ethernet MAC|DRAM controller|SerDes\/CDR|TPM\/PUF|NVMe queues|linker\/ELF|hypervisor VM|fractional PLL/i,
+    );
+    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
   });
 });

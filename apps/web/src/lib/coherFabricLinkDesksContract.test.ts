@@ -6,8 +6,6 @@ import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 const IDS = [
   "sf.mesi-protocol",
@@ -57,18 +55,15 @@ describe("coherence / fabric / link desks", () => {
       ]),
     );
     expect(specialtyElectiveIdsForDomain("sequential_timing")).toContain("sf.dll-deskew");
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(/MESI|directory coherence|NoC QoS|TileLink|SerDes EQ|link retry|AXI-Stream|DLL deskew/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/MESI|directory|NoC|TileLink|SerDes|retry|AXI-Stream|DLL/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /MESI|directory coherence|NoC QoS|TileLink|SerDes EQ|link retry|AXI-Stream|DLL deskew/i,
+    );
   });
 });

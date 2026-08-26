@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { generatePracticeQuiz, heldOutQuiz1 } from "./quiz1Bank";
+import { generatePathQuiz, scorePathQuizAnswer } from "./quiz2Bank";
 
 describe("practice + path quiz min phrase bar", () => {
-  it("quiz1Bank has no minPhrases: 1 freepass items", () => {
-    const src = readFileSync(join(__dirname, "quiz1Bank.ts"), "utf8");
-    expect(src).not.toMatch(/minPhrases:\s*1\b/);
+  it("practice and held-out items require more than one phrase", () => {
+    const items = [...generatePracticeQuiz(1, 40), ...heldOutQuiz1()];
+    expect(items.length).toBeGreaterThan(10);
+    for (const item of items) {
+      expect(item.minPhrases, item.id).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it("path quiz still rejects glue after practice bank edit", () => {
     const items = generatePathQuiz(3, 6);
-    for (const it of items) {
-      expect(it.minPhrases).toBeGreaterThanOrEqual(3);
-      expect(scorePathQuizAnswer(it, "or and not mux").ok).toBe(false);
+    for (const item of items) {
+      expect(item.minPhrases).toBeGreaterThanOrEqual(3);
+      expect(scorePathQuizAnswer(item, "or and not mux").ok).toBe(false);
     }
   });
 });

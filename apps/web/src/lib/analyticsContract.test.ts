@@ -1,12 +1,6 @@
-
-import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { beforeEach, describe, expect, it } from "vitest";
 import { clearAnalytics, summarize, track } from "./analytics";
 import { BACKUP_KEYS } from "./localBackup";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("local analytics for Steam QA", () => {
   beforeEach(() => {
@@ -25,5 +19,4 @@ describe("local analytics for Steam QA", () => {
 
     expect(BACKUP_KEYS).toEqual(expect.arrayContaining(["circuit-studio.analytics.v1"]));
   });
-
 });

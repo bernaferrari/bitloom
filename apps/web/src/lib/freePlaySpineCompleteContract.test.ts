@@ -1,15 +1,12 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { teachingSpineComplete, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { steamHomeCta, steamStoreReady } from "./steamStore";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const root = join(here, "../../../..");
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 const fullSpine = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -19,7 +16,6 @@ const fullSpine = [
 describe("post-spine free play + Steam honesty", () => {
   it("sandbox CTAs appear when spine complete", () => {
     expect(teachingSpineComplete(fullSpine)).toBe(true);
-
   });
 
   it("Steam store CTA refuses AppID 0 and setup doc exists", () => {

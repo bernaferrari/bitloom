@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { localizePrimaryNextDetail, localizePrimaryNextLabel } from "./primaryNextCopy";
 import { primaryNextAction } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("primary next copy i18n", () => {
   it("localizes every primaryNext label/detail for pt-BR", () => {
@@ -50,11 +45,11 @@ describe("primary next copy i18n", () => {
   });
 
   it("dynamic mission-title detail localizes", () => {
-    expect(
-      localizePrimaryNextDetail("Check First light against the table.", "pt-BR"),
-    ).toMatch(/Confira First light contra a tabela/);
-    expect(
-      localizePrimaryNextDetail("Run the truth table under budget.", "pt-BR"),
-    ).toMatch(/tabela-verdade|orçamento/);
+    expect(localizePrimaryNextDetail("Check First light against the table.", "pt-BR")).toMatch(
+      /Confira First light contra a tabela/,
+    );
+    expect(localizePrimaryNextDetail("Run the truth table under budget.", "pt-BR")).toMatch(
+      /tabela-verdade|orçamento/,
+    );
   });
 });

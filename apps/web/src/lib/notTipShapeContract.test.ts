@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { notTipForMission, type NotTip } from "./notTip";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const curriculum = readFileSync(join(here, "./foundryCurriculum.ts"), "utf8");
-const ids = [...curriculum.matchAll(/id:\s*"(sf\.[^"]+)"/g)].map((m) => m[1]!);
+const ids = SIGNAL_FOUNDRY.map((capsule) => capsule.id);
 
 function assertTip(t: NotTip, id: string) {
   expect(t.missionId, id).toBe(id);

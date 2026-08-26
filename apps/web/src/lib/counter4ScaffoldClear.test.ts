@@ -1,21 +1,20 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
+import { seedForMissionId } from "./missionSeed";
 
 describe("sf.counter4 I/O scaffold", () => {
   it("seed is I/O only", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "counter4"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/Q0/);
-    expect(block).toMatch(/Q3/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-XOR/);
-    expect(block).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.counter4")).toBe("counter4");
+    const m = missionById("sf.counter4")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
+    expect(
+      recommendedPlaceType(m, [
+        { typeId: "C-REGISTER" },
+        { typeId: "C-REGISTER" },
+        { typeId: "C-REGISTER" },
+      ]),
+    ).toBe("C-REGISTER");
   });
 
   it("needs four registers before wire arming", () => {

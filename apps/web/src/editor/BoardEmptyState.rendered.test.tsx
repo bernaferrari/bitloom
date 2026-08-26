@@ -28,7 +28,9 @@ describe("BoardEmptyState", () => {
     expect(onPlaceStarter).toHaveBeenCalledOnce();
     expect(onOpenSupport).not.toHaveBeenCalled();
     expect(rendered.container.querySelectorAll("[data-board-empty] button")).toHaveLength(1);
-    expect(rendered.container.querySelector("[data-empty-board-body]")).toBeNull();
+    expect(rendered.container.querySelector("[data-empty-board-body]")?.textContent).toMatch(
+      /place|wire|predict|test/i,
+    );
   });
 
   it("keeps hierarchy exit and recovery available inside an empty module", () => {
@@ -47,7 +49,9 @@ describe("BoardEmptyState", () => {
       />
     ));
     (rendered.container.querySelector("[data-empty-chip-up]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-board-empty-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-board-empty-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onLeaveModule).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledWith("hierarchy");
   });

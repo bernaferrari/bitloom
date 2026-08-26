@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { demandProfile } from "./demandDial";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const TIER_KEYS = {
   lamp: "living.tier.lamp",
@@ -18,7 +13,6 @@ const TIER_KEYS = {
 
 describe("demand dial tier labels + a11y", () => {
   it("shows MIT growth tiers lamp→computer and labels raise/ease for Living Device", () => {
-
     for (const level of [0, 1, 2, 3, 4, 5] as const) {
       const p = demandProfile(level);
       expect(p.tier in TIER_KEYS).toBe(true);
@@ -34,6 +28,5 @@ describe("demand dial tier labels + a11y", () => {
     expect(t("living.demandMaxHint", "en")).toMatch(/Make Chip|Computer|Max demand/i);
     expect(t("living.demandMaxHint", "pt-BR")).toMatch(/Make Chip|Computador|máxima/i);
     expect(t("living.demandMinHint", "en")).toMatch(/Lamp|Minimum|raise/i);
-
   });
 });

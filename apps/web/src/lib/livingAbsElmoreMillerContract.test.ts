@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.elmore",
@@ -78,9 +77,6 @@ describe("living digital_abstraction Elmore/Miller/trip densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(2.9);
-
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const bank of [
       "path.elmore",
       "path.miller_c",
@@ -91,12 +87,7 @@ describe("living digital_abstraction Elmore/Miller/trip densify", () => {
       "path.vih_n",
       "path.vsat",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
-    }
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
   });
 });

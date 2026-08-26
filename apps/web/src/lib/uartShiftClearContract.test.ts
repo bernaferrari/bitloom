@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import {
@@ -11,9 +8,7 @@ import {
   CURRICULUM_STAGES,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 const boolDone = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -34,10 +29,7 @@ const throughTwoFf = [
   ...boolDone,
   ...seqLab.filter((id) => id !== "sf.meta-sync" && id !== "sf.uart-shift"),
 ];
-const throughMeta = [
-  ...boolDone,
-  ...seqLab.filter((id) => id !== "sf.uart-shift"),
-];
+const throughMeta = [...boolDone, ...seqLab.filter((id) => id !== "sf.uart-shift")];
 
 function W(id: string, pts: number[]) {
   return { id, points: pts };
@@ -45,16 +37,10 @@ function W(id: string, pts: number[]) {
 
 describe("sf.uart-shift sequential boss", () => {
   it("I/O seed arms REGISTER — no free chain", () => {
-    const b = seedSrc.split('kind === "uart-shift"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/SI/);
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-REGISTER/);
-    expect(b).not.toMatch(/addWire/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
+    expect(seedForMissionId("sf.uart-shift")).toBe("uart-shift");
+    expect(missionById("sf.uart-shift")!.seed).toBe("uart-shift");
     expect(buildScaffoldHint(missionById("sf.uart-shift")!)).toMatch(/Serial|SI|Q0/i);
-    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.bossId).toBe(
-      "sf.uart-shift",
-    );
+    expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.bossId).toBe("sf.uart-shift");
     expect(nextLabPathStep(throughTwoFf, "sf.two-ff")).toBe("sf.meta-sync");
     expect(nextLabPathStep(throughMeta, "sf.meta-sync")).toBe("sf.uart-shift");
     expect(
@@ -110,9 +96,7 @@ describe("sf.uart-shift sequential boss", () => {
       ] as never[],
     );
     expect(r.ok, r.message).toBe(true);
-    const before = throughMeta;
-    const after = [...throughMeta, "sf.uart-shift"];
-    const ev = stageClearEvent(before, after)!;
+    const ev = stageClearEvent(throughMeta, [...throughMeta, "sf.uart-shift"])!;
     expect(ev.cleared.id).toBe("sequential");
     expect(ev.next?.id).toBe("width");
     expect(firstLabPathStep(ev.next!)).toBe("sf.alu-bit");

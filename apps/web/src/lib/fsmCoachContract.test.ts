@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildFsmSnap,
   initialFsmState,
@@ -9,8 +6,6 @@ import {
   machineForMission,
   stepFsm,
 } from "./fsmCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("FSM state coach", () => {
   it("door unlocks on 101", () => {
@@ -51,5 +46,4 @@ describe("FSM state coach", () => {
     expect(snap.nodes.length).toBe(4);
     expect(snap.whyState).toMatch(/state/i);
   });
-
 });

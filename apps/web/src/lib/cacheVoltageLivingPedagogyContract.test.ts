@@ -1,20 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  accessCache,
-  buildCacheSnap,
-  cacheStats,
-  emptyCacheLines,
-} from "./cacheCoach";
+import { accessCache, buildCacheSnap, cacheStats, emptyCacheLines } from "./cacheCoach";
 import { buildVoltageSnap } from "./voltageCoach";
 import { missionWantsPinValues } from "./missionTrack";
 import { coachFaceHasPt } from "./coachFaceCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const cache = readFileSync(join(here, "./cacheCoach.ts"), "utf8");
-const volt = readFileSync(join(here, "./voltageCoach.ts"), "utf8");
 
 describe("direct-mapped cache hit/miss + voltage levels on Living Device", () => {
   it("names tag compare, AMAT, and VIL/VIH contract", () => {
@@ -43,9 +31,9 @@ describe("direct-mapped cache hit/miss + voltage levels on Living Device", () =>
     expect(miss.blurb).toMatch(/Living Device|MISS/i);
     const st = cacheStats(3, 1, { locale: "en" });
     expect(st.amatBlurb).toMatch(/Living Device/i);
-    expect(buildCacheSnap({ lines: emptyCacheLines(), hits: 0, misses: 0, locale: "pt-BR" }).blurb).toMatch(
-      /Dispositivo Vivo/i,
-    );
+    expect(
+      buildCacheSnap({ lines: emptyCacheLines(), hits: 0, misses: 0, locale: "pt-BR" }).blurb,
+    ).toMatch(/Dispositivo Vivo/i);
 
     const lo = buildVoltageSnap({ family: "ttl", v: 0.4, locale: "en" });
     expect(lo.blurb).toMatch(/Living Device/i);
@@ -61,10 +49,8 @@ describe("direct-mapped cache hit/miss + voltage levels on Living Device", () =>
       ),
     ).toBe(true);
 
-    expect(missionWantsPinValues({ id: "sf.cache-hit" }) || missionWantsPinValues({ id: "sf.voltage" })).toBe(
-      true,
-    );
-    expect(cache).toMatch(/Living Device/);
-    expect(volt).toMatch(/Living Device/);
+    expect(
+      missionWantsPinValues({ id: "sf.cache-hit" }) || missionWantsPinValues({ id: "sf.voltage" }),
+    ).toBe(true);
   });
 });

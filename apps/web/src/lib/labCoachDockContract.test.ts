@@ -1,29 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-import {
-  orderLabCoachTabs,
-  preferredLabCoachTab,
-  LAB_COACH_TAB_CAP,
-} from "./labCoachPolicy";
+import { orderLabCoachTabs, preferredLabCoachTab, LAB_COACH_TAB_CAP } from "./labCoachPolicy";
 
 describe("lab coach dock", () => {
-
   it("caps visible tabs and prefers mission domain", () => {
     expect(preferredLabCoachTab("sf.cmos-inv")).toBe("cmos");
     expect(preferredLabCoachTab("sf.gray2")).toBe("gray");
     expect(preferredLabCoachTab("sf.pipe-hazard")).toBe("pipe");
-    const tabs = [
-      { id: "bits" },
-      { id: "cmos" },
-      { id: "seq" },
-      { id: "pipe" },
-      { id: "gray" },
-    ];
+    const tabs = [{ id: "bits" }, { id: "cmos" }, { id: "seq" }, { id: "pipe" }, { id: "gray" }];
     const vis = orderLabCoachTabs({
       tabs,
       activeId: "seq",
@@ -47,6 +31,5 @@ describe("lab coach dock", () => {
       expanded: true,
     });
     expect(all.length).toBe(tabs.length);
-
   });
 });

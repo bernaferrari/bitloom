@@ -1,15 +1,7 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { cmpEqBridgeSegments } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
+import { coachTitleLabel } from "./coachCta";
 
 describe("sf.cmp-eq stranger assemble", () => {
   it("direct C-XNOR geometry clears", () => {
@@ -37,14 +29,12 @@ describe("sf.cmp-eq stranger assemble", () => {
       { id: "y", typeId: "C-LED", x: 620, y: 230, label: "Y" },
     ];
     const segs = cmpEqBridgeSegments(comps)!;
-    const wires = [
-      segs.aToXor,
-      segs.bToXor,
-      segs.xorToNot,
-      segs.notToY,
-    ].map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
+    const wires = [segs.aToXor, segs.bToXor, segs.xorToNot, segs.notToY].map((pts, i) => ({
+      id: `w${i}`,
+      points: pts.flatMap((p) => [p.x, p.y]),
+    }));
     const r = checkMission(missionById("sf.cmp-eq")!, comps as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
+    expect(coachTitleLabel("sf.cmp-eq", "en").length).toBeGreaterThan(3);
   });
-
 });

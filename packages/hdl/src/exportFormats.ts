@@ -26,7 +26,10 @@ export function exportNetlistToVerilog(
 }
 
 /** Legacy string API. Throws ScalarHdlExportError instead of returning incomplete HDL. */
-export function netlistToVerilog(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+export function netlistToVerilog(
+  entityNameOrNetlist: string | Netlist,
+  maybeNetlist?: Netlist,
+): string {
   return requireScalarHdlCode(exportNetlistToVerilog(entityNameOrNetlist, maybeNetlist));
 }
 
@@ -56,15 +59,40 @@ function emitNetlistToVerilog(entityName: string, netlist: Netlist): string {
       continue;
     }
     if (g.kind === "NOT") assigns.push(`  assign ${y} = ~${netName(g.inputs[0]!)};`);
-    else if (g.kind === "AND") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" & ")};`);
+    else if (g.kind === "AND")
+      assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" & ")};`);
     else if (g.kind === "OR") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" | ")};`);
-    else if (g.kind === "XOR") assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" ^ ")};`);
-    else if (g.kind === "XNOR") assigns.push(`  assign ${y} = ~(${g.inputs.map(netName).join(" ^ ")});`);
+    else if (g.kind === "XOR")
+      assigns.push(`  assign ${y} = ${g.inputs.map(netName).join(" ^ ")};`);
+    else if (g.kind === "XNOR")
+      assigns.push(`  assign ${y} = ~(${g.inputs.map(netName).join(" ^ ")});`);
     else if (g.kind === "BUF") assigns.push(`  assign ${y} = ${netName(g.inputs[0]!)};`);
-    else if (g.kind === "REGISTER") {
+    else if (g.kind === "NAND")
+      assigns.push(`  assign ${y} = ~(${g.inputs.map(netName).join(" & ")});`);
+    else if (g.kind === "NOR")
+      assigns.push(`  assign ${y} = ~(${g.inputs.map(netName).join(" | ")});`);
+    else if (g.kind === "MUX2") {
+      assigns.push(
+        `  assign ${y} = ${netName(g.inputs[2] ?? g.output)} ? ${netName(g.inputs[1] ?? g.output)} : ${netName(g.inputs[0] ?? g.output)};`,
+      );
+    } else if (g.kind === "DFF") {
+      const data = netName(g.inputs[0] ?? g.output);
+      const clk = netName(g.inputs[1] ?? "clk");
+      const reset = g.inputs[2];
+      assigns.push(`  // dff ${sanitize(g.id)}`);
+      assigns.push(`  reg ${y}_q;`);
+      assigns.push(
+        reset
+          ? `  always @(posedge ${clk}) ${y}_q <= ${netName(reset)} ? 1'b0 : ${data};`
+          : `  always @(posedge ${clk}) ${y}_q <= ${data};`,
+      );
+      assigns.push(`  assign ${y} = ${y}_q;`);
+    } else if (g.kind === "REGISTER") {
       assigns.push(`  // register ${sanitize(g.id)}`);
       assigns.push(`  reg ${y}_q;`);
-      assigns.push(`  always @(posedge ${netName(g.inputs[1] ?? "clk")}) ${y}_q <= ${netName(g.inputs[0] ?? g.output)};`);
+      assigns.push(
+        `  always @(posedge ${netName(g.inputs[1] ?? "clk")}) ${y}_q <= ${netName(g.inputs[0] ?? g.output)};`,
+      );
       assigns.push(`  assign ${y} = ${y}_q;`);
     }
   }
@@ -81,7 +109,10 @@ function emitNetlistToVerilog(entityName: string, netlist: Netlist): string {
   ].join("\n");
 }
 
-export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+export function netlistToBlif(
+  entityNameOrNetlist: string | Netlist,
+  maybeNetlist?: Netlist,
+): string {
   const netlist = typeof entityNameOrNetlist === "string" ? maybeNetlist! : entityNameOrNetlist;
   const entityName = typeof entityNameOrNetlist === "string" ? entityNameOrNetlist : "circuit";
   const safe = sanitize(entityName || "circuit");
@@ -102,7 +133,10 @@ export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlis
     } else if (g.kind === "NOT") {
       lines.push(`.names ${sanitize(g.inputs[0]!)} ${y}`, "0 1");
     } else if (g.kind === "AND") {
-      lines.push(`.names ${g.inputs.map(sanitize).join(" ")} ${y}`, `${"1".repeat(g.inputs.length)} 1`);
+      lines.push(
+        `.names ${g.inputs.map(sanitize).join(" ")} ${y}`,
+        `${"1".repeat(g.inputs.length)} 1`,
+      );
     } else if (g.kind === "OR") {
       lines.push(`.names ${g.inputs.map(sanitize).join(" ")} ${y}`);
       for (let i = 0; i < g.inputs.length; i++) {
@@ -113,12 +147,20 @@ export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlis
     } else if (g.kind === "XOR") {
       // 2-input XOR cover
       if (g.inputs.length >= 2) {
-        lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "10 1", "01 1");
+        lines.push(
+          `.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`,
+          "10 1",
+          "01 1",
+        );
       }
     } else if (g.kind === "XNOR") {
       // 2-input XNOR cover (equality)
       if (g.inputs.length >= 2) {
-        lines.push(`.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`, "00 1", "11 1");
+        lines.push(
+          `.names ${sanitize(g.inputs[0]!)} ${sanitize(g.inputs[1]!)} ${y}`,
+          "00 1",
+          "11 1",
+        );
       }
     } else if (g.kind === "BUF") {
       lines.push(`.names ${sanitize(g.inputs[0]!)} ${y}`, "1 1");
@@ -128,7 +170,10 @@ export function netlistToBlif(entityNameOrNetlist: string | Netlist, maybeNetlis
   return lines.join("\n");
 }
 
-export function netlistToBluespec(entityNameOrNetlist: string | Netlist, maybeNetlist?: Netlist): string {
+export function netlistToBluespec(
+  entityNameOrNetlist: string | Netlist,
+  maybeNetlist?: Netlist,
+): string {
   const netlist = typeof entityNameOrNetlist === "string" ? maybeNetlist! : entityNameOrNetlist;
   const entityName = typeof entityNameOrNetlist === "string" ? entityNameOrNetlist : "Circuit";
   const safe = sanitize(entityName || "Circuit");
@@ -147,8 +192,7 @@ export function netlistToBluespec(entityNameOrNetlist: string | Netlist, maybeNe
       .filter((g) => g.kind !== "INPUT" && g.kind !== "OUTPUT")
       .map((g) => `  // wire ${sanitize(g.output)} from ${g.kind}`),
     ...inputs.map(
-      (g) =>
-        `  method Action set_${sanitize(g.id)}(Bit#(1) v); ${sanitize(g.id)} <= v; endmethod`,
+      (g) => `  method Action set_${sanitize(g.id)}(Bit#(1) v); ${sanitize(g.id)} <= v; endmethod`,
     ),
     ...outputs.map((g) => {
       const src = sanitize(g.inputs[0] ?? g.output);
@@ -296,7 +340,9 @@ export function bindComponentNets(
     } else if (g.kind === "OUTPUT" || g.kind === "LED") {
       out.push({ pin: "a", node: g.inputs[0] ?? g.output, compId: g.id });
     } else {
-      g.inputs.forEach((n, i) => out.push({ pin: i === 0 ? "a" : i === 1 ? "b" : `i${i}`, node: n, compId: g.id }));
+      g.inputs.forEach((n, i) =>
+        out.push({ pin: i === 0 ? "a" : i === 1 ? "b" : `i${i}`, node: n, compId: g.id }),
+      );
       out.push({ pin: "y", node: g.output, compId: g.id });
     }
   }

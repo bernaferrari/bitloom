@@ -1,11 +1,10 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { ARCHITECTURE_PATHS, chooseArchitecturePath, loadCampaign, saveCampaign } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import {
+  ARCHITECTURE_PATHS,
+  chooseArchitecturePath,
+  loadCampaign,
+  saveCampaign,
+} from "./campaignPaths";
 
 describe("multi-ISA path + exam stranger surfaces", () => {
   it("exposes full architecture path list in studio toast", () => {
@@ -13,7 +12,6 @@ describe("multi-ISA path + exam stranger surfaces", () => {
     expect(ids).toEqual(
       expect.arrayContaining(["logic_only", "riscv", "arm", "x86", "lc3", "beta"]),
     );
-
   });
 
   it("chooseArchitecturePath persists riscv", () => {

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { spineProgressLine } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("spineProgressLine pt-BR", () => {
   it("uses Estágio wording and localized stage progress under pt-BR", () => {
@@ -23,7 +18,57 @@ describe("spineProgressLine pt-BR", () => {
     expect(post).toMatch(/obrigatórios/);
 
     const doneAll = spineProgressLine(
-      [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2", "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift", "sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8", "sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake", "sf.rv32i-build", "sf.rv32i-sum", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect"],
+      [
+        ...CERTIFICATION_CAPSULE_IDS,
+        "sf.alu-or",
+        "sf.or-cover",
+        "sf.kmap2",
+        "sf.pla-sop",
+        "sf.pri-enc",
+        "sf.dec24",
+        "sf.rom-lut",
+        "sf.cmp-gt",
+        "sf.fp-order",
+        "sf.shift2",
+        "sf.counter2",
+        "sf.counter4",
+        "sf.gray2",
+        "sf.ring3",
+        "sf.edge-rise",
+        "sf.traffic",
+        "sf.mutex-light",
+        "sf.seq-10",
+        "sf.sr-nor",
+        "sf.jk-ff",
+        "sf.setup-live",
+        "sf.setup-hold",
+        "sf.two-ff",
+        "sf.meta-sync",
+        "sf.uart-shift",
+        "sf.alu-bit",
+        "sf.alu-w4",
+        "sf.add2",
+        "sf.add-w4",
+        "sf.cla-idea",
+        "sf.reg-w4",
+        "sf.alu-w8",
+        "sf.wb-mux",
+        "sf.datapath1",
+        "sf.branch-pc",
+        "sf.mem-bit",
+        "sf.regfile2",
+        "sf.tag-hit",
+        "sf.cache-hit",
+        "sf.ready-valid",
+        "sf.handshake",
+        "sf.rv32i-build",
+        "sf.rv32i-sum",
+        "sf.forward-mux",
+        "sf.load-use-stall",
+        "sf.pipe-hazard",
+        "sf.stall-tax",
+        "sf.cpi-reflect",
+      ],
       certN,
       certN,
       { certificationComplete: true, locale: "pt-BR" },
@@ -37,6 +82,5 @@ describe("spineProgressLine pt-BR", () => {
     });
     expect(en).toMatch(/Stage /);
     expect(en).not.toMatch(/Estágio/);
-
   });
 });

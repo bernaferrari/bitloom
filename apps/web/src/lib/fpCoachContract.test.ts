@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  FP_CASES,
-  buildFpSnap,
-  isFpCoachMission,
-  nextFpCase,
-} from "./fpCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { FP_CASES, buildFpSnap, isFpCoachMission, nextFpCase } from "./fpCoach";
 
 describe("IEEE float-order coach", () => {
   it("has pitfall cases", () => {
@@ -25,5 +15,4 @@ describe("IEEE float-order coach", () => {
     expect(nextFpCase("inf")).toBe("neg_vs_pos");
     expect(isFpCoachMission("sf.fp-order")).toBe(true);
   });
-
 });

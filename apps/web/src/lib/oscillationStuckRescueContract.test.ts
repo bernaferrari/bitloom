@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { noteMissionCheckFail, stuckThreshold, emptyStuck } from "./steamBridge";
@@ -17,7 +14,6 @@ describe("oscillation opens stuck rescue (MIT thrash pedagogy)", () => {
   });
 
   it("app wires oscillation → stuck + osc chrome names Living Device", () => {
-
     expect(t("stuck.oscTitle", "en")).toMatch(/Living Device/i);
     expect(t("stuck.oscNext", "en")).toMatch(/Living Device/i);
     expect(t("stuck.oscTitle", "pt-BR")).toMatch(/Dispositivo Vivo/i);

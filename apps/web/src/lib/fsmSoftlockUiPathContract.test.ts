@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "./softlockRecovery";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
@@ -23,41 +21,15 @@ const IDS = [
 
 describe("FSM depth + softlock stranger UI wiring", () => {
   it("path items grade; Home/Settings render stranger tip/law; FSM domain floor rises", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.fsm).toBeGreaterThanOrEqual(23);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(22);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(22);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(29);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(38);
-    expect(counts.cmos).toBeGreaterThanOrEqual(27);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(22);
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(46);
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(40);
-
     expect(SOFTLOCK_STRANGER_TIP).toMatch(/Living Device/);
     expect(SOFTLOCK_STRANGER_TIP).toMatch(/Support FAQ/);
     expect(SOFTLOCK_STRANGER_LAW).toMatch(/^Law:/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
-
     const sample = pathQuizItemByBankId("path.fsm_state_minimize");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

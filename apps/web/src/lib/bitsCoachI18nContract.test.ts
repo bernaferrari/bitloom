@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { addOneWithWrap, buildBitsSnap, valueToBits } from "./bitsCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("bits coach i18n", () => {
   it("pt-BR blurbs teach two's complement width", () => {
@@ -20,5 +15,4 @@ describe("bits coach i18n", () => {
     const en = buildBitsSnap(valueToBits(1, 4), "en");
     expect(en.blurb).toMatch(/non-negative|MSB=0/i);
   });
-
 });

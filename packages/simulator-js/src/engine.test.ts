@@ -104,8 +104,20 @@ describe("JsEngine", () => {
     const nl = {
       nodes: ["a", "b", "y"],
       gates: [
-        { id: "inA", kind: "INPUT" as const, inputs: [] as string[], output: "a", drive: "1" as const },
-        { id: "inB", kind: "INPUT" as const, inputs: [] as string[], output: "b", drive: "0" as const },
+        {
+          id: "inA",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a",
+          drive: "1" as const,
+        },
+        {
+          id: "inB",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "b",
+          drive: "0" as const,
+        },
         { id: "d1", kind: "BUF" as const, inputs: ["a"], output: "y" },
         { id: "d2", kind: "BUF" as const, inputs: ["b"], output: "y" },
       ],
@@ -118,5 +130,11 @@ describe("JsEngine", () => {
     expect(ex.value).toBe("X");
     expect(ex.summary).toMatch(/contention|fights/i);
     expect(ex.drivers.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("does not elaborate an unknown typeId as BUF", () => {
+    const nl = netlistFromCircuit([{ id: "ghost", typeId: "C-NOT-A-REAL-PART", x: 0, y: 0 }], []);
+    expect(nl.gates).toEqual([]);
+    expect(nl.gates.some((gate) => gate.kind === "BUF")).toBe(false);
   });
 });

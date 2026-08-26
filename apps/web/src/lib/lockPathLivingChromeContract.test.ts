@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { capsuleLockedReason } from "./curriculumStages";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("curriculum lock + still-required path stays on Living Device", () => {
   it("locked related chips do not navigate; reasons and home still-required name Living Device", () => {
-
     expect(t("related.lockTip", "en")).toMatch(/Living Device|locked|stage/i);
     expect(t("lock.finishGate1", "en")).toMatch(/Living Device|Gate-1|cert/i);
     expect(t("lock.clearStageFirst", "en")).toMatch(/Living Device|stage|\{n\}/i);

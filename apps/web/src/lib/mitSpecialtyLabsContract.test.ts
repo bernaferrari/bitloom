@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
+import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 
 const SPECIALTY = [
   "sf.tri-state",
@@ -153,28 +153,45 @@ describe("MIT specialty labs on Living Device (hazards, buses, Mealy/Moore, pred
       /branch|predict|control-hazard|CPI/i,
     );
 
-    // Elective stage unlocks (capsuleIds) — not required labPath freepass changes
     const unlocked = new Set(CURRICULUM_STAGES.flatMap((s) => s.capsuleIds));
     for (const id of SPECIALTY) {
       expect(unlocked.has(id), `stage unlock ${id}`).toBe(true);
     }
-    // Must not be required freepass gates unless already bosses
     for (const s of CURRICULUM_STAGES) {
       for (const id of SPECIALTY) {
         expect(s.requiredIds.includes(id), `${s.id} required ${id}`).toBe(false);
       }
     }
 
-    const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
-    for (const id of SPECIALTY) expect(dl).toContain(id);
+    const electives = new Set(
+      [
+        "boolean_algebra",
+        "fsm",
+        "digital_abstraction",
+        "interconnect",
+        "sequential_timing",
+        "computer_org",
+        "microarchitecture",
+        "memory_systems",
+        "cmos",
+        "combinational_hdl",
+      ].flatMap((d) => specialtyElectiveIdsForDomain(d)),
+    );
+    expect(SPECIALTY.filter((id) => electives.has(id)).length).toBeGreaterThan(40);
   });
 
   it("quiz bank names clk-to-q, hazards, Mealy/Moore", () => {
-    const q1 = readFileSync(join(__dirname, "quiz1Bank.ts"), "utf8");
-    expect(q1).toMatch(/prac\.clk_to_q/);
-    expect(q1).toMatch(/prac\.dynamic_hazard/);
-    expect(q1).toMatch(/prac\.static_0_hazard/);
-    expect(q1).toMatch(/prac\.mealy_moore/);
-    expect(q1).toMatch(/prac\.wired_and|prac\.tri_state_fight|prac\.branch_predict_cpi|prac\.amat_basic/);
+    const clk = pathQuizItemByBankId("path.tmin");
+    expect(clk).toBeTruthy();
+    expect(clk!.prompt).toMatch(/clk-to-q|t_clk-q/i);
+    expect(pathQuizItemByBankId("path.dynamic_hazard")?.prompt).toMatch(/dynamic hazard/i);
+    expect(pathQuizItemByBankId("path.static0_hazard")?.prompt).toMatch(/static-0|static 0/i);
+    expect(pathQuizItemByBankId("path.mealy_moore")?.prompt).toMatch(/mealy|moore/i);
+    expect(
+      pathQuizItemByBankId("path.tri_state_bus") ||
+        pathQuizItemByBankId("path.open_drain_pullup") ||
+        pathQuizItemByBankId("path.branch_predict") ||
+        pathQuizItemByBankId("path.amat_miss"),
+    ).toBeTruthy();
   });
 });

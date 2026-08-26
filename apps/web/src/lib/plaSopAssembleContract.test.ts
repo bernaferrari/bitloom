@@ -1,16 +1,7 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { checkMission, missionById } from "./missions";
 import { PLA_SOP_SOLUTION, needsPlaSopFix, plaSopBodyOk } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 function pinAt(src: string, cx: number, cy: number, id: string) {
   const box = layoutCodeBlock(parseCodeBlock(src));
@@ -24,7 +15,8 @@ describe("sf.pla-sop stage coach", () => {
     expect(plaSopBodyOk(PLA_SOP_SOLUTION)).toBe(true);
     expect(needsPlaSopFix([{ typeId: "C-CODE", code: "y = a" }])).toBe(true);
     const m = missionById("sf.pla-sop")!;
-    const cx = 300, cy = 180;
+    const cx = 300,
+      cy = 180;
     const good = PLA_SOP_SOLUTION;
     const comps = [
       { id: "a", typeId: "C-INPUT", x: 100, y: 140, label: "A" },
@@ -42,5 +34,4 @@ describe("sf.pla-sop stage coach", () => {
     const r = checkMission(m, comps as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
   });
-
 });

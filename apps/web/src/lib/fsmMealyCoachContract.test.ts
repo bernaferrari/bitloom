@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildFsmSnap,
-  initialFsmState,
-  machineForMission,
-  stepFsm,
-} from "./fsmCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildFsmSnap, initialFsmState, machineForMission, stepFsm } from "./fsmCoach";
 
 describe("FSM Mealy seq-10 coach surface", () => {
   it("pulses Y on 1→0 after remembering 1", () => {
@@ -30,5 +20,4 @@ describe("FSM Mealy seq-10 coach surface", () => {
     expect(snap.lastY).toBe("1");
     expect(snap.blurb.toLowerCase() + snap.whyState.toLowerCase()).toMatch(/mealy|history|prev/);
   });
-
 });

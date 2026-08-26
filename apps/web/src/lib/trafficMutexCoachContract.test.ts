@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildTrafficPhaseSnap,
-  nextTrafficQ,
-  trafficLampsFromQ,
-} from "./mutexCoach";
+import { buildTrafficPhaseSnap, nextTrafficQ, trafficLampsFromQ } from "./mutexCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("traffic phase mutex coach", () => {
   it("decodes Q to one-hot G/Y/R", () => {
@@ -24,6 +15,5 @@ describe("traffic phase mutex coach", () => {
 
   it("policy + dock", () => {
     expect(preferredLabCoachTab("sf.traffic")).toBe("mutex");
-
   });
 });

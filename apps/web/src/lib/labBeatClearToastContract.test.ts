@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   CURRICULUM_STAGES,
   labBeatProgress,
@@ -18,7 +16,9 @@ describe("lab beat clear toast (MIT stranger pacing)", () => {
     expect(en).toMatch(/^Law:/);
     expect(pt).toMatch(/^Lei:/);
     expect(en).toMatch(/Beat \{beat\}\/\{beats\} complete · \{theme\} · Living Device path/);
-    expect(pt).toMatch(/Batida \{beat\}\/\{beats\} completa · \{theme\} · caminho do Dispositivo Vivo/);
+    expect(pt).toMatch(
+      /Batida \{beat\}\/\{beats\} completa · \{theme\} · caminho do Dispositivo Vivo/,
+    );
   });
 
   it("detects beat advance inside boolean without stage clear", () => {

@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildPipeSnapshot } from "./pipeCoach";
 import { buildMetaSnap } from "./metaCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("pipeline + meta coaches keep Living Device factory honesty", () => {
   it("pipe/meta blurbs name Living Device; edge tick samples live D", () => {
@@ -40,6 +35,5 @@ describe("pipeline + meta coaches keep Living Device factory honesty", () => {
     });
     expect(metaPt.blurb).toMatch(/Dispositivo Vivo/i);
     expect(metaPt.whyTwo).toMatch(/Dispositivo Vivo/i);
-
   });
 });

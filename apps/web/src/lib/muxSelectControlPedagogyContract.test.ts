@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMuxSnap, muxY } from "./muxCoach";
 import { missionWantsPinValues } from "./missionTrack";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const mux = readFileSync(join(here, "./muxCoach.ts"), "utf8");
-const mt = readFileSync(join(here, "./missionTrack.ts"), "utf8");
-const i18n = readFileSync(join(here, "./i18n.ts"), "utf8");
 
 describe("mux select-is-control pedagogy + mute chrome", () => {
   it("teaches Y=S?B:A on Living Device and forces pin values on mux labs", () => {
@@ -26,9 +18,6 @@ describe("mux select-is-control pedagogy + mute chrome", () => {
     expect(pt.formula).toMatch(/controle/i);
     expect(missionWantsPinValues({ id: "sf.mux21" })).toBe(true);
     expect(missionWantsPinValues({ id: "g1.bool.mux" })).toBe(true);
-    expect(mt).toMatch(/mux/);
-    expect(mux).toMatch(/Living Device/);
-    expect(i18n).not.toMatch(/"status\.soundOn": 'Sound on'/);
     expect(t("status.soundOn", "en")).toMatch(/Living Device/i);
     expect(t("status.soundMuted", "en")).toMatch(/Living Device/i);
     expect(t("status.soundOn", "pt-BR")).toMatch(/Dispositivo Vivo/i);

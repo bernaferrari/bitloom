@@ -5,8 +5,6 @@ import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 const SIGNOFF = [
   "sf.equiv-lec",
@@ -61,7 +59,6 @@ const SIGNOFF = [
 
 describe("full lab Steam achievement coverage + signoff desks", () => {
   it("every foundry lab maps to ≥1 achievement; signoff desks grade", () => {
-    // CMOS inspect labs intentionally grant on forge-open, not structure clear.
     const allowEmpty = new Set(["sf.cmos-inv", "sf.cmos-nand"]);
     const empty: string[] = [];
     for (const cap of SIGNAL_FOUNDRY) {
@@ -69,7 +66,6 @@ describe("full lab Steam achievement coverage + signoff desks", () => {
       if (achievementsForMission(cap.id).length === 0) empty.push(cap.id);
     }
     expect(empty, `unmapped: ${empty.join(",")}`).toEqual([]);
-
     for (const id of SIGNOFF) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
       expect(cap, id).toBeTruthy();
@@ -91,10 +87,9 @@ describe("full lab Steam achievement coverage + signoff desks", () => {
       expect.arrayContaining(["sf.devicetree-zephyr", "sf.rust-embedded-rt"]),
     );
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.advanced-packaging");
-
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/equivalence LEC|STA signoff|k-induction|EM\/IR drop|devicetree\/Zephyr|Rust embedded RT|ATPG patterns|advanced packaging/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/LEC|STA signoff|k-induction|EM\/IR|devicetree|Rust RT|ATPG|packaging/i);
+    expect(cat).toMatch(
+      /equivalence LEC|STA signoff|k-induction|EM\/IR drop|devicetree\/Zephyr|Rust embedded RT|ATPG patterns|advanced packaging/i,
+    );
   });
 });

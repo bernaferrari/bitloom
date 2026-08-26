@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { localizeGhostDelta } from "./ghostDeltaCopy";
 import { costScore, ghostDelta, isBetterCost } from "./foundryFloor";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("ghost delta copy i18n", () => {
   it("localizes first clear and beat ghost", () => {
@@ -31,7 +26,6 @@ describe("ghost delta copy i18n", () => {
     expect(beat.text).not.toEqual(enBeat.text);
 
     const lead = localizeGhostDelta(better as never, ghost, "pt-BR")!;
-    // worse cost should not beat
     expect(lead.beat).toBe(false);
     expect(lead.text).toMatch(/Ghost na frente|Ghost empatado|Matched|leads/i);
 
@@ -42,5 +36,4 @@ describe("ghost delta copy i18n", () => {
     )!;
     expect(en.text).toMatch(/First clear/);
   });
-
 });

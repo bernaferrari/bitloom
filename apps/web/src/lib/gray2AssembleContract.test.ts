@@ -1,17 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { gray2TextbookPlan, needsGray2Assemble } from "./firstHour";
 import { nextLabPathStep } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("sf.gray2 stage-2 assemble", () => {
   const io = [
@@ -49,5 +40,4 @@ describe("sf.gray2 stage-2 assemble", () => {
     expect(nextLabPathStep(done, "sf.gray2")).toBe("sf.ring3");
     expect(nextLabPathStep([...done, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
   });
-
 });

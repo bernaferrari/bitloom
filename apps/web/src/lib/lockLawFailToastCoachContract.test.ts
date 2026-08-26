@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { capsuleLockedReason, CURRICULUM_STAGES } from "./curriculumStages";
 
@@ -23,6 +21,5 @@ describe("lock strings Law prefix + fail toast coach/vector chips", () => {
     const why = capsuleLockedReason(late!, [], false, "en");
     expect(why).toBeTruthy();
     expect(why!).toMatch(/^Law:|Finish Gate-1|Gate-1/i);
-
   });
 });

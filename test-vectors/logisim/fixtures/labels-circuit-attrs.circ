@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <main name="named"/>
+  <circuit name="named">
+    <a name="circuitlabel" val="Attrs"/>
+    <a name="circuitnamedbox" val="true"/>
+    <appear><circ-anchor facing="east"/></appear>
+    <bounds x="0" y="0" width="160" height="80"/>
+    <comp lib="0" loc="(10,10)" name="Pin">
+      <a name="label" val="A"/>
+      <a name="facing" val="south"/>
+    </comp>
+    <comp lib="0" loc="(80,10)" name="LED">
+      <a name="label" val="Y"/>
+    </comp>
+    <wire from="(10,10)" to="(80,10)"/>
+  </circuit>
+</project>

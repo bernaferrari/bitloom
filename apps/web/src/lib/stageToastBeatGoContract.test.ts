@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
-import { CURRICULUM_STAGES, labBeatForCapsule, currentStage } from "./curriculumStages";
+import { labBeatForCapsule, currentStage } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 describe("stage-toast go CTA names MIT lab beat", () => {

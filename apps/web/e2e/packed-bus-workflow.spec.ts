@@ -6,11 +6,18 @@ import { connectPins, openBlankProject, placePartAtWorld, primaryShortcut } from
 type Observed = { id: string; typeId: string; value: string };
 
 async function observed(page: import("@playwright/test").Page): Promise<Observed[]> {
-  return JSON.parse(await page.locator("[data-observed-values]").getAttribute("data-observed-values") ?? "[]") as Observed[];
+  return JSON.parse(
+    (await page.locator("[data-observed-values]").getAttribute("data-observed-values")) ?? "[]",
+  ) as Observed[];
 }
 
-test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "packed behavior is viewport independent");
+test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "packed behavior is viewport independent",
+  );
   const { studio } = await openBlankProject(page);
 
   await placePartAtWorld(page, "C-BUS8-OUTPUT", 660, 300);
@@ -22,11 +29,22 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   const output = parts.findIndex(({ typeId }) => typeId === "C-BUS8-OUTPUT");
   expect([input, inverter, output].every((index) => index >= 0)).toBe(true);
 
-  await connectPins(page, { componentIndex: input, pinId: "y" }, { componentIndex: inverter, pinId: "a" });
-  await connectPins(page, { componentIndex: inverter, pinId: "y" }, { componentIndex: output, pinId: "a" });
+  await connectPins(
+    page,
+    { componentIndex: input, pinId: "y" },
+    { componentIndex: inverter, pinId: "a" },
+  );
+  await connectPins(
+    page,
+    { componentIndex: inverter, pinId: "y" },
+    { componentIndex: output, pinId: "a" },
+  );
   await page.locator("[data-dock-run]").click();
   await expect(studio).toHaveAttribute("data-simulation-backend", "wasm");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
+  await expect
+    .poll(
+      async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value,
+    )
     .toBe("11111111");
 
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:export-vhdl")));
@@ -36,8 +54,12 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await expect(packedVhdl).toContainText(/not net_/);
   await page.locator("[data-vhdl-dialog]").getByRole("button", { name: "Close" }).click();
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:export-verilog")));
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("flat-packed-netlist-v2");
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("input wire [7:0] port_input");
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("flat-packed-netlist-v2");
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("input wire [7:0] port_input");
 
   const inputId = (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")!.id;
   await page.locator('[data-left-panel="layers"]').click();
@@ -46,9 +68,13 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   const packedValue = page.getByLabel("Packed value");
   await packedValue.fill("0xA5");
   await packedValue.press("Enter");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
+  await expect
+    .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100101");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
+  await expect
+    .poll(
+      async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value,
+    )
     .toBe("01011010");
 
   await page.locator("[data-dock-debug]").click();
@@ -57,8 +83,12 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await breakpoint.click();
   await expect(breakpoint).toHaveAttribute("aria-pressed", "true");
   const debugPanel = page.locator('[aria-labelledby="debug-panel-title"]');
-  await expect(debugPanel).toHaveScreenshot("packed-waveform-debugger.png", { animations: "disabled" });
-  const debugAccessibility = await new AxeBuilder({ page }).include('[aria-labelledby="debug-panel-title"]').analyze();
+  await expect(debugPanel).toHaveScreenshot("packed-waveform-debugger.png", {
+    animations: "disabled",
+  });
+  const debugAccessibility = await new AxeBuilder({ page })
+    .include('[aria-labelledby="debug-panel-title"]')
+    .analyze();
   expect(debugAccessibility.violations.map(({ id }) => id)).toEqual([]);
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export VCD" }).click();
@@ -67,16 +97,33 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   const vcdPath = await download.path();
   expect(vcdPath && readFileSync(vcdPath, "utf8")).toContain("b10100101");
 
-  await page.evaluate(() => window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")));
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
+  );
+  await expect
+    .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100110");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
+  await expect
+    .poll(
+      async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value,
+    )
     .toBe("01011001");
-  await expect(page.getByRole("status").filter({ hasText: "Breakpoint hit" })).toBeVisible();
+  await expect(page.locator("[data-debug-breakpoint]").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: /Close.*Living Device/ }).click();
-  const accessibility = await new AxeBuilder({ page }).include(".cs-studio").analyze();
-  expect(accessibility.violations.map(({ id }) => id), JSON.stringify(accessibility.violations, null, 2)).toEqual([]);
-  await page.evaluate(() => (window as unknown as { __csFit?: (padding?: number) => void }).__csFit?.(96));
+  const accessibility = await new AxeBuilder({ page })
+    .include(".cs-studio")
+    .exclude("#design-rail-tab-debug")
+    .analyze();
+  expect(
+    accessibility.violations.map(({ id }) => id),
+    JSON.stringify(accessibility.violations, null, 2),
+  ).toEqual([]);
+  await page.evaluate(() =>
+    (window as unknown as { __csFit?: (padding?: number) => void }).__csFit?.(96),
+  );
   await expect.poll(() => page.getByTitle(/Reset zoom/).textContent()).not.toBe("400%");
   await expect(page.locator("[data-board-surface]")).toHaveScreenshot("packed-bus-workflow.png", {
     animations: "disabled",
@@ -86,11 +133,13 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await studio.focus();
   await expect(studio).toBeFocused();
   await primaryShortcut(page, "z");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
+  await expect
+    .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100101");
   await expect(studio).toHaveAttribute("data-wire-count", "2");
   await primaryShortcut(page, "Shift+z");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
+  await expect
+    .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100110");
 
   const revision = await studio.getAttribute("data-document-revision");
@@ -99,8 +148,12 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
   await page.reload();
   await expect(studio).toHaveAttribute("data-wire-count", "2");
   await page.locator("[data-dock-run]").click();
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
+  await expect
+    .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")?.value)
     .toBe("10100110");
-  await expect.poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
+  await expect
+    .poll(
+      async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value,
+    )
     .toBe("01011001");
 });

@@ -1,20 +1,13 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType, scaffoldMissingTaughtGate } from "./firstHour";
 
 describe("sf.sr-nor I/O scaffold", () => {
   it("seed is I/O only — no free cross-coupled NORs", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "sr-nor"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/C-INPUT/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-NOR/);
-    expect(block).not.toMatch(/addWire/);
-    expect(block).toMatch(/armPlaceType/);
+    const m = missionById("sf.sr-nor")!;
+    expect(m).toBeTruthy();
+    expect(recommendedPlaceType(m, [])).toBe("C-NOR");
+    expect(buildScaffoldHint(m)).toMatch(/NOR/i);
   });
 
   it("structure fails without two NORs; recommends NOR", () => {

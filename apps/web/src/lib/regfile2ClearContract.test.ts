@@ -1,15 +1,9 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -58,10 +52,8 @@ describe("sf.regfile2 structure lab clear", () => {
   it("I/O seed arms REGISTER after branch-pc", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "structure")!.labPath[4]).toBe("sf.regfile2");
     expect(nextLabPathStep(prior, "sf.branch-pc")).toBe("sf.mem-bit");
-    const b = seedSrc.split('kind === "regfile2"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-REGISTER/);
-    expect(b).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.regfile2")).toBe("regfile2");
+    expect(recommendedPlaceType(missionById("sf.regfile2")!, [])).toBe("C-REGISTER");
     expect(buildScaffoldHint(missionById("sf.regfile2")!)).toMatch(/Two-slot|RF|MUX/i);
   });
 

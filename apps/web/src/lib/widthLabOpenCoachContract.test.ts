@@ -1,12 +1,8 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 describe("width lab open coaches bit-slice factory on Living Device", () => {
   it("openMission sets widthOpen and tip blurb is not truncated", () => {
-
     const en = t("width.tipBlurb", "en");
     expect(en).toMatch(/Living Device/i);
     expect(en).toMatch(/stamp|Make Chip|chain/i);

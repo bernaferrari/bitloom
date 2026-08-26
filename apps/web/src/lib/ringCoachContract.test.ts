@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildRingSnap,
-  isRingCoachMission,
-  rotateRing,
-  seedRing,
-  shiftIn,
-} from "./ringCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildRingSnap, isRingCoachMission, rotateRing, seedRing, shiftIn } from "./ringCoach";
 
 describe("ring / shift coach", () => {
   it("rotates one-hot token", () => {
@@ -32,6 +21,5 @@ describe("ring / shift coach", () => {
 
   it("mission + studio", () => {
     expect(isRingCoachMission("sf.ring3")).toBe(true);
-
   });
 });

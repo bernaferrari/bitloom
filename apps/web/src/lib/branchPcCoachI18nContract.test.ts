@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildBranchPcSnap } from "./branchPcCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("branch-PC coach i18n", () => {
   it("pt-BR formulas and blurbs teach next-PC mux", () => {
@@ -17,5 +12,4 @@ describe("branch-PC coach i18n", () => {
     const en = buildBranchPcSnap({ pc: 0, tgt: 4, taken: true, locale: "en" });
     expect(en.formula).toMatch(/taken/);
   });
-
 });

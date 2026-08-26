@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { labCoachDockAllowed } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("canvas tip i18n", () => {
   it("keeps early dock calm", () => {
@@ -24,6 +19,5 @@ describe("canvas tip i18n", () => {
       expect(t(key, "pt-BR").length).toBeGreaterThan(10);
       expect(t(key, "pt-BR")).not.toEqual(t(key, "en"));
     }
-
   });
 });

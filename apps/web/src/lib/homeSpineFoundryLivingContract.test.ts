@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 describe("home cert spine + board foundry + clear-next name Living Device", () => {
@@ -15,8 +12,5 @@ describe("home cert spine + board foundry + clear-next name Living Device", () =
     expect(t("status.clearNextLab", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("rail.stillRequired", "en")).toMatch(/Living Device/i);
     expect(t("stage.requiredTip", "en")).toMatch(/Living Device/i);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
   });
 });

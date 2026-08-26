@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("share import classes + held-out quiz name Living Device", () => {
   it("Logisim class chips and held-out title are not bare stubs", () => {
@@ -18,9 +15,8 @@ describe("share import classes + held-out quiz name Living Device", () => {
     expect(t("share.classUnsupported", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("quiz.heldoutTitle", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     // honesty: unsupported never silent-dropped
-    expect(t("share.classUnsupported", "en").toLowerCase()).toMatch(/silent|nothing|drop|unsupported/);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
+    expect(t("share.classUnsupported", "en").toLowerCase()).toMatch(
+      /silent|nothing|drop|unsupported/,
+    );
   });
 });

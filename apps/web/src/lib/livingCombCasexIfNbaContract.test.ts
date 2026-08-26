@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.casex",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.alwc", "alwc"],
   ["sf.genv", "genv"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living combinational_hdl casex/if/NBA densify", () => {
   it("thickens casex, unique/priority if, inferred latch, blocking/NBA, always_comb, genvar without weak-head drift", () => {
@@ -77,8 +86,7 @@ describe("living combinational_hdl casex/if/NBA densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.1);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.casex",
       "path.uif",
@@ -89,18 +97,13 @@ describe("living combinational_hdl casex/if/NBA densify", () => {
       "path.alwc",
       "path.genv",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
 
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
-    const co = (quiz.match(/domainId:\s*"computer_org"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const ma = counts.microarchitecture ?? 0;
+    const co = counts.computer_org ?? 0;
     expect(ma / Math.max(1, ba)).toBeLessThanOrEqual(1.75);
     expect(co / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
   });
 });

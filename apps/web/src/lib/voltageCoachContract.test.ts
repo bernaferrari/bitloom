@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildVoltageSnap,
-  isVoltageCoachMission,
-  stepVoltage,
-} from "./voltageCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildVoltageSnap, isVoltageCoachMission, stepVoltage } from "./voltageCoach";
 
 describe("voltage abstraction coach", () => {
   it("classifies CMOS probes", () => {
@@ -30,5 +21,4 @@ describe("voltage abstraction coach", () => {
     expect(isVoltageCoachMission("sf.voltage")).toBe(true);
     expect(stepVoltage(4.8, 0.5)).toBe(0);
   });
-
 });

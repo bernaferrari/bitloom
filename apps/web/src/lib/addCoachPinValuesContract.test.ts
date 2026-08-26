@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildAddSnap, halfAdd, fullAdd } from "./addCoach";
 import { missionWantsPinValues, missionWantsSeqLabels } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const ac = readFileSync(join(here, "./addCoach.ts"), "utf8");
-const mt = readFileSync(join(here, "./missionTrack.ts"), "utf8");
 
 describe("half/full add pin values + Living Device formulas", () => {
   it("forces pin values on adder labs and teaches S/C lamps", () => {
@@ -27,8 +19,5 @@ describe("half/full add pin values + Living Device formulas", () => {
     expect(fa.blurb).toMatch(/Living Device/i);
     const pt = buildAddSnap({ mode: "half", a: 1, b: 0, locale: "pt-BR" });
     expect(pt.blurb).toMatch(/Dispositivo Vivo/i);
-    expect(mt).toMatch(/missionWantsPinValues/);
-
-    expect(ac).toMatch(/Living Device/);
   });
 });

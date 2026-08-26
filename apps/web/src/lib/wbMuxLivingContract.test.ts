@@ -5,9 +5,6 @@ import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const widthDone = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -53,9 +50,7 @@ describe("living writeback mux before single-cycle map (MIT datapath pedagogy)",
     expect(st.requiredIds).toContain("sf.wb-mux");
     expect(firstLabPathStep(st)).toBe("sf.wb-mux");
     expect(nextLabPathStep(widthDone, "sf.alu-w8")).toBe("sf.wb-mux");
-    expect(nextLabPathStep([...widthDone, "sf.wb-mux"], "sf.wb-mux")).toBe(
-      "sf.datapath1",
-    );
+    expect(nextLabPathStep([...widthDone, "sf.wb-mux"], "sf.wb-mux")).toBe("sf.datapath1");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.wb-mux")!;
     expect(cap.scaffold).toBe("living");
@@ -76,13 +71,5 @@ describe("living writeback mux before single-cycle map (MIT datapath pedagogy)",
 
     expect(notTipForMission("sf.wb-mux", "en")?.blurb).toMatch(/Living Device|WB|mux/i);
     expect(notTipForMission("sf.wb-mux", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/wb-mux/);
-    expect(seeds).toMatch(/MEMTOREG/);
-    expect(seeds).toMatch(/Living Device/);
   });
 });

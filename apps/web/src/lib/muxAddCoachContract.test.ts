@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildAddSnap, halfAdd, fullAdd, isAddCoachMission } from "./addCoach";
 import { buildMuxSnap, isMuxCoachMission, muxY } from "./muxCoach";
 import { preferredLabCoachTab, labCoachDockAllowed } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mux + adder coaches", () => {
   it("mux steers A/B by S", () => {
@@ -27,5 +22,4 @@ describe("mux + adder coaches", () => {
     expect(preferredLabCoachTab("sf.full-add")).toBe("add");
     expect(labCoachDockAllowed("sf.half-add", 0)).toBe(true);
   });
-
 });

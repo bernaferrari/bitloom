@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildSetupHoldSnap } from "./setupHoldCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("setup/hold coach i18n", () => {
   it("pt-BR blurbs teach capture window in Portuguese", () => {
@@ -19,5 +14,4 @@ describe("setup/hold coach i18n", () => {
     const en = buildSetupHoldSnap("at_edge", "en");
     expect(en.blurb).toMatch(/samples D=1/i);
   });
-
 });

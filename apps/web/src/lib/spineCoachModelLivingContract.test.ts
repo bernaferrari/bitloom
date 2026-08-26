@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("shared spine + coach model chrome name Living Device", () => {
   it("home spine and model-answer dock point at Living Device organism", () => {
@@ -17,8 +14,5 @@ describe("shared spine + coach model chrome name Living Device", () => {
     expect(t("coach.rfHold", "en")).toMatch(/Living Device/i);
     expect(t("coach.modelAnswer", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("settings.supportOpen", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
   });
 });

@@ -1,23 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildSetupHoldSnap, type ShPhase } from "./setupHoldCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const PHASES: ShPhase[] = [
-  "idle",
-  "d_early",
-  "at_edge",
-  "d_late_hold",
-  "hold_fail",
-  "setup_fail",
-];
+const PHASES: ShPhase[] = ["idle", "d_early", "at_edge", "d_late_hold", "hold_fail", "setup_fail"];
 
 describe("setup/hold status titles PT", () => {
-
   it("every phase title has calm pt-BR face", () => {
     for (const ph of PHASES) {
       const snap = buildSetupHoldSnap(ph, "pt-BR");

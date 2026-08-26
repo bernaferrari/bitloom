@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildHsSnap, stepHandshake } from "./handshakeCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("handshake coach i18n", () => {
   it("pt-BR phases teach ready/valid backpressure", () => {
@@ -42,5 +37,4 @@ describe("handshake coach i18n", () => {
     });
     expect(en.blurb).toMatch(/idle|VALID|READY/i);
   });
-
 });

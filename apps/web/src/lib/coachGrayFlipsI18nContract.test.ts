@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localizeCoachFace } from "./coachFaceCopy";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("coach gray flips + lastOp i18n", () => {
   it("localizes gray flip label and wrote-slot lastOp under pt-BR", () => {
@@ -17,6 +12,5 @@ describe("coach gray flips + lastOp i18n", () => {
     expect(localizeCoachFace("pulsed", "pt-BR")).toMatch(/pulso/i);
     expect(localizeCoachFace("sampled", "pt-BR")).toMatch(/amostr/i);
     expect(localizeCoachFace("armed", "pt-BR")).toMatch(/armad/i);
-
   });
 });

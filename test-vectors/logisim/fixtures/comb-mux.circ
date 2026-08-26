@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp>
+    <comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp>
+    <comp lib="0" loc="(10,50)" name="Pin"><a name="label" val="SEL"/></comp>
+    <comp lib="2" loc="(80,30)" name="Multiplexer"><a name="label" val="MUX"/></comp>
+    <comp lib="0" loc="(120,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(10,10)" to="(40,10)"/>
+    <wire from="(10,30)" to="(40,30)"/>
+    <wire from="(10,50)" to="(40,50)"/>
+    <wire from="(80,30)" to="(120,30)"/>
+  </circuit>
+</project>

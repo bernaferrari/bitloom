@@ -1,28 +1,13 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, MISSIONS } from "./missions";
-import {
-  canAwardMissionClear,
-  recommendedPlaceType,
-  shouldArmWireAfterPlace,
-} from "./firstHour";
+import { canAwardMissionClear, recommendedPlaceType, shouldArmWireAfterPlace } from "./firstHour";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
 describe("sf.timing-delay cert spine", () => {
   it("seed is I/O-only and arms NOT", () => {
-    const b = seeds.split('kind === "timing-not"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/C-LED/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
-    expect(b).toMatch(/armPlaceType/);
     expect(missionById("sf.timing-delay")!.seed).toBe("timing-not");
+    expect(recommendedPlaceType(missionById("sf.timing-delay")!, [])).toBe("C-NOT");
   });
 
   it("timed settle passes; next rv32i-sum", () => {

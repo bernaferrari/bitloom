@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildRingSnap, seedRing } from "./ringCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("ring coach i18n", () => {
   it("pt-BR blurbs teach one-hot rotate vs UART shift", () => {
@@ -20,5 +15,4 @@ describe("ring coach i18n", () => {
     const en = buildRingSnap({ mode: "ring", q: seedRing(3), locale: "en" });
     expect(en.blurb).toMatch(/Token on Q|one-hot/i);
   });
-
 });

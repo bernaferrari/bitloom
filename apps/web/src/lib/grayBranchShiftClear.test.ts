@@ -1,29 +1,16 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
+import { seedForMissionId } from "./missionSeed";
 
 describe("gray2 / branch-pc / shift2 I/O scaffolds", () => {
   it("seeds place no free logic", () => {
-    for (const k of ["gray2", "branch-pc", "shift2"]) {
-      const b = block(k);
-      expect(b, k).toMatch(/C-INPUT/);
-      expect(b, k).not.toMatch(/addWire/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-NOT/);
-      expect(b, k).toMatch(/armPlaceType/);
-    }
+    expect(seedForMissionId("sf.gray2")).toBe("gray2");
+    expect(seedForMissionId("sf.branch-pc")).toBe("branch-pc");
+    expect(seedForMissionId("sf.shift2")).toBe("shift2");
+    expect(recommendedPlaceType(missionById("sf.gray2")!, [])).toBe("C-REGISTER");
+    expect(recommendedPlaceType(missionById("sf.branch-pc")!, [])).toBe("C-MUX2");
+    expect(recommendedPlaceType(missionById("sf.shift2")!, [])).toBe("C-NOT");
   });
 
   it("structure coaches", () => {

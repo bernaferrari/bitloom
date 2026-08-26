@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="opaque"/>
+  <circuit name="opaque">
+    <comp lib="9" loc="(20,20)" name="Future Magic">
+      <a name="secret" val="keep &amp; restore"/>
+      <future-data encoding="base64"><![CDATA[A<&B]]></future-data>
+    </comp>
+    <wire from="bad" to="(10,10)"/>
+    <custom-widget value="preserve"><blob>001101</blob></custom-widget>
+  </circuit>
+  <future-project-data mode="strict"><entry key="x"/></future-project-data>
+</project>

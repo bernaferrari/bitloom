@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildPathSynthSnap,
-  isPathSynthCoachMission,
-  nextPathSynth,
-} from "./pathSynthCoach";
+import { buildPathSynthSnap, isPathSynthCoachMission, nextPathSynth } from "./pathSynthCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path synthesis oral coach", () => {
   it("covers ALU, timing, hazard prompts", () => {
@@ -26,5 +17,4 @@ describe("path synthesis oral coach", () => {
     // micro/x86 still isa
     expect(preferredLabCoachTab("sf.x86-micro")).toBe("isa");
   });
-
 });

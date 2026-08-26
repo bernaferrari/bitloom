@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { heldOutQuiz1 } from "./quiz1Bank";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const bank = readFileSync(join(here, "quiz1Bank.ts"), "utf8");
 
 const MUST = [
   "hold.q1.01",
@@ -112,13 +107,21 @@ const MUST = [
 
 describe("gate1 held-out depth", () => {
   it("covers ten Gate-1 domains with localized held-out items", () => {
-    const re = /id:\s*"(hold\.q1\.[^"]+)"[\s\S]{0,160}?domainId:\s*"([^"]+)"/g;
-    const items: { id: string; domainId: string }[] = [];
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(bank))) items.push({ id: m[1]!, domainId: m[2]! });
+    const items = heldOutQuiz1();
     expect(items.length).toBeGreaterThanOrEqual(100);
     const domains = new Set(items.map((i) => i.domainId));
-    for (const d of ["cmos", "boolean_algebra", "digital_abstraction", "sequential_timing", "fsm", "combinational_hdl", "computer_org", "memory_systems", "microarchitecture", "interconnect"]) {
+    for (const d of [
+      "cmos",
+      "boolean_algebra",
+      "digital_abstraction",
+      "sequential_timing",
+      "fsm",
+      "combinational_hdl",
+      "computer_org",
+      "memory_systems",
+      "microarchitecture",
+      "interconnect",
+    ]) {
       expect(domains.has(d), d).toBe(true);
       expect(items.filter((i) => i.domainId === d).length).toBeGreaterThanOrEqual(6);
     }

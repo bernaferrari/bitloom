@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/><a name="width" val="7"/></comp>
+    <comp lib="6" loc="(80,10)" name="TTY"><a name="rows" val="8"/><a name="cols" val="16"/></comp>
+  </circuit>
+</project>

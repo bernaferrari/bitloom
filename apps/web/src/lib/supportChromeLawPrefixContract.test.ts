@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { seedForMissionId } from "./missionSeed";
 import { livingLabForMission } from "./domainLivingLabs";
@@ -48,6 +46,5 @@ describe("Support chrome tips + specialty rebuild deep-link seeds", () => {
       const seed = seedForMissionId(id, lab?.seed);
       expect(seed, id).toBeTruthy();
     }
-
   });
 });

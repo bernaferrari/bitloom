@@ -1,13 +1,7 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { stageCopy, stageCopyCoverageIds } from "./stageCopy";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("stage spine + dock/cmos/rail host i18n", () => {
   it("covers curriculum stages and wires secondary chrome", () => {

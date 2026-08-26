@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildJkSnap,
-  buildSrSnap,
-  isSrCoachMission,
-  jkNext,
-  stepSr,
-} from "./srCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildJkSnap, buildSrSnap, isSrCoachMission, jkNext, stepSr } from "./srCoach";
 
 describe("SR latch / JK coach", () => {
   it("SR set reset hold illegal", () => {
@@ -29,6 +18,5 @@ describe("SR latch / JK coach", () => {
 
   it("mission + studio", () => {
     expect(isSrCoachMission("sf.sr-nor")).toBe(true);
-
   });
 });

@@ -6,9 +6,6 @@ import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -67,9 +64,7 @@ describe("living cache tag-hit on structure spine (MIT memory pedagogy)", () => 
     ]);
     expect(st.requiredIds).toContain("sf.tag-hit");
     expect(nextLabPathStep(prior, "sf.regfile2")).toBe("sf.tag-hit");
-    expect(nextLabPathStep([...prior, "sf.tag-hit"], "sf.tag-hit")).toBe(
-      "sf.cache-hit",
-    );
+    expect(nextLabPathStep([...prior, "sf.tag-hit"], "sf.tag-hit")).toBe("sf.cache-hit");
     expect(nextLabPathStep([...prior, "sf.tag-hit", "sf.cache-hit"], "sf.cache-hit")).toBe(
       "sf.ready-valid",
     );
@@ -89,13 +84,5 @@ describe("living cache tag-hit on structure spine (MIT memory pedagogy)", () => 
 
     expect(notTipForMission("sf.tag-hit", "en")?.blurb).toMatch(/Living Device/i);
     expect(notTipForMission("sf.tag-hit", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/tag-hit/);
-    expect(seeds).toMatch(/HIT = TAG_EQ/);
-    expect(seeds).toMatch(/Living Device/);
   });
 });

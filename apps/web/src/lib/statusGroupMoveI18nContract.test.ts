@@ -1,15 +1,9 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("group move status i18n", () => {
   it("group drag status uses status.groupMove wrapper", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    expect(i18n.split('"status.groupMove"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toContain("Grupo ·");
+    expect(t("status.groupMove", "en")).not.toBe("status.groupMove");
+    expect(t("status.groupMove", "pt-BR")).toContain("Grupo ·");
   });
 });

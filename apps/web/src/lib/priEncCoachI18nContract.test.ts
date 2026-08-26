@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildPriSnap } from "./priEncCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("priority encoder coach i18n", () => {
   it("pt-BR blurbs teach A>B arbiter slice", () => {
@@ -21,5 +16,4 @@ describe("priority encoder coach i18n", () => {
     const en = buildPriSnap({ a: 1, b: 0 }, "en");
     expect(en.blurb).toMatch(/A wins|Classic arbiter/i);
   });
-
 });

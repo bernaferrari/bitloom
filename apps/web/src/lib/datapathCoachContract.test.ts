@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildDatapathSnap,
-  isDatapathCoachMission,
-  nextDpInst,
-} from "./datapathCoach";
+import { buildDatapathSnap, isDatapathCoachMission, nextDpInst } from "./datapathCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("single-cycle datapath coach", () => {
   it("load lights DMEM; add does not", () => {
@@ -27,5 +18,4 @@ describe("single-cycle datapath coach", () => {
     expect(preferredLabCoachTab("sf.datapath1")).toBe("dp");
     expect(labCoachDockAllowed("sf.rv32i-build", 0)).toBe(true);
   });
-
 });

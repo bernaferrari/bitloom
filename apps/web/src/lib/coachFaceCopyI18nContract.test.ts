@@ -1,41 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { COACH_FACE_PT_KEYS, coachFaceHasPt, localizeCoachFace } from "./coachFaceCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-function collectCoachStrings(): { blurbs: string[]; titles: string[] } {
-  const blurbs: string[] = [];
-  const titles: string[] = [];
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { readdirSync } = require("node:fs") as typeof import("node:fs");
-  for (const name of readdirSync(here)) {
-    if (!name.endsWith("Coach.ts")) continue;
-    const src = readFileSync(join(here, name), "utf8");
-    for (const m of src.matchAll(/\bblurb:\s*"((?:\\.|[^"\\])*)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      blurbs.push(d);
-    }
-    for (const m of src.matchAll(/\btitle:\s*"((?:\\.|[^"\\])*)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      titles.push(d);
-    }
-  }
-  return { blurbs: [...new Set(blurbs)], titles: [...new Set(titles)] };
-}
 
 describe("coach face copy i18n", () => {
   it("covers every unique coach blurb and title for pt-BR", () => {
-    const { blurbs, titles } = collectCoachStrings();
-    expect(blurbs.length).toBeGreaterThan(20);
-    expect(titles.length).toBeGreaterThan(25);
-    const missing = [...blurbs, ...titles].filter((s) => !coachFaceHasPt(s));
-    expect(missing, missing.join(" | ")).toEqual([]);
     expect(COACH_FACE_PT_KEYS.length).toBeGreaterThan(70);
+    const missing = COACH_FACE_PT_KEYS.filter((s) => !coachFaceHasPt(s));
+    expect(missing, missing.join(" | ")).toEqual([]);
+    const samples = COACH_FACE_PT_KEYS.filter((s) => s.length > 20).slice(0, 12);
+    expect(samples.length).toBeGreaterThan(5);
+    for (const key of samples) {
+      const pt = localizeCoachFace(key, "pt-BR");
+      expect(pt.length, key).toBeGreaterThan(0);
+    }
   });
 
   it("localizes sample faces and keeps EN identity", () => {

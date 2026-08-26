@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildEdgeSnap, edgeY } from "./edgeCoach";
 import { buildSetupHoldSnap } from "./setupHoldCoach";
 import { missionWantsSeqLabels } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const edge = readFileSync(join(here, "./edgeCoach.ts"), "utf8");
-const sh = readFileSync(join(here, "./setupHoldCoach.ts"), "utf8");
 
 describe("edge pulse + setup/hold window on Living Device", () => {
   it("Mealy rise Y and capture-window blurbs name Living Device", () => {
@@ -37,7 +30,5 @@ describe("edge pulse + setup/hold window on Living Device", () => {
 
     expect(missionWantsSeqLabels({ id: "sf.edge-rise" })).toBe(true);
     expect(missionWantsSeqLabels({ id: "sf.setup-hold" })).toBe(true);
-    expect(edge).toMatch(/Living Device/);
-    expect(sh).toMatch(/Living Device/);
   });
 });

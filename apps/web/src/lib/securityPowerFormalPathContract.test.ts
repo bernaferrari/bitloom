@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -27,19 +25,17 @@ const IDS = [
 
 describe("security/power/formal path depth + PT stageOpens Lei", () => {
   it("items grade; catalog names secure boot/UPF/CHERI; PT stageOpens is Lei-led", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const bankIds = pathQuizBankIds();
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      expect(bankIds, id).toContain(id);
+      expect(pathQuizItemByBankId(id)?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
+    for (const bankId of bankIds) {
+      const d = pathQuizItemByBankId(bankId)?.domainId;
       if (!d) continue;
       counts[d] = (counts[d] || 0) + 1;
     }
@@ -55,16 +51,16 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/secure boot|PUF|TRNG|SPDM|MTE|PAC|BTI|CET|TEE|SEV|TDX|CHERI|BMC|SVA|LEC|UPF|AON|RAPL|FIVR|Rowhammer|ECN/i);
-    expect(gate2TransferCatalog("pt-BR")).toMatch(/secure boot|PUF|TRNG|SPDM|MTE|CHERI|UPF|RAPL|Rowhammer/i);
+    expect(cat).toMatch(
+      /secure boot|PUF|TRNG|SPDM|MTE|PAC|BTI|CET|TEE|SEV|TDX|CHERI|BMC|SVA|LEC|UPF|AON|RAPL|FIVR|Rowhammer|ECN/i,
+    );
+    expect(gate2TransferCatalog("pt-BR")).toMatch(
+      /secure boot|PUF|TRNG|SPDM|MTE|CHERI|UPF|RAPL|Rowhammer/i,
+    );
 
     expect(t("toast.stageOpens", "en")).toMatch(/^Law:/);
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);
     expect(t("toast.stageOpens", "en")).toMatch(/opens \{list\}/i);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.upf_isolation_retention");
     expect(sample).toBeTruthy();

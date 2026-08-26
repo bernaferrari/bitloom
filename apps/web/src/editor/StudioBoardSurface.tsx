@@ -11,7 +11,7 @@ export type StudioBoardSurfaceProps = Readonly<{
 export function StudioBoardSurface(props: StudioBoardSurfaceProps) {
   return (
     <div
-      class="absolute inset-0 overflow-hidden bg-canvas"
+      class="absolute inset-0 overflow-hidden"
       data-board-surface
       data-stamp-mode={props.stampMode ? "1" : "0"}
       data-wire-mode={props.wireMode ? "1" : "0"}

@@ -1,0 +1,2357 @@
+{
+  "schemaVersion": 1,
+  "title": "Cross-engine differential expectations for the Logisim useful-subset matrix",
+  "disclaimer": "Newly authored clean-room expectations derived from each fixture's own wiring and documented gate semantics. No Logisim-evolution source code or output was consulted. crates/simulator-core/tests/parity_fixtures.rs and packages/logisim-compat/src/crossEngine.test.ts both read this file, so neither engine can drift from the committed claim.",
+  "conventions": {
+    "netlist": "Canonical newly-authored flat netlist derived from the fixture wiring. kind uses the Rust GateKind name; the TS test maps it to the simulator-js GateKind. INPUT gates carry their power-up drive; tests override via 'set'. Every expected output is observed through a BUF gate on node obs_<label> so observation itself is part of the comparison.",
+    "vectors": "Combinational: apply 'set', settle, compare 'expect'. Sequential: 'steps' apply in order, one settle each. 'truth' rows additionally run through packages/logisim-compat runImportedTruth/runImportedTiming using fixture labels.",
+    "skips": "Fixtures outside the engines' supported set. Every skip is explicit and counted; none is silent."
+  },
+  "packed": {
+    "bus-width8-and": {
+      "fixture": "test-vectors/logisim/fixtures/bus-width8-and.circ",
+      "op": "and",
+      "width": 8,
+      "vectors": [
+        {
+          "a": "10101010",
+          "b": "11001100",
+          "expect": "10001000"
+        },
+        {
+          "a": "00000000",
+          "b": "11111111",
+          "expect": "00000000"
+        },
+        {
+          "a": "11111111",
+          "b": "11111111",
+          "expect": "11111111"
+        },
+        {
+          "a": "XXXXXXXX",
+          "b": "11111111",
+          "expect": "XXXXXXXX"
+        }
+      ],
+      "note": "8-bit AND through the packed layers: simulator-js packedAnd vs simulator-core packed_and. The scalar engines deliberately have no bus evaluation; this packed leg is the honest differential for the fixture's declared semantics."
+    }
+  },
+  "rows": {
+    "comb-not": {
+      "fixture": "test-vectors/logisim/fixtures/comb-not.circ",
+      "rust": "NOT",
+      "js": "NOT",
+      "inputs": ["A"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "NOT",
+            "inputs": ["A"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      }
+    },
+    "comb-and": {
+      "fixture": "test-vectors/logisim/fixtures/comb-and.circ",
+      "rust": "AND",
+      "js": "AND",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "AND",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
+        ]
+      }
+    },
+    "comb-or": {
+      "fixture": "test-vectors/logisim/fixtures/comb-or.circ",
+      "rust": "OR",
+      "js": "OR",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "OR",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
+        ]
+      }
+    },
+    "comb-xor": {
+      "fixture": "test-vectors/logisim/fixtures/comb-xor.circ",
+      "rust": "XOR",
+      "js": "XOR",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "XOR",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      }
+    },
+    "comb-nand": {
+      "fixture": "test-vectors/logisim/fixtures/comb-nand.circ",
+      "rust": "NAND",
+      "js": "NAND",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "NAND",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      }
+    },
+    "comb-nor": {
+      "fixture": "test-vectors/logisim/fixtures/comb-nor.circ",
+      "rust": "NOR",
+      "js": "NOR",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "NOR",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      }
+    },
+    "comb-xnor": {
+      "fixture": "test-vectors/logisim/fixtures/comb-xnor.circ",
+      "rust": "XNOR",
+      "js": "XNOR",
+      "inputs": ["A", "B"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "uut",
+            "kind": "XNOR",
+            "inputs": ["A", "B"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
+        ]
+      }
+    },
+    "comb-and-or": {
+      "fixture": "test-vectors/logisim/fixtures/comb-and-or.circ",
+      "rust": "OR",
+      "js": "OR",
+      "inputs": ["A", "B", "C", "D"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "C": "0",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "C": "1",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "C": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "C": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "C": "0",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "C": "1",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "C": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "0",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "1",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "C": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "0",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "1",
+            "D": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "C": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "in_C",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "C",
+            "drive": "0"
+          },
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "and1",
+            "kind": "AND",
+            "inputs": ["A", "B"],
+            "out": "t1",
+            "drive": null
+          },
+          {
+            "id": "and2",
+            "kind": "AND",
+            "inputs": ["C", "D"],
+            "out": "t2",
+            "drive": null
+          },
+          {
+            "id": "or1",
+            "kind": "OR",
+            "inputs": ["t1", "t2"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "C": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "C": "0",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "C": "1",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "0",
+              "C": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1",
+              "C": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1",
+              "C": "0",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1",
+              "C": "1",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "0",
+              "B": "1",
+              "C": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "0",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "1",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "0",
+              "C": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "0",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "1",
+              "D": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1",
+              "B": "1",
+              "C": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
+        ]
+      },
+      "note": "(A AND B) OR (C AND D); fixture wires A,B to the first AND and C,D to the second."
+    },
+    "comb-mux": {
+      "fixture": "test-vectors/logisim/fixtures/comb-mux.circ",
+      "rust": "MUX2",
+      "js": "MUX2",
+      "inputs": ["A", "B", "SEL"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "SEL": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "0",
+            "SEL": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "0",
+            "SEL": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "0",
+            "B": "1",
+            "SEL": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1",
+            "B": "1",
+            "SEL": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "note": "SEL=0 selects A, SEL=1 selects B. No truth-runner leg: ports.ts does not model C-MUX2, and the import must not silently approximate.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_B",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B",
+            "drive": "0"
+          },
+          {
+            "id": "in_SEL",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "SEL",
+            "drive": "0"
+          },
+          {
+            "id": "mux",
+            "kind": "MUX2",
+            "inputs": ["A", "B", "SEL"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "seq-register": {
+      "fixture": "test-vectors/logisim/fixtures/seq-register.circ",
+      "rust": "Dff",
+      "js": "REGISTER",
+      "inputs": ["D", "CLK"],
+      "outputs": ["Y"],
+      "steps": [
+        {
+          "set": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "idle low, no edge yet"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "rising edge captures D=1"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "CLK high holds (edge-triggered)"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "falling edge holds"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "rising edge captures D=0"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "ff",
+            "kind": "Dff",
+            "inputs": ["D", "CLK"],
+            "out": "q",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["q"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      }
+    },
+    "seq-d-flipflop": {
+      "fixture": "test-vectors/logisim/fixtures/seq-d-flipflop.circ",
+      "rust": "Dff",
+      "js": "REGISTER",
+      "inputs": ["D", "CLK"],
+      "outputs": ["Y"],
+      "steps": [
+        {
+          "set": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "idle low, no edge yet"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "rising edge captures D=1"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "CLK high holds (edge-triggered)"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "falling edge holds"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "rising edge captures D=0"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "ff",
+            "kind": "Dff",
+            "inputs": ["D", "CLK"],
+            "out": "q",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["q"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      },
+      "note": "Fixture's 'D Flip-Flop' imports as approximated C-REGISTER; the posedge-capture behavior is nonetheless well-defined public flip-flop semantics and both engines implement it natively (Rust Dff, JS REGISTER/DFF). Import/export remains fail-closed; this row claims simulation agreement only."
+    },
+    "seq-t-flipflop": {
+      "fixture": "test-vectors/logisim/fixtures/seq-t-flipflop.circ",
+      "rust": "Tff",
+      "js": "TFF",
+      "inputs": ["T", "CLK"],
+      "outputs": ["Y"],
+      "steps": [
+        {
+          "set": {
+            "T": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "power-up Q=0, no edge"
+        },
+        {
+          "set": {
+            "T": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "T=1 toggles on first rising edge"
+        },
+        {
+          "set": {
+            "T": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "hold through falling edge"
+        },
+        {
+          "set": {
+            "T": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "toggles back on second rising edge"
+        },
+        {
+          "set": {
+            "T": "0",
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "T=0, hold"
+        },
+        {
+          "set": {
+            "T": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "T=0 holds on rising edge"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_T",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "T",
+            "drive": "0"
+          },
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "ff",
+            "kind": "Tff",
+            "inputs": ["T", "CLK"],
+            "out": "q",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["q"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "note": "No truth-runner leg: logisim-compat maps 'T Flip-Flop' to C-REGISTER, which captures instead of toggling -- exactly the flagged approximation. Engine-level Tff/TFF toggle semantics are compared directly instead."
+    },
+    "clock-led": {
+      "fixture": "test-vectors/logisim/fixtures/clock-led.circ",
+      "rust": "Input",
+      "js": "INPUT",
+      "inputs": ["CLK"],
+      "outputs": ["Y"],
+      "steps": [
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "clock level passes through the LED probe"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Y": "1"
+          },
+          "why": "clock level passes through the LED probe"
+        },
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Y": "0"
+          },
+          "why": "clock level passes through the LED probe"
+        }
+      ],
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      },
+      "note": "Clock modeled as an externally driven level source; LED is a passthrough observer.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["CLK"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "io-led-probe": {
+      "fixture": "test-vectors/logisim/fixtures/io-led-probe.circ",
+      "rust": "Buf",
+      "js": "PROBE",
+      "inputs": ["A"],
+      "outputs": ["Y", "P"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0"
+          },
+          "expect": {
+            "Y": "0",
+            "P": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1"
+          },
+          "expect": {
+            "Y": "1",
+            "P": "1"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0"
+            },
+            "outputs": {
+              "Y": "0",
+              "P": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1"
+            },
+            "outputs": {
+              "Y": "1",
+              "P": "1"
+            }
+          }
+        ]
+      },
+      "note": "LED and Probe observe the single net driven by pin A.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["A"],
+            "out": "obs_Y",
+            "drive": null
+          },
+          {
+            "id": "obs_P",
+            "kind": "BUF",
+            "inputs": ["A"],
+            "out": "obs_P",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "labels-facing": {
+      "fixture": "test-vectors/logisim/fixtures/labels-facing.circ",
+      "rust": "NOT",
+      "js": "NOT",
+      "inputs": ["A"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          }
+        ]
+      },
+      "note": "Same wiring as comb-not plus facing/label attributes; proves attributes do not perturb semantics.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "inv",
+            "kind": "NOT",
+            "inputs": ["A"],
+            "out": "w",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["w"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "labels-circuit-attrs": {
+      "fixture": "test-vectors/logisim/fixtures/labels-circuit-attrs.circ",
+      "rust": "Buf",
+      "js": "LED",
+      "inputs": ["A"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          }
+        ]
+      },
+      "note": "Output is an LED (not an output Pin) wired straight from input A.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["A"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "existing-supported-roundtrip": {
+      "fixture": "packages/logisim-compat/src/__fixtures__/supported-roundtrip.circ",
+      "rust": "And",
+      "js": "AND",
+      "inputs": ["A"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "A": "0"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        },
+        {
+          "set": {
+            "A": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        }
+      ],
+      "note": "Parent NOT feeds one AND fan-in of the child; the second fan-in is undriven. Both engines must agree: not(0)&X=X, not(1)&X=0. No truth-runner leg (hierarchy is refused, never silently flattened).",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "parent_not",
+            "kind": "NOT",
+            "inputs": ["A"],
+            "out": "n",
+            "drive": null
+          },
+          {
+            "id": "child_and",
+            "kind": "AND",
+            "inputs": ["n", "floating_b"],
+            "out": "r",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["r"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "existing-multi-circuit": {
+      "fixture": "packages/logisim-compat/src/__fixtures__/multi-circuit.circ",
+      "rust": "And",
+      "js": "AND",
+      "inputs": ["INPUT"],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {
+            "INPUT": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "INPUT": "1"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        }
+      ],
+      "note": "Parent bus pin drives one AND fan-in in the child; the other is undriven. 0&X=0, 1&X=X.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_INPUT",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "INPUT",
+            "drive": "0"
+          },
+          {
+            "id": "child_and",
+            "kind": "AND",
+            "inputs": ["INPUT", "floating_b"],
+            "out": "r",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["r"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "hier-subcircuit-attr": {
+      "fixture": "test-vectors/logisim/fixtures/hier-subcircuit-attr.circ",
+      "rust": "And",
+      "js": "AND",
+      "inputs": [],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {},
+          "expect": {
+            "Y": "X"
+          }
+        }
+      ],
+      "note": "Child AND has no driven fan-in at all; both engines must report X.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "child_and",
+            "kind": "AND",
+            "inputs": ["floating_a", "floating_b"],
+            "out": "r",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["r"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "clock-unconnected": {
+      "fixture": "test-vectors/logisim/fixtures/clock-unconnected.circ",
+      "rust": "Buf",
+      "js": "PROBE",
+      "inputs": [],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {},
+          "expect": {
+            "Y": "X"
+          }
+        }
+      ],
+      "note": "Fixture contains no wires: the probe net is undriven. Both engines agree an undriven flat node reads X at power-up.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["floating_probe"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "tri-pull-resistor": {
+      "fixture": "test-vectors/logisim/fixtures/tri-pull-resistor.circ",
+      "rust": "Input",
+      "js": "PULL",
+      "inputs": [],
+      "outputs": ["Y"],
+      "vectors": [
+        {
+          "set": {},
+          "expect": {
+            "Y": "1"
+          }
+        }
+      ],
+      "note": "Pull Resistor (pull=1) is the only driver; modeled as a constant drive source. JS uses its native PULL gate, Rust a fixed-drive Input -- both must agree the net sits at 1.",
+      "netlist": {
+        "gates": [
+          {
+            "id": "pull",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "pull_net",
+            "drive": "1"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["pull_net"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      }
+    },
+    "comb-xor-parity3": {
+      "fixture": "test-vectors/logisim/fixtures/comb-xor-parity3.circ",
+      "rust": "XOR",
+      "js": "XOR",
+      "inputs": ["A", "B", "C"],
+      "outputs": ["P"],
+      "vectors": [
+        { "set": { "A": "0", "B": "0", "C": "0" }, "expect": { "P": "0" } },
+        { "set": { "A": "1", "B": "0", "C": "0" }, "expect": { "P": "1" } },
+        { "set": { "A": "1", "B": "1", "C": "0" }, "expect": { "P": "0" } },
+        { "set": { "A": "1", "B": "0", "C": "1" }, "expect": { "P": "0" } },
+        { "set": { "A": "1", "B": "1", "C": "1" }, "expect": { "P": "1" } }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A": "0", "B": "0", "C": "0" }, "outputs": { "P": "0" } },
+          { "inputs": { "A": "1", "B": "0", "C": "0" }, "outputs": { "P": "1" } },
+          { "inputs": { "A": "1", "B": "1", "C": "0" }, "outputs": { "P": "0" } },
+          { "inputs": { "A": "1", "B": "0", "C": "1" }, "outputs": { "P": "0" } },
+          { "inputs": { "A": "1", "B": "1", "C": "1" }, "outputs": { "P": "1" } }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          { "id": "in_A", "kind": "INPUT", "inputs": [], "out": "A", "drive": "0" },
+          { "id": "in_B", "kind": "INPUT", "inputs": [], "out": "B", "drive": "0" },
+          { "id": "in_C", "kind": "INPUT", "inputs": [], "out": "C", "drive": "0" },
+          { "id": "xor1", "kind": "XOR", "inputs": ["A", "B"], "out": "ab", "drive": null },
+          { "id": "xor2", "kind": "XOR", "inputs": ["ab", "C"], "out": "p", "drive": null },
+          { "id": "obs_P", "kind": "BUF", "inputs": ["p"], "out": "obs_P", "drive": null }
+        ]
+      }
+    },
+    "comb-fourstate-or-and": {
+      "fixture": "test-vectors/logisim/fixtures/comb-fourstate-or-and.circ",
+      "rust": "AND",
+      "js": "AND",
+      "inputs": ["A", "B", "C"],
+      "outputs": ["Y"],
+      "vectors": [
+        { "set": { "A": "0", "B": "X", "C": "X" }, "expect": { "Y": "X" } },
+        { "set": { "A": "1", "B": "1", "C": "X" }, "expect": { "Y": "1" } },
+        { "set": { "A": "1", "B": "0", "C": "Z" }, "expect": { "Y": "X" } },
+        { "set": { "A": "0", "B": "X", "C": "1" }, "expect": { "Y": "1" } },
+        { "set": { "A": "1", "B": "X", "C": "0" }, "expect": { "Y": "X" } },
+        { "set": { "A": "1", "B": "1", "C": "0" }, "expect": { "Y": "1" } }
+      ],
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A": "0", "B": "X", "C": "X" }, "outputs": { "Y": "X" } },
+          { "inputs": { "A": "1", "B": "1", "C": "X" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A": "1", "B": "0", "C": "Z" }, "outputs": { "Y": "X" } },
+          { "inputs": { "A": "0", "B": "X", "C": "1" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A": "1", "B": "X", "C": "0" }, "outputs": { "Y": "X" } },
+          { "inputs": { "A": "1", "B": "1", "C": "0" }, "outputs": { "Y": "1" } }
+        ]
+      },
+      "netlist": {
+        "gates": [
+          { "id": "in_A", "kind": "INPUT", "inputs": [], "out": "A", "drive": "0" },
+          { "id": "in_B", "kind": "INPUT", "inputs": [], "out": "B", "drive": "0" },
+          { "id": "in_C", "kind": "INPUT", "inputs": [], "out": "C", "drive": "0" },
+          { "id": "and1", "kind": "AND", "inputs": ["A", "B"], "out": "ab", "drive": null },
+          { "id": "or1", "kind": "OR", "inputs": ["ab", "C"], "out": "y", "drive": null },
+          { "id": "obs_Y", "kind": "BUF", "inputs": ["y"], "out": "obs_Y", "drive": null }
+        ]
+      }
+    }
+  },
+  "skips": {
+    "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
+    "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
+    "bus-splitter": "Splitter is fail-closed mixed; no engine mapping exists.",
+    "bus-tunnel": "Tunnel is fail-closed mixed; no engine mapping exists.",
+    "bus-bit-extender": "Bit Extender is fail-closed mixed; no engine mapping exists.",
+    "mem-ram": "RAM component is unmapped in logisim-compat; excluded.",
+    "mem-rom": "ROM is classified unsupported; excluded.",
+    "mem-counter": "Counter is unmapped; excluded.",
+    "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed; remapping it onto the JS TRI gate would be a silent approximation, so no differential is claimed.",
+    "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed; excluded for the same reason.",
+    "existing-opaque-payload": "Opaque payload fixture; unsupported by design.",
+    "io-button": "'Button' is unmapped; excluded.",
+    "io-hex-digit": "'Hex Digit Display' is unmapped; excluded.",
+    "io-tty": "'TTY' is unmapped; excluded.",
+    "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and').",
+    "comb-adder": "Adder is parsed but classified unsupported at import; no engine mapping is claimed, so no differential may legitimize one.",
+    "comb-comparator": "Comparator is parsed but classified unsupported at import; excluded by design.",
+    "comb-odd-parity": "'Odd Parity Gate' is parsed but classified unsupported at import; excluded by design.",
+    "comb-demux12": "'Demultiplexer' is parsed but classified unsupported at import; excluded by design.",
+    "seq-jk-flipflop": "'JK Flip-Flop' is parsed but mapped only as an approximation in logisim-compat; a scalar differential would silently legitimize the approximation.",
+    "seq-sr-flipflop": "'SR Flip-Flop' is parsed but classified unsupported at import; excluded by design.",
+    "seq-shift-register": "'Shift Register' is parsed but classified unsupported at import; excluded by design."
+  }
+}

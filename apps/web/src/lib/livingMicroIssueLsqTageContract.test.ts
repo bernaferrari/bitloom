@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domai
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.tage",
@@ -77,15 +76,9 @@ describe("living micro issue/LSQ/TAGE densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(2.5);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
@@ -93,7 +86,7 @@ describe("living micro issue/LSQ/TAGE densify", () => {
     }
     // Limited path densify — full set of 8 would still be OK, but we only shipped 4.
     for (const bank of ["path.btb_u", "path.alu_i", "path.mem_i", "path.lsq_s"]) {
-      expect(quiz, bank).not.toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeFalsy();
     }
   });
 });

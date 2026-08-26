@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   hasPrimaryAssembleCoach,
   needsOrCoverAssemble,
@@ -43,15 +41,11 @@ describe("or-cover living assemble coach (MIT boolean beat)", () => {
     expect(needsOrCoverAssemble("sf.or-cover", comps as any, [])).toBe(true);
     const plan = orCoverTextbookPlan(comps as any)!;
     expect(plan.places.some((p) => p.typeId === "C-OR")).toBe(true);
-    const withOr = [
-      ...comps,
-      { id: "or", typeId: "C-OR", x: 300, y: 180, label: "" },
-    ];
+    const withOr = [...comps, { id: "or", typeId: "C-OR", x: 300, y: 180, label: "" }];
     expect(needsOrCoverWireBridge("sf.or-cover", withOr as any, [])).toBe(true);
     const segs = orCoverBridgeSegments(withOr as any)!;
     expect(segs.aToOr.length).toBeGreaterThan(1);
     expect(segs.bToOr.length).toBeGreaterThan(1);
     expect(segs.orToY.length).toBeGreaterThan(1);
   });
-
 });

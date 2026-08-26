@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
@@ -51,15 +49,12 @@ describe("formal/open-tooling blueprint labs + spine achievement coverage", () =
     );
     expect(specialtyElectiveIdsForDomain("computer_org")).toContain("sf.rtos-task");
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.canfd-lin");
-
     for (const id of SPINE) {
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
-
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/formal BMC|OpenROAD flow|DVFS island|SAR ADC\/DAC|RTOS tasks|Yosys FPGA flow|CAN-FD\/LIN|GPIO IRQ/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /formal BMC|OpenROAD flow|DVFS island|SAR ADC\/DAC|RTOS tasks|Yosys FPGA flow|CAN-FD\/LIN|GPIO IRQ/i,
+    );
   });
 });

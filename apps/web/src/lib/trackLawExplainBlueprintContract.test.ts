@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { missionTrackOf } from "./missionTrack";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
@@ -32,6 +30,5 @@ describe("track Law prefixes + explain opens blueprint desk", () => {
     expect(missionTrackOf({ id: "sf.rv32i-sum", kind: "commission", title: "Core lab" })).toBe(
       "run",
     );
-
   });
 });

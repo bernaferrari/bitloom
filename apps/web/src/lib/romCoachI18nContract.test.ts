@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildRomSnap, defaultXorRom } from "./romCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("rom coach i18n", () => {
   it("pt-BR blurbs teach LUT as wired truth", () => {
@@ -18,9 +13,10 @@ describe("rom coach i18n", () => {
       mem: [1, 0, 0, 1],
       locale: "pt-BR",
     });
-    expect(custom.blurb.toLowerCase()).toMatch(/addr|y=|reprogram|alterne|toggle|células|celulas|cells/);
+    expect(custom.blurb.toLowerCase()).toMatch(
+      /addr|y=|reprogram|alterne|toggle|células|celulas|cells/,
+    );
     const en = buildRomSnap({ a: 0, b: 0, mem: defaultXorRom(), locale: "en" });
     expect(en.blurb).toMatch(/A⊕B|Table is|Addr/i);
   });
-
 });

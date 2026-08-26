@@ -1,37 +1,28 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
+import { seedForMissionId } from "./missionSeed";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
+const STUB_KINDS = [
+  ["sf.pla-sop", "pla-sop"],
+  ["sf.mutex-light", "mutex-light"],
+  ["sf.add2", "add2"],
+  ["sf.alu-w4", "alu-w4"],
+  ["sf.add-w4", "add-w4"],
+  ["sf.alu-w8", "alu-w8"],
+] as const;
 
 describe("CODE free-pass stubs", () => {
   it("seeds place CODE stubs that are not free solutions", () => {
-    for (const k of ["pla-sop", "mutex-light", "add2", "alu-w4", "add-w4", "alu-w8"]) {
-      const b = block(k);
-      expect(b, k).toMatch(/C-CODE/);
-      // Wires to CODE pins are OK; body must still be a failing stub
-      // must not contain full correct solution phrases
-      expect(b, k).not.toMatch(/y = \(a and b\) or \(a and c\) or \(b and c\)/);
-      expect(b, k).not.toMatch(/safe = t0 or t1 or t2/);
-      expect(b, k).not.toMatch(/cout = \(a1 and b1\)/);
-      expect(b, k).not.toMatch(/\(a0 xor b0\) if not op/);
-      expect(b, k).not.toMatch(/c0 = a0 and b0/);
-      // CODE already on board → select+props; I/O-only stubs may arm place
-      expect(b, k).toMatch(/armPlaceType|setSelectedIds|setInspectorTab/);
+    for (const [id, seed] of STUB_KINDS) {
+      expect(seedForMissionId(id), id).toBe(seed);
+      const m = missionById(id)!;
+      expect(m, id).toBeTruthy();
+      expect(buildScaffoldHint(m) || recommendedPlaceType(m, []), id).toBeTruthy();
     }
   });
 
   it("stub boards fail mission check until edited", () => {
-    // pla-sop with stub body y=a
     const pla = missionById("sf.pla-sop")!;
     expect(buildScaffoldHint(pla)).toMatch(/Majority/i);
     const plaCode = "def block(a, b, c) -> (y):\n  y = a\n";

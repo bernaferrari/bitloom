@@ -1,18 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  fullAdderTextbookPlan,
-  needsBuildRescue,
-  needsFullAddAssemble,
-} from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
+import { fullAdderTextbookPlan, needsBuildRescue, needsFullAddAssemble } from "./firstHour";
 
 describe("full-adder textbook assemble", () => {
   const io = [
@@ -42,6 +29,5 @@ describe("full-adder textbook assemble", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-
   });
 });

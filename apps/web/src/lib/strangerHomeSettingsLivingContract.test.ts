@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("stranger home/settings/share chrome names Living Device", () => {
   it("cloud, crash, reset, privacy, achievements, AI share tips point at Living Device", () => {
@@ -28,11 +25,7 @@ describe("stranger home/settings/share chrome names Living Device", () => {
       expect(t(k, "en"), k).toMatch(/Living Device/i);
       expect(t(k, "pt-BR"), k).toMatch(/Dispositivo Vivo/i);
     }
-    // Steam stranger honesty: no cloud yet, progress local
     expect(t("settings.cloud", "en").toLowerCase()).toMatch(/no cloud|local/);
     expect(t("settings.playtimeHint", "en")).toMatch(/AppID/i);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
   });
 });

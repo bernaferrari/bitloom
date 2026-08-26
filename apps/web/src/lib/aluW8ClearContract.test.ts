@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import {
@@ -12,9 +8,6 @@ import {
   CURRICULUM_STAGES,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -80,10 +73,26 @@ function pinAt(src: string, cx: number, cy: number, id: string) {
 }
 
 function board(src: string) {
-  const cx = 300, cy = 200;
+  const cx = 300,
+    cy = 200;
   const inLabs = [
-    "A0","A1","A2","A3","A4","A5","A6","A7",
-    "B0","B1","B2","B3","B4","B5","B6","B7","OP",
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "B0",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "B5",
+    "B6",
+    "B7",
+    "OP",
   ];
   const comps = [
     ...inLabs.map((lab, i) => ({
@@ -103,8 +112,23 @@ function board(src: string) {
     })),
   ];
   const inIds = [
-    "a0","a1","a2","a3","a4","a5","a6","a7",
-    "b0","b1","b2","b3","b4","b5","b6","b7","op",
+    "a0",
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6",
+    "a7",
+    "b0",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "op",
   ];
   const wires = [
     ...inIds.map((id, i) => ({
@@ -123,10 +147,6 @@ describe("sf.alu-w8 width boss", () => {
   it("stub CODE seed focuses editor — not free byte ALU", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.bossId).toBe("sf.alu-w8");
     expect(nextLabPathStep(prior, "sf.reg-w4")).toBe("sf.alu-w8");
-    const b = seedSrc.split('kind === "alu-w8"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/y0 = a0/);
-    expect(b).not.toMatch(/a0 xor b0\) if not op/);
-    expect(b).toMatch(/setSelectedIds|setInspectorTab/);
     expect(buildScaffoldHint(missionById("sf.alu-w8")!)).toMatch(/8-bit|OP|CODE/i);
   });
 

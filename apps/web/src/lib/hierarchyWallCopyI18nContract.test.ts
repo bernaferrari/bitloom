@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { checkHierarchyWall, emptyFoundryFloor, hierarchyReliefHint, hierarchyReliefLabel } from "./foundryFloor";
+import {
+  checkHierarchyWall,
+  emptyFoundryFloor,
+  hierarchyReliefHint,
+  hierarchyReliefLabel,
+} from "./foundryFloor";
 import {
   localizeHierarchyMessage,
   localizeHierarchyReliefHint,
   localizeHierarchyReliefLabel,
 } from "./hierarchyWallCopy";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("hierarchy wall copy i18n", () => {
   it("localizes flat_cap and delay_cap for pt-BR", () => {
@@ -43,7 +43,6 @@ describe("hierarchy wall copy i18n", () => {
   });
 
   it("app routes hierarchy status through localizeHierarchyMessage", () => {
-
     expect(t("status.simFrozenNote", "pt-BR")).toMatch(/congelada/i);
   });
 });

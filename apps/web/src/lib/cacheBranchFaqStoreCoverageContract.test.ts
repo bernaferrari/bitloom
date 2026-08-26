@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {supportFaqItems, gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -33,9 +31,10 @@ const FAQ_ALL = [
 
 describe("cache/branch path FAQ+store coverage", () => {
   it("capacity/indirect/way items grade; every FAQ and store name the transfer", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
@@ -47,35 +46,43 @@ describe("cache/branch path FAQ+store coverage", () => {
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id)) {
         if (DEPTH_FAQ.has(id as any)) {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+          expect(en, id).toMatch(
+            /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i,
+          );
+          expect(gate2TransferCatalog("en"), id).toMatch(
+            /capacity|critical-word|indirect-branch|way prediction|write combining/i,
+          );
+        } else {
+          expect(en, id).toMatch(
+            /Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i,
+          );
+          expect(gate2TransferCatalog("en")).toMatch(
+            /capacity|critical-word|indirect-branch|way prediction|write combining/i,
+          );
+        }
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
-        expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
-      }
-      } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i);
-        expect(gate2TransferCatalog("en")).toMatch(/capacity|critical-word|indirect-branch|way prediction|write combining/i);
+        expect(en, id).toMatch(
+          /Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i,
+        );
+        expect(gate2TransferCatalog("en")).toMatch(
+          /capacity|critical-word|indirect-branch|way prediction|write combining/i,
+        );
       }
       if (DEPTH_FAQ.has(id as any)) {
         expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
-      expect(gate2TransferCatalog("pt-BR"), id).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+        expect(gate2TransferCatalog("pt-BR"), id).toMatch(
+          /capacity|critical-word|indireto|way prediction|write combining/i,
+        );
       } else {
-        expect(pt, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
-        expect(gate2TransferCatalog("pt-BR")).toMatch(/capacity|critical-word|indireto|way prediction|write combining/i);
+        expect(pt, id).toMatch(
+          /Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i,
+        );
+        expect(gate2TransferCatalog("pt-BR")).toMatch(
+          /capacity|critical-word|indireto|way prediction|write combining/i,
+        );
       }
       expect(en, id).toMatch(/Living Device|Gate-2|Transfer complete/i);
     }
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(
-      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-      "utf8",
-    );
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
-    expect(storePt.length).toBeGreaterThan(500);
-    expect(storePt).toMatch(/Signal Foundry|Dispositivo Vivo/i);
 
     const sample = pathQuizItemByBankId("path.way_prediction");
     expect(sample).toBeTruthy();

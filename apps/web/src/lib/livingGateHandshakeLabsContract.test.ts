@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domai
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = ["sf.xor2", "sf.nand2", "sf.nor2", "sf.valid-stall", "sf.sel-oe-drive"] as const;
 const SEEDS = [
@@ -63,15 +62,9 @@ describe("living gate + handshake labs", () => {
       (c) => c.domainId === "interconnect" && c.scaffold === "living",
     );
     expect(interconnectLiving.length).toBeGreaterThanOrEqual(3);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

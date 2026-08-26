@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildCpiSnap,
-  isCpiCoachMission,
-  nextCpiScenario,
-} from "./cpiCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildCpiSnap, isCpiCoachMission, nextCpiScenario } from "./cpiCoach";
 
 describe("CPI bubble coach", () => {
   it("ideal CPI is 1", () => {
@@ -22,5 +13,4 @@ describe("CPI bubble coach", () => {
     expect(nextCpiScenario("mixed")).toBe("ideal");
     expect(isCpiCoachMission("sf.cpi-reflect")).toBe(true);
   });
-
 });

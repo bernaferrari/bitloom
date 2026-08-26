@@ -1,12 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { nextMissionAfterClear } from "./nextMission";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("next mission after clear", () => {
   it("cert spine advances blink → and", () => {
@@ -19,5 +13,4 @@ describe("next mission after clear", () => {
       }),
     ).toBe("sf.and");
   });
-
 });

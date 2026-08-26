@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   needsCoreLabSum,
   needsFirstLightWireBridge,
@@ -11,11 +7,6 @@ import {
 } from "./firstHour";
 import { DEMO_PROGRAMS, runProgram, checkExpect } from "./rv32iMini";
 import { markCoreLabPass, coreLabPassed, resetCoreLabPass } from "./coreLabGate";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("post-boss cert stranger CTAs", () => {
   it("reg-hold bridge + timing first-light", () => {
@@ -28,11 +19,17 @@ describe("post-boss cert stranger CTAs", () => {
     expect(needsRegHoldWireBridge("sf.reg-hold", board, [])).toBe(true);
     const segs = regHoldBridgeSegments(board)!;
     expect(segs.dToReg[0]).toEqual({ x: 208, y: 214 });
-    expect(needsFirstLightWireBridge("sf.timing-delay", [
-      { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
-      { id: "n", typeId: "C-NOT", x: 360, y: 220 },
-      { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
-    ], [])).toBe(true);
+    expect(
+      needsFirstLightWireBridge(
+        "sf.timing-delay",
+        [
+          { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
+          { id: "n", typeId: "C-NOT", x: 360, y: 220 },
+          { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
+        ],
+        [],
+      ),
+    ).toBe(true);
   });
 
   it("core lab sum3 is runnable and marks pass", () => {
@@ -43,6 +40,5 @@ describe("post-boss cert stranger CTAs", () => {
     expect(checkExpect(r, demo.expect!).ok).toBe(true);
     markCoreLabPass("sum3");
     expect(coreLabPassed("sum3")).toBe(true);
-
   });
 });

@@ -1,13 +1,12 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { ARCHITECTURE_PATHS, PATH_DIFFICULTIES } from "./campaignPaths";
-import { pathCopy, difficultyCopy, pathCopyCoverageIds, difficultyCopyCoverageIds } from "./pathCopy";
+import {
+  pathCopy,
+  difficultyCopy,
+  pathCopyCoverageIds,
+  difficultyCopyCoverageIds,
+} from "./pathCopy";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path + syllabus i18n", () => {
   it("covers architecture paths/difficulties and wires UI", () => {

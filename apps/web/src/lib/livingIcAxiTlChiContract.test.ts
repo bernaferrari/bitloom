@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.axi-b",
@@ -77,8 +76,6 @@ describe("living interconnect AXI/TL/CHI densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(2.95);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const bank of [
       "path.axi_b",
       "path.axi_r",
@@ -89,12 +86,7 @@ describe("living interconnect AXI/TL/CHI densify", () => {
       "path.id_cam",
       "path.wrap_b",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
-    }
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
   });
 });

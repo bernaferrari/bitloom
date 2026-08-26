@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { exportProjectFolder } from "@signal-foundry/project-model";
 
@@ -45,6 +43,5 @@ describe("Git folder export honesty (MIT + Steam local-first)", () => {
     expect(t("share.git", "pt-BR")).toMatch(/circuit-project\.json|determiníst|Git/i);
     expect(t("status.exportedFiles", "en")).toMatch(/circuit-project\.json|Git/i);
     expect(t("share.vhdl", "en")).toMatch(/Living Device|structural|netlist/i);
-
   });
 });

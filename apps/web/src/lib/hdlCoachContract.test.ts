@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildHdlSnap,
-  isHdlCoachMission,
-  nextHdlCase,
-} from "./hdlCoach";
+import { buildHdlSnap, isHdlCoachMission, nextHdlCase } from "./hdlCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("HDL code-block coach", () => {
   it("ports follow the def", () => {
@@ -25,5 +16,4 @@ describe("HDL code-block coach", () => {
     expect(preferredLabCoachTab("sf.code-and")).toBe("hdl");
     expect(labCoachDockAllowed("sf.code-and", 0)).toBe(true);
   });
-
 });

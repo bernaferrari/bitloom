@@ -33,7 +33,8 @@ const PT: Record<string, TipFields> = {
     title: "Sync de dois flops",
     goal: "S1←ASYNC, SYNC←S1 no CLK compartilhado",
     place: "Coloque 2× C-REGISTER em série; CLK compartilhado · Dispositivo Vivo",
-    truth: "O primeiro flop pode ficar metaestável; o segundo amostra após resolver · Dispositivo Vivo",
+    truth:
+      "O primeiro flop pode ficar metaestável; o segundo amostra após resolver · Dispositivo Vivo",
     blurb: "CDC: dois flops reduzem (não eliminam) risco assíncrono — cadeia no Dispositivo Vivo.",
   },
 
@@ -66,7 +67,8 @@ const PT: Record<string, TipFields> = {
     goal: "Y = FWD ? EX : RF",
     place: "Coloque C-MUX2; dados RF/EX, select FWD · Dispositivo Vivo",
     truth: "FWD=0 passa RF · FWD=1 passa EX · Dispositivo Vivo",
-    blurb: "Conserto de data-hazard: bypass antes do writeback — o Dispositivo Vivo mostra o caminho fresco.",
+    blurb:
+      "Conserto de data-hazard: bypass antes do writeback — o Dispositivo Vivo mostra o caminho fresco.",
   },
 
   "sf.add-w4": {
@@ -396,7 +398,8 @@ const PT: Record<string, TipFields> = {
     goal: "N bits compartilham clock e WE · Dispositivo Vivo",
     place: "Empilhe bits habilitados; SEL não é obrigatório aqui · Dispositivo Vivo",
     truth: "Mesmo CLK/WE em todas as fatias · Dispositivo Vivo",
-    blurb: "Largura é cópia controlada do bit — não quatro histórias diferentes no Dispositivo Vivo.",
+    blurb:
+      "Largura é cópia controlada do bit — não quatro histórias diferentes no Dispositivo Vivo.",
   },
   "sf.regfile2": {
     title: "Array + WE + mux de leitura",
@@ -573,7 +576,8 @@ const PT: Record<string, TipFields> = {
     goal: "Pedido ativo de maior prioridade vence; valid=0 se nenhum",
     place: "Vetor de requests → índice + valid · Dispositivo Vivo",
     truth: "Priority é arbitragem, não encoder binário simples · Dispositivo Vivo",
-    blurb: "Lei: priority encoder reporta o input ativo de maior índice; valid rastreia qualquer pedido no Dispositivo Vivo.",
+    blurb:
+      "Lei: priority encoder reporta o input ativo de maior índice; valid rastreia qualquer pedido no Dispositivo Vivo.",
   },
   "sf.mag-compare": {
     title: "Comparador de magnitude",
@@ -587,7 +591,8 @@ const PT: Record<string, TipFields> = {
     goal: "Ring anda n estados one-hot; Johnson ~2n",
     place: "Shift + taps de feedback · Dispositivo Vivo",
     truth: "Códigos ilegais precisam de recovery após power-up · Dispositivo Vivo",
-    blurb: "Lei: contadores ring/Johnson ainda devem recovery de estado ilegal no Dispositivo Vivo.",
+    blurb:
+      "Lei: contadores ring/Johnson ainda devem recovery de estado ilegal no Dispositivo Vivo.",
   },
   "sf.schmitt-pull": {
     title: "Schmitt e pulls",
@@ -601,7 +606,8 @@ const PT: Record<string, TipFields> = {
     goal: "Ponteiros Gray + sync antes de full/empty",
     place: "Clocks de escrita/leitura · Dispositivo Vivo",
     truth: "Comparar ponteiro binário cru entre domínios corrompe · Dispositivo Vivo",
-    blurb: "Lei: CDC de async FIFO é codificar Gray, sincronizar e então comparar no Dispositivo Vivo.",
+    blurb:
+      "Lei: CDC de async FIFO é codificar Gray, sincronizar e então comparar no Dispositivo Vivo.",
   },
   "sf.timing-diagram": {
     title: "Diagrama de timing",
@@ -622,14 +628,16 @@ const PT: Record<string, TipFields> = {
     goal: "Booth recoda multiply; IEEE-754 empacota sign/exp/mant",
     place: "ALU / formatos FP · Dispositivo Vivo",
     truth: "Expoentes com bias; NaN/infinity são payloads · Dispositivo Vivo",
-    blurb: "Lei: Booth e IEEE-754 são profundidade de transferência aritmética no Dispositivo Vivo.",
+    blurb:
+      "Lei: Booth e IEEE-754 são profundidade de transferência aritmética no Dispositivo Vivo.",
   },
   "sf.debounce-sync": {
     title: "Debounce e sync",
     goal: "Filtre bounce; depois two-flop sync em pinos async",
     place: "Caminho de botão/input async · Dispositivo Vivo",
     truth: "Bounce ≠ metastability · Dispositivo Vivo",
-    blurb: "Lei: debounce e sincronizadores corrigem falhas diferentes de pino no Dispositivo Vivo.",
+    blurb:
+      "Lei: debounce e sincronizadores corrigem falhas diferentes de pino no Dispositivo Vivo.",
   },
   "sf.uart-pwm": {
     title: "UART e PWM",
@@ -728,6 +736,14 @@ const PT: Record<string, TipFields> = {
     place: "Throughput de sistema · Dispositivo Vivo",
     truth: "DMA é master; CPU continua · Dispositivo Vivo",
     blurb: "Lei: DMA é move em bloco com master de bus no Dispositivo Vivo.",
+  },
+  "sf.factory-crossroads": {
+    title: "Encruzilhada da Fábrica",
+    goal: "Entregue >=4 itens na janela de 400 ps",
+    place: "Veja a linha de gargalo no HUD de throughput · Dispositivo Vivo",
+    truth: "Larga compra peças; reúso profundo paga caminho crítico · Dispositivo Vivo",
+    blurb:
+      "Lei: compare entregue vs alvo dentro da janela — o estágio mais lento é o gargalo honesto no Dispositivo Vivo.",
   },
   "sf.pll-adc": {
     title: "PLL e ADC",
@@ -1000,7 +1016,8 @@ const PT: Record<string, TipFields> = {
     goal: "Doorbells SQ/CQ; IRQ completa",
     place: "Protocolo host de SSD flash · Dispositivo Vivo",
     truth: "Sem polling da CPU por word · Dispositivo Vivo",
-    blurb: "Lei: NVMe é profundidade de protocolo de storage em pares de filas no Dispositivo Vivo.",
+    blurb:
+      "Lei: NVMe é profundidade de protocolo de storage em pares de filas no Dispositivo Vivo.",
   },
   "sf.linker-elf": {
     title: "Linker e ELF",
@@ -1091,7 +1108,8 @@ const PT: Record<string, TipFields> = {
     goal: "Setup/hold + corners OCV; função primeiro",
     place: "Fechamento de timing · Dispositivo Vivo",
     truth: "Paths falhos forçam redesign · Dispositivo Vivo",
-    blurb: "Lei: signoff STA é profundidade de timing multi-corner após função no Dispositivo Vivo.",
+    blurb:
+      "Lei: signoff STA é profundidade de timing multi-corner após função no Dispositivo Vivo.",
   },
   "sf.k-induction": {
     title: "k-induction",
@@ -1161,7 +1179,8 @@ const PT: Record<string, TipFields> = {
     goal: "Para o hart; acesso abstrato DMI",
     place: "Halt e examine · Dispositivo Vivo",
     truth: "Não é biblioteca de breakpoint de app · Dispositivo Vivo",
-    blurb: "Lei: módulo de debug é profundidade de observabilidade de silício em SoCs do Dispositivo Vivo.",
+    blurb:
+      "Lei: módulo de debug é profundidade de observabilidade de silício em SoCs do Dispositivo Vivo.",
   },
   "sf.chisel-hdl": {
     title: "Geração HDL Chisel",
@@ -1175,70 +1194,80 @@ const PT: Record<string, TipFields> = {
     goal: "Stripe/mirror/parity trocam capacidade",
     place: "Redundância de storage · Dispositivo Vivo",
     truth: "Taxa de rebuild é real · Dispositivo Vivo",
-    blurb: "Lei: RAID é profundidade de confiabilidade multi-disco sob paths de dados do Dispositivo Vivo.",
+    blurb:
+      "Lei: RAID é profundidade de confiabilidade multi-disco sob paths de dados do Dispositivo Vivo.",
   },
   "sf.sbom-supply": {
     title: "Supply chain SBOM",
     goal: "Inventário de versões; CVE mapeia bits enviados",
     place: "Saiba o que envia · Dispositivo Vivo",
     truth: "Bitstreams também contam · Dispositivo Vivo",
-    blurb: "Lei: SBOM é profundidade de supply-chain de software/firmware em releases do Dispositivo Vivo.",
+    blurb:
+      "Lei: SBOM é profundidade de supply-chain de software/firmware em releases do Dispositivo Vivo.",
   },
   "sf.wifi-ble-mac": {
     title: "MAC Wi-Fi/BLE",
     goal: "CSMA/CA + adv BLE; retries/budget",
     place: "MAC wireless básico · Dispositivo Vivo",
     truth: "Espectro é compartilhado · Dispositivo Vivo",
-    blurb: "Lei: MAC Wi-Fi/BLE é profundidade de medium-access wireless em devices do Dispositivo Vivo.",
+    blurb:
+      "Lei: MAC Wi-Fi/BLE é profundidade de medium-access wireless em devices do Dispositivo Vivo.",
   },
   "sf.spectre-fence": {
     title: "Fences Spectre",
     goal: "Load transitório + resíduo de cache; fences encolhem a janela",
     place: "Side channels especulativos · Dispositivo Vivo",
     truth: "ISA-correto ainda vaza microarch · Dispositivo Vivo",
-    blurb: "Lei: profundidade de side-channel é honestidade microarquitetural além das specs de ISA do Dispositivo Vivo.",
+    blurb:
+      "Lei: profundidade de side-channel é honestidade microarquitetural além das specs de ISA do Dispositivo Vivo.",
   },
   "sf.rowhammer-trr": {
     title: "Rowhammer TRR",
     goal: "ACT adjacente perturba; TRR refresca vítimas",
     place: "Disturbance de DRAM · Dispositivo Vivo",
     truth: "ECC pode perder flips multi-bit · Dispositivo Vivo",
-    blurb: "Lei: Rowhammer é profundidade de integridade de memória física sob DRAM do Dispositivo Vivo.",
+    blurb:
+      "Lei: Rowhammer é profundidade de integridade de memória física sob DRAM do Dispositivo Vivo.",
   },
   "sf.btb-ras": {
     title: "BTB e RAS",
     goal: "BTB prevê alvos; RAS liga call/return",
     place: "Predição de next-fetch · Dispositivo Vivo",
     truth: "Under/overflow ainda mispredicta · Dispositivo Vivo",
-    blurb: "Lei: BTB/RAS é profundidade de predição de control-flow em pipelines do Dispositivo Vivo.",
+    blurb:
+      "Lei: BTB/RAS é profundidade de predição de control-flow em pipelines do Dispositivo Vivo.",
   },
   "sf.cdc-reconverge": {
     title: "Reconvergência CDC",
     goal: "Sync por bit ≠ vetor-seguro; Gray/handshake",
     place: "Hazards de CDC multi-bit · Dispositivo Vivo",
     truth: "Pares ilegais são reais · Dispositivo Vivo",
-    blurb: "Lei: reconvergência é profundidade de CDC multi-bit além do sync single-flop no Dispositivo Vivo.",
+    blurb:
+      "Lei: reconvergência é profundidade de CDC multi-bit além do sync single-flop no Dispositivo Vivo.",
   },
   "sf.mbist-patterns": {
     title: "Padrões MBIST",
     goal: "Sequências MARCH R/W; repair mapeia linhas ruins",
     place: "Teste de memória on-chip · Dispositivo Vivo",
     truth: "Não é o mesmo que ATPG de lógica · Dispositivo Vivo",
-    blurb: "Lei: MBIST é profundidade de manufatura de memória embutida em SoCs do Dispositivo Vivo.",
+    blurb:
+      "Lei: MBIST é profundidade de manufatura de memória embutida em SoCs do Dispositivo Vivo.",
   },
   "sf.boundary-scan": {
     title: "Boundary scan",
     goal: "EXTEST dirige/captura pins via TAP",
     place: "Teste de interconnect de board · Dispositivo Vivo",
     truth: "Sem bed-of-nails · Dispositivo Vivo",
-    blurb: "Lei: boundary scan é profundidade de DFT em board ao redor de packages do Dispositivo Vivo.",
+    blurb:
+      "Lei: boundary scan é profundidade de DFT em board ao redor de packages do Dispositivo Vivo.",
   },
   "sf.ic3-pdr": {
     title: "IC3/PDR",
     goal: "Frames + generalização de cláusulas; CEX ou invariante",
     place: "Provas de safety incrementais · Dispositivo Vivo",
     truth: "Mais forte que BMC limitado sozinho · Dispositivo Vivo",
-    blurb: "Lei: IC3/PDR é profundidade moderna de model-checking além de BMC nas propriedades do Dispositivo Vivo.",
+    blurb:
+      "Lei: IC3/PDR é profundidade moderna de model-checking além de BMC nas propriedades do Dispositivo Vivo.",
   },
   "sf.cxl-mem": {
     title: "CXL.mem",
@@ -1252,14 +1281,16 @@ const PT: Record<string, TipFields> = {
     goal: "Mudanca de PTE → invalida TLBs; ASID marca espacos",
     place: "Traducoes stale · Dispositivo Vivo",
     truth: "Cache multi-hart de VA→PA · Dispositivo Vivo",
-    blurb: "Lei: TLB shootdown e profundidade de coerencia de memoria virtual multi-core no Dispositivo Vivo.",
+    blurb:
+      "Lei: TLB shootdown e profundidade de coerencia de memoria virtual multi-core no Dispositivo Vivo.",
   },
   "sf.lsq-store-fwd": {
     title: "LSQ store-forward",
     goal: "Load mais jovem faz forward de store mais velho matching",
     place: "Ordenacao de memoria no pipe · Dispositivo Vivo",
     truth: "Address/size tem que bater · Dispositivo Vivo",
-    blurb: "Lei: LSQ/forwarding e profundidade de pipeline de memoria em cores do Dispositivo Vivo.",
+    blurb:
+      "Lei: LSQ/forwarding e profundidade de pipeline de memoria em cores do Dispositivo Vivo.",
   },
   "sf.iommu-translate": {
     title: "Translate IOMMU",
@@ -1273,14 +1304,16 @@ const PT: Record<string, TipFields> = {
     goal: "Measured + sealed; OS nao le segredos",
     place: "Execucao confiavel · Dispositivo Vivo",
     truth: "OS hostil ainda bloqueado · Dispositivo Vivo",
-    blurb: "Lei: TEE e profundidade de confianca com base em hardware em plataformas do Dispositivo Vivo.",
+    blurb:
+      "Lei: TEE e profundidade de confianca com base em hardware em plataformas do Dispositivo Vivo.",
   },
   "sf.amba-chi": {
     title: "AMBA CHI",
     goal: "Canais separados + home node de coerencia",
     place: "Mesh de coerencia escalavel · Dispositivo Vivo",
     truth: "Alem de buses snoopy pequenos · Dispositivo Vivo",
-    blurb: "Lei: CHI e profundidade de protocolo de coerencia classe servidor nos interconnects do Dispositivo Vivo.",
+    blurb:
+      "Lei: CHI e profundidade de protocolo de coerencia classe servidor nos interconnects do Dispositivo Vivo.",
   },
   "sf.microcode-seq": {
     title: "Sequenciador de microcode",
@@ -1294,70 +1327,80 @@ const PT: Record<string, TipFields> = {
     goal: "Corrige device/simbolo inteiro; taxa de capacidade",
     place: "Sobrevivencia DRAM em nivel de device · Dispositivo Vivo",
     truth: "Alem de bits SECDED · Dispositivo Vivo",
-    blurb: "Lei: chipkill e profundidade de falha de device multi-bit alem de SECDED na memoria do Dispositivo Vivo.",
+    blurb:
+      "Lei: chipkill e profundidade de falha de device multi-bit alem de SECDED na memoria do Dispositivo Vivo.",
   },
   "sf.retention-ff": {
     title: "Flops de retention",
     goal: "Mantem estado no rail vivo; clampeia islands",
     place: "Power-gate sem amnesia · Dispositivo Vivo",
     truth: "Sneak paths ainda clampeados · Dispositivo Vivo",
-    blurb: "Lei: retention e profundidade de estado de power-domain sob islands CMOS do Dispositivo Vivo.",
+    blurb:
+      "Lei: retention e profundidade de estado de power-domain sob islands CMOS do Dispositivo Vivo.",
   },
   "sf.mesi-protocol": {
     title: "Protocolo MESI",
     goal: "M escrita exclusiva; S compartilhado; I miss",
     place: "Dono da cache line · Dispositivo Vivo",
     truth: "Snoop mantem writers honestos · Dispositivo Vivo",
-    blurb: "Lei: MESI e profundidade classica de coerencia snooping em multiprocessadores do Dispositivo Vivo.",
+    blurb:
+      "Lei: MESI e profundidade classica de coerencia snooping em multiprocessadores do Dispositivo Vivo.",
   },
   "sf.directory-coher": {
     title: "Coerencia directory",
     goal: "Home rastreia sharers; mensagens miradas",
     place: "Escalar alem de broadcast · Dispositivo Vivo",
     truth: "Sem tempestade de snoop full-chip · Dispositivo Vivo",
-    blurb: "Lei: coerencia directory e profundidade de sharing escalavel alem de buses snoopy do Dispositivo Vivo.",
+    blurb:
+      "Lei: coerencia directory e profundidade de sharing escalavel alem de buses snoopy do Dispositivo Vivo.",
   },
   "sf.noc-qos": {
     title: "QoS de NoC",
     goal: "VCs + classes; evita starvation",
     place: "Trafego on-chip justo · Dispositivo Vivo",
     truth: "Flows latency-critical ficam vivos · Dispositivo Vivo",
-    blurb: "Lei: QoS de NoC e profundidade de scheduling de fabric compartilhada em SoCs do Dispositivo Vivo.",
+    blurb:
+      "Lei: QoS de NoC e profundidade de scheduling de fabric compartilhada em SoCs do Dispositivo Vivo.",
   },
   "sf.tilelink-uh": {
     title: "TileLink UH",
     goal: "A request / D response; UH adiciona bursts/cached",
     place: "Fabric SoC RISC-V · Dispositivo Vivo",
     truth: "Managers e clients completam txns · Dispositivo Vivo",
-    blurb: "Lei: TileLink e profundidade de interconnect RISC-V aberto em SoCs do Dispositivo Vivo.",
+    blurb:
+      "Lei: TileLink e profundidade de interconnect RISC-V aberto em SoCs do Dispositivo Vivo.",
   },
   "sf.serdes-eq": {
     title: "Equalizacao SerDes",
     goal: "CTLE/DFE abrem o eye; adaptam drift",
     place: "Abrir um eye fechado · Dispositivo Vivo",
     truth: "Perda de canal e fisica · Dispositivo Vivo",
-    blurb: "Lei: equalizacao SerDes e profundidade de link fisico sob protocolos do Dispositivo Vivo.",
+    blurb:
+      "Lei: equalizacao SerDes e profundidade de link fisico sob protocolos do Dispositivo Vivo.",
   },
   "sf.link-retry": {
     title: "Buffer de link retry",
     goal: "Buffer ate ACK; NAK faz replay de flits",
     place: "Recuperar flits corruptos · Dispositivo Vivo",
     truth: "Abaixo de sockets de software · Dispositivo Vivo",
-    blurb: "Lei: link retry e profundidade de transporte confiavel sob fabrics do Dispositivo Vivo.",
+    blurb:
+      "Lei: link retry e profundidade de transporte confiavel sob fabrics do Dispositivo Vivo.",
   },
   "sf.axi-stream": {
     title: "AXI-Stream",
     goal: "Beats VALID/READY; TLAST termina packet",
     place: "Dataflow sem enderecos · Dispositivo Vivo",
     truth: "Backpressure sem address phases · Dispositivo Vivo",
-    blurb: "Lei: AXI-Stream e profundidade de dataflow sem endereco em aceleradores do Dispositivo Vivo.",
+    blurb:
+      "Lei: AXI-Stream e profundidade de dataflow sem endereco em aceleradores do Dispositivo Vivo.",
   },
   "sf.dll-deskew": {
     title: "DLL deskew",
     goal: "Delay-lock de fase; lanes alinham independente",
     place: "Alinhar chegada multi-bit · Dispositivo Vivo",
     truth: "Nao e o mesmo que PLL multiply · Dispositivo Vivo",
-    blurb: "Lei: DLL deskew e profundidade de alinhamento de timing sob I/O high-speed do Dispositivo Vivo.",
+    blurb:
+      "Lei: DLL deskew e profundidade de alinhamento de timing sob I/O high-speed do Dispositivo Vivo.",
   },
   "sf.apb-bridge": {
     title: "Ponte APB",
@@ -1385,35 +1428,40 @@ const PT: Record<string, TipFields> = {
     goal: "Counter+MAC; bloqueia rollback",
     place: "Storage com protecao de replay · Dispositivo Vivo",
     truth: "Host hostil nao rebobina em silencio · Dispositivo Vivo",
-    blurb: "Lei: RPMB e profundidade de storage a prova de adulteracao em produtos seguros do Dispositivo Vivo.",
+    blurb:
+      "Lei: RPMB e profundidade de storage a prova de adulteracao em produtos seguros do Dispositivo Vivo.",
   },
   "sf.store-buffer": {
     title: "Store buffer",
     goal: "Retire no buffer; drain para cache; loads podem forward",
     place: "Desacoplar retire da DRAM · Dispositivo Vivo",
     truth: "Pipe continua andando · Dispositivo Vivo",
-    blurb: "Lei: store buffer e profundidade de plumbing de memory-consistency em cores do Dispositivo Vivo.",
+    blurb:
+      "Lei: store buffer e profundidade de plumbing de memory-consistency em cores do Dispositivo Vivo.",
   },
   "sf.fault-inject": {
     title: "Injecao de fault",
     goal: "Glitch pula checks; detect+redundancia sobem o custo",
     place: "Glitch na fronteira de confianca · Dispositivo Vivo",
     truth: "Ataques fisicos sao reais · Dispositivo Vivo",
-    blurb: "Lei: injecao de fault e profundidade de ataque fisico contra secure boots do Dispositivo Vivo.",
+    blurb:
+      "Lei: injecao de fault e profundidade de ataque fisico contra secure boots do Dispositivo Vivo.",
   },
   "sf.ddr5-train": {
     title: "Treino DDR5",
     goal: "Treine delays/Vref antes do trafego",
     place: "Subir eyes de DRAM · Dispositivo Vivo",
     truth: "Cold boot precisa de eyes primeiro · Dispositivo Vivo",
-    blurb: "Lei: treino DDR5 e profundidade de bring-up de DRAM high-speed em plataformas do Dispositivo Vivo.",
+    blurb:
+      "Lei: treino DDR5 e profundidade de bring-up de DRAM high-speed em plataformas do Dispositivo Vivo.",
   },
   "sf.ucie-retimer": {
     title: "Retimer UCIe",
     goal: "Recover+retransmit estende reach",
     place: "Reach die-to-die maior · Dispositivo Vivo",
     truth: "Alem de pass-through de PHY nua · Dispositivo Vivo",
-    blurb: "Lei: retimer UCIe e profundidade de reach die-to-die em sistemas multi-die do Dispositivo Vivo.",
+    blurb:
+      "Lei: retimer UCIe e profundidade de reach die-to-die em sistemas multi-die do Dispositivo Vivo.",
   },
   "sf.t-ff": {
     title: "T flip-flop",
@@ -1441,7 +1489,8 @@ const PT: Record<string, TipFields> = {
     goal: "Y = (A∧B)∨(A∧C)∨(B∧C)",
     place: "Voto de tres · Dispositivo Vivo",
     truth: "Mesma cover do Cout do somador · Dispositivo Vivo",
-    blurb: "Lei: logica de voto — confiabilidade e carry compartilham uma cover no Dispositivo Vivo.",
+    blurb:
+      "Lei: logica de voto — confiabilidade e carry compartilham uma cover no Dispositivo Vivo.",
   },
   "sf.xor2": {
     title: "Bit de diferenca",
@@ -2563,91 +2612,7 @@ const PT: Record<string, TipFields> = {
     truth: "SRET ainda restaura SIE · Dispositivo Vivo",
     blurb: "Lei: SPIE — trap salva SIE previo no Dispositivo Vivo.",
   },
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+
   "sf.nmos2": {
     title: "nMOS pull-down ligado",
     goal: "PD = G \u2227 EN",
@@ -2711,7 +2676,7 @@ const PT: Record<string, TipFields> = {
     truth: "Silicio ainda comuta · Dispositivo Vivo",
     blurb: "Lei: Keeper hold — drive with weak retain holds node on Dispositivo Vivo.",
   },
-"sf.token4": {
+  "sf.token4": {
     title: "Pass de grant por token",
     goal: "PASS = TOKEN \u2227 REQ",
     place: "Pass de grant por token · Dispositivo Vivo",
@@ -2774,7 +2739,7 @@ const PT: Record<string, TipFields> = {
     truth: "Link ainda flui · Dispositivo Vivo",
     blurb: "Lei: EOP — valid tail ends packet on Dispositivo Vivo.",
   },
-"sf.tag4": {
+  "sf.tag4": {
     title: "Match tag-indice",
     goal: "MATCH = TAG \u2227 IDX",
     place: "Match tag-indice · Dispositivo Vivo",
@@ -2837,7 +2802,7 @@ const PT: Record<string, TipFields> = {
     truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
     blurb: "Lei: Fill request — enabled miss requests fill on Dispositivo Vivo.",
   },
-"sf.noise3": {
+  "sf.noise3": {
     title: "Noise margin seguro",
     goal: "SAFE = VIN \u2227 MARGIN",
     place: "Noise margin seguro · Dispositivo Vivo",
@@ -2900,7 +2865,7 @@ const PT: Record<string, TipFields> = {
     truth: "Niveis ainda seguram · Dispositivo Vivo",
     blurb: "Lei: Schmitt clean — enabled slow edge cleans on Dispositivo Vivo.",
   },
-"sf.setup3": {
+  "sf.setup3": {
     title: "Setup slack ok",
     goal: "OK = DATA \u2227 CLK",
     place: "Setup slack ok · Dispositivo Vivo",
@@ -2963,7 +2928,7 @@ const PT: Record<string, TipFields> = {
     truth: "Tempo ainda amarra · Dispositivo Vivo",
     blurb: "Lei: Latch open — gate high passes D to Q on Dispositivo Vivo.",
   },
-"sf.pc3": {
+  "sf.pc3": {
     title: "PC mais quatro",
     goal: "NPC = PC \u2227 EN",
     place: "PC mais quatro · Dispositivo Vivo",
@@ -3026,7 +2991,7 @@ const PT: Record<string, TipFields> = {
     truth: "ISA ainda executa · Dispositivo Vivo",
     blurb: "Lei: Trap vector — enabled exception vectors on Dispositivo Vivo.",
   },
-"sf.pred2": {
+  "sf.pred2": {
     title: "Take de predicao de branch",
     goal: "TAKE = PRED \u2227 VALID",
     place: "Take de predicao de branch · Dispositivo Vivo",
@@ -3089,7 +3054,7 @@ const PT: Record<string, TipFields> = {
     truth: "Pipe ainda move · Dispositivo Vivo",
     blurb: "Lei: WB grant — ready request grants writeback on Dispositivo Vivo.",
   },
-"sf.beat4": {
+  "sf.beat4": {
     title: "Disparo de beat ready-valid",
     goal: "FIRE = VALID \u2227 READY",
     place: "Disparo de beat ready-valid · Dispositivo Vivo",
@@ -3152,7 +3117,7 @@ const PT: Record<string, TipFields> = {
     truth: "Link ainda flui · Dispositivo Vivo",
     blurb: "Lei: Active ready — active with space is ready on Dispositivo Vivo.",
   },
-"sf.moore2": {
+  "sf.moore2": {
     title: "Lampada Moore de estado",
     goal: "OUT = S1 \u2227 S0",
     place: "Lampada Moore de estado · Dispositivo Vivo",
@@ -3215,7 +3180,7 @@ const PT: Record<string, TipFields> = {
     truth: "Estado ainda lembra · Dispositivo Vivo",
     blurb: "Lei: Mutex grant — request while free grants on Dispositivo Vivo.",
   },
-"sf.tag3": {
+  "sf.tag3": {
     title: "Match tag-indice",
     goal: "MATCH = TAG \u2227 IDX",
     place: "Match tag-indice · Dispositivo Vivo",
@@ -3278,7 +3243,7 @@ const PT: Record<string, TipFields> = {
     truth: "Hierarquia ainda aprofunda · Dispositivo Vivo",
     blurb: "Lei: Fill request — enabled miss requests fill on Dispositivo Vivo.",
   },
-"sf.sop2": {
+  "sf.sop2": {
     title: "Cobertura SOP de qualquer termo",
     goal: "COVER = TERM0 OR TERM1",
     place: "Qualquer termo cobre · Dispositivo Vivo",
@@ -3334,7 +3299,7 @@ const PT: Record<string, TipFields> = {
     truth: "Dual OR ainda vale · Dispositivo Vivo",
     blurb: "Lei: Complement push — NOT pelo AND vira OR no Dispositivo Vivo.",
   },
-"sf.div3": {
+  "sf.div3": {
     title: "Enable de op divide",
     goal: "DIV = OP AND EN",
     place: "Op div habilitada divide · Dispositivo Vivo",
@@ -3390,7 +3355,7 @@ const PT: Record<string, TipFields> = {
     truth: "Carry ainda encadeia · Dispositivo Vivo",
     blurb: "Lei: Add enable — op add habilitada soma no Dispositivo Vivo.",
   },
-"sf.merge3": {
+  "sf.merge3": {
     title: "Merge wide de dual-lane",
     goal: "WIDE = L0 AND L1",
     place: "Ambas lanes fazem merge wide · Dispositivo Vivo",
@@ -3446,7 +3411,7 @@ const PT: Record<string, TipFields> = {
     truth: "Deficit ainda acumula · Dispositivo Vivo",
     blurb: "Lei: QoS weight win — eligible com weight vence no Dispositivo Vivo.",
   },
-"sf.lsq2": {
+  "sf.lsq2": {
     title: "Allocate de load no LSQ",
     goal: "ENT = LD AND ADDR",
     place: "Load com address entra no LSQ · Dispositivo Vivo",
@@ -3502,7 +3467,7 @@ const PT: Record<string, TipFields> = {
     truth: "Tag ainda faz broadcast · Dispositivo Vivo",
     blurb: "Lei: Wake waiting — result done acorda waiter no Dispositivo Vivo.",
   },
-"sf.cla3": {
+  "sf.cla3": {
     title: "CLA generate-or-propagate",
     goal: "C = G OR P",
     place: "Generate ou propagate arma carry · Dispositivo Vivo",
@@ -3558,7 +3523,7 @@ const PT: Record<string, TipFields> = {
     truth: "Zero ainda preenche LSB · Dispositivo Vivo",
     blurb: "Lei: Shift left — input com amount faz shift left no Dispositivo Vivo.",
   },
-"sf.beat3": {
+  "sf.beat3": {
     title: "Fire de beat ready-valid",
     goal: "FIRE = VALID AND READY",
     place: "Ambos high disparam beat · Dispositivo Vivo",
@@ -3614,7 +3579,7 @@ const PT: Record<string, TipFields> = {
     truth: "Almost-full ainda desafirma · Dispositivo Vivo",
     blurb: "Lei: Downstream ready — active com space e ready no Dispositivo Vivo.",
   },
-"sf.noise2": {
+  "sf.noise2": {
     title: "Banda safe de noise-margin",
     goal: "SAFE = VIN AND MARGIN",
     place: "Input dentro da margin fica safe · Dispositivo Vivo",
@@ -3670,7 +3635,7 @@ const PT: Record<string, TipFields> = {
     truth: "Dual threshold ainda comuta · Dispositivo Vivo",
     blurb: "Lei: Schmitt clean — edge lento habilitado limpa no Dispositivo Vivo.",
   },
-"sf.reg2": {
+  "sf.reg2": {
     title: "Enable de write do regfile",
     goal: "WR = WE AND DATA",
     place: "Data habilitada escreve registrador · Dispositivo Vivo",
@@ -3726,7 +3691,7 @@ const PT: Record<string, TipFields> = {
     truth: "Callee-saved ainda faz spill · Dispositivo Vivo",
     blurb: "Lei: ABI frame — call com SP monta frame no Dispositivo Vivo.",
   },
-"sf.mshr3": {
+  "sf.mshr3": {
     title: "Allocate de miss do MSHR",
     goal: "ALLOC = MISS AND FREE",
     place: "Miss com entry free aloca · Dispositivo Vivo",
@@ -3782,7 +3747,7 @@ const PT: Record<string, TipFields> = {
     truth: "Silent upgrade ainda escreve · Dispositivo Vivo",
     blurb: "Lei: MESI exclusive — unico owner clean e E no Dispositivo Vivo.",
   },
-"sf.hold2": {
+  "sf.hold2": {
     title: "Janela de hold-time",
     goal: "HOLD = D AND CLK",
     place: "Data segura atraves do edge de clock · Dispositivo Vivo",
@@ -3838,7 +3803,7 @@ const PT: Record<string, TipFields> = {
     truth: "Sample ainda atrasa um ciclo · Dispositivo Vivo",
     blurb: "Lei: Rise detect — prior-low current-high sobe no Dispositivo Vivo.",
   },
-"sf.flit3": {
+  "sf.flit3": {
     title: "Packet de flit head-or-body",
     goal: "PKT = HEAD OR BODY",
     place: "Head ou body forma packet · Dispositivo Vivo",
@@ -3894,7 +3859,7 @@ const PT: Record<string, TipFields> = {
     truth: "Id ainda compara · Dispositivo Vivo",
     blurb: "Lei: Match ack — last beat casado faz ack no Dispositivo Vivo.",
   },
-"sf.ras2": {
+  "sf.ras2": {
     title: "Pop de return do RAS",
     goal: "POP = RET AND DEPTH",
     place: "Ret com depth faz pop · Dispositivo Vivo",
@@ -3950,7 +3915,7 @@ const PT: Record<string, TipFields> = {
     truth: "Freelist ainda restaura em lote · Dispositivo Vivo",
     blurb: "Lei: Squash tail — trap faz squash do tail no Dispositivo Vivo.",
   },
-"sf.pc2": {
+  "sf.pc2": {
     title: "Enable de incremento de PC",
     goal: "NPC = INC AND EN",
     place: "Incremento habilitado avanca PC · Dispositivo Vivo",
@@ -4006,7 +3971,7 @@ const PT: Record<string, TipFields> = {
     truth: "Cause ainda trava · Dispositivo Vivo",
     blurb: "Lei: Trap gate — exception habilitada toma trap no Dispositivo Vivo.",
   },
-"sf.tag2": {
+  "sf.tag2": {
     title: "Hit de tag valid",
     goal: "HIT = TAG AND V",
     place: "Tag valid casado da hit · Dispositivo Vivo",
@@ -4062,7 +4027,7 @@ const PT: Record<string, TipFields> = {
     truth: "MSHR ainda aloca · Dispositivo Vivo",
     blurb: "Lei: Miss fill — miss com data preenche line no Dispositivo Vivo.",
   },
-"sf.cred2": {
+  "sf.cred2": {
     title: "Release de credit return",
     goal: "GO = RET AND FREE",
     place: "Credit free retornado habilita send · Dispositivo Vivo",
@@ -4118,7 +4083,7 @@ const PT: Record<string, TipFields> = {
     truth: "Bubble ainda esconde · Dispositivo Vivo",
     blurb: "Lei: Skid capture — valid em stall captura skid no Dispositivo Vivo.",
   },
-"sf.age3": {
+  "sf.age3": {
     title: "Pick de issue oldest-ready",
     goal: "PICK = OLD AND RDY",
     place: "Oldest ready vence issue · Dispositivo Vivo",
@@ -4174,7 +4139,7 @@ const PT: Record<string, TipFields> = {
     truth: "BTB ainda fornece target · Dispositivo Vivo",
     blurb: "Lei: Branch predict — history e bias predizem take no Dispositivo Vivo.",
   },
-"sf.nm2": {
+  "sf.nm2": {
     title: "Margem de ruido high",
     goal: "NMH = VOH AND VIH",
     place: "Rail high limpa VIH · Dispositivo Vivo",
@@ -4230,7 +4195,7 @@ const PT: Record<string, TipFields> = {
     truth: "di/dt ainda ressoa · Dispositivo Vivo",
     blurb: "Lei: Slew rate OK — edge atende orcamento de slew no Dispositivo Vivo.",
   },
-"sf.sat2": {
+  "sf.sat2": {
     title: "Clip de saturar overflow",
     goal: "SAT = OVF AND SIGN",
     place: "Overflow clipa no rail · Dispositivo Vivo",
@@ -4286,7 +4251,7 @@ const PT: Record<string, TipFields> = {
     truth: "FFT ainda precisa · Dispositivo Vivo",
     blurb: "Lei: Bit reverse — reverse enabled espelha bits no Dispositivo Vivo.",
   },
-"sf.dmorg2": {
+  "sf.dmorg2": {
     title: "Dual NAND De Morgan",
     goal: "Y = A_N OR B_N",
     place: "NOT(A∧B) equals A'∨B' · Dispositivo Vivo",
@@ -4342,7 +4307,7 @@ const PT: Record<string, TipFields> = {
     truth: "0 ainda passa · Dispositivo Vivo",
     blurb: "Lei: XOR identity — A⊕0 equals A no Dispositivo Vivo.",
   },
-"sf.xori2": {
+  "sf.xori2": {
     title: "Flip immediate XORI",
     goal: "XOR = RS1 XOR IMM",
     place: "XOR immediate flipa bits · Dispositivo Vivo",
@@ -4398,7 +4363,7 @@ const PT: Record<string, TipFields> = {
     truth: "Cause ainda trava · Dispositivo Vivo",
     blurb: "Lei: EBREAK trap — opcode breakpoint toma trap no Dispositivo Vivo.",
   },
-"sf.burst2": {
+  "sf.burst2": {
     title: "Start de burst multi-beat",
     goal: "BURST = LEN AND GO",
     place: "Length+go inicia multi-beat · Dispositivo Vivo",
@@ -4454,7 +4419,7 @@ const PT: Record<string, TipFields> = {
     truth: "Load ainda atrasa · Dispositivo Vivo",
     blurb: "Lei: Fanout enable — source faz fan quando enabled no Dispositivo Vivo.",
   },
-"sf.slack2": {
+  "sf.slack2": {
     title: "Slack de timing positivo",
     goal: "OK = REQ AND ARR",
     place: "Required encontra arrival · Dispositivo Vivo",
@@ -4510,7 +4475,7 @@ const PT: Record<string, TipFields> = {
     truth: "Narrow ainda morre · Dispositivo Vivo",
     blurb: "Lei: Glitch filter — pulse largo sobrevive ao filtro no Dispositivo Vivo.",
   },
-"sf.waw2": {
+  "sf.waw2": {
     title: "Order WAW same-addr",
     goal: "HAZ = W1 AND W2",
     place: "Dois writes same-addr ordenam · Dispositivo Vivo",
@@ -4566,7 +4531,7 @@ const PT: Record<string, TipFields> = {
     truth: "Dirty ainda faz writeback · Dispositivo Vivo",
     blurb: "Lei: Clean drop — victim clean dropa sem WB no Dispositivo Vivo.",
   },
-"sf.retry2": {
+  "sf.retry2": {
     title: "Retry de pending no nack",
     goal: "RETRY = NACK AND PEND",
     place: "Nack reemite flit pending · Dispositivo Vivo",
@@ -4622,7 +4587,7 @@ const PT: Record<string, TipFields> = {
     truth: "Ring ainda rotaciona · Dispositivo Vivo",
     blurb: "Lei: Token grant — holder do token concede request no Dispositivo Vivo.",
   },
-"sf.bge2": {
+  "sf.bge2": {
     title: "Gate de take BGE",
     goal: "TAKE = GE AND EN",
     place: "Branch greater-or-equal dispara · Dispositivo Vivo",
@@ -4678,7 +4643,7 @@ const PT: Record<string, TipFields> = {
     truth: "Device ainda observa · Dispositivo Vivo",
     blurb: "Lei: Fence order — fence ordena pred antes de succ no Dispositivo Vivo.",
   },
-"sf.wake2": {
+  "sf.wake2": {
     title: "Wake match de ready-tag",
     goal: "WAKE = RDY AND MATCH",
     place: "Tag ready acorda dependentes · Dispositivo Vivo",
@@ -4734,7 +4699,7 @@ const PT: Record<string, TipFields> = {
     truth: "Miss ainda cai no fall-through · Dispositivo Vivo",
     blurb: "Lei: BTB hit target — hit BTB fornece target no Dispositivo Vivo.",
   },
-"sf.skid2": {
+  "sf.skid2": {
     title: "Hold de skid buffer",
     goal: "HOLD = VALID AND STALL",
     place: "Skid segura beat aceito · Dispositivo Vivo",
@@ -4790,7 +4755,7 @@ const PT: Record<string, TipFields> = {
     truth: "Weight ainda molda · Dispositivo Vivo",
     blurb: "Lei: QoS pass — alto QoS passa primeiro no Dispositivo Vivo.",
   },
-"sf.wbfill": {
+  "sf.wbfill": {
     title: "Fill livre do write-buffer",
     goal: "ENQ = ST AND SLOT",
     place: "Store entra em slot livre do write-buffer · Dispositivo Vivo",
@@ -4846,7 +4811,7 @@ const PT: Record<string, TipFields> = {
     truth: "PTE ainda carrega · Dispositivo Vivo",
     blurb: "Lei: TLB miss walk — TLB miss inicia page walk no Dispositivo Vivo.",
   },
-"sf.odor": {
+  "sf.odor": {
     title: "Wired-OR open-drain",
     goal: "BUS = A_OD OR B_OD",
     place: "Qualquer OD puxa o bus · Dispositivo Vivo",
@@ -4902,7 +4867,7 @@ const PT: Record<string, TipFields> = {
     truth: "Weak ainda segura · Dispositivo Vivo",
     blurb: "Lei: Bus keeper — keeper segura ultimo nivel no Dispositivo Vivo.",
   },
-"sf.bne2": {
+  "sf.bne2": {
     title: "Gate de take BNE",
     goal: "TAKE = EQ_N AND EN",
     place: "Branch not-equal dispara · Dispositivo Vivo",
@@ -4958,7 +4923,7 @@ const PT: Record<string, TipFields> = {
     truth: "Cause ainda trava · Dispositivo Vivo",
     blurb: "Lei: Trap gate — exception toma quando habilitada no Dispositivo Vivo.",
   },
-"sf.lsq": {
+  "sf.lsq": {
     title: "Enqueue de slot livre LSQ",
     goal: "ENQ = LD AND SLOT",
     place: "Load entra em slot livre da LSQ · Dispositivo Vivo",
@@ -5014,7 +4979,7 @@ const PT: Record<string, TipFields> = {
     truth: "Redirect ainda busca · Dispositivo Vivo",
     blurb: "Lei: Pipe flush — mispredict faz flush do pipe no Dispositivo Vivo.",
   },
-"sf.ha": {
+  "sf.ha": {
     title: "Bit de soma half-adder",
     goal: "S = A XOR B",
     place: "Bit de soma de A e B · Dispositivo Vivo",
@@ -5070,7 +5035,7 @@ const PT: Record<string, TipFields> = {
     truth: "Complemento de dois ainda complementa · Dispositivo Vivo",
     blurb: "Lei: Abs value — nega quando o sinal esta setado no Dispositivo Vivo.",
   },
-"sf.sth": {
+  "sf.sth": {
     title: "Pick south por dy negativo",
     goal: "S = DYNEG AND ROUTE",
     place: "Dy negativo escolhe south · Dispositivo Vivo",
@@ -5126,7 +5091,7 @@ const PT: Record<string, TipFields> = {
     truth: "Virtual cut-through ainda bufferiza · Dispositivo Vivo",
     blurb: "Lei: Wormhole — flits pipelinam com caminho segurado no Dispositivo Vivo.",
   },
-"sf.tsu": {
+  "sf.tsu": {
     title: "Setup com D cedo",
     goal: "OK = D AND EARLY",
     place: "D estavel cedo cumpre setup · Dispositivo Vivo",
@@ -5182,7 +5147,7 @@ const PT: Record<string, TipFields> = {
     truth: "Periodo ainda cai · Dispositivo Vivo",
     blurb: "Lei: Retiming — mover regs equilibra o caminho no Dispositivo Vivo.",
   },
-"sf.cons": {
+  "sf.cons": {
     title: "Termo de consenso",
     goal: "C = A AND B",
     place: "Termo de consenso de A e B · Dispositivo Vivo",
@@ -5238,7 +5203,7 @@ const PT: Record<string, TipFields> = {
     truth: "Binate ainda ramifica · Dispositivo Vivo",
     blurb: "Lei: Unate cover — cover unate e valido no Dispositivo Vivo.",
   },
-"sf.llsc": {
+  "sf.llsc": {
     title: "Par de reserva LL/SC",
     goal: "PAIR = LR AND SC",
     place: "Load ligado emparelha com SC · Dispositivo Vivo",
@@ -5294,7 +5259,7 @@ const PT: Record<string, TipFields> = {
     truth: "Ultimo ainda vence · Dispositivo Vivo",
     blurb: "Lei: WAW hazard — write-after-write e hazard no Dispositivo Vivo.",
   },
-"sf.wfi": {
+  "sf.wfi": {
     title: "Wake de IRQ no WFI idle",
     goal: "WAKE = IDLE AND IRQ",
     place: "Idle espera ate IRQ acordar · Dispositivo Vivo",
@@ -5350,7 +5315,7 @@ const PT: Record<string, TipFields> = {
     truth: "mret ainda restaura · Dispositivo Vivo",
     blurb: "Lei: MEPC save — trap salva PC em mepc no Dispositivo Vivo.",
   },
-"sf.minr": {
+  "sf.minr": {
     title: "Pick de caminho mais curto ao dest",
     goal: "PICK = DST AND SHORT",
     place: "Caminho mais curto rumo ao dest · Dispositivo Vivo",
@@ -5406,7 +5371,7 @@ const PT: Record<string, TipFields> = {
     truth: "Proibido ainda deadlocks · Dispositivo Vivo",
     blurb: "Lei: Turn model — par de virada permitido passa no Dispositivo Vivo.",
   },
-"sf.lsu2": {
+  "sf.lsu2": {
     title: "Issue de porta livre LSU",
     goal: "ISS = MEM AND FREE",
     place: "Uop de mem emite para LSU livre · Dispositivo Vivo",
@@ -5462,7 +5427,7 @@ const PT: Record<string, TipFields> = {
     truth: "Tamanho ainda alinha · Dispositivo Vivo",
     blurb: "Lei: STLF hit — store-to-load forward no mesmo endereco no Dispositivo Vivo.",
   },
-"sf.xyr": {
+  "sf.xyr": {
     title: "Virada de ordem dimensional XY",
     goal: "Y = DX AND DONE",
     place: "Virada Y apos X pronto · Dispositivo Vivo",
@@ -5518,7 +5483,7 @@ const PT: Record<string, TipFields> = {
     truth: "Fairness ainda sobe · Dispositivo Vivo",
     blurb: "Lei: Packet age — pacote aged starving ganha prio no Dispositivo Vivo.",
   },
-"sf.glitchf": {
+  "sf.glitchf": {
     title: "Filtro de glitch de pulso largo",
     goal: "PASS = PULSE AND WIDE",
     place: "So pulso largo passa · Dispositivo Vivo",
@@ -5574,7 +5539,7 @@ const PT: Record<string, TipFields> = {
     truth: "Igual ainda vira X · Dispositivo Vivo",
     blurb: "Lei: Strength resolve — strength superior resolve no Dispositivo Vivo.",
   },
-"sf.asidf": {
+  "sf.asidf": {
     title: "Flush de TLB com ASID casado",
     goal: "FLUSH = ASID AND MATCH",
     place: "ASID casado faz flush da TLB · Dispositivo Vivo",
@@ -5630,7 +5595,7 @@ const PT: Record<string, TipFields> = {
     truth: "Bare ainda desliga · Dispositivo Vivo",
     blurb: "Lei: SATP mode — modo valido habilita VM no Dispositivo Vivo.",
   },
-"sf.snpd": {
+  "sf.snpd": {
     title: "Supply de data do owner no snoop",
     goal: "DATA = HIT AND OWNER",
     place: "Owner fornece data de snoop · Dispositivo Vivo",
@@ -5686,7 +5651,7 @@ const PT: Record<string, TipFields> = {
     truth: "Livre ainda desbloqueia · Dispositivo Vivo",
     blurb: "Lei: MSHR full — MSHR cheio trava miss novo no Dispositivo Vivo.",
   },
-"sf.vca": {
+  "sf.vca": {
     title: "Alocacao de VC livre",
     goal: "VC = REQ AND FREE",
     place: "Pedido vence VC livre · Dispositivo Vivo",
@@ -5742,7 +5707,7 @@ const PT: Record<string, TipFields> = {
     truth: "Fairness ainda limita · Dispositivo Vivo",
     blurb: "Lei: VC steal — fluxo starving rouba VC idle no Dispositivo Vivo.",
   },
-"sf.sqsh": {
+  "sf.sqsh": {
     title: "Kill de mais jovens no squash",
     goal: "KILL = MISP AND YOUNG",
     place: "Uops mais jovens morrem no mispredict · Dispositivo Vivo",
@@ -5798,7 +5763,7 @@ const PT: Record<string, TipFields> = {
     truth: "Scale ainda desloca · Dispositivo Vivo",
     blurb: "Lei: AGEN — base mais offset forma EA no Dispositivo Vivo.",
   },
-"sf.wall": {
+  "sf.wall": {
     title: "Reducao PP da arvore Wallace",
     goal: "RED = PP AND CSA",
     place: "Produtos parciais reduzem na arvore · Dispositivo Vivo",
@@ -5854,7 +5819,7 @@ const PT: Record<string, TipFields> = {
     truth: "CTZ ainda varre · Dispositivo Vivo",
     blurb: "Lei: trailing zero — contagem arma enquanto LSB esta em 0 no Dispositivo Vivo.",
   },
-"sf.cyc": {
+  "sf.cyc": {
     title: "Tick do contador CYCLE",
     goal: "INC = EN AND CLK",
     place: "Contador cycle habilitado ticka · Dispositivo Vivo",
@@ -5910,7 +5875,7 @@ const PT: Record<string, TipFields> = {
     truth: "Memory-map ainda posiciona · Dispositivo Vivo",
     blurb: "Lei: mtime — timer free-running avanca no Dispositivo Vivo.",
   },
-"sf.mesio": {
+  "sf.mesio": {
     title: "Store MESI de shared para owned",
     goal: "OWN = SHARED AND STORE",
     place: "Store promove shared para owned · Dispositivo Vivo",
@@ -5966,7 +5931,7 @@ const PT: Record<string, TipFields> = {
     truth: "Clean ainda descarta · Dispositivo Vivo",
     blurb: "Lei: victim writeback — victim dirty faz writeback no Dispositivo Vivo.",
   },
-"sf.flitq": {
+  "sf.flitq": {
     title: "Enqueue de fila de flit",
     goal: "ENQ = FLIT AND SPACE",
     place: "Slot livre enfileira o flit · Dispositivo Vivo",
@@ -6022,7 +5987,7 @@ const PT: Record<string, TipFields> = {
     truth: "OOO ainda chega · Dispositivo Vivo",
     blurb: "Lei: reorder — seq em ordem libera o buffer no Dispositivo Vivo.",
   },
-"sf.esp": {
+  "sf.esp": {
     title: "Cover ON/DC Espresso",
     goal: "COV = ON OR DC",
     place: "Cover usa ON e don't-cares · Dispositivo Vivo",
@@ -6078,7 +6043,7 @@ const PT: Record<string, TipFields> = {
     truth: "Sindrome ainda localiza · Dispositivo Vivo",
     blurb: "Lei: Hamming — paridade checa o dado no Dispositivo Vivo.",
   },
-"sf.mill": {
+  "sf.mill": {
     title: "Cgd multiplicado de Miller",
     goal: "CM = CGD AND GAIN",
     place: "Ganho multiplica Cgd · Dispositivo Vivo",
@@ -6134,7 +6099,7 @@ const PT: Record<string, TipFields> = {
     truth: "Elmore ainda soma · Dispositivo Vivo",
     blurb: "Lei: RC delay — produto R·C define o atraso no Dispositivo Vivo.",
   },
-"sf.meta": {
+  "sf.meta": {
     title: "Seletor de tabela do meta-predictor",
     goal: "PICK = LOC OR GLB",
     place: "Chooser escolhe uma tabela · Dispositivo Vivo",
@@ -6190,7 +6155,7 @@ const PT: Record<string, TipFields> = {
     truth: "In-order ainda forca · Dispositivo Vivo",
     blurb: "Lei: commit width — head done faz commit no Dispositivo Vivo.",
   },
-"sf.mxrb": {
+  "sf.mxrb": {
     title: "Leitura MXR de pagina executavel",
     goal: "READ = MXR AND XONLY",
     place: "Paginas executaveis ficam legiveis · Dispositivo Vivo",
@@ -6246,7 +6211,7 @@ const PT: Record<string, TipFields> = {
     truth: "CY/IR ainda sao bits · Dispositivo Vivo",
     blurb: "Lei: MCOUNTINHIBIT — inhibit congela o counter no Dispositivo Vivo.",
   },
-"sf.qosw": {
+  "sf.qosw": {
     title: "Grant de classe QoS com peso",
     goal: "GNT = WGT AND REQ",
     place: "Classe com peso ganha sua fatia · Dispositivo Vivo",
@@ -6302,7 +6267,7 @@ const PT: Record<string, TipFields> = {
     truth: "Arvore ainda replica · Dispositivo Vivo",
     blurb: "Lei: multicast — raiz espalha para o conjunto mask no Dispositivo Vivo.",
   },
-"sf.strp": {
+  "sf.strp": {
     title: "Prefetch de stride da proxima linha",
     goal: "PREF = STRIDE AND HIT",
     place: "Stride estavel prefetche a proxima · Dispositivo Vivo",
@@ -6358,7 +6323,7 @@ const PT: Record<string, TipFields> = {
     truth: "3-hop ainda encurta · Dispositivo Vivo",
     blurb: "Lei: directory forward — owner encaminha os dados no Dispositivo Vivo.",
   },
-"sf.agea": {
+  "sf.agea": {
     title: "Grant de arbitro por idade",
     goal: "GNT = OLD AND REQ",
     place: "Mais antigo pronto vence o grant · Dispositivo Vivo",
@@ -6414,7 +6379,7 @@ const PT: Record<string, TipFields> = {
     truth: "Latencia ainda encolhe · Dispositivo Vivo",
     blurb: "Lei: cut-through — body segue head sem store no Dispositivo Vivo.",
   },
-"sf.mmie": {
+  "sf.mmie": {
     title: "Gate global MIE de MSTATUS",
     goal: "EN = MIE AND GIE",
     place: "Enable global de interrupt arma · Dispositivo Vivo",
@@ -6470,7 +6435,7 @@ const PT: Record<string, TipFields> = {
     truth: "Niveis ainda em cascata · Dispositivo Vivo",
     blurb: "Lei: SV39 — VA valido faz walk ate PTE no Dispositivo Vivo.",
   },
-"sf.free-l": {
+  "sf.free-l": {
     title: "Release de freelist no retire",
     goal: "FREE = RETIRE AND OLD",
     place: "Retire libera o phys reg antigo · Dispositivo Vivo",
@@ -6526,7 +6491,7 @@ const PT: Record<string, TipFields> = {
     truth: "Geometric ainda alonga · Dispositivo Vivo",
     blurb: "Lei: ITTAGE — match de historico tagged e hit no Dispositivo Vivo.",
   },
-"sf.tori": {
+  "sf.tori": {
     title: "Hop wraparound de torus",
     goal: "HOP = EDGE AND WRAP",
     place: "Borda faz wrap para o outro lado · Dispositivo Vivo",
@@ -6582,7 +6547,7 @@ const PT: Record<string, TipFields> = {
     truth: "Crossbar ainda direciona · Dispositivo Vivo",
     blurb: "Lei: switch alloc — VA mais porta livre vence SA no Dispositivo Vivo.",
   },
-"sf.ks": {
+  "sf.ks": {
     title: "Carry prefix Kogge-Stone",
     goal: "C = G OR P",
     place: "Prefix combine forma o proximo carry · Dispositivo Vivo",
@@ -6638,7 +6603,7 @@ const PT: Record<string, TipFields> = {
     truth: "Decoder ainda alimenta · Dispositivo Vivo",
     blurb: "Lei: one-hot mux — select quente porta o dado no Dispositivo Vivo.",
   },
-"sf.snp-f": {
+  "sf.snp-f": {
     title: "Pass de snoop filter",
     goal: "PASS = SNOOP AND FILTER",
     place: "Filter com match passa o snoop · Dispositivo Vivo",
@@ -6694,7 +6659,7 @@ const PT: Record<string, TipFields> = {
     truth: "Falso positivo ainda snoopa · Dispositivo Vivo",
     blurb: "Lei: filter miss — miss de directory descarta o snoop no Dispositivo Vivo.",
   },
-"sf.sstatus": {
+  "sf.sstatus": {
     title: "SSTATUS legivel",
     goal: "VIEW = SIE AND READ",
     place: "Status S-mode e legivel · Dispositivo Vivo",
@@ -6750,7 +6715,7 @@ const PT: Record<string, TipFields> = {
     truth: "Locked ainda fica sticky · Dispositivo Vivo",
     blurb: "Lei: PMPCFG — config mais lock arma a regiao no Dispositivo Vivo.",
   },
-"sf.nmh": {
+  "sf.nmh": {
     title: "Margem de ruido alta NMH",
     goal: "NMH = VOH AND VIH",
     place: "VOH e VIH definem margem alta de ruido · Dispositivo Vivo",
@@ -6806,7 +6771,7 @@ const PT: Record<string, TipFields> = {
     truth: "Amplificadores ainda restauram · Dispositivo Vivo",
     blurb: "Lei: low swing — swing reduzido sensoriado permanece valido no Dispositivo Vivo.",
   },
-"sf.iq-f": {
+  "sf.iq-f": {
     title: "Stall de IQ cheia",
     goal: "STALL = ALLOC AND FULL",
     place: "Allocate contra IQ cheia estola · Dispositivo Vivo",
@@ -6862,7 +6827,7 @@ const PT: Record<string, TipFields> = {
     truth: "Profundidade de call ainda cresce · Dispositivo Vivo",
     blurb: "Lei: RAS overflow — push contra stack cheia descarta no Dispositivo Vivo.",
   },
-"sf.mesh": {
+  "sf.mesh": {
     title: "Hop vizinho em mesh",
     goal: "HOP = X AND Y",
     place: "Hop vizinho em X e Y · Dispositivo Vivo",
@@ -6918,7 +6883,7 @@ const PT: Record<string, TipFields> = {
     truth: "West-first ainda comeca · Dispositivo Vivo",
     blurb: "Lei: north-last — north so depois dos outros no Dispositivo Vivo.",
   },
-"sf.cskew": {
+  "sf.cskew": {
     title: "Skew de clock launch-capture",
     goal: "SKEW = LAUNCH AND CAPTURE",
     place: "Diferenca de borda launch versus capture · Dispositivo Vivo",
@@ -6974,7 +6939,7 @@ const PT: Record<string, TipFields> = {
     truth: "Duty ainda acopla · Dispositivo Vivo",
     blurb: "Lei: pulso minimo — ambas fases precisam cumprir largura no Dispositivo Vivo.",
   },
-"sf.leff": {
+  "sf.leff": {
     title: "Esforco logico G",
     goal: "G = CIN AND COUT",
     place: "Topologia molda G · Dispositivo Vivo",
@@ -7030,7 +6995,7 @@ const PT: Record<string, TipFields> = {
     truth: "Keeper ainda luta · Dispositivo Vivo",
     blurb: "Lei: NP domino — evaluate apos precharge e dual-rail no Dispositivo Vivo.",
   },
-"sf.misa-a": {
+  "sf.misa-a": {
     title: "Advertise de extensao MISA",
     goal: "AVAIL = EXT AND EN",
     place: "Extensoes enabled sao anunciadas · Dispositivo Vivo",
@@ -7086,7 +7051,7 @@ const PT: Record<string, TipFields> = {
     truth: "Direct ainda compartilha base · Dispositivo Vivo",
     blurb: "Lei: STVEC vectored — S-IRQ adiciona offset no Dispositivo Vivo.",
   },
-"sf.chi-rq": {
+  "sf.chi-rq": {
     title: "Request CHI com credit",
     goal: "SEND = REQ AND CREDIT",
     place: "Request precisa de credit para enviar · Dispositivo Vivo",
@@ -7142,7 +7107,7 @@ const PT: Record<string, TipFields> = {
     truth: "X-first ainda ordena · Dispositivo Vivo",
     blurb: "Lei: XY route — ambos deltas forcam decisao de turn no Dispositivo Vivo.",
   },
-"sf.huge-p": {
+  "sf.huge-p": {
     title: "Cover de PTE huge page",
     goal: "COVER = HUGE AND HIT",
     place: "Uma PTE cobre muitas pages · Dispositivo Vivo",
@@ -7198,7 +7163,7 @@ const PT: Record<string, TipFields> = {
     truth: "Tag ainda compartilha · Dispositivo Vivo",
     blurb: "Lei: sectored — sector valid hit dentro da line no Dispositivo Vivo.",
   },
-"sf.tok-b": {
+  "sf.tok-b": {
     title: "Admit de token bucket",
     goal: "GO = TOKEN AND REQ",
     place: "Token mais request admite · Dispositivo Vivo",
@@ -7254,7 +7219,7 @@ const PT: Record<string, TipFields> = {
     truth: "Gray ainda cruza · Dispositivo Vivo",
     blurb: "Lei: async FIFO — ambos lados de clock atualizam level no Dispositivo Vivo.",
   },
-"sf.mcause": {
+  "sf.mcause": {
     title: "Latch de MCAUSE no trap",
     goal: "CAUSE = TRAP AND CODE",
     place: "Trap latcha o codigo de cause · Dispositivo Vivo",
@@ -7310,7 +7275,7 @@ const PT: Record<string, TipFields> = {
     truth: "Direct ainda compartilha base · Dispositivo Vivo",
     blurb: "Lei: vectored — IRQ em modo vetorado adiciona offset no Dispositivo Vivo.",
   },
-"sf.ex-ok": {
+  "sf.ex-ok": {
     title: "Sucesso de store exclusive",
     goal: "OK = EXCL AND MATCH",
     place: "Reservation com match sucede · Dispositivo Vivo",
@@ -7366,7 +7331,7 @@ const PT: Record<string, TipFields> = {
     truth: "Priority estatica ainda trava · Dispositivo Vivo",
     blurb: "Lei: priority age — priority envelhecida ganha arbitragem no Dispositivo Vivo.",
   },
-"sf.bht-t": {
+  "sf.bht-t": {
     title: "Predicao taken da BHT",
     goal: "PRED = IDX AND TAKEN",
     place: "Entrada taken indexada prediz taken · Dispositivo Vivo",
@@ -7422,7 +7387,7 @@ const PT: Record<string, TipFields> = {
     truth: "Mispred ainda restaura · Dispositivo Vivo",
     blurb: "Lei: freelist — retire libera o fisico old no Dispositivo Vivo.",
   },
-"sf.vipt-a": {
+  "sf.vipt-a": {
     title: "Alias synonym VIPT",
     goal: "ALIAS = VTAG AND PTAG",
     place: "Mesmo index, pagina diferente colide · Dispositivo Vivo",
@@ -7478,7 +7443,7 @@ const PT: Record<string, TipFields> = {
     truth: "Inclusive ainda duplica · Dispositivo Vivo",
     blurb: "Lei: exclusive — detecta quando ambos niveis reclamam a linha no Dispositivo Vivo.",
   },
-"sf.unreach": {
+  "sf.unreach": {
     title: "Encoding de estado unreachable",
     goal: "BAD = ENC AND NREACH",
     place: "Codificado mas nunca entrado e ruim · Dispositivo Vivo",
@@ -8326,7 +8291,8 @@ const PT: Record<string, TipFields> = {
     goal: "G = B AND SH",
     place: "Bits binarios emparelhados montam o codigo Gray · Dispositivo Vivo",
     truth: "Formula real ainda e XOR · Dispositivo Vivo",
-    blurb: "Lei: encode Gray — bits binarios emparelhados montam o codigo Gray no Dispositivo Vivo.",
+    blurb:
+      "Lei: encode Gray — bits binarios emparelhados montam o codigo Gray no Dispositivo Vivo.",
   },
   "sf.ovlap": {
     title: "Fire Mealy com overlap",
@@ -8369,7 +8335,8 @@ const PT: Record<string, TipFields> = {
     goal: "PU = A AND B",
     place: "pMOS em serie tem que conduzir os dois para puxar up · Dispositivo Vivo",
     truth: "Altura de stack ainda deixa NOR lento · Dispositivo Vivo",
-    blurb: "Lei: stack pMOS — pMOS em serie tem que conduzir os dois para puxar up no Dispositivo Vivo.",
+    blurb:
+      "Lei: stack pMOS — pMOS em serie tem que conduzir os dois para puxar up no Dispositivo Vivo.",
   },
   "sf.passp": {
     title: "Pass pMOS strong 1",
@@ -8419,7 +8386,8 @@ const PT: Record<string, TipFields> = {
     goal: "LOOP = FB AND EN",
     place: "Feedback com checks ligados significa quebre o ciclo · Dispositivo Vivo",
     truth: "always_comb ainda proibe · Dispositivo Vivo",
-    blurb: "Lei: comb-loop — feedback com checks ligados significa quebre o ciclo no Dispositivo Vivo.",
+    blurb:
+      "Lei: comb-loop — feedback com checks ligados significa quebre o ciclo no Dispositivo Vivo.",
   },
   "sf.synth": {
     title: "Regra de RTL sintetizavel",
@@ -8605,7 +8573,8 @@ const PT: Record<string, TipFields> = {
     goal: "WIN = HI AND REQ",
     place: "Alta prioridade so vence quando esta pedindo de verdade · Dispositivo Vivo",
     truth: "Starvation ainda precisa de aging · Dispositivo Vivo",
-    blurb: "Lei: QoS — alta prioridade so vence quando esta pedindo de verdade no Dispositivo Vivo.",
+    blurb:
+      "Lei: QoS — alta prioridade so vence quando esta pedindo de verdade no Dispositivo Vivo.",
   },
   "sf.narrow": {
     title: "Pack de beat narrow",
@@ -8733,7 +8702,8 @@ const PT: Record<string, TipFields> = {
     goal: "LO = FLOAT AND PD",
     place: "Ative o caminho fraco para estacionar float em low · Dispositivo Vivo",
     truth: "Bus-hold ainda difere · Dispositivo Vivo",
-    blurb: "Lei: pull-down — ative o caminho fraco para estacionar float em low no Dispositivo Vivo.",
+    blurb:
+      "Lei: pull-down — ative o caminho fraco para estacionar float em low no Dispositivo Vivo.",
   },
 
   "sf.gshare": {
@@ -8819,7 +8789,8 @@ const PT: Record<string, TipFields> = {
     goal: "ERR = DEC AND BVALID",
     place: "Ninguem decodificou aquele endereco em beat B valido · Dispositivo Vivo",
     truth: "Diferente de SLVERR · Dispositivo Vivo",
-    blurb: "Lei: DECERR — ninguem decodificou aquele endereco em beat B valido no Dispositivo Vivo.",
+    blurb:
+      "Lei: DECERR — ninguem decodificou aquele endereco em beat B valido no Dispositivo Vivo.",
   },
   "sf.apb-e": {
     title: "Fase de acesso enable APB",
@@ -9735,39 +9706,6 @@ const PT: Record<string, TipFields> = {
     truth: "ALU ainda faz A+~B+1 · Dispositivo Vivo",
     blurb: "Lei: full sub — borrow encadeia como carry no Dispositivo Vivo.",
   },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   "sf.noise-fanout": {
     title: "Margens e fanout",

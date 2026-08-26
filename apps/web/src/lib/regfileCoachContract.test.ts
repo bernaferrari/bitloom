@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildRegfileSnap,
   emptySlots,
@@ -11,8 +8,6 @@ import {
   writeRegfile,
 } from "./regfileCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("regfile coach", () => {
   it("2-slot write port + read mux", () => {
@@ -49,6 +44,5 @@ describe("regfile coach", () => {
     expect(preferredLabCoachTab("sf.reg-w4")).toBe("rf");
     expect(labCoachDockAllowed("sf.regfile2", 0)).toBe(true);
     expect(labCoachDockAllowed("sf.reg-w4", 0)).toBe(true);
-
   });
 });

@@ -1,15 +1,9 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { nextLabPathStep, firstLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -49,7 +43,11 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
 ];
 
 function W(id: string, pts: number[]) {
@@ -61,10 +59,8 @@ describe("sf.rv-decode Stage 5 open", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
     expect(firstLabPathStep(st)).toBe("sf.rv-decode");
     expect(nextLabPathStep(prior, "sf.handshake")).toBe("sf.rv-decode");
-    const b = seedSrc.split('kind === "rv-decode"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-XOR/);
-    expect(b).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.rv-decode")).toBe("rv-decode");
+    expect(recommendedPlaceType(missionById("sf.rv-decode")!, [])).toBe("C-XOR");
     expect(buildScaffoldHint(missionById("sf.rv-decode")!)).toMatch(/XOR|OR|MUX|Decode/i);
   });
 

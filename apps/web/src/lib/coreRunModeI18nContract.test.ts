@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { localizeCoachFace } from "./coachFaceCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("core run mode i18n", () => {
   it("localizes single/pipe5 mode chip and run stats under pt-BR", () => {
@@ -16,8 +11,5 @@ describe("core run mode i18n", () => {
     expect(t("coach.runCyc", "pt-BR")).toMatch(/ciclo/i);
     expect(localizeCoachFace("PASS", "pt-BR")).toMatch(/passou|ok|pass/i);
     expect(localizeCoachFace("FAIL", "pt-BR")).toMatch(/falh|fail/i);
-
-    // mode chip is not raw enum text
-
   });
 });

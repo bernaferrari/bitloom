@@ -1,17 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { needsShift2Assemble, shift2TextbookPlan } from "./firstHour";
 import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("sf.shift2 stage boss assemble", () => {
   const io = [
@@ -37,11 +28,21 @@ describe("sf.shift2 stage boss assemble", () => {
     const wires = plan.wires.map((pts, i) => ({ id: `w${i}`, points: pts }));
     const r = checkMission(missionById("sf.shift2")!, comps as never[], wires as never[]);
     expect(r.ok, r.message).toBe(true);
-    const before = [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order"];
+    const before = [
+      ...CERTIFICATION_CAPSULE_IDS,
+      "sf.alu-or",
+      "sf.or-cover",
+      "sf.kmap2",
+      "sf.pla-sop",
+      "sf.pri-enc",
+      "sf.dec24",
+      "sf.rom-lut",
+      "sf.cmp-gt",
+      "sf.fp-order",
+    ];
     const after = [...before, "sf.shift2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("boolean");
     expect(ev.next?.id).toBe("sequential");
   });
-
 });

@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domai
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.tri-read",
@@ -56,7 +55,9 @@ describe("living tri/maj/debounce/jk/uart densify", () => {
     }
 
     const abs = livingLabsForWeakDomains(["digital_abstraction"], 8).map((l) => l.missionId);
-    expect(abs.some((id) => /tri-read|maj3|wired|debounce|od-and|parity|glitch/.test(id))).toBe(true);
+    expect(abs.some((id) => /tri-read|maj3|wired|debounce|od-and|parity|glitch/.test(id))).toBe(
+      true,
+    );
     expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe("sf.or-cover");
     expect(livingLabsForWeakDomains(["sequential_timing"], 1)[0]?.missionId).toMatch(
       /setup-live|two-ff|edge-rise|reg-hold/,
@@ -80,15 +81,9 @@ describe("living tri/maj/debounce/jk/uart densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(0.75);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

@@ -1,33 +1,58 @@
 import { describe, expect, it } from "vitest";
 import { missionCheckMessageCopy } from "./missionCheckCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { checkMission, missionById } from "./missions";
 
 describe("mission structure checks name Living Device", () => {
   it("first-light / AND / half-add / register tips point at Living Device fabric", () => {
-    const missions = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "missions.ts"),
-      "utf8",
-    );
-    const and = [...missions.matchAll(/"(Place AND from Gates[^"]+)"/g)].map((m) => m[1])[0];
-    const half = [...missions.matchAll(/"(Half-adder needs[^"]+)"/g)].map((m) => m[1])[0];
-    const reg = [...missions.matchAll(/"(Place a REGISTER and wire D\/CLK[^"]+)"/g)].map((m) => m[1])[0];
-    const not = [...missions.matchAll(/"(Place a NOT between A and LED Y[^"]+)"/g)].map((m) => m[1])[0];
+    const blink = checkMission(
+      missionById("sf.blink")!,
+      [
+        { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
+        { id: "y", typeId: "C-OUTPUT", x: 80, y: 0, label: "Y" },
+      ] as never[],
+      [] as never[],
+    ).message;
+    const and = checkMission(
+      missionById("sf.and")!,
+      [
+        { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
+        { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
+        { id: "y", typeId: "C-OUTPUT", x: 80, y: 0, label: "Y" },
+      ] as never[],
+      [] as never[],
+    ).message;
+    const half = checkMission(
+      missionById("sf.half-add")!,
+      [
+        { id: "a", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
+        { id: "b", typeId: "C-INPUT", x: 0, y: 40, label: "B" },
+        { id: "s", typeId: "C-OUTPUT", x: 80, y: 0, label: "Sum" },
+        { id: "c", typeId: "C-OUTPUT", x: 80, y: 40, label: "Carry" },
+      ] as never[],
+      [] as never[],
+    ).message;
+    const reg = checkMission(
+      missionById("sf.reg-hold")!,
+      [
+        { id: "d", typeId: "C-INPUT", x: 0, y: 0, label: "D" },
+        { id: "c", typeId: "C-INPUT", x: 0, y: 40, label: "CLK" },
+        { id: "q", typeId: "C-OUTPUT", x: 80, y: 0, label: "Q" },
+      ] as never[],
+      [] as never[],
+    ).message;
 
     expect(and).toMatch(/Living Device/i);
     expect(half).toMatch(/Living Device/i);
     expect(reg).toMatch(/Living Device/i);
-    expect(not).toMatch(/Living Device/i);
+    expect(blink).toMatch(/Living Device/i);
 
-    for (const msg of [and, half, reg, not]) {
+    for (const msg of [and, half, reg, blink]) {
       const pt = missionCheckMessageCopy(msg!, "pt-BR");
       expect(pt, msg).toMatch(/Dispositivo Vivo/i);
       expect(pt, msg).not.toMatch(/^Place /);
       expect(pt, msg).not.toMatch(/^Half-adder needs/);
     }
 
-    // EN path keeps Living Device
     expect(missionCheckMessageCopy(and!, "en")).toMatch(/Living Device/i);
   });
 });

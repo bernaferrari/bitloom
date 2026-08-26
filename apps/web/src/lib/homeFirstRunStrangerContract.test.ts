@@ -1,12 +1,6 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { resetLocalProgress } from "./softlockRecovery";
 import { steamHomeCta } from "./steamStore";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("home first-run stranger path", () => {
   beforeEach(() => {
@@ -15,9 +9,7 @@ describe("home first-run stranger path", () => {
   });
 
   it("exposes start cert, how-it-plays, backup, reset, honest Steam CTA", () => {
-
     expect(steamHomeCta(0).ready).toBe(false);
-
   });
 
   it("reset clears mission progress", () => {

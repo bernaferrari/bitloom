@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildNandSnap } from "./nandCoach";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("nand coach i18n", () => {
   it("pt-BR blurbs teach De Morgan identity", () => {
@@ -21,7 +16,6 @@ describe("nand coach i18n", () => {
   });
 
   it("dock passes locale and localizes DM chips", () => {
-
     expect(t("coach.nand.dmOk", "pt-BR")).toMatch(/DM ok/i);
     expect(t("coach.nand.mismatch", "pt-BR")).toMatch(/divergente|mismatch/i);
   });

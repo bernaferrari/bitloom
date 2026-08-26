@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -20,10 +18,14 @@ describe("Gate-2 tip wiring across Home/Quiz/rail + org path depth", () => {
       expect(t(k, "en")).toMatch(/Living Device|Gate-2|MESI|scoreboard|AMAT|ROB/i);
     }
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
-    for (const id of ["path.multicycle_cpi", "path.isa_vs_micro", "path.clk_skew_budget"] as const) {
-      expect(src).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(src.indexOf(id) - 40, src.indexOf(id) + 360)).toMatch(/Living Device/);
+    for (const id of [
+      "path.multicycle_cpi",
+      "path.isa_vs_micro",
+      "path.clk_skew_budget",
+    ] as const) {
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item!.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
@@ -33,7 +35,9 @@ describe("Gate-2 tip wiring across Home/Quiz/rail + org path depth", () => {
       pathQuizItemByBankId("path.isa_vs_micro") ||
       wide.find((i) => i.bankId === "path.isa_vs_micro") ||
       (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+        for (const seed of [
+          5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353,
+        ]) {
           const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.isa_vs_micro");
           if (hit) return hit;
         }

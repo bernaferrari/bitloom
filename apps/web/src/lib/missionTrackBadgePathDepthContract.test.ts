@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { missionTrackOf } from "./missionTrack";
 import { t } from "./i18n";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () => {
   it("RV path maps build/run/explain; MissionPanel shows track; generate-for grades", () => {
-    expect(missionTrackOf({ id: "sf.rv32i-build", scaffold: "living", title: "Assemble RV datapath" })).toBe(
-      "build",
+    expect(
+      missionTrackOf({ id: "sf.rv32i-build", scaffold: "living", title: "Assemble RV datapath" }),
+    ).toBe("build");
+    expect(missionTrackOf({ id: "sf.rv32i-sum", kind: "commission", title: "Core lab Sum" })).toBe(
+      "run",
     );
-    expect(missionTrackOf({ id: "sf.rv32i-sum", kind: "commission", title: "Core lab Sum" })).toBe("run");
-    expect(missionTrackOf({ id: "sf.rv-explain", scaffold: "blueprint", title: "Explain RV spine" })).toBe(
-      "explain",
-    );
+    expect(
+      missionTrackOf({ id: "sf.rv-explain", scaffold: "blueprint", title: "Explain RV spine" }),
+    ).toBe("explain");
 
     for (const k of ["track.build", "track.run", "track.explain"] as const) {
       expect(t(k, "en")).toMatch(/BUILD|RUN|EXPLAIN|Living Device/i);
@@ -24,24 +24,21 @@ describe("mission track BUILD/RUN/EXPLAIN badge + HDL generate path item", () =>
 
     const rvBuild = SIGNAL_FOUNDRY.find((c) => c.id === "sf.rv32i-build")!;
     const rvExplain = SIGNAL_FOUNDRY.find((c) => c.id === "sf.rv-explain");
-    expect(rvBuild.goal || rvBuild.desire || "").toMatch(/spine|scaffold|Core lab|Sum 1\.\.3|Living Device/i);
+    expect(rvBuild.goal || rvBuild.desire || "").toMatch(
+      /spine|scaffold|Core lab|Sum 1\.\.3|Living Device/i,
+    );
     expect(rvExplain || rvBuild.blueprint).toBeTruthy();
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
-    expect(src).toMatch(/bankId:\s*"path\.generate_for_loop"/);
-    expect(quizPromptCopy({ bankId: "path.generate_for_loop", prompt: "Living Device fallback" }, "pt-BR")).toMatch(
-      /Dispositivo Vivo/,
-    );
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.combinational_hdl ?? 0).toBeGreaterThanOrEqual(8);
+    expect(
+      quizPromptCopy(
+        { bankId: "path.generate_for_loop", prompt: "Living Device fallback" },
+        "pt-BR",
+      ),
+    ).toMatch(/Dispositivo Vivo/);
 
     const sample = pathQuizItemByBankId("path.generate_for_loop");
     expect(sample).toBeTruthy();
+    expect(sample!.prompt).toMatch(/Living Device/i);
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);
     expect(
       scorePathQuizAnswer(

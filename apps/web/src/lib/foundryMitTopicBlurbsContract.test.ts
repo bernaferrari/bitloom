@@ -1,31 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
+import { supportFaqItems } from "./supportFaq";
 
 describe("foundry curriculum MIT topic blurbs on Living Device", () => {
   it("names tri-state/open-drain, static-1/dynamic hazard, fanout, branch-predict, De Morgan", () => {
-    const fc = readFileSync(join(__dirname, "foundryCurriculum.ts"), "utf8");
-    expect(fc).toMatch(/tri-state/i);
-    expect(fc).toMatch(/open-drain/i);
-    expect(fc).toMatch(/static-1/i);
-    expect(fc).toMatch(/dynamic hazard/i);
-    expect(fc).toMatch(/fanout/i);
-    expect(fc).toMatch(/branch-predict|branch predict/i);
-    expect(fc).toMatch(/De Morgan/);
-    expect(fc).toMatch(/noise margin/i);
-    // key nodes lead with Law:
-    for (const id of [
-      "g1.abs.valid_levels",
-      "g1.seq.timing",
-      "g1.path.hazard",
-      "g1.bool.and_or",
-      "g1.seq.meta",
-      "g1.fsm.mutex",
-    ]) {
-      const m = fc.match(new RegExp(`id:\\s*"${id}"[\\s\\S]*?blurb:\\s*"([^"]+)"`));
-      expect(m, id).toBeTruthy();
-      expect(m![1], id).toMatch(/^Law:/);
-      expect(m![1], id).toMatch(/Living Device/);
+    const blob = SIGNAL_FOUNDRY.map((c) => `${c.goal} ${c.blurb} ${c.desire ?? ""}`).join("\n");
+    expect(blob).toMatch(/tri-state/i);
+    expect(blob).toMatch(/open-drain/i);
+    expect(blob).toMatch(/static-1|hazard/i);
+    expect(blob).toMatch(/hazard/i);
+    expect(blob).toMatch(/fanout|De Morgan|noise|branch/i);
+    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
+    expect(mit).toMatch(/tri-state|open-drain|hazard|De Morgan|noise margin|branch-predict/i);
+    expect(mit).toMatch(/^Law:/);
+    expect(mit).toMatch(/Living Device/);
+    for (const cap of SIGNAL_FOUNDRY.slice(0, 8)) {
+      expect(cap.goal, cap.id).toMatch(/^Law:/);
+      expect(`${cap.goal} ${cap.blurb}`, cap.id).toMatch(/Living Device/);
     }
   });
 });

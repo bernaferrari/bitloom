@@ -1,12 +1,6 @@
-
 import { describe, expect, it } from "vitest";
 import { nextMissionAfterClear } from "./nextMission";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path choice gate after cert", () => {
   it("blocks Stage-1 auto-next until pathId is set", () => {
@@ -19,6 +13,5 @@ describe("path choice gate after cert", () => {
         pathId: null,
       }),
     ).toBeUndefined();
-
   });
 });

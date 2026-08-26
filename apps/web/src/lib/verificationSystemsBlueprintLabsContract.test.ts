@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
+import { t } from "./i18n";
 
 const IDS = [
   "sf.jtag-scan",
@@ -31,33 +30,21 @@ describe("verification/systems blueprint living labs", () => {
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
     }
-    expect(specialtyElectiveIdsForDomain("sequential_timing")).toContain(
-      "sf.jtag-scan",
-    );
-    expect(specialtyElectiveIdsForDomain("cmos")).toContain(
-      "sf.clock-power-gate",
-    );
-    expect(specialtyElectiveIdsForDomain("computer_org")).toContain(
-      "sf.atomics-lrsc",
-    );
-    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
-      "sf.mesi-coherence",
-    );
-    expect(specialtyElectiveIdsForDomain("interconnect")).toContain(
-      "sf.noc-router",
-    );
-    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
-      "sf.muldiv-unit",
-    );
+    expect(specialtyElectiveIdsForDomain("sequential_timing")).toContain("sf.jtag-scan");
+    expect(specialtyElectiveIdsForDomain("cmos")).toContain("sf.clock-power-gate");
+    expect(specialtyElectiveIdsForDomain("computer_org")).toContain("sf.atomics-lrsc");
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain("sf.mesi-coherence");
+    expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.noc-router");
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain("sf.muldiv-unit");
     const memLive = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);
-    expect(memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id))).toBe(
-      true,
-    );
+    expect(
+      memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
+    ).toBe(true);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/JTAG\/scan|clock\/power gate|atomics\/LRSC|MESI coherence|NoC router|timer\/IRQ|page-table walk|mul\/div unit/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /JTAG\/scan|clock\/power gate|atomics\/LRSC|MESI coherence|NoC router|timer\/IRQ|page-table walk|mul\/div unit/i,
+    );
+    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
   });
 });

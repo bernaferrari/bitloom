@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { livingDeviceGuide } from "./livingDeviceGuide";
 import { demandProfile } from "./demandDial";
 import { sampleLivingDevice } from "./livingDevice";
 import { t } from "./i18n";
 import { computeExecutedTraceThroughput } from "./throughput";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("Living Device Deck contrast + i18n guide", () => {
   it("empty sockets stay readable; guide copy comes from i18n; reduced motion kills cell transition", () => {
-
     const tip = livingDeviceGuide({
       locale: "en",
       living: sampleLivingDevice({

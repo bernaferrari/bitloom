@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { t } from "./i18n";
 
-const root = join(__dirname, "..");
 const KEYS = [
   "layers.active",
   "toast.stageKicker",
@@ -21,10 +19,14 @@ const KEYS = [
 
 describe("studio inspector/chrome i18n", () => {
   it("localizes Active/Stage/Test/Skip/Resume/inspector section titles", () => {
-    const i18n = readFileSync(join(root, "lib/i18n.ts"), "utf8");
-
-    // dictionary also keeps fail label for future HUD
-    expect(i18n.split('"mission.testFail":').length).toBeGreaterThanOrEqual(3);
-
+    for (const key of KEYS) {
+      const en = t(key, "en");
+      const pt = t(key, "pt-BR");
+      expect(en.length, key).toBeGreaterThan(0);
+      expect(pt.length, key).toBeGreaterThan(0);
+      expect(pt, key).not.toBe(en);
+    }
+    expect(t("mission.testFail", "en").length).toBeGreaterThan(0);
+    expect(t("mission.testFail", "pt-BR")).not.toBe(t("mission.testFail", "en"));
   });
 });

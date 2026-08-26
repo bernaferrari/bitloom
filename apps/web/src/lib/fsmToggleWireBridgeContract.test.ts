@@ -1,15 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  fsmToggleBridgeSegments,
-  needsBuildRescue,
-  needsFsmToggleWireBridge,
-} from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { fsmToggleBridgeSegments, needsBuildRescue, needsFsmToggleWireBridge } from "./firstHour";
 
 describe("T-FF toggle wire bridge", () => {
   const board = [
@@ -43,6 +33,5 @@ describe("T-FF toggle wire bridge", () => {
         wireCount: 2,
       }),
     ).toBe(true);
-
   });
 });

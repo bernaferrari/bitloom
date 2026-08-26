@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildFsmSnap, initialFsmState, machineForMission, stepFsm } from "./fsmCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("FSM coach UI graph", () => {
   it("door steps and exposes nodes", () => {
@@ -19,6 +14,5 @@ describe("FSM coach UI graph", () => {
 
   it("dock shows graph chips, why, trace, mealy", () => {
     expect(preferredLabCoachTab("sf.fsm-door")).toBe("fsm");
-
   });
 });

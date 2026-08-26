@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkHierarchyWall, emptyFoundryFloor, wallBudgetMeter } from "./foundryFloor";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("factory loop honesty", () => {
   it("hierarchy wall clears when modules meet requireModules", () => {
@@ -28,5 +23,4 @@ describe("factory loop honesty", () => {
     );
     expect(filled?.stamp).toBeFalsy();
   });
-
 });

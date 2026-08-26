@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.nm2",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.tau2", "tau2"],
   ["sf.slew2", "slew2"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living abs noise-margin/VIL/fanout/tau densify", () => {
   it("thickens NMH, VIL/VIH, VOL/VOH, fanout, RC tau, slew without weak-head drift", () => {
@@ -57,9 +66,7 @@ describe("living abs noise-margin/VIL/fanout/tau densify", () => {
     expect(livingLabsForWeakDomains(["digital_abstraction"], 1)[0]?.missionId).toMatch(
       /parity3|glitch-filter|od-and|tri-read|maj3|schmitt|z-det|fanout|debounce|wired-or|parity-even|noise|voltage|tri-state|open-drain|hyst/,
     );
-    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe(
-      "sf.or-cover",
-    );
+    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe("sf.or-cover");
 
     expect(specialtyElectiveIdsForDomain("digital_abstraction")).toEqual(
       expect.arrayContaining([
@@ -82,8 +89,7 @@ describe("living abs noise-margin/VIL/fanout/tau densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.55);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.nm2",
       "path.vil2",
@@ -94,18 +100,18 @@ describe("living abs noise-margin/VIL/fanout/tau densify", () => {
       "path.tau2",
       "path.slew2",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp("bankId:\\s*\"" + bank + "\""));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
 
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const abs = (quiz.match(/domainId:\s*"digital_abstraction"/g) || []).length;
-    const org = (quiz.match(/domainId:\s*"computer_org"/g) || []).length;
-    const ic = (quiz.match(/domainId:\s*"interconnect"/g) || []).length;
-    const mem = (quiz.match(/domainId:\s*"memory_systems"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
-    const comb = (quiz.match(/domainId:\s*"combinational_hdl"/g) || []).length;
-    const seq = (quiz.match(/domainId:\s*"sequential_timing"/g) || []).length;
-    const fsm = (quiz.match(/domainId:\s*"fsm"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const abs = counts.digital_abstraction ?? 0;
+    const org = counts.computer_org ?? 0;
+    const ic = counts.interconnect ?? 0;
+    const mem = counts.memory_systems ?? 0;
+    const ma = counts.microarchitecture ?? 0;
+    const comb = counts.combinational_hdl ?? 0;
+    const seq = counts.sequential_timing ?? 0;
+    const fsm = counts.fsm ?? 0;
     expect(abs / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(org / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(ic / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
@@ -114,10 +120,5 @@ describe("living abs noise-margin/VIL/fanout/tau densify", () => {
     expect(ma / Math.max(1, fsm)).toBeLessThan(1.75);
     expect(comb / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(seq / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
   });
 });

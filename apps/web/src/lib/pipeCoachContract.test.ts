@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildPipeSnapshot,
   isPipeCoachMission,
@@ -9,8 +6,6 @@ import {
   pipeCpiEstimate,
   pipeHazardLabel,
 } from "./pipeCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("pipeline hazard coach", () => {
   it("ALU RAW clears with forwarding", () => {
@@ -42,5 +37,4 @@ describe("pipeline hazard coach", () => {
     expect(nextPipeScenario("alu_raw")).toBe("load_use");
     expect(pipeHazardLabel("control")).toMatch(/control/);
   });
-
 });

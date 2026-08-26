@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { canBeSingleStaticCmos, canBeSingleStaticCmosCopy } from "./implementationDepth";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CMOS forge XNOR pedagogy", () => {
   it("lists XNOR, rejects single-stage static, and localizes reasons", () => {
-
     const r = canBeSingleStaticCmos("XNOR");
     expect(r.ok).toBe(false);
     expect(r.reason).toMatch(/XNOR|equality|XOR/i);

@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildCoreRunSnap } from "./coreRunCoach";
 import { buildCpiSnap } from "./cpiCoach";
 import { buildMicroSnap } from "./microCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("core run / CPI / micro title PT", () => {
-
   it("pt-BR titles and core blurb calm", () => {
     const run = buildCoreRunSnap({
       demoId: "sum3",
@@ -35,10 +29,7 @@ describe("core run / CPI / micro title PT", () => {
       ).toLowerCase(),
     ).toMatch(/captura de tela|regs/);
     expect(generic.blurb.toLowerCase()).not.toMatch(/screenshot/);
-    expect(localizeCoachFace(run.takeaway, "pt-BR").toLowerCase()).toMatch(
-      /aperte run|core|papel/,
-    );
-
+    expect(localizeCoachFace(run.takeaway, "pt-BR").toLowerCase()).toMatch(/aperte run|core|papel/);
     const cpi = buildCpiSnap("mixed", "pt-BR");
     expect(cpi.title.toLowerCase()).toMatch(/load-use|branch/);
     expect(cpi.mitigation.toLowerCase()).toMatch(/perfil do pipe|pausa|stall/);
@@ -47,7 +38,6 @@ describe("core run / CPI / micro title PT", () => {
     expect(buildCpiSnap("ideal", "pt-BR").title).not.toMatch(/Ideal pipe/);
     expect(buildCpiSnap("load_use", "pt-BR").title.toLowerCase()).toMatch(/a cada|5/);
     expect(buildCpiSnap("load_use", "pt-BR").title).not.toBe("Load-use every 5th");
-
     const micro = buildMicroSnap("jcc_fuse", "pt-BR");
     expect(micro.title.toLowerCase()).toMatch(/compare|branch/);
     expect(buildMicroSnap("add_reg", "pt-BR").title.toLowerCase()).toMatch(/add|reg/);

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp>
+    <comp lib="0" loc="(50,10)" name="LED"><a name="label" val="Y"/></comp>
+    <comp lib="0" loc="(50,40)" name="Probe"><a name="label" val="P"/></comp>
+    <wire from="(10,10)" to="(50,10)"/>
+    <wire from="(10,10)" to="(10,40)"/>
+    <wire from="(10,40)" to="(50,40)"/>
+  </circuit>
+</project>

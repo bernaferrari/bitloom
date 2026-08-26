@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.setup_hold_race",
@@ -20,38 +18,37 @@ const IDS = [
   "path.mealy_moore_latency_port",
 ] as const;
 
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
+
 describe("RAS store/FAQ tokens + foundation path refresh", () => {
   it("store+FAQ name return-stack/RAS; foundation items grade; domains balanced", () => {
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(
-      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-      "utf8",
-    );
-    expect(store).toMatch(/return-stack|RAS|indirect-target|checkpoint rename|flag merge|N-only pass|litho|BPU update|triple-well/i);
-    expect(storePt).toMatch(/return-stack|RAS|BTB|checkpoint rename|triple-well|litho|BPU|N-only/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(/return-stack|RAS|indirect-target|checkpoint rename|flag merge|N-only pass|litho|BPU update|triple-well/i);
+    expect(mit).toMatch(
+      /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i,
+    );
+    expect(gate2TransferCatalog("en")).toMatch(
+      /return-stack|RAS|indirect-target|checkpoint rename|flag merge|N-only pass|litho|BPU update|triple-well/i,
+    );
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
+    const counts = domainCounts();
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(36);
     expect(counts.fsm).toBeGreaterThanOrEqual(33);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(33);

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="logisim-evolution" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(20,20)" name="Subcircuit">
+      <a name="circuit" val="child"/>
+    </comp>
+  </circuit>
+  <circuit name="child">
+    <comp lib="1" loc="(10,10)" name="AND Gate"/>
+    <comp lib="0" loc="(80,10)" name="Pin">
+      <a name="output" val="true"/>
+      <a name="label" val="Y"/>
+    </comp>
+    <wire from="(10,10)" to="(80,10)"/>
+  </circuit>
+</project>

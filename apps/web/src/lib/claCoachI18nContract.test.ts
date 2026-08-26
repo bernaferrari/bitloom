@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildClaSnap } from "./claCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("cla coach i18n", () => {
   it("pt-BR GP blurbs teach generate/propagate vs ripple", () => {
@@ -21,10 +16,10 @@ describe("cla coach i18n", () => {
       c0: 1,
       locale: "pt-BR",
     });
-    // all p=1 when a!=b... actually a=1 b=0 => p=1 g=0
-    expect(prop.groupP === 1 || prop.blurb.toLowerCase().match(/p|propaga|misto|mixed/)).toBeTruthy();
+    expect(
+      prop.groupP === 1 || prop.blurb.toLowerCase().match(/p|propaga|misto|mixed/),
+    ).toBeTruthy();
     const en = buildClaSnap({ aBits: [0], bBits: [0], locale: "en" });
     expect(en.blurb).toMatch(/generates|propagates|CLA|GP/i);
   });
-
 });

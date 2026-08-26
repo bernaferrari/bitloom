@@ -42,8 +42,16 @@ export {
   LocalAwareness,
   defaultAwarenessState,
   listRemoteCursors,
+  listRemoteCursorsInViewport,
+  listRemoteSelections,
+  projectRemoteSelectionAnchors,
+  projectWorldToViewport,
+  worldFromViewport,
+  type AwarenessCamera,
   type AwarenessState,
   type AwarenessLike,
+  type RemoteCursor,
+  type RemoteSelection,
 } from "./awareness";
 export {
   bindIdbPersistence,
@@ -75,10 +83,7 @@ export {
   seedCollaborationRoom,
   type RemoteCollaborationProviderOptions,
 } from "./remoteProvider";
-export {
-  createReadOnlyDocumentMirror,
-  type ReadOnlyDocumentMirror,
-} from "./readOnlyMirror";
+export { createReadOnlyDocumentMirror, type ReadOnlyDocumentMirror } from "./readOnlyMirror";
 export {
   CollaborationControlClient,
   CollaborationControlError,

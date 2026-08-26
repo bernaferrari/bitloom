@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { t } from "./i18n";
 import { missionWantsSeqLabels, missionTrackOf } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const i18n = readFileSync(join(here, "./i18n.ts"), "utf8");
-
-const deck = readFileSync(join(here, "../../docs/DECK_PLAYTEST_CHECKLIST.md"), "utf8");
 
 describe("seq labels + still-required + gate fallback", () => {
   it("forces showValues on sequential labs and keeps still-required clickable", () => {
@@ -16,12 +8,9 @@ describe("seq labels + still-required + gate fallback", () => {
     expect(missionWantsSeqLabels({ id: "g1.seq.counter" })).toBe(true);
     expect(missionWantsSeqLabels({ id: "g1.fsm.traffic" })).toBe(true);
     expect(missionWantsSeqLabels({ id: "sf.and", scaffold: "living" })).toBe(false);
-
-    expect(i18n).toMatch(/toast\.gateFallback": "(?:Law: .*?)?Next gate/);
-    expect(i18n).toMatch(/toast\.gateFallback": "(?:Lei: .*?)?Próxima porta/);
-    expect(i18n).not.toMatch(/toast\.gateFallback": "Gate"/);
-    expect(deck).toMatch(/Still-required chips open lab/);
-    expect(deck).toMatch(/missionWantsSeqLabels/);
+    expect(t("toast.gateFallback", "en")).toMatch(/Next gate|Law:/);
+    expect(t("toast.gateFallback", "pt-BR")).toMatch(/Próxima porta|Lei:/);
+    expect(t("toast.gateFallback", "en")).not.toBe("Gate");
     expect(missionTrackOf({ id: "sf.rv32i-build" })).toBe("build");
   });
 });

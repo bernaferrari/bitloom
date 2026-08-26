@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +12,7 @@ import {
 } from "@signal-foundry/simulator-js";
 import { netlistToBlif, netlistToVerilog } from "./exportFormats";
 import { netlistToVhdl } from "./vhdl";
+import { HDL_TOOLS_REQUIRED, hasHdlTool, skipOptionalHdlTool } from "./hdlToolchain";
 
 type EqualityFixture = FlatNetlistV1 & {
   truthTable: { a: Logic; b: Logic; y: Logic }[];
@@ -31,14 +32,15 @@ const temp = mkdtempSync(join(tmpdir(), "signal-foundry-hdl-"));
 
 afterAll(() => rmSync(temp, { recursive: true, force: true }));
 
-function hasTool(tool: string): boolean {
-  return spawnSync(tool, ["--version"], { stdio: "ignore" }).status === 0;
-}
-
 describe("typed flat IR HDL fixture", () => {
   it("has the required external HDL toolchain in CI", () => {
-    if (!process.env.CI) return;
-    for (const tool of ["iverilog", "ghdl", "yosys"]) expect(hasTool(tool), tool).toBe(true);
+    if (!HDL_TOOLS_REQUIRED) {
+      expect(HDL_TOOLS_REQUIRED).toBe(false);
+      return;
+    }
+    for (const tool of ["iverilog", "ghdl", "yosys"]) {
+      expect(hasHdlTool(tool), `${tool} must be installed in CI/release`).toBe(true);
+    }
   });
 
   it("is exhaustively equivalent to its scalar truth table", () => {
@@ -60,19 +62,19 @@ describe("typed flat IR HDL fixture", () => {
     expect(blif).toContain("11 1");
   });
 
-  it.skipIf(!hasTool("iverilog"))("passes iverilog syntax", () => {
+  it.skipIf(skipOptionalHdlTool("iverilog"))("passes iverilog syntax", () => {
     const source = join(temp, "equality.v");
     writeFileSync(source, verilog);
     execFileSync("iverilog", ["-g2012", "-s", fixture.name, "-o", join(temp, "equality"), source]);
   });
 
-  it.skipIf(!hasTool("ghdl"))("passes GHDL analysis", () => {
+  it.skipIf(skipOptionalHdlTool("ghdl"))("passes GHDL analysis", () => {
     const source = join(temp, "equality.vhd");
     writeFileSync(source, vhdl);
     execFileSync("ghdl", ["-a", "--std=08", source], { cwd: temp });
   });
 
-  it.skipIf(!hasTool("yosys"))("passes Yosys syntax and equivalence", () => {
+  it.skipIf(skipOptionalHdlTool("yosys"))("passes Yosys syntax and equivalence", () => {
     const source = join(temp, "equality-equiv.v");
     writeFileSync(
       source,

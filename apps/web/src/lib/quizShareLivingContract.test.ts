@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("quiz + share chrome names Living Device", () => {
   it("practice submit/weak and share export are not bare stubs", () => {
-
     expect(t("quiz.practiceTitle", "en")).toMatch(/Living Device/i);
     expect(t("quiz.submit", "en")).toMatch(/Living Device/i);
     expect(t("quiz.rowOk", "en")).toMatch(/Living Device/i);

@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("softlock/studio/viewer/crash chrome names Living Device", () => {
   it("settings tips, viewer banner, crash recovery are not bare stubs", () => {
@@ -18,8 +15,5 @@ describe("softlock/studio/viewer/crash chrome names Living Device", () => {
     expect(t("banner.viewerTip", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("settings.backupTipGoal", "en")).toMatch(/Living Device/i);
     expect(t("freePlay.tipBlurb", "en")).toMatch(/Living Device/i);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
   });
 });

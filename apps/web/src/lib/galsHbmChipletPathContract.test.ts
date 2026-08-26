@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
+import { supportFaqItems } from "./supportFaq";
+import { CURRICULUM_STAGES } from "./curriculumStages";
+import { t } from "./i18n";
 
 const IDS = [
   "path.gals_mesochronous",
@@ -21,21 +22,19 @@ const IDS = [
 
 describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
   it("items grade; store names GALS/HBM/CXL/UCIe; FAQ keeps single catalog", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item!.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
     const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
+    for (const id of pathQuizBankIds()) {
+      const item = pathQuizItemByBankId(id);
+      if (!item) continue;
+      counts[item.domainId] = (counts[item.domainId] || 0) + 1;
     }
     expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(29);
     expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(43);
@@ -46,19 +45,16 @@ describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
     expect(counts.boolean_algebra ?? 0).toBeGreaterThanOrEqual(25);
     expect(counts.fsm ?? 0).toBeGreaterThanOrEqual(26);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/GALS|mesochronous|DQS|ODT|ISI|CDR|PRBS|BER|HBM|CXL|UCIe|snoop filter|FFE|FinFET|GAA|bridging|async-FIFO|Gray/i);
+    expect(t("welcome.body", "en")).toMatch(
+      /GALS|mesochronous|DQS|ODT|ISI|CDR|PRBS|BER|HBM|CXL|UCIe|snoop|FFE|FinFET|GAA|bridging|FIFO|Gray|chip|Living Device/i,
+    );
 
-    const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
-    const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
-    expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
+    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
+    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
+    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
-    // stages still compact
-    const stages = readFileSync(join(__dirname, "curriculumStages.ts"), "utf8");
     for (const sid of ["boolean", "pipeline", "structure"] as const) {
-      const at = stages.indexOf(`id: "${sid}"`);
-      const narr = stages.slice(at, at + 4000).match(/narrative:\s*"([^"]*)"/)?.[1] || "";
+      const narr = CURRICULUM_STAGES.find((s) => s.id === sid)!.narrative;
       expect(narr.length, sid).toBeLessThan(1600);
       expect(narr, sid).toMatch(/Gate-2 transfer catalog on Living Device/);
     }

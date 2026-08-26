@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildAddSnap } from "./addCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("add coach i18n", () => {
   it("pt-BR modes teach half/full/compare", () => {
@@ -21,5 +16,4 @@ describe("add coach i18n", () => {
     const en = buildAddSnap({ mode: "half", a: 0, b: 0, locale: "en" });
     expect(en.blurb).toMatch(/Zero ones|quiet/i);
   });
-
 });

@@ -53,48 +53,258 @@ export type Achievement = {
 };
 
 export const ACHIEVEMENTS: Achievement[] = [
-  { id: "first_light", title: "First light", blurb: "Clear the inverter commission on Living Device.", icon: "💡" },
-  { id: "predict_prove", title: "Commit then verify", blurb: "Lock a prediction before a clear on Living Device.", icon: "🎯" },
-  { id: "both_agree", title: "Both must agree", blurb: "Clear the AND commission on Living Device.", icon: "&" },
-  { id: "half_adder", title: "Sum and carry", blurb: "Clear the half adder on Living Device.", icon: "+" },
-  { id: "code_is_structure", title: "Code is structure", blurb: "Elaborate code onto the board on Living Device.", icon: "{}" },
-  { id: "cmos_opened", title: "Open the atom", blurb: "View CMOS guts of a gate on Living Device.", icon: "⚛" },
-  { id: "gate1_clear", title: "Gate 1 foundry", blurb: "Clear the Gate 1 boss on Living Device.", icon: "🏛" },
-  { id: "factory_floor", title: "Factory floor", blurb: "Place an RV32I teaching factory on Living Device.", icon: "🏭" },
-  { id: "debug_kit", title: "Instrument board", blurb: "Place a debug instrument on Living Device.", icon: "📟" },
-  { id: "layer_walker", title: "Layer walker", blurb: "Switch spatial floors on Living Device.", icon: "📚" },
-  { id: "core_runner", title: "It runs", blurb: "Pass an RV32I mini program on Living Device.", icon: "🚀" },
-  { id: "mux_master", title: "Pick a lane", blurb: "Clear the 2:1 mux lab on Living Device.", icon: "🔀" },
-  { id: "fsm_pulse", title: "State flips", blurb: "Clear the toggle FSM on Living Device.", icon: "🔁" },
-  { id: "exam_cleared", title: "Exam cleared", blurb: "Pass the held-out Gate 1 exam on Living Device.", icon: "📜" },
-  { id: "ring_master", title: "Hot potato", blurb: "Clear the ring counter on Living Device.", icon: "💍" },
-  { id: "path_walker", title: "Choose your fighter", blurb: "Pick an architecture path on Living Device.", icon: "🗺" },
-  { id: "gate2_transfer", title: "Transfer complete", blurb: "Pass the Gate-2 path transfer quiz on Living Device.", icon: "📡" },
-  { id: "adder_chain", title: "Carry the one", blurb: "Clear two-bit ripple add on Living Device.", icon: "➕" },
-  { id: "counter_nibble", title: "Nibble clock", blurb: "Clear the 4-bit counter on Living Device.", icon: "⏱" },
-  { id: "alu_muxer", title: "Function select", blurb: "Clear ALU XOR/OR mux on Living Device.", icon: "🎛" },
-  { id: "cache_sense", title: "Tag match", blurb: "Explain cache hit vs miss on Living Device.", icon: "📦" },
-  { id: "datapath_cartographer", title: "Map the cycle", blurb: "Explain single-cycle stages on Living Device.", icon: "🗺" },
-  { id: "branch_steerer", title: "Steer the PC", blurb: "Clear next-PC mux on Living Device.", icon: "⤵" },
-  { id: "regfile_wright", title: "File clerk", blurb: "Clear two-slot regfile on Living Device.", icon: "🗄" },
-  { id: "mutex_guard", title: "One hot only", blurb: "Clear one-hot SAFE monitor on Living Device.", icon: "🚦" },
-  { id: "uart_shifter", title: "Bit walker", blurb: "Clear UART sample shift on Living Device.", icon: "📡" },
-  { id: "float_sense", title: "Not just bits", blurb: "Explain float compare pitfalls on Living Device.", icon: "∑" },
-  { id: "kmap_folder", title: "Group the ones", blurb: "Clear K-map simplification on Living Device.", icon: "▦" },
-  { id: "meta_mind", title: "Two-flop habit", blurb: "Explain metastability sync on Living Device.", icon: "⏱" },
-  { id: "gray_walker", title: "One bit at a time", blurb: "Clear Gray counter on Living Device.", icon: "〰" },
-  { id: "pla_cover", title: "Cover the ones", blurb: "Clear majority PLA on Living Device.", icon: "▦" },
-  { id: "shift_muxer", title: "Slide left", blurb: "Clear 2-bit mux shift on Living Device.", icon: "⇉" },
-  { id: "handshake_pro", title: "Ready∧valid", blurb: "Explain ready/valid on Living Device.", icon: "🤝" },
-  { id: "width_nibble", title: "Nibble time", blurb: "Clear 4-bit ALU + add + reg on Living Device.", icon: "4️⃣" },
-  { id: "width_byte", title: "Byte the dust", blurb: "Clear 8-bit ALU on Living Device.", icon: "8️⃣" },
-  { id: "rv_builder", title: "Core wright", blurb: "Assemble RV datapath scaffold on Living Device.", icon: "⚒" },
-  { id: "rv_explain", title: "Defend the spine", blurb: "Explain RV scaffold dataflow on Living Device.", icon: "🗣" },
-  { id: "cpi_sense", title: "Count the bubbles", blurb: "Relate stalls to CPI on Living Device.", icon: "📉" },
-  { id: "hazard_sense", title: "Glitch sense", blurb: "Finish a static/dynamic hazard elective on Living Device.", icon: "⚡" },
-  { id: "bus_discipline", title: "Bus discipline", blurb: "Finish a tri-state or open-drain bus elective on Living Device.", icon: "🚌" },
-  { id: "predict_ctrl", title: "Control hazard sense", blurb: "Finish the branch-predict elective on Living Device.", icon: "🔀" },
-  { id: "mealy_timing", title: "Output timing", blurb: "Finish the Mealy vs Moore elective on Living Device.", icon: "⏱" },
+  {
+    id: "first_light",
+    title: "First light",
+    blurb: "Clear the inverter commission on Living Device.",
+    icon: "💡",
+  },
+  {
+    id: "predict_prove",
+    title: "Commit then verify",
+    blurb: "Lock a prediction before a clear on Living Device.",
+    icon: "🎯",
+  },
+  {
+    id: "both_agree",
+    title: "Both must agree",
+    blurb: "Clear the AND commission on Living Device.",
+    icon: "&",
+  },
+  {
+    id: "half_adder",
+    title: "Sum and carry",
+    blurb: "Clear the half adder on Living Device.",
+    icon: "+",
+  },
+  {
+    id: "code_is_structure",
+    title: "Code is structure",
+    blurb: "Elaborate code onto the board on Living Device.",
+    icon: "{}",
+  },
+  {
+    id: "cmos_opened",
+    title: "Open the atom",
+    blurb: "View CMOS guts of a gate on Living Device.",
+    icon: "⚛",
+  },
+  {
+    id: "gate1_clear",
+    title: "Gate 1 foundry",
+    blurb: "Clear the Gate 1 boss on Living Device.",
+    icon: "🏛",
+  },
+  {
+    id: "factory_floor",
+    title: "Factory floor",
+    blurb: "Place an RV32I teaching factory on Living Device.",
+    icon: "🏭",
+  },
+  {
+    id: "debug_kit",
+    title: "Instrument board",
+    blurb: "Place a debug instrument on Living Device.",
+    icon: "📟",
+  },
+  {
+    id: "layer_walker",
+    title: "Layer walker",
+    blurb: "Switch spatial floors on Living Device.",
+    icon: "📚",
+  },
+  {
+    id: "core_runner",
+    title: "It runs",
+    blurb: "Pass an RV32I mini program on Living Device.",
+    icon: "🚀",
+  },
+  {
+    id: "mux_master",
+    title: "Pick a lane",
+    blurb: "Clear the 2:1 mux lab on Living Device.",
+    icon: "🔀",
+  },
+  {
+    id: "fsm_pulse",
+    title: "State flips",
+    blurb: "Clear the toggle FSM on Living Device.",
+    icon: "🔁",
+  },
+  {
+    id: "exam_cleared",
+    title: "Exam cleared",
+    blurb: "Pass the held-out Gate 1 exam on Living Device.",
+    icon: "📜",
+  },
+  {
+    id: "ring_master",
+    title: "Hot potato",
+    blurb: "Clear the ring counter on Living Device.",
+    icon: "💍",
+  },
+  {
+    id: "path_walker",
+    title: "Choose your fighter",
+    blurb: "Pick an architecture path on Living Device.",
+    icon: "🗺",
+  },
+  {
+    id: "gate2_transfer",
+    title: "Transfer complete",
+    blurb: "Pass the Gate-2 path transfer quiz on Living Device.",
+    icon: "📡",
+  },
+  {
+    id: "adder_chain",
+    title: "Carry the one",
+    blurb: "Clear two-bit ripple add on Living Device.",
+    icon: "➕",
+  },
+  {
+    id: "counter_nibble",
+    title: "Nibble clock",
+    blurb: "Clear the 4-bit counter on Living Device.",
+    icon: "⏱",
+  },
+  {
+    id: "alu_muxer",
+    title: "Function select",
+    blurb: "Clear ALU XOR/OR mux on Living Device.",
+    icon: "🎛",
+  },
+  {
+    id: "cache_sense",
+    title: "Tag match",
+    blurb: "Explain cache hit vs miss on Living Device.",
+    icon: "📦",
+  },
+  {
+    id: "datapath_cartographer",
+    title: "Map the cycle",
+    blurb: "Explain single-cycle stages on Living Device.",
+    icon: "🗺",
+  },
+  {
+    id: "branch_steerer",
+    title: "Steer the PC",
+    blurb: "Clear next-PC mux on Living Device.",
+    icon: "⤵",
+  },
+  {
+    id: "regfile_wright",
+    title: "File clerk",
+    blurb: "Clear two-slot regfile on Living Device.",
+    icon: "🗄",
+  },
+  {
+    id: "mutex_guard",
+    title: "One hot only",
+    blurb: "Clear one-hot SAFE monitor on Living Device.",
+    icon: "🚦",
+  },
+  {
+    id: "uart_shifter",
+    title: "Bit walker",
+    blurb: "Clear UART sample shift on Living Device.",
+    icon: "📡",
+  },
+  {
+    id: "float_sense",
+    title: "Not just bits",
+    blurb: "Explain float compare pitfalls on Living Device.",
+    icon: "∑",
+  },
+  {
+    id: "kmap_folder",
+    title: "Group the ones",
+    blurb: "Clear K-map simplification on Living Device.",
+    icon: "▦",
+  },
+  {
+    id: "meta_mind",
+    title: "Two-flop habit",
+    blurb: "Explain metastability sync on Living Device.",
+    icon: "⏱",
+  },
+  {
+    id: "gray_walker",
+    title: "One bit at a time",
+    blurb: "Clear Gray counter on Living Device.",
+    icon: "〰",
+  },
+  {
+    id: "pla_cover",
+    title: "Cover the ones",
+    blurb: "Clear majority PLA on Living Device.",
+    icon: "▦",
+  },
+  {
+    id: "shift_muxer",
+    title: "Slide left",
+    blurb: "Clear 2-bit mux shift on Living Device.",
+    icon: "⇉",
+  },
+  {
+    id: "handshake_pro",
+    title: "Ready∧valid",
+    blurb: "Explain ready/valid on Living Device.",
+    icon: "🤝",
+  },
+  {
+    id: "width_nibble",
+    title: "Nibble time",
+    blurb: "Clear 4-bit ALU + add + reg on Living Device.",
+    icon: "4️⃣",
+  },
+  {
+    id: "width_byte",
+    title: "Byte the dust",
+    blurb: "Clear 8-bit ALU on Living Device.",
+    icon: "8️⃣",
+  },
+  {
+    id: "rv_builder",
+    title: "Core wright",
+    blurb: "Assemble RV datapath scaffold on Living Device.",
+    icon: "⚒",
+  },
+  {
+    id: "rv_explain",
+    title: "Defend the spine",
+    blurb: "Explain RV scaffold dataflow on Living Device.",
+    icon: "🗣",
+  },
+  {
+    id: "cpi_sense",
+    title: "Count the bubbles",
+    blurb: "Relate stalls to CPI on Living Device.",
+    icon: "📉",
+  },
+  {
+    id: "hazard_sense",
+    title: "Glitch sense",
+    blurb: "Finish a static/dynamic hazard elective on Living Device.",
+    icon: "⚡",
+  },
+  {
+    id: "bus_discipline",
+    title: "Bus discipline",
+    blurb: "Finish a tri-state or open-drain bus elective on Living Device.",
+    icon: "🚌",
+  },
+  {
+    id: "predict_ctrl",
+    title: "Control hazard sense",
+    blurb: "Finish the branch-predict elective on Living Device.",
+    icon: "🔀",
+  },
+  {
+    id: "mealy_timing",
+    title: "Output timing",
+    blurb: "Finish the Mealy vs Moore elective on Living Device.",
+    icon: "⏱",
+  },
 ];
 
 export type AchievementState = {
@@ -158,7 +368,6 @@ export function publishAchievementUnlock(id: AchievementId): boolean {
   }
   return true;
 }
-
 
 export function achievementById(id: AchievementId): Achievement | undefined {
   return ACHIEVEMENTS.find((a) => a.id === id);
@@ -245,7 +454,7 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["predict_ctrl"];
     case "sf.mealy-moore":
       return ["mealy_timing", "fsm_pulse"];
-    
+
     case "sf.priority-encoder":
     case "sf.mag-compare":
     case "sf.barrel-shifter":
@@ -326,6 +535,9 @@ export function achievementsForMission(missionId: string): AchievementId[] {
       return ["code_is_structure"];
     case "sf.frac-pll":
       return ["bus_discipline"];
+
+    case "sf.factory-crossroads":
+      return ["factory_floor"];
 
     case "sf.or-static":
     case "sf.or-cover":
@@ -2053,7 +2265,7 @@ export function achievementsForMission(missionId: string): AchievementId[] {
     case "sf.tg2":
     case "sf.keeper2":
       return ["first_light", "both_agree"];
-default:
+    default:
       return [];
   }
 }

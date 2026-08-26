@@ -19,6 +19,36 @@
       "support": { "js": "executable", "rust": "executable" }
     },
     {
+      "id": "combinational-nand-nor-mux2",
+      "category": "combinational",
+      "netlist": {
+        "nodes": ["a", "b", "s", "nand_y", "nor_y", "mux_y"],
+        "gates": [
+          { "id": "a_in", "kind": "INPUT", "inputs": [], "output": "a", "drive": "1" },
+          { "id": "b_in", "kind": "INPUT", "inputs": [], "output": "b", "drive": "0" },
+          { "id": "s_in", "kind": "INPUT", "inputs": [], "output": "s", "drive": "0" },
+          { "id": "nand", "kind": "NAND", "inputs": ["a", "b"], "output": "nand_y" },
+          { "id": "nor", "kind": "NOR", "inputs": ["a", "b"], "output": "nor_y" },
+          { "id": "mux", "kind": "MUX2", "inputs": ["a", "b", "s"], "output": "mux_y" }
+        ]
+      },
+      "actions": [
+        {
+          "type": "settle",
+          "expect": {
+            "values": { "nand_y": "1", "nor_y": "0", "mux_y": "1" },
+            "oscillation": false
+          }
+        },
+        { "type": "setInput", "gateId": "s_in", "value": "1" },
+        { "type": "settle", "expect": { "values": { "mux_y": "0" }, "oscillation": false } },
+        { "type": "setInput", "gateId": "s_in", "value": "X" },
+        { "type": "settle", "expect": { "values": { "mux_y": "X" }, "oscillation": false } }
+      ],
+      "expected": { "values": { "mux_y": "X" }, "oscillation": false },
+      "support": { "js": "executable", "rust": "executable" }
+    },
+    {
       "id": "delta-not-chain",
       "category": "delta_cycles",
       "netlist": {
@@ -29,7 +59,12 @@
           { "id": "not2", "kind": "NOT", "inputs": ["n1"], "output": "y" }
         ]
       },
-      "actions": [{ "type": "settle", "expect": { "values": { "y": "0" }, "oscillation": false, "minimumDeltas": 2 } }],
+      "actions": [
+        {
+          "type": "settle",
+          "expect": { "values": { "y": "0" }, "oscillation": false, "minimumDeltas": 2 }
+        }
+      ],
       "expected": { "values": { "y": "0" }, "oscillation": false, "minimumDeltas": 2 },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -43,7 +78,9 @@
           { "id": "high", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "1" }
         ]
       },
-      "actions": [{ "type": "settle", "expect": { "values": { "bus": "X" }, "oscillation": false } }],
+      "actions": [
+        { "type": "settle", "expect": { "values": { "bus": "X" }, "oscillation": false } }
+      ],
       "expected": { "values": { "bus": "X" }, "oscillation": false },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -57,7 +94,9 @@
           { "id": "high", "kind": "INPUT", "inputs": [], "output": "bus", "drive": "1" }
         ]
       },
-      "actions": [{ "type": "settle", "expect": { "values": { "bus": "1" }, "oscillation": false } }],
+      "actions": [
+        { "type": "settle", "expect": { "values": { "bus": "1" }, "oscillation": false } }
+      ],
       "expected": { "values": { "bus": "1" }, "oscillation": false },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -75,30 +114,63 @@
         ]
       },
       "actions": [
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "1" },
-        { "type": "settle", "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false } },
-        { "type": "settle", "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false }
+        },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "0" },
         { "type": "setInput", "gateId": "d_in", "value": "0" },
-        { "type": "settle", "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "1", "q2": "0" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "1" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "0" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "d_in", "value": "1" },
         { "type": "setInput", "gateId": "clk_in", "value": "X" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "1" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "0" },
         { "type": "setInput", "gateId": "rst_in", "value": "1" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "1" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "1" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "0" },
         { "type": "setInput", "gateId": "rst_in", "value": "X" },
-        { "type": "settle", "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false } },
+        {
+          "type": "settle",
+          "expect": { "values": { "q1": "0", "q2": "0" }, "oscillation": false }
+        },
         { "type": "setInput", "gateId": "clk_in", "value": "1" },
         { "type": "settle", "expect": { "values": { "q1": "X", "q2": "X" }, "oscillation": false } }
       ],
@@ -160,7 +232,9 @@
           "top": {
             "nodes": ["a", "y"],
             "gates": [{ "id": "a", "kind": "INPUT", "inputs": [], "output": "a", "drive": "0" }],
-            "instances": [{ "id": "child", "module": "inverter", "connections": { "A": "a", "Y": "y" } }]
+            "instances": [
+              { "id": "child", "module": "inverter", "connections": { "A": "a", "Y": "y" } }
+            ]
           },
           "inverter": {
             "nodes": ["a", "n", "y"],
@@ -172,7 +246,9 @@
           }
         }
       },
-      "actions": [{ "type": "settle", "expect": { "values": { "top.y": "1" }, "oscillation": false } }],
+      "actions": [
+        { "type": "settle", "expect": { "values": { "top.y": "1" }, "oscillation": false } }
+      ],
       "expected": { "values": { "top.y": "1" }, "oscillation": false },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -183,7 +259,10 @@
         "nodes": ["ring"],
         "gates": [{ "id": "not", "kind": "NOT", "inputs": ["ring"], "output": "ring" }]
       },
-      "actions": [{ "type": "preload", "node": "ring", "value": "0" }, { "type": "settle", "expect": { "oscillation": true } }],
+      "actions": [
+        { "type": "preload", "node": "ring", "value": "0" },
+        { "type": "settle", "expect": { "oscillation": true } }
+      ],
       "expected": { "oscillation": true },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -199,7 +278,12 @@
         ]
       },
       "options": { "timed": true, "defaultDelayPs": 100 },
-      "actions": [{ "type": "settleTimed", "expect": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 } }],
+      "actions": [
+        {
+          "type": "settleTimed",
+          "expect": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 }
+        }
+      ],
       "expected": { "values": { "y": "1" }, "oscillation": false, "timePs": 200 },
       "support": { "js": "executable", "rust": "executable" }
     },
@@ -212,11 +296,27 @@
           { "id": "low_in", "kind": "INPUT", "inputs": [], "output": "low", "drive": "0" },
           { "id": "high_in", "kind": "INPUT", "inputs": [], "output": "high", "drive": "1" },
           { "id": "low_driver", "kind": "BUF", "inputs": ["low"], "output": "bus", "delayPs": 100 },
-          { "id": "high_driver", "kind": "BUF", "inputs": ["high"], "output": "bus", "delayPs": 100 }
+          {
+            "id": "high_driver",
+            "kind": "BUF",
+            "inputs": ["high"],
+            "output": "bus",
+            "delayPs": 100
+          }
         ]
       },
       "options": { "timed": true, "defaultDelayPs": 100 },
-      "actions": [{ "type": "settleTimed", "expect": { "values": { "bus": "X" }, "oscillation": false, "timePs": 100, "transitions": [] } }],
+      "actions": [
+        {
+          "type": "settleTimed",
+          "expect": {
+            "values": { "bus": "X" },
+            "oscillation": false,
+            "timePs": 100,
+            "transitions": []
+          }
+        }
+      ],
       "expected": { "values": { "bus": "X" }, "oscillation": false, "timePs": 100 },
       "support": { "js": "executable", "rust": "executable" }
     },

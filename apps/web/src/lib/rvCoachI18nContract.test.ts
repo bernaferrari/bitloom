@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildRvDecodeLaneSnap, buildRvSnap } from "./rvCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("rv coach i18n", () => {
   it("pt-BR decode/PC blurbs teach mux control", () => {
@@ -44,5 +39,4 @@ describe("rv coach i18n", () => {
     });
     expect(en.blurb).toMatch(/XOR lane|Decode is a mux/i);
   });
-
 });

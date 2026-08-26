@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { predictionMismatchLines } from "./predGate";
 import { t } from "./i18n";
 
@@ -20,7 +17,6 @@ describe("prediction mismatch vs Living Device (commit-then-verify)", () => {
   });
 
   it("app formats pred mismatch into fail status", () => {
-
     expect(t("status.predMismatch", "en")).toMatch(/Living Device/i);
     expect(t("status.predMismatchHint", "en")).toMatch(/Living Device|Why|forecast|Commit/i);
     expect(t("status.predMismatch", "pt-BR")).toMatch(/Dispositivo Vivo/i);

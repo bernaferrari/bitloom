@@ -1,21 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { JsEngine, netlistFromCircuit } from "@signal-foundry/simulator-js";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const elab = readFileSync(
-  join(here, "../../../../packages/simulator-js/src/hierarchyElab.ts"),
-  "utf8",
-);
-
 describe("Foundry hierarchy sim contract", () => {
-  it("elaborates C-SUBCIRCUIT and app passes lib to netlistFromCircuit", () => {
-    expect(elab).toMatch(/C-SUBCIRCUIT/);
-    expect(elab).toMatch(/aliases/);
-
+  it("elaborates and simulates a C-SUBCIRCUIT through its public pins", () => {
     const childId = "c1";
     const lib = {
       [childId]: {
@@ -47,5 +34,9 @@ describe("Foundry hierarchy sim contract", () => {
     eng.settle();
     const y = nl.gates.find((g) => g.id === "po")!.output;
     expect(eng.get(y)).toBe("1");
+
+    eng.setInput("pi", "1");
+    eng.settle();
+    expect(eng.get(y)).toBe("0");
   });
 });

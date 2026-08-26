@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildRvSnap,
-  cycleFunct,
-  evalAlu,
-  isRvCoachMission,
-  nextPc,
-  opFromFunct,
-} from "./rvCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildRvSnap, cycleFunct, evalAlu, isRvCoachMission, nextPc, opFromFunct } from "./rvCoach";
 
 describe("RV toy decode coach", () => {
   it("funct selects ALU op", () => {
@@ -40,5 +28,4 @@ describe("RV toy decode coach", () => {
     expect(isRvCoachMission("sf.rv-decode")).toBe(true);
     expect(cycleFunct(3)).toBe(0);
   });
-
 });

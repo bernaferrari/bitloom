@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { preferredLabCoachTab } from "./labCoachPolicy";
 import { t } from "./i18n";
@@ -24,7 +21,6 @@ describe("preferred coach tabs open Living Device instrument status", () => {
     expect(preferredLabCoachTab("sf.gray2")).toBe("gray");
     expect(preferredLabCoachTab("sf.fp-order")).toBe("fp");
     expect(preferredLabCoachTab("sf.path-synth")).toBe("syn");
-
     expect(t("status.coachTabOpen", "en")).toMatch(/Living Device/i);
     expect(t("status.coachTabOpen", "en")).toMatch(/\{tab\}|instrument|Test/i);
     expect(t("status.coachTabOpen", "pt-BR")).toMatch(/Dispositivo Vivo/i);

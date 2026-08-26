@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildRippleSnap,
-  isRippleCoachMission,
-  rippleAdd4,
-} from "./rippleCoach";
+import { buildRippleSnap, isRippleCoachMission, rippleAdd4 } from "./rippleCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("4-bit ripple coach", () => {
   it("adds nibbles with carry chain", () => {
@@ -27,5 +18,4 @@ describe("4-bit ripple coach", () => {
     // CLA mission still prefers cla
     expect(preferredLabCoachTab("sf.cla-idea")).toBe("cla");
   });
-
 });

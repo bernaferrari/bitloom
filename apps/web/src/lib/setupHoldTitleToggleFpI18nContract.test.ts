@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSetupHoldSnap } from "./setupHoldCoach";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("setup/hold titles + toggle/fp chrome i18n", () => {
   it("returns Portuguese setup/hold titles and wires toggle/fp labels", () => {
@@ -19,6 +14,5 @@ describe("setup/hold titles + toggle/fp chrome i18n", () => {
 
     expect(t("coach.mutex.toggle", "pt-BR")).toMatch(/alternar/i);
     expect(t("coach.fp.rawBits", "pt-BR")).toMatch(/bruto|bit/i);
-
   });
 });

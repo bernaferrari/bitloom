@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+import { supportFaqItems } from "./supportFaq";
 
 describe("Support FAQ Test structure covers budget Living Device honesty", () => {
   it("EN+pt-BR testStructure mentions over-budget physics + Make Chip trim", () => {
@@ -19,12 +14,12 @@ describe("Support FAQ Test structure covers budget Living Device honesty", () =>
   });
 
   it("depot SUPPORT_FAQ budget/hierarchy is optional scale not wall FOMO", () => {
-    const en = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.md"), "utf8");
-    const pt = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.pt-BR.md"), "utf8");
-    expect(en).toMatch(/Budget \/ hierarchy/i);
-    expect(en.toLowerCase()).toMatch(/optional|when you want|living device/);
-    expect(en.toLowerCase()).not.toMatch(/fold slices when the wall appears/);
-    expect(pt.toLowerCase()).toMatch(/orçamento|hierarquia|opcional|dispositivo vivo/);
-    expect(pt.toLowerCase()).not.toMatch(/dobre fatias quando a parede aparecer/);
+    const en = supportFaqItems("en").find((x) => x.id === "hierarchy")!;
+    const pt = supportFaqItems("pt-BR").find((x) => x.id === "hierarchy")!;
+    expect(en.a).toMatch(/Budget|hierarchy|optional|Living Device|Make Chip/i);
+    expect(en.a.toLowerCase()).toMatch(/optional|when you want|living device/);
+    expect(en.a.toLowerCase()).not.toMatch(/fold slices when the wall appears/);
+    expect(pt.a.toLowerCase()).toMatch(/orçamento|hierarquia|opcional|dispositivo vivo/);
+    expect(pt.a.toLowerCase()).not.toMatch(/dobre fatias quando a parede aparecer/);
   });
 });

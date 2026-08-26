@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { missionTrackOf } from "./missionTrack";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -14,19 +12,23 @@ describe("RV lab path assemble→explain→sum + factory softlock escape + FSM r
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
     expect(st.labPath.join(" ")).toMatch(/sf\.rv-decode/);
     expect(st.labPath.indexOf("sf.rv32i-build")).toBeGreaterThanOrEqual(0);
-    expect(st.labPath.indexOf("sf.rv-explain")).toBeGreaterThan(st.labPath.indexOf("sf.rv32i-build"));
+    expect(st.labPath.indexOf("sf.rv-explain")).toBeGreaterThan(
+      st.labPath.indexOf("sf.rv32i-build"),
+    );
     expect(st.labPath.indexOf("sf.rv32i-sum")).toBeGreaterThan(st.labPath.indexOf("sf.rv-explain"));
     expect(st.narrative + st.blurb).toMatch(/Living Device/);
     expect(st.narrative + st.blurb).toMatch(/Gate-2|elective|Core lab|scaffold/i);
 
     const byId = Object.fromEntries(SIGNAL_FOUNDRY.map((c) => [c.id, c]));
     expect(missionTrackOf(byId["sf.rv32i-build"]!)).toBe("build");
-    expect(missionTrackOf(byId["sf.rv-explain"] || { id: "sf.rv-explain", scaffold: "blueprint" })).toBe(
-      "explain",
-    );
+    expect(
+      missionTrackOf(byId["sf.rv-explain"] || { id: "sf.rv-explain", scaffold: "blueprint" }),
+    ).toBe("explain");
     expect(missionTrackOf(byId["sf.rv32i-sum"]!)).toBe("run");
     const build = byId["sf.rv32i-build"]!;
-    expect(`${build.goal ?? ""} ${build.desire ?? ""}`).toMatch(/spine|scaffold|Core lab|Sum 1\.\.3/i);
+    expect(`${build.goal ?? ""} ${build.desire ?? ""}`).toMatch(
+      /spine|scaffold|Core lab|Sum 1\.\.3/i,
+    );
     expect(`${build.goal ?? ""}`.toLowerCase()).not.toMatch(/you designed a core/);
 
     // Factory / demand is optional pressure, not a fail wall
@@ -40,9 +42,9 @@ describe("RV lab path assemble→explain→sum + factory softlock escape + FSM r
     expect(soft).toMatch(/Predict → Test|Living Device|softlock/i);
     expect(soft).toMatch(/Transfer complete|Gate-2|specialty/i);
 
-    expect(quizPromptCopy({ bankId: "path.fsm_reset_safe", prompt: "Living Device fallback" }, "pt-BR")).toMatch(
-      /Dispositivo Vivo/,
-    );
+    expect(
+      quizPromptCopy({ bankId: "path.fsm_reset_safe", prompt: "Living Device fallback" }, "pt-BR"),
+    ).toMatch(/Dispositivo Vivo/);
     const sample = pathQuizItemByBankId("path.fsm_reset_safe");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux").ok).toBe(false);

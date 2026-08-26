@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = ["sf.t-ff", "sf.d-latch", "sf.parity3", "sf.majority3"] as const;
 const SEEDS = ["t-ff", "d-latch", "parity3", "majority3"] as const;
@@ -47,14 +46,9 @@ describe("living fundamentals hands-on (T/D-latch/parity/majority)", () => {
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(0.3);
 
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const s of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${s}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

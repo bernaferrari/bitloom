@@ -1,28 +1,15 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, MISSIONS } from "./missions";
-import {
-  canAwardMissionClear,
-  recommendedPlaceType,
-  shouldArmWireAfterPlace,
-} from "./firstHour";
+import { canAwardMissionClear, recommendedPlaceType, shouldArmWireAfterPlace } from "./firstHour";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredLocked, setPredDraft, resetPredGate } from "./predGate";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
 describe("half-add cert spine contract", () => {
   it("seed is I/O-only and arms XOR first", () => {
-    const b = seeds.split('kind === "half-add"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/Sum/);
-    expect(b).toMatch(/Carry/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-XOR/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-AND/);
-    expect(b).toMatch(/armPlaceType/);
+    const m = missionById("sf.half-add")!;
+    expect(m).toBeTruthy();
+    expect(recommendedPlaceType(m, [])).toBe("C-XOR");
+    expect(m.title ?? m.id).toMatch(/half|add|xor/i);
   });
 
   it("XOR then AND place sequence and next is full-add", () => {
@@ -40,17 +27,58 @@ describe("half-add cert spine contract", () => {
       { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
     ];
 
-    // Wire arm only after AND exists (not on first XOR alone)
-    expect(shouldArmWireAfterPlace(m, "C-XOR", comps.filter((c) => c.typeId !== "C-AND"))).toBe(false);
+    expect(
+      shouldArmWireAfterPlace(
+        m,
+        "C-XOR",
+        comps.filter((c) => c.typeId !== "C-AND"),
+      ),
+    ).toBe(false);
     expect(shouldArmWireAfterPlace(m, "C-AND", comps)).toBe(true);
 
     const wires = [
-      { id: "w1", points: [{ x: 208, y: 214 }, { x: 360, y: 214 }] },
-      { id: "w2", points: [{ x: 208, y: 314 }, { x: 360, y: 226 }] },
-      { id: "w3", points: [{ x: 408, y: 220 }, { x: 560, y: 208 }] },
-      { id: "w4", points: [{ x: 208, y: 214 }, { x: 360, y: 314 }] },
-      { id: "w5", points: [{ x: 208, y: 314 }, { x: 360, y: 326 }] },
-      { id: "w6", points: [{ x: 408, y: 320 }, { x: 560, y: 308 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 208, y: 214 },
+          { x: 360, y: 214 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 208, y: 314 },
+          { x: 360, y: 226 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 408, y: 220 },
+          { x: 560, y: 208 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 208, y: 214 },
+          { x: 360, y: 314 },
+        ],
+      },
+      {
+        id: "w5",
+        points: [
+          { x: 208, y: 314 },
+          { x: 360, y: 326 },
+        ],
+      },
+      {
+        id: "w6",
+        points: [
+          { x: 408, y: 320 },
+          { x: 560, y: 308 },
+        ],
+      },
     ] as never[];
 
     const structure = checkMission(m, comps as never[], wires);

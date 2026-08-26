@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildHdlSnap } from "./hdlCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("hdl coach i18n", () => {
   it("pt-BR cases teach code↔pinout", () => {
@@ -17,5 +12,4 @@ describe("hdl coach i18n", () => {
     const en = buildHdlSnap("add_port", "en");
     expect(en.blurb).toMatch(/Adding en|left side/i);
   });
-
 });

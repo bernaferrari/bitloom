@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   binarySpineSpec,
   binarySpineTextbookPlan,
@@ -14,7 +12,12 @@ import {
 
 describe("living spine binary/mux one-click coaches", () => {
   it("builds AND/OR spine textbook plans for load-use/ready-valid/tag-hit/stall-tax", () => {
-    for (const id of ["sf.load-use-stall", "sf.ready-valid", "sf.tag-hit", "sf.stall-tax"] as const) {
+    for (const id of [
+      "sf.load-use-stall",
+      "sf.ready-valid",
+      "sf.tag-hit",
+      "sf.stall-tax",
+    ] as const) {
       const spec = binarySpineSpec(id)!;
       expect(spec).toBeTruthy();
       const comps = [
@@ -60,5 +63,4 @@ describe("living spine binary/mux one-click coaches", () => {
     const tplan = twoFfTextbookPlan(ff as any)!;
     expect(tplan.places.filter((p) => p.typeId === "C-REGISTER").length).toBe(2);
   });
-
 });

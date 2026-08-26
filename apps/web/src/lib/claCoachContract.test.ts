@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { bitGP, buildClaSnap, isClaCoachMission } from "./claCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CLA / GP coach", () => {
   it("bit GP and sum", () => {
@@ -31,5 +26,4 @@ describe("CLA / GP coach", () => {
     expect(isClaCoachMission("sf.cla-idea")).toBe(true);
     expect(isClaCoachMission("sf.and")).toBe(false);
   });
-
 });

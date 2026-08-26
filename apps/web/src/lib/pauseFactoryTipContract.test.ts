@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("pause factory orientation tip", () => {
   it("pause overlay orients strangers to Living Device / demand / Make Chip", () => {
-
     expect(t("pause.tipGoal", "en")).toMatch(/factory|device/i);
     expect(t("pause.tipBlurb", "en")).toMatch(/Living Device|Demand Dial|Make Chip/i);
     expect(t("pause.tipBlurb", "pt-BR")).toMatch(/Dispositivo Vivo|demanda|Make Chip/i);

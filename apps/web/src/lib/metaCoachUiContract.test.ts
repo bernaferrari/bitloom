@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildMetaSnap,
   forceMetaSample,
@@ -9,8 +6,6 @@ import {
   stepMetaClock,
   toggleAsync,
 } from "./metaCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("meta two-flop coach UI", () => {
   it("runs async -> clock chain", () => {
@@ -24,5 +19,4 @@ describe("meta two-flop coach UI", () => {
     s = forceMetaSample(s);
     expect(["0", "1", "M"]).toContain(String(s.ff1));
   });
-
 });

@@ -1,20 +1,14 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { codeToCircuit } from "./codeToCircuit";
+import { t } from "./i18n";
 
 describe("code-to-circuit blackbox status i18n", () => {
-  it("studio localizes blackbox placement status", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    expect(i18n.split('"status.codeBlackbox"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toContain("black box C-CODE");
-    const r = codeToCircuit("not valid structural code @@@");
-    if (r.kind === "blackbox") {
-      expect(r.reason.toLowerCase()).toMatch(/black box|elaborate|c-code/);
+  it("localizes blackbox placement status and classifies invalid code", () => {
+    expect(t("status.codeBlackbox", "en")).toContain("black box C-CODE");
+    expect(t("status.codeBlackbox", "pt-BR")).not.toBe(t("status.codeBlackbox", "en"));
+    const result = codeToCircuit("not valid structural code @@@");
+    if (result.kind === "blackbox") {
+      expect(result.reason.toLowerCase()).toMatch(/black box|elaborate|c-code/);
     }
   });
 });

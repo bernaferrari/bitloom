@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildHdlSnap } from "./hdlCoach";
 import { buildCoreRunSnap } from "./coreRunCoach";
 import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("HDL + core-run coach UI", () => {
   it("signature drives pin counts", () => {
@@ -28,6 +23,5 @@ describe("HDL + core-run coach UI", () => {
     expect(preferredLabCoachTab("sf.code-and")).toBe("hdl");
     expect(preferredLabCoachTab("sf.rv32i-sum")).toBe("run");
     expect(notTipForMission("sf.code-and")!.goal).toMatch(/port|def|pin/i);
-
   });
 });

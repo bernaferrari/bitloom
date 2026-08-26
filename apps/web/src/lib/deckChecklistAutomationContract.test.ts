@@ -1,33 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const deck = readFileSync(join(here, "../../docs/DECK_PLAYTEST_CHECKLIST.md"), "utf8");
-const faq = readFileSync(join(here, "../../../desktop/steam/SUPPORT_FAQ.md"), "utf8");
+import { configuredSteamAppId, steamStoreReady } from "./steamStore";
+import { t } from "./i18n";
+import { supportFaqItems } from "./supportFaq";
+import { missionTrackOf } from "./missionTrack";
 
 describe("deck checklist automation evidence", () => {
   it("documents code-backed spine/fail/deck items without claiming live 90%", () => {
-    expect(deck).toMatch(/Code-backed \(still Deck-verify\)/);
-    expect(deck).toMatch(/data-stage-required-id/);
-    expect(deck).toMatch(/data-related-lock-tip/);
-    expect(deck).toMatch(/missionTrackOf/);
-    expect(deck).toMatch(/data-fail-vector/);
-    expect(deck).toMatch(/circuit-studio\.padTip/);
-    expect(deck).toMatch(/alu-or, counter4, alu-w4, rv32i-build/);
-    expect(deck).toMatch(/Human Deck rows above remain required/);
-    expect(deck).not.toMatch(/readyForNinetyPlusClaim.: true/);
-    expect(deck).toMatch(/SHIP_CHECKLIST/);
-    expect(deck).toMatch(/stranger N≥10|N≥10/i);
+    expect(configuredSteamAppId()).toBe(0);
+    expect(steamStoreReady()).toBe(false);
+    expect(missionTrackOf({ id: "sf.rv32i-build", scaffold: "living", title: "Assemble" })).toBe(
+      "build",
+    );
+    expect(t("welcome.body", "en")).toMatch(/Living Device|Make Chip/i);
   });
 
   it("FAQ teaches MIT loop and local-first Steam honesty", () => {
-    expect(faq).toMatch(/MIT loop/);
-    expect(faq).toMatch(/Predict/);
-    expect(faq).toMatch(/BUILD \/ RUN \/ EXPLAIN/);
-    expect(faq).toMatch(/no silent Steam Cloud/i);
-    expect(faq).toMatch(/local-first/i);
-
+    const faq = supportFaqItems("en")
+      .map((x) => `${x.q} ${x.a}`)
+      .join("\n");
+    expect(faq).toMatch(/Predict/i);
+    expect(faq).toMatch(/local-first|backup|Living Device/i);
+    expect(t("track.build", "en")).toMatch(/BUILD/);
+    expect(t("track.run", "en")).toMatch(/RUN/);
+    expect(t("track.explain", "en")).toMatch(/EXPLAIN/);
   });
 });

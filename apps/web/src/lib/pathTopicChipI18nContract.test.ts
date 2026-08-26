@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { pathTopicCopy, pathTopicCoverage } from "./pathCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path topic chip i18n", () => {
   it("localizes path/ISA topic chips under pt-BR and wires PathPicker", () => {
@@ -16,6 +11,5 @@ describe("path topic chip i18n", () => {
     expect(pathTopicCoverage().length).toBeGreaterThan(15);
 
     // no bare topic variable render without copy
-
   });
 });

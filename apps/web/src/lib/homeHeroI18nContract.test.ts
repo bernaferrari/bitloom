@@ -1,16 +1,10 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t, setLocale } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("home hero i18n", () => {
   beforeEach(() => localStorage.clear());
 
   it("hero and factory loop use t() with Signal Foundry fantasy", () => {
-
     setLocale("en");
     expect(t("home.hero1")).toMatch(/Shape live signals|live signals/i);
     expect(t("home.loopFactory")).toMatch(/Make Chip/);

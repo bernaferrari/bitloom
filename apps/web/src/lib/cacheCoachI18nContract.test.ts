@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  accessCache,
-  buildCacheSnap,
-  cacheStats,
-  emptyCacheLines,
-} from "./cacheCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { accessCache, buildCacheSnap, cacheStats, emptyCacheLines } from "./cacheCoach";
 
 describe("cache coach i18n", () => {
   it("pt-BR hit/miss notes and AMAT teach DM cache", () => {
@@ -21,7 +11,7 @@ describe("cache coach i18n", () => {
     const hit = accessCache(lines, 0, "pt-BR");
     expect(hit.hit).toBe(true);
     expect(hit.note.toLowerCase()).toMatch(/hit|linha|tag/);
-    const conflict = accessCache(lines, 4, "pt-BR"); // same index, new tag
+    const conflict = accessCache(lines, 4, "pt-BR");
     expect(conflict.hit).toBe(false);
     expect(conflict.note.toLowerCase()).toMatch(/conflito|conflict|tag/);
     const snap = buildCacheSnap({
@@ -44,5 +34,4 @@ describe("cache coach i18n", () => {
     });
     expect(en.blurb).toMatch(/Direct-mapped/i);
   });
-
 });

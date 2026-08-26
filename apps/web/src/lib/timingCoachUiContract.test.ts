@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildDelaySnap, stepDelayTime } from "./delayCoach";
 import { buildSetupHoldSnap } from "./setupHoldCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("timing spine coach UI", () => {
   it("delay walks hold then X then settle", () => {
@@ -27,5 +22,4 @@ describe("timing spine coach UI", () => {
     expect(preferredLabCoachTab("sf.setup-hold")).toBe("su");
     expect(preferredLabCoachTab("sf.timing-delay")).toBe("delay");
   });
-
 });

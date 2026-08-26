@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { SCALE_LADDER } from "./scaleLadder";
 import {
   scaleRungCopy,
@@ -10,8 +6,6 @@ import {
   scaleProgressLabelCopy,
   scaleRungCoverageIds,
 } from "./scaleCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("scale ladder i18n", () => {
   it("covers Device→Cluster rungs and wires home/mission chips", () => {
@@ -25,6 +19,5 @@ describe("scale ladder i18n", () => {
       expect(scaleRungCopy(r.id, "pt-BR", r).fantasy).not.toBe(r.fantasy);
     }
     expect(scaleMaturityCopy("playable", "pt-BR")).toMatch(/jogável/);
-
   });
 });

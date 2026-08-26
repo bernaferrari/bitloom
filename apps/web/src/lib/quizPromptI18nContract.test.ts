@@ -1,19 +1,11 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { generatePracticeQuiz, heldOutQuiz1, pathHeldOutQuiz } from "./quiz1Bank";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 import { t } from "./i18n";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const bank = readFileSync(join(here, "./quiz1Bank.ts"), "utf8");
-
 describe("quiz/exam prompt i18n", () => {
   it("practice bankIds + held-out ids are covered and rendered via quizPromptCopy", () => {
-    expect(bank).toMatch(/bankId: "prac\.xor_tt"/);
+    expect(quizPromptCoverageIds()).toContain("prac.xor_tt");
 
     const covered = new Set(quizPromptCoverageIds());
     for (const item of heldOutQuiz1()) {

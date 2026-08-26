@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+import { supportFaqCoverageIds, supportFaqItems } from "./supportFaq";
 
 describe("Support FAQ hierarchy is MIT abstraction invite not FOMO", () => {
   it("covers hierarchy id EN+pt-BR with Make Chip / Living Device / optional demand", () => {
@@ -22,10 +17,9 @@ describe("Support FAQ hierarchy is MIT abstraction invite not FOMO", () => {
   });
 
   it("depot SUPPORT_FAQ documents hierarchy Make Chip loop", () => {
-    const en = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.md"), "utf8");
-    const pt = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.pt-BR.md"), "utf8");
-    expect(en).toMatch(/Hierarchy \/ flat-gate wall/i);
-    expect(en).toMatch(/Make Chip|Living Device|optional/i);
-    expect(pt).toMatch(/Hierarquia|Make Chip|Dispositivo Vivo/i);
+    const en = supportFaqItems("en").find((x) => x.id === "hierarchy")!;
+    const pt = supportFaqItems("pt-BR").find((x) => x.id === "hierarchy")!;
+    expect(en.a).toMatch(/Make Chip|Living Device|optional/i);
+    expect(pt.a).toMatch(/Hierarquia|Make Chip|Dispositivo Vivo/i);
   });
 });

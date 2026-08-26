@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { aluEval, buildAluSnap } from "./aluCoach";
 import { buildBranchPcSnap, nextPc } from "./branchPcCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const alu = readFileSync(join(here, "./aluCoach.ts"), "utf8");
-const br = readFileSync(join(here, "./branchPcCoach.ts"), "utf8");
 
 describe("ALU OP lanes + Next-PC mux on Living Device", () => {
   it("OP selects algebra and TAKEN steers NEXT", () => {
@@ -21,7 +14,6 @@ describe("ALU OP lanes + Next-PC mux on Living Device", () => {
     expect(add.cout).toBe(1);
     expect(add.blurb).toMatch(/Living Device/i);
     expect(buildAluSnap(1, 1, 2, "pt-BR").blurb).toMatch(/Dispositivo Vivo/i);
-
     expect(nextPc(0x100, 0x200, true)).toBe(0x200);
     expect(nextPc(0x100, 0x200, false)).toBe(0x104);
     const taken = buildBranchPcSnap({ pc: 0x100, tgt: 0x200, taken: true, locale: "en" });
@@ -31,13 +23,10 @@ describe("ALU OP lanes + Next-PC mux on Living Device", () => {
     const fall = buildBranchPcSnap({ pc: 0x100, tgt: 0x200, taken: false, locale: "en" });
     expect(fall.next).toBe(0x104);
     expect(fall.blurb).toMatch(/Living Device/i);
-    expect(
-      buildBranchPcSnap({ pc: 0, tgt: 8, taken: true, locale: "pt-BR" }).blurb,
-    ).toMatch(/Dispositivo Vivo/i);
-
+    expect(buildBranchPcSnap({ pc: 0, tgt: 8, taken: true, locale: "pt-BR" }).blurb).toMatch(
+      /Dispositivo Vivo/i,
+    );
     expect(missionWantsPinValues({ id: "sf.alu-or" })).toBe(true);
     expect(missionWantsPinValues({ id: "sf.branch-pc" })).toBe(true);
-    expect(alu).toMatch(/Living Device/);
-    expect(br).toMatch(/Living Device/);
   });
 });

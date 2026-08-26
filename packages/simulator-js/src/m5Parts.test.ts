@@ -61,8 +61,20 @@ describe("M5 parts", () => {
     const nl = {
       nodes: ["t", "clk", "q"],
       gates: [
-        { id: "in_t", kind: "INPUT" as const, inputs: [] as string[], output: "t", drive: "1" as const },
-        { id: "in_clk", kind: "INPUT" as const, inputs: [] as string[], output: "clk", drive: "0" as const },
+        {
+          id: "in_t",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "t",
+          drive: "1" as const,
+        },
+        {
+          id: "in_clk",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "clk",
+          drive: "0" as const,
+        },
         { id: "ff", kind: "TFF" as const, inputs: ["t", "clk"], output: "q" },
       ],
     };
@@ -79,12 +91,136 @@ describe("M5 parts", () => {
     expect(eng.get("q")).toBe("0");
   });
 
+  it("JKFF sets, holds, and resets on rising clock", () => {
+    const nl = {
+      nodes: ["j", "k", "clk", "q"],
+      gates: [
+        {
+          id: "in_j",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "j",
+          drive: "0" as const,
+        },
+        {
+          id: "in_k",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "k",
+          drive: "0" as const,
+        },
+        {
+          id: "in_clk",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "clk",
+          drive: "0" as const,
+        },
+        { id: "ff", kind: "JKFF" as const, inputs: ["j", "k", "clk"], output: "q" },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("q")).toBe("0");
+    eng.setInput("in_j", "1");
+    eng.setInput("in_clk", "1");
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+    eng.setInput("in_clk", "0");
+    eng.settle();
+    eng.setInput("in_j", "0");
+    eng.setInput("in_clk", "1");
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+    eng.setInput("in_clk", "0");
+    eng.settle();
+    eng.setInput("in_k", "1");
+    eng.setInput("in_clk", "1");
+    eng.settle();
+    expect(eng.get("q")).toBe("0");
+  });
+
+  it("LATCH is transparent while enabled and holds when disabled", () => {
+    const nl = {
+      nodes: ["d", "en", "q"],
+      gates: [
+        {
+          id: "in_d",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "d",
+          drive: "1" as const,
+        },
+        {
+          id: "in_en",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "en",
+          drive: "0" as const,
+        },
+        { id: "lt", kind: "LATCH" as const, inputs: ["d", "en"], output: "q" },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("q")).toBe("0");
+    eng.setInput("in_en", "1");
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+    eng.setInput("in_en", "0");
+    eng.settle();
+    eng.setInput("in_d", "0");
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+  });
+
+  it("ROM4 reads the default 1010 table", () => {
+    const nl = {
+      nodes: ["a1", "a0", "y"],
+      gates: [
+        {
+          id: "in_a1",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a1",
+          drive: "0" as const,
+        },
+        {
+          id: "in_a0",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a0",
+          drive: "0" as const,
+        },
+        { id: "rom", kind: "ROM4" as const, inputs: ["a1", "a0"], output: "y" },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("y")).toBe("1");
+    eng.setInput("in_a0", "1");
+    eng.settle();
+    expect(eng.get("y")).toBe("0");
+  });
+
   it("TRI floats when EN=0", () => {
     const nl = {
       nodes: ["a", "en", "y"],
       gates: [
-        { id: "in_a", kind: "INPUT" as const, inputs: [] as string[], output: "a", drive: "1" as const },
-        { id: "in_en", kind: "INPUT" as const, inputs: [] as string[], output: "en", drive: "0" as const },
+        {
+          id: "in_a",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a",
+          drive: "1" as const,
+        },
+        {
+          id: "in_en",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "en",
+          drive: "0" as const,
+        },
         { id: "t", kind: "TRI" as const, inputs: ["a", "en"], output: "y" },
       ],
     };
@@ -100,8 +236,20 @@ describe("M5 parts", () => {
     const nl = {
       nodes: ["d", "s", "y0", "y1"],
       gates: [
-        { id: "in_d", kind: "INPUT" as const, inputs: [] as string[], output: "d", drive: "1" as const },
-        { id: "in_s", kind: "INPUT" as const, inputs: [] as string[], output: "s", drive: "0" as const },
+        {
+          id: "in_d",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "d",
+          drive: "1" as const,
+        },
+        {
+          id: "in_s",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "s",
+          drive: "0" as const,
+        },
         {
           id: "dx",
           kind: "DEMUX12" as const,
@@ -125,12 +273,48 @@ describe("M5 parts", () => {
     const nl = {
       nodes: ["a2", "a1", "a0", "we", "d", "q"],
       gates: [
-        { id: "i2", kind: "INPUT" as const, inputs: [] as string[], output: "a2", drive: "0" as const },
-        { id: "i1", kind: "INPUT" as const, inputs: [] as string[], output: "a1", drive: "0" as const },
-        { id: "i0", kind: "INPUT" as const, inputs: [] as string[], output: "a0", drive: "1" as const },
-        { id: "we", kind: "INPUT" as const, inputs: [] as string[], output: "we", drive: "1" as const },
-        { id: "d", kind: "INPUT" as const, inputs: [] as string[], output: "d", drive: "1" as const },
-        { id: "ram", kind: "RAM8" as const, inputs: ["a2", "a1", "a0", "we", "d"], output: "q", code: "00000000" },
+        {
+          id: "i2",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a2",
+          drive: "0" as const,
+        },
+        {
+          id: "i1",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a1",
+          drive: "0" as const,
+        },
+        {
+          id: "i0",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a0",
+          drive: "1" as const,
+        },
+        {
+          id: "we",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "we",
+          drive: "1" as const,
+        },
+        {
+          id: "d",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "d",
+          drive: "1" as const,
+        },
+        {
+          id: "ram",
+          kind: "RAM8" as const,
+          inputs: ["a2", "a1", "a0", "we", "d"],
+          output: "q",
+          code: "00000000",
+        },
       ],
     };
     const eng = new JsEngine(nl);

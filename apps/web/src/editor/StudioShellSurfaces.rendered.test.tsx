@@ -1,3 +1,4 @@
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { BoardDecisionOverlays } from "./BoardDecisionOverlays";
@@ -72,6 +73,42 @@ describe("studio shell surfaces", () => {
     ).click();
     expect(onSelect).toHaveBeenCalledWith("props");
     expect(onCollapse).toHaveBeenCalledOnce();
+  });
+
+  it("keeps one inspector tab tabbable and activates tabs from the keyboard", () => {
+    const [active, setActive] = createSignal<"mission" | "props" | "code">("mission");
+    rendered = renderSolid(() => (
+      <InspectorTabBar
+        tabs={[
+          { id: "mission", label: "Quest" },
+          { id: "props", label: "Design" },
+          { id: "code", label: "Code" },
+        ]}
+        active={active()}
+        focusClamped={false}
+        collapseTitle="Collapse"
+        collapseLabel="Collapse inspector"
+        onSelect={setActive}
+        onCollapse={vi.fn()}
+      />
+    ));
+
+    const tabs = [...rendered.container.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    expect(tabs[0]?.getAttribute("aria-controls")).toBe("design-rail-panel-mission");
+
+    tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    expect(active()).toBe("code");
+    expect(document.activeElement).toBe(tabs[2]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+
+    tabs[2]?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(active()).toBe("mission");
+    expect(document.activeElement).toBe(tabs[0]);
+
+    tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    expect(active()).toBe("code");
+    expect(document.activeElement).toBe(tabs[2]);
   });
 
   it("renders collaboration state and opens a thread", () => {

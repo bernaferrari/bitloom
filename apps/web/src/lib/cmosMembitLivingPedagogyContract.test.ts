@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildCmosSnap, inverterVout } from "./cmosCoach";
 import { buildMembitSnap, membitDNext } from "./membitCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const cmos = readFileSync(join(here, "./cmosCoach.ts"), "utf8");
-const mem = readFileSync(join(here, "./membitCoach.ts"), "utf8");
 
 describe("CMOS restoring levels + WE load/hold on Living Device", () => {
   it("names pull-up/down rails and recirculate hold", () => {
@@ -36,10 +29,8 @@ describe("CMOS restoring levels + WE load/hold on Living Device", () => {
       /Dispositivo Vivo/i,
     );
 
-    expect(missionWantsPinValues({ id: "sf.cmos-nand" }) || missionWantsPinValues({ id: "sf.mem-bit" })).toBe(
-      true,
-    );
-    expect(cmos).toMatch(/Living Device/);
-    expect(mem).toMatch(/Living Device/);
+    expect(
+      missionWantsPinValues({ id: "sf.cmos-nand" }) || missionWantsPinValues({ id: "sf.mem-bit" }),
+    ).toBe(true);
   });
 });

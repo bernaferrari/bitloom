@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { notTipForMission } from "./notTip";
 import { labCoachDockAllowed } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("first-light NOT tip (dock-quiet)", () => {
   it("tips cert openers and early arithmetic", () => {
@@ -28,5 +23,4 @@ describe("first-light NOT tip (dock-quiet)", () => {
     expect(labCoachDockAllowed("sf.and", 1)).toBe(false);
     expect(labCoachDockAllowed("sf.mux21", 2)).toBe(false);
   });
-
 });

@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildHsSnap,
-  isHandshakeCoachMission,
-  phaseOf,
-  stepHandshake,
-} from "./handshakeCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildHsSnap, isHandshakeCoachMission, phaseOf, stepHandshake } from "./handshakeCoach";
 
 describe("ready/valid handshake coach", () => {
   it("phases", () => {
@@ -47,5 +37,4 @@ describe("ready/valid handshake coach", () => {
     expect(snap.blurb).toMatch(/backpressure|STALL/i);
     expect(isHandshakeCoachMission("sf.handshake")).toBe(true);
   });
-
 });

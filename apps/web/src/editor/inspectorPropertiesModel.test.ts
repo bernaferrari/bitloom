@@ -3,6 +3,16 @@ import type { YComponent } from "@signal-foundry/collab";
 import { describe, expect, it } from "vitest";
 import {
   createInspectorPropertiesProps,
+  packedBusInputDrives,
+  packedInputValueFor,
+  inspectorInputToggleLabel,
+  inspectorIsForgeType,
+  inspectorIsPackedBus,
+  inspectorPackedWidth,
+  inspectorLockLabel,
+  inspectorPreferredComponent,
+  inspectorTypeShort,
+  inspectorVariants,
   type InspectorPropertiesController,
 } from "./inspectorPropertiesModel";
 
@@ -95,5 +105,33 @@ describe("inspector properties controller", () => {
 
     expect(updates).toEqual([["component-1", { inputValue: "1X" }]]);
     expect(runs).toBe(2);
+  });
+
+  it("indexes packed values for bus inputs only", () => {
+    const drives = packedBusInputDrives([
+      { id: "bus" as ComponentId, typeId: "C-BUS4-INPUT", inputValue: "1010" },
+      { id: "and" as ComponentId, typeId: "C-AND", inputValue: "1" },
+    ]);
+    expect(Object.keys(drives)).toEqual(["bus"]);
+    expect(packedInputValueFor({ typeId: "C-BUS4-INPUT", inputValue: "1010" }).bits.join("")).toBe(
+      "1010",
+    );
+    expect(inspectorIsForgeType("C-NAND")).toBe(true);
+    expect(inspectorIsForgeType("C-INPUT")).toBe(false);
+    expect(inspectorIsPackedBus("C-BUS8-INPUT")).toBe(true);
+    expect(inspectorPackedWidth("C-BUS4-INPUT")).toBe(4);
+    expect(inspectorInputToggleLabel("0")).toBe("0 → 1");
+    expect(inspectorTypeShort("C-AND")).toBe("AND");
+    expect(inspectorPreferredComponent([{ typeId: "C-LED" }, { typeId: "C-AND" }])?.typeId).toBe(
+      "C-AND",
+    );
+    expect(inspectorVariants([{ id: "a", name: "A" }])).toEqual([]);
+    expect(
+      inspectorVariants([
+        { id: "a", name: "A" },
+        { id: "b", name: "B" },
+      ]),
+    ).toHaveLength(2);
+    expect(inspectorLockLabel(true, "on", "off")).toBe("on");
   });
 });

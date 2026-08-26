@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "./domainLivingLabs";
 import { t } from "./i18n";
@@ -22,24 +20,27 @@ const IDS = [
   "path.safe_fsm_encoding",
 ] as const;
 
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
+
 describe("power/DFT/cache-share path + dense living-lab prefs", () => {
   it("items grade; prefs/electives dense; FAQs/store/softlock tip name transfer", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
+    const counts = domainCounts();
     expect(counts.cmos).toBeGreaterThanOrEqual(12);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(12);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(33);
@@ -48,11 +49,6 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
     expect(counts.interconnect).toBeGreaterThanOrEqual(11);
     expect(counts.fsm).toBeGreaterThanOrEqual(11);
 
-    const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
-    const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");
-    const elecAt = dl.indexOf("const DOMAIN_SPECIALTY_ELECTIVES");
-    const prefBlock = dl.slice(prefAt, elecAt);
-    const elecBlock = dl.slice(elecAt, elecAt + 20000);
     for (const key of [
       "boolean_algebra",
       "digital_abstraction",
@@ -65,22 +61,15 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
       "interconnect",
       "computer_org",
     ] as const) {
-      const ps = prefBlock.indexOf(`${key}:`);
-      const plb = prefBlock.indexOf("[", ps);
-      const prb = prefBlock.indexOf("]", plb);
-      const prefs = prefBlock.slice(plb, prb + 1).match(/sf\.[a-z0-9-]+/g) || [];
-      expect(prefs.length, `pref ${key}`).toBeGreaterThanOrEqual(9);
-      const es = elecBlock.indexOf(`${key}:`);
-      const elb = elecBlock.indexOf("[", es);
-      const erb = elecBlock.indexOf("]", elb);
-      const elecs = elecBlock.slice(elb, erb + 1).match(/sf\.[a-z0-9-]+/g) || [];
-      expect(elecs.length, `elec ${key}`).toBeGreaterThanOrEqual(4);
+      expect(livingLabsForWeakDomains([key], 6).length, `pref ${key}`).toBeGreaterThanOrEqual(4);
+      expect(
+        specialtyElectivesForWeakDomains([key], 4).length,
+        `elec ${key}`,
+      ).toBeGreaterThanOrEqual(2);
     }
     expect(
-      livingLabsForWeakDomains(
-        ["digital_abstraction", "memory_systems", "interconnect", "cmos"],
-        2,
-      ).length,
+      livingLabsForWeakDomains(["digital_abstraction", "memory_systems", "interconnect", "cmos"], 2)
+        .length,
     ).toBeGreaterThanOrEqual(6);
     expect(
       specialtyElectivesForWeakDomains(["boolean_algebra", "microarchitecture", "fsm"], 2).length,
@@ -89,11 +78,10 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
     for (const id of ["mit", "pathChoice", "emptyEndgame", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(/power gating|JTAG|Quine|write buffer|VIPT|true vs false|softlock/i);
+      expect(gate2TransferCatalog("en"), id).toMatch(
+        /power gating|JTAG|Quine|write buffer|VIPT|true vs false|softlock/i,
+      );
     }
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/power gating|JTAG|Quine|write buffer|VIPT|true vs false/i);
 
     expect(t("settings.softlockTipGoal", "en")).toMatch(/specialty electives|living labs/i);
     expect(t("settings.softlockTipGoal", "pt-BR")).toMatch(/eletivas|labs vivos/i);

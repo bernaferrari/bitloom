@@ -1,0 +1,52 @@
+import type { YComponent, YWire } from "@signal-foundry/collab";
+import type { ComponentId, WireId } from "@signal-foundry/core";
+
+export type LibComp = {
+  id: string;
+  typeId: string;
+  x: number;
+  y: number;
+  label?: string;
+  variant?: string;
+  refCircuitId?: string;
+  code?: string;
+};
+
+export function toLibComp(c: {
+  id: string | ComponentId;
+  typeId: string;
+  x: number;
+  y: number;
+  label?: string;
+  variant?: string;
+  refCircuitId?: string;
+  code?: string;
+}): LibComp {
+  const row: LibComp = { id: String(c.id), typeId: c.typeId, x: c.x, y: c.y };
+  if (c.label) row.label = c.label;
+  if (c.variant !== undefined) row.variant = c.variant;
+  if (c.refCircuitId !== undefined) row.refCircuitId = c.refCircuitId;
+  if (c.code !== undefined) row.code = c.code;
+  return row;
+}
+
+export function toYComponents(
+  list: { id: string; typeId: string; x: number; y: number; label?: string; variant?: string }[],
+): YComponent[] {
+  return list.map((c) => {
+    const row: YComponent = {
+      id: c.id as ComponentId,
+      typeId: c.typeId,
+      x: c.x,
+      y: c.y,
+      rotation: 0,
+      label: c.label ?? "",
+    };
+    if (c.variant !== undefined) row.variant = c.variant;
+    return row;
+  });
+}
+
+export function toYWires(list: { id: string; points: number[] }[]): YWire[] {
+  return list.map((w) => ({ id: w.id as WireId, points: w.points }));
+}

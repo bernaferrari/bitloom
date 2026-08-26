@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <a name="circuitlabel" val="LabeledNOT"/>
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="facing" val="east"/><a name="label" val="A"/><a name="labelloc" val="west"/></comp>
+    <comp lib="1" loc="(80,10)" name="NOT Gate"><a name="facing" val="east"/><a name="label" val="INV"/></comp>
+    <comp lib="0" loc="(120,10)" name="Pin"><a name="output" val="true"/><a name="facing" val="east"/><a name="label" val="Y"/></comp>
+    <wire from="(10,10)" to="(40,10)"/>
+    <wire from="(80,10)" to="(120,10)"/>
+  </circuit>
+</project>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="rom"/>
+  <circuit name="rom">
+    <comp lib="5" loc="(40,40)" name="ROM"><a name="addrWidth" val="8"/><a name="dataWidth" val="8"/></comp>
+  </circuit>
+</project>

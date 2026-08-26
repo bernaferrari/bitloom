@@ -101,6 +101,7 @@ export type SceneBuildInput = Readonly<{
   getPackedInputValue: (component: Pick<YComponent, "typeId" | "inputValue">) => PackedLogicValue;
   getComponentLabel: (component: YComponent) => string;
   getProposalLabel: (typeId: string, label?: string) => string;
+  getPlaceLabel: (typeId: string) => string;
   getWirePreviewRadius: () => number;
   getWirePreviewReason: () => string | undefined;
   snapPoint: (point: Point) => Point;
@@ -324,12 +325,13 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       shouldRenderLayer(input, wire.layerId ?? "L0")
     );
   });
-  const visibleJunctions = (input.junctions ?? []).filter((junction) =>
-    !renderBounds ||
-    (junction.x >= renderBounds.x - 12 &&
-      junction.x <= renderBounds.x + renderBounds.width + 12 &&
-      junction.y >= renderBounds.y - 12 &&
-      junction.y <= renderBounds.y + renderBounds.height + 12),
+  const visibleJunctions = (input.junctions ?? []).filter(
+    (junction) =>
+      !renderBounds ||
+      (junction.x >= renderBounds.x - 12 &&
+        junction.x <= renderBounds.x + renderBounds.width + 12 &&
+        junction.y >= renderBounds.y - 12 &&
+        junction.y <= renderBounds.y + renderBounds.height + 12),
   );
   const visibleGroups = input.groups.filter((group) =>
     intersects(renderBounds, group.x, group.y, group.w, group.h),
@@ -408,7 +410,9 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       id: String(junction.id),
       x: junction.x,
       y: junction.y,
-      selected: input.selectedWireIds.some((wireId) => junction.wireIds.includes(wireId as YJunction["wireIds"][number])),
+      selected: input.selectedWireIds.some((wireId) =>
+        junction.wireIds.includes(wireId as YJunction["wireIds"][number]),
+      ),
     })),
     activeLayerId: input.activeLayerId,
   };
@@ -424,6 +428,7 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       y: point.y,
       width: definition?.width ?? 40,
       height: definition?.height ?? 28,
+      ...(input.showLabels ? { label: input.getPlaceLabel(input.placeType) } : {}),
       pins: (definition?.pins ?? []).map((pin) => ({
         x: point.x + pin.offset.x,
         y: point.y + pin.offset.y,
@@ -431,6 +436,7 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
         name: pin.name,
       })),
     };
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) delete scene.preview;
   } else if (input.tool === "wire" && input.wireDraft) {
     const snap = input.getNearestPin(input.cursorWorld, input.getWirePreviewRadius());
     const end = snap ? { x: snap.x, y: snap.y } : input.cursorWorld;

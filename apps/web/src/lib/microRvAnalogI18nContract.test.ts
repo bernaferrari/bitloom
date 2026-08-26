@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildMicroSnap } from "./microCoach";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("micro rvAnalog + ISA chrome i18n", () => {
   it("localizes RV analog notes and ISA prefixes under pt-BR", () => {
@@ -17,8 +12,6 @@ describe("micro rvAnalog + ISA chrome i18n", () => {
     expect(mem.rvAnalog).not.toMatch(/programmer names the split/);
     const en = buildMicroSnap("add_reg", "en");
     expect(en.rvAnalog).toMatch(/fixed 32-bit/);
-
     expect(t("coach.isa.uop", "pt-BR")).toMatch(/µop|uop/i);
-
   });
 });

@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("fail toast opens Why on Living Device", () => {
   it("fail recovery exposes Why CTA that warms sim and opens debug tab", () => {
-
     expect(t("chrome.whyPanel", "en")).toMatch(/Living Device|Why/i);
     expect(t("chrome.whyPanel", "pt-BR")).toMatch(/Dispositivo Vivo|Por quê/i);
     expect(t("cta.openQuestHint", "en")).toMatch(/Living Device|Mission/i);

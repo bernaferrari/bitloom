@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildCounterSnap,
   counterWidthForMission,
@@ -9,8 +6,6 @@ import {
   toBits,
 } from "./counterCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("binary up-counter coach", () => {
   it("wraps mod 4 / mod 16", () => {
@@ -29,5 +24,4 @@ describe("binary up-counter coach", () => {
     expect(preferredLabCoachTab("sf.gray2")).toBe("gray");
     expect(labCoachDockAllowed("sf.counter4", 0)).toBe(true);
   });
-
 });

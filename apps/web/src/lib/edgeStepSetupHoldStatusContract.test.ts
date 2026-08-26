@@ -1,13 +1,9 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { analyzeEdgeTiming } from "./foundryFloor";
 
 describe("Edge step promotes setup/hold risk onto Living Device status", () => {
   it("stepClockEdge analyzes wave and coach labels name Living Device", () => {
-
     expect(t("coach.setupFail", "en")).toMatch(/Living Device/i);
     expect(t("coach.holdFail", "en")).toMatch(/Living Device/i);
     expect(t("coach.setupFail", "pt-BR")).toMatch(/Dispositivo Vivo/i);

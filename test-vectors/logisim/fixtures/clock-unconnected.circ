@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(40,40)" name="Clock"><a name="label" val="CLK"/><a name="facing" val="east"/></comp>
+    <comp lib="0" loc="(120,40)" name="Probe"><a name="label" val="Y"/></comp>
+  </circuit>
+</project>

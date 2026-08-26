@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildCmosSnap } from "./cmosCoach";
 import { buildFpSnap } from "./fpCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CMOS + FP coach UI", () => {
   it("mid Vin is invalid / fighty teaching zone", () => {
@@ -25,6 +20,5 @@ describe("CMOS + FP coach UI", () => {
   it("dock surfaces FETs, fields, pitfall", () => {
     expect(preferredLabCoachTab("sf.cmos-inv")).toBe("cmos");
     expect(preferredLabCoachTab("sf.fp-order")).toBe("fp");
-
   });
 });

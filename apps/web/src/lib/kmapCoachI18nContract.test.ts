@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildKMapSnap, emptyKMap, paintAorB } from "./kmapCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("kmap coach i18n", () => {
   it("pt-BR blurbs teach grouping → SOP", () => {
@@ -17,5 +12,4 @@ describe("kmap coach i18n", () => {
     const en = buildKMapSnap(emptyKMap(), "en");
     expect(en.blurb).toMatch(/Empty map/i);
   });
-
 });

@@ -1,19 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
-import {
-  nextLabPathStep,
-  firstLabPathStep,
-  CURRICULUM_STAGES,
-} from "./curriculumStages";
+import { nextLabPathStep, firstLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -55,16 +44,13 @@ describe("sf.alu-w4 width lab open", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "width")!;
     expect(firstLabPathStep(st)).toBe("sf.alu-bit");
     expect(nextLabPathStep(prior, "sf.uart-shift")).toBe("sf.alu-bit");
-    const b = seedSrc.split('kind === "alu-w4"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/y0 = a0/);
-    expect(b).not.toMatch(/a0 xor b0\) if not op/);
-    expect(b).toMatch(/setSelectedIds|setInspectorTab/);
     expect(buildScaffoldHint(missionById("sf.alu-w4")!)).toMatch(/4-bit|XOR|OP/i);
   });
 
   it("stub fails; full OP mux CODE clears; next add-w4", () => {
     const m = missionById("sf.alu-w4")!;
-    const cx = 320, cy = 200;
+    const cx = 320,
+      cy = 200;
     const stub = `# ports: in a0, in a1, in a2, in a3, in b0, in b1, in b2, in b3, in op, out y0, out y1, out y2, out y3
 y0 = a0
 y1 = a1
@@ -96,10 +82,7 @@ y3 = (a3 xor b3) if not op else (a3 or b3)
     const wiresFor = (src: string) => [
       ...["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "op"].map((id, i) => ({
         id: `wi${i}`,
-        points: [
-          { x: 108, y: 114 + i * 44 },
-          pinAt(src, cx, cy, id),
-        ],
+        points: [{ x: 108, y: 114 + i * 44 }, pinAt(src, cx, cy, id)],
       })),
       ...["y0", "y1", "y2", "y3"].map((id, i) => ({
         id: `wo${i}`,
@@ -108,13 +91,19 @@ y3 = (a3 xor b3) if not op else (a3 or b3)
     ];
     const fail = checkMission(
       m,
-      [...baseIO, { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU4", code: stub }] as never[],
+      [
+        ...baseIO,
+        { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU4", code: stub },
+      ] as never[],
       wiresFor(stub) as never[],
     );
     expect(fail.ok).toBe(false);
     const ok = checkMission(
       m,
-      [...baseIO, { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU4", code: good }] as never[],
+      [
+        ...baseIO,
+        { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU4", code: good },
+      ] as never[],
       wiresFor(good) as never[],
     );
     expect(ok.ok, ok.message).toBe(true);

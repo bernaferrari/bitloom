@@ -1,17 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { localizeCoachFace } from "./coachFaceCopy";
 import { blueprintCopy } from "./blueprintCopy";
 import { scaffoldHintCopy } from "./missionCopy";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("lab coach Fix label + handshake/posedge PT", () => {
   it("dock uses coach.fixLabel not bare Fix:", () => {
-
     expect(t("coach.fixLabel", "pt-BR").toLowerCase()).toMatch(/correção|fix/);
     expect(t("coach.fixLabel", "en")).toMatch(/Fix/i);
   });

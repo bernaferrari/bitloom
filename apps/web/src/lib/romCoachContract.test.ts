@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  addrOf,
-  buildRomSnap,
-  defaultXorRom,
-  isRomCoachMission,
-} from "./romCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { addrOf, buildRomSnap, defaultXorRom, isRomCoachMission } from "./romCoach";
 
 describe("ROM LUT coach", () => {
   it("XOR table lookup", () => {
@@ -21,6 +11,5 @@ describe("ROM LUT coach", () => {
 
   it("mission + studio", () => {
     expect(isRomCoachMission("sf.rom-lut")).toBe(true);
-
   });
 });

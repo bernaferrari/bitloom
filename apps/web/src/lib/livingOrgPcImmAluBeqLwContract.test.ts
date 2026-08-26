@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.pc3",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.csr3", "csr3"],
   ["sf.trap3", "trap3"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living org PC/imm/ALU/BEQ/LW densify", () => {
   it("thickens PC+4, imm mux, ALU enable, BEQ take, LW/SW fire, CSR read, trap vector without weak-head drift", () => {
@@ -54,8 +63,7 @@ describe("living org PC/imm/ALU/BEQ/LW densify", () => {
       expect(seedForMissionId(id), id).toBe(seed);
     }
 
-    const head =
-      livingLabsForWeakDomains(["computer_org"], 1)[0]?.missionId ?? "";
+    const head = livingLabsForWeakDomains(["computer_org"], 1)[0]?.missionId ?? "";
     expect(head).toMatch(
       /^sf\.(pc-inc|zero-detect|imm-mux|bin2gray|pc2|imm2|alu3|beq2|lw2|sw3|csr2|trap2)$/,
     );
@@ -81,8 +89,7 @@ describe("living org PC/imm/ALU/BEQ/LW densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.55);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.pc3",
       "path.imm3",
@@ -93,24 +100,19 @@ describe("living org PC/imm/ALU/BEQ/LW densify", () => {
       "path.csr3",
       "path.trap3",
     ]) {
-      expect(quiz, bank).not.toMatch(new RegExp("bankId:\\s*\"" + bank + "\""));
+      expect(pathQuizItemByBankId(bank), bank).toBeFalsy();
     }
 
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
-    const fsm = (quiz.match(/domainId:\s*"fsm"/g) || []).length;
-    const org = (quiz.match(/domainId:\s*"computer_org"/g) || []).length;
-    const ic = (quiz.match(/domainId:\s*"interconnect"/g) || []).length;
-    const mem = (quiz.match(/domainId:\s*"memory_systems"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const ma = counts.microarchitecture ?? 0;
+    const fsm = counts.fsm ?? 0;
+    const org = counts.computer_org ?? 0;
+    const ic = counts.interconnect ?? 0;
+    const mem = counts.memory_systems ?? 0;
     expect(ma / Math.max(1, ba)).toBeLessThanOrEqual(1.75);
     expect(ma / Math.max(1, fsm)).toBeLessThan(1.75);
     expect(org / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(ic / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(mem / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
   });
 });

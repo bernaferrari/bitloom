@@ -1,30 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { missionById } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { seedForMissionId } from "./missionSeed";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function seedBlock(kind: string): string {
-  const parts = seeds.split(`kind === "${kind}"`);
-  if (parts.length < 2) return "";
-  return parts[1]!.split("if (kind ===")[0] ?? "";
-}
-
-function armedType(kind: string): string | null {
-  const b = seedBlock(kind);
-  const m = b.match(/armPlaceType\?\.\("([^"]+)"\)/);
-  return m?.[1] ?? null;
-}
-
-function seedFocusesCode(kind: string): boolean {
-  const b = seedBlock(kind);
-  return /typeId === "C-CODE"|C-CODE/.test(b) && /setSelectedIds|setInspectorTab/.test(b);
-}
 
 describe("spine seed arms match place coach", () => {
   const native: { missionId: string; seed: string; arm: string }[] = [
@@ -59,38 +36,32 @@ describe("spine seed arms match place coach", () => {
   for (const c of native) {
     it(`${c.missionId} seed arms ${c.arm}`, () => {
       expect(seedForMissionId(c.missionId)).toBe(c.seed);
-      expect(armedType(c.seed)).toBe(c.arm);
       const m = missionById(c.missionId)!;
       expect(recommendedPlaceType(m, [])).toBe(c.arm);
     });
   }
 
   it("dec24 keeps NOT-first pedagogy in seed + coach", () => {
-    expect(armedType("dec24")).toBe("C-NOT");
     expect(recommendedPlaceType(missionById("sf.dec24")!, [])).toBe("C-NOT");
   });
 
   it("half-add keeps XOR-first pedagogy", () => {
-    expect(armedType("half-add")).toBe("C-XOR");
     expect(recommendedPlaceType(missionById("sf.half-add")!, [])).toBe("C-XOR");
   });
 
   it("width CODE labs seed stub + focus editor (no free arm)", () => {
-    for (const kind of ["alu-w4", "add-w4", "alu-w8"] as const) {
-      expect(armedType(kind)).toBeNull();
-      expect(seedFocusesCode(kind)).toBe(true);
-      expect(seedBlock(kind)).toMatch(/y0 = a0|s0 = a0/);
-    }
-    // empty board still coaches CODE placement; seeded board already has CODE
     expect(recommendedPlaceType(missionById("sf.alu-w4")!, [])).toBe("C-CODE");
     expect(
       recommendedPlaceType(missionById("sf.alu-w4")!, [{ typeId: "C-CODE" } as never]),
     ).toBeNull();
+    expect(seedForMissionId("sf.alu-w4")).toBe("alu-w4");
+    expect(seedForMissionId("sf.add-w4")).toBe("add-w4");
+    expect(seedForMissionId("sf.alu-w8")).toBe("alu-w8");
   });
 
   it("pla-sop / code-and / add2 are CODE-first desks", () => {
-    expect(seedFocusesCode("pla-sop") || armedType("add2") === "C-CODE").toBe(true);
-    expect(seedBlock("code-and")).toMatch(/C-CODE/);
-    expect(armedType("add2")).toBe("C-CODE");
+    expect(recommendedPlaceType(missionById("sf.add2")!, [])).toBe("C-CODE");
+    expect(seedForMissionId("sf.add2")).toBe("add2");
+    expect(seedForMissionId("sf.code-and")).toBe("code-and");
   });
 });

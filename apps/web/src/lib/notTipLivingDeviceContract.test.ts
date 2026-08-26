@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { notTipForMission } from "./notTip";
 import { coachToastCopy } from "./coachToastCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("notTip + free-play rail name Living Device", () => {
   it("first-hour tip cards and sandbox rail toasts point at Living Device", () => {
@@ -18,6 +15,5 @@ describe("notTip + free-play rail name Living Device", () => {
     const blink = notTipForMission("sf.blink", "en")!;
     expect(blink.place.toLowerCase()).toMatch(/not|c-not/);
     expect(notTipForMission("sf.blink", "pt-BR")!.blurb).not.toMatch(/^One wire in/);
-
   });
 });

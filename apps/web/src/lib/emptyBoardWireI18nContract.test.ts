@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("empty board wire tip i18n", () => {
   it("does not hardcode English after the W kbd and localizes starter CTAs", () => {
-
     expect(t("empty.newBoardWire", "en")).toMatch(/connect pin/i);
     expect(t("empty.newBoardWire", "pt-BR")).toMatch(/pino/);
     expect(t("empty.newBoardWire", "pt-BR")).not.toMatch(/connect pin/i);

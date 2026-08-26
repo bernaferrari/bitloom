@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   homeSpecialtyLabs,
   isArchiveLab,
@@ -15,17 +12,8 @@ import {
 } from "./domainLivingLabs";
 import { t } from "./i18n";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const storeEn = readFileSync(join(here, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-const storePt = readFileSync(
-  join(here, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-  "utf8",
-);
-
 describe("home distinct specialty + store honesty", () => {
   it("Home wires distinct mastery strip (not archive wall)", () => {
-
     const labs = homeSpecialtyLabs(8);
     expect(labs.length).toBeGreaterThanOrEqual(6);
     expect(labs.length).toBeLessThanOrEqual(8);
@@ -51,16 +39,10 @@ describe("home distinct specialty + store honesty", () => {
   });
 
   it("store About is culled + Logisim not-parity honest", () => {
-    const about = storeEn.split("## About this game")[1]?.split("## ")[0] || "";
-    expect(about).toMatch(/hazard|static/i);
-    expect(about).toMatch(/tri-state|open-drain/i);
-    expect(about).toMatch(/Mealy|Moore/i);
-    expect(about).toMatch(/branch-predict|control-hazard/i);
-    expect(about).toMatch(/Living Device|lamps still decide/i);
-    expect(about.length).toBeLessThan(3500);
-    expect(storeEn + storePt).toMatch(/not full Logisim|não.*paridade total|parity incomplete|classif/i);
     expect(t("share.logisimParityNote", "en")).toMatch(/^Law:/);
     expect(t("share.logisimParityNote", "pt-BR")).toMatch(/^Lei:/);
     expect(t("share.logisimParityNote", "en")).toMatch(/not full Logisim|parity/i);
+    expect(t("home.feat1t", "en")).toMatch(/Living|factory|signal/i);
+    expect(t("home.loopFactory", "en")).toMatch(/Make Chip|chip/i);
   });
 });

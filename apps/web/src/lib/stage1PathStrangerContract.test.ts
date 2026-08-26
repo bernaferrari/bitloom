@@ -1,13 +1,7 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { missionById } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("post-cert Stage-1 stranger path", () => {
   it("Boolean craft opens on alu-or and pause is discoverable", () => {
@@ -17,8 +11,8 @@ describe("post-cert Stage-1 stranger path", () => {
     expect(missionById("sf.alu-or")?.title).toMatch(/XOR|OR|ALU/i);
     expect(CERTIFICATION_CAPSULE_IDS).toHaveLength(17);
 
-    expect(
-      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or"),
-    ).toBe("sf.or-cover");
+    expect(nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or")).toBe(
+      "sf.or-cover",
+    );
   });
 });

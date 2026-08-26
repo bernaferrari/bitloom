@@ -5,9 +5,6 @@ import { isPipeCoachMission } from "./pipeCoach";
 import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -75,9 +72,7 @@ describe("living stall-tax before CPI desk (MIT performance pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.stall-tax");
     expect(st.bossId).toBe("sf.path-synth");
     expect(nextLabPathStep(prior, "sf.pipe-hazard")).toBe("sf.stall-tax");
-    expect(nextLabPathStep([...prior, "sf.stall-tax"], "sf.stall-tax")).toBe(
-      "sf.cpi-reflect",
-    );
+    expect(nextLabPathStep([...prior, "sf.stall-tax"], "sf.stall-tax")).toBe("sf.cpi-reflect");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.stall-tax")!;
     expect(cap.scaffold).toBe("living");
@@ -91,19 +86,9 @@ describe("living stall-tax before CPI desk (MIT performance pedagogy)", () => {
 
     const desk = SIGNAL_FOUNDRY.find((c) => c.id === "sf.cpi-reflect")!;
     expect(desk.scaffold).toBe("blueprint");
-    expect(desk.relatedIds ?? []).toEqual(
-      expect.arrayContaining(["sf.stall-tax"]),
-    );
+    expect(desk.relatedIds ?? []).toEqual(expect.arrayContaining(["sf.stall-tax"]));
 
     expect(notTipForMission("sf.stall-tax", "en")?.blurb).toMatch(/Living Device|CPI/i);
     expect(notTipForMission("sf.stall-tax", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/stall-tax/);
-    expect(seeds).toMatch(/EXTRA = LU/);
-    expect(seeds).toMatch(/Living Device/);
   });
 });

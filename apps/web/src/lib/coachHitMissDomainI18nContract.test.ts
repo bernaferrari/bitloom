@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { localizeCoachFace } from "./coachFaceCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("coach HIT/MISS + domain labels i18n", () => {
   it("localizes cache HIT/MISS faces and bool/abs domain tabs under pt-BR", () => {
@@ -17,7 +12,5 @@ describe("coach HIT/MISS + domain labels i18n", () => {
     expect(t("coach.domain.bool", "pt-BR")).toMatch(/lógica|logica|bool/i);
     expect(t("coach.domain.abs", "pt-BR")).toMatch(/abstra/i);
     expect(t("coach.domain.path", "pt-BR")).toMatch(/caminho|path/i);
-    // dock still routes cache face through localizeCoachFace
-
   });
 });

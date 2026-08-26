@@ -1,27 +1,50 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
 import { branchPcTextbookPlan, regfile2TextbookPlan } from "./firstHour";
 import { stageClearEvent } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
-
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
-  "sf.alu-or","sf.or-cover","sf.kmap2","sf.pla-sop","sf.pri-enc","sf.dec24","sf.rom-lut","sf.cmp-gt","sf.fp-order","sf.shift2",
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.cmp-gt",
+  "sf.fp-order",
+  "sf.shift2",
   "sf.counter2",
-  "sf.counter4","sf.gray2","sf.ring3","sf.edge-rise", "sf.traffic","sf.mutex-light","sf.seq-10","sf.sr-nor","sf.jk-ff","sf.fsm-toggle","sf.setup-live","sf.setup-hold","sf.two-ff","sf.meta-sync","sf.uart-shift",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.ring3",
+  "sf.edge-rise",
+  "sf.traffic",
+  "sf.mutex-light",
+  "sf.seq-10",
+  "sf.sr-nor",
+  "sf.jk-ff",
+  "sf.fsm-toggle",
+  "sf.setup-live",
+  "sf.setup-hold",
+  "sf.two-ff",
+  "sf.meta-sync",
+  "sf.uart-shift",
   "sf.alu-bit",
-  "sf.alu-w4","sf.add2","sf.add-w4","sf.cla-idea","sf.reg-w4","sf.alu-w8",
+  "sf.alu-w4",
+  "sf.add2",
+  "sf.add-w4",
+  "sf.cla-idea",
+  "sf.reg-w4",
+  "sf.alu-w8",
   "sf.wb-mux",
-  "sf.datapath1","sf.branch-pc", "sf.mem-bit","sf.regfile2", "sf.tag-hit",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.mem-bit",
+  "sf.regfile2",
+  "sf.tag-hit",
 ];
 
 describe("stage-4 structure stranger coaches", () => {
@@ -41,8 +64,13 @@ describe("stage-4 structure stranger coaches", () => {
     ];
     const bp = branchPcTextbookPlan(bIo)!;
     const bComps = [...bIo, { id: "mx", typeId: "C-MUX2", x: 360, y: 200, label: "npc" }];
-    const bWires = bp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
-    expect(checkMission(missionById("sf.branch-pc")!, bComps as never[], bWires as never[]).ok).toBe(true);
+    const bWires = bp.wires.map((pts, i) => ({
+      id: `w${i}`,
+      points: pts.flatMap((p) => [p.x, p.y]),
+    }));
+    expect(
+      checkMission(missionById("sf.branch-pc")!, bComps as never[], bWires as never[]).ok,
+    ).toBe(true);
 
     const rIo = [
       { id: "d", typeId: "C-INPUT", x: 80, y: 120, label: "D" },
@@ -52,17 +80,19 @@ describe("stage-4 structure stranger coaches", () => {
       { id: "q", typeId: "C-LED", x: 1020, y: 190, label: "Q" },
     ];
     const rp = regfile2TextbookPlan(rIo)!;
-    const rComps = [
-      ...rIo,
-      ...rp.places.map((p, i) => ({ id: `p${i}`, ...p })),
-    ];
-    const rWires = rp.wires.map((pts, i) => ({ id: `w${i}`, points: pts.flatMap((p) => [p.x, p.y]) }));
+    const rComps = [...rIo, ...rp.places.map((p, i) => ({ id: `p${i}`, ...p }))];
+    const rWires = rp.wires.map((pts, i) => ({
+      id: `w${i}`,
+      points: pts.flatMap((p) => [p.x, p.y]),
+    }));
     const r = checkMission(missionById("sf.regfile2")!, rComps as never[], rWires as never[]);
     expect(r.ok, r.message).toBe(true);
 
-    const ev = stageClearEvent([...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid"], [...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"])!;
+    const ev = stageClearEvent(
+      [...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid"],
+      [...prior, "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
+    )!;
     expect(ev.cleared.id).toBe("structure");
     expect(ev.next?.id).toBe("rv32i_build");
   });
-
 });

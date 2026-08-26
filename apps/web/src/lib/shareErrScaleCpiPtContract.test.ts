@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { scaleRungCopy } from "./scaleCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const scaleSrc = readFileSync(join(here, "scaleCopy.ts"), "utf8");
 
 describe("share err/place + scale CPI gloss PT", () => {
   it("localizes import error tag and scale efficiency loanwords", () => {
@@ -21,7 +15,12 @@ describe("share err/place + scale CPI gloss PT", () => {
       efficiencyLabel: "CPI · hazards · IPC proxy",
     });
     expect(core.efficiencyLabel.toLowerCase()).toMatch(/cpi|ipc|instru/);
-    expect(scaleSrc).toMatch(/Miss \(falha de cache\)|falha de cache/);
-    expect(scaleSrc).toMatch(/instruções\/ciclo|instrucoes\/ciclo/);
+    const machine = scaleRungCopy("machine", "pt-BR", {
+      title: "Machine",
+      fantasy: "x",
+      efficiencyLabel: "Miss · interconnect",
+    });
+    expect(machine.efficiencyLabel).toMatch(/Miss \(falha de cache\)|falha de cache/);
+    expect(core.efficiencyLabel).toMatch(/instruções\/ciclo|instrucoes\/ciclo|CPI/);
   });
 });

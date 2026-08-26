@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   addOneWithWrap,
   bitsToSigned,
@@ -12,14 +9,12 @@ import {
   valueToBits,
 } from "./bitsCoach";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("bits / two's complement coach", () => {
   it("encodes unsigned and signed", () => {
-    const b = valueToBits(5, 4); // 0101
+    const b = valueToBits(5, 4);
     expect(bitsToUnsigned(b)).toBe(5);
     expect(bitsToSigned(b)).toBe(5);
-    const neg = valueToBits(-3, 4); // 1101
+    const neg = valueToBits(-3, 4);
     expect(bitsToSigned(neg)).toBe(-3);
     expect(bitsToUnsigned(neg)).toBe(13);
   });
@@ -33,12 +28,11 @@ describe("bits / two's complement coach", () => {
 
   it("toggle and snap", () => {
     let b = valueToBits(0, 4);
-    b = toggleBit(b, 0); // set MSB
+    b = toggleBit(b, 0);
     const snap = buildBitsSnap(b);
     expect(snap.signed).toBe(-8);
     expect(snap.hex).toMatch(/0x8/i);
     expect(isBitsCoachMission("sf.add-w4")).toBe(true);
     expect(isBitsCoachMission("sf.and")).toBe(false);
   });
-
 });

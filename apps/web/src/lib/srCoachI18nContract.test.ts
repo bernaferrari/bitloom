@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildJkSnap, buildSrSnap } from "./srCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("sr coach i18n", () => {
   it("pt-BR SR/JK blurbs teach latch vs edge FF", () => {
@@ -21,5 +16,4 @@ describe("sr coach i18n", () => {
     const en = buildSrSnap({ s: 0, r: 0, q: 0, locale: "en" });
     expect(en.blurb).toMatch(/hold|memory|Cross-coupled/i);
   });
-
 });

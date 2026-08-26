@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { notTipForMission } from "./notTip";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const curriculum = readFileSync(join(here, "./foundryCurriculum.ts"), "utf8");
-const ids = [...curriculum.matchAll(/id:\s*"(sf\.[^"]+)"/g)].map((m) => m[1]!);
+import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 
 describe("mission tip coverage", () => {
   it("every foundry mission has a stuck tip", () => {
+    const ids = SIGNAL_FOUNDRY.map((c) => c.id);
     expect(ids.length).toBeGreaterThan(50);
     const missing: string[] = [];
     for (const id of ids) {

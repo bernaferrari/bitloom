@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems } from "./supportFaq";
+import { achievementCopy } from "./achievementCopy";
+import { ACHIEVEMENTS } from "./achievements";
 
 describe("Gate-2 path result handoff + achievements FAQ/store", () => {
   it("path exam results use Gate-2 tips; achievements FAQ names Transfer complete; store tracks it", () => {
@@ -27,12 +27,10 @@ describe("Gate-2 path result handoff + achievements FAQ/store", () => {
       /Transferência completa|Gate-2/i,
     );
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    const storePt = readFileSync(
-      join(__dirname, "../../../desktop/steam/STORE_PAGE.pt-BR.md"),
-      "utf8",
-    );
-    expect(store).toMatch(/Transfer complete|Gate-2 path/i);
-    expect(storePt).toMatch(/Transferência completa|Gate-2/i);
+    const row = ACHIEVEMENTS.find((a) => a.id === "gate2_transfer")!;
+    expect(row).toBeTruthy();
+    expect(row.blurb).toMatch(/Transfer complete|Gate-2 path/i);
+    const pt = achievementCopy("gate2_transfer", "pt-BR", { title: row.title, blurb: row.blurb });
+    expect(pt.title).toMatch(/Transferência completa/i);
   });
 });

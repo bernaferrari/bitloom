@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {
-  CURRICULUM_STAGES,
-  labBeatForCapsule,
-  labPathBeatChunks,
-} from "./curriculumStages";
+import { CURRICULUM_STAGES, labBeatForCapsule, labPathBeatChunks } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { t } from "./i18n";
 
@@ -28,6 +22,5 @@ describe("lab continue hint names MIT beat (stranger pacing)", () => {
     expect(t("rail.continueBeat", "en")).toMatch(/Beat \{beat\}/);
     expect(t("rail.continueBeat", "en")).toMatch(/Living Device/i);
     expect(t("home.continueBeat", "pt-BR")).toMatch(/batida/i);
-
   });
 });

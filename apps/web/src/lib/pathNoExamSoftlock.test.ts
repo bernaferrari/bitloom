@@ -1,7 +1,4 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   needsPathChoice,
   defaultCampaign,
@@ -47,5 +44,4 @@ describe("path unlock without exam softlock", () => {
     expect(examPassed()).toBe(false);
     expect(readyForArchitecturePath(camp)).toBe(true);
   });
-
 });

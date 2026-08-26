@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildCpiSnap } from "./cpiCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("cpi coach i18n", () => {
   it("pt-BR scenarios teach stalls→CPI", () => {
@@ -21,5 +16,4 @@ describe("cpi coach i18n", () => {
     const en = buildCpiSnap("ideal", "en");
     expect(en.blurb).toMatch(/No hazards/i);
   });
-
 });

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/><a name="width" val="4"/></comp>
+    <comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/></comp>
+    <comp lib="0" loc="(140,10)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/><a name="width" val="8"/></comp>
+    <wire from="(10,10)" to="(80,10)"/>
+  </circuit>
+</project>

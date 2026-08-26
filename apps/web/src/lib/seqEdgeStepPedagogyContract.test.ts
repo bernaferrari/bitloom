@@ -1,22 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { missionWantsSeqLabels } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const i18n = readFileSync(join(here, "./i18n.ts"), "utf8");
 
 describe("sequential edge-step pedagogy chrome", () => {
   it("names sample D→Q on the button and shows setup/hold tip", () => {
     expect(missionWantsSeqLabels({ id: "g1.seq.setup_hold" })).toBe(true);
 
-    expect(i18n).toMatch(/Edge step · sample D→Q/);
-    expect(i18n).toMatch(/Passo de borda · amostra D→Q/);
-    expect(i18n).not.toMatch(/"status\.edgeStepBtn": "Edge step"/);
     expect(t("status.edgeStepBtn", "en")).toMatch(/D→Q|D->Q|sample/i);
+    expect(t("status.edgeStepBtn", "pt-BR")).toMatch(/borda|amostra|D→Q/i);
+    expect(t("status.edgeStepBtn", "en")).not.toBe("Edge step");
     expect(t("status.edgeStepTip", "en")).toMatch(/Living Device/i);
     expect(t("status.edgeStepTip", "en")).toMatch(/hold/i);
     expect(t("status.edgeStepTip", "pt-BR")).toMatch(/Dispositivo Vivo/i);

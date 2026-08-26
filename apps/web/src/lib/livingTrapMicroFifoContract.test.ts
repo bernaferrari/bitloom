@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domai
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.meip",
@@ -103,15 +102,9 @@ describe("living trap/micro/FIFO densify", () => {
     const csa = SIGNAL_FOUNDRY.find((c) => c.id === "sf.csa")!;
     expect(csa.outputs).toEqual(expect.arrayContaining(["S", "CO"]));
     expect(csa.rows.length).toBeGreaterThanOrEqual(4);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

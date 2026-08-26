@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 describe("free play keeps MIT physics + Predict loop invitation", () => {
   it("EN+pt-BR free-play tips name physics, Predict/test, Living Device, Support FAQ", () => {
@@ -22,6 +20,5 @@ describe("free play keeps MIT physics + Predict loop invitation", () => {
     expect(t("status.svgFailed", "en")).toMatch(/Living Device|SVG/i);
     expect(t("status.svgFailed", "pt-BR")).toMatch(/Dispositivo Vivo|SVG/i);
     expect(t("status.svgDownloaded", "en")).toMatch(/Living Device/i);
-
   });
 });

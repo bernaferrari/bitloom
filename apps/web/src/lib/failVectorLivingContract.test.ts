@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("fail vector chips name Living Device and localize bad/in", () => {
   it("uses fail.vectorBad / fail.vectorIn with Living Device; no bare EN out bad", () => {
-
     expect(t("fail.vectorBad", "en")).toMatch(/Living Device|\{out\}|bad/i);
     expect(t("fail.vectorIn", "en")).toMatch(/Living Device|\{bits\}|in/i);
     expect(t("fail.vectorBad", "pt-BR")).toMatch(/Dispositivo Vivo|errado|\{out\}/i);

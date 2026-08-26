@@ -12,7 +12,12 @@ describe("prepareScalarStudioHdlExport", () => {
       ],
     };
 
-    const result = prepareScalarStudioHdlExport("vhdl", "wire", netlist, new Set(["input", "output"]));
+    const result = prepareScalarStudioHdlExport(
+      "vhdl",
+      "wire",
+      netlist,
+      new Set(["input", "output"]),
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error("expected export code");
     expect(result.code).toContain("entity wire is");
@@ -32,9 +37,9 @@ describe("prepareScalarStudioHdlExport", () => {
       prepareScalarStudioHdlExport("verilog", "blocked", netlist, new Set(["visible-nand"])),
     ).toEqual({
       ok: false,
-      diagnosticCount: 3,
-      gateKinds: ["NAND", "CODE"],
-      visibleComponentIds: ["visible-nand"],
+      diagnosticCount: 1,
+      gateKinds: ["CODE"],
+      visibleComponentIds: [],
     });
   });
 });

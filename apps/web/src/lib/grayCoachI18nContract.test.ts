@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildGraySnap } from "./grayCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("gray coach i18n", () => {
   it("pt-BR walk blurbs teach one-bit transitions", () => {
@@ -17,5 +12,4 @@ describe("gray coach i18n", () => {
     const en = buildGraySnap({ width: 2, index: 0, locale: "en" });
     expect(en.blurb).toMatch(/Start|Walk|Gray/i);
   });
-
 });

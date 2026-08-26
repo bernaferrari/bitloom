@@ -3,11 +3,6 @@ import { buildHdlSnap } from "./hdlCoach";
 import { buildMicroSnap } from "./microCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("hdl pinLine + micro titles i18n", () => {
   it("localizes pin counts, micro-op titles, and decode-cost chips under pt-BR", () => {
@@ -34,6 +29,5 @@ describe("hdl pinLine + micro titles i18n", () => {
 
     expect(t("coach.decodeCost.low", "pt-BR")).toMatch(/baixo/i);
     expect(t("coach.decodeCost.high", "pt-BR")).toMatch(/alto/i);
-
   });
 });

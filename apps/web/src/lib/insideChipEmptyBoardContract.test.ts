@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("inside-chip empty board hierarchy pedagogy", () => {
   it("empty board switches to chip guts copy when module stack is non-empty", () => {
-
     expect(t("empty.insideChip", "en")).toMatch(/chip guts|Inside chip/i);
     expect(t("empty.insideChipBlurb", "en")).toMatch(/Living Device|Up|black-box/i);
     expect(t("empty.insideChipBlurb", "pt-BR")).toMatch(/Dispositivo Vivo|Subir|caixa-preta/i);

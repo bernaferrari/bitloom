@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildMicroSnap } from "./microCoach";
 import { buildHsSnap, phaseOf } from "./handshakeCoach";
 import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("ISA micro + handshake coach UI", () => {
   it("mem-src ADD is multi-µop", () => {
@@ -19,7 +14,9 @@ describe("ISA micro + handshake coach UI", () => {
   it("transfer only when both high", () => {
     expect(phaseOf(true, true)).toBe("transfer");
     expect(phaseOf(true, false)).toBe("stall");
-    expect(buildHsSnap({ valid: true, ready: false, transfers: 0, stallBeats: 0 }).fire).toBe(false);
+    expect(buildHsSnap({ valid: true, ready: false, transfers: 0, stallBeats: 0 }).fire).toBe(
+      false,
+    );
     expect(buildHsSnap({ valid: true, ready: true, transfers: 0, stallBeats: 0 }).fire).toBe(true);
   });
 
@@ -29,6 +26,5 @@ describe("ISA micro + handshake coach UI", () => {
     expect(notTipForMission("sf.x86-micro")!.goal).toMatch(/surface|execute|µop|uop|CISC/i);
     expect(notTipForMission("sf.handshake")!.truth).toMatch(/VALID|READY|hold/i);
     expect(notTipForMission("sf.rv-explain")!.place).toMatch(/Fetch|ALU|decode/i);
-
   });
 });

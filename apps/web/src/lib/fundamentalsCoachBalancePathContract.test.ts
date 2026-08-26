@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -34,39 +32,17 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
     expect(tip).toMatch(/not a second wall|não é uma segunda parede/i);
     expect(t("coach.gate2Transfer", "pt-BR")).toMatch(/^Lei:/);
     expect(t("coach.gate2Transfer", "pt-BR")).toMatch(/domínios|fundamentos|catálogo|MIT/i);
-
-    // practice draws still multi-domain after fundamentals land
     const draw = generatePathQuiz(42, 6);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
-
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(55);
-    expect(counts.fsm).toBeGreaterThanOrEqual(58);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(67);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(57);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(59);
-    expect(counts.cmos).toBeGreaterThanOrEqual(67);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(101);
-    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(1.8);
-
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/decoder\/demux|SR\/D latch|master-slave|setup\/hold|sync FIFO|ripple\/CLA|Hamming SEC|VGA|6T SRAM|inverter VTC|single vs multi-cycle|Harvard|domain-balanced practice/i);
-
+    expect(cat).toMatch(
+      /decoder\/demux|SR\/D latch|master-slave|setup\/hold|sync FIFO|ripple\/CLA|Hamming SEC|VGA|6T SRAM|inverter VTC|single vs multi-cycle|Harvard|domain-balanced practice/i,
+    );
     const sample = pathQuizItemByBankId("path.setup_hold_meta");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

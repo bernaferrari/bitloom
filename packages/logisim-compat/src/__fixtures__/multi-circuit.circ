@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="logisim-evolution" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin">
+      <a name="facing" val="east"/>
+      <a name="width" val="8"/>
+      <a name="label" val="INPUT"/>
+    </comp>
+    <comp loc="(80,10)" name="child" rotation="135">
+      <a name="facing" val="west"/>
+    </comp>
+    <wire from="(10,10)" to="(40,10)"/>
+    <wire from="(40,10)" to="(80,10)"/>
+  </circuit>
+  <circuit name="child">
+    <comp lib="0" loc="(10,10)" name="AND Gate" width="8">
+      <a name="facing" val="south"/>
+    </comp>
+    <comp lib="0" loc="(80,10)" name="Pin">
+      <a name="output" val="true"/>
+      <a name="label" val="RESULT"/>
+    </comp>
+    <wire from="(10,10)" to="(80,10)"/>
+  </circuit>
+</project>

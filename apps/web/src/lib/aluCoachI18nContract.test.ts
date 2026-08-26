@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildAluSnap } from "./aluCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("alu coach i18n", () => {
   it("pt-BR lanes teach OP as mux select", () => {
@@ -17,5 +12,4 @@ describe("alu coach i18n", () => {
     const en = buildAluSnap(0, 0, 1, "en");
     expect(en.blurb).toMatch(/OR lane/i);
   });
-
 });

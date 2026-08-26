@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { scaleRungCopy } from "./scaleCopy";
 import { SCALE_LADDER } from "./scaleLadder";
 
@@ -17,8 +15,17 @@ describe("scale ladder MIT fantasies lead with Law/Lei on Living Device", () => 
     const core = SCALE_LADDER.find((r) => r.id === "core")!;
     expect(core.fantasy).toMatch(/pipeline|single-cycle|CPI|hazard/i);
     expect(core.efficiencyLabel).toMatch(/CPI/);
-    const src = readFileSync(join(__dirname, "scaleCopy.ts"), "utf8");
-    expect(src).toMatch(/vazão|Throughput/);
-    expect(src).toMatch(/interconexão|interconnect/);
+    const accelerator = scaleRungCopy("accelerator", "pt-BR", {
+      title: "Accelerator",
+      fantasy: "x",
+      efficiencyLabel: "Throughput",
+    });
+    const machine = scaleRungCopy("machine", "pt-BR", {
+      title: "Machine",
+      fantasy: "x",
+      efficiencyLabel: "interconnect",
+    });
+    expect(accelerator.efficiencyLabel).toMatch(/vazão|Throughput/);
+    expect(machine.efficiencyLabel).toMatch(/interconexão|interconnect/);
   });
 });

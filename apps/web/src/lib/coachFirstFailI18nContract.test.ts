@@ -1,12 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { coachFirstFail, coachFirstFailKey, missionById, checkMission } from "./missions";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("coachFirstFail + mission chrome i18n", () => {
   it("returns localized coach lines and keys", () => {
@@ -24,5 +18,4 @@ describe("coachFirstFail + mission chrome i18n", () => {
     expect(coachFirstFail(check, m, "pt-BR")).toMatch(/NOT|Primeira luz|pino/i);
     expect(t("coach.budgetBroke", "pt-BR")).toMatch(/Orçamento|ponte/i);
   });
-
 });

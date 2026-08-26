@@ -6,8 +6,7 @@ import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.apb-bridge",
@@ -55,17 +54,16 @@ describe("bus / storage / security bring-up desks", () => {
     );
     expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain("sf.store-buffer");
 
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(/APB|Wishbone|FTL|RPMB|store buffer|fault injection|DDR5|UCIe/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/APB|Wishbone|FTL|RPMB|store buffer|fault|DDR5|UCIe/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /APB|Wishbone|FTL|RPMB|store buffer|fault injection|DDR5|UCIe/i,
+    );
   });
 });

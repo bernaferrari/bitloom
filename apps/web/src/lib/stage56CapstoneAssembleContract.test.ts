@@ -1,39 +1,70 @@
-
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
-import {
-  rvDecodeTextbookPlan,
-  rv32iBuildSpineWires,
-} from "./firstHour";
+import { rvDecodeTextbookPlan, rv32iBuildSpineWires } from "./firstHour";
 import { markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
 import { stageClearEvent, highestClearedStageIndex, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
-
 const throughStructure = [
   ...CERTIFICATION_CAPSULE_IDS,
-  "sf.alu-or","sf.or-cover","sf.kmap2","sf.pla-sop","sf.pri-enc","sf.dec24","sf.rom-lut","sf.cmp-gt","sf.fp-order","sf.shift2",
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.cmp-gt",
+  "sf.fp-order",
+  "sf.shift2",
   "sf.counter2",
-  "sf.counter4","sf.gray2","sf.ring3","sf.edge-rise", "sf.traffic","sf.mutex-light","sf.seq-10","sf.sr-nor","sf.jk-ff","sf.fsm-toggle","sf.setup-live","sf.setup-hold","sf.two-ff","sf.meta-sync","sf.uart-shift",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.ring3",
+  "sf.edge-rise",
+  "sf.traffic",
+  "sf.mutex-light",
+  "sf.seq-10",
+  "sf.sr-nor",
+  "sf.jk-ff",
+  "sf.fsm-toggle",
+  "sf.setup-live",
+  "sf.setup-hold",
+  "sf.two-ff",
+  "sf.meta-sync",
+  "sf.uart-shift",
   "sf.alu-bit",
-  "sf.alu-w4","sf.add2","sf.add-w4","sf.cla-idea","sf.reg-w4","sf.alu-w8",
+  "sf.alu-w4",
+  "sf.add2",
+  "sf.add-w4",
+  "sf.cla-idea",
+  "sf.reg-w4",
+  "sf.alu-w8",
   "sf.wb-mux",
-  "sf.datapath1","sf.branch-pc","sf.mem-bit","sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.datapath1",
+  "sf.branch-pc",
+  "sf.mem-bit",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
 ];
 
 describe("stage 5–6 curriculum capstone coaches", () => {
   beforeEach(() => {
-    try { resetCoreLabPass(); } catch { /* */ }
+    try {
+      resetCoreLabPass();
+    } catch {
+      /* */
+    }
   });
   afterEach(() => {
-    try { resetCoreLabPass(); } catch { /* */ }
+    try {
+      resetCoreLabPass();
+    } catch {
+      /* */
+    }
   });
 
   it("rv-decode plan clears", () => {
@@ -54,7 +85,9 @@ describe("stage 5–6 curriculum capstone coaches", () => {
       id: `w${i}`,
       points: pts.flatMap((p) => [p.x, p.y]),
     }));
-    expect(checkMission(missionById("sf.rv-decode")!, comps as never[], wires as never[]).ok).toBe(true);
+    expect(checkMission(missionById("sf.rv-decode")!, comps as never[], wires as never[]).ok).toBe(
+      true,
+    );
   });
 
   it("rv32i-build spine+core then explain clears stage into pipeline", () => {
@@ -93,16 +126,34 @@ describe("stage 5–6 curriculum capstone coaches", () => {
   });
 
   it("stage6 blueprints + full spine UI", () => {
-    for (const id of ["sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum", "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"] as const) {
+    for (const id of [
+      "sf.rv-explain",
+      "sf.x86-micro",
+      "sf.rv32i-sum",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
+      "sf.path-synth",
+    ] as const) {
       const m = missionById(id)!;
       expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
     }
     const full = [
       ...throughStructure,
-      "sf.rv-decode","sf.rv32i-build","sf.rv-explain","sf.x86-micro","sf.rv32i-sum",
-      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect","sf.path-synth",
+      "sf.rv-decode",
+      "sf.rv32i-build",
+      "sf.rv-explain",
+      "sf.x86-micro",
+      "sf.rv32i-sum",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
+      "sf.path-synth",
     ];
     expect(highestClearedStageIndex(full)).toBeGreaterThanOrEqual(CURRICULUM_STAGES.length - 1);
-
   });
 });

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp>
+    <comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp>
+    <comp lib="0" loc="(10,70)" name="Pin"><a name="label" val="C"/></comp>
+    <comp lib="1" loc="(80,20)" name="AND Gate"/>
+    <comp lib="1" loc="(140,40)" name="OR Gate"/>
+    <comp lib="0" loc="(180,40)" name="Output Pin"><a name="label" val="Y"/></comp>
+    <wire from="(10,10)" to="(40,10)"/>
+    <wire from="(10,30)" to="(40,30)"/>
+    <wire from="(80,20)" to="(100,20)"/>
+    <wire from="(100,20)" to="(100,30)"/>
+    <wire from="(10,70)" to="(100,70)"/>
+    <wire from="(100,70)" to="(100,50)"/>
+    <wire from="(140,40)" to="(180,40)"/>
+  </circuit>
+</project>

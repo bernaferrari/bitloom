@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildFsmSnap, stepFsm, fsmTitle } from "./fsmCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("fsm coach i18n", () => {
   it("pt-BR machines teach state-as-memory", () => {
@@ -40,5 +35,4 @@ describe("fsm coach i18n", () => {
     });
     expect(en.whyState).toMatch(/next Q/i);
   });
-
 });

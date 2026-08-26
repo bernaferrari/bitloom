@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildFpSnap } from "./fpCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("fp coach i18n", () => {
   it("pt-BR cases teach IEEE vs bit-order pitfalls", () => {
@@ -17,5 +12,4 @@ describe("fp coach i18n", () => {
     const en = buildFpSnap("inf", "en");
     expect(en.blurb).toMatch(/Inf:|\+∞|finites/i);
   });
-
 });

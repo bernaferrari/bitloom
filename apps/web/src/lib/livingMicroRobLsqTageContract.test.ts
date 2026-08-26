@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.rob-f",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.btb-f", "btb-f"],
   ["sf.ras-f", "ras-f"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living microarchitecture ROB/LSQ/TAGE densify", () => {
   it("thickens ROB/IQ/LSQ full, store-forward, load-kill, TAGE-alloc, BTB/RAS-full without weak-head drift", () => {
@@ -53,7 +62,9 @@ describe("living microarchitecture ROB/LSQ/TAGE densify", () => {
 
     // Weak-head stays on preference family.
     const head = livingLabsForWeakDomains(["microarchitecture"], 1)[0]?.missionId ?? "";
-    expect(head).toMatch(/wb-mux|hazard-or|fwd-ab|kill-f|haz-raw|wb|pred|btb|hazard|fwd|kill|flush|stall/);
+    expect(head).toMatch(
+      /wb-mux|hazard-or|fwd-ab|kill-f|haz-raw|wb|pred|btb|hazard|fwd|kill|flush|stall/,
+    );
     expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe("sf.or-cover");
 
     expect(specialtyElectiveIdsForDomain("microarchitecture")).toEqual(
@@ -77,8 +88,7 @@ describe("living microarchitecture ROB/LSQ/TAGE densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.0);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.rob_f",
       "path.iq_e",
@@ -89,17 +99,12 @@ describe("living microarchitecture ROB/LSQ/TAGE densify", () => {
       "path.btb_f",
       "path.ras_f",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
 
     // ma/ba ceiling ~1.75
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const ma = counts.microarchitecture ?? 0;
     expect(ma / Math.max(1, ba)).toBeLessThanOrEqual(1.75);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
   });
 });

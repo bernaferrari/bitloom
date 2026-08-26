@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMetaSnap } from "./metaCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("meta coach i18n", () => {
   it("pt-BR phases teach two-flop sync hygiene", () => {
@@ -51,5 +46,4 @@ describe("meta coach i18n", () => {
     });
     expect(en.blurb).toMatch(/metastable/i);
   });
-
 });

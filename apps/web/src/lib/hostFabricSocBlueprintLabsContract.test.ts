@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -38,22 +36,21 @@ describe("host-fabric/SoC blueprint living labs", () => {
     expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining(["sf.secure-boot", "sf.crypto-aes"]),
     );
-    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
-      "sf.iommu-map",
-    );
-    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
-      "sf.fpu-pipe",
-    );
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain("sf.iommu-map");
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain("sf.fpu-pipe");
     const live = livingLabsForWeakDomains(["interconnect"], 5).map((l) => l.missionId);
-    expect(live.some((id) => /ready-valid|handshake|uart|tri-state|open-drain|spi/.test(id))).toBe(true);
+    expect(live.some((id) => /ready-valid|handshake|uart|tri-state|open-drain|spi/.test(id))).toBe(
+      true,
+    );
 
     expect(t("chrome.controllerTipSupport", "en")).toMatch(/^Law:/);
     expect(t("chrome.controllerTipSupport", "pt-BR")).toMatch(/^Lei:/);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/USB device|PCIe link|secure boot|AES crypto|IOMMU map|FPU pipe|SD\/eMMC|HDMI link/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /USB device|PCIe link|secure boot|AES crypto|IOMMU map|FPU pipe|SD\/eMMC|HDMI link/i,
+    );
+    expect(t("welcome.title", "en")).toMatch(/Signal Foundry|Living Device|chip/i);
+    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
   });
 });

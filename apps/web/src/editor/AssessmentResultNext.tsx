@@ -1,0 +1,39 @@
+import { t } from "../lib/i18n";
+import { retryCtaLabel } from "./assessmentPanelCopy";
+import {
+  loadStoredWeakDomains,
+  practiceWeakHref,
+  resolvePracticeWeakDomains,
+} from "./assessmentPanelModel";
+import { examHomeHref } from "./assessmentResultViewModel";
+import { AssessmentResultLivingLabs } from "./AssessmentResultLivingLabs";
+import { AssessmentResultSpecialty } from "./AssessmentResultSpecialty";
+import type { AssessmentResultViewProps } from "./AssessmentResultView";
+
+export function AssessmentResultNext(props: AssessmentResultViewProps) {
+  const locale = () => props.locale;
+  return (
+    <div class="flex flex-col gap-2 pt-1" data-exam-next>
+      <button type="button" class="cs-btn w-full" data-exam-retry onClick={props.onRetry}>
+        {retryCtaLabel(!!props.examSummary?.pass, locale())}
+      </button>
+      <button type="button" class="cs-btn cs-btn--sm w-full" data-exam-new-form onClick={props.onNewForm}>
+        {t("quiz.newForm", locale())}
+      </button>
+      <a
+        class="cs-btn cs-btn--sm w-full text-center"
+        href={practiceWeakHref(
+          resolvePracticeWeakDomains(props.examSummary?.domainFail, loadStoredWeakDomains()),
+        )}
+        data-exam-practice
+      >
+        {t("quiz.practiceWeak", locale())}
+      </a>
+      <AssessmentResultLivingLabs {...props} />
+      <AssessmentResultSpecialty {...props} />
+      <a class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center" href={examHomeHref()} data-exam-home>
+        {t("assess.backHome", locale())}
+      </a>
+    </div>
+  );
+}

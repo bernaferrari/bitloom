@@ -390,6 +390,196 @@
           }
         }
       ]
+    },
+    {
+      "id": "mux-select-unknown-trace",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [
+              { "id": "zero", "width": 2 },
+              { "id": "one", "width": 2 },
+              { "id": "select", "width": 1 },
+              { "id": "y", "width": 2 }
+            ],
+            "gates": [
+              {
+                "id": "zero_in",
+                "kind": "input",
+                "ports": { "output": "zero" },
+                "config": { "value": { "width": 2, "bits": ["0", "0"] } }
+              },
+              {
+                "id": "one_in",
+                "kind": "input",
+                "ports": { "output": "one" },
+                "config": { "value": { "width": 2, "bits": ["1", "1"] } }
+              },
+              {
+                "id": "select_in",
+                "kind": "input",
+                "ports": { "output": "select" },
+                "config": { "value": { "width": 1, "bits": ["0"] } }
+              },
+              {
+                "id": "mux",
+                "kind": "mux",
+                "ports": { "whenZero": "zero", "whenOne": "one", "select": "select", "output": "y" }
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "settle", "expect": { "top.y": "00" } },
+        {
+          "type": "setInput",
+          "gateId": "top/select_in",
+          "value": { "width": 1, "bits": ["1"] }
+        },
+        { "type": "settle", "expect": { "top.y": "11" } },
+        {
+          "type": "setInput",
+          "gateId": "top/select_in",
+          "value": { "width": 1, "bits": ["X"] }
+        },
+        { "type": "settle", "expect": { "top.y": "XX" } }
+      ]
+    },
+    {
+      "id": "add-wrap-and-equal-trace",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [
+              { "id": "left", "width": 2 },
+              { "id": "right", "width": 2 },
+              { "id": "sum", "width": 2 },
+              { "id": "eq", "width": 1 }
+            ],
+            "gates": [
+              {
+                "id": "left_in",
+                "kind": "input",
+                "ports": { "output": "left" },
+                "config": { "value": { "width": 2, "bits": ["1", "1"] } }
+              },
+              {
+                "id": "right_in",
+                "kind": "input",
+                "ports": { "output": "right" },
+                "config": { "value": { "width": 2, "bits": ["0", "1"] } }
+              },
+              {
+                "id": "add",
+                "kind": "binary",
+                "op": "add",
+                "ports": { "left": "left", "right": "right", "output": "sum" }
+              },
+              {
+                "id": "equal",
+                "kind": "binary",
+                "op": "equal",
+                "ports": { "left": "left", "right": "right", "output": "eq" }
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "settle", "expect": { "top.sum": "00", "top.eq": "0" } },
+        {
+          "type": "setInput",
+          "gateId": "top/right_in",
+          "value": { "width": 2, "bits": ["1", "1"] }
+        },
+        { "type": "settle", "expect": { "top.sum": "10", "top.eq": "1" } }
+      ]
+    },
+    {
+      "id": "counter-enable-reset-production-trace",
+      "netlist": {
+        "version": "packed-netlist-v2",
+        "top": "top",
+        "modules": {
+          "top": {
+            "nodes": [
+              { "id": "clk", "width": 1 },
+              { "id": "rst", "width": 1 },
+              { "id": "en", "width": 1 },
+              { "id": "q", "width": 2 }
+            ],
+            "gates": [
+              {
+                "id": "clk_in",
+                "kind": "input",
+                "ports": { "output": "clk" },
+                "config": { "value": { "width": 1, "bits": ["0"] } }
+              },
+              {
+                "id": "rst_in",
+                "kind": "input",
+                "ports": { "output": "rst" },
+                "config": { "value": { "width": 1, "bits": ["0"] } }
+              },
+              {
+                "id": "en_in",
+                "kind": "input",
+                "ports": { "output": "en" },
+                "config": { "value": { "width": 1, "bits": ["1"] } }
+              },
+              {
+                "id": "count",
+                "kind": "counter",
+                "ports": { "clock": "clk", "reset": "rst", "enable": "en", "output": "q" },
+                "config": { "initial": { "width": 2, "bits": ["0", "0"] } }
+              }
+            ]
+          }
+        }
+      },
+      "actions": [
+        { "type": "settle", "expect": { "top.q": "00" } },
+        {
+          "type": "setInput",
+          "gateId": "top/clk_in",
+          "value": { "width": 1, "bits": ["1"] }
+        },
+        { "type": "settle", "expect": { "top.q": "01" } },
+        {
+          "type": "setInput",
+          "gateId": "top/clk_in",
+          "value": { "width": 1, "bits": ["0"] }
+        },
+        { "type": "settle", "expect": { "top.q": "01" } },
+        {
+          "type": "setInput",
+          "gateId": "top/clk_in",
+          "value": { "width": 1, "bits": ["1"] }
+        },
+        { "type": "settle", "expect": { "top.q": "10" } },
+        {
+          "type": "setInput",
+          "gateId": "top/rst_in",
+          "value": { "width": 1, "bits": ["1"] }
+        },
+        {
+          "type": "setInput",
+          "gateId": "top/clk_in",
+          "value": { "width": 1, "bits": ["0"] }
+        },
+        { "type": "settle", "expect": { "top.q": "10" } },
+        {
+          "type": "setInput",
+          "gateId": "top/clk_in",
+          "value": { "width": 1, "bits": ["1"] }
+        },
+        { "type": "settle", "expect": { "top.q": "00" } }
+      ]
     }
   ]
 }

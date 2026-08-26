@@ -1,11 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { andBridgeSegments, needsAndWireBridge, needsBuildRescue } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("AND second-beat wire bridge", () => {
   const board = [
@@ -17,7 +11,9 @@ describe("AND second-beat wire bridge", () => {
 
   it("needs 3 nets and builds A/B/Y segments", () => {
     expect(needsAndWireBridge("sf.and", board, [])).toBe(true);
-    expect(needsAndWireBridge("sf.and", board, [{ points: [0] }, { points: [1] }, { points: [2] }])).toBe(false);
+    expect(
+      needsAndWireBridge("sf.and", board, [{ points: [0] }, { points: [1] }, { points: [2] }]),
+    ).toBe(false);
     const segs = andBridgeSegments(board)!;
     expect(segs.aToAnd[0]).toEqual({ x: 228, y: 214 });
     expect(segs.bToAnd[0]).toEqual({ x: 228, y: 294 });
@@ -33,6 +29,5 @@ describe("AND second-beat wire bridge", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-
   });
 });

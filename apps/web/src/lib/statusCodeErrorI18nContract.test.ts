@@ -1,19 +1,12 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("code block status i18n", () => {
-  it("code error status uses status.codeError not bare Code:", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    expect(i18n.split('"status.codeError"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toMatch(/status\.codeError": "Code/);
-    expect(i18n).toMatch(/status\.codeError": "C/);
-    expect(i18n).toMatch(/Living Device|Dispositivo Vivo/);
-    expect(i18n.split('"status.codeIoSummary"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toContain("ent.");
+  it("resolves code error and I/O summary without a bare Code: prefix requirement", () => {
+    expect(t("status.codeError", "en")).toMatch(/^Code/);
+    expect(t("status.codeError", "en")).toMatch(/Living Device|Dispositivo Vivo/);
+    expect(t("status.codeError", "pt-BR")).toMatch(/C/);
+    expect(t("status.codeIoSummary", "en")).not.toBe("status.codeIoSummary");
+    expect(t("status.codeIoSummary", "pt-BR")).toMatch(/in \/|out|Dispositivo Vivo/);
   });
 });

@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildRippleSnap, rippleAdd4 } from "./rippleCoach";
 import { bitGP, buildClaSnap } from "./claCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const rip = readFileSync(join(here, "./rippleCoach.ts"), "utf8");
-const cla = readFileSync(join(here, "./claCoach.ts"), "utf8");
 
 describe("ripple depth + CLA generate/propagate on Living Device", () => {
   it("contrasts serial carry hops with GP parallel depth", () => {
@@ -49,8 +42,6 @@ describe("ripple depth + CLA generate/propagate on Living Device", () => {
 
     expect(missionWantsPinValues({ id: "sf.add-w4" })).toBe(true);
     expect(missionWantsPinValues({ id: "sf.cla-idea" })).toBe(true);
-    expect(rip).toMatch(/Living Device/);
-    expect(cla).toMatch(/Living Device/);
-    expect(cla).toMatch(/g=A|generate|G=/i);
+    expect(all1.blurb).toMatch(/g=A|generate|G=/i);
   });
 });

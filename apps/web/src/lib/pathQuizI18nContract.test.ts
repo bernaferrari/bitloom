@@ -2,11 +2,6 @@ import { describe, expect, it } from "vitest";
 import { generatePathQuiz, pathQuizItemByBankId, pathQuizBankIds } from "./quiz2Bank";
 import { pathHeldOutQuiz } from "./quiz1Bank";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path quiz MIT depth + i18n", () => {
   it("path held-out battery localizes (UI path mode)", () => {
@@ -19,7 +14,6 @@ describe("path quiz MIT depth + i18n", () => {
       expect(pt, it.id).not.toBe(it.prompt);
       expect(pt.length).toBeGreaterThan(20);
     }
-
   });
 
   it("path practice pool has bankIds and localizes", () => {

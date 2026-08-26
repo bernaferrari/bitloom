@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="state"/>
+  <circuit name="state">
+    <comp lib="0" loc="(20,20)" name="Clock"><a name="label" val="CLK"/></comp>
+    <comp lib="4" loc="(80,20)" name="Register"><a name="width" val="8"/><a name="label" val="Q"/></comp>
+    <comp lib="5" loc="(160,20)" name="RAM"><a name="addrWidth" val="4"/><a name="dataWidth" val="8"/></comp>
+  </circuit>
+</project>

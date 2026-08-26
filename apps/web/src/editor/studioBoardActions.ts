@@ -1,0 +1,134 @@
+import { t, type LocaleId } from "../lib/i18n";
+import type { Mission } from "../lib/missions";
+
+export function focusBlueprintAnswer(): void {
+  document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
+}
+
+export function focusPropsLabel(): void {
+  document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true });
+}
+
+export function focusPredictionCoach(): void {
+  document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.();
+}
+
+export function gateCountExcludingIo<T extends { typeId: string }>(components: readonly T[]): number {
+  return components.filter((component) => component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK").length;
+}
+
+export function armRecommendedOrEditCode(input: {
+  recommended: string | null;
+  choosePlaceType: (typeId: string) => void;
+  setStatus: (message: string) => void;
+  locale: LocaleId;
+  findCode: () => { id: string | number } | undefined;
+  editCode: (id: string) => void;
+}): boolean {
+  if (input.recommended) {
+    input.choosePlaceType(input.recommended);
+    input.setStatus(t("status.clickPlace", input.locale).replace("{name}", input.recommended.replace(/^C-/, "")));
+    return true;
+  }
+  const code = input.findCode();
+  if (!code) return false;
+  input.editCode(String(code.id));
+  return true;
+}
+
+export function applyMissionBoardSeed(input: {
+  mission: Mission | null;
+  seed: (mission: Mission, opts?: { force?: boolean }) => void;
+  setStatus: (message: string) => void;
+  locale: LocaleId;
+}): void {
+  const mission = input.mission;
+  if (!mission) return;
+  try {
+    input.seed(mission, { force: true });
+    input.setStatus(t("status.seedApplied", input.locale));
+  } catch {
+    try {
+      input.seed(mission);
+    } catch {
+      input.setStatus(t("status.seedApplyFailed", input.locale));
+    }
+  }
+}
+
+export function missionGlossarySource(
+  mission: { id: string; desire?: string; hint?: string } | null,
+  copy: { title: string; blurb: string; goal: string; desire?: string },
+): string {
+  if (!mission) return "";
+  return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
+}
+
+export function applyLogicOnlyPathChoice(input: {
+  locale: LocaleId;
+  projectId: string;
+  completedMissions: readonly string[];
+  openMission: (id: string) => void;
+  setLabHint: (hint: { stageId: string; stepId: string }) => void;
+  setStatus: (status: string) => void;
+  setClearedToast: (value: null) => void;
+  bumpCampaign: () => void;
+  grantPathWalker: () => void;
+  openMissionRail: () => void;
+  choosePath: typeof import("./studioMissionRailActions").applyArchitecturePathChoice;
+}): void {
+  input.setClearedToast(null);
+  input.bumpCampaign();
+  input.grantPathWalker();
+  input.choosePath("logic_only", {
+    locale: input.locale,
+    projectId: input.projectId,
+    completedMissions: input.completedMissions,
+    openMission: input.openMission,
+    setLabHint: input.setLabHint,
+    setStatus: input.setStatus,
+  });
+  input.openMissionRail();
+}
+
+export function persistTourStep(step: number): void {
+  try {
+    localStorage.setItem("circuit-studio.tour.v1", String(step));
+  } catch {
+    /* */
+  }
+}
+
+export function tickSequentialWave(input: {
+  simRunning: boolean;
+  setSimRunning: (running: boolean) => void;
+  runSim: () => void;
+  sample: () => Record<string, string>;
+  clockPhase: () => number;
+  setEdgeWave: (update: (wave: unknown[]) => unknown[]) => void;
+  pushSample: (wave: unknown[], sample: { t: number; edge: "tick"; values: Record<string, string> }) => unknown[];
+}): void {
+  if (!input.simRunning) input.setSimRunning(true);
+  try {
+    input.runSim();
+  } catch {
+    /* */
+  }
+  const values = input.sample();
+  input.setEdgeWave(() => []);
+  input.setEdgeWave((wave) => input.pushSample(wave, {
+    t: 1,
+    edge: "tick",
+    values: { ...values, CLK: String(input.clockPhase()), D: values.D ?? values.d ?? "0" },
+  }));
+}
+
+export function firstOpenElective(
+  missions: readonly { id: string }[],
+  completed: readonly string[],
+): string | undefined {
+  return (missions.find((entry) => entry.id === "sf.ring3")
+    ?? missions.find((entry) => entry.id === "sf.meta-sync")
+    ?? missions.find((entry) => !completed.includes(entry.id)))?.id;
+}

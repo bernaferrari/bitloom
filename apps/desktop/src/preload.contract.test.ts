@@ -1,31 +1,40 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function stripComments(src: string): string {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/(^|[^:])\/\/.*$/gm, "$1");
-}
+import {
+  createDesktopBridge,
+  PRELOAD_BRIDGE_METHODS,
+  PRELOAD_WORLD_KEY,
+} from "../electron/desktopBridge";
+import { desktopWebPreferences } from "../electron/security";
 
 describe("desktop security contract (FR-024)", () => {
   it("preload does not expose filesystem or child_process", () => {
-    const src = stripComments(readFileSync(join(root, "electron/preload.ts"), "utf8"));
-    expect(src).not.toMatch(/\bfrom\s+["']node:fs["']/);
-    expect(src).not.toMatch(/\bfrom\s+["']fs["']/);
-    expect(src).not.toMatch(/child_process/);
-    expect(src).not.toMatch(/require\(/);
-    expect(src).toMatch(/contextBridge\.exposeInMainWorld/);
-    expect(src).toMatch(/getInfo/);
+    const invoked: string[] = [];
+    const bridge = createDesktopBridge({
+      invoke: async (channel) => {
+        invoked.push(channel);
+        return { ok: true };
+      },
+    });
+    expect(PRELOAD_WORLD_KEY).toBe("circuitStudioDesktop");
+    expect([...PRELOAD_BRIDGE_METHODS]).toEqual([
+      "getInfo",
+      "saveFile",
+      "openFile",
+      "reportCrash",
+      "unlockAchievement",
+    ]);
+    expect(Object.keys(bridge).sort()).toEqual([...PRELOAD_BRIDGE_METHODS].sort());
+    expect(Object.keys(bridge)).not.toContain("readFile");
+    expect(Object.keys(bridge)).not.toContain("writeFile");
+    expect(Object.keys(bridge)).not.toContain("exec");
+    expect(Object.keys(bridge)).not.toContain("spawn");
+    void bridge.getInfo();
+    expect(invoked).toEqual(["desktop:getInfo"]);
   });
 
   it("main enables contextIsolation and disables nodeIntegration", () => {
-    const src = readFileSync(join(root, "electron/main.ts"), "utf8");
-    expect(src).toMatch(/contextIsolation:\s*true/);
-    expect(src).toMatch(/nodeIntegration:\s*false/);
-    expect(src).toMatch(/sandbox:\s*true/);
+    expect(desktopWebPreferences.contextIsolation).toBe(true);
+    expect(desktopWebPreferences.nodeIntegration).toBe(false);
+    expect(desktopWebPreferences.sandbox).toBe(true);
   });
 });

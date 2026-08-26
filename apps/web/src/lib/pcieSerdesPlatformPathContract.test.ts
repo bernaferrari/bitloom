@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const IDS = [
@@ -24,24 +22,27 @@ const IDS = [
   "path.checksum_offload_fold",
 ] as const;
 
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
+
 describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
   it("items grade; shared catalog names PCIe/EQ/NVMe/virtio; thin domains rise", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
+    const counts = domainCounts();
     expect(counts.interconnect).toBeGreaterThanOrEqual(64);
     expect(counts.computer_org).toBeGreaterThanOrEqual(83);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(80);
@@ -49,16 +50,15 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(counts.fsm).toBeGreaterThanOrEqual(46);
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(46);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(48);
-    // keep micro from totally dominating boolean forever
     expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/PCIe TLP|AXIS|VOQ|FFE\/DFE\/CTLE|PAM4|RS-FEC|RDMA\/RoCE|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion|write-combining/i);
-    expect(gate2TransferCatalog("pt-BR")).toMatch(/PCIe|AXIS|VOQ|FFE|PAM4|RS-FEC|RDMA|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion/i);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /PCIe TLP|AXIS|VOQ|FFE\/DFE\/CTLE|PAM4|RS-FEC|RDMA\/RoCE|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion|write-combining/i,
+    );
+    expect(gate2TransferCatalog("pt-BR")).toMatch(
+      /PCIe|AXIS|VOQ|FFE|PAM4|RS-FEC|RDMA|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion/i,
+    );
 
     const sample = pathQuizItemByBankId("path.axis_stream_backpressure");
     expect(sample).toBeTruthy();

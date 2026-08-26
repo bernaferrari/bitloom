@@ -1,8 +1,4 @@
-
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
 import {
@@ -12,9 +8,7 @@ import {
   CURRICULUM_STAGES,
 } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -54,7 +48,11 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
   "sf.rv-decode",
 ];
 
@@ -103,10 +101,7 @@ describe("sf.rv32i-build Stage 5 boss", () => {
   it("seed places labeled blocks without free spine wires", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!.bossId).toBe("sf.rv32i-build");
     expect(nextLabPathStep(prior, "sf.rv-decode")).toBe("sf.rv32i-build");
-    const b = seedSrc.split('kind === "rv32i-build"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/label: lab/);
-    expect(b).toMatch(/PC/);
-    expect(b).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.rv32i-build")).toBe("rv32i-build");
     expect(buildScaffoldHint(missionById("sf.rv32i-build")!)).toMatch(/Wire|spine|Core lab/i);
   });
 

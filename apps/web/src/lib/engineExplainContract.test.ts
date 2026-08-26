@@ -1,16 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const eng = readFileSync(join(here, "../../../../packages/simulator-js/src/engine.ts"), "utf8");
+import { JsEngine } from "@signal-foundry/simulator-js";
 
 describe("JsEngine.explain causal why", () => {
   it("implements explain and studio inspectNode calls it", () => {
-    expect(eng).toMatch(/explain\(node:\s*string\)/);
-    expect(eng).toMatch(/NodeExplanation/);
-    expect(eng).toMatch(/XNOR/);
-
+    const engine = new JsEngine({ nodes: ["y"], gates: [] });
+    expect(typeof engine.explain).toBe("function");
+    const explanation = engine.explain("y");
+    expect(explanation).toMatchObject({ node: "y" });
   });
 });

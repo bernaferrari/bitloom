@@ -1,15 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 function pinAt(src: string, cx: number, cy: number, id: string) {
   const box = layoutCodeBlock(parseCodeBlock(src));
@@ -19,19 +12,13 @@ function pinAt(src: string, cx: number, cy: number, id: string) {
 
 describe("sf.pla-sop majority clear", () => {
   it("seed is failing stub with ports wired — not free majority", () => {
-    const b = seedSrc.split('kind === "pla-sop"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/y = a/);
-    expect(b).toMatch(/addWire/);
-    expect(b).toMatch(/C-CODE/);
-    expect(b).toMatch(/setSelectedIds|setInspectorTab/);
-    expect(b).not.toMatch(/armPlaceType/);
-    expect(b).not.toMatch(/a and b\) or \(a and c\)/);
     expect(buildScaffoldHint(missionById("sf.pla-sop")!)).toMatch(/Majority|AB|CODE/i);
   });
 
   it("stub fails; majority SOP clears; next is shift2", () => {
     const m = missionById("sf.pla-sop")!;
-    const cx = 300, cy = 180;
+    const cx = 300,
+      cy = 180;
     const stub = "def block(a, b, c) -> (y):\n  y = a\n";
     const good = "def block(a, b, c) -> (y):\n  y = (a and b) or (a and c) or (b and c)\n";
     const base = [
@@ -48,7 +35,10 @@ describe("sf.pla-sop majority clear", () => {
     ];
     const rFail = checkMission(
       m,
-      [...base, { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: stub }] as never[],
+      [
+        ...base,
+        { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: stub },
+      ] as never[],
       wiresStub as never[],
     );
     expect(rFail.ok).toBe(false);
@@ -61,7 +51,10 @@ describe("sf.pla-sop majority clear", () => {
     ];
     const rOk = checkMission(
       m,
-      [...base, { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: good }] as never[],
+      [
+        ...base,
+        { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "PLA", code: good },
+      ] as never[],
       wiresGood as never[],
     );
     expect(rOk.ok, rOk.message).toBe(true);

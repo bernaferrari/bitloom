@@ -76,11 +76,14 @@ describe("BoardCoachSurface", () => {
       />
     ));
 
-    rendered.container.querySelector<HTMLButtonElement>("[data-wire-bridge]")?.click();
+    const coachNav = rendered.container.querySelector('[data-board-overlay-region="coach-nav"]');
+    expect(coachNav?.querySelector("[data-wire-bridge]")).not.toBeNull();
+    (
+      rendered.container.querySelector<HTMLButtonElement>("[data-wire-bridge]") as HTMLButtonElement
+    ).click();
     rendered.container.querySelector<HTMLButtonElement>("[data-foundry-floor-nav]")?.click();
 
     expect(onRun).toHaveBeenCalledOnce();
     expect(onFloor).toHaveBeenCalledOnce();
-    expect(rendered.container.querySelector("[data-path-choice-toast]")).toBeNull();
   });
 });

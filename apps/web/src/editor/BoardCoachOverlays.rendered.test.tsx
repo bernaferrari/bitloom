@@ -66,5 +66,19 @@ describe("BoardCoachOverlays", () => {
     expect(onFold).toHaveBeenCalledOnce();
     expect(onArmModule).toHaveBeenCalledWith("alu");
     expect(onOpenSupport).toHaveBeenCalledWith("softlock");
+    const slots = [
+      ...rendered.container.querySelectorAll<HTMLElement>("[data-board-overlay-region]"),
+    ].map((region) => region.dataset.boardOverlayRegion);
+    expect(slots).toEqual(["coach-left", "coach-mode", "coach-right"]);
+    expect(new Set(slots).size).toBe(slots.length);
+    const rightStack = rendered.container.querySelector(
+      '[data-board-overlay-region="coach-right"]',
+    ) as HTMLElement;
+    expect(
+      [...rightStack.querySelectorAll("[data-overlay-item]")].map((item) =>
+        item.getAttribute("data-overlay-item"),
+      ),
+    ).toEqual(["inventory", "primary"]);
+    expect(rendered.container.querySelector("[data-overlay-item][style*='top']")).toBeNull();
   });
 });

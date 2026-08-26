@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { notTipForMission } from "./notTip";
 import { labCoachDockAllowed } from "./labCoachPolicy";
 import { needsBuildRescue } from "./firstHour";
 import { missionById } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("build rescue + tip", () => {
   it("and with I/O but no gate needs build rescue + tip", () => {
@@ -28,5 +23,4 @@ describe("build rescue + tip", () => {
     expect(tip.place.toLowerCase()).toMatch(/and|place|gate/);
     expect(labCoachDockAllowed("sf.and", 0)).toBe(false);
   });
-
 });

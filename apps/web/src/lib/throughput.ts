@@ -7,10 +7,21 @@
  */
 
 export type ThroughputBasis =
-  | "simulated-time"
-  | "declared-clock"
-  | "logical-cycles"
-  | "legacy-wall-clock";
+  "simulated-time" | "declared-clock" | "logical-cycles" | "legacy-wall-clock";
+
+export type ThroughputBottleneckReason = "critical-path" | "contention" | "starved" | "none";
+
+/**
+ * Diagnosis of which modeled element limits flow, derived from executed
+ * simulation traces and netlist topology — never from completion flags.
+ */
+export type ThroughputBottleneck = Readonly<{
+  nodeId: string;
+  /** Human label resolved from presentation signal names when available. */
+  label: string;
+  reason: ThroughputBottleneckReason;
+  itemsPerNs: number;
+}>;
 
 export type ThroughputSnapshot = {
   /** Modeled cycles/second. Zero when the trace has no modeled time basis. */
@@ -26,6 +37,8 @@ export type ThroughputSnapshot = {
   basis: ThroughputBasis;
   /** Only true when the measurement can prove a modeled refresh rate. */
   demandEligible: boolean;
+  /** Present only when an executed trace + topology yield a diagnosis. */
+  bottleneck?: ThroughputBottleneck;
 };
 
 export type ExecutedTraceThroughputArgs = {
@@ -123,7 +136,10 @@ export function computeThroughput(args: {
   const toggles = optionalCount(args.toggles);
   const snapshot: ThroughputSnapshot = {
     cps: roundedRate(cycles / sec),
-    activity: Math.min(1, finiteNonNegative(toggles) / Math.max(1, gateCount * Math.max(1, cycles))),
+    activity: Math.min(
+      1,
+      finiteNonNegative(toggles) / Math.max(1, gateCount * Math.max(1, cycles)),
+    ),
     gateCount,
     executedCycles: cycles,
     basis: "legacy-wall-clock",

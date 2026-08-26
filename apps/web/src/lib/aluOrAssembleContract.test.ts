@@ -1,15 +1,6 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { aluOrTextbookPlan, needsAluOrAssemble, needsBuildRescue } from "./firstHour";
 import { checkMission, missionById } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("sf.alu-or stage-1 assemble", () => {
   const io = [
@@ -47,6 +38,5 @@ describe("sf.alu-or stage-1 assemble", () => {
         wireCount: 0,
       }),
     ).toBe(true);
-
   });
 });

@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildRingSnap, seedRing } from "./ringCoach";
 import { buildHsSnap, phaseOf } from "./handshakeCoach";
 import { buildRegfileSnap, emptySlots, writeRegfile } from "./regfileCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const ring = readFileSync(join(here, "./ringCoach.ts"), "utf8");
-const hs = readFileSync(join(here, "./handshakeCoach.ts"), "utf8");
-const rf = readFileSync(join(here, "./regfileCoach.ts"), "utf8");
 
 describe("ring token, VALID/READY, regfile SEL on Living Device", () => {
   it("names one-hot token, fire/stall, and mux-read hold", () => {
@@ -75,15 +67,12 @@ describe("ring token, VALID/READY, regfile SEL on Living Device", () => {
       locale: "en",
     });
     expect(wr.blurb).toMatch(/Living Device/i);
-    expect(buildRegfileSnap({ width: 2, sel: 0, we: 0, d: 0, slots: [0, 1], locale: "pt-BR" }).blurb).toMatch(
-      /Dispositivo Vivo/i,
-    );
+    expect(
+      buildRegfileSnap({ width: 2, sel: 0, we: 0, d: 0, slots: [0, 1], locale: "pt-BR" }).blurb,
+    ).toMatch(/Dispositivo Vivo/i);
 
-    expect(missionWantsPinValues({ id: "sf.ring3" }) || missionWantsPinValues({ id: "g1.seq.ring" })).toBe(
-      true,
-    );
-    expect(ring).toMatch(/Living Device/);
-    expect(hs).toMatch(/Living Device/);
-    expect(rf).toMatch(/Living Device/);
+    expect(
+      missionWantsPinValues({ id: "sf.ring3" }) || missionWantsPinValues({ id: "g1.seq.ring" }),
+    ).toBe(true);
   });
 });

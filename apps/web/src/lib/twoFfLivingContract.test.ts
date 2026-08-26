@@ -5,9 +5,6 @@ import { isSetupHoldCoachMission } from "./setupHoldCoach";
 import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const open = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -39,15 +36,11 @@ describe("living two-flop synchronizer (MIT CDC pedagogy)", () => {
   it("wires ASYNC→S1→SYNC on sequential spine before meta-sync desk + UART boss", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(st.labPath).toContain("sf.two-ff");
-    expect(st.labPath.indexOf("sf.two-ff")).toBeGreaterThan(
-      st.labPath.indexOf("sf.setup-hold"),
-    );
+    expect(st.labPath.indexOf("sf.two-ff")).toBeGreaterThan(st.labPath.indexOf("sf.setup-hold"));
     expect(st.labPath.at(-1)).toBe("sf.uart-shift");
     expect(st.requiredIds).toContain("sf.two-ff");
     expect(nextLabPathStep(open, "sf.setup-hold")).toBe("sf.two-ff");
-    expect(nextLabPathStep([...open, "sf.two-ff"], "sf.two-ff")).toBe(
-      "sf.meta-sync",
-    );
+    expect(nextLabPathStep([...open, "sf.two-ff"], "sf.two-ff")).toBe("sf.meta-sync");
     expect(nextLabPathStep([...open, "sf.two-ff", "sf.meta-sync"], "sf.meta-sync")).toBe(
       "sf.uart-shift",
     );
@@ -67,13 +60,5 @@ describe("living two-flop synchronizer (MIT CDC pedagogy)", () => {
 
     expect(notTipForMission("sf.two-ff", "en")?.blurb).toMatch(/Living Device|CDC/i);
     expect(notTipForMission("sf.two-ff", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo|CDC/i);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/two-ff/);
-    expect(seeds).toMatch(/ASYNC→S1→SYNC/);
-    expect(seeds).toMatch(/Living Device/);
   });
 });

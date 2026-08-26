@@ -1,6 +1,7 @@
 import { Show, Suspense } from "solid-js";
 import { BoardCoachOverlays, type BoardCoachOverlaysProps } from "./BoardCoachOverlays";
 import { BoardDecisionOverlays, type BoardDecisionOverlaysProps } from "./BoardDecisionOverlays";
+import { BoardOverlayRegion } from "./BoardOverlayRegion";
 import { BoardWireBridgeCoach, type BoardWireBridgeCoachProps } from "./BoardWireBridgeCoach";
 import { LabCoachDock, type LabCoachDockProps } from "./LabCoachDock";
 import { SequentialCoachPanel, type SequentialCoachPanelProps } from "./SequentialCoachPanel";
@@ -23,21 +24,29 @@ export type BoardCoachSurfaceProps = Readonly<{
 export function BoardCoachSurface(props: BoardCoachSurfaceProps) {
   return (
     <>
-      <BoardWireBridgeCoach {...props.wireBridge} />
+      <Show when={props.wireBridge.visible}>
+        <BoardOverlayRegion slot="coach-nav">
+          <div class="cs-board-overlay-stack">
+            <BoardWireBridgeCoach {...props.wireBridge} />
+          </div>
+        </BoardOverlayRegion>
+      </Show>
       <BoardCoachOverlays {...props.overlays} />
       <BoardDecisionOverlays {...props.wallDecision} />
       <SequentialCoachPanel {...props.sequential} />
       <Show when={props.foundryFloor.visible}>
-        <button
-          type="button"
-          class="pointer-events-auto absolute left-3 top-3 z-30 cs-btn cs-btn--xs"
-          data-foundry-floor-nav
-          data-foundry-palette
-          data-foundry-bay
-          onClick={props.foundryFloor.onOpen}
-        >
-          {props.foundryFloor.label}
-        </button>
+        <BoardOverlayRegion slot="coach-nav">
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs"
+            data-foundry-floor-nav
+            data-foundry-palette
+            data-foundry-bay
+            onClick={props.foundryFloor.onOpen}
+          >
+            {props.foundryFloor.label}
+          </button>
+        </BoardOverlayRegion>
       </Show>
       <Suspense fallback={null}>
         <LabCoachDock {...props.labCoach} />

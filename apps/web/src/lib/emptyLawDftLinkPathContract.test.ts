@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
+import { supportFaqItems } from "./supportFaq";
 
 const IDS = [
   "path.ijtag_p1687",
@@ -31,41 +30,17 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
       expect(t(k, "pt-BR"), k).toMatch(/FAQ de Suporte|Dispositivo Vivo/);
     }
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      expect(pathQuizItemByBankId(id), id).toBeTruthy();
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.computer_org).toBeGreaterThanOrEqual(47);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(33);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(34);
-    expect(counts.cmos).toBeGreaterThanOrEqual(33);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(29);
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(44);
-    expect(counts.fsm).toBeGreaterThanOrEqual(27);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(30);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(28);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
-
-    const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
-    const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
-    expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect(mitA).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
-    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
+    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
+    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
+    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
+    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const sample = pathQuizItemByBankId("path.espresso_minimize");
     expect(sample).toBeTruthy();

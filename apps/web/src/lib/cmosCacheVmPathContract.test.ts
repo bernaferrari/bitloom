@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.satp_sv39_walk",
@@ -22,21 +20,19 @@ const IDS = [
 
 describe("CMOS/cache/VM path depth + FAQ read-gate tokens", () => {
   it("items grade; store+FAQ name satp/BTB/RAS/NP-domino; thin domains rise", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts: Record<string, number> = {};
+    for (const bankId of pathQuizBankIds()) {
+      const d = pathQuizItemByBankId(bankId)?.domainId;
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
-    }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
     }
     expect(counts.computer_org).toBeGreaterThanOrEqual(59);
     expect(counts.microarchitecture).toBeGreaterThanOrEqual(66);
@@ -47,13 +43,11 @@ describe("CMOS/cache/VM path depth + FAQ read-gate tokens", () => {
     // keep balance from exploding forever
     expect((counts.microarchitecture ?? 0) / (counts.combinational_hdl ?? 1)).toBeLessThan(2.0);
 
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
-
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
     expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(/read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i,
+    );
     expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const sample = pathQuizItemByBankId("path.logical_effort_path");

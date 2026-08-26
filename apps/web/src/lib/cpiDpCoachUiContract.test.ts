@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildCpiSnap } from "./cpiCoach";
 import { buildDatapathSnap } from "./datapathCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CPI + datapath coach UI", () => {
   it("stalls raise CPI above 1", () => {
@@ -28,6 +23,5 @@ describe("CPI + datapath coach UI", () => {
   it("dock surfaces formula, mitigation, path, takeaway", () => {
     expect(preferredLabCoachTab("sf.cpi-reflect")).toBe("cpi");
     expect(preferredLabCoachTab("sf.datapath1")).toBe("dp");
-
   });
 });

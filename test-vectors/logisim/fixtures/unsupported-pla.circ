@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="9" loc="(20,20)" name="PLA"><a name="inputs" val="4"/></comp>
+  </circuit>
+</project>

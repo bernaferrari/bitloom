@@ -67,7 +67,10 @@ impl Engine {
             values.insert(n.0.clone(), Logic::X);
         }
         for gate in &netlist.gates {
-            if matches!(gate.kind, GateKind::Dff | GateKind::Ram8) {
+            if matches!(
+                gate.kind,
+                GateKind::Dff | GateKind::Tff | GateKind::Jkff | GateKind::Latch | GateKind::Ram8
+            ) {
                 values.insert(gate.output.0.clone(), Logic::Zero);
             }
         }
@@ -198,12 +201,12 @@ impl Engine {
             // This gives a batch nonblocking semantics independent of gate order.
             for idx in &batch {
                 let gate = &self.netlist.gates[*idx];
-                if gate.kind != GateKind::Dff {
+                if !is_edge_seq(gate.kind) {
                     continue;
                 }
                 let clock = gate
                     .inputs
-                    .get(1)
+                    .get(clock_index(gate.kind))
                     .map(|node| self.get(&node.0))
                     .unwrap_or(Logic::Zero);
                 let previous_clock = self
@@ -212,26 +215,18 @@ impl Engine {
                     .copied()
                     .unwrap_or(Logic::Zero);
                 let previous_q = self.get(&gate.output.0);
-                let reset = gate
-                    .inputs
-                    .get(2)
-                    .map(|node| self.get(&node.0))
-                    .unwrap_or(Logic::Zero);
-                let data = gate
-                    .inputs
-                    .first()
-                    .map(|node| self.get(&node.0))
-                    .unwrap_or(Logic::X);
                 let sampled = if previous_clock == Logic::Zero && clock == Logic::One {
-                    match reset {
-                        Logic::One => Logic::Zero,
-                        Logic::Zero => data,
-                        Logic::X | Logic::Z => Logic::X,
+                    sample_edge_next(gate.kind, &gate.inputs, |node| self.get(node), previous_q)
+                } else if gate.kind == GateKind::Dff {
+                    if previous_q.is_known() {
+                        previous_q
+                    } else {
+                        Logic::X
                     }
                 } else if previous_q.is_known() {
                     previous_q
                 } else {
-                    Logic::X
+                    Logic::Zero
                 };
                 self.dff_samples.insert(gate.id.0.clone(), sampled);
                 self.prev_clk.insert(gate.id.0.clone(), clock);
@@ -376,10 +371,15 @@ impl Engine {
             GateKind::Or => reduce_bin(&gate, &self.values, or2),
             GateKind::Xor => reduce_bin(&gate, &self.values, xor2),
             GateKind::Xnor => reduce_bin(&gate, &self.values, xnor2),
-            GateKind::Dff => {
+            GateKind::Nand => not1(reduce_bin(&gate, &self.values, and2)),
+            GateKind::Nor => not1(reduce_bin(&gate, &self.values, or2)),
+            GateKind::Mux2 => mux2(&gate, &self.values),
+            GateKind::Dff | GateKind::Tff | GateKind::Jkff => {
                 let previous_q = self.get(&gate.output.0);
                 self.dff_samples.remove(&gate.id.0).unwrap_or(previous_q)
             }
+            GateKind::Latch => eval_latch(&gate, &self.values),
+            GateKind::Rom4 => eval_rom4(&gate, &self.values),
             GateKind::Ram8 => {
                 let address = gate
                     .inputs
@@ -446,6 +446,21 @@ impl Engine {
     }
 }
 
+fn mux2(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    match get(2) {
+        Logic::One => get(1),
+        Logic::Zero => get(0),
+        Logic::X | Logic::Z => Logic::X,
+    }
+}
+
 fn reduce_bin(
     gate: &Gate,
     values: &BTreeMap<String, Logic>,
@@ -477,8 +492,105 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         GateKind::Or => reduce_bin(gate, values, or2),
         GateKind::Xor => reduce_bin(gate, values, xor2),
         GateKind::Xnor => reduce_bin(gate, values, xnor2),
-        GateKind::Input | GateKind::Dff | GateKind::Ram8 => Logic::X,
+        GateKind::Nand => not1(reduce_bin(gate, values, and2)),
+        GateKind::Nor => not1(reduce_bin(gate, values, or2)),
+        GateKind::Mux2 => mux2(gate, values),
+        GateKind::Rom4 => eval_rom4(gate, values),
+        GateKind::Input
+        | GateKind::Dff
+        | GateKind::Tff
+        | GateKind::Jkff
+        | GateKind::Latch
+        | GateKind::Ram8 => Logic::X,
     }
+}
+
+const fn is_edge_seq(kind: GateKind) -> bool {
+    matches!(kind, GateKind::Dff | GateKind::Tff | GateKind::Jkff)
+}
+
+const fn clock_index(kind: GateKind) -> usize {
+    match kind {
+        GateKind::Jkff => 2,
+        _ => 1,
+    }
+}
+
+fn sample_edge_next(
+    kind: GateKind,
+    inputs: &[NodeId],
+    get: impl Fn(&str) -> Logic,
+    previous_q: Logic,
+) -> Logic {
+    let q = if previous_q.is_known() {
+        previous_q
+    } else {
+        Logic::Zero
+    };
+    match kind {
+        GateKind::Dff => {
+            let reset = inputs.get(2).map(|node| get(&node.0)).unwrap_or(Logic::Zero);
+            match reset {
+                Logic::One => Logic::Zero,
+                Logic::Zero => inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::X),
+                Logic::X | Logic::Z => Logic::X,
+            }
+        }
+        GateKind::Tff => match inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::Zero) {
+            Logic::One => not1(q),
+            Logic::Zero => q,
+            Logic::X | Logic::Z => Logic::X,
+        },
+        GateKind::Jkff => {
+            let j = inputs.first().map(|node| get(&node.0)).unwrap_or(Logic::Zero);
+            let k = inputs.get(1).map(|node| get(&node.0)).unwrap_or(Logic::Zero);
+            match (j, k) {
+                (Logic::Zero, Logic::Zero) => q,
+                (Logic::Zero, Logic::One) => Logic::Zero,
+                (Logic::One, Logic::Zero) => Logic::One,
+                (Logic::One, Logic::One) => not1(q),
+                _ => Logic::X,
+            }
+        }
+        _ => Logic::X,
+    }
+}
+
+fn eval_latch(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    let previous = values
+        .get(&gate.output.0)
+        .copied()
+        .filter(|value| value.is_known())
+        .unwrap_or(Logic::Zero);
+    match get(1) {
+        Logic::One => get(0),
+        Logic::Zero => previous,
+        Logic::X | Logic::Z => Logic::X,
+    }
+}
+
+fn eval_rom4(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::Zero)
+    };
+    let a1 = get(0);
+    let a0 = get(1);
+    if !a1.is_known() || !a0.is_known() {
+        return Logic::X;
+    }
+    let index = (usize::from(a1 == Logic::One) << 1) | usize::from(a0 == Logic::One);
+    [Logic::One, Logic::Zero, Logic::One, Logic::Zero][index]
 }
 
 /// Build a tiny netlist: A -> NOT -> Y  plus optional second path.
@@ -648,5 +760,68 @@ mod tests {
         engine.set_input("data", Logic::Zero).unwrap();
         engine.settle();
         assert_eq!(engine.get("q"), Logic::One);
+    }
+
+    #[test]
+    fn nand_nor_mux2_match_js_scalar_semantics() {
+        let mut netlist = Netlist::new();
+        for (id, node, drive) in [
+            ("a_in", "a", Logic::One),
+            ("b_in", "b", Logic::Zero),
+            ("s_in", "s", Logic::Zero),
+        ] {
+            netlist.add_gate(Gate {
+                id: GateId(id.into()),
+                kind: GateKind::Input,
+                inputs: vec![],
+                output: NodeId(node.into()),
+                drive: Some(drive),
+            });
+        }
+        netlist.add_gate(Gate {
+            id: GateId("nand".into()),
+            kind: GateKind::Nand,
+            inputs: vec![NodeId("a".into()), NodeId("b".into())],
+            output: NodeId("nand_y".into()),
+            drive: None,
+        });
+        netlist.add_gate(Gate {
+            id: GateId("nor".into()),
+            kind: GateKind::Nor,
+            inputs: vec![NodeId("a".into()), NodeId("b".into())],
+            output: NodeId("nor_y".into()),
+            drive: None,
+        });
+        netlist.add_gate(Gate {
+            id: GateId("mux".into()),
+            kind: GateKind::Mux2,
+            inputs: vec![NodeId("a".into()), NodeId("b".into()), NodeId("s".into())],
+            output: NodeId("mux_y".into()),
+            drive: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        assert_eq!(engine.get("nand_y"), Logic::One);
+        assert_eq!(engine.get("nor_y"), Logic::Zero);
+        assert_eq!(engine.get("mux_y"), Logic::One);
+        engine.set_input("s_in", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("mux_y"), Logic::Zero);
+        engine.set_input("s_in", Logic::X).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("mux_y"), Logic::X);
+    }
+
+    #[test]
+    fn unknown_gate_kind_does_not_deserialize_as_buf() {
+        let parsed: Result<GateKind, _> = serde_json::from_str("\"FUTURE_GATE\"");
+        assert!(parsed.is_err());
+        let tff: GateKind = serde_json::from_str("\"TFF\"").unwrap();
+        assert_eq!(tff, GateKind::Tff);
+        assert_ne!(tff, GateKind::Buf);
+        let buf: GateKind = serde_json::from_str("\"BUF\"").unwrap();
+        assert_eq!(buf, GateKind::Buf);
+        let mux: GateKind = serde_json::from_str("\"MUX2\"").unwrap();
+        assert_eq!(mux, GateKind::Mux2);
     }
 }

@@ -29,13 +29,23 @@ describe("capability-negotiated WASM simulator", () => {
   });
 
   it("replays every packed untimed checkpoint through the real WASM artifact", () => {
-    const document = JSON.parse(readFileSync(
-      new URL("../../../test-vectors/simulation-contract-v2-netlist-execution.json", import.meta.url), "utf8",
-    )) as {
-      vectors: { id: string; netlist: HierarchicalPackedNetlistV2; actions: (
-        { type: "setInput"; gateId: string; value: PackedLogicValue }
-        | { type: "settle"; expect: Record<string, string> }
-      )[] }[];
+    const document = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../test-vectors/simulation-contract-v2-netlist-execution.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as {
+      vectors: {
+        id: string;
+        netlist: HierarchicalPackedNetlistV2;
+        actions: (
+          | { type: "setInput"; gateId: string; value: PackedLogicValue }
+          | { type: "settle"; expect: Record<string, string> }
+        )[];
+      }[];
     };
     for (const vector of document.vectors) {
       const engine = createPackedWasmEngine(vector.netlist)!;
@@ -52,24 +62,39 @@ describe("capability-negotiated WASM simulator", () => {
   });
 
   it("replays every packed timing checkpoint through the real WASM artifact", () => {
-    const document = JSON.parse(readFileSync(
-      new URL("../../../test-vectors/simulation-contract-v2-timing.json", import.meta.url), "utf8",
-    )) as {
-      vectors: { id: string; netlist: HierarchicalPackedNetlistV2; actions: (
-        { type: "scheduleInput"; gateId: string; timePs: number; value: PackedLogicValue }
-        | { type: "settleTimed"; expect: { timePs: number; node: string; value: string }[] }
-      )[] }[];
+    const document = JSON.parse(
+      readFileSync(
+        new URL("../../../test-vectors/simulation-contract-v2-timing.json", import.meta.url),
+        "utf8",
+      ),
+    ) as {
+      vectors: {
+        id: string;
+        netlist: HierarchicalPackedNetlistV2;
+        actions: (
+          | { type: "scheduleInput"; gateId: string; timePs: number; value: PackedLogicValue }
+          | { type: "settleTimed"; expect: { timePs: number; node: string; value: string }[] }
+        )[];
+      }[];
     };
     for (const vector of document.vectors) {
       const engine = createPackedTimedWasmEngine(vector.netlist)!;
       for (const action of vector.actions) {
-        if (action.type === "scheduleInput") engine.scheduleInput(action.gateId, action.value, action.timePs);
+        if (action.type === "scheduleInput")
+          engine.scheduleInput(action.gateId, action.value, action.timePs);
         else {
           const result = engine.settleTimed();
           const nodes = new Set(action.expect.map((item) => item.node));
-          expect(result.transitions.filter((transition) => nodes.has(transition.node)).map((transition) => ({
-            timePs: transition.timePs, node: transition.node, value: transition.value.bits.join(""),
-          })), vector.id).toEqual(action.expect);
+          expect(
+            result.transitions
+              .filter((transition) => nodes.has(transition.node))
+              .map((transition) => ({
+                timePs: transition.timePs,
+                node: transition.node,
+                value: transition.value.bits.join(""),
+              })),
+            vector.id,
+          ).toEqual(action.expect);
         }
       }
       engine.dispose();
@@ -90,18 +115,59 @@ describe("capability-negotiated WASM simulator", () => {
     engine.dispose();
   });
 
-  it("refuses gates outside the proven contract", () => {
+  it("refuses gates outside the proven contract instead of falling back to BUF", () => {
     const netlist = {
       nodes: ["y"],
-      gates: [{ id: "mux", kind: "MUX2" as const, inputs: [], output: "y" }],
+      gates: [{ id: "tff", kind: "TFF" as const, inputs: [], output: "y" }],
     };
     expect(supportsWasmNetlist(netlist)).toBe(false);
     expect(createWasmEngine(netlist)).toBeNull();
   });
 
+  it("executes the widened NAND/NOR/MUX2 scalar subset through the real WASM artifact", () => {
+    const netlist = {
+      nodes: ["a", "b", "s", "nand_y", "nor_y", "mux_y"],
+      gates: [
+        {
+          id: "a_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a",
+          drive: "1" as const,
+        },
+        {
+          id: "b_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "b",
+          drive: "0" as const,
+        },
+        {
+          id: "s_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "s",
+          drive: "0" as const,
+        },
+        { id: "nand", kind: "NAND" as const, inputs: ["a", "b"], output: "nand_y" },
+        { id: "nor", kind: "NOR" as const, inputs: ["a", "b"], output: "nor_y" },
+        { id: "mux", kind: "MUX2" as const, inputs: ["a", "b", "s"], output: "mux_y" },
+      ],
+    };
+    expect(supportsWasmNetlist(netlist)).toBe(true);
+    const engine = createWasmEngine(netlist)!;
+    expect(engine.settle().values).toMatchObject({ nand_y: "1", nor_y: "0", mux_y: "1" });
+    engine.setInput("s_in", "1");
+    expect(engine.settle().values.mux_y).toBe("0");
+    engine.dispose();
+  });
+
   it("replays every flat V1 trace supported by the public WASM action surface", () => {
     const document = JSON.parse(
-      readFileSync(new URL("../../../test-vectors/simulation-contract-v1.json", import.meta.url), "utf8"),
+      readFileSync(
+        new URL("../../../test-vectors/simulation-contract-v1.json", import.meta.url),
+        "utf8",
+      ),
     ) as {
       vectors: {
         id: string;
@@ -109,7 +175,10 @@ describe("capability-negotiated WASM simulator", () => {
         options?: { defaultDelayPs?: number };
         actions: (
           | { type: "setInput"; gateId: string; value: Logic }
-          | { type: "settle" | "settleTimed"; expect: { values?: Record<string, Logic>; timePs?: number } }
+          | {
+              type: "settle" | "settleTimed";
+              expect: { values?: Record<string, Logic>; timePs?: number };
+            }
           | { type: string }
         )[];
       }[];
@@ -117,7 +186,9 @@ describe("capability-negotiated WASM simulator", () => {
     const supported = document.vectors.filter(
       (vector) =>
         vector.netlist &&
-        vector.actions.every((action) => ["setInput", "settle", "settleTimed"].includes(action.type)) &&
+        vector.actions.every((action) =>
+          ["setInput", "settle", "settleTimed"].includes(action.type),
+        ) &&
         supportsWasmNetlist(vector.netlist),
     );
     expect(supported.length).toBeGreaterThanOrEqual(8);

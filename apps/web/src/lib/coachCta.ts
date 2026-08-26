@@ -80,7 +80,7 @@ const EN: Record<string, string> = {
   "sf.mealy-moore": "Fill Mealy/Moore notes · submit · Living Device",
   "sf.static-0-hazard": "Fill static-0 hazard notes · submit · Living Device",
   "sf.branch-predict": "Fill branch-predict notes · submit · Living Device",
-"sf.priority-encoder": "Explain priority encoder · Living Device",
+  "sf.priority-encoder": "Explain priority encoder · Living Device",
   "sf.mag-compare": "Explain magnitude compare · Living Device",
   "sf.johnson-ring": "Explain Johnson/ring · Living Device",
   "sf.schmitt-pull": "Explain Schmitt/pulls · Living Device",
@@ -105,6 +105,7 @@ const EN: Record<string, string> = {
   "sf.dma-bus": "Explain DMA and bus \u00b7 Living Device",
   "sf.pll-adc": "Explain PLL and ADC \u00b7 Living Device",
   "sf.scoreboard-csr": "Explain scoreboard and CSR \u00b7 Living Device",
+  "sf.factory-crossroads": "Defend your factory architecture · Living Device",
   "sf.jtag-scan": "Explain JTAG and scan · Living Device",
   "sf.clock-power-gate": "Explain clock and power gate · Living Device",
   "sf.atomics-lrsc": "Explain atomics and LR/SC · Living Device",
@@ -1361,7 +1362,6 @@ const EN: Record<string, string> = {
   "sf.oai2": "Build OAI complex enable · Living Device",
   "sf.tg2": "Build transmission gate pass · Living Device",
   "sf.keeper2": "Build weak keeper hold · Living Device",
-
 };
 
 const PT: Record<string, string> = {
@@ -1443,7 +1443,7 @@ const PT: Record<string, string> = {
   "sf.mealy-moore": "Preencha notas Mealy/Moore · envie · Dispositivo Vivo",
   "sf.static-0-hazard": "Preencha notas de hazard static-0 · envie · Dispositivo Vivo",
   "sf.branch-predict": "Preencha notas de preditor de desvio · envie · Dispositivo Vivo",
-"sf.priority-encoder": "Explique priority encoder · Dispositivo Vivo",
+  "sf.priority-encoder": "Explique priority encoder · Dispositivo Vivo",
   "sf.mag-compare": "Explique comparador de magnitude · Dispositivo Vivo",
   "sf.johnson-ring": "Explique Johnson/ring · Dispositivo Vivo",
   "sf.schmitt-pull": "Explique Schmitt/pulls · Dispositivo Vivo",
@@ -1468,6 +1468,7 @@ const PT: Record<string, string> = {
   "sf.dma-bus": "Explique DMA and bus \u00b7 Dispositivo Vivo",
   "sf.pll-adc": "Explique PLL and ADC \u00b7 Dispositivo Vivo",
   "sf.scoreboard-csr": "Explique scoreboard and CSR \u00b7 Dispositivo Vivo",
+  "sf.factory-crossroads": "Defenda a arquitetura da sua fábrica · Dispositivo Vivo",
   "sf.jtag-scan": "Explique JTAG and scan · Dispositivo Vivo",
   "sf.clock-power-gate": "Explique clock and power gate · Dispositivo Vivo",
   "sf.atomics-lrsc": "Explique atomics and LR/SC · Dispositivo Vivo",
@@ -2724,13 +2725,15 @@ const PT: Record<string, string> = {
   "sf.oai2": "Monte enable de OAI complexo · Dispositivo Vivo",
   "sf.tg2": "Monte pass de transmission gate · Dispositivo Vivo",
   "sf.keeper2": "Monte hold de keeper fraco · Dispositivo Vivo",
-
 };
 
 const DEFAULT_EN = "Build · Living Device";
 const DEFAULT_PT = "Monte · Dispositivo Vivo";
 
-export function coachCtaLabel(missionId: string | null | undefined, locale: LocaleId = "en"): string {
+export function coachCtaLabel(
+  missionId: string | null | undefined,
+  locale: LocaleId = "en",
+): string {
   if (!missionId) return locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN;
   // aliases
   const id = missionId === "sf.first-light" || missionId === "sf.inverter" ? "sf.blink" : missionId;
@@ -2738,9 +2741,11 @@ export function coachCtaLabel(missionId: string | null | undefined, locale: Loca
   return table[id] ?? table[missionId] ?? (locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN);
 }
 
-
 /** Boss phase: living NAND vs static finale. */
-export function gate1BossCtaLabel(phase: string | null | undefined, locale: LocaleId = "en"): string {
+export function gate1BossCtaLabel(
+  phase: string | null | undefined,
+  locale: LocaleId = "en",
+): string {
   if (phase === "static") {
     return locale === "pt-BR" ? "Enviar finale estático do boss" : "Submit boss static finale";
   }
@@ -2826,7 +2831,7 @@ const TITLE_EN: Record<string, string> = {
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Static-0 hazard",
   "sf.branch-predict": "Branch predict",
-"sf.priority-encoder": "Priority encoder",
+  "sf.priority-encoder": "Priority encoder",
   "sf.mag-compare": "Magnitude compare",
   "sf.johnson-ring": "Johnson and ring",
   "sf.schmitt-pull": "Schmitt and pulls",
@@ -2851,6 +2856,7 @@ const TITLE_EN: Record<string, string> = {
   "sf.dma-bus": "DMA and bus",
   "sf.pll-adc": "PLL and ADC",
   "sf.scoreboard-csr": "Scoreboard and CSR",
+  "sf.factory-crossroads": "Factory Crossroads",
   "sf.jtag-scan": "JTAG and scan",
   "sf.clock-power-gate": "Clock and power gate",
   "sf.atomics-lrsc": "Atomics and LR/SC",
@@ -4107,7 +4113,6 @@ const TITLE_EN: Record<string, string> = {
   "sf.oai2": "OAI complex enable",
   "sf.tg2": "Transmission gate pass",
   "sf.keeper2": "Weak keeper hold",
-
 };
 
 const TITLE_PT: Record<string, string> = {
@@ -4189,7 +4194,7 @@ const TITLE_PT: Record<string, string> = {
   "sf.mealy-moore": "Mealy vs Moore",
   "sf.static-0-hazard": "Hazard static-0",
   "sf.branch-predict": "Preditor de desvio",
-"sf.priority-encoder": "Priority encoder",
+  "sf.priority-encoder": "Priority encoder",
   "sf.mag-compare": "Comparador de magnitude",
   "sf.johnson-ring": "Johnson e ring",
   "sf.schmitt-pull": "Schmitt e pulls",
@@ -4214,6 +4219,7 @@ const TITLE_PT: Record<string, string> = {
   "sf.dma-bus": "DMA e bus",
   "sf.pll-adc": "PLL e ADC",
   "sf.scoreboard-csr": "Scoreboard e CSR",
+  "sf.factory-crossroads": "Encruzilhada da F\u00e1brica",
   "sf.jtag-scan": "JTAG e scan",
   "sf.clock-power-gate": "Clock e power gate",
   "sf.atomics-lrsc": "Atomics e LR/SC",
@@ -5470,10 +5476,12 @@ const TITLE_PT: Record<string, string> = {
   "sf.oai2": "Enable de OAI complexo",
   "sf.tg2": "Pass de transmission gate",
   "sf.keeper2": "Hold de keeper fraco",
-
 };
 
-export function coachTitleLabel(missionId: string | null | undefined, locale: LocaleId = "en"): string {
+export function coachTitleLabel(
+  missionId: string | null | undefined,
+  locale: LocaleId = "en",
+): string {
   if (!missionId) return locale === "pt-BR" ? "Laboratório" : "Lab";
   const id = missionId === "sf.first-light" || missionId === "sf.inverter" ? "sf.blink" : missionId;
   const table = locale === "pt-BR" ? TITLE_PT : TITLE_EN;

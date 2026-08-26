@@ -2,9 +2,6 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { checkHierarchyWall, type FoundryFloorState } from "./foundryFloor";
 import { localizeHierarchyMessage } from "./hierarchyWallCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("hierarchy wall pressure names Living Device", () => {
   it("tip + wall blurbs + fold hint point at Living Device / Make Chip", () => {
@@ -17,7 +14,6 @@ describe("hierarchy wall pressure names Living Device", () => {
       modules: [],
       stats: { folds: 0, stamps: 0 },
     } as unknown as FoundryFloorState;
-    // half-add hierarchy wall if any
     const r = checkHierarchyWall("sf.add-w4", { gates: 20, modules: 0 }, emptyFloor);
     if (!r.ok) {
       expect(r.wall.wallBlurb).toMatch(/Living Device/i);
@@ -26,6 +22,5 @@ describe("hierarchy wall pressure names Living Device", () => {
       const en = localizeHierarchyMessage(r, "en");
       expect(en).toMatch(/Living Device|Make Chip/i);
     }
-
   });
 });

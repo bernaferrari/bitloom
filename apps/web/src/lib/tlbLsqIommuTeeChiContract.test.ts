@@ -6,8 +6,8 @@ import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
+import { t } from "./i18n";
 
 const IDS = [
   "sf.tlb-shootdown",
@@ -55,17 +55,17 @@ describe("TLB/LSQ/IOMMU/TEE/CHI/microcode/chipkill/retention desks", () => {
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.amba-chi");
     expect(specialtyElectiveIdsForDomain("cmos")).toContain("sf.retention-ff");
 
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(/TLB shootdown|LSQ|IOMMU|TEE|AMBA CHI|microcode|chipkill|retention/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/TLB|LSQ|IOMMU|TEE|CHI|microcode|chipkill|retention/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /TLB shootdown|LSQ|IOMMU|TEE|AMBA CHI|microcode|chipkill|retention/i,
+    );
+    expect(t("welcome.body", "en")).toMatch(/Living Device|Make Chip/i);
   });
 });

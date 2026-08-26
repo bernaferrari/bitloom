@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildMembitSnap,
-  isMembitCoachMission,
-  membitDNext,
-} from "./membitCoach";
+import { buildMembitSnap, isMembitCoachMission, membitDNext } from "./membitCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("write-enable mem bit coach", () => {
   it("load vs hold", () => {
@@ -24,5 +15,4 @@ describe("write-enable mem bit coach", () => {
     expect(preferredLabCoachTab("sf.mem-bit")).toBe("mem");
     expect(labCoachDockAllowed("sf.mem-bit", 0)).toBe(true);
   });
-
 });

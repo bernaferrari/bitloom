@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMicroSnap } from "./microCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("micro coach i18n", () => {
   it("pt-BR cases teach CISC µop vs RV split", () => {
@@ -21,5 +16,4 @@ describe("micro coach i18n", () => {
     const en = buildMicroSnap("add_reg", "en");
     expect(en.blurb).toMatch(/friendly case/i);
   });
-
 });

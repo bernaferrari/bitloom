@@ -1,31 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { supportFaqItems } from "./supportFaq";
 
 describe("Support FAQ names specialty electives on endgame/exam/factory", () => {
   it("EN+PT emptyEndgame, exam, factory cite hazards buses Mealy predict", () => {
-    const sf = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
     for (const id of ["emptyEndgame", "exam", "factory"] as const) {
-      const en = sf.match(new RegExp(`id:\\s*"${id}"[\\s\\S]*?a:\\s*"([^"]*)"`));
-      expect(en, id).toBeTruthy();
-      const a = en![1]!;
-      expect(a.length, id).toBeGreaterThanOrEqual(550);
-      expect(a, id).toMatch(/Living Device/);
-      expect(a, id).toMatch(/hazard|Mealy|tri-state|branch-predict|elective/i);
-      if (id !== "factory") {
-        expect(a, id).toMatch(/Law:/);
-      } else {
-        expect(a, id).toMatch(/Law:/);
-      }
+      const en = supportFaqItems("en").find((x) => x.id === id)!;
+      expect(en.a.length, id).toBeGreaterThanOrEqual(550);
+      expect(en.a, id).toMatch(/Living Device/);
+      expect(en.a, id).toMatch(/hazard|Mealy|tri-state|branch-predict|elective/i);
+      expect(en.a, id).toMatch(/Law:/);
     }
-    // PT overlays
     for (const id of ["emptyEndgame", "exam", "factory"] as const) {
-      const pt = sf.match(new RegExp(`${id}:\\s*\\{[\\s\\S]*?a:\\s*"([^"]*)"`));
-      expect(pt, id).toBeTruthy();
-      const a = pt![1]!;
-      expect(a, id).toMatch(/Dispositivo Vivo/);
-      expect(a, id).toMatch(/hazard|Mealy|tri-state|branch-predict|eletiva|especialidade/i);
-      expect(a, id).toMatch(/Lei:/);
+      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!;
+      expect(pt.a, id).toMatch(/Dispositivo Vivo/);
+      expect(pt.a, id).toMatch(/hazard|Mealy|tri-state|branch-predict|eletiva|especialidade/i);
+      expect(pt.a, id).toMatch(/Lei:/);
     }
   });
 });

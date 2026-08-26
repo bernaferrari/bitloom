@@ -1,15 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -57,12 +50,9 @@ describe("sf.branch-pc structure lab clear", () => {
   it("I/O seed arms MUX2 — NEXT = TAKEN ? TGT : PC4", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "structure")!.labPath[2]).toBe("sf.branch-pc");
     expect(nextLabPathStep(prior, "sf.datapath1")).toBe("sf.branch-pc");
-    const b = seedSrc.split('kind === "branch-pc"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-MUX2/);
-    expect(b).not.toMatch(/addWire/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-    expect(buildScaffoldHint(missionById("sf.branch-pc")!)).toMatch(/MUX|NEXT|TAKEN/i);
+    const m = missionById("sf.branch-pc")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-MUX2");
+    expect(buildScaffoldHint(m)).toMatch(/MUX|NEXT|TAKEN/i);
   });
 
   it("place spine MUX2 then wire", () => {

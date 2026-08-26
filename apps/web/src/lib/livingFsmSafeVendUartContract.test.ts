@@ -6,8 +6,7 @@ import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domai
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { quizPromptCoverageIds, quizPromptCopy } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.safe-f",
@@ -78,23 +77,15 @@ describe("living FSM safe/vend/UART densify", () => {
       ]),
     );
 
-    const fsmLiving = SIGNAL_FOUNDRY.filter(
-      (c) => c.domainId === "fsm" && c.scaffold === "living",
-    );
+    const fsmLiving = SIGNAL_FOUNDRY.filter((c) => c.domainId === "fsm" && c.scaffold === "living");
     expect(fsmLiving.length).toBeGreaterThanOrEqual(22);
 
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(2.7);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

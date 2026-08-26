@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const scale = readFileSync(join(here, "scaleCopy.ts"), "utf8");
+import { scaleRungCopy } from "./scaleCopy";
 
 describe("offline/hold/CMOS + scale throughput PT", () => {
   it("glosses remaining identity chrome", () => {
@@ -15,9 +10,24 @@ describe("offline/hold/CMOS + scale throughput PT", () => {
     expect(t("coach.hold00", "pt-BR")).not.toBe("Hold 00");
     expect(t("volt.specCmos5", "pt-BR")).toMatch(/CMOS 5V/);
     expect(t("volt.specCmos5", "pt-BR")).not.toBe("CMOS 5V");
-    expect(scale).toMatch(/Throughput \(vazão\)|vazão|vazao/);
-    expect(scale).not.toMatch(/"Throughput · ocupação"/);
-    expect(scale).toMatch(/interconnect \(interconexão\)|interconexão/);
-    expect(scale).toMatch(/Bandwidth \(largura de banda\)|largura de banda/);
+    const accelerator = scaleRungCopy("accelerator", "pt-BR", {
+      title: "Accelerator",
+      fantasy: "x",
+      efficiencyLabel: "Throughput · occupancy",
+    });
+    const machine = scaleRungCopy("machine", "pt-BR", {
+      title: "Machine",
+      fantasy: "x",
+      efficiencyLabel: "Miss · interconnect",
+    });
+    const soc = scaleRungCopy("soc", "pt-BR", {
+      title: "SoC",
+      fantasy: "x",
+      efficiencyLabel: "Bandwidth · latency",
+    });
+    expect(accelerator.efficiencyLabel).toMatch(/Throughput \(vazão\)|vazão|vazao/);
+    expect(accelerator.efficiencyLabel).not.toBe("Throughput · occupancy");
+    expect(machine.efficiencyLabel).toMatch(/interconnect \(interconexão\)|interconexão/);
+    expect(soc.efficiencyLabel).toMatch(/Bandwidth \(largura de banda\)|largura de banda/);
   });
 });

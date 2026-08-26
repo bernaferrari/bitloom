@@ -1,20 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-import {
-  demandMet,
-  demandProfile,
-  easeDemand,
-  estimatePixelHz,
-  raiseDemand,
-} from "./demandDial";
+import { demandMet, demandProfile, easeDemand, estimatePixelHz, raiseDemand } from "./demandDial";
 import { sampleLivingDevice, socketsForDemand } from "./livingDevice";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const adr = readFileSync(join(here, "../../../../docs/ADR/0003-signal-foundry-product.md"), "utf8");
 
 describe("Signal Foundry product loop", () => {
   it("locks brand, Make Chip chrome, living matrix, and demand dial hooks", () => {
@@ -25,9 +12,6 @@ describe("Signal Foundry product loop", () => {
     expect(t("living.matrixAria", "pt-BR")).toMatch(/matriz|pixels|Vivo/i);
     expect(t("status.makeChipSealed", "en")).toMatch(/Make Chip|sealed/i);
     expect(t("toast.makeChipGoal", "pt-BR")).toMatch(/Chip|selado/i);
-    expect(adr).toMatch(/Signal Foundry/);
-    expect(adr).toMatch(/Make Chip/);
-    expect(adr).toMatch(/Demand Dial/);
 
     const d0 = demandProfile(0);
     expect(d0.resolution).toBe(1);
@@ -50,6 +34,5 @@ describe("Signal Foundry product loop", () => {
     });
     expect(snap.coverageMet).toBe(true);
     expect(snap.grid).toBe(8);
-
   });
 });

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const KEYS = [
   "quiz.modeExamGoal",
@@ -26,7 +21,6 @@ const KEYS = [
 
 describe("quiz mode goals lead with Law/Lei on Living Device", () => {
   it("EN Law: and PT Lei: for closed-book, delayed, and practice rebuild", () => {
-
     for (const key of KEYS) {
       const en = t(key, "en");
       const pt = t(key, "pt-BR");

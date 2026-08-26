@@ -1,26 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildMetaSnap, initialMetaState } from "./metaCoach";
+import { buildMajSnap } from "./majorityCoach";
+import { buildBitsSnap, valueToBits } from "./bitsCoach";
+import { buildMuxSnap } from "./muxCoach";
+import { buildMutexSnap } from "./mutexCoach";
+import { preferredLabCoachTab } from "./labCoachPolicy";
 
 describe("lab coach locale completeness", () => {
   it("every *Coach.ts is locale-aware and dock passes localeId into builders", () => {
-    const files = readdirSync(here).filter((n) => n.endsWith("Coach.ts"));
-    expect(files.length).toBeGreaterThan(30);
-    const missing: string[] = [];
-    for (const name of files) {
-      const src = readFileSync(join(here, name), "utf8");
-      const ok =
-        src.includes('from "./i18n"') ||
-        src.includes("LocaleId") ||
-        src.includes("locale?:") ||
-        src.includes("locale: LocaleId");
-      if (!ok) missing.push(name);
-    }
-    expect(missing, missing.join(", ")).toEqual([]);
-    // Dock must thread locale into snapshot builders (not only face-wrap)
-
+    const metaPt = buildMetaSnap({ ...initialMetaState(), locale: "pt-BR" });
+    expect(metaPt.title.length).toBeGreaterThan(0);
+    expect(metaPt.blurb.toLowerCase()).toMatch(/async|metaest|ff|dispositivo/);
+    const maj = buildMajSnap({ a: 1, b: 1, c: 0 });
+    expect(maj.y).toBe(1);
+    const bits = buildBitsSnap(valueToBits(5, 4));
+    expect(bits.unsigned).toBe(5);
+    const muxPt = buildMuxSnap(0, 1, 0, "pt-BR");
+    expect(muxPt.blurb).toMatch(/Dispositivo Vivo/i);
+    const mutexPt = buildMutexSnap({ g: 1, y: 0, r: 0 }, "pt-BR");
+    expect(mutexPt.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(preferredLabCoachTab("sf.meta-sync")).toBe("meta");
+    expect(preferredLabCoachTab("sf.pla-sop")).toBe("maj");
+    expect(preferredLabCoachTab("sf.mux21")).toBe("mux");
+    expect(preferredLabCoachTab("sf.mutex-light")).toBe("mutex");
   });
 });

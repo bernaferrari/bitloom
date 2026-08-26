@@ -75,6 +75,7 @@ function scenePorts(overrides: Partial<StudioSceneRefreshPorts> = {}): StudioSce
     getPackedInputValue: () => createPackedLogicValue(["0"]),
     getComponentLabel: () => component.label,
     getProposalLabel: (_typeId, label) => label ?? "proposal",
+    getPlaceLabel: (typeId) => typeId.replace(/^C-/, ""),
     getWirePreviewRadius: () => 26,
     snapPoint: (point) => point,
     orthogonalize: (start, end) => [start, end],
@@ -127,15 +128,21 @@ describe("studio refresh controller", () => {
 
     expect(ports.syncLayersFromDoc).toHaveBeenCalledOnce();
     expect(ports.applyDocumentSnapshot).toHaveBeenCalledWith(
-      expect.objectContaining({ components: expect.arrayContaining([expect.objectContaining({ typeId: "C-AND" })]) }),
+      expect.objectContaining({
+        components: expect.arrayContaining([expect.objectContaining({ typeId: "C-AND" })]),
+      }),
     );
     expect(ports.scheduleAutoCheckpoint).toHaveBeenCalledOnce();
     expect(ports.setThreads).toHaveBeenCalledOnce();
     expect(ports.syncPresence).toHaveBeenCalledOnce();
     expect(ports.setLastRefreshedDocumentRevision).toHaveBeenCalledWith(4);
     expect(ports.refreshUndoFlags).toHaveBeenCalledOnce();
-    expect(ports.commitProfile).toHaveBeenCalledWith(expect.objectContaining({ sceneComponents: 1 }));
-    expect((ports.renderer!() as never as { setScene: ReturnType<typeof vi.fn> }).setScene).toHaveBeenCalledOnce();
+    expect(ports.commitProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ sceneComponents: 1 }),
+    );
+    expect(
+      (ports.renderer!() as never as { setScene: ReturnType<typeof vi.fn> }).setScene,
+    ).toHaveBeenCalledOnce();
   });
 
   it("uses cached topology without re-reading or applying document state", () => {
@@ -155,14 +162,19 @@ describe("studio refresh controller", () => {
 
   it("reports renderer failures without escaping the refresh loop", () => {
     const ports = refreshPorts({
-      renderer: () => ({
-        getCamera: () => ({ x: 0, y: 0, zoom: 1 }),
-        setScene: () => { throw new Error("canvas gone"); },
-      } as never),
+      renderer: () =>
+        ({
+          getCamera: () => ({ x: 0, y: 0, zoom: 1 }),
+          setScene: () => {
+            throw new Error("canvas gone");
+          },
+        }) as never,
     });
     const controller = createStudioRefreshController(ports);
 
     expect(() => controller.refresh()).not.toThrow();
-    expect(ports.reportError).toHaveBeenCalledWith(expect.objectContaining({ message: "canvas gone" }));
+    expect(ports.reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "canvas gone" }),
+    );
   });
 });

@@ -1,15 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildMajSnap,
-  isMajorityCoachMission,
-  majorityY,
-  toggleMajInput,
-} from "./majorityCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildMajSnap, isMajorityCoachMission, majorityY, toggleMajInput } from "./majorityCoach";
 
 describe("majority PLA coach", () => {
   it("majority threshold", () => {
@@ -30,5 +20,4 @@ describe("majority PLA coach", () => {
     expect(isMajorityCoachMission("sf.pla-sop")).toBe(true);
     expect(toggleMajInput({ a: 0, b: 0, c: 0 }, "a").a).toBe(1);
   });
-
 });

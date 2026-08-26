@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildKMapSnap, paintAorB } from "./kmapCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("kmap coach UI pedagogy", () => {
   it("A+B paint yields OR SOP", () => {
@@ -17,6 +12,5 @@ describe("kmap coach UI pedagogy", () => {
 
   it("dock shows grid labels, groups, paint, clear", () => {
     expect(preferredLabCoachTab("sf.kmap2")).toBe("kmap");
-
   });
 });

@@ -1,20 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-import {
-  CURRICULUM_STAGES,
-  firstLabPathStep,
-  nextLabPathStep,
-  stageClearEvent,
-} from "./curriculumStages";
+import { CURRICULUM_STAGES, firstLabPathStep, nextLabPathStep } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const boolDone = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -39,10 +27,6 @@ describe("sf.counter4 sequential lab open", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(firstLabPathStep(st)).toBe("sf.counter2");
     expect(nextLabPathStep(boolDone, "sf.shift2")).toBe("sf.counter2");
-    const b = seedSrc.split('kind === "counter4"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-REGISTER/);
-    expect(b).not.toMatch(/addWire/);
     expect(buildScaffoldHint(missionById("sf.counter4")!)).toMatch(/Nibble|counter|regs/i);
   });
 
@@ -51,9 +35,7 @@ describe("sf.counter4 sequential lab open", () => {
     expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
     const four = Array.from({ length: 4 }, () => ({ typeId: "C-REGISTER" as const }));
     expect(recommendedPlaceType(m, four as never[])).toBe("C-NOT");
-    expect(
-      recommendedPlaceType(m, [...four, { typeId: "C-NOT" }] as never[]),
-    ).toBe("C-XOR");
+    expect(recommendedPlaceType(m, [...four, { typeId: "C-NOT" }] as never[])).toBe("C-XOR");
   });
 
   it("ripple geometry clears and unlocks gray2", () => {

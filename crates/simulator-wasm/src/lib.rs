@@ -216,7 +216,7 @@ pub fn simulation_capabilities_json() -> String {
         "contract": "SimulationContractV1",
         "signalModel": "scalar-four-state",
         "irVersion": "flat-netlist-v1",
-        "gateKinds": ["AND", "OR", "NOT", "XOR", "XNOR", "INPUT", "OUTPUT", "BUF", "DFF", "RAM8"],
+        "gateKinds": ["AND", "OR", "NOT", "XOR", "XNOR", "NAND", "NOR", "MUX2", "INPUT", "OUTPUT", "BUF", "DFF", "TFF", "JKFF", "LATCH", "ROM4", "RAM8"],
         "actions": ["setInput", "settle", "settleTimed"],
         "fourState": true,
         "timing": "transport-delay-v1"

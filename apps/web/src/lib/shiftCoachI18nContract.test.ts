@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildShiftSnap } from "./shiftCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("shift coach i18n", () => {
   it("pt-BR blurbs teach shift as wiring", () => {
@@ -18,5 +13,4 @@ describe("shift coach i18n", () => {
     const en = buildShiftSnap(0, 1, 1, "en");
     expect(en.blurb).toMatch(/Left shift is wiring/i);
   });
-
 });

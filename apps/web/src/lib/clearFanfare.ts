@@ -3,7 +3,7 @@
  * Mute-aware; never blocks the UI thread beyond scheduling oscillators.
  */
 
-export type FanfareKind = "clear" | "perfect" | "streak";
+export type FanfareKind = "clear" | "perfect";
 
 export type FanfarePlan = {
   kind: FanfareKind;
@@ -17,13 +17,7 @@ export type FanfarePlan = {
   haptic: "clear" | "fail" | "place" | "tick";
 };
 
-const STREAK_KEY = "circuit-studio.clearStreak.v1";
-
-export function clearFanfarePlan(opts: {
-  underBudget?: boolean;
-  streak?: number;
-}): FanfarePlan {
-  const streak = Math.max(0, opts.streak ?? 0);
+export function clearFanfarePlan(opts: { underBudget?: boolean }): FanfarePlan {
   // Base major triad arpeggio (E4 C5 E5) — bright, short, non-annoying
   let freqs = [659.25, 783.99, 1046.5];
   let kind: FanfareKind = "clear";
@@ -31,11 +25,6 @@ export function clearFanfarePlan(opts: {
     // add sparkle fifth above
     freqs = [659.25, 830.61, 1046.5, 1318.5];
     kind = "perfect";
-  }
-  if (streak >= 3) {
-    // extend with a resolved top for hot streaks
-    freqs = [...freqs, freqs[freqs.length - 1]! * 1.25];
-    kind = streak >= 5 ? "streak" : kind === "perfect" ? "perfect" : "streak";
   }
   return {
     kind,
@@ -47,32 +36,16 @@ export function clearFanfarePlan(opts: {
   };
 }
 
-/** Load consecutive clear streak (session-ish; survives reloads). */
-export function loadClearStreak(): number {
-  try {
-    const n = Number(localStorage.getItem(STREAK_KEY) || "0");
-    return Number.isFinite(n) && n > 0 ? Math.min(99, Math.floor(n)) : 0;
-  } catch {
-    return 0;
+/**
+ * Progress note shown beside the clear fanfare — non-punitive info, never a
+ * streak: consecutive-clear counters with fail resets are banned engagement
+ * mechanics in this project.
+ */
+export function clearProgressNote(totalCleared: number, locale: "en" | "pt-BR" = "en"): string {
+  if (locale === "pt-BR") {
+    return `${totalCleared} ${totalCleared === 1 ? "missão concluída" : "missões concluídas"}`;
   }
-}
-
-export function bumpClearStreak(): number {
-  const n = Math.min(99, loadClearStreak() + 1);
-  try {
-    localStorage.setItem(STREAK_KEY, String(n));
-  } catch {
-    /* private mode */
-  }
-  return n;
-}
-
-export function resetClearStreak(): void {
-  try {
-    localStorage.removeItem(STREAK_KEY);
-  } catch {
-    /* */
-  }
+  return `${totalCleared} ${totalCleared === 1 ? "mission cleared" : "missions cleared"}`;
 }
 
 /**
@@ -88,8 +61,7 @@ export function isUnderBudgetClear(
   if (budget.maxWires != null && cost.wires > budget.maxWires) return false;
   if (budget.maxDelay != null && cost.delay > budget.maxDelay) return false;
   // must actually constrain something or it's not a skill shot
-  const constrains =
-    budget.maxGates != null || budget.maxWires != null || budget.maxDelay != null;
+  const constrains = budget.maxGates != null || budget.maxWires != null || budget.maxDelay != null;
   if (!constrains) return false;
   // perfect = at least one metric strictly under a numeric max (not just equal when max is huge)
   return true;
@@ -98,7 +70,6 @@ export function isUnderBudgetClear(
 export type FanfarePlayOpts = {
   muted?: boolean;
   underBudget?: boolean;
-  streak?: number;
   /** inject for tests */
   now?: () => number;
   audioContextFactory?: () => {
@@ -127,9 +98,8 @@ export type FanfarePlayOpts = {
 
 /** Play planned fanfare. Safe no-op when muted or AudioContext missing. */
 export function playClearFanfare(opts: FanfarePlayOpts = {}): FanfarePlan {
-  const planOpts: { underBudget?: boolean; streak?: number } = {};
+  const planOpts: { underBudget?: boolean } = {};
   if (opts.underBudget !== undefined) planOpts.underBudget = opts.underBudget;
-  if (opts.streak !== undefined) planOpts.streak = opts.streak;
   const plan = clearFanfarePlan(planOpts);
   try {
     opts.haptic?.(plan.haptic);
@@ -144,7 +114,9 @@ export function playClearFanfare(opts: FanfarePlayOpts = {}): FanfarePlan {
       try {
         const W = window as unknown as {
           AudioContext?: new () => ReturnType<NonNullable<FanfarePlayOpts["audioContextFactory"]>>;
-          webkitAudioContext?: new () => ReturnType<NonNullable<FanfarePlayOpts["audioContextFactory"]>>;
+          webkitAudioContext?: new () => ReturnType<
+            NonNullable<FanfarePlayOpts["audioContextFactory"]>
+          >;
         };
         const AC = W.AudioContext || W.webkitAudioContext;
         return AC ? new AC() : null;
@@ -199,10 +171,8 @@ export function playClearFanfare(opts: FanfarePlayOpts = {}): FanfarePlan {
 export function clearFanfareLabel(kind: FanfareKind, locale: "en" | "pt-BR" = "en"): string {
   if (locale === "pt-BR") {
     if (kind === "perfect") return "Orçamento perfeito";
-    if (kind === "streak") return "Sequência quente";
     return "Ponte firme · lâmpadas vivas";
   }
   if (kind === "perfect") return "Under budget";
-  if (kind === "streak") return "On a roll";
   return "Bridge holds · lamps live";
 }

@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   accessCache,
   addrParts,
@@ -11,8 +8,6 @@ import {
   isCacheCoachMission,
   nextDemoAddr,
 } from "./cacheCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("cache hierarchy coach", () => {
   it("direct-mapped hit after fill", () => {
@@ -47,5 +42,4 @@ describe("cache hierarchy coach", () => {
     const snap = buildCacheSnap({ lines: emptyCacheLines(), hits: 0, misses: 0 });
     expect(snap.lines).toHaveLength(4);
   });
-
 });

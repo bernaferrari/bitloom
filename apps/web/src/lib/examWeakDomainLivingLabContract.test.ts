@@ -7,9 +7,6 @@ import {
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { seedForMissionId } from "./missionSeed";
 import { t } from "./i18n";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("exam weak domains hand off to Living Device labs", () => {
   it("maps domains to labs, resolves seeds, and deep-links through Home", () => {
@@ -47,8 +44,5 @@ describe("exam weak domains hand off to Living Device labs", () => {
     expect(t("exam.rebuildLabsGoal", "en")).toMatch(/Living Device/i);
     expect(t("home.rebuildLabProject", "en")).toMatch(/Living Device/i);
     expect(t("home.rebuildLabProject", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../");
-
   });
 });

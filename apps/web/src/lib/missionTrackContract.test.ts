@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { missionTrackOf, missionTrackI18nKey } from "./missionTrack";
 import { labCoachDockAllowed } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mission track badge", () => {
   it("classifies BUILD/RUN/EXPLAIN honestly", () => {
@@ -20,5 +15,4 @@ describe("mission track badge", () => {
     expect(missionTrackI18nKey("build")).toBe("track.build");
     expect(labCoachDockAllowed("sf.blink", 0)).toBe(false);
   });
-
 });

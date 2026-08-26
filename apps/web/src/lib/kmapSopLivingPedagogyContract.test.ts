@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildKMapSnap,
   emptyKMap,
@@ -12,19 +9,11 @@ import {
 } from "./kmapCoach";
 import { missionWantsPinValues } from "./missionTrack";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "./kmapCoach.ts"), "utf8");
-const mt = readFileSync(join(here, "./missionTrack.ts"), "utf8");
-
 describe("2-var K-map SOP pedagogy on Living Device", () => {
   it("Gray groups, power-of-two SOP, Living Device match language", () => {
-    expect(src).toMatch(/Gray order|ordem Gray/i);
-    expect(src).toMatch(/Living Device|Dispositivo Vivo/);
     expect(missionWantsPinValues({ id: "sf.kmap2" })).toBe(true);
-    expect(mt).toMatch(/kmap/);
 
     let cells = emptyKMap();
-    // three 1s classic A+B: 01, 11, 10 (not 00)
     for (const i of [1, 2, 3]) cells = toggleKCell(cells, i);
     const snap = buildKMapSnap(cells, "en");
     expect(snap.sop.replace(/\s/g, "")).toMatch(/A\+B|B\+A/);

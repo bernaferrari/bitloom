@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems } from "./supportFaq";
 import { achievementsForMission } from "./achievements";
 
 describe("achievements FAQ + store name specialty mastery unlocks", () => {
@@ -17,20 +15,14 @@ describe("achievements FAQ + store name specialty mastery unlocks", () => {
         expect(row.a).toMatch(/offline|Core lab PASS|grey is curriculum/i);
       } else {
         expect(row.a).toMatch(/^Lei:/);
-        expect(row.a).toMatch(/Senso de glitch|Disciplina de barramento|Senso de hazard de controle|preditor/i);
+        expect(row.a).toMatch(
+          /Senso de glitch|Disciplina de barramento|Senso de hazard de controle|preditor/i,
+        );
         expect(row.a).toMatch(/Lab central OK|currículo restante/i);
       }
     }
     expect(achievementsForMission("sf.static-hazard")).toContain("hazard_sense");
     expect(achievementsForMission("sf.tri-state")).toContain("bus_discipline");
     expect(achievementsForMission("sf.branch-predict")).toContain("predict_ctrl");
-
-    const root = join(__dirname, "../../../..");
-    const en = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.md"), "utf8");
-    const pt = readFileSync(join(root, "apps/desktop/steam/SUPPORT_FAQ.pt-BR.md"), "utf8");
-    expect(en).toMatch(/Glitch sense|Bus discipline|Control hazard sense/);
-    expect(pt).toMatch(/Senso de glitch|Disciplina de barramento|preditor/i);
-    const store = readFileSync(join(root, "apps/desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/hazard|bus discipline|branch-predict|specialty mastery/i);
   });
 });

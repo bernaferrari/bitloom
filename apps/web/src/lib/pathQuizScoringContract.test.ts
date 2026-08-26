@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { pathHeldOutQuiz, scorePathHeldOut, timedPathExam } from "./quiz1Bank";
 import { timedGate2PathExam } from "./quiz2Bank";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("path transfer quiz scoring", () => {
-
   it("path battery grades phrase answers on full bank and timed sample", () => {
     const items = pathHeldOutQuiz();
     expect(items.length).toBeGreaterThanOrEqual(29);
@@ -23,9 +17,11 @@ describe("path transfer quiz scoring", () => {
     expect(r.domainScores.interconnect).toBeGreaterThan(0.5);
     const empty = scorePathHeldOut({});
     expect(empty.pass).toBe(false);
-    expect(empty.domainFail.some((d) =>
-      ["microarchitecture", "memory_systems", "interconnect", "computer_org"].includes(d),
-    )).toBe(true);
+    expect(
+      empty.domainFail.some((d) =>
+        ["microarchitecture", "memory_systems", "interconnect", "computer_org"].includes(d),
+      ),
+    ).toBe(true);
 
     // timed sample: shorter, multi-domain, scores only presented items
     const form = timedGate2PathExam(20, 7);
@@ -56,7 +52,13 @@ describe("path transfer quiz scoring", () => {
         if (x.id.startsWith("hold.path.gate2.")) gate2++;
       }
     }
-    for (const d of ["microarchitecture", "memory_systems", "interconnect", "computer_org", "sequential_timing"]) {
+    for (const d of [
+      "microarchitecture",
+      "memory_systems",
+      "interconnect",
+      "computer_org",
+      "sequential_timing",
+    ]) {
       expect(domUnion.has(d), d).toBe(true);
     }
     expect(union.size).toBeGreaterThanOrEqual(26);

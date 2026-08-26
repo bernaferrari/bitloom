@@ -1,16 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildDelaySnap,
-  isDelayCoachMission,
-  phaseAt,
-  stepDelayTime,
-  yAt,
-} from "./delayCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildDelaySnap, isDelayCoachMission, phaseAt, stepDelayTime, yAt } from "./delayCoach";
 
 describe("gate delay coach", () => {
   it("hold then X then settle", () => {
@@ -28,5 +17,4 @@ describe("gate delay coach", () => {
     expect(stepDelayTime(3, 3)).toBe(-1);
     expect(isDelayCoachMission("sf.timing-delay")).toBe(true);
   });
-
 });

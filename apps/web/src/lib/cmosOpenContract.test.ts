@@ -1,19 +1,11 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   cmosInvInspectSatisfied,
   needsBuildRescue,
   needsCmosOpen,
   needsFirstLightWireBridge,
 } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
+import { coachTitleLabel } from "./coachCta";
 
 describe("CMOS open the inverter", () => {
   const board = [
@@ -27,10 +19,7 @@ describe("CMOS open the inverter", () => {
       needsCmosOpen({
         missionId: "sf.cmos-inv",
         components: board,
-        wires: [
-          { points: [0] },
-          { points: [1] },
-        ],
+        wires: [{ points: [0] }, { points: [1] }],
         forgeOpened: false,
       }),
     ).toBe(true);
@@ -38,17 +27,12 @@ describe("CMOS open the inverter", () => {
       needsCmosOpen({
         missionId: "sf.cmos-inv",
         components: board,
-        wires: [
-          { points: [0] },
-          { points: [1] },
-        ],
+        wires: [{ points: [0] }, { points: [1] }],
         forgeOpened: true,
       }),
     ).toBe(false);
     expect(needsFirstLightWireBridge("sf.cmos-inv", board, [])).toBe(true);
-    expect(
-      cmosInvInspectSatisfied({ structureOk: true, forgeOpened: true }),
-    ).toBe(true);
+    expect(cmosInvInspectSatisfied({ structureOk: true, forgeOpened: true })).toBe(true);
   });
 
   it("UI + rescue", () => {
@@ -61,6 +45,6 @@ describe("CMOS open the inverter", () => {
         forgeOpened: false,
       }),
     ).toBe(true);
-
+    expect(coachTitleLabel("sf.cmos-inv", "en").length).toBeGreaterThan(3);
   });
 });

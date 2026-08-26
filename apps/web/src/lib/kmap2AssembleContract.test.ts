@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   missionById,
   modelBlueprintAnswer,
@@ -10,11 +6,6 @@ import {
   blueprintModelPasses,
 } from "./missions";
 import { needsBuildRescue } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
 
 describe("sf.kmap2 stage coach", () => {
   it("model notes pass scoring", () => {
@@ -26,7 +17,6 @@ describe("sf.kmap2 stage coach", () => {
   });
 
   it("UI one-click fill+submit", () => {
-
     expect(
       needsBuildRescue({
         mission: missionById("sf.kmap2")!,

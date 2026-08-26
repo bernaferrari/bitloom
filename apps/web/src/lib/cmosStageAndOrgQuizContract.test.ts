@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
@@ -31,10 +29,10 @@ describe("CMOS on boolean stage electives + computer_org path transfer", () => {
     const hdl = livingLabsForWeakDomains(["combinational_hdl"], 5).map((l) => l.missionId);
     expect(hdl.some((id) => /code-and|kmap|pla|rom|mux/.test(id))).toBe(true);
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of ORG_PATH) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(src.indexOf(id) - 40, src.indexOf(id) + 350), id).toMatch(/Living Device/);
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       const pt = quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR");
       expect(pt, id).toMatch(/Dispositivo Vivo/);
     }
@@ -47,7 +45,9 @@ describe("CMOS on boolean stage electives + computer_org path transfer", () => {
       pathQuizItemByBankId("path.single_cycle_map") ||
       wide.find((i) => i.bankId === "path.single_cycle_map") ||
       (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+        for (const seed of [
+          5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353,
+        ]) {
           const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.single_cycle_map");
           if (hit) return hit;
         }

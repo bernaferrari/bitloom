@@ -9,14 +9,19 @@ describe("Logisim compatibility corpus", () => {
       const report = parseCircXml(fixture.xml);
       expect(report.ok, fixture.id).toBe(true);
       for (const kind of fixture.expectedKinds) {
-        expect(report.items.some((item) => item.kind === kind), `${fixture.id}:${kind}`).toBe(true);
+        expect(
+          report.items.some((item) => item.kind === kind),
+          `${fixture.id}:${kind}`,
+        ).toBe(true);
       }
       expect(report.items.length, fixture.id).toBeGreaterThanOrEqual(fixture.expectedKinds.length);
     }
   });
 
   it("scores mapped, approximated, and preserved objects deterministically", () => {
-    const report = parseCircXml(LOGISIM_CORPUS.find((fixture) => fixture.id === "opaque-construct")!.xml);
+    const report = parseCircXml(
+      LOGISIM_CORPUS.find((fixture) => fixture.id === "opaque-construct")!.xml,
+    );
     const summary = summarizeImportReport(report);
     expect(summary.status).toBe("partial");
     expect(summary.counts.opaque_preserved + summary.counts.unsupported).toBeGreaterThan(0);
@@ -24,8 +29,7 @@ describe("Logisim compatibility corpus", () => {
     expect(summary.weightedScore).toBeLessThan(1);
   });
 
-  it("keeps source attributes on DOM-backed imported objects", () => {
-    if (typeof DOMParser === "undefined") return;
+  it("keeps source attributes on imported objects", () => {
     const report = parseCircXml(LOGISIM_CORPUS[0]!.xml);
     const input = report.items.find((item) => item.typeId === "C-INPUT");
     expect(input?.source?.attributes.facing).toBe("east");

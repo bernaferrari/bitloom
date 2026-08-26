@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const TOOLS = [
   "canvas.toolSelect",
@@ -18,7 +13,6 @@ const TOOLS = [
 
 describe("canvas tool strip anchors Living Device (Steam stranger chrome)", () => {
   it("Select/Place/Wire/Undo/Redo/Run sim name the board EN+pt-BR", () => {
-
     for (const key of TOOLS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

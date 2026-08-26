@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {supportFaqItems, gate2TransferCatalog} from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
@@ -23,22 +21,20 @@ const IDS = [
 
 describe("CMOS latch/clock + micro path depth", () => {
   it("items grade; CMOS domain floor rises; denser CMOS labs; catalog names latches/ICG/PLL", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"] as const);
+    const counts: Record<string, number> = {};
+    for (const bankId of pathQuizBankIds()) {
+      const d = pathQuizItemByBankId(bankId)?.domainId;
+      if (!d) continue;
+      counts[d] = (counts[d] || 0) + 1;
+    }
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
-    }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
     }
     expect(counts.cmos).toBeGreaterThanOrEqual(16);
     expect(counts.sequential_timing).toBeGreaterThanOrEqual(22);
@@ -48,32 +44,28 @@ describe("CMOS latch/clock + micro path depth", () => {
     expect(counts.memory_systems).toBeGreaterThanOrEqual(35);
     expect(counts.fsm).toBeGreaterThanOrEqual(14);
 
-    const dl = readFileSync(join(__dirname, "domainLivingLabs.ts"), "utf8");
-    const prefAt = dl.indexOf("const DOMAIN_LAB_PREFERENCE");
-    const elecAt = dl.indexOf("const DOMAIN_SPECIALTY_ELECTIVES");
-    const prefBlock = dl.slice(prefAt, elecAt);
-    const cs = prefBlock.indexOf("cmos:");
-    const lb = prefBlock.indexOf("[", cs);
-    const rb = prefBlock.indexOf("]", lb);
-    const cmosLabs = prefBlock.slice(lb, rb + 1).match(/sf\.[a-z0-9-]+/g) || [];
-    expect(cmosLabs.length).toBeGreaterThanOrEqual(11);
-    expect(livingLabsForWeakDomains(["cmos"], 3).length).toBeGreaterThanOrEqual(3);
+    expect(livingLabsForWeakDomains(["cmos"], 6).length).toBeGreaterThanOrEqual(3);
 
     for (const id of ["mit", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       if (DEPTH_FAQ.has(id as any)) {
-        expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+        expect(en, id).toMatch(
+          /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i,
+        );
+        expect(gate2TransferCatalog("en"), id).toMatch(
+          /master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i,
+        );
       } else {
-        expect(en, id).toMatch(/Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i);
-        expect(gate2TransferCatalog("en")).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i);
+        expect(en, id).toMatch(
+          /Gate-2 transfer catalog|catálogo de transferência Gate-2|lives under MIT topics|fica em tópicos MIT/i,
+        );
+        expect(gate2TransferCatalog("en")).toMatch(
+          /master-slave|ICG|PLL|SerDes|directory MESI|store-to-load|issue-queue/i,
+        );
       }
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       expect(en.length, id).toBeLessThan(14000);
     }
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/master-slave|ICG|PLL|SerDes|directory MESI|store-to-load/i);
 
     const sample = pathQuizItemByBankId("path.master_slave_ff");
     expect(sample).toBeTruthy();

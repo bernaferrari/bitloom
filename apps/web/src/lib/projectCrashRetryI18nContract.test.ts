@@ -1,15 +1,13 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("project crash retry i18n", () => {
-  it("ErrorBoundary retry uses t(project.retry) with EN+pt-BR catalogs", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
+  it("returns localized retry actions for EN and pt-BR", () => {
+    const en = t("project.retry", "en");
+    const pt = t("project.retry", "pt-BR");
 
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    expect(i18n.split('"project.retry"').length).toBeGreaterThanOrEqual(3);
-    expect(i18n).toContain("Tentar de novo");
+    expect(en).toMatch(/try|retry/i);
+    expect(pt).toMatch(/^Tentar de novo/);
+    expect(pt).not.toBe(en);
   });
 });

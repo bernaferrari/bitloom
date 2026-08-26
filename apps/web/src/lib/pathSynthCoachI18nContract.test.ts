@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildPathSynthSnap } from "./pathSynthCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("path-synth coach i18n", () => {
   it("pt-BR exit-ticket cases connect ALU · timing · hazard", () => {
@@ -22,5 +17,4 @@ describe("path-synth coach i18n", () => {
     const en = buildPathSynthSnap("alu_select", "en");
     expect(en.blurb).toMatch(/Datapath reuse/i);
   });
-
 });

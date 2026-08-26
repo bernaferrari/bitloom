@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 
 describe("locked related chips teach Living Device path gates", () => {
@@ -14,6 +11,5 @@ describe("locked related chips teach Living Device path gates", () => {
     expect(t("status.relatedLockedTip", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("glossary.exampleLabel", "en")).toMatch(/Living Device/i);
     expect(t("mission.prereqSoftGap", "en")).toMatch(/Living Device/i);
-
   });
 });

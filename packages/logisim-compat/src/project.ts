@@ -1,0 +1,381 @@
+/** Clean-room Logisim .circ project parser. */
+import {
+  mapComponentName,
+  type ImportClass,
+  type LogisimAttribute,
+  type LogisimCircuit,
+  type LogisimComponent,
+  type LogisimNet,
+  type LogisimOpaqueElement,
+  type LogisimPoint,
+  type LogisimProfile,
+  type LogisimProjectParseResult,
+  type LogisimSource,
+  type LogisimTopologyNode,
+  type LogisimWire,
+  type LogisimWireTopology,
+  type ParseLimits,
+} from "./model";
+import { getXmlAttribute, parseXmlDocument, xmlAttributes, type XmlElement } from "./xml";
+
+export const DEFAULT_PARSE_LIMITS: ParseLimits = {
+  maxBytes: 2_000_000,
+  maxElements: 50_000,
+};
+
+/** Reject XXE and oversized payloads before parsing. */
+export function sanitizeCircXml(xml: string, limits: ParseLimits = DEFAULT_PARSE_LIMITS): string {
+  if (new TextEncoder().encode(xml).byteLength > limits.maxBytes) {
+    throw new Error(`circ exceeds maxBytes ${limits.maxBytes}`);
+  }
+  if (/<!DOCTYPE/i.test(xml) || /<!ENTITY/i.test(xml)) {
+    throw new Error("DOCTYPE/ENTITY declarations are not allowed");
+  }
+  if (/SYSTEM\s+["']/i.test(xml)) {
+    throw new Error("external SYSTEM identifiers are not allowed");
+  }
+  return xml;
+}
+
+function profileOf(xml: string, sourceVersion?: string): LogisimProfile {
+  return xml.includes("com.cburch.logisim") ||
+    xml.includes("logisim-evolution") ||
+    sourceVersion?.includes("evolution")
+    ? "evolution"
+    : /<\s*(?:project|circuit)\b/i.test(xml)
+      ? "classic"
+      : "unknown";
+}
+
+function parseLocation(raw: string | undefined): LogisimPoint | undefined {
+  if (!raw) return undefined;
+  const match = /^\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)$/.exec(raw);
+  return match ? { x: Number(match[1]), y: Number(match[2]) } : undefined;
+}
+
+function asOpaque(element: XmlElement): LogisimOpaqueElement {
+  return { tag: element.name, attributes: xmlAttributes(element), rawXml: element.rawXml };
+}
+
+function asSource(element: XmlElement, ordinal: number): LogisimSource {
+  return { tag: element.name, ordinal, attributes: xmlAttributes(element), rawXml: element.rawXml };
+}
+
+function attributeEntries(element: XmlElement): LogisimAttribute[] {
+  return element.children
+    .filter((child) => child.name.toLowerCase() === "a")
+    .map((child) => ({
+      name: getXmlAttribute(child, "name") ?? "",
+      value: getXmlAttribute(child, "val") ?? child.text,
+      xmlAttributes: xmlAttributes(child),
+      rawXml: child.rawXml,
+    }));
+}
+
+function attributeRecord(entries: readonly LogisimAttribute[]): Record<string, string> {
+  return Object.fromEntries(
+    entries.filter((entry) => entry.name).map((entry) => [entry.name, entry.value]),
+  );
+}
+
+function getLogicalAttribute(
+  attributes: Readonly<Record<string, string>>,
+  name: string,
+): string | undefined {
+  const normalized = name.toLowerCase();
+  return Object.entries(attributes).find(([key]) => key.toLowerCase() === normalized)?.[1];
+}
+
+function parseBitWidth(attributes: Readonly<Record<string, string>>): number | undefined {
+  for (const name of ["width", "bitwidth", "dataBits", "dataWidth"]) {
+    const raw = getLogicalAttribute(attributes, name);
+    if (raw && /^\d+$/.test(raw)) {
+      const value = Number(raw);
+      if (value > 0) return value;
+    }
+  }
+  return undefined;
+}
+
+function parseRotation(attributes: Readonly<Record<string, string>>): number | undefined {
+  for (const name of ["rotation", "rotationDegrees"]) {
+    const raw = getLogicalAttribute(attributes, name);
+    if (raw && /^-?\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
+  }
+  return undefined;
+}
+
+const FACING_ROTATION: Readonly<Record<string, number>> = {
+  east: 0,
+  south: 90,
+  west: 180,
+  north: 270,
+};
+
+function pointKey(point: LogisimPoint): string {
+  return `${point.x},${point.y}`;
+}
+
+function buildTopology(wires: readonly LogisimWire[]): LogisimWireTopology {
+  const validWires = wires.filter(
+    (wire): wire is LogisimWire & { from: LogisimPoint; to: LogisimPoint } =>
+      Boolean(wire.from && wire.to),
+  );
+  const parent = new Map(validWires.map((wire) => [wire.id, wire.id]));
+  const nodesByPoint = new Map<string, { point: LogisimPoint; wireIds: string[] }>();
+
+  function find(id: string): string {
+    const current = parent.get(id) ?? id;
+    if (current === id) return id;
+    const root = find(current);
+    parent.set(id, root);
+    return root;
+  }
+
+  function union(left: string, right: string): void {
+    const leftRoot = find(left);
+    const rightRoot = find(right);
+    if (leftRoot !== rightRoot) parent.set(rightRoot, leftRoot);
+  }
+
+  for (const wire of validWires) {
+    for (const point of [wire.from, wire.to]) {
+      const key = pointKey(point);
+      const node = nodesByPoint.get(key) ?? { point, wireIds: [] };
+      for (const otherWireId of node.wireIds) union(wire.id, otherWireId);
+      node.wireIds.push(wire.id);
+      nodesByPoint.set(key, node);
+    }
+  }
+
+  const nodes: LogisimTopologyNode[] = [...nodesByPoint.entries()]
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, node]) => ({
+      id: `node:${key}`,
+      point: node.point,
+      wireIds: [...node.wireIds].sort(),
+    }));
+  const netWires = new Map<string, string[]>();
+  for (const wire of validWires) {
+    const root = find(wire.id);
+    const ids = netWires.get(root) ?? [];
+    ids.push(wire.id);
+    netWires.set(root, ids);
+  }
+  const nets: LogisimNet[] = [...netWires.values()]
+    .map((wireIds) => wireIds.sort())
+    .sort((left, right) => left[0]!.localeCompare(right[0]!))
+    .map((wireIds, index) => {
+      const wireIdSet = new Set(wireIds);
+      return {
+        id: `net:${index}`,
+        wireIds,
+        nodeIds: nodes
+          .filter((node) => node.wireIds.some((wireId) => wireIdSet.has(wireId)))
+          .map((node) => node.id),
+      };
+    });
+  return { nodes, nets };
+}
+
+function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircuit {
+  const name =
+    getXmlAttribute(element, "name") ??
+    (circuitOrdinal === 0 ? "main" : `circuit-${circuitOrdinal}`);
+  const circuitId = `circuit:${circuitOrdinal}:${name}`;
+  const entries = attributeEntries(element);
+  const attributes = attributeRecord(entries);
+  const components: LogisimComponent[] = [];
+  const wires: LogisimWire[] = [];
+  const metadataElements: LogisimOpaqueElement[] = [];
+  const opaqueElements: LogisimOpaqueElement[] = [];
+
+  for (const child of element.children) {
+    const tag = child.name.toLowerCase();
+    if (tag === "comp" || tag === "component") {
+      const ordinal = components.length;
+      const componentAttributes = attributeEntries(child);
+      const logicalAttributes = attributeRecord(componentAttributes);
+      const name = getXmlAttribute(child, "name") ?? "comp";
+      const library = getXmlAttribute(child, "lib");
+      const location = parseLocation(getXmlAttribute(child, "loc"));
+      const allComponentAttributes = { ...xmlAttributes(child), ...logicalAttributes };
+      const facing =
+        getLogicalAttribute(logicalAttributes, "facing") ?? getXmlAttribute(child, "facing");
+      const explicitRotation = parseRotation(allComponentAttributes);
+      const bitWidth = parseBitWidth(allComponentAttributes);
+      const label =
+        getLogicalAttribute(logicalAttributes, "label") ?? getXmlAttribute(child, "label");
+      let mapping = mapComponentName(name) ?? { classification: "unsupported" as ImportClass };
+      const pinOutput = getLogicalAttribute(logicalAttributes, "output")?.toLowerCase();
+      if (name.trim().toLowerCase() === "pin" && (pinOutput === "true" || pinOutput === "1")) {
+        mapping = { typeId: "C-OUTPUT", classification: "equivalent" };
+      }
+      const component: LogisimComponent = {
+        id: `${circuitId}:component:${ordinal}`,
+        name,
+        ...(library !== undefined ? { library } : {}),
+        ...(location ? { location } : {}),
+        ...(facing ? { facing } : {}),
+        ...(explicitRotation !== undefined
+          ? { rotationDegrees: explicitRotation }
+          : facing && FACING_ROTATION[facing.toLowerCase()] !== undefined
+            ? { rotationDegrees: FACING_ROTATION[facing.toLowerCase()] }
+            : {}),
+        ...(bitWidth !== undefined ? { bitWidth } : {}),
+        ...(label !== undefined ? { label } : {}),
+        xmlAttributes: xmlAttributes(child),
+        attributes: logicalAttributes,
+        attributeEntries: componentAttributes,
+        opaqueChildren: child.children
+          .filter((nested) => nested.name.toLowerCase() !== "a")
+          .map(asOpaque),
+        mapping,
+        source: asSource(child, ordinal),
+      };
+      components.push(component);
+    } else if (tag === "wire") {
+      const ordinal = wires.length;
+      const from = parseLocation(getXmlAttribute(child, "from"));
+      const to = parseLocation(getXmlAttribute(child, "to"));
+      wires.push({
+        id: `${circuitId}:wire:${ordinal}`,
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+        xmlAttributes: xmlAttributes(child),
+        source: asSource(child, ordinal),
+      });
+    } else if (tag === "a") {
+      // Already represented as a typed circuit attribute.
+    } else if (tag === "appear" || tag === "bounds") {
+      metadataElements.push(asOpaque(child));
+    } else {
+      opaqueElements.push(asOpaque(child));
+    }
+  }
+  return {
+    id: circuitId,
+    name,
+    xmlAttributes: xmlAttributes(element),
+    attributes,
+    attributeEntries: entries,
+    components,
+    wires,
+    topology: buildTopology(wires),
+    metadataElements,
+    opaqueElements,
+    source: asSource(element, circuitOrdinal),
+  };
+}
+
+function resolveSubcircuits(circuits: readonly LogisimCircuit[]): LogisimCircuit[] {
+  const names = new Set(circuits.map((circuit) => circuit.name));
+  return circuits.map((circuit) => ({
+    ...circuit,
+    components: circuit.components.map((component) => {
+      const explicit =
+        getLogicalAttribute(component.attributes, "circuit") ??
+        getLogicalAttribute(component.xmlAttributes, "circuit");
+      const reference =
+        explicit && names.has(explicit)
+          ? explicit
+          : !component.library && names.has(component.name)
+            ? component.name
+            : undefined;
+      if (!reference) return component;
+      return {
+        ...component,
+        subcircuitRef: reference,
+        mapping: { classification: "exact" },
+      };
+    }),
+  }));
+}
+
+export function parseLogisimProject(
+  xml: string,
+  limits: ParseLimits = DEFAULT_PARSE_LIMITS,
+): LogisimProjectParseResult {
+  let safe: string;
+  try {
+    safe = sanitizeCircXml(xml, limits);
+  } catch (error) {
+    return {
+      ok: false,
+      profile: "unknown",
+      warnings: [],
+      errors: [error instanceof Error ? error.message : String(error)],
+    };
+  }
+
+  const sourceMatch = /\bsource\s*=\s*["']([^"']+)["']/i.exec(safe);
+  const preliminaryProfile = profileOf(safe, sourceMatch?.[1]);
+  try {
+    const root = parseXmlDocument(safe, limits);
+    const rootTag = root.name.toLowerCase();
+    if (rootTag !== "project" && rootTag !== "circuit") {
+      throw new Error("missing project/circuit root");
+    }
+    const circuitElements =
+      rootTag === "circuit"
+        ? [root]
+        : root.children.filter((child) => child.name.toLowerCase() === "circuit");
+    if (circuitElements.length === 0) throw new Error("project contains no circuits");
+    const circuits = resolveSubcircuits(circuitElements.map(parseCircuit));
+    const mainElement =
+      rootTag === "project"
+        ? root.children.find((child) => child.name.toLowerCase() === "main")
+        : undefined;
+    const requestedMain = mainElement ? getXmlAttribute(mainElement, "name") : undefined;
+    const mainCircuit =
+      requestedMain && circuits.some((circuit) => circuit.name === requestedMain)
+        ? requestedMain
+        : circuits[0]!.name;
+    const metadataElements: LogisimOpaqueElement[] = [];
+    const opaqueElements: LogisimOpaqueElement[] = [];
+    if (rootTag === "project") {
+      for (const child of root.children) {
+        const tag = child.name.toLowerCase();
+        if (tag === "circuit" || tag === "main") continue;
+        if (["lib", "options", "mappings", "toolbar", "a"].includes(tag))
+          metadataElements.push(asOpaque(child));
+        else opaqueElements.push(asOpaque(child));
+      }
+    }
+    const warnings: string[] = [];
+    if (requestedMain && requestedMain !== mainCircuit)
+      warnings.push(`declared main circuit ${requestedMain} was not found; using ${mainCircuit}`);
+    for (const circuit of circuits) {
+      for (const wire of circuit.wires) {
+        if (!wire.from || !wire.to)
+          warnings.push(`${circuit.name}: wire ${wire.id} has invalid endpoints`);
+      }
+    }
+    const sourceVersion = getXmlAttribute(root, "source");
+    const fileVersion = getXmlAttribute(root, "version");
+    return {
+      ok: true,
+      project: {
+        schemaVersion: 1,
+        profile: profileOf(safe, sourceVersion),
+        ...(sourceVersion !== undefined ? { sourceVersion } : {}),
+        ...(fileVersion !== undefined ? { fileVersion } : {}),
+        mainCircuit,
+        xmlAttributes: xmlAttributes(root),
+        circuits,
+        metadataElements,
+        opaqueElements,
+        rawXml: safe,
+      },
+      warnings,
+      errors: [],
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      profile: preliminaryProfile,
+      warnings: [],
+      errors: [error instanceof Error ? error.message : String(error)],
+    };
+  }
+}

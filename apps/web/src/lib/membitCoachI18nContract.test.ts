@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMembitSnap } from "./membitCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("membit coach i18n", () => {
   it("pt-BR blurbs teach load vs hold", () => {
@@ -16,5 +11,4 @@ describe("membit coach i18n", () => {
     const en = buildMembitSnap({ we: 1, din: 0, q: 1, locale: "en" });
     expect(en.blurb).toMatch(/loads Din|overwrite/i);
   });
-
 });

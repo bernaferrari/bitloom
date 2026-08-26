@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildCmosSnap } from "./cmosCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("cmos coach i18n", () => {
   it("buildCmosSnap pt-BR blurbs and title", () => {
@@ -18,5 +13,4 @@ describe("cmos coach i18n", () => {
     const hi = buildCmosSnap(1, "pt-BR");
     expect(hi.blurb.toLowerCase()).toMatch(/alto|pull-down|gnd/);
   });
-
 });

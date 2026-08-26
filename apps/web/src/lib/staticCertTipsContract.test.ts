@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { notTipForMission } from "./notTip";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const STATIC_CERTS = [
   "sf.or-static",
@@ -27,12 +22,11 @@ const STATIC_CERTS = [
 describe("static cert tips + RV coach", () => {
   it("every static cert has a stuck tip", () => {
     for (const id of STATIC_CERTS) {
-      const t = notTipForMission(id);
-      expect(t, id).not.toBeNull();
-      expect(t!.goal.length).toBeGreaterThan(3);
-      expect(t!.truth.length).toBeGreaterThan(3);
-      expect(t!.blurb.length).toBeGreaterThan(8);
+      const tip = notTipForMission(id);
+      expect(tip, id).not.toBeNull();
+      expect(tip!.goal.length).toBeGreaterThan(3);
+      expect(tip!.truth.length).toBeGreaterThan(3);
+      expect(tip!.blurb.length).toBeGreaterThan(8);
     }
   });
-
 });

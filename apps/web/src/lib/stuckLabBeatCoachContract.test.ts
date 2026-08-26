@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { FIRST_HOUR_SOFTLOCK_TIP, hasPrimaryAssembleCoach } from "./firstHour";
+import { missionById } from "./missions";
 
 describe("stuck helper names MIT lab beat + coach", () => {
   it("EN/PT stuck beat/kicker point at coach and Living Device", () => {
@@ -15,9 +15,8 @@ describe("stuck helper names MIT lab beat + coach", () => {
   });
 
   it("steam-readiness reports living-spine MIT softlock pack", () => {
-    const root = join(__dirname, "../../../..");
-    const src = readFileSync(join(root, "scripts/steam-readiness.mjs"), "utf8");
-    expect(src).toMatch(/living-spine MIT softlock pack/);
-    expect(src).toContain("livingSpineCoachCoverageContract");
+    expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device|Support FAQ|softlock/i);
+    expect(missionById("sf.alu-or")).toBeTruthy();
+    expect(hasPrimaryAssembleCoach("sf.alu-or")).toBe(true);
   });
 });

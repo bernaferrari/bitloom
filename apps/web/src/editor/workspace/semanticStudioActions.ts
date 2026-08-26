@@ -1,6 +1,7 @@
 import type { ComponentDef } from "@signal-foundry/components";
 import type { Point } from "@signal-foundry/core";
 import type { YComponent } from "@signal-foundry/collab";
+import { t, type LocaleId } from "../../lib/i18n";
 import type { SemanticEventActions } from "./semanticEvents";
 import type { SemanticConnectRequest, SemanticPlaceRequest } from "./semanticCommands";
 import { planSemanticConnection, type SemanticConnectionPin } from "./semanticConnection";
@@ -21,7 +22,11 @@ export type SemanticStudioActionPorts = Readonly<{
   components: () => readonly YComponent[];
   componentSize: (component: YComponent) => Readonly<{ w: number; h: number }>;
   activeLayerId: () => string | undefined;
-  placeComponent: (typeId: string, position: Point, layerId: string | undefined) => string | undefined;
+  placeComponent: (
+    typeId: string,
+    position: Point,
+    layerId: string | undefined,
+  ) => string | undefined;
   addWire: (points: readonly Point[], options: EndpointOptions) => void;
   pinWorld: (component: YComponent) => readonly SemanticConnectionPin[];
   route: (from: Point, to: Point) => readonly Point[];
@@ -36,7 +41,25 @@ export type SemanticStudioActionPorts = Readonly<{
  * Adapt semantic browser events to typed editor operations. The adapter owns
  * geometry and endpoint normalization; the editor injects all stateful ports.
  */
-export function createSemanticStudioActions(ports: SemanticStudioActionPorts): SemanticEventActions {
+export function rememberRecentPart(previous: readonly string[], typeId: string): string[] {
+  return [typeId, ...previous.filter((candidate) => candidate !== typeId)].slice(0, 12);
+}
+
+export function persistRecentParts(typeIds: readonly string[]): void {
+  try {
+    localStorage.setItem("cs.recentParts", JSON.stringify(typeIds));
+  } catch {
+    return;
+  }
+}
+
+export function placeArmedStatus(locale: LocaleId, typeId: string, name: string): string {
+  return t("status.placeArmed", locale).replace("{name}", name || typeId.replace(/^C-/, ""));
+}
+
+export function createSemanticStudioActions(
+  ports: SemanticStudioActionPorts,
+): SemanticEventActions {
   return {
     place: (request) => {
       ports.placeComponent(request.typeId, request.position, ports.activeLayerId());
@@ -68,9 +91,12 @@ export function createSemanticStudioActions(ports: SemanticStudioActionPorts): S
         ports.onConnectionRejected(plan.verdict);
         return;
       }
-      ports.addWire(plan.routed, plan.verdict.width > 1
-        ? { ...plan.endpointOptions, bitWidth: plan.verdict.width }
-        : plan.endpointOptions);
+      ports.addWire(
+        plan.routed,
+        plan.verdict.width > 1
+          ? { ...plan.endpointOptions, bitWidth: plan.verdict.width }
+          : plan.endpointOptions,
+      );
       ports.onConnected();
     },
   };

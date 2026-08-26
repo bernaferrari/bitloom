@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import { coachFaceHasPt, localizeCoachFace } from "./coachFaceCopy";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("softlock reset + residual coach face i18n", () => {
   it("softlock reset chrome uses t()", () => {
-
     expect(t("status.resetProgressSoft", "pt-BR")).toMatch(/Resetar|softlock|progresso/i);
   });
 

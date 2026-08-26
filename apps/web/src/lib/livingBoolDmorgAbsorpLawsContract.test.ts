@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.dmorg2",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.compl2", "compl2"],
   ["sf.xorid2", "xorid2"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living bool De Morgan/absorption laws densify", () => {
   it("thickens De Morgan, absorption, idempotent, identity, annihilator, distributive, complement, XOR-id without weak-head drift", () => {
@@ -64,9 +73,7 @@ describe("living bool De Morgan/absorption laws densify", () => {
     const z0 = xorid.rows.find((r) => r.in.ZERO === "0" && r.in.A === "1");
     expect(z0?.out.Y).toBe("1");
 
-    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe(
-      "sf.or-cover",
-    );
+    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe("sf.or-cover");
 
     expect(specialtyElectiveIdsForDomain("boolean_algebra")).toEqual(
       expect.arrayContaining([
@@ -89,8 +96,7 @@ describe("living bool De Morgan/absorption laws densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.55);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.dmorg2",
       "path.absorp2",
@@ -101,18 +107,18 @@ describe("living bool De Morgan/absorption laws densify", () => {
       "path.compl2",
       "path.xorid2",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp("bankId:\\s*\"" + bank + "\""));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
 
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const org = (quiz.match(/domainId:\s*"computer_org"/g) || []).length;
-    const ic = (quiz.match(/domainId:\s*"interconnect"/g) || []).length;
-    const mem = (quiz.match(/domainId:\s*"memory_systems"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
-    const absd = (quiz.match(/domainId:\s*"digital_abstraction"/g) || []).length;
-    const comb = (quiz.match(/domainId:\s*"combinational_hdl"/g) || []).length;
-    const seq = (quiz.match(/domainId:\s*"sequential_timing"/g) || []).length;
-    const fsm = (quiz.match(/domainId:\s*"fsm"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const org = counts.computer_org ?? 0;
+    const ic = counts.interconnect ?? 0;
+    const mem = counts.memory_systems ?? 0;
+    const ma = counts.microarchitecture ?? 0;
+    const absd = counts.digital_abstraction ?? 0;
+    const comb = counts.combinational_hdl ?? 0;
+    const seq = counts.sequential_timing ?? 0;
+    const fsm = counts.fsm ?? 0;
     // adding bool path banks raises ba baseline — all ratios should stay legal
     expect(org / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(ic / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
@@ -122,12 +128,7 @@ describe("living bool De Morgan/absorption laws densify", () => {
     expect(absd / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(comb / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(seq / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
-    expect(seedsSrc).toMatch(/kind === "xorid2"[\s\S]{0,900}C-XOR/);
-    expect(seedsSrc).toMatch(/kind === "dmorg2"[\s\S]{0,900}C-OR/);
+    expect(seedForMissionId("sf.xorid2")).toBe("xorid2");
+    expect(seedForMissionId("sf.dmorg2")).toBe("dmorg2");
   });
 });

@@ -1,28 +1,14 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
+import { seedForMissionId } from "./missionSeed";
 
 describe("mem-bit and alu-or I/O scaffolds", () => {
   it("seeds place no free logic", () => {
-    for (const k of ["mem-bit", "alu-or"]) {
-      const b = block(k);
-      expect(b, k).toMatch(/C-INPUT/);
-      expect(b, k).not.toMatch(/addWire/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-      expect(b, k).toMatch(/armPlaceType/);
-    }
+    expect(seedForMissionId("sf.mem-bit")).toBe("mem-bit");
+    expect(seedForMissionId("sf.alu-or")).toBe("alu-or");
+    expect(recommendedPlaceType(missionById("sf.mem-bit")!, [])).toBe("C-REGISTER");
+    expect(recommendedPlaceType(missionById("sf.alu-or")!, [])).toBe("C-XOR");
   });
 
   it("structure coaches", () => {

@@ -1,6 +1,7 @@
-import { For } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 import type { AccessibleCircuitStructure } from "./workspace/accessibleStructure";
+import { BoardCanvasHandles } from "./BoardCanvasHandles";
+import { BoardCanvasStructure } from "./BoardCanvasStructure";
 
 export type BoardCanvasPoint = Readonly<{ x: number; y: number }>;
 
@@ -12,7 +13,6 @@ export type BoardWireHandleView = Readonly<{
   points: readonly BoardCanvasPoint[];
   screen: BoardCanvasPoint;
 }>;
-
 
 export type BoardCanvasViewportProps = Readonly<{
   locale: LocaleId;
@@ -36,39 +36,17 @@ export type BoardCanvasViewportProps = Readonly<{
   onHandleKeyDown: (handle: BoardWireHandleView, event: KeyboardEvent) => void;
 }>;
 
-/**
- * Owns the accessible canvas element and keyboard/pointer reroute handles.
- * Document state and gesture commands stay in CircuitStudioApp; this component
- * only renders the viewport contract and forwards user input.
- */
 export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
   return (
     <>
       <p id="circuit-canvas-description" class="sr-only" aria-live="polite">
         {props.ariaDescription}
       </p>
-      <div
-        id="circuit-canvas-structure"
-        class="sr-only"
-        role="tree"
-        aria-label={t("status.circuitAria", props.locale).replace("{name}", props.circuitName)}
-        data-canvas-structure
-      >
-        <For each={props.structure?.nodes ?? []}>{(node) =>
-          <div
-            role="treeitem"
-            aria-level="1"
-            aria-selected={node.selected ? "true" : "false"}
-            data-canvas-node={node.id}
-          >
-            {node.label || node.typeId} · {node.typeId.replace(/^C-/, "")} · {node.pinCount} pins
-          </div>
-        }</For>
-      </div>
-      <div role="status" data-canvas-wire-summary>
-        {props.structure?.wireCount ?? 0} wires · {props.structure?.totalNodeCount ?? 0} components
-        {props.structure?.truncated ? " · open Objects for the full tree" : ""}
-      </div>
+      <BoardCanvasStructure
+        locale={props.locale}
+        circuitName={props.circuitName}
+        structure={props.structure}
+      />
       <canvas
         ref={props.onCanvasRef}
         class="circuit-canvas absolute inset-0 size-full"
@@ -86,23 +64,15 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
         onContextMenu={props.onContextMenu}
         onDblClick={props.onDoubleClick}
       />
-      <For each={props.handles}>{(handle) =>
-        <button
-          type="button"
-          class="cs-wire-reroute-handle"
-          aria-label={t("wire.rerouteSegment", props.locale).replace("{n}", String(handle.segmentIndex + 1))}
-          data-wire-reroute-handle={handle.segmentIndex}
-          style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
-          onPointerDown={(event) => {
-            props.onHandlePointerDown(handle, event);
-          }}
-          onPointerMove={props.onHandlePointerMove}
-          onPointerUp={props.onHandlePointerUp}
-          onPointerCancel={props.onHandlePointerUp}
-          onClick={() => props.onHandleClick(handle)}
-          onKeyDown={(event) => props.onHandleKeyDown(handle, event)}
-        />
-      }</For>
+      <BoardCanvasHandles
+        locale={props.locale}
+        handles={props.handles}
+        onHandlePointerDown={props.onHandlePointerDown}
+        onHandlePointerMove={props.onHandlePointerMove}
+        onHandlePointerUp={props.onHandlePointerUp}
+        onHandleClick={props.onHandleClick}
+        onHandleKeyDown={props.onHandleKeyDown}
+      />
     </>
   );
 }

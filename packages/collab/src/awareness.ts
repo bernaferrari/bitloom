@@ -91,6 +91,107 @@ export class LocalAwareness {
   }
 }
 
+export type AwarenessCamera = Readonly<{ x: number; y: number; zoom: number }>;
+
+export type RemoteCursor = Readonly<{
+  clientID: number;
+  name: string;
+  color: string;
+  x: number;
+  y: number;
+}>;
+
+export type RemoteSelection = Readonly<{
+  clientID: number;
+  selection: readonly string[];
+}>;
+
+export function projectWorldToViewport(
+  point: Readonly<{ x: number; y: number }>,
+  camera: AwarenessCamera,
+): { x: number; y: number } {
+  return {
+    x: (point.x - camera.x) * camera.zoom,
+    y: (point.y - camera.y) * camera.zoom,
+  };
+}
+
+export function worldFromViewport(
+  point: Readonly<{ x: number; y: number }>,
+  camera: AwarenessCamera,
+): { x: number; y: number } {
+  return {
+    x: point.x / camera.zoom + camera.x,
+    y: point.y / camera.zoom + camera.y,
+  };
+}
+
+function asPoint(value: unknown): { x: number; y: number } | null {
+  if (!value || typeof value !== "object") return null;
+  const candidate = value as { x?: unknown; y?: unknown };
+  if (typeof candidate.x !== "number" || typeof candidate.y !== "number") return null;
+  return { x: candidate.x, y: candidate.y };
+}
+
+function asCamera(value: unknown): AwarenessCamera | null {
+  if (!value || typeof value !== "object") return null;
+  const candidate = value as { x?: unknown; y?: unknown; zoom?: unknown };
+  if (
+    typeof candidate.x !== "number" ||
+    typeof candidate.y !== "number" ||
+    typeof candidate.zoom !== "number" ||
+    candidate.zoom === 0
+  ) {
+    return null;
+  }
+  return { x: candidate.x, y: candidate.y, zoom: candidate.zoom };
+}
+
+function remoteCursorWorld(state: Record<string, unknown>): { x: number; y: number } | null {
+  const cursor = asPoint(state.cursor);
+  if (!cursor) return null;
+  const remoteViewport = asCamera(state.viewport);
+  return remoteViewport ? worldFromViewport(cursor, remoteViewport) : cursor;
+}
+
+export function listRemoteCursorsInViewport(
+  awareness: AwarenessLike,
+  localCamera: AwarenessCamera,
+): RemoteCursor[] {
+  return listRemoteCursors(awareness).map((cursor) => {
+    const state = awareness.getStates().get(cursor.clientID);
+    const world = state ? remoteCursorWorld(state) : { x: cursor.x, y: cursor.y };
+    const viewport = projectWorldToViewport(world ?? cursor, localCamera);
+    return { ...cursor, x: viewport.x, y: viewport.y };
+  });
+}
+
+export function listRemoteSelections(awareness: AwarenessLike): RemoteSelection[] {
+  const out: RemoteSelection[] = [];
+  awareness.getStates().forEach((state, clientID) => {
+    if (clientID === awareness.clientID) return;
+    const selection = state.selection;
+    if (!Array.isArray(selection) || selection.length === 0) return;
+    const ids = selection.filter((id): id is string => typeof id === "string");
+    if (ids.length === 0) return;
+    out.push({ clientID, selection: ids });
+  });
+  return out;
+}
+
+export function projectRemoteSelectionAnchors(
+  selection: readonly string[],
+  worldById: Readonly<Record<string, Readonly<{ x: number; y: number }>>>,
+  localCamera: AwarenessCamera,
+): { id: string; x: number; y: number }[] {
+  return selection.flatMap((id) => {
+    const world = worldById[id];
+    if (!world) return [];
+    const viewport = projectWorldToViewport(world, localCamera);
+    return [{ id, x: viewport.x, y: viewport.y }];
+  });
+}
+
 export function listRemoteCursors(awareness: AwarenessLike): {
   clientID: number;
   name: string;

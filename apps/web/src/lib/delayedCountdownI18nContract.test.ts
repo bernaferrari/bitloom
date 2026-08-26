@@ -1,7 +1,4 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   delayedStatus,
   delayedStatusSuffix,
@@ -9,8 +6,6 @@ import {
   markCertFinishedForDelay,
   markDelayedComplete,
 } from "./delayedRetrieval";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("delayed countdown i18n", () => {
   beforeEach(() => {
@@ -33,6 +28,5 @@ describe("delayed countdown i18n", () => {
     expect(delayedStatusSuffix(Date.now(), "pt-BR")).toMatch(/abrir|open/i);
     markDelayedComplete();
     expect(formatDelayedCountdown(Date.now(), "pt-BR")).toMatch(/Concluído|Complete/i);
-
   });
 });

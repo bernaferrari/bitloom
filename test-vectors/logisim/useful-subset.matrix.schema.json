@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://signal-foundry.local/test-vectors/logisim/useful-subset.matrix.schema.json",
+  "title": "Logisim measured useful-subset matrix",
+  "description": "Machine-readable evidence for the measured Logisim-compatible subset. This is not a full-parity claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "title", "measuredAt", "disclaimer", "rows"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "measuredAt": { "type": "string", "minLength": 1 },
+    "disclaimer": { "type": "string", "minLength": 1 },
+    "rows": {
+      "type": "array",
+      "minItems": 30,
+      "items": { "$ref": "#/$defs/row" }
+    }
+  },
+  "$defs": {
+    "logicLevel": { "enum": ["0", "1", "X", "Z"] },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputs", "outputs"],
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/logicLevel" }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/logicLevel" }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "authoredOn", "author", "license"],
+      "properties": {
+        "origin": { "type": "string", "minLength": 1 },
+        "authoredOn": { "type": "string", "minLength": 1 },
+        "author": { "type": "string", "minLength": 1 },
+        "license": { "const": "MIT" }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "fixture",
+        "provenance",
+        "expectedImportClass",
+        "roundTrip",
+        "unsupportedConstructs"
+      ],
+      "anyOf": [{ "required": ["expectedTruth"] }, { "required": ["expectedTrace"] }],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "category": {
+          "enum": [
+            "combinational",
+            "buses/widths",
+            "sequential",
+            "clocks",
+            "memory",
+            "hierarchy",
+            "tri-state/contention",
+            "labels/attributes",
+            "I/O"
+          ]
+        },
+        "fixture": { "type": "string", "minLength": 1 },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "expectedImportClass": { "enum": ["supported", "mixed", "unsupported"] },
+        "expectedTruth": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/vector" }
+        },
+        "expectedTrace": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/vector" }
+        },
+        "roundTrip": { "enum": ["exact", "reject"] },
+        "unsupportedConstructs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

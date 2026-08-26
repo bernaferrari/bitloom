@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildSetupHoldSnap,
-  isSetupHoldCoachMission,
-  nextSetupHoldPhase,
-} from "./setupHoldCoach";
+import { buildSetupHoldSnap, isSetupHoldCoachMission, nextSetupHoldPhase } from "./setupHoldCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("setup/hold capture coach", () => {
   it("flags violations on bad beats", () => {
@@ -26,5 +17,4 @@ describe("setup/hold capture coach", () => {
     expect(labCoachDockAllowed("sf.setup-live", 0)).toBe(true);
     expect(labCoachDockAllowed("sf.reg-hold", 0)).toBe(true);
   });
-
 });

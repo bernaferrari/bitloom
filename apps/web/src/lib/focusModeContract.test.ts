@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   FOCUS_INSPECTOR_TABS,
   isFocusInspectorTab,
@@ -9,8 +6,6 @@ import {
   shouldFocusChrome,
   shouldShowStatusInFocus,
 } from "./focusMode";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("focus mode chrome diet", () => {
   it("limits inspector/left surfaces", () => {
@@ -32,5 +27,4 @@ describe("focus mode chrome diet", () => {
     expect(shouldFocusChrome({ pref: "auto", missionId: "sf.and" })).toBe(true);
     expect(shouldFocusChrome({ pref: "auto", missionId: "bp", scaffold: "blueprint" })).toBe(false);
   });
-
 });

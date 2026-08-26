@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 
 describe("controller tip stranger chrome is Law-led", () => {
@@ -15,6 +13,5 @@ describe("controller tip stranger chrome is Law-led", () => {
       expect(t(key, "en") + t(key, "pt-BR"), key).toMatch(/Living Device|Dispositivo Vivo/);
     }
     expect(t("chrome.controllerTipBlurb", "en")).toMatch(/first pad connect|pad connect/i);
-
   });
 });

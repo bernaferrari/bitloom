@@ -1,25 +1,13 @@
+import { buildConnectivityNets, type ConnectivityNet } from "../wiring/connectivity";
 import {
-  buildConnectivityNets,
-  type ConnectivityNet,
-} from "../wiring/connectivity";
+  ErcCanonicalNetsRequiredError,
+  missingComponentFactFields,
+  type ErcCode,
+} from "./ercContract";
+
+export { ERC_CODES, ErcCanonicalNetsRequiredError, type ErcCode } from "./ercContract";
 
 export type ErcSeverity = "error" | "warning";
-export type ErcCode =
-  | "floating-input"
-  | "unconnected-output"
-  | "multiple-drivers"
-  | "unresolved-contention"
-  | "width-mismatch"
-  | "dangling-wire"
-  | "ambiguous-legacy-wire"
-  | "combinational-loop"
-  | "missing-clock"
-  | "missing-reset"
-  | "unreachable-hierarchy-port"
-  | "unsupported-simulation"
-  | "unsupported-hdl"
-  | "invalid-memory-parameter"
-  | "invalid-bus-tap";
 
 export type ErcPin = Readonly<{
   id: string;
@@ -44,7 +32,11 @@ export type ErcComponent = Readonly<{
   hdlSupport?: ErcSupport;
   memory?: Readonly<{ addressWidth: number; dataWidth: number; depth: number }>;
 }>;
-export type ErcEndpoint = Readonly<{ componentId: string; pinId: string; role: "source" | "target" | "inout" }>;
+export type ErcEndpoint = Readonly<{
+  componentId: string;
+  pinId: string;
+  role: "source" | "target" | "inout";
+}>;
 export type ErcWire = Readonly<{
   id: string;
   bitWidth?: number;
@@ -68,8 +60,7 @@ export type ErcIssue = Readonly<{
 export type ErcOptions = Readonly<{
   waivers?: Readonly<Record<string, ErcWaiver>>;
   junctions?: readonly ErcJunction[];
-  /** A simulator/elaborator may provide its canonical nets directly. */
-  nets?: readonly ErcNet[];
+  nets: readonly ErcNet[];
 }>;
 
 const keyFor = (componentId: string, pinId: string): string => `${componentId}.${pinId}`;
@@ -77,8 +68,10 @@ const keyFor = (componentId: string, pinId: string): string => `${componentId}.$
 /** Stateful elements terminate combinational dependency paths. */
 export function isStatefulErcKind(kind: string | undefined): boolean {
   const normalized = kind?.toUpperCase() ?? "";
-  return /REGISTER|COUNTER|RAM|DFF|TFF|JKFF|LATCH/.test(normalized)
-    || /(?:^|-)SR(?:-|$)/.test(normalized);
+  return (
+    /REGISTER|COUNTER|RAM|DFF|TFF|JKFF|LATCH/.test(normalized) ||
+    /(?:^|-)SR(?:-|$)/.test(normalized)
+  );
 }
 
 /**
@@ -156,7 +149,10 @@ function combinationalCycleNodes(
       .filter((component) => component.stateful ?? isStatefulErcKind(component.kind))
       .map((component) => component.id),
   );
-  const nodes = components.map((component) => component.id).filter((id) => !stateful.has(id)).sort();
+  const nodes = components
+    .map((component) => component.id)
+    .filter((id) => !stateful.has(id))
+    .sort();
   const graph = new Map(nodes.map((id) => [id, new Set<string>()]));
   const reverse = new Map(nodes.map((id) => [id, new Set<string>()]));
   for (const fact of facts) {
@@ -221,8 +217,9 @@ export function analyzeErc(
   components: readonly ErcComponent[],
   wires: readonly ErcWire[],
   legacyAmbiguousWireIds: readonly string[] = [],
-  options: ErcOptions = {},
+  options?: Partial<ErcOptions> & { readonly nets?: readonly ErcNet[] },
 ): ErcIssue[] {
+  if (!options?.nets) throw new ErcCanonicalNetsRequiredError();
   const issues: ErcIssue[] = [];
   const componentById = new Map(components.map((component) => [component.id, component]));
   const pinByKey = new Map<string, ErcPin>();
@@ -235,11 +232,22 @@ export function analyzeErc(
     const component = componentById.get(endpoint.componentId);
     const pin = pinByKey.get(keyFor(endpoint.componentId, endpoint.pinId));
     if (!component || !pin) {
-      issues.push({ code: "dangling-wire", severity: "error", objectId: wire.id, pinId: endpoint.pinId });
+      issues.push({
+        code: "dangling-wire",
+        severity: "error",
+        objectId: wire.id,
+        pinId: endpoint.pinId,
+      });
       return;
     }
     if (wire.bitWidth !== undefined && wire.bitWidth !== pin.width) {
-      issues.push({ code: "width-mismatch", severity: "error", objectId: wire.id, pinId: endpoint.pinId, params: { wireWidth: wire.bitWidth, pinWidth: pin.width } });
+      issues.push({
+        code: "width-mismatch",
+        severity: "error",
+        objectId: wire.id,
+        pinId: endpoint.pinId,
+        params: { wireWidth: wire.bitWidth, pinWidth: pin.width },
+      });
     }
   };
   for (const wire of wires) {
@@ -247,8 +255,13 @@ export function analyzeErc(
     markEndpoint(wire.end, wire);
     if (wire.busTap) {
       const { sourceWidth, offset, width } = wire.busTap;
-      if (![sourceWidth, offset, width].every(Number.isSafeInteger)
-        || sourceWidth <= 0 || width <= 0 || offset < 0 || offset + width > sourceWidth) {
+      if (
+        ![sourceWidth, offset, width].every(Number.isSafeInteger) ||
+        sourceWidth <= 0 ||
+        width <= 0 ||
+        offset < 0 ||
+        offset + width > sourceWidth
+      ) {
         issues.push({
           code: "invalid-bus-tap",
           severity: "error",
@@ -262,7 +275,7 @@ export function analyzeErc(
     }
   }
 
-  const nets = options.nets ?? buildErcNets(wires, options.junctions);
+  const nets = options.nets;
   const facts = canonicalNetFacts(nets, pinByKey);
   const factsByPin = new Map<string, NetFacts>();
   for (const fact of facts) {
@@ -277,8 +290,20 @@ export function analyzeErc(
       const objectId = anchor?.componentId ?? fact.net.wireIds[0];
       const pinId = anchor?.pinId;
       const params = { drivers: fact.drivers.length, sinks: fact.sinks.length };
-      issues.push({ code: "multiple-drivers", severity: "error", ...(objectId ? { objectId } : {}), ...(pinId ? { pinId } : {}), params });
-      issues.push({ code: "unresolved-contention", severity: "error", ...(objectId ? { objectId } : {}), ...(pinId ? { pinId } : {}), params });
+      issues.push({
+        code: "multiple-drivers",
+        severity: "error",
+        ...(objectId ? { objectId } : {}),
+        ...(pinId ? { pinId } : {}),
+        params,
+      });
+      issues.push({
+        code: "unresolved-contention",
+        severity: "error",
+        ...(objectId ? { objectId } : {}),
+        ...(pinId ? { pinId } : {}),
+        params,
+      });
     }
   }
 
@@ -290,37 +315,100 @@ export function analyzeErc(
   for (const component of components) {
     for (const pin of component.pins) {
       if (pin.direction === "in" && !pinHasDriver(component.id, pin.id) && (pin.required ?? true)) {
-        issues.push({ code: "floating-input", severity: "error", objectId: component.id, pinId: pin.id });
+        issues.push({
+          code: "floating-input",
+          severity: "error",
+          objectId: component.id,
+          pinId: pin.id,
+        });
       }
       if (pin.direction === "out" && !pinHasSink(component.id, pin.id)) {
-        issues.push({ code: "unconnected-output", severity: "warning", objectId: component.id, pinId: pin.id });
+        issues.push({
+          code: "unconnected-output",
+          severity: "warning",
+          objectId: component.id,
+          pinId: pin.id,
+        });
       }
     }
     const kind = component.kind?.toUpperCase() ?? "";
-    const clockPin = component.pins.find((candidate) => /^(clk|clock|tck)$/i.test(candidate.id) || /clock/i.test(candidate.name ?? ""));
-    const resetPin = component.pins.find((candidate) => /^(reset|rst|clear|clr)$/i.test(candidate.id) || /reset|clear/i.test(candidate.name ?? ""));
-    if ((component.requiresClock || /DFF|REGISTER|COUNTER|RAM|LATCH/.test(kind))
-      && clockPin && !pinHasDriver(component.id, clockPin.id)) {
-      issues.push({ code: "missing-clock", severity: "error", objectId: component.id, pinId: clockPin.id });
+    const clockPin = component.pins.find(
+      (candidate) => /^(clk|clock|tck)$/i.test(candidate.id) || /clock/i.test(candidate.name ?? ""),
+    );
+    const resetPin = component.pins.find(
+      (candidate) =>
+        /^(reset|rst|clear|clr)$/i.test(candidate.id) || /reset|clear/i.test(candidate.name ?? ""),
+    );
+    if (
+      (component.requiresClock || /DFF|REGISTER|COUNTER|RAM|LATCH/.test(kind)) &&
+      clockPin &&
+      !pinHasDriver(component.id, clockPin.id)
+    ) {
+      issues.push({
+        code: "missing-clock",
+        severity: "error",
+        objectId: component.id,
+        pinId: clockPin.id,
+      });
     }
-    if ((component.requiresReset || /DFF|REGISTER|COUNTER/.test(kind))
-      && resetPin && !pinHasDriver(component.id, resetPin.id)) {
-      issues.push({ code: "missing-reset", severity: "warning", objectId: component.id, pinId: resetPin.id });
+    if (
+      (component.requiresReset || /DFF|REGISTER|COUNTER/.test(kind)) &&
+      resetPin &&
+      !pinHasDriver(component.id, resetPin.id)
+    ) {
+      issues.push({
+        code: "missing-reset",
+        severity: "warning",
+        objectId: component.id,
+        pinId: resetPin.id,
+      });
+    }
+    const missingFacts = missingComponentFactFields(component);
+    if (missingFacts.length > 0) {
+      issues.push({
+        code: "missing-component-facts",
+        severity: "error",
+        objectId: component.id,
+        params: { missing: missingFacts.join(",") },
+      });
     }
     if (component.hierarchyPort && component.reachable === false) {
-      issues.push({ code: "unreachable-hierarchy-port", severity: "error", objectId: component.id });
+      issues.push({
+        code: "unreachable-hierarchy-port",
+        severity: "error",
+        objectId: component.id,
+      });
     }
     if (component.simulationSupport && component.simulationSupport !== "supported") {
-      issues.push({ code: "unsupported-simulation", severity: "error", objectId: component.id, params: { support: component.simulationSupport } });
+      issues.push({
+        code: "unsupported-simulation",
+        severity: "error",
+        objectId: component.id,
+        params: { support: component.simulationSupport },
+      });
     }
     if (component.hdlSupport && component.hdlSupport !== "supported") {
-      issues.push({ code: "unsupported-hdl", severity: "warning", objectId: component.id, params: { support: component.hdlSupport } });
+      issues.push({
+        code: "unsupported-hdl",
+        severity: "warning",
+        objectId: component.id,
+        params: { support: component.hdlSupport },
+      });
     }
     if (component.memory) {
       const { addressWidth, dataWidth, depth } = component.memory;
-      if (![addressWidth, dataWidth, depth].every(Number.isSafeInteger)
-        || addressWidth <= 0 || dataWidth <= 0 || depth <= 0 || depth > 2 ** Math.min(addressWidth, 30)) {
-        issues.push({ code: "invalid-memory-parameter", severity: "error", objectId: component.id });
+      if (
+        ![addressWidth, dataWidth, depth].every(Number.isSafeInteger) ||
+        addressWidth <= 0 ||
+        dataWidth <= 0 ||
+        depth <= 0 ||
+        depth > 2 ** Math.min(addressWidth, 30)
+      ) {
+        issues.push({
+          code: "invalid-memory-parameter",
+          severity: "error",
+          objectId: component.id,
+        });
       }
     }
   }
@@ -328,10 +416,15 @@ export function analyzeErc(
     issues.push({ code: "combinational-loop", severity: "error", objectId: componentId });
   }
   return issues
-    .sort((a, b) => `${a.code}:${a.objectId ?? ""}:${a.pinId ?? ""}`.localeCompare(`${b.code}:${b.objectId ?? ""}:${b.pinId ?? ""}`))
+    .sort((a, b) =>
+      `${a.code}:${a.objectId ?? ""}:${a.pinId ?? ""}`.localeCompare(
+        `${b.code}:${b.objectId ?? ""}:${b.pinId ?? ""}`,
+      ),
+    )
     .map((issue) => {
-      const waiver = options.waivers?.[`${issue.code}:${issue.objectId ?? ""}:${issue.pinId ?? ""}`]
-        ?? options.waivers?.[`${issue.code}:${issue.objectId ?? ""}`];
+      const waiver =
+        options.waivers?.[`${issue.code}:${issue.objectId ?? ""}:${issue.pinId ?? ""}`] ??
+        options.waivers?.[`${issue.code}:${issue.objectId ?? ""}`];
       return waiver ? { ...issue, waiver } : issue;
     });
 }

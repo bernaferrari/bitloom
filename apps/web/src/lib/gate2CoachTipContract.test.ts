@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t, type MessageKey } from "./i18n";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems } from "./supportFaq";
 
 const KEYS = [
   "coach.gate2Transfer",
@@ -28,7 +26,8 @@ describe("Gate-2 coach/rail tips + crash FAQ + free-play wiring", () => {
 
     const crash = supportFaqItems("en").find((x) => x.id === "crash")!.a;
     expect(crash).toMatch(/Gate-2|MESI|3C|ROB/i);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "crash")!.a).toMatch(/Gate-2|MESI|3C|ROB/i);
-
+    expect(supportFaqItems("pt-BR").find((x) => x.id === "crash")!.a).toMatch(
+      /Gate-2|MESI|3C|ROB/i,
+    );
   });
 });

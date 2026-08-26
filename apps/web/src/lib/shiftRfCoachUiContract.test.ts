@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildShiftSnap, shift2 } from "./shiftCoach";
 import { buildRegfileSnap, emptySlots, writeRegfile } from "./regfileCoach";
 import { notTipForMission } from "./notTip";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("shift + regfile coach UI", () => {
   it("<<1 zero-fills", () => {
@@ -31,6 +26,5 @@ describe("shift + regfile coach UI", () => {
     expect(preferredLabCoachTab("sf.regfile2")).toBe("rf");
     expect(notTipForMission("sf.shift2")!.goal).toMatch(/wire|shift/i);
     expect(notTipForMission("sf.regfile2")!.truth).toMatch(/WE|hold|write/i);
-
   });
 });

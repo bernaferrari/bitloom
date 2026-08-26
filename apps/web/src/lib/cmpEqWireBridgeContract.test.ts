@@ -1,11 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { cmpEqBridgeSegments, needsBuildRescue, needsCmpEqWireBridge } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("cmp-eq XNOR wire bridge", () => {
   const board = [
@@ -60,6 +54,5 @@ describe("cmp-eq XNOR wire bridge", () => {
         wireCount: 1,
       }),
     ).toBe(true);
-
   });
 });

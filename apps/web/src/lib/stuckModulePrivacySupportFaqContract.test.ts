@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+import { supportFaqCoverageIds, supportFaqItems } from "./supportFaq";
 
 describe("stuck not-tip, edge, module, privacy Support FAQ + MIT exam depth", () => {
   it("deep-links testStructure hierarchy softlock and deepens exam/mit answers", () => {

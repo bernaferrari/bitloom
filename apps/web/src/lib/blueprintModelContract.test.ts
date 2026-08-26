@@ -1,16 +1,10 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   missionById,
   modelBlueprintAnswer,
   scoreBlueprintAnswer,
   blueprintModelPasses,
 } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("static blueprint teaching notes", () => {
   it("model answer passes or-static and voltage", () => {
@@ -24,5 +18,4 @@ describe("static blueprint teaching notes", () => {
       expect(ans.length).toBeGreaterThan(20);
     }
   });
-
 });

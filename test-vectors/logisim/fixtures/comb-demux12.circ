@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="D"/></comp>
+    <comp lib="0" loc="(10,40)" name="Pin"><a name="label" val="SEL"/></comp>
+    <comp lib="1" loc="(80,20)" name="Demultiplexer"/>
+    <comp lib="0" loc="(150,10)" name="Pin"><a name="output" val="true"/><a name="label" val="Y0"/></comp>
+    <comp lib="0" loc="(150,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y1"/></comp>
+    <wire from="(10,10)" to="(50,10)"/>
+    <wire from="(10,40)" to="(50,40)"/>
+  </circuit>
+</project>

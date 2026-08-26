@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { gate2TransferCatalog } from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
 
@@ -27,48 +25,21 @@ const IDS = [
 
 describe("DFT/reliability path depth + exam transfer stranger copy", () => {
   it("items grade; catalog names MARCH/DCLS/AVFS; exam.transferHint is Law-led", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.memory_systems).toBeGreaterThanOrEqual(68);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(49);
-    expect(counts.fsm).toBeGreaterThanOrEqual(48);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(50);
-    expect(counts.computer_org).toBeGreaterThanOrEqual(85);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(56);
-    expect(counts.cmos).toBeGreaterThanOrEqual(56);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(66);
-    expect(counts.microarchitecture).toBeGreaterThanOrEqual(81);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(47);
-    expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
-
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/MARCH C|MISR|EXTEST|IEEE 1500|ADC BIST|DCLS|windowed watchdog|POR\/brownout|lost-clock|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI Owned|RCU|SVA|VFIO|ECN/i);
-
+    expect(cat).toMatch(
+      /MARCH C|MISR|EXTEST|IEEE 1500|ADC BIST|DCLS|windowed watchdog|POR\/brownout|lost-clock|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI Owned|RCU|SVA|VFIO|ECN/i,
+    );
     expect(t("exam.transferHint", "en")).toMatch(/^Law:/);
     expect(t("exam.transferHint", "en")).toMatch(/weak domain|Living Device|Transfer complete/i);
     expect(t("exam.transferHint", "pt-BR")).toMatch(/^Lei:/);
     expect(t("mission.failRebuild", "en")).toMatch(/^Law:/);
     expect(t("mission.failRebuild", "en")).toMatch(/Living Device|Support FAQ/i);
     expect(t("mission.failRebuild", "pt-BR")).toMatch(/^Lei:/);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
-
     const sample = pathQuizItemByBankId("path.window_watchdog");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

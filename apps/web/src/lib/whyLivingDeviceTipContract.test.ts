@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("why panel Living Device pedagogy", () => {
   it("why empty tip and blurb tie causal explain to Living Device lamps", () => {
-
     expect(t("why.emptyTip", "en")).toMatch(/Living Device|causal|driver/i);
     expect(t("why.emptyTip", "pt-BR")).toMatch(/Dispositivo Vivo|causal|driver/i);
     expect(t("why.blurb", "en")).toMatch(/Living Device|symptom|provenance/i);

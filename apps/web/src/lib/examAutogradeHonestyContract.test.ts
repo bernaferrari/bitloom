@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { scoreQuizAnswer, type QuizItem } from "./quiz1Bank";
 import { specialtyElectivesForWeakDomains } from "./domainLivingLabs";
 import { isArchiveLab, isDistinctLab } from "./distinctLabs";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("exam autograde honesty + specialty distinct handoff", () => {
   it("held-out rejects stem-only and short keyword dumps", () => {
@@ -20,11 +15,8 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
       heldOut: true,
       difficulty: 2,
     };
-    // stem alone on held-out
     expect(scoreQuizAnswer(held, "majoriting coverings enough filler text here").ok).toBe(false);
-    // short dump
     expect(scoreQuizAnswer(held, "majority consensus").ok).toBe(false);
-    // full clauses with exact phrases
     expect(
       scoreQuizAnswer(
         held,
@@ -33,7 +25,6 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
     ).toBe(true);
 
     const practice: QuizItem = { ...held, heldOut: false, id: "prac.t" };
-    // practice still allows stem match + shorter floor
     expect(scoreQuizAnswer(practice, "majority covering sum-of-products").ok).toBe(true);
   });
 
@@ -45,7 +36,6 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
     }
     expect(t("quiz.autogradeNote", "en")).toMatch(/keyword|practice/i);
     expect(t("quiz.autogradeNoteHeldout", "en")).toMatch(/phrase|stem/i);
-
   });
 
   it("specialty electives prefer distinct mastery over archive reskins", () => {
@@ -55,10 +45,11 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
     const distinctN = specs.filter((s) => isDistinctLab(s.missionId)).length;
     const archiveN = specs.filter((s) => isArchiveLab(s.missionId)).length;
     expect(distinctN).toBeGreaterThanOrEqual(archiveN);
-    // first pick per domain should not dump pure archive when distinct exists
     expect(specs.some((s) => isDistinctLab(s.missionId))).toBe(true);
-    expect(specs.some((s) => /pipe-hazard|forward-mux|cache-hit|cmos-inv|or-cover|ready-valid/.test(s.missionId))).toBe(
-      true,
-    );
+    expect(
+      specs.some((s) =>
+        /pipe-hazard|forward-mux|cache-hit|cmos-inv|or-cover|ready-valid/.test(s.missionId),
+      ),
+    ).toBe(true);
   });
 });

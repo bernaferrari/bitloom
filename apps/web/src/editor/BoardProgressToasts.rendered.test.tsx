@@ -75,4 +75,43 @@ describe("BoardProgressToasts", () => {
     (rendered.container.querySelector("[data-seed-rescue-go]") as HTMLButtonElement).click();
     expect(onSeedMission).toHaveBeenCalledOnce();
   });
+
+  it("orders simultaneous progress states in one bounded region", () => {
+    rendered = renderSolid(() => (
+      <BoardProgressToasts
+        {...base}
+        achievement={{ id: "first", title: "First build", blurb: "Saved locally" }}
+        celebration={{
+          fanfare: "perfect",
+          kicker: "Perfect",
+          title: "AND",
+          budget: "2 gates",
+          ghostBest: null,
+          nextLabLabel: null,
+        }}
+        nextUnlock={{ title: "MUX", kicker: "Unlocked", support: "Choose path" }}
+        seedRescue={{
+          kicker: "Rescue",
+          title: "Empty board",
+          description: "Start here",
+          softlockTip: "You can recover",
+          action: "Place starter",
+          support: "Softlock help",
+        }}
+      />
+    ));
+
+    const regions = rendered.container.querySelectorAll('[data-board-overlay-region="progress"]');
+    expect(regions).toHaveLength(1);
+    const items = [...regions[0]!.querySelectorAll<HTMLElement>("[data-overlay-item]")];
+    expect(items.map((item) => item.dataset.overlayItem)).toEqual([
+      "achievement",
+      "celebration",
+      "unlock",
+      "rescue",
+    ]);
+    expect(items.every((item) => !item.classList.contains("absolute"))).toBe(true);
+    expect(items.every((item) => !item.style.top && !item.style.bottom)).toBe(true);
+    expect(rendered.container.querySelector('[data-fanfare="perfect"]')).not.toBeNull();
+  });
 });

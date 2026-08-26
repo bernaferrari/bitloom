@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
+import { t } from "./i18n";
 
 const IDS = [
   "sf.i2s-audio",
@@ -34,21 +33,17 @@ describe("embedded/SoC blueprint living labs", () => {
     const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.axi-lite");
     expect(ic).toContain("sf.i2s-audio");
-    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
-      "sf.delay-slot",
-    );
-    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
-      "sf.split-cache",
-    );
-    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
-      "sf.watchdog-por",
-    );
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain("sf.delay-slot");
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain("sf.split-cache");
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain("sf.watchdog-por");
     const live = livingLabsForWeakDomains(["interconnect"], 5).map((l) => l.missionId);
-    expect(live.some((id) => /ready-valid|handshake|uart|tri-state|open-drain/.test(id))).toBe(true);
+    expect(live.some((id) => /ready-valid|handshake|uart|tri-state|open-drain/.test(id))).toBe(
+      true,
+    );
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/I2S audio|AXI-lite fabric|QSPI flash|CAN controller|branch delay slot|split I\/D cache|watchdog\/POR|MIPI CSI/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/I2S|AXI-lite|QSPI|CAN|delay slot|split I\/D|watchdog\/POR|MIPI CSI/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /I2S audio|AXI-lite fabric|QSPI flash|CAN controller|branch delay slot|split I\/D cache|watchdog\/POR|MIPI CSI/i,
+    );
+    expect(t("welcome.body", "en")).toMatch(/Living Device|Make Chip/i);
   });
 });

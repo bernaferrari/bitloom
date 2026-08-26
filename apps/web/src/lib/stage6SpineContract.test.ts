@@ -1,19 +1,7 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { missionById } from "./missions";
 import { nextMissionAfterClear } from "./nextMission";
 import { teachingSpineComplete } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
-
-const STAGE6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"] as const;
 
 const throughS6 = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -53,18 +41,25 @@ const throughS6 = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
   "sf.x86-micro",
   "sf.rv32i-sum",
-  "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect",
+  "sf.forward-mux",
+  "sf.load-use-stall",
+  "sf.pipe-hazard",
+  "sf.stall-tax",
+  "sf.cpi-reflect",
   "sf.path-synth",
 ];
 
 describe("Stage 6 pipeline stranger surface", () => {
-
   it("after path-synth does not auto-chain electives", () => {
     expect(teachingSpineComplete(throughS6)).toBe(true);
     const next = nextMissionAfterClear({

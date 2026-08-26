@@ -1,15 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-import { supportFaqItems, supportFaqCoverageIds, gate2TransferCatalog } from "./supportFaq"
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { supportFaqItems, supportFaqCoverageIds } from "./supportFaq";
 
 describe("welcome + support factory pitch", () => {
   it("first paint sells factory loop and FAQ covers Living Device", () => {
-
     expect(t("welcome.title", "en")).toMatch(/signal|chip|demand/i);
     expect(t("welcome.body", "en")).toMatch(/Make Chip|Demand Dial|Living Device/i);
     expect(t("welcome.body", "pt-BR")).toMatch(/Make Chip|demanda|Dispositivo Vivo/i);

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { metaPhaseLabel, type MetaPhase } from "./metaCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("meta phase chip i18n", () => {
   it("labels sample_meta and synced in Portuguese and wires the dock chip", () => {
@@ -21,7 +16,6 @@ describe("meta phase chip i18n", () => {
       const pt = metaPhaseLabel(p, "pt-BR");
       expect(en.length, p).toBeGreaterThan(0);
       expect(pt.length, p).toBeGreaterThan(0);
-      // chip must not dump raw snake_case enums to pt-BR strangers
       if (p !== "idle") {
         expect(pt, p).not.toMatch(/_/);
       }
@@ -30,8 +24,5 @@ describe("meta phase chip i18n", () => {
     expect(metaPhaseLabel("async_arrive", "pt-BR")).toMatch(/async|chega/i);
     expect(metaPhaseLabel("synced", "pt-BR")).toMatch(/sincron/i);
     expect(metaPhaseLabel("resolved0", "en")).toMatch(/resolved 0/i);
-
-    // keep machine phase on data attribute for tests
-
   });
 });

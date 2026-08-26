@@ -3,7 +3,14 @@ import type { Camera, LogicValue, RenderComponent, RenderPin, Scene } from "./ty
 import { createSceneGraph, type SceneGraph } from "./sceneGraph";
 import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
 import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePerformance";
-import { renderDetailForZoom, renderLabelsAt, renderPinNamesAt, type RenderDetail } from "./lod";
+import {
+  labelFontWorldPx,
+  portRadiusWorldPx,
+  renderDetailForZoom,
+  renderLabelsAt,
+  renderPinNamesAt,
+  type RenderDetail,
+} from "./lod";
 
 type ThemeName = "light" | "dark";
 
@@ -262,13 +269,10 @@ export class CanvasRenderer {
     }
 
     for (const wire of visible.wires) {
-      const col = wire.selected
-        ? colors.wireSel
-        : valueColor(colors, wire.value, colors.wire);
+      const col = wire.selected ? colors.wireSel : valueColor(colors, wire.value, colors.wire);
       const animate =
         !wire.layerDim &&
-        ((!!scene.animateFlow && wire.value === "1") ||
-          (wire.flowT != null && wire.flowT >= 0));
+        ((!!scene.animateFlow && wire.value === "1") || (wire.flowT != null && wire.flowT >= 0));
       ctx.save();
       if (wire.layerDim) ctx.globalAlpha = 0.18;
       this.drawWire(
@@ -278,7 +282,11 @@ export class CanvasRenderer {
         animate,
         wire.flowT,
       );
-      if ((wire.label || (wire.bitWidth ?? 1) > 1) && renderLabelsAt(detail, scene.showLabels !== false) && !wire.layerDim) {
+      if (
+        (wire.label || (wire.bitWidth ?? 1) > 1) &&
+        renderLabelsAt(detail, scene.showLabels !== false) &&
+        !wire.layerDim
+      ) {
         this.drawWireLabel(wire.points, wire.label ?? "", wire.bitWidth, wire.value);
       }
       ctx.restore();
@@ -302,7 +310,11 @@ export class CanvasRenderer {
       if (scene.preview.valid === false) ctx.setLineDash([5 / camera.zoom, 4 / camera.zoom]);
       this.drawWire(
         scene.preview.points,
-        scene.preview.valid === true ? colors.previewValid : scene.preview.valid === false ? colors.previewInvalid : colors.preview,
+        scene.preview.valid === true
+          ? colors.previewValid
+          : scene.preview.valid === false
+            ? colors.previewInvalid
+            : colors.preview,
         2 / camera.zoom,
         false,
       );
@@ -327,7 +339,7 @@ export class CanvasRenderer {
           y: scene.preview.y,
           width: scene.preview.width,
           height: scene.preview.height,
-          label: scene.preview.typeId.replace(/^C-/, ""),
+          label: scene.preview.label ?? scene.preview.typeId.replace(/^C-/, ""),
           pins: scene.preview.pins ?? [],
         },
         scene,
@@ -407,7 +419,9 @@ export class CanvasRenderer {
     this.canvas.dataset.renderFrameP95Ms = frame.p95Ms.toFixed(3);
     this.canvas.dataset.renderFrameMaxMs = frame.maxMs.toFixed(3);
     this.canvas.dataset.renderFrameJankRate = frame.jankRate.toFixed(4);
-    this.canvas.dataset.renderVisibleObjects = String(visible.components.length + visible.wires.length);
+    this.canvas.dataset.renderVisibleObjects = String(
+      visible.components.length + visible.wires.length,
+    );
   }
 
   private drawGrid(w: number, h: number, camera: Camera, grid: number): void {
@@ -468,10 +482,7 @@ export class CanvasRenderer {
     ctx.lineCap = "round";
     if (animate) {
       ctx.setLineDash([6, 6]);
-      const phase =
-        flowT != null && flowT >= 0
-          ? -(flowT * 24)
-          : -this.flowPhase;
+      const phase = flowT != null && flowT >= 0 ? -(flowT * 24) : -this.flowPhase;
       ctx.lineDashOffset = phase;
     }
     // orthogonal rounded elbows
@@ -507,7 +518,11 @@ export class CanvasRenderer {
     ctx.restore();
   }
 
-  private drawComponent(c: RenderComponent, scene: Scene, detail = renderDetailForZoom(this.graph.camera.zoom)): void {
+  private drawComponent(
+    c: RenderComponent,
+    scene: Scene,
+    detail = renderDetailForZoom(this.graph.camera.zoom),
+  ): void {
     const { ctx, colors } = this;
     ctx.save();
     if (c.ghost) ctx.globalAlpha = 0.45;
@@ -616,14 +631,20 @@ export class CanvasRenderer {
     ctx.stroke();
     ctx.fillStyle = colors.textMuted;
     ctx.beginPath();
-    ctx.arc(c.x + c.width / 2, c.y + c.height / 2, Math.max(2.5, Math.min(c.width, c.height) * 0.11), 0, Math.PI * 2);
+    ctx.arc(
+      c.x + c.width / 2,
+      c.y + c.height / 2,
+      Math.max(2.5, Math.min(c.width, c.height) * 0.11),
+      0,
+      Math.PI * 2,
+    );
     ctx.fill();
   }
 
   private drawPin(p: RenderPin, highlight: boolean, showName: boolean, showValues = false): void {
     const { ctx, colors } = this;
     const zoom = this.graph.camera.zoom;
-    const r = (p.magnet ? 4.5 : highlight ? 3.6 : 3.1) / zoom;
+    const r = portRadiusWorldPx(zoom, p.magnet ? 4.5 : highlight ? 3.6 : 3.1);
     ctx.beginPath();
     ctx.fillStyle = pinColor(colors, p.value);
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
@@ -635,7 +656,7 @@ export class CanvasRenderer {
     }
     if (showValues && p.value != null && p.value !== "") {
       const v = String(p.value);
-      ctx.font = "750 9px IBM Plex Mono, ui-monospace, monospace";
+      ctx.font = `750 ${labelFontWorldPx(zoom, 9)}px IBM Plex Mono, ui-monospace, monospace`;
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       // chip behind value
@@ -649,7 +670,7 @@ export class CanvasRenderer {
       ctx.fillText(v, tx, ty + 0.5);
     } else if (showName && p.name) {
       ctx.fillStyle = colors.textMuted;
-      ctx.font = "600 9px IBM Plex Mono, ui-monospace, monospace";
+      ctx.font = `600 ${labelFontWorldPx(zoom, 9)}px IBM Plex Mono, ui-monospace, monospace`;
       ctx.textBaseline = "middle";
       if (p.dir === "out") {
         ctx.textAlign = "left";
@@ -674,7 +695,7 @@ export class CanvasRenderer {
     const { ctx, colors } = this;
     const label = c.label || c.typeId.replace(/^C-/, "");
     ctx.fillStyle = color ?? colors.text;
-    ctx.font = "650 11px IBM Plex Sans, Inter, system-ui, sans-serif";
+    ctx.font = `650 ${labelFontWorldPx(this.graph.camera.zoom)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, x, y);
@@ -722,7 +743,11 @@ export class CanvasRenderer {
     ctx.font = "750 11px IBM Plex Mono, ui-monospace, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(c.value === "1" ? "1" : c.value === "0" ? "0" : c.value === "X" ? "X" : "·", c.x + c.width / 2, c.y + c.height / 2);
+    ctx.fillText(
+      c.value === "1" ? "1" : c.value === "0" ? "0" : c.value === "X" ? "X" : "·",
+      c.x + c.width / 2,
+      c.y + c.height / 2,
+    );
     if (c.label) {
       ctx.fillStyle = colors.textMuted;
       ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
@@ -764,16 +789,21 @@ export class CanvasRenderer {
     }
   }
 
-  private drawWireLabel(points: Point[], label: string, bitWidth?: number, value?: LogicValue): void {
+  private drawWireLabel(
+    points: Point[],
+    label: string,
+    bitWidth?: number,
+    value?: LogicValue,
+  ): void {
     const { ctx, colors } = this;
     if (points.length < 2) return;
     const mid = points[Math.floor(points.length / 2)]!;
-    const bits = typeof value === "string" && value.length > 1
-      ? value.replace(/(.{4})(?=.)/g, "$1 ")
-      : "";
-    const text = bitWidth && bitWidth > 1
-      ? [label ? `${label}[${bitWidth}]` : `${bitWidth}b`, bits].filter(Boolean).join(" · ")
-      : label;
+    const bits =
+      typeof value === "string" && value.length > 1 ? value.replace(/(.{4})(?=.)/g, "$1 ") : "";
+    const text =
+      bitWidth && bitWidth > 1
+        ? [label ? `${label}[${bitWidth}]` : `${bitWidth}b`, bits].filter(Boolean).join(" · ")
+        : label;
     ctx.save();
     ctx.font = "650 10px IBM Plex Mono, ui-monospace, monospace";
     ctx.textAlign = "center";
@@ -952,7 +982,6 @@ export class CanvasRenderer {
     ctx.fillText(String(v), c.x + c.width / 2, c.y + c.height - 11);
   }
 
-
   private drawClock(c: RenderComponent, stroke: string) {
     const { ctx, colors } = this;
     this.bodyStyle(stroke);
@@ -975,7 +1004,8 @@ export class CanvasRenderer {
     ctx.lineTo(x0 + 14, lo);
     ctx.lineTo(x1, lo);
     ctx.stroke();
-    if (c.label) this.labelOn({ ...c, label: c.label }, c.x + c.width / 2, c.y - 8, colors.textMuted);
+    if (c.label)
+      this.labelOn({ ...c, label: c.label }, c.x + c.width / 2, c.y - 8, colors.textMuted);
   }
 
   private drawNot(c: RenderComponent, stroke: string) {

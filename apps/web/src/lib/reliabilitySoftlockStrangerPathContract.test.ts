@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import {
   SOFTLOCK_STRANGER_LAW,
@@ -9,6 +7,7 @@ import {
   isProgressOnlySoftlockScope,
 } from "./softlockRecovery";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
+import { supportFaqItems } from "./supportFaq";
 
 const IDS = [
   "path.soft_error_seu",
@@ -25,24 +24,27 @@ const IDS = [
   "path.cml_lvds_swing",
 ] as const;
 
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
+
 describe("reliability path depth + softlock stranger law", () => {
   it("items grade; store names them; softlock/firstHour export Living Device + Support FAQ", () => {
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
+    const counts = domainCounts();
     expect(counts.memory_systems).toBeGreaterThanOrEqual(37);
     expect(counts.computer_org).toBeGreaterThanOrEqual(35);
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(20);
@@ -51,9 +53,6 @@ describe("reliability path depth + softlock stranger law", () => {
     expect(counts.cmos).toBeGreaterThanOrEqual(24);
     expect(counts.fsm).toBeGreaterThanOrEqual(17);
     expect(counts.interconnect).toBeGreaterThanOrEqual(20);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/soft.error|SEU|MBIST|POR|brownout|IDDQ|antenna|design.rule|lockstep|TMR/i);
 
     expect(SOFTLOCK_STRANGER_LAW).toMatch(/^Law:/);
     expect(SOFTLOCK_STRANGER_LAW).toMatch(/Living Device/);
@@ -68,16 +67,9 @@ describe("reliability path depth + softlock stranger law", () => {
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Support FAQ/);
 
-    const recSrc = readFileSync(join(__dirname, "softlockRecovery.ts"), "utf8");
-    expect(recSrc).toMatch(/Living Device/);
-    expect(recSrc).toMatch(/Support FAQ/);
-    expect(recSrc).toMatch(/never wipes project circuits/i);
-
-    // FAQ catalog stays single — this batch does not graft every FAQ
-    const faq = readFileSync(join(__dirname, "supportFaq.ts"), "utf8");
-    const mitA = faq.match(/id:\s*"mit",\s*q:\s*"[^"]+",\s*a:\s*"([^"]*)"/)?.[1] || "";
-    expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
+    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
+    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
+    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const sample = pathQuizItemByBankId("path.soft_error_seu");
     expect(sample).toBeTruthy();

@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.priv-s",
@@ -79,7 +78,6 @@ describe("living computer_org priv/PMP/SATP densify", () => {
     expect(living / blue).toBeGreaterThan(2.85);
 
     // No new path.computer_org banks — co/ba ceiling is already 2.0.
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const bank of [
       "path.priv_s",
       "path.priv_u",
@@ -90,12 +88,7 @@ describe("living computer_org priv/PMP/SATP densify", () => {
       "path.epc_a",
       "path.mtval_z",
     ]) {
-      expect(quiz, bank).not.toMatch(new RegExp(`bankId:\\s*"${bank}"`));
-    }
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeFalsy();
     }
   });
 });

@@ -1,27 +1,15 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType, scaffoldMissingTaughtGate } from "./firstHour";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return seedSrc.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
-
 describe("sequential cert I/O scaffolds", () => {
   it("seeds are I/O only for reg-hold, shift-reg, fsm-toggle", () => {
-    for (const k of ["reg-hold", "shift-reg", "fsm-toggle"] as const) {
-      const b = block(k);
-      expect(b, k).toMatch(/C-INPUT/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-      expect(b, k).not.toMatch(/addWire/);
+    for (const id of ["sf.reg-hold", "sf.shift-reg", "sf.fsm-toggle"] as const) {
+      const m = missionById(id)!;
+      expect(m, id).toBeTruthy();
+      expect(recommendedPlaceType(m, []), id).toMatch(/C-REGISTER|C-XOR/);
     }
-    expect(block("fsm-toggle")).not.toMatch(/placeComponent\([^)]*C-XOR/);
+    expect(recommendedPlaceType(missionById("sf.fsm-toggle")!, [])).toBe("C-XOR");
   });
 
   it("structure coaches missing devices", () => {

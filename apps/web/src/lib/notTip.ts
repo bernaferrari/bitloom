@@ -23,9 +23,7 @@ export function notTipForMission(
   return tip ? localizeNotTip(tip, locale) : null;
 }
 
-function notTipForMissionEn(
-  missionId: string | null | undefined,
-): NotTip | null {
+function notTipForMissionEn(missionId: string | null | undefined): NotTip | null {
   if (!missionId) return null;
   if (
     missionId === "sf.blink" ||
@@ -49,7 +47,8 @@ function notTipForMissionEn(
       goal: "Y = A AND B",
       place: "Place C-AND; wire A,B in and Y out · Living Device",
       truth: "Y=1 only when A=1 and B=1 · Living Device",
-      blurb: "Predict first, then build — conjunction is a rule the board can feel on Living Device.",
+      blurb:
+        "Predict first, then build — conjunction is a rule the board can feel on Living Device.",
     };
   }
   if (missionId === "sf.mux21") {
@@ -153,7 +152,8 @@ function notTipForMissionEn(
       goal: "NEXT is a mux",
       place: "TAKEN ? TGT : PC+4 · Living Device",
       truth: "Control steers fetch — not the ALU result alone · Living Device",
-      blurb: "Branch is why Next-PC is a mux — control hazard root before pipelining on Living Device.",
+      blurb:
+        "Branch is why Next-PC is a mux — control hazard root before pipelining on Living Device.",
     };
   }
 
@@ -247,7 +247,8 @@ function notTipForMissionEn(
       goal: "CPI = 1 + stalls/insts",
       place: "Count bubbles from load-use / mispredict · Living Device",
       truth: "Hazards raise CPI above the ideal 1.0 · Living Device",
-      blurb: "Performance is a first-class digital outcome — attack the biggest stall source on Living Device.",
+      blurb:
+        "Performance is a first-class digital outcome — attack the biggest stall source on Living Device.",
     };
   }
   if (missionId === "sf.kmap2") {
@@ -267,7 +268,8 @@ function notTipForMissionEn(
       goal: "Two flops buy resolve time",
       place: "Async into FF1, FF2 samples FF1 · Living Device",
       truth: "One FF on async is the bug · Living Device",
-      blurb: "Metastability: never feed async straight into the rest of the machine on Living Device.",
+      blurb:
+        "Metastability: never feed async straight into the rest of the machine on Living Device.",
     };
   }
   if (missionId === "sf.fp-order") {
@@ -307,7 +309,8 @@ function notTipForMissionEn(
       goal: "Connect ALU · timing · hazard",
       place: "Oral prompts with model answers · Living Device",
       truth: "Setup is pre-edge; hold is post-edge · Living Device",
-      blurb: "Exit ticket: period helps setup, not hold; load-use can still bubble on Living Device.",
+      blurb:
+        "Exit ticket: period helps setup, not hold; load-use can still bubble on Living Device.",
     };
   }
   if (missionId === "sf.cla-idea") {
@@ -327,7 +330,8 @@ function notTipForMissionEn(
       goal: "Edge neighborhood contract",
       place: "t_su before rise · t_h after rise · Living Device",
       truth: "Not the whole high phase · Living Device",
-      blurb: "Setup asks if D is final before the edge; hold is a short post-edge window on Living Device.",
+      blurb:
+        "Setup asks if D is final before the edge; hold is a short post-edge window on Living Device.",
     };
   }
   if (missionId === "sf.pipe-hazard") {
@@ -458,7 +462,8 @@ function notTipForMissionEn(
       goal: "Never drive SR=11 on NOR SR",
       place: "JK: J=K=1 toggles on the edge · Living Device",
       truth: "Hold is 00; toggle is edge memory · Living Device",
-      blurb: "Async set/reset vs clocked next-state — know which machine you are in on Living Device.",
+      blurb:
+        "Async set/reset vs clocked next-state — know which machine you are in on Living Device.",
     };
   }
   if (missionId === "sf.dec24" || missionId === "sf.pri-enc") {
@@ -509,7 +514,8 @@ function notTipForMissionEn(
       goal: "Gates take time",
       place: "Watch tcd then tpd after A flips · Living Device",
       truth: "Contamination before propagation — Y may be X in between · Living Device",
-      blurb: "tcd: earliest Y may move. tpd: latest Y must be valid. Don't sample the soft middle on Living Device.",
+      blurb:
+        "tcd: earliest Y may move. tpd: latest Y must be valid. Don't sample the soft middle on Living Device.",
     };
   }
   if (missionId === "sf.seq-10") {
@@ -637,10 +643,11 @@ function notTipForMissionEn(
       goal: "EXTRA = LU ∨ BR",
       place: "Place C-OR; LU and BR in, EXTRA out · Living Device",
       truth: "Either hazard class inserts a bubble cycle — CPI ≈ 1 + rate(EXTRA) · Living Device",
-      blurb: "Feel the tax bit before the CPI desk — Living Device OR of load-use and branch penalties.",
+      blurb:
+        "Feel the tax bit before the CPI desk — Living Device OR of load-use and branch penalties.",
     };
   }
-  
+
   if (missionId === "sf.tri-state") {
     return {
       title: "Driven or floating",
@@ -682,7 +689,6 @@ function notTipForMissionEn(
     };
   }
 
-  
   if (missionId === "sf.dynamic-hazard") {
     return {
       title: "Dynamic hazard",
@@ -714,7 +720,6 @@ function notTipForMissionEn(
     };
   }
 
-  
   if (missionId === "sf.branch-predict") {
     return {
       title: "Branch predict",
@@ -733,7 +738,8 @@ function notTipForMissionEn(
       goal: "Highest active request wins; valid=0 iff none",
       place: "Request vector → index + valid · Living Device",
       truth: "Priority is arbitration, not a plain binary encoder · Living Device",
-      blurb: "Law: priority encoder reports the highest active input; valid tracks any request on Living Device.",
+      blurb:
+        "Law: priority encoder reports the highest active input; valid tracks any request on Living Device.",
     };
   }
   if (missionId === "sf.mag-compare") {
@@ -1633,7 +1639,8 @@ function notTipForMissionEn(
       goal: "Transient load + cache residue; fences curb window",
       place: "Speculative side channels · Living Device",
       truth: "ISA-correct still leaks microarch · Living Device",
-      blurb: "Law: side-channel depth is microarchitectural honesty beyond Living Device ISA specs.",
+      blurb:
+        "Law: side-channel depth is microarchitectural honesty beyond Living Device ISA specs.",
     };
   }
   if (missionId === "sf.rowhammer-trr") {
@@ -1774,7 +1781,8 @@ function notTipForMissionEn(
       goal: "Whole-device/symbol correct; tax on capacity",
       place: "Device-level DRAM survival · Living Device",
       truth: "Beyond SECDED bits · Living Device",
-      blurb: "Law: chipkill is multi-bit device-failure depth beyond SECDED on Living Device memory.",
+      blurb:
+        "Law: chipkill is multi-bit device-failure depth beyond SECDED on Living Device memory.",
     };
   }
   if (missionId === "sf.retention-ff") {
@@ -1805,7 +1813,8 @@ function notTipForMissionEn(
       goal: "Home tracks sharers; targeted messages",
       place: "Scale beyond broadcast · Living Device",
       truth: "No full-chip snoop storm · Living Device",
-      blurb: "Law: directory coherence is scalable-sharing depth beyond snoopy Living Device buses.",
+      blurb:
+        "Law: directory coherence is scalable-sharing depth beyond snoopy Living Device buses.",
     };
   }
   if (missionId === "sf.noc-qos") {
@@ -5464,6 +5473,17 @@ function notTipForMissionEn(
       place: "Two state bits high is multi-hot · Living Device",
       truth: "Hamming distance still buys detection · Living Device",
       blurb: "Law: Illegal — two state bits high is multi-hot on Living Device.",
+    };
+  }
+  if (missionId === "sf.factory-crossroads") {
+    return {
+      title: "Two ways to be wide on time",
+      missionId,
+      goal: "Deliver >=4 items in the 400 ps window",
+      place: "Check the bottleneck row on the throughput HUD · Living Device",
+      truth: "Wide buys parts; deep reuse pays critical path · Living Device",
+      blurb:
+        "Law: compare delivered vs target inside the window — the slowest chip stage is the honest bottleneck on Living Device.",
     };
   }
   if (missionId === "sf.vend") {

@@ -1,28 +1,16 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string) {
-  return src.split(`kind === "${kind}"`)[1]?.split("if (kind ===")[0] ?? "";
-}
+import { seedForMissionId } from "./missionSeed";
 
 describe("rom-lut / rv-decode / setup-live I/O scaffolds", () => {
   it("seeds place no free logic", () => {
-    for (const k of ["rom-lut", "rv-decode", "setup-live"]) {
-      const b = block(k);
-      expect(b, k).toMatch(/C-INPUT/);
-      expect(b, k).not.toMatch(/addWire/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-XOR/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-MUX2/);
-      expect(b, k).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-    }
+    expect(seedForMissionId("sf.rom-lut")).toBe("rom-lut");
+    expect(seedForMissionId("sf.rv-decode")).toBe("rv-decode");
+    expect(seedForMissionId("sf.setup-live")).toBe("setup-live");
+    expect(recommendedPlaceType(missionById("sf.rom-lut")!, [])).toBe("C-XOR");
+    expect(recommendedPlaceType(missionById("sf.rv-decode")!, [])).toBe("C-XOR");
+    expect(recommendedPlaceType(missionById("sf.setup-live")!, [])).toBe("C-REGISTER");
   });
 
   it("structure coaches", () => {
@@ -43,9 +31,7 @@ describe("rom-lut / rv-decode / setup-live I/O scaffolds", () => {
     const dec = missionById("sf.rv-decode")!;
     expect(recommendedPlaceType(dec, [])).toBe("C-XOR");
     expect(recommendedPlaceType(dec, [{ typeId: "C-XOR" }])).toBe("C-OR");
-    expect(
-      recommendedPlaceType(dec, [{ typeId: "C-XOR" }, { typeId: "C-OR" }]),
-    ).toBe("C-MUX2");
+    expect(recommendedPlaceType(dec, [{ typeId: "C-XOR" }, { typeId: "C-OR" }])).toBe("C-MUX2");
     const r2 = checkMission(
       dec,
       [

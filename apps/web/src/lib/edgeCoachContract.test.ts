@@ -1,15 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildEdgeSnap,
-  edgeY,
-  isEdgeCoachMission,
-} from "./edgeCoach";
+import { buildEdgeSnap, edgeY, isEdgeCoachMission } from "./edgeCoach";
 import { labCoachDockAllowed, preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("rising-edge pulse coach", () => {
   it("Y pulses only on rise", () => {
@@ -24,5 +15,4 @@ describe("rising-edge pulse coach", () => {
     expect(preferredLabCoachTab("sf.edge-rise")).toBe("edge");
     expect(labCoachDockAllowed("sf.edge-rise", 0)).toBe(true);
   });
-
 });

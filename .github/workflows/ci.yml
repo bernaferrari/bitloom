@@ -28,6 +28,8 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
       - run: pnpm check
+        env:
+          HDL_TOOLS_REQUIRED: "1"
       - name: Enforce structural and UI quality ratchets
         run: pnpm lint
       - name: gate1-smoke

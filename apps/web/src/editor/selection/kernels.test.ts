@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { alignmentGuides, snapMoveToAlignment } from "./alignment";
+import { alignmentGuides, smartSpacingGuides, snapMoveToAlignment } from "./alignment";
 import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./connectivity";
-import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands } from "./clipboard";
-import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./hitTesting";
+import {
+  createSelectionClipboard,
+  pasteBaseForLocation,
+  pasteSelectionCommands,
+} from "./clipboard";
+import {
+  componentIdsAtPoint,
+  junctionIdAtPoint,
+  nearestPinAtPoint,
+  screenPixelsToWorldDistance,
+} from "./hitTesting";
 import {
   alignSelectionCommands,
   distributeSelectionCommands,
@@ -31,6 +40,29 @@ describe("selection kernels", () => {
     ).toBe(49);
   });
 
+  it("emits smart-spacing preview lines when gaps match", () => {
+    const components = [
+      { id: "left", x: 0, y: 0 },
+      { id: "moving", x: 40, y: 0 },
+      { id: "right", x: 80, y: 0 },
+    ];
+    const guides = smartSpacingGuides(["moving"], components, size);
+    expect(guides).toEqual([
+      { kind: "line", x1: 20, y1: 10, x2: 40, y2: 10 },
+      { kind: "line", x1: 60, y1: 10, x2: 80, y2: 10 },
+    ]);
+    expect(
+      snapMoveToAlignment(
+        ["moving"],
+        { moving: { x: 40, y: 0 } },
+        { x: 40, y: 0 },
+        { x: 40, y: 0 },
+        components,
+        size,
+      ).guides.some((guide) => guide.kind === "line"),
+    ).toBe(true);
+  });
+
   it("grows through wire endpoints and hit-tests segments", () => {
     const owners = [
       { id: "a", pins: [{ x: 0, y: 0 }] },
@@ -42,10 +74,18 @@ describe("selection kernels", () => {
       componentIds: ["a", "b"],
       wireIds: ["wire"],
     });
-    expect(connectedWireIds(["a"], owners, [
-      { id: "a-wire", points: [0, 0, 10, 0] },
-      { id: "b-wire", points: [100, 100, 110, 100] },
-    ], 10, [{ wireIds: ["a-wire", "b-wire"] }])).toEqual(["a-wire", "b-wire"]);
+    expect(
+      connectedWireIds(
+        ["a"],
+        owners,
+        [
+          { id: "a-wire", points: [0, 0, 10, 0] },
+          { id: "b-wire", points: [100, 100, 110, 100] },
+        ],
+        10,
+        [{ wireIds: ["a-wire", "b-wire"] }],
+      ),
+    ).toEqual(["a-wire", "b-wire"]);
     expect(wireIdAtPoint({ x: 50, y: 3 }, wires)).toBe("wire");
   });
 
@@ -69,18 +109,22 @@ describe("selection kernels", () => {
       "component.place",
       "wire.add",
     ]);
-    expect(pasteBaseForLocation(clipboard, {
-      inPlace: false,
-      lastPointer: null,
-      canvasCenter: { x: 217, y: 163 },
-      grid: 10,
-    })).toEqual({ x: 220, y: 160 });
-    expect(pasteBaseForLocation(clipboard, {
-      inPlace: false,
-      lastPointer: { x: 82, y: 49 },
-      canvasCenter: { x: 217, y: 163 },
-      grid: 10,
-    })).toEqual({ x: 80, y: 50 });
+    expect(
+      pasteBaseForLocation(clipboard, {
+        inPlace: false,
+        lastPointer: null,
+        canvasCenter: { x: 217, y: 163 },
+        grid: 10,
+      }),
+    ).toEqual({ x: 220, y: 160 });
+    expect(
+      pasteBaseForLocation(clipboard, {
+        inPlace: false,
+        lastPointer: { x: 82, y: 49 },
+        canvasCenter: { x: 217, y: 163 },
+        grid: 10,
+      }),
+    ).toEqual({ x: 80, y: 50 });
   });
 
   it("generates deterministic transform commands", () => {
@@ -105,9 +149,9 @@ describe("selection kernels", () => {
       { id: "b", x: 35, y: 0, w: 40 },
       { id: "c", x: 120, y: 0, w: 20 },
     ];
-    expect(distributeSelectionCommands(components, "h", (component) => ({ w: component.w, h: 20 }))).toEqual([
-      { type: "component.move", id: "b", position: { x: 50, y: 0 } },
-    ]);
+    expect(
+      distributeSelectionCommands(components, "h", (component) => ({ w: component.w, h: 20 })),
+    ).toEqual([{ type: "component.move", id: "b", position: { x: 50, y: 0 } }]);
   });
 
   it("hit-tests topmost components and preferred pins", () => {
@@ -136,10 +180,15 @@ describe("selection kernels", () => {
     expect(
       nearestPinAtPoint(
         { x: 0, y: 0 },
-        [{ id: "gate", pins: [
-          { id: "near-input", x: 2, y: 0, dir: "in" },
-          { id: "far-output", x: 40, y: 0, dir: "out" },
-        ] }],
+        [
+          {
+            id: "gate",
+            pins: [
+              { id: "near-input", x: 2, y: 0, dir: "in" },
+              { id: "far-output", x: 40, y: 0, dir: "out" },
+            ],
+          },
+        ],
         10,
         "out",
       )?.pinId,

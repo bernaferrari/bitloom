@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   boundsOfPoints,
   checkHierarchyWall,
@@ -48,8 +45,6 @@ import {
 } from "./foundryFloor";
 import { shouldFocusChrome } from "./focusMode";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("foundry floor — persistent factory loop", () => {
   it("records ghosts and detects improvement", () => {
     let s = emptyFoundryFloor();
@@ -60,7 +55,9 @@ describe("foundry floor — persistent factory loop", () => {
     expect(isBetterCost(worse, s.ghosts["sf.and"]!)).toBe(false);
     s = recordGhostClear(s, "sf.and", { gates: 2, wires: 3, area: 4, delay: 1, modules: 0 });
     expect(s.ghosts["sf.and"]?.gates).toBe(2);
-    expect(ghostDelta(s.ghosts["sf.and"], { gates: 2, wires: 3, area: 4, delay: 1, modules: 0 })?.text).toMatch(/Match|ghost/i);
+    expect(
+      ghostDelta(s.ghosts["sf.and"], { gates: 2, wires: 3, area: 4, delay: 1, modules: 0 })?.text,
+    ).toMatch(/Match|ghost/i);
   });
 
   it("scores factory toward hierarchy/reuse", () => {
@@ -93,7 +90,11 @@ describe("foundry floor — persistent factory loop", () => {
       expect(hierarchyReliefLabel(wall)).toMatch(/Make Chip|Stamp/i);
       expect(hierarchyReliefHint(wall).length).toBeGreaterThan(0);
     }
-    const ok = checkHierarchyWall("sf.alu-w4", { gates: 4, modules: 1, delay: 1, area: 4 }, emptyFoundryFloor());
+    const ok = checkHierarchyWall(
+      "sf.alu-w4",
+      { gates: 4, modules: 1, delay: 1, area: 4 },
+      emptyFoundryFloor(),
+    );
     expect(ok.ok).toBe(true);
   });
 
@@ -132,12 +133,10 @@ describe("foundry floor — persistent factory loop", () => {
   });
 
   it("floor circuit helpers + studio routes living jobs to floor", () => {
-    const floor = readFileSync(join(here, "foundryFloor.ts"), "utf8");
-    expect(floor).toMatch(/export function ensureFoundryFloorCircuit/);
-    expect(floor).toMatch(/export function missionUsesFoundryFloor/);
-    expect(floor).toMatch(/FOUNDRY_FLOOR_NAME/);
-    expect(floor).toMatch(/isFoundryFloorCircuit/);
-
+    expect(typeof ensureFoundryFloorCircuit).toBe("function");
+    expect(typeof missionUsesFoundryFloor).toBe("function");
+    expect(FOUNDRY_FLOOR_NAME.length).toBeGreaterThan(0);
+    expect(typeof missionUsesFoundryFloor("sf.and")).toBe("boolean");
   });
 
   it("ensureFoundryFloor creates meta-stamped sheet once", () => {
@@ -187,155 +186,150 @@ describe("foundry floor — persistent factory loop", () => {
     expect(missionUsesFoundryFloor({ kind: "static_cert" })).toBe(false);
     expect(missionUsesFoundryFloor({ id: "sf.and", seed: "and" })).toBe(false);
     expect(missionUsesFoundryFloor({ id: "sf.and", seed: "and" }, { foldedCount: 1 })).toBe(true);
-    expect(missionUsesFoundryFloor({ id: "sf.and", seed: "and" }, { completedCount: 8 })).toBe(true);
+    expect(missionUsesFoundryFloor({ id: "sf.and", seed: "and" }, { completedCount: 8 })).toBe(
+      true,
+    );
     expect(missionUsesFoundryFloor({ id: "sf.alu-w4" })).toBe(true);
   });
 });
 
-  it("floor job bay slides right of modules", () => {
-    const mod = boundsOfPoints([
-      { x: 100, y: 100 },
-      { x: 220, y: 180 },
-    ]);
-    const job = boundsOfPoints([
-      { x: 200, y: 260 },
-      { x: 520, y: 260 },
-    ]);
-    const bay = computeFloorJobBayDelta({ moduleBounds: mod, jobBounds: job });
-    expect(bay.placed).toBe("right");
-    expect(bay.dx).toBeGreaterThan(0);
-    // job left edge should land past module right + margin
-    expect((job!.minX + bay.dx) > mod!.maxX).toBe(true);
-    const flat = translateFlatPoints([10, 20, 30, 40], 5, -2);
-    expect(flat).toEqual([15, 18, 35, 38]);
-    expect(floorBayStatusLine("Nibble ALU", "right", 2)).toMatch(/bay|module/i);
+it("floor job bay slides right of modules", () => {
+  const mod = boundsOfPoints([
+    { x: 100, y: 100 },
+    { x: 220, y: 180 },
+  ]);
+  const job = boundsOfPoints([
+    { x: 200, y: 260 },
+    { x: 520, y: 260 },
+  ]);
+  const bay = computeFloorJobBayDelta({ moduleBounds: mod, jobBounds: job });
+  expect(bay.placed).toBe("right");
+  expect(bay.dx).toBeGreaterThan(0);
+  // job left edge should land past module right + margin
+  expect(job!.minX + bay.dx > mod!.maxX).toBe(true);
+  const flat = translateFlatPoints([10, 20, 30, 40], 5, -2);
+  expect(flat).toEqual([15, 18, 35, 38]);
+  expect(floorBayStatusLine("Nibble ALU", "right", 2)).toMatch(/bay|module/i);
+});
+
+it("wallBudgetMeter exposes chips and stamp coach", () => {
+  const m = wallBudgetMeter(
+    "sf.alu-w4",
+    { gates: 12, modules: 0, delay: 5, area: 20 },
+    emptyFoundryFloor(),
+  );
+  expect(m).toBeTruthy();
+  expect(m!.chips.length).toBeGreaterThan(0);
+  expect(m!.stamp?.need).toBe(1);
+  expect(m!.stamp?.canStamp).toBe(false);
+  let floor = emptyFoundryFloor();
+  floor = registerFoldedModule(floor, {
+    name: "Bit",
+    kind: "subcircuit",
+    ref: "c1",
+    gates: 4,
+    fromMissionId: "sf.alu-bit",
   });
+  const m2 = wallBudgetMeter("sf.alu-w4", { gates: 4, modules: 0, delay: 5, area: 10 }, floor);
+  expect(m2!.stamp?.canStamp).toBe(true);
+  expect(m2!.level === "blocked" || m2!.level === "warn").toBe(true);
+});
 
-  it("wallBudgetMeter exposes chips and stamp coach", () => {
-    const m = wallBudgetMeter(
-      "sf.alu-w4",
-      { gates: 12, modules: 0, delay: 5, area: 20 },
-      emptyFoundryFloor(),
-    );
-    expect(m).toBeTruthy();
-    expect(m!.chips.length).toBeGreaterThan(0);
-    expect(m!.stamp?.need).toBe(1);
-    expect(m!.stamp?.canStamp).toBe(false);
-    let floor = emptyFoundryFloor();
-    floor = registerFoldedModule(floor, {
-      name: "Bit",
-      kind: "subcircuit",
-      ref: "c1",
-      gates: 4,
-      fromMissionId: "sf.alu-bit",
-    });
-    const m2 = wallBudgetMeter("sf.alu-w4", { gates: 4, modules: 0, delay: 5, area: 10 }, floor);
-    expect(m2!.stamp?.canStamp).toBe(true);
-    expect(m2!.level === "blocked" || m2!.level === "warn").toBe(true);
+it("stampRowOrigins lays out a width row", () => {
+  const pts = stampRowOrigins({
+    count: 4,
+    moduleBounds: { minX: 0, minY: 0, maxX: 100, maxY: 80 },
+    pitch: 140,
+    grid: 10,
   });
+  expect(pts).toHaveLength(4);
+  expect(pts[0]).toBeDefined();
+  expect(pts[1]).toBeDefined();
+  expect(pts[1]!.x - pts[0]!.x).toBe(140);
+  expect(pts.every((p) => p.x % 10 === 0)).toBe(true);
+  expect(stampStatusLine("Bit", 4, 4)).toMatch(/Stamped 4/);
+});
 
-  it("stampRowOrigins lays out a width row", () => {
-    const pts = stampRowOrigins({
-      count: 4,
-      moduleBounds: { minX: 0, minY: 0, maxX: 100, maxY: 80 },
-      pitch: 140,
-      grid: 10,
-    });
-    expect(pts).toHaveLength(4);
-    expect(pts[0]).toBeDefined();
-    expect(pts[1]).toBeDefined();
-    expect(pts[1]!.x - pts[0]!.x).toBe(140);
-    expect(pts.every((p) => p.x % 10 === 0)).toBe(true);
-    expect(stampStatusLine("Bit", 4, 4)).toMatch(/Stamped 4/);
-  });
+it("stamp chain links neighbors left to right", () => {
+  expect(needsStampChain({ moduleCount: 4, wireCount: 0, widthJob: true })).toBe(true);
+  expect(needsStampChain({ moduleCount: 4, wireCount: 3, widthJob: true })).toBe(false);
+  const segs = stampChainSegments([
+    { x: 0, y: 0 },
+    { x: 140, y: 0 },
+    { x: 280, y: 10 },
+  ]);
+  expect(segs.length).toBe(2);
+  expect(segs[0]![0]!.x).toBe(120);
+  expect(chainStatusLine(2)).toMatch(/Chained 2/);
+});
 
-  it("stamp chain links neighbors left to right", () => {
-    expect(
-      needsStampChain({ moduleCount: 4, wireCount: 0, widthJob: true }),
-    ).toBe(true);
-    expect(
-      needsStampChain({ moduleCount: 4, wireCount: 3, widthJob: true }),
-    ).toBe(false);
-    const segs = stampChainSegments([
-      { x: 0, y: 0 },
-      { x: 140, y: 0 },
-      { x: 280, y: 10 },
-    ]);
-    expect(segs.length).toBe(2);
-    expect(segs[0]![0]!.x).toBe(120);
-    expect(chainStatusLine(2)).toMatch(/Chained 2/);
-  });
+it("sequential coach demands clock and seq cell", () => {
+  expect(isSequentialMission("sf.shift-reg")).toBe(true);
+  expect(SEQUENTIAL_MISSION_IDS.has("sf.setup-hold")).toBe(true);
+  const blocked = sequentialCoach("sf.reg-hold", []);
+  expect(blocked?.level).toBe("blocked");
+  expect(blocked?.cta).toBe("add_clock");
+  const armed = sequentialCoach("sf.reg-hold", [{ typeId: "C-CLOCK" }, { typeId: "C-REGISTER" }]);
+  expect(armed?.hasClock).toBe(true);
+  expect(armed?.hasSeqCell).toBe(true);
+  expect(armed?.level).toBe("ok");
+});
 
-  it("sequential coach demands clock and seq cell", () => {
-    expect(isSequentialMission("sf.shift-reg")).toBe(true);
-    expect(SEQUENTIAL_MISSION_IDS.has("sf.setup-hold")).toBe(true);
-    const blocked = sequentialCoach("sf.reg-hold", []);
-    expect(blocked?.level).toBe("blocked");
-    expect(blocked?.cta).toBe("add_clock");
-    const armed = sequentialCoach("sf.reg-hold", [
-      { typeId: "C-CLOCK" },
-      { typeId: "C-REGISTER" },
-    ]);
-    expect(armed?.hasClock).toBe(true);
-    expect(armed?.hasSeqCell).toBe(true);
-    expect(armed?.level).toBe("ok");
-  });
+it("sequential missions have hierarchy walls", () => {
+  for (const id of ["sf.shift-reg", "sf.fsm-toggle", "sf.setup-hold", "sf.counter2"]) {
+    expect(HIERARCHY_WALLS.some((w) => w.missionId === id)).toBe(true);
+  }
+});
 
-  it("sequential missions have hierarchy walls", () => {
-    for (const id of ["sf.shift-reg", "sf.fsm-toggle", "sf.setup-hold", "sf.counter2"]) {
-      expect(HIERARCHY_WALLS.some((w) => w.missionId === id)).toBe(true);
-    }
-  });
+it("clock tree fans to sequential cells", () => {
+  const segs = clockTreeSegments([
+    { typeId: "C-CLOCK", x: 40, y: 40 },
+    { typeId: "C-REGISTER", x: 200, y: 40 },
+    { typeId: "C-REGISTER", x: 200, y: 120 },
+    { typeId: "C-SUBCIRCUIT", x: 360, y: 80 },
+  ]);
+  expect(segs.length).toBe(3);
+  expect(needsClockTree({ hasClock: true, seqTargets: 3, wireCount: 0 })).toBe(true);
+  expect(clockTreeStatusLine(3)).toMatch(/3 branch/);
+  expect(edgeStepStatusLine({ phaseBefore: "0", phaseAfter: "1", qSummary: "q=1" })).toMatch(
+    /rising edge/,
+  );
+});
 
-  it("clock tree fans to sequential cells", () => {
-    const segs = clockTreeSegments([
-      { typeId: "C-CLOCK", x: 40, y: 40 },
-      { typeId: "C-REGISTER", x: 200, y: 40 },
-      { typeId: "C-REGISTER", x: 200, y: 120 },
-      { typeId: "C-SUBCIRCUIT", x: 360, y: 80 },
-    ]);
-    expect(segs.length).toBe(3);
-    expect(needsClockTree({ hasClock: true, seqTargets: 3, wireCount: 0 })).toBe(true);
-    expect(clockTreeStatusLine(3)).toMatch(/3 branch/);
-    expect(
-      edgeStepStatusLine({ phaseBefore: "0", phaseAfter: "1", qSummary: "q=1" }),
-    ).toMatch(/rising edge/);
-  });
+it("edge wave strip records rise/fall bits", () => {
+  expect(edgeKind("0", "1")).toBe("rise");
+  expect(edgeKind("1", "0")).toBe("fall");
+  let w: import("./foundryFloor").EdgeWaveSample[] = [];
+  w = pushEdgeWaveSample(w, { t: 1, edge: "rise", values: { CLK: "1", Q: "0" } });
+  w = pushEdgeWaveSample(w, { t: 2, edge: "fall", values: { CLK: "0", Q: "1" } });
+  const strip = formatEdgeWaveStrip(w);
+  expect(strip.edges.join("")).toBe("↑↓");
+  expect(strip.rows.some((r) => r.key === "Q" || r.key === "CLK")).toBe(true);
+  expect(selectWaveSignalKeys({ Z: "1", Q: "0", CLK: "1", D: "1" })[0]).toMatch(/CLK/i);
+  expect(waveStripAriaLabel(strip)).toMatch(/Edge wave/);
+});
 
-  it("edge wave strip records rise/fall bits", () => {
-    expect(edgeKind("0", "1")).toBe("rise");
-    expect(edgeKind("1", "0")).toBe("fall");
-    let w: import("./foundryFloor").EdgeWaveSample[] = [];
-    w = pushEdgeWaveSample(w, { t: 1, edge: "rise", values: { CLK: "1", Q: "0" } });
-    w = pushEdgeWaveSample(w, { t: 2, edge: "fall", values: { CLK: "0", Q: "1" } });
-    const strip = formatEdgeWaveStrip(w);
-    expect(strip.edges.join("")).toBe("↑↓");
-    expect(strip.rows.some((r) => r.key === "Q" || r.key === "CLK")).toBe(true);
-    expect(selectWaveSignalKeys({ Z: "1", Q: "0", CLK: "1", D: "1" })[0]).toMatch(/CLK/i);
-    expect(waveStripAriaLabel(strip)).toMatch(/Edge wave/);
-  });
+it("analyzeEdgeTiming flags setup and hold patterns", () => {
+  const setup = analyzeEdgeTiming([
+    { t: 1, edge: "tick", values: { CLK: "0", D: "0" } },
+    { t: 2, edge: "tick", values: { CLK: "0", D: "1" } },
+    { t: 3, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
+  ]);
+  // D changed on sample before rise → setup risk
+  expect(setup.code === "setup" || setup.chips.some((c) => c.id === "setup")).toBe(true);
 
-  it("analyzeEdgeTiming flags setup and hold patterns", () => {
-    const setup = analyzeEdgeTiming([
-      { t: 1, edge: "tick", values: { CLK: "0", D: "0" } },
-      { t: 2, edge: "tick", values: { CLK: "0", D: "1" } },
-      { t: 3, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
-    ]);
-    // D changed on sample before rise → setup risk
-    expect(setup.code === "setup" || setup.chips.some((c) => c.id === "setup")).toBe(true);
+  const hold = analyzeEdgeTiming([
+    { t: 1, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
+    { t: 2, edge: "tick", values: { CLK: "1", D: "0", Q: "1" } },
+    { t: 3, edge: "fall", values: { CLK: "0", D: "0", Q: "1" } },
+  ]);
+  expect(hold.code).toBe("hold");
+  expect(hold.level).toBe("blocked");
 
-    const hold = analyzeEdgeTiming([
-      { t: 1, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
-      { t: 2, edge: "tick", values: { CLK: "1", D: "0", Q: "1" } },
-      { t: 3, edge: "fall", values: { CLK: "0", D: "0", Q: "1" } },
-    ]);
-    expect(hold.code).toBe("hold");
-    expect(hold.level).toBe("blocked");
-
-    const clean = analyzeEdgeTiming([
-      { t: 1, edge: "tick", values: { CLK: "0", D: "1" } },
-      { t: 2, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
-      { t: 3, edge: "fall", values: { CLK: "0", D: "1", Q: "1" } },
-    ]);
-    expect(clean.code === "capture_ok" || clean.code === "ok").toBe(true);
-  });
+  const clean = analyzeEdgeTiming([
+    { t: 1, edge: "tick", values: { CLK: "0", D: "1" } },
+    { t: 2, edge: "rise", values: { CLK: "1", D: "1", Q: "1" } },
+    { t: 3, edge: "fall", values: { CLK: "0", D: "1", Q: "1" } },
+  ]);
+  expect(clean.code === "capture_ok" || clean.code === "ok").toBe(true);
+});

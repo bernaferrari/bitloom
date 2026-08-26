@@ -1,36 +1,31 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-import {
-  nextLabPathStep,
-  stageClearEvent,
-  CURRICULUM_STAGES,
-  firstLabPathStep,
-} from "./curriculumStages";
+import { nextLabPathStep, stageClearEvent, firstLabPathStep } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 function W(id: string, pts: { x: number; y: number }[]) {
   return { id, points: pts };
 }
 
-const boolPath = ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"];
+const boolPath = [
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.cmp-gt",
+  "sf.fp-order",
+  "sf.shift2",
+];
 
 describe("sf.shift2 boolean boss clear", () => {
   it("I/O seed arms NOT — no free shift logic", () => {
-    const b = seedSrc.split('kind === "shift2"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/Y0/);
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-NOT/);
-    expect(b).not.toMatch(/addWire/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-MUX2/);
+    expect(seedForMissionId("sf.shift2")).toBe("shift2");
+    expect(recommendedPlaceType(missionById("sf.shift2")!, [])).toBe("C-NOT");
     expect(buildScaffoldHint(missionById("sf.shift2")!)).toMatch(/shift|MUX|NOT/i);
   });
 
@@ -63,14 +58,38 @@ describe("sf.shift2 boolean boss clear", () => {
       { id: "y1", typeId: "C-LED", x: 560, y: 236, label: "Y1" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 128, y: 334 }, { x: 260, y: 324 }]),
-      W("w2", [{ x: 128, y: 154 }, { x: 380, y: 162 }]),
-      W("w3", [{ x: 300, y: 324 }, { x: 380, y: 178 }]),
-      W("w4", [{ x: 128, y: 234 }, { x: 380, y: 240 }]),
-      W("w5", [{ x: 128, y: 154 }, { x: 380, y: 252 }]),
-      W("w6", [{ x: 128, y: 334 }, { x: 380, y: 264 }]),
-      W("w7", [{ x: 428, y: 170 }, { x: 560, y: 170 }]),
-      W("w8", [{ x: 432, y: 252 }, { x: 560, y: 250 }]),
+      W("w1", [
+        { x: 128, y: 334 },
+        { x: 260, y: 324 },
+      ]),
+      W("w2", [
+        { x: 128, y: 154 },
+        { x: 380, y: 162 },
+      ]),
+      W("w3", [
+        { x: 300, y: 324 },
+        { x: 380, y: 178 },
+      ]),
+      W("w4", [
+        { x: 128, y: 234 },
+        { x: 380, y: 240 },
+      ]),
+      W("w5", [
+        { x: 128, y: 154 },
+        { x: 380, y: 252 },
+      ]),
+      W("w6", [
+        { x: 128, y: 334 },
+        { x: 380, y: 264 },
+      ]),
+      W("w7", [
+        { x: 428, y: 170 },
+        { x: 560, y: 170 },
+      ]),
+      W("w8", [
+        { x: 432, y: 252 },
+        { x: 560, y: 250 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);

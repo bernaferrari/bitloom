@@ -1,12 +1,6 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkExpect, DEMO_PROGRAMS, runProgram } from "./rv32iMini";
 import { coreLabPassed, markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("Core lab stranger surface", () => {
   beforeEach(() => {
@@ -23,5 +17,4 @@ describe("Core lab stranger surface", () => {
     markCoreLabPass("sum3");
     expect(coreLabPassed("sum3")).toBe(true);
   });
-
 });

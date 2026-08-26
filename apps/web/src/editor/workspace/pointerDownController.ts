@@ -16,10 +16,7 @@ import { createThread, listComponents, listWires } from "@signal-foundry/collab"
 import { componentDisplayName } from "../labels";
 import { screenToWorld, snapToGrid } from "@signal-foundry/renderer";
 import { beginPanGesture, type PointerGesture } from "../gestures/state";
-import {
-  applyPointerDownSelection,
-  type PointerDownSelectionActions,
-} from "./pointerDownEffects";
+import { applyPointerDownSelection, type PointerDownSelectionActions } from "./pointerDownEffects";
 import { planPointerDownSelection, type PointerDownComponent } from "./pointerDownSelection";
 import { resolvePointerDownMode } from "./pointerRouting";
 import { handlePlacePointerDown, type PlaceGestureState } from "./placePointer";
@@ -78,9 +75,7 @@ export type PointerDownControllerPorts = Readonly<{
   setActiveThreadId: (id: string | null) => void;
   setCommentDraft: (value: string) => void;
   setCommentMode: (enabled: boolean) => void;
-  track: (
-    event: { type: "component_place"; typeId: string } | { type: "comment_add" },
-  ) => void;
+  track: (event: { type: "component_place"; typeId: string } | { type: "comment_add" }) => void;
   grantDebugKitAchievement: () => void;
   refresh: () => void;
   fitBlueprint: (blueprint: Blueprint, at: Point) => void;
@@ -89,11 +84,7 @@ export type PointerDownControllerPorts = Readonly<{
   onOpenCode: (component: PointerDownComponent) => void;
   onSimulationRequested: () => void;
   simulationRunning: () => boolean;
-  nearestPin: (
-    point: Point,
-    maxDistance: number,
-    prefer?: "in" | "out",
-  ) => WirePointerPin | null;
+  nearestPin: (point: Point, maxDistance: number, prefer?: "in" | "out") => WirePointerPin | null;
   hitTest: (point: Point) => string | null;
   hitTestWire: (point: Point) => string | null;
   hitTestJunction: (point: Point) => string | null;
@@ -104,7 +95,11 @@ export type PointerDownControllerPorts = Readonly<{
     starts: Readonly<Record<string, Point>>,
   ) => PointerGesture;
   beginJunctionGesture: (id: string, origin: Point) => PointerGesture;
-  beginWireSegmentGesture: (wireId: string, segmentIndex: number, points: readonly Point[]) => PointerGesture;
+  beginWireSegmentGesture: (
+    wireId: string,
+    segmentIndex: number,
+    points: readonly Point[],
+  ) => PointerGesture;
   beginMarqueeGesture: (start: Point, additive: boolean) => PointerGesture;
   duplicateSelection: (includeWires: boolean, preserveSelection: boolean) => readonly string[];
   setInputDrive: (componentId: string, value: string) => void;
@@ -142,6 +137,10 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         commentMode: ports.commentMode(),
       });
       if (mode === "context") return;
+      // Capture the pointer so drags survive crossing overlays (tool dock,
+      // toasts): with capture, pointerleave cannot interrupt and release is
+      // always delivered to the canvas.
+      if (mode === "pan" || mode === "select") ports.canvas()?.setPointerCapture(event.pointerId);
 
       const stamp = ports.blueprintStamp();
       if (mode === "stamp" && stamp) {
@@ -151,7 +150,9 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
       }
 
       if (mode === "pan") {
-        ports.setDrag(beginPanGesture({ x: event.clientX, y: event.clientY }, renderer.getCamera()));
+        ports.setDrag(
+          beginPanGesture({ x: event.clientX, y: event.clientY }, renderer.getCamera()),
+        );
         return;
       }
 
@@ -171,7 +172,9 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
           gesture: ports.placeGesture,
           getComponentsAfter: () => {
             const current = ports.binding();
-            return current ? listComponents(current).map((component) => ({ typeId: String(component.typeId) })) : [];
+            return current
+              ? listComponents(current).map((component) => ({ typeId: String(component.typeId) }))
+              : [];
           },
           getMission: ports.activeMission,
           dispatchPlace: ports.dispatchPlace,
@@ -197,7 +200,14 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
           ports.nearestPin(worldRaw, ports.magnet) ??
           ports.nearestPin(world, ports.magnet);
         const pin = snap
-          ? { x: snap.x, y: snap.y, compId: snap.compId, pinId: snap.pinId, dir: snap.dir, width: snap.width }
+          ? {
+              x: snap.x,
+              y: snap.y,
+              compId: snap.compId,
+              pinId: snap.pinId,
+              dir: snap.dir,
+              width: snap.width,
+            }
           : null;
         handleWirePointerDown({
           origin: ports.wireOrigin(),
@@ -215,9 +225,14 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
               ? ports.updatePointerMessage("hoverPinConnect")
               : ports.updatePointerMessage("clickPinStart"),
             fromPickTarget: (source) => {
-              const component = ports.components().find((candidate) => String(candidate.id) === source.compId);
+              const component = ports
+                .components()
+                .find((candidate) => String(candidate.id) === source.compId);
               const name = component ? componentDisplayName(component) : "port";
-              return ports.updatePointerMessage("fromPickTarget", `${name}.${source.pinId.toUpperCase()}`);
+              return ports.updatePointerMessage(
+                "fromPickTarget",
+                `${name}.${source.pinId.toUpperCase()}`,
+              );
             },
             pickDifferentPort: ports.updatePointerMessage("pickDifferentPort"),
           },
@@ -242,7 +257,8 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
       }
 
       const junctionHit = ports.tool() === "select" ? ports.hitTestJunction(worldRaw) : null;
-      const selectedWire = ports.wires().find((wire) => ports.selectedWireIds().includes(String(wire.id))) ?? null;
+      const selectedWire =
+        ports.wires().find((wire) => ports.selectedWireIds().includes(String(wire.id))) ?? null;
       const hit = ports.hitTest(worldRaw);
       const hitWire = !hit ? ports.hitTestWire(worldRaw) : null;
       const selectedComponents = ports.components().map(pointerComponent);
@@ -252,9 +268,11 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         hitComponentId: hit,
         hitWireId: hitWire,
         hitJunction: junctionHit
-          ? ports.junctions().find((candidate) => String(candidate.id) === junctionHit) ?? null
+          ? (ports.junctions().find((candidate) => String(candidate.id) === junctionHit) ?? null)
           : null,
-        selectedWire: selectedWire ? { id: String(selectedWire.id), points: selectedWire.points } : null,
+        selectedWire: selectedWire
+          ? { id: String(selectedWire.id), points: selectedWire.points }
+          : null,
         groups: ports.groups().map((group) => ({
           id: group.id,
           x: group.x,
@@ -280,7 +298,8 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         setSelectedGroupId: ports.setSelectedGroupId,
         setDrag: ports.setDrag,
         setStatus: ports.setStatus,
-        setAwarenessSelection: (ids) => ports.awareness()?.setLocalStateField("selection", [...ids]),
+        setAwarenessSelection: (ids) =>
+          ports.awareness()?.setLocalStateField("selection", [...ids]),
         setAwarenessSoftLock: (id) => ports.awareness()?.setLocalStateField("softLock", id),
         beginGestureUndoCapture: ports.beginGestureUndoCapture,
         beginMoveGesture: ports.beginMoveGesture,

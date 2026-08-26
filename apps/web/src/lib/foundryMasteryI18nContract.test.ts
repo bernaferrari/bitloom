@@ -1,8 +1,4 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { MASTERY_DIMS, DOMAINS } from "./foundryCurriculum";
 import {
   masteryDimCopy,
@@ -10,8 +6,6 @@ import {
   masteryDimCoverageIds,
   domainCoverageIds,
 } from "./foundryCopy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("foundry mastery dims + domains i18n", () => {
   it("covers MIT mastery dims and Gate-1 domains", () => {
@@ -26,7 +20,8 @@ describe("foundry mastery dims + domains i18n", () => {
       expect(cov.has(d.id), d.id).toBe(true);
       expect(domainCopy(d.id, "pt-BR", d).title.length).toBeGreaterThan(3);
     }
-
-    expect(masteryDimCopy("predict", "pt-BR", { title: "Predict", blurb: "x" }).title).toMatch(/Prever/);
+    expect(masteryDimCopy("predict", "pt-BR", { title: "Predict", blurb: "x" }).title).toMatch(
+      /Prever/,
+    );
   });
 });

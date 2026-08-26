@@ -13,9 +13,14 @@ scope.onmessage = (event: MessageEvent<ErcWorkerRequest>) => {
   try {
     const issues = analyzeErc(request.components, request.wires, request.legacyAmbiguousWireIds, {
       ...(request.junctions ? { junctions: request.junctions } : {}),
-      ...(request.nets ? { nets: request.nets } : {}),
+      nets: request.nets,
     });
-    scope.postMessage({ type: "result", requestId: request.requestId, revision: request.revision, issues });
+    scope.postMessage({
+      type: "result",
+      requestId: request.requestId,
+      revision: request.revision,
+      issues,
+    });
   } catch (error) {
     scope.postMessage({
       type: "error",

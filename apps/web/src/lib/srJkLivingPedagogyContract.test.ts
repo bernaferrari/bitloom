@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildJkSnap, buildSrSnap, stepSr } from "./srCoach";
 import { missionWantsPinValues, missionWantsSeqLabels } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "./srCoach.ts"), "utf8");
-const mt = readFileSync(join(here, "./missionTrack.ts"), "utf8");
 
 describe("SR illegal + JK edge pedagogy on Living Device", () => {
   it("names metastability X and edge-sampled Q", () => {
@@ -28,7 +21,5 @@ describe("SR illegal + JK edge pedagogy on Living Device", () => {
     expect(pt.blurb).toMatch(/Dispositivo Vivo/i);
     expect(missionWantsSeqLabels({ id: "sf.sr-nor" })).toBe(true);
     expect(missionWantsPinValues({ id: "sf.jk-ff" })).toBe(true);
-    expect(src).toMatch(/Living Device/);
-    expect(mt).toMatch(/sr-\?nor|jk/);
   });
 });

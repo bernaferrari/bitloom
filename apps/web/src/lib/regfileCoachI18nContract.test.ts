@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildRegfileSnap, emptySlots } from "./regfileCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("regfile coach i18n", () => {
   it("pt-BR blurbs teach write port + read mux", () => {
@@ -38,5 +33,4 @@ describe("regfile coach i18n", () => {
     });
     expect(en.blurb).toMatch(/WE=0|hold|mux read/i);
   });
-
 });

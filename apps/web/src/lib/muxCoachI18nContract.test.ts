@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMuxSnap } from "./muxCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("mux coach i18n", () => {
   it("pt-BR and EN teach select-as-control on Living Device", () => {
@@ -22,5 +17,4 @@ describe("mux coach i18n", () => {
     expect(en.blurb).toMatch(/select|path/i);
     expect(en.title).toMatch(/select steers/i);
   });
-
 });

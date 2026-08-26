@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  buildPriSnap,
-  encodePriority,
-  isPriEncCoachMission,
-} from "./priEncCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { buildPriSnap, encodePriority, isPriEncCoachMission } from "./priEncCoach";
 
 describe("priority encoder coach", () => {
   it("A beats B", () => {
@@ -23,5 +14,4 @@ describe("priority encoder coach", () => {
     expect(s.table).toHaveLength(4);
     expect(isPriEncCoachMission("sf.pri-enc")).toBe(true);
   });
-
 });

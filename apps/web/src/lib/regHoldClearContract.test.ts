@@ -1,27 +1,15 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, MISSIONS } from "./missions";
-import {
-  canAwardMissionClear,
-  recommendedPlaceType,
-  shouldArmWireAfterPlace,
-} from "./firstHour";
+import { canAwardMissionClear, recommendedPlaceType, shouldArmWireAfterPlace } from "./firstHour";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 describe("sf.reg-hold cert spine", () => {
   it("seed is I/O-only and arms REGISTER", () => {
-    const b = seeds.split('kind === "reg-hold"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/label: "D"/);
-    expect(b).toMatch(/CLK/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-    expect(b).toMatch(/armPlaceType/);
+    expect(seedForMissionId("sf.reg-hold")).toBe("reg-hold");
+    const m = missionById("sf.reg-hold")!;
+    expect(recommendedPlaceType(m, [])).toBe("C-REGISTER");
   });
 
   it("structure clear with predict; next timing-delay", () => {

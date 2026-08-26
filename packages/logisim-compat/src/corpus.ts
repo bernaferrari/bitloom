@@ -1,9 +1,18 @@
+export type LogicLevel = "0" | "1" | "X" | "Z";
+
+export type LogisimTruthVector = Readonly<{
+  inputs: Readonly<Record<string, LogicLevel>>;
+  outputs: Readonly<Record<string, LogicLevel>>;
+}>;
+
 export type LogisimCorpusFixture = Readonly<{
   id: string;
   profile: "classic" | "evolution";
   purpose: string;
   xml: string;
   expectedKinds: readonly string[];
+  truth?: readonly LogisimTruthVector[];
+  timing?: readonly LogisimTruthVector[];
 }>;
 
 /** Small clean-room corpus covering the constructs we claim to inspect. */
@@ -42,5 +51,72 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
     purpose: "unknown components and malformed wires cannot disappear",
     expectedKinds: ["circuit", "component", "wire", "unknown"],
     xml: `<project source="2.7.1" version="1.0"><circuit name="opaque"><comp lib="9" loc="(20,20)" name="Future Magic"><a name="secret" val="keep"/></comp><wire from="bad" to="(10,10)"/><custom-widget value="preserve"/></circuit></project>`,
+  },
+  {
+    id: "inverter-truth",
+    profile: "classic",
+    purpose: "mapped inverter matches the NOT truth table after import",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp><comp lib="1" loc="(80,10)" name="NOT Gate"/><comp lib="0" loc="(120,10)" name="Output Pin"><a name="label" val="Y"/></comp><wire from="(10,10)" to="(40,10)"/><wire from="(80,10)" to="(120,10)"/></circuit></project>`,
+    truth: [
+      { inputs: { A: "0" }, outputs: { Y: "1" } },
+      { inputs: { A: "1" }, outputs: { Y: "0" } },
+    ],
+  },
+  {
+    id: "and-truth",
+    profile: "classic",
+    purpose: "mapped AND matches the 2-input truth table after import",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp><comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp><comp lib="1" loc="(80,20)" name="AND Gate"/><comp lib="0" loc="(120,20)" name="Output Pin"><a name="label" val="Y"/></comp><wire from="(10,10)" to="(40,10)"/><wire from="(10,30)" to="(40,30)"/><wire from="(80,20)" to="(120,20)"/></circuit></project>`,
+    truth: [
+      { inputs: { A: "0", B: "0" }, outputs: { Y: "0" } },
+      { inputs: { A: "0", B: "1" }, outputs: { Y: "0" } },
+      { inputs: { A: "1", B: "0" }, outputs: { Y: "0" } },
+      { inputs: { A: "1", B: "1" }, outputs: { Y: "1" } },
+    ],
+  },
+  {
+    id: "register-timing",
+    profile: "classic",
+    purpose: "mapped register samples D on the rising clock edge",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,20)" name="Pin"><a name="label" val="D"/></comp><comp lib="0" loc="(60,50)" name="Clock"><a name="label" val="CLK"/></comp><comp lib="4" loc="(80,20)" name="Register"><a name="label" val="Q"/></comp><comp lib="0" loc="(120,20)" name="Output Pin"><a name="label" val="Y"/></comp><wire from="(10,20)" to="(40,20)"/><wire from="(60,50)" to="(60,40)"/><wire from="(80,20)" to="(120,20)"/></circuit></project>`,
+    timing: [
+      { inputs: { D: "1", CLK: "0" }, outputs: { Y: "0" } },
+      { inputs: { D: "1", CLK: "1" }, outputs: { Y: "1" } },
+      { inputs: { D: "0", CLK: "1" }, outputs: { Y: "1" } },
+      { inputs: { D: "0", CLK: "0" }, outputs: { Y: "1" } },
+      { inputs: { D: "0", CLK: "1" }, outputs: { Y: "0" } },
+    ],
+  },
+  {
+    id: "xor-parity-tree",
+    profile: "classic",
+    purpose: "two chained XOR gates compute odd parity; exercises multi-pass settle",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp><comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp><comp lib="0" loc="(10,50)" name="Pin"><a name="label" val="C"/></comp><comp lib="1" loc="(80,20)" name="XOR Gate"/><comp lib="1" loc="(140,40)" name="XOR Gate"/><comp lib="0" loc="(180,40)" name="Output Pin"><a name="label" val="P"/></comp><wire from="(10,10)" to="(40,10)"/><wire from="(10,30)" to="(40,30)"/><wire from="(80,20)" to="(100,20)"/><wire from="(100,20)" to="(100,30)"/><wire from="(10,50)" to="(100,50)"/><wire from="(140,40)" to="(180,40)"/></circuit></project>`,
+    truth: [
+      { inputs: { A: "0", B: "0", C: "0" }, outputs: { P: "0" } },
+      { inputs: { A: "1", B: "0", C: "0" }, outputs: { P: "1" } },
+      { inputs: { A: "1", B: "1", C: "0" }, outputs: { P: "0" } },
+      { inputs: { A: "1", B: "0", C: "1" }, outputs: { P: "0" } },
+      { inputs: { A: "1", B: "1", C: "1" }, outputs: { P: "1" } },
+    ],
+  },
+  {
+    id: "four-state-or-and",
+    profile: "classic",
+    purpose: "AND dominance (0 wins over X) and OR dominance (1 wins over X) four-state semantics",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp><comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="B"/></comp><comp lib="0" loc="(10,70)" name="Pin"><a name="label" val="C"/></comp><comp lib="1" loc="(80,20)" name="AND Gate"/><comp lib="1" loc="(140,40)" name="OR Gate"/><comp lib="0" loc="(180,40)" name="Output Pin"><a name="label" val="Y"/></comp><wire from="(10,10)" to="(40,10)"/><wire from="(10,30)" to="(40,30)"/><wire from="(80,20)" to="(100,20)"/><wire from="(100,20)" to="(100,30)"/><wire from="(10,70)" to="(100,70)"/><wire from="(100,70)" to="(100,50)"/><wire from="(140,40)" to="(180,40)"/></circuit></project>`,
+    truth: [
+      { inputs: { A: "0", B: "X", C: "X" }, outputs: { Y: "X" } },
+      { inputs: { A: "1", B: "1", C: "X" }, outputs: { Y: "1" } },
+      { inputs: { A: "1", B: "0", C: "Z" }, outputs: { Y: "X" } },
+      { inputs: { A: "0", B: "X", C: "1" }, outputs: { Y: "1" } },
+      { inputs: { A: "1", B: "X", C: "0" }, outputs: { Y: "X" } },
+      { inputs: { A: "1", B: "1", C: "0" }, outputs: { Y: "1" } },
+    ],
   },
 ];

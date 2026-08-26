@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain } from "./domainLivingLabs";
+import { livingLabsForWeakDomains, specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { t } from "./i18n";
 
 const IDS = [
@@ -25,7 +23,7 @@ describe("building-block blueprint living labs", () => {
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blurb, id).toMatch(/Living Device/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect((cap!.blueprint?.keyPhrases.length ?? 0), id).toBeGreaterThanOrEqual(3);
+      expect(cap!.blueprint?.keyPhrases.length ?? 0, id).toBeGreaterThanOrEqual(3);
     }
     const bool = specialtyElectiveIdsForDomain("boolean_algebra");
     expect(bool.some((id) => id === "sf.priority-encoder" || id === "sf.mag-compare")).toBe(true);
@@ -41,7 +39,6 @@ describe("building-block blueprint living labs", () => {
     expect(org).toContain("sf.endian-align");
     const micro = specialtyElectiveIdsForDomain("microarchitecture");
     expect(micro).toContain("sf.booth-float");
-    // stranger rebuild still surfaces living FSM peers beside electives
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
     expect(fsmLive.some((id) => /mutex|edge|gray|traffic|seq/.test(id))).toBe(true);
 
@@ -49,9 +46,5 @@ describe("building-block blueprint living labs", () => {
     expect(t("railHost.spineDone", "en")).toMatch(/Living Device|electives|architecture/i);
     expect(t("railHost.spineDone", "pt-BR")).toMatch(/^Lei:/);
     expect(t("railHost.spineDone", "pt-BR")).toMatch(/Dispositivo Vivo|eletivas|arquitetura/i);
-
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
   });
 });

@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   counter2TextbookPlan,
   edgeRiseTextbookPlan,
@@ -44,6 +42,5 @@ describe("sequential spine textbook coaches (MIT softlock)", () => {
     expect(needsCounter2Assemble("sf.counter2", comps as any, [])).toBe(true);
     const plan = counter2TextbookPlan(comps as any)!;
     expect(plan.places.filter((p) => p.typeId === "C-REGISTER").length).toBe(2);
-
   });
 });

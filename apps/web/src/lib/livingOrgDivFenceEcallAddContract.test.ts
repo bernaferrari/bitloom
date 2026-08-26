@@ -5,8 +5,7 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizBankIds, pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.div3",
@@ -28,6 +27,16 @@ const SEEDS: [string, string][] = [
   ["sf.sub2", "sub2"],
   ["sf.add3", "add3"],
 ];
+
+function domainCounts(): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const id of pathQuizBankIds()) {
+    const d = pathQuizItemByBankId(id)?.domainId;
+    if (!d) continue;
+    counts[d] = (counts[d] || 0) + 1;
+  }
+  return counts;
+}
 
 describe("living org div/fence/ECALL/add densify", () => {
   it("thickens div, rem, fence, ECALL, mux, ISA hit, sub, add without weak-head drift", () => {
@@ -54,14 +63,11 @@ describe("living org div/fence/ECALL/add densify", () => {
       expect(seedForMissionId(id), id).toBe(seed);
     }
 
-    const head =
-      livingLabsForWeakDomains(["computer_org"], 1)[0]?.missionId ?? "";
+    const head = livingLabsForWeakDomains(["computer_org"], 1)[0]?.missionId ?? "";
     expect(head).toMatch(
       /^sf\.(pc-inc|zero-detect|imm-mux|bin2gray|pc2|imm2|alu3|beq2|lw2|sw3|csr2|trap2)$/,
     );
-    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe(
-      "sf.or-cover",
-    );
+    expect(livingLabsForWeakDomains(["boolean_algebra"], 1)[0]?.missionId).toBe("sf.or-cover");
 
     expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining([
@@ -84,8 +90,7 @@ describe("living org div/fence/ECALL/add densify", () => {
     const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living").length;
     const blue = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "blueprint").length;
     expect(living / blue).toBeGreaterThan(3.55);
-
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
+    const counts = domainCounts();
     for (const bank of [
       "path.div3",
       "path.rem2",
@@ -96,18 +101,18 @@ describe("living org div/fence/ECALL/add densify", () => {
       "path.sub2",
       "path.add3",
     ]) {
-      expect(quiz, bank).not.toMatch(new RegExp("bankId:\\s*\"" + bank + "\""));
+      expect(pathQuizItemByBankId(bank), bank).toBeFalsy();
     }
 
-    const ba = (quiz.match(/domainId:\s*"boolean_algebra"/g) || []).length;
-    const ma = (quiz.match(/domainId:\s*"microarchitecture"/g) || []).length;
-    const fsm = (quiz.match(/domainId:\s*"fsm"/g) || []).length;
-    const org = (quiz.match(/domainId:\s*"computer_org"/g) || []).length;
-    const ic = (quiz.match(/domainId:\s*"interconnect"/g) || []).length;
-    const mem = (quiz.match(/domainId:\s*"memory_systems"/g) || []).length;
-    const abs = (quiz.match(/domainId:\s*"digital_abstraction"/g) || []).length;
-    const comb = (quiz.match(/domainId:\s*"combinational_hdl"/g) || []).length;
-    const seq = (quiz.match(/domainId:\s*"sequential_timing"/g) || []).length;
+    const ba = counts.boolean_algebra ?? 0;
+    const ma = counts.microarchitecture ?? 0;
+    const fsm = counts.fsm ?? 0;
+    const org = counts.computer_org ?? 0;
+    const ic = counts.interconnect ?? 0;
+    const mem = counts.memory_systems ?? 0;
+    const abs = counts.digital_abstraction ?? 0;
+    const comb = counts.combinational_hdl ?? 0;
+    const seq = counts.sequential_timing ?? 0;
     expect(ma / Math.max(1, ba)).toBeLessThanOrEqual(1.75);
     expect(ma / Math.max(1, fsm)).toBeLessThan(1.75);
     expect(org / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
@@ -116,10 +121,5 @@ describe("living org div/fence/ECALL/add densify", () => {
     expect(abs / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(comb / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
     expect(seq / Math.max(1, ba)).toBeLessThanOrEqual(2.0);
-
-    const seedsSrc = readFileSync(join(__dirname, "../editor/starterSeeds.ts"), "utf8");
-    for (const [, seed] of SEEDS) {
-      expect(seedsSrc).toMatch(new RegExp(`kind === "${seed}"`));
-    }
   });
 });

@@ -1,18 +1,8 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  missionById,
-  modelBlueprintAnswer,
-  scoreBlueprintAnswer,
-  MISSIONS,
-} from "./missions";
+import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer, MISSIONS } from "./missions";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
 import { canAwardMissionClear } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("FSM blueprint → living stranger path", () => {
   beforeEach(() => resetPredGate(true));
@@ -23,7 +13,6 @@ describe("FSM blueprint → living stranger path", () => {
     const ans = modelBlueprintAnswer(m.blueprint!);
     const r = scoreBlueprintAnswer(ans, m.blueprint!);
     expect(r.ok).toBe(true);
-
     expect(
       nextMissionAfterClear({
         completed: [
@@ -62,6 +51,5 @@ describe("FSM blueprint → living stranger path", () => {
     if (m.kind !== undefined) awardOpts.kind = m.kind;
     expect(canAwardMissionClear(awardOpts)).toBe(true);
     expect(m.requirePrediction).toBe(true);
-
   });
 });

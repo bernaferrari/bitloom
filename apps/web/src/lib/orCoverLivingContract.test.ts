@@ -6,9 +6,6 @@ import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("living OR-cover before K-map desk (MIT boolean pedagogy)", () => {
   it("wires Y = A ∨ B then opens static K-map grouping", () => {
@@ -26,14 +23,11 @@ describe("living OR-cover before K-map desk (MIT boolean pedagogy)", () => {
       "sf.shift2",
     ]);
     expect(st.requiredIds).toContain("sf.or-cover");
+    expect(nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or")).toBe(
+      "sf.or-cover",
+    );
     expect(
-      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or"),
-    ).toBe("sf.or-cover");
-    expect(
-      nextLabPathStep(
-        [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover"],
-        "sf.or-cover",
-      ),
+      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover"], "sf.or-cover"),
     ).toBe("sf.kmap2");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.or-cover")!;
@@ -54,13 +48,7 @@ describe("living OR-cover before K-map desk (MIT boolean pedagogy)", () => {
     expect(firstLab!.missionId).toBe("sf.or-cover");
     expect(notTipForMission("sf.or-cover", "en")?.blurb).toMatch(/Living Device|K-map/i);
     expect(notTipForMission("sf.or-cover", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo|K-map/i);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/or-cover/);
-    expect(seeds).toMatch(/Y = A/);
-    expect(seeds).toMatch(/Living Device/);
+    expect(seedForMissionId("sf.or-cover")).toBe("or-cover");
+    expect(cap.goal).toMatch(/Y|A|∨|OR/i);
   });
 });

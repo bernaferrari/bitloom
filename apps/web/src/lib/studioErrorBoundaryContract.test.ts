@@ -1,17 +1,12 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("studio error boundary", () => {
-  it("CircuitStudio wraps root in ErrorBoundary with retry i18n", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    for (const k of ["studio.crashTitle", "studio.crashBody", "studio.crashRetry"]) {
-      expect(i18n.split(`"${k}"`).length).toBeGreaterThanOrEqual(3);
+  it("resolves crash title, body, and retry in EN and pt-BR", () => {
+    for (const key of ["studio.crashTitle", "studio.crashBody", "studio.crashRetry"] as const) {
+      expect(t(key, "en")).not.toBe(key);
+      expect(t(key, "pt-BR")).not.toBe(key);
     }
-    expect(i18n).toContain("Tentar studio de novo");
+    expect(t("studio.crashRetry", "pt-BR")).toContain("Tentar studio de novo");
   });
 });

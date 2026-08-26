@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
+import {
+  specialtyElectivesForWeakDomains,
+  specialtyElectiveIdsForDomain,
+  livingLabsForWeakDomains,
+} from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -34,28 +36,19 @@ describe("platform/systems blueprint living labs", () => {
     expect(specialtyElectiveIdsForDomain("sequential_timing")).toEqual(
       expect.arrayContaining(["sf.reset-cdc"]),
     );
-    expect(specialtyElectiveIdsForDomain("interconnect")).toContain(
-      "sf.sync-fifo-arb",
-    );
-    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain(
-      "sf.ecc-hamming",
-    );
-    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain(
-      "sf.hazard-forward",
-    );
+    expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.sync-fifo-arb");
+    expect(specialtyElectiveIdsForDomain("memory_systems")).toContain("sf.ecc-hamming");
+    expect(specialtyElectiveIdsForDomain("microarchitecture")).toContain("sf.hazard-forward");
     expect(specialtyElectiveIdsForDomain("computer_org")).toContain("sf.dma-bus");
-    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
-      "sf.pll-adc",
-    );
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain("sf.pll-adc");
     const memLive = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);
-    expect(memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id))).toBe(
-      true,
-    );
+    expect(
+      memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
+    ).toBe(true);
 
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/VGA\/PS\/2|reset\/CDC|sync FIFO\/arbiter|ECC Hamming|hazard\/forward|DMA\/bus|PLL\/ADC|scoreboard\/CSR/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /VGA\/PS\/2|reset\/CDC|sync FIFO\/arbiter|ECC Hamming|hazard\/forward|DMA\/bus|PLL\/ADC|scoreboard\/CSR/i,
+    );
   });
 });

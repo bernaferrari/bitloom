@@ -1,33 +1,13 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  CODE_AND_SOLUTION,
-  codeAndBodyOk,
-  needsBuildRescue,
-  needsCodeAndFix,
-} from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
+import { CODE_AND_SOLUTION, codeAndBodyOk, needsBuildRescue, needsCodeAndFix } from "./firstHour";
 
 describe("code-and body fix (Code is structure)", () => {
   it("detects stub vs y = a and b", () => {
     expect(codeAndBodyOk("def block(a, b) -> (y):\n  y = a\n")).toBe(false);
     expect(codeAndBodyOk(CODE_AND_SOLUTION)).toBe(true);
+    expect(needsCodeAndFix([{ id: "c", typeId: "C-CODE", x: 0, y: 0, code: "y = a" }])).toBe(true);
     expect(
-      needsCodeAndFix([
-        { id: "c", typeId: "C-CODE", x: 0, y: 0, code: "y = a" },
-      ]),
-    ).toBe(true);
-    expect(
-      needsCodeAndFix([
-        { id: "c", typeId: "C-CODE", x: 0, y: 0, code: CODE_AND_SOLUTION },
-      ]),
+      needsCodeAndFix([{ id: "c", typeId: "C-CODE", x: 0, y: 0, code: CODE_AND_SOLUTION }]),
     ).toBe(false);
   });
 
@@ -40,6 +20,5 @@ describe("code-and body fix (Code is structure)", () => {
         wireCount: 3,
       }),
     ).toBe(true);
-
   });
 });

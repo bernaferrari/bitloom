@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
 import { seedForMissionId } from "./missionSeed";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { needsRing3Assemble, ring3TextbookPlan, hasPrimaryAssembleCoach } from "./firstHour";
 import { missionById } from "./missions";
-
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -52,9 +45,7 @@ describe("living ring3 on sequential spine (MIT one-hot state pedagogy)", () => 
     ]);
     expect(st.requiredIds).toContain("sf.ring3");
     expect(nextLabPathStep(prior, "sf.gray2")).toBe("sf.ring3");
-    expect(nextLabPathStep([...prior, "sf.ring3"], "sf.ring3")).toBe(
-      "sf.edge-rise",
-    );
+    expect(nextLabPathStep([...prior, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.ring3")!;
     expect(cap.scaffold).toBe("living");

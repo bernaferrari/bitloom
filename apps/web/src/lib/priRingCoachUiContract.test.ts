@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildPriSnap, encodePriority } from "./priEncCoach";
 import { buildRingSnap, rotateRing, seedRing } from "./ringCoach";
 import { preferredLabCoachTab } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("priority + ring coach UI", () => {
   it("A beats B when both request", () => {
@@ -27,6 +22,5 @@ describe("priority + ring coach UI", () => {
 
   it("dock surfaces table, one-hot, blurbs", () => {
     expect(preferredLabCoachTab("sf.pri-enc")).toBe("pri");
-
   });
 });

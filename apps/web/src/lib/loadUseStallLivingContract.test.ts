@@ -3,9 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("living load-use stall lab (interlock pedagogy)", () => {
   it("wires BUBBLE = LOAD ∧ USE into pipeline spine on Living Device", () => {
@@ -31,13 +28,5 @@ describe("living load-use stall lab (interlock pedagogy)", () => {
 
     expect(notTipForMission("sf.load-use-stall", "en")?.blurb).toMatch(/Living Device/i);
     expect(notTipForMission("sf.load-use-stall", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/load-use-stall/);
-    expect(seeds).toMatch(/BUBBLE = LOAD/);
-    expect(seeds).toMatch(/Living Device/);
   });
 });

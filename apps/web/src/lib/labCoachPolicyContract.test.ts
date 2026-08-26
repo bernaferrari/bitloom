@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   labCoachDockAllowed,
   primaryNextAction,
@@ -13,8 +10,6 @@ import {
   LAB_COACH_TAB_CAP,
 } from "./labCoachPolicy";
 // verb helper covered via primaryNextAction.verb
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("lab coach first-hour policy", () => {
   it("keeps early boolean labs dock-quiet", () => {
@@ -60,7 +55,6 @@ describe("lab coach first-hour policy", () => {
   });
 
   it("studio gates dock and surfaces primary next", () => {
-
     expect(primaryNextVerb("open_quest")).toBe("open_quest");
     expect(primaryNextAction({ onboardDone: [] })?.verb).toBe("open_quest");
   });

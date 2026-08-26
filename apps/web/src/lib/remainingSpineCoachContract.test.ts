@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   ADD2_SOLUTION,
@@ -22,10 +21,11 @@ describe("remaining spine coaches (alu-bit/jk/traffic/code)", () => {
       { id: "y", typeId: "C-LED", x: 500, y: 180, label: "Y" },
     ];
     expect(needsAluBitAssemble("sf.alu-bit", alu as any, [])).toBe(true);
-    expect(aluBitTextbookPlan(alu as any)!.places.map((p) => p.typeId).sort()).toEqual([
-      "C-MUX2",
-      "C-XOR",
-    ]);
+    expect(
+      aluBitTextbookPlan(alu as any)!
+        .places.map((p) => p.typeId)
+        .sort(),
+    ).toEqual(["C-MUX2", "C-XOR"]);
 
     const jk = [
       { id: "j", typeId: "C-INPUT", x: 40, y: 100, label: "J" },
@@ -53,5 +53,4 @@ describe("remaining spine coaches (alu-bit/jk/traffic/code)", () => {
     expect(ADD2_SOLUTION).toMatch(/s0|cout/i);
     expect(MUTEX_LIGHT_SOLUTION.toLowerCase()).toMatch(/safe/);
   });
-
 });

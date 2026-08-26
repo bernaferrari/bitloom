@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildPipeSnapshot, pipeCpiEstimate, pipeHazardLabel } from "./pipeCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("pipe coach i18n", () => {
   it("pt-BR hazard blurbs teach stalls/forwarding", () => {
@@ -27,5 +22,4 @@ describe("pipe coach i18n", () => {
     expect(pipeHazardLabel("none", "pt-BR")).toMatch(/nenhum/);
     expect(pipeHazardLabel("control", "pt-BR")).toMatch(/controle/);
   });
-
 });

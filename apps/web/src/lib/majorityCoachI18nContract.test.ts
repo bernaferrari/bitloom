@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildMajSnap } from "./majorityCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("majority coach i18n", () => {
   it("pt-BR blurbs teach PLA SOP majority", () => {
@@ -19,5 +14,4 @@ describe("majority coach i18n", () => {
     const en = buildMajSnap({ a: 0, b: 0, c: 0 }, "en");
     expect(en.blurb).toMatch(/All zero|silent plane/i);
   });
-
 });

@@ -6,8 +6,8 @@ import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
+import { t } from "./i18n";
 
 const IDS = [
   "sf.spectre-fence",
@@ -55,18 +55,17 @@ describe("side-channel / micro / CDC / DFT / formal desks", () => {
     expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain("sf.ic3-pdr");
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.cxl-mem");
 
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     const cov = new Set(quizPromptCoverageIds());
     for (const bank of BANKS) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
       expect(cov.has(bank), bank).toBe(true);
       expect(quizPromptCopy({ bankId: bank, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(/Spectre|Rowhammer|BTB\/RAS|CDC reconvergence|MBIST|boundary scan|IC3\/PDR|CXL\.mem/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(gate2TransferCatalog("en")).toMatch(
+      /Spectre|Rowhammer|BTB\/RAS|CDC reconvergence|MBIST|boundary scan|IC3\/PDR|CXL\.mem/i,
+    );
+    expect(t("home.hero1", "en")).toMatch(/Signal|Living|signal/i);
   });
 });

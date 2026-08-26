@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {
-  CURRICULUM_STAGES,
-  labPathBeatChunks,
-  labBeatProgress,
-} from "./curriculumStages";
+import { CURRICULUM_STAGES, labPathBeatChunks, labBeatProgress } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { t } from "./i18n";
 
@@ -19,7 +13,9 @@ describe("lab path beat groups (MIT stranger pacing)", () => {
       expect(chunks[0]!.theme, st.id).toBeTruthy();
       const pt = labPathBeatChunks(st, "pt-BR");
       expect(pt[0]!.theme, st.id).toBeTruthy();
-      expect(String(pt[0]!.theme).toLowerCase(), st.id).not.toEqual(String(chunks[0]!.theme).toLowerCase());
+      expect(String(pt[0]!.theme).toLowerCase(), st.id).not.toEqual(
+        String(chunks[0]!.theme).toLowerCase(),
+      );
     }
   });
 
@@ -28,7 +24,6 @@ describe("lab path beat groups (MIT stranger pacing)", () => {
     expect(t("rail.labBeat", "en")).toMatch(/Living Device/i);
     expect(t("rail.labBeat", "pt-BR")).toMatch(/Batida/);
     expect(t("rail.labBeat", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-
   });
 
   it("boolean beat-2 chunk starts after first 4 lab steps", () => {

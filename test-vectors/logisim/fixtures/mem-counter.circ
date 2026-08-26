@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="count"/>
+  <circuit name="count">
+    <comp lib="0" loc="(20,20)" name="Clock"><a name="label" val="CLK"/></comp>
+    <comp lib="4" loc="(80,20)" name="Counter"><a name="width" val="8"/></comp>
+    <comp lib="0" loc="(140,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/><a name="width" val="8"/></comp>
+  </circuit>
+</project>

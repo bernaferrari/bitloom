@@ -1,21 +1,13 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 
 describe("sf.traffic I/O scaffold", () => {
   it("seed is I/O only", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "traffic"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/Q0/);
-    expect(block).toMatch(/G/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-AND/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-NOT/);
-    expect(block).not.toMatch(/addWire/);
+    const m = missionById("sf.traffic")!;
+    expect(m).toBeTruthy();
+    expect(recommendedPlaceType(m, [])).toBe("C-NOT");
+    expect(buildScaffoldHint(m)).toMatch(/G=|Decode|NOT/i);
   });
 
   it("needs 2 NOT + 2 AND; sequences NOT then AND", () => {

@@ -1,60 +1,72 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { missionById } from "./missions";
 import { hasPrimaryAssembleCoach } from "./firstHour";
 
-/** One-click / CODE / specialized coaches that keep MIT path strangers unstuck. */
-const COACH_MARKERS: Record<string, RegExp> = {
-  "sf.or-cover": /orCoverTextbookPlan/,
-  "sf.load-use-stall": /binarySpineTextbookPlan/,
-  "sf.ready-valid": /binarySpineTextbookPlan/,
-  "sf.tag-hit": /binarySpineTextbookPlan/,
-  "sf.stall-tax": /binarySpineTextbookPlan/,
-  "sf.forward-mux": /muxSpineTextbookPlan/,
-  "sf.wb-mux": /muxSpineTextbookPlan/,
-  "sf.two-ff": /twoFfTextbookPlan/,
-  "sf.edge-rise": /edgeRiseTextbookPlan/,
-  "sf.sr-nor": /srNorTextbookPlan/,
-  "sf.counter2": /counter2TextbookPlan/,
-  "sf.cmp-gt": /cmpGtTextbookPlan/,
-  "sf.setup-live": /setupLiveTextbookPlan/,
-  "sf.reg-hold": /setupLiveTextbookPlan|sf\.reg-hold/,
-  "sf.seq-10": /seq10TextbookPlan/,
-  "sf.rom-lut": /romLutTextbookPlan/,
-  "sf.pri-enc": /priEncTextbookPlan/,
-  "sf.dec24": /dec24TextbookPlan/,
-  "sf.mem-bit": /memBitTextbookPlan/,
-  "sf.alu-bit": /aluBitTextbookPlan/,
-  "sf.jk-ff": /jkFfTextbookPlan/,
-  "sf.traffic": /trafficTextbookPlan/,
-  "sf.add2": /ADD2_SOLUTION|widthCodeSolution/,
-  "sf.mutex-light": /MUTEX_LIGHT_SOLUTION|widthCodeSolution/,
-  "sf.pla-sop": /PLA_SOP_SOLUTION/,
-  "sf.alu-w4": /widthCodeSolution/,
-  "sf.add-w4": /widthCodeSolution/,
-  "sf.alu-w8": /widthCodeSolution/,
-  "sf.alu-or": /aluOrTextbookPlan/,
-  "sf.shift2": /shift2TextbookPlan/,
-  "sf.counter4": /counter4TextbookPlan/,
-  "sf.gray2": /gray2TextbookPlan/,
-  "sf.ring3": /ring3TextbookPlan/,
-  "sf.uart-shift": /uartShiftTextbookPlan/,
-  "sf.reg-w4": /regW4TextbookPlan/,
-  "sf.branch-pc": /branchPcTextbookPlan/,
-  "sf.regfile2": /regfile2TextbookPlan/,
-  "sf.rv-decode": /rvDecodeTextbookPlan/,
-  "sf.rv32i-build": /rv32iBuildSpineWires|sf\.rv32i-build/,
-  "sf.rv32i-sum": /runProgram|markCoreLabPass|sf\.rv32i-sum/,
-};
+/** Living labPath desks that must keep a primary assemble / CODE coach. */
+const COACH_DESKS = [
+  "sf.or-cover",
+  "sf.load-use-stall",
+  "sf.ready-valid",
+  "sf.tag-hit",
+  "sf.stall-tax",
+  "sf.forward-mux",
+  "sf.wb-mux",
+  "sf.two-ff",
+  "sf.edge-rise",
+  "sf.sr-nor",
+  "sf.counter2",
+  "sf.cmp-gt",
+  "sf.setup-live",
+  "sf.reg-hold",
+  "sf.seq-10",
+  "sf.rom-lut",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.mem-bit",
+  "sf.alu-bit",
+  "sf.jk-ff",
+  "sf.traffic",
+  "sf.add2",
+  "sf.mutex-light",
+  "sf.pla-sop",
+  "sf.alu-w4",
+  "sf.add-w4",
+  "sf.alu-w8",
+  "sf.alu-or",
+  "sf.shift2",
+  "sf.counter4",
+  "sf.gray2",
+  "sf.ring3",
+  "sf.uart-shift",
+  "sf.reg-w4",
+  "sf.branch-pc",
+  "sf.regfile2",
+  "sf.rv-decode",
+  "sf.rv32i-build",
+  "sf.rv32i-sum",
+] as const;
 
 describe("living MIT spine coach coverage (stranger softlock bar)", () => {
   it("every living labPath capsule has primary assemble coach + studio one-click/CODE path", () => {
+    const livingLabPath = new Set<string>();
+    for (const stage of CURRICULUM_STAGES) {
+      for (const id of stage.labPath ?? []) {
+        const m = missionById(id);
+        if (m?.scaffold === "living") livingLabPath.add(id);
+      }
+    }
 
-    const fh = readFileSync(join(__dirname, "firstHour.ts"), "utf8");
-    const missing: string[] = [];
+    const missingLabPath: string[] = [];
+    for (const id of livingLabPath) {
+      if (!hasPrimaryAssembleCoach(id)) missingLabPath.push(id);
+    }
+    expect(missingLabPath, missingLabPath.join(" | ")).toEqual([]);
 
-    expect(missing, missing.join(" | ")).toEqual([]);
+    const missingDesks: string[] = [];
+    for (const id of COACH_DESKS) {
+      if (!hasPrimaryAssembleCoach(id)) missingDesks.push(id);
+    }
+    expect(missingDesks, missingDesks.join(" | ")).toEqual([]);
   });
 });

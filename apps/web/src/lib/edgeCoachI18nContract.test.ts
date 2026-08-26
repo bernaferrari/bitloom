@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildEdgeSnap } from "./edgeCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("edge coach i18n", () => {
   it("pt-BR blurbs teach Mealy rise pulse", () => {
@@ -18,5 +13,4 @@ describe("edge coach i18n", () => {
     const en = buildEdgeSnap({ a: 0, q: 0, locale: "en" });
     expect(en.blurb).toMatch(/Both low|quiet|Raise A/i);
   });
-
 });

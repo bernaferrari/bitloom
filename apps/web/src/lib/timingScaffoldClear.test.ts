@@ -1,21 +1,14 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint, scoreBlueprintAnswer } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { assistForScaffold } from "./scaffoldAssist";
 
 describe("timing-delay + blueprint honesty", () => {
   it("timing-not seed is I/O only", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const src = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-    const block = src.split('kind === "timing-not"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(block).toMatch(/C-INPUT/);
-    expect(block).not.toMatch(/placeComponent\([^)]*C-NOT/);
-    expect(block).not.toMatch(/addWire/);
-    expect(block).toMatch(/armPlaceType/);
+    const m = missionById("sf.timing-delay")!;
+    expect(m).toBeTruthy();
+    expect(recommendedPlaceType(m, [])).toBe("C-NOT");
+    expect(buildScaffoldHint(m)).toMatch(/NOT/i);
   });
 
   it("missing NOT fails timed mission coach", () => {

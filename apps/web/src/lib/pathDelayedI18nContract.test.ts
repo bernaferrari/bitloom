@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
 import {
   markStageForPathDelay,
@@ -10,11 +7,8 @@ import {
   loadPathDelayed,
 } from "./delayedRetrieval";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
 describe("path delayed retrieval i18n + wiring", () => {
   it("studio CTA localizes and path delay unlocks after stage mark + debug", () => {
-
     expect(t("rail.pathDelayedReady", "pt-BR")).toMatch(/path|Transfer|MIT|estágio/i);
 
     localStorage.removeItem("circuit-studio.delayed.path.v1");

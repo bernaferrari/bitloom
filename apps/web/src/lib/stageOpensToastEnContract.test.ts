@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 import { stageClearEvent, CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems } from "./supportFaq";
 
 describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () => {
   it("toast.stageOpens is English on en locale; stageClearEvent titles non-empty; hierarchy FAQ Transfer complete", () => {
@@ -20,16 +18,12 @@ describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () =
     expect(spineEn).toMatch(/Living Device/);
     expect(t("toast.stageClearedSpine", "pt-BR")).toMatch(/Gate-2|Dispositivo Vivo/);
 
-    // Simulate clearing stage 0 -> 1 with all stage-1 required done after boolean-ish completes
-    // Use real stage boundaries: complete all required of stage index 1
     const st1 = CURRICULUM_STAGES.find((s) => s.index === 1)!;
     const before: string[] = [];
     const after = [...st1.requiredIds, ...st1.labPath];
     const ev = stageClearEvent(before, after, "en");
-    // may be null if stage 1 isn't first cleared from empty - try progressive
     let hit = ev;
     if (!hit) {
-      // clear stages in order
       let done: string[] = [];
       for (const st of CURRICULUM_STAGES) {
         const prev = [...done];
@@ -40,7 +34,7 @@ describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () =
     }
     expect(hit).toBeTruthy();
     expect(hit!.unlockedTitles.length).toBeGreaterThan(0);
-    expect(hit!.unlockedTitles.every((t) => t.trim().length > 0)).toBe(true);
+    expect(hit!.unlockedTitles.every((title) => title.trim().length > 0)).toBe(true);
 
     const hier = supportFaqItems("en").find((x) => x.id === "hierarchy")!.a;
     expect(hier).toMatch(/Transfer complete|Gate-2/i);

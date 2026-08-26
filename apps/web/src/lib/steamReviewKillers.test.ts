@@ -1,23 +1,11 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { CERTIFICATION_CAPSULE_IDS, nextCertificationId } from "./campaignPaths";
 import { missionById, checkMission } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-import { BACKUP_KEYS } from "./localBackup";
+import { BACKUP_KEYS, collectLocalBackup } from "./localBackup";
 import { steamStoreReady, configuredSteamAppId } from "./steamStore";
+import { pathHeldOutQuiz } from "./quiz1Bank";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-const appSrcCoach = readFileSync(join(here, "./coachCta.ts"), "utf8");
-// include coach CTAs
-
-/**
- * Guardrails for Steam 90%+ risk factors we can enforce in-repo.
- * Does not claim a live rating — blocks regressions that cause review bombs.
- */
 describe("Steam review-killer guards", () => {
   it("cert path starts clearable and orders next", () => {
     expect(CERTIFICATION_CAPSULE_IDS[0]).toBe("sf.blink");
@@ -37,31 +25,29 @@ describe("Steam review-killer guards", () => {
         { id: "w2", points: [80, 14, 80, 14] },
       ] as never[],
     );
-    // geometry may fail pin snap — at least structure message not empty when fail
     expect(typeof r.ok).toBe("boolean");
   });
 
   it("predict gate, stuck rescue, pause, backup, mute exist in product", () => {
-
-    expect(BACKUP_KEYS).toEqual(expect.arrayContaining(["circuit-studio.mute", "circuit-studio.missions.v1"]));
+    expect(BACKUP_KEYS).toEqual(
+      expect.arrayContaining(["circuit-studio.mute", "circuit-studio.missions.v1"]),
+    );
   });
 
   it("storefront does not fake AppID; home starts cert", () => {
     expect(configuredSteamAppId()).toBe(0);
     expect(steamStoreReady()).toBe(false);
-
   });
 
   it("practice generator can drill path systems weak domains", () => {
-    const bank = readFileSync(join(here, "./quiz1Bank.ts"), "utf8");
-    expect(bank).toMatch(/pathBorrow|hold\.path\./);
-    expect(bank).toMatch(/microarchitecture|memory_systems/);
+    const bank = pathHeldOutQuiz();
+    expect(bank.some((q) => /hold\.path\./.test(q.id) || /pathBorrow/.test(q.id))).toBe(true);
+    expect(bank.some((q) => /microarchitecture|memory_systems/.test(q.domainId))).toBe(true);
   });
 
   it("local backup exports in-progress exam draft for machine switch", () => {
-    const bak = readFileSync(join(here, "./localBackup.ts"), "utf8");
-    expect(bak).toMatch(/examDraft\.v1/);
-    expect(bak).toMatch(/session:circuit-studio\.examDraft/);
+    const bak = collectLocalBackup();
+    expect(Object.keys(bak.local)).toContain("session:circuit-studio.examDraft.v1");
+    expect(bak.local["circuit-studio.exam.v1"] !== undefined).toBe(true);
   });
-
 });

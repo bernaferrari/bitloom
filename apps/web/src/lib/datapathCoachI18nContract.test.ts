@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildDatapathSnap } from "./datapathCoach";
 import { localizeCoachFace } from "./coachFaceCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("datapath coach i18n", () => {
   it("localizes titles and control/path lines under pt-BR", () => {
@@ -14,7 +9,6 @@ describe("datapath coach i18n", () => {
     expect(add.title).not.toBe("R-type ADD");
     expect(add.blurb).toMatch(/ciclo|regs|ALU/i);
     expect(add.asm).toMatch(/add rd/);
-
     const beq = buildDatapathSnap("beq", "pt-BR");
     expect(beq.title).toMatch(/branch|igual/i);
     expect(beq.title).not.toMatch(/Branch if equal/i);
@@ -24,13 +18,9 @@ describe("datapath coach i18n", () => {
     expect(lw.title).toMatch(/load|lw/i);
     expect(lw.pathLine).toMatch(/end/);
     expect(lw.pathLine).not.toMatch(/addr/);
-
     const lwEn = buildDatapathSnap("lw", "en");
     expect(lwEn.title).toMatch(/Load word/);
     expect(lwEn.pathLine).toMatch(/addr/);
-
-    // face fallback still works if EN title leaks
     expect(localizeCoachFace("R-type ADD", "pt-BR")).toMatch(/ADD|tipo R/i);
-
   });
 });

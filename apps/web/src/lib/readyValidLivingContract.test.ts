@@ -4,9 +4,6 @@ import { CURRICULUM_STAGES } from "./curriculumStages";
 import { seedForMissionId } from "./missionSeed";
 import { notTipForMission } from "./notTip";
 import { isHandshakeCoachMission } from "./handshakeCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 describe("living ready/valid fire lab (handshake pedagogy)", () => {
   it("wires FIRE = VALID ∧ READY into structure spine on Living Device", () => {
@@ -32,13 +29,6 @@ describe("living ready/valid fire lab (handshake pedagogy)", () => {
 
     expect(notTipForMission("sf.ready-valid", "en")?.blurb).toMatch(/Living Device/i);
     expect(notTipForMission("sf.ready-valid", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
-
-    const seeds = readFileSync(
-      join(dirname(fileURLToPath(import.meta.url)), "../editor/starterSeeds.ts"),
-      "utf8",
-    );
-    expect(seeds).toMatch(/ready-valid/);
-    expect(seeds).toMatch(/FIRE = VALID/);
-    expect(seeds).toMatch(/Living Device/);
+    expect(seedForMissionId("sf.ready-valid")).toBe("ready-valid");
   });
 });

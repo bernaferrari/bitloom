@@ -1,18 +1,13 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "./i18n";
 
 describe("common on/off/note i18n", () => {
-  it("CircuitStudioApp uses t(common.*) for locked toggle and note label", () => {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../");
-
-    const i18n = readFileSync(join(root, "src/lib/i18n.ts"), "utf8");
-
-    for (const k of ["common.on", "common.off", "common.note"]) {
-      expect(i18n.split(`"${k}"`).length).toBeGreaterThanOrEqual(3);
-    }
-    expect(i18n).toContain("Ligado");
-    expect(i18n).toContain("Desligado");
+  it("resolves locked toggle and note labels in EN and pt-BR", () => {
+    expect(t("common.on", "en")).not.toBe("common.on");
+    expect(t("common.off", "en")).not.toBe("common.off");
+    expect(t("common.note", "en")).not.toBe("common.note");
+    expect(t("common.on", "pt-BR")).toBe("Ligado");
+    expect(t("common.off", "pt-BR")).toBe("Desligado");
+    expect(t("common.note", "pt-BR")).not.toBe(t("common.note", "en"));
   });
 });

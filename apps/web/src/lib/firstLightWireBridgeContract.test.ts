@@ -1,15 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
-  firstLightBridgeSegments,
-  needsBuildRescue,
-  needsFirstLightWireBridge,
-} from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
+import { firstLightBridgeSegments, needsBuildRescue, needsFirstLightWireBridge } from "./firstHour";
 
 describe("first-light wire bridge (stranger 5‑min cliff)", () => {
   const board = [
@@ -36,7 +26,6 @@ describe("first-light wire bridge (stranger 5‑min cliff)", () => {
     expect(segs.aToNot.at(-1)).toEqual({ x: 360, y: 274 });
     expect(segs.notToY[0]).toEqual({ x: 400, y: 274 });
     expect(segs.notToY.at(-1)).toEqual({ x: 520, y: 274 });
-
   });
 
   it("build rescue stays up after NOT until wires exist", () => {
@@ -56,6 +45,5 @@ describe("first-light wire bridge (stranger 5‑min cliff)", () => {
         wireCount: 2,
       }),
     ).toBe(false);
-
   });
 });

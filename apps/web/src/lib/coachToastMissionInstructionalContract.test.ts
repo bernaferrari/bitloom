@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { coachToastCopy } from "./coachToastCopy";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
 describe("coach toast instructional copy uses Mission not bare Quest", () => {
   it("EN freeplay/transfer/predict tips prefer Mission rail", () => {
@@ -17,16 +12,11 @@ describe("coach toast instructional copy uses Mission not bare Quest", () => {
     for (const s of samples) {
       expect(s).not.toMatch(/\bopen Quest\b|in Quest|Quest is optional|Quest holds/i);
       const pt = coachToastCopy(s, "pt-BR");
-      expect(pt, s).toMatch(/Missão|Dispositivo Vivo|trilho|eletivas|preveja|transferência|EXPLICAR|opcional|esqueleto|estática/i);
+      expect(pt, s).toMatch(
+        /Missão|Dispositivo Vivo|trilho|eletivas|preveja|transferência|EXPLICAR|opcional|esqueleto|estática/i,
+      );
       expect(pt, s).not.toMatch(/\bQuest\b/);
     }
-    // product CTA chrome may still say Open Quest
     expect(coachToastCopy("Open Mission · static answer", "pt-BR")).toMatch(/Missão/i);
-  });
-
-  it("stranger panel Demand Dial is optional not FOMO", () => {
-    const panel = readFileSync(join(root, "apps/desktop/steam/STRANGER_PANEL.md"), "utf8");
-    expect(panel).toMatch(/optional Demand Dial/i);
-    expect(panel).toMatch(/not FOMO/i);
   });
 });

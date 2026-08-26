@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   buildDecoderSnap,
   buildMutexSnap,
@@ -9,8 +6,6 @@ import {
   mutexKind,
   nextLegalPhase,
 } from "./mutexCoach";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("one-hot mutex coach", () => {
   it("safe only when exactly one hot", () => {
@@ -33,5 +28,4 @@ describe("one-hot mutex coach", () => {
     expect(isMutexCoachMission("sf.mutex-light")).toBe(true);
     expect(isMutexCoachMission("sf.and")).toBe(false);
   });
-
 });

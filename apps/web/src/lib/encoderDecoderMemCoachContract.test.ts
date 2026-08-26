@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   dec24TextbookPlan,
   memBitTextbookPlan,
@@ -19,8 +17,8 @@ describe("encoder/decoder/mem-bit textbook coaches", () => {
       { id: "y0", typeId: "C-LED", x: 500, y: 180, label: "Y0" },
       { id: "v", typeId: "C-LED", x: 500, y: 260, label: "V" },
     ];
-    expect(needsPriEncAssemble("sf.pri-enc", comps as any, [])).toBe(true);
-    const plan = priEncTextbookPlan(comps as any)!;
+    expect(needsPriEncAssemble("sf.pri-enc", comps as never[], [])).toBe(true);
+    const plan = priEncTextbookPlan(comps as never[])!;
     expect(plan.places.map((p) => p.typeId).sort()).toEqual(["C-AND", "C-NOT", "C-OR"]);
     expect(plan.wires.length).toBeGreaterThanOrEqual(7);
   });
@@ -34,8 +32,10 @@ describe("encoder/decoder/mem-bit textbook coaches", () => {
       { id: "y2", typeId: "C-LED", x: 500, y: 200, label: "Y2" },
       { id: "y3", typeId: "C-LED", x: 500, y: 260, label: "Y3" },
     ];
-    expect(needsDec24Assemble("sf.dec24", dec as any, [])).toBe(true);
-    expect(dec24TextbookPlan(dec as any)!.places.filter((p) => p.typeId === "C-AND").length).toBe(4);
+    expect(needsDec24Assemble("sf.dec24", dec as never[], [])).toBe(true);
+    expect(
+      dec24TextbookPlan(dec as never[])!.places.filter((p) => p.typeId === "C-AND").length,
+    ).toBe(4);
 
     const mem = [
       { id: "d", typeId: "C-INPUT", x: 40, y: 100, label: "D" },
@@ -43,10 +43,9 @@ describe("encoder/decoder/mem-bit textbook coaches", () => {
       { id: "c", typeId: "C-INPUT", x: 40, y: 260, label: "CLK" },
       { id: "q", typeId: "C-LED", x: 500, y: 180, label: "Q" },
     ];
-    expect(needsMemBitAssemble("sf.mem-bit", mem as any, [])).toBe(true);
-    const mp = memBitTextbookPlan(mem as any)!;
+    expect(needsMemBitAssemble("sf.mem-bit", mem as never[], [])).toBe(true);
+    const mp = memBitTextbookPlan(mem as never[])!;
     expect(mp.places.some((p) => p.typeId === "C-REGISTER")).toBe(true);
     expect(mp.places.filter((p) => p.typeId === "C-AND").length).toBe(2);
   });
-
 });

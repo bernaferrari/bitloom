@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildCpiSnap } from "./cpiCoach";
 import { buildDatapathSnap } from "./datapathCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const cpi = readFileSync(join(here, "./cpiCoach.ts"), "utf8");
-const dp = readFileSync(join(here, "./datapathCoach.ts"), "utf8");
 
 describe("CPI hazards + single-cycle datapath on Living Device", () => {
   it("names stalls/CPI formula and five single-cycle jobs", () => {
@@ -22,7 +15,6 @@ describe("CPI hazards + single-cycle datapath on Living Device", () => {
     const mix = buildCpiSnap("mixed", "en");
     expect(mix.blurb).toMatch(/Living Device/i);
     expect(buildCpiSnap("branch_mispred", "pt-BR").blurb).toMatch(/Dispositivo Vivo/i);
-
     const add = buildDatapathSnap("add", "en");
     expect(add.blurb).toMatch(/Living Device/i);
     expect(add.takeaway).toMatch(/Living Device|five jobs|clock/i);
@@ -31,9 +23,6 @@ describe("CPI hazards + single-cycle datapath on Living Device", () => {
     const beq = buildDatapathSnap("beq", "en");
     expect(beq.takeaway).toMatch(/Living Device|Next-PC|hazard|mux/i);
     expect(buildDatapathSnap("sw", "pt-BR").blurb).toMatch(/Dispositivo Vivo/i);
-
     expect(missionWantsPinValues({ id: "sf.rv32i-build" })).toBe(true);
-    expect(cpi).toMatch(/Living Device/);
-    expect(dp).toMatch(/Living Device/);
   });
 });

@@ -1,11 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseCircXml, sanitizeCircXml } from "@signal-foundry/logisim-compat";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <project source="2.7.1" version="1.0">
@@ -19,7 +13,6 @@ const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 </project>`;
 
 describe("Logisim import stranger surface", () => {
-
   it("parse maps placeables and rejects XXE", () => {
     expect(() =>
       sanitizeCircXml(`<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><project/>`),
@@ -27,11 +20,13 @@ describe("Logisim import stranger surface", () => {
     const report = parseCircXml(SAMPLE);
     expect(report.ok).toBe(true);
     expect(report.placeables).toBeDefined();
-    if (typeof DOMParser !== "undefined") {
-      expect(report.placeables.some((p) => p.typeId === "C-NOT")).toBe(true);
-      expect(report.placeables.some((p) => p.typeId === "C-AND")).toBe(true);
-      expect(report.placeables.some((p) => p.kind === "wire")).toBe(true);
-      expect(report.items.some((i) => i.classification === "unsupported" || i.classification === "opaque_preserved")).toBe(true);
-    }
+    expect(report.placeables.some((p) => p.typeId === "C-NOT")).toBe(true);
+    expect(report.placeables.some((p) => p.typeId === "C-AND")).toBe(true);
+    expect(report.placeables.some((p) => p.kind === "wire")).toBe(true);
+    expect(
+      report.items.some(
+        (i) => i.classification === "unsupported" || i.classification === "opaque_preserved",
+      ),
+    ).toBe(true);
   });
 });

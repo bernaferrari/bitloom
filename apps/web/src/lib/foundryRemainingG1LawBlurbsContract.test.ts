@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { GATE1_SKILLS } from "./foundryCurriculum";
+import { skillCopy } from "./skillCopy";
+import { GLOSSARY } from "./glossary";
 
 const IDS = [
   "g1.arith.fp",
@@ -24,15 +25,15 @@ const IDS = [
 
 describe("remaining g1 foundry blurbs lead with Law on Living Device", () => {
   it("every leftover g1 node blurb is Law-prefixed and names Living Device", () => {
-    const fc = readFileSync(join(__dirname, "foundryCurriculum.ts"), "utf8");
     for (const id of IDS) {
-      const m = fc.match(new RegExp(`id:\\s*"${id}"[\\s\\S]*?blurb:\\s*"([^"]+)"`));
-      expect(m, id).toBeTruthy();
-      expect(m![1], id).toMatch(/^Law:/);
-      expect(m![1], id).toMatch(/Living Device/);
+      const skill = GATE1_SKILLS.find((s) => s.id === id);
+      expect(skill, id).toBeTruthy();
+      const en = skillCopy(id, "en", { title: skill!.title, blurb: skill!.blurb });
+      expect(en.blurb, id).toMatch(/^Law:/);
+      expect(en.blurb, id).toMatch(/Living Device/);
     }
-    expect(fc).toMatch(/data-hazard forward mux|control-hazard root|load-use hazard|clk-to-q/);
-    const gl = readFileSync(join(__dirname, "glossary.ts"), "utf8");
-    expect(gl.toLowerCase()).toMatch(/clk-to-q/);
+    const blob = GATE1_SKILLS.map((s) => `${s.id} ${s.blurb}`).join("\n");
+    expect(blob).toMatch(/control-hazard|pipeline hazards|load-use|clk-to-q|forward/i);
+    expect(GLOSSARY["clk-to-q"]?.def.toLowerCase()).toMatch(/clk-to-q|clock-to-q/);
   });
 });

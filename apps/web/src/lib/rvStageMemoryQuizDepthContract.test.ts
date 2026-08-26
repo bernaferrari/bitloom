@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems } from "./supportFaq";
 
 const MEM_PATH = [
   "path.regfile_we",
@@ -33,10 +31,10 @@ describe("RV stage specialty electives + memory/FSM path quiz depth", () => {
     expect(mem.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom/.test(id))).toBe(true);
     expect(mem.some((id) => /ready-valid|handshake/.test(id))).toBe(true);
 
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of MEM_PATH) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(src.indexOf(id) - 50, src.indexOf(id) + 360), id).toMatch(/Living Device/);
+      const item = pathQuizItemByBankId(id);
+      expect(item, id).toBeTruthy();
+      expect(item?.prompt, id).toMatch(/Living Device/);
       const pt = quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR");
       expect(pt, id).toMatch(/Dispositivo Vivo/);
     }
@@ -49,7 +47,9 @@ describe("RV stage specialty electives + memory/FSM path quiz depth", () => {
       pathQuizItemByBankId("path.compulsory_miss") ||
       wide.find((i) => i.bankId === "path.compulsory_miss") ||
       (() => {
-        for (const seed of [5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353]) {
+        for (const seed of [
+          5, 11, 17, 23, 29, 37, 41, 53, 67, 83, 97, 113, 131, 149, 173, 199, 233, 271, 307, 353,
+        ]) {
           const hit = generatePathQuiz(seed, 160).find((i) => i.bankId === "path.compulsory_miss");
           if (hit) return hit;
         }

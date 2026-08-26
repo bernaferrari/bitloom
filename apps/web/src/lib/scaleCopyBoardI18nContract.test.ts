@@ -1,24 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const src = readFileSync(join(here, "scaleCopy.ts"), "utf8");
+import { scaleRungCopy, scaleRungCoverageIds } from "./scaleCopy";
 
 describe("scaleCopy pt-BR board loanword", () => {
   it("does not keep bare board in PT blurbs", () => {
-    // TITLE/BLURB PT maps use : "..." values; EN keys may still say board
-    const ptSection = src.includes("const PT")
-      ? src.slice(src.indexOf("const PT"))
-      : src;
-    for (const m of ptSection.matchAll(/: "([^"]*)"/g)) {
-      const v = m[1];
-      if (!v) continue;
-      if (/\bboard\b/i.test(v) && !/placa/i.test(v)) {
-        throw new Error(`scaleCopy PT value has bare board: ${v}`);
+    for (const id of scaleRungCoverageIds()) {
+      const copy = scaleRungCopy(id, "pt-BR", { title: id, fantasy: "x", efficiencyLabel: "y" });
+      for (const value of [copy.title, copy.fantasy, copy.efficiencyLabel]) {
+        if (/\bboard\b/i.test(value) && !/placa/i.test(value)) {
+          throw new Error(`scaleCopy PT value has bare board: ${value}`);
+        }
       }
     }
-    expect(src).toMatch(/instrumentos na placa/);
+    expect(
+      scaleRungCopy("gate", "pt-BR", { title: "Gate", fantasy: "x", efficiencyLabel: "y" }).fantasy,
+    ).toMatch(/instrumentos na placa/);
   });
 });

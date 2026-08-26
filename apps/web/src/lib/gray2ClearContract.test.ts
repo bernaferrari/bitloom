@@ -1,15 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
-import { nextLabPathStep, CURRICULUM_STAGES, firstLabPathStep } from "./curriculumStages";
+import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const seqOpen = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -33,12 +26,6 @@ function W(id: string, pts: number[]) {
 
 describe("sf.gray2 sequential lab clear", () => {
   it("I/O seed arms REGISTER — D0=¬Q1, D1=Q0 story", () => {
-    const b = seedSrc.split('kind === "gray2"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/C-INPUT/);
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-REGISTER/);
-    expect(b).not.toMatch(/addWire/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-NOT/);
     expect(buildScaffoldHint(missionById("sf.gray2")!)).toMatch(/Gray|one bit|NOT/i);
     expect(CURRICULUM_STAGES.find((s) => s.id === "sequential")!.labPath[2]).toBe("sf.gray2");
     expect(nextLabPathStep(seqOpen, "sf.counter4")).toBe("sf.gray2");

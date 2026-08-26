@@ -49,20 +49,16 @@ function bridgeLabel(props: BoardWireBridgeCoachProps): string {
   return copy[props.missionId ?? ""] ?? "Wire A→NOT→Y";
 }
 
+/** Coach-nav lane contents; the owning surface wraps these in a BoardOverlayRegion. */
 export function BoardWireBridgeCoach(props: BoardWireBridgeCoachProps) {
   return (
     <Show when={props.visible}>
-      <button
-        type="button"
-        class="cs-btn cs-btn--sm w-full"
-        data-wire-bridge
-        onClick={props.onRun}
-      >
+      <button type="button" class="cs-btn cs-btn--sm" data-wire-bridge onClick={props.onRun}>
         {coachToastCopy(bridgeLabel(props), props.locale)}
       </button>
       <button
         type="button"
-        class="cs-btn cs-btn--sm w-full"
+        class="cs-btn cs-btn--sm"
         data-wire-bridge-support-faq
         onClick={props.onOpenSupport}
       >
@@ -71,7 +67,7 @@ export function BoardWireBridgeCoach(props: BoardWireBridgeCoachProps) {
       <Show when={props.tip}>
         {(tip) => (
           <div
-            class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+            class="cs-toast-tip"
             data-wire-bridge-tip
             data-wire-bridge-tip-mission={tip().missionId}
           >

@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { t } from "./i18n";
 
 const KEYS = [
@@ -24,6 +22,5 @@ describe("banner/quit Support tips + specialty rebuild missionId win", () => {
     expect(t("banner.offline", "en")).toMatch(/local|offline|Support FAQ/i);
     expect(t("banner.deckHint", "en")).toMatch(/Steam Input|Living Device/i);
     expect(t("banner.deckHint", "pt-BR")).toMatch(/Steam Input|Dispositivo Vivo/i);
-
   });
 });

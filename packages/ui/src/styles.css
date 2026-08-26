@@ -17,7 +17,11 @@
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 80ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 80ms ease-out;
 }
 
 .cs-btn:active:not(:disabled) {
@@ -132,7 +136,11 @@
 
 @media (hover: hover) and (pointer: fine) {
   .cs-btn:hover:not(:disabled) {
-    border-color: color-mix(in oklch, var(--primary, oklch(0.7 0.15 250)) 38%, var(--border, transparent));
+    border-color: color-mix(
+      in oklch,
+      var(--primary, oklch(0.7 0.15 250)) 38%,
+      var(--border, transparent)
+    );
     background: var(--accent, oklch(0.28 0.03 250));
   }
 
@@ -171,6 +179,7 @@
   border-radius: 8px;
   background: var(--card, oklch(0.19 0.02 255));
   color: var(--card-foreground, oklch(0.97 0.01 95));
+  padding: 12px;
 }
 
 .cs-muted {
@@ -226,4 +235,39 @@
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 12px;
   line-height: 1;
+}
+
+.cs-metrics-hud {
+  pointer-events: none;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 8.5rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--border, oklch(0.35 0.02 255)) 80%, transparent);
+  background: color-mix(in oklab, var(--card, oklch(0.24 0.02 255)) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  font-size: 12px;
+  color: var(--muted-foreground, oklch(0.72 0.02 255));
+}
+.cs-metrics-title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--foreground, oklch(0.95 0.01 255));
+}
+.cs-metrics-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cs-metrics-row span:last-child {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+  color: var(--foreground, oklch(0.95 0.01 255));
 }

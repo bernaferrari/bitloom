@@ -15,7 +15,6 @@ const KEYS = [
   "status.oscillationDeltas",
   "toast.makeChipBlurb",
   "toast.stageClearedSpine",
-  "empty.insideChip",
   "canvas.tipSelect",
   "share.editDefLive",
   "share.structuralPinView",

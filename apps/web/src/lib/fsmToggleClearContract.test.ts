@@ -1,30 +1,10 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, MISSIONS } from "./missions";
-import {
-  canAwardMissionClear,
-  recommendedPlaceType,
-  shouldArmWireAfterPlace,
-} from "./firstHour";
+import { canAwardMissionClear, recommendedPlaceType, shouldArmWireAfterPlace } from "./firstHour";
 import { nextMissionAfterClear } from "./nextMission";
 import { setPredDraft, setPredLocked, resetPredGate } from "./predGate";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
 describe("sf.fsm-toggle cert spine", () => {
-  it("seed is I/O-only and arms XOR", () => {
-    const b = seeds.split('kind === "fsm-toggle"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/label: "T"/);
-    expect(b).toMatch(/CLK/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-XOR/);
-    expect(b).not.toMatch(/placeComponent\([^)]*C-REGISTER/);
-    expect(b).toMatch(/armPlaceType/);
-  });
-
   it("XOR then REGISTER; structure clear; next shift-reg", () => {
     resetPredGate(true);
     const m = missionById("sf.fsm-toggle")!;

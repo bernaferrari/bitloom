@@ -21,6 +21,7 @@
     "test:e2e:matrix": "pnpm --filter @signal-foundry/web test:e2e",
     "typecheck": "pnpm -r --no-bail --if-present typecheck",
     "lint": "pnpm -r --no-bail --if-present lint",
+    "check:pr": "pnpm typecheck && pnpm lint && pnpm --filter @signal-foundry/web test:pr",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:manifest": "node scripts/validate-manifest.mjs",

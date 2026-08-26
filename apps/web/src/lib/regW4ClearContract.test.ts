@@ -1,15 +1,9 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { recommendedPlaceType } from "./firstHour";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
+import { seedForMissionId } from "./missionSeed";
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -185,10 +179,8 @@ describe("sf.reg-w4 honest width storage", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[4]).toBe("sf.cla-idea");
     expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[5]).toBe("sf.reg-w4");
     expect(nextLabPathStep(prior, "sf.add-w4")).toBe("sf.cla-idea");
-    const b = seedSrc.split('kind === "reg-w4"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/armPlaceType/);
-    expect(b).toMatch(/C-REGISTER/);
-    expect(b).not.toMatch(/addWire/);
+    expect(seedForMissionId("sf.reg-w4")).toBe("reg-w4");
+    expect(recommendedPlaceType(missionById("sf.reg-w4")!, [])).toBe("C-REGISTER");
     expect(buildScaffoldHint(missionById("sf.reg-w4")!)).toMatch(/4-slot|MUX|regs/i);
   });
 

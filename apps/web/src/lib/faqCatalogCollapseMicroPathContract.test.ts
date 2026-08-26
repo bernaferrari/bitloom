@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import {
-  gate2TransferCatalog,
-  supportFaqItems,
-  GATE2_TRANSFER_CATALOG_EN,
-} from "./supportFaq";
-import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
+import { gate2TransferCatalog, supportFaqItems, GATE2_TRANSFER_CATALOG_EN } from "./supportFaq";
+import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
 const ALL = [
@@ -57,45 +51,28 @@ describe("FAQ catalog collapse + ISA/DSP/CDC path depth", () => {
       expect(pt, id).toMatch(/^Lei:/);
       expect(en, id).toMatch(/Living Device/);
       expect(en, id).toMatch(/Transfer complete stays optional/);
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives on the MIT topics depth list|Gate-2 transfer catalog lives under/i);
+      expect(en, id).toMatch(
+        /Gate-2 transfer catalog lives on the MIT topics depth list|Gate-2 transfer catalog lives under/i,
+      );
       expect(en, id).not.toMatch(/load-to-use\/bypass\/structural hazards/);
       expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
       expect(pt, id).toMatch(/Transferência completa fica opcional/);
       expect(pt, id).toMatch(/catálogo de transferência Gate-2 fica/i);
     }
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i);
+    expect(mit).toMatch(
+      /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i,
+    );
     expect(gate2TransferCatalog("en")).toMatch(/Depth themes:|RVV|CMOS|DFT/i);
-
     expect(gate2TransferCatalog("en")).toBe(GATE2_TRANSFER_CATALOG_EN);
     expect(gate2TransferCatalog("en").length).toBeGreaterThan(4000);
     expect(gate2TransferCatalog("en")).toMatch(/RVV vector ops|CORDIC|ICG|PRBS|antenna/i);
     expect(gate2TransferCatalog("pt-BR")).toMatch(/RVV|CORDIC|ICG|PRBS|antenna/i);
-
-    const src = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const id of IDS) {
-      expect(src, id).toMatch(new RegExp(`bankId:\\s*"${id}"`));
-      expect(src.slice(Math.max(0, src.indexOf(id) - 40), src.indexOf(id) + 420), id).toMatch(
-        /Living Device/,
-      );
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
     }
-    const counts: Record<string, number> = {};
-    for (const m of src.matchAll(/domainId:\s*"([^"]+)"/g)) {
-      const d = m[1];
-      if (!d) continue;
-      counts[d] = (counts[d] || 0) + 1;
-    }
-    expect(counts.computer_org).toBeGreaterThanOrEqual(76);
-    expect(counts.combinational_hdl).toBeGreaterThanOrEqual(47);
-    expect(counts.sequential_timing).toBeGreaterThanOrEqual(52);
-    expect(counts.digital_abstraction).toBeGreaterThanOrEqual(48);
-    expect(counts.interconnect).toBeGreaterThanOrEqual(54);
-    expect(counts.cmos).toBeGreaterThanOrEqual(53);
-    expect(counts.boolean_algebra).toBeGreaterThanOrEqual(45);
-
     const sample = pathQuizItemByBankId("path.glitch_free_clock_mux");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

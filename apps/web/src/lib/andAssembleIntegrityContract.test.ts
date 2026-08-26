@@ -1,11 +1,5 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { andTextbookPlan } from "./firstHour";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("AND coach assemble integrity", () => {
   it("plan places AND and coach verifies gate before test", () => {
@@ -18,6 +12,5 @@ describe("AND coach assemble integrity", () => {
     expect(plan).toBeTruthy();
     expect(plan!.places.some((p) => p.typeId === "C-AND")).toBe(true);
     expect(plan!.wires.length).toBeGreaterThanOrEqual(3);
-
   });
 });

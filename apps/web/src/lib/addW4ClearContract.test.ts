@@ -1,15 +1,8 @@
-
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById, buildScaffoldHint } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seedSrc = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
 
 const prior = [
   ...CERTIFICATION_CAPSULE_IDS,
@@ -72,7 +65,8 @@ function pinAt(src: string, cx: number, cy: number, id: string) {
 }
 
 function board(src: string) {
-  const cx = 320, cy = 180;
+  const cx = 320,
+    cy = 180;
   const comps = [
     ...["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3"].map((lab, i) => ({
       id: lab.toLowerCase(),
@@ -106,13 +100,13 @@ function board(src: string) {
 describe("sf.add-w4 width lab clear", () => {
   it("stub seed focuses CODE — not free ripple", () => {
     expect(CURRICULUM_STAGES.find((s) => s.id === "width")!.labPath[3]).toBe("sf.add-w4");
-    expect(nextLabPathStep(prior.filter((id) => id !== "sf.add2"), "sf.alu-w4")).toBe("sf.add2");
+    expect(
+      nextLabPathStep(
+        prior.filter((id) => id !== "sf.add2"),
+        "sf.alu-w4",
+      ),
+    ).toBe("sf.add2");
     expect(nextLabPathStep(prior, "sf.add2")).toBe("sf.add-w4");
-    const b = seedSrc.split('kind === "add-w4"')[1]?.split("if (kind ===")[0] ?? "";
-    expect(b).toMatch(/s0 = a0/);
-    expect(b).toMatch(/cout = 0/);
-    expect(b).not.toMatch(/t1 = a1 xor b1/);
-    expect(b).toMatch(/setSelectedIds|setInspectorTab/);
     expect(buildScaffoldHint(missionById("sf.add-w4")!)).toMatch(/4-bit|ripple|CODE/i);
   });
 

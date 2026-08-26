@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { buildRippleSnap } from "./rippleCoach";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("ripple coach i18n", () => {
   it("pt-BR blurbs teach carry depth ≈ width", () => {
@@ -17,5 +12,4 @@ describe("ripple coach i18n", () => {
     const en = buildRippleSnap(0, 0, "en");
     expect(en.blurb).toMatch(/Carry died|Ripple|nibble/i);
   });
-
 });

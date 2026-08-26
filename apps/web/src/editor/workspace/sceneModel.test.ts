@@ -74,6 +74,7 @@ function makeInput(overrides: Partial<SceneBuildInput> = {}): SceneBuildInput {
     getPackedInputValue: () => createPackedLogicValue(["0"]),
     getComponentLabel: (value) => value.label,
     getProposalLabel: (_typeId, label) => label ?? "proposal",
+    getPlaceLabel: (typeId) => typeId.replace(/^C-/, ""),
     getWirePreviewRadius: () => 26,
     getWirePreviewReason: () => undefined,
     snapPoint: (point) => ({ x: Math.round(point.x / 10) * 10, y: Math.round(point.y / 10) * 10 }),
@@ -118,6 +119,22 @@ describe("buildStudioScene", () => {
     });
   });
 
+  it("keeps alignment and smart-spacing preview guides on the retained scene", () => {
+    const result = buildStudioScene(
+      makeInput({
+        guidesEnabled: true,
+        guides: [
+          { kind: "y", value: 20 },
+          { kind: "line", x1: 20, y1: 34, x2: 60, y2: 34 },
+        ],
+      }),
+    );
+    expect(result.scene.guides).toEqual([
+      { kind: "y", value: 20 },
+      { kind: "line", x1: 20, y1: 34, x2: 60, y2: 34 },
+    ]);
+  });
+
   it("carries explicit persisted junctions into the retained scene", () => {
     const result = buildStudioScene(
       makeInput({
@@ -125,9 +142,7 @@ describe("buildStudioScene", () => {
       }),
     );
 
-    expect(result.scene.junctions).toEqual([
-      { id: "j1", x: 50, y: 34, selected: true },
-    ]);
+    expect(result.scene.junctions).toEqual([{ id: "j1", x: 50, y: 34, selected: true }]);
   });
 
   it("does not render hidden inactive layers unless ghosting is enabled", () => {

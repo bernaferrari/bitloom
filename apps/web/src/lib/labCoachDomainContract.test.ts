@@ -1,15 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   filterLabCoachTabsByDomain,
   labCoachDomain,
   LAB_COACH_DOMAIN_LABEL,
   preferredLabCoachTab,
 } from "./labCoachPolicy";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("lab coach domains", () => {
   it("maps tabs to domains", () => {
@@ -33,5 +28,4 @@ describe("lab coach domains", () => {
     expect(labCoachDomain(preferredLabCoachTab("sf.pipe-hazard")!)).toBe("path");
     expect(labCoachDomain(preferredLabCoachTab("sf.counter4")!)).toBe("seq");
   });
-
 });

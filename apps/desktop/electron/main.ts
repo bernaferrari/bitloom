@@ -1,25 +1,36 @@
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
-import { appendFileSync, mkdirSync, existsSync, writeFileSync, readFileSync, statSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  existsSync,
+  writeFileSync,
+  readFileSync,
+  statSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import { createSteamworksClient, type SteamworksClient } from "./steamworks";
 import {
+  desktopLocalQueues,
+  desktopWebPreferences,
   isAllowedExternalUrl,
+  isDesktopDevMode,
   isTrustedRendererUrl,
   normalizeAchievementPayload,
   normalizeCrashPayload,
   normalizeFileSavePayload,
   normalizeFileOpenOptions,
+  packagedRendererIndex,
   rendererContentSecurityPolicy,
 } from "./security";
 
-const isDev = !app.isPackaged;
+const isDev = isDesktopDevMode(app.isPackaged);
 const isSmoke = process.argv.includes("--signal-foundry-smoke");
 let steamClient: SteamworksClient = createSteamworksClient();
 
 function crashLogPath(): string {
   const dir = join(app.getPath("userData"), "crashes");
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-  return join(dir, "crashes.jsonl");
+  return join(dir, desktopLocalQueues.crashes);
 }
 
 function isTrustedWindowUrl(url: unknown): boolean {
@@ -58,9 +69,7 @@ function createWindow(): BrowserWindow {
     show: !isSmoke,
     webPreferences: {
       preload: join(__dirname, "preload.mjs"),
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
+      ...desktopWebPreferences,
     },
   });
 
@@ -91,7 +100,7 @@ function createWindow(): BrowserWindow {
   if (isDev) {
     void win.loadURL(process.env.ELECTRON_RENDERER_URL ?? "http://localhost:5173");
   } else {
-    void win.loadFile(join(__dirname, "../dist-renderer/index.html"));
+    void win.loadFile(join(__dirname, packagedRendererIndex));
   }
   if (isSmoke) {
     win.webContents.once("did-finish-load", () => {
@@ -118,110 +127,104 @@ app.whenReady().then(() => {
     };
   });
 
-  ipcMain.handle(
-    "desktop:saveFile",
-    async (event, payload: unknown) => {
-      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
-      const valid = normalizeFileSavePayload(payload);
-      if (!valid) return { ok: false, error: "Invalid file payload" };
-      const owner = BrowserWindow.fromWebContents(event.sender);
-      if (!owner) return { ok: false, error: "Window unavailable" };
-      try {
-        const result = await dialog.showSaveDialog(owner, {
-          title: "Save Signal Foundry file",
-          defaultPath: valid.name,
-          buttonLabel: "Save",
-        });
-        if (result.canceled || !result.filePath) return { ok: false, error: "cancelled" };
-        writeFileSync(result.filePath, typeof valid.data === "string" ? valid.data : Buffer.from(valid.data), { mode: 0o600 });
-        return { ok: true };
-      } catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : "save_failed" };
-      }
-    },
-  );
+  ipcMain.handle("desktop:saveFile", async (event, payload: unknown) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url))
+      return { ok: false, error: "Untrusted renderer" };
+    const valid = normalizeFileSavePayload(payload);
+    if (!valid) return { ok: false, error: "Invalid file payload" };
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    if (!owner) return { ok: false, error: "Window unavailable" };
+    try {
+      const result = await dialog.showSaveDialog(owner, {
+        title: "Save Signal Foundry file",
+        defaultPath: valid.name,
+        buttonLabel: "Save",
+      });
+      if (result.canceled || !result.filePath) return { ok: false, error: "cancelled" };
+      writeFileSync(
+        result.filePath,
+        typeof valid.data === "string" ? valid.data : Buffer.from(valid.data),
+        { mode: 0o600 },
+      );
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : "save_failed" };
+    }
+  });
 
-  ipcMain.handle(
-    "desktop:openFile",
-    async (event, payload: unknown) => {
-      if (!isTrustedWindowUrl(event.senderFrame?.url)) return { ok: false, error: "Untrusted renderer" };
-      if (!normalizeFileOpenOptions(payload)) return { ok: false, error: "Invalid file options" };
-      const owner = BrowserWindow.fromWebContents(event.sender);
-      if (!owner) return { ok: false, error: "Window unavailable" };
-      try {
-        const result = await dialog.showOpenDialog(owner, {
-          title: "Open Signal Foundry file",
-          properties: ["openFile"],
-          filters: [{ name: "Signal Foundry circuits", extensions: ["json", "circ"] }],
-        });
-        if (result.canceled || !result.filePaths[0]) return null;
-        const filePath = result.filePaths[0];
-        const size = statSync(filePath).size;
-        if (!Number.isSafeInteger(size) || size < 0 || size > 16 * 1024 * 1024) {
-          return { ok: false, error: "File too large" };
-        }
-        return { ok: true, name: basename(filePath), data: readFileSync(filePath, "utf8") };
-      } catch (error) {
-        return { ok: false, error: error instanceof Error ? error.message : "open_failed" };
+  ipcMain.handle("desktop:openFile", async (event, payload: unknown) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url))
+      return { ok: false, error: "Untrusted renderer" };
+    if (!normalizeFileOpenOptions(payload)) return { ok: false, error: "Invalid file options" };
+    const owner = BrowserWindow.fromWebContents(event.sender);
+    if (!owner) return { ok: false, error: "Window unavailable" };
+    try {
+      const result = await dialog.showOpenDialog(owner, {
+        title: "Open Signal Foundry file",
+        properties: ["openFile"],
+        filters: [{ name: "Signal Foundry circuits", extensions: ["json", "circ"] }],
+      });
+      if (result.canceled || !result.filePaths[0]) return null;
+      const filePath = result.filePaths[0];
+      const size = statSync(filePath).size;
+      if (!Number.isSafeInteger(size) || size < 0 || size > 16 * 1024 * 1024) {
+        return { ok: false, error: "File too large" };
       }
-    },
-  );
+      return { ok: true, name: basename(filePath), data: readFileSync(filePath, "utf8") };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : "open_failed" };
+    }
+  });
 
-  ipcMain.handle(
-    "desktop:unlockAchievement",
-    async (event, payload: unknown) => {
-      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
-        return { ok: false, error: "Untrusted renderer" };
+  ipcMain.handle("desktop:unlockAchievement", async (event, payload: unknown) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+      return { ok: false, error: "Untrusted renderer" };
+    }
+    const valid = normalizeAchievementPayload(payload);
+    if (!valid) return { ok: false, error: "Invalid achievement payload" };
+    try {
+      const dir = join(app.getPath("userData"), "steam");
+      if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+      const file = join(dir, desktopLocalQueues.achievements);
+      let steamOk = false;
+      if (steamClient.available) {
+        steamOk = await steamClient.unlock(valid.api);
       }
-      const valid = normalizeAchievementPayload(payload);
-      if (!valid) return { ok: false, error: "Invalid achievement payload" };
-      try {
-        const dir = join(app.getPath("userData"), "steam");
-        if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-        const file = join(dir, "achievements.jsonl");
-        let steamOk = false;
-        if (steamClient.available) {
-          steamOk = await steamClient.unlock(valid.api);
-        }
-        appendFileSync(
-          file,
-          JSON.stringify({
-            id: valid.id,
-            api: valid.api,
-            at: Date.now(),
-            steamOk,
-          }) + "\n",
-        );
-        return { ok: true, file, steamOk };
-      } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : String(e) };
-      }
-    },
-  );
+      appendFileSync(
+        file,
+        JSON.stringify({
+          id: valid.id,
+          api: valid.api,
+          at: Date.now(),
+          steamOk,
+        }) + "\n",
+      );
+      return { ok: true, file, steamOk };
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
 
-  ipcMain.handle(
-    "desktop:reportCrash",
-    (event, payload: unknown) => {
-      if (!isTrustedWindowUrl(event.senderFrame?.url)) {
-        return { ok: false, error: "Untrusted renderer" };
-      }
-      const valid = normalizeCrashPayload(payload);
-      if (!valid) return { ok: false, error: "Invalid crash payload" };
-      try {
-        const line = JSON.stringify({
-          at: valid.at,
-          message: valid.message,
-          stack: valid.stack,
-          path: valid.path,
-          version: app.getVersion(),
-        });
-        appendFileSync(crashLogPath(), `${line}\n`, "utf8");
-        return { ok: true, file: crashLogPath() };
-      } catch (e) {
-        return { ok: false, error: String(e) };
-      }
-    },
-  );
+  ipcMain.handle("desktop:reportCrash", (event, payload: unknown) => {
+    if (!isTrustedWindowUrl(event.senderFrame?.url)) {
+      return { ok: false, error: "Untrusted renderer" };
+    }
+    const valid = normalizeCrashPayload(payload);
+    if (!valid) return { ok: false, error: "Invalid crash payload" };
+    try {
+      const line = JSON.stringify({
+        at: valid.at,
+        message: valid.message,
+        stack: valid.stack,
+        path: valid.path,
+        version: app.getVersion(),
+      });
+      appendFileSync(crashLogPath(), `${line}\n`, "utf8");
+      return { ok: true, file: crashLogPath() };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  });
 
   createWindow();
 

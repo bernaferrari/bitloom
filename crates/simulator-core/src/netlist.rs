@@ -18,6 +18,12 @@ pub enum GateKind {
     Xor,
     /// Equality / XNOR.
     Xnor,
+    /// NAND.
+    Nand,
+    /// NOR.
+    Nor,
+    /// Two-input mux. Inputs are A, B, S.
+    Mux2,
     /// Constant / driven input pin (value set externally).
     Input,
     /// Output probe (no drive).
@@ -26,6 +32,14 @@ pub enum GateKind {
     Buf,
     /// Rising-edge D flip-flop. Inputs are D, CLK, optional synchronous RESET.
     Dff,
+    /// Rising-edge T flip-flop. Inputs are T, CLK.
+    Tff,
+    /// Rising-edge JK flip-flop. Inputs are J, K, CLK.
+    Jkff,
+    /// Level-sensitive D latch. Inputs are D, EN.
+    Latch,
+    /// Four-word combinational ROM. Inputs are A1, A0. Contents default to 1010.
+    Rom4,
     /// Eight-word, one-bit RAM. Inputs are A2,A1,A0,WE,D.
     Ram8,
 }

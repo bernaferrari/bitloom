@@ -1,17 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { t } from "./i18n";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("status bar error no-leak", () => {
   it("does not assign bare Error.message for common fail paths", () => {
-    const bare =
-      /setStatus\(\s*(?:e|err) instanceof Error \? (?:e|err)\.message : t\("(status\.(?:logisimPlaceFailed|openFailed|restoreFailed|coreLabRunFailed|coreRunFailed)|settings\.backupFail)"/g;
-
-    // localized fallbacks exist
     for (const k of [
       "status.logisimPlaceFailed",
       "status.openFailed",

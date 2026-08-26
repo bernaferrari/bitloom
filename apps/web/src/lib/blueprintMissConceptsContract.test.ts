@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { blueprintFailStatus, scoreBlueprintAnswer, type Mission } from "./missions";
 import { t } from "./i18n";
 
@@ -24,5 +21,4 @@ describe("blueprint desk names missing concepts on Living Device", () => {
     expect(pt).toMatch(/Dispositivo Vivo/i);
     expect(t("status.blueprintNeedConcepts", "en")).toMatch(/Living Device/i);
   });
-
 });

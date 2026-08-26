@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { specialtyElectivesForWeakDomains, specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
+import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
@@ -34,9 +32,7 @@ describe("advanced platform blueprint living labs", () => {
     expect(specialtyElectiveIdsForDomain("computer_org")).toEqual(
       expect.arrayContaining(["sf.virtio-queue", "sf.sha-trng", "sf.sg-dma"]),
     );
-    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain(
-      "sf.gpio-pinmux",
-    );
+    expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain("sf.gpio-pinmux");
     expect(specialtyElectiveIdsForDomain("memory_systems")).toEqual(
       expect.arrayContaining(["sf.cxl-link", "sf.hbm-stack"]),
     );
@@ -44,14 +40,12 @@ describe("advanced platform blueprint living labs", () => {
     expect(ic).toContain("sf.ucie-die");
     expect(ic).toContain("sf.i3c-bus");
     const live = livingLabsForWeakDomains(["memory_systems"], 5).map((l) => l.missionId);
-    expect(live.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id))).toBe(
-      true,
-    );
-
+    expect(
+      live.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
+    ).toBe(true);
     const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/virtio queue|SHA\/TRNG|GPIO\/pinmux|scatter-gather DMA|CXL link|HBM stack|UCIe die-to-die|I3C bus/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store.length).toBeGreaterThan(500);
-    expect(store).toMatch(/Signal Foundry|Living Device/i);
+    expect(cat).toMatch(
+      /virtio queue|SHA\/TRNG|GPIO\/pinmux|scatter-gather DMA|CXL link|HBM stack|UCIe die-to-die|I3C bus/i,
+    );
   });
 });

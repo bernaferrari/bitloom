@@ -40,6 +40,50 @@ export function alignmentGuides<T extends SelectableComponent>(
   return guides.slice(0, 6);
 }
 
+export function smartSpacingGuides<T extends SelectableComponent>(
+  movingIds: readonly string[],
+  components: readonly T[],
+  sizeOf: (component: T) => ComponentSize,
+): Guide[] {
+  const moving = components.filter((component) => movingIds.includes(component.id));
+  const others = components.filter((component) => !movingIds.includes(component.id));
+  if (moving.length !== 1 || others.length < 2) return [];
+  const subject = moving[0]!;
+  const size = sizeOf(subject);
+  const guides: Guide[] = [];
+  const byX = [...others].sort((left, right) => left.x - right.x);
+  const left = byX.filter((component) => component.x + sizeOf(component).w <= subject.x + 4).at(-1);
+  const right = byX.find((component) => component.x >= subject.x + size.w - 4);
+  if (left && right) {
+    const leftGap = subject.x - (left.x + sizeOf(left).w);
+    const rightGap = right.x - (subject.x + size.w);
+    if (leftGap > 0 && rightGap > 0 && Math.abs(leftGap - rightGap) <= 5) {
+      const y = subject.y + size.h / 2;
+      guides.push(
+        { kind: "line", x1: left.x + sizeOf(left).w, y1: y, x2: subject.x, y2: y },
+        { kind: "line", x1: subject.x + size.w, y1: y, x2: right.x, y2: y },
+      );
+    }
+  }
+  const byY = [...others].sort((top, bottom) => top.y - bottom.y);
+  const above = byY
+    .filter((component) => component.y + sizeOf(component).h <= subject.y + 4)
+    .at(-1);
+  const below = byY.find((component) => component.y >= subject.y + size.h - 4);
+  if (above && below) {
+    const topGap = subject.y - (above.y + sizeOf(above).h);
+    const bottomGap = below.y - (subject.y + size.h);
+    if (topGap > 0 && bottomGap > 0 && Math.abs(topGap - bottomGap) <= 5) {
+      const x = subject.x + size.w / 2;
+      guides.push(
+        { kind: "line", x1: x, y1: above.y + sizeOf(above).h, x2: x, y2: subject.y },
+        { kind: "line", x1: x, y1: subject.y + size.h, x2: x, y2: below.y },
+      );
+    }
+  }
+  return guides;
+}
+
 export function snapMoveToAlignment<T extends SelectableComponent>(
   ids: readonly string[],
   starts: Readonly<Record<string, EditorPoint>>,
@@ -97,13 +141,14 @@ export function snapMoveToAlignment<T extends SelectableComponent>(
       x: (starts[component.id]?.x ?? component.x) + dx,
       y: (starts[component.id]?.y ?? component.y) + dy,
     }));
+  const next = [...others, ...moved];
+  const movedIds = moved.map(({ id }) => id);
   return {
     dx,
     dy,
-    guides: alignmentGuides(
-      moved.map(({ id }) => id),
-      [...others, ...moved],
-      sizeOf,
-    ).slice(0, 4),
+    guides: [
+      ...alignmentGuides(movedIds, next, sizeOf),
+      ...smartSpacingGuides(movedIds, next, sizeOf),
+    ].slice(0, 6),
   };
 }

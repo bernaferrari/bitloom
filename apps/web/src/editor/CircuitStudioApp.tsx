@@ -1,39 +1,138 @@
-import { notTipForMission } from "../lib/notTip";
-import { localizePrimaryNextDetail, localizePrimaryNextLabel } from "../lib/primaryNextCopy";
-import { moduleStateCopy, pocketModuleCopy } from "../lib/ownershipCopy";
+import { createStudioBoardOverlayOwner } from "./studioBoardOverlayOwner";
 import {
   batch,
   createEffect,
   createMemo,
   createSignal,
-  For,
   onCleanup,
   onMount,
-  Show,
   untrack,
-  ErrorBoundary,
 } from "solid-js";
-import { MissionRailHost } from "./MissionRailHost";
-import { AssetPalettePanel } from "./AssetPalettePanel";
-import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
-import { LayersPanel } from "./LayersPanel";
-import { MobileCodeLauncher, MobileCodeSheet } from "./MobileCodeSheet";
-import { BoardRescueSurface } from "./BoardRescueSurface";
-import { CanvasWorkspaceSurface } from "./CanvasWorkspaceSurface";
-import { BoardInteractionOverlays } from "./BoardInteractionOverlays";
-import { StudioDesignRailSurface } from "./StudioDesignRailSurface";
-import { runPostBossCoachAction } from "./features/PostBossCoachController";
-import type { SupportTopic } from "./MissionReadinessCard";
-import { MissionPreludeRail } from "./MissionPreludeRail";
-import { StudioTopBar } from "./StudioTopBar";
-import { StudioRightRail } from "./StudioRightRail";
-import { StudioMissionRailSurface } from "./StudioMissionRailSurface";
-import { StudioRecoverySurface } from "./StudioRecoverySurface";
-import { createInspectorPropertiesProps } from "./inspectorPropertiesModel";
-import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
-import { planMissionCompletion } from "./features/missionCompletionPlan";
-import { resolveMissionCompletionGate } from "./features/missionCompletionGate";
-import { buildMissionReadinessModel } from "./features/missionReadinessModel";
+import { type StudioCircuitDiff } from "./VersionHistoryPanel";
+import { peerScreenCss } from "./studioBoardChromeOwner";
+import { packedInputValueFor } from "./inspectorPropertiesModel";
+import { toLibComp, toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
+
+import { runStudioAgentBuilder } from "./studioAgentBuilder";
+import { acceptStudioProposal, rejectStudioProposal } from "./studioProposalActions";
+import { buildPaletteGroups } from "./studioPaletteGroups";
+import { applyFitCircuitToView, fitFallbackCamera } from "./studioFitCircuit";
+import {
+  createDemandNudgeAction,
+  createStudioMissionFlowActions,
+  createStudioMissionUiActions,
+} from "./studioMissionFlowActions";
+import { createStudioCampaignHelpers } from "./studioCampaignHelpers";
+import {
+  applyStudioFinishWire,
+  buildWireAddCommand,
+  connectionVerdictCopy as finishConnectionVerdictCopy,
+  postWireFailStatus,
+} from "./studioFinishWire";
+import { goStudioFoundryFloorNav } from "./studioFoundryFloorNav";
+import {
+  applyFoundryBlocked,
+  hierarchyGateForClear,
+  markStudioOnboardAfterClear,
+  persistStudioLabHint,
+  recordStudioGhostClear,
+} from "./studioCompleteMission";
+import { planPrimaryNext } from "./studioPrimaryNext";
+import { runStudioSimSync, studioOscillationStuck } from "./studioSimSync";
+import { flatWirePoints } from "./studioSelectionEdit";
+import { pinConnectedToWire } from "./studioSelectionText";
+import {
+  livingBoardGateCount,
+  livingBoardSealedChips,
+  livingEmittersFromComponents,
+  packedValuesAsStrings,
+  showFullRailChromeDecision,
+} from "./studioLivingBoard";
+import {
+  applyFocusDataset,
+  applyJobTitleDataset,
+  applySimLiveDataset,
+} from "./studioDocumentDatasets";
+import {
+  circuitToStarlarkSource as studioCircuitToStarlark,
+  orthogonalizePoints,
+} from "./studioOrthogonalize";
+import { cameraStatusPlan, marqueeStatusPlan, pointerDownMessagePlan } from "./studioKeyboardEdit";
+import { installStudioWindowListeners, resolveCanvasDblClick } from "./studioWindowKeys";
+import {
+  clockNextPhase,
+  isPackedBusInput,
+  scaffoldSimDecision,
+  speakerRiseFromValues,
+} from "./studioSimRun";
+import { missionUiSessionPatch, postWireActionStatus } from "./studioMissionUi";
+import { formatPredMismatchStatusLine } from "./studioInspectHost";
+import { applyPlaceMinispecExample, installStudioDebugHooks } from "./studioHostLeftovers";
+import {
+  applyExportStarlark,
+  applyRunStarlarkSource,
+  applyExportBlif,
+  applyExportSvg,
+} from "./studioExportPlaceHost";
+import {
+  applyPlaceElaboratedNet,
+  applyPlaceCodeToCircuit,
+  applyPlaceAluBitNest,
+  applyPlacePocketModule,
+  applyPlaceCircuitOps,
+  applyPlaceFsmExample,
+  applyExportFsmBluespec,
+  applyExportNetlistBluespec,
+  applyPlaceCpuFactory,
+  applyDoResearch,
+} from "./studioPlaceHost";
+import {
+  applyExportPng,
+  applyCopyRemixJson,
+  applyDesktopSaveCircuit,
+  applyDesktopOpenCircuit,
+} from "./studioExportMedia";
+import {
+  pulseSpeakerFromValues as pulseSpeakerAudio,
+  playFailPulse as playFailPulseAudio,
+  playClearChime as playClearChimeAudio,
+} from "./studioSpeakerAudio";
+import { createWaveSession } from "./studioWaveSession";
+import {
+  completedCountChromeFrom,
+  labDockOpenChromeFrom,
+  seqCoachSnapFrom,
+  wallMeterFrom,
+} from "./studioFoundryHud";
+import { createDocumentRefreshScheduler, createUndoReset } from "./studioDocumentRuntime";
+import { createStudioFoundryWidthActions } from "./studioFoundryWidthActions";
+import { createStudioSimClockActions } from "./studioSimClockActions";
+import { createStudioExportMediaActions } from "./studioCircuitOpsActions";
+import { createStudioInspectActions } from "./studioInspectActions";
+import { createStudioCompletionActions } from "./studioCompletionActions";
+import { createStudioBlueprintModuleActions } from "./studioBlueprintModuleActions";
+import { createStudioWorkspacePersistActions } from "./studioWorkspacePersistActions";
+import { createStudioWireFinishAction } from "./studioWireFinishHost";
+import { createStudioCanvasNavActions } from "./studioCanvasNavActions";
+import { createStudioExportWrappers } from "./studioExportWrappers";
+import {
+  studioImportExportPorts,
+  studioLeftoverPorts,
+  studioMissionCheckPorts,
+  studioOnMountEnv,
+  studioPointerDownPorts,
+  studioRefreshPorts,
+  studioSelectionPorts,
+} from "./studioAppSession";
+import {
+  applyEnsureContractFrame,
+  applyScopedMissionCheck,
+  findExistingContract,
+  layerIdForComponent,
+  planContractFrame,
+  scopedFramedMessage,
+} from "./studioContractFrame";
+import { runMissionFoundryCompletion } from "./features/missionFoundryCompletion";
 import {
   buildBuildRescueModel,
   buildCollapseFailureModel,
@@ -41,37 +140,44 @@ import {
   buildWireBridgeModel,
   type MissionClearedState,
 } from "./boardOverlayModels";
-import { coachScrollSelector } from "./features/coachScrollSelectors";
-import { buildMissionOpenPolicy } from "./features/missionOpenPolicy";
-import { createKeyboardHandler } from "./keyboard/runner";
-import { BoardCoachSurface } from "./BoardCoachSurface";
-import { StudioBoardSurface } from "./StudioBoardSurface";
-import { WireNameDialog } from "../components/WireNameDialog";
-import { buildDesignRailTabs, clampDesignRailTab, type DesignRailTab } from "./designRailModel";
-import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
+import { createStudioKeyboardOwner } from "./studioKeyboardOwner";
+import { runStudioOnMount } from "./studioOnMountBootstrap";
+import { CircuitStudioView } from "./CircuitStudioView";
+import { applyStudioKeyboardWire } from "./studioKeyboardWire";
+import {
+  studioHitComponents,
+  studioHitTest,
+  studioHitTestAll,
+  studioHitTestJunction,
+  studioHitTestWire,
+  studioSelectionPinOwners,
+} from "./studioHitSelection";
+
+import { clampDesignRailTab, type DesignRailTab } from "./designRailModel";
+import { toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
-import { cycleSelectionId } from "./selection/model";
-import { alignmentGuides, snapMoveToAlignment } from "./selection/alignment";
-import { connectedWireIds, growConnectedSelection, wireIdAtPoint } from "./selection/connectivity";
-import { createSelectionClipboard, pasteBaseForLocation, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
-import { componentIdsAtPoint, junctionIdAtPoint, nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
-import { alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
+
+import { type SelectionClipboard } from "./selection/clipboard";
+import { nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
+
 import { createCameraEffects } from "./workspace/effects";
 import {
   beginMarqueeGesture,
   beginJunctionGesture,
   beginMoveGesture,
   beginWireSegmentGesture,
-  cameraForPanGesture,
-  updateMarqueeGesture,
   type PointerGesture,
 } from "./gestures/state";
-import { rerouteOrthogonalSegment, validateConnection, wireSegmentHandles, type ConnectionVerdict } from "./wiring/connection";
+import {
+  rerouteOrthogonalSegment,
+  validateConnection,
+  wireSegmentHandles,
+  type ConnectionVerdict,
+} from "./wiring/connection";
 import {
   dispatchEditorCommand,
   dispatchUndoableEditorCommand,
   type AddWireCommand,
-  type AtomicEditorCommand,
   type BatchEditorCommand,
   type EditorCommand,
   type EditorCommandPorts,
@@ -82,7 +188,6 @@ import {
   componentGeometry as resolveComponentGeometry,
   componentSize as resolveComponentSize,
   componentWorldPins,
-  nextPortLabel,
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
 import {
@@ -91,60 +196,42 @@ import {
 } from "./workspace/studioRefresh";
 import { type PlaceGestureState } from "./workspace/placePointer";
 import { createPointerDownController } from "./workspace/pointerDownController";
-import { mountStudioEditor } from "./workspace/studioEditorMount";
-import { resolveContextMenu } from "./workspace/contextMenu";
-import { resolvePointerRelease } from "./workspace/pointerRelease";
-import { bindStudioEvents } from "./workspace/eventBindings";
-import { createStudioEventHandlers } from "./workspace/studioEvents";
-import { createSemanticEventHandlers } from "./workspace/semanticEvents";
+import { scrollSupportFaq } from "./workspace/studioEventActions";
 import { loadCircuitLibrary } from "./workspace/circuitLibrary";
-import { evaluateMissionFeedback } from "./simulation/missionFeedback";
-import { createSemanticStudioActions } from "./workspace/semanticStudioActions";
 import {
-  appendWaveSample,
-  waveSamplesToVcd,
-  type SimStats,
-  type WaveSample,
-} from "./simulation/session";
+  applyMissionSimulationFeedback,
+  isPredictionLocked,
+} from "./simulation/missionFeedbackApply";
+import { executeStudioMissionCheck, exposeStudioMissionCheck } from "./simulation/runMissionCheck";
+
+import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
 import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
-  addLayer,
   bringForward,
   bringToFront,
   captureVersion,
   createCircuitDoc,
-  createThread,
   createUndoStack,
-  deleteThread,
   diffCircuits,
   diffProposalDraft,
   ensureDefaultLayers,
   getActiveLayerId,
-  groupComponents,
   listComponents,
-  listGroups,
   listJunctions,
-  listLayers,
   listPeers,
   listRemoteCursors,
-  listThreads,
   listWires,
   loadDocFromIdb,
   type LocalAwareness,
-  moveGroup,
   rebindCircuitDoc,
-  replyToThread,
-  resolveThread,
   restoreSnapshot,
   sendBackward,
   sendToBack,
   setActiveLayerId,
-  setLayers,
   snapshotCircuit,
   ungroup,
   applyVersionUpdate,
   type CircuitBinding,
-  type CircuitDiff,
   type CircuitLayer,
   type NamedVersion,
   type UndoStack,
@@ -152,7 +239,8 @@ import {
   type YGroup,
   type YJunction,
   type YThread,
-  type YWire} from "@signal-foundry/collab";
+  type YWire,
+} from "@signal-foundry/collab";
 import type { EditorDocumentSession } from "./document/session";
 import {
   getComponentDef,
@@ -160,26 +248,18 @@ import {
   isInstrumentType,
   listPalette,
   listPaletteAll,
-  layoutSubcircuitBox,
-  portsFromCircuitComponents,
-  type ComponentDef} from "@signal-foundry/components";
-import { type Guide,
-  type Scene,
+} from "@signal-foundry/components";
+import {
+  type Guide,
   CanvasRenderer,
-  cameraForBounds,
   createCamera,
   formatZoom,
   lerpCamera,
-  sceneToSvg,
   screenToWorld,
   snapToGrid,
-  viewportWorldBounds,
   worldToScreen,
-  zoomAt} from "@signal-foundry/renderer";
+} from "@signal-foundry/renderer";
 import {
-  createComponentId,
-  createPackedLogicValue,
-  createWireId,
   type CircuitId,
   type ComponentId,
   type PackedLogicValue,
@@ -195,28 +275,31 @@ import {
   parseCodeBlock,
   type Logic,
   type Netlist,
-  type NodeExplanation} from "@signal-foundry/simulator-js";
-import {
-  type SimulationDiagnostic,
-  type SimulationSession,
-} from "./simulation/SimulationSession";
+  type NodeExplanation,
+} from "@signal-foundry/simulator-js";
+import { type SimulationDiagnostic, type SimulationSession } from "./simulation/SimulationSession";
 import { StudioSimulationController } from "./simulation/controller";
-import { runStudioSimulation } from "./simulation/run";
 import type { SimulationErcInput } from "./simulation/pipeline";
-import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
-import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
-import { hydrateMissionWorkspace } from "./workspace/missionHydration";
-import { hydrateStudioDocument } from "./workspace/studioHydration";
 import { type StudioRuntime } from "./workspace/studioRuntime";
-import { bootstrapStudioRuntime } from "./workspace/studioRuntimeBootstrap";
-import { restoreStudioWorkspace } from "./workspace/studioWorkspaceHydration";
-import { analyzeErc } from "./diagnostics/erc";
-import { createErcWorkerClient, type ErcWorkerClient } from "./diagnostics/ercWorkerClient";
-import { parsePackedInputValue } from "./simulation/packedInputValue";
-import { Button } from "@signal-foundry/ui";
+
 import {
-  modelBlueprintAnswer,
-  scoreBlueprintAnswer, blueprintFailStatus, missionById,
+  applyStudioInputDriveToggle,
+  freezeStudioSim,
+  seedStudioFirstLight,
+  toggleStudioClock,
+} from "./studioSimControl";
+import { createStudioSelectionActions } from "./studioSelectionActions";
+import { createStudioLeftoverSelectionActions } from "./studioLeftoverSelectionActions";
+import { createStudioVersionActions } from "./studioVersionActions";
+import { createStudioImportExportActions } from "./studioImportExportActions";
+import { debugBoardSnapshot } from "./studioDebugBoard";
+import { analyzeErc, type ErcIssue } from "./diagnostics/erc";
+import { createErcDiagnosticsHost } from "./studioErcDiagnosticsHost";
+import { createStudioPointerMoveAction } from "./studioPointerMoveHost";
+import { applyStudioPointerUp } from "./studioPointerUpHost";
+import { applyStudioFoldModule, applyStudioCoachAction } from "./studioFoldCoachActions";
+import {
+  missionById,
   checkMission,
   markMissionComplete,
   loadMissionProgress,
@@ -224,424 +307,176 @@ import {
   MISSIONS,
   type Mission,
   type MissionCheck,
-  coachFirstFail,
-  buildScaffoldHint
 } from "../lib/missions";
-import { blueprintKeyPhrases } from "../lib/blueprintCopy";
-import { seedForMissionId } from "../lib/missionSeed";
+import { createStudyEventRecorder } from "../lib/telemetry";
+import { getDesktopBridge } from "../lib/desktop";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
-import { statusToolFailed } from "../lib/statusErrorCopy";
-import { placeLabelsCopy, placeWhatCopy } from "../lib/placeTokenCopy";
+import { addCircuitToProject, loadProject, saveProject } from "../lib/projectStore";
 import { explainSummaryCopy } from "../lib/explainSummaryCopy";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary } from "../lib/syllabusHours";
-import { glossaryTermsIn, glossaryEntryCopy } from "../lib/glossary";
-import { capsuleLockedReason, capsuleTitle, CURRICULUM_STAGES, remainingRequiredInCurrentStage, spineProgressLine, stageClearEvent, stageProgressSummary, currentStage, nextLabPathStep, firstLabPathStep, highestClearedStageIndex, labBeatProgress, labBeatHint, labPathBeatChunks, labBeatForCapsule,
-  teachingSpineComplete} from "../lib/curriculumStages";
-import { stageCopy } from "../lib/stageCopy";
-import { domainCopy } from "../lib/foundryCopy";
-import { markCertFinishedForDelay, delayedReadyOrDebug, msUntilDelayed, markStageForPathDelay, pathDelayedReady, markPathDelayedComplete } from "../lib/delayedRetrieval";
-import { examPassed } from "../lib/examGate";
+import { markCertFinishedForDelay, markStageForPathDelay } from "../lib/delayedRetrieval";
+import { loadOnboard, markOnboardStep, type OnboardState } from "../lib/onboardingChecklist";
+import { CURRICULUM_STAGES, capsuleTitle, firstLabPathStep } from "../lib/curriculumStages";
 import {
-  ONBOARD_STEPS,
-  dismissOnboard,
-  loadOnboard,
-  markOnboardStep,
-  onboardComplete,
-  type OnboardState} from "../lib/onboardingChecklist";
-import { onboardStepCopy } from "../lib/onboardCopy";
-import { supportFaqItems, gate2TransferCatalog } from "../lib/supportFaq";
-import { pathChallengeScore, setCampaignDifficulty, PATH_DIFFICULTIES,
-  ARCHITECTURE_PATHS,
-  chooseArchitecturePath,
   loadCampaign,
   saveCampaign,
   certificationComplete,
   needsPathChoice,
-  certificationProgress,
-  markGate1StaticReady,
-  syncCampaignFromMissions,
-  unlockedCapsuleIds} from "../lib/campaignPaths";
-import { pathCopy, difficultyCopy } from "../lib/pathCopy";
-import { nextMissionAfterClear } from "../lib/nextMission";
-
-import { loadCrashes } from "../lib/telemetry";
+} from "../lib/campaignPaths";
 import {
   applyCapsuleToOwnership,
   advanceModule,
   loadOwnership,
-  pocketModuleSeed,
-  POCKET_MODULES,
   type OwnershipState,
-  ownershipFrontier} from "../lib/ownership";
+  ownershipFrontier,
+} from "../lib/ownership";
 import {
-  computeReadiness,
-  emptyMastery,
   loadMastery,
   markCapsuleComplete,
   readinessPercent,
-  saveMastery,
   setPrediction,
-  type MasteryState} from "../lib/mastery";
+  type MasteryState,
+} from "../lib/mastery";
 import { elaborateMinispec, estimateAreaDelay } from "../lib/minispec";
 import {
   defaultLevelForType,
   elaborateExpr,
-  type ImplementationLevel} from "../lib/implementationDepth";
+  type ImplementationLevel,
+} from "../lib/implementationDepth";
 import { placementFromNetwork, placementFromVectorNetwork } from "../lib/elaboratePlace";
-import { CmosForgePanel } from "./CmosForgePanel";
-import { CoreLabPanel } from "./CoreLabPanel";
 import type { StudioCollaborationState } from "./CollaborationPanel";
 import type { StudioCollaborationController } from "./collaboration/studioCollaborationController";
-import { MissionPanel } from "./MissionPanel";
-import { TransferDialogs } from "./TransferDialogs";
-import { AgentProposalDialog } from "./AgentProposalDialog";
+
 import { track } from "../lib/analytics";
-import { buildBlueprintPlacement, type Blueprint, listBlueprints, saveBlueprint, createBlueprintFromSelection, deleteBlueprint } from "../lib/blueprints";
-import { foldSelectionToModule } from "../lib/foldModule";
-import { promoteFoldPorts, childHasIoPorts } from "../lib/promoteFoldPorts";
-import { scopeToContractFrame, makeContractFramePlaceOpts, placeFrameOrigin, CONTRACT_TYPE, DEFAULT_FRAME_SIZE } from "../lib/contractFrame";
-import { loadModuleStack, pushModuleParent, navigateModuleStack } from "../lib/modulePath";
-import { getDesktopBridge } from "../lib/desktop";
-import { themeResolved } from "../lib/theme";
+import {
+  buildBlueprintPlacement,
+  type Blueprint,
+  listBlueprints,
+  saveBlueprint,
+  createBlueprintFromSelection,
+} from "../lib/blueprints";
+import {
+  scopeToContractFrame,
+  makeContractFramePlaceOpts,
+  placeFrameOrigin,
+  CONTRACT_TYPE,
+  DEFAULT_FRAME_SIZE,
+} from "../lib/contractFrame";
+import { loadModuleStack, pushModuleParent } from "../lib/modulePath";
 import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
 
-type LibComp = {
-  id: string;
-  typeId: string;
-  x: number;
-  y: number;
-  label?: string;
-  variant?: string;
-  refCircuitId?: string;
-  code?: string;
-};
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
 type ProbeRow = { node: string; name: string; val: string };
 type EditorTool = string;
-
-function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { title?: string; blurb?: string } {
-  const o: { title?: string; blurb?: string } = {};
-  if (meta?.title !== undefined) o.title = meta.title;
-  if (meta?.blurb !== undefined) o.blurb = meta.blurb;
-  return o;
-}
-function toLibComp(c: {
-  id: string | ComponentId;
-  typeId: string;
-  x: number;
-  y: number;
-  label?: string;
-  variant?: string;
-  refCircuitId?: string;
-  code?: string;
-}): LibComp {
-  const row: LibComp = { id: String(c.id), typeId: c.typeId, x: c.x, y: c.y };
-  if (c.label) row.label = c.label;
-  if (c.variant !== undefined) row.variant = c.variant;
-  if (c.refCircuitId !== undefined) row.refCircuitId = c.refCircuitId;
-  if (c.code !== undefined) row.code = c.code;
-  return row;
-}
-
-function toYComponents(
-  list: { id: string; typeId: string; x: number; y: number; label?: string; variant?: string }[],
-): YComponent[] {
-  return list.map((c) => {
-    const row: YComponent = {
-      id: c.id as ComponentId,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      rotation: 0,
-      label: c.label ?? "",
-    };
-    if (c.variant !== undefined) row.variant = c.variant;
-    return row;
-  });
-}
-
-function packedInputValueFor(component: Pick<YComponent, "typeId" | "inputValue">): PackedLogicValue {
-  const width = Number(/^C-BUS(1|4|8)-/.exec(component.typeId)?.[1] ?? 1);
-  const parsed = parsePackedInputValue(component.inputValue ?? "0", width);
-  return parsed.ok ? parsed.value : createPackedLogicValue(Array(width).fill("0"));
-}
-
-function toYWires(list: { id: string; points: number[] }[]): YWire[] {
-  return list.map((w) => ({ id: w.id as WireId, points: w.points }));
-}
-
 
 import {
   achievementById,
   achievementsForMission,
   loadAchievements,
   unlockAchievement,
-  ACHIEVEMENTS,
   type AchievementId,
   type AchievementState,
 } from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
-import { formatPlaytime, flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
-import { t, availableLocales, configuredLocale, setLocale, type LocaleId } from "../lib/i18n";
-import { missionCopy,
-  scaffoldHintCopy
-} from "../lib/missionCopy";
+import { flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
+import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
 import { componentSimulationCapability } from "@signal-foundry/components";
-import { applyLocalBackup, downloadLocalBackup, parseBackupJson } from "../lib/localBackup";
-import { resetLocalProgress, SOFTLOCK_STRANGER_TIP, SOFTLOCK_STRANGER_LAW } from "../lib/softlockRecovery";
-import { defaultDeckMode, persistDeckMode, applyDeckMode } from "../lib/deckDetect";
+import { downloadLocalBackup } from "../lib/localBackup";
+import { defaultDeckMode, applyDeckMode } from "../lib/deckDetect";
 import { defaultMuteSimSound } from "../lib/muteDefault";
-import { applyUiScale, persistUiScale, readUiScale } from "../lib/uiScale";
-import { applyReduceMotion, persistReduceMotion, readReduceMotion } from "../lib/reduceMotion";
-import { playClearFanfare, isUnderBudgetClear, bumpClearStreak, resetClearStreak, clearFanfareLabel, type FanfareKind } from "../lib/clearFanfare";
+import { applyUiScale, readUiScale } from "../lib/uiScale";
+import { applyReduceMotion, readReduceMotion } from "../lib/reduceMotion";
+import { playClearFanfare, isUnderBudgetClear, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
-import { queueSteamUnlock, emptyStuck, noteMissionCheckFail, stuckThreshold, type StuckState } from "../lib/steamBridge";
 import {
-  FIRST_HOUR_SOFTLOCK_TIP,
-  CODE_AND_SOLUTION,
-  PLA_SOP_SOLUTION,
-  ADD2_SOLUTION,
-  MUTEX_LIGHT_SOLUTION,
-  aluOrTextbookPlan,
-  andBridgeSegments,
-  andTextbookPlan,
-  branchPcTextbookPlan,
+  queueSteamUnlock,
+  emptyStuck,
+  noteMissionCheckFail,
+  stuckThreshold,
+  type StuckState,
+} from "../lib/steamBridge";
+import {
   canAwardMissionClear,
   cmosInvInspectSatisfied,
-  cmpEqBridgeSegments,
-  counter4TextbookPlan,
-  firstLightBridgeSegments,
-  firstLightTextbookPlan,
-  fsmToggleBridgeSegments,
-  fullAdderTextbookPlan,
-  gate1BossNandBridgeSegments,
-  gray2TextbookPlan,
-  halfAddBridgeSegments,
-  halfAddTextbookPlan,
   hasPrimaryAssembleCoach,
-  muxBridgeSegments,
-  muxTextbookPlan,
-  needsAndWireBridge,
-  orCoverTextbookPlan,
-  needsOrCoverAssemble,
-  orCoverBridgeSegments,
-  needsOrCoverWireBridge,
-  twoFfTextbookPlan,
-  counter2TextbookPlan,
-  romLutTextbookPlan,
-  memBitTextbookPlan,
-  trafficTextbookPlan,
-  needsTrafficAssemble,
-  jkFfTextbookPlan,
-  needsJkFfAssemble,
-  aluBitTextbookPlan,
-  needsAluBitAssemble,
-  needsMemBitAssemble,
-  dec24TextbookPlan,
-  needsDec24Assemble,
-  priEncTextbookPlan,
-  needsPriEncAssemble,
-  needsRomLutAssemble,
-  seq10TextbookPlan,
-  needsSeq10Assemble,
-  setupLiveTextbookPlan,
-  needsSetupLiveAssemble,
-  cmpGtTextbookPlan,
-  needsCmpGtAssemble,
-  needsCounter2Assemble,
-  srNorTextbookPlan,
-  needsSrNorAssemble,
-  edgeRiseTextbookPlan,
-  needsEdgeRiseAssemble,
-  needsTwoFfAssemble,
-  muxSpineSpec,
-  muxSpineTextbookPlan,
-  needsMuxSpineAssemble,
-  needsMuxSpineWireBridge,
-  binarySpineSpec,
-  binarySpineTextbookPlan,
-  binarySpineBridgeSegments,
-  needsBinarySpineAssemble,
-  needsBinarySpineWireBridge,
-  needsBuildRescue,
-  needsCmosOpen,
-  needsCmpEqWireBridge,
-  needsCodeAndFix,
-  needsCoreLabSum,
-  needsFirstLightWireBridge,
-  needsFsmToggleWireBridge,
-  needsFullAddAssemble,
-  needsGate1BossWireBridge,
-  needsHalfAddWireBridge,
-  needsMuxWireBridge,
-  needsRegHoldWireBridge,
-  needsSeedRescue,
-  needsShiftRegWireBridge,
   recommendedPlaceType,
-  regHoldBridgeSegments,
-  regW4TextbookPlan,
-  regfile2TextbookPlan,
-  ring3TextbookPlan,
-  rv32iBuildSpineWires,
-  rvDecodeTextbookPlan,
-  shift2TextbookPlan,
-  shiftRegBridgeSegments,
-  shouldArmWireAfterPlace,
-  uartShiftTextbookPlan,
-  widthCodeSolution,
   wireMagnetPx,
 } from "../lib/firstHour";
-import { budgetCoachCopy } from "../lib/budgetCoachCopy";
-import { codeToCircuit, placeAluBitBlock } from "../lib/codeToCircuit";
-import { detectFactoryOnBoard, scoreCpi } from "../lib/cpiModel";
-import { markCoreLabPass, subscribeCoreLab, coreLabPassed, resetCoreLabPass } from "../lib/coreLabGate";
-import { DEMO_PROGRAMS, runProgram, checkExpect } from "../lib/rv32iMini";
+import { scoreCpi } from "../lib/cpiModel";
+import { subscribeCoreLab, coreLabPassed } from "../lib/coreLabGate";
 import { patchSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
 
-import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked, getPredictionDraft, setMissionCheckGate, setActiveMissionId, subscribePredGate, predictionMismatchLines } from "../lib/predGate";
-import { SymbolIcon } from "../components/SymbolIcon";
 import {
-  CLEAR_AUTO_ADVANCE_MS,
-  clearAdvanceLabel,
-  shouldAutoAdvanceClear,
-} from "../lib/clearAdvance";
-import {
-  labCoachDockAllowed,
-  primaryNextAction,
-  primaryNextVerb,
-} from "../lib/labCoachPolicy";
+  setPredLocked,
+  setPredDraft,
+  resetPredGate,
+  getPredictionLocked,
+  getPredictionDraft,
+  setMissionCheckGate,
+  setActiveMissionId,
+  subscribePredGate,
+} from "../lib/predGate";
+import { CLEAR_AUTO_ADVANCE_MS, shouldAutoAdvanceClear } from "../lib/clearAdvance";
 import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
 import {
   analyzeEdgeTiming,
-  chainStatusLine,
-  checkHierarchyWall,
-  hierarchyReliefHint,
-  clockTreeSegments,
-  clockTreeStatusLine,
-  computeFloorJobBayDelta,
   countSubcircuits,
-  edgeStepStatusLine,
-  ensureFoundryFloorCircuit,
-  floorBayStatusLine,
-  foreshadowHierarchyWall,
   formatEdgeWaveStrip,
-  hierarchyReliefLabel,
   isFoundryFloorCircuit,
   jobTitleForMission,
   loadFoundryFloor,
-  missionUsesFoundryFloor,
-  needsClockTree,
-  needsStampChain,
-  pushEdgeWaveSample,
-  edgeKind,
-  recordGhostClear,
-  registerFoldedModule,
   saveFoundryFloor,
   scoreFactory,
-  sequentialCoach,
-  stampChainSegments,
-  stampRowOrigins,
-  stampStatusLine,
-  touchModuleUse,
-  translateFlatPoints,
-  wallBudgetMeter,
   type CostSnap,
   type EdgeWaveSample,
   type FoundryFloorState,
   type HierarchyGateResult,
 } from "../lib/foundryFloor";
-import { addCircuitToProject, loadProject, saveProject } from "../lib/projectStore";
-import { localizeHierarchyMessage, localizeHierarchyReliefHint, localizeHierarchyReliefLabel } from "../lib/hierarchyWallCopy";
-import { localizeGhostDelta } from "../lib/ghostDeltaCopy";
 import { localizeWallMeter } from "../lib/wallMeterCopy";
 import { localizeFactoryScore } from "../lib/factoryScoreCopy";
 import { localizeTimingCoach } from "../lib/timingCoachCopy";
-import {
-  isFocusInspectorTab,
-  loadFocusPref,
-  saveFocusPref,
-  shouldFocusChrome,
-  type FocusPref,
-} from "../lib/focusMode";
+import { loadFocusPref, shouldFocusChrome, type FocusPref } from "../lib/focusMode";
 
-import { exportProjectFolder, type ProjectDocument } from "@signal-foundry/project-model";
+import type { ProjectDocument } from "@signal-foundry/project-model";
 import {
   bindComponentNets,
   componentToCode,
   evaluateStarlarkSource,
-  exampleInverterProgram,
-  exampleHalfAdderProgram,
   netlistToBlif,
-  packedDesignToSystemVerilog,
-  packedDesignToVhdl,
   type ComponentCodeLang,
   type ComponentHdlInput,
-  type PackedHdlDesign,
-  compileFsmToCircuit,
-  exampleTrafficFsm,
-  exampleCounterFsm,
-  architecturePackFromFsm,
-  netlistToBluespec,
-  fsmToBluespec} from "@signal-foundry/hdl";
+} from "@signal-foundry/hdl";
 import {
-  RESEARCH_NODES,
   loadResearchProgress,
-  saveResearchProgress,
-  researchNode,
   syncMissionsToResearch,
-  isNodeResearched,
-  type ResearchProgress} from "../lib/researchTreeMulti";
-import { CPU_FACTORIES, factoryById } from "../lib/cpuFactoriesMulti";
-import { ISA_FAMILIES, loadIsaFamily, saveIsaFamily, type IsaFamilyId } from "../lib/isaLab";
-import { isaFamilyCopy } from "../lib/isaCopy";
-import { cpuFactoryCopy } from "../lib/cpuFactoryCopy";
-import { prepareScalarStudioHdlExport } from "./hdl/scalarExport";
-import { computeExecutedTraceThroughput, formatRate, type ThroughputSnapshot } from "../lib/throughput";
-import {
-  demandMet,
-  demandProfile,
-  easeDemand,
-  estimatePixelHz,
-  raiseDemand,
-  type DemandLevel,
-  type DemandProfile,
-} from "../lib/demandDial";
-import {
-  isLivingEmitterType,
-  sampleLivingDevice,
-  type LivingEmitter,
-} from "../lib/livingDevice";
+  type ResearchProgress,
+} from "../lib/researchTreeMulti";
+import { loadIsaFamily, type IsaFamilyId } from "../lib/isaLab";
+import { type ThroughputSnapshot } from "../lib/throughput";
+import { demandProfile, type DemandLevel } from "../lib/demandDial";
+import { sampleLivingDevice, type LivingEmitter } from "../lib/livingDevice";
 import { livingDeviceGuide, type LivingGuideKind } from "../lib/livingDeviceGuide";
-import {
-  NORTH_STAR,
-  VIZ_LENSES,
-  type VizLens,
-  REPRESENTATION_MODES,
-  type RepresentationMode,
-  SIM_MODES,
-  type SimMode} from "../lib/productLenses";
-import { lensTitle, lensLegend } from "../lib/lensCopy";
-import { representationCopy } from "../lib/productModelCopy";
+import type { VizLens, RepresentationMode, SimMode } from "../lib/productLenses";
 import {
   UNLOCKS,
   loadUnlocks,
   crystallize,
+  unlockDef,
   syncMissionsToUnlocks,
-  isUnlocked,
-  type UnlockProgress} from "../lib/unlocks";
-import { CodeView } from "./CodeView";
-import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
+  type UnlockProgress,
+} from "../lib/unlocks";
+import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, humanizeExplainText, humanizeNode, pinSignalName } from "./labels";
-import { researchNodeCopy, unlockCopy, researchTrackCopy } from "../lib/researchCopy";
-import { WorkspaceStateBar, type WorkspaceHydrationState } from "./WorkspaceStateBar";
-import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
+import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
+import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
-import { factoryPlacementCommand } from "./workspace/factoryPlacement";
+
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { createMissionHostActions } from "./workspace/missionHostActions";
@@ -672,7 +507,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [projectLive, setProjectLive] = createSignal(props.project);
   const [moduleStack, setModuleStack] = createSignal<string[]>(loadModuleStack(props.project.id));
   /** Armed Foundry inventory module for C-SUBCIRCUIT place (stamp by hand). */
-  const [armedFoundryMod, setArmedFoundryMod] = createSignal<{ id: string; ref: string; name: string } | null>(null);
+  const [armedFoundryMod, setArmedFoundryMod] = createSignal<{
+    id: string;
+    ref: string;
+    name: string;
+  } | null>(null);
   createEffect(() => setProjectLive(props.project));
   const [circuitLibrary, setCircuitLibrary] = createSignal<Record<string, CircuitLibEntry>>({});
   const [waveHistory, setWaveHistory] = createSignal<WaveSample[]>([]);
@@ -688,6 +527,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let buttonHeldId: string | null = null;
 
   let canvasEl: HTMLCanvasElement | undefined;
+  const setCanvasEl = (element: HTMLCanvasElement | undefined) => {
+    canvasEl = element;
+  };
+  const setPrevBreakValues = (next: Record<string, string>) => {
+    prevBreakValues = next;
+  };
+  const setWaveT = (next: number) => {
+    waveT = next;
+  };
+
   let renderer: CanvasRenderer | undefined;
   let disposeCanvasLifecycle: (() => void) | undefined;
   let hoverRaf = 0;
@@ -724,17 +573,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     reason: null,
   });
 
-  const scheduleDocumentRefresh = () => {
-    if (documentRefreshRaf) return;
-    documentRefreshRaf = requestAnimationFrame(() => {
-      documentRefreshRaf = 0;
-      refresh();
-    });
-  };
-
+  const documentRefresh = createDocumentRefreshScheduler(() => refresh());
+  const scheduleDocumentRefresh = () => documentRefresh.schedule();
+  const undoReset = createUndoReset((next) => createUndoStack(next as CircuitBinding));
   function resetUndoForActiveBinding() {
-    undo?.destroy();
-    undo = binding ? createUndoStack(binding) : undefined;
+    undoReset.reset(binding);
+    undo = undoReset.undo as UndoStack | undefined;
     refreshUndoFlags();
   }
 
@@ -744,11 +588,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   function updatePeerPresence() {
     if (!awareness) return;
-    setPeers(listRemoteCursors(awareness).map((peer) => ({
-      ...peer,
-      tool: null,
-      selection: [],
-    })));
+    setPeers(
+      listRemoteCursors(awareness).map((peer) => ({
+        ...peer,
+        tool: null,
+        selection: [],
+      })),
+    );
   }
 
   createEffect(() => {
@@ -764,13 +610,20 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
   function dispatchDocumentCommand(command: AddWireCommand): WireId | null;
   function dispatchDocumentCommand(command: BatchEditorCommand): void;
-  function dispatchDocumentCommand(command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>): void;
-  function dispatchDocumentCommand(command: EditorCommand): ComponentId | WireId | import("@signal-foundry/core").JunctionId | null | void {
-    if (hydrationState() === "loading"
-      || !collaborationController?.canMutate()) return null;
+  function dispatchDocumentCommand(
+    command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
+  ): void;
+  function dispatchDocumentCommand(
+    command: EditorCommand,
+  ): ComponentId | WireId | import("@signal-foundry/core").JunctionId | null | void {
+    if (hydrationState() === "loading" || !collaborationController?.canMutate()) return null;
     const ports = editorCommandPorts();
     if (!ports) return null;
-    return dispatchUndoableEditorCommand(command, ports, undo?.undoManager ?? { stopCapturing() {} });
+    return dispatchUndoableEditorCommand(
+      command,
+      ports,
+      undo?.undoManager ?? { stopCapturing() {} },
+    );
   }
 
   function dispatchGestureDocumentCommand(command: EditorCommand): void {
@@ -797,8 +650,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setSettingsOpen(true);
     setStatus(t("status.openSupportFaq", localeId()));
     queueMicrotask(() => {
-      document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-      document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+      document
+        .querySelector<HTMLElement>("[data-settings-support]")
+        ?.scrollIntoView({ block: "nearest" });
+      document
+        .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
+        ?.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -820,7 +677,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setTool("place");
     setCommentMode(false);
     setBlueprintStamp(null);
-    setStatus(t("status.place", localeId()).replace("{name}", componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name || typeId.replace(/^C-/, "")));
+    setStatus(
+      t("status.place", localeId()).replace(
+        "{name}",
+        componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name ||
+          typeId.replace(/^C-/, ""),
+      ),
+    );
   }
   const [selectedIds, setSelectedIds] = createSignal<string[]>([]);
   const [selectedWireIds, setSelectedWireIds] = createSignal<string[]>([]);
@@ -839,11 +702,24 @@ export function CircuitStudio(props: CircuitStudioProps) {
   let wireFlashTimer = 0;
   /** Wire gesture — plain fields (not signals) so pointerdown is re-entrant safe */
   let wireGesture = 0;
-  let wireOrigin: { x: number; y: number; compId: string; pinId: string; dir: "in" | "out" | "inout"; width: number } | null = null;
+  let wireOrigin: {
+    x: number;
+    y: number;
+    compId: string;
+    pinId: string;
+    dir: "in" | "out" | "inout";
+    width: number;
+  } | null = null;
   const [wirePreviewPts, setWirePreviewPts] = createSignal<Point[] | null>(null);
-  const [wireConnectionPreview, setWireConnectionPreview] = createSignal<ConnectionVerdict | null>(null);
+  const [wireConnectionPreview, setWireConnectionPreview] = createSignal<ConnectionVerdict | null>(
+    null,
+  );
   const [wireHintPosition, setWireHintPosition] = createSignal<Point | null>(null);
-  const [wireNameEditor, setWireNameEditor] = createSignal<{ wireId: string; initialName: string; returnFocus: HTMLElement | null } | null>(null);
+  const [wireNameEditor, setWireNameEditor] = createSignal<{
+    wireId: string;
+    initialName: string;
+    returnFocus: HTMLElement | null;
+  } | null>(null);
   const [magnet, setMagnet] = createSignal<Point | null>(null);
   const [status, setStatus] = createSignal(t("status.ready", configuredLocale()));
   const [simValues, setSimValues] = createSignal<Record<string, Logic>>({});
@@ -855,15 +731,24 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [clockPhase, setClockPhase] = createSignal<Logic>("0");
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
-  const [ercIssues, setErcIssues] = createSignal<ReturnType<typeof analyzeErc>>([]);
-  let ercWorkerClient: ErcWorkerClient | null = null;
-  let ercAnalysisToken = 0;
+  const [ercIssues, setErcIssues] = createSignal<ErcIssue[]>([]);
+  const ercDiagnosticsHost = createErcDiagnosticsHost({
+    documentRevision,
+    setErcIssues,
+  });
   onCleanup(() => {
-    ercWorkerClient?.dispose();
-    ercWorkerClient = null;
+    ercDiagnosticsHost.dispose();
   });
   const [peers, setPeers] = createSignal<
-    { clientID: number; name: string; color: string; x: number; y: number; tool: string | null; selection: string[] }[]
+    {
+      clientID: number;
+      name: string;
+      color: string;
+      x: number;
+      y: number;
+      tool: string | null;
+      selection: string[];
+    }[]
   >([]);
   const [canUndo, setCanUndo] = createSignal(false);
   const [canRedo, setCanRedo] = createSignal(false);
@@ -883,16 +768,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
       (localStorage.getItem("cs.role") as "owner" | "editor" | "viewer")) ||
       "owner",
   );
-  const [proposalDraft, setProposalDraft] = createSignal<
-    {
-      components: { id: string; typeId: string; x: number; y: number; label?: string }[];
-      wires: { points: number[] }[];
-      /** live AgentRuntime proposal doc for acceptInto */
-      agent?: AgentRuntime;
-    } | null
-  >(null);
+  const [proposalDraft, setProposalDraft] = createSignal<{
+    components: { id: string; typeId: string; x: number; y: number; label?: string }[];
+    wires: { points: number[] }[];
+    /** live AgentRuntime proposal doc for acceptInto */
+    agent?: AgentRuntime;
+  } | null>(null);
   const [selectedGhostIds, setSelectedGhostIds] = createSignal<string[]>([]);
-  const [proposalStatus, setProposalStatus] = createSignal<"idle" | "draft" | "accepted" | "rejected">("idle");
+  const [proposalStatus, setProposalStatus] = createSignal<
+    "idle" | "draft" | "accepted" | "rejected"
+  >("idle");
   const [proposalDiff, setProposalDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [versionDiff, setVersionDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [compareVersionId, setCompareVersionId] = createSignal<string | null>(null);
@@ -905,7 +790,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [showGrid, setShowGrid] = createSignal(true);
   const [magnetEnabled, setMagnetEnabled] = createSignal(true);
   const [guidesEnabled, setGuidesEnabled] = createSignal(true);
-  const [styleClipboard, setStyleClipboard] = createSignal<{ label?: string; variant?: string } | null>(null);
+  const [styleClipboard, setStyleClipboard] = createSignal<{
+    label?: string;
+    variant?: string;
+  } | null>(null);
   const [showLabels, setShowLabels] = createSignal(true);
   const [showPinNames, setShowPinNames] = createSignal(false);
   const [showValues, setShowValues] = createSignal(true);
@@ -923,9 +811,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [commentDraft, setCommentDraft] = createSignal("");
   const [commentMode, setCommentMode] = createSignal(false);
   const [peerList, setPeerList] = createSignal<
-    { clientID: number; name: string; color: string; me: boolean; tool: string | null; selectionCount: number }[]
+    {
+      clientID: number;
+      name: string;
+      color: string;
+      me: boolean;
+      tool: string | null;
+      selectionCount: number;
+    }[]
   >([]);
-  const [meUser, setMeUser] = createSignal<{ id: string; name: string; color: string } | null>(null);
+  const [meUser, setMeUser] = createSignal<{ id: string; name: string; color: string } | null>(
+    null,
+  );
   const [selectedGroupId, setSelectedGroupId] = createSignal<string | null>(null);
   const [flowAnim, setFlowAnim] = createSignal(true);
   const [debugOpen, setDebugOpen] = createSignal(false);
@@ -974,7 +871,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     sequential: true,
     wiring: true,
     memory: true,
-    plexers: true});
+    plexers: true,
+  });
   const [recentTypeIds, setRecentTypeIds] = createSignal<string[]>(
     (() => {
       try {
@@ -1004,12 +902,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
     }
     if (settingsSupportOpen()) {
       queueMicrotask(() => {
-        document
-          .querySelector<HTMLElement>("[data-settings-support]")
-          ?.scrollIntoView({
+        document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({
           block: "nearest",
           behavior:
-            typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+            typeof matchMedia === "function" &&
+            matchMedia("(prefers-reduced-motion: reduce)").matches
               ? "auto"
               : "smooth",
         });
@@ -1041,34 +938,45 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const [perfMode, setPerfMode] = createSignal(defaultPerfMode());
   const [stayOnClear, setStayOnClear] = createSignal(
-    typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.stayOnClear") === "1",
+    typeof localStorage !== "undefined" &&
+      localStorage.getItem("circuit-studio.stayOnClear") === "1",
   );
-    const [uiScale, setUiScale] = createSignal((() => {
-    let deck = false;
-    try {
-      deck = defaultDeckMode();
-    } catch {
-      /* */
-    }
-    const v = readUiScale(undefined, deck);
-    applyUiScale(v);
-    return v;
-  })());
+  const [uiScale, setUiScale] = createSignal(
+    (() => {
+      let deck = false;
+      try {
+        deck = defaultDeckMode();
+      } catch {
+        /* */
+      }
+      const v = readUiScale(undefined, deck);
+      applyUiScale(v);
+      return v;
+    })(),
+  );
   createEffect(() => applyUiScale(uiScale()));
   const [quitConfirm, setQuitConfirm] = createSignal(false);
-  const [deckMode, setDeckMode] = createSignal((() => {
-    const v = defaultDeckMode();
-    applyDeckMode(v);
-    return v;
-  })());
+  const [deckMode, setDeckMode] = createSignal(
+    (() => {
+      const v = defaultDeckMode();
+      applyDeckMode(v);
+      return v;
+    })(),
+  );
   createEffect(() => applyDeckMode(deckMode()));
   const [localeId, setLocaleId] = createSignal<LocaleId>(configuredLocale());
-  const [glossaryFocus, setGlossaryFocus] = createSignal<{ term: string; def: string; example: string } | null>(null);
-  const [forceReduceMotion, setForceReduceMotion] = createSignal((() => {
-    const v = readReduceMotion();
-    applyReduceMotion(v);
-    return v;
-  })());
+  const [glossaryFocus, setGlossaryFocus] = createSignal<{
+    term: string;
+    def: string;
+    example: string;
+  } | null>(null);
+  const [forceReduceMotion, setForceReduceMotion] = createSignal(
+    (() => {
+      const v = readReduceMotion();
+      applyReduceMotion(v);
+      return v;
+    })(),
+  );
   createEffect(() => applyReduceMotion(forceReduceMotion()));
   const [muteSimSound, setMuteSimSound] = createSignal(defaultMuteSimSound());
   const [lastFailTrace, setLastFailTrace] = createSignal<{
@@ -1077,31 +985,39 @@ export function CircuitStudio(props: CircuitStudioProps) {
     outs: string[];
     missionId: string;
   } | null>(null);
-  function recordFailTrace(
-    result: { ok?: boolean; failRow?: number; failIn?: Record<string, string>; failOutputs?: string[] },
-    missionId: string,
-  ) {
-    if (result?.ok) {
-      setLastFailTrace(null);
+
+  function performHistory(redo: boolean) {
+    if (redo) {
+      undo?.redo();
       return;
     }
-    if (result?.failRow == null) return;
-    const trace = {
-      row: result.failRow,
-      inn: { ...(result.failIn ?? {}) },
-      outs: [...(result.failOutputs ?? [])],
-      missionId};
-    setLastFailTrace(trace);
-    try {
-      sessionStorage.setItem(`cs:lastFail:${props.project.id}`, JSON.stringify(trace));
-    } catch {
-      /* ignore */
-    }
+    undo?.undo();
+    const missionId = activeMission()?.id;
+    if (missionId) studyEvents.recordUndo(missionId);
+  }
+
+  function exportStudyData() {
+    const blob = new Blob([studyEvents.exportJson()], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `signal-foundry-study-${props.project.id}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setStatus(t("status.studyDataDownloaded", localeId()));
   }
   createEffect(() => {
     try {
       const raw = sessionStorage.getItem(`cs:lastFail:${props.project.id}`);
-      if (raw) setLastFailTrace(JSON.parse(raw) as { row: number; inn: Record<string, string>; outs: string[]; missionId: string });
+      if (raw)
+        setLastFailTrace(
+          JSON.parse(raw) as {
+            row: number;
+            inn: Record<string, string>;
+            outs: string[];
+            missionId: string;
+          },
+        );
     } catch {
       /* ignore */
     }
@@ -1130,9 +1046,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
   });
   const [tourStep, setTourStep] = createSignal(
-    typeof localStorage !== "undefined" ? Number(localStorage.getItem("circuit-studio.tour.v1") || "0") : 0,
+    typeof localStorage !== "undefined"
+      ? Number(localStorage.getItem("circuit-studio.tour.v1") || "0")
+      : 0,
   );
-  const [desktopInfo, setDesktopInfo] = createSignal<{ version?: string; platform?: string; name?: string; userData?: string } | null>(null);
+  const [desktopInfo, setDesktopInfo] = createSignal<{
+    version?: string;
+    platform?: string;
+    name?: string;
+    userData?: string;
+  } | null>(null);
   createEffect(() => {
     if (!settingsOpen()) return;
     const onEsc = (e: KeyboardEvent) => {
@@ -1145,8 +1068,15 @@ export function CircuitStudio(props: CircuitStudioProps) {
     window.addEventListener("keydown", onEsc, true);
     onCleanup(() => window.removeEventListener("keydown", onEsc, true));
     try {
-      const bridge = (window as unknown as { circuitStudioDesktop?: { getInfo?: () => Promise<Record<string, string>> } }).circuitStudioDesktop;
-      void bridge?.getInfo?.().then((info) => setDesktopInfo(info)).catch(() => setDesktopInfo(null));
+      const bridge = (
+        window as unknown as {
+          circuitStudioDesktop?: { getInfo?: () => Promise<Record<string, string>> };
+        }
+      ).circuitStudioDesktop;
+      void bridge
+        ?.getInfo?.()
+        .then((info) => setDesktopInfo(info))
+        .catch(() => setDesktopInfo(null));
     } catch {
       setDesktopInfo(null);
     }
@@ -1157,86 +1087,74 @@ export function CircuitStudio(props: CircuitStudioProps) {
     try {
       localStorage.setItem("circuit-studio.perf", perfMode() ? "1" : "0");
       localStorage.setItem("circuit-studio.stayOnClear", stayOnClear() ? "1" : "0");
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   });
 
   createEffect(() => {
-    const syncPads = () => {
-      try {
-        const pads = navigator.getGamepads?.() ?? [];
-        setGamepadConnected(Array.from(pads).some((p) => !!p));
-      } catch {
-        setGamepadConnected(false);
-      }
-    };
-    syncPads();
-    const onC = () => { setGamepadConnected(true); };
-    const onD = () => syncPads();
-    window.addEventListener("gamepadconnected", onC);
-    window.addEventListener("gamepaddisconnected", onD);
-    const onWinEsc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      if (settingsOpen()) {
-        setSettingsOpen(false);
-        e.preventDefault();
-        return;
-      }
-      if (moreOpen()) {
-        setMoreOpen(false);
-        e.preventDefault();
-        return;
-      }
-      // Steam Deck / browser: Escape pauses even when canvas stole focus
-      if (pausedStudio()) {
-        setPausedStudio(false);
-        setQuitConfirm(false);
-        e.preventDefault();
-        return;
-      }
-      setWireDraft(null);
-      setWirePreviewPts(null);
-      setWireConnectionPreview(null);
-      setMagnet(null);
-      setWireActive(false);
-      setBlueprintStamp(null);
-      setDrag(null);
-      setSelectedIds([]);
-      setSelectedWireIds([]);
-      setSelectedGroupId(null);
-      setTool("select");
-      setPausedStudio(true);
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onWinEsc, true);
-
-    const onWinHelp = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (!(e.key === "?" || (e.shiftKey && e.key === "/"))) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if ((e.target as HTMLElement | null)?.isContentEditable) return;
-      e.preventDefault();
-      setSettingsSupportOpen(true);
-      setSettingsOpen(true);
-      setKeyboardTip(false);
-      try {
-        localStorage.setItem("circuit-studio.keyTip", "1");
-      } catch {
-        /* */
-      }
-    };
-    window.addEventListener("keydown", onWinHelp, true);
- onCleanup(() => {
-      window.removeEventListener("gamepadconnected", onC);
-      window.removeEventListener("gamepaddisconnected", onD);
-      window.removeEventListener("keydown", onWinEsc, true);
-      window.removeEventListener("keydown", onWinHelp, true);
-    });
+    onCleanup(
+      installStudioWindowListeners({
+        setGamepadConnected,
+        settingsOpen,
+        moreOpen,
+        paused: pausedStudio,
+        setSettingsOpen,
+        setMoreOpen,
+        setPaused: setPausedStudio,
+        setQuitConfirm,
+        onPause: () => {
+          setWireDraft(null);
+          setWirePreviewPts(null);
+          setWireConnectionPreview(null);
+          setMagnet(null);
+          setWireActive(false);
+          setBlueprintStamp(null);
+          setDrag(null);
+          setSelectedIds([]);
+          setSelectedWireIds([]);
+          setSelectedGroupId(null);
+          setTool("select");
+          setPausedStudio(true);
+        },
+        onHelp: () => {
+          setSettingsSupportOpen(true);
+          setSettingsOpen(true);
+          setKeyboardTip(false);
+          try {
+            localStorage.setItem("circuit-studio.keyTip", "1");
+          } catch {
+            /* */
+          }
+        },
+      }),
+    );
   });
   const [assetQuery, setAssetQuery] = createSignal("");
   const [rightOpen, setRightOpen] = createSignal(true);
-  const [activeMission, setActiveMission] = createSignal<Mission | null>(null);
+  const [activeMission, setActiveMissionSignal] = createSignal<Mission | null>(null);
+  const studyEvents = createStudyEventRecorder({
+    sessionId: `studio-${props.project.id}-${Date.now()}`,
+  });
+  let activeStudyTask: string | null = null;
+  function setActiveMission(next: Mission | null) {
+    const nextTask = next?.id ?? null;
+    if (nextTask === activeStudyTask) {
+      setActiveMissionSignal(next);
+      return;
+    }
+    if (activeStudyTask) studyEvents.abandonTask(activeStudyTask);
+    activeStudyTask = nextTask;
+    if (nextTask) studyEvents.startTask(nextTask);
+    setActiveMissionSignal(next);
+  }
+  function completeStudyTask(taskId: string) {
+    studyEvents.completeTask(taskId);
+    if (activeStudyTask === taskId) activeStudyTask = null;
+  }
+  onCleanup(() => {
+    if (activeStudyTask) studyEvents.abandonTask(activeStudyTask);
+  });
   createEffect(() => {
     if (activeMission()) return;
     void import("../lib/missions").then((mod) => {
@@ -1257,10 +1175,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
           (launch.freePlay ? null : mod.MISSIONS[0]);
         if (m) {
           setActiveMission(m);
-          setStatus(t("status.mission", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
+          setStatus(
+            t("status.mission", localeId()).replace(
+              "{title}",
+              missionCopy(m.id, localeId(), m).title || m.title,
+            ),
+          );
         } else if (launch.freePlay || launch.blank) {
           setActiveMission(null);
-          setStatus(launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()));
+          setStatus(
+            launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()),
+          );
           try {
             setActiveMissionId("");
           } catch {
@@ -1286,48 +1211,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
   /** Once-per-session soft demand nudge after a clear (factory pressure, not FOMO). */
   const [demandNudgeSeen, setDemandNudgeSeen] = createSignal(false);
   const demand = createMemo(() => demandProfile(demandLevel()));
-  const livingEmitters = createMemo((): LivingEmitter[] => {
-    const comps = components();
-    const pinMap = nodeByCompPin();
-    const out: LivingEmitter[] = [];
-    for (const c of comps) {
-      if (!isLivingEmitterType(c.typeId)) continue;
-      const nodeKey =
-        pinMap[`${c.id}.a`] ??
-        pinMap[`${c.id}.A`] ??
-        pinMap[`${c.id}.in`] ??
-        pinMap[`${c.id}.y`] ??
-        undefined;
-      const emitter: LivingEmitter = {
-        id: String(c.id),
-        typeId: c.typeId,
-        x: Number(c.x) || 0,
-        y: Number(c.y) || 0,
-      };
-      if (nodeKey !== undefined) emitter.nodeKey = nodeKey;
-      out.push(emitter);
-    }
-    return out;
-  });
+  const livingEmitters = createMemo((): LivingEmitter[] =>
+    livingEmittersFromComponents(components(), nodeByCompPin()),
+  );
   const livingDevice = createMemo(() => {
     const comps = components();
-    const sealedChips = comps.filter((c) => c.typeId === "C-SUBCIRCUIT").length;
-    const gates = comps.filter(
-      (c) =>
-        !isLivingEmitterType(c.typeId) &&
-        c.typeId !== "C-INPUT" &&
-        c.typeId !== "C-OUTPUT" &&
-        c.typeId !== "C-NOTE" &&
-        c.typeId !== "C-LABEL" &&
-        c.typeId !== "C-CONTRACT" &&
-        c.typeId !== "C-SUBCIRCUIT",
-    ).length;
+    const sealedChips = livingBoardSealedChips(comps);
+    const gates = livingBoardGateCount(comps);
     const packedValues = packedSimValues();
-    const values = Object.keys(packedValues).length > 0
-      ? Object.fromEntries(
-          Object.entries(packedValues).map(([node, value]) => [node, value.bits.join("")]),
-        )
-      : simValues();
+    const values =
+      Object.keys(packedValues).length > 0 ? packedValuesAsStrings(packedValues) : simValues();
     return sampleLivingDevice({
       profile: demand(),
       emitters: livingEmitters(),
@@ -1345,7 +1238,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const demandSatisfied = createMemo(() => livingDevice()?.flowing ?? false);
   const [livingGuideSeen, setLivingGuideSeen] = createSignal<Record<string, true>>({});
-  const [livingGuideTip, setLivingGuideTip] = createSignal<{ goal: string; blurb: string; kind: LivingGuideKind } | null>(null);
+  const [livingGuideTip, setLivingGuideTip] = createSignal<{
+    goal: string;
+    blurb: string;
+    kind: LivingGuideKind;
+  } | null>(null);
   createEffect(() => {
     const living = livingDevice();
     const missionId = activeMission()?.id ?? null;
@@ -1369,7 +1266,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
       /* */
     }
   });
-
 
   let throughputTrace = { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 };
   const [missionCheck, setMissionCheck] = createSignal<MissionCheck | null>(null);
@@ -1397,7 +1293,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const assistLabelLocalized = createMemo(() => {
     const a = missionAssist();
-    const key = (`status.assist.${a.id}` as Parameters<typeof t>[0]);
+    const key = `status.assist.${a.id}` as Parameters<typeof t>[0];
     const out = t(key, localeId());
     if (out !== key) return out;
     // hardline/gentle overlays
@@ -1415,7 +1311,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     const next = clampDesignRailTab(active, missionAssist().whyEnabled);
     if (next !== active) setInspectorTab(next);
   });
-const [timedSim, setTimedSim] = createSignal(false);
+  const [timedSim, setTimedSim] = createSignal(false);
   const [simTimePs, setSimTimePs] = createSignal(0);
   const [wireFlow, setWireFlow] = createSignal<Record<string, number>>({});
   const [bossPhase, setBossPhase] = createSignal<"living" | "static">("living");
@@ -1425,8 +1321,24 @@ const [timedSim, setTimedSim] = createSignal(false);
     return calculateBoardBudget(comps, wires, (typeId) => {
       const id = String(typeId);
       if (["C-INPUT", "C-OUTPUT", "C-CLOCK"].includes(id)) return false;
-      try { if (isInstrumentType(id)) return false; } catch { /* */ }
-      if (["C-LED","C-PROBE","C-HEXDIG","C-SEVEN_SEG","C-BITBAR","C-SCOPE","C-ASSERT","C-LABEL"].includes(id)) return false;
+      try {
+        if (isInstrumentType(id)) return false;
+      } catch {
+        /* */
+      }
+      if (
+        [
+          "C-LED",
+          "C-PROBE",
+          "C-HEXDIG",
+          "C-SEVEN_SEG",
+          "C-BITBAR",
+          "C-SCOPE",
+          "C-ASSERT",
+          "C-LABEL",
+        ].includes(id)
+      )
+        return false;
       return true;
     });
   });
@@ -1461,7 +1373,8 @@ const [timedSim, setTimedSim] = createSignal(false);
       const toast = clearedToast();
       if (!toast?.nextId) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable)
+        return;
       e.preventDefault();
       runClearAdvance(toast.nextId);
     };
@@ -1505,7 +1418,12 @@ const [timedSim, setTimedSim] = createSignal(false);
     if (completedMissions().includes(m.id)) return;
     queueMicrotask(() => {
       if (!binding || !activeMission() || activeMission()!.id !== m.id) return;
-      if (!predLockedUi() && !getPredictionLocked() && document.documentElement.dataset.predLocked !== "1") return;
+      if (
+        !predLockedUi() &&
+        !getPredictionLocked() &&
+        document.documentElement.dataset.predLocked !== "1"
+      )
+        return;
       try {
         const result = scopedMissionCheck(m);
         setMissionCheck(result);
@@ -1525,10 +1443,13 @@ const [timedSim, setTimedSim] = createSignal(false);
           } else if (m.id === "sf.rv32i-sum" && !coreLabPassed("sum3")) {
             setStatus(t("status.runCoreLabSum", localeId()));
           } else {
-            completeMissionFoundry(m);
+            completionActions.completeMissionFoundry(m);
           }
         } else if (!result.ok) {
-          setStatus(missionCheckMessageCopy(result.message, localeId()) || t("status.lockedFixBoard", localeId()));
+          setStatus(
+            missionCheckMessageCopy(result.message, localeId()) ||
+              t("status.lockedFixBoard", localeId()),
+          );
         }
       } catch {
         /* ignore */
@@ -1581,7 +1502,6 @@ const [timedSim, setTimedSim] = createSignal(false);
       setClearAdvanceLeft(Math.max(1, Math.ceil(leftMs / 1000)));
     }, 200);
   };
-  // clear-advance-effect
   createEffect(() => {
     const t = clearedToast();
     const stay = stayOnClear();
@@ -1616,10 +1536,7 @@ const [timedSim, setTimedSim] = createSignal(false);
     const next = stack.slice(0, -1);
     setModuleStack(next);
     try {
-      sessionStorage.setItem(
-        `cs:moduleStack:${props.project.id}`,
-        JSON.stringify(next),
-      );
+      sessionStorage.setItem(`cs:moduleStack:${props.project.id}`, JSON.stringify(next));
     } catch {
       /* */
     }
@@ -1631,10 +1548,8 @@ const [timedSim, setTimedSim] = createSignal(false);
     const copy = missionCopy(m.id, localeId(), m);
     const goal = (copy.goal || m.goal || "").trim();
     const desire = (copy.desire || copy.blurb || m.desire || m.blurb || "").trim();
-    if (goal && desire) return `${desire} · ${goal}`;
-    return desire || goal || copy.reward || m.reward || "";
+    return goal && desire ? `${desire} · ${goal}` : desire || goal || copy.reward || m.reward || "";
   };
-
 
   const campaignSnap = createMemo(() => {
     campaignTick();
@@ -1652,29 +1567,11 @@ const [timedSim, setTimedSim] = createSignal(false);
     setRightOpen(true);
   });
 
-  /** Mission ∪ campaign clears — lock/unlock must not disagree with either store. */
-  function mergedCompletedIds(extra: string[] = []): string[] {
-    try {
-      const prog = loadMissionProgress();
-      const camp = loadCampaign();
-      return Array.from(
-        new Set([
-          ...(Array.isArray(prog.completed) ? prog.completed.map(String) : []),
-          ...(Array.isArray(camp.completed) ? camp.completed.map(String) : []),
-          ...completedMissions().map(String),
-          ...extra.map(String),
-        ]),
-      );
-    } catch {
-      return Array.from(new Set([...completedMissions().map(String), ...extra.map(String)]));
-    }
-  }
-
-  function campaignForUnlocks(extra: string[] = []): ReturnType<typeof loadCampaign> {
-    const camp = loadCampaign();
-    const merged = mergedCompletedIds(extra);
-    const cert = camp.certificationComplete || certificationComplete(merged);
-    return { ...camp, completed: merged, certificationComplete: cert };
+  const campaignHelpers = createStudioCampaignHelpers({
+    completedMissions: () => completedMissions(),
+  });
+  function campaignForUnlocks(extra: string[] = []) {
+    return campaignHelpers.campaignForUnlocks(extra);
   }
 
   const [blueprints, setBlueprints] = createSignal<Blueprint[]>([]);
@@ -1683,7 +1580,9 @@ const [timedSim, setTimedSim] = createSignal(false);
   const [clearFanfareKind, setClearFanfareKind] = createSignal<FanfareKind>("clear");
   const [focusPref, setFocusPref] = createSignal<FocusPref>(loadFocusPref());
   const [ghostToast, setGhostToast] = createSignal<string | null>(null);
-  const factoryScore = createMemo(() => localizeFactoryScore(scoreFactory(foundryFloor()), localeId()));
+  const factoryScore = createMemo(() =>
+    localizeFactoryScore(scoreFactory(foundryFloor()), localeId()),
+  );
   const focusChrome = createMemo(() => {
     const m = activeMission();
     return shouldFocusChrome({
@@ -1700,147 +1599,78 @@ const [timedSim, setTimedSim] = createSignal(false);
     saveFoundryFloor(next);
   };
   createEffect(() => {
-    try {
-      document.documentElement.dataset.focusMode = focusChrome() ? "1" : "0";
-      document.documentElement.dataset.foundryScore = String(factoryScore().total);
-    } catch {
-      /* */
-    }
+    applyFocusDataset(document.documentElement, focusChrome(), factoryScore().total);
   });
   createEffect(() => {
-    try {
-      const v = simValues();
-      const hot = v && typeof v === "object" && Object.keys(v as object).length > 0;
-      document.documentElement.dataset.simLive = hot ? "1" : "0";
-    } catch {
-      /* */
-    }
+    const v = simValues();
+    applySimLiveDataset(
+      document.documentElement,
+      !!(v && typeof v === "object" && Object.keys(v as object).length > 0),
+    );
   });
   createEffect(() => {
     const m = activeMission();
-    try {
-      if (!m) {
-        delete document.documentElement.dataset.jobTitle;
-        delete document.documentElement.dataset.seqLabels;
-        delete document.documentElement.dataset.pinValues;
-        return;
-      }
-      document.documentElement.dataset.jobTitle = jobTitleForMission(m.id, m.title);
-      if (missionWantsSeqLabels(m)) {
-        document.documentElement.dataset.seqLabels = "1";
-      } else {
-        delete document.documentElement.dataset.seqLabels;
-      }
-      if (missionWantsPinValues(m)) {
-        document.documentElement.dataset.pinValues = "1";
-        // MIT arithmetic + capture: S/Cout/D/Q nets readable without hunting Values.
-        setShowValues(true);
-      } else {
-        delete document.documentElement.dataset.pinValues;
-      }
-    } catch {
-      /* */
-    }
+    applyJobTitleDataset({
+      el: document.documentElement,
+      mission: m ? { id: m.id, title: m.title } : null,
+      jobTitle: jobTitleForMission,
+      wantsSeqLabels: !!m && missionWantsSeqLabels(m),
+      wantsPinValues: !!m && missionWantsPinValues(m),
+      setShowValues,
+    });
   });
   const [collapse, setCollapse] = createSignal(false);
   const [failKind, setFailKind] = createSignal<"test" | "budget" | "predict">("test");
   const [achievements, setAchievements] = createSignal<AchievementState>(loadAchievements());
   const [onboard, setOnboard] = createSignal<OnboardState>(loadOnboard());
   const [railChromeMode, setRailChromeMode] = createSignal<"auto" | "full" | "compact">("auto");
-  const showFullRailChrome = createMemo(() => {
-    // Foundry focus mode — cull syllabus chrome (Shenzhen calm canvas)
-    if (focusChrome()) return false;
-    const mode = railChromeMode();
-    if (mode === "full") return true;
-    if (mode === "compact") return false;
-    const done = syllabusSummary(completedMissions(), undefined, localeId()).certDone;
-    // Auto: hide syllabus/spine noise on primary coach beats and very early cert.
-    if (hasPrimaryAssembleCoach(activeMission()?.id)) return false;
-    if (certificationComplete(completedMissions())) return true;
-    if (done >= 5) return true;
-    return done >= 3;
-  });
-  const [achToast, setAchToast] = createSignal<{ id: AchievementId; title: string; blurb: string } | null>(null);
+  const showFullRailChrome = createMemo(() =>
+    showFullRailChromeDecision({
+      focusChrome: focusChrome(),
+      mode: railChromeMode(),
+      certDone: syllabusSummary(completedMissions(), undefined, localeId()).certDone,
+      hasPrimaryAssembleCoach: hasPrimaryAssembleCoach(activeMission()?.id),
+      certificationComplete: certificationComplete(completedMissions()),
+    }),
+  );
+  const [achToast, setAchToast] = createSignal<{
+    id: AchievementId;
+    title: string;
+    blurb: string;
+  } | null>(null);
   const [coreCpiLive, setCoreCpiLive] = createSignal<{
     cpi: number;
     ipc: number;
     stalls: number;
   } | null>(null);
 
-
   const speakerPrev = new Map<string, string>();
   function pulseSpeakerFromValues(values: Record<string, string | number | undefined>) {
-    if (muteSimSound()) return;
     if (!binding) return;
-    try {
-      const comps = listComponents(binding).filter((c) => c.typeId === "C-SPEAKER");
-      if (!comps.length) return;
-      let rise = false;
-      for (const c of comps) {
-        // instrument node naming follows `${id}:a` or label patterns used by probes
-        const keys = Object.keys(values).filter((k) => k.includes(c.id as string) || (c.label && k.includes(c.label)));
-        let v = "0";
-        for (const k of keys) {
-          const raw = values[k];
-          if (raw === 1 || raw === "1") { v = "1"; break; }
-        }
-        // also check plain pin maps from sim stats
-        const prev = speakerPrev.get(c.id as string) ?? "0";
-        if (prev !== "1" && v === "1") rise = true;
-        speakerPrev.set(c.id as string, v);
-      }
-      if (!rise) return;
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = "square";
-      o.frequency.value = 440;
-      g.gain.value = 0.04;
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start();
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
-      o.stop(ctx.currentTime + 0.09);
-      o.onended = () => void ctx.close();
-    } catch {
-      /* autoplay / private */
-    }
-  }
-
-function playFailPulse() {
-    try {
-      resetClearStreak();
-    } catch {
-      /* */
-    }
-    try {
-      pulseHaptic("fail");
-    } catch {
-      /* */
-    }
-  }
-  function playClearChime(opts?: { underBudget?: boolean }) {
-    const streak = bumpClearStreak();
-    const plan = playClearFanfare({
+    pulseSpeakerAudio({
       muted: muteSimSound(),
-      underBudget: !!opts?.underBudget,
-      streak,
-      haptic: (k) => {
-        try {
-          pulseHaptic(k === "fail" ? "fail" : "clear");
-        } catch {
-          /* */
-        }
-      },
+      speakers: listComponents(binding)
+        .filter((c) => c.typeId === "C-SPEAKER")
+        .map((c) => ({ id: String(c.id), ...(c.label ? { label: c.label } : {}) })),
+      values,
+      prev: speakerPrev,
+      rise: speakerRiseFromValues,
     });
-    try {
-      setClearFanfareKind(plan.kind);
-    } catch {
-      /* */
-    }
-    return plan;
+  }
+  const playFailPulse = () => playFailPulseAudio({ haptic: pulseHaptic });
+  const playClearChime = (opts?: { underBudget?: boolean }) =>
+    playClearChimeAudio({
+      muted: muteSimSound(),
+      haptic: pulseHaptic,
+      ...(opts?.underBudget !== undefined ? { underBudget: opts.underBudget } : {}),
+      setKind: setClearFanfareKind,
+      playFanfare: playClearFanfare,
+    });
+
+  function crystallizeUnlock(id: string) {
+    setUnlockProg(crystallize(unlockProg(), id));
+    const def = unlockDef(id);
+    setStatus(t("status.crystallizedNamed", localeId()).replace("{title}", def?.title ?? id));
   }
 
   function grantAchievement(id: AchievementId) {
@@ -1849,7 +1679,7 @@ function playFailPulse() {
     setAchievements(state);
     queueSteamUnlock(id);
     const meta = achievementById(id);
-    const achFace = achievementCopy(id, localeId(), copyTitleBlurb(meta));
+    const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
     setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
     window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
     setStatus(t("status.achievement", localeId()).replace("{title}", achFace.title));
@@ -1857,28 +1687,26 @@ function playFailPulse() {
   const scopeHistory = new Map<string, number[]>();
   const simulationController = new StudioSimulationController();
   let lastEngine: SimulationSession | null = null;
-  let waveSessionKey = "";
-
-  function prepareWaveSession(key: string): Readonly<{
-    previousBreakValues: Readonly<Record<string, string>>;
-    previousWaveTime: number;
-  }> {
-    if (key !== waveSessionKey) {
-      waveSessionKey = key;
+  const waveSession = createWaveSession({
+    setBreakArmed,
+    setWaveHistory,
+    resetThroughput: () => {
       waveT = 0;
       prevBreakValues = {};
-      setBreakArmed(false);
-      setWaveHistory([]);
       throughputTrace = { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 };
-      setThroughput(null);
-    }
-    return { previousBreakValues: prevBreakValues, previousWaveTime: waveT };
+    },
+    setThroughput,
+  });
+  function prepareWaveSession(key: string) {
+    const result = waveSession.prepare(key);
+    waveT = waveSession.waveT;
+    prevBreakValues = waveSession.prevBreakValues;
+    return result;
   }
 
   const palette = createMemo(() => listPalette());
   const filteredPalette = createMemo(() => {
     const q = assetQuery().trim().toLowerCase();
-    // Empty query: curated palette (no aliases/TTL noise). Search unlocks full catalog.
     const all = q ? listPaletteAll() : palette();
     if (!q) return all;
     return all.filter((item) => {
@@ -1893,8 +1721,9 @@ function playFailPulse() {
       ]
         .join(" ")
         .toLowerCase();
-
-
+      return hay.includes(q);
+    });
+  });
   onMount(() => {
     const onAch = (ev: Event) => {
       const id = (ev as CustomEvent).detail?.id as AchievementId | undefined;
@@ -1903,7 +1732,7 @@ function playFailPulse() {
         const state = loadAchievements();
         setAchievements(state);
         const meta = achievementById(id);
-        const achFace = achievementCopy(id, localeId(), copyTitleBlurb(meta));
+        const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
         setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
         window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
       } catch {
@@ -1913,281 +1742,75 @@ function playFailPulse() {
     window.addEventListener("cs:achievement", onAch as EventListener);
     onCleanup(() => window.removeEventListener("cs:achievement", onAch as EventListener));
   });
-  return hay.includes(q);
-    });
+  const versionActions = createStudioVersionActions({
+    locale: localeId,
+    projectId: props.project.id,
+    circuitId: props.circuitId,
+    binding: () => binding,
+    bindingDoc: () => binding?.doc,
+    versions,
+    setVersions,
+    setStatus,
+    setVersionName,
+    versionName,
+    captureVersion,
+    applyVersionUpdate,
+    createTempBinding: (circuitId) => {
+      const tmp = createCircuitDoc((circuitId || "ver") as CircuitId, "version");
+      return { binding: tmp, doc: tmp.doc };
+    },
+    rebindCircuitDoc,
+    resetUndoForActiveBinding,
+    refresh,
+    setVersionDiff,
+    setCompareVersionId,
+    snapshotCircuit,
+    toYComponents: (parts) => toYComponents(parts),
+    toYWires: (wires) =>
+      toYWires(wires.map((wire) => ({ ...wire, points: wire.points as number[] }))),
+    diffCircuits: (left, right) =>
+      diffCircuits(
+        { components: left.components as never, wires: left.wires as never },
+        { components: right.components as never, wires: right.wires as never },
+      ),
+    track,
+    listComponents: () =>
+      binding
+        ? listComponents(binding).map((c) => ({
+            id: String(c.id),
+            typeId: c.typeId,
+            x: c.x,
+            y: c.y,
+            ...(c.label ? { label: c.label } : {}),
+            ...(c.inputValue ? { inputValue: c.inputValue } : {}),
+          }))
+        : [],
+    listWires: () =>
+      binding
+        ? listWires(binding).map((w) => ({ id: String(w.id), points: [...(w.points ?? [])] }))
+        : [],
+    storage: localStorage,
   });
-  function versionsKey() {
-    return `cs:versions:${props.project.id}:${props.circuitId}`;
-  }
-
-  function loadVersions(): NamedVersion[] {
-    try {
-      const raw = localStorage.getItem(versionsKey());
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as NamedVersion[]) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function persistVersions(list: NamedVersion[]) {
-    try {
-      localStorage.setItem(versionsKey(), JSON.stringify(list));
-    } catch {
-      /* quota */
-    }
-    setVersions(list);
-  }
-
-  function snapshotNamedVersion(ver: NamedVersion) {
-    const tmp = createCircuitDoc((props.circuitId || "ver") as CircuitId, "version");
-    applyVersionUpdate(tmp.doc, ver.update ?? []);
-    rebindCircuitDoc(tmp);
-    return snapshotCircuit(tmp);
-  }
-
-  function saveNamedVersion() {
-    if (!binding) return;
-    const name = versionName().trim() || t("status.versionName", localeId()).replace("{n}", String(versions().length + 1));
-    const ver = captureVersion(binding, name);
-    const next = [ver, ...versions()].slice(0, 40);
-    persistVersions(next);
-    setVersionName("");
-    setStatus(t("status.savedNamed", localeId()).replace("{name}", name));
-    track({ type: "version_save", name });
-  }
-
-  function restoreNamedVersion(ver: NamedVersion) {
-    if (!binding || !ver.update) return;
-    applyVersionUpdate(binding.doc, ver.update);
-    rebindCircuitDoc(binding);
-    resetUndoForActiveBinding();
-    refresh();
-    setVersionDiff(null);
-    setCompareVersionId(null);
-    setStatus(t("status.restoredNamed", localeId()).replace("{name}", ver.name));
-    track({ type: "version_restore", name: ver.name });
-  }
-
-  function compareNamedVersion(ver: NamedVersion) {
-    if (!binding) return;
-    const leftSnap = snapshotNamedVersion(ver);
-    const cur = snapshotCircuit(binding);
-    const d = diffCircuits(
-      { components: toYComponents(leftSnap.components.map((c) => ({
-          id: String(c.id),
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          label: c.label ?? "",
-          ...(c.variant !== undefined ? { variant: c.variant } : {}),
-        }))),
-        wires: toYWires(leftSnap.wires.map((w) => ({ id: String(w.id), points: [...w.points] }))) },
-      { components: toYComponents(cur.components.map((c) => ({
-          id: String(c.id),
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          label: c.label ?? "",
-          ...(c.variant !== undefined ? { variant: c.variant } : {}),
-        }))),
-        wires: toYWires(cur.wires.map((w) => ({ id: String(w.id), points: [...w.points] }))) },
-    );
-    const leftComps = leftSnap.components;
-    const rightComps = cur.components;
-    const byIdLeft = new Map(leftComps.map((c) => [String(c.id), c]));
-    const byIdRight = new Map(rightComps.map((c) => [String(c.id), c]));
-    const rich: StudioCircuitDiff = {
-      changed: d.changed,
-      wireAdded: d.wireAdded,
-      wireRemoved: d.wireRemoved,
-      summary: t("versions.diffSummary", localeId())
-        .replace("{added}", String(d.added.length))
-        .replace("{removed}", String(d.removed.length))
-        .replace("{moved}", String(d.moved.length)),
-      added: d.added.map((id) => {
-        const c = byIdRight.get(String(id));
-        return {
-          id: String(id),
-          typeId: c?.typeId ?? "C-UNKNOWN",
-          label: c?.label ?? "",
-        };
-      }),
-      removed: d.removed.map((id) => {
-        const c = byIdLeft.get(String(id));
-        return {
-          id: String(id),
-          typeId: c?.typeId ?? "C-UNKNOWN",
-          label: c?.label ?? "",
-        };
-      }),
-      moved: d.moved.map((id) => {
-        const a = byIdLeft.get(String(id));
-        const b = byIdRight.get(String(id));
-        return {
-          id: String(id),
-          typeId: b?.typeId ?? a?.typeId ?? "C-UNKNOWN",
-          from: { x: Number(a?.x) || 0, y: Number(a?.y) || 0 },
-          to: { x: Number(b?.x) || 0, y: Number(b?.y) || 0 },
-        };
-      }),
-    };
-    setVersionDiff(rich);
-    setCompareVersionId(ver.id);
-    setStatus(
-      t("status.diffVs", localeId())
-        .replace("{name}", ver.name)
-        .replace("{summary}", rich.summary),
-    );
-  }
-
-  let autoCheckpointTimer: ReturnType<typeof setTimeout> | undefined;
-  let lastAutoSig = "";
-
-  function circuitSignature(): string {
-    if (!binding) return "";
-    const comps = listComponents(binding)
-      .map((c) => `${c.id}:${c.typeId}:${c.x},${c.y}:${c.label}:${c.inputValue ?? ""}`)
-      .sort()
-      .join("|");
-    const wires = listWires(binding)
-      .map((w) => `${w.id}:${w.points.join(",")}`)
-      .sort()
-      .join("|");
-    return `${comps}#${wires}`;
-  }
-
-  function scheduleAutoCheckpoint() {
-    if (!binding) return;
-    if (autoCheckpointTimer) clearTimeout(autoCheckpointTimer);
-    autoCheckpointTimer = setTimeout(() => {
-      if (!binding) return;
-      const sig = circuitSignature();
-      if (!sig || sig === lastAutoSig) return;
-      // skip empty boards
-      if (listComponents(binding).length === 0 && listWires(binding).length === 0) {
-        lastAutoSig = sig;
-        return;
-      }
-      lastAutoSig = sig;
-      const ver = captureVersion(binding, `Auto ${new Date().toLocaleTimeString()}`);
-      persistVersions([ver, ...versions()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40));
-    }, 2500);
-  }
+  const {
+    loadVersions,
+    saveNamedVersion,
+    restoreNamedVersion,
+    compareNamedVersion,
+    scheduleAutoCheckpoint,
+    saveVersion,
+  } = versionActions;
 
   const flatPalette = createMemo(() => filteredPalette());
 
-  const paletteGroups = createMemo(() => {
-    const order = ["io", "debug", "gates", "arith", "hdl", "sequential", "wiring", "memory", "plexers", "other"] as const;
-    const labels: Record<string, string> = {
-      io: t("palette.io", localeId()),
-      debug: t("palette.debug", localeId()),
-      gates: t("palette.gates", localeId()),
-      arith: t("palette.arith", localeId()),
-      hdl: t("palette.hdl", localeId()),
-      sequential: t("palette.sequential", localeId()),
-      wiring: t("palette.wiring", localeId()),
-      memory: t("palette.memory", localeId()),
-      plexers: t("palette.plexers", localeId()),
-      other: t("palette.other", localeId()),
-    };
-    const byId = new Map(listPaletteAll().map((item) => [item.typeId, item]));
-    const map = new Map<string, ComponentDef[]>();
-    const seenGlobal = new Set<string>();
-    for (const item of filteredPalette()) {
-      if (seenGlobal.has(item.typeId)) continue;
-      seenGlobal.add(item.typeId);
-      const fam = item.family || "other";
-      const list = map.get(fam) ?? [];
-      list.push(item);
-      map.set(fam, list);
-    }
-    const groups: { id: string; label: string; items: ComponentDef[] }[] = [];
-    const q = assetQuery().trim().toLowerCase();
-    if (!q) {
-      const recents = recentTypeIds()
-        .map((id) => byId.get(id))
-        .filter((x): x is NonNullable<typeof x> => !!x)
-        .slice(0, 8);
-      if (recents.length) groups.push({ id: "recents", label: t("palette.recents", localeId()), items: recents });
-    }
-    // Default browse = short core lists (FigJam "Basic"). Search unlocks the long tail.
-    const coreByFamily: Record<string, string[]> = {
-      io: [
-        "C-INPUT",
-        "C-OUTPUT",
-        "C-BUS1-INPUT",
-        "C-BUS1-OUTPUT",
-        "C-BUS4-INPUT",
-        "C-BUS4-OUTPUT",
-        "C-BUS8-INPUT",
-        "C-BUS8-OUTPUT",
-        "C-CLOCK",
-        "C-SPEAKER",
-        "C-PIXEL",
-        "C-CONTRACT",
-        "C-LED",
-        "C-PROBE",
-        "C-VIA",
-        "C-HEXDIG",
-        "C-SEVEN_SEG",
-        "C-BITBAR",
-        "C-SCOPE",
-        "C-ASSERT",
-        "C-LABEL",
-      ],
-      gates: [
-        "C-AND",
-        "C-OR",
-        "C-NOT",
-        "C-NAND",
-        "C-NOR",
-        "C-XOR",
-        "C-XNOR",
-        "C-BUF",
-        "C-MUX2",
-        "C-HALFADD",
-        "C-ADDER",
-        "C-BUS4-NOT",
-        "C-BUS4-AND",
-        "C-BUS8-NOT",
-        "C-BUS8-AND",
-      ],
-      sequential: ["C-REGISTER", "C-BUS8-REGISTER", "C-BUS8-COUNTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
-      wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-BUS8-SPLIT4", "C-BUS8-CONCAT4", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
-      memory: ["C-ROM4", "C-RAM8", "C-BUS8-RAM16"],
-      plexers: ["C-MUX2", "C-BUS8-MUX", "C-DEMUX12", "C-DECODER24"],
-      arith: ["C-HALFADD", "C-ADDER", "C-BUS8-ADD", "C-BUS8-SUB", "C-BUS8-EQ", "C-BUS8-LT"],
-    };
-    const browsing = !q;
-    for (const id of order) {
-      let items = map.get(id);
-      if (!items?.length) continue;
-      if (browsing && coreByFamily[id]) {
-        const rank = new Map(coreByFamily[id]!.map((tid, i) => [tid, i]));
-        items = items
-          .filter((it) => rank.has(it.typeId))
-          .sort((a, b) => (rank.get(a.typeId) ?? 99) - (rank.get(b.typeId) ?? 99));
-      } else {
-        items = [...items].sort((a, b) => a.name.localeCompare(b.name));
-      }
-      // Defensive: one tile per typeId (catalog should already be unique).
-      const seen = new Set<string>();
-      items = items.filter((it) => {
-        if (seen.has(it.typeId)) return false;
-        seen.add(it.typeId);
-        return true;
-      });
-      if (items.length) groups.push({ id, label: labels[id] ?? id, items });
-    }
-    for (const [id, items] of map.entries()) {
-      if (!(order as readonly string[]).includes(id) && items.length) {
-        groups.push({ id, label: labels[id] ?? t("palette.other", localeId()), items });
-      }
-    }
-    return groups;
-  });
+  const paletteGroups = createMemo(() =>
+    buildPaletteGroups({
+      locale: localeId(),
+      catalog: listPaletteAll(),
+      filtered: filteredPalette(),
+      recentTypeIds: recentTypeIds(),
+      query: assetQuery(),
+    }),
+  );
   // Keep Why/mission tab sticky while learning — don't kick out on selection.
 
   const selectedOne = createMemo(() => {
@@ -2209,22 +1832,23 @@ function playFailPulse() {
       id: p.id,
       name: p.name,
       direction: (p.direction === "out" ? "out" : p.direction === "inout" ? "inout" : "in") as
-        | "in"
-        | "out"
-        | "inout"}));
+        "in" | "out" | "inout",
+    }));
     const baseView: ComponentHdlInput = {
       typeId: c.typeId,
       name: def?.name ?? c.typeId.replace(/^C-/, ""),
       instanceId: c.id,
       ...(c.label ? { label: c.label } : {}),
-      pins};
+      pins,
+    };
     let view: ComponentHdlInput = baseView;
     try {
       if (binding) {
         const parts = components().map((x) => toLibComp(x));
         const ws = listWires(binding).map((w) => ({
           id: String(w.id),
-          points: w.points as number[]}));
+          points: w.points as number[],
+        }));
         const nl = netlistFromCircuit(parts, ws, circuitLibrary());
         const asParts = parts.map((p) => ({
           id: p.id,
@@ -2249,11 +1873,7 @@ function playFailPulse() {
     if (components().length > 0) return false;
     const m = activeMission();
     // Closed-tool / static desks intentionally ship zero parts — still show empty desk chrome.
-    if (
-      blueprintMode() ||
-      m?.scaffold === "blueprint" ||
-      m?.kind === "static_cert"
-    ) {
+    if (blueprintMode() || m?.scaffold === "blueprint" || m?.kind === "static_cert") {
       return true;
     }
     return !seededEmpty();
@@ -2263,7 +1883,6 @@ function playFailPulse() {
     setCanUndo(undo?.canUndo() ?? false);
     setCanRedo(undo?.canRedo() ?? false);
   }
-
 
   function componentSize(component: YComponent) {
     return resolveComponentSize(component);
@@ -2275,16 +1894,19 @@ function playFailPulse() {
     const packedValues = packedSimValues();
     return components().map((component) => {
       const geometry = geometryForComponent(component);
-      const pin = geometry.pins.find((candidate) => candidate.direction === "out")
-        ?? geometry.pins.find((candidate) => candidate.direction === "in");
+      const pin =
+        geometry.pins.find((candidate) => candidate.direction === "out") ??
+        geometry.pins.find((candidate) => candidate.direction === "in");
       const node = pin ? nodes[`${component.id}.${pin.id}`] : undefined;
       const value = /^C-BUS(1|4|8)-INPUT$/.test(component.typeId)
         ? packedInputValueFor(component).bits.join("")
         : component.typeId === "C-INPUT"
-        ? inputDrives()[component.id] ?? "0"
-        : node && packedValues[node]
-          ? packedValues[node]!.bits.join("")
-          : node ? values[node] ?? "X" : "X";
+          ? (inputDrives()[component.id] ?? "0")
+          : node && packedValues[node]
+            ? packedValues[node]!.bits.join("")
+            : node
+              ? (values[node] ?? "X")
+              : "X";
       return { id: component.id, typeId: component.typeId, label: component.label ?? "", value };
     });
   }
@@ -2294,7 +1916,10 @@ function playFailPulse() {
       setCtxPos(null);
       return;
     }
-    const topCenter = worldToScreen(renderer.getCamera(), { x: bounds.x + bounds.w / 2, y: bounds.y });
+    const topCenter = worldToScreen(renderer.getCamera(), {
+      x: bounds.x + bounds.w / 2,
+      y: bounds.y,
+    });
     const canvasWidth = canvasEl?.clientWidth || 800;
     const safeX = Math.max(132, Math.min(canvasWidth - 132, topCenter.x));
     setCtxPos({ left: `${safeX}px`, top: `${Math.max(54, topCenter.y)}px` });
@@ -2308,274 +1933,106 @@ function playFailPulse() {
     return componentWorldPins(component, circuitLibrary());
   }
 
-
   function nearestPin(
     world: Point,
     maxDistPx = MAGNET,
     prefer?: "in" | "out",
-  ): { compId: string; pinId: string; x: number; y: number; dir: "in" | "out" | "inout"; width: number } | null {
+  ): {
+    compId: string;
+    pinId: string;
+    x: number;
+    y: number;
+    dir: "in" | "out" | "inout";
+    width: number;
+  } | null {
     const maximumDistance = screenPixelsToWorldDistance(maxDistPx, renderer?.getCamera().zoom ?? 1);
     const owners = components()
-      .filter((component) => component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId())
+      .filter(
+        (component) =>
+          component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId(),
+      )
       .map((component) => ({ id: component.id, pins: pinWorld(component) }));
     const direct = nearestPinAtPoint(world, owners, maximumDistance, prefer);
     if (direct) {
       return { ...direct, width: direct.width ?? 1 };
     }
     const hit = hitTest(world);
-    const fallback = hit ? nearestPinAtPoint(world, owners.filter((owner) => owner.id === hit), Infinity, prefer) : null;
+    const fallback = hit
+      ? nearestPinAtPoint(
+          world,
+          owners.filter((owner) => owner.id === hit),
+          Infinity,
+          prefer,
+        )
+      : null;
     if (!fallback) return null;
     return { ...fallback, width: fallback.width ?? 1 };
   }
 
   function connectionVerdictCopy(verdict: ConnectionVerdict): string {
-    if (verdict.valid) return t("wire.connectionValid", localeId()).replace("{width}", String(verdict.width));
-    if (verdict.code === "same-pin") return t("wire.samePin", localeId());
-    if (verdict.code === "no-driver") return t("wire.noDriver", localeId());
-    if (verdict.code === "multiple-drivers") return t("wire.multipleDrivers", localeId());
-    return t("wire.widthMismatch", localeId())
-      .replace("{sourceWidth}", String(verdict.params?.sourceWidth ?? verdict.width))
-      .replace("{targetWidth}", String(verdict.params?.targetWidth ?? verdict.width));
+    return finishConnectionVerdictCopy(verdict, localeId());
   }
 
-  function finishWireTo(snap: { compId: string; pinId: string; x: number; y: number; dir: "in" | "out" | "inout"; width: number }) {
-    if (!binding || !wireOrigin) {
-      return false;
-    }
-    const a = { x: wireOrigin.x, y: wireOrigin.y };
-    const pt = { x: snap.x, y: snap.y };
-    if (Math.hypot(a.x - pt.x, a.y - pt.y) < 1) {
-      setStatus(t("status.pickDifferentPort", localeId()));
-      return false;
-    }
-    const verdict = validateConnection(
-      { componentId: wireOrigin.compId, pinId: wireOrigin.pinId, direction: wireOrigin.dir, width: wireOrigin.width },
-      { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
-    );
-    setWireConnectionPreview(verdict);
-    if (!verdict.valid) {
-      setStatus(connectionVerdictCopy(verdict));
-      return false;
-    }
-    const pts = orthogonalize(a, pt);
-    const endpointOptions = {
-      layerId: activeLayerId(),
-      start: {
-        componentId: verdict.driver.componentId as ComponentId,
-        pinId: verdict.driver.pinId,
-        role: verdict.driver.direction === "inout" ? "inout" as const : "source" as const,
-      },
-      end: {
-        componentId: verdict.receiver.componentId as ComponentId,
-        pinId: verdict.receiver.pinId,
-        role: verdict.receiver.direction === "inout" ? "inout" as const : "target" as const,
-      },
-      ...(verdict.width > 1 ? { bitWidth: verdict.width } : {}),
-    };
-    dispatchDocumentCommand({
-      type: "wire.add",
-      points: pts,
-      options: endpointOptions,
-    });
-    // success flash along new wire
-    setWireFlash(pts);
-    if (wireFlashTimer) window.clearTimeout(wireFlashTimer);
-    wireFlashTimer = window.setTimeout(() => setWireFlash(null), 380);
-    wireOrigin = null;
-    wireGesture = 0;
-    setWireActive(false);
-    setWireDraft(null);
-    setWirePreviewPts(null);
-    setWireConnectionPreview(null);
-    setMagnet({ x: snap.x, y: snap.y });
-    window.setTimeout(() => {
-      if (!wireOrigin) setMagnet(null);
-    }, 220);
-    const dst = components().find((c) => c.id === snap.compId);
-    const dstName = dst ? componentDisplayName(dst) : "port";
-    setStatus(t("status.connectedPin", localeId()).replace("{dst}", `${dstName}.${snap.pinId.toUpperCase()}`));
-    track({ type: "wire_add" });
-    // Factorio loop: bits should move immediately
-    if (!simRunning()) setSimRunning(true);
-    queueMicrotask(() => {
-      runSim();
-      const m = activeMission();
-      if (!m || !binding) return;
-      if (completedMissions().includes(m.id)) return;
-      const result = scopedMissionCheck(m);
-      setMissionCheck(result);
-      if (activeMission()) recordFailTrace(result as never, activeMission()!.id);
-      setMissionCheckGate(result);
-      setCheckEpoch((n) => n + 1);
-      patchSession({ check: result });
-      if (
-        result.ok &&
-        canAwardMissionClear({
-          requirePrediction: effectiveRequirePrediction(),
-          predictionLocked: getPredictionLocked(),
-          structureOk: true,
-          ...(m.scaffold !== undefined ? { scaffold: m.scaffold } : {}),
-          ...(m.kind !== undefined ? { kind: m.kind } : {})})
-      ) {
-        // Boss living half must not auto-complete cert — force static finale
-        if (m.id === "sf.gate1-boss") {
-          if (bossPhase() === "living") {
-            enterBossStaticFinale();
-            setStatus(t("status.livingHalfCleared", localeId()));
-          } else {
-            setStatus(t("status.staticFinaleQuest", localeId()));
-            setInspectorTab("mission");
-            setRightPanelOpen(true);
-          }
-        } else {
-          completeMissionFoundry(m);
-          setStatus(t("status.connectedHolds", localeId()));
-        }
-      } else if (result.ok && effectiveRequirePrediction() && !getPredictionLocked()) {
-        setStatus(t("status.connectedMatches", localeId()));
-      } else if (result.message) {
-        // Keep wire tool; coach the next gap without a second Test click
-        setStatus(t("status.connectedMsg", localeId()).replace("{message}", missionCheckMessageCopy(result.message, localeId()) || t("coach.genericFail", localeId())));
-      }
-    });
-    refresh();
-    return true;
+  function finishWireTo(snap: {
+    compId: string;
+    pinId: string;
+    x: number;
+    y: number;
+    dir: "in" | "out" | "inout";
+    width: number;
+  }) {
+    return studioWireFinishAction(snap);
   }
 
   function createWireFromKeyboard() {
     const selected = components().filter((component) => selectedIds().includes(component.id));
-    if (!selected.length) {
-      setStatus(t("wire.keyboardSelectEndpoints", localeId()));
-      return;
-    }
-    const pins = selected.flatMap((component) => pinWorld(component).map((pin) => ({
-      ...pin,
-      compId: component.id,
-      pinId: pin.id,
-      width: pin.width,
-    })));
-    const connected = (pin: { x: number; y: number }) => (binding ? listWires(binding) : []).some((wire) => {
-      if (wire.points.length < 4) return false;
-      const endpoints = [
-        { x: wire.points[0]!, y: wire.points[1]! },
-        { x: wire.points[wire.points.length - 2]!, y: wire.points[wire.points.length - 1]! },
-      ];
-      return endpoints.some((endpoint) => Math.hypot(endpoint.x - pin.x, endpoint.y - pin.y) <= 1);
+    applyStudioKeyboardWire({
+      locale: localeId(),
+      selected,
+      pins: selected.flatMap((component) =>
+        pinWorld(component).map((pin) => ({
+          ...pin,
+          compId: component.id,
+          pinId: pin.id,
+          width: pin.width,
+        })),
+      ),
+      originCompId: wireOrigin?.compId ?? null,
+      connected: (pin) => pinConnectedToWire(pin, binding ? listWires(binding) : []),
+      setOrigin: (origin) => {
+        wireOrigin = origin;
+      },
+      setWireActive,
+      setWireDraft,
+      finish: finishWireTo,
+      setStatus,
+      refresh,
     });
-    if (!wireOrigin) {
-      const source = pins.find((pin) => pin.dir === "out" || pin.dir === "inout");
-      if (!source) {
-        setStatus(t("wire.keyboardNoOutput", localeId()));
-        return;
-      }
-      wireOrigin = source;
-      setWireActive(true);
-      setWireDraft([{ x: source.x, y: source.y }]);
-      const receivers = pins.filter((pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"));
-      const target = receivers.find((pin) => !connected(pin));
-      if (target) finishWireTo(target);
-      else if (receivers.length) {
-        wireOrigin = null;
-        setWireActive(false);
-        setWireDraft(null);
-        setStatus(t("wire.keyboardNoFreeInput", localeId()));
-      } else setStatus(t("wire.keyboardSelectTarget", localeId()));
-      refresh();
-      return;
-    }
-    const receivers = pins.filter((pin) => pin.compId !== wireOrigin!.compId && (pin.dir === "in" || pin.dir === "inout"));
-    const target = receivers.find((pin) => !connected(pin));
-    if (target) finishWireTo(target);
-    else setStatus(t(receivers.length ? "wire.keyboardNoFreeInput" : "wire.keyboardTargetInput", localeId()));
-    refresh();
   }
-
 
   function hitComponents() {
-    return components().map((component) => {
-      const size = componentSize(component);
-      return { id: String(component.id), x: component.x, y: component.y, width: size.w, height: size.h };
-    });
+    return studioHitComponents(components(), componentSize);
   }
-
   function hitTest(world: Point): string | null {
-    const padding = screenPixelsToWorldDistance(6, renderer?.getCamera().zoom ?? 1);
-    return componentIdsAtPoint(world, hitComponents(), padding)[0] ?? null;
+    return studioHitTest(world, hitComponents(), renderer?.getCamera().zoom ?? 1);
   }
-
   function hitTestAll(world: Point): string[] {
-    const padding = screenPixelsToWorldDistance(6, renderer?.getCamera().zoom ?? 1);
-    return componentIdsAtPoint(world, hitComponents(), padding);
+    return studioHitTestAll(world, hitComponents(), renderer?.getCamera().zoom ?? 1);
   }
-
-
   function selectionPinOwners() {
-    return components().map((component) => ({
-      id: String(component.id),
-      pins: pinWorld(component).map(({ x, y }) => ({ x, y })),
-    }));
+    return studioSelectionPinOwners(components(), (component) => pinWorld(component));
   }
-
-  function growSelection() {
-    if (!selectedIds().length && !selectedWireIds().length) {
-      setStatus(t("status.selectPartsFirst", localeId()));
-      return;
-    }
-    const selection = growConnectedSelection(
-      selectedIds(),
-      selectedWireIds(),
-      selectionPinOwners(),
-      binding ? listWires(binding) : [],
-      10,
-      junctions(),
-    );
-    setSelectedIds(selection.componentIds);
-    setSelectedWireIds(selection.wireIds);
-    setStatus(t("status.grewTo", localeId()).replace("{parts}", String(selection.componentIds.length)).replace("{wires}", String(selection.wireIds.length)));
-    refresh();
-  }
-
-  function selectConnectedWires() {
-    if (!selectedIds().length) {
-      setStatus(t("status.selectPartFirst", localeId()));
-      return;
-    }
-    const ids = connectedWireIds(selectedIds(), selectionPinOwners(), binding ? listWires(binding) : [], 10, junctions());
-    setSelectedWireIds(ids);
-    setStatus(ids.length ? t("status.selectedConnectedWires", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
-    refresh();
-  }
-
   function hitTestWire(world: Point, thresholdPx = 7): string | null {
-    const threshold = screenPixelsToWorldDistance(thresholdPx, renderer?.getCamera().zoom ?? 1);
-    return wireIdAtPoint(world, binding ? listWires(binding) : [], threshold);
+    return studioHitTestWire(
+      world,
+      binding ? listWires(binding) : [],
+      renderer?.getCamera().zoom ?? 1,
+      thresholdPx,
+    );
   }
-
   function hitTestJunction(world: Point, thresholdPx = 10): string | null {
-    const threshold = screenPixelsToWorldDistance(thresholdPx, renderer?.getCamera().zoom ?? 1);
-    return junctionIdAtPoint(world, junctions(), threshold);
+    return studioHitTestJunction(world, junctions(), renderer?.getCamera().zoom ?? 1, thresholdPx);
   }
-
-  function cycleSelectionAtCursor(reverse = false) {
-    const world = cursorWorld();
-    const hits = world ? hitTestAll(world) : [];
-    const candidates = hits.length > 0 ? hits : components().map(({ id }) => String(id));
-    if (candidates.length < 2) {
-      if (candidates.length === 1) {
-        setSelectedIds([candidates[0]!]);
-        setStatus(t("status.oneUnderCursor", localeId()));
-      } else setStatus(t("status.noStacked", localeId()));
-      return;
-    }
-    const id = cycleSelectionId(candidates, selectedIds()[0], reverse)!;
-    const idx = candidates.indexOf(id);
-    setSelectedIds([id]);
-    setSelectedGroupId(null);
-    setStatus(t("status.cycle", localeId()).replace("{a}", String(idx + 1)).replace("{b}", String(candidates.length)));
-    refresh();
-  }
-
-
 
   function syncLayersFromDoc() {
     if (!binding) return;
@@ -2588,15 +2045,18 @@ function playFailPulse() {
     if (!binding) return;
     setActiveLayerId(binding, id);
     setActiveLayerIdUi(id);
-    setStatus(t("status.floor", localeId()).replace("{name}", circuitLayers().find((l) => l.id === id)?.name ?? id));
+    setStatus(
+      t("status.floor", localeId()).replace(
+        "{name}",
+        circuitLayers().find((l) => l.id === id)?.name ?? id,
+      ),
+    );
     grantAchievement("layer_walker");
     refresh();
   }
 
   function layerOf(c: { layerId?: string; typeId?: string }) {
-    // Vias span all floors
-    if (c.typeId === "C-VIA") return activeLayerId();
-    return c.layerId ?? "L0";
+    return layerIdForComponent(c.typeId, c.layerId, activeLayerId());
   }
 
   function refresh() {
@@ -2623,984 +2083,99 @@ function playFailPulse() {
     const lib = await loadCircuitLibrary<LibComp>({
       circuits: p.circuits,
       activeCircuitId: props.circuitId,
-      active: binding ? {
-        components: listComponents(binding).map((component) => toLibComp(component)),
-        wires: listWires(binding).map((wire) => ({ id: String(wire.id), points: wire.points })),
-      } : null,
+      active: binding
+        ? {
+            components: listComponents(binding).map((component) => toLibComp(component)),
+            wires: listWires(binding).map((wire) => ({ id: String(wire.id), points: wire.points })),
+          }
+        : null,
       load: loadCircuitSnapshot,
     });
     setCircuitLibrary(lib);
   }
 
-
-
-function scopedMissionCheck(m: Mission) {
-    if (!binding) {
-      return checkMission(m, [], []);
-    }
-    if (m.scaffold === "living" || effectiveRequirePrediction()) {
-      try {
-        ensureContractFrame(m);
-      } catch {
-        /* */
-      }
-    }
-    const scoped = scopeToContractFrame(
-      m.id,
-      listComponents(binding),
-      listWires(binding),
-      (c) => {
-        const def = getComponentDef(c.typeId);
-        return { w: def?.width ?? 40, h: def?.height ?? 40 };
-      },
-    );
-    const result = checkMission(m, scoped.components, scoped.wires);
-    if (scoped.framed && !result.ok && result.message) {
-      const base = missionCheckMessageCopy(result.message, localeId()) || t("coach.genericFail", localeId());
-      return {
-        ...result,
-        message: `${base} · ${t("status.scopedContractFrame", localeId())}`,
-      };
-    }
-    if (scoped.framed && result.ok) {
-      const base = result.message
-        ? missionCheckMessageCopy(result.message, localeId()) || t("coach.genericFail", localeId())
-        : "";
-      return {
-        ...result,
-        message: base
-          ? `${base} · ${t("status.contractFrameClearSuffix", localeId())}`
-          : coachToastCopy("Contract frame clear", localeId()),
-      };
-    }
-    return result;
+  function scopedMissionCheck(m: Mission) {
+    return completionActions.scopedMissionCheck(m);
   }
 
-  function ensureContractFrame(m: Mission) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const comps = listComponents(binding);
-    const existing = comps.find(
-      (c) =>
-        c.typeId === CONTRACT_TYPE &&
-        (c.code === m.id || c.label === m.id || c.label === m.title || c.label === `contract:${m.id}`),
-    );
-    const parts = comps.filter((c) => c.typeId !== CONTRACT_TYPE);
-    if (!parts.length && existing) return;
-    const pad = 64;
-    if (parts.length) {
-      const minX = Math.min(...parts.map((c) => c.x)) - pad;
-      const minY = Math.min(...parts.map((c) => c.y)) - pad;
-      const maxX = Math.max(...parts.map((c) => c.x + 48)) + pad;
-      const maxY = Math.max(...parts.map((c) => c.y + 40)) + pad;
-      const needW = Math.max(DEFAULT_FRAME_SIZE.w, maxX - minX);
-      const needH = Math.max(DEFAULT_FRAME_SIZE.h, maxY - minY);
-      if (existing) {
-        // Reposition frame to cover build; geometry is fixed catalog size — move origin only.
-        if (existing.x > minX + 8 || existing.y > minY + 8) {
-          dispatchDocumentCommand({ type: "component.move", id: existing.id as ComponentId, position: { x: minX, y: minY } });
-        }
-        return;
+  // Sim/clock/input-drive/seed actions — extracted verbatim into
+  // studioSimClockActions.ts; clockTimer stays app-owned via clear/start closures.
+  const simClockActions = createStudioSimClockActions({
+    activeMission,
+    getPredictionLocked,
+    blueprintMode,
+    missionAssistAllowSim: () => missionAssist().allowSim,
+    assistLabelLocalized,
+    setStatus,
+    locale: localeId,
+    recordError: (id, code) => studyEvents.recordError(id, code),
+    setSimRunning,
+    refreshCircuitLibrary,
+    runSimSync,
+    setClockOn,
+    clockOn,
+    setSimNote,
+    clearClockTimer: () => {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = undefined;
       }
-      const opts = makeContractFramePlaceOpts(m.id, m.title);
-      dispatchDocumentCommand({ type: "component.place", typeId: CONTRACT_TYPE, position: { x: minX, y: minY }, options: opts });
-      void needW;
-      void needH;
-      setStatus(t("status.contractFrame", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
-      refresh();
-      return;
-    }
-    if (existing) return;
-    const opts = makeContractFramePlaceOpts(m.id, m.title);
-    const at = placeFrameOrigin(comps, DEFAULT_FRAME_SIZE, pad);
-    dispatchDocumentCommand({ type: "component.place", typeId: CONTRACT_TYPE, position: at, options: opts });
-    setStatus(t("status.contractFrame", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
-    refresh();
-  }
-
-function buildNetlist(): Netlist | null {
-    if (!binding) return null;
-    const comps = listComponents(binding);
-    const unsupported = comps.find((component) => componentSimulationCapability(component.typeId) === "unsupported");
-    if (unsupported) {
-      setStatus(t("status.simUnsupported", localeId()).replace("{type}", unsupported.typeId));
-      setSimulationDiagnostic({ backend: "js", limitations: ["unsupported-component"], reason: unsupported.typeId });
-      return null;
-    }
-    const wires = listWires(binding);
-    // always include live current circuit in lib for nested self-refs guard
-    const lib: Record<string, CircuitLibEntry> = { ...circuitLibrary() };
-    lib[props.circuitId] = {
-      components: comps.map((c) => toLibComp(c)),
-      wires: wires.map((w) => ({ id: w.id as string, points: w.points }))};
-    return netlistFromCircuit(
-      comps.map((c) => toLibComp(c)),
-      wires.map((w) => ({ id: w.id as string, points: w.points })),
-      lib,
-    );
-  }
-
-
-  function completeMissionFoundry(m: Mission) {
-    const hierarchyGate = (() => {
-      try {
-        const snap = boardCostSnap();
-        const result = checkHierarchyWall(m.id, { gates: snap.gates, modules: snap.modules }, foundryFloor());
-        return { ok: result.ok, message: localizeHierarchyMessage(result, localeId()) };
-      } catch {
-        return { ok: true, message: "" };
-      }
-    })();
-    const cmosSatisfied = cmosInvInspectSatisfied({
-      structureOk: true,
-      forgeOpened: hasCmosForgeOpened(),
-      implLevel: implLevel(),
-    });
-    const gate = resolveMissionCompletionGate({
-      hierarchyOk: hierarchyGate.ok,
-      hierarchyMessage: hierarchyGate.message,
-      cmosRequired: m.id === "sf.cmos-inv",
-      cmosSatisfied,
-      cmosMessage: t("status.openCmosFirst", localeId()),
-    });
-    if (gate.kind !== "ok") {
-      setStatus(gate.message);
-      const failureMessage = gate.kind === "cmos"
-        ? coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", localeId())
-        : gate.message;
-      const failMsg = {
-        ok: false as const,
-        missingInputs: [] as string[],
-        missingOutputs: [] as string[],
-        rows: [] as never[],
-        passed: 0,
-        total: m.rows?.length || 0,
-        message: failureMessage,
-      };
-      setMissionCheck(failMsg as never);
-      setMissionCheckGate(failMsg as never);
-      if (gate.kind === "hierarchy") {
-        setFailKind("budget");
-        try {
-          playFailPulse();
-        } catch {
-          /* */
-        }
-      } else {
-        focusCmosForge();
-      }
-      setInspectorTab(gate.focus);
-      setRightPanelOpen(true);
-      return;
-    }
-    const before = completedMissions();
-    const prog = markMissionComplete(m.id);
-    setCompletedMissions(prog.completed);
-    patchSession({ completedIds: prog.completed });
-    setStatus(t("status.missionCleared", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title));
-    try {
-      setOnboard(markOnboardStep("test_structure"));
-      setOnboard(markOnboardStep("next_mission"));
-    } catch {
-      /* */
-    }
-    // Calculate campaign/unlock/toast state before applying any UI updates so
-    // every surface observes the same completed mission set.
-    const completionPlan = planMissionCompletion({
-      mission: m,
-      beforeCompleted: before,
-      completedAfter: prog.completed.map(String),
-      campaign: loadCampaign(),
-      locale: localeId(),
-      catalogIds: MISSIONS.map((x) => x.id),
-      takeaway: clearTakeaway(m),
-      offerFold: shouldOfferFold(),
-      stageToastVisible: !!stageToast(),
-    });
-    const completedForSync = completionPlan.completedForSync;
-    saveCampaign(completionPlan.campaign);
-    if (completionPlan.campaign.certificationComplete) markCertFinishedForDelay();
-    setCampaignTick((n) => n + 1);
-    setResearchProg(syncMissionsToResearch(researchProg(), completedForSync));
-    setUnlockProg(syncMissionsToUnlocks(unlockProg(), completedForSync));
-    setClearedToast(completionPlan.clearedToast);
-    maybeNudgeDemandAfterClear();
-
-    let ms = markCapsuleComplete(masteryState(), m.id);
-    setMasteryState(ms);
-    setOwnershipState(
-      applyCapsuleToOwnership(ownershipState(), m.id, {
-        hadPrediction: getPredictionLocked(),
-        staticOk: blueprintMode() || m.scaffold === "blueprint"}),
-    );
-    for (const aid of achievementsForMission(m.id)) grantAchievement(aid);
-    const cost = boardBudget();
-    const snap = boardCostSnap();
-    const under = isUnderBudgetClear(m.budget, cost);
-    playClearChime({ underBudget: under });
-    try {
-      const prevGhost = foundryFloor().ghosts[m.id];
-      patchFoundry(
-        recordGhostClear(foundryFloor(), m.id, snap, {
-          title: missionCopy(m.id, localeId(), m).title || m.title,
-          underBudget: under,
-        }),
-      );
-      const gd = localizeGhostDelta(prevGhost, snap, localeId());
-      if (gd) {
-        setGhostToast(gd.text);
-        window.setTimeout(() => setGhostToast(null), 5200);
-      }
-    } catch {
-      /* */
-    }
-    // Apply the deterministic stage/next-lab plan through the editor-owned
-    // signals and persistence hooks.
-    if (completionPlan.stageToast) {
-      setStageToast(completionPlan.stageToast.message);
-      setStageToastUnlocks(completionPlan.stageToast.unlocks);
-      setStageToastNextId(completionPlan.stageToast.nextId);
-      if (completionPlan.stageToast.hint) {
-        setLabHint(completionPlan.stageToast.hint);
-        sessionStorage.setItem(
-          `cs:labHint:${props.project.id}`,
-          JSON.stringify({ ...completionPlan.stageToast.hint, at: Date.now() }),
-        );
-      }
-      window.setTimeout(() => {
-        setStageToast(null);
-        setStageToastNextId(null);
-        setStageToastUnlocks([]);
-      }, completionPlan.stageToast.durationMs);
-      if (completionPlan.stageToast.clearedStageId) markStageForPathDelay(completionPlan.stageToast.clearedStageId);
-    }
-    if (completionPlan.nextUnlockToast) {
-      setNextUnlockToast(completionPlan.nextUnlockToast.message);
-      window.setTimeout(() => setNextUnlockToast(null), completionPlan.nextUnlockToast!.durationMs);
-    }
-    if (completionPlan.clearNextLabId) {
-      setClearNextLabId(completionPlan.clearNextLabId);
-      const nextTitle = capsuleTitle(completionPlan.clearNextLabId, localeId()) ||
-        missionCopy(completionPlan.clearNextLabId, localeId(), {}).title || completionPlan.clearNextLabId;
-      setStatus(t("status.clearNextLab", localeId()).replace("{title}", String(nextTitle)));
-      if (completionPlan.labHint) {
-        setLabHint(completionPlan.labHint);
-        sessionStorage.setItem(
-          `cs:labHint:${props.project.id}`,
-          JSON.stringify({ ...completionPlan.labHint, at: Date.now() }),
-        );
-      }
-    } else {
-      setLabHint(null);
-      setClearNextLabId(null);
-      sessionStorage.removeItem(`cs:labHint:${props.project.id}`);
-    }
-
-    setCelebrate(true);
-    window.setTimeout(() => {
-      setCelebrate(false);
-      /* keep clearNextLabId so Continue lab chip still works if toast fades */
-    }, 5000);
-    setStatus(t("status.bridgeHolds", localeId()).replace("{title}", missionCopy(m.id, localeId(), m).title || m.title).replace("{gates}", String(boardBudget().gates)).replace("{wires}", String(boardBudget().wires)));
-    track({ type: "mission_complete", missionId: m.id });
-    window.setTimeout(() => setCelebrate(false), 2200);
-  }
-
-function runSim() {
-    const m = activeMission();
-    if (m?.requirePrediction && !getPredictionLocked() && !blueprintMode() && m.scaffold !== "blueprint") {
-      // soft: do not block simulation
-    }
-    if (blueprintMode() || m?.scaffold === "blueprint" || !missionAssist().allowSim) {
-      // Blueprint / closed-tool scaffold: no live sim assistance
-      if (!missionAssist().allowSim && m?.scaffold && m.scaffold !== "living") {
-        setStatus(t("status.scaffoldPaused", localeId()).replace("{title}", assistLabelLocalized()));
-      }
-      return;
-    }
-    void (async () => {
-      await refreshCircuitLibrary();
-      runSimSync();
-    })();
-  }
-
-  function updateErcDiagnostics(input: SimulationErcInput): void {
-    const { components, wires, junctions, nets, legacyAmbiguousWireIds } = input;
-    const revision = documentRevision();
-    const token = ++ercAnalysisToken;
-    if (components.length + wires.length < 500) {
-      setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
-      return;
-    }
-    ercWorkerClient ??= createErcWorkerClient();
-    if (!ercWorkerClient) {
-      setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
-      return;
-    }
-    void ercWorkerClient.run(revision, components, wires, legacyAmbiguousWireIds, junctions, nets)
-      .then((issues) => {
-        if (token === ercAnalysisToken && revision === documentRevision()) setErcIssues([...issues]);
-      })
-      .catch(() => {
-        if (token === ercAnalysisToken && revision === documentRevision()) {
-          setErcIssues(analyzeErc(components, wires, legacyAmbiguousWireIds, { junctions, nets }));
-        }
-      });
+    },
+    startClockTimer: () => {
+      clockTimer = setInterval(() => {
+        setClockPhase((phase) => clockNextPhase(phase));
+        if (simRunning()) simClockActions.runSim();
+      }, 380);
+    },
+    simRunning,
+    components,
+    packedInputValueFor,
+    inputDrives: inputDrives as never,
+    setInputDrives: setInputDrives as never,
+    componentDisplayName,
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    dispatchDocumentCommand,
+    track: track as never,
+    setSeededEmpty,
+    setSelectedIds,
+    setTool,
+    refresh,
+    fitCircuitToView: () => fitCircuitToView(),
+  });
+  function runSim() {
+    simClockActions.runSim();
   }
 
   async function runSimSync() {
-    if (!binding) return;
-    const revisionAtStart = documentRevision();
-    const compsNow = listComponents(binding);
-    const wiresNow = listWires(binding);
-    const execution = await runStudioSimulation({
-      controller: simulationController,
-      request: {
-        components: compsNow,
-        wires: wiresNow,
-        junctions: listJunctions(binding),
-        circuitLibrary: circuitLibrary(),
-        buildNetlist,
-        packedInputValueFor,
-        inputDrives: inputDrives(),
-        clockPhase: clockPhase(),
-        revision: revisionAtStart,
-        timed: timedSim(),
-        defaultDelayPs: 100,
-        requireExplanation: compsNow.some((component) => ["C-DFF", "C-RAM8"].includes(component.typeId)),
-        componentName: componentDisplayName,
-        pinName: pinSignalName,
-        breakpoints: breakpoints(),
-        prepareWaveSession,
-        isCurrent: () => revisionAtStart === documentRevision(),
-      },
-      updateErcDiagnostics,
-      feedbackStatus: ({ feedback }) => feedback.kind === "assertion-failed"
-        ? t("status.assertFail", localeId()).replace("{n}", String(feedback.failed))
-        : feedback.kind === "assertions-ok"
-          ? t("status.assertAllOk", localeId())
-          : feedback.kind === "four-state"
-            ? t("status.fourStateTip", localeId())
-            : "",
-      breakpointStatus: t("status.breakpoint", localeId()),
-      onUnsupported: (code, detail) => {
-        const statusKey: Record<
-          PackedStudioIssueCode,
-          "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
-        > = {
-          "mixed-simulation-models": "status.packedMixed",
-          "unsupported-packed-component": "status.packedUnsupported",
-          "wire-width-mismatch": "status.packedWidth",
-          "net-width-mismatch": "status.packedWidth",
-        };
-        setStatus(t(statusKey[code], localeId()).replace("{detail}", detail));
-        setSimRunning(false);
-      },
-      onPackedPresented: ({ presentation }) => {
-        lastEngine = null;
-        waveT = presentation.waveTime;
-        prevBreakValues = presentation.breakpoint.previous;
-      },
-      onScalarPresented: ({ session, presentation }) => {
-        lastEngine = session;
-        waveT = presentation.waveTime;
-        prevBreakValues = presentation.breakpoint.previous;
-      },
-      presentation: {
-      setSimulationDiagnostic,
-      setSimTimePs,
-      setWireFlow,
-      setSimValues,
-      setPackedSimValues,
-      setNodeByCompPin,
-      setSignalNames,
-      appendWaveSample: (sample) => setWaveHistory((previous) => appendWaveSample(previous, sample)),
-      setBreakArmed,
-      setSimStats,
-      setSimRunning,
-      setStatus,
-      onBreakpoint: () => {
-        if (clockTimer) {
-          clearInterval(clockTimer);
-          clockTimer = undefined;
-        }
-        },
-        refresh,
-      },
-    });
-    if (!execution) return;
-    const { result, presentation } = execution;
-    const presentedValues = execution.kind === "packed"
-      ? execution.presentation.valueStrings
-      : execution.presentation.values;
-    pulseSpeakerFromValues(presentedValues);
-    const stats = presentation.stats;
-    const workUnits = "deltas" in result ? result.deltas : result.events;
-    track({
-      type: "sim_run",
-      deltas: workUnits,
-      nodes: Object.keys(result.values ?? {}).length,
-      oscillation: result.oscillation});
-
-    setSimNote(
-      result.oscillation
-        ? t("status.oscillationDeltas", localeId()).replace("{n}", String(workUnits))
-        : t("status.settledDeltas", localeId()).replace("{n}", String(workUnits)),
-    );
-    if (result.oscillation) {
-      setStatus(t("status.oscillation", localeId()));
-    } else if (!collapse()) {
-      // MIT four-state literacy: X≠Z — tip when fabric is not fully legal 0/1 (don't clobber fail toast).
-      const x = stats.unknown;
-      const z = stats.floating;
-      if (x + z > 0) {
-        setStatus(
-          t("status.xzUnsettled", localeId())
-            .replace("{x}", String(x))
-            .replace("{z}", String(z)),
-        );
-      } else {
-        setStatus(t("status.live", localeId()));
-      }
-    }
-    // MIT: oscillation is a softlock-class failure — surface rescue before strangers thrash forever.
-    if (result.oscillation && activeMission()) {
-      const st = noteMissionCheckFail(stuckState(), activeMission()!.id, "oscillation");
-      setStuckState(st);
-      if (stuckThreshold(st, 2)) setStuckOpen(true);
-    }
-    if (missionOpen()) {
-      // Soft truth-table feedback. Auto-clear only when prediction rules allow.
-      queueMicrotask(() => {
-        const predOk =
-          getPredictionLocked() ||
-          (typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1") ||
-          !!(globalThis as unknown as { __csPredGate?: { locked?: boolean } }).__csPredGate?.locked;
-        const decision = evaluateMissionFeedback({
-          bindingReady: !!binding,
-          missionOpen: missionOpen(),
-          celebrationActive: celebrate(),
-          mission: activeMission(),
-          requiresPrediction: effectiveRequirePrediction(),
-          predictionLocked: predOk,
-          check: scopedMissionCheck,
-        });
-        if (decision.kind === "skip") return;
-        // Before prediction lock, keep check null so UI does not look "already cleared"
-        if (decision.kind === "prediction-pending") {
-          setMissionCheck(null);
-          setMissionCheckGate(null);
-          return;
-        }
-        const { mission: m, result } = decision;
-        setMissionCheck(result);
-        recordFailTrace(result, m.id);
-        setMissionCheckGate(result);
-        setCheckEpoch((n) => n + 1);
-        patchSession({ check: result });
-        if (result.ok && !completedMissions().includes(m.id)) {
-          if (m.id === "sf.gate1-boss") {
-            if (bossPhase() === "living") {
-              enterBossStaticFinale();
-              setStatus(t("status.livingHalfCleared", localeId()));
-            } else {
-              setStatus(t("status.staticFinaleQuest", localeId()));
-              setInspectorTab("mission");
-              setRightPanelOpen(true);
-            }
-          } else if (m.id === "sf.rv32i-sum" && !coreLabPassed("sum3")) {
-            setStatus(t("status.runCoreLabSum", localeId()));
-          } else {
-            completeMissionFoundry(m);
-          }
-        }
-      });
-    }
-    refresh();
-
-    const transitionCount = "transitions" in result
-      ? result.transitions?.length ?? 0
-      : "changed" in result
-        ? result.changed.length
-        : 0;
-    const currentTimePs = presentation.timePs;
-    const modeledDeltaPs = timedSim()
-      ? Math.max(0, currentTimePs - throughputTrace.previousTimePs)
-      : 0;
-    throughputTrace = {
-      previousTimePs: currentTimePs,
-      executedCycles: throughputTrace.executedCycles + 1,
-      simulatedTimePs: throughputTrace.simulatedTimePs + modeledDeltaPs,
-      toggles: throughputTrace.toggles + transitionCount,
-    };
-    setThroughput(computeExecutedTraceThroughput({
-      executedCycles: throughputTrace.executedCycles,
-      gateCount: components().length,
-      wireCount: wireCount(),
-      toggles: throughputTrace.toggles,
-      ...(throughputTrace.simulatedTimePs > 0
-        ? { simulatedTimePs: throughputTrace.simulatedTimePs }
-        : {}),
-    }));
-
+    await completionActions.runSimSync();
   }
 
-
+  function updateErcDiagnostics(input: SimulationErcInput): void {
+    ercDiagnosticsHost.update(input);
+  }
   function freezeSim() {
-    if (clockTimer) {
-      clearInterval(clockTimer);
-      clockTimer = undefined;
-    }
-    setClockOn(false);
-    setSimRunning(false);
-    setSimNote(t("status.simFrozenNote", localeId()));
-    setStatus(t("status.simFrozen", localeId()));
+    simClockActions.freezeSim();
   }
 
-function toggleClock() {
-    if (clockOn()) {
-      if (clockTimer) clearInterval(clockTimer);
-      clockTimer = undefined;
-      setClockOn(false);
-      setStatus(t("status.clockStopped", localeId()));
-      return;
-    }
-    setClockOn(true);
-    setStatus(t("status.clockRunning", localeId()));
-    clockTimer = setInterval(() => {
-      setClockPhase((p) => (p === "0" ? "1" : "0"));
-      if (simRunning()) runSim();
-    }, 380);
+  function toggleClock() {
+    simClockActions.toggleClock();
   }
 
   function toggleInputDrive(compId: string) {
-    const packedComponent = components().find(
-      (component) => component.id === compId && /^C-BUS(1|4|8)-INPUT$/.test(component.typeId),
-    );
-    if (packedComponent) {
-      const current = packedInputValueFor(packedComponent);
-      const nextBits = [...current.bits];
-      for (let index = nextBits.length - 1; index >= 0; index--) {
-        if (nextBits[index] === "0") {
-          nextBits[index] = "1";
-          break;
-        }
-        nextBits[index] = "0";
-      }
-      const next = createPackedLogicValue(nextBits);
-      if (binding) {
-        dispatchDocumentCommand({
-          type: "component.update",
-          id: packedComponent.id,
-          fields: { inputValue: next.bits.join("") },
-        });
-        refresh();
-      }
-      setStatus(t("status.packedInput", localeId())
-        .replace("{name}", componentDisplayName(packedComponent))
-        .replace("{value}", next.bits.join("")));
-      if (!simRunning()) setSimRunning(true);
-      queueMicrotask(() => runSim());
-      return;
-    }
-    const cur = inputDrives()[compId] ?? "0";
-    const next: Logic = cur === "0" ? "1" : "0";
-    setInputDrives({ ...inputDrives(), [compId]: next });
-    const lab = components().find((c) => c.id === compId);
-    const name = lab ? componentDisplayName(lab) : "In";
-    setStatus(t("status.arrowNext", localeId()).replace("{name}", name).replace("{next}", next));
-    if (!simRunning()) setSimRunning(true);
-    queueMicrotask(() => runSim());
+    simClockActions.toggleInputDrive(compId);
   }
 
   function seedDemo() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    dispatchDocumentCommand(firstLightSeedCommand());
-    track({ type: "component_place", typeId: "C-INPUT" });
-    track({ type: "component_place", typeId: "C-NOT" });
-    track({ type: "component_place", typeId: "C-OUTPUT" });
-    track({ type: "wire_add" });
-    track({ type: "wire_add" });
-    setSeededEmpty(true);
-    setStatus(t("status.firstLightHint", localeId()));
-    queueMicrotask(() => {
-          fitCircuitToView();
-          void refreshCircuitLibrary();
-        });
-    const placed = listComponents(binding);
-    const notGate = placed.find((c) => c.typeId === "C-NOT");
-    if (notGate) setSelectedIds([notGate.id as string]);
-    setTool("select");
-    refresh();
-    queueMicrotask(() => runSim());
+    simClockActions.seedDemo();
   }
 
   onMount(() => {
     if (!canvasEl) return;
     if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
     setVersions(loadVersions());
-    const room = localCollaborationRoom;
-    const injectedCollaborationIdentity = (window as unknown as {
-      signalFoundryCollaborationIdentity?: {
-        displayName: string;
-        getCredential: () => string | Promise<string>;
-      };
-    }).signalFoundryCollaborationIdentity;
-    const bootstrap = bootstrapStudioRuntime({
-      platform: {
-      onWasmReady: (backend) => {
-        if (backend.available) {
-          simulationController.reset();
-          queueMicrotask(() => runSim());
-        } else {
-          setSimulationDiagnostic({
-            backend: "js",
-            limitations: [],
-            reason: backend.reason ?? "wasm-unavailable",
-          });
-        }
-      },
-      onDesktopInfo: (info) => setDesktopInfo(info),
-      onOpenCircuit: () => void desktopOpenCircuit(),
-      onSaveCircuit: () => void desktopSaveCircuit(),
-      },
-      runtime: {
-      circuitId: props.circuitId as CircuitId,
-      circuitName: props.circuitName,
-      roomId: room,
-      storageKey: collaborationStorageKey,
-      credentialKey: collaborationCredentialKey,
-      getFallbackSnapshot: () => {
-        const fallbackCircuit = loadProject(props.project.id)?.circuitDocuments[props.circuitId];
-        return fallbackCircuit ? fromProjectCircuit(fallbackCircuit) : undefined;
-      },
-      persistProject: (activeBinding) => {
-        const storedProject = loadProject(props.project.id);
-        if (!storedProject) return;
-        const nextProject = {
-          ...storedProject,
-          updatedAt: new Date().toISOString(),
-          circuitDocuments: {
-            ...storedProject.circuitDocuments,
-            [props.circuitId]: toProjectCircuit(snapshotCircuit(activeBinding)),
-          },
-        };
-        saveProject(nextProject);
-        setProjectLive(nextProject);
-      },
-      onRevision: (revision, activeBinding) => {
-        documentRevisionValue = revision;
-        setDocumentRevision(revision);
-        setComponentCount(activeBinding.components.size);
-        scheduleDocumentRefresh();
-      },
-      onPersisted: (revision) => setPersistedRevision(revision),
-      onHydrationState: setHydrationState,
-      onPersistenceError: (error) => setPersistenceError(error?.message ?? null),
-      onBindingReplaced: (activeBinding) => {
-        binding = activeBinding;
-        resetUndoForActiveBinding();
-        lastRefreshedDocumentRevision = -1;
-        setComponentCount(activeBinding.components.size);
-      },
-      onSelectionPrune: (componentIds, wireIds) => {
-        setSelectedIds((ids) => ids.filter((id) => componentIds.has(id)));
-        setSelectedWireIds((ids) => ids.filter((id) => wireIds.has(id)));
-      },
-      onRefresh: refresh,
-      onUser: (user) => setMeUser(user),
-      onCollaborationState: setCollaborationState,
-      onRole: setRole,
-      onAwarenessChange: updatePeerPresence,
-      ...(injectedCollaborationIdentity
-        ? { getExternalIdentityCredential: () => injectedCollaborationIdentity.getCredential() }
-        : {}),
-      },
-    });
-    const platform = bootstrap.platform;
-    studioRuntime = bootstrap.runtime;
-    binding = studioRuntime.binding;
-    documentSession = studioRuntime.documentSession;
-    awareness = studioRuntime.awareness;
-    collaborationController = studioRuntime.collaborationController;
-    resetUndoForActiveBinding();
-
-    const semanticActions = createSemanticStudioActions({
-      canInsert: () => !!binding && role() !== "viewer",
-      insertionCenter: () => {
-        if (!renderer || !canvasEl) return null;
-        const rect = canvasEl.getBoundingClientRect();
-        const screen = renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        return screenToWorld(renderer.getCamera(), screen);
-      },
-      palette: listPaletteAll,
-      components,
-      componentSize,
-      activeLayerId,
-      placeComponent: (typeId, position, layerId) => {
-        const id = dispatchDocumentCommand({
-          type: "component.place",
-          typeId,
-          position,
-          ...(layerId ? { options: { layerId } } : {}),
-        });
-        return id ? String(id) : undefined;
-      },
-      addWire: (points, options) => {
-        dispatchDocumentCommand({
-          type: "wire.add",
-          points,
-          options: {
-            ...options,
-            start: { ...options.start, componentId: options.start.componentId as ComponentId },
-            end: { ...options.end, componentId: options.end.componentId as ComponentId },
-          },
-        });
-      },
-      pinWorld,
-      route: orthogonalize,
-      onPlaced: () => setSeededEmpty(true),
-      onInsertDenied: () => setStatus(t("banner.viewerStatus", localeId())),
-      onInserted: ({ typeId, id }) => {
-        setRecentTypeIds((previous) => {
-          const next = [typeId, ...previous.filter((candidate) => candidate !== typeId)].slice(0, 12);
-          try { localStorage.setItem("cs.recentParts", JSON.stringify(next)); } catch { /* storage is optional */ }
-          return next;
-        });
-        setPlaceType(typeId);
-        setLastPlaceType(typeId);
-        setSelectedIds([id]);
-        setSelectedWireIds([]);
-        setTool("select");
-        setSeededEmpty(true);
-        setStatus(t("status.placeArmed", localeId()).replace("{name}", componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name));
-        track({ type: "component_place", typeId });
-        refresh();
-        queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
-      },
-      onConnectionRejected: (verdict) => setStatus(connectionVerdictCopy(verdict)),
-      onConnected: scheduleDocumentRefresh,
-    });
-    const disposeSemanticEvents = bindStudioEvents(window, createSemanticEventHandlers(semanticActions));
-    onCleanup(() => {
-      disposeSemanticEvents();
-    });
-
-    void (async () => {
-      const loaded = await hydrateStudioDocument({
-        documentSession: documentSession!,
-        installLocalCollaboration: () => collaborationController?.installLocal(),
-        reconnectCollaboration: () => collaborationController?.reconnect() ?? Promise.resolve(),
-        hasStoredCollaborationSession: () => !!localStorage.getItem(collaborationStorageKey),
-        currentRevision: () => documentRevisionValue,
-        hydrationState,
-        onPersistedRevision: setPersistedRevision,
-        onReconnectFailure: () => setCollaborationState((state) => ({ ...state, mode: "error", reason: "reconnect-failed" })),
-        retryPersistence: () => documentSession?.retryPersistence() ?? Promise.resolve(false),
-      });
-      const missionRestore = await hydrateMissionWorkspace({
-        projectId: props.project.id,
-        projectMetadata: projectLive().metadata,
-        sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
-        loadProgress: loadMissionProgress,
-        loadCampaign,
-        saveProgress: saveMissionProgress,
-        patchSession,
-        research: researchProg,
-        setResearch: setResearchProg,
-        syncResearch: syncMissionsToResearch,
-        unlocks: unlockProg,
-        setUnlocks: setUnlockProg,
-        syncUnlocks: syncMissionsToUnlocks,
-        setCompleted: setCompletedMissions,
-        bumpCampaign: () => setCampaignTick((n) => n + 1),
-        setActiveMission,
-        setActiveMissionId,
-        openMissionPanel: () => {
-          setInspectorTab("mission");
-          setRightPanelOpen(true);
-        },
-        openArchitecturePanel: () => {
-          setInspectorTab("arch");
-          setRightPanelOpen(true);
-        },
-        syncMissionUi,
-        setStatus: (message) => setStatus(message),
-        statusText: (key) => t(key === "blank" ? "status.blankCanvas" : "status.freePlay", localeId()),
-        loadMissions: () => import("../lib/missions"),
-      });
-      const seed = missionRestore.seed;
-      const active = missionRestore.loadedMission;
-      try {
-        setBlueprints(listBlueprints());
-      } catch {
-        /* */
-      }
-      restoreStudioWorkspace({
-        projectId: props.project.id,
-        circuitId: props.circuitId,
-        loaded,
-        mission: { loadedMission: active, seed },
-        sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
-        listComponents: () => listComponents(binding!),
-        activeMission,
-        setInspectorTab,
-        setOnboard,
-        resetStarterSeedGuard,
-        applyStarterSeed: (kind) => applyStarterSeed(kind),
-        resolveMissionSeed: (mission) => seedForMissionId(mission.id, mission.seed) || mission.seed || undefined,
-        recommendedPlaceType: (mission, components) => recommendedPlaceType(mission, [...components]),
-        choosePlaceType,
-        tool,
-        setTool,
-        ensureContractFrame,
-        requiresPrediction: effectiveRequirePrediction,
-        setSeededEmpty,
-        refresh,
-        fitCircuitToView,
-        runSimulation: runSim,
-        readVersions: () => localStorage.getItem(`cs.versions.${props.circuitId}`),
-        setVersions,
-        queueMicrotask,
-        schedule: (task, delayMs) => setTimeout(task, delayMs),
-      });
-    })();
-
-    const onResize = () => {
-      setCameraRevision((revision) => revision + 1);
-      refresh();
-    };
-    const studioEventHandlers = createStudioEventHandlers({
-      resize: onResize,
-      setTool: (nextTool) => setTool(nextTool),
-      runSimulation: () => runSim(),
-      openImport: () => setImportOpen(true),
-      exportVhdl: () => exportVhdl(),
-      exportVerilog: () => exportVerilog(),
-      setOnline: (nextOnline) => setOnline(nextOnline),
-      handleOffline: () => collaborationController?.handleOffline(),
-      handleOnline: () => collaborationController?.handleOnline(),
-      syncSettingsRole: () => {
-        if (collaborationState().mode !== "local" && collaborationState().mode !== "error") return;
-        const localRole = localStorage.getItem("cs.role");
-        if (localRole === "owner" || localRole === "editor" || localRole === "viewer") setRole(localRole);
-      },
-      showAchievements: () => {
-        setLeftPanel("layers");
-        setStatus(t("status.achievements", localeId()));
-      },
-      openAgent: () => {
-        if (!missionAssist().aiEnabled) {
-          setStatus(t("status.aiDisabledHardline", localeId()));
-          return;
-        }
-        setAgentOpen(true);
-      },
-      openDebug: () => {
-        setDebugOpen(true);
-        setInspectorTab("debug");
-        if (!simRunning()) runSim();
-      },
-      openShare: () => { setRightPanelOpen(true); setInspectorTab("share"); },
-      openParts: () => { setLeftPanel("assets"); setLeftPanelOpen(true); },
-      openInspector: () => setRightPanelOpen(true),
-      frameSelection: () => fitSelection(),
-      toggleGrid: () => { setShowGrid((visible) => !visible); refresh(); },
-      openLayers: () => {
-        setLeftPanel("layers");
-        setLeftPanelOpen(true);
-        setTreeFocusRequest((request) => request + 1);
-      },
-      selectedComponent: () => {
-        const component = selectedOne();
-        if (!component) return null;
-        return {
-          id: String(component.id),
-          typeId: component.typeId,
-          ...(component.refCircuitId ? { refCircuitId: component.refCircuitId } : {}),
-        };
-      },
-      toggleSelectedInput: (componentId) => toggleInputDrive(componentId),
-      stepClock: () => stepClockEdge(),
-      openEditProperties: () => {
-        setInspectorTab("props");
-        setRightPanelOpen(true);
-        setStatus(t("status.editProperties", localeId()));
-        queueMicrotask(() => document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true }));
-      },
-      role: () => role(),
-      makeChip: () => { void foldModule(); },
-      enterModule: (component) => {
-        const current = selectedOne();
-        if (current && String(current.id) === component.id) enterModule(current);
-      },
-      moduleDepth: () => moduleStack().length,
-      exitModule: () => leaveParentModule(),
-      openSupport: (topic) => {
-        setSettingsSupportOpen(true);
-        setSettingsOpen(true);
-        setStatus(t("status.openSupportFaq", localeId()));
-        queueMicrotask(() => {
-          try {
-            document
-              .querySelector<HTMLElement>("[data-settings-support]")
-              ?.scrollIntoView({ block: "nearest" });
-            document
-              .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
-              ?.scrollIntoView({ block: "nearest" });
-          } catch {
-            /* */
-          }
-        });
-      },
-      status: (key) => {
-        const message = key === "aiDisabledHardline"
-          ? t("status.aiDisabledHardline", localeId())
-          : key === "selectPartFirst"
-            ? t("status.selectPartFirst", localeId())
-            : key === "editProperties"
-              ? t("status.editProperties", localeId())
-              : key === "viewerStatus"
-                ? t("banner.viewerStatus", localeId())
-                : key === "selectModuleFirst"
-                  ? t("status.selectModuleFirst", localeId())
-                  : key === "alreadyAtRoot"
-                    ? t("status.alreadyAtRoot", localeId())
-                    : t("status.achievements", localeId());
-        setStatus(message);
-      },
-    });
-    const editorMount = mountStudioEditor({
-      canvas: canvasEl,
-      focusOnMount: false,
-      platform,
-      runtime: studioRuntime!,
-      camera: createCamera({ x: -20, y: -10, zoom: 0.95 }),
-      gridSize: showGrid() ? GRID : 0,
-      theme: themeResolved,
-      events: studioEventHandlers,
-      onResize,
-      onThemeChanged: refresh,
-      ownerDispose: bootstrap.dispose,
-    });
-    renderer = editorMount.renderer;
-    disposeCanvasLifecycle = editorMount.dispose;
-    refresh();
-    queueMicrotask(() => fitCircuitToView());
-
-    onCleanup(() => {
-      disposeCanvasLifecycle?.();
-      disposeCanvasLifecycle = undefined;
-      if (documentRefreshRaf) cancelAnimationFrame(documentRefreshRaf);
-      if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
-      studioRuntime = undefined;
-      documentSession = undefined;
-      collaborationController = undefined;
-      undo?.destroy();
-      simulationController.dispose();
-      binding?.doc.destroy();
-    });
+    runStudioOnMount(studioOnMountEnv(s, canvasEl));
   });
-
   createEffect(() => {
     tool();
     placeType();
@@ -3624,998 +2199,453 @@ function toggleClock() {
     awareness?.setLocalStateField("selection", selectedIds());
   });
 
-  function onPointerMove(e: PointerEvent) {
-    if (!renderer || !binding) return;
-    const screen = renderer.clientToScreen(e.clientX, e.clientY);
-    const world = screenToWorld(renderer.getCamera(), screen);
-    setCursorWorld(world);
-    setLastPointerWorld(world);
-    setWireHintPosition(screen);
-    awareness?.setLocalStateField("cursor", snapToGrid(world, GRID));
-
-    const d = drag();
-    if (d?.kind === "pan") {
-      const next = cameraForPanGesture(d, { x: e.clientX, y: e.clientY });
-      if (next) {
-        renderer.setCamera(next);
-        setCameraRevision((revision) => revision + 1);
-      }
-      refresh();
-      return;
-    }
-    if (d?.kind === "marquee") {
-      setDrag(updateMarqueeGesture(d, world));
-      refresh();
-      return;
-    }
-    if (d?.kind === "move") {
-      const comps = components();
-      const { dx, dy, guides: g } = snapMoveToAlignment(d.ids, d.starts, d.origin, world, comps, componentSize);
-      setGuides(g);
-      const commands: AtomicEditorCommand[] = [];
-      for (const id of d.ids) {
-        const s = d.starts[id];
-        if (!s) continue;
-        if (comps.find((c) => c.id === id)?.locked) continue;
-        commands.push({
-          type: "component.move",
-          id: id as ComponentId,
-          position: snapToGrid({ x: s.x + dx, y: s.y + dy }, GRID),
-        });
-      }
-      if (commands.length) {
-        dispatchGestureDocumentCommand({ type: "batch", commands });
-      }
-      refresh();
-      return;
-    }
-    if (d?.kind === "wire-segment") {
-      const points = rerouteOrthogonalSegment(d.points, d.segmentIndex, snapToGrid(world, GRID));
-      dispatchGestureDocumentCommand({
-        type: "wire.update",
-        id: d.wireId as WireId,
-        fields: { points },
+  const s = {
+    localeId,
+    circuitId: props.circuitId,
+    circuitName: props.circuitName,
+    projectId: props.project.id,
+    project: props.project,
+    roomId: localCollaborationRoom,
+    storageKey: collaborationStorageKey,
+    credentialKey: collaborationCredentialKey,
+    focusOnMount: !!props.focusOnMount,
+    simulationController,
+    runSim: () => runSim(),
+    refresh: () => refresh(),
+    setSimulationDiagnostic,
+    setDesktopInfo,
+    desktopOpenCircuit: (...args: never[]) => desktopOpenCircuit(...(args as [])),
+    desktopSaveCircuit: (...args: never[]) => desktopSaveCircuit(...(args as [])),
+    setBinding: (next: typeof binding) => {
+      binding = next;
+    },
+    getBinding: () => binding,
+    setStudioRuntime: (next: typeof studioRuntime) => {
+      studioRuntime = next;
+    },
+    getStudioRuntime: () => studioRuntime,
+    setDocumentSession: (next: typeof documentSession) => {
+      documentSession = next;
+    },
+    getDocumentSession: () => documentSession,
+    setAwareness: (next: typeof awareness) => {
+      awareness = next;
+    },
+    getAwareness: () => awareness,
+    setCollaborationController: (next: typeof collaborationController) => {
+      collaborationController = next;
+    },
+    getCollaborationController: () => collaborationController,
+    setRenderer: (next: typeof renderer) => {
+      renderer = next;
+    },
+    getRenderer: () => renderer,
+    setDisposeCanvas: (fn: typeof disposeCanvasLifecycle) => {
+      disposeCanvasLifecycle = fn;
+    },
+    getDisposeCanvas: () => disposeCanvasLifecycle,
+    resetUndoForActiveBinding,
+    scheduleDocumentRefresh,
+    setDocumentRevisionValue: (n: number) => {
+      documentRevisionValue = n;
+    },
+    getDocumentRevisionValue: () => documentRevisionValue,
+    getLastRefreshedDocumentRevision: () => lastRefreshedDocumentRevision,
+    setLastRefreshedDocumentRevision: (n: number) => {
+      lastRefreshedDocumentRevision = n;
+    },
+    setDocumentRevision,
+    setComponentCount,
+    setPersistedRevision,
+    setHydrationState,
+    hydrationState,
+    setPersistenceError,
+    setSelectedIds,
+    setSelectedWireIds,
+    setMeUser,
+    setCollaborationState,
+    setRole,
+    updatePeerPresence,
+    setProjectLive,
+    role,
+    components,
+    componentSize,
+    activeLayerId,
+    dispatchPlace: (typeId: string, position: unknown, layerId?: string) => {
+      const id = dispatchDocumentCommand({
+        type: "component.place",
+        typeId,
+        position: position as { x: number; y: number },
+        ...(layerId ? { options: { layerId } } : {}),
       });
-      refresh();
-      return;
-    }
-    if (d?.kind === "junction") {
-      dispatchGestureDocumentCommand({
-        type: "junction.move",
-        id: d.junctionId as JunctionId,
-        position: snapToGrid(world, GRID),
-      });
-      refresh();
-      return;
-    }
-
-    // Idle hover — magnet + rubber-band + hover (refresh paints)
-    if (tool() === "wire" || tool() === "place") {
-      const snap = magnetEnabled()
-        ? nearestPin(world, wireMagnetPx(activeMission()?.id, MAGNET), wireOrigin ? "in" : tool() === "wire" ? "out" : undefined)
-        : null;
-      if (snap) {
-        setMagnet({ x: snap.x, y: snap.y });
-        if (tool() === "wire" && wireOrigin) {
-          const verdict = validateConnection(
-            { componentId: wireOrigin.compId, pinId: wireOrigin.pinId, direction: wireOrigin.dir, width: wireOrigin.width },
-            { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
-          );
-          setWireConnectionPreview(verdict);
-          const dst = components().find((c) => c.id === snap.compId);
-          const n = dst ? componentDisplayName(dst) : "port";
-          setStatus(verdict.valid ? t("status.snapPin", localeId()).replace("{dst}", `${n}.${snap.pinId.toUpperCase()}`) : connectionVerdictCopy(verdict));
-          setWirePreviewPts(orthogonalize({ x: wireOrigin.x, y: wireOrigin.y }, { x: snap.x, y: snap.y }));
-        }
-      } else {
-        setMagnet(null);
-        setWireConnectionPreview(null);
-        if (tool() === "wire" && wireOrigin) {
-          setWirePreviewPts(orthogonalize({ x: wireOrigin.x, y: wireOrigin.y }, world));
-        }
-      }
-    } else {
-      setMagnet(null);
-      setWirePreviewPts(null);
-      setWireConnectionPreview(null);
-    }
-    setHoverId(hitTest(world));
-    if (hoverRaf) cancelAnimationFrame(hoverRaf);
-    hoverRaf = requestAnimationFrame(() => {
-      hoverRaf = 0;
-      refresh();
-    });
-  }
-
-  function doGroup() {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (ids.length < 2) {
-      setStatus(t("status.select2Group", localeId()));
-      return;
-    }
-    const grouped = groupComponents(binding, ids, t("status.groupName", localeId()).replace("{n}", String(groups().length + 1)));
-    setSelectedGroupId(grouped?.id ?? null);
-    setSelectedIds(ids);
-    setStatus(t("status.grouped", localeId()));
-    track({ type: "group_create", count: ids.length });
-    refresh();
-  }
-
-
-  async function copySelectionText() {
-    const ids = selectedIds();
-    if (!ids.length) {
-      setStatus(t("status.selectCopyText", localeId()));
-      return;
-    }
-    const lines: string[] = ["# circuit-studio selection"];
-    for (const id of ids) {
-      const c = components().find((x) => x.id === id);
-      if (!c) continue;
-      lines.push(
-        `${c.typeId} ${c.id} @${c.x},${c.y} r${c.rotation ?? 0}${c.label ? ` "${c.label}"` : ""}`,
-      );
-    }
-    for (const wid of selectedWireIds()) {
-      const w = (binding ? listWires(binding) : []).find((x) => x.id === wid);
-      if (!w) continue;
-      lines.push(`WIRE ${w.id} ${w.points.join(",")}`);
-    }
-    const text = lines.join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatus(t("status.copiedLines", localeId()).replace("{n}", String(lines.length - 1)));
-    } catch {
-      setStatus(t("status.clipboardUnavailable", localeId()));
-    }
-  }
-
-  function clipboardForSelection(ids = selectedIds()): SelectionClipboard | null {
-    return createSelectionClipboard(
-      components().filter((component) => ids.includes(component.id)),
-      binding ? listWires(binding) : [],
-      selectionPinOwners(),
-      GRID * 0.6,
-    );
-  }
-
-function copySelection() {
-    setDupCascade(0);
-    const clipboard = clipboardForSelection();
-    if (!clipboard) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCopy", localeId())));
-      return;
-    }
-    setSelectionClipboard(clipboard);
-    setStatus(
-      t("status.partsCopied", localeId()).replace("{n}", String(clipboard.comps.length)) +
-        (clipboard.wires.length ? ` + ${clipboard.wires.length} wire${clipboard.wires.length === 1 ? "" : "s"}` : ""),
-    );
-  }
-
-
-  function snapAllToGrid() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    let n = 0;
-    const commands: AtomicEditorCommand[] = [];
-    for (const c of components()) {
-      if (c.locked) continue;
-      const x = Math.round(c.x / GRID) * GRID;
-      const y = Math.round(c.y / GRID) * GRID;
-      if (x !== c.x || y !== c.y) {
-        commands.push({ type: "component.move", id: c.id as ComponentId, position: { x, y } });
-        n++;
-      }
-    }
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    refresh();
-    setStatus(n ? t("status.snappedN", localeId()).replace("{n}", String(n)) : t("status.alreadyOnGrid", localeId()));
-  }
-
-function snapSelectionToGrid() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const ids = selectedIds();
-    if (!ids.length) {
-      setStatus(t("status.selectSnap", localeId()));
-      return;
-    }
-    let n = 0;
-    const commands: AtomicEditorCommand[] = [];
-    for (const id of ids) {
-      const c = components().find((x) => x.id === id);
-      if (!c || c.locked) continue;
-      const x = Math.round(c.x / GRID) * GRID;
-      const y = Math.round(c.y / GRID) * GRID;
-      if (x !== c.x || y !== c.y) {
-        commands.push({ type: "component.move", id: id as ComponentId, position: { x, y } });
-        n++;
-      }
-    }
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    refresh();
-    setStatus(n ? t("status.snappedN", localeId()).replace("{n}", String(n)) : t("status.alreadyOnGrid", localeId()));
-  }
-
-  function flipSelection(axis: "h" | "v") {
-    if (!selectedIds().length) {
-      setStatus(t("status.selectFlip", localeId()));
-      return;
-    }
-    const selected = components().filter((component) => selectedIds().includes(component.id));
-    dispatchDocumentCommand({ type: "batch", commands: mirrorSelectionCommands(selected, axis, componentSize) });
-    refresh();
-    setStatus(t("status.flipped", localeId()).replace("{n}", String(selected.length)).replace("{axis}", axis));
-  }
-
-  function rotateSelection(delta: 90 | -90 = 90) {
-    if (!selectedIds().length) {
-      setStatus(t("status.selectRotate", localeId()));
-      return;
-    }
-    const selected = components().filter((component) => selectedIds().includes(component.id) && !component.locked);
-    if (!selected.length) {
-      setStatus(t("status.selectionLocked", localeId()));
-      return;
-    }
-    dispatchDocumentCommand({ type: "batch", commands: rotateSelectionCommands(selected, delta, GRID, componentSize) });
-    refresh();
-    setStatus(t("status.rotated", localeId()).replace("{n}", String(selected.length)).replace("{deg}", delta > 0 ? "+90" : "-90"));
-  }
-
-
-  function renameSelectedWire() {
-    const wids = selectedWireIds();
-    if (!wids.length) {
-      setStatus(t("status.selectWireName", localeId()));
-      return;
-    }
-    const wid = wids[0]!;
-    const current = listWires(binding!).find((wire) => String(wire.id) === wid)?.label ?? "";
-    setWireNameEditor({ wireId: wid, initialName: current, returnFocus: document.activeElement as HTMLElement | null });
-  }
-
-  function selectedWireHandleViews() {
-    cameraRevision();
-    if (!renderer) return [];
-    const wire = wires().find((candidate) => selectedWireIds().includes(String(candidate.id)));
-    if (!wire) return [];
-    const points: Point[] = [];
-    for (let index = 0; index + 1 < wire.points.length; index += 2)
-      points.push({ x: wire.points[index]!, y: wire.points[index + 1]! });
-    return wireSegmentHandles(points).map((handle) => ({
-      ...handle,
-      wireId: String(wire.id),
-      points,
-      screen: worldToScreen(renderer!.getCamera(), handle),
-    }));
-  }
-
-function groupSelection() {
-    if (!binding) return;
-    const ids = selectedIds().filter((id) => {
-      const c = components().find((x) => x.id === id);
-      return c && !c.locked;
-    });
-    if (ids.length < 2) {
-      setStatus(t("status.select2Group", localeId()));
-      return;
-    }
-    const gid = `g_${Date.now().toString(36)}`;
-    dispatchDocumentCommand({
-      type: "batch",
-      commands: ids.map((id) => ({
-        type: "component.update" as const,
-        id: id as ComponentId,
-        fields: { groupId: gid },
-      })),
-    });
-    setSelectedGroupId(gid);
-    refresh();
-    setStatus(t("status.grouped", localeId()));
-  }
-
-  function ungroupSelection() {
-    if (!binding) return;
-    const gid = selectedGroupId();
-    const ids = new Set(selectedIds());
-    const comps = components();
-    let n = 0;
-    const commands: AtomicEditorCommand[] = [];
-    for (const c of comps) {
-      if (!c.groupId) continue;
-      if (gid && c.groupId === gid || ids.has(c.id)) {
-        if (c.locked) continue;
-        commands.push({ type: "component.update", id: c.id as ComponentId, fields: { groupId: "" } });
-        n++;
-      }
-    }
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    setSelectedGroupId(null);
-    refresh();
-    setStatus(n ? t("status.ungroupedN", localeId()).replace("{n}", String(n)) : t("status.nothingSelect", localeId()));
-  }
-
-
-  function cycleZOrder(dir: 1 | -1 = 1) {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (!ids.length) {
-      setStatus(t("status.selectReorder", localeId()));
-      return;
-    }
-    if (dir > 0) bringToFront(binding, ids);
-    else sendToBack(binding, ids);
-    refresh();
-    setStatus(dir > 0 ? t("status.broughtForward", localeId()) : t("status.sentBackward", localeId()));
-  }
-
-function toggleLockSelection() {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (!ids.length) {
-      setStatus(t("status.selectLock", localeId()));
-      return;
-    }
-    const b = binding;
-    const comps = components();
-    const locking = ids.some((id) => !comps.find((c) => c.id === id)?.locked);
-    dispatchDocumentCommand({
-      type: "batch",
-      commands: ids.map((id) => ({
-        type: "component.update" as const,
-        id: id as ComponentId,
-        fields: { locked: locking },
-      })),
-    });
-    refresh();
-    setStatus(locking ? t("status.lockedN", localeId()).replace("{n}", String(ids.length)) : t("status.unlockedN", localeId()).replace("{n}", String(ids.length)));
-  }
-
-  function invertSelection() {
-    const all = components().map((c) => c.id as string);
-    if (!all.length) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionInvert", localeId())));
-      return;
-    }
-    const cur = new Set(selectedIds());
-    const next = all.filter((id) => !cur.has(id));
-    setSelectedIds(next);
-    setSelectedGroupId(null);
-    setStatus(next.length ? t("status.invertedN", localeId()).replace("{n}", String(next.length)) : t("status.nothingSelect", localeId()));
-  }
-
-
-  function selectAllWires() {
-    if (!binding) {
-      setStatus(t("status.noCircuit", localeId()));
-      return;
-    }
-    const ids = listWires(binding).map((w) => w.id as string);
-    setSelectedWireIds(ids);
-    setSelectedIds([]);
-    setSelectedGroupId(null);
-    setStatus(ids.length ? t("status.selectedWiresN", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
-    refresh();
-  }
-
-function selectAllComponents() {
-    const ids = components().map((c) => c.id as string);
-    setSelectedIds(ids);
-    setSelectedGroupId(null);
-    setStatus(ids.length ? t("status.selectedN", localeId()).replace("{n}", String(ids.length)) : t("status.nothingSelect", localeId()));
-  }
-
-
-  function copyComponentStyle() {
-    const id = selectedIds()[0];
-    if (!id) {
-      setStatus(t("status.selectCopyStyle", localeId()));
-      return;
-    }
-    const c = components().find((x) => x.id === id);
-    if (!c) return;
-    setStyleClipboard({
-      ...(c.label ? { label: c.label } : {}),
-      ...(c.variant && c.variant !== "default" ? { variant: c.variant } : {})});
-    setStatus(t("status.styleCopied", localeId()));
-  }
-
-  function pasteComponentStyle() {
-    if (!binding) return;
-    const style = styleClipboard();
-    if (!style || (!style.label && !style.variant)) {
-      setStatus(t("status.noStyleClipboard", localeId()));
-      return;
-    }
-    let n = 0;
-    const commands: AtomicEditorCommand[] = [];
-    for (const id of selectedIds()) {
-      const c = components().find((x) => x.id === id);
-      if (!c || c.locked) continue;
-      const fields: { label?: string; variant?: string } = {};
-      if (style.label !== undefined) fields.label = style.label;
-      if (style.variant !== undefined) fields.variant = style.variant;
-      commands.push({ type: "component.update", id: id as ComponentId, fields });
-      n++;
-    }
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    refresh();
-    setStatus(n ? t("status.styleAppliedN", localeId()).replace("{n}", String(n)) : t("status.nothingUpdated", localeId()));
-  }
-
-function replaceSelectionType() {
-    if (!binding) return;
-    const typeId = lastPlaceType();
-    if (!typeId) {
-      setStatus(t("status.placeComponentFirst", localeId()));
-      return;
-    }
-    const def = getComponentDef(typeId);
-    if (!def) return;
-    const b = binding;
-    const ids = selectedIds();
-    if (!ids.length) {
-      setStatus(t("status.selectReplace", localeId()));
-      return;
-    }
-    let n = 0;
-    const commands: AtomicEditorCommand[] = [];
-    for (const id of ids) {
-      const c = components().find((x) => x.id === id);
-      if (!c || c.locked) continue;
-      if (c.typeId === typeId) continue;
-      commands.push({
-        type: "component.update",
-        id: id as ComponentId,
-        fields: { typeId, variant: "default" },
-      });
-      n++;
-    }
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    setStatus(n ? t("status.replacedN", localeId()).replace("{n}", String(n)).replace("{name}", def.name) : t("status.nothingReplaced", localeId()));
-    refresh();
-  }
-
-  function selectSameType() {
-    const cur = selectedIds();
-    if (!cur.length) {
-      setStatus(t("status.selectPartFirst", localeId()));
-      return;
-    }
-    const types = new Set(
-      cur
-        .map((id) => components().find((c) => c.id === id)?.typeId)
-        .filter((t): t is string => !!t),
-    );
-    if (!types.size) return;
-    const ids = components()
-      .filter((c) => types.has(c.typeId))
-      .map((c) => c.id as string);
-    setSelectedIds(ids);
-    setSelectedGroupId(null);
-    setStatus(t("status.selectedOfType", localeId()).replace("{n}", String(ids.length)));
-  }
-
-  function clearSelection() {
-    if (!selectedIds().length && !selectedWireIds().length && !selectedGroupId()) return;
-    setSelectedIds([]);
-    setSelectedWireIds([]);
-    setSelectedGroupId(null);
-    setStatus(t("status.selectionCleared", localeId()));
-  }
-
-  function deleteSelection() {
-    if (!binding) return;
-    const selectedPartIds = selectedIds();
-    const compsNow = components();
-    const toDelete = selectedPartIds.filter((id) => !compsNow.find((component) => component.id === id)?.locked);
-    const lockedSkipped = selectedPartIds.length - toDelete.length;
-    const pinPoints = toDelete.flatMap((id) => {
-      const component = compsNow.find((candidate) => candidate.id === id);
-      return component ? pinWorld(component).map((point) => ({ x: point.x, y: point.y })) : [];
-    });
-    const wireIds = new Set(selectedWireIds());
-    for (const wire of listWires(binding)) {
-      const points = wire.points;
-      if (points.length < 4) continue;
-      const ends = [{ x: points[0]!, y: points[1]! }, { x: points[points.length - 2]!, y: points[points.length - 1]! }];
-      if (ends.some((end) => pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= 3))) wireIds.add(wire.id as string);
-    }
-    const commands: AtomicEditorCommand[] = [
-      ...toDelete.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
-      ...[...wireIds].map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
-    ];
-    if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-    setSelectedWireIds([]);
-    setSelectedIds([]);
-    refresh();
-    const parts = toDelete.length ? `${toDelete.length} part${toDelete.length === 1 ? "" : "s"}` : "";
-    const wires = wireIds.size ? `${wireIds.size} wire${wireIds.size === 1 ? "" : "s"}` : "";
-    const skipped = lockedSkipped ? `${lockedSkipped} locked skipped` : "";
-    setStatus([parts || wires ? t("status.deletedParts", localeId()).replace("{detail}", [parts, wires].filter(Boolean).join(" + ")) : "", skipped].filter(Boolean).join(" · ") || (selectedPartIds.length ? t("status.lockedNotDeleted", localeId()) : t("status.nothingDeleted", localeId())));
-  }
-
-  function duplicateSelection(inPlace = false, continuous = false): string[] {
-    if (!binding) return [];
-    if (!selectedIds().length) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionDuplicate", localeId())));
-      return [];
-    }
-    const clip = clipboardForSelection();
-    if (!clip || !clip.comps.length) return [];
-    setSelectionClipboard(clip);
-    const comps = selectedIds()
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c);
-    if (!comps.length) return [];
-    const minX = Math.min(...comps.map((c) => c.x));
-    const minY = Math.min(...comps.map((c) => c.y));
-    const n = inPlace ? 0 : dupCascade() + 1;
-    if (!inPlace) setDupCascade(n);
-    const baseX = inPlace ? minX : minX + GRID * 2 * n;
-    const baseY = inPlace ? minY : minY + GRID * 2 * n;
-    const paste = pasteSelectionCommands(clip, { x: baseX, y: baseY });
-    const command = { type: "batch" as const, origin: "local", commands: paste.commands };
-    if (continuous) dispatchGestureDocumentCommand(command);
-    else dispatchDocumentCommand(command);
-    const created = paste.componentIds.map(String);
-    setSelectedIds(created);
-    refresh();
-    setStatus(t("status.duplicatedInPlace", localeId()).replace("{n}", String(created.length)));
-    return created;
-  }
-
-  function mirrorDuplicate(axis: "h" | "v" = "h") {
-    if (!selectedIds().length) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionDuplicate", localeId())));
-      return;
-    }
-    duplicateSelection();
-    // newly selected ids are the duplicates
-    flipSelection(axis);
-    setStatus(axis === "h" ? t("status.mirroredH", localeId()) : t("status.mirroredH", localeId()));
-  }
-
-
-  function cutSelection() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    if (!selectedIds().length) {
-      setStatus(t("status.nothingTo", localeId()).replace("{action}", t("status.actionCut", localeId())));
-      return;
-    }
-    copySelection();
-    const ids = new Set(selectedIds());
-    // delete internal wires first (both ends on selected pins)
-    const comps = selectedIds()
-      .map((id) => components().find((c) => c.id === id))
-      .filter((c): c is YComponent => !!c);
-    const pinPts: { x: number; y: number }[] = [];
-    for (const c of comps) for (const p of pinWorld(c)) pinPts.push({ x: p.x, y: p.y });
-    const nearPin = (x: number, y: number) =>
-      pinPts.some((p) => Math.hypot(p.x - x, p.y - y) <= GRID * 0.6);
-    const wireIds: string[] = [];
-    for (const w of listWires(binding)) {
-      const pts: { x: number; y: number }[] = [];
-      for (let i = 0; i + 1 < w.points.length; i += 2) pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-      if (pts.length < 2) continue;
-      const a = pts[0]!;
-      const z = pts[pts.length - 1]!;
-      if (nearPin(a.x, a.y) && nearPin(z.x, z.y)) wireIds.push(String(w.id));
-    }
-    const componentIds: string[] = [];
-    for (const id of ids) {
-      if (components().find((c) => c.id === id)?.locked) continue;
-      componentIds.push(id);
-    }
-    const junctionIds = listJunctions(binding)
-      .filter((junction) => junction.wireIds.some((wireId) => wireIds.includes(String(wireId))))
-      .map((junction) => String(junction.id));
-    if (componentIds.length || wireIds.length) dispatchDocumentCommand(clearCircuitCommand({ componentIds, wireIds, junctionIds }));
-    setSelectedIds([]);
-    refresh();
-    setStatus(t("status.cut", localeId()));
-  }
-
-  function pasteSelection(inPlace = false) {
-    const clipboard = selectionClipboard();
-    if (!clipboard) {
-      setStatus(t("status.clipboardEmpty", localeId()));
-      return;
-    }
-    const rect = canvasEl?.getBoundingClientRect();
-    const centerScreen = renderer && rect
-      ? renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2)
-      : { x: 0, y: 0 };
-    const centerWorld = renderer ? screenToWorld(renderer.getCamera(), centerScreen) : { x: 0, y: 0 };
-    const base = pasteBaseForLocation(clipboard, {
-      inPlace,
-      lastPointer: lastPointerWorld(),
-      canvasCenter: centerWorld,
-      grid: GRID,
-    });
-    const paste = pasteSelectionCommands(clipboard, base);
-    dispatchDocumentCommand({ type: "batch", commands: paste.commands });
-    setSelectedIds(paste.componentIds);
-    refresh();
-    setStatus(t("status.pastedInPlace", localeId()).replace("{n}", String(paste.componentIds.length)));
-  }
-
-  function alignSelection(mode: "left" | "right" | "top" | "bottom" | "hcenter" | "vcenter") {
-    if (selectedIds().length < 2) {
-      setStatus(t("status.select2Align", localeId()));
-      return;
-    }
-    const selected = components().filter((component) => selectedIds().includes(component.id));
-    dispatchDocumentCommand({ type: "batch", commands: alignSelectionCommands(selected, mode, componentSize) });
-    refresh();
-    setStatus(t("status.aligned", localeId()).replace("{n}", String(selected.length)).replace("{mode}", mode));
-  }
-
-  function distributeSelection(axis: "h" | "v") {
-    if (selectedIds().length < 3) {
-      setStatus(t("status.select3Dist", localeId()));
-      return;
-    }
-    const selected = components().filter((component) => selectedIds().includes(component.id));
-    dispatchDocumentCommand({ type: "batch", commands: distributeSelectionCommands(selected, axis, componentSize) });
-    refresh();
-    setStatus(t("status.distributed", localeId()).replace("{n}", String(selected.length)).replace("{axis}", axis));
-  }
-
-  function doUngroup() {
-    if (!binding) return;
-    const gid = selectedGroupId();
-    if (gid) {
-      ungroup(binding, gid);
-      setSelectedGroupId(null);
-      setStatus(t("status.ungrouped", localeId()));
-      refresh();
-      return;
-    }
-    // ungroup any groups fully covered by selection
-    for (const g of groups()) {
-      if (g.memberIds.every((id) => selectedIds().includes(id))) {
-        ungroup(binding, g.id);
-      }
-    }
-    setStatus(t("status.ungrouped", localeId()));
-    refresh();
-  }
-
-  function onCanvasContextMenu(e: MouseEvent) {
-    if (!renderer || !binding) return;
-    e.preventDefault();
-    const screen = renderer.clientToScreen(e.clientX, e.clientY);
-    const world = screenToWorld(renderer.getCamera(), screen);
-    setCursorWorld(world);
-    setLastPointerWorld(world);
-    const hit = hitTest(world);
-    const wireHit = hit ? null : hitTestWire(world);
-    const decision = resolveContextMenu({
-      clientX: e.clientX,
-      clientY: e.clientY,
-      viewportWidth: window.innerWidth,
-      viewportHeight: window.innerHeight,
-      hitComponentId: hit,
-      hitWireId: wireHit,
-      selectedComponentIds: selectedIds(),
-      selectedWireIds: selectedWireIds(),
-    });
-    if (decision.kind === "dismiss") {
-      setSelectionMenu(null);
-      return;
-    }
-    if (decision.clearGroup) setSelectedGroupId(null);
-    setSelectedIds([...decision.selectedComponentIds]);
-    setSelectedWireIds([...decision.selectedWireIds]);
-    setSelectionMenu({
-      x: decision.position.x,
-      y: decision.position.y,
-    });
-  }
-
-  studioRefreshController = createStudioRefreshController({
-    binding: () => binding,
-    renderer: () => renderer,
-    documentRevision: () => documentRevisionValue,
-    lastRefreshedDocumentRevision: () => lastRefreshedDocumentRevision,
-    setLastRefreshedDocumentRevision: (revision) => {
-      lastRefreshedDocumentRevision = revision;
+      return id ? String(id) : undefined;
     },
-    syncLayersFromDoc,
-    cachedComponents: components,
-    cachedWires: readWires,
-    cachedJunctions: junctions,
-    cachedGroups: readGroups,
-    applyDocumentSnapshot: ({ components: nextComponents, wires: nextWires, junctions: nextJunctions, groups: nextGroups }) => {
-      setComponents([...nextComponents]);
-      setComponentCount(nextComponents.length);
-      setWires([...nextWires]);
-      setWireCount(nextWires.length);
-      setJunctions([...nextJunctions]);
-      setGroups([...nextGroups]);
+    dispatchAddWire: (points: unknown, options: unknown) => {
+      const opts = options as {
+        start: { componentId: string; pinId?: string };
+        end: { componentId: string; pinId?: string };
+      };
+      dispatchDocumentCommand({
+        type: "wire.add",
+        points: points as { x: number; y: number }[],
+        options: {
+          start: {
+            componentId: opts.start.componentId as ComponentId,
+            pinId: opts.start.pinId ?? "y",
+            role: "source",
+          },
+          end: {
+            componentId: opts.end.componentId as ComponentId,
+            pinId: opts.end.pinId ?? "a",
+            role: "target",
+          },
+        },
+      } satisfies AddWireCommand);
     },
-    scheduleAutoCheckpoint,
-    setThreads: (nextThreads) => setThreads([...nextThreads]),
-    syncPresence: () => {
-      if (!awareness) return;
-      setPeers(listRemoteCursors(awareness).map((peer) => ({ ...peer, tool: null, selection: [] })));
-      setPeerList(
-        listPeers(awareness).map((peer, index) => ({
-          clientID: Number(peer.id) || index,
-          name: peer.name ?? `User ${peer.id}`,
-          color: peer.color ?? "#6c8cff",
-          me: false,
-          tool: null,
-          selectionCount: 0,
-        })),
-      );
-    },
-    scene: {
-      camera: () => renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
-      pinMap: nodeByCompPin,
-      viewport: () => ({
-        width: canvasEl?.clientWidth || 1_440,
-        height: canvasEl?.clientHeight || 900,
-      }),
-      selectedIds,
-      selectedWireIds,
-      selectedGroupId,
-      hoverId,
-      drag,
-      packedSimValues,
-      simValues,
-      inputDrives,
-      blueprintMode,
-      activeMissionScaffold: () => activeMission()?.scaffold,
-      missionCheck,
-      circuitLayers,
-      activeLayerId,
-      ghostOtherLayers,
-      showGrid,
-      showLabels,
-      showPinNames,
-      showValues,
-      animateFlow: () =>
-        flowAnim() &&
-        simRunning() &&
-        (vizLens() === "logic_propagation" ||
-          vizLens() === "teaching_electrons" ||
-          vizLens() === "power" ||
-          (vizLens() as string) === "electron_flow"),
-      highlightPorts: () => tool() === "wire",
-      tool,
-      placeType,
-      cursorWorld,
-      wireDraft,
-      wirePreviewPoints: wirePreviewPts,
-      wireConnectionPreview: () => {
-        const verdict = wireConnectionPreview();
-        return verdict ? { valid: verdict.valid, reason: connectionVerdictCopy(verdict) } : null;
-      },
-      wireFlash,
-      wireOriginActive: () => !!wireOrigin,
-      magnetEnabled,
-      magnet,
-      guidesEnabled,
-      guides,
-      timedSimulation: timedSim,
-      wireFlow,
-      simulationTimePs: simTimePs,
-      proposalComponents: () => proposalDraft()?.components ?? [],
-      scopeHistory,
-      getComponentSize: componentSize,
-      getComponentGeometry: geometryForComponent,
-      getWorldPins: pinWorld,
-      getNearestPin: nearestPin,
-      getPackedInputValue: packedInputValueFor,
-      getComponentLabel: componentDisplayName,
-      getProposalLabel: (typeId, label) =>
-        label ||
-        componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name ||
-        typeId.replace(/^C-/, ""),
-      getWirePreviewRadius: () => wireMagnetPx(activeMission()?.id, MAGNET),
-      snapPoint: (point) => snapToGrid(point, GRID),
-      orthogonalize,
-    },
-    setMagnet: (point) => {
-      if (point !== undefined) setMagnet(point);
-    },
-    updateContextToolbar: updateCtxToolbar,
-    setZoomLabel,
-    formatZoom,
-    refreshUndoFlags,
-    commitProfile: (profile: StudioRefreshProfile) => {
-      try {
-        const diagnostics = window as unknown as {
-          __csSceneN?: number;
-          __csRefreshProfile?: Omit<StudioRefreshProfile, "sceneComponents">;
-        };
-        diagnostics.__csSceneN = profile.sceneComponents;
-        diagnostics.__csRefreshProfile = {
-          readMs: profile.readMs,
-          stateMs: profile.stateMs,
-          sceneMs: profile.sceneMs,
-          totalMs: profile.totalMs,
-        };
-      } catch {
-        /* diagnostics are best effort */
-      }
-    },
-    reportError: (error) => {
-      console.error("refresh failed", error);
-      try {
-        (window as unknown as { __csRefreshErr?: string }).__csRefreshErr = String(error);
-      } catch {
-        /* diagnostics are best effort */
-      }
-    },
-  });
-
-  const pointerDownController = createPointerDownController({
-    grid: GRID,
-    magnet: MAGNET,
-    renderer: () => renderer ?? null,
-    canvas: () => canvasEl,
-    binding: () => binding ?? null,
-    locale: localeId,
+    dispatchDocumentCommand,
+    dispatchGestureDocumentCommand,
+    pinWorld,
+    orthogonalize,
+    setSeededEmpty,
+    setStatus,
+    setRecentTypeIds,
+    setPlaceType,
+    setLastPlaceType,
+    setTool,
+    connectionVerdictCopy,
+    trackPlace: (typeId: string) => track({ type: "component_place", typeId }),
+    onCleanup,
+    projectLive,
+    researchProg,
+    setResearchProg,
+    unlockProg,
+    setUnlockProg,
+    setCompletedMissions,
+    bumpCampaign: () => setCampaignTick((n) => n + 1),
+    setActiveMission,
+    setInspectorTab,
+    setRightPanelOpen,
+    syncMissionUi,
+    applyStarterSeed,
+    choosePlaceType,
     tool,
+    ensureContractFrame: (m: Mission) => completionActions.ensureContractFrame(m),
+    requiresPrediction: effectiveRequirePrediction,
+    fitCircuitToView: () => fitCircuitToView(),
+    setVersions,
+    setBlueprints,
+    activeMission,
+    setOnboard,
+    setCameraRevision,
+    exportVhdl: () => exportVhdl(),
+    exportVerilog: () => exportVerilog(),
+    setOnline,
+    collaborationState,
+    setLeftPanel,
+    setLeftPanelOpen,
+    missionAssist,
+    setAgentOpen,
+    setDebugOpen,
+    simRunning,
+    fitSelection: () => fitSelection(),
+    setShowGrid,
+    setTreeFocusRequest,
+    selectedOne,
+    toggleInputDrive,
+    stepClockEdge: () => stepClockEdge(),
+    foldModule: () => foldModule(),
+    enterModule: (c: YComponent) => enterModule(c),
+    moduleStack,
+    leaveParentModule,
+    setSettingsSupportOpen,
+    setSettingsOpen,
+    scrollSupportFaq,
+    setImportOpen,
+    cancelDocumentRefresh: () => documentRefresh.cancel(),
+    clearPlaceReadyTimer: () => {
+      if (placeGestureState.readyTimer) clearTimeout(placeGestureState.readyTimer);
+    },
+    destroyUndo: () => undo?.destroy(),
+    destroyBinding: () => binding?.doc.destroy(),
+    syncLayersFromDoc,
+    readWires,
+    junctions,
+    readGroups,
+    setComponents,
+    setWires,
+    setWireCount,
+    setJunctions,
+    setGroups,
+    setThreads,
+    setPeers,
+    setPeerList,
+    scheduleAutoCheckpoint: () => scheduleAutoCheckpoint(),
+    nodeByCompPin,
+    selectedIds,
+    selectedWireIds,
+    selectedGroupId,
+    hoverId,
+    drag,
+    packedSimValues,
+    simValues,
+    inputDrives,
+    blueprintMode,
+    missionCheck,
+    circuitLayers,
+    ghostOtherLayers,
+    showGrid,
+    showLabels,
+    showPinNames,
+    showValues,
+    flowAnim,
+    vizLens,
+    placeType,
+    cursorWorld,
+    wireDraft,
+    wirePreviewPts,
+    wireConnectionPreview,
+    wireFlash,
+    magnetEnabled,
+    magnet,
+    guidesEnabled,
+    guides,
+    timedSim,
+    wireFlow,
+    simTimePs,
+    proposalDraft,
+    scopeHistory,
+    geometryForComponent,
+    nearestPin,
+    updateCtxToolbar,
+    setZoomLabel,
+    refreshUndoFlags,
+    canvasEl: () => canvasEl,
+    getWireOrigin: () => wireOrigin,
+    setMagnet,
+    lastPlaceType,
+    getComponentDef,
+    styleClipboard,
+    setStyleClipboard,
+    clipboardForSelection: (...args: never[]) => clipboardForSelection(...args),
+    setSelectionClipboard,
+    selectionClipboard,
+    dupCascade,
+    setDupCascade,
+    copySelection: () => copySelection(),
+    flipSelection: (axis: "h" | "v") => flipSelection(axis),
+    lastPointerWorld,
+    groups,
+    selectionPinOwners,
+    hitTestAll,
+    hitTest,
+    hitTestWire,
+    setCursorWorld,
+    setLastPointerWorld,
+    setSelectionMenu,
+    setWireNameEditor,
+    track,
+    circuitLibrary,
+    setCircImportReport,
+    setImportReport,
+    setVhdlText,
+    setVhdlOpen,
+    buildNetlist: () => completionActions.buildNetlist(),
     spaceDown,
     commentMode,
     blueprintStamp,
-    placeType,
-    components,
-    wires: () => binding ? listWires(binding) : [],
-    junctions,
-    groups,
-    activeLayerId,
-    armedModule: () => armedFoundryMod(),
-    otherCircuit: () => projectLive().circuits.find((c) => c.id !== props.circuitId) ?? null,
-    activeMission,
-    selectedComponentIds: selectedIds,
-    selectedWireIds,
-    wireOrigin: () => wireOrigin,
-    setWireOrigin: (pin) => { wireOrigin = pin; },
-    setWireGestureTime: (time) => { wireGesture = time; },
-    setButtonHeldId: (id) => { buttonHeldId = id; },
-    placeGesture: placeGestureState,
+    armedFoundryMod,
     meUser,
     commentDraft,
-    awareness: () => awareness ?? null,
-    dispatchPlace: (typeId, position, options) => {
-      const id = dispatchDocumentCommand({ type: "component.place", typeId, position, options });
-      return id ? String(id) : null;
-    },
-    choosePlaceType,
+    placeGestureState,
     setPlaceGestureReady,
-    setSelectedIds: (ids) => setSelectedIds([...ids]),
-    setSelectedWireIds: (ids) => setSelectedWireIds([...ids]),
-    setSelectedGroupId,
-    setTool,
-    setSeededEmpty,
-    setLastPlaceType,
-    setStatus,
-    setCursorWorld,
-    setLastPointerWorld,
-    setDrag: (gesture) => setDrag(gesture),
-    setMagnet,
+    setDrag,
     setWireActive,
     setWireDraft,
-    setWirePreview: setWirePreviewPts,
+    setWirePreviewPts,
     setActiveThreadId,
     setCommentDraft,
     setCommentMode,
-    track,
-    grantDebugKitAchievement: () => grantAchievement("debug_kit"),
-    refresh,
-    fitBlueprint: placeBlueprint,
-    finishWire: finishWireTo,
-    onToggleInput: toggleInputDrive,
-    onOpenCode: (component) => {
-      const selected = components().find((candidate) => String(candidate.id) === component.id);
-      if (!selected) return;
-      setInspectorTab("code");
-      setRightPanelOpen(true);
-      if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) setMobileCodeOpen(true);
-      setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(selected)));
-    },
-    onSimulationRequested: () => queueMicrotask(() => runSim()),
-    simulationRunning: simRunning,
-    nearestPin: (point, maxDistance, prefer) => nearestPin(point, maxDistance, prefer),
-    hitTest,
-    hitTestWire,
+    grantAchievement,
+    placeBlueprint: (bp: Blueprint, at: { x: number; y: number }) => placeBlueprint(bp, at),
+    finishWireTo: (snap: Parameters<typeof finishWireTo>[0]) => finishWireTo(snap),
+    setMobileCodeOpen,
     hitTestJunction,
     beginGestureUndoCapture,
     beginMoveGesture,
     beginJunctionGesture,
     beginWireSegmentGesture,
     beginMarqueeGesture,
-    duplicateSelection: (includeWires, preserveSelection) => duplicateSelection(includeWires, preserveSelection),
-    setInputDrive: (componentId, value) => setInputDrives({ ...inputDrives(), [componentId]: value as Logic }),
-    updatePointerMessage: (key, value) => {
-      const locale = localeId();
-      const messages: Record<string, string> = {
-        hoverPinConnect: t("status.hoverPinConnect", locale),
-        clickPinStart: t("status.clickPinStart", locale),
-        pickDifferentPort: t("status.pickDifferentPort", locale),
-        commentDefault: t("comment.newDefault", locale),
-        commentAdded: t("status.commentAdded", locale),
-        chipSelected: t("status.chipSelected", locale),
-        junctionSelected: t("status.junctionSelected", locale),
-        selected: t("status.selected", locale),
-        duplicated: t("sel.duplicated", locale),
-        buttonDown: t("status.buttonDown", locale),
-        wireDeselected: t("status.wireDeselected", locale),
-        shiftDragAdd: t("status.shiftDragAdd", locale),
-        dragToSelect: t("status.dragToSelect", locale),
-      };
-      if (key === "fromPickTarget") return t("status.fromPickTarget", locale).replace("{src}", value ?? "port");
-      if (key === "groupMove") return t("status.groupMove", locale).replace("{name}", value ?? "group");
-      if (key === "wiresN") return t("status.wiresN", locale).replace("{n}", value ?? "0");
-      return messages[key] ?? t("status.selected", locale);
+    duplicateSelection: (includeWires?: boolean, preserveSelection?: boolean) =>
+      duplicateSelection(includeWires, preserveSelection),
+    setInputDrives,
+    pointerDownMessagePlan,
+    checkMission,
+    effectiveRequirePrediction,
+    getPredictionLocked,
+    hasCmosForgeOpened,
+    implLevel,
+    bossPhase,
+    scopedMissionCheck,
+    cmosInvInspectSatisfied,
+    stuckState,
+    noteMissionCheckFail,
+    setStuckState,
+    stuckThreshold,
+    formatPredMismatchStatusLine,
+    getPredictionDraft,
+    selectFailOutputs: (outs: string[] | null | undefined) =>
+      inspectActions.selectFailOutputs(outs),
+    applyFailVectorDrives: (failIn: Record<string, string> | null | undefined) =>
+      inspectActions.applyFailVector(failIn),
+    markOnboardStep,
+    setCtxPos,
+    setMissionCheck,
+    recordFailTrace: (result: never, missionId: string) =>
+      completionActions.recordFailTrace(result, missionId),
+    setMissionCheckGate,
+    setCheckEpoch,
+    patchSession,
+    setStuckOpen,
+    setCelebrate,
+    playFailPulse,
+    setFailKind,
+    setCollapse,
+    enterBossStaticFinale,
+    completeMissionFoundry: (m: Mission) => completionActions.completeMissionFoundry(m),
+    emptyStuck,
+    setSimRunning,
+    setGuides,
+    setHoverId,
+    setWireHintPosition,
+    setWireFlash,
+    completedMissions,
+    buttonHeldId: () => buttonHeldId,
+    clearButtonHeldId: () => {
+      buttonHeldId = null;
     },
-  });
+    endGestureUndoCapture,
+    hoverRafRef: {
+      get: () => hoverRaf,
+      set: (next: number) => {
+        hoverRaf = next;
+      },
+    },
+    loadCircuitSnapshot,
+    setCircuitLibrary,
+    setNextUnlockToast,
+    patchFoundry,
+    getArmFoundryModule: () => armFoundryModule,
+    runSimSync,
+    wireFlashTimerRef: {
+      get: () => wireFlashTimer,
+      set: (next: number) => {
+        wireFlashTimer = next;
+      },
+    },
+    clearWireOriginAndGesture: () => {
+      wireOrigin = null;
+      wireGesture = 0;
+    },
+    setWireOriginValue: (origin: typeof wireOrigin) => {
+      wireOrigin = origin;
+    },
+    screenPixelsToWorldDistance,
+    canAwardMissionClear,
+    coachToastCopy,
+    marqueeStatusPlan,
+    setWireConnectionPreview,
+    setRightOpen,
+    foundryFloor,
+    setImplLevel,
+    setPredictionLocked,
+    runCoachMissionCheck: () => (runMissionCheckRef.current ?? runMissionCheck)(),
+  };
+
+  // Finish-wire wrapper — extracted verbatim into studioWireFinishHost.ts; the
+  // snap is the only per-call input, everything else rides on the s closure.
+  const studioWireFinishAction = createStudioWireFinishAction(s);
+  const studioPointerMoveAction = createStudioPointerMoveAction(s);
+
+  function onPointerMove(e: PointerEvent) {
+    studioPointerMoveAction(e);
+  }
+
+  const selectionActions = createStudioSelectionActions(studioSelectionPorts(s));
+  const {
+    clipboardForSelection,
+    doGroup,
+    copySelectionText,
+    copySelection,
+    snapAllToGrid,
+    snapSelectionToGrid,
+    flipSelection,
+    rotateSelection,
+    renameSelectedWire,
+    groupSelection,
+    ungroupSelection,
+    cycleZOrder,
+    toggleLockSelection,
+    invertSelection,
+    selectAllWires,
+    selectAllComponents,
+  } = selectionActions;
+
+  function selectedWireHandleViews() {
+    cameraRevision();
+    const view = renderer;
+    if (!view) return [];
+    const wire = wires().find((candidate) => selectedWireIds().includes(String(candidate.id)));
+    if (!wire) return [];
+    const points = [...flatWirePoints(wire.points)];
+    return wireSegmentHandles(points).map((handle) => ({
+      ...handle,
+      wireId: String(wire.id),
+      points,
+      screen: worldToScreen(view.getCamera(), handle),
+    }));
+  }
+
+  const leftoverSelection = createStudioLeftoverSelectionActions(studioLeftoverPorts(s));
+  const {
+    copyComponentStyle,
+    pasteComponentStyle,
+    replaceSelectionType,
+    selectSameType,
+    clearSelection,
+    deleteSelection,
+    duplicateSelection,
+    mirrorDuplicate,
+    cutSelection,
+    pasteSelection,
+    alignSelection,
+    distributeSelection,
+    doUngroup,
+    growSelection,
+    selectConnectedWires,
+    cycleSelectionAtCursor,
+    onCanvasContextMenu,
+  } = leftoverSelection;
+
+  studioRefreshController = createStudioRefreshController(studioRefreshPorts(s));
+
+  const pointerDownController = createPointerDownController(studioPointerDownPorts(s));
 
   function onPointerDown(event: PointerEvent) {
     pointerDownController.handle(event);
   }
 
+  /** Pointer left the canvas: drop the place ghost so it never lingers frozen. */
+  function clearPlacePreview() {
+    setCursorWorld({ x: Number.NaN, y: Number.NaN });
+  }
+
+  function onPointerLeave() {
+    clearPlacePreview();
+    onPointerUp();
+  }
+
   function onPointerUp() {
-    placeGestureState.lockedUntilUp = false;
-    const release = resolvePointerRelease({
-      tool: tool(),
-      wireOrigin,
-      cursorWorld: cursorWorld(),
-      wireThreshold: screenPixelsToWorldDistance(12, renderer?.getCamera().zoom ?? 1),
-      findWireTarget: (point) => {
-        const magnet = wireMagnetPx(activeMission()?.id, MAGNET);
-        return nearestPin(point, magnet, "in") ?? nearestPin(point, magnet);
-      },
-      buttonHeldId,
-      drag: drag(),
-      components: components(),
-      wires: binding ? listWires(binding) : [],
-      selection: { componentIds: selectedIds(), wireIds: selectedWireIds() },
-      componentSize,
-    });
-    if (release.isWiring) {
-      if (release.wireTarget) finishWireTo(release.wireTarget);
-      setDrag(null);
-      return;
-    }
-    if (release.releaseButtonId) {
-      const id = release.releaseButtonId;
-      buttonHeldId = null;
-      setInputDrives({ ...inputDrives(), [id]: "0" });
-      setStatus(t("status.buttonUp", localeId()));
-      if (simRunning()) queueMicrotask(() => runSim());
-    }
-    const marquee = release.marquee;
-    if (marquee) {
-      setSelectedIds([...marquee.selection.componentIds]);
-      setSelectedWireIds([...marquee.selection.wireIds]);
-      if (marquee.additive) {
-        setStatus(
-          marquee.selection.componentIds.length || marquee.selection.wireIds.length
-            ? t("status.partsWiresPlus", localeId())
-                .replace("{p}", String(marquee.selection.componentIds.length))
-                .replace("{w}", String(marquee.selection.wireIds.length))
-            : coachToastCopy("Selection cleared", localeId()),
-        );
-      } else {
-        setStatus(
-          marquee.hitComponentCount || marquee.hitWireCount
-            ? t("status.partsWires", localeId())
-                .replace("{p}", String(marquee.hitComponentCount))
-                .replace("{w}", String(marquee.hitWireCount))
-            : coachToastCopy("Selection cleared", localeId()),
-        );
-      }
-    }
-    if (release.endGestureUndo) endGestureUndoCapture();
-    setGuides([]);
-    setDrag(null);
+    applyStudioPointerUp(s);
   }
 
   const cameraEffects = createCameraEffects({
@@ -4625,171 +2655,148 @@ function replaceSelectionType() {
       const ids = selectedIds();
       const all = components();
       return {
-        bounds: selectionBoundsOf(ids.length ? ids : all.map((component) => component.id), all, componentSize),
+        bounds: selectionBoundsOf(
+          ids.length ? ids : all.map((component) => component.id),
+          all,
+          componentSize,
+        ),
         selectionOnly: ids.length > 0,
       };
     },
     onZoom: setZoomLabel,
-    onRefresh: () => { setCameraRevision((revision) => revision + 1); refresh(); },
+    onRefresh: () => {
+      setCameraRevision((revision) => revision + 1);
+      refresh();
+    },
     onStatus: (kind) => {
-      const keys = {
-        "empty-frame": ["status.nothingTo", "status.actionFrame"],
-        "empty-center": ["status.nothingTo", "status.actionCenter"],
-        "framed-selection": ["status.framedSelection"],
-        "framed-all": ["status.framedAll"],
-        centered: ["status.centered"],
-      } as const;
-      const [key, action] = keys[kind];
-      setStatus(action ? t(key, localeId()).replace("{action}", t(action, localeId())) : t(key, localeId()));
+      const plan = cameraStatusPlan(kind);
+      setStatus(
+        "action" in plan
+          ? t(plan.key, localeId()).replace("{action}", t(plan.action, localeId()))
+          : t(plan.key, localeId()),
+      );
     },
   });
-  function onWheel(event: WheelEvent) { cameraEffects.wheel(event); }
-  function fitSelection() { cameraEffects.fit(); }
-  function centerOnSelection() { cameraEffects.center(); }
-  function nudgeZoom(direction: 1 | -1) { cameraEffects.nudge(direction); }
-  function resetZoom() { cameraEffects.reset(); }
+  function onWheel(event: WheelEvent) {
+    cameraEffects.wheel(event);
+  }
+  function fitSelection() {
+    cameraEffects.fit();
+  }
+  function centerOnSelection() {
+    cameraEffects.center();
+  }
+  function nudgeZoom(direction: 1 | -1) {
+    cameraEffects.nudge(direction);
+  }
+  function resetZoom() {
+    cameraEffects.reset();
+  }
 
-  const keyboardHandler = createKeyboardHandler({
-    getState: () => ({
-      paused: pausedStudio(),
-      settingsOpen: settingsOpen(),
-      moreOpen: moreOpen(),
-      commentMode: commentMode(),
-      hasDraftOrSelection: !!(
-        wireDraft() || wireActive() || magnet() || blueprintStamp() || drag() ||
-        selectedIds().length || selectedWireIds().length || selectedGroupId() ||
-        tool() !== "select" || armedFoundryMod()
-      ),
-      selectionCount: selectedIds().length,
-      tool: (["select", "place", "wire", "pan", "comment"] as const).includes(tool() as "select")
-        ? tool() as "select" | "place" | "wire" | "pan" | "comment"
-        : "select",
-    }),
-    actions: {
-      pauseResume: () => { setPausedStudio(false); setQuitConfirm(false); },
-      pauseOpen: () => setPausedStudio(true),
-      closeSettings: () => setSettingsOpen(false),
-      closeMenu: () => setMoreOpen(false),
-      closeComment: () => { setCommentMode(false); setStatus(t("dock.commentOff", localeId())); },
-      clearWorkspace: () => {
-        setWireDraft(null); setWirePreviewPts(null); setMagnet(null); setWireActive(false);
-        wireGesture = 0; wireOrigin = null; setBlueprintStamp(null); setTool("select"); setDrag(null);
-        setSelectedIds([]); setSelectedWireIds([]); setSelectedGroupId(null);
-        if (armedFoundryMod()) { setArmedFoundryMod(null); setStatus(t("chrome.stampModeCancel", localeId())); }
-        else setStatus(t("status.selectionCleared", localeId()));
-      },
-      keyboardHelp: () => {
-        setSettingsSupportOpen(true); setSettingsOpen(true); setKeyboardTip(false);
-        try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* */ }
-        setStatus(t("status.keyboardHelp", localeId()));
-      },
-      invertSelection,
-      toggleLock: toggleLockSelection,
-      groupSelection: (ungroup) => ungroup ? ungroupSelection() : groupSelection(),
-      renameWire: renameSelectedWire,
-      addJunction: () => {
-        if (!binding) return;
-        const wire = listWires(binding).find((candidate) => selectedWireIds().includes(String(candidate.id)));
-        if (!wire || wire.points.length < 4) {
-          setStatus(t("status.selectWireName", localeId()));
-          return;
-        }
-        const midpoint = {
-          x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
-          y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
-        };
-        dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
-        setStatus(t("status.junctionAdded", localeId()));
-        refresh();
-      },
-      createWire: createWireFromKeyboard,
-      placeLast: () => {
-        const typeId = lastPlaceType();
-        choosePlaceType(typeId); setCommentMode(false); setBlueprintStamp(null);
-        const name = componentCopy(typeId, localeId(), { name: typeId.replace(/^C-/, "") }).name || typeId.replace(/^C-/, "");
-        setStatus(t("status.place", localeId()).replace("{name}", name));
-      },
-      focusPaletteSearch: () => {
-        setLeftPanel("assets");
-        queueMicrotask(() => { const input = document.querySelector<HTMLInputElement>("[data-palette-search]"); input?.focus(); input?.select(); });
-      },
-      freezeSimulation: freezeSim,
-      beginSpacePan: () => setSpaceDown(true),
-      history: (redo) => redo ? undo?.redo() : undo?.undo(),
-      zOrder: (action) => {
-        if (binding) {
-          if (action === "front") bringToFront(binding, selectedIds());
-          else if (action === "back") sendToBack(binding, selectedIds());
-          else if (action === "forward") bringForward(binding, selectedIds());
-          else sendBackward(binding, selectedIds());
-        }
-        setStatus(t(action === "front" ? "status.broughtFront" : action === "back" ? "status.sentBack" : action === "forward" ? "status.broughtForward" : "status.sentBackward", localeId()));
-        refresh();
-      },
-      cycleLayer: (direction) => {
-        const layers = circuitLayers();
-        const index = Math.max(0, layers.findIndex((layer) => layer.id === activeLayerId()));
-        const next = layers[Math.max(0, Math.min(layers.length - 1, index + direction))];
-        if (next) selectLayer(next.id);
-      },
-      copyStyle: copyComponentStyle,
-      pasteStyle: pasteComponentStyle,
-      copySelectionText: () => { void copySelectionText(); },
-      copySelection,
-      cutSelection,
-      rotateSelection,
-      alignSelection,
-      toggleFlow: () => {
-        setFlowAnim((value) => { const next = !value; setStatus(next ? t("status.flowOn", localeId()) : t("status.flowOff", localeId())); return next; });
-        refresh();
-      },
-      fitSelection: (all) => {
-        if (!all) { fitSelection(); return; }
-        const previous = selectedIds(); setSelectedIds([]); fitSelection(); setSelectedIds(previous);
-      },
-      toggleGuides: () => {
-        setGuidesEnabled((value) => { const next = !value; setStatus(next ? t("status.guidesOn", localeId()) : t("status.guidesOff", localeId())); return next; });
-        refresh();
-      },
-      toggleMagnet: () => {
-        setMagnetEnabled((value) => { const next = !value; setStatus(next ? t("status.magnetOn", localeId()) : t("status.magnetOff", localeId())); if (!next) setMagnet(null); return next; });
-        refresh();
-      },
-      toggleGrid: () => {
-        setShowGrid((value) => { const next = !value; setStatus(next ? t("status.gridOn", localeId()) : t("status.gridOff", localeId())); return next; });
-        refresh();
-      },
-      snapSelection: snapSelectionToGrid,
-      flipSelection,
-      pasteSelection,
-      duplicateSelection: (mirror, offset) => mirror ? mirrorDuplicate(mirror) : duplicateSelection(offset),
-      selectAll: (wires) => wires ? selectAllWires() : selectAllComponents(),
-      selectSameType,
-      replaceSelectionType,
-      centerSelection: centerOnSelection,
-      resetZoom: () => { resetZoom(); setStatus(t("status.zoom100", localeId())); },
-      cycleSelection: cycleSelectionAtCursor,
-      deleteSelection,
-      nudgeSelection: (direction, multiplier) => {
-        if (!binding || selectedIds().length === 0) return;
-        const step = GRID * multiplier;
-        const dx = direction === "left" ? -step : direction === "right" ? step : 0;
-        const dy = direction === "up" ? -step : direction === "down" ? step : 0;
-        const commands: AtomicEditorCommand[] = selectedIds().flatMap((id) => {
-          const component = components().find((candidate) => candidate.id === id);
-          if (!component || component.locked) return [];
-          return [{ type: "component.move" as const, id: id as ComponentId, position: { x: Math.round((component.x + dx) / GRID) * GRID, y: Math.round((component.y + dy) / GRID) * GRID } }];
-        });
-        if (commands.length) dispatchDocumentCommand({ type: "batch", commands });
-        refresh(); setStatus(t("status.movedParts", localeId()).replace("{n}", String(commands.length)).replace("{step}", String(step)));
-      },
-      selectTool: (nextTool) => {
-        setTool(nextTool);
-        queueMicrotask(() => canvasEl?.focus({ preventScroll: true }));
-      },
-      testMission: () => (runMissionCheckRef.current ?? runMissionCheck)(),
-      openComment: () => { setCommentMode(true); setStatus(t("dock.commentOn", localeId())); },
+  const keyboardHandler = createStudioKeyboardOwner({
+    locale: localeId,
+    grid: GRID,
+    paused: pausedStudio,
+    settingsOpen,
+    moreOpen,
+    commentMode,
+    wireDraft,
+    wireActive,
+    magnet,
+    blueprintStamp,
+    drag,
+    selectedIds,
+    selectedWireIds,
+    selectedGroupId,
+    tool,
+    armedFoundry: armedFoundryMod,
+    setPausedStudio,
+    setQuitConfirm,
+    setSettingsOpen,
+    setMoreOpen,
+    setCommentMode,
+    setStatus,
+    setWireDraft,
+    setWirePreviewPts,
+    setMagnet,
+    setWireActive,
+    clearWireGesture: () => {
+      wireGesture = 0;
+      wireOrigin = null;
     },
+    setBlueprintStamp,
+    setTool,
+    setDrag,
+    setSelectedIds,
+    setSelectedWireIds,
+    setSelectedGroupId,
+    clearArmedFoundry: () => setArmedFoundryMod(null),
+    setSettingsSupportOpen,
+    setKeyboardTip,
+    invertSelection,
+    toggleLock: toggleLockSelection,
+    groupSelection,
+    ungroupSelection,
+    renameWire: renameSelectedWire,
+    binding: () => (binding ? { id: binding.circuitId } : undefined),
+    listWires: () => (binding ? listWires(binding) : []),
+    dispatchJunction: (position, wireId) =>
+      dispatchDocumentCommand({ type: "junction.add", position, wireIds: [wireId as WireId] }),
+    refresh,
+    createWire: createWireFromKeyboard,
+    lastPlaceType,
+    choosePlaceType,
+    freezeSimulation: freezeSim,
+    beginSpacePan: () => setSpaceDown(true),
+    history: performHistory,
+    bringToFront: (ids) => {
+      if (binding) bringToFront(binding, [...ids]);
+    },
+    sendToBack: (ids) => {
+      if (binding) sendToBack(binding, [...ids]);
+    },
+    bringForward: (ids) => {
+      if (binding) bringForward(binding, [...ids]);
+    },
+    sendBackward: (ids) => {
+      if (binding) sendBackward(binding, [...ids]);
+    },
+    layers: circuitLayers,
+    activeLayerId,
+    selectLayer,
+    copyStyle: copyComponentStyle,
+    pasteStyle: pasteComponentStyle,
+    copySelectionText: () => {
+      void copySelectionText();
+    },
+    copySelection,
+    cutSelection,
+    rotateSelection,
+    alignSelection,
+    setFlowAnim,
+    fitSelection,
+    setGuidesEnabled,
+    setMagnetEnabled,
+    setShowGrid,
+    snapSelection: snapSelectionToGrid,
+    flipSelection,
+    pasteSelection,
+    mirrorDuplicate,
+    duplicateSelection,
+    selectAllWires,
+    selectAllComponents,
+    selectSameType,
+    replaceSelectionType,
+    centerSelection: centerOnSelection,
+    resetZoom,
+    cycleSelection: cycleSelectionAtCursor,
+    deleteSelection,
+    components,
+    dispatchNudge: (commands) =>
+      dispatchDocumentCommand({ type: "batch", commands: [...commands] }),
+    focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
+    testMission: () => (runMissionCheckRef.current ?? runMissionCheck)(),
+    setLeftPanel,
   });
 
   function onKeyDown(e: KeyboardEvent) {
@@ -4800,997 +2807,209 @@ function replaceSelectionType() {
     if (e.code === "Space") setSpaceDown(false);
   }
 
-  function saveVersion() {
-    if (!binding) return;
-    const v = captureVersion(binding, `Checkpoint ${versions().length + 1}`);
-    const next = [v, ...versions()].slice(0, 24);
-    setVersions(next);
-    try {
-      localStorage.setItem(`cs.versions.${props.circuitId}`, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-    setStatus(t("status.savedFile", localeId()).replace("{name}", v.name));
-  }
-
-
-  async function importCircFile(file: File): Promise<ImportReport | null> {
-    const text = await file.text();
-    const report = parseCircXml(text);
-    setCircImportReport(report);
-    let placed = 0;
-    let wires = 0;
-    if (report.ok && binding && collaborationController?.canMutate() && report.placeables?.length) {
-      try {
-        const generated = { components: [] as { typeId: string; x: number; y: number; label?: string }[], wires: [] as { points: Point[] }[] };
-        for (const it of report.placeables) {
-          if (it.kind === "component" && it.typeId && typeof it.x === "number" && typeof it.y === "number") {
-            generated.components.push({ typeId: it.typeId, x: it.x, y: it.y, ...(it.label ? { label: it.label } : {}) });
-          } else if (it.kind === "wire" && it.points && it.points.length >= 4) {
-            const pts = it.points;
-            generated.wires.push({ points: [{ x: pts[0]!, y: pts[1]! }, { x: pts[2]!, y: pts[3]! }] });
-          }
-        }
-        dispatchDocumentCommand(generatedPlacementCommand(generated, { origin: "logisim-import" }));
-        placed = generated.components.length;
-        wires = generated.wires.length;
-      } catch (e) {
-        setStatus(t("status.logisimPlaceFailed", localeId()));
-      }
-    }
-    const counts = report.items.reduce(
-      (acc, it) => {
-        acc[it.classification] = (acc[it.classification] ?? 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>,
-    );
-    const summary = Object.entries(counts)
-      .map(([k, v]) => `${v} ${k}`)
-      .join(" · ");
-    if (!report.ok) {
-      setStatus(t("status.logisimImportFailed", localeId()).replace("{err}", report.errors[0] ?? t("status.seeShareReport", localeId())));
-    } else {
-      setStatus(
-        t("status.logisimCirc", localeId()).replace("{profile}", String(report.profile)) +
-          (report.warnings.length
-            ? t("status.logisimWarnSuffix", localeId()).replace("{n}", String(report.warnings.length))
-            : ""),
-      );
-    }
-    setInspectorTab("share");
-    setRightPanelOpen(true);
-    return report;
-  }
-
-function exportGit() {
-    if (!binding) return;
-    const comps = listComponents(binding);
-    const circuitDoc = {
-      id: binding.circuitId,
-      name: props.circuitName,
-      components: comps.map((c) => ({
-        id: c.id,
-        typeId: c.typeId,
-        position: { x: c.x, y: c.y },
-        rotation: c.rotation,
-        properties: c.label ? { label: c.label } : {}})),
-      wires: listWires(binding).map((w) => {
-        const points: Point[] = [];
-        for (let i = 0; i + 1 < w.points.length; i += 2) {
-          points.push({ x: w.points[i]!, y: w.points[i + 1]! });
-        }
-        return { id: w.id, points };
-      })};
-    const files = exportProjectFolder(props.project, {
-      [String(binding.circuitId)]: circuitDoc as never});
-    const blob = new Blob([files.map((f) => `--- ${f.path}\n${f.content}`).join("\n")], {
-      type: "text/plain"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${props.project.name.replace(/\s+/g, "-").toLowerCase()}-git-folder.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setStatus(t("status.exportedFiles", localeId()).replace("{n}", String(files.length)));
-    track({ type: "export", kind: "git" });
-  }
-
-  function exportVhdl() {
-    const name = props.circuitName.replace(/\W+/g, "_") || "circuit";
-    const packed = buildPackedHdlDesign(name);
-    if (packed === false) return;
-    const nl = packed ? null : buildNetlist();
-    if (!packed && !nl) return;
-    const text = packed ? packedDesignToVhdl(packed) : scalarHdlCodeOrReport("vhdl", name, nl!);
-    if (text === null) return;
-    setVhdlText(text);
-    setVhdlOpen(true);
-    setStatus(t("status.vhdlReady", localeId()));
-    track({ type: "export", kind: "vhdl" });
-  }
-
-  function exportVerilog() {
-    const name = props.circuitName.replace(/\W+/g, "_") || "circuit";
-    const packed = buildPackedHdlDesign(name);
-    if (packed === false) return;
-    const nl = packed ? null : buildNetlist();
-    if (!packed && !nl) return;
-    const text = packed ? packedDesignToSystemVerilog(packed) : scalarHdlCodeOrReport("verilog", name, nl!);
-    if (text === null) return;
-    void navigator.clipboard.writeText(text).then(() => {
-      setStatus(t("status.verilogCopied", localeId()));
-      track({ type: "export", kind: "verilog" });
-    });
-  }
-
-  function scalarHdlCodeOrReport(
-    language: "verilog" | "vhdl",
-    name: string,
-    netlist: Netlist,
-  ): string | null {
-    const currentIds = new Set(binding ? listComponents(binding).map((component) => String(component.id)) : []);
-    const result = prepareScalarStudioHdlExport(language, name, netlist, currentIds);
-    if (result.ok) return result.code;
-
-    if (result.visibleComponentIds.length > 0) {
-      setSelectedIds([...result.visibleComponentIds]);
-      setSelectedWireIds([]);
-      setSelectedGroupId(null);
-      setInspectorTab("props");
-      setRightPanelOpen(true);
-      fitSelection();
-    }
-    setStatus(
-      t("status.hdlExportBlocked", localeId())
-        .replace("{language}", language === "vhdl" ? "VHDL" : "Verilog")
-        .replace("{kinds}", result.gateKinds.join(", "))
-        .replace("{count}", String(result.diagnosticCount)),
-    );
-    return null;
-  }
-
-  function buildPackedHdlDesign(name: string): PackedHdlDesign | null | false {
-    if (!binding) return false;
-    const packed = buildPackedStudioNetlist(listComponents(binding), listWires(binding), circuitLibrary(), listJunctions(binding));
-    if (!packed) return null;
-    if (!packed.ok) {
-      const statusKey: Record<
-        PackedStudioIssueCode,
-        "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
-      > = {
-        "mixed-simulation-models": "status.packedMixed",
-        "unsupported-packed-component": "status.packedUnsupported",
-        "wire-width-mismatch": "status.packedWidth",
-        "net-width-mismatch": "status.packedWidth",
-      };
-      setStatus(t(statusKey[packed.code], localeId()).replace("{detail}", packed.detail));
-      return false;
-    }
-    return { name, netlist: packed.build.flat, ports: packed.build.ports };
-  }
-
-  function onImportFile(file: File) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const report = parseCircXml(String(reader.result ?? ""));
-      setImportReport(report);
-      setImportOpen(true);
-      if (report.ok && binding && collaborationController?.canMutate() && report.placeables.length) {
-        // Scale Logisim coords (often grid-10) into our board with a mild fit
-        let minX = Infinity, minY = Infinity;
-        for (const p of report.placeables) {
-          if (typeof p.x === "number") minX = Math.min(minX, p.x);
-          if (typeof p.y === "number") minY = Math.min(minY, p.y);
-        }
-        const ox = 120 - (Number.isFinite(minX) ? minX : 0);
-        const oy = 160 - (Number.isFinite(minY) ? minY : 0);
-        const generated = {
-          components: [] as { typeId: string; x: number; y: number; label?: string }[],
-          wires: [] as { points: Point[] }[],
-        };
-        for (const p of report.placeables) {
-          if (p.kind === "component" && p.typeId && typeof p.x === "number" && typeof p.y === "number") {
-            generated.components.push({
-              typeId: p.typeId,
-              x: Math.round((p.x + ox) / 10) * 10,
-              y: Math.round((p.y + oy) / 10) * 10,
-              ...(p.label ? { label: p.label } : {}),
-            });
-          } else if (p.kind === "wire" && p.points && p.points.length >= 4) {
-            generated.wires.push({ points: [
-              { x: Math.round((p.points[0]! + ox) / 10) * 10, y: Math.round((p.points[1]! + oy) / 10) * 10 },
-              { x: Math.round((p.points[2]! + ox) / 10) * 10, y: Math.round((p.points[3]! + oy) / 10) * 10 },
-            ] });
-          }
-        }
-        dispatchDocumentCommand(generatedPlacementCommand(generated));
-        const placedN = generated.components.length;
-        const wireN = generated.wires.length;
-        setSeededEmpty(true);
-        refresh();
-        queueMicrotask(() => {
-          fitCircuitToView();
-          runSim();
-        });
-        setStatus(t("status.importedParts", localeId()).replace("{parts}", String(placedN)).replace("{wires}", String(wireN)));
-      } else {
-        setStatus(report.ok ? t("status.importClassified", localeId()) : t("status.importBlocked", localeId()));
-      }
-      track({ type: "export", kind: "logisim-import" });
-    };
-    reader.readAsText(file);
-  }
+  const importExport = createStudioImportExportActions(studioImportExportPorts(s));
+  const {
+    importCircFile,
+    exportGit,
+    exportVhdl,
+    exportVerilog,
+    scalarHdlCodeOrReport,
+    buildPackedHdlDesign,
+    onImportFile,
+  } = importExport;
 
   function runAgentBuilder() {
-    if (role() === "viewer") { setStatus(t("banner.viewerStatus", localeId())); return; }
-    if (!missionAssist().aiEnabled) {
-      setStatus(t("status.aiDisabledHardline", localeId()));
-      return;
-    }
-    const agent = new AgentRuntime("builder", "ai-proposal");
-    const logs: string[] = [];
-    try {
-      const baseX = 80 + (components().length % 5) * 24;
-      const baseY = 200 + Math.floor(components().length / 5) * 16;
-      const a = agent.execute({
-        name: "place_component",
-        args: { typeId: "C-INPUT", x: baseX, y: baseY, label: "A" }}) as { id: string };
-      const b = agent.execute({
-        name: "place_component",
-        args: { typeId: "C-INPUT", x: baseX, y: baseY + 48, label: "B" }}) as { id: string };
-      const g = agent.execute({
-        name: "place_component",
-        args: { typeId: "C-AND", x: baseX + 120, y: baseY + 20, label: "G1" }}) as { id: string };
-      const y = agent.execute({
-        name: "place_component",
-        args: { typeId: "C-OUTPUT", x: baseX + 220, y: baseY + 24, label: "Y" }}) as { id: string };
-      agent.execute({ name: "connect_pins", args: { from: `${a.id}.y`, to: `${g.id}.a` } });
-      agent.execute({ name: "connect_pins", args: { from: `${b.id}.y`, to: `${g.id}.b` } });
-      agent.execute({ name: "connect_pins", args: { from: `${g.id}.y`, to: `${y.id}.a` } });
-      const draft = snapshotCircuit(agent.proposal);
-      logs.push(
-        t("agent.draftReady", localeId())
-          .replace("{parts}", String(draft.components.length))
-          .replace("{wires}", String(draft.wires.length)),
-      );
-      logs.push(coachToastCopy("Review ghosts, then Accept or Reject — nothing hits the live board yet.", localeId()));
-      setProposalDraft({
-        components: draft.components.map((c) => ({
-          id: String(c.id),
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          ...(c.label ? { label: c.label } : {})})),
-        wires: draft.wires.map((w) => ({ points: w.points })),
-        agent});
-      setSelectedGhostIds(draft.components.map((c) => String(c.id)));
-      {
-        const baseSnap = {
-          components: binding ? toYComponents(listComponents(binding).map((c) => ({
-            id: String(c.id),
-            typeId: c.typeId,
-            x: c.x,
-            y: c.y,
-            label: c.label ?? "",
-          }))) : [],
-          wires: binding ? toYWires(listWires(binding).map((w) => ({
-            id: String(w.id),
-            points: [...w.points],
-          }))) : [],
-        };
-        const draftSnap = {
-          components: toYComponents(draft.components.map((c) => ({
-            id: String(c.id),
-            typeId: c.typeId,
-            x: c.x,
-            y: c.y,
-            label: c.label ?? "",
-          }))),
-          wires: toYWires(draft.wires.map((w, i) => ({
-            id: `pw${i}`,
-            points: [...w.points],
-          }))),
-        };
-        const d = diffProposalDraft(baseSnap, draftSnap);
-        const byId = new Map(draft.components.map((c) => [String(c.id), c]));
-        setProposalDiff({
-          changed: d.changed,
-          wireAdded: d.wireAdded,
-          wireRemoved: d.wireRemoved,
-          summary: t("versions.diffSummary", localeId())
-            .replace("{added}", String(d.added.length))
-            .replace("{removed}", String(d.removed.length))
-            .replace("{moved}", String(d.moved.length)),
-          added: d.added.map((id) => {
-            const c = byId.get(String(id));
-            return {
-              id: String(id),
-              typeId: c?.typeId ?? "C-UNKNOWN",
-              label: c?.label ?? "",
-              x: c?.x ?? 0,
-              y: c?.y ?? 0,
-            };
-          }),
-          removed: d.removed.map((id) => ({ id: String(id), typeId: "C-UNKNOWN", label: "" })),
-          moved: d.moved.map((id) => {
-            const c = byId.get(String(id));
-            return {
-              id: String(id),
-              typeId: c?.typeId ?? "C-UNKNOWN",
-              from: { x: 0, y: 0 },
-              to: { x: c?.x ?? 0, y: c?.y ?? 0 },
-            };
-          }),
-        });
-      }
-      setProposalStatus("draft");
-    } catch (err) {
-      logs.push(err instanceof Error ? err.message : String(err));
-      setProposalDraft(null);
-      setProposalDiff(null);
-      setProposalStatus("idle");
-    }
-    setAgentLog(logs);
-    if (!missionAssist().aiEnabled) {
-      setStatus(t("status.aiDisabledHardline", localeId()));
-      refresh();
-      return;
-    }
-    setAgentOpen(true);
-    setRail("ai");
-    refresh();
+    runStudioAgentBuilder({
+      locale: localeId(),
+      role,
+      aiEnabled: () => missionAssist().aiEnabled,
+      componentCount: () => components().length,
+      snapshotProposal: (agent) => snapshotCircuit(agent.proposal),
+      liveSnapshot: () =>
+        binding
+          ? {
+              components: listComponents(binding).map((component) => ({
+                id: String(component.id),
+                typeId: component.typeId,
+                x: component.x,
+                y: component.y,
+                label: component.label ?? "",
+              })),
+              wires: listWires(binding).map((wire) => ({
+                id: String(wire.id),
+                points: [...wire.points],
+              })),
+            }
+          : null,
+      diffProposal: diffProposalDraft,
+      setProposalDraft,
+      setSelectedGhostIds,
+      setProposalDiff,
+      setProposalStatus,
+      setAgentLog,
+      setStatus,
+      setAgentOpen,
+      setRail,
+      refresh,
+    });
   }
 
-  function acceptProposal(onlySelected = false) {
-    if (role() === "viewer") { setStatus(t("banner.viewerNoAccept", localeId())); return; }
-    const draft = proposalDraft();
-    if (!binding || !collaborationController?.canMutate() || !draft?.components.length) return;
-    const ids = onlySelected ? selectedGhostIds() : draft.components.map((c) => c.id);
-    if (!ids.length) {
-      setStatus(t("status.selectGhost", localeId()));
-      return;
-    }
-    let n = 0;
-    let nw = 0;
-    if (draft.agent && !onlySelected) {
-      const snap = snapshotCircuit(draft.agent.proposal);
-      const placement = {
-        components: snap.components.map((component) => ({
-          typeId: component.typeId,
-          x: component.x,
-          y: component.y,
-          ...(component.label ? { label: component.label } : {}),
-        })),
-        wires: snap.wires.flatMap((wire) => {
-          const points: Point[] = [];
-          for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
-          return points.length >= 2 ? [{ points }] : [];
-        }),
-      };
-      dispatchDocumentCommand(generatedPlacementCommand(placement, { origin: "agent:builder:accept" }));
-      n = placement.components.length;
-      nw = placement.wires.length;
-    } else {
-      const allow = new Set(ids);
-      const components = draft.components
-        .filter((component) => allow.has(component.id))
-        .map((component) => ({
-          typeId: component.typeId,
-          x: component.x,
-          y: component.y,
-          ...(component.label ? { label: component.label } : {}),
-        }));
-      const wires = !onlySelected ? draft.wires.flatMap((wire) => {
-        const points: Point[] = [];
-        for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
-        return points.length >= 2 ? [{ points }] : [];
-      }) : [];
-      dispatchDocumentCommand(generatedPlacementCommand({ components, wires }, { origin: "agent:builder:accept" }));
-      n = components.length;
-      nw = wires.length;
-    }
-    setProposalDraft(null);
-    setProposalDiff(null);
-    setSelectedGhostIds([]);
-    setProposalStatus("accepted");
-    setAgentLog((prev) => [...prev, t("agent.logAccepted", localeId()).replace("{n}", String(n)).replace("{w}", String(nw))]);
-    setSeededEmpty(true);
-    refresh();
-    setStatus(t("status.acceptedAi", localeId()).replace("{n}", String(n)));
-  }
-
-  function rejectProposal() {
-    const n = proposalDraft()?.components.length ?? 0;
-    setProposalDraft(null);
-    setProposalDiff(null);
-    setSelectedGhostIds([]);
-    setProposalStatus("rejected");
-    setAgentLog((prev) => [...prev, n ? t("agent.logRejectedN", localeId()).replace("{n}", String(n)) : t("agent.logRejected", localeId())]);
-    refresh();
-    setStatus(t("status.proposalRejected", localeId()));
-  }
+  const proposalPorts = () => ({
+    locale: localeId(),
+    role,
+    canMutate: () => !!binding && !!collaborationController?.canMutate(),
+    draft: proposalDraft,
+    selectedGhostIds,
+    snapshotCircuit,
+    dispatchPlacement: (command: Parameters<typeof dispatchDocumentCommand>[0]) =>
+      dispatchDocumentCommand(command),
+    setProposalDraft: () => setProposalDraft(null),
+    setProposalDiff: () => setProposalDiff(null),
+    setSelectedGhostIds,
+    setProposalStatus,
+    appendAgentLog: (line: string) => setAgentLog((prev) => [...prev, line]),
+    setSeededEmpty,
+    refresh,
+    setStatus,
+  });
+  const acceptProposal = (onlySelected = false) =>
+    acceptStudioProposal(proposalPorts(), onlySelected);
+  const rejectProposal = () => rejectStudioProposal(proposalPorts());
 
   const peerScreen = (p: { x: number; y: number }): { left: string; top: string } => {
-    if (!renderer) return { left: "0px", top: "0px" };
-    const s = worldToScreen(renderer.getCamera(), p);
-    return { left: `${s.x}px`, top: `${s.y}px` };
+    const view = renderer;
+    return peerScreenCss(p, view ? (point) => worldToScreen(view.getCamera(), point) : null);
   };
 
+  // Inspect / explain / fail-trace / ERC-locate — extracted verbatim into
+  // studioInspectActions.ts.
+  const inspectActions = createStudioInspectActions({
+    locale: localeId,
+    binding: () => binding,
+    selectedOne,
+    nodeByCompPin,
+    probeRows: () => probeRows(),
+    missionCheck,
+    lastFailTrace,
+    simRunning,
+    setSimRunning,
+    runSim,
+    components,
+    wires,
+    inputDrives: inputDrives as never,
+    setInputDrives: setInputDrives as never,
+    setSelectedIds,
+    setSelectedWireIds,
+    signalNames,
+    lastEngine: () => lastEngine,
+    setSimulationDiagnostic: setSimulationDiagnostic as never,
+    setExplanation: setExplanation as never,
+    setDebugOpen,
+    setInspectorTab: setInspectorTab as never,
+    setRightPanelOpen,
+    setStatus,
+    track: track as never,
+    fitSelection,
+  });
+  const { askWhy, askWhyOnFail, inspectNode, locateErcIssue } = inspectActions;
 
-  function askWhy() {
-    // Prefer selected component output net, else first probe
-    const one = selectedOne();
-    let node: string | null = null;
-    if (one) {
-      const pinMap = nodeByCompPin();
-      const out = Object.keys(pinMap).find((k) => k.startsWith(one.id + ".") && /\.y$|\.q$|\.out$/i.test(k));
-      node = out ? pinMap[out]! : null;
-      // fallback any pin of component
-      if (!node) {
-        const any = Object.keys(pinMap).find((k) => k.startsWith(one.id + "."));
-        if (any) node = pinMap[any]!;
-      }
-    }
-    if (!node) {
-      const rows = probeRows();
-      node = rows[0]?.node ?? null;
-    }
-    if (!node) {
-      setExplanation(null);
-      setInspectorTab("debug");
-      setRightPanelOpen(true);
-      setStatus(t("status.whySelect", localeId()));
-      return;
-    }
-    inspectNode(node);
-    setInspectorTab("debug");
-    setRightPanelOpen(true);
-    setStatus(t("status.whyCausal", localeId()));
+  // Export / media / circuit-ops placement actions — extracted verbatim into
+  // studioCircuitOpsActions.ts.
+  const downloadUrl = (url: string, filename: string) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportMediaActions = createStudioExportMediaActions({
+    locale: localeId,
+    projectName: props.project.name,
+    circuitName: props.circuitName,
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    listComponents: () => (binding ? listComponents(binding) : []),
+    listWires: () => (binding ? listWires(binding) : []),
+    writeClipboard: (text: string) => navigator.clipboard.writeText(text),
+    setStatus,
+    track: track as never,
+    canvas: () => canvasEl ?? null,
+    downloadUrl,
+    getDesktopBridge,
+    restoreSnapshot: (next: unknown, snap: unknown) =>
+      restoreSnapshot(next as CircuitBinding, snap as never),
+    refresh,
+    dispatch: dispatchDocumentCommand as never,
+    layerId: activeLayerId,
+    simRunning,
+    setSimRunning,
+    runSim,
+    buildNetlist: () => completionActions.buildNetlist(),
+    researchProg,
+    setResearchProg,
+    grantAchievement,
+  });
+  const {
+    exportPng,
+    copyRemixJson,
+    placeCircuitOps,
+    placeFsmExample,
+    exportFsmBluespec,
+    exportNetlistBluespec,
+    placeCpuFactory,
+    doResearch,
+  } = exportMediaActions;
+  function desktopSaveCircuit() {
+    void exportMediaActions.desktopSaveCircuit();
   }
-
-  /** Map a mission I/O label to a board component id (inputs or living emitters). */
-  function componentIdByLabel(
-    label: string,
-    kinds: ReadonlySet<string>,
-  ): string | null {
-    if (!binding) return null;
-    const want = label.toUpperCase();
-    for (const c of listComponents(binding)) {
-      if (!kinds.has(c.typeId)) continue;
-      if (String((c as { label?: string }).label ?? "").toUpperCase() === want) {
-        return String(c.id);
-      }
-    }
-    return null;
+  function desktopOpenCircuit() {
+    void exportMediaActions.desktopOpenCircuit();
   }
+  // Export / starter-seed wrappers — extracted verbatim into studioExportWrappers.ts.
+  const exportWrappers = createStudioExportWrappers({
+    refresh,
+    locale: localeId,
+    projectName: props.project.name,
+    circuitName: props.circuitName,
+    binding: () => binding,
+    role,
+    canMutate: () => !!collaborationController?.canMutate(),
+    setStatus,
+    track: track as never,
+    listComponents: () => (binding ? listComponents(binding) : []),
+    listWires: () => (binding ? listWires(binding) : []),
+    dispatchGenerated: (command: BatchEditorCommand) => dispatchDocumentCommand(command),
+    fitCircuitToView,
+    runSim,
+    buildNetlist: () => completionActions.buildNetlist(),
+    rendererScene: () => renderer?.getScene(),
+    downloadBlob: (blob, name) => downloadUrl(URL.createObjectURL(blob), name),
+    writeClipboard: (text) => navigator.clipboard.writeText(text),
+    setSeededEmpty,
+    choosePlaceType,
+    setInputDrives: setInputDrives as never,
+    inputDrives: inputDrives as never,
+    setInspectorTab: setInspectorTab as never,
+    setSelectedIds: setSelectedIds as never,
+    setRightPanelOpen,
+    seedDemo,
+  });
 
-  /** Resolve the net feeding a labeled output/LED so Why can explain the miss. */
-  function resolveLabeledEmitterNode(label: string): string | null {
-    if (!binding) return null;
-    const pinMap = nodeByCompPin();
-    const id = componentIdByLabel(
-      label,
-      new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]),
-    );
-    if (id) {
-      const keys = Object.keys(pinMap).filter((k) => k.startsWith(`${id}.`));
-      const prefer =
-        keys.find((k) => /\.(a|d|in|y|q)$/i.test(k)) ?? keys[0] ?? null;
-      if (prefer) return pinMap[prefer] ?? null;
-    }
-    const want = label.toUpperCase();
-    const row = probeRows().find(
-      (r) =>
-        String(r.name ?? "").toUpperCase() === want ||
-        String(r.node ?? "").toUpperCase() === want,
-    );
-    return row?.node ?? null;
+  function runStarlarkSource(source: string, label = "generator") {
+    return exportWrappers.runStarlarkSource(source, label);
   }
-
-  /**
-   * Fail toast → Why: replay the failing input vector on Living Device inputs,
-   * then open causal explain on the first bad output net (MIT-style debug).
-   */
-  /** Drive Living Device inputs to a failing vector so lamps show the miss. */
-  function applyFailVectorDrives(failIn: Record<string, string> | null | undefined): boolean {
-    if (!failIn || !binding) return false;
-    const inputKinds = new Set(["C-INPUT", "C-BUTTON", "C-CLOCK", "C-CLOCKEN"]);
-    const next = { ...inputDrives() };
-    let applied = false;
-    for (const [lab, bit] of Object.entries(failIn)) {
-      if (bit !== "0" && bit !== "1") continue;
-      const id = componentIdByLabel(lab, inputKinds);
-      if (!id) continue;
-      next[id] = bit as Logic;
-      applied = true;
-    }
-    if (applied) setInputDrives(next);
-    return applied;
+  function exportStarlark() {
+    void exportWrappers.exportStarlark();
   }
-
-  /** Select failing Living Device lamps/outputs so the bad pin is on-canvas, not only in the toast. */
-  function formatPredMismatchStatus(result: {
-    failOutputs?: string[];
-    failRow?: number;
-    rows?: { actual?: Record<string, string>; expected?: Record<string, string> }[];
-  }): string | null {
-    if (!getPredictionLocked()) return null;
-    const draft = getPredictionDraft();
-    const row =
-      result.failRow != null && result.rows && result.rows[result.failRow]
-        ? result.rows[result.failRow]
-        : result.rows?.find((r) => r && (r as { ok?: boolean }).ok === false) ?? null;
-    const actual = (row?.actual ?? null) as Record<string, string> | null;
-    const expected = (row?.expected ?? null) as Record<string, string> | null;
-    const lines = predictionMismatchLines(draft, result.failOutputs, actual, expected);
-    if (!lines.length) return null;
-    const first = lines[0]!;
-    const head = t("status.predMismatch", localeId())
-      .replace("{out}", first.out)
-      .replace("{predicted}", first.predicted)
-      .replace("{actual}", first.actual);
-    return `${head} · ${t("status.predMismatchHint", localeId())}`;
-  }
-
-  function selectFailOutputs(outs: string[] | null | undefined): boolean {
-    if (!outs?.length || !binding) return false;
-    const kinds = new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]);
-    const ids: string[] = [];
-    for (const lab of outs) {
-      const id = componentIdByLabel(lab, kinds);
-      if (id) ids.push(id);
-    }
-    if (!ids.length) return false;
-    setSelectedIds(ids);
-    setSelectedWireIds([]);
-    return true;
-  }
-
-  function askWhyOnFail(outLabel?: string) {
-    const ck = missionCheck();
-    const trace = lastFailTrace();
-    const failIn = ck?.failIn ?? trace?.inn;
-    applyFailVectorDrives(failIn);
-
-    if (!simRunning()) setSimRunning(true);
-    try {
-      runSim();
-    } catch {
-      /* */
-    }
-
-    const outs =
-      outLabel != null && outLabel.length > 0
-        ? [outLabel]
-        : (ck?.failOutputs ?? trace?.outs ?? []);
-    let node: string | null = null;
-    let hitLabel: string | null = null;
-    for (const o of outs) {
-      node = resolveLabeledEmitterNode(o);
-      if (node) {
-        hitLabel = o;
-        const id = componentIdByLabel(
-          o,
-          new Set(["C-OUTPUT", "C-LED", "C-PIXEL", "C-BITBAR"]),
-        );
-        if (id) setSelectedIds([id]);
-        break;
-      }
-    }
-
-    if (!node) {
-      askWhy();
-      setStatus(t("status.checkFailingRow", localeId()));
-      return;
-    }
-
-    inspectNode(node);
-    setInspectorTab("debug");
-    setRightPanelOpen(true);
-    const row = ck?.failRow ?? trace?.row;
-    setStatus(
-      row != null
-        ? t("status.failingVectorRow", localeId()).replace(
-            "{n}",
-            String(row + 1),
-          ) + (hitLabel ? ` · ${hitLabel}` : "")
-        : t("status.whyCausal", localeId()),
-    );
-  }
-
-  function crystallizeUnlock(id: Parameters<typeof crystallize>[1]) {
-    const next = crystallize(unlockProg(), id);
-    setUnlockProg(next);
-    const u = UNLOCKS.find((x) => x.id === id);
-    setStatus(u
-          ? t("status.crystallizedNamed", localeId()).replace(
-              "{title}",
-              unlockCopy(u.id, localeId(), u).title,
-            )
-          : coachToastCopy("Crystallized", localeId()));
-  }
-
-function inspectNode(node: string) {
-    if (!lastEngine) runSim();
-    if (lastEngine?.enableExplanation()) setSimulationDiagnostic(lastEngine.diagnostic());
-    const ex = lastEngine?.explain(node) ?? null;
-    const names = signalNames();
-    const pretty = names[node] ?? humanizeNode(node);
-    if (ex) {
-      setExplanation({
-        ...ex,
-        summary: explainSummaryCopy(
-          humanizeExplainText(ex.summary, { ...names, [node]: pretty }, localeId()),
-          localeId(),
-        ),
-      });
-      setStatus(t("status.assignValue", localeId()).replace("{pretty}", pretty).replace("{value}", String(ex.value)));
-    } else {
-      // Stranger-safe fallback when engine explain is unavailable for this net
-      const row = probeRows().find((r) => r.node === node || r.name === node);
-      const val = row ? String(row.val) : "?";
-      const logicVal: Logic = val === "0" || val === "1" || val === "X" || val === "Z" ? val : "X";
-      setExplanation({
-        summary: (val === "?"
-          ? t("why.fallbackNoProbe", localeId())
-          : t("why.fallbackSummary", localeId())
-        )
-          .replace("{pretty}", pretty)
-          .replace("{val}", String(val)),
-        value: logicVal,
-        node,
-        drivers: [],
-      });
-      setStatus(row ? t("status.explainEq", localeId()).replace("{pretty}", pretty).replace("{val}", String(val)) : t("status.noExplanation", localeId()));
-    }
-    setDebugOpen(true);
-    setInspectorTab("debug");
-    track({ type: "debug_inspect", node });
-  }
-
-  function locateErcIssue(issue: ReturnType<typeof analyzeErc>[number]): void {
-    if (!binding || !issue.objectId) return;
-    const traceStart = performance.now();
-    const component = components().find((candidate) => String(candidate.id) === issue.objectId);
-    if (component) {
-      setSelectedIds([String(component.id)]);
-      setSelectedWireIds([]);
-    } else {
-      const wire = wires().find((candidate) => String(candidate.id) === issue.objectId);
-      if (!wire) return;
-      setSelectedIds([]);
-      setSelectedWireIds([String(wire.id)]);
-    }
-    setDebugOpen(true);
-    setInspectorTab("debug");
-    setStatus(t("status.ercLocated", localeId()).replace("{code}", issue.code));
-    try {
-      const trace = window as unknown as { __csErcLocateTrace?: Record<string, number> };
-      trace.__csErcLocateTrace = { handlerMs: performance.now() - traceStart };
-      queueMicrotask(() => { trace.__csErcLocateTrace = { ...trace.__csErcLocateTrace, microtaskMs: performance.now() - traceStart }; });
-      requestAnimationFrame(() => { trace.__csErcLocateTrace = { ...trace.__csErcLocateTrace, rafMs: performance.now() - traceStart }; });
-    } catch {
-      /* diagnostics are best effort */
-    }
-    // Selection and diagnostic status are the interaction-critical work. The
-    // camera refit rebuilds the renderer scene, so let the browser paint the
-    // selected object first and frame it during idle time on large boards.
-    window.setTimeout(() => fitSelection(), 120);
-  }
-
-
-  function circuitToStarlarkSource(): string {
-    if (!binding) return "comment(\"empty\")\n";
-    const comps = listComponents(binding);
-    const wires = listWires(binding);
-    const lines: string[] = ['comment("exported from Signal Foundry")'];
-    for (const c of comps) {
-      const name = c.label ? `, name = ${JSON.stringify(c.label)}` : "";
-      lines.push(`place(${JSON.stringify(c.typeId)}, ${c.x}, ${c.y}${name})`);
-    }
-    for (const w of wires) {
-      if (w.points.length >= 4) {
-        lines.push(`wire(${JSON.stringify(w.points)})`);
-      }
-    }
-    return lines.join("\n") + "\n";
-  }
-
-  async function exportStarlark() {
-    const text = circuitToStarlarkSource();
-    await navigator.clipboard.writeText(text);
-    setStatus(t("status.starlarkCopied", localeId()));
-    track({ type: "export", kind: "verilog" }); // starlark generator export
-  }
-
-  async function runStarlarkSource(source: string, label = "generator") {
-    if (!binding || role() === "viewer" || !collaborationController?.canMutate()) return;
-    try {
-      setStatus(t("status.runningStarlark", localeId()).replace("{label}", label));
-      const result = await evaluateStarlarkSource(source, `${label}.star`);
-      dispatchDocumentCommand(generatedPlacementCommand({
-        components: result.circuit.components.map((component) => ({
-          id: component.id as ComponentId,
-          typeId: component.typeId,
-          x: component.x,
-          y: component.y,
-          ...(component.label ? { label: component.label } : {}),
-          ...(component.rotation === 90 || component.rotation === 180 || component.rotation === 270
-            ? { rotation: component.rotation }
-            : {}),
-        })),
-        wires: result.circuit.wires.flatMap((wire) => {
-          const points: Point[] = [];
-          for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
-          return points.length >= 2 ? [{ points }] : [];
-        }),
-      }, { origin: "starlark-generator" }));
-      refresh();
-      fitCircuitToView();
-      queueMicrotask(() => runSim());
-      setStatus(t("status.starlarkResult", localeId()).replace("{label}", label).replace("{parts}", String(result.circuit.components.length)).replace("{wires}", String(result.circuit.wires.length)));
-    } catch (e) {
-      setStatus(statusToolFailed("starlark", e, localeId()));
-    }
-  }
-
   function exportBlif() {
-    const nl = buildNetlist();
-    if (!nl) return;
-    const text = netlistToBlif(props.circuitName.replace(/\W+/g, "_") || "circuit", nl);
-    void navigator.clipboard.writeText(text).then(() => {
-      setStatus(t("status.blifCopied", localeId()));
-      track({ type: "export", kind: "vhdl" });
-    });
+    void exportWrappers.exportBlif();
   }
-
   function exportSvg() {
-    if (!renderer) return;
-    try {
-      const svg = sceneToSvg(renderer.getScene());
-      const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${props.project.name.replace(/\s+/g, "-").toLowerCase() || "circuit"}.svg`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus(t("status.svgDownloaded", localeId()));
-      track({ type: "export", kind: "png" });
-    } catch (err) {
-      setStatus(statusToolFailed("svg", err, localeId()));
-    }
+    exportWrappers.exportSvg();
   }
-
-  function exportPng() {
-    if (!canvasEl) return;
-    try {
-      const url = canvasEl.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${props.project.name.replace(/\s+/g, "-").toLowerCase() || "circuit"}.png`;
-      a.click();
-      setStatus(t("status.pngDownloaded", localeId()));
-      track({ type: "export", kind: "png" });
-    } catch {
-      setStatus(t("status.pngFailed", localeId()));
-    }
-  }
-
-  async function copyRemixJson() {
-    if (!binding) return;
-    const comps = listComponents(binding);
-    const payload = {
-      name: props.project.name,
-      circuit: props.circuitName,
-      components: comps.map((c) => ({
-        typeId: c.typeId,
-        x: c.x,
-        y: c.y,
-        label: c.label,
-        variant: c.variant})),
-      wires: listWires(binding).map((w) => ({ points: w.points }))};
-    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
-    setStatus(t("status.remixCopied", localeId()));
-    track({ type: "export", kind: "remix" });
-  }
-
-  function circuitFilePayload() {
-    if (!binding) return null;
-    const comps = listComponents(binding);
-    return {
-      format: "circuit-studio-circuit@1",
-      name: props.project.name,
-      circuit: props.circuitName,
-      components: comps.map((c) => ({
-        typeId: c.typeId,
-        x: c.x,
-        y: c.y,
-        label: c.label,
-        variant: c.variant})),
-      wires: listWires(binding).map((w) => ({ points: [...w.points] }))};
-  }
-
-  async function desktopSaveCircuit() {
-    const bridge = getDesktopBridge();
-    const payload = circuitFilePayload();
-    if (!bridge || !payload) {
-      await copyRemixJson();
-      return;
-    }
-    const name = `${props.project.name.replace(/\s+/g, "-").toLowerCase() || "circuit"}.json`;
-    await bridge.saveFile?.({
-      name,
-      data: JSON.stringify(payload, null, 2),
-      mime: "application/json",
-    });
-    setStatus(t("status.savedFile", localeId()).replace("{name}", name));
-    track({ type: "export", kind: "remix" });
-  }
-
-  async function desktopOpenCircuit() {
-    const bridge = getDesktopBridge();
-    if (!bridge || !binding) return;
-    const file = await bridge.openFile?.({ accept: "application/json,.json" });
-    if (!file) {
-      setStatus(t("status.openCanceled", localeId()));
-      return;
-    }
-    try {
-      const data = JSON.parse(file.data) as {
-        components?: { typeId: string; x: number; y: number; label?: string; variant?: string }[];
-        wires?: { points: number[] }[];
-      };
-      // Clear and rebuild from file (undoable origin)
-      restoreSnapshot(binding, {
-        components: (data.components ?? []).map((c, i) => ({
-          id: `imp_${i}` as ComponentId,
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          rotation: 0 as const,
-          label: c.label ?? "",
-          variant: c.variant ?? "default",
-          zIndex: i})),
-        wires: (data.wires ?? []).map((w, i) => ({
-          id: `impw_${i}`,
-          points: w.points})),
-      });
-      refresh();
-      setStatus(t("status.openedPath", localeId()).replace("{path}", file.name));
-      track({ type: "export", kind: "logisim-import" });
-    } catch (err) {
-      setStatus(t("status.openFailed", localeId()));
-    }
-  }
-
-
-  function placeCircuitOps(
-    ops: { kind: string; typeId?: string; x?: number; y?: number; label?: string; id?: string; points?: { x: number; y: number }[] }[],
-  ) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    dispatchDocumentCommand(generatedPlacementCommand({
-      components: ops.flatMap((op) => op.kind === "component" && op.typeId && op.x != null && op.y != null
-        ? [{ typeId: op.typeId, x: op.x, y: op.y, ...(op.label ? { label: op.label } : {}) }]
-        : []),
-      wires: ops.flatMap((op) => op.kind === "wire" && op.points && op.points.length >= 2 ? [{ points: op.points }] : []),
-    }, { layerId: activeLayerId() }));
-    refresh();
-    if (!simRunning()) setSimRunning(true);
-    queueMicrotask(() => runSim());
-  }
-
-  function placeFsmExample(kind: "traffic" | "counter" = "traffic") {
-    const model = kind === "counter" ? exampleCounterFsm : exampleTrafficFsm;
-    try {
-      const built = compileFsmToCircuit(model);
-      const ops = [
-        ...built.components.map((c) => ({
-          kind: "component",
-          typeId: c.typeId,
-          x: c.x,
-          y: c.y,
-          ...(c.label ? { label: c.label } : {}),
-        })),
-        ...built.wires.map((w) => {
-          const points: { x: number; y: number }[] = [];
-          for (let i = 0; i + 1 < w.points.length; i += 2) {
-            points.push({ x: w.points[i]!, y: w.points[i + 1]! });
-          }
-          return { kind: "wire", points };
-        }),
-      ];
-      placeCircuitOps(ops);
-      setStatus(t("status.fsmEdit", localeId()).replace("{name}", model.name ?? model.id));
-      track({ type: "export", kind: "verilog" });
-    } catch (e) {
-      setStatus(statusToolFailed("fsm", e, localeId()));
-    }
-  }
-
-  function exportFsmBluespec(kind: "traffic" | "counter" = "traffic") {
-    const model = kind === "counter" ? exampleCounterFsm : exampleTrafficFsm;
-    const pack = architecturePackFromFsm(model);
-    const bsv = pack.files[`${pack.name}.bsv`] ?? Object.values(pack.files)[0] ?? "";
-    void navigator.clipboard?.writeText(bsv);
-    setStatus(t("status.bluespecFsm", localeId()));
-    track({ type: "export", kind: "verilog" });
-  }
-
-  function exportNetlistBluespec() {
-    try {
-      const nl = buildNetlist();
-      if (!nl) { setStatus(t("status.noNetlist", localeId())); return; }
-      const src = netlistToBluespec(props.circuitName || "circuit", nl);
-      void navigator.clipboard?.writeText(src);
-      setStatus(t("status.bluespecNetlist", localeId()));
-    } catch (e) {
-      setStatus(statusToolFailed("bsv", e, localeId()));
-    }
-  }
-
-  function placeCpuFactory(id: string) {
-    const f = factoryById(id);
-    if (!f || !binding || !collaborationController?.canMutate()) return;
-    const prog = researchProg();
-    const researched =
-      prog.unlocked.includes(f.requiresResearch) ||
-      prog.researched.includes(f.requiresResearch) ||
-      isNodeResearched({ id: f.requiresResearch, title: "", blurb: "", requires: [], track: "isa", cost: 0 }, prog);
-    // Teaching path: still place the sheet, but nudge research if locked.
-    if (!researched) {
-      const node = RESEARCH_NODES.find((n) => n.id === f.requiresResearch);
-      setStatus(
-        node
-          ? t("research.factoryPreview", localeId()).replace("{title}", researchNodeCopy(node.id, localeId(), node).title)
-          : t("research.factoryPreviewRec", localeId()),
-      );
-    }
-    dispatchDocumentCommand(factoryPlacementCommand(f, activeLayerId()));
-    const cpi = scoreCpi(f.id);
-    setStatus(
-      cpi
-        ? t("status.factoryCpi", localeId())
-            .replace("{isa}", cpuFactoryCopy(f.id, localeId(), f).title)
-            .replace("{cpi}", cpi.label)
-            .replace("{ipc}", String(cpi.ipc))
-        : t("status.factoryIsa", localeId()).replace("{isa}", cpuFactoryCopy(f.id, localeId(), f).title),
-    );
-    grantAchievement("factory_floor");
-    track({ type: "export", kind: "verilog" });
-    refresh();
-    fitCircuitToView();
-  }
-
-  function doResearch(id: string) {
-    const next = researchNode(researchProg(), id);
-    setResearchProg(next);
-    saveResearchProgress(next);
-    const n = RESEARCH_NODES.find((x) => x.id === id);
-    setStatus(n ? t("research.researched", localeId()).replace("{title}", researchNodeCopy(n.id, localeId(), n).title) : t("research.researchedPlain", localeId()));
-  }
-
   function applyStarterSeed(kind: string) {
-    if (!binding) return;
-    applyStarterSeedImpl(
-      {
-        binding,
-        setStatus,
-        setSeededEmpty,
-        fitCircuitToView,
-        refresh,
-        runSim,
-        armPlaceType: (typeId: string) => choosePlaceType(typeId),
-        setInputDrives: setInputDrives as never,
-        inputDrives: inputDrives as never,
-        track: track as never,
-        setInspectorTab: setInspectorTab as never,
-        setSelectedIds: setSelectedIds as never,
-        setRightPanelOpen,
-        seedDemo},
-      kind,
-    );
+    exportWrappers.applyStarterSeed(kind);
   }
 
   function toggleWatch(node: string) {
@@ -5800,14 +3019,17 @@ function inspectNode(node: string) {
   const probeRows = createMemo(() => {
     const packed = packedSimValues();
     const values: Record<string, string> = Object.keys(packed).length
-      ? Object.fromEntries(Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]))
+      ? Object.fromEntries(
+          Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]),
+        )
       : simValues();
     const names = signalNames();
     const rows = Object.entries(values)
       .map(([node, val]) => ({
         node,
         name: (names[node] ?? humanizeNode(node)).trim(),
-        val}))
+        val,
+      }))
       .filter((row) => {
         if (!row.name) return false;
         if (/net/i.test(row.name)) return false;
@@ -5824,1095 +3046,554 @@ function inspectNode(node: string) {
     return [...best.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 14);
   });
 
-
-
   function fitCircuitToView(pad = 56) {
-    if (!renderer || !canvasEl) return;
-    try {
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    if (binding) {
-      const comps = listComponents(binding);
-      for (const c of comps) {
-        let w = 40;
-        let h = 28;
-        try {
-          if (c.typeId === "C-CODE") {
-            const model = parseCodeBlock(c.code || defaultCodeBlockSource());
-            const box = layoutCodeBlock(model);
-            w = box.width;
-            h = box.height;
-          } else {
-            const def = getComponentDef(c.typeId);
-            w = def?.width ?? 40;
-            h = def?.height ?? 28;
-          }
-        } catch {
-          const def = getComponentDef(c.typeId);
-          w = def?.width ?? 40;
-          h = def?.height ?? 28;
-        }
-        minX = Math.min(minX, c.x - 24);
-        minY = Math.min(minY, c.y - 24);
-        maxX = Math.max(maxX, c.x + w + 24);
-        maxY = Math.max(maxY, c.y + h + 24);
-      }
-      for (const w of listWires(binding)) {
-        for (let i = 0; i + 1 < w.points.length; i += 2) {
-          minX = Math.min(minX, w.points[i]! - 12);
-          minY = Math.min(minY, w.points[i + 1]! - 12);
-          maxX = Math.max(maxX, w.points[i]! + 12);
-          maxY = Math.max(maxY, w.points[i + 1]! + 12);
-        }
-      }
-    }
-    if (!Number.isFinite(minX)) {
-      minX = 0; minY = 0; maxX = 480; maxY = 320;
-    }
-    const vw = canvasEl.clientWidth || 800;
-    const vh = canvasEl.clientHeight || 600;
-    const target = cameraForBounds(
-      { x: minX, y: minY, w: Math.max(120, maxX - minX), h: Math.max(80, maxY - minY) },
-      { w: vw, h: vh },
+    applyFitCircuitToView({
+      ready: !!renderer && !!canvasEl,
       pad,
-      0.28,
-      1.35,
-    );
-    const from = renderer.getCamera();
-    const reduced = forceReduceMotion() || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      renderer.setCamera(target);
-      setCameraRevision((revision) => revision + 1);
-      setZoomLabel(formatZoom(target.zoom));
-      refresh();
-      return;
-    }
-    const t0 = performance.now();
-    const dur = 280;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / dur);
-      const cam = lerpCamera(from, target, t);
-      renderer!.setCamera(cam);
-      setCameraRevision((revision) => revision + 1);
-      setZoomLabel(formatZoom(cam.zoom));
-      refresh();
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    } catch {
-      try {
-        renderer.setCamera(createCamera({ x: -20, y: -10, zoom: 0.95 }));
+      components: binding ? listComponents(binding) : [],
+      wires: binding ? listWires(binding) : [],
+      measure: (component) => {
+        if (component.typeId === "C-CODE") {
+          const box = layoutCodeBlock(parseCodeBlock(component.code || defaultCodeBlockSource()));
+          return { width: box.width, height: box.height };
+        }
+        const def = getComponentDef(component.typeId);
+        return { width: def?.width ?? 40, height: def?.height ?? 28 };
+      },
+      viewport: { w: canvasEl?.clientWidth || 800, h: canvasEl?.clientHeight || 600 },
+      getCamera: () => renderer!.getCamera(),
+      setCamera: (camera) => renderer!.setCamera(camera),
+      reducedMotion:
+        forceReduceMotion() || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+      lerp: lerpCamera,
+      bump: (zoom) => {
         setCameraRevision((revision) => revision + 1);
-        refresh();
-      } catch {
-        /* */
-      }
-    }
+        setZoomLabel(formatZoom(zoom));
+      },
+      refresh,
+      now: () => performance.now(),
+      frame: requestAnimationFrame,
+      fallback: () => {
+        try {
+          renderer!.setCamera(createCamera(fitFallbackCamera()));
+          setCameraRevision((revision) => revision + 1);
+          refresh();
+        } catch {
+          /* */
+        }
+      },
+    });
   }
 
-  try {
-    const w = window as unknown as {
-      __csFit?: (pad?: number) => void;
-      __csDebugBoard?: () => unknown;
-    };
-    w.__csFit = (pad?: number) => fitCircuitToView(pad ?? 72);
-    w.__csDebugBoard = () => {
-      if (!binding) return { err: "no binding" };
-      const comps = listComponents(binding);
-      const layers = circuitLayers();
-      const active = activeLayerId();
-      const visible = comps.filter((c) => {
-        const lid = c.layerId ?? "L0";
-        if (lid !== active && !ghostOtherLayers()) return false;
-        const layer = layers.find((l) => l.id === lid);
-        if (layer && layer.visible === false) return false;
-        return true;
-      });
-      const wires = listWires(binding);
-      const m = activeMission();
-      let result = null as ReturnType<typeof checkMission> | null;
-      try {
-        if (m) result = checkMission(m, comps as never, wires as never);
-      } catch {
-        result = null;
-      }
-      return {
-        missionId: m?.id,
-        n: comps.length,
-        nComp: comps.length,
-        nWire: wires.length,
-        nVisible: visible.length,
-        components: comps.map((c) => ({
-          id: String(c.id),
-          typeId: c.typeId,
-          label: c.label || ""})),
-        activeLayer: active,
-        layers: layers.map((l) => `${l.id}:${l.visible}`),
-        labels: comps.map((c) => `${c.typeId}:${c.label || ""}@${c.layerId || "L0"}`),
-        cam: renderer?.getCamera?.(),
+  installStudioDebugHooks({
+    fit: (pad) => fitCircuitToView(pad ?? 72),
+    debugBoard: () =>
+      debugBoardSnapshot({
+        bindingReady: !!binding,
+        components: binding ? listComponents(binding) : [],
+        wires: binding ? listWires(binding) : [],
+        layers: circuitLayers(),
+        activeLayerId: activeLayerId(),
+        ghostOtherLayers: ghostOtherLayers(),
+        missionId: activeMission()?.id ?? "",
+        check: () => {
+          const mission = activeMission();
+          return mission && binding
+            ? checkMission(mission, listComponents(binding), listWires(binding))
+            : null;
+        },
+        camera: renderer?.getCamera?.(),
         tool: tool(),
         hasRenderer: !!renderer,
-        sceneComps: (renderer?.getScene?.()?.components ?? []).slice(0, 16).map((c: { typeId?: string; x?: number; y?: number; width?: number; height?: number; label?: string }) => ({
-          t: c.typeId,
-          x: c.x,
-          y: c.y,
-          w: c.width,
-          h: c.height,
-          lab: c.label})),
-        wireN: wires.length,
-        sceneWireN: renderer?.getScene?.()?.wires?.length ?? 0,
-        wireSample: (renderer?.getScene?.()?.wires ?? []).slice(0, 3).map((w) => w.points.flatMap((p) => [p.x, p.y])),
-        pred: getPredictionLocked(),
-        result};
-    };
-  } catch {
-    /* */
-  }
+        sceneComps: renderer?.getScene?.()?.components ?? [],
+        sceneWires: renderer?.getScene?.()?.wires ?? [],
+        predictionLocked: getPredictionLocked(),
+      }),
+  });
 
-    function runMissionCheck() {
+  function runMissionCheck() {
     runMissionCheckRef.current = runMissionCheck;
-    try {
-      const w = window as unknown as {
-        __csRunMissionCheck?: () => unknown;
-        __csDebugBoard?: () => unknown;
-      };
-      w.__csRunMissionCheck = runMissionCheck;
-      w.__csDebugBoard = () => {
-        if (!binding) return { err: "no binding" };
-        const m = activeMission();
-        const comps = listComponents(binding);
-        const wires = listWires(binding);
-        const result = m ? checkMission(m, comps, wires) : null;
-        return {
-          missionId: m?.id,
-          nComp: comps.length,
-          nWire: wires.length,
-          wire0: wires[0]?.points?.slice?.(0, 8) ?? wires[0],
-          pred: getPredictionLocked(),
-          ds: typeof document !== "undefined" ? document.documentElement.dataset.predLocked : "",
-          result};
-      };
-    } catch {
-      /* ignore */
-    }
-    if (!binding) return;
-    const m = activeMission();
-    if (!m) return;
-    setOnboard(markOnboardStep("test_structure"));
-    setOnboard(markOnboardStep("place_or_seed"));
-    // MIT teaching integrity: construct missions require a locked prediction first
-    const predIsLocked =
-      !!getPredictionLocked() ||
-      (typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1") ||
-      !!(globalThis as unknown as { __csPredGate?: { locked?: boolean } }).__csPredGate?.locked;
-    if (
-      effectiveRequirePrediction() &&
-      !predIsLocked &&
-      !blueprintMode() &&
-      m.scaffold !== "blueprint" &&
-      m.kind !== "static_cert"
-    ) {
-      // Deck review-killer: mashing Test without predict — escalate to Stuck help
-      const st = noteMissionCheckFail(stuckState(), m.id, "predict-first");
-      setStuckState(st);
-      if (stuckThreshold(st)) setStuckOpen(true);
-      setCelebrate(false);
-      playFailPulse();
-      setFailKind("predict");
-      setCollapse(true);
-      setStatus(t("status.predictFirstLock", localeId()));
-      setInspectorTab("mission");
-      setRightPanelOpen(true);
-      window.setTimeout(() => setCollapse(false), 2000);
-      return {
-        ok: false,
-        missingInputs: [],
-        missingOutputs: [],
-        rows: [],
-        passed: 0,
-        total: m.rows.length,
-        message: coachToastCopy("Prediction required before testing — MIT-style commit then verify", localeId())};
-    }
-    setSelectedIds([]);
-    setCtxPos(null);
-    let result = scopedMissionCheck(m);
-    // CMOS inspect mission: structure alone is not enough — open device depth
-    if (
-      m.id === "sf.cmos-inv" &&
-      !cmosInvInspectSatisfied({
-        structureOk: result.ok,
-        forgeOpened: hasCmosForgeOpened(),
-        implLevel: implLevel()})
-    ) {
-      result = {
-        ok: false,
-        missingInputs: [],
-        missingOutputs: [],
-        rows: [],
-        passed: 0,
-        total: m.rows.length,
-        message: coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", localeId())};
-    }
-    setMissionCheck(result);
-    if (activeMission()) recordFailTrace(result as never, activeMission()!.id);
-    setMissionCheckGate(result);
-    setCheckEpoch((n) => n + 1);
-    patchSession({ check: result });
-    if (result.ok) {
-      setStuckState(emptyStuck());
-      setStuckOpen(false);
-      setCollapse(false);
-      if (m.id === "sf.gate1-boss") {
-        if (bossPhase() === "living") {
-          enterBossStaticFinale();
-          setMissionCheck(null);
-          setStatus(t("status.livingHalfCleared", localeId()));
-          setCheckEpoch((n) => n + 1);
-          return result;
-        }
-        // Static phase: structure alone never finishes boss — Blueprint submit does
-        setStatus(t("status.staticFinaleSubmit", localeId()));
-        setInspectorTab("mission");
-        setRightPanelOpen(true);
-        return result;
-      }
-      completeMissionFoundry(m);
-      // completeMissionFoundry already celebrates
-    } else if (result.missingInputs.length || result.missingOutputs.length) {
-      const sig = `${listComponents(binding).length}:${listWires(binding).length}:${result.message ?? ""}`;
-      const st = noteMissionCheckFail(stuckState(), m.id, sig);
-      setStuckState(st);
-      if (stuckThreshold(st)) setStuckOpen(true);
-      setCelebrate(false);
-      playFailPulse();
-      setFailKind("test");
-      setCollapse(true);
-      setStatus(missionCheckMessageCopy(result.message, localeId()) || t("status.labelPinsMatch", localeId()));
-      window.setTimeout(() => setCollapse(false), 1800);
-    } else {
-      const sig = `${listComponents(binding).length}:${listWires(binding).length}:${result.passed}/${result.total}:${result.message ?? ""}`;
-      const st = noteMissionCheckFail(stuckState(), m.id, sig);
-      setStuckState(st);
-      if (stuckThreshold(st)) setStuckOpen(true);
-      setCelebrate(false);
-      playFailPulse();
-      setFailKind(result.budgetFail ? "budget" : "test");
-      setCollapse(true);
-      let failStatus =
-        result.budgetFail
-          ? missionCheckMessageCopy(result.message, localeId()) || t("status.overBudget", localeId())
-          : missionCheckMessageCopy(result.message, localeId()) ||
-              t("coach.genericFail", localeId()) ||
-              t("status.truthBridgeCollapse", localeId())
-                .replace("{passed}", String(result.passed))
-                .replace("{total}", String(result.total));
-      if (!result.budgetFail) {
-        const predTip = formatPredMismatchStatus(result as never);
-        if (predTip) failStatus = `${predTip} · ${failStatus}`;
-      }
-      setStatus(failStatus);
-      // MIT: put the failing stimulus on Living Device lamps immediately (Why still deep-dives).
-      if (!result.budgetFail && result.failIn && Object.keys(result.failIn).length > 0) {
-        applyFailVectorDrives(result.failIn);
-        const lit = selectFailOutputs(result.failOutputs);
-        if (!simRunning()) setSimRunning(true);
-        if (lit) {
-          setStatus((s) => {
-            const tip = t("status.failLampsSelected", localeId());
-            return s && !s.includes(tip.slice(0, 18)) ? `${s} · ${tip}` : s || tip;
-          });
-        }
-      }
-      window.setTimeout(() => setCollapse(false), 1800);
-    }
-    // always refresh sim so values match last checked row's last settle visually
-    runSim();
-    return result;
+    return executeStudioMissionCheck(studioMissionCheckPorts(s));
   }
-
 
   // Always expose latest check for browser QA / Steam smoke
-  try {
-    const w = window as unknown as {
-      __csRunMissionCheck?: () => unknown;
-      __csDebugBoard?: () => unknown;
-    };
-    w.__csRunMissionCheck = runMissionCheck;
-  } catch {
-    /* ignore */
-  }
+  exposeStudioMissionCheck(runMissionCheck);
 
-function seedMissionBoard(m: Mission, opts?: { force?: boolean }) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const seed = seedForMissionId(m.id, m.seed) || m.seed;
-    if (!seed || seed === "blank") return;
-    const comps = listComponents(binding);
-    if (comps.length > 0 && !opts?.force) return;
-    if (comps.length > 0 && opts?.force) {
-      dispatchDocumentCommand(clearCircuitCommand({
-        componentIds: listComponents(binding).map((component) => String(component.id)),
-        wireIds: listWires(binding).map((wire) => String(wire.id)),
-        junctionIds: listJunctions(binding).map((junction) => String(junction.id)),
-      }));
-    }
-    resetStarterSeedGuard();
-    applyStarterSeed(seed);
-  }
+  // Mission-open UI sync + static finale (extracted; ports capture app signals).
+  const missionUi = createStudioMissionUiActions({
+    locale: localeId,
+    requiresPrediction: effectiveRequirePrediction,
+    setActiveMissionId,
+    timedSim,
+    setTimedSim,
+    setImplLevel,
+    setBlueprintMode,
+    setSimValues: (values) => setSimValues(values),
+    setBossPhase,
+    setPredictionLocked,
+    setMissionCheckGate,
+    seedMissionBoard: (m, opts) => seedMissionBoard(m, opts),
+    setInspectorTab,
+    setRightPanelOpen,
+    setStatus,
+  });
 
-  /** Softlock / stuck rescue: reopen mission and force the taught seed onto the board. */
-  function restoreActiveMissionSeed(): boolean {
-    const m = activeMission();
-    if (!m) return false;
-    try {
-      openMissionById(m.id, { forceSeed: true });
-    } catch {
-      /* */
-    }
-    try {
-      seedMissionBoard(m, { force: true });
-    } catch {
-      try {
-        seedMissionBoard(m);
-      } catch {
-        /* */
+  const demandNudge = createDemandNudgeAction({
+    locale: localeId,
+    demandNudgeSeen,
+    demandLevel,
+    setDemandNudgeSeen,
+    setDemandLevel,
+    setNextUnlockToast,
+  });
+
+  // Mission open/advance/seed flow (extracted; re-arms clearAdvanceApi on first open).
+  const missionFlow = createStudioMissionFlowActions({
+    locale: localeId,
+    projectId: props.project.id,
+    missions: MISSIONS,
+    activeMission,
+    completedMissions: () => completedMissions(),
+    campaignForUnlocks: () => campaignForUnlocks(),
+    clearAdvanceApi,
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    listBindingComponents: () => listComponents(binding!),
+    listBindingWires: () => listWires(binding!),
+    listBindingJunctions: () => listJunctions(binding!),
+    dispatchClear: dispatchDocumentCommand,
+    clearBoard: () =>
+      dispatchDocumentCommand(
+        clearCircuitCommand({
+          componentIds: listComponents(binding!).map((component) => String(component.id)),
+          wireIds: listWires(binding!).map((wire) => String(wire.id)),
+          junctionIds: listJunctions(binding!).map((junction) => String(junction.id)),
+        }),
+      ),
+    refresh,
+    applyStarterSeed,
+    syncMissionUi,
+    persistWorkspaceMode,
+    setActiveMission: (mission) => setActiveMission(mission),
+    setBlueprintMode: (on) => setBlueprintMode(on),
+    setSimValuesEmpty: () => setSimValues({}),
+    setLabHint,
+    setMissionCheck,
+    setMissionOpen,
+    setSelectedIds: (ids) => setSelectedIds(ids),
+    setSelectedWireIds: (ids) => setSelectedWireIds(ids),
+    setTool: (tool) => setTool(tool),
+    setEdgeWave: (wave) => setEdgeWave(wave),
+    simRunning: () => simRunning(),
+    setSimRunning: (on) => setSimRunning(on),
+    requirePrediction: effectiveRequirePrediction,
+    stayOnClear: () => stayOnClear(),
+    setOnboard: (next) => setOnboard(next),
+    setCompletedMissions: (ids) => setCompletedMissions(ids),
+    setAchievements: (state) => setAchievements(state),
+    bumpCheck: () => setCheckEpoch((n) => n + 1),
+    setInspectorTab,
+    setRightPanelOpen,
+    setStatus,
+  });
+
+  const seedMissionBoard = (m: Mission, opts?: { force?: boolean }) =>
+    missionFlow.seedMissionBoard(m, opts);
+  const restoreActiveMissionSeed = () => missionFlow.restoreActiveMissionSeed();
+  const focusCmosForge = () => missionFlow.focusCmosForge();
+  const focusPredictCoach = () => missionFlow.focusPredictCoach();
+
+  // Mission completion / contract frame / netlist / sim-sync actions — extracted
+  // verbatim into studioCompletionActions.ts; clockTimer/lastEngine/waveT/
+  // prevBreakValues stay app-owned via closure ports.
+  const completionActions = createStudioCompletionActions({
+    locale: localeId,
+    projectId: props.project.id,
+    circuitId: props.circuitId,
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    effectiveRequirePrediction,
+    activeMission,
+    celebrate,
+    setStatus,
+    refresh,
+    dispatchDocumentCommand: dispatchDocumentCommand as never,
+    recordRetry: (missionId) => studyEvents.recordRetry(missionId),
+    setLastFailTrace,
+    circuitLibrary,
+    setSimulationDiagnostic: setSimulationDiagnostic as never,
+    boardCostSnap: () => boardCostSnap(),
+    foundryFloor,
+    patchFoundry,
+    hasCmosForgeOpened,
+    implLevel: implLevel as never,
+    completedMissions,
+    setCompletedMissions,
+    setMissionCheck,
+    setCheckEpoch,
+    clearTakeaway,
+    shouldOfferFold,
+    stageToast,
+    setCampaignTick,
+    researchProg,
+    setResearchProg,
+    unlockProg,
+    setUnlockProg,
+    maybeNudgeDemandAfterClear,
+    masteryState,
+    setMasteryState,
+    ownershipState,
+    setOwnershipState,
+    blueprintMode,
+    grantAchievement,
+    boardBudget,
+    playClearChime,
+    playFailPulse,
+    focusCmosForge,
+    setInspectorTab: setInspectorTab as never,
+    setRightPanelOpen,
+    setGhostToast,
+    setStageToast,
+    setStageToastUnlocks,
+    setStageToastNextId,
+    setLabHint,
+    setNextUnlockToast,
+    setClearNextLabId,
+    setClearedToast,
+    setCelebrate,
+    setFailKind: setFailKind as never,
+    markStudioOnboardAfterClear: () =>
+      markStudioOnboardAfterClear((step) => setOnboard(markOnboardStep(step))),
+    completeStudy: completeStudyTask,
+    track: track as never,
+    documentRevision,
+    listComponents: () => (binding ? listComponents(binding) : []),
+    listWires: () => (binding ? listWires(binding) : []),
+    listJunctions: () => (binding ? listJunctions(binding) : []),
+    packedInputValueFor,
+    inputDrives: inputDrives as never,
+    clockPhase,
+    timedSim,
+    simRunning,
+    setSimRunning,
+    componentDisplayName,
+    pinSignalName,
+    breakpoints,
+    prepareWaveSession,
+    controller: simulationController,
+    updateErcDiagnostics,
+    rememberPacked: (presentation) => {
+      lastEngine = null;
+      waveT = presentation.waveTime;
+      prevBreakValues = presentation.breakpoint.previous;
+    },
+    rememberScalar: (session, presentation) => {
+      lastEngine = session as SimulationSession | null;
+      waveT = presentation.waveTime;
+      prevBreakValues = presentation.breakpoint.previous;
+    },
+    setSimTimePs,
+    setWireFlow,
+    setSimValues,
+    setPackedSimValues,
+    setNodeByCompPin,
+    setSignalNames,
+    setWaveHistory,
+    setBreakArmed,
+    setSimStats,
+    onBreakpoint: () => {
+      if (clockTimer) {
+        clearInterval(clockTimer);
+        clockTimer = undefined;
       }
-    }
-    setStatus(t("status.seedRestored", localeId()));
-    return true;
-  }
+    },
+    pulseSpeaker: pulseSpeakerFromValues,
+    setSimNote,
+    collapse,
+    missionOpen,
+    recordError: (id, code) => studyEvents.recordError(id, code),
+    stuckState,
+    noteMissionCheckFail,
+    setStuckState,
+    setStuckOpen,
+    throughput: () => throughputTrace,
+    setThroughput,
+    commitThroughput: (next) => {
+      throughputTrace = next as typeof throughputTrace;
+    },
+    components,
+    wireCount,
+    bossPhase,
+    enterBossStaticFinale,
+  });
 
-  /** Softlock / fail: open Quest predict coach so strangers can lock a forecast. */
-
-  /** CMOS inspect lab: select NOT and open props so strangers find pMOS/nMOS depth. */
-  function focusCmosForge() {
-    if (!binding) return;
-    const nots = listComponents(binding).filter((c) => c.typeId === "C-NOT" || c.typeId === "C-NAND");
-    const hit = nots[0];
-    if (hit) {
-      setSelectedIds([String(hit.id)]);
-      setSelectedWireIds([]);
-    }
-    setInspectorTab("props");
-    setRightPanelOpen(true);
-    setTool("select");
-    setStatus(t("status.openCmosFirst", localeId()));
-  }
-
-function focusPredictCoach() {
-    setInspectorTab("mission");
-    setRightPanelOpen(true);
-    queueMicrotask(() => {
-      try {
-        document
-          .querySelector<HTMLElement>("[data-pred-coach]")
-          ?.scrollIntoView({ block: "nearest" });
-      } catch {
-        /* */
-      }
-      try {
-        document
-          .querySelector<HTMLElement>(
-            "[data-pred-outputs] button, [data-pred-out] button, [data-pred-coach] button",
-          )
-          ?.focus?.();
-      } catch {
-        /* */
-      }
-    });
-    setStatus(t("fail.openQuestLock", localeId()));
-  }
-
+  // Workspace snapshot / mode persistence / backup / retry — extracted verbatim
+  // into studioWorkspacePersistActions.ts.
+  const workspacePersistActions = createStudioWorkspacePersistActions({
+    projectLive,
+    binding: () => binding,
+    circuitId: () => props.circuitId,
+    projectId: () => props.project.id,
+    setProjectLive,
+    setStatus,
+    locale: localeId,
+    documentSession: () => documentSession,
+    retryingPersistence,
+    setRetryingPersistence,
+  });
 
   function currentWorkspaceProject(): ProjectDocument {
-    const project = projectLive();
-    if (!binding) return project;
-    return {
-      ...project,
-      updatedAt: new Date().toISOString(),
-      circuitDocuments: {
-        ...project.circuitDocuments,
-        [props.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
-      },
-    };
+    return workspacePersistActions.currentWorkspaceProject();
   }
 
   function persistWorkspaceMode(mode: "freeplay" | "mission", missionId?: string) {
-    const current = loadProject(props.project.id) ?? projectLive();
-    const { missionId: _previousMissionId, ...metadata } = current.metadata;
-    const next: ProjectDocument = {
-      ...current,
-      updatedAt: new Date().toISOString(),
-      metadata: {
-        ...metadata,
-        workspaceMode: mode,
-        ...(mode === "mission" && missionId ? { missionId } : {}),
-      },
-    };
-    saveProject(next);
-    setProjectLive(next);
+    workspacePersistActions.persistWorkspaceMode(mode, missionId);
   }
 
   function downloadCurrentWorkspaceBackup() {
-    try {
-      downloadLocalBackup(currentWorkspaceProject());
-      setStatus(t("settings.backupOk", localeId()));
-    } catch {
-      setStatus(t("settings.backupFail", localeId()));
-    }
+    workspacePersistActions.downloadCurrentWorkspaceBackup();
   }
 
   async function retryCurrentDocumentPersistence(): Promise<void> {
-    if (!documentSession || retryingPersistence()) return;
-    setRetryingPersistence(true);
-    const saved = await documentSession.retryPersistence();
-    setRetryingPersistence(false);
-    if (!saved) return;
-  }
-
-
-  function missionWantsTimedPath(m: Mission | null | undefined): boolean {
-    if (!m) return false;
-    const id = m.id;
-    return (
-      id === "sf.timing-delay" ||
-      id === "sf.setup-hold" ||
-      id === "sf.setup-live" ||
-      id === "sf.reg-hold" ||
-      id === "sf.edge-rise" ||
-      id === "sf.pipe-hazard" ||
-      /timing|setup|hold|edge-rise|pipe-hazard/i.test(id)
-    );
+    await workspacePersistActions.retryCurrentDocumentPersistence();
   }
 
   function syncMissionUi(m: Mission | null) {
-    if (!m) return;
-    resetPredGate(effectiveRequirePrediction());
-    try {
-      setPredictionLocked(!effectiveRequirePrediction() ? true : false);
-    } catch {
-      /* optional signal */
-    }
-    setActiveMissionId(m.id);
-    // MIT timing spine: gate delay path on for setup/hold/edge labs (stranger-discoverable).
-    if (missionWantsTimedPath(m) && !timedSim()) {
-      setTimedSim(true);
-      setStatus(t("status.timedPathOn", localeId()));
-    }
-    patchSession({
-      missionId: m.id,
-      check: null,
-      ...(m.id === "sf.cmos-inv" ? { cmosForgeOpened: false } : {}),
-      predictionLocked: effectiveRequirePrediction() ? false : true,
-      blueprintMode: m.scaffold === "blueprint" || m.kind === "static_cert"});
-    if (m.id === "sf.cmos-inv") {
-      try {
-        delete document.documentElement.dataset.cmosOpen;
-      } catch {
-        /* */
-      }
-      setImplLevel("gate");
-    }
-    setMissionCheckGate(null);
-    setBlueprintMode(m.scaffold === "blueprint" || m.kind === "static_cert" || m.kind === "design_review" || missionTrackOf(m) === "explain");
-    if (m.scaffold === "blueprint") setSimValues({});
-    if (m.id === "sf.gate1-boss") setBossPhase("living");
-    queueMicrotask(() => seedMissionBoard(m));
-    if (m.id === "sf.rv32i-sum") {
-      queueMicrotask(() => {
-        setInspectorTab("arch");
-        setRightPanelOpen(true);
-        setStatus(t("status.coreLabHint", localeId()));
-      });
-    }
+    missionUi.syncMissionUi(m);
   }
-
-
-
 
   function enterBossStaticFinale() {
-    setBossPhase("static");
-    setBlueprintMode(true);
-    setSimValues({});
-    setStatus(t("status.gate1BossStatic", localeId()));
-    setInspectorTab("mission");
+    missionUi.enterBossStaticFinale();
   }
-
-  function placeElaboratedNet(kind: "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor") {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const net = elaborateExpr(
-      kind === "not" ? { kind: "not", a: "A" } : { kind, a: "A", b: "B" },
-    );
-    const place = placementFromNetwork(net, { x: 220, y: 200 });
-    dispatchDocumentCommand(generatedPlacementCommand(place, { layerId: activeLayerId() }));
-    refresh();
-    queueMicrotask(() => runSim());
-    setStatus(t("status.elaborated", localeId()).replace("{expr}", String(net.expr ?? kind)));
-    setInspectorTab("props");
-  }
-
-  function placeCodeToCircuit(src?: string) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const code =
-      src ??
-      selectedOne()?.code ??
-      "y = a and b";
-    const r = codeToCircuit(code, { x: 220, y: 200 });
-    if (r.kind === "structure") {
-      dispatchDocumentCommand(generatedPlacementCommand(r.place, { layerId: activeLayerId() }));
-      const ad = estimateAreaDelay(r.net);
-      setStatus(t("status.codeToCircuit", localeId()).replace("{expr}", String(r.net.expr ?? r.net.title)).replace("{area}", String(ad.area)).replace("{delay}", String(ad.delay)));
-      grantAchievement("code_is_structure");
-    } else {
-      dispatchDocumentCommand(generatedPlacementCommand({
-        components: [r.codeBlock],
-        wires: [],
-      }, { layerId: activeLayerId() }));
-      setStatus(t("status.codeBlackbox", localeId()));
-    }
-    refresh();
-    queueMicrotask(() => runSim());
-  }
-
-  function placeAluBitNest() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const place = placeAluBitBlock({ x: 240, y: 200 });
-    dispatchDocumentCommand(generatedPlacementCommand(place, { layerId: activeLayerId() }));
-    setOwnershipState(advanceModule(ownershipState(), "alu_bit", "authored"));
-    setStatus(t("status.blockNestAlu", localeId()));
-    refresh();
-    queueMicrotask(() => runSim());
-  }
-
-  function placePocketModule(moduleId: string) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const seed = pocketModuleSeed(moduleId);
-    if (!seed) {
-      setStatus(t("status.noSeedModule", localeId()));
-      return;
-    }
-    const meta = POCKET_MODULES.find((m) => m.id === moduleId);
-    const copy = pocketModuleCopy(moduleId, localeId(), {
-      title: meta?.title ?? seed.label,
-      blurb: meta?.blurb ?? "",
+  const canPlace = () => !!binding && !!collaborationController?.canMutate();
+  const dispatchGenerated = (placement: {
+    components: readonly { typeId: string; x: number; y: number; label?: string; code?: string }[];
+    wires: readonly {
+      points: readonly { x: number; y: number }[];
+      label?: string;
+      bitWidth?: number;
+    }[];
+  }) => dispatchDocumentCommand(generatedPlacementCommand(placement, { layerId: activeLayerId() }));
+  const advanceOwn = (id: string, state: Parameters<typeof advanceModule>[2]) =>
+    setOwnershipState(advanceModule(ownershipState(), id, state));
+  const placeElaboratedNet = (kind: "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor") =>
+    applyPlaceElaboratedNet({
+      ready: canPlace(),
+      locale: localeId(),
+      kind,
+      elaborateExpr,
+      placementFromNetwork,
+      dispatch: dispatchGenerated,
+      refresh,
+      runSim,
+      setStatus,
+      openProps: () => setInspectorTab("props"),
     });
-    const label = copy.title || seed.label;
-    const n = components().length;
-    const x = 180 + (n % 5) * 40;
-    const y = 180 + Math.floor(n / 5) * 36;
-    dispatchDocumentCommand({
-      type: "component.place",
-      typeId: seed.typeId,
-      position: { x, y },
-      options: { label, layerId: activeLayerId(), ...(seed.code ? { code: seed.code } : {}) },
+  const placeCodeToCircuit = (src?: string) =>
+    applyPlaceCodeToCircuit({
+      ready: canPlace(),
+      locale: localeId(),
+      src,
+      selectedCode: selectedOne()?.code,
+      dispatch: dispatchGenerated,
+      estimate: estimateAreaDelay,
+      grantAchievement,
+      refresh,
+      runSim,
+      setStatus,
     });
-    setOwnershipState(advanceModule(ownershipState(), moduleId, "observed"));
-    setStatus(
-      t("status.pocket", localeId()).replace("{label}", label).replace("{id}", moduleId),
-    );
-    // MIT honesty: CORE note is a black-box pointer, not a finished CPU.
-    if (moduleId === "cpu_core") {
-      setStatus(
-        t("status.pocketCoreNote", localeId()).replace("{label}", label),
-      );
-    }
-    refresh();
-  }
-
-  function placeMinispecExample(src: string) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const r = elaborateMinispec(src);
-    if (!r) {
-      setStatus(t("status.minispecFail", localeId()));
-      return;
-    }
-    const w = Math.max(1, r.fn.width);
-    const place =
-      w > 1
-        ? placementFromVectorNetwork(
-            r.slices?.[0] ??
-              elaborateExpr(
-                r.net.gates[0]?.typeId === "C-NOT"
-                  ? { kind: "not", a: "A" }
-                  : { kind: "and", a: "A", b: "B" },
-              ),
-            w,
-            { x: 200, y: 160 },
-          )
-        : placementFromNetwork(r.net, { x: 220, y: 200 });
-    // Prefer full multi-bit net placement when slices exist
-    const place2 =
-      w > 1 && r.slices && r.slices.length
-        ? (() => {
-            // rebuild via vector helper from scalar pattern of first slice op
-            const g0 = r.slices[0]!.gates[0];
-            const kind =
-              g0?.typeId === "C-NOT"
-                ? "not"
-                : g0?.typeId === "C-OR"
-                  ? "or"
-                  : g0?.typeId === "C-XOR"
-                    ? "xor"
-                    : g0?.typeId === "C-NAND"
-                      ? "nand"
-                      : g0?.typeId === "C-NOR"
-                        ? "nor"
-                        : "and";
-            const scalar = elaborateExpr(
-              kind === "not"
-              ? { kind: "not" as const, a: "A" as const }
-              : { kind: kind as "and" | "or" | "xor" | "nand" | "nor", a: "A" as const, b: "B" as const },
-            );
-            return placementFromVectorNetwork(scalar, w, { x: 200, y: 160 });
-          })()
-        : place;
-    dispatchDocumentCommand(generatedPlacementCommand(place2, { layerId: activeLayerId() }));
-    const ad = estimateAreaDelay(r.net);
-    refresh();
-    queueMicrotask(() => runSim());
-    setStatus(
-      t("status.minispecPlaced", localeId()).replace("{name}", r.fn.name).replace("{w}", String(w)).replace("{parts}", String(place2.components.length)).replace("{area}", String(ad.area)).replace("{delay}", String(ad.delay)),
-    );
-    setInspectorTab("props");
-  }
-
-function resetAllProgress() {
-    if (typeof window !== "undefined") {
-      const ok = window.confirm(t("confirm.resetProgressApp", localeId()));
-      if (!ok) return;
-    }
-    try {
-      localStorage.removeItem("circuit-studio.campaign.v1");
-      localStorage.removeItem("circuit-studio.exam.v1");
-      localStorage.removeItem("circuit-studio.achievements.v1");
-      localStorage.removeItem("circuit-studio.firstRun.v1");
-    } catch {
-      /* */
-    }
-    setCompletedMissions([]);
-    setAchievements({ unlocked: [], at: {} });
-    try {
-      openMissionById(MISSIONS[0]?.id || "sf.blink", { forceSeed: true });
-    } catch {
-      setActiveMission(MISSIONS[0]!);
-      syncMissionUi(MISSIONS[0]!);
-    }
-    setStatus(t("status.progressResetFirst", localeId()));
-    setCheckEpoch((n) => n + 1);
-  }
-
-
-  const notTipSnap = createMemo(() => notTipForMission(activeMission()?.id, localeId()));
-
-  const missionClearedModel = createMemo(() => {
-    const cleared = clearedToast();
-    const nextMission = cleared?.nextId
-      ? MISSIONS.find((mission) => mission.id === cleared.nextId) ?? { id: cleared.nextId }
-      : null;
-    return buildMissionClearedModel({
-      cleared,
-      nextTrack: nextMission ? missionTrackOf(nextMission) ?? "lab" : "lab",
-      nextLabel: clearAdvanceLabel(
-        clearAdvanceLeft(),
-        `${t("clear.nextMissionBtn", localeId())}${cleared?.nextTitle ? ` · ${cleared.nextTitle}` : ""}`,
-      ),
-      pathChoiceNeeded: pathChoiceNeeded(),
-      tip: notTipSnap(),
+  const placeAluBitNest = () =>
+    applyPlaceAluBitNest({
+      ready: canPlace(),
+      locale: localeId(),
+      dispatch: dispatchGenerated,
+      advanceOwnership: advanceOwn,
+      refresh,
+      runSim,
+      setStatus,
     });
-  });
-
-  const collapseFailureModel = createMemo(() => {
-    const mission = activeMission();
-    const check = missionCheck();
-    const budget = boardBudget();
-    const score = factoryScore();
-    return buildCollapseFailureModel({
-      kind: failKind(),
-      title: mission ? missionCopy(mission.id, localeId(), mission).title : t("fail.structureFailed", localeId()),
-      coach: check ? coachFirstFail(check, mission, localeId()) : "",
-      questHint: mission ? scaffoldHintCopy(mission.id, localeId(), buildScaffoldHint(mission) || mission.hint || "") : "",
-      check,
-      notTip: notTipSnap(),
-      cmosForgeAvailable: mission?.id === "sf.cmos-inv" && !hasCmosForgeOpened(),
-      board: { gates: budget.gates, wires: budget.wires, delay: budget.delay },
-      factory: { label: score.label, total: score.total, capacity: score.capacity, blurb: score.blurb },
-      focusLabel: focusPref() === "on"
-        ? t("status.focusOn", localeId())
-        : focusPref() === "off"
-          ? t("status.focusFull", localeId())
-          : t("status.focusAuto", localeId()),
-      budget: mission?.budget ?? null,
+  const placePocketModule = (moduleId: string) =>
+    applyPlacePocketModule({
+      ready: canPlace(),
+      locale: localeId(),
+      moduleId,
+      componentCount: components().length,
+      dispatchPlace: dispatchDocumentCommand,
+      layerId: activeLayerId,
+      advanceOwnership: advanceOwn,
+      refresh,
+      setStatus,
     });
-  });
-
-  const primaryNext = createMemo(() => {
-    const m = activeMission();
-    return primaryNextAction({
-      onboardDone: onboard().done ?? [],
-      onboardDismissed: !!onboard().dismissed,
-      needsPredict: !!m?.requirePrediction,
-      predictionLocked: predLockedUi(),
-      hasComponents: components().length > 0,
-      ...(m?.id != null ? { missionId: m.id } : {}),
-      ...(m
-        ? { missionTitle: missionCopy(m.id, localeId(), m).title || m.title }
-        : {}),
+  const placeMinispecExample = (src: string) =>
+    applyPlaceMinispecExample({
+      ready: canPlace(),
+      locale: localeId(),
+      src,
+      elaborate: elaborateMinispec,
+      elaborateExpr,
+      placementFromNetwork,
+      placementFromVectorNetwork,
+      dispatch: dispatchGenerated,
+      estimate: estimateAreaDelay,
+      refresh,
+      runSim,
+      setStatus,
+      openProps: () => setInspectorTab("props"),
     });
-  });
-
+  const resetAllProgress = () => missionFlow.resetAllProgress();
 
   // --- Foundry floor / width / seq HUD bridge (Steam factory spine) ---
-  const [hierarchyBlock, setHierarchyBlock] = createSignal<Extract<HierarchyGateResult, { ok: false }> | null>(null);
+  const [hierarchyBlock, setHierarchyBlock] = createSignal<Extract<
+    HierarchyGateResult,
+    { ok: false }
+  > | null>(null);
+
+  const boardOverlayOwner = createStudioBoardOverlayOwner({
+    activeMission,
+    locale: localeId,
+    clearedToast,
+    clearAdvanceLeft,
+    pathChoiceNeeded,
+    missionCheck,
+    boardBudget,
+    factoryScore,
+    failKind,
+    focusPref,
+    hasCmosForgeOpened,
+    onboard,
+    predLockedUi,
+    components,
+    setHierarchyBlock,
+    boardCostSnap,
+    foundryFloor: () => foundryFloor(),
+    wireCount,
+    stuckState,
+    implLevel,
+    bossPhase,
+  });
+  const {
+    notTipSnap,
+    missionClearedModel,
+    collapseFailureModel,
+    primaryNext,
+    boardRescueModel,
+    boardWireBridgeModel,
+  } = boardOverlayOwner;
+
   const [edgeWave, setEdgeWave] = createSignal<EdgeWaveSample[]>([]);
   const edgeWaveStrip = createMemo(() => formatEdgeWaveStrip(edgeWave()));
-  const timingCoachSnap = createMemo(() => localizeTimingCoach(analyzeEdgeTiming(edgeWave()), localeId()));
+  const timingCoachSnap = createMemo(() =>
+    localizeTimingCoach(analyzeEdgeTiming(edgeWave()), localeId()),
+  );
   const wallMeterSnap = createMemo(() => {
-    try {
-      const mid = activeMission()?.id;
-      if (!mid) return null;
-      const floor = foundryFloor();
-      const cost = boardCostSnap();
-      const raw = wallBudgetMeter(
-        mid,
-        {
-          gates: cost.gates,
-          modules: cost.modules,
-          delay: cost.delay,
-          area: cost.area,
-        },
-        floor,
-      );
-      return raw ? localizeWallMeter(raw, localeId()) : null;
-    } catch {
-      return null;
-    }
+    const mid = activeMission()?.id;
+    const cost = boardCostSnap();
+    return wallMeterFrom(mid, cost, foundryFloor(), localeId());
   });
-    const completedCountChrome = createMemo(
-    () => (loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0,
-  );
+  const completedCountChrome = createMemo(() => completedCountChromeFrom(loadMissionProgress()));
   const labDockOpenChrome = createMemo(() =>
-    labCoachDockAllowed(activeMission()?.id, completedCountChrome(), loadCampaign().difficulty),
+    labDockOpenChromeFrom(activeMission()?.id, completedCountChrome(), loadCampaign().difficulty),
   );
-const seqCoachSnap = createMemo(() => {
-    try {
-      return sequentialCoach(
-        activeMission()?.id,
-        components().map((c) => ({ typeId: String(c.typeId) })),
-      );
-    } catch {
-      return null;
-    }
+  const seqCoachSnap = createMemo(() => seqCoachSnapFrom(activeMission()?.id, components()));
+
+  // Foundry floor width-stamp / clock-tree / primary-next actions — extracted verbatim
+  // into studioFoundryWidthActions.ts; instantiated here AFTER wallMeterSnap because
+  // stamp planning reads its `need`.
+  const {
+    armFoundryModule,
+    stampWidthModules,
+    chainWidthModules,
+    distributeClockTree,
+    sampleSeqLabeledValues,
+    stepClockEdge,
+    goFoundryFloorNav,
+    runPrimaryNext,
+  } = createStudioFoundryWidthActions({
+    locale: localeId,
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    floor: foundryFloor,
+    patchFoundry,
+    setArmedFoundryMod,
+    choosePlaceType,
+    setStatus,
+    wallMeterSnap,
+    components,
+    snapToGrid,
+    dispatchDocumentCommand,
+    activeLayerId,
+    setTool,
+    simRunning,
+    setSimRunning,
+    runSim,
+    refresh,
+    probeRows,
+    nodeByCompPin,
+    inputDrives,
+    lastEngine: () => lastEngine,
+    clockPhase,
+    setClockPhase,
+    edgeWave,
+    setEdgeWave,
+    projectId: props.project.id,
+    liveProject: () => projectLive(),
+    fallbackProject: props.project,
+    setProjectLive,
+    onSelectCircuit: props.onSelectCircuit,
+    primaryNext,
+    goNextMission,
+    runMissionCheckRef,
+    setMissionOpen,
+    setInspectorTab,
+    setRightPanelOpen,
+  });
+  // Blueprint save/place — extracted verbatim into studioBlueprintModuleActions.ts.
+  const blueprintModuleActions = createStudioBlueprintModuleActions({
+    binding: () => binding,
+    canMutate: () => !!collaborationController?.canMutate(),
+    selectedIds,
+    circuitLibrary,
+    blueprints,
+    setBlueprints,
+    setSelectedIds,
+    setBlueprintStamp: (stamp) => setBlueprintStamp(stamp),
+    setTool,
+    setStatus,
+    locale: localeId,
+    track,
+    dispatchDocumentCommand,
+    refresh,
+    runSim: () => runSim(),
   });
 
-  function costSnapDelay(snap: { delay: number }) {
-    return { delay: snap.delay };
-  }
-
-  function preserveModules(seedOpts?: { wipe?: boolean }) {
-    // Keep folded factory modules when re-seeding mission jobs on the floor.
-    return seedOpts?.wipe !== true;
-  }
-
-  function armFoundryModule(ref: string) {
-    try {
-      const floor = foundryFloor();
-      const mod =
-        ref === "latest" || !ref
-          ? floor.modules[0]
-          : floor.modules.find((m) => m.id === ref || m.ref === ref) ?? floor.modules[0];
-      if (!mod?.ref) {
-        setStatus(t("status.stampNeedFold", localeId()));
-        setArmedFoundryMod(null);
-        return;
-      }
-      try {
-        patchFoundry(touchModuleUse(floor, mod.id));
-      } catch {
-        /* */
-      }
-      setArmedFoundryMod({ id: mod.id, ref: mod.ref, name: mod.name });
-      choosePlaceType("C-SUBCIRCUIT");
-      setStatus(
-        t("status.armedModule", localeId()).replace("{ref}", mod.name || mod.ref),
-      );
-    } catch {
-      setStatus(t("status.armModule", localeId()).replace("{ref}", ref));
-    }
-  }
-
-  function stampWidthModules() {
-    if (!binding || !collaborationController?.canMutate()) {
-      setStatus(t("status.stampNoBoard", localeId()));
-      return [];
-    }
-    const floor = foundryFloor();
-    const mod = floor.modules[0];
-    if (!mod?.ref) {
-      setStatus(t("status.stampNeedFold", localeId()));
-      return [];
-    }
-    const need = Math.max(1, wallMeterSnap()?.stamp?.need ?? 4);
-    const existing = components().filter((c) => String(c.typeId) === "C-SUBCIRCUIT");
-    let moduleBounds: { minX: number; minY: number; maxX: number; maxY: number } | null = null;
-    if (existing.length) {
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      for (const c of existing) {
-        const x = Number(c.x) || 0;
-        const y = Number(c.y) || 0;
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x + 120);
-        maxY = Math.max(maxY, y + 80);
-      }
-      moduleBounds = { minX, minY, maxX, maxY };
-    }
-    const origins = stampRowOrigins({
-      count: need,
-      moduleBounds,
-      pitch: 140,
-      grid: GRID,
-    });
-    const placement = origins.map((origin) => ({
-      typeId: "C-SUBCIRCUIT",
-      ...snapToGrid(origin, GRID),
-      label: mod.name,
-      refCircuitId: mod.ref,
-    }));
-    const placed = placement.length;
-    if (placed > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: placement, wires: [] }));
-    if (placed > 0) {
-      try {
-        let next = floor;
-        for (let i = 0; i < placed; i++) next = touchModuleUse(next, mod.id);
-        patchFoundry(next);
-      } catch {
-        /* */
-      }
-    }
-    const msg =
-      placed <= 0
-        ? t("status.stampNeedFold", localeId())
-        : placed >= need
-          ? t("status.stampDone", localeId())
-              .replace("{n}", String(placed))
-              .replace("{name}", mod.name)
-          : t("status.stampPartial", localeId())
-              .replace("{n}", String(placed))
-              .replace("{need}", String(need))
-              .replace("{name}", mod.name);
-    setStatus(msg);
-    // Factory handoff: after a completed stamp burst, arm Wire so ports reach Living Device lamps.
-    if (placed > 0 && placed >= need) {
-      try {
-        setTool("wire");
-        setArmedFoundryMod(null);
-        // Keep sim warm so the first pin-to-pin path can light fabric immediately.
-        if (!simRunning()) setSimRunning(true);
-        queueMicrotask(() => {
-          try {
-            runSim();
-          } catch {
-            /* */
-          }
-        });
-      } catch {
-        /* */
-      }
-    }
-    refresh();
-    return origins;
-  }
-
-  function chainWidthModules() {
-    if (!binding) {
-      setStatus(t("status.stampNoBoard", localeId()));
-      return [];
-    }
-    const modules = components()
-      .filter((c) => String(c.typeId) === "C-SUBCIRCUIT")
-      .map((c) => ({
-        id: String(c.id),
-        x: Number(c.x) || 0,
-        y: Number(c.y) || 0,
-      }))
-      .sort((a, b) => a.x - b.x || a.y - b.y);
-    if (modules.length < 2) {
-      setStatus(t("status.chainNeedStamps", localeId()));
-      return [];
-    }
-    const segs = stampChainSegments(modules);
-    const wires = segs.filter((points) => points && points.length >= 2).map((points) => ({ points, layerId: activeLayerId() }));
-    const links = wires.length;
-    if (links > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: [], wires }));
-    setStatus(
-      links <= 0
-        ? t("status.chainNeedStamps", localeId())
-        : t("status.chainDone", localeId()).replace("{n}", String(links)),
-    );
-    // Factory loop: after carry chain, arm Wire so bit I/O can light Living Device lamps.
-    if (links > 0) {
-      try {
-        setTool("wire");
-        if (!simRunning()) setSimRunning(true);
-        queueMicrotask(() => {
-          try {
-            runSim();
-          } catch {
-            /* */
-          }
-        });
-      } catch {
-        /* */
-      }
-    }
-    refresh();
-    return segs;
-  }
-
-  function distributeClockTree() {
-    if (!binding || !collaborationController?.canMutate()) {
-      setStatus(t("status.clockTreeEmpty", localeId()));
-      return [];
-    }
-    const comps = components().map((c) => ({
-      typeId: String(c.typeId),
-      x: Number(c.x) || 0,
-      y: Number(c.y) || 0,
-    }));
-    const segs = clockTreeSegments(comps as never);
-    const wires = segs.filter((points) => points && points.length >= 2).map((points) => ({ points, layerId: activeLayerId() }));
-    const links = wires.length;
-    if (links > 0) dispatchDocumentCommand(generatedPlacementCommand({ components: [], wires }));
-    setStatus(
-      links <= 0
-        ? t("status.clockTreeEmpty", localeId())
-        : t("status.clockTreeDone", localeId()).replace("{n}", String(links)),
-    );
-    // Sequential fabric: clock tree without an edge leaves Living Device dark — arm Edge step.
-    if (links > 0) {
-      try {
-        setEdgeWave([]);
-        if (!simRunning()) setSimRunning(true);
-        setStatus(
-          t("status.clockTreeDone", localeId()).replace("{n}", String(links))
-            + " · "
-            + t("status.seqEdgeOpen", localeId()).replace("{title}", t("status.clockTree", localeId())),
-        );
-        queueMicrotask(() => {
-          document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
-        });
-      } catch {
-        /* */
-      }
-    }
-    refresh();
-    return segs;
-  }
-
-  /** Live D/Q (and friends) for setup/hold edge pedagogy — not a fake Q bit. */
-  function sampleSeqLabeledValues(): Record<string, string> {
-    const values: Record<string, string> = {};
-    const want = (lab: string) => {
-      const u = lab.toUpperCase();
-      return (
-        u === "D" ||
-        u === "Q" ||
-        u === "CLK" ||
-        /^D\d+$/.test(u) ||
-        /^Q\d+$/.test(u)
-      );
-    };
-    try {
-      for (const row of probeRows()) {
-        const name = String(row.name ?? "");
-        if (!want(name)) continue;
-        values[name.toUpperCase()] = String(row.val ?? "X");
-      }
-    } catch {
-      /* */
-    }
-    if (!binding) return values;
-    try {
-      const pinMap = nodeByCompPin();
-      const drives = inputDrives();
-      for (const c of listComponents(binding)) {
-        const lab = String((c as { label?: string }).label ?? "").toUpperCase();
-        if (!lab || !want(lab)) continue;
-        if (lab in values && values[lab] !== "X" && values[lab] !== "?") continue;
-        if (c.typeId === "C-INPUT" || c.typeId === "C-BUTTON") {
-          values[lab] = String(drives[c.id] ?? "0");
-          continue;
-        }
-        const keys = Object.keys(pinMap).filter((k) => k.startsWith(`${c.id}.`));
-        const prefer =
-          keys.find((k) => /\.(q|d|y|a|out)$/i.test(k)) ?? keys[0] ?? null;
-        if (prefer && lastEngine) {
-          const node = pinMap[prefer];
-          if (node) values[lab] = String(lastEngine.get(node) ?? "X");
-        }
-      }
-    } catch {
-      /* */
-    }
-    return values;
-  }
-
-  function stepClockEdge() {
-    const before = clockPhase();
-    const after = before === "0" ? "1" : "0";
-    // Sample D (and prior Q) before the edge so setup detector sees late arrivals.
-    if (!simRunning()) setSimRunning(true);
-    try {
-      runSim();
-    } catch {
-      /* */
-    }
-    const beforeVals = sampleSeqLabeledValues();
-    setClockPhase(after);
-    try {
-      runSim();
-    } catch {
-      /* */
-    }
-    const afterVals = sampleSeqLabeledValues();
-    const values: Record<string, string> = {
-      ...beforeVals,
-      ...afterVals,
-      CLK: after,
-    };
-    // Prefer post-edge Q (capture) and pre-edge D (setup) when both exist.
-    if (beforeVals.D != null) values.D = beforeVals.D;
-    if (afterVals.Q != null) values.Q = afterVals.Q;
-    const sample = {
-      t: 0,
-      edge: edgeKind(String(before), String(after)),
-      values,
-    };
-    let nextWave = edgeWave();
-    setEdgeWave((w) => {
-      nextWave = pushEdgeWaveSample(w, {
-        t: (w.at(-1)?.t ?? 0) + 1,
-        edge: sample.edge,
-        values,
-      });
-      return nextWave;
-    });
-    const edgeKey =
-      before === "0" && after === "1"
-        ? "status.edgeRise"
-        : before === "1" && after === "0"
-          ? "status.edgeFall"
-          : "status.edgeHold";
-    // MIT timing literacy: promote setup/hold coach into status (not only HUD chips).
-    try {
-      const coach = localizeTimingCoach(analyzeEdgeTiming(nextWave), localeId());
-      if (coach && (coach.code === "setup" || coach.code === "hold" || coach.level === "blocked")) {
-        setStatus((t(edgeKey, localeId())) + " \u00b7 " + (coach.blurb));
-      } else {
-        setStatus(t(edgeKey, localeId()));
-      }
-    } catch {
-      setStatus(t(edgeKey, localeId()));
-    }
-  }
+  // Canvas double-click nav + wire orthogonalization — extracted verbatim into
+  // studioCanvasNavActions.ts.
+  const canvasNavActions = createStudioCanvasNavActions({
+    renderer: () => renderer,
+    binding: () => binding,
+    components,
+    componentDefSize: (typeId) => {
+      const def = getComponentDef(typeId);
+      return { width: def?.width ?? 40, height: def?.height ?? 28 };
+    },
+    tool,
+    hitTest,
+    fitCircuitToView: () => fitCircuitToView(),
+    setSelectedIds,
+    setSelectedWireIds,
+    setInspectorTab,
+    setRightPanelOpen,
+    projectId: () => props.project.id,
+    circuitId: () => props.circuitId,
+    setModuleStack,
+    onSelectCircuit: props.onSelectCircuit,
+    setImplLevel,
+    markCmosForgeOpened,
+    grantAchievement,
+    setStatus,
+    locale: localeId,
+    refresh,
+  });
 
   const onFoundryFloor = createMemo(() => {
     const p = projectLive();
@@ -6921,266 +3602,10 @@ const seqCoachSnap = createMemo(() => {
       ...(p.metadata ? { metadata: { ...p.metadata } } : {}),
     });
   });
-  void onFoundryFloor;
 
-  function goFoundryFloorNav() {
-    try {
-      const ens = ensureFoundryFloorCircuit(props.project.id, {
-        loadProject: (id) => {
-          try {
-            // Prefer live project when it matches the open id
-            const live = projectLive();
-            if (live?.id === id) return live as never;
-          } catch {
-            /* */
-          }
-          try {
-            return loadProject(id) as never;
-          } catch {
-            return props.project as never;
-          }
-        },
-        saveProject: (p) => {
-          try {
-            saveProject(p as never);
-          } catch {
-            /* */
-          }
-          try {
-            setProjectLive(p as never);
-          } catch {
-            /* */
-          }
-        },
-        addCircuitToProject: (projectId, name) => {
-          const res = addCircuitToProject(projectId, name);
-          if (res?.project) {
-            try {
-              setProjectLive(res.project);
-            } catch {
-              /* */
-            }
-          }
-          return res as never;
-        },
-      });
-      if (ens?.circuitId) {
-        try {
-          props.onSelectCircuit(ens.circuitId);
-          setStatus(t("status.foundryFloorOpen", localeId()));
-        } catch {
-          /* optional host */
-        }
-      } else {
-        setStatus(t("status.foundryFloorFail", localeId()));
-      }
-    } catch {
-      setStatus(t("status.foundryFloorFail", localeId()));
-    }
+  function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
+    missionFlow.openMissionById(id, opts);
   }
-
-  // foreshadow hierarchy on mission open
-  createEffect(() => {
-    const mid = activeMission()?.id;
-    if (!mid) {
-      setHierarchyBlock(null);
-      return;
-    }
-    try {
-      const cost = boardCostSnap();
-      const board = {
-        gates: cost.gates,
-        modules: cost.modules,
-        delay: cost.delay,
-        area: cost.area,
-      };
-      const floor = foundryFloor();
-      void foreshadowHierarchyWall(mid, board, floor);
-      const gate = checkHierarchyWall(mid, board, floor);
-      if (gate.ok === false) setHierarchyBlock(gate);
-      else setHierarchyBlock(null);
-    } catch {
-      setHierarchyBlock(null);
-    }
-  });
-
-function runPrimaryNext() {
-    const a = primaryNext();
-    if (!a) return;
-    const verb = primaryNextVerb(a.id);
-    if (verb === "open_quest" || verb === "focus_predict" || verb === "arm_build") {
-      setMissionOpen(true);
-      setInspectorTab("mission");
-      setRightPanelOpen(true);
-      setStatus(a.detail);
-      return;
-    }
-    if (verb === "run_check") {
-      try {
-        runMissionCheckRef.current?.();
-      } catch {
-        setStatus(a.detail);
-      }
-      return;
-    }
-    if (verb === "advance") {
-      try {
-        goNextMission();
-      } catch {
-        /* */
-      }
-    }
-  }
-
-
-function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
-    clearAdvanceApi.open = openMissionById;
-    const m = MISSIONS.find((x) => x.id === id);
-    if (!m) {
-      setStatus(t("status.unknownMission", localeId()).replace("{id}", id));
-      return;
-    }
-    try {
-      const st = currentStage(completedMissions());
-      if (st?.labPath?.includes(id)) {
-        const hint = { stageId: st.id, stepId: id };
-        setLabHint(hint);
-        sessionStorage.setItem(
-          `cs:labHint:${props.project.id}`,
-          JSON.stringify({ ...hint, at: Date.now() }),
-        );
-      }
-    } catch {
-      /* ignore */
-    }
-    const camp = campaignForUnlocks();
-    const unlocked = unlockedCapsuleIds(camp);
-    if (!unlocked.has(id) && !completedMissions().includes(id)) {
-      const why =
-        capsuleLockedReason(id, camp.completed, !!camp.certificationComplete, localeId()) || coachToastCopy("Locked by curriculum stage", localeId());
-
-      setStatus(why);
-      setInspectorTab("mission");
-      setRightPanelOpen(true);
-      return;
-    }
-    try {
-      sessionStorage.removeItem(`cs:freePlay:${props.project.id}`);
-    } catch {
-      /* private */
-    }
-    persistWorkspaceMode("mission", m.id);
-    setActiveMission(m);
-    const missionOpenPolicy = buildMissionOpenPolicy(m);
-    const isBlue = missionOpenPolicy.isBlueprint;
-    setBlueprintMode(isBlue);
-    if (isBlue) {
-      setSimValues({});
-      // Calm board: remove prior living seed so Blueprint desk is the focus
-      if (binding && collaborationController?.canMutate() && listComponents(binding).length > 0) {
-        dispatchDocumentCommand(clearCircuitCommand({
-          componentIds: listComponents(binding).map((component) => String(component.id)),
-          wireIds: listWires(binding).map((wire) => String(wire.id)),
-          junctionIds: listJunctions(binding).map((junction) => String(junction.id)),
-        }));
-        refresh();
-      }
-    }
-    syncMissionUi(m);
-    const onLabPath = (currentStage(completedMissions())?.labPath ?? []).includes(id);
-    const forceSeed =
-      !!(seedForMissionId(m.id, m.seed) || m.seed) &&
-      m.scaffold !== "blueprint" &&
-      m.kind !== "static_cert" &&
-      opts?.forceSeed !== false;
-    if (forceSeed) {
-      queueMicrotask(() => seedMissionBoard(m, { force: true }));
-    }
-    setMissionCheck(null);
-    setInspectorTab("mission");
-    setRightPanelOpen(true);
-    const title = missionCopy(m.id, localeId(), m).title || m.title;
-    const { sequential: seqLab, width: widthLab, pipeline: pipeLab, pathOpenKey } = missionOpenPolicy;
-    if (seqLab) {
-      // MIT sequential: edge-step is the instrument — clear prior wave and arm sim.
-      setEdgeWave([]);
-      if (!simRunning()) setSimRunning(true);
-      setStatus(t("status.seqEdgeOpen", localeId()).replace("{title}", title));
-    } else if (pipeLab) {
-      // MIT pipeline literacy: name hazard → price CPI → defend path (closed-tool desk stays honest).
-      setStatus(t("status.pipeOpen", localeId()).replace("{title}", title));
-    } else if (widthLab) {
-      // MIT bit-slice factory: one sealed slice → stamp → chain, not redraw-by-hand.
-      setStatus(t("status.widthOpen", localeId()).replace("{title}", title));
-    } else if (pathOpenKey) {
-      setStatus(t(pathOpenKey as never, localeId()).replace("{title}", title));
-    } else {
-      const prefTab = missionOpenPolicy.preferredCoachTab;
-      if (prefTab) {
-        // MIT instrument: every preferred coach tab gets a Living Device open cue.
-        const tabLabel = t(`coach.tab.${prefTab}` as never, localeId());
-        setStatus(
-          t("status.coachTabOpen", localeId())
-            .replace("{title}", title)
-            .replace("{tab}", tabLabel || prefTab),
-        );
-      } else {
-        setStatus(
-          isBlue
-            ? t("status.blueprintColon", localeId()).replace("{title}", title)
-            : t("status.labBoardColon", localeId()).replace("{title}", title),
-        );
-      }
-    }
-    // First-hour / any living mission: Quest stays the teaching surface
-    setInspectorTab("mission");
-    setRightPanelOpen(true);
-    if (isBlue) {
-      queueMicrotask(() => {
-        document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
-      });
-    } else if (seqLab) {
-      queueMicrotask(() => {
-        document.querySelector<HTMLElement>("[data-seq-edge-step]")?.focus();
-        document.querySelector<HTMLElement>("[data-timing-coach]")?.scrollIntoView({ block: "nearest" });
-      });
-    } else if (pipeLab) {
-      queueMicrotask(() => {
-        document.querySelector<HTMLElement>("[data-pipe-coach], [data-lab-coach-dock]")?.scrollIntoView({ block: "nearest" });
-      });
-    } else if (pathOpenKey) {
-      queueMicrotask(() => {
-        const sel =
-          pathOpenKey === "status.cacheOpen"
-            ? "[data-cache-coach], [data-lab-coach-dock]"
-            : pathOpenKey === "status.fsmOpen"
-              ? "[data-fsm-coach], [data-lab-coach-dock]"
-              : pathOpenKey === "status.handshakeOpen"
-                ? "[data-hs-coach], [data-lab-coach-dock]"
-                : pathOpenKey === "status.rvOpen" || pathOpenKey === "status.datapathOpen" || pathOpenKey === "status.branchPcOpen"
-                  ? "[data-rv-coach], [data-datapath-coach], [data-lab-coach-dock]"
-                  : "[data-lab-coach-dock]";
-        document.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: "nearest" });
-      });
-    } else if (missionOpenPolicy.preferredCoachTab) {
-      const tab = missionOpenPolicy.preferredCoachTab;
-      queueMicrotask(() => {
-        document.querySelector<HTMLElement>(coachScrollSelector(tab))?.scrollIntoView({ block: "nearest" });
-      });
-    } else if (widthLab) {
-      queueMicrotask(() => {
-        document.querySelector<HTMLElement>("[data-width-wall-tip], [data-width-tip]")?.scrollIntoView({ block: "nearest" });
-        document.querySelector<HTMLElement>("[data-stamp-width], [data-make-chip], [data-fold-module]")?.focus?.();
-      });
-    } else if (effectiveRequirePrediction()) {
-      queueMicrotask(() => {
-        document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest" });
-      });
-    }
-    setCheckEpoch((n) => n + 1);
-  }
-
-
 
   // CMOS inspect: each entry to sf.cmos-inv requires re-opening forge
   let lastCmosMission = "";
@@ -7201,7 +3626,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setImplLevel("gate");
   });
 
-// Arm palette when entering I/O-only predict labs (and/mux/half-add).
+  // Arm palette when entering I/O-only predict labs (and/mux/half-add).
   let lastArmedMission = "";
   createEffect(() => {
     const m = activeMission();
@@ -7219,384 +3644,38 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
   });
 
   function goNextMission() {
-    const cur = activeMission();
-    if (!cur) return;
-    setOnboard(markOnboardStep("next_mission"));
-    const camp = campaignForUnlocks();
-    const unlocked = unlockedCapsuleIds(camp);
-    const completed = camp.completed;
-    const nextId = nextMissionAfterClear({
-      completed,
-      currentId: cur.id,
-      unlockedIds: unlocked,
-      catalogIds: MISSIONS.map((m) => m.id),
-      ...(camp.pathId != null ? { pathId: camp.pathId } : {})});
-    let next = nextId ? MISSIONS.find((m) => m.id === nextId) : undefined;
-    if (!next) {
-      if (needsPathChoice(camp)) {
-        setInspectorTab("mission");
-        setRightPanelOpen(true);
-        markCertFinishedForDelay();
-        setStatus(t("status.certCompletePath", localeId()));
-        setCheckEpoch((n) => n + 1);
-        return;
-      }
-      // Peek at a locked later mission for a clear reason
-      const idx = MISSIONS.findIndex((m) => m.id === cur.id);
-      const lockedCand = MISSIONS.slice(Math.max(0, idx) + 1).find((m) => !unlocked.has(m.id));
-      if (lockedCand) {
-        const why =
-          capsuleLockedReason(lockedCand.id, camp.completed, !!camp.certificationComplete, localeId()) ||
-          coachToastCopy("Locked by curriculum stage", localeId());
-        setStatus(why);
-        setInspectorTab("mission");
-        setRightPanelOpen(true);
-        setCheckEpoch((n) => n + 1);
-        return;
-      }
-      next = MISSIONS.find((m) => unlocked.has(m.id) && m.id !== cur.id) ?? cur;
-      if (next.id === cur.id) {
-        setStatus(t("status.noFurtherMissions", localeId()));
-        return;
-      }
-    }
-    if (stayOnClear()) {
-      // Keep current board — only switch mission metadata (no auto seed wipe)
-      persistWorkspaceMode("mission", next.id);
-      setActiveMission(next);
-      resetPredGate(!!next.requirePrediction);
-      setActiveMissionId(next.id);
-      patchSession({
-        missionId: next.id,
-        check: null,
-        predictionLocked: !next.requirePrediction,
-        blueprintMode: next.scaffold === "blueprint" || next.kind === "static_cert"});
-      setMissionCheckGate(null);
-      setBlueprintMode(next.scaffold === "blueprint" || next.kind === "static_cert" || next.kind === "design_review" || missionTrackOf(next) === "explain");
-      setMissionCheck(null);
-      setMissionOpen(true);
-      setInspectorTab("mission");
-      setRightPanelOpen(true);
-      setSelectedIds([]);
-      const prog = loadMissionProgress();
-      prog.activeId = next.id;
-      saveMissionProgress(prog);
-      setStatus(t("status.nextMissionKept", localeId()).replace("{title}", missionCopy(next.id, localeId(), next).title || capsuleTitle(next.id, localeId()) || next.title));
-      setCheckEpoch((n) => n + 1);
-      return;
-    }
-    // Default: open with lab seed / blueprint desk handling
-    openMissionById(next.id, { forceSeed: true });
-    setMissionOpen(true);
-    setSelectedIds([]);
-    const prog = loadMissionProgress();
-    prog.activeId = next.id;
-    saveMissionProgress(prog);
+    missionFlow.goNextMission();
   }
 
   function saveBlueprint() {
-    if (!binding) return;
-    const ids = selectedIds();
-    if (ids.length === 0) {
-      setStatus(t("status.selectStamp", localeId()));
-      return;
-    }
-    const bp = createBlueprintFromSelection(
-      t("status.stampName", localeId()).replace("{n}", String(blueprints().length + 1)),
-      listComponents(binding),
-      listWires(binding),
-      ids,
-      circuitLibrary(),
-    );
-    if (!bp) return;
-    setBlueprints(listBlueprints());
-    setStatus(t("status.blueprintSaved", localeId()).replace("{name}", bp.name));
-    track({ type: "blueprint_save", count: bp.components.length });
+    blueprintModuleActions.saveBlueprint();
   }
 
-
   function maybeNudgeDemandAfterClear() {
-    try {
-      if (demandNudgeSeen()) return;
-      if (demandLevel() > 1) return;
-      setDemandNudgeSeen(true);
-      // Soft raise one step so Living Device shows new empty sockets — invitation, not a timer.
-      const next = raiseDemand(demandLevel());
-      setDemandLevel(next.level as DemandLevel);
-      setNextUnlockToast(
-        `${t("living.clearDemandNudgeGoal", localeId())} · ${t("living.clearDemandNudgeBlurb", localeId())}`,
-      );
-      window.setTimeout(() => setNextUnlockToast(null), 5200);
-    } catch {
-      /* optional */
-    }
+    demandNudge.maybeNudgeDemandAfterClear();
   }
 
   async function foldModule() {
-    if (!binding || !collaborationController?.canMutate()) return;
-    if (role() === "viewer") {
-      setStatus(t("banner.viewerStatus", localeId()));
-      return;
-    }
-    const ids = selectedIds();
-    if (ids.length === 0) {
-      setStatus(t("status.selectPartsFold", localeId()));
-      return;
-    }
-    // Don't fold an existing subcircuit alone without internals — still allowed.
-    const name = t("status.moduleName", localeId()).replace(
-      "{n}",
-      String(projectLive().circuits.length),
-    );
-    const result = await foldSelectionToModule(
-      props.project.id,
-      name,
-      listComponents(binding),
-      listWires(binding),
-      ids,
-      props.circuitId,
-    );
-    if (!result) {
-      setStatus(t("status.couldNotFold", localeId()));
-      return;
-    }
-    setProjectLive(result.project);
-    // Remove folded parts and place the sealed module in one undoable action.
-    const subId = String(createComponentId());
-    dispatchDocumentCommand({
-      type: "batch",
-      commands: [
-        ...result.selectedIds.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
-        {
-          type: "component.place" as const,
-          typeId: "C-SUBCIRCUIT",
-          position: result.origin,
-          options: { id: subId as ComponentId, label: result.childName, refCircuitId: result.childCircuitId },
-        },
-      ],
-    });
-    // refresh library cache for child ports BEFORE promote (pins need lib)
-    try {
-      const lib: Record<string, CircuitLibEntry> = { ...circuitLibrary() };
-      lib[result.childCircuitId] = {
-        components: result.childComponents,
-        wires: result.childWires};
-      for (const c of result.project.circuits) {
-        if (c.id === result.childCircuitId) continue;
-        const snap = await loadCircuitSnapshot(c.id);
-        if (snap) lib[c.id] = snap;
-      }
-      setCircuitLibrary(lib);
-    } catch {
-      /* */
-    }
-    let promoted = 0;
-    if (childHasIoPorts(result.childComponents)) {
-      try {
-        const r = promoteFoldPorts(binding, subId, result.origin, result.childComponents);
-        promoted = r.portIds.length;
-      } catch {
-        /* */
-      }
-    }
-    setSelectedIds([subId]);
-    setTool("select");
-    refresh();
-    try {
-      runSimSync();
-    } catch {
-      /* */
-    }
-    setStatus(
-      promoted > 0
-        ? t("status.makeChipSealedPorts", localeId())
-            .replace("{name}", result.childName)
-            .replace("{n}", String(promoted))
-        : t("status.makeChipSealed", localeId()).replace("{name}", result.childName),
-    );
-    // Seal celebration — first-class Make Chip moment for the factory loop.
-    try {
-      const sealMsg = `${t("toast.makeChipGoal", localeId())} · ${t("toast.makeChipBlurb", localeId()).replace("{name}", result.childName)}`;
-      setNextUnlockToast(sealMsg);
-      window.setTimeout(() => setNextUnlockToast(null), 4800);
-    } catch {
-      /* toast rail optional */
-    }
-
-    track({ type: "group_create", count: result.componentCount });
-    try {
-      patchFoundry(
-        registerFoldedModule(foundryFloor(), {
-          name: result.childName,
-          ref: result.childCircuitId,
-          kind: "subcircuit",
-          gates: result.componentCount,
-          ...(activeMission()?.id ? { fromMissionId: activeMission()!.id } : {}),
-        }),
-      );
-      // Factory loop: seal → immediately arm stamp so the next click places the chip.
-      try {
-        armFoundryModule(result.childCircuitId);
-        setStatus(
-          t("status.makeChipArmedStamp", localeId()).replace("{name}", result.childName),
-        );
-      } catch {
-        /* arm is best-effort */
-      }
-    } catch {
-      /* */
-    }
+    await applyStudioFoldModule(s);
   }
-
 
   function placeBlueprint(bp: Blueprint, at: { x: number; y: number }) {
-    if (!binding || !collaborationController?.canMutate()) return;
-    const origin = snapToGrid(at, GRID);
-    const placement = buildBlueprintPlacement(bp, origin);
-    const created = placement.components.map(() => String(createComponentId()));
-    dispatchDocumentCommand(generatedPlacementCommand({
-      components: placement.components.map((component, index) => ({
-        ...component,
-        id: created[index] as ComponentId,
-      })),
-      wires: placement.wires.flatMap((wire) => {
-        const points: Point[] = [];
-        for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
-        return points.length >= 2 ? [{ ...wire, points }] : [];
-      }),
-    }));
-    setSelectedIds(created);
-    setBlueprintStamp(null);
-    setTool("select");
-    setStatus(t("status.placeArmed", localeId()).replace("{name}", bp.name));
-    refresh();
-    queueMicrotask(() => runSim());
+    blueprintModuleActions.placeBlueprint(bp, at);
   }
-
-
   function enterModule(component: YComponent) {
-    if (component.typeId !== "C-SUBCIRCUIT" || !component.refCircuitId) return;
-    const stack = pushModuleParent(props.project.id, props.circuitId);
-    setModuleStack(stack);
-    props.onSelectCircuit(component.refCircuitId);
-    setStatus(t("status.openModule", localeId()).replace("{name}", component.label || "child"));
+    canvasNavActions.enterModule(component);
   }
 
   function onCanvasDblClick(e: MouseEvent) {
-    if (!renderer || !binding) return;
-    if (tool() !== "select" && tool() !== "pan") return;
-    const screen = renderer.clientToScreen(e.clientX, e.clientY);
-    const world = screenToWorld(renderer.getCamera(), screen);
-    const hit = hitTest(world);
-    if (hit) {
-      // Focus selection + open props; gates open at CMOS depth
-      setSelectedIds([hit]);
-      setSelectedWireIds([]);
-      setInspectorTab("props");
-      setRightPanelOpen(true);
-      const comp = listComponents(binding).find((c) => c.id === hit);
-      if (comp?.typeId === "C-SUBCIRCUIT" && comp.refCircuitId) {
-        enterModule(comp);
-        return;
-      }
-      if (
-        comp &&
-        (comp.typeId === "C-NOT" ||
-          comp.typeId === "C-NAND" ||
-          comp.typeId === "C-NOR" ||
-          comp.typeId === "C-AND" ||
-          comp.typeId === "C-OR")
-      ) {
-        setImplLevel("cmos");
-        markCmosForgeOpened();
-        grantAchievement("cmos_opened");
-        setStatus(t("status.openedCmos", localeId()));
-      } else {
-        setStatus(t("status.editProperties", localeId()));
-      }
-      refresh();
-      return;
-    }
-    // Empty double-click → fit board (Figma: zoom to fit)
-    fitCircuitToView();
-    setStatus(t("status.fitToView", localeId()));
+    canvasNavActions.onCanvasDblClick(e);
   }
 
-
-
   function orthogonalize(a: Point, b: Point): Point[] {
-  // Obstacle-aware Manhattan: pick HV/VH/dogleg that crosses fewest parts
-  if (a.x === b.x || a.y === b.y) return [a, b];
-
-  const obstacles = components().map((c) => {
-    const def = getComponentDef(c.typeId);
-    const w = def?.width ?? 40;
-    const h = def?.height ?? 28;
-    const pad = 6;
-    return { x0: c.x - pad, y0: c.y - pad, x1: c.x + w + pad, y1: c.y + h + pad };
-  });
-
-  const segHits = (p1: Point, p2: Point) => {
-    let hits = 0;
-    const minX = Math.min(p1.x, p2.x), maxX = Math.max(p1.x, p2.x);
-    const minY = Math.min(p1.y, p2.y), maxY = Math.max(p1.y, p2.y);
-    for (const o of obstacles) {
-      const containsA = a.x >= o.x0 && a.x <= o.x1 && a.y >= o.y0 && a.y <= o.y1;
-      const containsB = b.x >= o.x0 && b.x <= o.x1 && b.y >= o.y0 && b.y <= o.y1;
-      if (containsA || containsB) continue;
-      if (p1.y === p2.y) {
-        if (p1.y > o.y0 && p1.y < o.y1 && maxX > o.x0 && minX < o.x1) hits++;
-      } else if (p1.x === p2.x) {
-        if (p1.x > o.x0 && p1.x < o.x1 && maxY > o.y0 && minY < o.y1) hits++;
-      }
-    }
-    return hits;
-  };
-
-  const scorePath = (pts: Point[]) => {
-    let s = 0;
-    for (let i = 0; i + 1 < pts.length; i++) s += segHits(pts[i]!, pts[i + 1]!);
-    s += (pts.length - 2) * 0.15;
-    return s;
-  };
-
-  const hv: Point[] = [a, { x: b.x, y: a.y }, b];
-  const vh: Point[] = [a, { x: a.x, y: b.y }, b];
-  const midX = Math.round((a.x + b.x) / 2 / GRID) * GRID;
-  const midY = Math.round((a.y + b.y) / 2 / GRID) * GRID;
-  const dogH: Point[] = [a, { x: midX, y: a.y }, { x: midX, y: b.y }, b];
-  const dogV: Point[] = [a, { x: a.x, y: midY }, { x: b.x, y: midY }, b];
-
-  const candidates = [hv, vh, dogH, dogV];
-  candidates.sort((p, q) => scorePath(p) - scorePath(q));
-  return candidates[0]!;
-}
+    return canvasNavActions.orthogonalize(a, b);
+  }
 
   function runCoachAction() {
-    const activeBinding = binding;
-    if (!activeBinding) return;
-    runPostBossCoachAction({
-      actions: {
-        readComponents: () => listComponents(activeBinding),
-        readWires: () => listWires(activeBinding),
-        dispatch: dispatchDocumentCommand,
-      },
-      locale: localeId(),
-      getMission: activeMission,
-      getBossPhase: bossPhase,
-      getCompletedMissions: completedMissions,
-      setPredictionLocked,
-      setStatus,
-      setTool,
-      setImplementationLevel: setImplLevel,
-      setInspectorTab,
-      setRightOpen,
-      setRightPanelOpen,
-      setSelectedIds,
-      completeMission: completeMissionFoundry,
-      grantAchievement,
-      runMissionCheck: () => (runMissionCheckRef.current ?? runMissionCheck)(),
-    });
+    applyStudioCoachAction(s);
   }
 
   const missionHostActions = createMissionHostActions({
@@ -7612,7 +3691,7 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     setSimValues,
     setBossPhase,
     completedMissions,
-    completeMissionFoundry,
+    completeMissionFoundry: (m: Mission) => completionActions.completeMissionFoundry(m),
     markMissionComplete,
     setCompletedMissions,
     masteryState,
@@ -7629,1444 +3708,394 @@ function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
     goNextMission,
     setInspectorTab,
     setRightPanelOpen,
-    runMissionCheck: () => { void (runMissionCheckRef.current ?? runMissionCheck)(); },
+    runMissionCheck: () => {
+      void (runMissionCheckRef.current ?? runMissionCheck)();
+    },
     missionTitle: (mission) => missionCopy(mission.id, localeId(), mission).title || mission.title,
     onPathChosen: () => {
       setCheckEpoch((n) => n + 1);
       try {
-        const stage = CURRICULUM_STAGES.find((entry) => entry.id === "boolean") || CURRICULUM_STAGES[0];
+        const stage =
+          CURRICULUM_STAGES.find((entry) => entry.id === "boolean") || CURRICULUM_STAGES[0];
         const step = firstLabPathStep(stage) || stage?.labPath?.[0] || "sf.alu-or";
         openMissionById(step, { forceSeed: true });
-        setStatus(t("status.pathLockedLab", localeId()).replace("{step}", capsuleTitle(step, localeId()) || step));
+        setStatus(
+          t("status.pathLockedLab", localeId()).replace(
+            "{step}",
+            capsuleTitle(step, localeId()) || step,
+          ),
+        );
       } catch {
         setStatus(t("status.pathLocked", localeId()));
       }
     },
   });
 
-  const boardOverlayInput = () => ({
-    mission: activeMission(),
-    components: components(),
-    wireCount: wireCount(),
-    completedIds: loadMissionProgress().completed.map(String),
-    predictionLocked: !!predLockedUi(),
-    failCount: stuckState().fails,
-    forgeOpened: hasCmosForgeOpened(),
-    implLevel: implLevel(),
-    coreLabOk: coreLabPassed("sum3"),
-    hasPrimaryAssembleCoach: hasPrimaryAssembleCoach(activeMission()?.id),
-    bossStatic: activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static",
-  });
-  const boardRescueModel = createMemo(() => buildBuildRescueModel(boardOverlayInput()));
-  const boardWireBridgeModel = createMemo(() => buildWireBridgeModel(boardOverlayInput()));
-
   return (
-    <ErrorBoundary
-      fallback={(err, reset) => (
-        <div class="grid h-full place-items-center p-6" data-studio-crash role="alert">
-          <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">{t("studio.crashTitle", localeId())}</div>
-            <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
-              {t("studio.crashBody", localeId()).replace("{msg}", String(err instanceof Error ? err.message : err).slice(0, 180))}
-            </p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <button type="button" class="cs-btn cs-btn--sm" data-studio-crash-retry onClick={() => reset()}>
-                {t("studio.crashRetry", localeId())}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    >
-      <div class="cs-studio-shell">
-      <h1 class="sr-only">{t("chrome.circuitStudio", localeId())}</h1>
-      <WorkspaceStateBar
-        locale={localeId()}
-        hydration={hydrationState()}
-        persistenceError={persistenceError() !== null}
-        retryingPersistence={retryingPersistence()}
-        persisted={persistedRevision() >= documentRevision()}
-        online={online()}
-        readOnly={role() === "viewer"}
-        largeDocument={needsLargeDocumentAdvisory(componentCount(), wireCount())}
-        performanceMode={perfMode()}
-        onRetryPersistence={() => void retryCurrentDocumentPersistence()}
-        onExportBackup={downloadCurrentWorkspaceBackup}
-        onEnablePerformanceMode={() => setPerfMode(true)}
-        remoteMode={collaborationState().mode}
-        remotePeerCount={collaborationState().peerCount}
-      />
-    <div
-      class="cs-studio h-full min-h-0"
-      inert={hydrationState() === "loading" || collaborationState().mode === "connecting"}
-      aria-busy={hydrationState() === "loading" || collaborationState().mode === "connecting"}
-      data-hydration-state={hydrationState()}
-      data-tool={tool()}
-      data-blueprint={blueprintMode() || activeMission()?.scaffold === "blueprint" ? "true" : "false"}
-      data-clean-mode={cleanMode() ? "true" : "false"}
-      data-perf-mode={perfMode() ? "true" : "false"}
-      data-ui-scale={uiScale()}
-      data-deck-mode={deckMode() ? "true" : "false"}
-      data-reduce-motion={forceReduceMotion() ? "true" : "false"}
-      data-compact-shell={compactShell() ? "true" : "false"}
-      data-scaffold={missionAssist().id}
-      aria-label={t("chrome.circuitStudio", localeId())}
-      role="application"
-      tabIndex={0}
-      data-panning={drag()?.kind === "pan" ? "true" : "false"}
-      data-stamp-mode={armedFoundryMod() ? "1" : "0"}
-      data-wire-mode={tool() === "wire" ? "1" : "0"}
-      data-component-count={String(componentCount())}
-      data-wire-count={String(binding ? listWires(binding).length : 0)}
-      data-junction-count={String(junctions().length)}
-      data-component-ids={JSON.stringify(components().map(({ id }) => String(id)))}
-      data-wire-ids={JSON.stringify((binding ? listWires(binding) : []).map(({ id }) => String(id)))}
-      data-junction-ids={JSON.stringify(junctions().map(({ id }) => String(id)))}
-      data-junction-positions={JSON.stringify(junctions().map(({ id, x, y }) => ({ id: String(id), x, y })))}
-      data-junction-screen-positions={JSON.stringify(junctions().map(({ id, x, y }) => ({ id: String(id), ...worldToScreen(renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 }, { x, y }) })))}
-      data-selected-wire-points={JSON.stringify((binding ? listWires(binding) : []).find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [])}
-      data-wire-preview-valid={wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""}
-      data-wire-preview-reason={wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : ""}
-      data-selection-count={String(selectedIds().length)}
-      data-undo-depth={String(undo?.undoManager.undoStack.length ?? 0)}
-      data-sim-running={simRunning() ? "1" : "0"}
-      data-erc-error-count={String(ercIssues().filter((issue) => issue.severity === "error").length)}
-      data-erc-warning-count={String(ercIssues().filter((issue) => issue.severity === "warning").length)}
-      data-simulation-backend={simulationDiagnostic().backend}
-      data-simulation-execution={simulationDiagnostic().execution ?? "main"}
-      data-simulation-limitations={simulationDiagnostic().limitations.join(",")}
-      data-simulation-reason={simulationDiagnostic().reason ?? ""}
-      data-place-ready={placeGestureReady() ? "true" : "false"}
-      data-document-revision={String(documentRevision())}
-      data-persisted-revision={String(persistedRevision())}
-      data-document-persisted={persistedRevision() >= documentRevision() ? "true" : "false"}
-      data-observed-values={JSON.stringify(observedComponentValues())}
-      onKeyDown={onKeyDown}
-      onKeyUp={onKeyUp}
-      onPointerDown={(e) => {
-        if (!(e.target as HTMLElement | null)?.closest?.("[data-selection-context-menu]")) setSelectionMenu(null);
-        // Keep Escape/pause and hotkeys working after canvas clicks (Deck + browser)
-        const root = e.currentTarget as HTMLElement;
-        if (document.activeElement !== root) {
-          const t = e.target as HTMLElement | null;
-          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-          root.focus({ preventScroll: true });
-        }
+    <CircuitStudioView
+      ctx={{
+        acceptProposal,
+        achToast,
+        achievements,
+        activeLayerId,
+        activeMission,
+        agentLog,
+        agentOpen,
+        armFoundryModule,
+        armedFoundryMod,
+        askWhy,
+        askWhyOnFail,
+        assetQuery,
+        assistLabelLocalized,
+        beginGestureUndoCapture,
+        binding,
+        blueprintMode,
+        blueprintStamp,
+        boardBudget,
+        boardRescueModel,
+        boardWireBridgeModel,
+        bossPhase,
+        breakArmed,
+        breakpoints,
+        buildNetlist: () => completionActions.buildNetlist(),
+        campaignEpoch,
+        campaignForUnlocks,
+        canRedo,
+        canUndo,
+        canvasEl,
+        setCanvasEl,
+        celebrate,
+        chainWidthModules,
+        checkEpoch,
+        choosePlaceType,
+        circImportReport,
+        circuitLayers,
+        circuitLibrary,
+        cleanMode,
+        clearFanfareKind,
+        clearNextLabId,
+        clearedToast,
+        clockPhase,
+        codeLang,
+        collaborationController,
+        collaborationState,
+        collapse,
+        collapseFailureModel,
+        commentMode,
+        compactShell,
+        compareVersionId,
+        completedCountChrome,
+        completedMissions,
+        componentCount,
+        components,
+        connectionVerdictCopy,
+        controllerTip,
+        copyRemixJson,
+        coreCpiLive,
+        crystallizeUnlock,
+        ctxPos,
+        currentWorkspaceProject,
+        debugOpen,
+        deckMode,
+        demand,
+        demandLevel,
+        demandSatisfied,
+        desktopInfo,
+        dispatchDocumentCommand,
+        distributeClockTree,
+        doResearch,
+        dockMoreOpen,
+        documentRevision,
+        downloadCurrentWorkspaceBackup,
+        drag,
+        edgeWaveStrip,
+        effectiveRequirePrediction,
+        enterModule,
+        ercIssues,
+        explanation,
+        exportBlif,
+        exportFsmBluespec,
+        exportNetlistBluespec,
+        exportPng,
+        exportStarlark,
+        exportStudyData,
+        exportSvg,
+        fitSelection,
+        flatPalette,
+        focusCmosForge,
+        focusPredictCoach,
+        focusPref,
+        foldModule,
+        forceReduceMotion,
+        foundryFloor,
+        gamepadConnected,
+        gate1ReadinessPct,
+        ghostOtherLayers,
+        ghostToast,
+        glossaryFocus,
+        goFoundryFloorNav,
+        goNextMission,
+        grantAchievement,
+        hierarchyBlock,
+        hydrationState,
+        iconOnlyAssets,
+        implLevel,
+        importOpen,
+        importReport,
+        inputDrives,
+        inspectNode,
+        inspectorTab,
+        isEmpty,
+        isaFamily,
+        junctions,
+        keyboardTip,
+        labDockOpenChrome,
+        labHint,
+        lastFailTrace,
+        leaveParentModule,
+        leftPanel,
+        leftPanelOpen,
+        libCollapsed,
+        livingDevice,
+        livingGuideTip,
+        localeId,
+        locateErcIssue,
+        masteryState,
+        missionAssist,
+        missionCheck,
+        missionClearedModel,
+        missionHostActions,
+        mobileCodeOpen,
+        moduleStack,
+        moreOpen,
+        muteSimSound,
+        nextUnlockToast,
+        nodeByCompPin,
+        notTipSnap,
+        nudgeZoom,
+        observedComponentValues,
+        onCanvasDblClick,
+        onKeyDown,
+        onKeyUp,
+        onPointerDown,
+        onPointerMove,
+        onPointerLeave,
+        onPointerUp,
+        clearPlacePreview,
+        onWheel,
+        onboard,
+        online,
+        openMissionById,
+        openSettingsSupport,
+        ownershipFrontierSnap,
+        ownershipState,
+        packedSimValues,
+        paletteFocus,
+        paletteGroups,
+        pathChoiceNeeded,
+        pausedStudio,
+        peerScreen,
+        peers,
+        perfMode,
+        performHistory,
+        persistWorkspaceMode,
+        persistedRevision,
+        persistenceError,
+        placeAluBitNest,
+        placeCodeToCircuit,
+        placeCpuFactory,
+        placeElaboratedNet,
+        placeFsmExample,
+        placeGestureReady,
+        placeMinispecExample,
+        placePocketModule,
+        placeType,
+        playMs,
+        predLockedUi,
+        predictionDraft,
+        prevBreakValues,
+        setPrevBreakValues,
+        primaryNext,
+        probeRows,
+        projectLive,
+        proposalDiff,
+        proposalDraft,
+        proposalStatus,
+        props,
+        quitConfirm,
+        refresh,
+        refreshCircuitLibrary,
+        rejectProposal,
+        renderer,
+        repMode,
+        researchProg,
+        resetAllProgress,
+        resetZoom,
+        restoreActiveMissionSeed,
+        retryCurrentDocumentPersistence,
+        retryingPersistence,
+        rightPanelOpen,
+        role,
+        runAgentBuilder,
+        runCoachAction,
+        runMissionCheck,
+        runPrimaryNext,
+        runSim,
+        runStarlarkSource,
+        sampleSeqLabeledValues,
+        saveBlueprint,
+        seedDemo,
+        seedMissionBoard,
+        selectLayer,
+        selectedComponentCode,
+        selectedIds,
+        selectedOne,
+        selectedWireHandleViews,
+        selectedWireIds,
+        selectionMenu,
+        seqCoachSnap,
+        setActiveMission,
+        setActiveThreadId,
+        setAgentOpen,
+        setAssetQuery,
+        setBlueprintMode,
+        setBreakArmed,
+        setBreakpoints,
+        setCampaignEpoch,
+        setCampaignTick,
+        setCelebrate,
+        setCheckEpoch,
+        setCleanMode,
+        setClearNextLabId,
+        setClearedToast,
+        setCodeLang,
+        setCommentMode,
+        setCompareVersionId,
+        setCompletedMissions,
+        setControllerTip,
+        setCoreCpiLive,
+        setDebugOpen,
+        setDeckMode,
+        setDemandLevel,
+        setDockMoreOpen,
+        setDrag,
+        setEdgeWave,
+        setFocusPref,
+        setForceReduceMotion,
+        setGhostOtherLayers,
+        setGlossaryFocus,
+        setIconOnlyAssets,
+        setImplLevel,
+        setImportOpen,
+        setInspectorTab,
+        setIsaFamily,
+        setKeyboardTip,
+        setLabHint,
+        setLeftPanel,
+        setLeftPanelOpen,
+        setLibCollapsed,
+        setLocaleId,
+        setMissionCheck,
+        setMissionOpen,
+        setMobileCodeOpen,
+        setModuleStack,
+        setMoreOpen,
+        setMuteSimSound,
+        setOnboard,
+        setPaletteFocus,
+        setPausedStudio,
+        setPerfMode,
+        setPredictionDraft,
+        setPredictionLockedSig,
+        setProjectLive,
+        setQuitConfirm,
+        setRailChromeMode,
+        setRepMode,
+        setRightOpen,
+        setRightPanelOpen,
+        setSelectedIds,
+        setSelectedWireIds,
+        setSelectionMenu,
+        setSettingsOpen,
+        setSettingsSupportOpen,
+        setShowGrid,
+        setShowValues,
+        setSimRunning,
+        setStageToast,
+        setStageToastNextId,
+        setStageToastUnlocks,
+        setStatus,
+        setStayOnClear,
+        setStuckOpen,
+        setStuckState,
+        setTimedSim,
+        setTool,
+        setTourStep,
+        setUiScale,
+        setVersionDiff,
+        setVersionName,
+        setVhdlOpen,
+        setVizLens,
+        setWaveHistory,
+        setWireNameEditor,
+        settingsOpen,
+        settingsSupportOpen,
+        showFullRailChrome,
+        showValues,
+        signalNames,
+        simNote,
+        simRunning,
+        simStats,
+        simTimePs,
+        simValues,
+        simulationDiagnostic,
+        spaceDown,
+        stageToast,
+        stageToastNextId,
+        stageToastUnlocks,
+        stampWidthModules,
+        status,
+        stayOnClear,
+        stepClockEdge,
+        stuckOpen,
+        stuckState,
+        studyEvents,
+        syncLayersFromDoc,
+        threads,
+        throughput,
+        timedSim,
+        timingCoachSnap,
+        toggleInputDrive,
+        toggleWatch,
+        tool,
+        tourStep,
+        treeFocusRequest,
+        uiScale,
+        undo,
+        unlockProg,
+        versionDiff,
+        versionName,
+        versions,
+        vhdlOpen,
+        vhdlText,
+        vizLens,
+        wallMeterSnap,
+        watches,
+        waveHistory,
+        waveT,
+        setWaveT,
+        wireActive,
+        wireConnectionPreview,
+        wireCount,
+        wireHintPosition,
+        wireNameEditor,
+        wires,
+        zoomLabel,
+        versionActions,
+        selectionActions,
+        leftoverSelection,
+        importExport,
       }}
-      tabindex={0}
-    >
-      <Show when={missionAssist().id !== "living" || missionAssist().probesOnly || !missionAssist().allowSim || timedSim()}>
-        <div
-          class="z-[55] border-b px-3 py-1.5 text-center text-[12px]"
-          data-scaffold-banner={missionAssist().id}
-          classList={{
-            "border-violet-500/30 bg-violet-500/10 text-violet-100": missionAssist().id === "blueprint" || missionAssist().id === "timed",
-            "border-amber-500/30 bg-amber-500/10 text-amber-50": missionAssist().id === "limited" || missionAssist().probesOnly,
-            "border-sky-500/30 bg-sky-500/10 text-sky-50": missionAssist().id === "predict"}}
-        >
-          <span class="font-700">{t("status.scaffoldLabel", localeId())} · {assistLabelLocalized()}</span>
-          <span class="mx-2 opacity-50">·</span>
-          <span>
-            {missionAssist().allowSim ? (missionAssist().liveValues ? coachToastCopy("Live values on", localeId()) : coachToastCopy("Probes only — full bus values hidden", localeId())) : coachToastCopy("Simulation frozen (static / closed-tool)", localeId())}
-            {missionAssist().requirePrediction ? coachToastCopy(" · predict before run", localeId()) : ""}
-            {missionAssist().whyEnabled ? "" : coachToastCopy(" · Why? disabled", localeId())}
-          </span>
-          <Show when={timedSim()}>
-            <span class="ml-2 font-mono text-[12px] opacity-80">t={simTimePs()}ps</span>
-          </Show>
-        </div>
-      </Show>
-
-            {/* Tools moved to floating bottom dock */}
-
-{/* Assets / Layers */}
-      <Show when={leftPanelOpen()}>
-      <aside
-        class="cs-panel cs-studio-left"
-        aria-label={t("dock.assets", localeId())}
-      >
-        <div class="flex h-11 items-center gap-1 px-2 pt-1" role="tablist">
-          {(
-            [
-              ["assets", "rail.shapes"],
-              ["layers", "rail.layers"],
-              ["versions", "rail.history"],
-            ] as const
-          ).map(([id, labelKey]) => (
-            <button
-              type="button"
-              class="cs-tab"
-              role="tab"
-              aria-selected={leftPanel() === id}
-              data-left-panel={id}
-              onClick={() => setLeftPanel(id)}
-            >
-              {t(labelKey, localeId())}
-            </button>
-          ))}
-        </div>
-
-        <Show when={leftPanel() === "assets"}>
-          <AssetPalettePanel
-            locale={localeId()}
-            query={assetQuery()}
-            focusIndex={paletteFocus()}
-            groups={paletteGroups()}
-            flatItems={flatPalette()}
-            collapsedGroups={libCollapsed()}
-            iconOnly={iconOnlyAssets()}
-            placeType={placeType()}
-            tool={tool()}
-            activeMission={activeMission()}
-            components={components()}
-            onQueryChange={(query) => {
-              setAssetQuery(query);
-              setPaletteFocus(0);
-            }}
-            onFocusChange={setPaletteFocus}
-            onGroupCollapsedChange={(groupId, collapsed) =>
-              setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed }))
-            }
-            onChoose={(item) => choosePlaceType(item.typeId)}
-          />
-        </Show>
-        <Show when={leftPanel() === "layers"}>
-          <LayersPanel
-            objectTreeFocusRequest={treeFocusRequest()}
-            locale={localeId()}
-            layers={circuitLayers()}
-            activeLayerId={activeLayerId()}
-            components={components()}
-            wires={wires()}
-            nodeByCompPin={nodeByCompPin()}
-            values={simValues()}
-            selectedIds={selectedIds()}
-            selectedWireIds={selectedWireIds()}
-            hierarchy={[
-              projectLive().circuits[0]?.name ?? "Main",
-              ...moduleStack().map((id) => projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id),
-            ]}
-            ghostOtherLayers={ghostOtherLayers()}
-            ownership={ownershipState()}
-            ownershipFrontier={ownershipFrontierSnap()}
-            achievements={achievements()}
-onOpenSupport={openSettingsSupport}
-            onGhostOtherLayersChange={(ghost) => {
-              setGhostOtherLayers(ghost);
-              refresh();
-            }}
-            onAddLayer={() => {
-              if (!binding) return;
-              const layer = addLayer(binding, t("layers.floorName", localeId()).replace("{n}", String(circuitLayers().length)));
-              selectLayer(layer.id);
-            }}
-            onToggleLayerVisibility={(layerId) => {
-              if (!binding) return;
-              setLayers(binding, circuitLayers().map((layer) =>
-                layer.id === layerId ? { ...layer, visible: layer.visible === false } : layer,
-              ));
-              syncLayersFromDoc();
-              refresh();
-            }}
-            onSelectLayer={selectLayer}
-            onSelectComponent={(componentId) => {
-              setSelectedIds([componentId]);
-              setTool("select");
-              setInspectorTab("props");
-              setRightPanelOpen(true);
-              queueMicrotask(() => {
-                refresh();
-                fitSelection();
-              });
-            }}
-            onToggleComponent={(componentId) => {
-              setSelectedIds((current) => current.includes(componentId)
-                ? current.filter((id) => id !== componentId)
-                : [...current, componentId]);
-              setSelectedWireIds([]);
-              setTool("select");
-            }}
-            onSelectWire={(wireId) => {
-              setSelectedIds([]);
-              setSelectedWireIds([wireId]);
-              setTool("select");
-              queueMicrotask(() => refresh());
-            }}
-            onPlacePocketModule={placePocketModule}
-            onPlaceCpuFactory={() => placeCpuFactory("rv32i-single")}
-          />
-        </Show>
-        <Show when={leftPanel() === "versions"}>
-          <VersionHistoryPanel
-            locale={localeId()}
-            name={versionName()}
-            versions={versions()}
-            diff={versionDiff()}
-            comparedVersionId={compareVersionId()}
-            onNameChange={setVersionName}
-            onSave={saveNamedVersion}
-            onOpenSupport={() => openSettingsSupport("progress")}
-            onClearDiff={() => {
-              setVersionDiff(null);
-              setCompareVersionId(null);
-            }}
-            onCompare={compareNamedVersion}
-            onRestore={restoreNamedVersion}
-          />
-        </Show>
-      </aside>
-      </Show>
-
-      <StudioTopBar
-        locale={localeId()}
-        circuitSwitcher={{
-          locale: localeId(),
-          circuitId: props.circuitId,
-          circuitName: props.circuitName,
-          circuits: projectLive().circuits,
-          moduleStack: moduleStack(),
-          onSelectCircuit: (id) => {
-            const root = projectLive().circuits[0]?.id;
-            setModuleStack(navigateModuleStack(props.project.id, id, root));
-            props.onSelectCircuit(id);
-            const name = projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id;
-            setStatus(t("status.crumbChip", localeId()).replace("{name}", name));
-          },
-          onOpenSupport: openSettingsSupport,
-          onCreateCircuit: () => {
-            const n = projectLive().circuits.length + 1;
-            const result = addCircuitToProject(props.project.id, t("status.circuitName", localeId()).replace("{n}", String(n)));
-            if (!result) return;
-            setProjectLive(result.project);
-            props.onSelectCircuit(result.circuitId);
-            setStatus(t("status.created", localeId()).replace("{name}", result.project.circuits.find((circuit) => circuit.id === result.circuitId)?.name ?? ""));
-            void refreshCircuitLibrary();
-          },
-        }}
-        canUndo={canUndo()}
-        canRedo={canRedo()}
-        status={status()}
-        muted={muteSimSound()}
-        moreOpen={moreOpen()}
-        aiEnabled={missionAssist().aiEnabled}
-        onUndo={() => undo?.undo()}
-        onRedo={() => undo?.redo()}
-        onMuteChange={(value) => {
-          setMuteSimSound(value);
-          try {
-            localStorage.setItem("circuit-studio.mute", value ? "1" : "0");
-          } catch {
-            /* local storage is optional */
-          }
-          setStatus(value ? t("status.soundMuted", localeId()) : t("status.soundOn", localeId()));
-        }}
-        onPause={() => setPausedStudio(true)}
-        onMoreOpenChange={setMoreOpen}
-        onCommand={(command) => {
-          setMoreOpen(false);
-          if (command === "run") runSim();
-          else if (command === "mission") setMissionOpen(true);
-          else if (command === "debug") {
-            setInspectorTab("debug");
-            setRightPanelOpen(true);
-            window.dispatchEvent(new CustomEvent("cs:open-debug"));
-          } else if (command === "vhdl") exportVhdl();
-          else if (command === "verilog") exportVerilog();
-          else if (command === "blif") exportBlif();
-          else if (command === "ai") runAgentBuilder();
-          else if (command === "blueprint") saveBlueprint();
-          else if (command === "fold") void foldModule();
-          else if (command === "achievements") {
-            setLeftPanel("layers");
-            setStatus(t("menu.achievementsStatus", localeId()));
-          } else if (command === "settings") setSettingsOpen(true);
-          else if (command === "support") openSettingsSupport("softlock");
-          else if (command === "reset") {
-            setSettingsSupportOpen(true);
-            setSettingsOpen(true);
-            setStatus(t("status.openSupportBeforeReset", localeId()));
-          } else if (command === "checkpoint") saveVersion();
-        }}
-        onShare={() => {
-          setRightPanelOpen(true);
-          setInspectorTab("share");
-        }}
-        settings={{
-          open: settingsOpen(),
-          locale: localeId(),
-          getBackupProject: currentWorkspaceProject,
-          desktopInfo: desktopInfo(),
-          playMs: playMs(),
-          supportOpen: settingsSupportOpen(),
-          unlockedAchievements: achievements().unlocked,
-          cleanMode: cleanMode(),
-          performanceMode: perfMode(),
-          stayOnClear: stayOnClear(),
-          reduceMotion: forceReduceMotion(),
-          muted: muteSimSound(),
-          deckMode: deckMode(),
-          uiScale: uiScale(),
-          onClose: () => setSettingsOpen(false),
-          onSupportOpenChange: setSettingsSupportOpen,
-          onOpenSupport: openSettingsSupport,
-          onCleanModeChange: setCleanMode,
-          onPerformanceModeChange: (enabled) => {
-            setPerfMode(enabled);
-            try { localStorage.setItem("circuit-studio.perf", enabled ? "1" : "0"); } catch { /* optional */ }
-          },
-          onStayOnClearChange: (enabled) => {
-            setStayOnClear(enabled);
-            try { localStorage.setItem("circuit-studio.stayOnClear", enabled ? "1" : "0"); } catch { /* optional */ }
-          },
-          onReduceMotionChange: (enabled) => {
-            setForceReduceMotion(enabled);
-            persistReduceMotion(enabled);
-          },
-          onMutedChange: (enabled) => {
-            setMuteSimSound(enabled);
-            try { localStorage.setItem("circuit-studio.mute", enabled ? "1" : "0"); } catch { /* optional */ }
-          },
-          onDeckModeChange: (enabled) => {
-            setDeckMode(enabled);
-            persistDeckMode(enabled);
-          },
-          onUiScaleChange: (scale) => {
-            setUiScale(scale);
-            persistUiScale(scale);
-          },
-          onLocaleChange: (id) => {
-            setLocale(id);
-            setLocaleId(id);
-            setStatus(id === "pt-BR" ? t("status.languagePt", id) : t("status.languageEn", id));
-          },
-          onStatus: setStatus,
-          onResetCertification: () => {
-            if (!confirm(t("confirm.resetCertShort", localeId()))) return;
-            resetLocalProgress("progress");
-            resetCoreLabPass();
-            setCompletedMissions([]);
-            setCampaignTick((value) => value + 1);
-            setStatus(t("status.progressResetHome", localeId()));
-            window.location.href = "/";
-          },
-          onResetProgress: () => {
-            if (!confirm(t("confirm.resetCertDevice", localeId()))) return;
-            resetLocalProgress("progress");
-            setStatus(t("status.progressResetQuest", localeId()));
-            location.reload();
-          },
-          onResetProgressAndPrefs: () => {
-            if (!confirm(t("confirm.resetCertAndPrefs", localeId()))) return;
-            resetLocalProgress("progress_and_prefs");
-            setStatus(t("status.progressResetQuest", localeId()));
-            location.reload();
-          },
-          onResetAll: resetAllProgress,
-        }}
-      />
-
-      {/* Canvas — full-bleed board; chrome floats above */}
-      <div class="cs-studio-canvas">
-
-
-        <StudioBoardSurface
-          stampMode={!!armedFoundryMod()}
-          wireMode={tool() === "wire"}
-          onPointerDown={() => moreOpen() && setMoreOpen(false)}
-        >
-          <BoardRescueSurface
-            locale={localeId()}
-            empty={{
-              visible: isEmpty() && !clearedToast(),
-              blueprint: blueprintMode() || activeMission()?.scaffold === "blueprint",
-              insideModule: moduleStack().length > 0,
-              onPlaceStarter: seedDemo,
-              onLeaveModule: leaveParentModule,
-              onOpenSupport: openSettingsSupport,
-              onFocusBlueprint: () => {
-                setInspectorTab("mission"); setRightPanelOpen(true);
-                queueMicrotask(() => document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus());
-              },
-            }}
-            progress={{
-              achievement: achToast() ? { ...achToast()!, blurb: achToast()!.blurb || undefined } : null,
-              achievementKicker: t("rail.achievement", localeId()),
-              achievementSaved: t("ach.savedLocal", localeId()),
-              achievementSupport: t("ach.toastSupport", localeId()),
-              ghost: ghostToast() && !celebrate() ? {
-                text: ghostToast()!, kicker: t("status.ghostKicker", localeId()), goalLabel: t("ghost.tipGoal", localeId()),
-                blurb: t("ghost.tipBlurb", localeId()), support: t("ghost.tipSupport", localeId()),
-              } : null,
-              celebration: celebrate() ? {
-                fanfare: clearFanfareKind(),
-                kicker: clearFanfareKind() === "clear" ? t("toast.bridgeHolds", localeId()) : clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en"),
-                title: activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("toast.levelCleared", localeId()),
-                budget: budgetCoachCopy(boardBudget(), activeMission()?.budget, localeId()) ?? t("budget.freeCost", localeId()).replace("{g}", String(boardBudget().gates)).replace("{w}", String(boardBudget().wires)).replace("{d}", String(boardBudget().delay)),
-                ghostBest: activeMission() && foundryFloor().ghosts[activeMission()!.id] ? t("ghost.bestLine", localeId()).replace("{gates}", String(foundryFloor().ghosts[activeMission()!.id]!.gates)).replace("{wires}", String(foundryFloor().ghosts[activeMission()!.id]!.wires)).replace("{delay}", String(foundryFloor().ghosts[activeMission()!.id]!.delay)) : null,
-                nextLabLabel: clearNextLabId() ? (() => {
-                  const id = clearNextLabId()!;
-                  const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
-                  const title = capsuleTitle(id, localeId());
-                  return beat ? `${t("clear.nextLabBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "")} · ${title}` : `${t("clear.nextLabStep", localeId())} · ${title}`;
-                })() : null,
-              } : null,
-              celebrationTruthGreen: t("toast.truthGreen", localeId()),
-              celebrationSupport: t("toast.celebrateSupport", localeId()),
-              nextUnlock: nextUnlockToast() && !clearedToast() ? { title: nextUnlockToast()!, kicker: t("toast.unlockedPath", localeId()), support: t("toast.nextUnlockSupport", localeId()) } : null,
-              seedRescue: !stuckOpen() && !hasPrimaryAssembleCoach(activeMission()?.id) && needsSeedRescue({ mission: activeMission(), componentCount: components().length, gateCount: components().filter((component) => component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK").length, predictionLocked: getPredictionLocked() }) ? {
-                kicker: t("coach.firstHourRescue", localeId()), title: t("coach.boardEmpty", localeId()), description: t("coach.placeSeed", localeId()), softlockTip: FIRST_HOUR_SOFTLOCK_TIP,
-                action: `${t("coach.placeStarter", localeId())} ${activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : t("coach.missionFallback", localeId())}`, support: t("coach.seedRescueSupport", localeId()),
-              } : null,
-              tip: notTipSnap(),
-              onOpenSupport: openSettingsSupport,
-              onOpenNextLab: () => { const id = clearNextLabId(); if (id) openMissionById(id, { forceSeed: true }); setClearNextLabId(null); setCelebrate(false); },
-              onSeedMission: () => { const mission = activeMission(); if (mission) openMissionById(mission.id, { forceSeed: true }); },
-            }}
-            rescue={{
-              visible: boardRescueModel().visible,
-              missionId: activeMission()?.id ?? null,
-              codeMode: boardRescueModel().codeMode,
-              wireReady: boardRescueModel().wireReady,
-              staticReview: boardRescueModel().staticReview,
-              bossStatic: boardRescueModel().bossStatic,
-              recommendedType: boardRescueModel().recommendedType,
-              predictionRequired: boardRescueModel().predictionRequired,
-              tip: notTipSnap(),
-              onOpenPrediction: () => {
-                setRightOpen(true); setInspectorTab("mission");
-                queueMicrotask(() => { document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }); document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.(); });
-                setStatus(t("status.questPickY", localeId()));
-              },
-              onArmBuild: () => {
-                const recommended = recommendedPlaceType(activeMission(), components());
-                if (recommended) { choosePlaceType(recommended); setStatus(t("status.clickPlace", localeId()).replace("{name}", recommended.replace(/^C-/, ""))); return; }
-                if (!binding) return;
-                const code = listComponents(binding).find((component) => component.typeId === "C-CODE");
-                if (!code) return;
-                setSelectedIds([code.id as string]); setInspectorTab("props"); setRightPanelOpen(true); setTool("select"); setStatus(t("status.editCodeBody", localeId())); refresh();
-              },
-              onOpenSupport: () => openSettingsSupport("softlock"),
-            }}
-          />
-
-          <BoardCoachSurface
-            wireBridge={{
-              locale: localeId(), missionId: activeMission()?.id ?? null,
-              scaffold: activeMission()?.scaffold ?? null, kind: activeMission()?.kind ?? null,
-              bossStatic: activeMission()?.id === "sf.gate1-boss" && bossPhase() === "static",
-              cmosOpen: hasCmosForgeOpened() || implLevel() === "cmos",
-              visible: boardWireBridgeModel().visible, tip: notTipSnap(), onRun: runCoachAction,
-              onOpenSupport: () => openSettingsSupport("softlock"),
-            }}
-            overlays={{
-              primary: !isEmpty() && primaryNext() ? { verb: primaryNext()!.verb, label: localizePrimaryNextLabel(primaryNext()!.label, localeId()), detail: localizePrimaryNextDetail(primaryNext()!.detail, localeId()) } : null,
-              tip: notTipSnap(),
-              hierarchy: hierarchyBlock() ? {
-                label: localizeHierarchyReliefLabel(hierarchyReliefLabel(hierarchyBlock()!), localeId()),
-                message: localizeHierarchyMessage(hierarchyBlock()!, localeId()),
-                hint: localizeHierarchyReliefHint(hierarchyReliefHint(hierarchyBlock()!), localeId()),
-                fold: t("status.foldRelief", localeId()), support: t("status.hierarchySupportFaq", localeId()),
-                tipBlurb: t("hierarchy.tipBlurb", localeId()), tipSupport: t("hierarchy.tipSupport", localeId()),
-              } : null,
-              mode: armedFoundryMod() ? { kind: "stamp", goal: t("chrome.stampModeGoal", localeId()).replace("{name}", armedFoundryMod()!.name), blurb: t("chrome.stampModeBlurb", localeId()), support: t("chrome.stampModeSupport", localeId()) } : !pausedStudio() && tool() === "wire" ? { kind: "wire", goal: t("chrome.wireModeGoal", localeId()), blurb: t("chrome.wireModeBlurb", localeId()), support: t("chrome.wireModeSupport", localeId()) } : !pausedStudio() && tool() === "place" ? { kind: "place", goal: t("chrome.placeModeGoal", localeId()), blurb: t("chrome.placeModeBlurb", localeId()), support: t("chrome.placeModeSupport", localeId()) } : null,
-              inventory: foundryFloor().modules.length ? {
-                title: t("status.foundryInvTitle", localeId()), hint: t("status.foundryInvHint", localeId()), support: t("status.foundryInvSupport", localeId()),
-                modules: foundryFloor().modules.slice(0, 8).map((module) => ({ id: module.id, ref: module.ref, name: module.name || module.ref, armed: armedFoundryMod()?.id === module.id || armedFoundryMod()?.ref === module.ref, title: t("status.foundryStampTitle", localeId()).replace("{name}", module.name || module.ref) })),
-              } : null,
-              onPrimary: runPrimaryNext,
-              onFold: () => { if (!selectedIds().length) { setStatus(t("status.hierarchyFoldHint", localeId())); return; } void foldModule(); },
-              onArmModule: armFoundryModule, onOpenSupport: openSettingsSupport,
-            }}
-            wallDecision={{
-              wall: wallMeterSnap() ? { jobTitle: wallMeterSnap()!.jobTitle, chips: wallMeterSnap()!.chips, stampBlurb: wallMeterSnap()!.stamp?.blurb ?? null, stampLabel: t("status.stampWidth", localeId()), chainLabel: t("status.chainWidth", localeId()), support: t("status.wallMeterSupport", localeId()), tipBlurb: t("width.tipBlurb", localeId()), tipSupport: t("width.tipSupport", localeId()) } : null,
-              path: null, tip: notTipSnap(), onStamp: stampWidthModules, onChain: chainWidthModules,
-              onContinuePath: () => {}, onShowPaths: () => {}, onOpenSupport: openSettingsSupport,
-            }}
-            sequential={{
-              locale: localeId(), visible: !!seqCoachSnap() && !labDockOpenChrome(), level: seqCoachSnap()?.level ?? 0,
-              labelsRequired: missionWantsSeqLabels(activeMission()), edges: edgeWaveStrip().edges, timing: timingCoachSnap(),
-              onOpenSupport: openSettingsSupport, onAddClock: () => setStatus(t("status.placeClockRegister", localeId())), onDistributeClock: distributeClockTree, onStepEdge: stepClockEdge,
-              onTick: () => { if (!simRunning()) setSimRunning(true); try { runSim(); } catch { /* */ } const values = sampleSeqLabeledValues(); setEdgeWave([]); setEdgeWave((wave) => pushEdgeWaveSample(wave, { t: 1, edge: "tick", values: { ...values, CLK: String(clockPhase()), D: values.D ?? values.d ?? "0" } })); },
-            }}
-            foundryFloor={{ visible: completedCountChrome() >= 5, label: t("status.foundryFloorBtn", localeId()), onOpen: () => { armFoundryModule("latest"); goFoundryFloorNav(); } }}
-            labCoach={{
-              missionId: activeMission()?.id ?? null, completedCount: (loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0,
-              ...(loadCampaign().difficulty ? { pathDifficulty: loadCampaign().difficulty } : {}), onStatus: (msg) => setStatus(msg),
-              onApplyBoard: () => { const m = activeMission(); if (!m) return; try { seedMissionBoard(m, { force: true }); setStatus(t("status.seedApplied", localeId())); } catch { try { seedMissionBoard(m); } catch { setStatus(t("status.seedApplyFailed", localeId())); } } },
-            }}
-            pathDecision={{
-              wall: null,
-              path: pathChoiceNeeded() ? { kicker: t("clear.certComplete", localeId()), title: t("path.chooseToast", localeId()), description: t("rail.unlockStage1Mit", localeId()), goal: t("toast.pathChoiceGoal", localeId()), blurb: t("toast.pathChoiceBlurb", localeId()), tipSupport: t("toast.pathChoiceSupport", localeId()), continueLabel: t("cta.continueBoolean", localeId()), allPathsLabel: t("cta.seeAllPaths", localeId()), support: t("path.choiceSupport", localeId()) } : null,
-              tip: null, onStamp: () => {}, onChain: () => {},
-              onContinuePath: () => { setClearedToast(null); chooseArchitecturePath("logic_only", "standard"); setCampaignTick((value) => value + 1); grantAchievement("path_walker"); const campaign = loadCampaign(); const stage = currentStage(campaign.completed || completedMissions()); openMissionById(String(stage?.labPath?.[0] ?? "sf.alu-or"), { forceSeed: true }); setStatus(t("status.pathLogicCraft", localeId())); setInspectorTab("mission"); setRightOpen(true); },
-              onShowPaths: () => { setClearedToast(null); setInspectorTab("mission"); setRightOpen(true); setStatus(t("status.questArchCards", localeId())); }, onOpenSupport: openSettingsSupport,
-            }}
-          />
-          <StudioRecoverySurface
-            locale={localeId()}
-            mission={activeMission}
-            completedMissions={completedMissions}
-            storedCompletedMissions={() => loadMissionProgress().completed.map(String)}
-            stuckOpen={stuckOpen}
-            stuckState={stuckState}
-            clearedToast={clearedToast}
-            missionClearedModel={missionClearedModel}
-            stageToast={stageToast}
-            stageToastUnlocks={stageToastUnlocks}
-            stageToastNextId={stageToastNextId}
-            nextStageBeat={(id) => labBeatForCapsule(currentStage(completedMissions()), id, localeId()) ?? null}
-            stageNextTitle={(id) => capsuleTitle(id, localeId())}
-            nextLabLabel={() => {
-              const id = clearNextLabId() || labHint()?.stepId;
-              if (!id) return null;
-              const beat = labBeatForCapsule(currentStage(completedMissions()), id, localeId());
-              return beat ? t("stuck.labPathBeat", localeId()).replace("{beat}", String(beat.beat)).replace("{beats}", String(beat.beats)).replace("{theme}", beat.theme ? ` · ${beat.theme}` : "") : t("stuck.labPath", localeId());
-            }}
-            supportTopic={() => hierarchyBlock() ? "hierarchy" : "softlock"}
-            notTip={notTipSnap}
-            missionCheck={missionCheck}
-            lastFailureHasOutputs={() => !!lastFailTrace()?.outs?.length}
-            collapseVisible={collapse}
-            collapseModel={collapseFailureModel}
-            desktopInfo={desktopInfo}
-            keyboardTip={keyboardTip}
-            gamepadConnected={gamepadConnected}
-            controllerTip={controllerTip}
-            deckMode={deckMode}
-            pausedStudio={pausedStudio}
-            quitConfirm={quitConfirm}
-            celebrate={celebrate}
-            bossPhase={bossPhase}
-            primaryAssembleCoach={(id) => hasPrimaryAssembleCoach(id)}
-            focusPref={focusPref}
-            coreLabPassed={() => coreLabPassed("sum3")}
-            actions={{
-              onAction: runCoachAction,
-              onOpenSupport: openSettingsSupport,
-              onFoldModule: () => {
-                if (!binding) return;
-                setSelectedIds(listComponents(binding).filter((component) => component.typeId !== CONTRACT_TYPE).map((component) => component.id as string));
-                void foldModule().then(() => setClearedToast((current) => current ? { ...current, offerFold: false } : current));
-              },
-              onNextMission: () => {
-                const id = clearedToast()?.nextId;
-                setClearedToast(null);
-                if (!id) return;
-                try { goNextMission(); } catch { openMissionById(id, { forceSeed: true }); }
-              },
-              onEnterFreePlay: () => {
-                setClearedToast(null);
-                setActiveMission(null);
-                try { setActiveMissionId(""); } catch { /* optional */ }
-                try {
-                  sessionStorage.removeItem(`cs:mission:${props.project.id}`);
-                  sessionStorage.setItem(`cs:seed:${props.project.id}`, "blank");
-                  sessionStorage.setItem(`cs:freePlay:${props.project.id}`, "1");
-                } catch { /* private */ }
-                try { saveMissionProgress({ ...loadMissionProgress(), activeId: "" }); } catch { /* ignore */ }
-                persistWorkspaceMode("freeplay");
-                setBlueprintMode(false);
-                setMissionCheck(null);
-                setInspectorTab("mission");
-                setRightPanelOpen(true);
-                setStatus(t("status.spineComplete", localeId()) + " · " + t("status.freePlay", localeId()));
-              },
-              onKeepReviewing: () => setClearedToast(null),
-              onRestoreSeed: () => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); },
-              onOpenQuest: () => { setInspectorTab("mission"); setRightPanelOpen(true); setStuckOpen(false); },
-              onOpenPrediction: () => { focusPredictCoach(); setStuckOpen(false); },
-              onOpenWhy: () => {
-                if (stuckState().lastSig === "oscillation") { setInspectorTab("debug"); setRightPanelOpen(true); } else askWhyOnFail();
-                setStuckOpen(false);
-              },
-              onOpenNextLab: () => {
-                const id = clearNextLabId() || labHint()?.stepId;
-                if (id) openMissionById(id, { forceSeed: true });
-                setStuckOpen(false);
-              },
-              onResetProgress: () => {
-                if (!window.confirm(t("confirm.resetCertDevice", localeId()))) return;
-                resetLocalProgress("progress"); setStuckState(emptyStuck()); setStuckOpen(false); setStatus(t("status.progressResetQuest", localeId()));
-                try { location.reload(); } catch { /* */ }
-              },
-              onDismissStuck: () => setStuckOpen(false),
-              onOpenProgressSupport: () => openSettingsSupport("progress"),
-              onStartNext: () => {
-                const id = stageToastNextId();
-                if (id) openMissionById(id, { forceSeed: true });
-                setStageToast(null);
-                setStageToastNextId(null);
-                setStageToastUnlocks([]);
-              },
-              onOpenDeckSupport: () => openSettingsSupport("deck"),
-              onDismissKeyboardTip: () => {
-                setKeyboardTip(false);
-                try { localStorage.setItem("circuit-studio.keyTip", "1"); } catch { /* ignore */ }
-              },
-              onDismissControllerTip: () => {
-                setControllerTip(false);
-                try { localStorage.setItem("circuit-studio.padTip", "1"); } catch { /* ignore */ }
-              },
-              onResume: () => setPausedStudio(false),
-              onOpenKeymap: () => {
-                setPausedStudio(false);
-                setSettingsOpen(true);
-                queueMicrotask(() => document.querySelector("[data-keymap-card]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-              },
-              onOpenSettings: () => {
-                setPausedStudio(false);
-                setSettingsSupportOpen(false);
-                setSettingsOpen(true);
-              },
-              onQuitConfirmChange: setQuitConfirm,
-              onOpenQuestLock: () => {
-                setRightOpen(true);
-                setInspectorTab("mission");
-                queueMicrotask(() => document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
-              },
-              onOpenQuestHint: () => {
-                setInspectorTab("mission");
-                setRightPanelOpen(true);
-                setStatus((activeMission() ? scaffoldHintCopy(activeMission()!.id, localeId(), buildScaffoldHint(activeMission()) || activeMission()!.hint || "") : "") || (missionCheck()?.failRow == null ? t("status.readCoachTip", localeId()) : t("status.checkFailingRow", localeId())));
-              },
-              onFocusWhy: askWhyOnFail,
-              onFocusPredict: focusPredictCoach,
-              onFocusCmosForge: focusCmosForge,
-              onCycleFocus: () => {
-                const current = focusPref();
-                const next = current === "auto" ? "on" : current === "on" ? "off" : "auto";
-                setFocusPref(next);
-                saveFocusPref(next);
-              },
-            }}
-          />
-
-          <Show when={blueprintStamp()}>
-            <div
-              class="cs-pill pointer-events-none absolute bottom-14 left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-primary"
-              data-blueprint-stamp-banner
-            >
-              {t("chrome.blueprintStampArm", localeId()).replace("{name}", blueprintStamp()!.name)}
-            </div>
-          </Show>
-
-          <CanvasWorkspaceSurface
-            dock={{
-              locale: localeId(),
-              tool: tool(),
-              commentMode: commentMode(),
-              timedSimulation: timedSim(),
-              showValues: showValues(),
-              moreOpen: dockMoreOpen(),
-              zoomLabel: zoomLabel(),
-              onToolChange: (nextTool) => { setCommentMode(false); setTool(nextTool); },
-              onCommentModeChange: (enabled) => {
-                setCommentMode(enabled);
-                setStatus(enabled ? t("dock.commentOn", localeId()) : t("dock.commentOff", localeId()));
-              },
-              onRun: runSim,
-              onTimedSimulationChange: (enabled) => {
-                setTimedSim(enabled);
-                setStatus(enabled ? t("status.timedPathOn", localeId()) : t("status.timedPathOff", localeId()));
-                queueMicrotask(() => runSim());
-              },
-              onShowValuesChange: (enabled) => {
-                setShowValues(enabled);
-                setStatus(enabled ? t("status.pinValuesOn", localeId()) : t("status.pinValuesHidden", localeId()));
-                queueMicrotask(() => refresh());
-              },
-              onOpenDebugger: () => { setInspectorTab("debug"); setRightPanelOpen(true); window.dispatchEvent(new CustomEvent("cs:open-debug")); },
-              onMoreOpenChange: setDockMoreOpen,
-              onOpenParts: () => setLeftPanelOpen(true),
-              onOpenInspector: () => { setRightPanelOpen(true); setInspectorTab("props"); },
-              onToggleIconParts: () => setIconOnlyAssets((value) => !value),
-              onToggleGrid: () => { setShowGrid((value) => !value); refresh(); },
-              onFrameSelection: fitSelection,
-              onZoom: nudgeZoom,
-              onResetZoom: resetZoom,
-            }}
-            viewport={{
-              locale: localeId(),
-              circuitName: props.circuitName,
-              cursor: commentMode() ? "comment" : spaceDown() || tool() === "pan" ? "pan" : tool(),
-              ariaDescription: t("status.partsWires", localeId()).replace("{p}", String(components().length)).replace("{w}", String(wireCount()))
-                + (selectedIds().length > 0 ? " · " + t("a11y.selectedCount", localeId()).replace("{n}", String(selectedIds().length)) : "")
-                + (simRunning() ? " · " + simNote() : ""),
-              structure: buildAccessibleCircuitStructure(
-                components(),
-                circuitLibrary(),
-                selectedIds(),
-                wireCount(),
-                componentDisplayName,
-              ),
-              handles: selectedWireHandleViews(),
-              onCanvasRef: (element) => { canvasEl = element; },
-              onPointerMove,
-              onPointerDown,
-              onPointerUp,
-              onPointerLeave: onPointerUp,
-              onWheel,
-              onContextMenu: onCanvasContextMenu,
-              onDoubleClick: onCanvasDblClick,
-              onHandlePointerDown: (handle, event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                beginGestureUndoCapture();
-                setDrag(beginWireSegmentGesture(handle.wireId, handle.segmentIndex, handle.points));
-                (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-              },
-              onHandlePointerMove: (event) => { if (drag()?.kind === "wire-segment") onPointerMove(event); },
-              onHandlePointerUp: onPointerUp,
-              onHandleClick: (handle) => setStatus(t("wire.rerouteSegment", localeId()).replace("{n}", String(handle.segmentIndex + 1))),
-              onHandleKeyDown: (handle, event) => {
-                const start = handle.points[handle.segmentIndex];
-                const end = handle.points[handle.segmentIndex + 1];
-                if (!start || !end) return;
-                const horizontal = Math.abs(end.x - start.x) >= Math.abs(end.y - start.y);
-                const delta = event.shiftKey ? GRID * 5 : GRID;
-                const target = horizontal
-                  ? event.key === "ArrowUp" ? { x: handle.x, y: handle.y - delta } : event.key === "ArrowDown" ? { x: handle.x, y: handle.y + delta } : null
-                  : event.key === "ArrowLeft" ? { x: handle.x - delta, y: handle.y } : event.key === "ArrowRight" ? { x: handle.x + delta, y: handle.y } : null;
-                if (!target) return;
-                event.preventDefault();
-                dispatchDocumentCommand({ type: "wire.update", id: handle.wireId as WireId, fields: { points: rerouteOrthogonalSegment(handle.points, handle.segmentIndex, target) } });
-                refresh();
-              },
-            }}
-          />
-
-          <BoardInteractionOverlays
-            debug={{
-              open: debugOpen(),
-              stats: simStats(),
-              probes: probeRows(),
-              watches: watches(),
-              breakpoints: breakpoints(),
-              breakArmed: breakArmed(),
-              explanation: explanation(),
-              simulationDiagnostic: simulationDiagnostic(),
-              ercIssues: ercIssues(),
-              wave: waveHistory(),
-              onToggleWatch: toggleWatch,
-              onToggleBreakpoint: (node: string) => {
-                const removing = breakpoints().includes(node);
-                if (removing) {
-                  const remaining = { ...prevBreakValues };
-                  delete remaining[node];
-                  prevBreakValues = remaining;
-                } else {
-                  const current = packedSimValues()[node]?.bits.join("") ?? simValues()[node];
-                  if (current !== undefined) prevBreakValues = { ...prevBreakValues, [node]: current };
-                }
-                setBreakpoints((prev) => removing ? prev.filter((entry) => entry !== node) : [...prev, node]);
-                setBreakArmed(false);
-              },
-              onInspect: inspectNode,
-              onLocateIssue: locateErcIssue,
-              onClose: () => setDebugOpen(false),
-              onClearWave: () => {
-                waveT = 0;
-                setWaveHistory([]);
-              },
-              onExportVcd: () => {
-                const text = waveSamplesToVcd(waveHistory(), signalNames());
-                const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-                const anchor = document.createElement("a");
-                anchor.href = url;
-                anchor.download = `${props.circuitName.replace(/\W+/g, "_") || "circuit"}.vcd`;
-                anchor.click();
-                URL.revokeObjectURL(url);
-                setStatus(t("status.vcdExported", localeId()));
-              },
-            }}
-            collaboration={{
-              peers: peers().map((peer) => ({ id: peer.clientID, name: peer.name, color: peer.color, tool: peer.tool, ...peerScreen(peer) })),
-              threads: threads().filter((thread) => !thread.resolved).map((thread) => ({
-                id: thread.id,
-                label: t("comment.byAuthor", localeId()).replace("{name}", thread.body.slice(0, 24)),
-                replyCount: thread.replies.length,
-                ...peerScreen({ x: thread.x, y: thread.y }),
-              })),
-              onOpenThread: setActiveThreadId,
-            }}
-            selectionToolbar={{
-              visible: !debugOpen() && !!ctxPos() && selectedIds().length > 0 && !isEmpty() && tool() === "select",
-              locale: localeId(),
-              position: ctxPos(),
-              selectedCount: selectedIds().length,
-              inputSelected: ["C-INPUT", "C-BUTTON", "C-SWITCH"].includes(selectedOne()?.typeId ?? "")
-                || /^C-BUS(1|4|8)-INPUT$/.test(selectedOne()?.typeId ?? ""),
-              onDuplicate: () => duplicateSelection(),
-              onFlipInput: () => selectedOne() && toggleInputDrive(selectedOne()!.id),
-              onDelete: deleteSelection,
-              onRotate: () => rotateSelection(90),
-              onGroup: groupSelection,
-              onAlignLeft: () => alignSelection("left"),
-              onBringFront: () => {
-                if (!binding) return;
-                bringToFront(binding, selectedIds());
-                refresh();
-              },
-            }}
-            selectionMenu={{
-              open: !!selectionMenu(),
-              locale: localeId(),
-              position: selectionMenu(),
-              selectedCount: selectedIds().length,
-              selectedWireCount: selectedWireIds().length,
-              isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform),
-              canEnterModule: selectedIds().length === 1 && selectedOne()?.typeId === "C-SUBCIRCUIT" && !!selectedOne()?.refCircuitId,
-              onClose: () => { setSelectionMenu(null); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); },
-              onCopy: copySelection,
-              onCut: cutSelection,
-              onDuplicate: () => duplicateSelection(),
-              onDelete: deleteSelection,
-              onFrame: fitSelection,
-              onEnterModule: () => { const component = selectedOne(); if (component) enterModule(component); },
-              onAlign: alignSelection,
-              onDistribute: distributeSelection,
-              onAddJunction: () => {
-                const wire = selectedWireIds().length === 1
-                  ? (binding ? listWires(binding).find((candidate) => String(candidate.id) === selectedWireIds()[0]) : undefined)
-                  : undefined;
-                if (!wire || wire.points.length < 4) {
-                  setStatus(t("status.selectWireName", localeId()));
-                  return;
-                }
-                const midpoint = {
-                  x: (wire.points[0]! + wire.points[wire.points.length - 2]!) / 2,
-                  y: (wire.points[1]! + wire.points[wire.points.length - 1]!) / 2,
-                };
-                dispatchDocumentCommand({ type: "junction.add", position: midpoint, wireIds: [wire.id] });
-                setStatus(t("status.junctionAdded", localeId()));
-                refresh();
-              },
-            }}
-            wireHint={{
-              visible: !!wireConnectionPreview(),
-              valid: wireConnectionPreview()?.valid ?? false,
-              left: wireHintPosition()?.x ?? 0,
-              top: wireHintPosition()?.y ?? 0,
-              label: wireConnectionPreview() ? connectionVerdictCopy(wireConnectionPreview()!) : "",
-            }}
-            mission={{
-              locale: localeId(),
-              mission: activeMission(),
-              completed: !!activeMission() && completedMissions().includes(activeMission()!.id),
-              predictionLocked: getPredictionLocked(),
-              checkPassed: !!missionCheck()?.ok,
-              vizLens: vizLens(),
-              activeLayerId: activeLayerId(),
-              layers: circuitLayers(),
-              onOpenMission: () => {
-                setInspectorTab("mission");
-                setRightPanelOpen(true);
-              },
-              onNextMission: goNextMission,
-              onTestStructure: () => {
-                setInspectorTab("mission");
-                setRightPanelOpen(true);
-                (runMissionCheckRef.current ?? runMissionCheck)();
-              },
-              onVizLensChange: (lens) => {
-                setVizLens(lens);
-                setStatus(t("status.lensLine", localeId()).replace("{title}", lensTitle(lens, localeId())).replace("{legend}", lensLegend(lens, localeId())));
-              },
-              onAskWhy: askWhy,
-            }}
-            metrics={{
-              locale: localeId(),
-              cpi: coreCpiLive() ?? (() => {
-                const factoryId = detectFactoryOnBoard(components().map((component) => String(component.label ?? "")));
-                const score = factoryId ? scoreCpi(factoryId) : null;
-                return score ? { cpi: score.cpi, ipc: score.ipc, stalls: score.hazards, title: score.title, stages: score.stages } : null;
-              })(),
-              liveCpi: !!coreCpiLive(),
-              budget: boardBudget(),
-              limits: activeMission()?.budget ?? null,
-              check: missionCheck(),
-              empty: isEmpty(),
-              timedSimulation: timedSim(),
-              simulationTimePs: simTimePs(),
-            }}
-            throughput={{ locale: localeId(), visible: simRunning(), throughput: throughput() }}
-            toolHints={{
-              placementVisible: tool() === "place" && !isEmpty(),
-              wireVisible: tool() === "wire",
-              wireActive: wireActive(),
-              placementLabel: t("coach.clickToPlace", localeId()),
-              wireActiveLabel: coachToastCopy("Select end pin", localeId()),
-              wireIdleLabel: coachToastCopy("Wire: pin → pin", localeId()),
-            }}
-          />
-        </StudioBoardSurface>
-
-      </div>
-
-
-      {/* Design panel */}
-      <StudioRightRail open={rightPanelOpen()} locale={localeId()}>
-        <>
-        <Show when={inspectorTab() === "mission"}>
-          <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3">
-            <StudioMissionRailSurface
-              locale={localeId()}
-              activeMission={activeMission()}
-              living={{
-                demandLevel: demandLevel(),
-                demand: demand(),
-                device: livingDevice(),
-                simulationRunning: simRunning(),
-                demandSatisfied: demandSatisfied(),
-                guide: livingGuideTip(),
-              }}
-              freePlay={{
-                spineComplete: teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6,
-                firstLightComplete: completedMissions().includes("sf.blink"),
-              }}
-              firstSession={{
-                visible: !onboardComplete(onboard()) && !hasPrimaryAssembleCoach(activeMission()?.id),
-                tourStep: tourStep(),
-                onboard: onboard(),
-              }}
-              curriculum={{
-                completedMissionIds: completedMissions(),
-                activeMissionId: activeMission()?.id ?? null,
-                full: showFullRailChrome(),
-                delayedPathReady: pathDelayedReady(),
-                labHint: labHint(),
-              }}
-              readiness={{
-                visible: showFullRailChrome(),
-                model: buildMissionReadinessModel({
-                  mission: activeMission(),
-                  completedMissionIds: completedMissions(),
-                  campaign: campaignForUnlocks(),
-                  locale: localeId(),
-                  mastery: masteryState(),
-                  missionCheckOk: !!missionCheck()?.ok,
-                  gateReadiness: gate1ReadinessPct(),
-                  campaignEpoch: campaignEpoch(),
-                  effectiveRequirePrediction: effectiveRequirePrediction(),
-                  lastFailTrace: lastFailTrace(),
-                }),
-              }}
-              pathHandoff={{ visible: pathChoiceNeeded(), examPassed: examPassed() }}
-              glossary={{
-                terms: activeMission() ? glossaryTermsIn((() => {
-                  const mission = activeMission()!;
-                  const copy = missionCopy(mission.id, localeId(), mission);
-                  return `${copy.title} ${copy.blurb} ${copy.goal} ${copy.desire || mission.desire || ""} ${mission.hint || ""}`;
-                })()) : [],
-                focused: glossaryFocus(),
-              }}
-              host={{
-                celebrateActive: !!clearedToast(),
-                epoch: checkEpoch(),
-                check: missionCheck(),
-                completedIds: completedMissions(),
-                mastery: masteryState(),
-                ownership: ownershipState(),
-                prediction: predictionDraft(),
-                predictionLocked: predLockedUi(),
-                blueprintMode: blueprintMode(),
-              }}
-              actions={{
-                onRunSimulation: runSim,
-                onEaseDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
-                onRaiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
-                onOpenSupport: openSettingsSupport,
-                onStartFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
-                onContinueBasics: () => openMissionById(MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id, { forceSeed: true }),
-                onOpenElective: () => {
-                  const mission = MISSIONS.find((entry) => entry.id === "sf.ring3") ?? MISSIONS.find((entry) => entry.id === "sf.meta-sync") ?? MISSIONS.find((entry) => !completedMissions().includes(entry.id));
-                  if (mission) openMissionById(mission.id, { forceSeed: true });
-                },
-                onOpenArchitecture: () => {
-                  setInspectorTab("arch");
-                  setRightPanelOpen(true);
-                  setStatus(t("arch.status", localeId()));
-                },
-                onOpenResearch: () => {
-                  setInspectorTab("research");
-                  setRightPanelOpen(true);
-                  setStatus(t("research.status", localeId()));
-                },
-                onReplayFirstLight: () => openMissionById("sf.blink", { forceSeed: true }),
-                onTourStepChange: (step) => {
-                  setTourStep(step);
-                  try { localStorage.setItem("circuit-studio.tour.v1", String(step)); } catch { /* */ }
-                },
-                onDismissOnboarding: () => setOnboard(dismissOnboard()),
-                onRailModeChange: setRailChromeMode,
-                onSettingsSupportOpenChange: setSettingsSupportOpen,
-                onSettingsOpenChange: setSettingsOpen,
-                onStatusChange: setStatus,
-                onOpenMission: (missionId) => openMissionById(missionId, { forceSeed: true }),
-                onOpenRelated: (missionId) => openMissionById(missionId, { forceSeed: true }),
-                onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
-                onCycleDifficulty: () => {
-                  const order = ["gentle", "standard", "hardline"] as const;
-                  const current = loadCampaign().difficulty || "standard";
-                  const next = order[(order.indexOf(current as (typeof order)[number]) + 1) % order.length] ?? "standard";
-                  setCampaignDifficulty(next);
-                  setCampaignEpoch((value) => value + 1);
-                  const found = PATH_DIFFICULTIES.find((entry) => entry.id === next) ?? { title: next, blurb: "" };
-                  setStatus(t("status.difficultyNow", localeId()).replace("{diff}", difficultyCopy(next, localeId(), copyTitleBlurb(found)).title));
-                  setPredictionLockedSig(getPredictionLocked());
-                },
-                onTakeExam: () => { window.location.href = "/quiz?mode=exam"; },
-                onChoosePath: (pathId) => {
-                  chooseArchitecturePath(pathId, "standard");
-                  setCampaignTick((value) => value + 1);
-                  grantAchievement("path_walker");
-                  try {
-                    const campaign = loadCampaign();
-                    const stage = currentStage(campaign.completed || completedMissions());
-                    const first = stage?.labPath?.[0] ?? "sf.alu-or";
-                    if (pathId !== "logic_only" && stage) {
-                      sessionStorage.setItem(`cs:labHint:${props.project.id}`, JSON.stringify({ stageId: stage.id, stepId: first, at: Date.now() }));
-                      setLabHint({ stageId: stage.id, stepId: first });
-                    }
-                    openMissionById(String(first), { forceSeed: true });
-                    const path = ARCHITECTURE_PATHS.find((entry) => entry.id === pathId);
-                    setStatus(pathId === "logic_only"
-                      ? t("status.pathLogicCraft", localeId())
-                      : t("status.pathLab", localeId()).replace("{path}", path ? pathCopy(path.id, localeId(), path).title : pathId).replace("{n}", String(stage?.index ?? 1)).replace("{lab}", capsuleTitle(first, localeId())));
-                  } catch {
-                    setStatus(t("status.pathChosen", localeId()));
-                  }
-                  setCheckEpoch((value) => value + 1);
-                  setInspectorTab("mission");
-                  setRightOpen(true);
-                },
-                onToggleGlossaryTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
-                onPredictionChange: setPredictionDraft,
-                missionHost: missionHostActions,
-              }}
-            />
-          </div>
-        </Show>
-
-        <StudioDesignRailSurface
-          tabs={buildDesignRailTabs(localeId(), missionAssist().whyEnabled)}
-          active={inspectorTab()}
-          focusClamped={isFocusInspectorTab("mission")}
-          collapseTitle={t("chrome.collapseInspector", localeId())}
-          collapseLabel={t("chrome.collapseInsp", localeId())}
-          onSelect={setInspectorTab}
-          onCollapse={() => setRightPanelOpen(false)}
-          research={{
-            locale: localeId(),
-            unlocks: unlockProg(),
-            research: researchProg(),
-            onOpenSupport: () => openSettingsSupport("progress"),
-            onCrystallize: crystallizeUnlock,
-            onResearch: doResearch,
-          }}
-          architecture={{
-            locale: localeId(),
-            isaFamily: isaFamily(),
-            onOpenSupport: () => openSettingsSupport("pathChoice"),
-            onIsaFamilyChange: (familyId) => {
-              setIsaFamily(familyId);
-              saveIsaFamily(familyId);
-              const family = ISA_FAMILIES.find((entry) => entry.id === familyId);
-              setStatus(t("status.isa", localeId()).replace("{id}", family ? isaFamilyCopy(family.id, localeId(), family).title : familyId));
-            },
-            onPlaceFsm: placeFsmExample,
-            onExportFsmBluespec: () => exportFsmBluespec("traffic"),
-            onCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
-            onCorePass: (programId) => {
-              markCoreLabPass(programId);
-              grantAchievement("core_runner");
-              setStatus(t("status.coreLabPassPid", localeId()).replace("{pid}", programId));
-              if (activeMission()?.id === "sf.rv32i-sum") queueMicrotask(() => runMissionCheck());
-            },
-            onPlaceCpuFactory: placeCpuFactory,
-            onExportNetlistBluespec: exportNetlistBluespec,
-            onExportVerilog: () => {
-              const netlist = buildNetlist();
-              if (!netlist) {
-                setStatus(t("status.noNetlist", localeId()));
-                return;
-              }
-              const code = scalarHdlCodeOrReport("verilog", props.circuitName || "circuit", netlist);
-              if (code === null) return;
-              void navigator.clipboard?.writeText(code);
-              setStatus(t("status.verilogStructural", localeId()));
-            },
-          }}
-          share={{
-            projectName: props.project.name,
-            circuitName: props.circuitName,
-            partCount: components().length,
-            wireCount: wireCount(),
-            onExportPng: exportPng,
-            onExportSvg: exportSvg,
-            onExportGit: exportGit,
-            onExportVhdl: exportVhdl,
-            onExportVerilog: exportVerilog,
-            onCopyRemix: copyRemixJson,
-            onImportCirc: importCircFile,
-            importReport: circImportReport(),
-            collaboration: {
-                state: collaborationState(),
-                ...((window as unknown as {
-                  signalFoundryCollaborationIdentity?: {
-                    displayName: string;
-                    getCredential: () => string | Promise<string>;
-                  };
-                }).signalFoundryCollaborationIdentity?.displayName
-                  ? { externalDisplayName: (window as unknown as {
-                    signalFoundryCollaborationIdentity: { displayName: string };
-                  }).signalFoundryCollaborationIdentity.displayName }
-                  : {}),
-                onCreateRoom: (serverUrl, displayName) => collaborationController!.createRoom(serverUrl, displayName),
-                onJoinRoom: (serverUrl, displayName, invite) => collaborationController!.joinRoom(serverUrl, displayName, invite),
-                onReconnect: () => collaborationController!.reconnect(),
-                onWorkOffline: () => collaborationController?.workOffline(),
-                onLeaveRoom: () => collaborationController!.leaveRoom(),
-                onExportGuestRecovery: () => {
-                  const payload = collaborationController!.exportGuestRecovery();
-                  const bridge = getDesktopBridge();
-                  if (!bridge?.saveFile) throw new Error("collaboration_recovery_export_unavailable");
-                  void bridge.saveFile({
-                    name: `signal-foundry-guest-recovery-${Date.now()}.json`,
-                    data: payload,
-                    mime: "application/json",
-                  });
-                },
-                onRecoverGuest: (payload) => collaborationController!.recoverGuest(payload),
-                onForgetGuest: () => collaborationController!.forgetGuest(),
-                onCreateInvite: (inviteRole) => collaborationController!.createInvite(inviteRole),
-                onRevokeInvite: (inviteId) => collaborationController!.revokeInvite(inviteId),
-              },
-          }}
-          debug={{
-            ...createWhyPanelProps({
-              locale: localeId(),
-              state: {
-                hasSelection: !!selectedOne(),
-                stats: simStats(),
-                probes: probeRows(),
-                explanation: explanation(),
-                signalNames: signalNames(),
-              },
-              hasMissionFailure: !!missionCheck()?.failOutputs?.length,
-              hasLastFailure: !!lastFailTrace()?.outs?.length,
-              getProbes: probeRows,
-              runSimulation: runSim,
-              askWhyOnFail,
-              askWhy,
-              openDebug: () => {
-                setInspectorTab("debug");
-                setRightPanelOpen(true);
-              },
-              inspectNode,
-              openSupport: () => openSettingsSupport("testStructure"),
-              onInspectValue: (value) => {
-                setStatus(t(value === "X" ? "why.statXTip" : "why.statZTip", localeId()));
-                const row = probeRows().find((probe) => probe.val === value);
-                if (row?.node) inspectNode(row.node);
-                else {
-                  setInspectorTab("debug");
-                  setRightPanelOpen(true);
-                }
-              },
-              onSelectDriver: (driver) => {
-                setSelectedIds([driver.gateId]);
-                const fan = driver.inputs?.find((input) => input.node)?.node;
-                if (fan) inspectNode(fan);
-                setStatus(t("status.whyDriver", localeId()).replace("{kind}", driver.kind).replace("{val}", String(driver.contribution)));
-              },
-            }),
-          }}
-          code={{
-            ...createComponentCodePanelProps({
-              locale: localeId(),
-              representationMode: repMode(),
-              selected: selectedOne(),
-              components: components(),
-              language: codeLang(),
-              code: selectedComponentCode(),
-              onRepresentationModeChange: setRepMode,
-              onOpenSupport: () => openSettingsSupport("testStructure"),
-              onSelectComponent: (component) => {
-                setSelectedIds([String(component.id)]);
-                setStatus(t("status.codeComponent", localeId()).replace("{name}", componentDisplayName(component)));
-              },
-              onOpenShare: () => {
-                setInspectorTab("share");
-                setRightPanelOpen(true);
-              },
-              onCopy: async () => {
-                await navigator.clipboard.writeText(selectedComponentCode());
-                setStatus(t("status.componentCodeCopied", localeId()));
-              },
-              onLanguageChange: setCodeLang,
-              onExport: (language) => {
-                if (language === "verilog") exportVerilog();
-                else if (language === "starlark") void exportStarlark();
-                else exportVhdl();
-              },
-              onRunStarlarkExample: (example) => {
-                const program = example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
-                if (program.source) void runStarlarkSource(program.source, example);
-              },
-            }),
-          }}
-          properties={{
-            ...createInspectorPropertiesProps({
-              locale: localeId(),
-              state: {
-                selected: selectedOne(),
-                selectedCount: selectedIds().length,
-                components: components(),
-                wireCount: wireCount(),
-                simRunning: simRunning(),
-                probes: probeRows(),
-                implementationLevel: implLevel(),
-                inputDrives: inputDrives(),
-                packedInputDrives: Object.fromEntries(
-                  components()
-                    .filter((component) => /^C-BUS(1|4|8)-INPUT$/.test(component.typeId))
-                    .map((component) => [String(component.id), packedInputValueFor(component)]),
-                ),
-              },
-              onOpenSupport: () => openSettingsSupport("softlock"),
-              onSelectComponent: (component) => {
-                setSelectedIds([String(component.id)]);
-                setStatus(t("status.selectedName", localeId()).replace("{name}", componentDisplayName(component)));
-              },
-              onOpenQuest: () => {
-                setInspectorTab("mission");
-                setRightPanelOpen(true);
-              },
-              onAlign: alignSelection,
-              onDistribute: distributeSelection,
-              onGroup: groupSelection,
-              onUngroup: ungroupSelection,
-              onRotate: rotateSelection,
-              onFlip: flipSelection,
-              onSnapToGrid: snapSelectionToGrid,
-              onBringToFront: () => {
-                if (!binding) return;
-                bringToFront(binding, selectedIds());
-                refresh();
-              },
-              onSendToBack: () => {
-                if (!binding) return;
-                sendToBack(binding, selectedIds());
-                refresh();
-              },
-              updateComponent: (id, fields) => {
-                if (!binding) return;
-                dispatchDocumentCommand({ type: "component.update", id, fields });
-                refresh();
-              },
-              moveComponent: (id, position) => {
-                if (!binding) return;
-                dispatchDocumentCommand({ type: "component.move", id, position });
-                refresh();
-              },
-              onImplementationLevelChange: (level) => {
-                setImplLevel(level);
-                if (level === "cmos") {
-                  markCmosForgeOpened();
-                  grantAchievement("cmos_opened");
-                }
-              },
-              onElaboratePlace: placeElaboratedNet,
-              onMinispecPlace: placeMinispecExample,
-              onCodeToCircuit: placeCodeToCircuit,
-              onAluBitPlace: placeAluBitNest,
-              onToggleInput: toggleInputDrive,
-              onRunSimulation: () => {
-                if (!simRunning()) setSimRunning(true);
-                runSim();
-              },
-              onOpenSubcircuit: (component) => {
-                if (!component.refCircuitId) return;
-                setModuleStack(pushModuleParent(props.project.id, props.circuitId));
-                props.onSelectCircuit(component.refCircuitId);
-                setStatus(t("status.openModule", localeId()).replace("{name}", component.label || component.refCircuitId || "chip"));
-              },
-              onOpenCode: () => setInspectorTab("code"),
-              setStatus,
-            }),
-          }}
-        />
-        </>
-      </StudioRightRail>
-
-
-      {/* Mobile Code sheet — Design rail is hidden under 1100px */}
-      <MobileCodeSheet
-        open={mobileCodeOpen()}
-        locale={localeId()}
-        selected={selectedOne()}
-        language={codeLang()}
-        code={selectedComponentCode()}
-        onClose={() => setMobileCodeOpen(false)}
-        onLanguageChange={setCodeLang}
-        onCopy={async () => {
-          await navigator.clipboard.writeText(selectedComponentCode());
-          setStatus(t("status.componentCodeCopied", localeId()));
-        }}
-      />
-      <MobileCodeLauncher visible={!!selectedOne()} locale={localeId()} onOpen={() => { setInspectorTab("code"); setMobileCodeOpen(true); }} />
-
-      <WireNameDialog
-        open={!!wireNameEditor()}
-        locale={localeId()}
-        initialName={wireNameEditor()?.initialName ?? ""}
-        onCancel={() => {
-          const returnFocus = wireNameEditor()?.returnFocus;
-          setWireNameEditor(null);
-          queueMicrotask(() => (returnFocus?.isConnected ? returnFocus : canvasEl)?.focus({ preventScroll: true }));
-        }}
-        onSave={(name) => {
-          const editor = wireNameEditor();
-          if (!editor) return;
-          dispatchDocumentCommand({ type: "wire.update", id: editor.wireId as WireId, fields: { label: name } });
-          const returnFocus = editor.returnFocus;
-          setWireNameEditor(null);
-          setStatus(name ? t("status.namedWire", localeId()).replace("{name}", name) : t("status.wireNameCleared", localeId()));
-          refresh();
-          queueMicrotask(() => (returnFocus?.isConnected ? returnFocus : canvasEl)?.focus({ preventScroll: true }));
-        }}
-      />
-
-      <TransferDialogs
-        locale={localeId()}
-        vhdlOpen={vhdlOpen()}
-        vhdlText={vhdlText()}
-        importOpen={importOpen()}
-        importReport={importReport()}
-        onCloseVhdl={() => setVhdlOpen(false)}
-        onCloseImport={() => setImportOpen(false)}
-        onCopiedVhdl={() => setStatus(t("status.copied", localeId()))}
-        onImportFile={onImportFile}
-        onOpenImportSupport={() => openSettingsSupport("logisim")}
-      />
-
-      <AgentProposalDialog
-        open={agentOpen() && missionAssist().aiEnabled}
-        locale={localeId()}
-        status={proposalStatus()}
-        diff={proposalDiff()}
-        draft={proposalDraft()}
-        log={agentLog()}
-        onDismiss={() => setAgentOpen(false)}
-        onDraft={runAgentBuilder}
-        onAcceptAll={() => acceptProposal(false)}
-        onAcceptSelected={() => acceptProposal(true)}
-        onReject={rejectProposal}
-        onOpenSupport={() => openSettingsSupport("ai")}
-      />
-    </div>
-    </div>
-    </ErrorBoundary>
+    />
   );
 }

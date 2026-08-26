@@ -20,9 +20,9 @@ describe("secure circ parse", () => {
   });
 
   it("rejects ENTITY without doctype wrapper", () => {
-    expect(() => sanitizeCircXml(`<?xml version="1.0"?><!ENTITY xxe SYSTEM "file:///etc/passwd"><project/>`)).toThrow(
-      /ENTITY|DOCTYPE/,
-    );
+    expect(() =>
+      sanitizeCircXml(`<?xml version="1.0"?><!ENTITY xxe SYSTEM "file:///etc/passwd"><project/>`),
+    ).toThrow(/ENTITY|DOCTYPE/);
   });
 
   it("rejects oversized payloads", () => {
@@ -40,14 +40,15 @@ describe("secure circ parse", () => {
       ),
     ).toBe(true);
     // custom-foo must appear as classified item — nothing silent
-    expect(report.items.some((i) => /custom|foo|unknown|opaque|unsupported/i.test(i.kind + (i.name ?? "")))).toBe(
-      true,
-    );
+    expect(
+      report.items.some((i) =>
+        /custom|foo|unknown|opaque|unsupported/i.test(i.kind + (i.name ?? "")),
+      ),
+    ).toBe(true);
     expect(report.placeables).toBeDefined();
   });
 
-  it("maps Pin/NOT/AND with coords when DOMParser present", () => {
-    if (typeof DOMParser === "undefined") return;
+  it("maps Pin/NOT/AND with coords", () => {
     const report = parseCircXml(SAMPLE);
     expect(report.placeables.some((p) => p.typeId === "C-INPUT")).toBe(true);
     expect(report.placeables.some((p) => p.typeId === "C-NOT")).toBe(true);
@@ -60,14 +61,16 @@ describe("secure circ parse", () => {
     // either warnings, preservedUnknownXml, or opaque items
     const preserved =
       (report.preservedUnknownXml && report.preservedUnknownXml.length > 0) ||
-      report.items.some((i) => i.classification === "opaque_preserved" || i.classification === "unsupported") ||
+      report.items.some(
+        (i) => i.classification === "opaque_preserved" || i.classification === "unsupported",
+      ) ||
       report.warnings.length > 0;
     expect(preserved).toBe(true);
   });
 });
 
-  it("maps OR/XOR when DOMParser present", () => {
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+it("maps OR/XOR/LED placeables", () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <project source="3.0.0" version="1.0">
   <circuit name="main">
     <comp lib="0" loc="(20,20)" name="OR Gate"/>
@@ -75,30 +78,26 @@ describe("secure circ parse", () => {
     <comp lib="0" loc="(100,20)" name="LED"/>
   </circuit>
 </project>`;
-    const report = parseCircXml(xml);
-    expect(report.ok).toBe(true);
-    if (typeof DOMParser === "undefined") {
-      expect(report.items.length).toBeGreaterThan(0);
-      return;
-    }
-    expect(report.placeables.some((p) => p.typeId === "C-OR")).toBe(true);
-    expect(report.placeables.some((p) => p.typeId === "C-XOR")).toBe(true);
-    expect(report.items.some((i) => /led/i.test(i.name))).toBe(true);
-  });
+  const report = parseCircXml(xml);
+  expect(report.ok).toBe(true);
+  expect(report.placeables.some((p) => p.typeId === "C-OR")).toBe(true);
+  expect(report.placeables.some((p) => p.typeId === "C-XOR")).toBe(true);
+  expect(report.items.some((i) => /led/i.test(i.name))).toBe(true);
+});
 
-  it("maps XNOR as equivalent C-XNOR", () => {
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+it("maps XNOR as equivalent C-XNOR", () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <project source="3.0.0" version="1.0">
   <circuit name="main">
     <comp lib="0" loc="(20,20)" name="XNOR Gate"/>
   </circuit>
 </project>`;
-    const report = parseCircXml(xml);
-    expect(report.ok).toBe(true);
-    const item = report.placeables.find((p) => p.typeId === "C-XNOR")
-      ?? report.items.find((i) => i.typeId === "C-XNOR");
-    expect(item).toBeTruthy();
-    expect(item?.classification).toBe("equivalent");
-    expect(item?.name).toMatch(/xnor/i);
-  });
-
+  const report = parseCircXml(xml);
+  expect(report.ok).toBe(true);
+  const item =
+    report.placeables.find((p) => p.typeId === "C-XNOR") ??
+    report.items.find((i) => i.typeId === "C-XNOR");
+  expect(item).toBeTruthy();
+  expect(item?.classification).toBe("equivalent");
+  expect(item?.name).toMatch(/xnor/i);
+});

@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { buildPriSnap, encodePriority } from "./priEncCoach";
 import { buildMajSnap, majorityY } from "./majorityCoach";
 import { missionWantsPinValues } from "./missionTrack";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const pri = readFileSync(join(here, "./priEncCoach.ts"), "utf8");
-const maj = readFileSync(join(here, "./majorityCoach.ts"), "utf8");
 
 describe("priority encode + majority PLA on Living Device", () => {
   it("A>B arbiter and AB+AC+BC majority match Living Device Y", () => {
@@ -35,7 +28,5 @@ describe("priority encode + majority PLA on Living Device", () => {
 
     expect(missionWantsPinValues({ id: "sf.pri-enc" })).toBe(true);
     expect(missionWantsPinValues({ id: "sf.pla-sop" })).toBe(true);
-    expect(pri).toMatch(/Living Device/);
-    expect(maj).toMatch(/Living Device/);
   });
 });

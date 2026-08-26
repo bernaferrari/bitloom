@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { modelBlueprintAnswer } from "./missions";
 import { blueprintKeyPhrases } from "./blueprintCopy";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const here = dirname(fileURLToPath(import.meta.url));
 
 describe("blueprint model fill-notes i18n", () => {
   it("fills Portuguese teaching notes that still clear the desk scorer", () => {
@@ -17,15 +12,12 @@ describe("blueprint model fill-notes i18n", () => {
     );
     expect(filled).toMatch(/Notas de ensino/i);
     expect(filled).not.toMatch(/Teaching notes/i);
-    // Prefer at least one PT anchor in the fill
     expect(/invers|complement|não|nao|opost/i.test(filled)).toBe(true);
-    // EN path preserved
     const en = modelBlueprintAnswer(
       { prompt: "x", keyPhrases: base, minPhrases: 2 },
       { locale: "en", phrases: base },
     );
     expect(en).toMatch(/Teaching notes/i);
     expect(en).not.toMatch(/Notas de ensino/i);
-
   });
 });

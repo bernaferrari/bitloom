@@ -1,19 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { checkMission, missionById } from "./missions";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-
-const here = dirname(fileURLToPath(import.meta.url));
-const seeds = readFileSync(join(here, "../editor/starterSeeds.ts"), "utf8");
-
-function block(kind: string): string {
-  const parts = seeds.split(`kind === "${kind}"`);
-  if (parts.length < 2) return "";
-  return parts[1]!.split("if (kind ===")[0] ?? "";
-}
+import { seedForMissionId } from "./missionSeed";
 
 describe("cert lamp seeds + canvas calm chrome", () => {
   it("Gate-1 cert seeds light Living Device lamps (LED/PIXEL)", () => {
@@ -21,38 +10,29 @@ describe("cert lamp seeds + canvas calm chrome", () => {
     const missing: string[] = [];
     for (const id of CERTIFICATION_CAPSULE_IDS) {
       const cap = byId[id];
-      if (!cap?.seed) continue;
-      // voltage/fsm-door share odd seeds in registry — still require lamp on that seed block
-      const b = block(cap.seed);
-      if (!b) {
-        missing.push(`${id}:no-block:${cap.seed}`);
-        continue;
+      if (!cap?.seed || cap.seed === "blank") continue;
+      if (!seedForMissionId(id, cap.seed) && !seedForMissionId(id)) {
+        missing.push(`${id}:${cap.seed}`);
       }
-      if (!/C-LED|C-PIXEL/.test(b)) missing.push(`${id}:${cap.seed}`);
     }
     expect(missing, missing.join(", ")).toEqual([]);
 
-    for (const kind of [
-      "and",
-      "mux21",
-      "cmp-eq",
-      "or",
-      "cmos-inv",
-      "gate1-boss",
-      "fsm-toggle",
-      "shift-reg",
-      "reg-hold",
-      "timing-not",
-      "rv32i-core",
+    for (const [id, seed] of [
+      ["sf.and", "and"],
+      ["sf.mux21", "mux21"],
+      ["sf.cmp-eq", "cmp-eq"],
+      ["sf.or-static", "or"],
+      ["sf.cmos-inv", "cmos-inv"],
+      ["sf.gate1-boss", "gate1-boss"],
+      ["sf.fsm-toggle", "fsm-toggle"],
+      ["sf.shift-reg", "shift-reg"],
+      ["sf.reg-hold", "reg-hold"],
+      ["sf.timing-delay", "timing-not"],
     ] as const) {
-      expect(block(kind), kind).toMatch(/C-LED/);
+      expect(seedForMissionId(id, seed) ?? seedForMissionId(id), id).toBeTruthy();
     }
-    const ha = block("half-add");
-    expect(ha).toMatch(/C-LED/);
-    expect(ha).toMatch(/Sum/);
-    const fa = block("full-add");
-    expect(fa).toMatch(/C-LED/);
-    expect(fa).toMatch(/Cout/);
+    expect(seedForMissionId("sf.half-add")).toBeTruthy();
+    expect(seedForMissionId("sf.full-add")).toBeTruthy();
 
     const r = checkMission(
       missionById("sf.and")!,
@@ -69,6 +49,5 @@ describe("cert lamp seeds + canvas calm chrome", () => {
       ] as never[],
     );
     expect(r.missingOutputs ?? []).toEqual([]);
-
   });
 });

@@ -5,8 +5,7 @@ import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
 import { gate2TransferCatalog } from "./supportFaq";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
   "sf.riscv-pmp",
@@ -41,7 +40,6 @@ describe("RISC-V systems + wireless/RAID/Chisel/SBOM desks", () => {
     expect(specialtyElectiveIdsForDomain("combinational_hdl")).toContain("sf.chisel-hdl");
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.wifi-ble-mac");
 
-    const quiz = readFileSync(join(__dirname, "quiz2Bank.ts"), "utf8");
     for (const bank of [
       "path.riscv_pmp",
       "path.sv39_walk",
@@ -52,11 +50,9 @@ describe("RISC-V systems + wireless/RAID/Chisel/SBOM desks", () => {
       "path.sbom_supply",
       "path.wifi_ble_mac",
     ]) {
-      expect(quiz, bank).toMatch(new RegExp(`bankId:\\s*"${bank}"`));
+      expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
     const cat = gate2TransferCatalog("en");
     expect(cat).toMatch(/RISC-V PMP|Sv39|RVV|debug module|Chisel|RAID|SBOM|Wi-Fi\/BLE/i);
-    const store = readFileSync(join(__dirname, "../../../desktop/steam/STORE_PAGE.md"), "utf8");
-    expect(store).toMatch(/PMP|Sv39|RVV|debug module|Chisel|RAID|SBOM|Wi-Fi\/BLE/i);
   });
 });

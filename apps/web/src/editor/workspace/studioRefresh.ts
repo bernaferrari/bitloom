@@ -17,11 +17,7 @@ import type { PackedLogicValue, Point } from "@signal-foundry/core";
 import type { Logic } from "@signal-foundry/simulator-js";
 import type { Camera, CanvasRenderer, Guide } from "@signal-foundry/renderer";
 import type { PointerGesture } from "../gestures/state";
-import {
-  buildStudioScene,
-  type SceneBuildInput,
-  type SceneBuildResult,
-} from "./sceneModel";
+import { buildStudioScene, type SceneBuildInput, type SceneBuildResult } from "./sceneModel";
 
 export type StudioDocumentSnapshot = Readonly<{
   components: readonly YComponent[];
@@ -92,6 +88,7 @@ export type StudioSceneRefreshPorts = Readonly<{
   getPackedInputValue: SceneBuildInput["getPackedInputValue"];
   getComponentLabel: (component: YComponent) => string;
   getProposalLabel: (typeId: string, label?: string) => string;
+  getPlaceLabel: (typeId: string) => string;
   getWirePreviewRadius: () => number;
   snapPoint: (point: Point) => Point;
   orthogonalize: (start: Point, end: Point) => readonly Point[];
@@ -122,9 +119,7 @@ export type StudioRefreshPorts = Readonly<{
   reportError: (error: unknown) => void;
 }>;
 
-function sceneValues(
-  ports: StudioSceneRefreshPorts,
-): Readonly<Record<string, string>> {
+function sceneValues(ports: StudioSceneRefreshPorts): Readonly<Record<string, string>> {
   if (ports.blueprintMode() || ports.activeMissionScaffold() === "blueprint") return {};
   const packed = ports.packedSimValues();
   if (Object.keys(packed).length > 0) {
@@ -209,6 +204,7 @@ function buildSceneInput(
     getPackedInputValue: ports.getPackedInputValue,
     getComponentLabel: ports.getComponentLabel,
     getProposalLabel: ports.getProposalLabel,
+    getPlaceLabel: ports.getPlaceLabel,
     getWirePreviewRadius: ports.getWirePreviewRadius,
     getWirePreviewReason: () => connectionPreview?.reason,
     snapPoint: ports.snapPoint,

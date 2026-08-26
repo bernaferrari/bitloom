@@ -14,9 +14,9 @@ export const SCALAR_HDL_GATE_CAPABILITIES = {
   NOT: { verilog: true, vhdl: true },
   XOR: { verilog: true, vhdl: true },
   XNOR: { verilog: true, vhdl: true },
-  NAND: { verilog: false, vhdl: false },
-  NOR: { verilog: false, vhdl: false },
-  MUX2: { verilog: false, vhdl: false },
+  NAND: { verilog: true, vhdl: true },
+  NOR: { verilog: true, vhdl: true },
+  MUX2: { verilog: true, vhdl: true },
   INPUT: { verilog: true, vhdl: true },
   OUTPUT: { verilog: true, vhdl: true },
   BUF: { verilog: true, vhdl: true },
@@ -26,7 +26,7 @@ export const SCALAR_HDL_GATE_CAPABILITIES = {
   DECODER24: { verilog: false, vhdl: false },
   HALFADD: { verilog: false, vhdl: false },
   ADDER: { verilog: false, vhdl: false },
-  LED: { verilog: true, vhdl: false },
+  LED: { verilog: true, vhdl: true },
   PROBE: { verilog: false, vhdl: false },
   HEXDIG: { verilog: false, vhdl: false },
   SEVENSEG: { verilog: false, vhdl: false },
@@ -35,9 +35,9 @@ export const SCALAR_HDL_GATE_CAPABILITIES = {
   ASSERT: { verilog: false, vhdl: false },
   LABEL: { verilog: false, vhdl: false },
   VIA: { verilog: false, vhdl: false },
-  CLOCK: { verilog: true, vhdl: false },
-  REGISTER: { verilog: true, vhdl: false },
-  DFF: { verilog: false, vhdl: false },
+  CLOCK: { verilog: true, vhdl: true },
+  REGISTER: { verilog: true, vhdl: true },
+  DFF: { verilog: true, vhdl: true },
   TFF: { verilog: false, vhdl: false },
   JKFF: { verilog: false, vhdl: false },
   LATCH: { verilog: false, vhdl: false },
@@ -54,8 +54,7 @@ export type ScalarHdlCapability = Readonly<{
 }>;
 
 export type ScalarHdlDiagnosticCode =
-  | "SCALAR_HDL_UNSUPPORTED_GATE_KIND"
-  | "SCALAR_HDL_INVALID_GATE_INPUTS";
+  "SCALAR_HDL_UNSUPPORTED_GATE_KIND" | "SCALAR_HDL_INVALID_GATE_INPUTS";
 
 export type ScalarHdlDiagnostic = Readonly<{
   code: ScalarHdlDiagnosticCode;
@@ -97,10 +96,14 @@ const MINIMUM_INPUTS = {
   NOT: 1,
   XOR: 1,
   XNOR: 1,
+  NAND: 1,
+  NOR: 1,
+  MUX2: 3,
   OUTPUT: 1,
   BUF: 1,
   LED: 1,
   REGISTER: 2,
+  DFF: 2,
 } as const satisfies Partial<Record<GateKind, number>>;
 
 function gateKinds(): GateKind[] {
@@ -113,7 +116,8 @@ export function getScalarHdlCapability(language: ScalarHdlLanguage): ScalarHdlCa
   for (const gateKind of gateKinds()) {
     (SCALAR_HDL_GATE_CAPABILITIES[gateKind][language]
       ? supportedGateKinds
-      : unsupportedGateKinds).push(gateKind);
+      : unsupportedGateKinds
+    ).push(gateKind);
   }
   return { language, supportedGateKinds, unsupportedGateKinds };
 }
