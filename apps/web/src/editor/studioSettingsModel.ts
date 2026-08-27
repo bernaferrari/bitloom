@@ -9,7 +9,11 @@ export type StudioSettingsPanelProps = {
   open: boolean;
   locale: LocaleId;
   getBackupProject: () => ProjectDocument;
-  desktopInfo: { version?: string | undefined; platform?: string | undefined; name?: string | undefined } | null;
+  desktopInfo: {
+    version?: string | undefined;
+    platform?: string | undefined;
+    name?: string | undefined;
+  } | null;
   playMs: number;
   supportOpen: boolean;
   unlockedAchievements: readonly string[];
@@ -33,6 +37,8 @@ export type StudioSettingsPanelProps = {
   onLocaleChange: (locale: LocaleId) => void;
   onStatus: (message: string) => void;
   onExportStudyData: () => void;
+  studyConsent: boolean;
+  onStudyConsentChange: (granted: boolean) => void;
   onResetCertification: () => void;
   onResetProgress: () => void;
   onResetProgressAndPrefs: () => void;
@@ -42,8 +48,16 @@ export type StudioSettingsPanelProps = {
 export const STUDIO_PREFERENCE_PORTS = [
   { id: "cleanMode", labelKey: "settings.cleanMode", dataAttribute: "data-settings-clean" },
   { id: "performanceMode", labelKey: "settings.perfMode", dataAttribute: "data-settings-perf" },
-  { id: "stayOnClear", labelKey: "settings.stayOnClear", dataAttribute: "data-settings-stay-clear" },
-  { id: "reduceMotion", labelKey: "settings.reduceMotion", dataAttribute: "data-settings-reduce-motion" },
+  {
+    id: "stayOnClear",
+    labelKey: "settings.stayOnClear",
+    dataAttribute: "data-settings-stay-clear",
+  },
+  {
+    id: "reduceMotion",
+    labelKey: "settings.reduceMotion",
+    dataAttribute: "data-settings-reduce-motion",
+  },
   { id: "muted", labelKey: "settings.mute", dataAttribute: "data-settings-mute" },
   { id: "deckMode", labelKey: "settings.deck", dataAttribute: "data-settings-deck" },
 ] as const;
@@ -135,12 +149,19 @@ export function parseUiScale(value: string): UiScale | null {
   return STUDIO_UI_SCALES.some((s) => s.value === value) ? (value as UiScale) : null;
 }
 
-export function parseLocaleId(value: string, allowed: readonly { id: LocaleId }[]): LocaleId | null {
+export function parseLocaleId(
+  value: string,
+  allowed: readonly { id: LocaleId }[],
+): LocaleId | null {
   return allowed.some((item) => item.id === value) ? (value as LocaleId) : null;
 }
 
 export function studioVersionLine(
-  desktopInfo: { version?: string | undefined; platform?: string | undefined; name?: string | undefined } | null,
+  desktopInfo: {
+    version?: string | undefined;
+    platform?: string | undefined;
+    name?: string | undefined;
+  } | null,
   webSuffix: string,
 ): string {
   const base = "Signal Foundry v0.1.0";
@@ -152,7 +173,9 @@ export function backupDownloadStatusKey(ok: boolean): "settings.backupOk" | "set
   return ok ? "settings.backupOk" : "settings.backupFail";
 }
 
-export function backupRestoreStatusKey(ok: boolean): "status.backupRestored" | "status.restoreFailed" {
+export function backupRestoreStatusKey(
+  ok: boolean,
+): "status.backupRestored" | "status.restoreFailed" {
   return ok ? "status.backupRestored" : "status.restoreFailed";
 }
 

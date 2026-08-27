@@ -165,9 +165,13 @@ export function StudioLeftRailSection(props: {
         tool: tool(),
         activeMission: activeMission(),
         components: components(),
-        onQueryChange: (query) => { setAssetQuery(query); setPaletteFocus(0); },
+        onQueryChange: (query) => {
+          setAssetQuery(query);
+          setPaletteFocus(0);
+        },
         onFocusChange: setPaletteFocus,
-        onGroupCollapsedChange: (groupId, collapsed) => setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed })),
+        onGroupCollapsedChange: (groupId, collapsed) =>
+          setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed })),
         onChoose: (item) => choosePlaceType(item.typeId),
       }}
       layers={{
@@ -182,35 +186,59 @@ export function StudioLeftRailSection(props: {
         selectedWireIds: selectedWireIds(),
         hierarchy: [
           projectLive().circuits[0]?.name ?? "Main",
-          ...moduleStack().map((id) => projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id),
+          ...moduleStack().map(
+            (id) => projectLive().circuits.find((circuit) => circuit.id === id)?.name ?? id,
+          ),
         ],
         ghostOtherLayers: ghostOtherLayers(),
         ownership: ownershipState(),
         ownershipFrontier: ownershipFrontierSnap(),
         achievements: achievements(),
         onOpenSupport: openSettingsSupport,
-        onGhostOtherLayersChange: (ghost) => { setGhostOtherLayers(ghost); refresh(); },
+        onGhostOtherLayersChange: (ghost) => {
+          setGhostOtherLayers(ghost);
+          refresh();
+        },
         onAddLayer: () => {
           if (!binding) return;
-          selectLayer(addLayer(binding, t("layers.floorName", localeId()).replace("{n}", String(circuitLayers().length))).id);
+          selectLayer(
+            addLayer(
+              binding,
+              t("layers.floorName", localeId()).replace("{n}", String(circuitLayers().length)),
+            ).id,
+          );
         },
         onToggleLayerVisibility: (layerId) => {
           if (!binding) return;
-          setLayers(binding, circuitLayers().map((layer) => layer.id === layerId ? { ...layer, visible: layer.visible === false } : layer));
+          setLayers(
+            binding,
+            circuitLayers().map((layer) =>
+              layer.id === layerId ? { ...layer, visible: layer.visible === false } : layer,
+            ),
+          );
           syncLayersFromDoc();
           refresh();
         },
         onSelectLayer: selectLayer,
         onSelectComponent: (componentId) => {
-          setSelectedIds([componentId]); setTool("select"); setInspectorTab("props"); setRightPanelOpen(true);
-          queueMicrotask(() => { refresh(); fitSelection(); });
+          setSelectedIds([componentId]);
+          setTool("select");
+          setInspectorTab("props");
+          setRightPanelOpen(true);
+          queueMicrotask(() => {
+            refresh();
+            fitSelection();
+          });
         },
         onToggleComponent: (componentId) => {
           setSelectedIds((current) => toggleComponentSelection(current, componentId));
-          setSelectedWireIds([]); setTool("select");
+          setSelectedWireIds([]);
+          setTool("select");
         },
         onSelectWire: (wireId) => {
-          setSelectedIds([]); setSelectedWireIds([wireId]); setTool("select");
+          setSelectedIds([]);
+          setSelectedWireIds([wireId]);
+          setTool("select");
           queueMicrotask(() => refresh());
         },
         onPlacePocketModule: placePocketModule,
@@ -224,7 +252,10 @@ export function StudioLeftRailSection(props: {
         onNameChange: setVersionName,
         onSave: saveNamedVersion,
         onOpenSupport: () => openSettingsSupport("progress"),
-        onClearDiff: () => { setVersionDiff(null); setCompareVersionId(null); },
+        onClearDiff: () => {
+          setVersionDiff(null);
+          setCompareVersionId(null);
+        },
         onCompare: compareNamedVersion,
         onRestore: restoreNamedVersion,
       }}
@@ -245,6 +276,8 @@ export function StudioTopBarSection(props: {
     | "desktopInfo"
     | "exportBlif"
     | "exportStudyData"
+    | "studyConsent"
+    | "setStudyConsent"
     | "foldModule"
     | "forceReduceMotion"
     | "importExport"
@@ -302,8 +335,8 @@ export function StudioTopBarSection(props: {
     currentWorkspaceProject,
     deckMode,
     desktopInfo,
-    exportBlif,
-    exportStudyData,
+    studyConsent,
+    setStudyConsent,
     foldModule,
     forceReduceMotion,
     importExport,
@@ -371,8 +404,11 @@ export function StudioTopBarSection(props: {
           setStatus(circuitSelectedStatus(localeId(), name));
         },
         onOpenSupport: openSettingsSupport,
-          onCreateCircuit: () => {
-            const result = addCircuitToProject(viewProps.project.id, nextCircuitName(t("status.circuitName", localeId()), projectLive().circuits.length));
+        onCreateCircuit: () => {
+          const result = addCircuitToProject(
+            viewProps.project.id,
+            nextCircuitName(t("status.circuitName", localeId()), projectLive().circuits.length),
+          );
           if (!result) return;
           setProjectLive(result.project);
           viewProps.onSelectCircuit(result.circuitId);
@@ -404,11 +440,18 @@ export function StudioTopBarSection(props: {
           setRightPanelOpen(true);
           window.dispatchEvent(new CustomEvent("cs:open-debug"));
         },
-        exportVhdl, exportVerilog, exportBlif,
+        exportVhdl,
+        exportVerilog,
+        exportBlif,
         runAgent: runAgentBuilder,
         saveBlueprint,
-        foldModule: () => { void foldModule(); },
-        openAchievements: () => { setLeftPanel("layers"); setStatus(t("menu.achievementsStatus", localeId())); },
+        foldModule: () => {
+          void foldModule();
+        },
+        openAchievements: () => {
+          setLeftPanel("layers");
+          setStatus(t("menu.achievementsStatus", localeId()));
+        },
         openSettings: () => setSettingsOpen(true),
         openSupport: () => openSettingsSupport("softlock"),
         openResetViaSupport: () => {
@@ -461,18 +504,44 @@ export function StudioTopBarSection(props: {
           setLocaleId(id);
           setStatus(languageStatus(id));
         },
-        onStatus: setStatus,
         onExportStudyData: exportStudyData,
-        onResetCertification: () => confirmAndReset(t("confirm.resetCertShort", localeId()), () => {
-          resetLocalProgress("progress"); resetCoreLabPass(); setCompletedMissions([]);
-          setCampaignTick((value) => value + 1); setStatus(t("status.progressResetHome", localeId()));
-        }, () => { window.location.href = "/"; }),
-        onResetProgress: () => confirmAndReset(t("confirm.resetCertDevice", localeId()), () => {
-          resetLocalProgress("progress"); setStatus(t("status.progressResetQuest", localeId()));
-        }, () => location.reload()),
-        onResetProgressAndPrefs: () => confirmAndReset(t("confirm.resetCertAndPrefs", localeId()), () => {
-          resetLocalProgress("progress_and_prefs"); setStatus(t("status.progressResetQuest", localeId()));
-        }, () => location.reload()),
+        studyConsent: studyConsent(),
+        onStudyConsentChange: (granted) => {
+          setStudyConsent(granted);
+          setStatus(t("settings.studyConsentStatus", localeId()));
+        },
+        onResetCertification: () =>
+          confirmAndReset(
+            t("confirm.resetCertShort", localeId()),
+            () => {
+              resetLocalProgress("progress");
+              resetCoreLabPass();
+              setCompletedMissions([]);
+              setCampaignTick((value) => value + 1);
+              setStatus(t("status.progressResetHome", localeId()));
+            },
+            () => {
+              window.location.href = "/";
+            },
+          ),
+        onResetProgress: () =>
+          confirmAndReset(
+            t("confirm.resetCertDevice", localeId()),
+            () => {
+              resetLocalProgress("progress");
+              setStatus(t("status.progressResetQuest", localeId()));
+            },
+            () => location.reload(),
+          ),
+        onResetProgressAndPrefs: () =>
+          confirmAndReset(
+            t("confirm.resetCertAndPrefs", localeId()),
+            () => {
+              resetLocalProgress("progress_and_prefs");
+              setStatus(t("status.progressResetQuest", localeId()));
+            },
+            () => location.reload(),
+          ),
         onResetAll: resetAllProgress,
       })}
     />

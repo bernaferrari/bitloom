@@ -319,6 +319,7 @@ import {
   type MissionCheck,
 } from "../lib/missions";
 import { createStudyEventRecorder } from "../lib/telemetry";
+import { readStudyConsent, setStudyConsent as setStudyConsentStorage } from "../lib/studyTelemetry";
 import { getDesktopBridge } from "../lib/desktop";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import { addCircuitToProject, loadProject, saveProject } from "../lib/projectStore";
@@ -938,6 +939,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     typeof localStorage !== "undefined" &&
       localStorage.getItem("circuit-studio.stayOnClear") === "1",
   );
+  const [studyConsent, setStudyConsentSignal] = createSignal(
+    typeof localStorage !== "undefined" && readStudyConsent(localStorage),
+  );
+  function setStudyConsent(granted: boolean) {
+    setStudyConsentSignal(granted);
+    setStudyConsentStorage(granted, typeof localStorage !== "undefined" ? localStorage : null);
+  }
   const [uiScale, setUiScale] = createSignal(
     (() => {
       let deck = false;
@@ -3814,6 +3822,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         setStageToastUnlocks,
         setStatus,
         setStayOnClear,
+        setStudyConsent,
         setStuckOpen,
         setStuckState,
         setTimedSim,
@@ -3844,6 +3853,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         stampWidthModules,
         status,
         stayOnClear,
+        studyConsent,
         stepClockEdge,
         stuckOpen,
         stuckState,

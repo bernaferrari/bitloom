@@ -283,6 +283,7 @@ export type CircuitStudioViewCtx = {
   setStageToastUnlocks: (...args: never[]) => unknown;
   setStatus: (...args: never[]) => unknown;
   setStayOnClear: (...args: never[]) => unknown;
+  setStudyConsent: (...args: never[]) => unknown;
   setStuckOpen: (...args: never[]) => unknown;
   setStuckState: (...args: never[]) => unknown;
   setTimedSim: (...args: never[]) => unknown;
@@ -313,6 +314,7 @@ export type CircuitStudioViewCtx = {
   stampWidthModules: (...args: never[]) => unknown;
   status: (...args: never[]) => unknown;
   stayOnClear: (...args: never[]) => unknown;
+  studyConsent: (...args: never[]) => unknown;
   stepClockEdge: (...args: never[]) => unknown;
   stuckOpen: (...args: never[]) => unknown;
   stuckState: (...args: never[]) => unknown;
@@ -350,7 +352,12 @@ export type CircuitStudioViewCtx = {
   collaborationController: unknown;
   prevBreakValues: unknown;
   setPrevBreakValues: unknown;
-  props: { circuitId: string; circuitName: string; project: { id: string; name: string }; onSelectCircuit: (id: string) => void };
+  props: {
+    circuitId: string;
+    circuitName: string;
+    project: { id: string; name: string };
+    onSelectCircuit: (id: string) => void;
+  };
   renderer: unknown;
   studyEvents: unknown;
   undo: unknown;

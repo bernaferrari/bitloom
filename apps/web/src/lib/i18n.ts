@@ -1529,6 +1529,8 @@ const en = {
   "status.simRunFailed": "Simulation stopped after an internal error. The circuit was not changed.",
   "status.studyDataDownloaded": "Local study data downloaded.",
   "settings.downloadStudyData": "Download study data",
+  "settings.studyConsent": "Share anonymous study timings (opt-in; off deletes them)",
+  "settings.studyConsentStatus": "Study timing preference saved.",
   "status.hdlExportBlocked":
     "{language} export blocked: {count} unsupported or invalid gate(s) ({kinds}). Select the highlighted parts or use a supported export target.",
   "status.starlarkCopied":
@@ -4738,6 +4740,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.simRunFailed": "A simulação parou após um erro interno. O circuito não foi alterado.",
   "status.studyDataDownloaded": "Dados locais do estudo baixados.",
   "settings.downloadStudyData": "Baixar dados do estudo",
+  "settings.studyConsent": "Compartilhar tempos de estudo anônimos (opt-in; desligar apaga)",
+  "settings.studyConsentStatus": "Preferência de tempo de estudo salva.",
   "status.hdlExportBlocked":
     "Exportação {language} bloqueada: {count} porta(s) sem suporte ou inválida(s) ({kinds}). Selecione as partes destacadas ou use um destino compatível.",
   "status.starlarkCopied":
