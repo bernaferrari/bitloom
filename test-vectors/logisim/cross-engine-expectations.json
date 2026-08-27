@@ -3219,14 +3219,317 @@
           }
         ]
       }
+    },
+    "bus-splitter": {
+      "fixture": "test-vectors/logisim/fixtures/bus-splitter.circ",
+      "rust": "Splitter",
+      "js": "SPLITTER",
+      "inputs": ["B0", "B1", "B2", "B3"],
+      "outputs": ["Y0", "Y1", "Y2", "Y3"],
+      "vectors": [
+        {
+          "set": { "B0": "0", "B1": "1", "B2": "0", "B3": "1" },
+          "expect": { "Y0": "0", "Y1": "1", "Y2": "0", "Y3": "1" }
+        },
+        {
+          "set": { "B0": "1", "B1": "1", "B2": "1", "B3": "1" },
+          "expect": { "Y0": "1", "Y1": "1", "Y2": "1", "Y3": "1" }
+        },
+        {
+          "set": { "B0": "X", "B1": "1", "B2": "0", "B3": "1" },
+          "expect": { "Y0": "X", "Y1": "1", "Y2": "0", "Y3": "1" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          { "id": "in_B0", "kind": "INPUT", "inputs": [], "out": "B0", "drive": "0" },
+          { "id": "in_B1", "kind": "INPUT", "inputs": [], "out": "B1", "drive": "0" },
+          { "id": "in_B2", "kind": "INPUT", "inputs": [], "out": "B2", "drive": "0" },
+          { "id": "in_B3", "kind": "INPUT", "inputs": [], "out": "B3", "drive": "0" },
+          {
+            "id": "split",
+            "kind": "Splitter",
+            "inputs": ["B0", "B1", "B2", "B3"],
+            "out": "leg0",
+            "outputs": ["leg1", "leg2", "leg3"],
+            "width": 4,
+            "fanout": 4,
+            "drive": null
+          },
+          { "id": "obs_Y0", "kind": "BUF", "inputs": ["leg0"], "out": "obs_Y0", "drive": null },
+          { "id": "obs_Y1", "kind": "BUF", "inputs": ["leg1"], "out": "obs_Y1", "drive": null },
+          { "id": "obs_Y2", "kind": "BUF", "inputs": ["leg2"], "out": "obs_Y2", "drive": null },
+          { "id": "obs_Y3", "kind": "BUF", "inputs": ["leg3"], "out": "obs_Y3", "drive": null }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": { "B0": "0", "B1": "1", "B2": "0", "B3": "1" },
+            "outputs": { "Y0": "0", "Y1": "1", "Y2": "0", "Y3": "1" }
+          },
+          {
+            "inputs": { "B0": "1", "B1": "1", "B2": "1", "B3": "1" },
+            "outputs": { "Y0": "1", "Y1": "1", "Y2": "1", "Y3": "1" }
+          },
+          {
+            "inputs": { "B0": "X", "B1": "1", "B2": "0", "B3": "1" },
+            "outputs": { "Y0": "X", "Y1": "1", "Y2": "0", "Y3": "1" }
+          }
+        ]
+      }
+    },
+    "bus-bit-extender": {
+      "fixture": "test-vectors/logisim/fixtures/bus-bit-extender.circ",
+      "rust": "BitExtender",
+      "js": "BITEXTENDER",
+      "inputs": ["A0", "A1", "A2", "A3"],
+      "outputs": [
+        "Z0",
+        "Z1",
+        "Z2",
+        "Z3",
+        "Z4",
+        "Z5",
+        "Z6",
+        "Z7",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "vectors": [
+        {
+          "set": { "A0": "0", "A1": "0", "A2": "0", "A3": "0" },
+          "expect": {
+            "Z0": "0",
+            "Z1": "0",
+            "Z2": "0",
+            "Z3": "0",
+            "Z4": "0",
+            "Z5": "0",
+            "Z6": "0",
+            "Z7": "0",
+            "S0": "0",
+            "S1": "0",
+            "S2": "0",
+            "S3": "0",
+            "S4": "0",
+            "S5": "0",
+            "S6": "0",
+            "S7": "0"
+          }
+        },
+        {
+          "set": { "A0": "1", "A1": "0", "A2": "1", "A3": "1" },
+          "expect": {
+            "Z0": "1",
+            "Z1": "0",
+            "Z2": "1",
+            "Z3": "1",
+            "Z4": "0",
+            "Z5": "0",
+            "Z6": "0",
+            "Z7": "0",
+            "S0": "1",
+            "S1": "0",
+            "S2": "1",
+            "S3": "1",
+            "S4": "1",
+            "S5": "1",
+            "S6": "1",
+            "S7": "1"
+          }
+        },
+        {
+          "set": { "A0": "X", "A1": "1", "A2": "0", "A3": "0" },
+          "expect": {
+            "Z0": "X",
+            "Z1": "1",
+            "Z2": "0",
+            "Z3": "0",
+            "Z4": "0",
+            "Z5": "0",
+            "Z6": "0",
+            "Z7": "0",
+            "S0": "X",
+            "S1": "1",
+            "S2": "0",
+            "S3": "0",
+            "S4": "0",
+            "S5": "0",
+            "S6": "0",
+            "S7": "0"
+          }
+        },
+        {
+          "set": { "A0": "0", "A1": "1", "A2": "0", "A3": "X" },
+          "expect": {
+            "Z0": "0",
+            "Z1": "1",
+            "Z2": "0",
+            "Z3": "X",
+            "Z4": "0",
+            "Z5": "0",
+            "Z6": "0",
+            "Z7": "0",
+            "S0": "0",
+            "S1": "1",
+            "S2": "0",
+            "S3": "X",
+            "S4": "X",
+            "S5": "X",
+            "S6": "X",
+            "S7": "X"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          { "id": "in_A0", "kind": "INPUT", "inputs": [], "out": "A0", "drive": "0" },
+          { "id": "in_A1", "kind": "INPUT", "inputs": [], "out": "A1", "drive": "0" },
+          { "id": "in_A2", "kind": "INPUT", "inputs": [], "out": "A2", "drive": "0" },
+          { "id": "in_A3", "kind": "INPUT", "inputs": [], "out": "A3", "drive": "0" },
+          {
+            "id": "zext",
+            "kind": "BitExtender",
+            "inputs": ["A0", "A1", "A2", "A3"],
+            "out": "z0",
+            "outputs": ["z1", "z2", "z3", "z4", "z5", "z6", "z7"],
+            "in_width": 4,
+            "out_width": 8,
+            "sign": false,
+            "drive": null
+          },
+          {
+            "id": "sext",
+            "kind": "BitExtender",
+            "inputs": ["A0", "A1", "A2", "A3"],
+            "out": "s0",
+            "outputs": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"],
+            "in_width": 4,
+            "out_width": 8,
+            "sign": true,
+            "drive": null
+          },
+          { "id": "obs_Z0", "kind": "BUF", "inputs": ["z0"], "out": "obs_Z0", "drive": null },
+          { "id": "obs_Z1", "kind": "BUF", "inputs": ["z1"], "out": "obs_Z1", "drive": null },
+          { "id": "obs_Z2", "kind": "BUF", "inputs": ["z2"], "out": "obs_Z2", "drive": null },
+          { "id": "obs_Z3", "kind": "BUF", "inputs": ["z3"], "out": "obs_Z3", "drive": null },
+          { "id": "obs_Z4", "kind": "BUF", "inputs": ["z4"], "out": "obs_Z4", "drive": null },
+          { "id": "obs_Z5", "kind": "BUF", "inputs": ["z5"], "out": "obs_Z5", "drive": null },
+          { "id": "obs_Z6", "kind": "BUF", "inputs": ["z6"], "out": "obs_Z6", "drive": null },
+          { "id": "obs_Z7", "kind": "BUF", "inputs": ["z7"], "out": "obs_Z7", "drive": null },
+          { "id": "obs_S0", "kind": "BUF", "inputs": ["s0"], "out": "obs_S0", "drive": null },
+          { "id": "obs_S1", "kind": "BUF", "inputs": ["s1"], "out": "obs_S1", "drive": null },
+          { "id": "obs_S2", "kind": "BUF", "inputs": ["s2"], "out": "obs_S2", "drive": null },
+          { "id": "obs_S3", "kind": "BUF", "inputs": ["s3"], "out": "obs_S3", "drive": null },
+          { "id": "obs_S4", "kind": "BUF", "inputs": ["s4"], "out": "obs_S4", "drive": null },
+          { "id": "obs_S5", "kind": "BUF", "inputs": ["s5"], "out": "obs_S5", "drive": null },
+          { "id": "obs_S6", "kind": "BUF", "inputs": ["s6"], "out": "obs_S6", "drive": null },
+          { "id": "obs_S7", "kind": "BUF", "inputs": ["s7"], "out": "obs_S7", "drive": null }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": { "A0": "0", "A1": "0", "A2": "0", "A3": "0" },
+            "outputs": {
+              "Z0": "0",
+              "Z1": "0",
+              "Z2": "0",
+              "Z3": "0",
+              "Z4": "0",
+              "Z5": "0",
+              "Z6": "0",
+              "Z7": "0",
+              "S0": "0",
+              "S1": "0",
+              "S2": "0",
+              "S3": "0",
+              "S4": "0",
+              "S5": "0",
+              "S6": "0",
+              "S7": "0"
+            }
+          },
+          {
+            "inputs": { "A0": "1", "A1": "0", "A2": "1", "A3": "1" },
+            "outputs": {
+              "Z0": "1",
+              "Z1": "0",
+              "Z2": "1",
+              "Z3": "1",
+              "Z4": "0",
+              "Z5": "0",
+              "Z6": "0",
+              "Z7": "0",
+              "S0": "1",
+              "S1": "0",
+              "S2": "1",
+              "S3": "1",
+              "S4": "1",
+              "S5": "1",
+              "S6": "1",
+              "S7": "1"
+            }
+          },
+          {
+            "inputs": { "A0": "X", "A1": "1", "A2": "0", "A3": "0" },
+            "outputs": {
+              "Z0": "X",
+              "Z1": "1",
+              "Z2": "0",
+              "Z3": "0",
+              "Z4": "0",
+              "Z5": "0",
+              "Z6": "0",
+              "Z7": "0",
+              "S0": "X",
+              "S1": "1",
+              "S2": "0",
+              "S3": "0",
+              "S4": "0",
+              "S5": "0",
+              "S6": "0",
+              "S7": "0"
+            }
+          },
+          {
+            "inputs": { "A0": "0", "A1": "1", "A2": "0", "A3": "X" },
+            "outputs": {
+              "Z0": "0",
+              "Z1": "1",
+              "Z2": "0",
+              "Z3": "X",
+              "Z4": "0",
+              "Z5": "0",
+              "Z6": "0",
+              "Z7": "0",
+              "S0": "0",
+              "S1": "1",
+              "S2": "0",
+              "S3": "X",
+              "S4": "X",
+              "S5": "X",
+              "S6": "X",
+              "S7": "X"
+            }
+          }
+        ]
+      }
     }
   },
   "skips": {
     "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
     "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
-    "bus-splitter": "Splitter is fail-closed mixed; no engine mapping exists.",
     "bus-tunnel": "Tunnel is fail-closed mixed; no engine mapping exists.",
-    "bus-bit-extender": "Bit Extender is fail-closed mixed; no engine mapping exists.",
     "mem-ram": "RAM component is unmapped in logisim-compat; excluded.",
     "mem-rom": "ROM is classified unsupported; excluded.",
     "mem-counter": "Counter is unmapped; excluded.",

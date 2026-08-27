@@ -47,6 +47,8 @@ export const SCALAR_HDL_GATE_CAPABILITIES = {
   ODDPARITY: { verilog: false, vhdl: false },
   DEMUX: { verilog: false, vhdl: false },
   COMPARATOR: { verilog: false, vhdl: false },
+  SPLITTER: { verilog: false, vhdl: false },
+  BITEXTENDER: { verilog: false, vhdl: false },
   CODE: { verilog: false, vhdl: false },
 } as const satisfies Readonly<Record<GateKind, ScalarHdlGateCapability>>;
 

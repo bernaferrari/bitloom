@@ -138,8 +138,6 @@ export function inverterFactoryArchitectures(): readonly FactoryArchitecture[] {
     },
   ];
 }
-// APPEND to end of apps/web/src/lib/factoryThroughput.ts
-// (after inverterFactoryArchitectures, line 132 at snapshot #5222)
 
 /**
  * Contention tradeoff slice: two architectures chasing the same demand.
@@ -189,4 +187,121 @@ export function contentionFactoryArchitectures(): readonly FactoryArchitecture[]
       ],
     },
   ];
+}
+
+/**
+ * Starvation slice: `starved-lane` gates its only output behind a second
+ * source that never asserts, so the lane runs but ships nothing (sink stays
+ * "0", probe reads bottleneckReason "starved"). `buffered-lane` stages the
+ * same demand behind a buffer chip and keeps delivering. Same clock, same
+ * demand — the difference is upstream supply, not learner effort.
+ */
+export function starvationFactoryArchitectures(): readonly FactoryArchitecture[] {
+  return [
+    {
+      id: "starved-lane",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "feed", kind: "source", delayPs: 0 },
+        { id: "gate", kind: "gate", delayPs: 30 },
+        { id: "out", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "gate" },
+        { from: "feed", to: "gate" },
+        { from: "gate", to: "out" },
+      ],
+    },
+    {
+      id: "buffered-lane",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "buffer", kind: "chip", delayPs: 30 },
+        { id: "out", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "buffer" },
+        { from: "buffer", to: "out" },
+      ],
+    },
+  ];
+}
+
+/**
+ * Delay-scaling slice: `wide-burst` fans one fast driver out to two sinks —
+ * it wins on rate until that driver's delayPs doubles, at which point the
+ * pipelined `steady-line` overtakes it. Deterministic event model: each sink
+ * receives `items` "1" events, first at its topological arrival time and then
+ * once per stage cadence (the slowest gate/chip delay — the pacing stage).
+ */
+export function delayScalingFactoryArchitectures(): readonly FactoryArchitecture[] {
+  return [
+    {
+      id: "wide-burst",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "drive", kind: "gate", delayPs: 50 },
+        { id: "out-a", kind: "sink", delayPs: 0 },
+        { id: "out-b", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "drive" },
+        { from: "drive", to: "out-a" },
+        { from: "drive", to: "out-b" },
+      ],
+    },
+    {
+      id: "steady-line",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "stage-1", kind: "gate", delayPs: 30 },
+        { id: "stage-2", kind: "gate", delayPs: 30 },
+        { id: "out", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "stage-1" },
+        { from: "stage-1", to: "stage-2" },
+        { from: "stage-2", to: "out" },
+      ],
+    },
+  ];
+}
+
+/**
+ * Deterministic trace generator for slices that need events derived from the
+ * architecture itself (so editing a delayPs changes the trace): every sink
+ * emits `items` settled "1" events spaced by the pacing stage's delay.
+ */
+export function simulateFactoryEvents(
+  architecture: FactoryArchitecture,
+  items: number,
+): FactorySimEvent[] {
+  const stageDelays = architecture.nodes
+    .filter((node) => node.kind === "gate" || node.kind === "chip")
+    .map((node) => node.delayPs);
+  const cadencePs = stageDelays.length ? Math.max(...stageDelays) : 1;
+  const delays = topoDelay(architecture);
+  const events: FactorySimEvent[] = [];
+  for (const sink of architecture.nodes) {
+    if (sink.kind !== "sink") continue;
+    const arrivalPs = delays.get(sink.id) ?? 0;
+    for (let i = 0; i < items; i++) {
+      events.push({ atPs: arrivalPs + i * cadencePs, outputId: sink.id, value: "1" });
+    }
+  }
+  events.sort((a, b) => a.atPs - b.atPs || a.outputId.localeCompare(b.outputId));
+  return events;
+}
+
+/** Copy of the architecture with one node's delayPs doubled (redesign pressure). */
+export function withDoubledDelay(
+  architecture: FactoryArchitecture,
+  nodeId: string,
+): FactoryArchitecture {
+  return {
+    ...architecture,
+    nodes: architecture.nodes.map((node) =>
+      node.id === nodeId ? { ...node, delayPs: node.delayPs * 2 } : node,
+    ),
+  };
 }

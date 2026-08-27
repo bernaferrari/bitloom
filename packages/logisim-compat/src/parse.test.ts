@@ -101,3 +101,59 @@ it("maps XNOR as equivalent C-XNOR", () => {
   expect(item?.classification).toBe("equivalent");
   expect(item?.name).toMatch(/xnor/i);
 });
+
+it("maps an even-split Splitter as equivalent C-SPLITTER", () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <circuit name="main">
+    <comp lib="0" loc="(80,10)" name="Splitter"><a name="fanout" val="4"/><a name="bitwidth" val="4"/><a name="appear" val="left"/></comp>
+  </circuit>
+</project>`;
+  const report = parseCircXml(xml);
+  expect(report.ok).toBe(true);
+  const item = report.items.find((i) => i.typeId === "C-SPLITTER");
+  expect(item?.classification).toBe("equivalent");
+  // Appearance is geometry only: ignored semantically, preserved verbatim.
+  expect(item?.source?.attributes.appear).toBe("left");
+});
+
+it("keeps non-even and overridden Splitter distributions unsupported", () => {
+  const uneven = parseCircXml(`<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0"><circuit name="main">
+  <comp lib="0" loc="(80,10)" name="Splitter"><a name="fanout" val="4"/><a name="bitwidth" val="6"/></comp>
+</circuit></project>`);
+  expect(uneven.ok).toBe(true);
+  expect(uneven.items.find((i) => /splitter/i.test(i.name))?.classification).toBe("unsupported");
+
+  const overridden = parseCircXml(`<?xml version="1.0" encoding="UTF-8"?>
+<project source="logisim-evolution" version="1.0"><circuit name="main">
+  <comp lib="0" loc="(80,10)" name="Splitter"><a name="fanout" val="2"/><a name="bitwidth" val="4"/><a name="bit1" val="1"/></comp>
+</circuit></project>`);
+  expect(overridden.ok).toBe(true);
+  expect(overridden.items.find((i) => /splitter/i.test(i.name))?.classification).toBe(
+    "unsupported",
+  );
+});
+
+it("maps zero and sign Bit Extenders as equivalent and keeps one-fill unsupported", () => {
+  const base = `<comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/>`;
+  for (const [label, tail] of [
+    ["zero", `</comp>`],
+    ["sign", `<a name="extend_type" val="sign"/></comp>`],
+  ] as const) {
+    const report = parseCircXml(`<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0"><circuit name="main">${base}${tail}</circuit></project>`);
+    expect(report.ok, label).toBe(true);
+    const item = report.items.find((i) => i.typeId === "C-BITEXTENDER");
+    expect(item?.classification, label).toBe("equivalent");
+  }
+
+  const oneFill = parseCircXml(`<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0"><circuit name="main">
+  <comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="one"/></comp>
+</circuit></project>`);
+  expect(oneFill.ok).toBe(true);
+  expect(oneFill.items.find((i) => /bit extender/i.test(i.name))?.classification).toBe(
+    "unsupported",
+  );
+});

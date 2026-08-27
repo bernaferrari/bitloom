@@ -11,12 +11,14 @@
 
 use serde::Deserialize;
 use simulator_core::{Engine, Gate, GateId, GateKind, Logic, Netlist, NodeId};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
 const EXPECTATIONS: &str =
     include_str!("../../../test-vectors/logisim/cross-engine-expectations.json");
+
+const MATRIX: &str = include_str!("../../../test-vectors/logisim/useful-subset.matrix.json");
 
 #[derive(Deserialize)]
 struct Expectations {
@@ -91,10 +93,26 @@ struct GateSpec {
     inputs: Vec<String>,
     out: String,
     /// Positional auxiliary outputs after `out` for multi-output gates
-    /// (Demux: Y1; Comparator: GT, LT).
+    /// (Demux: Y1; Comparator: GT, LT; Splitter: legs 1..; BitExtender:
+    /// output bits 1..).
     #[serde(default)]
     outputs: Vec<String>,
     drive: Option<String>,
+    /// Splitter: combined-end bit width.
+    #[serde(default)]
+    width: Option<u32>,
+    /// Splitter: number of fan-out legs.
+    #[serde(default)]
+    fanout: Option<u32>,
+    /// BitExtender: input bit width.
+    #[serde(default)]
+    in_width: Option<u32>,
+    /// BitExtender: output bit width.
+    #[serde(default)]
+    out_width: Option<u32>,
+    /// BitExtender: sign extension (false = zero-fill).
+    #[serde(default)]
+    sign: Option<bool>,
 }
 
 fn repo_path(relative: &str) -> PathBuf {
@@ -124,15 +142,40 @@ fn gate_kind(name: &str) -> GateKind {
         "OddParity" => GateKind::OddParity,
         "Demux" => GateKind::Demux,
         "Comparator" => GateKind::Comparator,
+        "Splitter" | "BitExtender" => {
+            panic!("expectations kind `{name}` carries parameters; construct it in build_netlist instead of gate_kind")
+        }
         other => panic!("expectations use Rust gate kind `{other}`, which the engine does not expose; extend the mapping explicitly instead of defaulting"),
     }
 }
 
+fn spec_kind(spec: &GateSpec) -> GateKind {
+    match spec.kind.as_str() {
+        "Splitter" => GateKind::Splitter {
+            width: spec.width.unwrap_or_else(|| {
+                panic!("Splitter gate {} must declare its trunk width", spec.id)
+            }),
+            fanout: spec.fanout.unwrap_or_else(|| {
+                panic!("Splitter gate {} must declare its fanout", spec.id)
+            }),
+        },
+        "BitExtender" => GateKind::BitExtender {
+            in_width: spec.in_width.unwrap_or_else(|| {
+                panic!("BitExtender gate {} must declare its in_width", spec.id)
+            }),
+            out_width: spec.out_width.unwrap_or_else(|| {
+                panic!("BitExtender gate {} must declare its out_width", spec.id)
+            }),
+            sign: spec.sign.unwrap_or(false),
+        },
+        other => gate_kind(other),
+    }
+}
 fn build_netlist(spec: &NetlistSpec) -> (Netlist, Vec<(String, String)>) {
     let mut netlist = Netlist::new();
     let mut input_gate_ids: Vec<(String, String)> = Vec::new();
     for g in &spec.gates {
-        let drive = match (&g.drive, gate_kind(&g.kind)) {
+        let drive = match (&g.drive, spec_kind(g)) {
             (Some(d), GateKind::Input) => Some(parse_logic(d)),
             (_, kind) => {
                 assert!(
@@ -143,12 +186,12 @@ fn build_netlist(spec: &NetlistSpec) -> (Netlist, Vec<(String, String)>) {
                 None
             }
         };
-        if gate_kind(&g.kind) == GateKind::Input {
+        if spec_kind(g) == GateKind::Input {
             input_gate_ids.push((g.id.clone(), g.out.clone()));
         }
         netlist.add_gate(Gate {
             id: GateId(g.id.clone()),
-            kind: gate_kind(&g.kind),
+            kind: spec_kind(g),
             inputs: g.inputs.iter().map(|n| NodeId(n.clone())).collect(),
             output: NodeId(g.out.clone()),
             drive,
@@ -200,11 +243,26 @@ fn check_outputs(
 }
 
 /// Counted skip ledger — every skipped matrix id prints its reason and the
-/// totals are asserted so silence is impossible.
+/// totals are asserted against the useful-subset matrix so silence is
+/// impossible and promotions stay consistent.
 #[test]
 fn skips_are_explicit_and_counted() {
     let doc: Expectations =
         serde_json::from_str(EXPECTATIONS).expect("parse cross-engine-expectations.json");
+    let matrix: serde_json::Value =
+        serde_json::from_str(MATRIX).expect("parse useful-subset.matrix.json");
+    let matrix_ids: BTreeSet<String> = matrix["rows"]
+        .as_array()
+        .expect("matrix rows")
+        .iter()
+        .map(|row| row["id"].as_str().expect("row id").to_owned())
+        .collect();
+    let classified: BTreeSet<String> = doc
+        .rows
+        .keys()
+        .chain(doc.skips.keys())
+        .cloned()
+        .collect();
     let total = doc.rows.len() + doc.skips.len();
     println!("\n=== cross-engine coverage ledger ===");
     for (id, reason) in &doc.skips {
@@ -220,8 +278,13 @@ fn skips_are_explicit_and_counted() {
         "acceptance requires at least 20 concretely exercised fixtures"
     );
     assert_eq!(
-        total, 45,
-        "every useful-subset matrix id must be classified"
+        classified, matrix_ids,
+        "rows + skips must account for exactly the useful-subset matrix ids"
+    );
+    assert_eq!(
+        total,
+        matrix_ids.len(),
+        "rows + skips total must equal the matrix id count"
     );
     for reason in doc.skips.values() {
         assert!(reason.len() > 10, "skip reasons must be substantive");

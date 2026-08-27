@@ -4,11 +4,26 @@
  * The schema intentionally records task mechanics, not circuit contents,
  * labels, user identity, free-form text, or collaboration data. Nothing is
  * transmitted; users/researchers explicitly export the JSON artifact.
+ *
+ * Consent gating: nothing is collected until study consent is explicitly
+ * granted (opt-in) and persisted under STUDY_CONSENT_STORAGE_KEY. Every
+ * recorder append re-reads the flag, so revoking consent stops collection
+ * immediately; revocation also erases collected events (see setStudyConsent).
+ * Deletion (clear()) always works, consent or not.
+ *
+ * Settings wiring (pending, deliberate): the export surface already exists —
+ * Settings → "Download study data" (`data-study-export` in
+ * apps/web/src/editor/StudioSettingsFormBackup.tsx, backed by
+ * exportStudyData in CircuitStudioApp.tsx). The consent toggle still needs a
+ * preference port row in STUDIO_PREFERENCE_PORTS (studioSettingsModel.ts)
+ * plus en/pt-BR i18n keys, which live outside this module; until that seam is
+ * wired the recorder stays dormant (records nothing) by design.
  */
 
 export const STUDY_EVENT_SCHEMA = "signal-foundry.study-events" as const;
 export const STUDY_EVENT_SCHEMA_VERSION = 1 as const;
 export const STUDY_EVENT_STORAGE_KEY = "circuit-studio.study-events.v1";
+export const STUDY_CONSENT_STORAGE_KEY = "circuit-studio.study-consent.v1";
 export const DEFAULT_STUDY_EVENT_LIMIT = 5_000;
 
 export type StudyStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -58,11 +73,11 @@ export type StudyTaskSummary = {
 };
 
 export type StudyEventRecorder = {
-  startTask(taskId: string): StudyEventV1;
-  recordRetry(taskId: string): StudyEventV1;
-  recordHint(taskId: string, hintId?: string): StudyEventV1;
-  recordError(taskId: string, code: string): StudyEventV1;
-  recordUndo(taskId: string, count?: number): StudyEventV1;
+  startTask(taskId: string): StudyEventV1 | null;
+  recordRetry(taskId: string): StudyEventV1 | null;
+  recordHint(taskId: string, hintId?: string): StudyEventV1 | null;
+  recordError(taskId: string, code: string): StudyEventV1 | null;
+  recordUndo(taskId: string, count?: number): StudyEventV1 | null;
   completeTask(taskId: string): StudyEventV1 | null;
   abandonTask(taskId: string): StudyEventV1 | null;
   events(): StudyEventV1[];
@@ -85,8 +100,38 @@ function defaultStorage(): StudyStorage | null {
   }
 }
 
+/** True only when the user explicitly opted in; absent or garbage means no. */
+export function readStudyConsent(storage: StudyStorage | null = defaultStorage()): boolean {
+  if (!storage) return false;
+  try {
+    return storage.getItem(STUDY_CONSENT_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persist the opt-in flag. Revoking consent also deletes collected events —
+ * "off" must mean no study data exists, not "paused". Never throws.
+ */
+export function setStudyConsent(
+  granted: boolean,
+  storage: StudyStorage | null = defaultStorage(),
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(STUDY_CONSENT_STORAGE_KEY, granted ? "true" : "false");
+    if (!granted) storage.removeItem(STUDY_EVENT_STORAGE_KEY);
+  } catch {
+    // Study instrumentation must never interrupt the editor.
+  }
+}
+
 function safeToken(value: string, fallback: string, maxLength = 120): string {
-  const normalized = value.trim().replace(/[^a-zA-Z0-9._:-]+/g, "-").slice(0, maxLength);
+  const normalized = value
+    .trim()
+    .replace(/[^a-zA-Z0-9._:-]+/g, "-")
+    .slice(0, maxLength);
   return normalized || fallback;
 }
 
@@ -105,15 +150,16 @@ function eventLooksValid(value: unknown): value is StudyEventV1 {
   if (!value || typeof value !== "object") return false;
   const event = value as Partial<StudyEventV1>;
   if (
-    event.schemaVersion !== STUDY_EVENT_SCHEMA_VERSION
-    || typeof event.eventId !== "string"
-    || typeof event.sessionId !== "string"
-    || typeof event.taskId !== "string"
-    || typeof event.sequence !== "number"
-    || typeof event.at !== "number"
-    || !Number.isFinite(event.sequence)
-    || !Number.isFinite(event.at)
-  ) return false;
+    event.schemaVersion !== STUDY_EVENT_SCHEMA_VERSION ||
+    typeof event.eventId !== "string" ||
+    typeof event.sessionId !== "string" ||
+    typeof event.taskId !== "string" ||
+    typeof event.sequence !== "number" ||
+    typeof event.at !== "number" ||
+    !Number.isFinite(event.sequence) ||
+    !Number.isFinite(event.at)
+  )
+    return false;
   switch (event.kind) {
     case "task_started":
       return true;
@@ -127,8 +173,9 @@ function eventLooksValid(value: unknown): value is StudyEventV1 {
       return typeof event.count === "number" && Number.isFinite(event.count);
     case "task_completed":
     case "task_abandoned":
-      return [event.durationMs, event.retries, event.hints, event.errors, event.undos]
-        .every((field) => typeof field === "number" && Number.isFinite(field));
+      return [event.durationMs, event.retries, event.hints, event.errors, event.undos].every(
+        (field) => typeof field === "number" && Number.isFinite(field),
+      );
     default:
       return false;
   }
@@ -153,7 +200,9 @@ function summarizeSessionTask(
   taskId: string,
   now: number,
 ): StudyTaskSummary | null {
-  const taskEvents = events.filter((event) => event.sessionId === sessionId && event.taskId === taskId);
+  const taskEvents = events.filter(
+    (event) => event.sessionId === sessionId && event.taskId === taskId,
+  );
   let startIndex = -1;
   for (let index = taskEvents.length - 1; index >= 0; index -= 1) {
     if (taskEvents[index]?.kind === "task_started") {
@@ -172,26 +221,21 @@ function summarizeSessionTask(
     sessionId,
     startedAt: started.at,
     ...(end ? { endedAt: end.at } : {}),
-    outcome: end?.kind === "task_completed"
-      ? "completed"
-      : end?.kind === "task_abandoned"
-        ? "abandoned"
-        : "active",
+    outcome:
+      end?.kind === "task_completed"
+        ? "completed"
+        : end?.kind === "task_abandoned"
+          ? "abandoned"
+          : "active",
     durationMs: safeInteger((end?.at ?? now) - started.at),
     retries: window.filter((event) => event.kind === "retry").length,
     hints: window.filter((event) => event.kind === "hint_used").length,
     errors: window.filter((event) => event.kind === "error").length,
-    undos: window.reduce(
-      (total, event) => total + (event.kind === "undo" ? event.count : 0),
-      0,
-    ),
+    undos: window.reduce((total, event) => total + (event.kind === "undo" ? event.count : 0), 0),
   };
 }
 
-export function summarizeStudyTasks(
-  events: StudyEventV1[],
-  now = Date.now(),
-): StudyTaskSummary[] {
+export function summarizeStudyTasks(events: StudyEventV1[], now = Date.now()): StudyTaskSummary[] {
   const keys = new Set(events.map((event) => `${event.sessionId}\u0000${event.taskId}`));
   const summaries: StudyTaskSummary[] = [];
   for (const key of keys) {
@@ -222,14 +266,12 @@ export function createStudyEventRecorder(
 ): StudyEventRecorder {
   const now = options.now ?? Date.now;
   const storage = options.storage === undefined ? defaultStorage() : options.storage;
-  const sessionId = safeToken(
-    options.sessionId ?? `local-${safeInteger(now())}`,
-    "local-session",
-  );
+  const sessionId = safeToken(options.sessionId ?? `local-${safeInteger(now())}`, "local-session");
   const maxEvents = Math.max(1, safeInteger(options.maxEvents, DEFAULT_STUDY_EVENT_LIMIT));
   let stored = loadStudyEvents(storage).slice(-maxEvents);
   let sequence = stored.reduce(
-    (highest, event) => event.sessionId === sessionId ? Math.max(highest, event.sequence) : highest,
+    (highest, event) =>
+      event.sessionId === sessionId ? Math.max(highest, event.sequence) : highest,
     0,
   );
 
@@ -245,7 +287,9 @@ export function createStudyEventRecorder(
   function append<T extends Omit<StudyEventV1, keyof StudyEventBase>>(
     taskIdInput: string,
     details: T,
-  ): StudyEventV1 {
+  ): StudyEventV1 | null {
+    // Consent gate: re-read per append so revocation stops collection immediately.
+    if (!readStudyConsent(storage)) return null;
     const taskId = safeToken(taskIdInput, "unknown-task");
     sequence += 1;
     const event = {
@@ -283,21 +327,29 @@ export function createStudyEventRecorder(
   return {
     startTask: (taskId) => append(taskId, { kind: "task_started" }),
     recordRetry: (taskId) => {
-      const summary = summarizeSessionTask(stored, sessionId, safeToken(taskId, "unknown-task"), safeInteger(now()));
+      const summary = summarizeSessionTask(
+        stored,
+        sessionId,
+        safeToken(taskId, "unknown-task"),
+        safeInteger(now()),
+      );
       return append(taskId, { kind: "retry", attempt: (summary?.retries ?? 0) + 1 });
     },
-    recordHint: (taskId, hintId) => append(taskId, {
-      kind: "hint_used",
-      ...(hintId ? { hintId: safeToken(hintId, "hint", 80) } : {}),
-    }),
-    recordError: (taskId, code) => append(taskId, {
-      kind: "error",
-      code: safeErrorCode(code),
-    }),
-    recordUndo: (taskId, count = 1) => append(taskId, {
-      kind: "undo",
-      count: Math.max(1, safeInteger(count, 1)),
-    }),
+    recordHint: (taskId, hintId) =>
+      append(taskId, {
+        kind: "hint_used",
+        ...(hintId ? { hintId: safeToken(hintId, "hint", 80) } : {}),
+      }),
+    recordError: (taskId, code) =>
+      append(taskId, {
+        kind: "error",
+        code: safeErrorCode(code),
+      }),
+    recordUndo: (taskId, count = 1) =>
+      append(taskId, {
+        kind: "undo",
+        count: Math.max(1, safeInteger(count, 1)),
+      }),
     completeTask: (taskId) => finish(taskId, "task_completed"),
     abandonTask: (taskId) => finish(taskId, "task_abandoned"),
     events: () => stored.slice(),

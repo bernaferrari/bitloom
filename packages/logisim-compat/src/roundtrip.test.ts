@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LOGISIM_CORPUS } from "./corpus";
@@ -29,7 +30,9 @@ function circuitSemantics(circuit: LogisimCircuit) {
       typeId: component.mapping.typeId,
     })),
     wires: circuit.wires.map((wire) => ({ from: wire.from, to: wire.to })),
-    nets: circuit.topology.nets.map((net) => net.wireIds.length).sort((left, right) => left - right),
+    nets: circuit.topology.nets
+      .map((net) => net.wireIds.length)
+      .sort((left, right) => left - right),
     opaqueTags: circuit.opaqueElements.map((element) => element.tag).sort(),
   };
 }
@@ -102,9 +105,67 @@ describe("import-export-import for the supported subset", () => {
 
     const firstReport = parseCircXml(fixture.xml);
     const secondReport = parseCircXml(exported.xml);
-    expect(secondReport.items.map((item) => `${item.kind}:${item.name}:${item.circuitName ?? ""}`).sort()).toEqual(
+    expect(
+      secondReport.items
+        .map((item) => `${item.kind}:${item.name}:${item.circuitName ?? ""}`)
+        .sort(),
+    ).toEqual(
       firstReport.items.map((item) => `${item.kind}:${item.name}:${item.circuitName ?? ""}`).sort(),
     );
+  });
+});
+
+describe("splitter and bit extender round-trip", () => {
+  it("round-trips the promoted fixtures with their width attributes preserved verbatim", () => {
+    const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+    for (const name of [
+      "test-vectors/logisim/fixtures/bus-splitter.circ",
+      "test-vectors/logisim/fixtures/bus-bit-extender.circ",
+    ]) {
+      const imported = parseLogisimProject(readFileSync(join(repoRoot, name), "utf8"));
+      expect(imported.ok, name).toBe(true);
+      if (!imported.ok) continue;
+      const exported = exportLogisimProject(imported.project);
+      expect(exported.ok, name).toBe(true);
+      if (!exported.ok) continue;
+      const reparsed = parseLogisimProject(exported.xml);
+      expect(reparsed.ok, name).toBe(true);
+      if (!reparsed.ok) continue;
+      const signature = (
+        components: readonly { name: string; attributes: Record<string, string> }[],
+      ) =>
+        components
+          .map(
+            (c) =>
+              `${c.name}:${c.attributes.fanout ?? ""}:${c.attributes.bitwidth ?? ""}:${c.attributes.in_width ?? ""}:${c.attributes.out_width ?? ""}:${c.attributes.extend_type ?? ""}:${c.attributes.appear ?? ""}:${c.attributes.spacing ?? ""}`,
+          )
+          .sort();
+      const before = imported.project.circuits.flatMap((circuit) => circuit.components);
+      const after = reparsed.project.circuits.flatMap((circuit) => circuit.components);
+      expect(signature(after), name).toEqual(signature(before));
+    }
+  });
+
+  it("keeps non-even splits and one-fill extension fail-closed unsupported", () => {
+    const uneven = parseLogisimProject(
+      `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(80,10)" name="Splitter"><a name="fanout" val="4"/><a name="bitwidth" val="6"/></comp></circuit></project>`,
+    );
+    expect(uneven.ok).toBe(true);
+    if (uneven.ok) {
+      expect(exportLogisimProject(uneven.project).ok).toBe(false);
+      expect(uneven.project.circuits[0]!.components[0]!.mapping.classification).toBe("unsupported");
+    }
+
+    const oneFill = parseLogisimProject(
+      `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="one"/></comp></circuit></project>`,
+    );
+    expect(oneFill.ok).toBe(true);
+    if (oneFill.ok) {
+      expect(exportLogisimProject(oneFill.project).ok).toBe(false);
+      expect(oneFill.project.circuits[0]!.components[0]!.mapping.classification).toBe(
+        "unsupported",
+      );
+    }
   });
 });
 

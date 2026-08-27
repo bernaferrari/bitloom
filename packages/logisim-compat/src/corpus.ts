@@ -119,4 +119,47 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
       { inputs: { A: "1", B: "1", C: "0" }, outputs: { Y: "1" } },
     ],
   },
+  {
+    id: "splitter-bit-split",
+    profile: "classic",
+    purpose:
+      "even-split Splitter fans a 4-bit bus into four 1-bit legs; X lands on its own leg only",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="B0"/></comp><comp lib="0" loc="(10,50)" name="Pin"><a name="label" val="B1"/></comp><comp lib="0" loc="(10,90)" name="Pin"><a name="label" val="B2"/></comp><comp lib="0" loc="(10,130)" name="Pin"><a name="label" val="B3"/></comp><comp lib="0" loc="(80,10)" name="Splitter"><a name="fanout" val="4"/><a name="bitwidth" val="4"/></comp><comp lib="0" loc="(160,10)" name="Pin"><a name="output" val="true"/><a name="label" val="Y0"/></comp><comp lib="0" loc="(160,50)" name="Pin"><a name="output" val="true"/><a name="label" val="Y1"/></comp><comp lib="0" loc="(160,90)" name="Pin"><a name="output" val="true"/><a name="label" val="Y2"/></comp><comp lib="0" loc="(160,130)" name="Pin"><a name="output" val="true"/><a name="label" val="Y3"/></comp><wire from="(10,10)" to="(80,10)"/><wire from="(10,50)" to="(80,50)"/><wire from="(10,90)" to="(80,90)"/><wire from="(10,130)" to="(80,130)"/><wire from="(120,10)" to="(160,10)"/><wire from="(120,50)" to="(160,50)"/><wire from="(120,90)" to="(160,90)"/><wire from="(120,130)" to="(160,130)"/></circuit></project>`,
+    truth: [
+      {
+        inputs: { B0: "0", B1: "1", B2: "0", B3: "1" },
+        outputs: { Y0: "0", Y1: "1", Y2: "0", Y3: "1" },
+      },
+      {
+        inputs: { B0: "1", B1: "1", B2: "1", B3: "1" },
+        outputs: { Y0: "1", Y1: "1", Y2: "1", Y3: "1" },
+      },
+      {
+        inputs: { B0: "X", B1: "1", B2: "0", B3: "1" },
+        outputs: { Y0: "X", Y1: "1", Y2: "0", Y3: "1" },
+      },
+    ],
+  },
+  {
+    id: "bit-extender-zero-sign",
+    profile: "classic",
+    purpose: "Bit Extender widens 4 to 8 bits; zero-fill and sign-fill instances side by side",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A0"/></comp><comp lib="0" loc="(10,50)" name="Pin"><a name="label" val="A1"/></comp><comp lib="0" loc="(10,90)" name="Pin"><a name="label" val="A2"/></comp><comp lib="0" loc="(10,130)" name="Pin"><a name="label" val="A3"/></comp><comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="zero"/></comp><comp lib="0" loc="(260,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="sign"/></comp><comp lib="0" loc="(160,130)" name="Pin"><a name="output" val="true"/><a name="label" val="Z3"/></comp><comp lib="0" loc="(160,170)" name="Pin"><a name="output" val="true"/><a name="label" val="Z4"/></comp><comp lib="0" loc="(340,130)" name="Pin"><a name="output" val="true"/><a name="label" val="S3"/></comp><comp lib="0" loc="(340,170)" name="Pin"><a name="output" val="true"/><a name="label" val="S4"/></comp><wire from="(10,10)" to="(80,10)"/><wire from="(10,50)" to="(80,50)"/><wire from="(10,90)" to="(80,90)"/><wire from="(10,130)" to="(80,130)"/><wire from="(10,10)" to="(260,10)"/><wire from="(10,50)" to="(260,50)"/><wire from="(10,90)" to="(260,90)"/><wire from="(10,130)" to="(260,130)"/><wire from="(120,130)" to="(160,130)"/><wire from="(120,170)" to="(160,170)"/><wire from="(300,130)" to="(340,130)"/><wire from="(300,170)" to="(340,170)"/></circuit></project>`,
+    truth: [
+      {
+        inputs: { A0: "1", A1: "0", A2: "1", A3: "1" },
+        outputs: { Z3: "1", Z4: "0", S3: "1", S4: "1" },
+      },
+      {
+        inputs: { A0: "0", A1: "1", A2: "0", A3: "X" },
+        outputs: { Z3: "X", Z4: "0", S3: "X", S4: "X" },
+      },
+      {
+        inputs: { A0: "X", A1: "1", A2: "0", A3: "0" },
+        outputs: { Z3: "0", Z4: "0", S3: "0", S4: "0" },
+      },
+    ],
+  },
 ];

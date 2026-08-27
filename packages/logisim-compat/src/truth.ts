@@ -140,6 +140,16 @@ function portNet(
   return nets.get(`${component.id}:${portId}`);
 }
 
+function intAttribute(component: LogisimComponent, names: readonly string[]): number | undefined {
+  for (const name of names) {
+    const raw = component.attributes[name];
+    if (raw === undefined) continue;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return undefined;
+}
+
 type EvalState = Readonly<{
   placed: readonly Placed[];
   nets: Map<string, string>;
@@ -178,7 +188,12 @@ function evaluateStep(
         .map((port) => values.get(portNet(nets, item.component, port.id) ?? "") ?? "X");
       // Multi-output components write several nets and are handled below;
       // they have no single "y" output net.
-      const multiOut = typeId === "C-ADDER" || typeId === "C-DEMUX" || typeId === "C-COMPARATOR";
+      const multiOut =
+        typeId === "C-ADDER" ||
+        typeId === "C-DEMUX" ||
+        typeId === "C-COMPARATOR" ||
+        typeId === "C-SPLITTER" ||
+        typeId === "C-BITEXTENDER";
       const outNet = portNet(nets, item.component, "y");
       if (!multiOut && !outNet) continue;
       if (typeId === "C-ADDER") {
@@ -262,6 +277,64 @@ function evaluateStep(
         if (outNet !== undefined && values.get(outNet) !== next) {
           values.set(outNet, next);
           changed = true;
+        }
+        continue;
+      }
+      if (typeId === "C-SPLITTER") {
+        // Logisim Splitter, common even-split case, scalar model: trunk bits
+        // arrive one per input port (b0..b{width-1}, LSB first) and leg j
+        // (port yj) carries trunk bits [j*w, (j+1)*w) with w = width/fanout.
+        // Scalar nets carry one bit, so w must be 1 for legs to be honest —
+        // leg j = trunk bit j, and an X trunk bit lands on exactly its leg.
+        // Wider legs fail closed to X on every leg; the packed layers own
+        // multi-bit legs.
+        const fanout = intAttribute(item.component, ["fanout"]);
+        const width = intAttribute(item.component, ["bitwidth", "bit width"]);
+        const legWidth =
+          fanout !== undefined && width !== undefined && fanout > 0 ? width / fanout : undefined;
+        for (let j = 0; fanout !== undefined && j < fanout; j += 1) {
+          const net = portNet(nets, item.component, `y${j}`);
+          if (net === undefined) continue;
+          const read = (portId: string): LogicLevel =>
+            values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+          const next: LogicLevel = legWidth === 1 ? read(`b${j}`) : "X";
+          if (values.get(net) !== next) {
+            values.set(net, next);
+            changed = true;
+          }
+        }
+        continue;
+      }
+      if (typeId === "C-BITEXTENDER") {
+        // Logisim Bit Extender, scalar model: input bits b0..b{in-1} widen to
+        // output bits y0..y{out-1} (LSB first). Bits below the input width
+        // pass through; the extension fills with 0 (zero) or the sign bit
+        // b{in-1} (sign). An X sign bit taints exactly the extension bits.
+        const inWidth = intAttribute(item.component, ["in_width", "in width", "inwidth"]);
+        const outWidth = intAttribute(item.component, ["out_width", "out width", "outwidth"]);
+        const extend =
+          item.component.attributes["extend_type"] ??
+          item.component.attributes["extend type"] ??
+          item.component.attributes["extendtype"] ??
+          "zero";
+        const sign = String(extend).toLowerCase() === "sign";
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        for (let k = 0; outWidth !== undefined && k < outWidth; k += 1) {
+          const net = portNet(nets, item.component, `y${k}`);
+          if (net === undefined) continue;
+          const next: LogicLevel =
+            inWidth === undefined
+              ? "X"
+              : k < inWidth
+                ? read(`b${k}`)
+                : sign
+                  ? read(`b${inWidth - 1}`)
+                  : "0";
+          if (values.get(net) !== next) {
+            values.set(net, next);
+            changed = true;
+          }
         }
         continue;
       }

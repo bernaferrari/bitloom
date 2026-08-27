@@ -28,6 +28,16 @@ type NetlistSpec = {
     /** Positional auxiliary outputs after `out` for multi-output gates. */
     outputs?: string[];
     drive: string | null;
+    /** Splitter: combined-end bit width. */
+    width?: number;
+    /** Splitter: number of fan-out legs. */
+    fanout?: number;
+    /** BitExtender: input bit width. */
+    in_width?: number;
+    /** BitExtender: output bit width. */
+    out_width?: number;
+    /** BitExtender: sign extension (false = zero-fill). */
+    sign?: boolean;
   }[];
 };
 type EngineRow = {
@@ -71,6 +81,8 @@ const RUST_TO_JS_GATE: Record<string, GateKind> = {
   OddParity: "ODDPARITY",
   Demux: "DEMUX",
   Comparator: "COMPARATOR",
+  Splitter: "SPLITTER",
+  BitExtender: "BITEXTENDER",
 };
 
 const asLogic = (value: string): Logic => {
@@ -105,6 +117,13 @@ function buildJsNetlist(spec: NetlistSpec): {
       ...(g.outputs && g.outputs.length > 0
         ? { outputs: [g.out, ...g.outputs.filter((n) => n !== g.out)] }
         : {}),
+      // Parameterized kinds carry Rust-named params; mapped to the JS gate
+      // fields the engine consumes.
+      ...(g.width !== undefined ? { width: g.width } : {}),
+      ...(g.fanout !== undefined ? { fanout: g.fanout } : {}),
+      ...(g.in_width !== undefined ? { inWidth: g.in_width } : {}),
+      ...(g.out_width !== undefined ? { outWidth: g.out_width } : {}),
+      ...(g.sign !== undefined ? { sign: g.sign } : {}),
     });
   }
   return { netlist: { gates, nodes: Object.keys(nodes) }, inputGateIds };

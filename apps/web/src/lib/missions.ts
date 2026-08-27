@@ -155,18 +155,25 @@ function emptyCheck(
 
 /**
  * Foundry throughput goal derived from the Living Device demand dial: the
- * mission's soft socket tier decides demand pressure, and the target is the
- * settled items the probe should see per window. Deterministic from the
- * DemandProfile table; non-foundry scaffolds stay goal-free.
+ * scaffold tiers demand pressure upward (living sees the calm tier 1 grid,
+ * predict tier 2, timed tier 3), and the target is the settled items the
+ * probe should see per window. Deterministic from the DemandProfile table;
+ * non-throughput scaffolds stay goal-free.
  */
+const SCAFFOLD_DEMAND_TIER: Readonly<Record<string, DemandLevel>> = {
+  living: 1,
+  predict: 2,
+  timed: 3,
+};
+
 export function deriveThroughputGoal(capsule: {
   domainId: string;
   scaffold?: ScaffoldLevel;
 }): number | undefined {
-  if (capsule.domainId !== "microarchitecture" || capsule.scaffold !== "living") return undefined;
-  const tiersByDomainPressure: readonly DemandLevel[] = [1, 1, 2, 3];
-  const level = tiersByDomainPressure[0] ?? 1;
-  const sockets = socketsForDemand(demandProfile(level));
+  if (capsule.domainId !== "microarchitecture") return undefined;
+  const tier = capsule.scaffold !== undefined ? SCAFFOLD_DEMAND_TIER[capsule.scaffold] : undefined;
+  if (tier === undefined) return undefined;
+  const sockets = socketsForDemand(demandProfile(tier));
   return Math.max(4, Math.ceil(sockets / 2));
 }
 

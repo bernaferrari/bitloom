@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   compareFactoryArchitectures,
   contentionFactoryArchitectures,
+  delayScalingFactoryArchitectures,
   inverterFactoryArchitectures,
   measureFactoryThroughput,
+  simulateFactoryEvents,
+  starvationFactoryArchitectures,
+  withDoubledDelay,
 } from "./factoryThroughput";
 
 describe("factory throughput from simulation events", () => {
@@ -61,8 +65,6 @@ describe("factory throughput from simulation events", () => {
     ).toEqual(restored);
   });
 });
-// APPEND to end of apps/web/src/lib/factoryThroughput.test.ts
-// (after the round-trip test, line 60 at snapshot #7328)
 
 describe("contention tradeoff slice", () => {
   it("reroutes around a shared-node contention bottleneck and wins", () => {
@@ -120,5 +122,76 @@ describe("contention tradeoff slice", () => {
         { atPs: 40, outputId: "out", value: "Z" },
       ]),
     ).toEqual(restored);
+  });
+});
+
+describe("starvation slice — supply, not effort", () => {
+  it("a source-starved lane ships nothing while a buffered lane wins", () => {
+    const [starved, buffered] = starvationFactoryArchitectures();
+    // The starved lane runs: its source and gate toggle, but the gate's other
+    // input never asserts, so the sink only ever sees "0".
+    const starvedEvents = [
+      { atPs: 0, outputId: "in", value: "1" },
+      { atPs: 30, outputId: "gate", value: "0" },
+      { atPs: 30, outputId: "out", value: "0" },
+      { atPs: 90, outputId: "out", value: "0" },
+    ];
+    const bufferedEvents = [
+      { atPs: 30, outputId: "out", value: "1" },
+      { atPs: 60, outputId: "out", value: "1" },
+      { atPs: 90, outputId: "out", value: "1" },
+      { atPs: 120, outputId: "out", value: "1" },
+    ];
+    const comparison = compareFactoryArchitectures([starved, buffered], {
+      "starved-lane": starvedEvents,
+      "buffered-lane": bufferedEvents,
+    });
+    expect(comparison.winnerId).toBe("buffered-lane");
+    const starvedMeasure = comparison.measurements.find(
+      (row) => row.architectureId === "starved-lane",
+    );
+    expect(starvedMeasure?.bottleneckReason).toBe("starved");
+    expect(starvedMeasure?.delivered).toBe(0);
+  });
+
+  it("starvation is diagnosable, not blamed: activity without deliveries", () => {
+    const [starved] = starvationFactoryArchitectures();
+    const busy = measureFactoryThroughput(starved, [
+      { atPs: 0, outputId: "in", value: "1" },
+      { atPs: 30, outputId: "gate", value: "0" },
+      { atPs: 60, outputId: "gate", value: "0" },
+      { atPs: 90, outputId: "out", value: "0" },
+    ]);
+    expect(busy.bottleneckReason).toBe("starved");
+    expect(busy.bottleneckNodeId).toBe("gate");
+  });
+});
+
+describe("delay-scaling slice — redesign pressure", () => {
+  it("doubling one gate's delayPs flips the winner", () => {
+    const [wide, steady] = delayScalingFactoryArchitectures();
+    const nominal = compareFactoryArchitectures([wide, steady], {
+      "wide-burst": simulateFactoryEvents(wide, 3),
+      "steady-line": simulateFactoryEvents(steady, 3),
+    });
+    expect(nominal.winnerId).toBe("wide-burst");
+
+    const slowedWide = withDoubledDelay(wide, "drive");
+    const after = compareFactoryArchitectures([slowedWide, steady], {
+      "wide-burst": simulateFactoryEvents(slowedWide, 3),
+      "steady-line": simulateFactoryEvents(steady, 3),
+    });
+    expect(after.winnerId).toBe("steady-line");
+  });
+
+  it("keeps traces deterministic from architecture facts alone", () => {
+    const [wide] = delayScalingFactoryArchitectures();
+    expect(simulateFactoryEvents(wide, 3)).toEqual(simulateFactoryEvents(wide, 3));
+    // Doubling the pacing driver doubles both the arrival and the cadence.
+    const nominalTrace = simulateFactoryEvents(wide, 2);
+    const slowedTrace = simulateFactoryEvents(withDoubledDelay(wide, "drive"), 2);
+    expect(slowedTrace.map((event) => event.atPs)).toEqual(
+      nominalTrace.map((event) => event.atPs * 2),
+    );
   });
 });

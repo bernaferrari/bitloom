@@ -1,32 +1,108 @@
 {
   "schemaVersion": 1,
   "id": "bus-bit-extender",
-  "title": "Bit Extender stays fail-closed",
+  "title": "Bit Extender zero/sign golden truth",
   "category": "buses/widths",
   "fixture": "test-vectors/logisim/fixtures/bus-bit-extender.circ",
-  "mode": "classification",
-  "semantics": "A Bit Extender widens an N-bit input to a wider output by zero-fill, sign-fill, or one-fill according to its extension type attribute. The extension-type attribute carries arithmetic semantics the import subset does not interpret, so the component is classified unsupported and preserved.",
+  "mode": "truth",
+  "semantics": "Logisim Bit Extender: widens a 4-bit value to 8 bits. Bits 0..3 pass through unchanged; bits 4..7 extend by 0 for the zero extension type (Z outputs) or by bit 3, the sign bit, for the sign extension type (S outputs). The extension-type attribute is honored, not defaulted: the fixture wires one instance of each type so both behaviors are observed. The scalar model gives each input and output bit its own net.",
   "fourStateRules": [
-    "Extension type (zero/sign/one) changes results and must never be defaulted silently.",
-    "Width-changing components stay unsupported until widths are modeled end to end."
+    "Zero extension is a constant: X or Z on any input bit never taints the extension bits of the zero-type instance.",
+    "Sign extension copies the sign bit: an X or Z on bit 3 taints exactly the extension bits of the sign-type instance, while passthrough bits keep their own values.",
+    "X or Z on a passthrough bit appears on that output bit alone for both types."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with scalar zero/sign extension support",
     "authoredOn": "2026-08-26",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Bit Extender",
-          "classifications": [
-            "unsupported"
-          ]
+    "vectors": [
+      {
+        "inputs": { "A0": "0", "A1": "0", "A2": "0", "A3": "0" },
+        "outputs": {
+          "Z0": "0",
+          "Z1": "0",
+          "Z2": "0",
+          "Z3": "0",
+          "Z4": "0",
+          "Z5": "0",
+          "Z6": "0",
+          "Z7": "0",
+          "S0": "0",
+          "S1": "0",
+          "S2": "0",
+          "S3": "0",
+          "S4": "0",
+          "S5": "0",
+          "S6": "0",
+          "S7": "0"
         }
-      ]
-    }
+      },
+      {
+        "inputs": { "A0": "1", "A1": "0", "A2": "1", "A3": "1" },
+        "outputs": {
+          "Z0": "1",
+          "Z1": "0",
+          "Z2": "1",
+          "Z3": "1",
+          "Z4": "0",
+          "Z5": "0",
+          "Z6": "0",
+          "Z7": "0",
+          "S0": "1",
+          "S1": "0",
+          "S2": "1",
+          "S3": "1",
+          "S4": "1",
+          "S5": "1",
+          "S6": "1",
+          "S7": "1"
+        }
+      },
+      {
+        "inputs": { "A0": "X", "A1": "1", "A2": "0", "A3": "0" },
+        "outputs": {
+          "Z0": "X",
+          "Z1": "1",
+          "Z2": "0",
+          "Z3": "0",
+          "Z4": "0",
+          "Z5": "0",
+          "Z6": "0",
+          "Z7": "0",
+          "S0": "X",
+          "S1": "1",
+          "S2": "0",
+          "S3": "0",
+          "S4": "0",
+          "S5": "0",
+          "S6": "0",
+          "S7": "0"
+        }
+      },
+      {
+        "inputs": { "A0": "0", "A1": "1", "A2": "0", "A3": "X" },
+        "outputs": {
+          "Z0": "0",
+          "Z1": "1",
+          "Z2": "0",
+          "Z3": "X",
+          "Z4": "0",
+          "Z5": "0",
+          "Z6": "0",
+          "Z7": "0",
+          "S0": "0",
+          "S1": "1",
+          "S2": "0",
+          "S3": "X",
+          "S4": "X",
+          "S5": "X",
+          "S6": "X",
+          "S7": "X"
+        }
+      }
+    ]
   }
 }

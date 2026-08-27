@@ -36,6 +36,19 @@ function at(origin: LogisimPoint, offset: LogisimPoint, facing: string | undefin
   return { x: origin.x + rotated.x, y: origin.y + rotated.y };
 }
 
+function intPortAttribute(
+  component: LogisimComponent,
+  names: readonly string[],
+): number | undefined {
+  for (const name of names) {
+    const raw = component.attributes[name];
+    if (raw === undefined) continue;
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+  }
+  return undefined;
+}
+
 export function portsForComponent(
   component: LogisimComponent,
 ): readonly ComponentPort[] | undefined {
@@ -107,6 +120,60 @@ export function portsForComponent(
       { id: "y0", direction: "out", point: at(origin, { x: 30, y: -10 }, facing) },
       { id: "y1", direction: "out", point: at(origin, { x: 30, y: 10 }, facing) },
     ];
+  }
+  if (typeId === "C-SPLITTER") {
+    // Geometry matched to test-vectors/logisim/fixtures/bus-splitter.circ:
+    // splitter at (80,10); trunk bits b0..b3 enter at (80,10), (80,50),
+    // (80,90), (80,130) — the scalar model gives each trunk bit its own
+    // port and net — and legs y0..y3 exit at (120,10), (120,50), (120,90),
+    // (120,130). Appearance attributes are geometry only and are preserved
+    // verbatim for round-trip.
+    const fanout = intPortAttribute(component, ["fanout"]);
+    const width = intPortAttribute(component, ["bitwidth", "bit width"]);
+    if (fanout === undefined || width === undefined || fanout < 1 || width < 1) return undefined;
+    const ports: ComponentPort[] = [];
+    for (let bit = 0; bit < width; bit += 1) {
+      ports.push({
+        id: `b${bit}`,
+        direction: "in",
+        point: at(origin, { x: 0, y: UNIT * bit }, facing),
+      });
+    }
+    for (let leg = 0; leg < fanout; leg += 1) {
+      ports.push({
+        id: `y${leg}`,
+        direction: "out",
+        point: at(origin, { x: UNIT, y: UNIT * leg }, facing),
+      });
+    }
+    return ports;
+  }
+  if (typeId === "C-BITEXTENDER") {
+    // Geometry matched to test-vectors/logisim/fixtures/bus-bit-extender.circ:
+    // extender at (80,10); input bits b0..b3 enter at (80,10), (80,50),
+    // (80,90), (80,130) and output bits y0..y7 exit at (120,10) through
+    // (120,290), one scalar port per bit.
+    const inWidth = intPortAttribute(component, ["in_width", "in width"]);
+    const outWidth = intPortAttribute(component, ["out_width", "out width"]);
+    if (inWidth === undefined || outWidth === undefined || inWidth < 1 || outWidth < 1) {
+      return undefined;
+    }
+    const ports: ComponentPort[] = [];
+    for (let bit = 0; bit < inWidth; bit += 1) {
+      ports.push({
+        id: `b${bit}`,
+        direction: "in",
+        point: at(origin, { x: 0, y: UNIT * bit }, facing),
+      });
+    }
+    for (let bit = 0; bit < outWidth; bit += 1) {
+      ports.push({
+        id: `y${bit}`,
+        direction: "out",
+        point: at(origin, { x: UNIT, y: UNIT * bit }, facing),
+      });
+    }
+    return ports;
   }
   if (typeId === "C-COMPARATOR") {
     // Geometry matched to test-vectors/logisim/fixtures/comb-comparator.circ:

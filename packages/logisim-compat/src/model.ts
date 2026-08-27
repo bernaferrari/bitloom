@@ -190,6 +190,11 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   demultiplexer: { typeId: "C-DEMUX", classification: "equivalent" },
   "1-to-2 demultiplexer": { typeId: "C-DEMUX", classification: "equivalent" },
   comparator: { typeId: "C-COMPARATOR", classification: "equivalent" },
+  // Splitter/Bit Extender map only for the common cases the scalar subset
+  // interprets (even split; zero/sign extension). parseCircuit re-gates these
+  // on the component's attributes and keeps anything else fail-closed.
+  splitter: { typeId: "C-SPLITTER", classification: "equivalent" },
+  "bit extender": { typeId: "C-BITEXTENDER", classification: "equivalent" },
 };
 
 export function mapComponentName(name: string): LogisimComponentMapping | undefined {

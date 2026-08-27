@@ -44,6 +44,42 @@ describe("imported circuit truth and timing vectors", () => {
     expect(result.ok).toBe(false);
   });
 
+  it("splits a 4-bit bus into per-bit legs after import", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "splitter-bit-split");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+    // An X on one trunk bit must taint exactly its own leg, not the others.
+    const corrupted = runImportedTruth(parsed.project, [
+      {
+        inputs: { B0: "X", B1: "1", B2: "0", B3: "1" },
+        outputs: { Y0: "X", Y1: "X", Y2: "0", Y3: "1" },
+      },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
+  it("extends 4 bits to 8 with zero and sign fill after import", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "bit-extender-zero-sign");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+    // Zero extension is a constant: an X sign bit must not taint Z4.
+    const corrupted = runImportedTruth(parsed.project, [
+      {
+        inputs: { A0: "0", A1: "1", A2: "0", A3: "X" },
+        outputs: { Z3: "X", Z4: "X", S3: "X", S4: "X" },
+      },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
   it("does not invent truth for unsupported corpus fixtures", () => {
     for (const id of ["bus-and-splitter", "sequential-memory", "opaque-construct"] as const) {
       const fixture = LOGISIM_CORPUS.find((entry) => entry.id === id);

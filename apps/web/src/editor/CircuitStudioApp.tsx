@@ -67,7 +67,7 @@ import {
 } from "./studioSimRun";
 import { missionUiSessionPatch, postWireActionStatus } from "./studioMissionUi";
 import { formatPredMismatchStatusLine } from "./studioInspectHost";
-import { applyPlaceMinispecExample, installStudioDebugHooks } from "./studioHostLeftovers";
+import { applyPlaceMinispecExample } from "./studioHostLeftovers";
 import {
   applyExportStarlark,
   applyRunStarlarkSource,
@@ -292,7 +292,17 @@ import { createStudioSelectionActions } from "./studioSelectionActions";
 import { createStudioLeftoverSelectionActions } from "./studioLeftoverSelectionActions";
 import { createStudioVersionActions } from "./studioVersionActions";
 import { createStudioImportExportActions } from "./studioImportExportActions";
-import { debugBoardSnapshot } from "./studioDebugBoard";
+import { createStudioClearAdvanceActions } from "./studioClearAdvance";
+import { studioKeyboardWiring } from "./studioKeyboardWiring";
+import {
+  createStudioAchievementActions,
+  installStudioAchievementListener,
+} from "./studioAchievementActions";
+import {
+  createStudioProbeRows,
+  installStudioDebugHooksFromBag,
+  studioObservedValues,
+} from "./studioSimDiagnostics";
 import { analyzeErc, type ErcIssue } from "./diagnostics/erc";
 import { createErcDiagnosticsHost } from "./studioErcDiagnosticsHost";
 import { createStudioPointerMoveAction } from "./studioPointerMoveHost";
@@ -367,18 +377,14 @@ import { loadModuleStack, pushModuleParent } from "../lib/modulePath";
 import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
 
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
-type ProbeRow = { node: string; name: string; val: string };
 type EditorTool = string;
 
 import {
-  achievementById,
   achievementsForMission,
   loadAchievements,
-  unlockAchievement,
   type AchievementId,
   type AchievementState,
 } from "../lib/achievements";
-import { achievementCopy } from "../lib/achievementCopy";
 import { flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
@@ -393,7 +399,6 @@ import { playClearFanfare, isUnderBudgetClear, type FanfareKind } from "../lib/c
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
 import {
-  queueSteamUnlock,
   emptyStuck,
   noteMissionCheckFail,
   stuckThreshold,
@@ -420,7 +425,6 @@ import {
   setActiveMissionId,
   subscribePredGate,
 } from "../lib/predGate";
-import { CLEAR_AUTO_ADVANCE_MS, shouldAutoAdvanceClear } from "../lib/clearAdvance";
 import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
 import {
   analyzeEdgeTiming,
@@ -461,17 +465,10 @@ import { demandProfile, type DemandLevel } from "../lib/demandDial";
 import { sampleLivingDevice, type LivingEmitter } from "../lib/livingDevice";
 import { livingDeviceGuide, type LivingGuideKind } from "../lib/livingDeviceGuide";
 import type { VizLens, RepresentationMode, SimMode } from "../lib/productLenses";
-import {
-  UNLOCKS,
-  loadUnlocks,
-  crystallize,
-  unlockDef,
-  syncMissionsToUnlocks,
-  type UnlockProgress,
-} from "../lib/unlocks";
+import { UNLOCKS, loadUnlocks, syncMissionsToUnlocks, type UnlockProgress } from "../lib/unlocks";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { AgentRuntime } from "@signal-foundry/agent-runtime";
-import { componentDisplayName, humanizeExplainText, humanizeNode, pinSignalName } from "./labels";
+import { componentDisplayName, pinSignalName } from "./labels";
 import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
@@ -1367,20 +1364,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   };
   // Keep Solid in sync with process-wide pred gate (MissionPanel / external locks)
   onMount(() => {
-    // clear-advance-enter
-    const onClearEnter = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat) return;
-      const toast = clearedToast();
-      if (!toast?.nextId) return;
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable)
-        return;
-      e.preventDefault();
-      runClearAdvance(toast.nextId);
-    };
-    window.addEventListener("keydown", onClearEnter);
-    onCleanup(() => window.removeEventListener("keydown", onClearEnter));
-
     const sync = () => setPredictionLockedSig(getPredictionLocked());
     sync();
     onCleanup(subscribePredGate(sync));
@@ -1460,58 +1443,23 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [completedMissions, setCompletedMissions] = createSignal<string[]>([]);
   const [campaignTick, setCampaignTick] = createSignal(0);
   const [clearedToast, setClearedToast] = createSignal<MissionClearedState | null>(null);
-  const [clearAdvanceLeft, setClearAdvanceLeft] = createSignal(0);
-  let clearAdvanceTimer: ReturnType<typeof setInterval> | undefined;
-  let clearAdvanceDeadline = 0;
-  const clearClearAdvance = () => {
-    if (clearAdvanceTimer) {
-      clearInterval(clearAdvanceTimer);
-      clearAdvanceTimer = undefined;
-    }
-    clearAdvanceDeadline = 0;
-    setClearAdvanceLeft(0);
-  };
   // clear-advance-effect wired after openMissionById exists via deferred refs
   const clearAdvanceApi: {
     open?: (id: string, opts?: { forceSeed?: boolean }) => void;
   } = {};
-  const runClearAdvance = (nextId: string) => {
-    clearClearAdvance();
-    setClearedToast(null);
-    try {
-      clearAdvanceApi.open?.(nextId, { forceSeed: true });
-    } catch {
-      /* */
-    }
-  };
-  const startClearAdvance = (nextId: string | undefined) => {
-    clearClearAdvance();
-    if (!shouldAutoAdvanceClear({ stayOnClear: stayOnClear(), nextId: nextId ?? null })) return;
-    if (!nextId) return;
-    clearAdvanceDeadline = Date.now() + CLEAR_AUTO_ADVANCE_MS;
-    setClearAdvanceLeft(Math.ceil(CLEAR_AUTO_ADVANCE_MS / 1000));
-    clearAdvanceTimer = setInterval(() => {
-      const leftMs = clearAdvanceDeadline - Date.now();
-      if (leftMs <= 0) {
-        const toast = clearedToast();
-        const id = toast?.nextId ?? nextId;
-        clearClearAdvance();
-        if (id) runClearAdvance(id);
-        return;
+  // Post-clear auto-advance countdown — extracted into studioClearAdvance.ts.
+  const { clearAdvanceLeft, runClearAdvance } = createStudioClearAdvanceActions({
+    clearedToast,
+    setClearedToast,
+    stayOnClear,
+    openDeferred: (id, opts) => {
+      try {
+        clearAdvanceApi.open?.(id, opts);
+      } catch {
+        /* */
       }
-      setClearAdvanceLeft(Math.max(1, Math.ceil(leftMs / 1000)));
-    }, 200);
-  };
-  createEffect(() => {
-    const t = clearedToast();
-    const stay = stayOnClear();
-    if (!t?.nextId || stay) {
-      clearClearAdvance();
-      return;
-    }
-    startClearAdvance(t.nextId);
+    },
   });
-  onCleanup(() => clearClearAdvance());
 
   const shouldOfferFold = () => {
     if (!binding) return false;
@@ -1667,23 +1615,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
       playFanfare: playClearFanfare,
     });
 
-  function crystallizeUnlock(id: string) {
-    setUnlockProg(crystallize(unlockProg(), id));
-    const def = unlockDef(id);
-    setStatus(t("status.crystallizedNamed", localeId()).replace("{title}", def?.title ?? id));
-  }
-
-  function grantAchievement(id: AchievementId) {
-    const { state, fresh } = unlockAchievement(achievements(), id);
-    if (!fresh) return;
-    setAchievements(state);
-    queueSteamUnlock(id);
-    const meta = achievementById(id);
-    const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
-    setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
-    window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
-    setStatus(t("status.achievement", localeId()).replace("{title}", achFace.title));
-  }
+  // Achievement unlock/toast actions — extracted into studioAchievementActions.ts.
+  const achievementPorts = {
+    locale: localeId,
+    achievements,
+    setAchievements,
+    setAchToast,
+    unlockProg,
+    setUnlockProg,
+    setStatus,
+  };
+  const { crystallizeUnlock, grantAchievement } = createStudioAchievementActions(achievementPorts);
   const scopeHistory = new Map<string, number[]>();
   const simulationController = new StudioSimulationController();
   let lastEngine: SimulationSession | null = null;
@@ -1724,24 +1666,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       return hay.includes(q);
     });
   });
-  onMount(() => {
-    const onAch = (ev: Event) => {
-      const id = (ev as CustomEvent).detail?.id as AchievementId | undefined;
-      if (!id) return;
-      try {
-        const state = loadAchievements();
-        setAchievements(state);
-        const meta = achievementById(id);
-        const achFace = achievementCopy(id, localeId(), { title: meta?.title, blurb: meta?.blurb });
-        setAchToast({ id, title: achFace.title, blurb: achFace.blurb });
-        window.setTimeout(() => setAchToast((cur) => (cur?.id === id ? null : cur)), 3200);
-      } catch {
-        /* */
-      }
-    };
-    window.addEventListener("cs:achievement", onAch as EventListener);
-    onCleanup(() => window.removeEventListener("cs:achievement", onAch as EventListener));
-  });
+  installStudioAchievementListener(achievementPorts, loadAchievements);
   const versionActions = createStudioVersionActions({
     locale: localeId,
     projectId: props.project.id,
@@ -1888,28 +1813,16 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return resolveComponentSize(component);
   }
 
-  function observedComponentValues() {
-    const nodes = nodeByCompPin();
-    const values = simValues();
-    const packedValues = packedSimValues();
-    return components().map((component) => {
-      const geometry = geometryForComponent(component);
-      const pin =
-        geometry.pins.find((candidate) => candidate.direction === "out") ??
-        geometry.pins.find((candidate) => candidate.direction === "in");
-      const node = pin ? nodes[`${component.id}.${pin.id}`] : undefined;
-      const value = /^C-BUS(1|4|8)-INPUT$/.test(component.typeId)
-        ? packedInputValueFor(component).bits.join("")
-        : component.typeId === "C-INPUT"
-          ? (inputDrives()[component.id] ?? "0")
-          : node && packedValues[node]
-            ? packedValues[node]!.bits.join("")
-            : node
-              ? (values[node] ?? "X")
-              : "X";
-      return { id: component.id, typeId: component.typeId, label: component.label ?? "", value };
+  // Per-component observed values (QA dataset) — extracted into studioSimDiagnostics.ts.
+  const observedComponentValues = () =>
+    studioObservedValues({
+      components,
+      nodeByCompPin,
+      simValues,
+      packedSimValues,
+      inputDrives,
+      geometryFor: geometryForComponent,
     });
-  }
 
   function updateCtxToolbar(bounds: { x: number; y: number; w: number; h: number } | null) {
     if (!renderer || !bounds) {
@@ -2201,6 +2114,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const s = {
     localeId,
+    locale: localeId,
     circuitId: props.circuitId,
     circuitName: props.circuitName,
     projectId: props.project.id,
@@ -2693,111 +2607,34 @@ export function CircuitStudio(props: CircuitStudioProps) {
     cameraEffects.reset();
   }
 
-  const keyboardHandler = createStudioKeyboardOwner({
-    locale: localeId,
-    grid: GRID,
-    paused: pausedStudio,
-    settingsOpen,
-    moreOpen,
-    commentMode,
-    wireDraft,
-    wireActive,
-    magnet,
-    blueprintStamp,
-    drag,
-    selectedIds,
-    selectedWireIds,
-    selectedGroupId,
-    tool,
-    armedFoundry: armedFoundryMod,
-    setPausedStudio,
-    setQuitConfirm,
-    setSettingsOpen,
-    setMoreOpen,
-    setCommentMode,
-    setStatus,
-    setWireDraft,
-    setWirePreviewPts,
-    setMagnet,
-    setWireActive,
-    clearWireGesture: () => {
-      wireGesture = 0;
-      wireOrigin = null;
-    },
-    setBlueprintStamp,
-    setTool,
-    setDrag,
-    setSelectedIds,
-    setSelectedWireIds,
-    setSelectedGroupId,
-    clearArmedFoundry: () => setArmedFoundryMod(null),
-    setSettingsSupportOpen,
-    setKeyboardTip,
-    invertSelection,
-    toggleLock: toggleLockSelection,
-    groupSelection,
-    ungroupSelection,
-    renameWire: renameSelectedWire,
-    binding: () => (binding ? { id: binding.circuitId } : undefined),
-    listWires: () => (binding ? listWires(binding) : []),
-    dispatchJunction: (position, wireId) =>
-      dispatchDocumentCommand({ type: "junction.add", position, wireIds: [wireId as WireId] }),
-    refresh,
-    createWire: createWireFromKeyboard,
-    lastPlaceType,
-    choosePlaceType,
-    freezeSimulation: freezeSim,
-    beginSpacePan: () => setSpaceDown(true),
-    history: performHistory,
-    bringToFront: (ids) => {
-      if (binding) bringToFront(binding, [...ids]);
-    },
-    sendToBack: (ids) => {
-      if (binding) sendToBack(binding, [...ids]);
-    },
-    bringForward: (ids) => {
-      if (binding) bringForward(binding, [...ids]);
-    },
-    sendBackward: (ids) => {
-      if (binding) sendBackward(binding, [...ids]);
-    },
-    layers: circuitLayers,
-    activeLayerId,
-    selectLayer,
-    copyStyle: copyComponentStyle,
-    pasteStyle: pasteComponentStyle,
-    copySelectionText: () => {
-      void copySelectionText();
-    },
-    copySelection,
-    cutSelection,
-    rotateSelection,
-    alignSelection,
-    setFlowAnim,
-    fitSelection,
-    setGuidesEnabled,
-    setMagnetEnabled,
-    setShowGrid,
-    snapSelection: snapSelectionToGrid,
-    flipSelection,
-    pasteSelection,
-    mirrorDuplicate,
-    duplicateSelection,
-    selectAllWires,
-    selectAllComponents,
-    selectSameType,
-    replaceSelectionType,
-    centerSelection: centerOnSelection,
-    resetZoom,
-    cycleSelection: cycleSelectionAtCursor,
-    deleteSelection,
-    components,
-    dispatchNudge: (commands) =>
-      dispatchDocumentCommand({ type: "batch", commands: [...commands] }),
-    focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
-    testMission: () => (runMissionCheckRef.current ?? runMissionCheck)(),
-    setLeftPanel,
-  });
+  // Keyboard-owner ports — extracted into studioKeyboardWiring.ts (bag + late deps).
+  const keyboardHandler = createStudioKeyboardOwner(
+    studioKeyboardWiring(s, {
+      paused: pausedStudio,
+      settingsOpen,
+      moreOpen,
+      wireActive,
+      setPausedStudio,
+      setQuitConfirm,
+      setMoreOpen,
+      setBlueprintStamp,
+      setSelectedGroupId,
+      clearArmedFoundry: () => setArmedFoundryMod(null),
+      setKeyboardTip,
+      setSpaceDown,
+      selectLayer,
+      setFlowAnim,
+      setGuidesEnabled,
+      setMagnetEnabled,
+      createWire: createWireFromKeyboard,
+      freezeSimulation: freezeSim,
+      history: performHistory,
+      centerSelection: centerOnSelection,
+      resetZoom,
+      selection: selectionActions,
+      leftover: leftoverSelection,
+    }),
+  );
 
   function onKeyDown(e: KeyboardEvent) {
     keyboardHandler(e);
@@ -3016,35 +2853,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setWatches((w) => (w.includes(node) ? w.filter((x) => x !== node) : [...w, node]));
   }
 
-  const probeRows = createMemo(() => {
-    const packed = packedSimValues();
-    const values: Record<string, string> = Object.keys(packed).length
-      ? Object.fromEntries(
-          Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]),
-        )
-      : simValues();
-    const names = signalNames();
-    const rows = Object.entries(values)
-      .map(([node, val]) => ({
-        node,
-        name: (names[node] ?? humanizeNode(node)).trim(),
-        val,
-      }))
-      .filter((row) => {
-        if (!row.name) return false;
-        if (/net/i.test(row.name)) return false;
-        if (/^n_/i.test(row.name)) return false;
-        return true;
-      });
-    // Collapse duplicate labels (fanout nets share a name)
-    const best = new Map<string, (typeof rows)[number]>();
-    const rank = (v: string) => (v === "1" || v === "0" ? 2 : v === "Z" ? 1 : 0);
-    for (const row of rows) {
-      const prev = best.get(row.name);
-      if (!prev || rank(String(row.val)) > rank(String(prev.val))) best.set(row.name, row);
-    }
-    return [...best.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 14);
-  });
+  // Debug-rail probe rows — extracted into studioSimDiagnostics.ts.
+  const probeRows = createStudioProbeRows({ packedSimValues, simValues, signalNames });
 
   function fitCircuitToView(pad = 56) {
     applyFitCircuitToView({
@@ -3085,31 +2895,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
   }
 
-  installStudioDebugHooks({
-    fit: (pad) => fitCircuitToView(pad ?? 72),
-    debugBoard: () =>
-      debugBoardSnapshot({
-        bindingReady: !!binding,
-        components: binding ? listComponents(binding) : [],
-        wires: binding ? listWires(binding) : [],
-        layers: circuitLayers(),
-        activeLayerId: activeLayerId(),
-        ghostOtherLayers: ghostOtherLayers(),
-        missionId: activeMission()?.id ?? "",
-        check: () => {
-          const mission = activeMission();
-          return mission && binding
-            ? checkMission(mission, listComponents(binding), listWires(binding))
-            : null;
-        },
-        camera: renderer?.getCamera?.(),
-        tool: tool(),
-        hasRenderer: !!renderer,
-        sceneComps: renderer?.getScene?.()?.components ?? [],
-        sceneWires: renderer?.getScene?.()?.wires ?? [],
-        predictionLocked: getPredictionLocked(),
-      }),
-  });
+  // Window QA hooks (__csFit / __csDebugBoard) — extracted into studioSimDiagnostics.ts.
+  installStudioDebugHooksFromBag(s, fitCircuitToView);
 
   function runMissionCheck() {
     runMissionCheckRef.current = runMissionCheck;

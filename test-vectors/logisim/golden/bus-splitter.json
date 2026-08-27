@@ -1,32 +1,35 @@
 {
   "schemaVersion": 1,
   "id": "bus-splitter",
-  "title": "Splitter stays fail-closed",
+  "title": "Splitter bit-split golden truth",
   "category": "buses/widths",
   "fixture": "test-vectors/logisim/fixtures/bus-splitter.circ",
-  "mode": "classification",
-  "semantics": "A Splitter divides an N-bit bus into fan-out bit groups, combining them in the reverse direction. Bit-range attribution is positional metadata the import subset does not yet interpret, so the splitter is classified unsupported (fail-closed) and preserved verbatim rather than approximated as a wire.",
+  "mode": "truth",
+  "semantics": "Logisim Splitter, common even-split case: the combined end carries a 4-bit bus and the fanout-4 legs each carry one bit (width/fanout = 1). Bit splicing assigns leg j the bus bits [j*w, (j+1)*w) counting from bit 0 at the first leg, so with w=1 leg Yj is bus bit Bj. The scalar model gives each trunk bit its own net; appearance attributes are geometry only and stay preserved verbatim for round-trip.",
   "fourStateRules": [
-    "Bus components are width-aware; silently flattening them to single scalars would lose bits.",
-    "An unsupported bus component blocks simulation of the containing circuit rather than corrupting it."
+    "Each leg observes exactly its own bit slice: an X or Z on trunk bit Bj puts X on leg Yj and leaves the other legs untouched.",
+    "Legs wider than one bit are not representable on scalar nets; the scalar engines fail closed to X on every leg rather than approximating, and the packed layers are the honest evaluator for those."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with scalar bit-split support",
     "authoredOn": "2026-08-26",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Splitter",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      {
+        "inputs": { "B0": "0", "B1": "1", "B2": "0", "B3": "1" },
+        "outputs": { "Y0": "0", "Y1": "1", "Y2": "0", "Y3": "1" }
+      },
+      {
+        "inputs": { "B0": "1", "B1": "1", "B2": "1", "B3": "1" },
+        "outputs": { "Y0": "1", "Y1": "1", "Y2": "1", "Y3": "1" }
+      },
+      {
+        "inputs": { "B0": "X", "B1": "1", "B2": "0", "B3": "1" },
+        "outputs": { "Y0": "X", "Y1": "1", "Y2": "0", "Y3": "1" }
+      }
+    ]
   }
 }

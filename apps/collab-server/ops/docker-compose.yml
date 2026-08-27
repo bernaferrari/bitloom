@@ -1,0 +1,71 @@
+# Redis-backed local multi-instance drill for @signal-foundry/collab-server.
+#
+# One command, from the repo root (see apps/collab-server/ops.md):
+#   docker compose -f apps/collab-server/ops/docker-compose.yml up -d --wait
+#
+# What this proves locally: two server instances sharing one private Redis
+# (COLLAB_REDIS_URL) both reach ready, report storage "redis" on /readyz, and
+# share one namespace. It is NOT a production restore drill — for that follow
+# docs/release-evidence/collab-ops-runbook.md and record the run with
+# docs/release-evidence/backup-drill-evidence.template.md.
+#
+# App containers copy the workspace out of the read-only repo mount (excluding
+# node_modules/.git) and install dependencies container-side, so host
+# node_modules (platform-specific binaries) are never reused or mutated.
+name: signal-foundry-collab-drill
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  collab-a: &collab-instance
+    image: node:22-bookworm-slim
+    working_dir: /work/apps/collab-server
+    command:
+      - sh
+      - -ec
+      - |
+        corepack enable
+        mkdir -p /work
+        tar -C /workspace --exclude=node_modules --exclude=.git -cf - . | tar -C /work -xf -
+        pnpm install --frozen-lockfile --filter "@signal-foundry/collab-server..." --store-dir /pnpm-store
+        pnpm --filter "@signal-foundry/collab-server" exec tsx src/main.ts
+    environment: &collab-environment
+      # Drill-only fixed values, distinct and >= 32 chars (server refuses less).
+      COLLAB_SECRET: "drill-secret-not-for-production-0123456789abcdef"
+      COLLAB_IDENTITY_SECRET: "drill-identity-secret-not-for-production-0123456789"
+      COLLAB_REDIS_URL: "redis://redis:6379"
+      COLLAB_PORT: "1234"
+      COLLAB_ALLOWED_ORIGINS: "http://localhost:5174"
+    volumes:
+      - ../../..:/workspace:ro
+      - pnpm-store:/pnpm-store
+    ports:
+      - "127.0.0.1:18741:1234"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:1234/readyz').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      # First run copies the workspace and installs dependencies container-side.
+      start_period: 240s
+
+  collab-b:
+    <<: *collab-instance
+    ports:
+      - "127.0.0.1:18742:1234"
+
+volumes:
+  pnpm-store:

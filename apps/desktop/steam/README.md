@@ -65,3 +65,33 @@ pnpm soak:gate1                # automated multi-round lab soak
 ```
 
 Do **not** ship with `appid: 0`. Set Steamworks AppID, rebuild, re-run ship-check.
+
+## Desktop launch smoke (ops)
+
+`pnpm smoke:desktop` (`scripts/desktop-launch-smoke.mjs`) launches the
+electron-builder **dir** output and asserts the renderer loads.
+
+Exact invocation (from the repo root):
+
+```bash
+pnpm pack:desktop   # = pnpm --filter @signal-foundry/desktop pack:dir
+                   #   = electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false \
+                   #     electron-builder --dir --config electron-builder.yml
+pnpm smoke:desktop  # headless Linux (CI): xvfb-run -a pnpm smoke:desktop
+```
+
+Expected `apps/desktop/release/` layouts (host arch only; dmg/AppImage/nsis
+files in `release/` are ignored by the smoke):
+
+| Platform | Executable the smoke accepts |
+|----------|------------------------------|
+| macOS (arm64 build) | `mac-arm64/Signal Foundry.app/Contents/MacOS/Signal Foundry` |
+| macOS (x64 build) | `mac/Signal Foundry.app/Contents/MacOS/Signal Foundry` |
+| Linux (x64) | `linux-unpacked/signal-foundry` (or `Signal Foundry`) |
+| Windows (x64) | `win-unpacked/Signal Foundry.exe` |
+
+Runtime contract: the executable is spawned with `--signal-foundry-smoke
+--no-sandbox` and must print `desktop launch smoke: renderer loaded` on stdout
+then exit 0 (`apps/desktop/electron/main.ts`). Exit codes: `0` pass, `1`
+launch/timeout/marker failure, `2` no unpacked executable (run `pack:desktop`
+first — the error names every expected path).

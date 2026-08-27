@@ -22,7 +22,7 @@ export type StudioInspectPorts = Readonly<{
   binding: () => unknown;
   selectedOne: () => { id: string } | null;
   nodeByCompPin: () => Record<string, string>;
-  probeRows: () => readonly ({ name?: string; val?: unknown; node?: string } & Record<string, unknown>)[];
+  probeRows: () => readonly { name?: string; val?: unknown; node?: string }[];
   missionCheck: () => MissionCheck | null;
   lastFailTrace: () => {
     row: number;
@@ -61,9 +61,7 @@ export interface StudioInspectActions {
 }
 
 /** Inspect / explain / fail-trace actions + ERC locate (verbatim move). */
-export function createStudioInspectActions(
-  p: StudioInspectPorts,
-): StudioInspectActions {
+export function createStudioInspectActions(p: StudioInspectPorts): StudioInspectActions {
   function askWhy() {
     const node = resolveWhyNode(
       p.selectedOne()?.id ?? null,

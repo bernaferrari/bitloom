@@ -2,9 +2,51 @@
 <project source="2.7.1" version="1.0">
   <main name="main"/>
   <circuit name="main">
-    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/><a name="width" val="4"/></comp>
-    <comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/></comp>
-    <comp lib="0" loc="(140,10)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/><a name="width" val="8"/></comp>
+    <comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A0"/></comp>
+    <comp lib="0" loc="(10,50)" name="Pin"><a name="label" val="A1"/></comp>
+    <comp lib="0" loc="(10,90)" name="Pin"><a name="label" val="A2"/></comp>
+    <comp lib="0" loc="(10,130)" name="Pin"><a name="label" val="A3"/></comp>
+    <comp lib="0" loc="(80,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="zero"/></comp>
+    <comp lib="0" loc="(260,10)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/><a name="extend_type" val="sign"/></comp>
+    <comp lib="0" loc="(160,10)" name="Pin"><a name="output" val="true"/><a name="label" val="Z0"/></comp>
+    <comp lib="0" loc="(160,50)" name="Pin"><a name="output" val="true"/><a name="label" val="Z1"/></comp>
+    <comp lib="0" loc="(160,90)" name="Pin"><a name="output" val="true"/><a name="label" val="Z2"/></comp>
+    <comp lib="0" loc="(160,130)" name="Pin"><a name="output" val="true"/><a name="label" val="Z3"/></comp>
+    <comp lib="0" loc="(160,170)" name="Pin"><a name="output" val="true"/><a name="label" val="Z4"/></comp>
+    <comp lib="0" loc="(160,210)" name="Pin"><a name="output" val="true"/><a name="label" val="Z5"/></comp>
+    <comp lib="0" loc="(160,250)" name="Pin"><a name="output" val="true"/><a name="label" val="Z6"/></comp>
+    <comp lib="0" loc="(160,290)" name="Pin"><a name="output" val="true"/><a name="label" val="Z7"/></comp>
+    <comp lib="0" loc="(340,10)" name="Pin"><a name="output" val="true"/><a name="label" val="S0"/></comp>
+    <comp lib="0" loc="(340,50)" name="Pin"><a name="output" val="true"/><a name="label" val="S1"/></comp>
+    <comp lib="0" loc="(340,90)" name="Pin"><a name="output" val="true"/><a name="label" val="S2"/></comp>
+    <comp lib="0" loc="(340,130)" name="Pin"><a name="output" val="true"/><a name="label" val="S3"/></comp>
+    <comp lib="0" loc="(340,170)" name="Pin"><a name="output" val="true"/><a name="label" val="S4"/></comp>
+    <comp lib="0" loc="(340,210)" name="Pin"><a name="output" val="true"/><a name="label" val="S5"/></comp>
+    <comp lib="0" loc="(340,250)" name="Pin"><a name="output" val="true"/><a name="label" val="S6"/></comp>
+    <comp lib="0" loc="(340,290)" name="Pin"><a name="output" val="true"/><a name="label" val="S7"/></comp>
     <wire from="(10,10)" to="(80,10)"/>
+    <wire from="(10,50)" to="(80,50)"/>
+    <wire from="(10,90)" to="(80,90)"/>
+    <wire from="(10,130)" to="(80,130)"/>
+    <wire from="(10,10)" to="(260,10)"/>
+    <wire from="(10,50)" to="(260,50)"/>
+    <wire from="(10,90)" to="(260,90)"/>
+    <wire from="(10,130)" to="(260,130)"/>
+    <wire from="(120,10)" to="(160,10)"/>
+    <wire from="(120,50)" to="(160,50)"/>
+    <wire from="(120,90)" to="(160,90)"/>
+    <wire from="(120,130)" to="(160,130)"/>
+    <wire from="(120,170)" to="(160,170)"/>
+    <wire from="(120,210)" to="(160,210)"/>
+    <wire from="(120,250)" to="(160,250)"/>
+    <wire from="(120,290)" to="(160,290)"/>
+    <wire from="(300,10)" to="(340,10)"/>
+    <wire from="(300,50)" to="(340,50)"/>
+    <wire from="(300,90)" to="(340,90)"/>
+    <wire from="(300,130)" to="(340,130)"/>
+    <wire from="(300,170)" to="(340,170)"/>
+    <wire from="(300,210)" to="(340,210)"/>
+    <wire from="(300,250)" to="(340,250)"/>
+    <wire from="(300,290)" to="(340,290)"/>
   </circuit>
 </project>

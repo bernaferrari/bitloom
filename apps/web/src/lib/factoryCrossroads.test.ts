@@ -3,7 +3,9 @@ import {
   CROSSROADS_TARGET_DELIVERED,
   CROSSROADS_WINDOW_PS,
   classifyCrossroadsArchitecture,
+  deserializeCrossroadsState,
   probeFactoryCrossroads,
+  serializeCrossroadsState,
 } from "./factoryCrossroads";
 import {
   inverterFactoryArchitectures,
@@ -38,9 +40,7 @@ describe("factory crossroads — both strategies are viable", () => {
     expect(classifyCrossroadsArchitecture(wide)).toBe("wide-stamp");
     expect(classifyCrossroadsArchitecture(deep)).toBe("deep-reuse");
     expect(classifyCrossroadsArchitecture(null)).toBe("incomplete");
-    expect(
-      classifyCrossroadsArchitecture({ id: "x", nodes: [], edges: [] }),
-    ).toBe("incomplete");
+    expect(classifyCrossroadsArchitecture({ id: "x", nodes: [], edges: [] })).toBe("incomplete");
   });
 
   it("wide parallel stamping reaches the demand within the window", () => {
@@ -107,7 +107,10 @@ describe("factory crossroads — failure and recovery", () => {
     expect(wideProbe.measurement?.bottleneckReason).toBe("contention");
     expect(wideProbe.message).toMatch(/contention/i);
 
-    const deepProbe = probeFactoryCrossroads(deep, contended.map((e) => ({ ...e, outputId: "out" })));
+    const deepProbe = probeFactoryCrossroads(
+      deep,
+      contended.map((e) => ({ ...e, outputId: "out" })),
+    );
     expect(deepProbe.passed).toBe(false);
     expect(deepProbe.message).toMatch(/contention/i);
   });
@@ -155,9 +158,63 @@ describe("factory crossroads — save/reload neutrality", () => {
     const [, deep] = inverterFactoryArchitectures();
     const measurement = measureFactoryThroughput(deep, DEEP_EVENTS);
     // FoundryFloorState persists via JSON (loadFoundryFloor/saveFoundryFloor)
-    const blob = JSON.parse(JSON.stringify({ measurement })) as typeof measurement extends never ? never : { measurement: typeof measurement };
+    const blob = JSON.parse(JSON.stringify({ measurement })) as typeof measurement extends never
+      ? never
+      : { measurement: typeof measurement };
     expect(blob.measurement.delivered).toBe(measurement.delivered);
     expect(blob.measurement.itemsPerNs).toBeCloseTo(measurement.itemsPerNs, 10);
     expect(blob.measurement.bottleneckNodeId).toBe(measurement.bottleneckNodeId);
+  });
+});
+
+describe("factory crossroads — serialized save state", () => {
+  it("a winning probe state survives a JSON round-trip without drift", () => {
+    const [wide] = inverterFactoryArchitectures();
+    const won = probeFactoryCrossroads(wide, WIDE_EVENTS);
+    expect(won.passed).toBe(true);
+
+    const restored = deserializeCrossroadsState(serializeCrossroadsState(won));
+    expect(restored).not.toBeNull();
+    expect(restored!.passed).toBe(true);
+    expect(restored!.strategy).toBe("wide-stamp");
+    expect(restored!.measurement).toEqual(won.measurement);
+    // Reload neutrality: the persisted verdict matches a fresh probe exactly.
+    expect(restored).toEqual({
+      version: 1,
+      strategy: won.strategy,
+      targetDelivered: won.targetDelivered,
+      windowPs: won.windowPs,
+      passed: won.passed,
+      message: won.message,
+      measurement: won.measurement,
+    });
+  });
+
+  it("also round-trips a loss and an incomplete board", () => {
+    const [, deep] = inverterFactoryArchitectures();
+    const slow: FactorySimEvent[] = [
+      { atPs: 160, outputId: "out", value: "1" },
+      { atPs: 320, outputId: "out", value: "1" },
+      { atPs: 480, outputId: "out", value: "1" },
+      { atPs: 640, outputId: "out", value: "1" },
+    ];
+    const lost = deserializeCrossroadsState(
+      serializeCrossroadsState(probeFactoryCrossroads(deep, slow)),
+    );
+    expect(lost?.passed).toBe(false);
+
+    const incomplete = deserializeCrossroadsState(
+      serializeCrossroadsState(probeFactoryCrossroads(null, [])),
+    );
+    expect(incomplete?.strategy).toBe("incomplete");
+    expect(incomplete?.measurement).toBeNull();
+  });
+
+  it("rejects corrupt payloads instead of reviving a false win", () => {
+    expect(deserializeCrossroadsState("{not json")).toBeNull();
+    expect(deserializeCrossroadsState(JSON.stringify({ version: 2 }))).toBeNull();
+    expect(
+      deserializeCrossroadsState(JSON.stringify({ version: 1, strategy: "cheat", passed: true })),
+    ).toBeNull();
   });
 });

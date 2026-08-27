@@ -7,10 +7,7 @@
  * - wide-stamp: parallel chip instances, short critical path, more parts.
  * - deep-reuse: one staged chain, fewer parts, longer critical path.
  */
-import {
-  architectureFromNetlist,
-  type LiveTraceTransition,
-} from "./factoryLiveBridge";
+import { architectureFromNetlist, type LiveTraceTransition } from "./factoryLiveBridge";
 import type { Netlist } from "@signal-foundry/simulator-js";
 import {
   measureFactoryThroughput,
@@ -87,8 +84,7 @@ export function probeFactoryCrossroads(
     measurement.bottleneckReason !== "contention";
   let message: string;
   if (measurement.bottleneckReason === "contention") {
-    message =
-      "Probe saw X/Z contention on Y — settle the drivers, then re-run · Living Device";
+    message = "Probe saw X/Z contention on Y — settle the drivers, then re-run · Living Device";
   } else if (passed && strategy === "wide-stamp") {
     message =
       "Wide stamping cleared the job — short critical path, more parts. Deep reuse clears it too with fewer stamps · Living Device";
@@ -129,4 +125,65 @@ export function probeFactoryCrossroadsLive(
     value: transition.value,
   }));
   return probeFactoryCrossroads(architecture, events);
+}
+
+/** Persisted probe state — versioned so future migrations can detect old saves. */
+export type CrossroadsSavedState = Readonly<{
+  version: 1;
+  strategy: CrossroadsStrategy;
+  targetDelivered: number;
+  windowPs: number;
+  passed: boolean;
+  message: string;
+  measurement: FactoryThroughput | null;
+}>;
+
+/** Save/reload neutrality: JSON string carrying the full probe verdict. */
+export function serializeCrossroadsState(result: CrossroadsProbeResult): string {
+  return JSON.stringify({
+    version: 1,
+    strategy: result.strategy,
+    targetDelivered: result.targetDelivered,
+    windowPs: result.windowPs,
+    passed: result.passed,
+    message: result.message,
+    measurement: result.measurement,
+  } satisfies CrossroadsSavedState);
+}
+
+/**
+ * Restore a saved probe state. Returns null on corrupt or foreign payloads —
+ * a broken save must never revive a false win.
+ */
+export function deserializeCrossroadsState(input: string): CrossroadsSavedState | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(input);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const state = parsed as Partial<CrossroadsSavedState>;
+  const strategies: readonly CrossroadsStrategy[] = ["wide-stamp", "deep-reuse", "incomplete"];
+  if (
+    state.version !== 1 ||
+    !state.strategy ||
+    !strategies.includes(state.strategy) ||
+    typeof state.targetDelivered !== "number" ||
+    typeof state.windowPs !== "number" ||
+    typeof state.passed !== "boolean" ||
+    typeof state.message !== "string" ||
+    (state.measurement !== null && typeof state.measurement !== "object")
+  ) {
+    return null;
+  }
+  return {
+    version: 1,
+    strategy: state.strategy,
+    targetDelivered: state.targetDelivered,
+    windowPs: state.windowPs,
+    passed: state.passed,
+    message: state.message,
+    measurement: state.measurement ?? null,
+  };
 }

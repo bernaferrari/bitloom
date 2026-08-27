@@ -70,6 +70,8 @@ export type GateKind =
   | "ADDER"
   | "DEMUX"
   | "COMPARATOR"
+  | "SPLITTER"
+  | "BITEXTENDER"
   | "LED"
   | "PROBE"
   | "HEXDIG"
@@ -104,6 +106,16 @@ export type Gate = {
   code?: string;
   inNames?: string[];
   outNames?: string[];
+  /** SPLITTER: combined-end (trunk) bit width; legs carry width/fanout bits each. */
+  width?: number;
+  /** SPLITTER: number of fan-out legs. */
+  fanout?: number;
+  /** BITEXTENDER: input bit width. */
+  inWidth?: number;
+  /** BITEXTENDER: output bit width. */
+  outWidth?: number;
+  /** BITEXTENDER: extend by sign bit (false = zero-fill). */
+  sign?: boolean;
 };
 
 export type Netlist = {
@@ -646,12 +658,13 @@ export class JsEngine {
       case "ADDER":
       case "DEMUX":
       case "COMPARATOR":
+      case "SPLITTER":
+      case "BITEXTENDER":
       case "CODE": {
         // evaluated below with multi-output writeback
         break;
       }
     }
-
     if (gate.kind === "CODE") {
       return this.evalCodeGate(gate);
     }
@@ -661,7 +674,9 @@ export class JsEngine {
       gate.kind === "HALFADD" ||
       gate.kind === "ADDER" ||
       gate.kind === "DEMUX" ||
-      gate.kind === "COMPARATOR"
+      gate.kind === "COMPARATOR" ||
+      gate.kind === "SPLITTER" ||
+      gate.kind === "BITEXTENDER"
     ) {
       return this.evalMultiOut(gate);
     }
@@ -869,6 +884,52 @@ export class JsEngine {
         { node: outs[2] ?? outs[0]!, value: (lt ? "1" : "0") as Logic },
       ]);
     }
+    if (gate.kind === "SPLITTER") {
+      // Logisim Splitter, common even-split case: the combined end (trunk)
+      // is `width` scalar nets — inputs[i] is trunk bit i, LSB first — and
+      // leg j (outputs[j]) carries trunk bits [j*w, (j+1)*w) where
+      // w = width / fanout. Scalar nets hold one bit, so the bit-split
+      // contract is w == 1 (leg j = trunk bit j; X on trunk bit j puts X on
+      // exactly leg j). Wider legs fail closed to X on every leg here; the
+      // packed layers (packedSplit) are the honest evaluator for those.
+      const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+      const fanout = gate.fanout ?? outs.length;
+      const width = gate.width ?? gate.inputs.length;
+      const legWidth = fanout > 0 ? width / fanout : 0;
+      if (legWidth !== 1 || gate.inputs.length !== width) {
+        return this.writeOutNodes(
+          gate,
+          outs.map((node) => ({ node, value: "X" as Logic })),
+        );
+      }
+      return this.writeOutNodes(
+        gate,
+        outs.map((node, j) => ({ node, value: gate.inputs[j] ? this.get(gate.inputs[j]!) : "X" })),
+      );
+    }
+    if (gate.kind === "BITEXTENDER") {
+      // Logisim Bit Extender: widens an inWidth-bit value to outWidth bits.
+      // inputs[i] is input bit i (LSB first); outputs[k] is output bit k.
+      // Bits below inWidth pass through; bits above extend by 0 (zero) or by
+      // the sign bit inputs[inWidth-1] (sign). An X sign bit taints exactly
+      // the extension bits; X passthrough bits keep their own X.
+      const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+      const inWidth = gate.inWidth ?? gate.inputs.length;
+      const outWidth = gate.outWidth ?? outs.length;
+      const sign = gate.sign === true;
+      const fill = sign
+        ? gate.inputs[inWidth - 1]
+          ? this.get(gate.inputs[inWidth - 1]!)
+          : "X"
+        : ("0" as Logic);
+      return this.writeOutNodes(
+        gate,
+        outs.slice(0, outWidth).map((node, k) => ({
+          node,
+          value: k < inWidth ? (gate.inputs[k] ? this.get(gate.inputs[k]!) : ("X" as Logic)) : fill,
+        })),
+      );
+    }
     return null;
   }
 
@@ -937,6 +998,8 @@ export function defaultGateDelayPs(kind: GateKind): number {
   switch (kind) {
     case "NOT":
     case "BUF":
+    case "SPLITTER":
+    case "BITEXTENDER":
       return 80;
     case "NAND":
     case "NOR":

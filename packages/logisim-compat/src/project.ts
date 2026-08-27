@@ -86,6 +86,16 @@ function getLogicalAttribute(
   return Object.entries(attributes).find(([key]) => key.toLowerCase() === normalized)?.[1];
 }
 
+function parseNonNegativeInt(
+  attributes: Readonly<Record<string, string>>,
+  name: string,
+): number | undefined {
+  const raw = getLogicalAttribute(attributes, name);
+  if (raw === undefined || !/^\d+$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isSafeInteger(value) ? value : undefined;
+}
+
 function parseBitWidth(attributes: Readonly<Record<string, string>>): number | undefined {
   for (const name of ["width", "bitwidth", "dataBits", "dataWidth"]) {
     const raw = getLogicalAttribute(attributes, name);
@@ -210,6 +220,46 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
       const pinOutput = getLogicalAttribute(logicalAttributes, "output")?.toLowerCase();
       if (name.trim().toLowerCase() === "pin" && (pinOutput === "true" || pinOutput === "1")) {
         mapping = { typeId: "C-OUTPUT", classification: "equivalent" };
+      }
+      const normalizedName = name.trim().toLowerCase();
+      if (normalizedName === "splitter") {
+        // Common even-split case only: fanout >= 1, bitwidth divisible by
+        const fanout = parseNonNegativeInt(logicalAttributes, "fanout");
+        const bitWidth =
+          parseNonNegativeInt(logicalAttributes, "bitwidth") ??
+          parseNonNegativeInt(logicalAttributes, "bit width");
+        // per-bit distribution overrides (bit0.. attributes in evolution
+        // files). Appearance attributes (appear/spacing) are geometry only
+        // and stay preserved verbatim for round-trip without affecting the
+        // split. Anything else remains fail-closed unsupported.
+        const hasBitOverrides = Object.keys(logicalAttributes).some((key) => /^bit\d+$/i.test(key));
+        mapping =
+          fanout !== undefined &&
+          bitWidth !== undefined &&
+          fanout >= 1 &&
+          bitWidth >= fanout &&
+          bitWidth % fanout === 0 &&
+          !hasBitOverrides
+            ? { typeId: "C-SPLITTER", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
+      if (normalizedName === "bit extender") {
+        // Zero- and sign-extension only: in_width/out_width present and
+        // widening (out >= in >= 1), extend type zero (default) or sign.
+        // One-fill extension stays fail-closed unsupported.
+        const inWidth = parseNonNegativeInt(logicalAttributes, "in_width");
+        const outWidth = parseNonNegativeInt(logicalAttributes, "out_width");
+        const extend = (
+          getLogicalAttribute(logicalAttributes, "extend_type") ?? "zero"
+        ).toLowerCase();
+        mapping =
+          inWidth !== undefined &&
+          outWidth !== undefined &&
+          inWidth >= 1 &&
+          outWidth >= inWidth &&
+          (extend === "zero" || extend === "sign")
+            ? { typeId: "C-BITEXTENDER", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
       }
       const component: LogisimComponent = {
         id: `${circuitId}:component:${ordinal}`,

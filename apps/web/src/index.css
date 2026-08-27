@@ -446,6 +446,15 @@
   overflow: hidden;
   background: var(--canvas, #0b0e14);
 }
+
+/* Board surface carries the canvas backdrop so the region is painted even
+   before the renderer's first frame (and stays painted under transparent
+   canvas moments). Dotted grid echo matches the renderer's grid pass. */
+[data-board-surface] {
+  background-color: var(--canvas, #0b0e14);
+  background-image: radial-gradient(var(--border, #2a2f3a) 0.5px, transparent 0.5px);
+  background-size: 16px 16px;
+}
 .cs-studio-top {
   position: absolute;
   top: 12px;
@@ -2569,4 +2578,43 @@ details[data-settings-support] > summary {
   display: inline;
   font-size: 12px;
   white-space: nowrap;
+}
+
+/* Narrow canvas (plan 004): labeled landscape chips keep the four primary
+   tools discoverable when horizontal room collapses (<900px). Deck mode
+   keeps its own labeled dock presentation, so chips stay hidden there. */
+.cs-dock-tool-chip {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  [data-deck-mode="false"] .cs-dock-tool-btn {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+    width: auto;
+  }
+  [data-deck-mode="false"] .cs-dock-tool-btn .cs-dock-tool-chip {
+    display: inline;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* Narrow canvas: the labeled chip dock grows wider and would run under the
+   zoom pill at the right edge — lift the pill above the dock band instead. */
+@media (max-width: 899px) {
+  [data-deck-mode="false"] [data-canvas-controls] {
+    bottom: 76px;
+  }
+}
+
+/* Phone-width canvas: wrap the chip row instead of clipping it. Chip copy
+   stays at the 12px floor; buttons keep their pointer-floor hit areas. */
+@media (max-width: 660px) {
+  [data-deck-mode="false"] .cs-dock {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }

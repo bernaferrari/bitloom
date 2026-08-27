@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dockTimedClass,
+  dockToolChipLabel,
   dockToolPressed,
   dockToolTitle,
   moreMenuId,
@@ -13,5 +14,18 @@ describe("canvas tool dock leftovers", () => {
     expect(dockToolPressed("select", "select", true)).toBe(false);
     expect(dockTimedClass(true)["text-sky-300"]).toBe(true);
     expect(moreMenuId()).toBe("canvas-tool-dock-more-menu");
+  });
+
+  it("keeps narrow-dock chip labels short in both locales", () => {
+    for (const locale of ["en", "pt-BR"] as const) {
+      for (const id of ["select", "place", "wire", "pan"] as const) {
+        const label = dockToolChipLabel(locale, id);
+        expect(label.length, `${locale}/${id}`).toBeGreaterThan(0);
+        // Chips share a row with icons; they must never inherit the long aria sentences.
+        expect(label.length, `${locale}/${id}`).toBeLessThanOrEqual(10);
+        expect(label, `${locale}/${id}`).not.toMatch(/[.:·]/);
+      }
+    }
+    expect(dockToolChipLabel("en", "wire")).not.toBe(dockToolChipLabel("pt-BR", "wire"));
   });
 });

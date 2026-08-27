@@ -138,3 +138,87 @@ describe("JsEngine", () => {
     expect(nl.gates.some((gate) => gate.kind === "BUF")).toBe(false);
   });
 });
+
+describe("JsEngine splitter and bit extender", () => {
+  it("splits trunk bits onto their own legs and taints only the X leg", () => {
+    const eng = new JsEngine({
+      nodes: ["b0", "b1", "b2", "b3", "leg0", "leg1", "leg2", "leg3"],
+      gates: [
+        { id: "in0", kind: "INPUT", inputs: [], output: "b0", drive: "X" },
+        { id: "in1", kind: "INPUT", inputs: [], output: "b1", drive: "1" },
+        { id: "in2", kind: "INPUT", inputs: [], output: "b2", drive: "0" },
+        { id: "in3", kind: "INPUT", inputs: [], output: "b3", drive: "1" },
+        {
+          id: "split",
+          kind: "SPLITTER",
+          inputs: ["b0", "b1", "b2", "b3"],
+          output: "leg0",
+          outputs: ["leg0", "leg1", "leg2", "leg3"],
+          width: 4,
+          fanout: 4,
+        },
+      ],
+    });
+    eng.settle();
+    expect(eng.get("leg0")).toBe("X");
+    expect(eng.get("leg1")).toBe("1");
+    expect(eng.get("leg2")).toBe("0");
+    expect(eng.get("leg3")).toBe("1");
+  });
+
+  it("fails closed to X on every leg when a leg would be wider than one bit", () => {
+    const eng = new JsEngine({
+      nodes: ["b0", "b1", "b2", "b3", "leg0", "leg1"],
+      gates: [
+        { id: "in0", kind: "INPUT", inputs: [], output: "b0", drive: "1" },
+        { id: "in1", kind: "INPUT", inputs: [], output: "b1", drive: "1" },
+        { id: "in2", kind: "INPUT", inputs: [], output: "b2", drive: "1" },
+        { id: "in3", kind: "INPUT", inputs: [], output: "b3", drive: "1" },
+        {
+          id: "split",
+          kind: "SPLITTER",
+          inputs: ["b0", "b1", "b2", "b3"],
+          output: "leg0",
+          outputs: ["leg0", "leg1"],
+          width: 4,
+          fanout: 2,
+        },
+      ],
+    });
+    eng.settle();
+    expect(eng.get("leg0")).toBe("X");
+    expect(eng.get("leg1")).toBe("X");
+  });
+
+  it("zero-extends and sign-extends, tainting only the bits each rule affects", () => {
+    const build = (sign: boolean) =>
+      new JsEngine({
+        nodes: ["a0", "a1", "a2", "a3", "y0", "y1", "y2", "y3", "y4", "y5", "y6", "y7"],
+        gates: [
+          { id: "in0", kind: "INPUT", inputs: [], output: "a0", drive: "0" },
+          { id: "in1", kind: "INPUT", inputs: [], output: "a1", drive: "1" },
+          { id: "in2", kind: "INPUT", inputs: [], output: "a2", drive: "0" },
+          { id: "in3", kind: "INPUT", inputs: [], output: "a3", drive: "X" },
+          {
+            id: "ext",
+            kind: "BITEXTENDER",
+            inputs: ["a0", "a1", "a2", "a3"],
+            output: "y0",
+            outputs: ["y0", "y1", "y2", "y3", "y4", "y5", "y6", "y7"],
+            inWidth: 4,
+            outWidth: 8,
+            sign,
+          },
+        ],
+      });
+    const zero = build(false);
+    zero.settle();
+    expect(zero.get("y3")).toBe("X");
+    expect([0, 1, 2].map((i) => zero.get(`y${i}`)).join("")).toBe("010");
+    expect([4, 5, 6, 7].map((i) => zero.get(`y${i}`)).join("")).toBe("0000");
+    const sign = build(true);
+    sign.settle();
+    expect(sign.get("y3")).toBe("X");
+    expect([4, 5, 6, 7].map((i) => sign.get(`y${i}`)).join("")).toBe("XXXX");
+  });
+});

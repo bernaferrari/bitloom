@@ -73,6 +73,34 @@ pub enum GateKind {
     ///   comparator there is no other bit to disprove equality, so equality
     ///   is never decidable under an unknown operand.
     Comparator,
+    /// Logisim Splitter, common even-split case. `width` is the combined-end
+    /// (trunk) bit width and `fanout` the number of legs; leg j carries trunk
+    /// bits [j*w, (j+1)*w) where w = width / fanout. Inputs are the trunk
+    /// bits LSB first (inputs[i] = bit i); the primary output plus positional
+    /// extras are the legs LSB first.
+    ///
+    /// Scalar nets carry one bit, so the scalar contract is w == 1 — the
+    /// common bit split, leg j = trunk bit j. Any X/Z trunk bit lands on
+    /// exactly its own leg. Wider legs evaluate to X on every leg (fail
+    /// closed): the packed layers (`packed_split`) are the honest evaluator
+    /// for multi-bit legs, and the scalar engine must not approximate them.
+    Splitter {
+        width: u32,
+        fanout: u32,
+    },
+    /// Logisim Bit Extender. Widens an `in_width`-bit value to `out_width`
+    /// bits. Inputs are the input bits LSB first; the primary output plus
+    /// positional extras are the output bits LSB first. Bits below in_width
+    /// pass through; bits at or above in_width fill with 0 (zero extension)
+    /// or with the sign bit inputs[in_width - 1] when `sign` is set.
+    ///
+    /// Four-state rules: an X/Z sign bit taints exactly the extension bits;
+    /// X/Z passthrough bits keep their own value on their own bit only.
+    BitExtender {
+        in_width: u32,
+        out_width: u32,
+        sign: bool,
+    },
  }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -85,7 +113,8 @@ pub struct Gate {
     #[serde(default)]
     pub drive: Option<Logic>,
     /// Positional auxiliary outputs after `output` for multi-output gates
-    /// (Demux: out1; Comparator: GT, LT).
+    /// (Demux: out1; Comparator: GT, LT; Splitter: legs 1..; BitExtender:
+    /// output bits 1..).
     #[serde(default)]
     pub extra_outputs: Vec<NodeId>,
 }
@@ -95,6 +124,7 @@ pub struct Netlist {
     pub gates: Vec<Gate>,
     pub nodes: Vec<NodeId>,
 }
+
 
 impl Netlist {
     pub fn new() -> Self {

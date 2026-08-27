@@ -194,6 +194,8 @@ impl Engine {
             GateKind::OddParity => "ODDPARITY",
             GateKind::Demux => "DEMUX",
             GateKind::Comparator => "COMPARATOR",
+            GateKind::Splitter { .. } => "SPLITTER",
+            GateKind::BitExtender { .. } => "BITEXTENDER",
         }
         .to_string()
     }
@@ -555,6 +557,10 @@ impl Engine {
                         // wheel carries one node per entry, so they evaluate
                         // immediately (mirrors the JS engine's early return).
                         || matches!(kind, GateKind::Demux | GateKind::Comparator | GateKind::Adder)
+                        || matches!(
+                            kind,
+                            GateKind::Splitter { .. } | GateKind::BitExtender { .. }
+                        )
                 });
             for index in inputs {
                 if let Some(nodes) = self.eval_gate(index) {
@@ -620,6 +626,10 @@ impl Engine {
                 let outs = self.eval_multi_output(&gate);
                 return outs;
             }
+            GateKind::Splitter { .. } | GateKind::BitExtender { .. } => {
+                // Multi-output: primary plus positional extras, see above.
+                return self.eval_multi_output(&gate);
+            }
             GateKind::OddParity => eval_odd_parity(&gate, &self.values),
             GateKind::Ram8 => {
                 let address = gate
@@ -669,6 +679,8 @@ impl Engine {
             GateKind::Demux => eval_demux(gate, &self.values),
             GateKind::Comparator => eval_comparator(gate, &self.values),
             GateKind::Adder => eval_adder(gate, &self.values),
+            GateKind::Splitter { .. } => eval_splitter(gate, &self.values),
+            GateKind::BitExtender { .. } => eval_bit_extender(gate, &self.values),
             _ => return None,
         };
         let mut nodes = Vec::new();
@@ -787,6 +799,7 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         // Multi-output kinds never reach the delayed wheel (see
         // schedule_timed_dirty); if they ever do, X is the honest answer.
         GateKind::Demux | GateKind::Comparator | GateKind::Adder => Logic::X,
+        GateKind::Splitter { .. } | GateKind::BitExtender { .. } => Logic::X,
         GateKind::OddParity => reduce_bin(gate, values, xor2),
         GateKind::Input
         | GateKind::Dff
@@ -978,6 +991,68 @@ fn eval_adder(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logi
     let sum = xor2(xor2(a, b), cin);
     let cout = or2(and2(a, b), or2(and2(a, cin), and2(b, cin)));
     (sum, vec![cout])
+}
+
+/// Logisim Splitter (common even-split case), scalar arm. Inputs are the
+/// trunk bits LSB first; leg j is the primary output when j == 0 and
+/// extra_outputs[j-1] otherwise. Scalar nets carry one bit, so the honest
+/// scalar contract is width == fanout (leg j = trunk bit j). Wider legs
+/// fail closed to X on every leg — the packed layers (packed_split) own
+/// multi-bit legs.
+fn eval_splitter(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logic>) {
+    let GateKind::Splitter { width, fanout } = gate.kind else {
+        return (Logic::X, Vec::new());
+    };
+    let (width, fanout) = (width as usize, fanout as usize);
+    if fanout == 0 || width / fanout != 1 || gate.inputs.len() != width {
+        return (Logic::X, vec![Logic::X; fanout.saturating_sub(1)]);
+    }
+    let leg = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    let legs: Vec<Logic> = (0..fanout).map(leg).collect();
+    (legs[0], legs[1..].to_vec())
+}
+
+/// Logisim Bit Extender, scalar arm. Inputs are the input bits LSB first;
+/// output bit k is the primary output when k == 0 and extra_outputs[k-1]
+/// otherwise. Bits below in_width pass through; bits at or above in_width
+/// fill with 0 (zero extension) or the sign bit (sign extension). An X/Z
+/// sign bit taints exactly the extension bits.
+fn eval_bit_extender(gate: &Gate, values: &BTreeMap<String, Logic>) -> (Logic, Vec<Logic>) {
+    let GateKind::BitExtender {
+        in_width,
+        out_width,
+        sign,
+    } = gate.kind
+    else {
+        return (Logic::X, Vec::new());
+    };
+    let (in_width, out_width) = (in_width as usize, out_width as usize);
+    let bit = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::X)
+    };
+    if out_width == 0 {
+        return (Logic::X, Vec::new());
+    }
+    let fill = if sign {
+        bit(in_width.saturating_sub(1))
+    } else {
+        Logic::Zero
+    };
+    let mut bits = Vec::with_capacity(out_width);
+    for k in 0..out_width {
+        bits.push(if k < in_width { bit(k) } else { fill });
+    }
+    (bits[0], bits[1..].to_vec())
 }
 
 /// N-input odd parity. Output is 1 when an odd number of inputs is 1, 0
