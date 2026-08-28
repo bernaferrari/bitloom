@@ -2,6 +2,12 @@
 <project source="2.7.1" version="1.0">
   <main name="rom"/>
   <circuit name="rom">
-    <comp lib="5" loc="(40,40)" name="ROM"><a name="addrWidth" val="8"/><a name="dataWidth" val="8"/></comp>
+    <comp lib="0" loc="(10,20)" name="Pin"><a name="label" val="A1"/></comp>
+    <comp lib="0" loc="(10,40)" name="Pin"><a name="label" val="A0"/></comp>
+    <comp lib="5" loc="(100,30)" name="ROM"><a name="addrWidth" val="2"/><a name="dataWidth" val="1"/><a name="contents" val="0110"/></comp>
+    <comp lib="0" loc="(140,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(10,20)" to="(60,20)"/>
+    <wire from="(10,40)" to="(60,40)"/>
+    <wire from="(100,30)" to="(140,30)"/>
   </circuit>
 </project>

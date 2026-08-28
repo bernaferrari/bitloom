@@ -894,45 +894,72 @@
       "category": "memory",
       "fixture": "test-vectors/logisim/fixtures/mem-ram.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-27 with the scalar 8x1 RAM subset (addrWidth 3, dataWidth 1)",
+        "authoredOn": "2026-08-27",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTrace": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["RAM"]
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "1" }, "outputs": { "Q": "1" } },
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "A2": "0", "A1": "0", "A0": "0", "WE": "0", "D": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "X" }, "outputs": { "Q": "X" } },
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "X" } },
+        { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "A2": "X", "A1": "0", "A0": "1", "WE": "1", "D": "1" }, "outputs": { "Q": "X" } },
+        { "inputs": { "A2": "0", "A1": "0", "A0": "0", "WE": "1", "D": "1" }, "outputs": { "Q": "1" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "mem-rom",
       "category": "memory",
       "fixture": "test-vectors/logisim/fixtures/mem-rom.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-27 with the scalar 4-word ROM subset (addrWidth 2, dataWidth 1, simple 4-entry contents)",
+        "authoredOn": "2026-08-27",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "unsupported",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["ROM"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A1": "0", "A0": "0" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A1": "0", "A0": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A1": "1", "A0": "0" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A1": "1", "A0": "1" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A1": "X", "A0": "1" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "mem-counter",
       "category": "memory",
       "fixture": "test-vectors/logisim/fixtures/mem-counter.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-27 with the scalar 2-bit counter subset (width 2, saturating at 3)",
+        "authoredOn": "2026-08-27",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTrace": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Counter"]
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        { "inputs": { "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "0" } },
+        { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0" } },
+        { "inputs": { "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0" } },
+        { "inputs": { "CLK": "1" }, "outputs": { "Q0": "0", "Q1": "1" } },
+        { "inputs": { "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "1" } },
+        { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } },
+        { "inputs": { "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "1" } },
+        { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } },
+        { "inputs": { "CLK": "X" }, "outputs": { "Q0": "1", "Q1": "1" } },
+        { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "existing-supported-roundtrip",
@@ -1390,15 +1417,26 @@
       "category": "sequential",
       "fixture": "test-vectors/logisim/fixtures/seq-shift-register.circ",
       "provenance": {
-        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry; promoted 2026-08-27 with the scalar 4-bit shift-left subset (width 4, length 4)",
+        "authoredOn": "2026-08-27",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTrace": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Shift Register"]
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "0", "Q2": "0", "Q3": "0" } },
+        { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "0", "Q3": "0" } },
+        { "inputs": { "D": "0", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "0", "Q3": "0" } },
+        { "inputs": { "D": "0", "CLK": "1" }, "outputs": { "Q0": "0", "Q1": "1", "Q2": "0", "Q3": "0" } },
+        { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "1", "Q2": "0", "Q3": "0" } },
+        { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "1", "Q3": "0" } },
+        { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "1", "Q3": "0" } },
+        { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1", "Q2": "0", "Q3": "1" } },
+        { "inputs": { "D": "X", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "1", "Q2": "0", "Q3": "1" } },
+        { "inputs": { "D": "X", "CLK": "1" }, "outputs": { "Q0": "X", "Q1": "1", "Q2": "1", "Q3": "0" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     }
   ]
 }

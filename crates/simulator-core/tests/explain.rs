@@ -11,6 +11,7 @@ fn two_gate_netlist() -> Netlist {
         output: NodeId("a".into()),
         drive: Some(simulator_core::Logic::One),
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("g_not".into()),
@@ -19,6 +20,7 @@ fn two_gate_netlist() -> Netlist {
         output: NodeId("n1".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("g_out".into()),
@@ -27,6 +29,7 @@ fn two_gate_netlist() -> Netlist {
         output: NodeId("y".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     n
 }
@@ -82,7 +85,11 @@ fn floating_node_reports_no_drivers() {
     assert_eq!(ex.value, "X");
     assert!(ex.drivers.is_empty());
     assert!(ex.fanout_gate_ids.is_empty());
-    assert!(ex.summary.contains("no recorded drivers"), "summary: {}", ex.summary);
+    assert!(
+        ex.summary.contains("no recorded drivers"),
+        "summary: {}",
+        ex.summary
+    );
 }
 
 #[test]

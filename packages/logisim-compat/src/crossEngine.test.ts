@@ -38,6 +38,8 @@ type NetlistSpec = {
     out_width?: number;
     /** BitExtender: sign extension (false = zero-fill). */
     sign?: boolean;
+    /** ROM4: four 0/1 chars, word i = char i; absent keeps the 1010 default. */
+    contents?: string;
   }[];
 };
 type EngineRow = {
@@ -77,6 +79,10 @@ const RUST_TO_JS_GATE: Record<string, GateKind> = {
   OUTPUT: "OUTPUT",
   Dff: "DFF",
   Tff: "TFF",
+  Rom4: "ROM4",
+  Ram8: "RAM8",
+  Counter: "COUNTER",
+  ShiftReg4: "SHIFTREG4",
   Adder: "ADDER",
   OddParity: "ODDPARITY",
   Demux: "DEMUX",
@@ -117,8 +123,9 @@ function buildJsNetlist(spec: NetlistSpec): {
       ...(g.outputs && g.outputs.length > 0
         ? { outputs: [g.out, ...g.outputs.filter((n) => n !== g.out)] }
         : {}),
-      // Parameterized kinds carry Rust-named params; mapped to the JS gate
-      // fields the engine consumes.
+      ...(g.sign !== undefined ? { sign: g.sign } : {}),
+      // ROM4 contents ride the JS engine's `code` field (4-char 0/1 table).
+      ...(g.contents ? { code: g.contents } : {}),
       ...(g.width !== undefined ? { width: g.width } : {}),
       ...(g.fanout !== undefined ? { fanout: g.fanout } : {}),
       ...(g.in_width !== undefined ? { inWidth: g.in_width } : {}),

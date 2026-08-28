@@ -101,6 +101,8 @@ struct WebGate {
     output: String,
     drive: Option<String>,
     delay_ps: Option<u64>,
+    /// ROM4 contents: four 0/1 chars; omitted keeps the 1010 default table.
+    contents: Option<String>,
 }
 
 #[wasm_bindgen(start)]
@@ -164,6 +166,7 @@ impl SimEngine {
                 output: NodeId(gate.output),
                 drive,
                 extra_outputs: Vec::new(),
+                contents: gate.contents,
             });
         }
         let mut inner = Engine::new(netlist);
@@ -287,6 +290,7 @@ fn _types() -> (Gate, GateId, GateKind, NodeId) {
             output: NodeId("y".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         },
         GateId("x".into()),
         GateKind::Buf,

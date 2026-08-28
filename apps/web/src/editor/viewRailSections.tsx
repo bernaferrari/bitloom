@@ -335,6 +335,8 @@ export function StudioTopBarSection(props: {
     currentWorkspaceProject,
     deckMode,
     desktopInfo,
+    exportBlif,
+    exportStudyData,
     studyConsent,
     setStudyConsent,
     foldModule,

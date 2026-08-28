@@ -2442,6 +2442,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setWireFlash,
     completedMissions,
     buttonHeldId: () => buttonHeldId,
+    getButtonHeldId: () => buttonHeldId,
     clearButtonHeldId: () => {
       buttonHeldId = null;
     },

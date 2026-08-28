@@ -165,6 +165,10 @@ fn main() {
                     .and_then(Value::as_str)
                     .and_then(|value| value.chars().next())
                     .and_then(Logic::from_char),
+                contents: raw_gate
+                    .get("contents")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
             });
         }
         let mut engine = Engine::new(netlist);

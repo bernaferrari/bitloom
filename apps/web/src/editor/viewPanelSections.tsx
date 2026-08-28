@@ -52,6 +52,8 @@ import { saveFocusPref } from "../lib/focusMode";
 import { listComponents } from "@signal-foundry/collab";
 import { t } from "../lib/i18n";
 import { StudioMissionRailSurface } from "./StudioMissionRailSurface";
+import { StudioRightRail } from "./StudioRightRail";
+import { StudioDesignRailSurface } from "./StudioDesignRailSurface";
 import { createStudioMissionRailSnapshot } from "./studioMissionRailOwner";
 import { buildMissionReadinessModel } from "./features/missionReadinessModel";
 import { examPassed } from "../lib/examGate";
@@ -714,5 +716,319 @@ export function StudioMissionPanelSection(props: {
         />
       </div>
     </Show>
+  );
+}
+
+/** Right rail: mission panel section plus the design rail inspector surface. */
+export function StudioDesignRailSection(props: {
+  ctx: Pick<
+    StudioViewCtx,
+    | "activeMission"
+    | "askWhy"
+    | "askWhyOnFail"
+    | "binding"
+    | "blueprintMode"
+    | "buildNetlist"
+    | "campaignEpoch"
+    | "campaignForUnlocks"
+    | "checkEpoch"
+    | "circImportReport"
+    | "clearedToast"
+    | "codeLang"
+    | "collaborationController"
+    | "collaborationState"
+    | "components"
+    | "completedMissions"
+    | "copyRemixJson"
+    | "crystallizeUnlock"
+    | "demand"
+    | "demandLevel"
+    | "demandSatisfied"
+    | "dispatchDocumentCommand"
+    | "doResearch"
+    | "effectiveRequirePrediction"
+    | "explanation"
+    | "exportFsmBluespec"
+    | "exportNetlistBluespec"
+    | "exportPng"
+    | "exportStarlark"
+    | "exportSvg"
+    | "gate1ReadinessPct"
+    | "getPredictionLocked"
+    | "glossaryFocus"
+    | "grantAchievement"
+    | "implLevel"
+    | "importExport"
+    | "inputDrives"
+    | "inspectNode"
+    | "inspectorTab"
+    | "isaFamily"
+    | "labHint"
+    | "lastFailTrace"
+    | "leftoverSelection"
+    | "livingDevice"
+    | "livingGuideTip"
+    | "localeId"
+    | "masteryState"
+    | "missionAssist"
+    | "missionCheck"
+    | "missionHostActions"
+    | "onboard"
+    | "openMissionById"
+    | "openSettingsSupport"
+    | "ownershipState"
+    | "pathChoiceNeeded"
+    | "pathDelayedReady"
+    | "placeAluBitNest"
+    | "placeCodeToCircuit"
+    | "placeCpuFactory"
+    | "placeElaboratedNet"
+    | "placeFsmExample"
+    | "placeMinispecExample"
+    | "predLockedUi"
+    | "predictionDraft"
+    | "probeRows"
+    | "props"
+    | "refresh"
+    | "repMode"
+    | "researchProg"
+    | "rightPanelOpen"
+    | "runMissionCheck"
+    | "runSim"
+    | "runStarlarkSource"
+    | "selectedComponentCode"
+    | "selectedIds"
+    | "selectedOne"
+    | "selectionActions"
+    | "setCampaignEpoch"
+    | "setCampaignTick"
+    | "setCheckEpoch"
+    | "setCodeLang"
+    | "setCoreCpiLive"
+    | "setDemandLevel"
+    | "setGlossaryFocus"
+    | "setImplLevel"
+    | "setInspectorTab"
+    | "setIsaFamily"
+    | "setLabHint"
+    | "setModuleStack"
+    | "setOnboard"
+    | "setPredictionDraft"
+    | "setPredictionLockedSig"
+    | "setRailChromeMode"
+    | "setRepMode"
+    | "setRightOpen"
+    | "setRightPanelOpen"
+    | "setSelectedIds"
+    | "setSettingsOpen"
+    | "setSettingsSupportOpen"
+    | "setSimRunning"
+    | "setStatus"
+    | "setTourStep"
+    | "showFullRailChrome"
+    | "signalNames"
+    | "simRunning"
+    | "simStats"
+    | "tourStep"
+    | "toggleInputDrive"
+    | "unlockProg"
+    | "wireCount"
+  >;
+}) {
+  const {
+    activeMission,
+    askWhy,
+    askWhyOnFail,
+    binding,
+    buildNetlist,
+    circImportReport,
+    codeLang,
+    collaborationController,
+    collaborationState,
+    components,
+    copyRemixJson,
+    crystallizeUnlock,
+    dispatchDocumentCommand,
+    doResearch,
+    explanation,
+    exportFsmBluespec,
+    exportNetlistBluespec,
+    exportPng,
+    exportStarlark,
+    exportSvg,
+    grantAchievement,
+    implLevel,
+    importExport,
+    inputDrives,
+    inspectNode,
+    inspectorTab,
+    isaFamily,
+    lastFailTrace,
+    leftoverSelection,
+    localeId,
+    missionAssist,
+    missionCheck,
+    openSettingsSupport,
+    placeAluBitNest,
+    placeCodeToCircuit,
+    placeCpuFactory,
+    placeElaboratedNet,
+    placeFsmExample,
+    placeMinispecExample,
+    probeRows,
+    props: viewProps,
+    refresh,
+    repMode,
+    researchProg,
+    rightPanelOpen,
+    runMissionCheck,
+    runSim,
+    runStarlarkSource,
+    selectedComponentCode,
+    selectedIds,
+    selectedOne,
+    selectionActions,
+    setCodeLang,
+    setCoreCpiLive,
+    setImplLevel,
+    setInspectorTab,
+    setIsaFamily,
+    setModuleStack,
+    setRepMode,
+    setRightPanelOpen,
+    setSelectedIds,
+    setSimRunning,
+    setStatus,
+    signalNames,
+    simRunning,
+    simStats,
+    toggleInputDrive,
+    unlockProg,
+    wireCount,
+  } = props.ctx;
+  const { exportGit, exportVhdl, exportVerilog, importCircFile, scalarHdlCodeOrReport } =
+    importExport;
+  const { alignSelection, distributeSelection } = leftoverSelection;
+  const { flipSelection, groupSelection, rotateSelection, snapSelectionToGrid, ungroupSelection } =
+    selectionActions;
+  return (
+    <StudioRightRail open={rightPanelOpen()} locale={localeId()}>
+      <>
+        <StudioMissionPanelSection ctx={props.ctx} />
+
+        <StudioDesignRailSurface
+          {...buildStudioDesignRailSurface(
+            createStudioDesignRailOwner({
+              locale: localeId(),
+              whyEnabled: missionAssist().whyEnabled,
+              active: inspectorTab(),
+              focusClamped: isFocusInspectorTab("mission"),
+              onSelect: setInspectorTab,
+              onCollapse: () => setRightPanelOpen(false),
+              openSupport: openSettingsSupport,
+              setStatus,
+              setInspectorTab,
+              setRightPanelOpen,
+              setSelectedIds,
+              unlocks: unlockProg(),
+              research: researchProg(),
+              onCrystallize: crystallizeUnlock,
+              onResearch: doResearch,
+              isaFamily: isaFamily(),
+              activeMissionId: activeMission()?.id ?? null,
+              setIsaFamily,
+              saveIsaFamily,
+              placeFsm: placeFsmExample,
+              exportFsmBluespec: () => exportFsmBluespec("traffic"),
+              setCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
+              markCoreLabPass,
+              grantAchievement,
+              queueMissionCheck: () => queueMicrotask(() => runMissionCheck()),
+              placeCpuFactory,
+              exportNetlistBluespec,
+              buildNetlist,
+              exportVerilogFromNetlist: (netlist) =>
+                scalarHdlCodeOrReport("verilog", viewProps.circuitName || "circuit", netlist),
+              copyText: (text) => {
+                void navigator.clipboard?.writeText(text);
+              },
+              projectName: viewProps.project.name,
+              circuitName: viewProps.circuitName,
+              partCount: components().length,
+              wireCount: wireCount(),
+              importReport: circImportReport(),
+              collaborationState: collaborationState(),
+              identity: readCollaborationIdentity(window),
+              onExportPng: exportPng,
+              onExportSvg: exportSvg,
+              onExportGit: exportGit,
+              onExportVhdl: exportVhdl,
+              onExportVerilog: exportVerilog,
+              onCopyRemix: copyRemixJson,
+              onImportCirc: importCircFile,
+              collaboration: collaborationController,
+              selected: selectedOne(),
+              selectedCount: selectedIds().length,
+              components: components(),
+              simRunning: simRunning(),
+              probes: probeRows(),
+              implementationLevel: implLevel(),
+              inputDrives: inputDrives(),
+              packedInputDrives: packedBusInputDrives(components()),
+              hasSelection: !!selectedOne(),
+              simStats: simStats(),
+              explanation: explanation(),
+              signalNames: signalNames(),
+              hasMissionFailure: !!missionCheck()?.failOutputs?.length,
+              hasLastFailure: !!lastFailTrace()?.outs?.length,
+              getProbes: probeRows,
+              runSimulation: runSim,
+              askWhyOnFail,
+              askWhy,
+              inspectNode,
+              representationMode: repMode(),
+              language: codeLang(),
+              code: selectedComponentCode(),
+              onRepresentationModeChange: setRepMode,
+              onLanguageChange: setCodeLang,
+              selectedCode: selectedComponentCode,
+              exportStarlark: () => {
+                void exportStarlark();
+              },
+              runStarlark: (example) => {
+                const program =
+                  example === "inverter"
+                    ? exampleInverterProgram()
+                    : exampleHalfAdderProgram();
+                if (program.source) void runStarlarkSource(program.source, example);
+              },
+              onAlign: alignSelection,
+              onDistribute: distributeSelection,
+              onGroup: groupSelection,
+              onUngroup: ungroupSelection,
+              onRotate: rotateSelection,
+              onFlip: flipSelection,
+              onSnapToGrid: snapSelectionToGrid,
+              binding,
+              selectedIds,
+              refresh,
+              dispatchDocumentCommand,
+              onElaboratePlace: placeElaboratedNet,
+              onMinispecPlace: placeMinispecExample,
+              onCodeToCircuit: placeCodeToCircuit,
+              onAluBitPlace: placeAluBitNest,
+              onToggleInput: toggleInputDrive,
+              setSimRunning,
+              setImplementationLevel: setImplLevel,
+              projectId: viewProps.project.id,
+              circuitId: viewProps.circuitId,
+              onSelectCircuit: viewProps.onSelectCircuit,
+              setModuleStack,
+              markCmosOpened: markCmosForgeOpened,
+            }),
+          )}
+        />
+      </>
+    </StudioRightRail>
   );
 }

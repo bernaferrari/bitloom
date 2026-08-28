@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
   "id": "mem-counter",
-  "title": "Counter stays fail-closed",
+  "title": "Counter 2-bit subset golden timing",
   "category": "memory",
   "fixture": "test-vectors/logisim/fixtures/mem-counter.circ",
-  "mode": "classification",
-  "semantics": "A Counter increments (or loads/decrements per control attributes) on rising clock edges and wraps modulo 2^width. Control attributes and width state are outside the mapped subset, so Counter is classified unsupported and preserved rather than approximated by a register chain.",
+  "mode": "timing",
+  "semantics": "Logisim Counter on the scalar width-2 subset behaves as a two-bit edge counter: each rising clock transition increments the count, Q0 is the low bit and Q1 the high bit, and the count saturates at 3 rather than wrapping. Counters wider than two bits stay fail-closed unsupported at import.",
   "fourStateRules": [
-    "Counter behavior depends on width and control attributes; defaults would be silent approximation.",
-    "Sequential unsupported components block the containing circuit's simulation leg."
+    "Only a 0-to-1 clock transition increments; the count holds while the clock is low or high.",
+    "An X or Z clock never produces an edge, and a transition out of X onto 1 is not a rise, so the count holds."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with the scalar 2-bit counter subset",
+    "authoredOn": "2026-08-27",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Counter",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "0" } },
+      { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0" } },
+      { "inputs": { "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0" } },
+      { "inputs": { "CLK": "1" }, "outputs": { "Q0": "0", "Q1": "1" } },
+      { "inputs": { "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "1" } },
+      { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } },
+      { "inputs": { "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "1" } },
+      { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } },
+      { "inputs": { "CLK": "X" }, "outputs": { "Q0": "1", "Q1": "1" } },
+      { "inputs": { "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1" } }
+    ]
   }
 }

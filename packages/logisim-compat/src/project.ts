@@ -1,6 +1,7 @@
 /** Clean-room Logisim .circ project parser. */
 import {
   mapComponentName,
+  parseRom4Contents,
   type ImportClass,
   type LogisimAttribute,
   type LogisimCircuit,
@@ -259,6 +260,47 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
           outWidth >= inWidth &&
           (extend === "zero" || extend === "sign")
             ? { typeId: "C-BITEXTENDER", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
+      if (normalizedName === "rom") {
+        // Scalar ROM4 subset only: 2-bit address, 1-bit data, and contents
+        // that parse as a simple 4-entry list (or are absent → documented
+        // 1010 default). Exotic widths or opaque program data stay
+        // fail-closed unsupported.
+        const addrWidth = parseNonNegativeInt(logicalAttributes, "addrWidth");
+        const dataWidth = parseNonNegativeInt(logicalAttributes, "dataWidth");
+        const contents = parseRom4Contents(logicalAttributes["contents"]);
+        mapping =
+          addrWidth === 2 && dataWidth === 1 && contents !== undefined
+            ? { typeId: "C-ROM4", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
+      if (normalizedName === "ram") {
+        // Scalar RAM8 subset only: 3-bit address, 1-bit data. Wider or
+        // multi-bit RAMs have no scalar mapping and stay fail-closed.
+        const addrWidth = parseNonNegativeInt(logicalAttributes, "addrWidth");
+        const dataWidth = parseNonNegativeInt(logicalAttributes, "dataWidth");
+        mapping =
+          addrWidth === 3 && dataWidth === 1
+            ? { typeId: "C-RAM8", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
+      if (normalizedName === "counter") {
+        // Scalar 2-bit counter subset only; wider counters stay fail-closed.
+        const width = parseNonNegativeInt(logicalAttributes, "width");
+        mapping =
+          width === 2
+            ? { typeId: "C-COUNTER", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
+      if (normalizedName === "shift register") {
+        // Scalar 4-bit shift register subset only (width 4, four stages);
+        // other lengths stay fail-closed.
+        const width = parseNonNegativeInt(logicalAttributes, "width");
+        const length = parseNonNegativeInt(logicalAttributes, "length");
+        mapping =
+          width === 4 && (length === undefined || length === 4)
+            ? { typeId: "C-SHIFTREG4", classification: "equivalent" }
             : { classification: "unsupported" as ImportClass };
       }
       const component: LogisimComponent = {

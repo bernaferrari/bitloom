@@ -80,6 +80,77 @@ describe("imported circuit truth and timing vectors", () => {
     expect(corrupted.ok).toBe(false);
   });
 
+  it("reads the programmed 4-word ROM contents after import", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "rom4-truth");
+    expect(fixture?.truth?.length).toBe(5);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+    // The X address rule must actually bind: a corrupted vector fails.
+    const corrupted = runImportedTruth(parsed.project, [
+      { inputs: { A1: "X", A0: "1" }, outputs: { Y: "1" } },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
+  it("writes, reads, and poisons RAM8 cells across timing steps", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "ram8-timing");
+    expect(fixture?.timing?.length).toBe(9);
+    if (!fixture?.timing) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTiming(parsed.project, fixture.timing)).toEqual({ ok: true });
+    // The poisoned-cell rule must bind: claiming the cell held 0 fails.
+    const corrupted = runImportedTiming(parsed.project, [
+      { inputs: { A2: "1", A1: "0", A0: "1", WE: "1", D: "X" }, outputs: { Q: "X" } },
+      { inputs: { A2: "1", A1: "0", A0: "1", WE: "0", D: "0" }, outputs: { Q: "0" } },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
+  it("counts clock rises with saturation at 3 after import", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "counter-timing");
+    expect(fixture?.timing?.length).toBe(10);
+    if (!fixture?.timing) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTiming(parsed.project, fixture.timing)).toEqual({ ok: true });
+    // Saturation must bind: wrapping to 0 after 3 would fail this vector.
+    const corrupted = runImportedTiming(parsed.project, [
+      { inputs: { CLK: "1" }, outputs: { Q0: "0", Q1: "0" } },
+      { inputs: { CLK: "0" }, outputs: { Q0: "0", Q1: "0" } },
+      { inputs: { CLK: "1" }, outputs: { Q0: "1", Q1: "0" } },
+      { inputs: { CLK: "0" }, outputs: { Q0: "1", Q1: "0" } },
+      { inputs: { CLK: "1" }, outputs: { Q0: "0", Q1: "1" } },
+      { inputs: { CLK: "0" }, outputs: { Q0: "0", Q1: "1" } },
+      { inputs: { CLK: "1" }, outputs: { Q0: "1", Q1: "1" } },
+      { inputs: { CLK: "0" }, outputs: { Q0: "1", Q1: "1" } },
+      { inputs: { CLK: "1" }, outputs: { Q0: "0", Q1: "0" } },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
+  it("shifts serial data left through the 4-bit register", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "shiftreg-timing");
+    expect(fixture?.timing?.length).toBe(10);
+    if (!fixture?.timing) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTiming(parsed.project, fixture.timing)).toEqual({ ok: true });
+    // X serial data must taint exactly Q0, not the shifted bits.
+    const corrupted = runImportedTiming(parsed.project, [
+      { inputs: { D: "1", CLK: "1" }, outputs: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
+      { inputs: { D: "0", CLK: "0" }, outputs: { Q0: "1", Q1: "0", Q2: "0", Q3: "0" } },
+      { inputs: { D: "X", CLK: "1" }, outputs: { Q0: "X", Q1: "X", Q2: "0", Q3: "0" } },
+    ]);
+    expect(corrupted.ok).toBe(false);
+  });
+
   it("does not invent truth for unsupported corpus fixtures", () => {
     for (const id of ["bus-and-splitter", "sequential-memory", "opaque-construct"] as const) {
       const fixture = LOGISIM_CORPUS.find((entry) => entry.id === id);

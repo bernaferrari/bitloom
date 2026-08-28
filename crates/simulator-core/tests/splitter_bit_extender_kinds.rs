@@ -15,6 +15,7 @@ fn input(id: &str, node: &str, drive: Logic) -> Gate {
         output: NodeId(node.into()),
         drive: Some(drive),
         extra_outputs: Vec::new(),
+        contents: None,
     }
 }
 
@@ -26,6 +27,7 @@ fn splitter_gate(id: &str, inputs: &[&str], legs: &[&str], width: u32, fanout: u
         output: NodeId(legs[0].into()),
         drive: None,
         extra_outputs: legs[1..].iter().map(|n| NodeId((*n).into())).collect(),
+        contents: None,
     }
 }
 
@@ -48,6 +50,7 @@ fn extender_gate(
         output: NodeId(outs[0].into()),
         drive: None,
         extra_outputs: outs[1..].iter().map(|n| NodeId((*n).into())).collect(),
+        contents: None,
     }
 }
 
@@ -60,6 +63,7 @@ fn observe(netlist: &mut Netlist, node: &str, label: &str) {
         output: NodeId(format!("obs_{label}")),
         drive: None,
         extra_outputs: Vec::new(),
+        contents: None,
     });
 }
 
@@ -115,7 +119,10 @@ fn splitter_fails_closed_to_x_on_every_leg_for_wider_legs() {
     // width 4, fanout 2 => legs of two bits: not representable on scalar
     // nets, so every leg must be X rather than an approximation.
     let mut netlist = Netlist::new();
-    for (index, drive) in [Logic::One, Logic::One, Logic::One, Logic::One].iter().enumerate() {
+    for (index, drive) in [Logic::One, Logic::One, Logic::One, Logic::One]
+        .iter()
+        .enumerate()
+    {
         netlist.add_gate(input(&format!("in{index}"), &format!("b{index}"), *drive));
     }
     netlist.add_gate(splitter_gate(
@@ -142,9 +149,7 @@ fn bit_extender_zero_fills_and_sign_fills_the_extension_bits() {
         netlist.add_gate(extender_gate(
             "ext",
             &["a0", "a1", "a2", "a3"],
-            &[
-                "y0", "y1", "y2", "y3", "y4", "y5", "y6", "y7",
-            ],
+            &["y0", "y1", "y2", "y3", "y4", "y5", "y6", "y7"],
             4,
             8,
             sign,

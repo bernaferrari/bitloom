@@ -175,6 +175,52 @@ export function portsForComponent(
     }
     return ports;
   }
+  if (typeId === "C-ROM4") {
+    // Geometry matched to test-vectors/logisim/fixtures/mem-rom.circ:
+    // ROM at (100,30); A1 enters at (60,20), A0 at (60,40) — the wire
+    // endpoints; Y exits on the facing edge.
+    return [
+      { id: "a1", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "a0", direction: "in", point: at(origin, { x: -UNIT, y: 10 }, facing) },
+      { id: "y", direction: "out", point: origin },
+    ];
+  }
+  if (typeId === "C-RAM8") {
+    // Geometry matched to test-vectors/logisim/fixtures/mem-ram.circ:
+    // RAM at (100,30); A2/A1/A0/WE/D enter at (60,0), (60,20), (60,40),
+    // (60,60), (60,80); Q exits on the facing edge.
+    return [
+      { id: "a2", direction: "in", point: at(origin, { x: -UNIT, y: -30 }, facing) },
+      { id: "a1", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "a0", direction: "in", point: at(origin, { x: -UNIT, y: 10 }, facing) },
+      { id: "we", direction: "in", point: at(origin, { x: -UNIT, y: 30 }, facing) },
+      { id: "d", direction: "in", point: at(origin, { x: -UNIT, y: 50 }, facing) },
+      { id: "q", direction: "out", point: origin },
+    ];
+  }
+  if (typeId === "C-COUNTER") {
+    // Geometry matched to test-vectors/logisim/fixtures/mem-counter.circ:
+    // counter at (80,20); CLK enters at (60,40) like the Register clock
+    // port; Q0 exits on the facing edge and Q1 at (80,40).
+    return [
+      { id: "clk", direction: "clk", point: at(origin, { x: -20, y: 20 }, facing) },
+      { id: "q0", direction: "out", point: origin },
+      { id: "q1", direction: "out", point: at(origin, { x: 0, y: 20 }, facing) },
+    ];
+  }
+  if (typeId === "C-SHIFTREG4") {
+    // Geometry matched to test-vectors/logisim/fixtures/seq-shift-register.circ:
+    // register at (100,20); D enters at (60,10), CLK at (60,50); Q0..Q3
+    // exit at (140,20)..(140,140).
+    return [
+      { id: "d", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "clk", direction: "clk", point: at(origin, { x: -UNIT, y: 30 }, facing) },
+      { id: "q0", direction: "out", point: at(origin, { x: UNIT, y: 0 }, facing) },
+      { id: "q1", direction: "out", point: at(origin, { x: UNIT, y: UNIT }, facing) },
+      { id: "q2", direction: "out", point: at(origin, { x: UNIT, y: 2 * UNIT }, facing) },
+      { id: "q3", direction: "out", point: at(origin, { x: UNIT, y: 3 * UNIT }, facing) },
+    ];
+  }
   if (typeId === "C-COMPARATOR") {
     // Geometry matched to test-vectors/logisim/fixtures/comb-comparator.circ:
     // comparator at (90,20); A enters at (50,10), B at (50,30); LT/GT/EQ

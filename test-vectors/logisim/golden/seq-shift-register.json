@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
   "id": "seq-shift-register",
-  "title": "Shift register stays fail-closed",
+  "title": "Shift Register 4-bit subset golden timing",
   "category": "sequential",
   "fixture": "test-vectors/logisim/fixtures/seq-shift-register.circ",
-  "mode": "classification",
-  "semantics": "A shift register of given length moves its contents one stage toward the output on each rising clock edge, presenting the last stage at its serial/multi-bit output. Stage-count state beyond a single bit is outside the mapped subset, so the component is classified unsupported and preserved rather than expanded into registers.",
+  "mode": "timing",
+  "semantics": "Logisim Shift Register on the scalar width-4, length-4 subset behaves as a four-bit serial-in shift-left register: on each rising clock edge Q0 samples the serial input D and Q1..Q3 take the previous Q0..Q2, so a serial stream appears on the pins LSB first. Other widths or stage counts stay fail-closed unsupported at import.",
   "fourStateRules": [
-    "Shift-in happens on the rising edge; between edges contents are stable.",
-    "Length>1 state cannot be represented by the single-bit register primitive without loss, hence no mapping."
+    "Only a 0-to-1 clock transition shifts; the register holds while the clock is low or high.",
+    "An X or Z clock never produces an edge, and X serial data on a valid edge taints exactly Q0 while the shifted bits keep their known values."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with the scalar 4-bit shift-left subset",
+    "authoredOn": "2026-08-27",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Shift Register",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "0", "Q2": "0", "Q3": "0" } },
+      { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "0", "Q3": "0" } },
+      { "inputs": { "D": "0", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "0", "Q3": "0" } },
+      { "inputs": { "D": "0", "CLK": "1" }, "outputs": { "Q0": "0", "Q1": "1", "Q2": "0", "Q3": "0" } },
+      { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "0", "Q1": "1", "Q2": "0", "Q3": "0" } },
+      { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "1", "Q3": "0" } },
+      { "inputs": { "D": "1", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "0", "Q2": "1", "Q3": "0" } },
+      { "inputs": { "D": "1", "CLK": "1" }, "outputs": { "Q0": "1", "Q1": "1", "Q2": "0", "Q3": "1" } },
+      { "inputs": { "D": "X", "CLK": "0" }, "outputs": { "Q0": "1", "Q1": "1", "Q2": "0", "Q3": "1" } },
+      { "inputs": { "D": "X", "CLK": "1" }, "outputs": { "Q0": "X", "Q1": "1", "Q2": "1", "Q3": "0" } }
+    ]
   }
 }

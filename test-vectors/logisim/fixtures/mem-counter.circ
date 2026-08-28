@@ -2,8 +2,12 @@
 <project source="2.7.1" version="1.0">
   <main name="count"/>
   <circuit name="count">
-    <comp lib="0" loc="(20,20)" name="Clock"><a name="label" val="CLK"/></comp>
-    <comp lib="4" loc="(80,20)" name="Counter"><a name="width" val="8"/></comp>
-    <comp lib="0" loc="(140,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/><a name="width" val="8"/></comp>
+    <comp lib="0" loc="(60,60)" name="Clock"><a name="label" val="CLK"/></comp>
+    <comp lib="4" loc="(80,20)" name="Counter"><a name="width" val="2"/></comp>
+    <comp lib="0" loc="(120,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Q0"/></comp>
+    <comp lib="0" loc="(120,40)" name="Pin"><a name="output" val="true"/><a name="label" val="Q1"/></comp>
+    <wire from="(60,60)" to="(60,40)"/>
+    <wire from="(80,20)" to="(120,20)"/>
+    <wire from="(80,40)" to="(120,40)"/>
   </circuit>
 </project>

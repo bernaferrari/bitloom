@@ -131,6 +131,8 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
     setUiScale: vi.fn(),
     setLocaleId: vi.fn(),
     exportStudyData: vi.fn(),
+    studyConsent: () => false,
+    setStudyConsent: vi.fn(),
     setCampaignTick: vi.fn(),
     setCompletedMissions: vi.fn(),
     resetAllProgress: vi.fn(),

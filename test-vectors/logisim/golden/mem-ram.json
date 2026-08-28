@@ -1,32 +1,33 @@
 {
   "schemaVersion": 1,
   "id": "mem-ram",
-  "title": "RAM stays fail-closed",
+  "title": "RAM 8x1 subset golden timing",
   "category": "memory",
   "fixture": "test-vectors/logisim/fixtures/mem-ram.circ",
-  "mode": "classification",
-  "semantics": "A RAM stores 2^addrWidth words of dataWidth bits; writes occur on the clock edge when WE is asserted and reads present the addressed word. Stateful memory with address/data buses is outside the mapped subset, so RAM is classified unsupported and its declaration preserved instead of being reduced to registers.",
+  "mode": "timing",
+  "semantics": "Logisim RAM on the scalar 3-bit-address, 1-bit-data subset behaves as an eight-word one-bit store: with WE high the addressed cell takes D and the data pin reflects the store, with WE low the cell holds and the addressed word drives the pin. Wider or multi-bit RAMs stay fail-closed unsupported at import.",
   "fourStateRules": [
-    "Memory contents are persistent state; a wrong silent model would fabricate data.",
-    "Address/data buses are multi-bit; scalar substitution would lose information, so no mapping is claimed."
+    "Any X or Z address bit drives the data pin X and performs no write: the cell cannot be named.",
+    "WE X or Z performs no write and drives the data pin X.",
+    "WE=1 with X or Z data poisons the addressed cell: it reads X until overwritten with a known value."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with the scalar 8x1 RAM subset",
+    "authoredOn": "2026-08-27",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "RAM",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "1" }, "outputs": { "Q": "1" } },
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "A2": "0", "A1": "0", "A0": "0", "WE": "0", "D": "0" }, "outputs": { "Q": "0" } },
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "X" }, "outputs": { "Q": "X" } },
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "0", "D": "0" }, "outputs": { "Q": "X" } },
+      { "inputs": { "A2": "1", "A1": "0", "A0": "1", "WE": "1", "D": "0" }, "outputs": { "Q": "0" } },
+      { "inputs": { "A2": "X", "A1": "0", "A0": "1", "WE": "1", "D": "1" }, "outputs": { "Q": "X" } },
+      { "inputs": { "A2": "0", "A1": "0", "A0": "0", "WE": "1", "D": "1" }, "outputs": { "Q": "1" } }
+    ]
   }
 }

@@ -325,4 +325,192 @@ describe("M5 parts", () => {
     eng.settle();
     expect(eng.get("q")).toBe("1");
   });
+
+  it("ROM4 honors per-gate contents", () => {
+    const nl = {
+      nodes: ["a1", "a0", "y"],
+      gates: [
+        {
+          id: "in_a1",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a1",
+          drive: "1" as const,
+        },
+        {
+          id: "in_a0",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a0",
+          drive: "0" as const,
+        },
+        { id: "rom", kind: "ROM4" as const, inputs: ["a1", "a0"], output: "y", code: "0110" },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("y")).toBe("1"); // word 2 of 0110
+    eng.setInput("in_a1", "X");
+    eng.settle();
+    expect(eng.get("y")).toBe("X"); // X address -> X output
+  });
+
+  it("RAM8 X data on write poisons the cell until overwritten", () => {
+    const nl = {
+      nodes: ["a2", "a1", "a0", "we", "d", "q"],
+      gates: [
+        {
+          id: "i2",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a2",
+          drive: "0" as const,
+        },
+        {
+          id: "i1",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a1",
+          drive: "0" as const,
+        },
+        {
+          id: "i0",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "a0",
+          drive: "1" as const,
+        },
+        {
+          id: "we",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "we",
+          drive: "1" as const,
+        },
+        {
+          id: "d",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "d",
+          drive: "1" as const,
+        },
+        {
+          id: "ram",
+          kind: "RAM8" as const,
+          inputs: ["a2", "a1", "a0", "we", "d"],
+          output: "q",
+          code: "00000000",
+        },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect(eng.get("q")).toBe("1");
+    eng.setInput("d", "X");
+    eng.settle();
+    expect(eng.get("q")).toBe("X"); // X data written as X
+    eng.setInput("we", "0");
+    eng.setInput("d", "0");
+    eng.settle();
+    expect(eng.get("q")).toBe("X"); // poisoned until overwritten
+    eng.setInput("we", "1");
+    eng.settle();
+    expect(eng.get("q")).toBe("0");
+  });
+
+  it("COUNTER increments on rise, saturates at 3, and ignores X clocks", () => {
+    const nl = {
+      nodes: ["clk", "q0", "q1"],
+      gates: [
+        {
+          id: "clk_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "clk",
+          drive: "0" as const,
+        },
+        {
+          id: "cnt",
+          kind: "COUNTER" as const,
+          inputs: ["clk"],
+          output: "q0",
+          outputs: ["q0", "q1"],
+        },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    expect([eng.get("q0"), eng.get("q1")]).toEqual(["0", "0"]);
+    const rise = (expected: [string, string]) => {
+      eng.setInput("clk_in", "1");
+      eng.settle();
+      expect([eng.get("q0"), eng.get("q1")], `after rise`).toEqual(expected);
+      eng.setInput("clk_in", "0");
+      eng.settle();
+    };
+    rise(["1", "0"]);
+    rise(["0", "1"]);
+    rise(["1", "1"]);
+    rise(["1", "1"]); // saturates at 3
+    eng.setInput("clk_in", "X");
+    eng.settle();
+    eng.setInput("clk_in", "1");
+    eng.settle();
+    expect([eng.get("q0"), eng.get("q1")]).toEqual(["1", "1"]); // X->1 is not a rise
+  });
+
+  it("SHIFTREG4 shifts serial data left on rise and taints Q0 on X data", () => {
+    const nl = {
+      nodes: ["d", "clk", "q0", "q1", "q2", "q3"],
+      gates: [
+        {
+          id: "d_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "d",
+          drive: "0" as const,
+        },
+        {
+          id: "clk_in",
+          kind: "INPUT" as const,
+          inputs: [] as string[],
+          output: "clk",
+          drive: "0" as const,
+        },
+        {
+          id: "sh",
+          kind: "SHIFTREG4" as const,
+          inputs: ["d", "clk"],
+          output: "q0",
+          outputs: ["q0", "q1", "q2", "q3"],
+        },
+      ],
+    };
+    const eng = new JsEngine(nl);
+    eng.settle();
+    const pulse = (d: "0" | "1" | "X") => {
+      eng.setInput("d_in", d);
+      eng.setInput("clk_in", "1");
+      eng.settle();
+      eng.setInput("clk_in", "0");
+      eng.settle();
+    };
+    pulse("1");
+    pulse("0");
+    pulse("1");
+    pulse("1");
+    expect([eng.get("q0"), eng.get("q1"), eng.get("q2"), eng.get("q3")]).toEqual([
+      "1",
+      "1",
+      "0",
+      "1",
+    ]);
+    pulse("X");
+    expect([eng.get("q0"), eng.get("q1"), eng.get("q2"), eng.get("q3")]).toEqual([
+      "X",
+      "1",
+      "1",
+      "0",
+    ]);
+  });
 });

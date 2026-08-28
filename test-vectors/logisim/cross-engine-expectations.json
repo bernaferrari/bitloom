@@ -42,8 +42,12 @@
       "fixture": "test-vectors/logisim/fixtures/comb-not.circ",
       "rust": "NOT",
       "js": "NOT",
-      "inputs": ["A"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -74,14 +78,18 @@
           {
             "id": "uut",
             "kind": "NOT",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -113,8 +121,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-and.circ",
       "rust": "AND",
       "js": "AND",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -172,14 +185,19 @@
           {
             "id": "uut",
             "kind": "AND",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -231,8 +249,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-or.circ",
       "rust": "OR",
       "js": "OR",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -290,14 +313,19 @@
           {
             "id": "uut",
             "kind": "OR",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -349,8 +377,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-xor.circ",
       "rust": "XOR",
       "js": "XOR",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -408,14 +441,19 @@
           {
             "id": "uut",
             "kind": "XOR",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -467,8 +505,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-nand.circ",
       "rust": "NAND",
       "js": "NAND",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -526,14 +569,19 @@
           {
             "id": "uut",
             "kind": "NAND",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -585,8 +633,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-nor.circ",
       "rust": "NOR",
       "js": "NOR",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -644,14 +697,19 @@
           {
             "id": "uut",
             "kind": "NOR",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -703,8 +761,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-xnor.circ",
       "rust": "XNOR",
       "js": "XNOR",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -762,14 +825,19 @@
           {
             "id": "uut",
             "kind": "XNOR",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -821,8 +889,15 @@
       "fixture": "test-vectors/logisim/fixtures/comb-and-or.circ",
       "rust": "OR",
       "js": "OR",
-      "inputs": ["A", "B", "C", "D"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -1034,28 +1109,39 @@
           {
             "id": "and1",
             "kind": "AND",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "t1",
             "drive": null
           },
           {
             "id": "and2",
             "kind": "AND",
-            "inputs": ["C", "D"],
+            "inputs": [
+              "C",
+              "D"
+            ],
             "out": "t2",
             "drive": null
           },
           {
             "id": "or1",
             "kind": "OR",
-            "inputs": ["t1", "t2"],
+            "inputs": [
+              "t1",
+              "t2"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1248,8 +1334,14 @@
       "fixture": "test-vectors/logisim/fixtures/comb-mux.circ",
       "rust": "MUX2",
       "js": "MUX2",
-      "inputs": ["A", "B", "SEL"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B",
+        "SEL"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -1359,14 +1451,20 @@
           {
             "id": "mux",
             "kind": "MUX2",
-            "inputs": ["A", "B", "SEL"],
+            "inputs": [
+              "A",
+              "B",
+              "SEL"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1377,8 +1475,13 @@
       "fixture": "test-vectors/logisim/fixtures/seq-register.circ",
       "rust": "Dff",
       "js": "REGISTER",
-      "inputs": ["D", "CLK"],
-      "outputs": ["Y"],
+      "inputs": [
+        "D",
+        "CLK"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "steps": [
         {
           "set": {
@@ -1450,14 +1553,19 @@
           {
             "id": "ff",
             "kind": "Dff",
-            "inputs": ["D", "CLK"],
+            "inputs": [
+              "D",
+              "CLK"
+            ],
             "out": "q",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["q"],
+            "inputs": [
+              "q"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1518,8 +1626,13 @@
       "fixture": "test-vectors/logisim/fixtures/seq-d-flipflop.circ",
       "rust": "Dff",
       "js": "REGISTER",
-      "inputs": ["D", "CLK"],
-      "outputs": ["Y"],
+      "inputs": [
+        "D",
+        "CLK"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "steps": [
         {
           "set": {
@@ -1591,14 +1704,19 @@
           {
             "id": "ff",
             "kind": "Dff",
-            "inputs": ["D", "CLK"],
+            "inputs": [
+              "D",
+              "CLK"
+            ],
             "out": "q",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["q"],
+            "inputs": [
+              "q"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1660,8 +1778,13 @@
       "fixture": "test-vectors/logisim/fixtures/seq-t-flipflop.circ",
       "rust": "Tff",
       "js": "TFF",
-      "inputs": ["T", "CLK"],
-      "outputs": ["Y"],
+      "inputs": [
+        "T",
+        "CLK"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "steps": [
         {
           "set": {
@@ -1743,14 +1866,19 @@
           {
             "id": "ff",
             "kind": "Tff",
-            "inputs": ["T", "CLK"],
+            "inputs": [
+              "T",
+              "CLK"
+            ],
             "out": "q",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["q"],
+            "inputs": [
+              "q"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1762,8 +1890,12 @@
       "fixture": "test-vectors/logisim/fixtures/clock-led.circ",
       "rust": "Input",
       "js": "INPUT",
-      "inputs": ["CLK"],
-      "outputs": ["Y"],
+      "inputs": [
+        "CLK"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "steps": [
         {
           "set": {
@@ -1835,7 +1967,9 @@
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["CLK"],
+            "inputs": [
+              "CLK"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1846,8 +1980,13 @@
       "fixture": "test-vectors/logisim/fixtures/io-led-probe.circ",
       "rust": "Buf",
       "js": "PROBE",
-      "inputs": ["A"],
-      "outputs": ["Y", "P"],
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y",
+        "P"
+      ],
       "vectors": [
         {
           "set": {
@@ -1904,14 +2043,18 @@
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "obs_Y",
             "drive": null
           },
           {
             "id": "obs_P",
             "kind": "BUF",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "obs_P",
             "drive": null
           }
@@ -1922,8 +2065,12 @@
       "fixture": "test-vectors/logisim/fixtures/labels-facing.circ",
       "rust": "NOT",
       "js": "NOT",
-      "inputs": ["A"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -1976,14 +2123,18 @@
           {
             "id": "inv",
             "kind": "NOT",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "w",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["w"],
+            "inputs": [
+              "w"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -1994,8 +2145,12 @@
       "fixture": "test-vectors/logisim/fixtures/labels-circuit-attrs.circ",
       "rust": "Buf",
       "js": "LED",
-      "inputs": ["A"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -2048,7 +2203,9 @@
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2059,8 +2216,12 @@
       "fixture": "packages/logisim-compat/src/__fixtures__/supported-roundtrip.circ",
       "rust": "And",
       "js": "AND",
-      "inputs": ["A"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -2092,21 +2253,28 @@
           {
             "id": "parent_not",
             "kind": "NOT",
-            "inputs": ["A"],
+            "inputs": [
+              "A"
+            ],
             "out": "n",
             "drive": null
           },
           {
             "id": "child_and",
             "kind": "AND",
-            "inputs": ["n", "floating_b"],
+            "inputs": [
+              "n",
+              "floating_b"
+            ],
             "out": "r",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["r"],
+            "inputs": [
+              "r"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2117,8 +2285,12 @@
       "fixture": "packages/logisim-compat/src/__fixtures__/multi-circuit.circ",
       "rust": "And",
       "js": "AND",
-      "inputs": ["INPUT"],
-      "outputs": ["Y"],
+      "inputs": [
+        "INPUT"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -2150,14 +2322,19 @@
           {
             "id": "child_and",
             "kind": "AND",
-            "inputs": ["INPUT", "floating_b"],
+            "inputs": [
+              "INPUT",
+              "floating_b"
+            ],
             "out": "r",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["r"],
+            "inputs": [
+              "r"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2169,7 +2346,9 @@
       "rust": "And",
       "js": "AND",
       "inputs": [],
-      "outputs": ["Y"],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {},
@@ -2184,14 +2363,19 @@
           {
             "id": "child_and",
             "kind": "AND",
-            "inputs": ["floating_a", "floating_b"],
+            "inputs": [
+              "floating_a",
+              "floating_b"
+            ],
             "out": "r",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["r"],
+            "inputs": [
+              "r"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2203,7 +2387,9 @@
       "rust": "Buf",
       "js": "PROBE",
       "inputs": [],
-      "outputs": ["Y"],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {},
@@ -2218,7 +2404,9 @@
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["floating_probe"],
+            "inputs": [
+              "floating_probe"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2230,7 +2418,9 @@
       "rust": "Input",
       "js": "PULL",
       "inputs": [],
-      "outputs": ["Y"],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {},
@@ -2252,7 +2442,9 @@
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["pull_net"],
+            "inputs": [
+              "pull_net"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2263,8 +2455,14 @@
       "fixture": "test-vectors/logisim/fixtures/comb-xor-parity3.circ",
       "rust": "XOR",
       "js": "XOR",
-      "inputs": ["A", "B", "C"],
-      "outputs": ["P"],
+      "inputs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "outputs": [
+        "P"
+      ],
       "vectors": [
         {
           "set": {
@@ -2398,21 +2596,29 @@
           {
             "id": "xor1",
             "kind": "XOR",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "ab",
             "drive": null
           },
           {
             "id": "xor2",
             "kind": "XOR",
-            "inputs": ["ab", "C"],
+            "inputs": [
+              "ab",
+              "C"
+            ],
             "out": "p",
             "drive": null
           },
           {
             "id": "obs_P",
             "kind": "BUF",
-            "inputs": ["p"],
+            "inputs": [
+              "p"
+            ],
             "out": "obs_P",
             "drive": null
           }
@@ -2423,8 +2629,14 @@
       "fixture": "test-vectors/logisim/fixtures/comb-fourstate-or-and.circ",
       "rust": "AND",
       "js": "AND",
-      "inputs": ["A", "B", "C"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B",
+        "C"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -2578,21 +2790,29 @@
           {
             "id": "and1",
             "kind": "AND",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "ab",
             "drive": null
           },
           {
             "id": "or1",
             "kind": "OR",
-            "inputs": ["ab", "C"],
+            "inputs": [
+              "ab",
+              "C"
+            ],
             "out": "y",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["y"],
+            "inputs": [
+              "y"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2603,8 +2823,15 @@
       "fixture": "test-vectors/logisim/fixtures/comb-adder.circ",
       "rust": "Adder",
       "js": "ADDER",
-      "inputs": ["A", "B", "CIN"],
-      "outputs": ["SUM", "COUT"],
+      "inputs": [
+        "A",
+        "B",
+        "CIN"
+      ],
+      "outputs": [
+        "SUM",
+        "COUT"
+      ],
       "vectors": [
         {
           "set": {
@@ -2749,9 +2976,15 @@
           {
             "id": "adder1",
             "kind": "Adder",
-            "inputs": ["A", "B", "CIN"],
+            "inputs": [
+              "A",
+              "B",
+              "CIN"
+            ],
             "out": "sum",
-            "outputs": ["cout"],
+            "outputs": [
+              "cout"
+            ],
             "drive": null
           },
           {
@@ -2778,14 +3011,18 @@
           {
             "id": "obs_SUM",
             "kind": "BUF",
-            "inputs": ["sum"],
+            "inputs": [
+              "sum"
+            ],
             "out": "obs_SUM",
             "drive": null
           },
           {
             "id": "obs_COUT",
             "kind": "BUF",
-            "inputs": ["cout"],
+            "inputs": [
+              "cout"
+            ],
             "out": "obs_COUT",
             "drive": null
           }
@@ -2796,8 +3033,13 @@
       "fixture": "test-vectors/logisim/fixtures/comb-odd-parity.circ",
       "rust": "OddParity",
       "js": "ODDPARITY",
-      "inputs": ["A", "B"],
-      "outputs": ["Y"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "Y"
+      ],
       "vectors": [
         {
           "set": {
@@ -2923,14 +3165,19 @@
           {
             "id": "parity1",
             "kind": "OddParity",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "y",
             "drive": null
           },
           {
             "id": "obs_Y",
             "kind": "BUF",
-            "inputs": ["y"],
+            "inputs": [
+              "y"
+            ],
             "out": "obs_Y",
             "drive": null
           }
@@ -2941,8 +3188,14 @@
       "fixture": "test-vectors/logisim/fixtures/comb-demux12.circ",
       "rust": "Demux",
       "js": "DEMUX",
-      "inputs": ["D", "SEL"],
-      "outputs": ["Y0", "Y1"],
+      "inputs": [
+        "D",
+        "SEL"
+      ],
+      "outputs": [
+        "Y0",
+        "Y1"
+      ],
       "vectors": [
         {
           "set": {
@@ -3049,22 +3302,31 @@
           {
             "id": "demux1",
             "kind": "Demux",
-            "inputs": ["D", "SEL"],
+            "inputs": [
+              "D",
+              "SEL"
+            ],
             "out": "y0",
-            "outputs": ["y1"],
+            "outputs": [
+              "y1"
+            ],
             "drive": null
           },
           {
             "id": "obs_Y0",
             "kind": "BUF",
-            "inputs": ["y0"],
+            "inputs": [
+              "y0"
+            ],
             "out": "obs_Y0",
             "drive": null
           },
           {
             "id": "obs_Y1",
             "kind": "BUF",
-            "inputs": ["y1"],
+            "inputs": [
+              "y1"
+            ],
             "out": "obs_Y1",
             "drive": null
           }
@@ -3075,8 +3337,15 @@
       "fixture": "test-vectors/logisim/fixtures/comb-comparator.circ",
       "rust": "Comparator",
       "js": "COMPARATOR",
-      "inputs": ["A", "B"],
-      "outputs": ["LT", "GT", "EQ"],
+      "inputs": [
+        "A",
+        "B"
+      ],
+      "outputs": [
+        "LT",
+        "GT",
+        "EQ"
+      ],
       "vectors": [
         {
           "set": {
@@ -3191,29 +3460,41 @@
           {
             "id": "cmp1",
             "kind": "Comparator",
-            "inputs": ["A", "B"],
+            "inputs": [
+              "A",
+              "B"
+            ],
             "out": "eq",
-            "outputs": ["gt", "lt"],
+            "outputs": [
+              "gt",
+              "lt"
+            ],
             "drive": null
           },
           {
             "id": "obs_EQ",
             "kind": "BUF",
-            "inputs": ["eq"],
+            "inputs": [
+              "eq"
+            ],
             "out": "obs_EQ",
             "drive": null
           },
           {
             "id": "obs_GT",
             "kind": "BUF",
-            "inputs": ["gt"],
+            "inputs": [
+              "gt"
+            ],
             "out": "obs_GT",
             "drive": null
           },
           {
             "id": "obs_LT",
             "kind": "BUF",
-            "inputs": ["lt"],
+            "inputs": [
+              "lt"
+            ],
             "out": "obs_LT",
             "drive": null
           }
@@ -3224,58 +3505,193 @@
       "fixture": "test-vectors/logisim/fixtures/bus-splitter.circ",
       "rust": "Splitter",
       "js": "SPLITTER",
-      "inputs": ["B0", "B1", "B2", "B3"],
-      "outputs": ["Y0", "Y1", "Y2", "Y3"],
+      "inputs": [
+        "B0",
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "outputs": [
+        "Y0",
+        "Y1",
+        "Y2",
+        "Y3"
+      ],
       "vectors": [
         {
-          "set": { "B0": "0", "B1": "1", "B2": "0", "B3": "1" },
-          "expect": { "Y0": "0", "Y1": "1", "Y2": "0", "Y3": "1" }
+          "set": {
+            "B0": "0",
+            "B1": "1",
+            "B2": "0",
+            "B3": "1"
+          },
+          "expect": {
+            "Y0": "0",
+            "Y1": "1",
+            "Y2": "0",
+            "Y3": "1"
+          }
         },
         {
-          "set": { "B0": "1", "B1": "1", "B2": "1", "B3": "1" },
-          "expect": { "Y0": "1", "Y1": "1", "Y2": "1", "Y3": "1" }
+          "set": {
+            "B0": "1",
+            "B1": "1",
+            "B2": "1",
+            "B3": "1"
+          },
+          "expect": {
+            "Y0": "1",
+            "Y1": "1",
+            "Y2": "1",
+            "Y3": "1"
+          }
         },
         {
-          "set": { "B0": "X", "B1": "1", "B2": "0", "B3": "1" },
-          "expect": { "Y0": "X", "Y1": "1", "Y2": "0", "Y3": "1" }
+          "set": {
+            "B0": "X",
+            "B1": "1",
+            "B2": "0",
+            "B3": "1"
+          },
+          "expect": {
+            "Y0": "X",
+            "Y1": "1",
+            "Y2": "0",
+            "Y3": "1"
+          }
         }
       ],
       "netlist": {
         "gates": [
-          { "id": "in_B0", "kind": "INPUT", "inputs": [], "out": "B0", "drive": "0" },
-          { "id": "in_B1", "kind": "INPUT", "inputs": [], "out": "B1", "drive": "0" },
-          { "id": "in_B2", "kind": "INPUT", "inputs": [], "out": "B2", "drive": "0" },
-          { "id": "in_B3", "kind": "INPUT", "inputs": [], "out": "B3", "drive": "0" },
+          {
+            "id": "in_B0",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B0",
+            "drive": "0"
+          },
+          {
+            "id": "in_B1",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B1",
+            "drive": "0"
+          },
+          {
+            "id": "in_B2",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B2",
+            "drive": "0"
+          },
+          {
+            "id": "in_B3",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "B3",
+            "drive": "0"
+          },
           {
             "id": "split",
             "kind": "Splitter",
-            "inputs": ["B0", "B1", "B2", "B3"],
+            "inputs": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
             "out": "leg0",
-            "outputs": ["leg1", "leg2", "leg3"],
+            "outputs": [
+              "leg1",
+              "leg2",
+              "leg3"
+            ],
             "width": 4,
             "fanout": 4,
             "drive": null
           },
-          { "id": "obs_Y0", "kind": "BUF", "inputs": ["leg0"], "out": "obs_Y0", "drive": null },
-          { "id": "obs_Y1", "kind": "BUF", "inputs": ["leg1"], "out": "obs_Y1", "drive": null },
-          { "id": "obs_Y2", "kind": "BUF", "inputs": ["leg2"], "out": "obs_Y2", "drive": null },
-          { "id": "obs_Y3", "kind": "BUF", "inputs": ["leg3"], "out": "obs_Y3", "drive": null }
+          {
+            "id": "obs_Y0",
+            "kind": "BUF",
+            "inputs": [
+              "leg0"
+            ],
+            "out": "obs_Y0",
+            "drive": null
+          },
+          {
+            "id": "obs_Y1",
+            "kind": "BUF",
+            "inputs": [
+              "leg1"
+            ],
+            "out": "obs_Y1",
+            "drive": null
+          },
+          {
+            "id": "obs_Y2",
+            "kind": "BUF",
+            "inputs": [
+              "leg2"
+            ],
+            "out": "obs_Y2",
+            "drive": null
+          },
+          {
+            "id": "obs_Y3",
+            "kind": "BUF",
+            "inputs": [
+              "leg3"
+            ],
+            "out": "obs_Y3",
+            "drive": null
+          }
         ]
       },
       "truth": {
         "mode": "truth",
         "vectors": [
           {
-            "inputs": { "B0": "0", "B1": "1", "B2": "0", "B3": "1" },
-            "outputs": { "Y0": "0", "Y1": "1", "Y2": "0", "Y3": "1" }
+            "inputs": {
+              "B0": "0",
+              "B1": "1",
+              "B2": "0",
+              "B3": "1"
+            },
+            "outputs": {
+              "Y0": "0",
+              "Y1": "1",
+              "Y2": "0",
+              "Y3": "1"
+            }
           },
           {
-            "inputs": { "B0": "1", "B1": "1", "B2": "1", "B3": "1" },
-            "outputs": { "Y0": "1", "Y1": "1", "Y2": "1", "Y3": "1" }
+            "inputs": {
+              "B0": "1",
+              "B1": "1",
+              "B2": "1",
+              "B3": "1"
+            },
+            "outputs": {
+              "Y0": "1",
+              "Y1": "1",
+              "Y2": "1",
+              "Y3": "1"
+            }
           },
           {
-            "inputs": { "B0": "X", "B1": "1", "B2": "0", "B3": "1" },
-            "outputs": { "Y0": "X", "Y1": "1", "Y2": "0", "Y3": "1" }
+            "inputs": {
+              "B0": "X",
+              "B1": "1",
+              "B2": "0",
+              "B3": "1"
+            },
+            "outputs": {
+              "Y0": "X",
+              "Y1": "1",
+              "Y2": "0",
+              "Y3": "1"
+            }
           }
         ]
       }
@@ -3284,7 +3700,12 @@
       "fixture": "test-vectors/logisim/fixtures/bus-bit-extender.circ",
       "rust": "BitExtender",
       "js": "BITEXTENDER",
-      "inputs": ["A0", "A1", "A2", "A3"],
+      "inputs": [
+        "A0",
+        "A1",
+        "A2",
+        "A3"
+      ],
       "outputs": [
         "Z0",
         "Z1",
@@ -3305,7 +3726,12 @@
       ],
       "vectors": [
         {
-          "set": { "A0": "0", "A1": "0", "A2": "0", "A3": "0" },
+          "set": {
+            "A0": "0",
+            "A1": "0",
+            "A2": "0",
+            "A3": "0"
+          },
           "expect": {
             "Z0": "0",
             "Z1": "0",
@@ -3326,7 +3752,12 @@
           }
         },
         {
-          "set": { "A0": "1", "A1": "0", "A2": "1", "A3": "1" },
+          "set": {
+            "A0": "1",
+            "A1": "0",
+            "A2": "1",
+            "A3": "1"
+          },
           "expect": {
             "Z0": "1",
             "Z1": "0",
@@ -3347,7 +3778,12 @@
           }
         },
         {
-          "set": { "A0": "X", "A1": "1", "A2": "0", "A3": "0" },
+          "set": {
+            "A0": "X",
+            "A1": "1",
+            "A2": "0",
+            "A3": "0"
+          },
           "expect": {
             "Z0": "X",
             "Z1": "1",
@@ -3368,7 +3804,12 @@
           }
         },
         {
-          "set": { "A0": "0", "A1": "1", "A2": "0", "A3": "X" },
+          "set": {
+            "A0": "0",
+            "A1": "1",
+            "A2": "0",
+            "A3": "X"
+          },
           "expect": {
             "Z0": "0",
             "Z1": "1",
@@ -3391,16 +3832,53 @@
       ],
       "netlist": {
         "gates": [
-          { "id": "in_A0", "kind": "INPUT", "inputs": [], "out": "A0", "drive": "0" },
-          { "id": "in_A1", "kind": "INPUT", "inputs": [], "out": "A1", "drive": "0" },
-          { "id": "in_A2", "kind": "INPUT", "inputs": [], "out": "A2", "drive": "0" },
-          { "id": "in_A3", "kind": "INPUT", "inputs": [], "out": "A3", "drive": "0" },
+          {
+            "id": "in_A0",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A0",
+            "drive": "0"
+          },
+          {
+            "id": "in_A1",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A1",
+            "drive": "0"
+          },
+          {
+            "id": "in_A2",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A2",
+            "drive": "0"
+          },
+          {
+            "id": "in_A3",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A3",
+            "drive": "0"
+          },
           {
             "id": "zext",
             "kind": "BitExtender",
-            "inputs": ["A0", "A1", "A2", "A3"],
+            "inputs": [
+              "A0",
+              "A1",
+              "A2",
+              "A3"
+            ],
             "out": "z0",
-            "outputs": ["z1", "z2", "z3", "z4", "z5", "z6", "z7"],
+            "outputs": [
+              "z1",
+              "z2",
+              "z3",
+              "z4",
+              "z5",
+              "z6",
+              "z7"
+            ],
             "in_width": 4,
             "out_width": 8,
             "sign": false,
@@ -3409,37 +3887,183 @@
           {
             "id": "sext",
             "kind": "BitExtender",
-            "inputs": ["A0", "A1", "A2", "A3"],
+            "inputs": [
+              "A0",
+              "A1",
+              "A2",
+              "A3"
+            ],
             "out": "s0",
-            "outputs": ["s1", "s2", "s3", "s4", "s5", "s6", "s7"],
+            "outputs": [
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7"
+            ],
             "in_width": 4,
             "out_width": 8,
             "sign": true,
             "drive": null
           },
-          { "id": "obs_Z0", "kind": "BUF", "inputs": ["z0"], "out": "obs_Z0", "drive": null },
-          { "id": "obs_Z1", "kind": "BUF", "inputs": ["z1"], "out": "obs_Z1", "drive": null },
-          { "id": "obs_Z2", "kind": "BUF", "inputs": ["z2"], "out": "obs_Z2", "drive": null },
-          { "id": "obs_Z3", "kind": "BUF", "inputs": ["z3"], "out": "obs_Z3", "drive": null },
-          { "id": "obs_Z4", "kind": "BUF", "inputs": ["z4"], "out": "obs_Z4", "drive": null },
-          { "id": "obs_Z5", "kind": "BUF", "inputs": ["z5"], "out": "obs_Z5", "drive": null },
-          { "id": "obs_Z6", "kind": "BUF", "inputs": ["z6"], "out": "obs_Z6", "drive": null },
-          { "id": "obs_Z7", "kind": "BUF", "inputs": ["z7"], "out": "obs_Z7", "drive": null },
-          { "id": "obs_S0", "kind": "BUF", "inputs": ["s0"], "out": "obs_S0", "drive": null },
-          { "id": "obs_S1", "kind": "BUF", "inputs": ["s1"], "out": "obs_S1", "drive": null },
-          { "id": "obs_S2", "kind": "BUF", "inputs": ["s2"], "out": "obs_S2", "drive": null },
-          { "id": "obs_S3", "kind": "BUF", "inputs": ["s3"], "out": "obs_S3", "drive": null },
-          { "id": "obs_S4", "kind": "BUF", "inputs": ["s4"], "out": "obs_S4", "drive": null },
-          { "id": "obs_S5", "kind": "BUF", "inputs": ["s5"], "out": "obs_S5", "drive": null },
-          { "id": "obs_S6", "kind": "BUF", "inputs": ["s6"], "out": "obs_S6", "drive": null },
-          { "id": "obs_S7", "kind": "BUF", "inputs": ["s7"], "out": "obs_S7", "drive": null }
+          {
+            "id": "obs_Z0",
+            "kind": "BUF",
+            "inputs": [
+              "z0"
+            ],
+            "out": "obs_Z0",
+            "drive": null
+          },
+          {
+            "id": "obs_Z1",
+            "kind": "BUF",
+            "inputs": [
+              "z1"
+            ],
+            "out": "obs_Z1",
+            "drive": null
+          },
+          {
+            "id": "obs_Z2",
+            "kind": "BUF",
+            "inputs": [
+              "z2"
+            ],
+            "out": "obs_Z2",
+            "drive": null
+          },
+          {
+            "id": "obs_Z3",
+            "kind": "BUF",
+            "inputs": [
+              "z3"
+            ],
+            "out": "obs_Z3",
+            "drive": null
+          },
+          {
+            "id": "obs_Z4",
+            "kind": "BUF",
+            "inputs": [
+              "z4"
+            ],
+            "out": "obs_Z4",
+            "drive": null
+          },
+          {
+            "id": "obs_Z5",
+            "kind": "BUF",
+            "inputs": [
+              "z5"
+            ],
+            "out": "obs_Z5",
+            "drive": null
+          },
+          {
+            "id": "obs_Z6",
+            "kind": "BUF",
+            "inputs": [
+              "z6"
+            ],
+            "out": "obs_Z6",
+            "drive": null
+          },
+          {
+            "id": "obs_Z7",
+            "kind": "BUF",
+            "inputs": [
+              "z7"
+            ],
+            "out": "obs_Z7",
+            "drive": null
+          },
+          {
+            "id": "obs_S0",
+            "kind": "BUF",
+            "inputs": [
+              "s0"
+            ],
+            "out": "obs_S0",
+            "drive": null
+          },
+          {
+            "id": "obs_S1",
+            "kind": "BUF",
+            "inputs": [
+              "s1"
+            ],
+            "out": "obs_S1",
+            "drive": null
+          },
+          {
+            "id": "obs_S2",
+            "kind": "BUF",
+            "inputs": [
+              "s2"
+            ],
+            "out": "obs_S2",
+            "drive": null
+          },
+          {
+            "id": "obs_S3",
+            "kind": "BUF",
+            "inputs": [
+              "s3"
+            ],
+            "out": "obs_S3",
+            "drive": null
+          },
+          {
+            "id": "obs_S4",
+            "kind": "BUF",
+            "inputs": [
+              "s4"
+            ],
+            "out": "obs_S4",
+            "drive": null
+          },
+          {
+            "id": "obs_S5",
+            "kind": "BUF",
+            "inputs": [
+              "s5"
+            ],
+            "out": "obs_S5",
+            "drive": null
+          },
+          {
+            "id": "obs_S6",
+            "kind": "BUF",
+            "inputs": [
+              "s6"
+            ],
+            "out": "obs_S6",
+            "drive": null
+          },
+          {
+            "id": "obs_S7",
+            "kind": "BUF",
+            "inputs": [
+              "s7"
+            ],
+            "out": "obs_S7",
+            "drive": null
+          }
         ]
       },
       "truth": {
         "mode": "truth",
         "vectors": [
           {
-            "inputs": { "A0": "0", "A1": "0", "A2": "0", "A3": "0" },
+            "inputs": {
+              "A0": "0",
+              "A1": "0",
+              "A2": "0",
+              "A3": "0"
+            },
             "outputs": {
               "Z0": "0",
               "Z1": "0",
@@ -3460,7 +4084,12 @@
             }
           },
           {
-            "inputs": { "A0": "1", "A1": "0", "A2": "1", "A3": "1" },
+            "inputs": {
+              "A0": "1",
+              "A1": "0",
+              "A2": "1",
+              "A3": "1"
+            },
             "outputs": {
               "Z0": "1",
               "Z1": "0",
@@ -3481,7 +4110,12 @@
             }
           },
           {
-            "inputs": { "A0": "X", "A1": "1", "A2": "0", "A3": "0" },
+            "inputs": {
+              "A0": "X",
+              "A1": "1",
+              "A2": "0",
+              "A3": "0"
+            },
             "outputs": {
               "Z0": "X",
               "Z1": "1",
@@ -3502,7 +4136,12 @@
             }
           },
           {
-            "inputs": { "A0": "0", "A1": "1", "A2": "0", "A3": "X" },
+            "inputs": {
+              "A0": "0",
+              "A1": "1",
+              "A2": "0",
+              "A3": "X"
+            },
             "outputs": {
               "Z0": "0",
               "Z1": "1",
@@ -3524,15 +4163,1060 @@
           }
         ]
       }
+    },
+    "mem-rom": {
+      "fixture": "test-vectors/logisim/fixtures/mem-rom.circ",
+      "rust": "Rom4",
+      "js": "ROM4",
+      "inputs": [
+        "A1",
+        "A0"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": {
+            "A1": "0",
+            "A0": "0"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A1": "0",
+            "A0": "1"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A1": "1",
+            "A0": "0"
+          },
+          "expect": {
+            "Y": "1"
+          }
+        },
+        {
+          "set": {
+            "A1": "1",
+            "A0": "1"
+          },
+          "expect": {
+            "Y": "0"
+          }
+        },
+        {
+          "set": {
+            "A1": "X",
+            "A0": "1"
+          },
+          "expect": {
+            "Y": "X"
+          }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A1",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A1",
+            "drive": "0"
+          },
+          {
+            "id": "in_A0",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A0",
+            "drive": "0"
+          },
+          {
+            "id": "rom",
+            "kind": "Rom4",
+            "inputs": [
+              "A1",
+              "A0"
+            ],
+            "out": "q",
+            "outputs": [],
+            "contents": "0110",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": [
+              "q"
+            ],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          {
+            "inputs": {
+              "A1": "0",
+              "A0": "0"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A1": "0",
+              "A0": "1"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A1": "1",
+              "A0": "0"
+            },
+            "outputs": {
+              "Y": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A1": "1",
+              "A0": "1"
+            },
+            "outputs": {
+              "Y": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A1": "X",
+              "A0": "1"
+            },
+            "outputs": {
+              "Y": "X"
+            }
+          }
+        ]
+      }
+    },
+    "mem-ram": {
+      "fixture": "test-vectors/logisim/fixtures/mem-ram.circ",
+      "rust": "Ram8",
+      "js": "RAM8",
+      "inputs": [
+        "A2",
+        "A1",
+        "A0",
+        "WE",
+        "D"
+      ],
+      "outputs": [
+        "Q"
+      ],
+      "steps": [
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Q": "1"
+          },
+          "why": "write 1 into cell 5, read it back"
+        },
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Q": "1"
+          },
+          "why": "WE low holds the cell"
+        },
+        {
+          "set": {
+            "A2": "0",
+            "A1": "0",
+            "A0": "0",
+            "WE": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Q": "0"
+          },
+          "why": "cell 0 still powers up zero"
+        },
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Q": "1"
+          },
+          "why": "cell 5 persisted across the read"
+        },
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "1",
+            "D": "X"
+          },
+          "expect": {
+            "Q": "X"
+          },
+          "why": "X data-on-write poisons the cell"
+        },
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "0",
+            "D": "0"
+          },
+          "expect": {
+            "Q": "X"
+          },
+          "why": "poisoned cell reads X until overwritten"
+        },
+        {
+          "set": {
+            "A2": "1",
+            "A1": "0",
+            "A0": "1",
+            "WE": "1",
+            "D": "0"
+          },
+          "expect": {
+            "Q": "0"
+          },
+          "why": "overwriting with known 0 clears the poison"
+        },
+        {
+          "set": {
+            "A2": "X",
+            "A1": "0",
+            "A0": "1",
+            "WE": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Q": "X"
+          },
+          "why": "X address cannot name a cell"
+        },
+        {
+          "set": {
+            "A2": "0",
+            "A1": "0",
+            "A0": "0",
+            "WE": "1",
+            "D": "1"
+          },
+          "expect": {
+            "Q": "1"
+          },
+          "why": "known address writes again after X"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A2",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A2",
+            "drive": "0"
+          },
+          {
+            "id": "in_A1",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A1",
+            "drive": "0"
+          },
+          {
+            "id": "in_A0",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A0",
+            "drive": "0"
+          },
+          {
+            "id": "in_WE",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "WE",
+            "drive": "0"
+          },
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "ram",
+            "kind": "Ram8",
+            "inputs": [
+              "A2",
+              "A1",
+              "A0",
+              "WE",
+              "D"
+            ],
+            "out": "q",
+            "outputs": [],
+            "drive": null
+          },
+          {
+            "id": "obs_Q",
+            "kind": "BUF",
+            "inputs": [
+              "q"
+            ],
+            "out": "obs_Q",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Q": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Q": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "0",
+              "A1": "0",
+              "A0": "0",
+              "WE": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Q": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Q": "1"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "1",
+              "D": "X"
+            },
+            "outputs": {
+              "Q": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "0",
+              "D": "0"
+            },
+            "outputs": {
+              "Q": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "1",
+              "A1": "0",
+              "A0": "1",
+              "WE": "1",
+              "D": "0"
+            },
+            "outputs": {
+              "Q": "0"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "X",
+              "A1": "0",
+              "A0": "1",
+              "WE": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Q": "X"
+            }
+          },
+          {
+            "inputs": {
+              "A2": "0",
+              "A1": "0",
+              "A0": "0",
+              "WE": "1",
+              "D": "1"
+            },
+            "outputs": {
+              "Q": "1"
+            }
+          }
+        ]
+      }
+    },
+    "mem-counter": {
+      "fixture": "test-vectors/logisim/fixtures/mem-counter.circ",
+      "rust": "Counter",
+      "js": "COUNTER",
+      "inputs": [
+        "CLK"
+      ],
+      "outputs": [
+        "Q0",
+        "Q1"
+      ],
+      "steps": [
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "0"
+          },
+          "why": "power-up count 0"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0"
+          },
+          "why": "first rise counts to 1"
+        },
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0"
+          },
+          "why": "clock low holds"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "1"
+          },
+          "why": "second rise counts to 2"
+        },
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "1"
+          },
+          "why": "clock low holds count 2"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1"
+          },
+          "why": "third rise counts to 3"
+        },
+        {
+          "set": {
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1"
+          },
+          "why": "clock low holds"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1"
+          },
+          "why": "saturates at 3, no wrap"
+        },
+        {
+          "set": {
+            "CLK": "X"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1"
+          },
+          "why": "X clock produces no edge"
+        },
+        {
+          "set": {
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1"
+          },
+          "why": "X->1 is not a rise"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "cnt",
+            "kind": "Counter",
+            "inputs": [
+              "CLK"
+            ],
+            "out": "q0",
+            "outputs": [
+              "q1"
+            ],
+            "drive": null
+          },
+          {
+            "id": "obs_Q0",
+            "kind": "BUF",
+            "inputs": [
+              "q0"
+            ],
+            "out": "obs_Q0",
+            "drive": null
+          },
+          {
+            "id": "obs_Q1",
+            "kind": "BUF",
+            "inputs": [
+              "q1"
+            ],
+            "out": "obs_Q1",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "0"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "X"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1"
+            }
+          },
+          {
+            "inputs": {
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1"
+            }
+          }
+        ]
+      }
+    },
+    "seq-shift-register": {
+      "fixture": "test-vectors/logisim/fixtures/seq-shift-register.circ",
+      "rust": "ShiftReg4",
+      "js": "SHIFTREG4",
+      "inputs": [
+        "D",
+        "CLK"
+      ],
+      "outputs": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3"
+      ],
+      "steps": [
+        {
+          "set": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "0",
+            "Q2": "0",
+            "Q3": "0"
+          },
+          "why": "no edge yet"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0",
+            "Q2": "0",
+            "Q3": "0"
+          },
+          "why": "rise samples D=1 into Q0"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0",
+            "Q2": "0",
+            "Q3": "0"
+          },
+          "why": "clock low holds"
+        },
+        {
+          "set": {
+            "D": "0",
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "1",
+            "Q2": "0",
+            "Q3": "0"
+          },
+          "why": "shift left: Q1 takes Q0"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "0",
+            "Q1": "1",
+            "Q2": "0",
+            "Q3": "0"
+          },
+          "why": "clock low holds"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0",
+            "Q2": "1",
+            "Q3": "0"
+          },
+          "why": "bits march left"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "0",
+            "Q2": "1",
+            "Q3": "0"
+          },
+          "why": "clock low holds"
+        },
+        {
+          "set": {
+            "D": "1",
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1",
+            "Q2": "0",
+            "Q3": "1"
+          },
+          "why": "serial stream 1,0,1,1 now on Q0..Q3"
+        },
+        {
+          "set": {
+            "D": "X",
+            "CLK": "0"
+          },
+          "expect": {
+            "Q0": "1",
+            "Q1": "1",
+            "Q2": "0",
+            "Q3": "1"
+          },
+          "why": "no edge, X data does nothing yet"
+        },
+        {
+          "set": {
+            "D": "X",
+            "CLK": "1"
+          },
+          "expect": {
+            "Q0": "X",
+            "Q1": "1",
+            "Q2": "1",
+            "Q3": "0"
+          },
+          "why": "X serial data taints exactly Q0"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_D",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "D",
+            "drive": "0"
+          },
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "sh",
+            "kind": "ShiftReg4",
+            "inputs": [
+              "D",
+              "CLK"
+            ],
+            "out": "q0",
+            "outputs": [
+              "q1",
+              "q2",
+              "q3"
+            ],
+            "drive": null
+          },
+          {
+            "id": "obs_Q0",
+            "kind": "BUF",
+            "inputs": [
+              "q0"
+            ],
+            "out": "obs_Q0",
+            "drive": null
+          },
+          {
+            "id": "obs_Q1",
+            "kind": "BUF",
+            "inputs": [
+              "q1"
+            ],
+            "out": "obs_Q1",
+            "drive": null
+          },
+          {
+            "id": "obs_Q2",
+            "kind": "BUF",
+            "inputs": [
+              "q2"
+            ],
+            "out": "obs_Q2",
+            "drive": null
+          },
+          {
+            "id": "obs_Q3",
+            "kind": "BUF",
+            "inputs": [
+              "q3"
+            ],
+            "out": "obs_Q3",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "0",
+              "Q2": "0",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0",
+              "Q2": "0",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0",
+              "Q2": "0",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "0",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "1",
+              "Q2": "0",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "0",
+              "Q1": "1",
+              "Q2": "0",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0",
+              "Q2": "1",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "0",
+              "Q2": "1",
+              "Q3": "0"
+            }
+          },
+          {
+            "inputs": {
+              "D": "1",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1",
+              "Q2": "0",
+              "Q3": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "X",
+              "CLK": "0"
+            },
+            "outputs": {
+              "Q0": "1",
+              "Q1": "1",
+              "Q2": "0",
+              "Q3": "1"
+            }
+          },
+          {
+            "inputs": {
+              "D": "X",
+              "CLK": "1"
+            },
+            "outputs": {
+              "Q0": "X",
+              "Q1": "1",
+              "Q2": "1",
+              "Q3": "0"
+            }
+          }
+        ]
+      }
     }
   },
   "skips": {
     "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
     "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
     "bus-tunnel": "Tunnel is fail-closed mixed; no engine mapping exists.",
-    "mem-ram": "RAM component is unmapped in logisim-compat; excluded.",
-    "mem-rom": "ROM is classified unsupported; excluded.",
-    "mem-counter": "Counter is unmapped; excluded.",
     "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed; remapping it onto the JS TRI gate would be a silent approximation, so no differential is claimed.",
     "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed; excluded for the same reason.",
     "existing-opaque-payload": "Opaque payload fixture; unsupported by design.",
@@ -3541,7 +5225,6 @@
     "io-tty": "'TTY' is unmapped; excluded.",
     "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and').",
     "seq-jk-flipflop": "'JK Flip-Flop' is parsed but mapped only as an approximation in logisim-compat; a scalar differential would silently legitimize the approximation.",
-    "seq-sr-flipflop": "'SR Flip-Flop' is parsed but classified unsupported at import; excluded by design.",
-    "seq-shift-register": "'Shift Register' is parsed but classified unsupported at import; excluded by design."
+    "seq-sr-flipflop": "'SR Flip-Flop' is parsed but classified unsupported at import; excluded by design."
   }
 }

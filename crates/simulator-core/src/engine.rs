@@ -97,9 +97,20 @@ impl Engine {
         for gate in &netlist.gates {
             if matches!(
                 gate.kind,
-                GateKind::Dff | GateKind::Tff | GateKind::Jkff | GateKind::Latch | GateKind::Ram8
+                GateKind::Dff
+                    | GateKind::Tff
+                    | GateKind::Jkff
+                    | GateKind::Latch
+                    | GateKind::Ram8
+                    | GateKind::Counter
+                    | GateKind::ShiftReg4
             ) {
                 values.insert(gate.output.0.clone(), Logic::Zero);
+            }
+            if matches!(gate.kind, GateKind::Counter | GateKind::ShiftReg4) {
+                for extra in &gate.extra_outputs {
+                    values.insert(extra.0.clone(), Logic::Zero);
+                }
             }
         }
         let mut fanout: BTreeMap<String, Vec<usize>> = BTreeMap::new();
@@ -190,6 +201,8 @@ impl Engine {
             GateKind::Latch => "LATCH",
             GateKind::Rom4 => "ROM4",
             GateKind::Ram8 => "RAM8",
+            GateKind::Counter => "COUNTER",
+            GateKind::ShiftReg4 => "SHIFTREG4",
             GateKind::Adder => "ADDER",
             GateKind::OddParity => "ODDPARITY",
             GateKind::Demux => "DEMUX",
@@ -241,7 +254,9 @@ impl Engine {
                     continue;
                 }
                 let g = self.netlist.gates.iter().find(|x| x.id.0 == *gate_id);
-                let kind = g.map(|x| Self::kind_str(x.kind)).unwrap_or_else(|| "?".into());
+                let kind = g
+                    .map(|x| Self::kind_str(x.kind))
+                    .unwrap_or_else(|| "?".into());
                 drivers.push(DriverEntry {
                     gate_id: gate_id.clone(),
                     kind,
@@ -273,7 +288,9 @@ impl Engine {
         let value_ch = value.as_char();
         let mut summary = if drivers.is_empty() {
             if value == Logic::Z || value == Logic::X {
-                format!("{node} is {value_ch} with no recorded drivers — floating or not yet settled.")
+                format!(
+                    "{node} is {value_ch} with no recorded drivers — floating or not yet settled."
+                )
             } else {
                 format!("{node} is {value_ch} but no gate output maps to this net.")
             }
@@ -339,10 +356,18 @@ impl Engine {
                     .map(|n| format!("{}={}", n.0, self.get(&n.0).as_char()))
                     .collect::<Vec<_>>()
                     .join(", ");
-                let ins = if ins.is_empty() { "…".to_string() } else { ins };
+                let ins = if ins.is_empty() {
+                    "…".to_string()
+                } else {
+                    ins
+                };
                 summary = match g.kind {
-                    GateKind::Xnor => format!("{node} is {value_ch} from XNOR({ins}). Equality: Y=1 iff inputs match."),
-                    GateKind::Xor => format!("{node} is {value_ch} from XOR({ins}). Parity: Y=1 iff inputs differ."),
+                    GateKind::Xnor => format!(
+                        "{node} is {value_ch} from XNOR({ins}). Equality: Y=1 iff inputs match."
+                    ),
+                    GateKind::Xor => format!(
+                        "{node} is {value_ch} from XOR({ins}). Parity: Y=1 iff inputs differ."
+                    ),
                     GateKind::And | GateKind::Nand => format!(
                         "{node} is {value_ch} from {}({ins}). AND needs all inputs 1 to rise.",
                         Self::kind_str(g.kind)
@@ -351,7 +376,9 @@ impl Engine {
                         "{node} is {value_ch} from {}({ins}). OR rises if any input is 1.",
                         Self::kind_str(g.kind)
                     ),
-                    GateKind::Not => format!("{node} is {value_ch} from NOT({ins}). Inverted input."),
+                    GateKind::Not => {
+                        format!("{node} is {value_ch} from NOT({ins}). Inverted input.")
+                    }
                     _ => summary,
                 };
             }
@@ -430,7 +457,7 @@ impl Engine {
             // Sample every edge-triggered element before any Q output mutates.
             // This gives a batch nonblocking semantics independent of gate order.
             for idx in &batch {
-                let gate = &self.netlist.gates[*idx];
+                let gate = self.netlist.gates[*idx].clone();
                 if !is_edge_seq(gate.kind) {
                     continue;
                 }
@@ -445,7 +472,62 @@ impl Engine {
                     .copied()
                     .unwrap_or(Logic::Zero);
                 let previous_q = self.get(&gate.output.0);
-                let sampled = if previous_clock == Logic::Zero && clock == Logic::One {
+                let rise = previous_clock == Logic::Zero && clock == Logic::One;
+                if matches!(gate.kind, GateKind::Counter | GateKind::ShiftReg4) {
+                    // Multi-bit edge state lives in the memory cells; commit
+                    // the next state here so later fanout loops cannot
+                    // double-apply the same edge.
+                    let serial = if gate.kind == GateKind::ShiftReg4 {
+                        Some(
+                            gate.inputs
+                                .first()
+                                .map(|node| self.get(&node.0))
+                                .unwrap_or(Logic::X),
+                        )
+                    } else {
+                        None
+                    };
+                    let words = self
+                        .memory
+                        .entry(gate.id.0.clone())
+                        .or_insert([Logic::Zero; 8]);
+                    if rise {
+                        match gate.kind {
+                            GateKind::Counter => {
+                                let count = (usize::from(words[1] == Logic::One) << 1)
+                                    | usize::from(words[0] == Logic::One);
+                                let next = (count + 1).min(3);
+                                words[0] = if next & 1 == 1 {
+                                    Logic::One
+                                } else {
+                                    Logic::Zero
+                                };
+                                words[1] = if next & 2 == 2 {
+                                    Logic::One
+                                } else {
+                                    Logic::Zero
+                                };
+                            }
+                            GateKind::ShiftReg4 => {
+                                let shifted = [
+                                    match serial {
+                                        Some(value) if value.is_known() => value,
+                                        Some(_) => Logic::X,
+                                        None => unreachable!("serial sampled above"),
+                                    },
+                                    words[0],
+                                    words[1],
+                                    words[2],
+                                ];
+                                words[..4].copy_from_slice(&shifted);
+                            }
+                            _ => unreachable!("checked matches! above"),
+                        }
+                    }
+                    self.prev_clk.insert(gate.id.0.clone(), clock);
+                    continue;
+                }
+                let sampled = if rise {
                     sample_edge_next(gate.kind, &gate.inputs, |node| self.get(node), previous_q)
                 } else if gate.kind == GateKind::Dff {
                     if previous_q.is_known() {
@@ -461,7 +543,6 @@ impl Engine {
                 self.dff_samples.insert(gate.id.0.clone(), sampled);
                 self.prev_clk.insert(gate.id.0.clone(), clock);
             }
-
             for idx in batch {
                 if let Some(ch) = self.eval_gate(idx) {
                     for node in ch {
@@ -548,20 +629,21 @@ impl Engine {
         while !self.queue.is_empty() {
             let batch = self.queue.drain(..).collect::<Vec<_>>();
             self.in_queue.clear();
-            let (inputs, delayed): (Vec<_>, Vec<_>) = batch
-                .into_iter()
-                .partition(|index| {
-                    let kind = self.netlist.gates[*index].kind;
-                    kind == GateKind::Input
+            let (inputs, delayed): (Vec<_>, Vec<_>) = batch.into_iter().partition(|index| {
+                let kind = self.netlist.gates[*index].kind;
+                kind == GateKind::Input
                         // Multi-output gates write several nodes; the timed
                         // wheel carries one node per entry, so they evaluate
                         // immediately (mirrors the JS engine's early return).
                         || matches!(kind, GateKind::Demux | GateKind::Comparator | GateKind::Adder)
                         || matches!(
                             kind,
-                            GateKind::Splitter { .. } | GateKind::BitExtender { .. }
+                            GateKind::Splitter { .. }
+                                | GateKind::BitExtender { .. }
+                                | GateKind::Counter
+                                | GateKind::ShiftReg4
                         )
-                });
+            });
             for index in inputs {
                 if let Some(nodes) = self.eval_gate(index) {
                     for node in nodes {
@@ -667,6 +749,29 @@ impl Engine {
                         words[index]
                     }
                 }
+            }
+            GateKind::Counter | GateKind::ShiftReg4 => {
+                // Edge state was committed to the memory cells during the
+                // sampling pass; publish the cells to the output nodes.
+                let words = self
+                    .memory
+                    .get(&gate.id.0)
+                    .copied()
+                    .unwrap_or([Logic::Zero; 8]);
+                let bit_count = if gate.kind == GateKind::Counter { 2 } else { 4 };
+                let mut nodes = Vec::new();
+                if let Some(changed) = self.apply_drive_at(&gate, &gate.output, words[0]) {
+                    nodes.push(changed);
+                }
+                for index in 1..bit_count {
+                    let Some(node) = gate.extra_outputs.get(index - 1) else {
+                        break;
+                    };
+                    if let Some(changed) = self.apply_drive_at(&gate, node, words[index]) {
+                        nodes.push(changed);
+                    }
+                }
+                return if nodes.is_empty() { None } else { Some(nodes) };
             }
         };
         self.apply_drive(&gate, out_val)
@@ -800,6 +905,7 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         // schedule_timed_dirty); if they ever do, X is the honest answer.
         GateKind::Demux | GateKind::Comparator | GateKind::Adder => Logic::X,
         GateKind::Splitter { .. } | GateKind::BitExtender { .. } => Logic::X,
+        GateKind::Counter | GateKind::ShiftReg4 => Logic::X,
         GateKind::OddParity => reduce_bin(gate, values, xor2),
         GateKind::Input
         | GateKind::Dff
@@ -811,12 +917,16 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
 }
 
 const fn is_edge_seq(kind: GateKind) -> bool {
-    matches!(kind, GateKind::Dff | GateKind::Tff | GateKind::Jkff)
+    matches!(
+        kind,
+        GateKind::Dff | GateKind::Tff | GateKind::Jkff | GateKind::Counter | GateKind::ShiftReg4
+    )
 }
 
 const fn clock_index(kind: GateKind) -> usize {
     match kind {
         GateKind::Jkff => 2,
+        GateKind::Counter => 0,
         _ => 1,
     }
 }
@@ -908,7 +1018,17 @@ fn eval_rom4(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         return Logic::X;
     }
     let index = (usize::from(a1 == Logic::One) << 1) | usize::from(a0 == Logic::One);
-    [Logic::One, Logic::Zero, Logic::One, Logic::Zero][index]
+    let table: [Logic; 4] = match gate.contents.as_deref() {
+        Some(chars) if chars.len() == 4 && chars.chars().all(|c| c == '0' || c == '1') => {
+            let mut table = [Logic::Zero; 4];
+            for (slot, c) in table.iter_mut().zip(chars.chars()) {
+                *slot = if c == '1' { Logic::One } else { Logic::Zero };
+            }
+            table
+        }
+        _ => [Logic::One, Logic::Zero, Logic::One, Logic::Zero],
+    };
+    table[index]
 }
 
 /// 1:2 demultiplexer. Inputs are D (0), S (1); primary output is Y0, the
@@ -1063,7 +1183,11 @@ fn eval_odd_parity(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         // Zero inputs: zero ones is even, so parity is 0.
         return Logic::Zero;
     }
-    if gate.inputs.iter().any(|node| !values.get(&node.0).copied().unwrap_or(Logic::X).is_known()) {
+    if gate
+        .inputs
+        .iter()
+        .any(|node| !values.get(&node.0).copied().unwrap_or(Logic::X).is_known())
+    {
         return Logic::X;
     }
     reduce_bin(gate, values, xor2)
@@ -1079,6 +1203,7 @@ pub fn demo_not_chain() -> Netlist {
         output: NodeId("a".into()),
         drive: Some(Logic::Zero),
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("g_not".into()),
@@ -1087,6 +1212,7 @@ pub fn demo_not_chain() -> Netlist {
         output: NodeId("n1".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("out_y".into()),
@@ -1095,6 +1221,7 @@ pub fn demo_not_chain() -> Netlist {
         output: NodeId("y".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     n
 }
@@ -1108,6 +1235,7 @@ pub fn demo_and2() -> Netlist {
         output: NodeId("a".into()),
         drive: Some(Logic::One),
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("in_b".into()),
@@ -1116,6 +1244,7 @@ pub fn demo_and2() -> Netlist {
         output: NodeId("b".into()),
         drive: Some(Logic::One),
         extra_outputs: vec![],
+        contents: None,
     });
     n.add_gate(Gate {
         id: GateId("g_and".into()),
@@ -1124,6 +1253,7 @@ pub fn demo_and2() -> Netlist {
         output: NodeId("y".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     n
 }
@@ -1181,6 +1311,7 @@ mod tests {
                 output: NodeId(node.into()),
                 drive: Some(drive),
                 extra_outputs: vec![],
+                contents: None,
             });
         }
         netlist.add_gate(Gate {
@@ -1194,6 +1325,7 @@ mod tests {
             output: NodeId("q".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         });
         let mut engine = Engine::new(netlist);
         engine.settle();
@@ -1226,6 +1358,7 @@ mod tests {
                 output: NodeId(node.into()),
                 drive: Some(drive),
                 extra_outputs: vec![],
+                contents: None,
             });
         }
         netlist.add_gate(Gate {
@@ -1238,6 +1371,7 @@ mod tests {
             output: NodeId("q".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         });
         let mut engine = Engine::new(netlist);
         engine.settle();
@@ -1263,6 +1397,7 @@ mod tests {
                 output: NodeId(node.into()),
                 drive: Some(drive),
                 extra_outputs: vec![],
+                contents: None,
             });
         }
         netlist.add_gate(Gate {
@@ -1272,6 +1407,7 @@ mod tests {
             output: NodeId("nand_y".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         });
         netlist.add_gate(Gate {
             id: GateId("nor".into()),
@@ -1280,6 +1416,7 @@ mod tests {
             output: NodeId("nor_y".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         });
         netlist.add_gate(Gate {
             id: GateId("mux".into()),
@@ -1288,6 +1425,7 @@ mod tests {
             output: NodeId("mux_y".into()),
             drive: None,
             extra_outputs: vec![],
+            contents: None,
         });
         let mut engine = Engine::new(netlist);
         engine.settle();
@@ -1313,5 +1451,186 @@ mod tests {
         assert_eq!(buf, GateKind::Buf);
         let mux: GateKind = serde_json::from_str("\"MUX2\"").unwrap();
         assert_eq!(mux, GateKind::Mux2);
+    }
+
+    fn input_gate(id: &str, node: &str, drive: Logic) -> Gate {
+        Gate {
+            id: GateId(id.into()),
+            kind: GateKind::Input,
+            inputs: vec![],
+            output: NodeId(node.into()),
+            drive: Some(drive),
+            extra_outputs: vec![],
+            contents: None,
+        }
+    }
+
+    #[test]
+    fn rom4_honors_per_gate_contents_and_x_address() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(input_gate("a1", "a1", Logic::Zero));
+        netlist.add_gate(input_gate("a0", "a0", Logic::Zero));
+        netlist.add_gate(Gate {
+            id: GateId("rom".into()),
+            kind: GateKind::Rom4,
+            inputs: vec![NodeId("a1".into()), NodeId("a0".into())],
+            output: NodeId("y".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: Some("0110".into()),
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        assert_eq!(engine.get("y"), Logic::Zero); // word 0 = '0'
+        engine.set_input("a0", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("y"), Logic::One); // word 1 = '1'
+        engine.set_input("a0", Logic::X).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("y"), Logic::X); // X address -> X output
+    }
+
+    #[test]
+    fn ram8_x_data_on_write_poisons_the_cell_until_overwritten() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(input_gate("we", "we", Logic::One));
+        netlist.add_gate(input_gate("d", "d", Logic::One));
+        netlist.add_gate(input_gate("z2", "z2", Logic::Zero));
+        netlist.add_gate(input_gate("z1", "z1", Logic::Zero));
+        netlist.add_gate(input_gate("z0", "z0", Logic::Zero));
+        netlist.add_gate(Gate {
+            id: GateId("ram".into()),
+            kind: GateKind::Ram8,
+            inputs: vec![
+                NodeId("z2".into()),
+                NodeId("z1".into()),
+                NodeId("z0".into()),
+                NodeId("we".into()),
+                NodeId("d".into()),
+            ],
+            output: NodeId("q".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::One); // wrote 1 at address 0
+        engine.set_input("d", Logic::X).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::X); // X data written as X
+        engine.set_input("we", Logic::Zero).unwrap();
+        engine.set_input("d", Logic::Zero).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::X); // poisoned until overwritten
+        engine.set_input("we", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("q"), Logic::Zero); // overwritten with known 0
+    }
+
+    #[test]
+    fn counter_increments_on_rise_and_saturates_at_three() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(input_gate("clk_in", "clk", Logic::Zero));
+        netlist.add_gate(Gate {
+            id: GateId("cnt".into()),
+            kind: GateKind::Counter,
+            inputs: vec![NodeId("clk".into())],
+            output: NodeId("q0".into()),
+            drive: None,
+            extra_outputs: vec![NodeId("q1".into())],
+            contents: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        assert_eq!(
+            (engine.get("q0"), engine.get("q1")),
+            (Logic::Zero, Logic::Zero)
+        );
+        for expected in [1u8, 2, 3, 3] {
+            engine.set_input("clk_in", Logic::One).unwrap();
+            engine.settle();
+            let lo = if expected & 1 == 1 {
+                Logic::One
+            } else {
+                Logic::Zero
+            };
+            let hi = if expected & 2 == 2 {
+                Logic::One
+            } else {
+                Logic::Zero
+            };
+            assert_eq!(
+                (engine.get("q0"), engine.get("q1")),
+                (lo, hi),
+                "count after {expected} rises"
+            );
+            engine.set_input("clk_in", Logic::Zero).unwrap();
+            engine.settle();
+        }
+        // An X clock never produces an edge.
+        engine.set_input("clk_in", Logic::X).unwrap();
+        engine.settle();
+        engine.set_input("clk_in", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(
+            (engine.get("q0"), engine.get("q1")),
+            (Logic::One, Logic::One),
+            "X->1 is not a rise"
+        );
+    }
+
+    #[test]
+    fn shift_reg4_shifts_serial_data_left_on_rise() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(input_gate("d_in", "d", Logic::Zero));
+        netlist.add_gate(input_gate("clk_in", "clk", Logic::Zero));
+        netlist.add_gate(Gate {
+            id: GateId("sh".into()),
+            kind: GateKind::ShiftReg4,
+            inputs: vec![NodeId("d".into()), NodeId("clk".into())],
+            output: NodeId("q0".into()),
+            drive: None,
+            extra_outputs: vec![
+                NodeId("q1".into()),
+                NodeId("q2".into()),
+                NodeId("q3".into()),
+            ],
+            contents: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        let pulse = |engine: &mut Engine, d: Logic| {
+            engine.set_input("d_in", d).unwrap();
+            engine.set_input("clk_in", Logic::One).unwrap();
+            engine.settle();
+            engine.set_input("clk_in", Logic::Zero).unwrap();
+            engine.settle();
+        };
+        pulse(&mut engine, Logic::One);
+        pulse(&mut engine, Logic::Zero);
+        pulse(&mut engine, Logic::One);
+        pulse(&mut engine, Logic::One);
+        assert_eq!(
+            (
+                engine.get("q0"),
+                engine.get("q1"),
+                engine.get("q2"),
+                engine.get("q3")
+            ),
+            (Logic::One, Logic::One, Logic::Zero, Logic::One),
+            "shift-left of serial stream 1,0,1,1"
+        );
+        pulse(&mut engine, Logic::X);
+        assert_eq!(
+            (
+                engine.get("q0"),
+                engine.get("q1"),
+                engine.get("q2"),
+                engine.get("q3")
+            ),
+            (Logic::X, Logic::One, Logic::One, Logic::Zero),
+            "X serial data taints exactly Q0"
+        );
     }
 }

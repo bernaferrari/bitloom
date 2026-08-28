@@ -15,6 +15,7 @@ fn input(id: &str, node: &str, drive: Logic) -> Gate {
         output: NodeId(node.into()),
         drive: Some(drive),
         extra_outputs: vec![],
+        contents: None,
     }
 }
 
@@ -25,10 +26,8 @@ fn multi_out_gate(id: &str, kind: GateKind, inputs: &[&str], outputs: &[&str]) -
         inputs: inputs.iter().map(|n| NodeId((*n).into())).collect(),
         output: NodeId(outputs[0].into()),
         drive: None,
-        extra_outputs: outputs[1..]
-            .iter()
-            .map(|n| NodeId((*n).into()))
-            .collect(),
+        extra_outputs: outputs[1..].iter().map(|n| NodeId((*n).into())).collect(),
+        contents: None,
     }
 }
 
@@ -41,6 +40,7 @@ fn observe(netlist: &mut Netlist, node: &str, label: &str) {
         output: NodeId(format!("obs_{label}")),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
 }
 
@@ -110,9 +110,27 @@ fn demux_propagates_unknown_select_to_both_legs_and_unknown_data_into_selected_l
 #[test]
 fn comparator_flags_exactly_one_of_gt_eq_lt() {
     for (a, b, gt, eq, lt) in [
-        (Logic::Zero, Logic::Zero, Logic::Zero, Logic::One, Logic::Zero),
-        (Logic::Zero, Logic::One, Logic::Zero, Logic::Zero, Logic::One),
-        (Logic::One, Logic::Zero, Logic::One, Logic::Zero, Logic::Zero),
+        (
+            Logic::Zero,
+            Logic::Zero,
+            Logic::Zero,
+            Logic::One,
+            Logic::Zero,
+        ),
+        (
+            Logic::Zero,
+            Logic::One,
+            Logic::Zero,
+            Logic::Zero,
+            Logic::One,
+        ),
+        (
+            Logic::One,
+            Logic::Zero,
+            Logic::One,
+            Logic::Zero,
+            Logic::Zero,
+        ),
         (Logic::One, Logic::One, Logic::Zero, Logic::One, Logic::Zero),
     ] {
         let mut netlist = Netlist::new();

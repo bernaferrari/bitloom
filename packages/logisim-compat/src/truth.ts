@@ -1,5 +1,11 @@
 import type { LogisimTruthVector, LogicLevel } from "./corpus";
-import type { LogisimCircuit, LogisimComponent, LogisimPoint, LogisimProject } from "./model";
+import {
+  parseRom4Contents,
+  type LogisimCircuit,
+  type LogisimComponent,
+  type LogisimPoint,
+  type LogisimProject,
+} from "./model";
 import { portsForComponent, type ComponentPort } from "./ports";
 
 export type TruthRun = Readonly<{ ok: true }> | Readonly<{ ok: false; reason: string }>;
@@ -155,6 +161,9 @@ type EvalState = Readonly<{
   nets: Map<string, string>;
   registers: Map<string, LogicLevel>;
   clocks: Map<string, LogicLevel>;
+  /** Multi-bit state per component id: RAM8 cells (8), COUNTER count
+   * ([q0, q1]), SHIFTREG4 bits ([q0, q1, q2, q3]). */
+  memories: Map<string, LogicLevel[]>;
 }>;
 
 function evaluateStep(
@@ -174,6 +183,14 @@ function evaluateStep(
       const net = portNet(nets, item.component, "q");
       if (net) values.set(net, registers.get(item.component.id) ?? "0");
     }
+    if (typeId === "C-COUNTER" || typeId === "C-SHIFTREG4") {
+      const bits = state.memories.get(item.component.id) ?? [];
+      const portIds = typeId === "C-COUNTER" ? ["q0", "q1"] : ["q0", "q1", "q2", "q3"];
+      portIds.forEach((portId, i) => {
+        const net = portNet(nets, item.component, portId);
+        if (net) values.set(net, bits[i] ?? "0");
+      });
+    }
   }
 
   for (let pass = 0; pass < 32; pass += 1) {
@@ -182,7 +199,14 @@ function evaluateStep(
       const typeId = item.component.mapping.typeId;
       if (!typeId || typeId === "C-INPUT" || typeId === "C-CLOCK" || typeId === "C-REGISTER")
         continue;
-      if (typeId === "C-OUTPUT" || typeId === "C-LED" || typeId === "C-PROBE") continue;
+      if (
+        typeId === "C-COUNTER" ||
+        typeId === "C-SHIFTREG4" ||
+        typeId === "C-OUTPUT" ||
+        typeId === "C-LED" ||
+        typeId === "C-PROBE"
+      )
+        continue;
       const inputValues = item.ports
         .filter((port) => port.direction === "in")
         .map((port) => values.get(portNet(nets, item.component, port.id) ?? "") ?? "X");
@@ -194,8 +218,59 @@ function evaluateStep(
         typeId === "C-COMPARATOR" ||
         typeId === "C-SPLITTER" ||
         typeId === "C-BITEXTENDER";
-      const outNet = portNet(nets, item.component, "y");
+      const outNet = portNet(nets, item.component, typeId === "C-RAM8" ? "q" : "y");
       if (!multiOut && !outNet) continue;
+      if (typeId === "C-ROM4") {
+        // Ports: a1, a0 in; y out. ROM4 semantics with the fixture's own
+        // contents (simple 4-entry list; absent → 1010 default). Four-state
+        // rule: any X/Z address bit → X (the word cannot be named).
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const a1 = read("a1");
+        const a0 = read("a0");
+        const contents = parseRom4Contents(item.component.attributes["contents"]) ?? "1010";
+        let next: LogicLevel;
+        if ((a1 !== "0" && a1 !== "1") || (a0 !== "0" && a0 !== "1")) {
+          next = "X";
+        } else {
+          const index = (a1 === "1" ? 2 : 0) + (a0 === "1" ? 1 : 0);
+          next = contents[index] as LogicLevel;
+        }
+        if (outNet !== undefined && values.get(outNet) !== next) {
+          values.set(outNet, next);
+          changed = true;
+        }
+        continue;
+      }
+      if (typeId === "C-RAM8") {
+        // Ports: a2, a1, a0, we, d in; q out. State is the 8-cell store in
+        // state.memories. Four-state rules: X/Z address or WE → X out, no
+        // write; WE=1 with X/Z data poisons the addressed cell (reads X
+        // until overwritten with a known value).
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const address = [read("a2"), read("a1"), read("a0")];
+        const we = read("we");
+        const d = read("d");
+        const cells = state.memories.get(item.component.id) ?? Array<LogicLevel>(8).fill("0");
+        state.memories.set(item.component.id, cells);
+        let next: LogicLevel;
+        if (address.some((bit) => bit !== "0" && bit !== "1") || (we !== "0" && we !== "1")) {
+          next = "X";
+        } else {
+          const index =
+            (address[0] === "1" ? 4 : 0) +
+            (address[1] === "1" ? 2 : 0) +
+            (address[2] === "1" ? 1 : 0);
+          if (we === "1") cells[index] = d === "0" || d === "1" ? d : "X";
+          next = cells[index] ?? "0";
+        }
+        if (outNet !== undefined && values.get(outNet) !== next) {
+          values.set(outNet, next);
+          changed = true;
+        }
+        continue;
+      }
       if (typeId === "C-ADDER") {
         // Ports: a, b, cin in; sum on "y", carry on "cout".
         const read = (portId: string): LogicLevel =>
@@ -348,16 +423,61 @@ function evaluateStep(
   }
 
   for (const item of placed) {
-    if (item.component.mapping.typeId !== "C-REGISTER") continue;
-    const data = values.get(portNet(nets, item.component, "d") ?? "") ?? "X";
+    const typeId = item.component.mapping.typeId;
+    if (typeId !== "C-REGISTER" && typeId !== "C-COUNTER" && typeId !== "C-SHIFTREG4") {
+      continue;
+    }
+    if (typeId === "C-REGISTER") {
+      const data = values.get(portNet(nets, item.component, "d") ?? "") ?? "X";
+      const clock = values.get(portNet(nets, item.component, "clk") ?? "") ?? "X";
+      const previousClock = clocks.get(item.component.id) ?? "0";
+      const previousQ = registers.get(item.component.id) ?? "0";
+      const nextQ = previousClock === "0" && clock === "1" ? data : previousQ;
+      registers.set(item.component.id, nextQ);
+      clocks.set(item.component.id, clock);
+      const qNet = portNet(nets, item.component, "q");
+      if (qNet) values.set(qNet, nextQ);
+      continue;
+    }
+    // Edge-triggered multi-bit state. Only a 0→1 clock transition acts; an
+    // X/Z clock never produces an edge, so the state holds.
     const clock = values.get(portNet(nets, item.component, "clk") ?? "") ?? "X";
     const previousClock = clocks.get(item.component.id) ?? "0";
-    const previousQ = registers.get(item.component.id) ?? "0";
-    const nextQ = previousClock === "0" && clock === "1" ? data : previousQ;
-    registers.set(item.component.id, nextQ);
+    const rise = previousClock === "0" && clock === "1";
     clocks.set(item.component.id, clock);
-    const qNet = portNet(nets, item.component, "q");
-    if (qNet) values.set(qNet, nextQ);
+    if (typeId === "C-COUNTER") {
+      // Two-bit saturating counter: rise increments, saturating at 3.
+      const bits = state.memories.get(item.component.id) ?? ["0", "0"];
+      const count = (bits[1] === "1" ? 2 : 0) + (bits[0] === "1" ? 1 : 0);
+      const next = rise ? Math.min(count + 1, 3) : count;
+      const nextBits: LogicLevel[] = [next & 1 ? "1" : "0", next & 2 ? "1" : "0"];
+      state.memories.set(item.component.id, nextBits);
+      for (const [portId, bit] of [
+        ["q0", nextBits[0]!],
+        ["q1", nextBits[1]!],
+      ] as [string, LogicLevel][]) {
+        const net = portNet(nets, item.component, portId);
+        if (net) values.set(net, bit);
+      }
+      continue;
+    }
+    // Four-bit shift register: rise shifts left (Q0 samples D, Q1..Q3 take
+    // the previous Q0..Q2); X serial data taints exactly Q0.
+    const bits = state.memories.get(item.component.id) ?? ["0", "0", "0", "0"];
+    const d = values.get(portNet(nets, item.component, "d") ?? "") ?? "X";
+    const nextBits = rise
+      ? ([
+          d === "0" || d === "1" ? d : "X",
+          bits[0] ?? "0",
+          bits[1] ?? "0",
+          bits[2] ?? "0",
+        ] as LogicLevel[])
+      : bits;
+    state.memories.set(item.component.id, nextBits);
+    for (const [index, portId] of ["q0", "q1", "q2", "q3"].entries()) {
+      const net = portNet(nets, item.component, portId);
+      if (net) values.set(net, nextBits[index] ?? "0");
+    }
   }
   return values;
 }
@@ -404,6 +524,7 @@ export function runImportedTruth(
     nets: prepared.nets,
     registers: new Map(),
     clocks: new Map(),
+    memories: new Map(),
   };
   for (const vector of vectors) {
     const values = evaluateStep(state, vector.inputs);
@@ -424,6 +545,7 @@ export function runImportedTiming(
     nets: prepared.nets,
     registers: new Map(),
     clocks: new Map(),
+    memories: new Map(),
   };
   for (const step of steps) {
     const values = evaluateStep(state, step.inputs);

@@ -4,7 +4,7 @@ import type { StudioViewActionSlices } from "./studioViewActionSlices";
 import type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
 import { ErrorBoundary, Show } from "solid-js";
 const GRID = 10;
-import { StudioAppDialogs, focusAfterWireName, wireNameSavedStatus } from "./StudioAppDialogs";
+import { StudioDialogsSection } from "./viewDialogSections";
 import { StudioBoardChrome } from "./StudioBoardChrome";
 import { createStudioBoardChromeProps } from "./studioBoardChromeModel";
 import {
@@ -13,9 +13,8 @@ import {
   chromeWireHintLabel,
 } from "./studioBoardChromeOwner";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
-import { StudioBoardOverlaysSection, StudioMissionPanelSection } from "./viewPanelSections";
+import { StudioBoardOverlaysSection, StudioDesignRailSection } from "./viewPanelSections";
 import { scaffoldBannerBody, scaffoldBannerTone } from "./studioMissionUi";
-import { packedBusInputDrives } from "./inspectorPropertiesModel";
 import {
   ercSeverityCounts,
   flag01,
@@ -24,11 +23,6 @@ import {
   studioQaPositions,
   studioQaScreenPositions,
 } from "./studioShellDataset";
-import { StudioDesignRailSurface } from "./StudioDesignRailSurface";
-import { createStudioDesignRailOwner } from "./studioDesignRailOwner";
-import { StudioRightRail } from "./StudioRightRail";
-import { readCollaborationIdentity } from "./designRailSurfaceModel";
-import { buildStudioDesignRailSurface } from "./designRailStudioProps";
 import { StudioBoardSurface } from "./StudioBoardSurface";
 import { beginWireSegmentGesture } from "./gestures/state";
 import { rerouteOrthogonalSegment } from "./wiring/connection";
@@ -39,12 +33,7 @@ import { type WireId } from "@signal-foundry/core";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { detectFactoryOnBoard, scoreCpi } from "../lib/cpiModel";
-import { markCoreLabPass } from "../lib/coreLabGate";
-import { markCmosForgeOpened } from "../lib/studioSession";
 import { getPredictionLocked } from "../lib/predGate";
-import { isFocusInspectorTab } from "../lib/focusMode";
-import { exampleInverterProgram, exampleHalfAdderProgram } from "@signal-foundry/hdl";
-import { saveIsaFamily } from "../lib/isaLab";
 import { lensTitle, lensLegend } from "../lib/lensCopy";
 import { componentDisplayName } from "./labels";
 import { WorkspaceStateBar } from "./WorkspaceStateBar";
@@ -57,17 +46,13 @@ export function CircuitStudioView(viewProps: {
   ctx: CircuitStudioViewCtx & StudioViewActionSlices;
 }) {
   const {
-    acceptProposal,
     achToast,
     achievements,
     activeLayerId,
     activeMission,
-    agentLog,
-    agentOpen,
     armFoundryModule,
     armedFoundryMod,
     askWhy,
-    askWhyOnFail,
     assetQuery,
     assistLabelLocalized,
     beginGestureUndoCapture,
@@ -80,7 +65,6 @@ export function CircuitStudioView(viewProps: {
     bossPhase,
     breakArmed,
     breakpoints,
-    buildNetlist,
     campaignEpoch,
     campaignForUnlocks,
     canRedo,
@@ -90,7 +74,6 @@ export function CircuitStudioView(viewProps: {
     chainWidthModules,
     checkEpoch,
     choosePlaceType,
-    circImportReport,
     circuitLayers,
     circuitLibrary,
     cleanMode,
@@ -98,8 +81,6 @@ export function CircuitStudioView(viewProps: {
     clearNextLabId,
     clearedToast,
     clockPhase,
-    codeLang,
-    collaborationController,
     collaborationState,
     collapse,
     collapseFailureModel,
@@ -112,9 +93,7 @@ export function CircuitStudioView(viewProps: {
     components,
     connectionVerdictCopy,
     controllerTip,
-    copyRemixJson,
     coreCpiLive,
-    crystallizeUnlock,
     ctxPos,
     currentWorkspaceProject,
     debugOpen,
@@ -125,7 +104,6 @@ export function CircuitStudioView(viewProps: {
     desktopInfo,
     dispatchDocumentCommand,
     distributeClockTree,
-    doResearch,
     dockMoreOpen,
     documentRevision,
     downloadCurrentWorkspaceBackup,
@@ -136,12 +114,7 @@ export function CircuitStudioView(viewProps: {
     ercIssues,
     explanation,
     exportBlif,
-    exportFsmBluespec,
-    exportNetlistBluespec,
-    exportPng,
-    exportStarlark,
     exportStudyData,
-    exportSvg,
     fitSelection,
     flatPalette,
     focusCmosForge,
@@ -157,23 +130,15 @@ export function CircuitStudioView(viewProps: {
     glossaryFocus,
     goFoundryFloorNav,
     goNextMission,
-    grantAchievement,
     hierarchyBlock,
     hydrationState,
     iconOnlyAssets,
-    implLevel,
-    importOpen,
-    importReport,
-    inputDrives,
     inspectNode,
-    inspectorTab,
     isEmpty,
-    isaFamily,
     junctions,
     keyboardTip,
     labDockOpenChrome,
     labHint,
-    lastFailTrace,
     leaveParentModule,
     leftPanel,
     leftPanelOpen,
@@ -187,7 +152,6 @@ export function CircuitStudioView(viewProps: {
     missionCheck,
     missionClearedModel,
     missionHostActions,
-    mobileCodeOpen,
     moduleStack,
     moreOpen,
     muteSimSound,
@@ -208,7 +172,6 @@ export function CircuitStudioView(viewProps: {
     onboard,
     online,
     openMissionById,
-    openSettingsSupport,
     ownershipFrontierSnap,
     ownershipState,
     packedSimValues,
@@ -223,13 +186,7 @@ export function CircuitStudioView(viewProps: {
     persistWorkspaceMode,
     persistedRevision,
     persistenceError,
-    placeAluBitNest,
-    placeCodeToCircuit,
-    placeCpuFactory,
-    placeElaboratedNet,
-    placeFsmExample,
     placeGestureReady,
-    placeMinispecExample,
     placePocketModule,
     placeType,
     playMs,
@@ -239,36 +196,26 @@ export function CircuitStudioView(viewProps: {
     primaryNext,
     probeRows,
     projectLive,
-    proposalDiff,
-    proposalDraft,
-    proposalStatus,
     props,
     quitConfirm,
     refresh,
     refreshCircuitLibrary,
-    rejectProposal,
     renderer,
-    repMode,
-    researchProg,
     resetAllProgress,
     resetZoom,
     restoreActiveMissionSeed,
     retryCurrentDocumentPersistence,
     retryingPersistence,
-    rightPanelOpen,
     role,
-    runAgentBuilder,
     runCoachAction,
     runMissionCheck,
     runPrimaryNext,
     runSim,
-    runStarlarkSource,
     sampleSeqLabeledValues,
     saveBlueprint,
     seedDemo,
     seedMissionBoard,
     selectLayer,
-    selectedComponentCode,
     selectedIds,
     selectedOne,
     selectedWireHandleViews,
@@ -277,7 +224,6 @@ export function CircuitStudioView(viewProps: {
     seqCoachSnap,
     setActiveMission,
     setActiveThreadId,
-    setAgentOpen,
     setAssetQuery,
     setBlueprintMode,
     setBreakArmed,
@@ -290,12 +236,10 @@ export function CircuitStudioView(viewProps: {
     setCleanMode,
     setClearNextLabId,
     setClearedToast,
-    setCodeLang,
     setCommentMode,
     setCompareVersionId,
     setCompletedMissions,
     setControllerTip,
-    setCoreCpiLive,
     setDebugOpen,
     setDeckMode,
     setDemandLevel,
@@ -307,10 +251,7 @@ export function CircuitStudioView(viewProps: {
     setGhostOtherLayers,
     setGlossaryFocus,
     setIconOnlyAssets,
-    setImplLevel,
-    setImportOpen,
     setInspectorTab,
-    setIsaFamily,
     setKeyboardTip,
     setLabHint,
     setLeftPanel,
@@ -319,8 +260,6 @@ export function CircuitStudioView(viewProps: {
     setLocaleId,
     setMissionCheck,
     setMissionOpen,
-    setMobileCodeOpen,
-    setModuleStack,
     setMoreOpen,
     setMuteSimSound,
     setOnboard,
@@ -333,17 +272,14 @@ export function CircuitStudioView(viewProps: {
     setProjectLive,
     setQuitConfirm,
     setRailChromeMode,
-    setRepMode,
     setRightOpen,
     setRightPanelOpen,
-    setSelectedIds,
     setSelectedWireIds,
     setSelectionMenu,
     setSettingsOpen,
     setSettingsSupportOpen,
     setShowGrid,
     setShowValues,
-    setSimRunning,
     setStageToast,
     setStageToastNextId,
     setStageToastUnlocks,
@@ -358,11 +294,9 @@ export function CircuitStudioView(viewProps: {
     setUiScale,
     setVersionDiff,
     setVersionName,
-    setVhdlOpen,
     setVizLens,
     setWaveHistory,
     setWaveT,
-    setWireNameEditor,
     settingsOpen,
     settingsSupportOpen,
     showFullRailChrome,
@@ -398,12 +332,9 @@ export function CircuitStudioView(viewProps: {
     treeFocusRequest,
     uiScale,
     undo,
-    unlockProg,
     versionDiff,
     versionName,
     versions,
-    vhdlOpen,
-    vhdlText,
     vizLens,
     wallMeterSnap,
     watches,
@@ -413,22 +344,12 @@ export function CircuitStudioView(viewProps: {
     wireConnectionPreview,
     wireCount,
     wireHintPosition,
-    wireNameEditor,
     wires,
     zoomLabel,
     versionActions,
     selectionActions,
     leftoverSelection,
-    importExport,
   } = viewProps.ctx;
-  const {
-    exportVhdl,
-    exportVerilog,
-    exportGit,
-    importCircFile,
-    onImportFile,
-    scalarHdlCodeOrReport,
-  } = importExport;
   const {
     onCanvasContextMenu,
     duplicateSelection,
@@ -437,14 +358,7 @@ export function CircuitStudioView(viewProps: {
     alignSelection,
     distributeSelection,
   } = leftoverSelection;
-  const {
-    rotateSelection,
-    groupSelection,
-    copySelection,
-    ungroupSelection,
-    flipSelection,
-    snapSelectionToGrid,
-  } = selectionActions;
+  const { rotateSelection, groupSelection, copySelection } = selectionActions;
   return (
     <ErrorBoundary
       fallback={(err, reset) => (
@@ -862,182 +776,9 @@ export function CircuitStudioView(viewProps: {
           </div>
 
           {/* Design panel */}
-          <StudioRightRail open={rightPanelOpen()} locale={localeId()}>
-            <>
-              <StudioMissionPanelSection ctx={viewProps.ctx} />
+          <StudioDesignRailSection ctx={viewProps.ctx} />
 
-              <StudioDesignRailSurface
-                {...buildStudioDesignRailSurface(
-                  createStudioDesignRailOwner({
-                    locale: localeId(),
-                    whyEnabled: missionAssist().whyEnabled,
-                    active: inspectorTab(),
-                    focusClamped: isFocusInspectorTab("mission"),
-                    onSelect: setInspectorTab,
-                    onCollapse: () => setRightPanelOpen(false),
-                    openSupport: openSettingsSupport,
-                    setStatus,
-                    setInspectorTab,
-                    setRightPanelOpen,
-                    setSelectedIds,
-                    unlocks: unlockProg(),
-                    research: researchProg(),
-                    onCrystallize: crystallizeUnlock,
-                    onResearch: doResearch,
-                    isaFamily: isaFamily(),
-                    activeMissionId: activeMission()?.id ?? null,
-                    setIsaFamily,
-                    saveIsaFamily,
-                    placeFsm: placeFsmExample,
-                    exportFsmBluespec: () => exportFsmBluespec("traffic"),
-                    setCoreMetrics: (cpi, ipc, stalls) => setCoreCpiLive({ cpi, ipc, stalls }),
-                    markCoreLabPass,
-                    grantAchievement,
-                    queueMissionCheck: () => queueMicrotask(() => runMissionCheck()),
-                    placeCpuFactory,
-                    exportNetlistBluespec,
-                    buildNetlist,
-                    exportVerilogFromNetlist: (netlist) =>
-                      scalarHdlCodeOrReport("verilog", props.circuitName || "circuit", netlist),
-                    copyText: (text) => {
-                      void navigator.clipboard?.writeText(text);
-                    },
-                    projectName: props.project.name,
-                    circuitName: props.circuitName,
-                    partCount: components().length,
-                    wireCount: wireCount(),
-                    importReport: circImportReport(),
-                    collaborationState: collaborationState(),
-                    identity: readCollaborationIdentity(window),
-                    onExportPng: exportPng,
-                    onExportSvg: exportSvg,
-                    onExportGit: exportGit,
-                    onExportVhdl: exportVhdl,
-                    onExportVerilog: exportVerilog,
-                    onCopyRemix: copyRemixJson,
-                    onImportCirc: importCircFile,
-                    collaboration: collaborationController,
-                    selected: selectedOne(),
-                    selectedCount: selectedIds().length,
-                    components: components(),
-                    simRunning: simRunning(),
-                    probes: probeRows(),
-                    implementationLevel: implLevel(),
-                    inputDrives: inputDrives(),
-                    packedInputDrives: packedBusInputDrives(components()),
-                    hasSelection: !!selectedOne(),
-                    simStats: simStats(),
-                    explanation: explanation(),
-                    signalNames: signalNames(),
-                    hasMissionFailure: !!missionCheck()?.failOutputs?.length,
-                    hasLastFailure: !!lastFailTrace()?.outs?.length,
-                    getProbes: probeRows,
-                    runSimulation: runSim,
-                    askWhyOnFail,
-                    askWhy,
-                    inspectNode,
-                    representationMode: repMode(),
-                    language: codeLang(),
-                    code: selectedComponentCode(),
-                    onRepresentationModeChange: setRepMode,
-                    onLanguageChange: setCodeLang,
-                    selectedCode: selectedComponentCode,
-                    exportStarlark: () => {
-                      void exportStarlark();
-                    },
-                    runStarlark: (example) => {
-                      const program =
-                        example === "inverter"
-                          ? exampleInverterProgram()
-                          : exampleHalfAdderProgram();
-                      if (program.source) void runStarlarkSource(program.source, example);
-                    },
-                    onAlign: alignSelection,
-                    onDistribute: distributeSelection,
-                    onGroup: groupSelection,
-                    onUngroup: ungroupSelection,
-                    onRotate: rotateSelection,
-                    onFlip: flipSelection,
-                    onSnapToGrid: snapSelectionToGrid,
-                    binding,
-                    selectedIds,
-                    refresh,
-                    dispatchDocumentCommand,
-                    onElaboratePlace: placeElaboratedNet,
-                    onMinispecPlace: placeMinispecExample,
-                    onCodeToCircuit: placeCodeToCircuit,
-                    onAluBitPlace: placeAluBitNest,
-                    onToggleInput: toggleInputDrive,
-                    setSimRunning,
-                    setImplementationLevel: setImplLevel,
-                    projectId: props.project.id,
-                    circuitId: props.circuitId,
-                    onSelectCircuit: props.onSelectCircuit,
-                    setModuleStack,
-                    markCmosOpened: markCmosForgeOpened,
-                  }),
-                )}
-              />
-            </>
-          </StudioRightRail>
-
-          <StudioAppDialogs
-            locale={localeId()}
-            mobileCodeOpen={mobileCodeOpen()}
-            selected={selectedOne()}
-            language={codeLang()}
-            code={selectedComponentCode()}
-            onCloseMobileCode={() => setMobileCodeOpen(false)}
-            onLanguageChange={setCodeLang}
-            onCopyCode={async () => {
-              await navigator.clipboard.writeText(selectedComponentCode());
-              setStatus(t("status.componentCodeCopied", localeId()));
-            }}
-            onOpenMobileCode={() => {
-              setInspectorTab("code");
-              setMobileCodeOpen(true);
-            }}
-            wireNameEditor={wireNameEditor()}
-            canvasEl={canvasEl}
-            onCancelWireName={() => {
-              const returnFocus = wireNameEditor()?.returnFocus;
-              setWireNameEditor(null);
-              focusAfterWireName(returnFocus, canvasEl);
-            }}
-            onSaveWireName={(name) => {
-              const editor = wireNameEditor();
-              if (!editor) return;
-              dispatchDocumentCommand({
-                type: "wire.update",
-                id: editor.wireId as WireId,
-                fields: { label: name },
-              });
-              setWireNameEditor(null);
-              setStatus(wireNameSavedStatus(name, localeId()));
-              refresh();
-              focusAfterWireName(editor.returnFocus, canvasEl);
-            }}
-            vhdlOpen={vhdlOpen()}
-            vhdlText={vhdlText()}
-            importOpen={importOpen()}
-            importReport={importReport()}
-            onCloseVhdl={() => setVhdlOpen(false)}
-            onCloseImport={() => setImportOpen(false)}
-            onCopiedVhdl={() => setStatus(t("status.copied", localeId()))}
-            onImportFile={onImportFile}
-            onOpenImportSupport={() => openSettingsSupport("logisim")}
-            agentOpen={agentOpen() && missionAssist().aiEnabled}
-            proposalStatus={proposalStatus()}
-            proposalDiff={proposalDiff()}
-            proposalDraft={proposalDraft()}
-            agentLog={agentLog()}
-            onDismissAgent={() => setAgentOpen(false)}
-            onDraftAgent={runAgentBuilder}
-            onAcceptAll={() => acceptProposal(false)}
-            onAcceptSelected={() => acceptProposal(true)}
-            onRejectAgent={rejectProposal}
-            onOpenAgentSupport={() => openSettingsSupport("ai")}
-          />
+          <StudioDialogsSection ctx={viewProps.ctx} />
         </div>
       </div>
     </ErrorBoundary>

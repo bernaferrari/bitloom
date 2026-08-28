@@ -113,6 +113,9 @@ struct GateSpec {
     /// BitExtender: sign extension (false = zero-fill).
     #[serde(default)]
     sign: Option<bool>,
+    /// ROM4: four 0/1 chars (word i = char i). Absent keeps the 1010 default.
+    #[serde(default)]
+    contents: Option<String>,
 }
 
 fn repo_path(relative: &str) -> PathBuf {
@@ -138,6 +141,10 @@ fn gate_kind(name: &str) -> GateKind {
         "OUTPUT" => GateKind::Output,
         "Dff" => GateKind::Dff,
         "Tff" => GateKind::Tff,
+        "Rom4" => GateKind::Rom4,
+        "Ram8" => GateKind::Ram8,
+        "Counter" => GateKind::Counter,
+        "ShiftReg4" => GateKind::ShiftReg4,
         "Adder" => GateKind::Adder,
         "OddParity" => GateKind::OddParity,
         "Demux" => GateKind::Demux,
@@ -155,9 +162,9 @@ fn spec_kind(spec: &GateSpec) -> GateKind {
             width: spec.width.unwrap_or_else(|| {
                 panic!("Splitter gate {} must declare its trunk width", spec.id)
             }),
-            fanout: spec.fanout.unwrap_or_else(|| {
-                panic!("Splitter gate {} must declare its fanout", spec.id)
-            }),
+            fanout: spec
+                .fanout
+                .unwrap_or_else(|| panic!("Splitter gate {} must declare its fanout", spec.id)),
         },
         "BitExtender" => GateKind::BitExtender {
             in_width: spec.in_width.unwrap_or_else(|| {
@@ -196,6 +203,7 @@ fn build_netlist(spec: &NetlistSpec) -> (Netlist, Vec<(String, String)>) {
             output: NodeId(g.out.clone()),
             drive,
             extra_outputs: g.outputs.iter().map(|n| NodeId(n.clone())).collect(),
+            contents: g.contents.clone(),
         });
     }
     (netlist, input_gate_ids)
@@ -257,12 +265,7 @@ fn skips_are_explicit_and_counted() {
         .iter()
         .map(|row| row["id"].as_str().expect("row id").to_owned())
         .collect();
-    let classified: BTreeSet<String> = doc
-        .rows
-        .keys()
-        .chain(doc.skips.keys())
-        .cloned()
-        .collect();
+    let classified: BTreeSet<String> = doc.rows.keys().chain(doc.skips.keys()).cloned().collect();
     let total = doc.rows.len() + doc.skips.len();
     println!("\n=== cross-engine coverage ledger ===");
     for (id, reason) in &doc.skips {
@@ -399,6 +402,7 @@ fn rust_adder_netlist_matches_committed_vectors() {
             output: NodeId(node.into()),
             drive: Some(drive),
             extra_outputs: vec![],
+            contents: None,
         });
     }
     netlist.add_gate(Gate {
@@ -407,6 +411,7 @@ fn rust_adder_netlist_matches_committed_vectors() {
         inputs: vec![NodeId("A".into()), NodeId("B".into()), NodeId("CIN".into())],
         output: NodeId("sum".into()),
         extra_outputs: vec![NodeId("cout".into())],
+        contents: None,
         drive: None,
     });
     netlist.add_gate(Gate {
@@ -416,6 +421,7 @@ fn rust_adder_netlist_matches_committed_vectors() {
         output: NodeId("obs_SUM".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     netlist.add_gate(Gate {
         id: GateId("obs_COUT".into()),
@@ -424,6 +430,7 @@ fn rust_adder_netlist_matches_committed_vectors() {
         output: NodeId("obs_COUT".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     let mut engine = Engine::new(netlist);
     engine.settle();
@@ -470,6 +477,7 @@ fn rust_odd_parity_netlist_matches_committed_vectors() {
             output: NodeId(node.into()),
             drive: Some(drive),
             extra_outputs: vec![],
+            contents: None,
         });
     }
     netlist.add_gate(Gate {
@@ -479,6 +487,7 @@ fn rust_odd_parity_netlist_matches_committed_vectors() {
         output: NodeId("y".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     netlist.add_gate(Gate {
         id: GateId("obs_Y".into()),
@@ -487,6 +496,7 @@ fn rust_odd_parity_netlist_matches_committed_vectors() {
         output: NodeId("obs_Y".into()),
         drive: None,
         extra_outputs: vec![],
+        contents: None,
     });
     let mut engine = Engine::new(netlist);
     engine.settle();

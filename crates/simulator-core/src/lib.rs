@@ -9,8 +9,8 @@ pub mod engine;
 pub mod logic;
 pub mod netlist;
 pub mod packed;
-pub mod packed_netlist_v2;
 pub mod packed_engine_v2;
+pub mod packed_netlist_v2;
 pub mod packed_timed_engine_v2;
 
 pub use engine::{

@@ -1,32 +1,28 @@
 {
   "schemaVersion": 1,
   "id": "mem-rom",
-  "title": "ROM stays unsupported",
+  "title": "ROM 4-word subset golden truth",
   "category": "memory",
   "fixture": "test-vectors/logisim/fixtures/mem-rom.circ",
-  "mode": "classification",
-  "semantics": "A ROM presents pre-programmed contents at the addressed word and has no write path. Contents live in opaque program data the import subset does not decode, so ROM is classified unsupported; the entire circuit is outside the simulable subset.",
+  "mode": "truth",
+  "semantics": "Logisim ROM on the scalar 2-bit-address, 1-bit-data subset behaves as a four-word read-only table: the addressed word drives the data pin and there is no write path. The contents attribute is honored when it is a simple 4-entry list (four 0/1 entries, optionally space or comma separated); an absent attribute keeps the documented 1010 default table, and any other program data or an exotic width stays fail-closed unsupported at import.",
   "fourStateRules": [
-    "ROM contents are external program data; guessing defaults would fabricate behavior.",
-    "Unsupported classification must survive round trips: export refuses rather than dropping the ROM."
+    "Any X or Z address bit leaves the output X: the word cannot be named, so no stored entry may claim the pin.",
+    "Contents outside the simple 4-entry list are never guessed — the component fails closed instead of fabricating a table."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification with the scalar 4-word ROM subset",
+    "authoredOn": "2026-08-27",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "unsupported",
-      "visibleItems": [
-        {
-          "name": "ROM",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "A1": "0", "A0": "0" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A1": "0", "A0": "1" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A1": "1", "A0": "0" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A1": "1", "A0": "1" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A1": "X", "A0": "1" }, "outputs": { "Y": "X" } }
+    ]
   }
 }

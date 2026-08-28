@@ -195,7 +195,27 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   // on the component's attributes and keeps anything else fail-closed.
   splitter: { typeId: "C-SPLITTER", classification: "equivalent" },
   "bit extender": { typeId: "C-BITEXTENDER", classification: "equivalent" },
+  // Memory/sequential kinds map only for the scalar subsets the engines
+  // interpret (ROM 4-word, RAM 8x1, 2-bit counter, 4-bit shift register);
+  // parseCircuit re-gates each on the component's width attributes and
+  // keeps anything else fail-closed unsupported.
+  rom: { typeId: "C-ROM4", classification: "equivalent" },
+  ram: { typeId: "C-RAM8", classification: "equivalent" },
+  counter: { typeId: "C-COUNTER", classification: "equivalent" },
+  "shift register": { typeId: "C-SHIFTREG4", classification: "equivalent" },
 };
+
+/// Parse a Logisim ROM `contents` attribute into the ROM4 4-word table.
+/// Clean-room contract: a "simple 4-entry list" is exactly four 0/1 entries,
+/// optionally separated by spaces or commas ("0110", "0 1 1 0", "0,1,1,0").
+/// Word i is entry i (LSB-address first). An absent attribute yields the
+/// documented 1010 default table. Anything else is `undefined` — the caller
+/// must fail the mapping closed rather than guess contents.
+export function parseRom4Contents(raw: string | undefined): string | undefined {
+  if (raw === undefined) return "1010";
+  const stripped = raw.trim().replaceAll(",", " ").split(/\s+/).join("");
+  return /^[01]{4}$/.test(stripped) ? stripped : undefined;
+}
 
 export function mapComponentName(name: string): LogisimComponentMapping | undefined {
   return COMPONENT_MAPPINGS[name.trim().toLowerCase()];

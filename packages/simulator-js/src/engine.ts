@@ -88,6 +88,8 @@ export type GateKind =
   | "JKFF"
   | "LATCH"
   | "SR"
+  | "COUNTER"
+  | "SHIFTREG4"
   | "ROM4"
   | "RAM8"
   | "CODE";
@@ -151,13 +153,20 @@ export type StepResult = {
 };
 
 export type TimedEvent = { timePs: number; gateId: string; value: Logic; node: string };
-
 function isEdgeSeq(kind: string): boolean {
-  return kind === "REGISTER" || kind === "DFF" || kind === "TFF" || kind === "JKFF";
+  return (
+    kind === "REGISTER" ||
+    kind === "DFF" ||
+    kind === "TFF" ||
+    kind === "JKFF" ||
+    kind === "COUNTER" ||
+    kind === "SHIFTREG4"
+  );
 }
 
 function clkInput(gate: Gate): string | undefined {
   if (gate.kind === "JKFF") return gate.inputs[2];
+  if (gate.kind === "COUNTER") return gate.inputs[0];
   return gate.inputs[1];
 }
 
@@ -171,6 +180,28 @@ function sampleEdgeNext(gate: Gate, get: (n: string) => Logic, prevQ: Logic): Lo
     if (t === "1") return not1(q);
     if (t === "0") return q;
     return "X";
+  }
+  if (gate.kind === "COUNTER") {
+    // Two-bit saturating counter: count lives in gate.code as "0".."3".
+    // The next count is stashed here (sampled once per rising edge) and the
+    // eval arm publishes it, so fanout re-evaluation cannot double-count.
+    const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+    const q0 = get(outs[0]!);
+    const q1 = get(outs[1] ?? outs[0]!);
+    const count = (q1 === "1" ? 2 : 0) + (q0 === "1" ? 1 : 0);
+    const next = Math.min(count + 1, 3);
+    gate.code = String(next);
+    return next & 1 ? "1" : "0";
+  }
+  if (gate.kind === "SHIFTREG4") {
+    // Four-bit shift-left register: bits live in gate.code as q0q1q2q3.
+    // Sample the shifted word once per rising edge; eval publishes it.
+    const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+    const d = gate.inputs[0] ? get(gate.inputs[0]) : "X";
+    gate.code = [d === "0" || d === "1" ? d : "X", get(outs[0]!), get(outs[1]!), get(outs[2]!)]
+      .join("")
+      .slice(0, 4);
+    return gate.code[0] as Logic;
   }
   if (gate.kind === "JKFF") {
     const j = gate.inputs[0] ? get(gate.inputs[0]) : "0";
@@ -563,8 +594,9 @@ export class JsEngine {
         break;
       }
       case "RAM8": {
-        // inputs: a2,a1,a0,we,d — storage in gate.code as 8-char 01 string
-        const bits = (gate.code && /^[01]{8}$/.test(gate.code) ? gate.code : "00000000").split(
+        // inputs: a2,a1,a0,we,d — storage in gate.code as 8-char 0/1/X string
+        // (X marks a cell poisoned by unknown data-on-write).
+        const bits = (gate.code && /^[01X]{8}$/.test(gate.code) ? gate.code : "00000000").split(
           "",
         ) as Logic[];
         const a2 = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
@@ -581,8 +613,10 @@ export class JsEngine {
           out = "X";
           break;
         }
-        if (we === "1" && (d === "0" || d === "1")) {
-          bits[idx] = d;
+        if (we === "1") {
+          // X/Z data-on-write poisons the addressed cell: it reads X until
+          // overwritten with a known value (documented four-state rule).
+          bits[idx] = d === "0" || d === "1" ? d : "X";
           gate.code = bits.join("");
         }
         out = bits[idx] ?? "0";
@@ -631,6 +665,12 @@ export class JsEngine {
         else out = "X";
         break;
       }
+      case "COUNTER":
+      case "SHIFTREG4":
+      case "CODE": {
+        // evaluated below with multi-output writeback
+        break;
+      }
       case "SR": {
         const s = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
         const r = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
@@ -676,7 +716,9 @@ export class JsEngine {
       gate.kind === "DEMUX" ||
       gate.kind === "COMPARATOR" ||
       gate.kind === "SPLITTER" ||
-      gate.kind === "BITEXTENDER"
+      gate.kind === "BITEXTENDER" ||
+      gate.kind === "COUNTER" ||
+      gate.kind === "SHIFTREG4"
     ) {
       return this.evalMultiOut(gate);
     }
@@ -800,6 +842,34 @@ export class JsEngine {
   private evalMultiOut(gate: Gate): string[] | null {
     const g = (i: number) => (gate.inputs[i] ? this.get(gate.inputs[i]!) : "X");
     const outs = gate.outputs?.length ? gate.outputs : [gate.output];
+    if (gate.kind === "COUNTER" || gate.kind === "SHIFTREG4") {
+      // Edge state was sampled once at the rising edge (settle step 3) and
+      // stashed in gate.code ("0".."3" for COUNTER, q0q1q2q3 for SHIFTREG4);
+      // publish it so fanout re-evaluation cannot double-apply the edge.
+      const sampled = this.regSample?.get(gate.id);
+      const stash = gate.code;
+      let bits: Logic[];
+      if (sampled !== undefined && gate.kind === "COUNTER" && stash && /^[0-3]$/.test(stash)) {
+        const count = Number.parseInt(stash, 10);
+        bits = [count & 1 ? "1" : "0", count & 2 ? "1" : "0"];
+      } else if (
+        sampled !== undefined &&
+        gate.kind === "SHIFTREG4" &&
+        stash &&
+        /^[01XZ]{4}$/.test(stash)
+      ) {
+        bits = stash.split("") as Logic[];
+      } else {
+        bits = outs.map((n) => {
+          const v = this.values.get(n) ?? "0";
+          return v === "X" || v === "Z" ? v : v === "1" ? "1" : "0";
+        });
+      }
+      return this.writeOutNodes(
+        gate,
+        outs.map((node, i) => ({ node, value: bits[i] ?? "0" })),
+      );
+    }
     if (gate.kind === "DEMUX12") {
       const d = g(0);
       const s = g(1);
@@ -1030,6 +1100,8 @@ export function defaultGateDelayPs(kind: GateKind): number {
     case "JKFF":
     case "LATCH":
     case "SR":
+    case "COUNTER":
+    case "SHIFTREG4":
       return 50;
     default:
       return 0;

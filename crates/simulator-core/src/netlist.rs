@@ -38,10 +38,38 @@ pub enum GateKind {
     Jkff,
     /// Level-sensitive D latch. Inputs are D, EN.
     Latch,
-    /// Four-word combinational ROM. Inputs are A1, A0. Contents default to 1010.
+    /// Four-word combinational ROM. Inputs are A1, A0. Contents default to
+    /// 1010; a gate `contents` string of exactly four 0/1 chars overrides
+    /// it (word i = char i, LSB-address first).
+    ///
+    /// Four-state rules: any X or Z address bit makes the addressed word
+    /// undecidable, so the output is X.
     Rom4,
     /// Eight-word, one-bit RAM. Inputs are A2,A1,A0,WE,D.
+    ///
+    /// Four-state rules (authored clean-room semantics):
+    /// - Any X/Z address bit: output X, no write (the cell cannot be named).
+    /// - WE=X or Z: output X, no write.
+    /// - WE=1 with X/Z data: the addressed cell becomes X and reads X until
+    ///   overwritten with a known value.
     Ram8,
+    /// Two-bit saturating edge counter. Input is CLK (index 0); the primary
+    /// output is Q0 (LSB) and the first extra output is Q1 (MSB). State
+    /// lives in the engine memory (cells 0 and 1).
+    ///
+    /// Four-state rules: only a 0->1 clock transition increments; the count
+    /// saturates at 3 (no wraparound). An X or Z clock never produces an
+    /// edge, so the count holds.
+    Counter,
+    /// Four-bit serial-in shift register shifting left on the rising clock
+    /// edge. Inputs are D (index 0) and CLK (index 1); the primary output is
+    /// Q0 (LSB) and positional extras carry Q1..Q3. State lives in the
+    /// engine memory (cells 0..3).
+    ///
+    /// Four-state rules: on a 0->1 clock edge Q0 samples D, Q1..Q3 take the
+    /// previous Q0..Q2 (X serial data makes exactly Q0 unknown). An X or Z
+    /// clock never produces an edge, so the register holds.
+    ShiftReg4,
     /// One-bit full adder. Inputs are A, B, CIN. Primary output is SUM;
     /// the first positional extra output carries COUT.
     ///
@@ -77,10 +105,7 @@ pub enum GateKind {
     /// (trunk) bit width and `fanout` the number of legs; leg j carries trunk
     /// bits [j*w, (j+1)*w) where w = width / fanout. Inputs are the trunk
     /// bits LSB first (inputs[i] = bit i); the primary output plus positional
-    /// extras are the legs LSB first.
-    ///
-    /// Scalar nets carry one bit, so the scalar contract is w == 1 — the
-    /// common bit split, leg j = trunk bit j. Any X/Z trunk bit lands on
+    /// extras are the legs LSB first. Any X/Z trunk bit lands on
     /// exactly its own leg. Wider legs evaluate to X on every leg (fail
     /// closed): the packed layers (`packed_split`) are the honest evaluator
     /// for multi-bit legs, and the scalar engine must not approximate them.
@@ -101,7 +126,7 @@ pub enum GateKind {
         out_width: u32,
         sign: bool,
     },
- }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Gate {
@@ -112,9 +137,13 @@ pub struct Gate {
     /// For Input gates, the forced drive value.
     #[serde(default)]
     pub drive: Option<Logic>,
+    /// ROM4: four 0/1 chars, word i = char i (LSB-address first). `None`
+    /// keeps the 1010 default table.
+    #[serde(default)]
+    pub contents: Option<String>,
     /// Positional auxiliary outputs after `output` for multi-output gates
     /// (Demux: out1; Comparator: GT, LT; Splitter: legs 1..; BitExtender:
-    /// output bits 1..).
+    /// output bits 1..; Counter: Q1; ShiftReg4: Q1..Q3).
     #[serde(default)]
     pub extra_outputs: Vec<NodeId>,
 }
@@ -124,7 +153,6 @@ pub struct Netlist {
     pub gates: Vec<Gate>,
     pub nodes: Vec<NodeId>,
 }
-
 
 impl Netlist {
     pub fn new() -> Self {
