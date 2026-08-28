@@ -24,13 +24,13 @@ its human evidence.
 | Editor workflow                    |        7.4 |    8 | Selection, buses, hierarchy, undo, palette, command menu, keyboard E2E; scripted 10-task timing harness (task-benchmark.spec) lands per-task ms to test-results/task-bench.json | Harness timings not yet compared against Logisim/Figma experts; local e2e runner remains racy (CI authoritative) |
 | Educational breadth                |        7.2 |    9 | Misconception-repair grading + SM-2-lite retrieval scheduling with deterministic tests | Breadth is not efficacy; no learner study                                          |
 | Collaboration                      |        7.4 |   10 | Yjs, IndexedDB, multi-tab, Redis tests; COLLAB_AUTH_MODE=noop\|oidc selection with config/integration tests; ops runbook filed | No production deployment evidence yet                                              |
-| Logisim interoperability           |        7.8 |   11 | 45-fixture classified matrix incl. promoted Splitter + Bit Extender (three engines, X-rules proven); cross-engine differential suite; import-edit-export-import e2e; fail-closed export | PLA/ROM/RAM still classified-only; no reference-CLI comparison                     |
-| Maintainability                    |        7.3 |   12 | Architecture ratchets; App 9k→3,889 lines (ceiling 4151 kept); View 1,654→1,043 via section owners; content JSON ≤1k all green | Curriculum/quiz JSON bulk and further View slimming continue                       |
+| Logisim interoperability           |        8.2 |   11 | 45-fixture classified matrix; Splitter, Bit Extender, ROM, RAM, Counter, Shift Register all promoted to three-engine support w/ X-rules; cross-engine differential suite; import-edit-export-import e2e; fail-closed export | PLA, Tunnel, and exotic I/O still classified-only; no reference-CLI comparison      |
+| Maintainability                    |        7.5 |   12 | Architecture ratchets; App 9k→3,889 lines (ceiling 4151 kept); View 1,654→786 via section owners + dialog/panel sections; content JSON ≤1k all green | Further App/View slimming continues; content JSON bulk remains                     |
 | Factory/game depth                 |        7.2 |   13 | Four emergent slices (wide/deep, contention+reroute, starvation+buffered, delay-scaling flip); bottleneck-on-fail coach; per-mission DemandProfile goals with save/reload round-trip | Voluntary-continuation evidence is human-gated                                     |
 | Release readiness                  |        5.9 |   14 | Env-gated signing/notarization plumbing, release policy pass (247 hashed files), CI parity, honest Steam gap list | AppID 0, no certs, stranger/Deck studies human-gated                              |
 | External product evidence          |        3.4 |   15 | Consent-gated study telemetry module (task timings, export/delete APIs) + task-benchmark harness ready for participant sessions; honest templates filed | Zero completed studies — running them is human-gated and remains the overall ceiling |
 
-The conservative overall score is **7.5/10**. This is deliberately not an
+The conservative overall score is **7.6/10**. This is deliberately not an
 average of feature count. Release-critical confidence is limited by the lowest
 validated product outcomes.
 
