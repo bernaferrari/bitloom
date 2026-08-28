@@ -1,6 +1,7 @@
 # Redis-backed local multi-instance drill for @signal-foundry/collab-server.
 #
-# One command, from the repo root (see apps/collab-server/ops.md):
+# One command, from the repo root (see apps/collab-server/ops/README.md for the
+# full drill sequence):
 #   docker compose -f apps/collab-server/ops/docker-compose.yml up -d --wait
 #
 # What this proves locally: two server instances sharing one private Redis

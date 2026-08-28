@@ -58,7 +58,7 @@ import {
   orthogonalizePoints,
 } from "./studioOrthogonalize";
 import { cameraStatusPlan, marqueeStatusPlan, pointerDownMessagePlan } from "./studioKeyboardEdit";
-import { installStudioWindowListeners, resolveCanvasDblClick } from "./studioWindowKeys";
+import { resolveCanvasDblClick } from "./studioWindowKeys";
 import {
   clockNextPhase,
   isPackedBusInput,
@@ -108,6 +108,7 @@ import { createDocumentRefreshScheduler, createUndoReset } from "./studioDocumen
 import { createStudioFoundryWidthActions } from "./studioFoundryWidthActions";
 import { createStudioSimClockActions } from "./studioSimClockActions";
 import { createStudioExportMediaActions } from "./studioCircuitOpsActions";
+import { createStudioChromeInstall } from "./studioChromeInstall";
 import { createStudioInspectActions } from "./studioInspectActions";
 import { createStudioCompletionActions } from "./studioCompletionActions";
 import { createStudioBlueprintModuleActions } from "./studioBlueprintModuleActions";
@@ -386,16 +387,11 @@ import {
   type AchievementId,
   type AchievementState,
 } from "../lib/achievements";
-import { flushPlaySession, loadPlaytime, startPlaySession } from "../lib/playtime";
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
 import { componentSimulationCapability } from "@signal-foundry/components";
 import { downloadLocalBackup } from "../lib/localBackup";
-import { defaultDeckMode, applyDeckMode } from "../lib/deckDetect";
-import { defaultMuteSimSound } from "../lib/muteDefault";
-import { applyUiScale, readUiScale } from "../lib/uiScale";
-import { applyReduceMotion, readReduceMotion } from "../lib/reduceMotion";
 import { playClearFanfare, isUnderBudgetClear, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
@@ -946,44 +942,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setStudyConsentSignal(granted);
     setStudyConsentStorage(granted, typeof localStorage !== "undefined" ? localStorage : null);
   }
-  const [uiScale, setUiScale] = createSignal(
-    (() => {
-      let deck = false;
-      try {
-        deck = defaultDeckMode();
-      } catch {
-        /* */
-      }
-      const v = readUiScale(undefined, deck);
-      applyUiScale(v);
-      return v;
-    })(),
-  );
-  createEffect(() => applyUiScale(uiScale()));
-  const [quitConfirm, setQuitConfirm] = createSignal(false);
-  const [deckMode, setDeckMode] = createSignal(
-    (() => {
-      const v = defaultDeckMode();
-      applyDeckMode(v);
-      return v;
-    })(),
-  );
-  createEffect(() => applyDeckMode(deckMode()));
   const [localeId, setLocaleId] = createSignal<LocaleId>(configuredLocale());
   const [glossaryFocus, setGlossaryFocus] = createSignal<{
     term: string;
     def: string;
     example: string;
   } | null>(null);
-  const [forceReduceMotion, setForceReduceMotion] = createSignal(
-    (() => {
-      const v = readReduceMotion();
-      applyReduceMotion(v);
-      return v;
-    })(),
-  );
-  createEffect(() => applyReduceMotion(forceReduceMotion()));
-  const [muteSimSound, setMuteSimSound] = createSignal(defaultMuteSimSound());
   const [lastFailTrace, setLastFailTrace] = createSignal<{
     row: number;
     inn: Record<string, string>;
@@ -1011,129 +975,55 @@ export function CircuitStudio(props: CircuitStudioProps) {
     URL.revokeObjectURL(url);
     setStatus(t("status.studyDataDownloaded", localeId()));
   }
-  createEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(`cs:lastFail:${props.project.id}`);
-      if (raw)
-        setLastFailTrace(
-          JSON.parse(raw) as {
-            row: number;
-            inn: Record<string, string>;
-            outs: string[];
-            missionId: string;
-          },
-        );
-    } catch {
-      /* ignore */
-    }
-  });
-  const [controllerTip, setControllerTip] = createSignal(
-    typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.padTip") !== "1",
-  );
-  const [keyboardTip, setKeyboardTip] = createSignal(
-    typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.keyTip") !== "1",
-  );
-  const [playMs, setPlayMs] = createSignal(loadPlaytime().totalMs);
-  createEffect(() => {
-    if (typeof window === "undefined") return;
-    let st = startPlaySession(loadPlaytime());
-    setPlayMs(st.totalMs);
-    const tick = () => {
-      st = flushPlaySession(st);
-      setPlayMs(st.totalMs);
-    };
-    const id = window.setInterval(tick, 30000);
-    window.addEventListener("beforeunload", tick);
-    onCleanup(() => {
-      window.clearInterval(id);
-      window.removeEventListener("beforeunload", tick);
-      tick();
-    });
-  });
-  const [tourStep, setTourStep] = createSignal(
-    typeof localStorage !== "undefined"
-      ? Number(localStorage.getItem("circuit-studio.tour.v1") || "0")
-      : 0,
-  );
-  const [desktopInfo, setDesktopInfo] = createSignal<{
-    version?: string;
-    platform?: string;
-    name?: string;
-    userData?: string;
-  } | null>(null);
-  createEffect(() => {
-    if (!settingsOpen()) return;
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSettingsOpen(false);
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("keydown", onEsc, true);
-    onCleanup(() => window.removeEventListener("keydown", onEsc, true));
-    try {
-      const bridge = (
-        window as unknown as {
-          circuitStudioDesktop?: { getInfo?: () => Promise<Record<string, string>> };
-        }
-      ).circuitStudioDesktop;
-      void bridge
-        ?.getInfo?.()
-        .then((info) => setDesktopInfo(info))
-        .catch(() => setDesktopInfo(null));
-    } catch {
-      setDesktopInfo(null);
-    }
-  });
-
-  createEffect(() => {
-    /* save perf */
-    try {
-      localStorage.setItem("circuit-studio.perf", perfMode() ? "1" : "0");
-      localStorage.setItem("circuit-studio.stayOnClear", stayOnClear() ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-  });
-
-  createEffect(() => {
-    onCleanup(
-      installStudioWindowListeners({
-        setGamepadConnected,
-        settingsOpen,
-        moreOpen,
-        paused: pausedStudio,
-        setSettingsOpen,
-        setMoreOpen,
-        setPaused: setPausedStudio,
-        setQuitConfirm,
-        onPause: () => {
-          setWireDraft(null);
-          setWirePreviewPts(null);
-          setWireConnectionPreview(null);
-          setMagnet(null);
-          setWireActive(false);
-          setBlueprintStamp(null);
-          setDrag(null);
-          setSelectedIds([]);
-          setSelectedWireIds([]);
-          setSelectedGroupId(null);
-          setTool("select");
-          setPausedStudio(true);
-        },
-        onHelp: () => {
-          setSettingsSupportOpen(true);
-          setSettingsOpen(true);
-          setKeyboardTip(false);
-          try {
-            localStorage.setItem("circuit-studio.keyTip", "1");
-          } catch {
-            /* */
-          }
-        },
-      }),
-    );
+  const [blueprints, setBlueprints] = createSignal<Blueprint[]>([]);
+  const [blueprintStamp, setBlueprintStamp] = createSignal<Blueprint | null>(null);
+  // Shell chrome install: tips / playtime / tour / desktop info / perf persist / window
+  // listeners + uiScale / quit / deck / reduce-motion / mute prefs — studioChromeInstall.ts.
+  const {
+    controllerTip,
+    setControllerTip,
+    keyboardTip,
+    setKeyboardTip,
+    playMs,
+    setPlayMs,
+    tourStep,
+    setTourStep,
+    desktopInfo,
+    setDesktopInfo,
+    uiScale,
+    setUiScale,
+    quitConfirm,
+    setQuitConfirm,
+    deckMode,
+    setDeckMode,
+    forceReduceMotion,
+    setForceReduceMotion,
+    muteSimSound,
+    setMuteSimSound,
+  } = createStudioChromeInstall({
+    projectId: props.project.id,
+    setLastFailTrace,
+    settingsOpen,
+    setSettingsOpen,
+    perfMode,
+    stayOnClear,
+    moreOpen,
+    paused: pausedStudio,
+    setGamepadConnected,
+    setMoreOpen,
+    setPaused: setPausedStudio,
+    setSettingsSupportOpen,
+    setWireDraft,
+    setWirePreviewPts,
+    setWireConnectionPreview,
+    setMagnet,
+    setWireActive,
+    setBlueprintStamp,
+    setDrag,
+    setSelectedIds,
+    setSelectedWireIds,
+    setSelectedGroupId,
+    setTool,
   });
   const [assetQuery, setAssetQuery] = createSignal("");
   const [rightOpen, setRightOpen] = createSignal(true);
@@ -1530,8 +1420,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return campaignHelpers.campaignForUnlocks(extra);
   }
 
-  const [blueprints, setBlueprints] = createSignal<Blueprint[]>([]);
-  const [blueprintStamp, setBlueprintStamp] = createSignal<Blueprint | null>(null);
   const [celebrate, setCelebrate] = createSignal(false);
   const [clearFanfareKind, setClearFanfareKind] = createSignal<FanfareKind>("clear");
   const [focusPref, setFocusPref] = createSignal<FocusPref>(loadFocusPref());

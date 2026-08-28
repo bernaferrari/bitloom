@@ -76,4 +76,12 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: true,
   },
+  preview: {
+    host: "127.0.0.1",
+    port: 4173,
+    headers: {
+      "Content-Security-Policy":
+        "frame-ancestors 'none'",
+    },
+  },
 });
