@@ -10,5 +10,6 @@
     <wire from="(10,10)" to="(50,10)"/>
     <wire from="(10,30)" to="(50,30)"/>
     <wire from="(60,60)" to="(60,50)"/>
+    <wire from="(90,20)" to="(160,20)"/>
   </circuit>
 </project>

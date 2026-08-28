@@ -79,6 +79,8 @@ const RUST_TO_JS_GATE: Record<string, GateKind> = {
   OUTPUT: "OUTPUT",
   Dff: "DFF",
   Tff: "TFF",
+  Jkff: "JKFF",
+  Sr: "SR",
   Rom4: "ROM4",
   Ram8: "RAM8",
   Counter: "COUNTER",

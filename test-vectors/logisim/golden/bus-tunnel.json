@@ -1,32 +1,27 @@
 {
   "schemaVersion": 1,
   "id": "bus-tunnel",
-  "title": "Tunnel stays fail-closed",
+  "title": "Tunnel truth golden trace (same-label nets are one net)",
   "category": "buses/widths",
   "fixture": "test-vectors/logisim/fixtures/bus-tunnel.circ",
-  "mode": "classification",
-  "semantics": "Tunnels connect all nets sharing the same tunnel label without drawing wires. Because label-based connectivity is global state the import subset does not model, tunnels are classified unsupported and preserved; treating a tunnel as an ordinary wire would silently disconnect the labeled group.",
+  "mode": "truth",
+  "semantics": "Tunnels connect all nets sharing the same tunnel label without drawing wires. The import resolves the alias at truth-runner level by unioning every same-label tunnel port into a single net, with parse gating each label group on width agreement (a mismatched group stays fail-closed unsupported). Tunnels remain visible components, so the alias is honest connectivity rather than an invisible edit and import/export round-trips exactly. The fixture drives label DATA from pin A and observes the tunneled leg on output pin Y.",
   "fourStateRules": [
-    "Tunnel connectivity is by label equality across the circuit, not geometry.",
-    "Unsupported tunnels must remain visible; no implicit net merging is permitted."
+    "Tunnel connectivity is by exact label equality within a circuit, never by geometry; the union is the entire semantic and the component evaluates nothing.",
+    "An X on the source net rides the alias unchanged to every same-label leg.",
+    "Same-label tunnels must agree on width (absent = scalar 1); a mismatched group is demoted to unsupported rather than silently dropping bits."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted 2026-08-28 to the truth mode with same-label tunnel aliasing",
+    "authoredOn": "2026-08-28",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Tunnel",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "A": "0" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A": "1" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A": "X" }, "outputs": { "Y": "X" } }
+    ]
   }
 }

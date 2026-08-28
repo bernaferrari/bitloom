@@ -440,6 +440,8 @@ const en = {
     "Law: Support FAQ names quiz modes on Living Device. Support FAQ · quiz modes on Living Device.",
   "quiz.sessionComplete":
     "Law: quiz session complete is spaced retrieval — rebuild on lamps. Session complete · Living Device path.",
+  "quiz.nextReview":
+    "Law: spaced retrieval walks a ladder — 1d, 3d, 7d, 16d; a fail returns to 1d. Next review: {date} ({days}d) · Living Device spaced retrieval.",
   "quiz.delayedRemaining":
     "Law: timer until delayed battery unlocks. {time} remaining · Living Device.",
   "quiz.notYet": "Not yet — spaced retrieval · rebuild on Living Device",
@@ -3610,6 +3612,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: sessão de quiz completa é recuperação espaçada — reconstrua nas lâmpadas. Sessão completa · caminho do Dispositivo Vivo.",
   "quiz.delayedRemaining":
     "Lei: timer até a bateria atrasada destravar. {time} restantes · Dispositivo Vivo.",
+  "quiz.nextReview":
+    "Lei: recuperação espaçada sobe uma escada — 1d, 3d, 7d, 16d; uma falha volta para 1d. Próxima revisão: {date} ({days}d) · recuperação espaçada do Dispositivo Vivo.",
   "quiz.notYet": "Ainda não — recuperação espaçada · reconstrua no Dispositivo Vivo",
   "quiz.priorPass":
     "Lei: passe de exame anterior ainda deixa labs abertos. Passe de exame anterior em arquivo · cert de lab do Dispositivo Vivo ainda destrava caminhos.",

@@ -38,6 +38,18 @@ pub enum GateKind {
     Jkff,
     /// Level-sensitive D latch. Inputs are D, EN.
     Latch,
+    /// Level-sensitive SR latch. Inputs are S, R. Output is Q.
+    ///
+    /// Four-state rules (authored clean-room semantics, mirroring the JS
+    /// engine's committed `SR` arm):
+    /// - S=1, R=0 sets; S=0, R=1 resets; S=0, R=0 holds (power-up 0).
+    /// - S=1, R=1 is the forbidden pair and resolves to X, never to a
+    ///   silent last-wins choice.
+    /// - A known control dominates an unknown partner: R=1 resets even with
+    ///   S=X/Z; S=1 sets even with R=X/Z. An unknown control is otherwise
+    ///   treated as inactive (the latch holds), and a hold resolves an
+    ///   unknown stored bit to the power-up value 0.
+    Sr,
     /// Four-word combinational ROM. Inputs are A1, A0. Contents default to
     /// 1010; a gate `contents` string of exactly four 0/1 chars overrides
     /// it (word i = char i, LSB-address first).

@@ -221,6 +221,34 @@ export function portsForComponent(
       { id: "q3", direction: "out", point: at(origin, { x: UNIT, y: 3 * UNIT }, facing) },
     ];
   }
+  if (typeId === "C-JKFF") {
+    // Geometry matched to test-vectors/logisim/fixtures/seq-jk-flipflop.circ:
+    // JK flip-flop at (90,20); J enters at (50,10), K at (50,30), CLK at
+    // (60,50) — the wire endpoints; Q exits on the facing edge. The async
+    // set/reset pins are outside the scalar subset and unmapped.
+    return [
+      { id: "j", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "k", direction: "in", point: at(origin, { x: -UNIT, y: 10 }, facing) },
+      { id: "clk", direction: "clk", point: at(origin, { x: -30, y: 30 }, facing) },
+      { id: "q", direction: "out", point: origin },
+    ];
+  }
+  if (typeId === "C-SR") {
+    // Geometry matched to test-vectors/logisim/fixtures/seq-sr-flipflop.circ:
+    // SR flip-flop at (90,20); S enters at (50,10), R at (50,30); Q exits on
+    // the facing edge. Level-sensitive: no clock port in the scalar subset.
+    return [
+      { id: "s", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "r", direction: "in", point: at(origin, { x: -UNIT, y: 10 }, facing) },
+      { id: "q", direction: "out", point: origin },
+    ];
+  }
+  if (typeId === "C-TUNNEL") {
+    // A Tunnel has a single connection point on the facing edge; the
+    // truth runner unions every same-label tunnel port into one net, so the
+    // port exists only for connectivity — the component evaluates nothing.
+    return [{ id: "a", direction: "in", point: origin }];
+  }
   if (typeId === "C-COMPARATOR") {
     // Geometry matched to test-vectors/logisim/fixtures/comb-comparator.circ:
     // comparator at (90,20); A enters at (50,10), B at (50,30); LT/GT/EQ

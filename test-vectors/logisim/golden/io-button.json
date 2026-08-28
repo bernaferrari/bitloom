@@ -1,32 +1,27 @@
 {
   "schemaVersion": 1,
   "id": "io-button",
-  "title": "Button stays unmapped",
+  "title": "Button truth golden trace (momentary input as a driven net)",
   "category": "I/O",
   "fixture": "test-vectors/logisim/fixtures/io-button.circ",
-  "mode": "classification",
-  "semantics": "A Button is a momentary user-input device: pressed it drives 1, released it drives 0, with the level owned by interactive input rather than circuit logic. Because the harness-driven truth interface only drives labeled Pins/Clocks, buttons are classified unsupported at import.",
+  "mode": "truth",
+  "semantics": "A Button is a momentary user-input device: pressed it drives 1 onto its net, released it drives 0. Electrically that is identical to a labeled input pin, so the import maps Button onto C-INPUT as equivalent and the truth interface drives the labeled button net exactly as it drives a Pin. The momentary press itself is user interaction, not netlist semantics; the LED in the fixture observes the net, and an undriven button reads X through it.",
   "fourStateRules": [
-    "Button state is user-owned; automated traces must not fake presses through circuit nets.",
-    "An unmapped input device blocks simulation rather than reading a fabricated default."
+    "The button's level is user-owned: pressed drives 1, released drives 0, and the truth harness supplies that level through the labeled input.",
+    "An undriven button net stays X; no fabricated default is ever read through the observing LED.",
+    "The mapping claims only electrical behavior; press timing and bounce stay outside the netlist contract."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted 2026-08-28 to the truth mode with Button mapped to C-INPUT",
+    "authoredOn": "2026-08-28",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Button",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "GO": "0" }, "outputs": { "Y": "0" } },
+      { "inputs": { "GO": "1" }, "outputs": { "Y": "1" } },
+      { "inputs": { "GO": "X" }, "outputs": { "Y": "X" } }
+    ]
   }
 }

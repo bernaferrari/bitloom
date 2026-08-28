@@ -101,6 +101,7 @@ impl Engine {
                     | GateKind::Tff
                     | GateKind::Jkff
                     | GateKind::Latch
+                    | GateKind::Sr
                     | GateKind::Ram8
                     | GateKind::Counter
                     | GateKind::ShiftReg4
@@ -199,6 +200,7 @@ impl Engine {
             GateKind::Tff => "TFF",
             GateKind::Jkff => "JKFF",
             GateKind::Latch => "LATCH",
+            GateKind::Sr => "SR",
             GateKind::Rom4 => "ROM4",
             GateKind::Ram8 => "RAM8",
             GateKind::Counter => "COUNTER",
@@ -702,6 +704,7 @@ impl Engine {
                 self.dff_samples.remove(&gate.id.0).unwrap_or(previous_q)
             }
             GateKind::Latch => eval_latch(&gate, &self.values),
+            GateKind::Sr => eval_sr(&gate, &self.values),
             GateKind::Rom4 => eval_rom4(&gate, &self.values),
             GateKind::Demux | GateKind::Comparator | GateKind::Adder => {
                 // Multi-output: primary + positional extras written below.
@@ -912,6 +915,7 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         | GateKind::Tff
         | GateKind::Jkff
         | GateKind::Latch
+        | GateKind::Sr
         | GateKind::Ram8 => Logic::X,
     }
 }
@@ -1001,6 +1005,36 @@ fn eval_latch(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         Logic::One => get(0),
         Logic::Zero => previous,
         Logic::X | Logic::Z => Logic::X,
+    }
+}
+
+/// Level-sensitive SR latch, mirroring the JS engine's committed `SR` arm:
+/// the forbidden known S=R=1 pair yields X, a known asserted control
+/// dominates an unknown partner, an unknown control is otherwise inactive,
+/// and a hold resolves an unknown stored bit to the power-up value 0.
+fn eval_sr(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .and_then(|node| values.get(&node.0))
+            .copied()
+            .unwrap_or(Logic::Zero)
+    };
+    let previous = values
+        .get(&gate.output.0)
+        .copied()
+        .filter(|value| value.is_known())
+        .unwrap_or(Logic::Zero);
+    let s = get(0);
+    let r = get(1);
+    if s == Logic::One && r == Logic::One {
+        Logic::X
+    } else if s == Logic::One {
+        Logic::One
+    } else if r == Logic::One {
+        Logic::Zero
+    } else {
+        previous
     }
 }
 

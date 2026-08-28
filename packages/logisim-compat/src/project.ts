@@ -303,6 +303,17 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
             ? { typeId: "C-SHIFTREG4", classification: "equivalent" }
             : { classification: "unsupported" as ImportClass };
       }
+      if (normalizedName === "tunnel") {
+        // Label-based net alias: only tunnels with a non-empty label map; an
+        // unlabeled tunnel connects to nothing and stays fail-closed. Width
+        // agreement across each same-label group is enforced after the
+        // circuit's components are collected (see below), because a group
+        // with mismatched widths would silently drop bits.
+        mapping =
+          label !== undefined && label.trim() !== ""
+            ? { typeId: "C-TUNNEL", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
       const component: LogisimComponent = {
         id: `${circuitId}:component:${ordinal}`,
         name,
@@ -343,6 +354,42 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
       metadataElements.push(asOpaque(child));
     } else {
       opaqueElements.push(asOpaque(child));
+    }
+  }
+  // Tunnel width agreement: all same-label tunnels in a circuit must declare
+  // the same width (absent = scalar 1). A mismatched group would alias nets
+  // of different bit widths, so every member of the group is demoted to
+  // unsupported and preserved verbatim instead.
+  const tunnelWidths = new Map<string, number | undefined>();
+  const mismatchedTunnels = new Set<number>();
+  components.forEach((component, index) => {
+    if (component.mapping.typeId !== "C-TUNNEL") return;
+    const groupLabel = component.label ?? "";
+    const width = parseNonNegativeInt(component.attributes, "width");
+    if (!tunnelWidths.has(groupLabel)) {
+      tunnelWidths.set(groupLabel, width);
+      return;
+    }
+    if (tunnelWidths.get(groupLabel) !== width) {
+      mismatchedTunnels.add(index);
+    }
+  });
+  if (mismatchedTunnels.size > 0) {
+    for (const [groupLabel] of tunnelWidths) {
+      const groupIndexes = components
+        .map((component, index) => ({ component, index }))
+        .filter(
+          ({ component }) =>
+            component.mapping.typeId === "C-TUNNEL" && (component.label ?? "") === groupLabel,
+        )
+        .map(({ index }) => index);
+      if (!groupIndexes.some((index) => mismatchedTunnels.has(index))) continue;
+      for (const index of groupIndexes) {
+        components[index] = {
+          ...components[index]!,
+          mapping: { classification: "unsupported" as ImportClass },
+        };
+      }
     }
   }
   return {

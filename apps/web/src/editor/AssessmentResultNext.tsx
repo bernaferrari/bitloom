@@ -1,4 +1,6 @@
+import { Show } from "solid-js";
 import { t } from "../lib/i18n";
+import { sessionNextReview } from "./assessmentSessionActions";
 import { retryCtaLabel } from "./assessmentPanelCopy";
 import {
   loadStoredWeakDomains,
@@ -29,6 +31,15 @@ export function AssessmentResultNext(props: AssessmentResultViewProps) {
       >
         {t("quiz.practiceWeak", locale())}
       </a>
+      <Show when={sessionNextReview(props.results, new Date())} keyed>
+        {(schedule) => (
+          <p class="text-[12px] text-muted-foreground" data-exam-next-review>
+            {t("quiz.nextReview", locale())
+              .replace("{date}", schedule.nextReviewAt.toLocaleDateString(locale()))
+              .replace("{days}", String(schedule.intervalDays))}
+          </p>
+        )}
+      </Show>
       <AssessmentResultLivingLabs {...props} />
       <AssessmentResultSpecialty {...props} />
       <a class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center" href={examHomeHref()} data-exam-home>

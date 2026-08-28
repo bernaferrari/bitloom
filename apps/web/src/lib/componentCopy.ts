@@ -77,6 +77,7 @@ const PT_NAME: Record<string, string> = {
   "C-SHIFTREG4": "Shift 4 bits",
   "C-SR": "Latch SR",
   "C-TFF": "Flip-flop T",
+  "C-TUNNEL": "Túnel",
 };
 
 const PT_DESC: Record<string, string> = {
@@ -153,6 +154,7 @@ const PT_DESC: Record<string, string> = {
   "C-SHIFTREG4": "Shift register de 4 bits com entrada serial na borda de subida",
   "C-SR": "Latch SR (set/reset)",
   "C-TFF": "Flip-flop T (toggle)",
+  "C-TUNNEL": "Alias de rede por rótulo (túneis com o mesmo rótulo são o mesmo nó)",
 };
 
 const EN_DESC: Record<string, string> = {
@@ -205,6 +207,7 @@ const EN_DESC: Record<string, string> = {
   "C-SHIFTREG4": "4-bit serial-in shift-left register on Living Device",
   "C-SR": "SR latch on Living Device",
   "C-TFF": "T flip-flop on Living Device edge",
+  "C-TUNNEL": "Label-based net alias on Living Device (same-label tunnels are one net)",
 };
 
 const PT_DESC_LIVE: Record<string, string> = {
@@ -257,6 +260,7 @@ const PT_DESC_LIVE: Record<string, string> = {
   "C-SHIFTREG4": "Shift de 4 bits no Dispositivo Vivo",
   "C-SR": "Latch SR no Dispositivo Vivo",
   "C-TFF": "Flip-flop T na borda do Dispositivo Vivo",
+  "C-TUNNEL": "Túnel de rede por rótulo no Dispositivo Vivo",
 };
 
 export function componentCopy(

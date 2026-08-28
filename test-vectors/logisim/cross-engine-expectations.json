@@ -5211,20 +5211,445 @@
           }
         ]
       }
+    },
+    "seq-jk-flipflop": {
+      "fixture": "test-vectors/logisim/fixtures/seq-jk-flipflop.circ",
+      "rust": "Jkff",
+      "js": "JKFF",
+      "inputs": [
+        "J",
+        "K",
+        "CLK"
+      ],
+      "outputs": [
+        "Q"
+      ],
+      "steps": [
+        {
+          "set": { "J": "1", "K": "1", "CLK": "0" },
+          "expect": { "Q": "0" },
+          "why": "power-up Q=0, no edge yet"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "1" },
+          "expect": { "Q": "1" },
+          "why": "J=K=1 toggles on the first rising edge"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "0" },
+          "expect": { "Q": "1" },
+          "why": "hold through the falling edge"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "1" },
+          "expect": { "Q": "0" },
+          "why": "toggles back on the next rising edge"
+        },
+        {
+          "set": { "J": "1", "K": "0", "CLK": "0" },
+          "expect": { "Q": "0" },
+          "why": "hold, no edge"
+        },
+        {
+          "set": { "J": "1", "K": "0", "CLK": "1" },
+          "expect": { "Q": "1" },
+          "why": "J=1 K=0 sets on the rising edge"
+        },
+        {
+          "set": { "J": "0", "K": "0", "CLK": "1" },
+          "expect": { "Q": "1" },
+          "why": "CLK high, no edge, hold"
+        },
+        {
+          "set": { "J": "0", "K": "0", "CLK": "0" },
+          "expect": { "Q": "1" },
+          "why": "falling edge holds (edge-triggered)"
+        },
+        {
+          "set": { "J": "0", "K": "1", "CLK": "0" },
+          "expect": { "Q": "1" },
+          "why": "hold, no edge"
+        },
+        {
+          "set": { "J": "0", "K": "1", "CLK": "1" },
+          "expect": { "Q": "0" },
+          "why": "J=0 K=1 resets on the rising edge"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "X" },
+          "expect": { "Q": "0" },
+          "why": "an X clock produces no edge, so the armed toggle must not fire"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "1" },
+          "expect": { "Q": "0" },
+          "why": "a known edge also requires a known-low previous clock, so still no toggle"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "0" },
+          "expect": { "Q": "0" },
+          "why": "clock back low; re-arms without an edge"
+        },
+        {
+          "set": { "J": "1", "K": "1", "CLK": "1" },
+          "expect": { "Q": "1" },
+          "why": "the toggle fires again once the clock re-arms low"
+        },
+        {
+          "set": { "J": "X", "K": "0", "CLK": "0" },
+          "expect": { "Q": "1" },
+          "why": "hold, no edge"
+        },
+        {
+          "set": { "J": "X", "K": "0", "CLK": "1" },
+          "expect": { "Q": "X" },
+          "why": "an unknown J at the rising edge makes the next state unknown"
+        },
+        {
+          "set": { "J": "0", "K": "0", "CLK": "1" },
+          "expect": { "Q": "0" },
+          "why": "no edge; the stored unknown resolves to the power-up value"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_J",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "J",
+            "drive": "0"
+          },
+          {
+            "id": "in_K",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "K",
+            "drive": "0"
+          },
+          {
+            "id": "in_CLK",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "CLK",
+            "drive": "0"
+          },
+          {
+            "id": "ff",
+            "kind": "Jkff",
+            "inputs": ["J", "K", "CLK"],
+            "out": "q",
+            "drive": null
+          },
+          {
+            "id": "obs_Q",
+            "kind": "BUF",
+            "inputs": ["q"],
+            "out": "obs_Q",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "0", "CLK": "0" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "0", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "0", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "0", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "X" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+          { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "X", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "J": "X", "K": "0", "CLK": "1" }, "outputs": { "Q": "X" } },
+          { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "0" } }
+        ]
+      },
+      "note": "Fixture's 'JK Flip-Flop' maps onto the native JK primitive (C-JKFF, equivalent; import and export exact). The steps pin hold/set/reset/toggle, the X-clock no-edge rule (a known edge also requires a known-low previous clock), unknown-J X propagation at the edge, and the shared unknown-stored-state-resolves-to-0 convention implemented by the imported-truth runner, the JS engine, and the Rust engine alike."
+    },
+    "seq-sr-flipflop": {
+      "fixture": "test-vectors/logisim/fixtures/seq-sr-flipflop.circ",
+      "rust": "Sr",
+      "js": "SR",
+      "inputs": [
+        "S",
+        "R"
+      ],
+      "outputs": [
+        "Q"
+      ],
+      "steps": [
+        {
+          "set": { "S": "1", "R": "0" },
+          "expect": { "Q": "1" },
+          "why": "S=1 sets from the power-up state"
+        },
+        {
+          "set": { "S": "0", "R": "0" },
+          "expect": { "Q": "1" },
+          "why": "S=R=0 holds"
+        },
+        {
+          "set": { "S": "0", "R": "1" },
+          "expect": { "Q": "0" },
+          "why": "R=1 resets"
+        },
+        {
+          "set": { "S": "0", "R": "0" },
+          "expect": { "Q": "0" },
+          "why": "hold"
+        },
+        {
+          "set": { "S": "1", "R": "1" },
+          "expect": { "Q": "X" },
+          "why": "the forbidden known pair resolves to X, never to a last-wins choice"
+        },
+        {
+          "set": { "S": "0", "R": "0" },
+          "expect": { "Q": "0" },
+          "why": "holding resolves the stored unknown to the power-up value"
+        },
+        {
+          "set": { "S": "X", "R": "1" },
+          "expect": { "Q": "0" },
+          "why": "a known reset dominates an unknown set"
+        },
+        {
+          "set": { "S": "0", "R": "X" },
+          "expect": { "Q": "0" },
+          "why": "an unknown reset is treated as inactive, so the latch holds"
+        },
+        {
+          "set": { "S": "1", "R": "X" },
+          "expect": { "Q": "1" },
+          "why": "a known set dominates an unknown reset"
+        },
+        {
+          "set": { "S": "X", "R": "0" },
+          "expect": { "Q": "1" },
+          "why": "an unknown set is inactive; the latch holds"
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_S",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "S",
+            "drive": "0"
+          },
+          {
+            "id": "in_R",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "R",
+            "drive": "0"
+          },
+          {
+            "id": "sr",
+            "kind": "Sr",
+            "inputs": ["S", "R"],
+            "out": "q",
+            "drive": null
+          },
+          {
+            "id": "obs_Q",
+            "kind": "BUF",
+            "inputs": ["q"],
+            "out": "obs_Q",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "timing",
+        "steps": [
+          { "inputs": { "S": "1", "R": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "1" } },
+          { "inputs": { "S": "0", "R": "1" }, "outputs": { "Q": "0" } },
+          { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "0" } },
+          { "inputs": { "S": "1", "R": "1" }, "outputs": { "Q": "X" } },
+          { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "0" } },
+          { "inputs": { "S": "X", "R": "1" }, "outputs": { "Q": "0" } },
+          { "inputs": { "S": "0", "R": "X" }, "outputs": { "Q": "0" } },
+          { "inputs": { "S": "1", "R": "X" }, "outputs": { "Q": "1" } },
+          { "inputs": { "S": "X", "R": "0" }, "outputs": { "Q": "1" } }
+        ]
+      },
+      "note": "Fixture's 'SR Flip-Flop' maps onto the native level-sensitive SR primitive (C-SR / GateKind::Sr, equivalent; import and export exact). The steps pin set/reset/hold, the forbidden S=R=1 → X rule, unknown-control dominance, and the hold-resolves-unknown-to-0 convention; the truth runner samples the settled S/R levels once per step and carries the stored bit across steps."
+    },
+    "io-button": {
+      "fixture": "test-vectors/logisim/fixtures/io-button.circ",
+      "rust": "Input",
+      "js": "INPUT",
+      "inputs": [
+        "GO"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": { "GO": "0" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "GO": "1" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "GO": "X" },
+          "expect": { "Y": "X" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_GO",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "GO",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["GO"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "GO": "0" }, "outputs": { "Y": "0" } },
+          { "inputs": { "GO": "1" }, "outputs": { "Y": "1" } },
+          { "inputs": { "GO": "X" }, "outputs": { "Y": "X" } }
+        ]
+      },
+      "note": "A pressed button drives 1 and a released button drives 0, which is electrically identical to a labeled input pin; the fixture maps Button → C-INPUT (equivalent) and the truth interface drives the labeled net exactly as it drives a Pin. The momentary press itself is user interaction, not netlist semantics. The LED observes the net, and an undriven button reads X through it."
+    },
+    "io-hex-digit": {
+      "fixture": "test-vectors/logisim/fixtures/io-hex-digit.circ",
+      "rust": "Input",
+      "js": "INPUT",
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": { "A": "0" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "A": "1" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "A": "X" },
+          "expect": { "Y": "X" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["A"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A": "0" }, "outputs": { "HEX": "0" } },
+          { "inputs": { "A": "1" }, "outputs": { "HEX": "1" } },
+          { "inputs": { "A": "X" }, "outputs": { "HEX": "X" } }
+        ]
+      },
+      "note": "Hex Digit Display is a pure output sink: it consumes its input net and drives nothing, so the engine netlist carries only the driving net (observed through a BUF) and the display appears as no gate at all. The truth leg instead observes the display's own labeled input net (HEX) to prove it is attached and non-disturbing. Digit rendering is presentation and stays outside the electrical claim; the scalar subset asserts the single observed bit."
+    },
+    "bus-tunnel": {
+      "fixture": "test-vectors/logisim/fixtures/bus-tunnel.circ",
+      "rust": "Input",
+      "js": "INPUT",
+      "inputs": [
+        "A"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": { "A": "0" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "A": "1" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "A": "X" },
+          "expect": { "Y": "X" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["A"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A": "0" }, "outputs": { "Y": "0" } },
+          { "inputs": { "A": "1" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A": "X" }, "outputs": { "Y": "X" } }
+        ]
+      },
+      "note": "Same-label tunnels are one electrical net. logisim-compat resolves the alias at truth-runner level by unioning every same-label tunnel port into a single net (parse gates each label group on width agreement), so the engine netlist is the aliased net itself: the driving pin feeds A and the tunneled leg observes it through a BUF. X rides the alias unchanged, and tunnels remain visible components so import/export round-trips exactly."
     }
   },
   "skips": {
     "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
     "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
-    "bus-tunnel": "Tunnel is fail-closed mixed; no engine mapping exists.",
     "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed; remapping it onto the JS TRI gate would be a silent approximation, so no differential is claimed.",
     "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed; excluded for the same reason.",
     "existing-opaque-payload": "Opaque payload fixture; unsupported by design.",
-    "io-button": "'Button' is unmapped; excluded.",
-    "io-hex-digit": "'Hex Digit Display' is unmapped; excluded.",
     "io-tty": "'TTY' is unmapped; excluded.",
-    "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and').",
-    "seq-jk-flipflop": "'JK Flip-Flop' is parsed but mapped only as an approximation in logisim-compat; a scalar differential would silently legitimize the approximation.",
-    "seq-sr-flipflop": "'SR Flip-Flop' is parsed but classified unsupported at import; excluded by design."
+    "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and')."
   }
 }

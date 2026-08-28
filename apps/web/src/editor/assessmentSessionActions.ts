@@ -1,5 +1,6 @@
 import { markGate1StaticReady } from "../lib/campaignPaths";
-import { scoreQuizAnswer, type QuizItem } from "../lib/quiz1Bank";
+import { scheduleNextReview, nextConsecutivePasses, type RetrievalSchedule } from "../lib/retrievalSchedule";
+import { type QuizItem, scoreQuizAnswer } from "../lib/quiz1Bank";
 import { applyClosedToolPass, scoreClosedToolForm } from "./assessmentFinalize";
 import {
   type AssessmentMode,
@@ -64,6 +65,21 @@ export function applyPracticeDone(results: ExamResultRow[]): ReturnType<typeof p
   const outcome = practiceSessionOutcome(results);
   if (outcome.markReady) markGate1StaticReady();
   return outcome;
+}
+
+/** SM-2-lite next review for a completed session: fold the graded rows into a
+ *  pass streak (any fail resets to 0), then place the next review one ladder
+ *  rung past it. Null while nothing is graded yet. */
+export function sessionNextReview(
+  results: readonly ExamResultRow[],
+  now: Date,
+): RetrievalSchedule | null {
+  if (results.length === 0) return null;
+  const streak = results.reduce(
+    (n, row) => nextConsecutivePasses(n, row.ok ? "pass" : "fail"),
+    0,
+  );
+  return scheduleNextReview(now, streak - 1, streak > 0 ? "pass" : "fail");
 }
 
 export function applyRetryReset(mode: AssessmentMode) {

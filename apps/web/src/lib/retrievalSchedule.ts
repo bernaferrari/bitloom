@@ -5,11 +5,10 @@
  * passes the next review sits `RETRIEVAL_INTERVAL_DAYS[min(n - 1, 3)]` days
  * out; a fresh or failed item (`n = 0`) reviews in 1 day.
  *
- * Data-side only for now: the assessment session does not yet thread a
- * nextReviewAt seam into editor/AssessmentResultNext.tsx. When a graded
- * session wants to display it, feed `scheduleNextReview(lastGradedAt,
- * consecutivePasses, outcome)` forward as an optional `nextReviewAt?: Date`
- * prop on that component — no change to this module is needed.
+ * Wired into the assessment flow: `sessionNextReview(results, now)` in
+ * editor/assessmentSessionActions.ts folds a session's graded rows into the
+ * streak and calls `scheduleNextReview` from here; AssessmentResultNext
+ * renders the resulting next-review line.
  */
 
 export const RETRIEVAL_INTERVAL_DAYS = [1, 3, 7, 16] as const;

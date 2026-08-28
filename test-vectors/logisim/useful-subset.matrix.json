@@ -633,15 +633,19 @@
       "category": "buses/widths",
       "fixture": "test-vectors/logisim/fixtures/bus-tunnel.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-28 with same-label tunnel aliasing (truth-runner net union, per-label width agreement at parse time)",
+        "authoredOn": "2026-08-28",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Tunnel"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A": "X" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "bus-bit-extender",
@@ -1174,30 +1178,38 @@
       "category": "I/O",
       "fixture": "test-vectors/logisim/fixtures/io-button.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-28 with the momentary Button mapped to C-INPUT (pressed drives 1, released drives 0)",
+        "authoredOn": "2026-08-28",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Button"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "GO": "0" }, "outputs": { "Y": "0" } },
+        { "inputs": { "GO": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "GO": "X" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "io-hex-digit",
       "category": "I/O",
       "fixture": "test-vectors/logisim/fixtures/io-hex-digit.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-28 with the Hex Digit Display mapped to C-OUTPUT (pure sink; scalar bit observed on its labeled input net)",
+        "authoredOn": "2026-08-28",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Hex Digit Display"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0" }, "outputs": { "HEX": "0" } },
+        { "inputs": { "A": "1" }, "outputs": { "HEX": "1" } },
+        { "inputs": { "A": "X" }, "outputs": { "HEX": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "io-tty",
@@ -1387,30 +1399,59 @@
       "category": "sequential",
       "fixture": "test-vectors/logisim/fixtures/seq-jk-flipflop.circ",
       "provenance": {
-        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry; promoted 2026-08-28 with the scalar edge-triggered JK subset (J, K, CLK; async set/reset pins unmapped)",
+        "authoredOn": "2026-08-28",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTrace": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["JK Flip-Flop approximation"]
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "0", "CLK": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "0", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "0", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "0", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "X" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "X", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "J": "X", "K": "0", "CLK": "1" }, "outputs": { "Q": "X" } },
+        { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "0" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "seq-sr-flipflop",
       "category": "sequential",
       "fixture": "test-vectors/logisim/fixtures/seq-sr-flipflop.circ",
       "provenance": {
-        "origin": "authored-clean-room 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored-clean-room 2026-08-25 for Signal Foundry; promoted 2026-08-28 with the level-sensitive SR subset (S, R; the forbidden S=R=1 pair resolves to X)",
+        "authoredOn": "2026-08-28",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTrace": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["SR Flip-Flop approximation"]
+      "expectedImportClass": "supported",
+      "expectedTrace": [
+        { "inputs": { "S": "1", "R": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "1" } },
+        { "inputs": { "S": "0", "R": "1" }, "outputs": { "Q": "0" } },
+        { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "S": "1", "R": "1" }, "outputs": { "Q": "X" } },
+        { "inputs": { "S": "0", "R": "0" }, "outputs": { "Q": "0" } },
+        { "inputs": { "S": "X", "R": "1" }, "outputs": { "Q": "0" } },
+        { "inputs": { "S": "0", "R": "X" }, "outputs": { "Q": "0" } },
+        { "inputs": { "S": "1", "R": "X" }, "outputs": { "Q": "1" } },
+        { "inputs": { "S": "X", "R": "0" }, "outputs": { "Q": "1" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "seq-shift-register",

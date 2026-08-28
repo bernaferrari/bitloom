@@ -141,8 +141,12 @@ describe("logisim golden corpus", () => {
       }
       assertBlockingClassification(id, golden.fixture, golden.expectation.classification!);
     }
-    // The fail-closed leg must stay non-trivial.
-    expect(asserted).toBeGreaterThanOrEqual(10);
+    // The fail-closed leg must stay non-trivial. The floor tracks the honest
+    // fail-closed set (seven permanent skips, the DFF/TFF approximation
+    // goldens, and tri-pull-resistor) and drops only when a fixture is
+    // genuinely promoted onto a simulation leg — last: the 2026-08-28 round
+    // promoted JK, SR, Button, Hex Digit, and Tunnel.
+    expect(asserted).toBeGreaterThanOrEqual(9);
   });
 
   it("keeps supported-mode goldens blocking-free in their import report", () => {

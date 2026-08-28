@@ -184,6 +184,18 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   "2-to-1 multiplexer": { typeId: "C-MUX2", classification: "equivalent" },
   constant: { typeId: "C-INPUT", classification: "approximated" },
   "d flip-flop": { typeId: "C-REGISTER", classification: "approximated" },
+  // Scalar flip-flop subsets the engines interpret natively: edge JK
+  // (J,K,CLK) and level SR (S,R; async pins unmapped). parseCircuit keeps
+  // both unmapped for any fixture that needs the async pins.
+  button: { typeId: "C-INPUT", classification: "equivalent" },
+  "jk flip-flop": { typeId: "C-JKFF", classification: "equivalent" },
+  "sr flip-flop": { typeId: "C-SR", classification: "equivalent" },
+  // Pure sinks and wiring aliases: a Hex Digit Display drives nothing
+  // (presentation stays out of the netlist), and a Tunnel is a label-based
+  // net alias resolved at truth-runner level. parseCircuit gates Tunnel on
+  // a non-empty label and per-label width agreement.
+  "hex digit display": { typeId: "C-OUTPUT", classification: "equivalent" },
+  tunnel: { typeId: "C-TUNNEL", classification: "equivalent" },
   adder: { typeId: "C-ADDER", classification: "equivalent" },
   "odd parity gate": { typeId: "C-ODDPARITY", classification: "equivalent" },
   oddparity: { typeId: "C-ODDPARITY", classification: "equivalent" },

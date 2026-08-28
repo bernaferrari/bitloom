@@ -1,32 +1,27 @@
 {
   "schemaVersion": 1,
   "id": "io-hex-digit",
-  "title": "Hex digit display stays unmapped",
+  "title": "Hex digit display truth golden trace (pure output sink)",
   "category": "I/O",
   "fixture": "test-vectors/logisim/fixtures/io-hex-digit.circ",
-  "mode": "classification",
-  "semantics": "A Hex Digit Display renders a 4-bit nibble as one hexadecimal character. It is a pure output sink: it consumes its input bus and drives nothing. Display rendering semantics are presentation-layer and outside the simulation contract, so the component is classified unsupported at import.",
+  "mode": "truth",
+  "semantics": "A Hex Digit Display renders a 4-bit nibble as one hexadecimal character and is a pure output sink: it consumes its input net and drives nothing. The import maps it onto C-OUTPUT as equivalent, so the electrical claim is exactly that the display is attached to its net and never disturbs it; digit rendering is presentation and stays outside the netlist contract. The scalar subset asserts the single observed bit on the display's labeled input net (HEX), which the truth runner reads like any output component.",
   "fourStateRules": [
-    "Displays consume but never drive; their absence must not perturb net values.",
-    "Rendering fidelity is not simulated; only electrical behavior is in scope."
+    "Displays consume but never drive: the net value is owned entirely by the source pin, so a display can never mask or fabricate a level.",
+    "An X on the consumed net stays X through the display; rendering of an unknown nibble is a presentation concern, not a net value.",
+    "The scalar claim observes one bit; wider nibble semantics belong to the packed layers and are not asserted here."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted 2026-08-28 to the truth mode with Hex Digit Display mapped to C-OUTPUT",
+    "authoredOn": "2026-08-28",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Hex Digit Display",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "A": "0" }, "outputs": { "HEX": "0" } },
+      { "inputs": { "A": "1" }, "outputs": { "HEX": "1" } },
+      { "inputs": { "A": "X" }, "outputs": { "HEX": "X" } }
+    ]
   }
 }

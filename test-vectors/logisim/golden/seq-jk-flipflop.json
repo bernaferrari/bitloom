@@ -1,33 +1,41 @@
 {
   "schemaVersion": 1,
   "id": "seq-jk-flipflop",
-  "title": "JK flip-flop stays classified; no simulation leg",
+  "title": "JK flip-flop timing golden trace (native scalar subset)",
   "category": "sequential",
   "fixture": "test-vectors/logisim/fixtures/seq-jk-flipflop.circ",
-  "mode": "classification",
-  "semantics": "A JK flip-flop resolves, on each rising clock edge: J=0,K=0 hold; J=1,K=0 set; J=0,K=1 reset; J=1,K=1 toggle (power-up 0). The component is not claimed by the imported-truth subset, so the golden asserts its blocking classification instead of simulating; JK native semantics belong to engines implementing JKFF. Note: the current import catalog does not map the 'JK Flip-Flop' name at all, so the visible classification is unsupported; a future promotion onto the register primitive must be classified approximated and remain visible.",
+  "mode": "timing",
+  "semantics": "Positively edge-triggered JK flip-flop on the scalar subset (J, K, CLK; power-up Q=0). At each 0->1 CLK transition: J=0,K=0 holds; J=1,K=0 sets; J=0,K=1 resets; J=K=1 toggles. The fixture maps onto the native JK primitive in both engines and the imported-timing runner, so this trace is authoritative end to end and import/export stays exact.",
   "fourStateRules": [
-    "The J=K=1 toggle case is the distinguishing behavior versus SR and must never collapse to hold or set.",
-    "J or K unknown at the edge yields an unknown next state.",
-    "Blocking classification (approximated or unsupported) must remain visible."
+    "Only a 0->1 CLK edge acts; an X or Z clock never produces an edge, so Q holds.",
+    "A known edge also requires a known-low previous clock: an edge that follows an X clock does not fire until the clock returns low and rises again.",
+    "An unknown J or K at the edge makes the next state X; a known edge resolves an unknown stored bit to the power-up value 0 before the table applies, and a non-edge step resolves an unknown stored bit to 0 as well."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted 2026-08-28 to the timing mode with the scalar edge-triggered JK subset",
+    "authoredOn": "2026-08-28",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "JK Flip-Flop",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "0", "CLK": "0" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "0", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "0", "K": "1", "CLK": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "0", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "X" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "0" }, "outputs": { "Q": "0" } },
+      { "inputs": { "J": "1", "K": "1", "CLK": "1" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "X", "K": "0", "CLK": "0" }, "outputs": { "Q": "1" } },
+      { "inputs": { "J": "X", "K": "0", "CLK": "1" }, "outputs": { "Q": "X" } },
+      { "inputs": { "J": "0", "K": "0", "CLK": "1" }, "outputs": { "Q": "0" } }
+    ]
   }
 }

@@ -439,6 +439,7 @@ export class JsEngine {
 
     // 2) Combinational settle with edge flops frozen (hold Q) so D next-state uses old Q
     this.holdRegisters = true;
+    const frozenFlops: number[] = [];
     {
       let guard = 0;
       while (this.queue.length > 0 && guard++ < MAX_DELTA) {
@@ -447,7 +448,14 @@ export class JsEngine {
         let batchChanged = false;
         for (const idx of batch) {
           const g = this.netlist.gates[idx]!;
-          if (isEdgeSeq(g.kind)) continue; // frozen
+          if (isEdgeSeq(g.kind)) {
+            // Frozen during the combo settle; requeued for the phase-4 commit
+            // below so a woken flop still publishes its held/resolved Q
+            // (mirrors the Rust engine sampling every woken edge flop) even
+            // when no clock edge fires.
+            frozenFlops.push(idx);
+            continue;
+          }
           const ch = this.evalGate(idx);
           if (ch) {
             for (const node of ch) {
@@ -467,6 +475,7 @@ export class JsEngine {
     this.holdRegisters = false;
     this.queue.length = 0;
     this.inQueue.clear();
+    for (const idx of frozenFlops) this.enqueue(idx);
 
     // 3) Sample next-state on rising edges (non-blocking)
     const samples = new Map<string, Logic>();

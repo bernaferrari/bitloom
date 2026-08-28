@@ -151,6 +151,83 @@ describe("imported circuit truth and timing vectors", () => {
     expect(corrupted.ok).toBe(false);
   });
 
+  it("runs a JK flip-flop through hold, set, reset, toggle, and X-clock steps", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "jkff-timing");
+    expect(fixture?.timing?.length).toBe(13);
+    if (!fixture?.timing) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTiming(parsed.project, fixture.timing)).toEqual({ ok: true });
+    // The distinguishing JK behavior: an X clock must NOT fire the armed
+    // toggle (step 7 would read 1 if the edge fired while Q=0).
+    const firedOnXClock = runImportedTiming(parsed.project, [
+      { inputs: { J: "1", K: "1", CLK: "0" }, outputs: { Q: "0" } },
+      { inputs: { J: "1", K: "1", CLK: "X" }, outputs: { Q: "1" } },
+    ]);
+    expect(firedOnXClock.ok).toBe(false);
+  });
+
+  it("resolves the forbidden SR pair to X and lets a known control dominate", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "sr-timing");
+    expect(fixture?.timing?.length).toBe(8);
+    if (!fixture?.timing) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTiming(parsed.project, fixture.timing)).toEqual({ ok: true });
+    // S=R=1 must never silently last-win to 0 or 1.
+    const lastWins = runImportedTiming(parsed.project, [
+      { inputs: { S: "0", R: "0" }, outputs: { Q: "0" } },
+      { inputs: { S: "1", R: "1" }, outputs: { Q: "1" } },
+    ]);
+    expect(lastWins.ok).toBe(false);
+  });
+
+  it("drives a button like an input pin and reads it back through the LED", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "button-truth");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+  });
+
+  it("keeps the hex digit display attached to the net without letting it drive", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "hexdigit-truth");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+  });
+
+  it("aliases same-label tunnels into one net and fails closed on width mismatch", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "tunnel-truth");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+
+    const mismatched = LOGISIM_CORPUS.find((entry) => entry.id === "tunnel-width-mismatch");
+    expect(mismatched).toBeTruthy();
+    if (!mismatched) return;
+    const blocked = parseLogisimProject(mismatched.xml);
+    expect(blocked.ok).toBe(true);
+    if (!blocked.ok) return;
+    const tunnels = blocked.project.circuits[0]!.components;
+    expect(tunnels.length).toBe(2);
+    for (const tunnel of tunnels) {
+      expect(tunnel.mapping.classification).toBe("unsupported");
+    }
+    // An unsupported tunnel blocks simulation and export entirely.
+    expect(runImportedTruth(blocked.project, [])).not.toEqual({ ok: true });
+  });
+
   it("does not invent truth for unsupported corpus fixtures", () => {
     for (const id of ["bus-and-splitter", "sequential-memory", "opaque-construct"] as const) {
       const fixture = LOGISIM_CORPUS.find((entry) => entry.id === id);

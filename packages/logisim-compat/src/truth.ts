@@ -121,6 +121,20 @@ function netMap(circuit: LogisimCircuit, placed: readonly Placed[]): Map<string,
       union(key, point);
     }
   }
+  // Tunnel aliasing: every same-label tunnel port joins one net (parse
+  // already gated each label group on width agreement). A tunnel evaluates
+  // nothing itself — the union is the entire semantic.
+  const tunnelAnchors = new Map<string, string>();
+  for (const item of placed) {
+    if (item.component.mapping.typeId !== "C-TUNNEL") continue;
+    const label = item.component.label ?? "";
+    for (const port of item.ports) {
+      const key = `port:${item.component.id}:${port.id}`;
+      const anchor = tunnelAnchors.get(label);
+      if (anchor === undefined) tunnelAnchors.set(label, key);
+      else union(anchor, key);
+    }
+  }
   for (const wire of circuit.wires) {
     if (!wire.from || !wire.to) continue;
     const from = `pt:${pointKey(wire.from)}`;
@@ -179,7 +193,7 @@ function evaluateStep(
       const net = portNet(nets, item.component, "y");
       if (net) values.set(net, inputs[label]!);
     }
-    if (typeId === "C-REGISTER") {
+    if (typeId === "C-REGISTER" || typeId === "C-JKFF" || typeId === "C-SR") {
       const net = portNet(nets, item.component, "q");
       if (net) values.set(net, registers.get(item.component.id) ?? "0");
     }
@@ -197,11 +211,19 @@ function evaluateStep(
     let changed = false;
     for (const item of placed) {
       const typeId = item.component.mapping.typeId;
-      if (!typeId || typeId === "C-INPUT" || typeId === "C-CLOCK" || typeId === "C-REGISTER")
+      if (
+        !typeId ||
+        typeId === "C-INPUT" ||
+        typeId === "C-CLOCK" ||
+        typeId === "C-REGISTER" ||
+        typeId === "C-JKFF" ||
+        typeId === "C-SR"
+      )
         continue;
       if (
         typeId === "C-COUNTER" ||
         typeId === "C-SHIFTREG4" ||
+        typeId === "C-TUNNEL" ||
         typeId === "C-OUTPUT" ||
         typeId === "C-LED" ||
         typeId === "C-PROBE"
@@ -424,7 +446,13 @@ function evaluateStep(
 
   for (const item of placed) {
     const typeId = item.component.mapping.typeId;
-    if (typeId !== "C-REGISTER" && typeId !== "C-COUNTER" && typeId !== "C-SHIFTREG4") {
+    if (
+      typeId !== "C-REGISTER" &&
+      typeId !== "C-COUNTER" &&
+      typeId !== "C-SHIFTREG4" &&
+      typeId !== "C-JKFF" &&
+      typeId !== "C-SR"
+    ) {
       continue;
     }
     if (typeId === "C-REGISTER") {
@@ -437,6 +465,67 @@ function evaluateStep(
       clocks.set(item.component.id, clock);
       const qNet = portNet(nets, item.component, "q");
       if (qNet) values.set(qNet, nextQ);
+      continue;
+    }
+    if (typeId === "C-JKFF") {
+      // Edge-triggered JK. Only a 0→1 clock transition acts; an X/Z clock
+      // never produces an edge (a known edge also requires a known-low
+      // previous clock), so the stored bit holds. At the edge: J=K=0 holds,
+      // J=1 K=0 sets, J=0 K=1 resets, J=K=1 toggles. An unknown J or K at
+      // the edge makes the next state X; an edge resolves an unknown stored
+      // bit to the power-up value 0 before the table applies (both engines
+      // share this convention), and without an edge an unknown stored bit
+      // resolves to 0 as well.
+      const j = values.get(portNet(nets, item.component, "j") ?? "") ?? "X";
+      const k = values.get(portNet(nets, item.component, "k") ?? "") ?? "X";
+      const clock = values.get(portNet(nets, item.component, "clk") ?? "") ?? "X";
+      const previousClock = clocks.get(item.component.id) ?? "0";
+      const rise = previousClock === "0" && clock === "1";
+      clocks.set(item.component.id, clock);
+      const previousQ = registers.get(item.component.id) ?? "0";
+      const q = previousQ === "0" || previousQ === "1" ? previousQ : "0";
+      let next: LogicLevel;
+      if (!rise) {
+        next = q;
+      } else if (j === "0" && k === "0") {
+        next = q;
+      } else if (j === "0" && k === "1") {
+        next = "0";
+      } else if (j === "1" && k === "0") {
+        next = "1";
+      } else if (j === "1" && k === "1") {
+        next = q === "1" ? "0" : "1";
+      } else {
+        next = "X";
+      }
+      registers.set(item.component.id, next);
+      const qNet = portNet(nets, item.component, "q");
+      if (qNet) values.set(qNet, next);
+      continue;
+    }
+    if (typeId === "C-SR") {
+      // Level-sensitive SR, sampled once per settled step: S=1 R=0 sets,
+      // S=0 R=1 resets, S=0 R=0 holds, and the forbidden S=R=1 pair resolves
+      // to X — never to a silent last-wins choice. A known control dominates
+      // an unknown partner (R=1 resets even with S=X; S=1 sets even with
+      // R=X); an unknown control is otherwise treated as inactive, and a
+      // hold resolves an unknown stored bit to the power-up value 0.
+      const s = values.get(portNet(nets, item.component, "s") ?? "") ?? "X";
+      const r = values.get(portNet(nets, item.component, "r") ?? "") ?? "X";
+      const previousQ = registers.get(item.component.id) ?? "0";
+      let next: LogicLevel;
+      if (s === "1" && r === "1") {
+        next = "X";
+      } else if (s === "1") {
+        next = "1";
+      } else if (r === "1") {
+        next = "0";
+      } else {
+        next = previousQ === "0" || previousQ === "1" ? previousQ : "0";
+      }
+      registers.set(item.component.id, next);
+      const qNet = portNet(nets, item.component, "q");
+      if (qNet) values.set(qNet, next);
       continue;
     }
     // Edge-triggered multi-bit state. Only a 0→1 clock transition acts; an
