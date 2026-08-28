@@ -583,7 +583,13 @@ export class CanvasRenderer {
     else if (type === "C-OR") this.drawOr(c, stroke);
     else if (type === "C-XOR") this.drawXor(c, stroke);
     else if (type === "C-XNOR") this.drawXnor(c, stroke);
+    else if (type === "C-NAND") this.drawNand(c, stroke);
+    else if (type === "C-NOR") this.drawNor(c, stroke);
     else if (type === "C-REGISTER") this.drawRegister(c, stroke);
+    else if (type === "C-DFF") this.drawFlipFlop(c, stroke, "D", 0.7);
+    else if (type === "C-TFF") this.drawFlipFlop(c, stroke, "T", 0.7);
+    else if (type === "C-JKFF") this.drawFlipFlop(c, stroke, "JK", 0.75);
+    else if (type === "C-LATCH") this.drawLatch(c, stroke);
     else if (type === "C-HEXDIG") this.drawHex(c, stroke);
     else if (type === "C-SEVEN_SEG") this.drawSevenSeg(c, stroke);
     else if (type === "C-CODE") this.drawCodeBlock(c, stroke);
@@ -691,6 +697,18 @@ export class CanvasRenderer {
     ctx.lineCap = "round";
   }
 
+  /** Negation bubble drawn on a complementary gate's output pin (NAND/NOR/XNOR). */
+  private outputBubble(cx: number, cy: number, stroke: string) {
+    const { ctx, colors } = this;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = colors.bg || "#0b1220";
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+
   private labelOn(c: RenderComponent, x: number, y: number, color?: string) {
     const { ctx, colors } = this;
     const label = c.label || c.typeId.replace(/^C-/, "");
@@ -704,8 +722,8 @@ export class CanvasRenderer {
   private drawInput(c: RenderComponent, stroke: string) {
     const { ctx, colors } = this;
     const on = c.value === "1";
-    // pill switch
-    roundRect(ctx, c.x, c.y, c.width, c.height, 8);
+    // rounded-left pad — flat right edge seats the Y output pin
+    roundedLeftRect(ctx, c.x, c.y, c.width, c.height, 8);
     ctx.fillStyle = on ? "rgba(61, 214, 140, 0.18)" : colors.bodyFill;
     ctx.strokeStyle = on ? colors.wire1 : stroke;
     ctx.lineWidth = c.selected ? 2.4 : 1.8;
@@ -733,7 +751,8 @@ export class CanvasRenderer {
   private drawOutput(c: RenderComponent, stroke: string) {
     const { ctx, colors } = this;
     const on = c.value === "1";
-    roundRect(ctx, c.x, c.y, c.width, c.height, 8);
+    // pointed-right probe — flat left edge seats the A input pin
+    pointedRightRect(ctx, c.x, c.y, c.width, c.height);
     ctx.fillStyle = on ? "rgba(61, 214, 140, 0.16)" : colors.bodyFill;
     ctx.strokeStyle = on ? colors.wire1 : stroke;
     ctx.lineWidth = c.selected ? 2.4 : 1.8;
@@ -745,7 +764,7 @@ export class CanvasRenderer {
     ctx.textBaseline = "middle";
     ctx.fillText(
       c.value === "1" ? "1" : c.value === "0" ? "0" : c.value === "X" ? "X" : "·",
-      c.x + c.width / 2,
+      c.x + c.width * 0.44,
       c.y + c.height / 2,
     );
     if (c.label) {
@@ -1035,7 +1054,7 @@ export class CanvasRenderer {
     }
   }
 
-  private drawAnd(c: RenderComponent, stroke: string) {
+  private andBody(c: RenderComponent, stroke: string) {
     const { ctx } = this;
     this.bodyStyle(stroke);
     const x = c.x;
@@ -1050,10 +1069,20 @@ export class CanvasRenderer {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    this.labelOn({ ...c, label: c.label || "AND" }, x + w * 0.42, y + h / 2);
   }
 
-  private drawOr(c: RenderComponent, stroke: string) {
+  private drawAnd(c: RenderComponent, stroke: string) {
+    this.andBody(c, stroke);
+    this.labelOn({ ...c, label: c.label || "AND" }, c.x + c.width * 0.42, c.y + c.height / 2);
+  }
+
+  private drawNand(c: RenderComponent, stroke: string) {
+    this.andBody(c, stroke);
+    this.outputBubble(c.x + c.width - 3, c.y + c.height / 2, stroke);
+    this.labelOn({ ...c, label: c.label || "NAND" }, c.x + c.width * 0.42, c.y + c.height / 2);
+  }
+
+  private orBody(c: RenderComponent, stroke: string) {
     const { ctx } = this;
     this.bodyStyle(stroke);
     const x = c.x;
@@ -1068,7 +1097,17 @@ export class CanvasRenderer {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    this.labelOn({ ...c, label: c.label || "OR" }, x + w * 0.42, y + h / 2);
+  }
+
+  private drawOr(c: RenderComponent, stroke: string) {
+    this.orBody(c, stroke);
+    this.labelOn({ ...c, label: c.label || "OR" }, c.x + c.width * 0.42, c.y + c.height / 2);
+  }
+
+  private drawNor(c: RenderComponent, stroke: string) {
+    this.orBody(c, stroke);
+    this.outputBubble(c.x + c.width - 3, c.y + c.height / 2, stroke);
+    this.labelOn({ ...c, label: c.label || "NOR" }, c.x + c.width * 0.42, c.y + c.height / 2);
   }
 
   private drawXor(c: RenderComponent, stroke: string) {
@@ -1099,20 +1138,9 @@ export class CanvasRenderer {
 
   private drawXnor(c: RenderComponent, stroke: string) {
     this.drawXor(c, stroke);
-    const { ctx } = this;
-    const x = c.x;
-    const y = c.y;
-    const w = c.width;
-    const h = c.height;
     // output bubble (negation)
-    ctx.beginPath();
-    ctx.arc(x + w - 3, y + h / 2, 3.2, 0, Math.PI * 2);
-    ctx.fillStyle = this.colors.bg || "#0b1220";
-    ctx.fill();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    this.labelOn({ ...c, label: c.label || "XNOR" }, x + w * 0.42, y + h / 2);
+    this.outputBubble(c.x + c.width - 3, c.y + c.height / 2, stroke);
+    this.labelOn({ ...c, label: c.label || "XNOR" }, c.x + c.width * 0.42, c.y + c.height / 2);
   }
 
   private drawRegister(c: RenderComponent, stroke: string) {
@@ -1135,6 +1163,41 @@ export class CanvasRenderer {
       ctx.font = "700 10px IBM Plex Mono, monospace";
       ctx.fillText(String(c.value), c.x + c.width / 2, c.y + c.height / 2 + 10);
     }
+  }
+
+  private drawFlipFlop(
+    c: RenderComponent,
+    stroke: string,
+    kind: "D" | "T" | "JK",
+    clkFrac: number,
+  ) {
+    const { ctx, colors } = this;
+    this.bodyStyle(stroke);
+    roundRect(ctx, c.x, c.y, c.width, c.height, 6);
+    ctx.fill();
+    ctx.stroke();
+    // edge-trigger wedge on the CLK input (level-sensitive parts draw none)
+    const wedgeY = c.y + c.height * clkFrac;
+    const half = c.height * 0.1;
+    ctx.beginPath();
+    ctx.moveTo(c.x, wedgeY - half);
+    ctx.lineTo(c.x + 7, wedgeY);
+    ctx.lineTo(c.x, wedgeY + half);
+    ctx.strokeStyle = colors.bodyStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    this.labelOn({ ...c, label: c.label || kind }, c.x + c.width / 2, c.y + c.height / 2);
+  }
+
+  private drawLatch(c: RenderComponent, stroke: string) {
+    const { ctx } = this;
+    this.bodyStyle(stroke);
+    roundRect(ctx, c.x, c.y, c.width, c.height, 6);
+    ctx.setLineDash([5, 3]); // dashed body: level-sensitive, transparent when EN=1
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    this.labelOn({ ...c, label: c.label || "D" }, c.x + c.width / 2, c.y + c.height / 2);
   }
 
   private drawHex(c: RenderComponent, stroke: string) {
@@ -1261,5 +1324,41 @@ function roundRect(
   ctx.arcTo(x + w, y + h, x, y + h, rr);
   ctx.arcTo(x, y + h, x, y, rr);
   ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}
+
+/** Rect with rounded left corners only — INPUT pad (flat right edge for the Y pin). */
+function roundedLeftRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + w, y);
+  ctx.lineTo(x + rr, y);
+  ctx.arcTo(x, y, x, y + h, rr);
+  ctx.arcTo(x, y + h, x + w, y + h, rr);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+}
+
+/** Arrow-head body — OUTPUT probe (flat left edge for the A pin, point facing the flow). */
+function pointedRightRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y + 2);
+  ctx.lineTo(x + w - 9, y + 2);
+  ctx.lineTo(x + w - 2, y + h / 2);
+  ctx.lineTo(x + w - 9, y + h - 2);
+  ctx.lineTo(x + 2, y + h - 2);
   ctx.closePath();
 }

@@ -90,6 +90,27 @@ export function measureFactoryThroughput(
   };
 }
 
+/**
+ * Per-output measurements: dispatch events already carry their target
+ * outputId, so each sink's delivery record is the aggregate probe filtered to
+ * that output. This is what exposes demand failures an aggregate number
+ * hides — one busy output can mask another that ships nothing.
+ */
+export function measureFactoryThroughputPerOutput(
+  architecture: FactoryArchitecture,
+  events: readonly FactorySimEvent[],
+): Readonly<Record<string, FactoryThroughput>> {
+  const measurements: Record<string, FactoryThroughput> = {};
+  for (const node of architecture.nodes) {
+    if (node.kind !== "sink") continue;
+    measurements[node.id] = measureFactoryThroughput(
+      architecture,
+      events.filter((event) => event.outputId === node.id),
+    );
+  }
+  return measurements;
+}
+
 export function compareFactoryArchitectures(
   architectures: readonly FactoryArchitecture[],
   eventsByArchitecture: Readonly<Record<string, readonly FactorySimEvent[]>>,
@@ -262,6 +283,50 @@ export function delayScalingFactoryArchitectures(): readonly FactoryArchitecture
         { from: "in", to: "stage-1" },
         { from: "stage-1", to: "stage-2" },
         { from: "stage-2", to: "out" },
+      ],
+    },
+  ];
+}
+
+/**
+ * Demand-pressure slice: both outputs are demanded (both sinks exist), but
+ * only the build decides who gets served. `funneled-demand` routes every
+ * stage into out-a and leaves out-b unreachable — its dispatch trace shows
+ * out-b pinned at "0", so a per-output probe reads delivered 0 with
+ * bottleneckReason "starved" while the aggregate number looks healthy.
+ * `split-demand` duplicates the stage per output so both demanded outputs
+ * receive settled items. Same clock, same demand — the difference is
+ * whether the blueprint acknowledges out-b at all.
+ */
+export function demandPressureArchitectures(): readonly FactoryArchitecture[] {
+  return [
+    {
+      id: "funneled-demand",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "lane", kind: "chip", delayPs: 25 },
+        { id: "out-a", kind: "sink", delayPs: 0 },
+        { id: "out-b", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "lane" },
+        { from: "lane", to: "out-a" },
+      ],
+    },
+    {
+      id: "split-demand",
+      nodes: [
+        { id: "in", kind: "source", delayPs: 0 },
+        { id: "lane-a", kind: "chip", delayPs: 25 },
+        { id: "lane-b", kind: "chip", delayPs: 25 },
+        { id: "out-a", kind: "sink", delayPs: 0 },
+        { id: "out-b", kind: "sink", delayPs: 0 },
+      ],
+      edges: [
+        { from: "in", to: "lane-a" },
+        { from: "in", to: "lane-b" },
+        { from: "lane-a", to: "out-a" },
+        { from: "lane-b", to: "out-b" },
       ],
     },
   ];

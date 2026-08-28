@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   compareFactoryArchitectures,
   contentionFactoryArchitectures,
+  demandPressureArchitectures,
   delayScalingFactoryArchitectures,
   inverterFactoryArchitectures,
   measureFactoryThroughput,
+  measureFactoryThroughputPerOutput,
   simulateFactoryEvents,
   starvationFactoryArchitectures,
   withDoubledDelay,
 } from "./factoryThroughput";
+import type { FactorySimEvent } from "./factoryThroughput";
 
 describe("factory throughput from simulation events", () => {
   it("prefers stamped parallel capacity over a deep series when both settle", () => {
@@ -193,5 +196,76 @@ describe("delay-scaling slice — redesign pressure", () => {
     expect(slowedTrace.map((event) => event.atPs)).toEqual(
       nominalTrace.map((event) => event.atPs * 2),
     );
+  });
+});
+
+describe("demand-pressure slice — who gets served", () => {
+  // Both builds are asked to serve out-a AND out-b. The funnel traces show
+  // out-b probed twice and pinned at "0"; the split settles both outputs on
+  // the same 25ps cadence as the funnel's single lane.
+  const funneledEvents: FactorySimEvent[] = [
+    { atPs: 0, outputId: "in", value: "1" },
+    { atPs: 25, outputId: "out-a", value: "1" },
+    { atPs: 50, outputId: "out-b", value: "0" },
+    { atPs: 75, outputId: "out-a", value: "1" },
+    { atPs: 125, outputId: "out-a", value: "1" },
+    { atPs: 175, outputId: "out-b", value: "0" },
+  ];
+  const splitEvents: FactorySimEvent[] = [
+    { atPs: 0, outputId: "in", value: "1" },
+    { atPs: 25, outputId: "out-a", value: "1" },
+    { atPs: 25, outputId: "out-b", value: "1" },
+    { atPs: 75, outputId: "out-a", value: "1" },
+    { atPs: 75, outputId: "out-b", value: "1" },
+    { atPs: 125, outputId: "out-a", value: "1" },
+    { atPs: 125, outputId: "out-b", value: "1" },
+  ];
+
+  it("aggregate delivery hides a starved output; the per-output probe exposes it", () => {
+    const [funneled] = demandPressureArchitectures();
+    // Aggregate view: 3 settled deliveries land on out-a, so the line reads
+    // as a healthy critical-path — nothing flags the unmet out-b demand.
+    const aggregate = measureFactoryThroughput(funneled, funneledEvents);
+    expect(aggregate.delivered).toBe(3);
+    expect(aggregate.bottleneckReason).toBe("critical-path");
+
+    // Per-output view: out-b shipped nothing while demand kept probing it.
+    const perOutput = measureFactoryThroughputPerOutput(funneled, funneledEvents);
+    expect(perOutput["out-a"]?.delivered).toBe(3);
+    expect(perOutput["out-b"]?.delivered).toBe(0);
+    expect(perOutput["out-b"]?.bottleneckReason).toBe("starved");
+    expect(perOutput["out-b"]?.bottleneckNodeId).toBe("lane");
+  });
+
+  it("split capacity serves both demanded outputs and wins on total delivered", () => {
+    const [, split] = demandPressureArchitectures();
+    const perOutput = measureFactoryThroughputPerOutput(split, splitEvents);
+    expect(perOutput["out-a"]?.delivered).toBe(3);
+    expect(perOutput["out-b"]?.delivered).toBe(3);
+    expect(perOutput["out-b"]?.bottleneckReason).not.toBe("starved");
+
+    const comparison = compareFactoryArchitectures(demandPressureArchitectures(), {
+      "funneled-demand": funneledEvents,
+      "split-demand": splitEvents,
+    });
+    expect(comparison.winnerId).toBe("split-demand");
+    const funneled = comparison.measurements.find(
+      (row) => row.architectureId === "funneled-demand",
+    );
+    const splitMeasure = comparison.measurements.find(
+      (row) => row.architectureId === "split-demand",
+    );
+    expect(splitMeasure!.delivered).toBe(6);
+    expect(splitMeasure!.delivered).toBeGreaterThan(funneled!.delivered);
+    // Same cadence, twice the served outputs — the split also wins on rate.
+    expect(splitMeasure!.itemsPerNs).toBeGreaterThan(funneled!.itemsPerNs);
+  });
+
+  it("per-output measurements round-trip as deterministic snapshots", () => {
+    const [funneled] = demandPressureArchitectures();
+    const first = measureFactoryThroughputPerOutput(funneled, funneledEvents);
+    const restored = JSON.parse(JSON.stringify(first)) as typeof first;
+    expect(measureFactoryThroughputPerOutput(funneled, funneledEvents)).toEqual(restored);
+    expect(Object.keys(restored).sort()).toEqual(["out-a", "out-b"]);
   });
 });

@@ -112,6 +112,21 @@ function compSvg(c: RenderComponent): string {
       "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
     );
   }
+  if (c.typeId === "C-NAND" || c.typeId === "C-NOR") {
+    const body =
+      c.typeId === "C-NAND"
+        ? "<path d=\"M " + (x + 2) + " " + (y + 2) + " H " + (x + w * 0.45) +
+          " C " + (x + w - 2) + " " + (y + 2) + ", " + (x + w - 2) + " " + (y + h - 2) + ", " + (x + w * 0.45) + " " + (y + h - 2) +
+          " H " + (x + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>"
+        : "<path d=\"M " + (x + 8) + " " + (y + 2) + " Q " + (x + w * 0.58) + " " + (y + 2) + " " + (x + w - 2) + " " + (y + h / 2) +
+          " Q " + (x + w * 0.58) + " " + (y + h - 2) + " " + (x + 8) + " " + (y + h - 2) +
+          " Q " + (x + w * 0.32) + " " + (y + h / 2) + " " + (x + 8) + " " + (y + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>";
+    return (
+      body +
+      "<circle cx=\"" + (x + w - 3) + "\" cy=\"" + (y + h / 2) + "\" r=\"3.2\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.4\"/>" +
+      "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
+    );
+  }
   if (c.typeId === "C-OR" || c.typeId === "C-XOR" || c.typeId === "C-XNOR") {
     const extra =
       c.typeId === "C-XOR" || c.typeId === "C-XNOR"
@@ -133,14 +148,41 @@ function compSvg(c: RenderComponent): string {
       "\" fill=\"" + ledFill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.7\"/>"
     );
   }
-  const val =
-    c.typeId === "C-INPUT" || c.typeId === "C-OUTPUT"
-      ? esc(String(c.value ?? label))
-      : label;
+  if (
+    c.typeId === "C-DFF" ||
+    c.typeId === "C-TFF" ||
+    c.typeId === "C-JKFF" ||
+    c.typeId === "C-LATCH"
+  ) {
+    const latch = c.typeId === "C-LATCH";
+    const kind = latch ? "D" : c.typeId === "C-TFF" ? "T" : c.typeId === "C-JKFF" ? "JK" : "D";
+    const wedgeY = y + h * (c.typeId === "C-JKFF" ? 0.75 : 0.7);
+    const half = h * 0.1;
+    return (
+      "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h +
+      "\" rx=\"6\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"" +
+      (latch ? " stroke-dasharray=\"5 3\"" : "") + "/>" +
+      (latch
+        ? ""
+        : "<path d=\"M " + (x + 1) + " " + (wedgeY - half) + " L " + (x + 8) + " " + wedgeY + " L " + (x + 1) + " " + (wedgeY + half) + "\" fill=\"none\" stroke=\"" + stroke + "\" stroke-width=\"1.5\"/>") +
+      "<text x=\"" + (x + w / 2) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + (c.label ? esc(c.label) : kind) + "</text>"
+    );
+  }
+  if (c.typeId === "C-INPUT" || c.typeId === "C-OUTPUT") {
+    const r = 8;
+    const body =
+      c.typeId === "C-INPUT"
+        ? "<path d=\"M " + (x + w) + " " + y + " L " + (x + r) + " " + y + " Q " + x + " " + y + " " + x + " " + (y + r) + " L " + x + " " + (y + h - r) + " Q " + x + " " + (y + h) + " " + (x + r) + " " + (y + h) + " L " + (x + w) + " " + (y + h) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>"
+        : "<path d=\"M " + (x + 2) + " " + (y + 2) + " L " + (x + w - 9) + " " + (y + 2) + " L " + (x + w - 2) + " " + (y + h / 2) + " L " + (x + w - 9) + " " + (y + h - 2) + " L " + (x + 2) + " " + (y + h - 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>";
+    return (
+      body +
+      "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Mono,monospace\" font-weight=\"750\">" + esc(String(c.value ?? label)) + "</text>"
+    );
+  }
   return (
     "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h +
     "\" rx=\"8\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>" +
-    "<text x=\"" + (x + w / 2) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + val + "</text>"
+    "<text x=\"" + (x + w / 2) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
   );
 }
 
