@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { runBackupDrill } from "./backupDrill.js";
 
 const execFileAsync = promisify(execFile);
 const serverRoot = join(import.meta.dirname, "..");
@@ -41,5 +42,22 @@ describe("backup drill artifact flag", () => {
       schema: "collaboration-backup-drill-v1",
       status: "pass",
     });
+  });
+});
+
+describe("backup drill behavioral gate (programmatic)", () => {
+  it("round-trips every document, membership, and guest credential through the stores", async () => {
+    // If backup/restore of the durable state ever breaks, runBackupDrill throws
+    // and this gate fails. The verdict assertions below pin the contract.
+    const verdict = await runBackupDrill();
+    expect(verdict.status).toBe("pass");
+    expect(verdict.schema).toBe("collaboration-backup-drill-v1");
+    expect(verdict.restored).toEqual({
+      components: 2,
+      wires: 1,
+      editorRole: "editor",
+    });
+    expect(verdict.revokedGuestCannotRotate).toBe(true);
+    expect(verdict.roomId).toMatch(/^room-/);
   });
 });

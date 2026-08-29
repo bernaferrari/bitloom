@@ -1,10 +1,13 @@
+import { gzipSync } from "node:zlib";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 const KIB = 1024;
-const INITIAL_JS_BUDGET = 600 * KIB;
-const MAX_LAZY_JS_BUDGET = 3_600 * KIB;
-const CSS_BUDGET = 180 * KIB;
+// Budgets are gzip bytes at 110% of the measured current build (10% headroom).
+// Any feature addition growing the bundle by more than 10% fails the gate.
+const INITIAL_JS_BUDGET = 178_318; // current: 162,107 gzip bytes
+const MAX_LAZY_JS_BUDGET = 1_068_490; // current largest chunk: CircuitStudioApp, 971,354 gzip bytes
+const CSS_BUDGET = 30_982; // current: 28,165 gzip bytes
 
 const dist = new URL("../dist/", import.meta.url);
 const html = await readFile(new URL("index.html", dist), "utf8");
@@ -16,12 +19,16 @@ if (initialAssetNames.length === 0)
 
 const assetsDir = new URL("assets/", dist);
 const assetNames = await readdir(assetsDir);
+const gzippedSize = async (path) => {
+  const bytes = await readFile(path);
+  return gzipSync(bytes, { level: 9 }).length;
+};
 const jsAssets = await Promise.all(
   assetNames
     .filter((name) => name.endsWith(".js"))
     .map(async (name) => ({
       name,
-      bytes: (await stat(join(assetsDir.pathname, name))).size,
+      bytes: await gzippedSize(join(assetsDir.pathname, name)),
     })),
 );
 const cssAssets = await Promise.all(
@@ -29,7 +36,7 @@ const cssAssets = await Promise.all(
     .filter((name) => name.endsWith(".css"))
     .map(async (name) => ({
       name,
-      bytes: (await stat(join(assetsDir.pathname, name))).size,
+      bytes: await gzippedSize(join(assetsDir.pathname, name)),
     })),
 );
 const sizes = new Map(jsAssets.map((asset) => [asset.name, asset.bytes]));
@@ -39,13 +46,13 @@ const cssBytes = cssAssets.reduce((sum, asset) => sum + asset.bytes, 0);
 
 const failures = [];
 if (initialJsBytes > INITIAL_JS_BUDGET)
-  failures.push(`initial JS ${initialJsBytes} > ${INITIAL_JS_BUDGET}`);
+  failures.push(`initial JS gzip ${initialJsBytes} > ${INITIAL_JS_BUDGET}`);
 if (!largestJs) failures.push("no JavaScript chunks emitted");
 else if (largestJs.bytes > MAX_LAZY_JS_BUDGET)
-  failures.push(`largest chunk ${largestJs.name} ${largestJs.bytes} > ${MAX_LAZY_JS_BUDGET}`);
-if (cssBytes > CSS_BUDGET) failures.push(`CSS ${cssBytes} > ${CSS_BUDGET}`);
+  failures.push(`largest chunk gzip ${largestJs.name} ${largestJs.bytes} > ${MAX_LAZY_JS_BUDGET}`);
+if (cssBytes > CSS_BUDGET) failures.push(`CSS gzip ${cssBytes} > ${CSS_BUDGET}`);
 
-console.log("bundle budget:", {
+console.log("bundle budget (gzip):", {
   initialJsKiB: Math.round(initialJsBytes / KIB),
   largestChunk: largestJs
     ? `${largestJs.name} (${Math.round(largestJs.bytes / KIB)} KiB)`
