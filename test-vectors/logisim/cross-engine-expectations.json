@@ -5646,10 +5646,10 @@
   "skips": {
     "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
     "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
-    "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed; remapping it onto the JS TRI gate would be a silent approximation, so no differential is claimed.",
+    "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed. Its EN=0 output is high-impedance (Z), but neither engine can claim Z differentially: the Rust GateKind set has no tri-state kind at all, and the scalar netlist resolves only 0/1/X with no drive-strength or wired-Z semantics. Remapping it onto the JS-only TRI gate would be a silent approximation of a four-state behavior the differential cannot check, so it stays classified until both engines share a tri-state primitive (which would also need a mapping + port-geometry change outside this file)",
     "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed; excluded for the same reason.",
     "existing-opaque-payload": "Opaque payload fixture; unsupported by design.",
-    "io-tty": "'TTY' is unmapped; excluded.",
+    "io-tty": "TTY is a pure output sink like the Hex Digit Display, but unlike hex this fixture drives it with a 7-bit bus (Pin width=7), and the scalar engines deliberately do not evaluate multi-bit buses — that differential belongs to the packed layers. With no single-bit net to observe and TTY itself still unmapped at import, there is no honest scalar claim to promote; it stays classified.",
     "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and')."
   }
 }
