@@ -35,6 +35,8 @@ function defaultGateDelayPs(kind: GateKind): number {
     case "JKFF":
     case "LATCH":
     case "SR":
+    case "COUNTER":
+    case "SHIFTREG4":
       return 50;
     default:
       return 0;
@@ -476,6 +478,28 @@ export function netlistFromCircuit(
         { id: "q", dir: "out", ox: 56, oy: 20 },
       ],
     },
+    "C-COUNTER": {
+      w: 60,
+      h: 48,
+      pins: [
+        { id: "clk", dir: "in", ox: 0, oy: 12 },
+        { id: "rst", dir: "in", ox: 0, oy: 28 },
+        { id: "q0", dir: "out", ox: 60, oy: 14 },
+        { id: "q1", dir: "out", ox: 60, oy: 36 },
+      ],
+    },
+    "C-SHIFTREG4": {
+      w: 60,
+      h: 56,
+      pins: [
+        { id: "sin", dir: "in", ox: 0, oy: 12 },
+        { id: "clk", dir: "in", ox: 0, oy: 32 },
+        { id: "q0", dir: "out", ox: 60, oy: 10 },
+        { id: "q1", dir: "out", ox: 60, oy: 22 },
+        { id: "q2", dir: "out", ox: 60, oy: 34 },
+        { id: "q3", dir: "out", ox: 60, oy: 46 },
+      ],
+    },
     "C-ROM4": {
       w: 56,
       h: 44,
@@ -761,7 +785,9 @@ export function netlistFromCircuit(
       c.typeId === "C-HALFADD" ||
       c.typeId === "C-ADDER" ||
       c.typeId === "C-DEMUX" ||
-      c.typeId === "C-COMPARATOR"
+      c.typeId === "C-COMPARATOR" ||
+      c.typeId === "C-COUNTER" ||
+      c.typeId === "C-SHIFTREG4"
     ) {
       const kind =
         c.typeId === "C-DEMUX12"
@@ -774,7 +800,11 @@ export function netlistFromCircuit(
                 ? "ADDER"
                 : c.typeId === "C-DEMUX"
                   ? "DEMUX"
-                  : "COMPARATOR";
+                  : c.typeId === "C-COUNTER"
+                    ? "COUNTER"
+                    : c.typeId === "C-SHIFTREG4"
+                      ? "SHIFTREG4"
+                      : "COMPARATOR";
       const outNodes = layout.pins.filter((p) => p.dir === "out").map((p) => `${cid}.${p.id}`);
       gates.push({
         id: cid,

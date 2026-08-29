@@ -43,6 +43,8 @@ const SCALAR = new Set([
   "C-JKFF",
   "C-LATCH",
   "C-SR",
+  "C-COUNTER",
+  "C-SHIFTREG4",
   "C-ROM4",
   "C-RAM8",
   "C-DEMUX",

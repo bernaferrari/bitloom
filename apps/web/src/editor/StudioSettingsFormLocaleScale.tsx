@@ -11,6 +11,7 @@ export function StudioSettingsFormLocaleScale(props: StudioSettingsFormProps) {
         <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("settings.language", locale())}</div>
         <select
           class="mt-2 w-full rounded-md border border-border bg-background px-2 py-1.5 text-[12px]"
+          aria-label={t("settings.language", locale())}
           data-locale-select
           value={locale()}
           onChange={(event) => {
