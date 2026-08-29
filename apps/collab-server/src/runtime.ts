@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { CollaborationServerEnvironment } from "./config.js";
 import {
   FileDocumentStore,
   RedisDocumentStore,
@@ -87,7 +88,7 @@ export async function createServerRuntime(
           oidc: config.authMode === "oidc",
           authMode: config.authMode,
         }),
-        ...(options.sessionTtlMs ? { sessionTtlMs } : {}),
+        ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
       }),
       new SlidingWindowRateLimiter(
         options.rateLimitPerSecond ??

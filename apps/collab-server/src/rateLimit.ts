@@ -72,7 +72,7 @@ export function rateLimitIdentity(request: IncomingMessage): string {
 export type RateLimitedHandler = (
   request: IncomingMessage,
   response: ServerResponse,
-) => Promise<boolean> | boolean;
+) => Promise<boolean>;
 
 export function createRateLimitMiddleware(
   handler: RateLimitedHandler,
