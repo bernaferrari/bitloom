@@ -156,8 +156,20 @@ export async function runBackupDrill(
 }
 
 if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
-  const artifactPath = parseOutArgument(process.argv.slice(2));
-  const verdict = await runBackupDrill({ artifactPath });
-  console.log(JSON.stringify(verdict, null, 2));
-  if (artifactPath) console.log(`collab backup drill: artifact written to ${resolve(artifactPath)}`);
+  if (process.argv.slice(2).includes("--gate")) {
+    // Behavioral gate for CI (npm run drill:gate): the drill IS the check.
+    // Any stage failure throws below, which must surface as exit code 1.
+    try {
+      const verdict = await runBackupDrill();
+      console.log(`collab backup drill gate: ${verdict.status}`);
+    } catch (error) {
+      console.error("collab backup drill gate: FAIL", error);
+      process.exitCode = 1;
+    }
+  } else {
+    const artifactPath = parseOutArgument(process.argv.slice(2));
+    const verdict = await runBackupDrill({ artifactPath });
+    console.log(JSON.stringify(verdict, null, 2));
+    if (artifactPath) console.log(`collab backup drill: artifact written to ${resolve(artifactPath)}`);
+  }
 }
