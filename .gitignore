@@ -42,3 +42,8 @@ apps/desktop/dist-renderer/
 **/*.broken*
 **/*_patch*
 **/_regW4BoardExtract.mjs
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+*.db
+.beads-credential-key
