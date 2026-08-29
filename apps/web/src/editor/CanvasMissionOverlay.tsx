@@ -1,6 +1,7 @@
 import type { CircuitLayer } from "@signal-foundry/collab";
-import type { LocaleId } from "../lib/i18n";
-import type { Mission } from "../lib/missions";
+import { Show } from "solid-js";
+import { t, type LocaleId } from "../lib/i18n";
+import { MISSION_PROBE_WINDOW_NS, type Mission } from "../lib/missions";
 import type { VizLens } from "../lib/productLenses";
 import { CanvasFloorChip } from "./CanvasFloorChip";
 import { CanvasLensBar } from "./CanvasLensBar";
@@ -20,11 +21,36 @@ export type CanvasMissionOverlayProps = {
   onTestStructure: () => void;
   onVizLensChange: (lens: VizLens) => void;
   onAskWhy: () => void;
+  /** Live board throughput sample from the overlay bag; delivered count when measured. */
+  throughput?: Readonly<{ delivered?: number }> | null;
 };
+
+function demandGoalLine(goal: number, locale: LocaleId): string {
+  return t("mission.demandGoal", locale)
+    .replace("{n}", String(goal))
+    .replace("{window}", String(MISSION_PROBE_WINDOW_NS));
+}
 
 export function CanvasMissionOverlay(props: CanvasMissionOverlayProps) {
   return (
     <>
+      <Show when={props.mission?.throughputGoal != null}>
+        <div
+          class="cs-pill pointer-events-none absolute left-1/2 top-14 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-muted-foreground"
+          data-mission-demand
+        >
+          {demandGoalLine(props.mission!.throughputGoal!, props.locale)}
+          <Show when={props.throughput?.delivered != null}>
+            <span data-mission-demand-delivered>
+              {" · " +
+                t("mission.demandDelivered", props.locale).replace(
+                  "{n}",
+                  String(props.throughput!.delivered),
+                )}
+            </span>
+          </Show>
+        </div>
+      </Show>
       <CanvasMissionPin
         locale={props.locale}
         mission={props.mission}

@@ -2456,3 +2456,9 @@ export function coachFirstFail(
   }
   return line;
 }
+
+/**
+ * Probe window (ns) the demand-pressure throughput goal is measured against —
+ * derived from the crossroads probe tuning so the overlay and the check agree.
+ */
+export const MISSION_PROBE_WINDOW_NS = 0.4;

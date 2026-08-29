@@ -82,6 +82,8 @@ export default defineConfig({
     headers: {
       "Content-Security-Policy":
         "frame-ancestors 'none'",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
     },
   },
 });

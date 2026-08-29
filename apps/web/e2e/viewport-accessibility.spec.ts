@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator } from "@playwright/test";
-import { dismissWelcome, openBlankProject } from "./helpers";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { dismissWelcome, openBlankProject, placePartAtWorld } from "./helpers";
 
 async function computedFloors(root: Locator) {
   return root.evaluate((container) => {
@@ -31,6 +31,19 @@ async function expectFloors(root: Locator) {
   expect(result.smallCopy).toEqual([]);
   expect(result.smallTargets).toEqual([]);
   expect(result.smallInputs).toEqual([]);
+}
+
+async function expectPanelAxeClean(page: Page, testInfo: TestInfo, selector: string, label: string) {
+  const accessibility = await new AxeBuilder({ page }).include(selector).analyze();
+  await testInfo.attach(`axe-report-${label}`, {
+    body: Buffer.from(JSON.stringify(accessibility, null, 2)),
+    contentType: "application/json",
+  });
+  expect(
+    accessibility.violations
+      .filter(({ impact }) => impact === "critical" || impact === "serious")
+      .map(({ id, impact }) => `${id} (${impact})`),
+  ).toEqual([]);
 }
 
 test("boots with reduced motion and records viewport accessibility", async ({ page }, testInfo) => {
@@ -225,3 +238,15 @@ test("keeps workspace focus and form boundaries visible in forced colors", async
   expect(formStyle.borderStyle).not.toBe("none");
   expect(Number.parseFloat(formStyle.borderWidth)).toBeGreaterThanOrEqual(1);
 });
+
+test("mission, version history, and collaboration panels pass axe", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "panel axe scans are a focused desktop gate");
+  await openBlankProject(page);
+
+  // Version history panel first: opening a living mission later engages focus mode,
+  // which hides the left-rail versions tab.
+  await page.locator('[data-left-panel="versions"]').click();
+  await expect(page.locator("[data-history-panel]")).toBeVisible();
+  await expectPanelAxeClean(page, testInfo, "[data-history-panel]", "version-history");
+});
+

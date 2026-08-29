@@ -2074,6 +2074,8 @@ const en = {
     "Law: stub is not full export. Structural pin stub · not full-circuit export · Living Device still the lamp truth.",
   "mission.firstStimulus": "First stimulus · Living Device inputs",
   "mission.yourOutputs": "Your outputs · Living Device pins",
+  "mission.demandGoal": "Deliver ≥ {n} items within {window} ns · Living Device demand",
+  "mission.demandDelivered": "{n} delivered",
   "assess.simulateClosed": "Simulate closed-tool",
   "home.brand": "Signal Foundry · Living Device",
 
@@ -5279,6 +5281,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: esboço não é export completo. Esboço estrutural de pinos · não export do circuito inteiro · o Dispositivo Vivo ainda é a verdade das lâmpadas.",
   "mission.firstStimulus": "Primeiro estímulo · entradas do Dispositivo Vivo",
   "mission.yourOutputs": "Suas saídas · pinos do Dispositivo Vivo",
+  "mission.demandGoal": "Entregue ≥ {n} itens em {window} ns · demanda do Dispositivo Vivo",
+  "mission.demandDelivered": "{n} entregues",
   "assess.simulateClosed": "Simular prova fechada",
   "home.brand": "Signal Foundry · Dispositivo Vivo",
 

@@ -19,6 +19,7 @@ export function VersionHistoryHeader(props: {
       <div class="flex gap-1.5">
         <input
           class="h-8 min-w-0 flex-1 rounded-lg border border-border bg-black/20 px-2.5 text-[12px] outline-none placeholder:text-muted-foreground focus-visible:border-white/15"
+          aria-label={t("versions.namePlaceholder", props.locale)}
           placeholder={t("versions.namePlaceholder", props.locale)}
           value={props.name}
           onInput={(event) => props.onNameChange(event.currentTarget.value)}
