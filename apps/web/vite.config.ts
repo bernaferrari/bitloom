@@ -75,6 +75,7 @@ export default defineConfig({
     target: "es2022",
     outDir: "dist",
     sourcemap: true,
+    manifest: true,
   },
   preview: {
     host: "127.0.0.1",

@@ -7,7 +7,11 @@ import {
 import { FileMembershipDirectory } from "./fileMembership.js";
 import { RoomAccessService, type MembershipDirectory } from "./membership.js";
 import { createCollaborationServer } from "./server.js";
-import type { CollaborationServerEnvironment } from "./config.js";
+import {
+  createRateLimitMiddleware,
+  parseRateLimitPerSecond,
+  SlidingWindowRateLimiter,
+} from "./rateLimit.js";
 import { createControlPlaneHandler } from "./controlPlane.js";
 import { SignedIdentityVerifier } from "./identity.js";
 import {
@@ -21,7 +25,11 @@ import { RedisMembershipDirectory } from "./redisMembership.js";
 import { OidcIdentityVerifier } from "./oidc.js";
 import type { IdentityVerifier } from "./identity.js";
 
-export type ServerRuntimeOptions = { now?: () => number; sessionTtlMs?: number };
+export type ServerRuntimeOptions = {
+  now?: () => number;
+  sessionTtlMs?: number;
+  rateLimitPerSecond?: number;
+};
 
 export async function createServerRuntime(
   config: CollaborationServerEnvironment,
@@ -67,19 +75,27 @@ export async function createServerRuntime(
     access,
     documents,
     port: config.port,
-    controlPlane: createControlPlaneHandler({
-      access,
-      identities,
-      ...(guestIdentities ? { guestIdentities } : {}),
-      allowedOrigins: config.allowedOrigins,
-      readiness: () => ({
-        ready,
-        storage: config.redisUrl ? "redis" : "file",
-        oidc: config.authMode === "oidc",
-        authMode: config.authMode,
+    controlPlane: createRateLimitMiddleware(
+      createControlPlaneHandler({
+        access,
+        identities,
+        ...(guestIdentities ? { guestIdentities } : {}),
+        allowedOrigins: config.allowedOrigins,
+        readiness: () => ({
+          ready,
+          storage: config.redisUrl ? "redis" : "file",
+          oidc: config.authMode === "oidc",
+          authMode: config.authMode,
+        }),
+        ...(options.sessionTtlMs ? { sessionTtlMs } : {}),
       }),
-      ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
-    }),
+      new SlidingWindowRateLimiter(
+        options.rateLimitPerSecond ??
+          parseRateLimitPerSecond(process.env.COLLAB_RATE_LIMIT_PER_SECOND),
+        1_000,
+        options.now,
+      ),
+    ),
     ...(updateBus ? { updateBus } : {}),
   });
   const destroy = server.destroy.bind(server);
