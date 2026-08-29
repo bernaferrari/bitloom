@@ -571,19 +571,25 @@
       "unsupportedConstructs": ["constant-approximation"]
     },
     {
-      "id": "unsupported-pla",
+      "id": "comb-pla",
       "category": "combinational",
-      "fixture": "test-vectors/logisim/fixtures/unsupported-pla.circ",
+      "fixture": "test-vectors/logisim/fixtures/comb-pla.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-29 as comb-pla with the scalar PLA subset (2-bit address, 1-bit output, programmed 4-entry table; exotic input counts and opaque program data stay fail-closed)",
+        "authoredOn": "2026-08-29",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "unsupported",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["PLA"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A1": "0", "A0": "0" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A1": "0", "A0": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A1": "1", "A0": "0" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A1": "1", "A0": "1" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A1": "X", "A0": "1" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "bus-width8-and",
@@ -1015,15 +1021,22 @@
       "category": "tri-state/contention",
       "fixture": "test-vectors/logisim/fixtures/tri-controlled-buffer.circ",
       "provenance": {
-        "origin": "authored 2026-08-25 for Signal Foundry",
-        "authoredOn": "2026-08-25",
+        "origin": "authored 2026-08-25 for Signal Foundry; promoted 2026-08-29 with Controlled Buffer mapped to C-TRI (EN=1 passes A, EN=0 is Z, EN=X is X)",
+        "authoredOn": "2026-08-29",
         "author": "Signal Foundry",
         "license": "MIT"
       },
-      "expectedImportClass": "mixed",
-      "expectedTruth": [],
-      "roundTrip": "reject",
-      "unsupportedConstructs": ["Controlled Buffer"]
+      "expectedImportClass": "supported",
+      "expectedTruth": [
+        { "inputs": { "A": "0", "EN": "0" }, "outputs": { "Y": "Z" } },
+        { "inputs": { "A": "1", "EN": "0" }, "outputs": { "Y": "Z" } },
+        { "inputs": { "A": "0", "EN": "1" }, "outputs": { "Y": "0" } },
+        { "inputs": { "A": "1", "EN": "1" }, "outputs": { "Y": "1" } },
+        { "inputs": { "A": "X", "EN": "1" }, "outputs": { "Y": "X" } },
+        { "inputs": { "A": "1", "EN": "X" }, "outputs": { "Y": "X" } }
+      ],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     },
     {
       "id": "tri-transmission-gate",

@@ -242,10 +242,14 @@ function evaluateStep(
         typeId === "C-BITEXTENDER";
       const outNet = portNet(nets, item.component, typeId === "C-RAM8" ? "q" : "y");
       if (!multiOut && !outNet) continue;
-      if (typeId === "C-ROM4") {
-        // Ports: a1, a0 in; y out. ROM4 semantics with the fixture's own
-        // contents (simple 4-entry list; absent → 1010 default). Four-state
-        // rule: any X/Z address bit → X (the word cannot be named).
+      if (typeId === "C-ROM4" || typeId === "C-PLA4") {
+        // Ports: a1, a0 in; y out. Both kinds are four-word tables: ROM4
+        // reads its programmed contents, and the scalar PLA subset (exactly
+        // two input bits, one output bit) has the identical lookup contract —
+        // the programmed table IS the PLA's semantics there. Word i of the
+        // simple 4-entry list (absent → 1010 default) drives y for address i.
+        // Four-state rule: any X/Z address bit → X (the word cannot be
+        // named).
         const read = (portId: string): LogicLevel =>
           values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
         const a1 = read("a1");
@@ -432,6 +436,23 @@ function evaluateStep(
             values.set(net, next);
             changed = true;
           }
+        }
+        continue;
+      }
+      if (typeId === "C-TRI") {
+        // Controlled Buffer (tri-state), ports: a, en in; y out. Four-state
+        // rules: EN=1 passes A through (any value, X and Z included);
+        // EN=0 presents high impedance Z on the output net; an unknown
+        // control (X/Z) fails closed to X — neither a drive nor a disable
+        // may be claimed.
+        const read = (portId: string): LogicLevel =>
+          values.get(portNet(nets, item.component, portId) ?? "") ?? "X";
+        const a = read("a");
+        const en = read("en");
+        const next: LogicLevel = en === "1" ? a : en === "0" ? "Z" : "X";
+        if (outNet !== undefined && values.get(outNet) !== next) {
+          values.set(outNet, next);
+          changed = true;
         }
         continue;
       }

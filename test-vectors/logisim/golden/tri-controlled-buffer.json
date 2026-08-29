@@ -1,32 +1,30 @@
 {
   "schemaVersion": 1,
   "id": "tri-controlled-buffer",
-  "title": "Controlled buffer stays fail-closed pending resolution",
+  "title": "Controlled buffer truth golden trace (native tri-state subset)",
   "category": "tri-state/contention",
   "fixture": "test-vectors/logisim/fixtures/tri-controlled-buffer.circ",
-  "mode": "classification",
-  "semantics": "A three-state controlled buffer drives Y=A when EN=1 and presents high impedance Z when EN=0; EN=X leaves the output indeterminate (X). The component is not yet in the mapped subset, so the import classifies it unsupported: Z-resolution across shared nets must exist in every engine before a mapping can be claimed honestly.",
+  "mode": "truth",
+  "semantics": "A three-state controlled buffer drives Y=A when EN=1 and presents high impedance Z when EN=0; EN=X leaves the output indeterminate (X). The 2026-08-29 round promoted the scalar two-input subset onto the shared tri-state primitive: Rust gained GateKind::ControlledBuffer and the JS differential uses its native TRI gate, the import maps Controlled Buffer onto C-TRI as equivalent, and both engines resolve a lone disabled drive to Z through their documented driver-resolution rules.",
   "fourStateRules": [
-    "Documented target semantics: EN=1 -> Y=A; EN=0 -> Y=Z; EN=X -> Y=X.",
-    "Until mapped, the component must appear as unsupported in the import report and no engine may drive its output."
+    "EN=1 -> Y=A, passing every input value through unchanged (0, 1, X, and Z included).",
+    "EN=0 -> the buffer stops driving: a lone disabled buffer leaves the net at Z, and any strong co-driver would win over that Z.",
+    "EN=X or EN=Z -> Y=X: an unknown control may not silently claim either a drive or a disable."
   ],
   "provenance": {
-    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus",
-    "authoredOn": "2026-08-26",
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted 2026-08-29 to the truth mode with Controlled Buffer mapped to C-TRI",
+    "authoredOn": "2026-08-29",
     "author": "Signal Foundry",
     "license": "MIT"
   },
   "expectation": {
-    "classification": {
-      "status": "mixed",
-      "visibleItems": [
-        {
-          "name": "Controlled Buffer",
-          "classifications": [
-            "unsupported"
-          ]
-        }
-      ]
-    }
+    "vectors": [
+      { "inputs": { "A": "0", "EN": "0" }, "outputs": { "Y": "Z" } },
+      { "inputs": { "A": "1", "EN": "0" }, "outputs": { "Y": "Z" } },
+      { "inputs": { "A": "0", "EN": "1" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A": "1", "EN": "1" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A": "X", "EN": "1" }, "outputs": { "Y": "X" } },
+      { "inputs": { "A": "1", "EN": "X" }, "outputs": { "Y": "X" } }
+    ]
   }
 }

@@ -30,6 +30,17 @@ pub enum GateKind {
     Output,
     /// Buffer / wire passthrough.
     Buf,
+    /// Logisim Controlled Buffer (tri-state buffer). Inputs are IN (index 0)
+    /// and EN (index 1); the output is OUT.
+    ///
+    /// Four-state rules (authored clean-room semantics):
+    /// - EN=1 drives OUT=IN (any IN value, including X, is passed through).
+    /// - EN=0 presents high impedance: OUT=Z. The resolved net value comes
+    ///   from `resolve_drivers`, so a lone disabled buffer leaves the net Z
+    ///   while a strong co-driver wins over Z.
+    /// - EN=X or EN=Z: the control cannot resolve whether the buffer drives,
+    ///   so OUT=X — never a silent pass-through or silent disable.
+    ControlledBuffer,
     /// Rising-edge D flip-flop. Inputs are D, CLK, optional synchronous RESET.
     Dff,
     /// Rising-edge T flip-flop. Inputs are T, CLK.
@@ -57,6 +68,15 @@ pub enum GateKind {
     /// Four-state rules: any X or Z address bit makes the addressed word
     /// undecidable, so the output is X.
     Rom4,
+    /// Four-word programmable truth table (Logisim PLA, scalar subset:
+    /// exactly two input bits, one output bit). Inputs are A1, A0. The
+    /// lookup is identical to Rom4: word i of the `contents` table (four
+    /// 0/1 chars, LSB-address first; `None` keeps the 1010 default) drives
+    /// the output for address i.
+    ///
+    /// Four-state rules: any X or Z address bit makes the addressed word
+    /// undecidable, so the output is X.
+    Pla,
     /// Eight-word, one-bit RAM. Inputs are A2,A1,A0,WE,D.
     ///
     /// Four-state rules (authored clean-room semantics):
@@ -149,7 +169,7 @@ pub struct Gate {
     /// For Input gates, the forced drive value.
     #[serde(default)]
     pub drive: Option<Logic>,
-    /// ROM4: four 0/1 chars, word i = char i (LSB-address first). `None`
+    /// ROM4/PLA: four 0/1 chars, word i = char i (LSB-address first). `None`
     /// keeps the 1010 default table.
     #[serde(default)]
     pub contents: Option<String>,

@@ -142,11 +142,11 @@ describe("logisim golden corpus", () => {
       assertBlockingClassification(id, golden.fixture, golden.expectation.classification!);
     }
     // The fail-closed leg must stay non-trivial. The floor tracks the honest
-    // fail-closed set (seven permanent skips, the DFF/TFF approximation
+    // fail-closed set (five permanent skips, the DFF/TFF approximation
     // goldens, and tri-pull-resistor) and drops only when a fixture is
-    // genuinely promoted onto a simulation leg — last: the 2026-08-28 round
-    // promoted JK, SR, Button, Hex Digit, and Tunnel.
-    expect(asserted).toBeGreaterThanOrEqual(9);
+    // genuinely promoted onto a simulation leg — last: the 2026-08-29 round
+    // promoted the Controlled Buffer and the scalar PLA subset (comb-pla).
+    expect(asserted).toBeGreaterThanOrEqual(7);
   });
 
   it("keeps supported-mode goldens blocking-free in their import report", () => {
@@ -189,12 +189,12 @@ describe("logisim golden corpus", () => {
   it("keeps unsupported fixtures out of the simulation path entirely", () => {
     // If an unsupported component ever simulated cleanly, this corpus must
     // still refuse to bless it: unsupported rows carry no simulation leg at all.
-    const golden = loadGolden("unsupported-pla");
+    const golden = loadGolden("existing-opaque-payload");
     expect(golden.mode).toBe("classification");
     expect(golden.expectation.vectors).toBeUndefined();
     const report = reportFor(golden.fixture);
-    const pla = report.items.find((item) => item.name === "PLA");
-    expect(pla?.classification).toBe("unsupported");
+    const magic = report.items.find((item) => item.name === "Future Magic");
+    expect(magic?.classification).toBe("unsupported");
   });
 });
 

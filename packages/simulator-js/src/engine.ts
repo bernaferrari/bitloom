@@ -91,6 +91,7 @@ export type GateKind =
   | "COUNTER"
   | "SHIFTREG4"
   | "ROM4"
+  | "PLA"
   | "RAM8"
   | "CODE";
 
@@ -590,7 +591,11 @@ export class JsEngine {
         // Weak resistor modeled as constant drive (alone fills Z; fights → X via resolve).
         out = gate.drive === "0" ? "0" : "1";
         break;
-      case "ROM4": {
+      case "ROM4":
+      // Scalar PLA subset: the programmed table is the entire semantics,
+      // identical lookup contract to ROM4 (word i of `code` = output for
+      // address i; absent keeps the 1010 default).
+      case "PLA": {
         const a1 = gate.inputs[0] ? this.get(gate.inputs[0]) : "0";
         const a0 = gate.inputs[1] ? this.get(gate.inputs[1]) : "0";
         if ((a1 !== "0" && a1 !== "1") || (a0 !== "0" && a0 !== "1")) {
@@ -1101,6 +1106,7 @@ export function defaultGateDelayPs(kind: GateKind): number {
     case "COMPARATOR":
     case "ODDPARITY":
     case "ROM4":
+    case "PLA":
     case "RAM8":
       return 140;
     case "REGISTER":

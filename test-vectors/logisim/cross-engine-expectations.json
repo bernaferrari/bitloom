@@ -5641,13 +5641,171 @@
         ]
       },
       "note": "Same-label tunnels are one electrical net. logisim-compat resolves the alias at truth-runner level by unioning every same-label tunnel port into a single net (parse gates each label group on width agreement), so the engine netlist is the aliased net itself: the driving pin feeds A and the tunneled leg observes it through a BUF. X rides the alias unchanged, and tunnels remain visible components so import/export round-trips exactly."
+    },
+    "tri-controlled-buffer": {
+      "fixture": "test-vectors/logisim/fixtures/tri-controlled-buffer.circ",
+      "rust": "ControlledBuffer",
+      "js": "TRI",
+      "inputs": [
+        "A",
+        "EN"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": { "A": "0", "EN": "0" },
+          "expect": { "Y": "Z" }
+        },
+        {
+          "set": { "A": "1", "EN": "0" },
+          "expect": { "Y": "Z" }
+        },
+        {
+          "set": { "A": "0", "EN": "1" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "A": "1", "EN": "1" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "A": "X", "EN": "1" },
+          "expect": { "Y": "X" }
+        },
+        {
+          "set": { "A": "1", "EN": "X" },
+          "expect": { "Y": "X" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A",
+            "drive": "0"
+          },
+          {
+            "id": "in_EN",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "EN",
+            "drive": "0"
+          },
+          {
+            "id": "cb",
+            "kind": "ControlledBuffer",
+            "inputs": ["A", "EN"],
+            "out": "cb_out",
+            "drive": null
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["cb_out"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A": "0", "EN": "0" }, "outputs": { "Y": "Z" } },
+          { "inputs": { "A": "1", "EN": "0" }, "outputs": { "Y": "Z" } },
+          { "inputs": { "A": "0", "EN": "1" }, "outputs": { "Y": "0" } },
+          { "inputs": { "A": "1", "EN": "1" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A": "X", "EN": "1" }, "outputs": { "Y": "X" } },
+          { "inputs": { "A": "1", "EN": "X" }, "outputs": { "Y": "X" } }
+        ]
+      },
+      "note": "Promoted 2026-08-29 with a shared tri-state primitive: Rust gained GateKind::ControlledBuffer (in, en -> out) and the JS differential runs its native TRI gate; both resolve EN=0 to a true Z drive so the lone buffer leaves the observed net at Z, EN=1 passes A through (X and Z included), and EN=X/Z fails closed to X. Four-state rule documented in both engines' sources; the disabled buffer's Z is observable because resolve_drivers/resolveDrivers let a lone Z drive stand and any future strong co-driver win over it."
+    },
+    "comb-pla": {
+      "fixture": "test-vectors/logisim/fixtures/comb-pla.circ",
+      "rust": "Pla",
+      "js": "PLA",
+      "inputs": [
+        "A1",
+        "A0"
+      ],
+      "outputs": [
+        "Y"
+      ],
+      "vectors": [
+        {
+          "set": { "A1": "0", "A0": "0" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "A1": "0", "A0": "1" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "A1": "1", "A0": "0" },
+          "expect": { "Y": "1" }
+        },
+        {
+          "set": { "A1": "1", "A0": "1" },
+          "expect": { "Y": "0" }
+        },
+        {
+          "set": { "A1": "X", "A0": "1" },
+          "expect": { "Y": "X" }
+        }
+      ],
+      "netlist": {
+        "gates": [
+          {
+            "id": "in_A1",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A1",
+            "drive": "0"
+          },
+          {
+            "id": "in_A0",
+            "kind": "INPUT",
+            "inputs": [],
+            "out": "A0",
+            "drive": "0"
+          },
+          {
+            "id": "pla",
+            "kind": "Pla",
+            "inputs": ["A1", "A0"],
+            "out": "Y",
+            "drive": null,
+            "contents": "0110"
+          },
+          {
+            "id": "obs_Y",
+            "kind": "BUF",
+            "inputs": ["Y"],
+            "out": "obs_Y",
+            "drive": null
+          }
+        ]
+      },
+      "truth": {
+        "mode": "truth",
+        "vectors": [
+          { "inputs": { "A1": "0", "A0": "0" }, "outputs": { "Y": "0" } },
+          { "inputs": { "A1": "0", "A0": "1" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A1": "1", "A0": "0" }, "outputs": { "Y": "1" } },
+          { "inputs": { "A1": "1", "A0": "1" }, "outputs": { "Y": "0" } },
+          { "inputs": { "A1": "X", "A0": "1" }, "outputs": { "Y": "X" } }
+        ]
+      },
+      "note": "Promoted 2026-08-29 with the scalar PLA subset: exactly two input bits (2-bit address), one output bit, and a programmed four-entry contents table — lookup semantics identical to ROM4, so Rust reuses the shared table lookup (GateKind::Pla, Gate.contents) and the JS differential reuses the ROM4 eval arm via the PLA kind. Word i of the table drives Y for address i; any X/Z address bit leaves Y=X because the addressed word cannot be named. Parse gates inputs=2, declared outputs absent or 1, and a simple 4-entry table (absent keeps the documented 1010 default); exotic input counts, multi-bit outputs, or opaque program data stay fail-closed unsupported."
     }
   },
   "skips": {
     "approx-constant": "Constant imports as classification 'approximated' (fail-closed); no engine claims it, so any differential would silently legitimize the approximation.",
-    "unsupported-pla": "PLA is classified unsupported at import; excluded by design.",
-    "tri-controlled-buffer": "'Controlled Buffer' is unmapped/fail-closed. Its EN=0 output is high-impedance (Z), but neither engine can claim Z differentially: the Rust GateKind set has no tri-state kind at all, and the scalar netlist resolves only 0/1/X with no drive-strength or wired-Z semantics. Remapping it onto the JS-only TRI gate would be a silent approximation of a four-state behavior the differential cannot check, so it stays classified until both engines share a tri-state primitive (which would also need a mapping + port-geometry change outside this file)",
-    "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed; excluded for the same reason.",
+    "tri-transmission-gate": "'Transmission Gate' is unmapped/fail-closed. Its contact is bidirectional: when enabled, both of its terminals are simultaneously input and output on one net, so the promoted scalar GateKind model (fixed input list -> single output node driven by exactly one gate) cannot express it — promotion requires a bidirectional drive model in BOTH engines: channel-direction analysis to decide per-settle which terminal drives the channel, plus multi-driver resolution on a shared channel node and a terminal that can be a sink in one settle and a source in the next. Neither engine has that capability (the Rust GateKind set and the JS Gate set are both strictly directional), so remapping it onto any directional primitive would be a silent approximation; it stays classified until a shared bidirectional channel primitive exists.",
     "existing-opaque-payload": "Opaque payload fixture; unsupported by design.",
     "io-tty": "TTY is a pure output sink like the Hex Digit Display, but unlike hex this fixture drives it with a 7-bit bus (Pin width=7), and the scalar engines deliberately do not evaluate multi-bit buses — that differential belongs to the packed layers. With no single-bit net to observe and TTY itself still unmapped at import, there is no honest scalar claim to promote; it stays classified.",
     "bus-width8-and": "8-bit bus evaluation ('multi-bit-evaluation') is not claimed by the scalar engines; the honest differential for this fixture runs through the packed layers (see top-level 'packed.bus-width8-and')."

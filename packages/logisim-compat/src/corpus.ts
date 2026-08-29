@@ -177,6 +177,27 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
     ],
   },
   {
+    id: "pla-truth",
+    profile: "classic",
+    purpose: "2-input PLA reads its programmed 4-word table; X address reads X",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,20)" name="Pin"><a name="label" val="A1"/></comp><comp lib="0" loc="(10,40)" name="Pin"><a name="label" val="A0"/></comp><comp lib="9" loc="(100,30)" name="PLA"><a name="inputs" val="2"/><a name="contents" val="0110"/></comp><comp lib="0" loc="(140,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp><wire from="(10,20)" to="(60,20)"/><wire from="(10,40)" to="(60,40)"/><wire from="(100,30)" to="(140,30)"/></circuit></project>`,
+    truth: [
+      { inputs: { A1: "0", A0: "0" }, outputs: { Y: "0" } },
+      { inputs: { A1: "0", A0: "1" }, outputs: { Y: "1" } },
+      { inputs: { A1: "1", A0: "0" }, outputs: { Y: "1" } },
+      { inputs: { A1: "1", A0: "1" }, outputs: { Y: "0" } },
+      { inputs: { A1: "X", A0: "1" }, outputs: { Y: "X" } },
+    ],
+  },
+  {
+    id: "pla-exotic-width",
+    profile: "classic",
+    purpose: "a PLA with an input count outside the scalar 2-input subset stays fail-closed unsupported",
+    expectedKinds: ["circuit", "component"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="9" loc="(20,20)" name="PLA"><a name="inputs" val="4"/></comp></circuit></project>`,
+  },
+  {
     id: "ram8-timing",
     profile: "classic",
     purpose: "8x1 RAM writes and reads cells; X data-on-write poisons a cell until overwritten",

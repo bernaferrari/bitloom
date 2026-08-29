@@ -95,6 +95,33 @@ describe("imported circuit truth and timing vectors", () => {
     expect(corrupted.ok).toBe(false);
   });
 
+  it("reads the programmed 4-word PLA table after import and fails closed on exotic widths", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "pla-truth");
+    expect(fixture?.truth?.length).toBe(5);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+    // The X address rule must actually bind: a corrupted vector fails.
+    const corrupted = runImportedTruth(parsed.project, [
+      { inputs: { A1: "X", A0: "1" }, outputs: { Y: "1" } },
+    ]);
+    expect(corrupted.ok).toBe(false);
+    // The scalar subset is exactly two input bits: a 4-input PLA stays
+    // unsupported, blocks simulation, and never fabricates a table.
+    const exotic = LOGISIM_CORPUS.find((entry) => entry.id === "pla-exotic-width");
+    expect(exotic).toBeTruthy();
+    if (!exotic) return;
+    const blocked = parseLogisimProject(exotic.xml);
+    expect(blocked.ok).toBe(true);
+    if (!blocked.ok) return;
+    const plas = blocked.project.circuits[0]!.components;
+    expect(plas.length).toBe(1);
+    expect(plas[0]!.mapping.classification).toBe("unsupported");
+    expect(runImportedTruth(blocked.project, [])).not.toEqual({ ok: true });
+  });
+
   it("writes, reads, and poisons RAM8 cells across timing steps", () => {
     const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "ram8-timing");
     expect(fixture?.timing?.length).toBe(9);

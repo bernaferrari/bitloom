@@ -195,6 +195,9 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   // net alias resolved at truth-runner level. parseCircuit gates Tunnel on
   // a non-empty label and per-label width agreement.
   "hex digit display": { typeId: "C-OUTPUT", classification: "equivalent" },
+  // Tri-state buffer maps onto the studio's native tri-state primitive in
+  // the scalar two-input subset (a, en): EN=1 passes A, EN=0 is Z, EN=X is X.
+  "controlled buffer": { typeId: "C-TRI", classification: "equivalent" },
   tunnel: { typeId: "C-TUNNEL", classification: "equivalent" },
   adder: { typeId: "C-ADDER", classification: "equivalent" },
   "odd parity gate": { typeId: "C-ODDPARITY", classification: "equivalent" },
@@ -215,6 +218,11 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   ram: { typeId: "C-RAM8", classification: "equivalent" },
   counter: { typeId: "C-COUNTER", classification: "equivalent" },
   "shift register": { typeId: "C-SHIFTREG4", classification: "equivalent" },
+  // Scalar PLA subset: exactly two input bits and one output bit, where the
+  // programmed table IS the semantics (a four-word programmable truth table,
+  // same lookup contract as ROM4). parseCircuit re-gates on the inputs/
+  // outputs/contents attributes; exotic widths stay fail-closed unsupported.
+  pla: { typeId: "C-PLA4", classification: "equivalent" },
 };
 
 /// Parse a Logisim ROM `contents` attribute into the ROM4 4-word table.

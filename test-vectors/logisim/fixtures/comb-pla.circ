@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(10,20)" name="Pin"><a name="label" val="A1"/></comp>
+    <comp lib="0" loc="(10,40)" name="Pin"><a name="label" val="A0"/></comp>
+    <comp lib="9" loc="(100,30)" name="PLA"><a name="inputs" val="2"/><a name="contents" val="0110"/></comp>
+    <comp lib="0" loc="(140,30)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(10,20)" to="(60,20)"/>
+    <wire from="(10,40)" to="(60,40)"/>
+    <wire from="(100,30)" to="(140,30)"/>
+  </circuit>
+</project>

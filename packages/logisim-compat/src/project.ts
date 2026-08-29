@@ -303,6 +303,22 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
             ? { typeId: "C-SHIFTREG4", classification: "equivalent" }
             : { classification: "unsupported" as ImportClass };
       }
+      if (normalizedName === "pla") {
+        // Scalar PLA subset only: exactly two input bits (2-bit address), a
+        // declared output width of 1 (or none declared — scalar), and a
+        // program table that parses as a simple 4-entry list (or is absent →
+        // documented 1010 default, the same contract as ROM4; the programmed
+        // table is the PLA's entire semantics here). Exotic input counts,
+        // multi-bit outputs, or opaque program data stay fail-closed
+        // unsupported rather than approximating the wider AND-OR plane.
+        const inputs = parseNonNegativeInt(logicalAttributes, "inputs");
+        const outputs = parseNonNegativeInt(logicalAttributes, "outputs");
+        const contents = parseRom4Contents(logicalAttributes["contents"]);
+        mapping =
+          inputs === 2 && (outputs === undefined || outputs === 1) && contents !== undefined
+            ? { typeId: "C-PLA4", classification: "equivalent" }
+            : { classification: "unsupported" as ImportClass };
+      }
       if (normalizedName === "tunnel") {
         // Label-based net alias: only tunnels with a non-empty label map; an
         // unlabeled tunnel connects to nothing and stays fail-closed. Width

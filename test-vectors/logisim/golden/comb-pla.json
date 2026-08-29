@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "comb-pla",
+  "title": "PLA scalar-subset golden truth (programmable 4-word table)",
+  "category": "combinational",
+  "fixture": "test-vectors/logisim/fixtures/comb-pla.circ",
+  "mode": "truth",
+  "semantics": "A Logisim PLA is a user-programmed truth table. On the promoted scalar subset (exactly two input bits, one output bit) it behaves as a four-word programmable table: the addressed word of the contents program drives the output pin, which makes the lookup identical in form to the scalar ROM subset. The contents attribute is honored when it is a simple 4-entry list (four 0/1 entries, optionally space or comma separated); an absent attribute keeps the documented 1010 default table. Any other program data, a declared multi-bit output, or an input count other than two stays fail-closed unsupported at import — the two-level AND-OR plane interpretation for wider PLAs is outside the scalar subset and is never approximated.",
+  "fourStateRules": [
+    "Any X or Z address bit leaves the output X: the addressed word cannot be named, so no stored entry may claim the pin.",
+    "Contents outside the simple 4-entry list are never guessed — the component fails closed instead of fabricating a program."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-26 for Signal Foundry golden corpus; promoted from classification 2026-08-29 with the scalar 2-input PLA subset (previously unsupported-pla)",
+    "authoredOn": "2026-08-29",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "vectors": [
+      { "inputs": { "A1": "0", "A0": "0" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A1": "0", "A0": "1" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A1": "1", "A0": "0" }, "outputs": { "Y": "1" } },
+      { "inputs": { "A1": "1", "A0": "1" }, "outputs": { "Y": "0" } },
+      { "inputs": { "A1": "X", "A0": "1" }, "outputs": { "Y": "X" } }
+    ]
+  }
+}

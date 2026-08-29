@@ -185,6 +185,27 @@ export function portsForComponent(
       { id: "y", direction: "out", point: origin },
     ];
   }
+  if (typeId === "C-PLA4") {
+    // Geometry matched to test-vectors/logisim/fixtures/comb-pla.circ:
+    // PLA at (100,30); A1 enters at (60,20), A0 at (60,40) — the wire
+    // endpoints; Y exits on the facing edge. Same scalar footprint as
+    // C-ROM4 (the promoted PLA is a four-word programmable table).
+    return [
+      { id: "a1", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "a0", direction: "in", point: at(origin, { x: -UNIT, y: 10 }, facing) },
+      { id: "y", direction: "out", point: origin },
+    ];
+  }
+  if (typeId === "C-TRI") {
+    // Geometry matched to test-vectors/logisim/fixtures/tri-controlled-buffer.circ:
+    // buffer at (80,20); A enters at (40,10) and EN at (40,40) — the wire
+    // endpoints; Y exits on the facing edge.
+    return [
+      { id: "a", direction: "in", point: at(origin, { x: -UNIT, y: -10 }, facing) },
+      { id: "en", direction: "in", point: at(origin, { x: -UNIT, y: 20 }, facing) },
+      { id: "y", direction: "out", point: origin },
+    ];
+  }
   if (typeId === "C-RAM8") {
     // Geometry matched to test-vectors/logisim/fixtures/mem-ram.circ:
     // RAM at (100,30); A2/A1/A0/WE/D enter at (60,0), (60,20), (60,40),

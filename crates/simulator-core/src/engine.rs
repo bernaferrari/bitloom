@@ -196,12 +196,14 @@ impl Engine {
             GateKind::Input => "INPUT",
             GateKind::Output => "OUTPUT",
             GateKind::Buf => "BUF",
+            GateKind::ControlledBuffer => "CONTROLLEDBUFFER",
             GateKind::Dff => "DFF",
             GateKind::Tff => "TFF",
             GateKind::Jkff => "JKFF",
             GateKind::Latch => "LATCH",
             GateKind::Sr => "SR",
             GateKind::Rom4 => "ROM4",
+            GateKind::Pla => "PLA",
             GateKind::Ram8 => "RAM8",
             GateKind::Counter => "COUNTER",
             GateKind::ShiftReg4 => "SHIFTREG4",
@@ -704,8 +706,9 @@ impl Engine {
                 self.dff_samples.remove(&gate.id.0).unwrap_or(previous_q)
             }
             GateKind::Latch => eval_latch(&gate, &self.values),
+            GateKind::ControlledBuffer => eval_controlled_buffer(&gate, &self.values),
             GateKind::Sr => eval_sr(&gate, &self.values),
-            GateKind::Rom4 => eval_rom4(&gate, &self.values),
+            GateKind::Rom4 | GateKind::Pla => eval_table4(&gate, &self.values),
             GateKind::Demux | GateKind::Comparator | GateKind::Adder => {
                 // Multi-output: primary + positional extras written below.
                 let outs = self.eval_multi_output(&gate);
@@ -903,7 +906,8 @@ fn timed_gate_output(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
         GateKind::Xnor => reduce_bin(gate, values, xnor2),
         GateKind::Nand => not1(reduce_bin(gate, values, and2)),
         GateKind::Nor => not1(reduce_bin(gate, values, or2)),
-        GateKind::Rom4 => eval_rom4(gate, values),
+        GateKind::ControlledBuffer => eval_controlled_buffer(gate, values),
+        GateKind::Rom4 | GateKind::Pla => eval_table4(gate, values),
         // Multi-output kinds never reach the delayed wheel (see
         // schedule_timed_dirty); if they ever do, X is the honest answer.
         GateKind::Demux | GateKind::Comparator | GateKind::Adder => Logic::X,
@@ -1008,6 +1012,25 @@ fn eval_latch(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
     }
 }
 
+/// Controlled Buffer (tri-state): EN=1 passes IN through (X included),
+/// EN=0 presents high impedance Z, and an
+/// unknown EN fails closed to X. Resolution against co-drivers happens in
+/// `apply_drive_at`/`resolve_drivers`.
+fn eval_controlled_buffer(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+    let get = |index: usize| {
+        gate.inputs
+            .get(index)
+            .map(|node| values.get(&node.0).copied().unwrap_or(Logic::X))
+            .unwrap_or(Logic::X)
+    };
+    let input = get(0);
+    match get(1) {
+        Logic::One => input,
+        Logic::Zero => Logic::Z,
+        Logic::X | Logic::Z => Logic::X,
+    }
+}
+
 /// Level-sensitive SR latch, mirroring the JS engine's committed `SR` arm:
 /// the forbidden known S=R=1 pair yields X, a known asserted control
 /// dominates an unknown partner, an unknown control is otherwise inactive,
@@ -1038,7 +1061,13 @@ fn eval_sr(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
     }
 }
 
-fn eval_rom4(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
+/// Four-word table lookup shared by Rom4 (programmed ROM) and Pla (the
+/// scalar PLA subset, where the programmed table is the entire semantics).
+/// Inputs are A1 (index 0), A0 (index 1); word i of the `contents` table
+/// (four 0/1 chars, LSB-address first; `None` keeps the 1010 default)
+/// drives the output. Four-state rule: any X/Z address bit leaves the
+/// output X — the addressed word cannot be named.
+fn eval_table4(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
     let get = |index: usize| {
         gate.inputs
             .get(index)
@@ -1666,5 +1695,56 @@ mod tests {
             (Logic::X, Logic::One, Logic::One, Logic::Zero),
             "X serial data taints exactly Q0"
         );
+    }
+
+    #[test]
+    fn controlled_buffer_tri_state_rules() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(input_gate("in_A", "a", Logic::Zero));
+        netlist.add_gate(input_gate("in_EN", "en", Logic::Zero));
+        netlist.add_gate(Gate {
+            id: GateId("cb".into()),
+            kind: GateKind::ControlledBuffer,
+            inputs: vec![NodeId("a".into()), NodeId("en".into())],
+            output: NodeId("y".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: None,
+        });
+        netlist.add_gate(Gate {
+            id: GateId("obs".into()),
+            kind: GateKind::Buf,
+            inputs: vec![NodeId("y".into())],
+            output: NodeId("obs_y".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: None,
+        });
+        let mut engine = Engine::new(netlist);
+        engine.settle();
+        // EN=0: high impedance — the lone buffer leaves the net (and the
+        // observing BUF) at Z.
+        engine.set_input("in_A", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::Z);
+        // EN=1: passthrough, including a known value.
+        engine.set_input("in_EN", Logic::One).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::One);
+        engine.set_input("in_A", Logic::Zero).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::Zero);
+        // Unknown control fails closed to X; unknown data passes through as X.
+        engine.set_input("in_EN", Logic::X).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::X);
+        engine.set_input("in_EN", Logic::One).unwrap();
+        engine.set_input("in_A", Logic::X).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::X);
+        // Z data passes through unchanged on an enabled buffer.
+        engine.set_input("in_A", Logic::Z).unwrap();
+        engine.settle();
+        assert_eq!(engine.get("obs_y"), Logic::Z);
     }
 }
