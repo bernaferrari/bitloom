@@ -6,7 +6,9 @@ describe("stuck.kicker names Living Device truth after identical fails", () => {
     expect(t("stuck.kicker", "en")).toMatch(/Living Device|Mission|Coach|Restore seed|lab path/i);
     expect(t("stuck.kicker", "en")).toMatch(/Living Device/i);
     expect(t("stuck.kicker", "en")).not.toMatch(/\bQuest\b/);
-    expect(t("stuck.kicker", "pt-BR")).toMatch(/Dispositivo Vivo|Missão|Coach|placa inicial|batida/i);
+    expect(t("stuck.kicker", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Missão|Coach|placa inicial|batida/i,
+    );
     expect(t("stuck.kicker", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     expect(t("stuck.kicker", "pt-BR")).not.toMatch(/\bQuest\b/);
   });

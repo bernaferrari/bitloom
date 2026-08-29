@@ -66,11 +66,21 @@ describe("missionPanelModel", () => {
   });
 
   it("picks full vs lite prediction coach", () => {
-    expect(predictionCoachKind(blink, { locked: false, blueprint: false, primaryCoachOwns: false })).toBe("full");
-    expect(predictionCoachKind(blink, { locked: false, blueprint: false, primaryCoachOwns: true })).toBe("lite");
-    expect(predictionCoachKind(blink, { locked: true, blueprint: false, primaryCoachOwns: false })).toBe("none");
-    expect(predictionCoachKind(blink, { locked: false, blueprint: true, primaryCoachOwns: false })).toBe("none");
-    expect(predictionCoachKind(staticCert, { locked: false, blueprint: false, primaryCoachOwns: false })).toBe("none");
+    expect(
+      predictionCoachKind(blink, { locked: false, blueprint: false, primaryCoachOwns: false }),
+    ).toBe("full");
+    expect(
+      predictionCoachKind(blink, { locked: false, blueprint: false, primaryCoachOwns: true }),
+    ).toBe("lite");
+    expect(
+      predictionCoachKind(blink, { locked: true, blueprint: false, primaryCoachOwns: false }),
+    ).toBe("none");
+    expect(
+      predictionCoachKind(blink, { locked: false, blueprint: true, primaryCoachOwns: false }),
+    ).toBe("none");
+    expect(
+      predictionCoachKind(staticCert, { locked: false, blueprint: false, primaryCoachOwns: false }),
+    ).toBe("none");
   });
 
   it("locks prediction only when every output is 0/1", () => {
@@ -146,7 +156,10 @@ describe("missionPanelModel", () => {
 
   it("exposes prediction suggestions for the living first-hour desks", () => {
     expect(predSuggestionsFor("sf.blink", ["Y"])?.ok).toEqual({ Y: "1" });
-    expect(predSuggestionsFor("sf.half-add", ["Sum", "Carry"])?.ok).toEqual({ Sum: "0", Carry: "0" });
+    expect(predSuggestionsFor("sf.half-add", ["Sum", "Carry"])?.ok).toEqual({
+      Sum: "0",
+      Carry: "0",
+    });
     expect(predSuggestionsFor("sf.blink", ["Q"])).toBeNull();
     expect(predSuggestionsFor("sf.unknown", ["Y"])).toBeNull();
   });
@@ -228,12 +241,12 @@ describe("missionPanelModel", () => {
     expect(certCompletedIds(["a"], ["b"], ["c"])).toEqual(["a"]);
     expect(certCompletedIds([], ["b"], ["c"])).toEqual(["b"]);
     expect(certCompletedIds([], undefined, ["c"])).toEqual(["c"]);
-    expect(unlockedForSearch("", new Set(["sf.blink"]), (ids) => new Set([...ids, "sf.and"]))).toEqual(
-      new Set(["sf.blink", "sf.and"]),
-    );
-    expect(unlockedForSearch("and", new Set(["sf.blink"]), (ids) => new Set([...ids, "sf.and"]))).toEqual(
-      new Set(["sf.blink"]),
-    );
+    expect(
+      unlockedForSearch("", new Set(["sf.blink"]), (ids) => new Set([...ids, "sf.and"])),
+    ).toEqual(new Set(["sf.blink", "sf.and"]));
+    expect(
+      unlockedForSearch("and", new Set(["sf.blink"]), (ids) => new Set([...ids, "sf.and"])),
+    ).toEqual(new Set(["sf.blink"]));
     expect(showPredLocked({ locked: true, requirePrediction: true, blueprint: false })).toBe(true);
     expect(showPredLocked({ locked: true, requirePrediction: true, blueprint: true })).toBe(false);
     expect(showFillHint({ ok: false })).toBe(true);
@@ -241,13 +254,19 @@ describe("missionPanelModel", () => {
     expect(checkDisabled(true, false)).toBe(true);
     expect(checkDisabled(true, true)).toBe(false);
     expect(safeScaffoldHint(() => "hint")).toBe("hint");
-    expect(safeScaffoldHint(() => { throw new Error("x"); })).toBe("");
+    expect(
+      safeScaffoldHint(() => {
+        throw new Error("x");
+      }),
+    ).toBe("");
     expect(missionCopyFallback({ title: "T", goal: "G", blurb: "B" })).toEqual({
       title: "T",
       goal: "G",
       blurb: "B",
     });
-    expect(missionCopyFallback({ title: "T", desire: "D", goal: "G", blurb: "B" }).desire).toBe("D");
+    expect(missionCopyFallback({ title: "T", desire: "D", goal: "G", blurb: "B" }).desire).toBe(
+      "D",
+    );
     expect(blueprintScoreCard({ ok: true, score: 1 })).toEqual({ ok: true, hits: [], score: 1 });
     const gated: { ok?: boolean }[] = [];
     applyCheckGate({ ok: true }, (next) => gated.push(next));
@@ -258,4 +277,3 @@ describe("missionPanelModel", () => {
     expect(shouldResetPredDesk("sf.and", "sf.blink")).toBe(true);
   });
 });
-

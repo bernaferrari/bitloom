@@ -109,17 +109,13 @@ function stepToggle(state: string, t: "0" | "1", pt: boolean): StepResult {
     return {
       stateId: "Q1",
       y: "1",
-      note: pt
-        ? "T=1 · borda de subida: Q ← ¬Q (era 0)."
-        : "T=1 · rising edge: Q ← ¬Q (was 0).",
+      note: pt ? "T=1 · borda de subida: Q ← ¬Q (era 0)." : "T=1 · rising edge: Q ← ¬Q (was 0).",
     };
   }
   return {
     stateId: "Q0",
     y: "0",
-    note: pt
-      ? "T=1 · borda de subida: Q ← ¬Q (era 1)."
-      : "T=1 · rising edge: Q ← ¬Q (was 1).",
+    note: pt ? "T=1 · borda de subida: Q ← ¬Q (era 1)." : "T=1 · rising edge: Q ← ¬Q (was 1).",
   };
 }
 
@@ -130,9 +126,7 @@ function stepSeq10(state: string, a: "0" | "1", pt: boolean): StepResult {
       return {
         stateId: "S1",
         y: "0",
-        note: pt
-          ? "Lembrou 1 (Mealy ainda Y=0)."
-          : "Remembered 1 (Mealy still Y=0).",
+        note: pt ? "Lembrou 1 (Mealy ainda Y=0)." : "Remembered 1 (Mealy still Y=0).",
       };
     return {
       stateId: "S0",
@@ -153,9 +147,7 @@ function stepSeq10(state: string, a: "0" | "1", pt: boolean): StepResult {
   return {
     stateId: "S1",
     y: "0",
-    note: pt
-      ? "Ainda alto; espere o 0 de descida."
-      : "Still high; wait for falling 0.",
+    note: pt ? "Ainda alto; espere o 0 de descida." : "Still high; wait for falling 0.",
   };
 }
 

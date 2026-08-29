@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import {
@@ -28,7 +27,12 @@ describe("mission copy full spine i18n", () => {
       expect((pt.desire || pt.goal).length).toBeGreaterThan(4);
       // PT should differ from EN on title for first-light style capsules
     }
-    const blink = missionCopy("sf.blink", "pt-BR", { title: "First light", desire: "x", goal: "y", blurb: "z" });
+    const blink = missionCopy("sf.blink", "pt-BR", {
+      title: "First light",
+      desire: "x",
+      goal: "y",
+      blurb: "z",
+    });
     expect(blink.title).toMatch(/Primeira luz/);
   });
 

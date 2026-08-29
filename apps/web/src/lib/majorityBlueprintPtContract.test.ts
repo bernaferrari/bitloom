@@ -6,7 +6,8 @@ import { notTipForMission } from "./notTip";
 describe("majority / half-adder blueprint PT", () => {
   it("full-add and pla-sop prompts use maioria/meio-somador", () => {
     const fa = blueprintCopy("sf.full-add", "pt-BR", {
-      prompt: "Full-adder: Sum=A⊕B⊕Cin, Cout=majority(A,B,Cin). Why two XORs and how Cout ties half-adder carries.",
+      prompt:
+        "Full-adder: Sum=A⊕B⊕Cin, Cout=majority(A,B,Cin). Why two XORs and how Cout ties half-adder carries.",
       hint: "x",
     });
     expect(fa.prompt.toLowerCase()).toMatch(/maioria|soma/);

@@ -16,11 +16,7 @@ export type BoardCelebration = {
 };
 
 export type BoardProgressSupportTopic =
-  | "achievements"
-  | "factory"
-  | "progress"
-  | "pathChoice"
-  | "softlock";
+  "achievements" | "factory" | "progress" | "pathChoice" | "softlock";
 
 export interface BoardProgressToastsProps {
   achievement: { id: string; title: string; blurb: string | undefined } | null;
@@ -49,7 +45,6 @@ export interface BoardProgressToastsProps {
 export function celebrationPerfectAttr(fanfare: BoardCelebration["fanfare"]): "true" | "false" {
   return fanfare === "perfect" ? "true" : "false";
 }
-
 
 export function celebrationFlashClass(fanfare: BoardCelebration["fanfare"]): string {
   if (fanfare === "perfect") return "cs-stress-flash cs-stress-flash--perfect";

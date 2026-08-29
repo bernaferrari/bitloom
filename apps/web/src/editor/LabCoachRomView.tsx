@@ -1,10 +1,7 @@
 import { For, Show, type JSX } from "solid-js";
 import { t } from "../lib/i18n";
 import { defaultXorRom, toggleRomCell } from "../lib/romCoach";
-import {
-  labCoachRomActiveAttr,
-  labCoachRomXorNote,
-} from "./labCoachSeqMemView";
+import { labCoachRomActiveAttr, labCoachRomXorNote } from "./labCoachSeqMemView";
 import {
   labCoachChipOn,
   labCoachPinLabel,
@@ -63,7 +60,9 @@ export function LabCoachRomView(p: LabCoachRomRingPanelsProps): JSX.Element {
             p.setRomMem(defaultXorRom());
             p.status(labCoachRomXorNote());
           }}
-        >{t("coach.loadXor", localeId())}</button>
+        >
+          {t("coach.loadXor", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"

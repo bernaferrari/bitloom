@@ -13,8 +13,15 @@ export function applyPlaceMinispecExample(p: {
     net: BooleanNetwork;
   } | null;
   elaborateExpr: (expr: ElaborateInput) => BooleanNetwork;
-  placementFromNetwork: (net: BooleanNetwork, origin: { x: number; y: number }) => ElaboratePlacement;
-  placementFromVectorNetwork: (net: BooleanNetwork, width: number, origin: { x: number; y: number }) => ElaboratePlacement;
+  placementFromNetwork: (
+    net: BooleanNetwork,
+    origin: { x: number; y: number },
+  ) => ElaboratePlacement;
+  placementFromVectorNetwork: (
+    net: BooleanNetwork,
+    width: number,
+    origin: { x: number; y: number },
+  ) => ElaboratePlacement;
   dispatch: (placement: ElaboratePlacement) => void;
   estimate: (net: BooleanNetwork) => { area: number; delay: number };
   refresh: () => void;
@@ -67,7 +74,11 @@ export function applyResetAllProgress(p: {
   p.clearKeys();
   p.clearCompleted();
   p.clearAchievements();
-  try { p.openFirst(); } catch { p.fallbackFirst(); }
+  try {
+    p.openFirst();
+  } catch {
+    p.fallbackFirst();
+  }
   p.setStatus(t("status.progressResetFirst", p.locale));
   p.bumpCheck();
 }
@@ -77,7 +88,10 @@ export function installStudioDebugHooks(p: {
   debugBoard: () => unknown;
 }): void {
   try {
-    const w = window as unknown as { __csFit?: (pad?: number) => void; __csDebugBoard?: () => unknown };
+    const w = window as unknown as {
+      __csFit?: (pad?: number) => void;
+      __csDebugBoard?: () => unknown;
+    };
     w.__csFit = (pad?: number) => p.fit(pad ?? 72);
     w.__csDebugBoard = p.debugBoard;
   } catch {

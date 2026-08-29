@@ -99,15 +99,14 @@ export function buildClaSnap(opts: {
     rippleDepth,
     claDepth,
     blurb,
-    title: pt ? `Ideia GP / CLA ${width}-bit · vs ripple` : `${width}-bit GP / CLA idea · vs ripple`,
+    title: pt
+      ? `Ideia GP / CLA ${width}-bit · vs ripple`
+      : `${width}-bit GP / CLA idea · vs ripple`,
     gpLine,
   };
 }
 
-export function toggleClaBit(
-  bits: number[],
-  index: number,
-): number[] {
+export function toggleClaBit(bits: number[], index: number): number[] {
   const next = bits.slice();
   if (index < 0 || index >= next.length) return next;
   next[index] = next[index] ? 0 : 1;

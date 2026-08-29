@@ -50,9 +50,7 @@ describe("living alu-bit on width spine (MIT bit-slice pedagogy)", () => {
     expect(st.bossId).toBe("sf.alu-w8");
     expect(firstLabPathStep(st)).toBe("sf.alu-bit");
     expect(nextLabPathStep(seqDone, "sf.uart-shift")).toBe("sf.alu-bit");
-    expect(nextLabPathStep([...seqDone, "sf.alu-bit"], "sf.alu-bit")).toBe(
-      "sf.alu-w4",
-    );
+    expect(nextLabPathStep([...seqDone, "sf.alu-bit"], "sf.alu-bit")).toBe("sf.alu-w4");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.alu-bit")!;
     expect(cap.scaffold).toBe("living");

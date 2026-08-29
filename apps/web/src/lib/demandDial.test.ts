@@ -28,7 +28,12 @@ describe("demandDial", () => {
 
   it("board capacity rewards Make Chip stamps over gate spam", () => {
     const gatesOnly = estimateBoardCapacity({ emitters: 2, sealedChips: 0, gates: 64 });
-    const withChips = estimateBoardCapacity({ emitters: 2, sealedChips: 4, moduleDefs: 2, gates: 8 });
+    const withChips = estimateBoardCapacity({
+      emitters: 2,
+      sealedChips: 4,
+      moduleDefs: 2,
+      gates: 8,
+    });
     expect(withChips).toBeGreaterThan(gatesOnly);
     expect(capacityMet(demandProfile(0), 1)).toBe(true);
     expect(capacityMet(demandProfile(3), 2)).toBe(false);

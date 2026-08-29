@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
@@ -19,10 +18,22 @@ describe("cert mid seeds", () => {
       { id: "y", typeId: "C-LED", x: 620, y: 228, label: "Y" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 208, y: 214 }, { x: 360, y: 232 }]),
-      W("w2", [{ x: 208, y: 294 }, { x: 360, y: 248 }]),
-      W("w3", [{ x: 408, y: 240 }, { x: 480, y: 242 }]),
-      W("w4", [{ x: 520, y: 242 }, { x: 620, y: 242 }]),
+      W("w1", [
+        { x: 208, y: 214 },
+        { x: 360, y: 232 },
+      ]),
+      W("w2", [
+        { x: 208, y: 294 },
+        { x: 360, y: 248 },
+      ]),
+      W("w3", [
+        { x: 408, y: 240 },
+        { x: 480, y: 242 },
+      ]),
+      W("w4", [
+        { x: 520, y: 242 },
+        { x: 620, y: 242 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -32,7 +43,8 @@ describe("cert mid seeds", () => {
     const m = missionById("sf.code-and")!;
     const src = "def block(a, b) -> (y):\n  y = a and b\n";
     const box = layoutCodeBlock(parseCodeBlock(src));
-    const cx = 340, cy = 220;
+    const cx = 340,
+      cy = 220;
     const pin = (name: string) => {
       const p = box.pins.find((x) => x.id === name || (x as { name?: string }).name === name)!;
       return { x: cx + p.offset.x, y: cy + p.offset.y };
@@ -43,7 +55,9 @@ describe("cert mid seeds", () => {
       { id: "code", typeId: "C-CODE", x: cx, y: cy, label: "CODE", code: src },
       { id: "y", typeId: "C-LED", x: 560, y: 234, label: "Y" },
     ] as never[];
-    const pa = pin("a"), pb = pin("b"), py = pin("y");
+    const pa = pin("a"),
+      pb = pin("b"),
+      py = pin("y");
     const wires = [
       W("w1", [{ x: 188, y: 214 }, pa]),
       W("w2", [{ x: 188, y: 294 }, pb]),

@@ -3,11 +3,7 @@ import { t } from "../lib/i18n";
 import { CERTIFICATION_CAPSULE_IDS } from "../lib/campaignPaths";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
 import { missionTrackI18nKey, missionTrackOf } from "../lib/missionTrack";
-import {
-  certCountLabel,
-  missionBeatLabel,
-  scaffoldBadgeLabel,
-} from "./missionPanelModel";
+import { certCountLabel, missionBeatLabel, scaffoldBadgeLabel } from "./missionPanelModel";
 import type { MissionPanelHeaderProps } from "./missionPanelTypes";
 
 export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
@@ -24,12 +20,22 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
             </span>
           </Show>
           <Show when={props.certDone > 0}>
-            <span class="ml-1.5 font-mono text-[12px] text-muted-foreground" data-mission-cert-count>
-              {certCountLabel(props.certDone, props.certTotal || CERTIFICATION_CAPSULE_IDS.length, locale())}
+            <span
+              class="ml-1.5 font-mono text-[12px] text-muted-foreground"
+              data-mission-cert-count
+            >
+              {certCountLabel(
+                props.certDone,
+                props.certTotal || CERTIFICATION_CAPSULE_IDS.length,
+                locale(),
+              )}
             </span>
           </Show>
         </div>
-        <div id="mission-panel-title" class="mt-1 text-[15px] font-semibold tracking-normal text-foreground">
+        <div
+          id="mission-panel-title"
+          class="mt-1 text-[15px] font-semibold tracking-normal text-foreground"
+        >
           {props.copy.title}
         </div>
         <label class="mt-2 block">
@@ -78,7 +84,9 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
         </Show>
       </div>
       <Show when={props.completed.has(mission().id)}>
-        <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[12px] font-700 text-emerald-400">{t("mission.done", locale())}</span>
+        <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[12px] font-700 text-emerald-400">
+          {t("mission.done", locale())}
+        </span>
       </Show>
     </div>
   );

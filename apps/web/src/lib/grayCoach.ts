@@ -61,11 +61,7 @@ export function graySequence(width: number): { i: number; gray: number; bits: st
   return seq;
 }
 
-export function buildGraySnap(opts: {
-  width: number;
-  index: number;
-  locale?: LocaleId;
-}): GraySnap {
+export function buildGraySnap(opts: { width: number; index: number; locale?: LocaleId }): GraySnap {
   const pt = opts.locale === "pt-BR";
   const width = Math.max(2, Math.min(4, opts.width | 0));
   const mod = 1 << width;

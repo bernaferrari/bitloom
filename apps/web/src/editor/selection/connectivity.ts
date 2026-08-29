@@ -25,9 +25,11 @@ export function connectedWireIds(
   const pins = components
     .filter((component) => componentIds.includes(component.id))
     .flatMap((component) => component.pins);
-  const connected = new Set(wires
-    .filter((wire) => wireEnds(wire)?.some((end) => touches(pins, end, threshold)))
-    .map((wire) => wire.id));
+  const connected = new Set(
+    wires
+      .filter((wire) => wireEnds(wire)?.some((end) => touches(pins, end, threshold)))
+      .map((wire) => wire.id),
+  );
   for (const junction of junctions) {
     if (junction.wireIds.some((id) => connected.has(id))) {
       for (const id of junction.wireIds) connected.add(id);

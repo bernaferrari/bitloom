@@ -48,13 +48,17 @@ export function LabCoachNpcView(p: LabCoachNpcRfPanelsProps) {
         class="cs-btn cs-btn--xs ml-1"
         data-npc-bump-pc
         onClick={() => p.setNpcPc(bumpNpcPc)}
-      >{t("coach.pcPlus4", localeId())}</button>
+      >
+        {t("coach.pcPlus4", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
         data-npc-bump-tgt
         onClick={() => p.setNpcTgt(bumpNpcTgt)}
-      >{t("coach.tgtPlus", localeId())}</button>
+      >
+        {t("coach.tgtPlus", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -63,7 +67,9 @@ export function LabCoachNpcView(p: LabCoachNpcRfPanelsProps) {
           p.setNpcTaken(true);
           p.status(npcForceTakenStatus());
         }}
-      >{t("coach.forceTaken", localeId())}</button>
+      >
+        {t("coach.forceTaken", localeId())}
+      </button>
     </div>
   );
 }

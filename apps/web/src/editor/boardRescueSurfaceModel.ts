@@ -25,7 +25,9 @@ export type BoardRescueSurfacePorts = Readonly<{
   insideModule: boolean;
   onPlaceStarter: () => void;
   onLeaveModule: () => void;
-  onOpenSupport: (topic: BoardProgressSupportTopic | Parameters<BoardEmptyStateProps["onOpenSupport"]>[0]) => void;
+  onOpenSupport: (
+    topic: BoardProgressSupportTopic | Parameters<BoardEmptyStateProps["onOpenSupport"]>[0],
+  ) => void;
   onFocusBlueprint: () => void;
   achievement: AchievementToast | null;
   ghostText: string | null;
@@ -85,7 +87,8 @@ export function boardCelebration(
   if (!input.celebrating) return null;
   // Non-punitive progress info replaces the banned clear-streak counter:
   // cumulative clears, never reset on failure.
-  const progress = input.totalCleared != null ? ` · ${clearProgressNote(input.totalCleared, input.locale)}` : "";
+  const progress =
+    input.totalCleared != null ? ` · ${clearProgressNote(input.totalCleared, input.locale)}` : "";
   return {
     fanfare: input.fanfare,
     kicker: `${input.fanfare === "clear" ? t("toast.bridgeHolds", input.locale) : input.fanfareKicker}${progress}`,
@@ -93,9 +96,9 @@ export function boardCelebration(
     budget: input.budget,
     ghostBest: input.ghostBest
       ? t("ghost.bestLine", input.locale)
-        .replace("{gates}", String(input.ghostBest.gates))
-        .replace("{wires}", String(input.ghostBest.wires))
-        .replace("{delay}", String(input.ghostBest.delay))
+          .replace("{gates}", String(input.ghostBest.gates))
+          .replace("{wires}", String(input.ghostBest.wires))
+          .replace("{delay}", String(input.ghostBest.delay))
       : null,
     nextLabLabel: input.nextLabLabel,
   };
@@ -120,13 +123,19 @@ export function boardCelebrationBudget(
   locale: LocaleId,
   budget: { gates: number; wires: number; delay: number },
   missionBudget: unknown,
-  copy: (budget: { gates: number; wires: number; delay: number }, missionBudget: unknown, locale: LocaleId) => string | null,
+  copy: (
+    budget: { gates: number; wires: number; delay: number },
+    missionBudget: unknown,
+    locale: LocaleId,
+  ) => string | null,
 ): string {
-  return copy(budget, missionBudget, locale)
-    ?? t("budget.freeCost", locale)
+  return (
+    copy(budget, missionBudget, locale) ??
+    t("budget.freeCost", locale)
       .replace("{g}", String(budget.gates))
       .replace("{w}", String(budget.wires))
-      .replace("{d}", String(budget.delay));
+      .replace("{d}", String(budget.delay))
+  );
 }
 
 export function boardSeedRescue(
@@ -158,7 +167,10 @@ export function createBoardRescueSurfaceProps(p: BoardRescueSurfacePorts): Board
       onFocusBlueprint: p.onFocusBlueprint,
     },
     progress: {
-      achievement: p.achievement && !p.celebrating ? { ...p.achievement, blurb: p.achievement.blurb || undefined } : null,
+      achievement:
+        p.achievement && !p.celebrating
+          ? { ...p.achievement, blurb: p.achievement.blurb || undefined }
+          : null,
       achievementKicker: t("rail.achievement", locale),
       achievementSaved: t("ach.savedLocal", locale),
       achievementSupport: t("ach.toastSupport", locale),
@@ -176,9 +188,14 @@ export function createBoardRescueSurfaceProps(p: BoardRescueSurfacePorts): Board
       }),
       celebrationTruthGreen: t("toast.truthGreen", locale),
       celebrationSupport: t("toast.celebrateSupport", locale),
-      nextUnlock: p.nextUnlockTitle && !p.clearedToast
-        ? { title: p.nextUnlockTitle, kicker: t("toast.unlockedPath", locale), support: t("toast.nextUnlockSupport", locale) }
-        : null,
+      nextUnlock:
+        p.nextUnlockTitle && !p.clearedToast
+          ? {
+              title: p.nextUnlockTitle,
+              kicker: t("toast.unlockedPath", locale),
+              support: t("toast.nextUnlockSupport", locale),
+            }
+          : null,
       seedRescue: boardSeedRescue({ locale, ...p.seed }),
       tip: p.tip,
       onOpenSupport: p.onOpenSupport,

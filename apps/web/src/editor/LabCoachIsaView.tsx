@@ -1,11 +1,7 @@
 import { For, Show, type JSX } from "solid-js";
 import { t } from "../lib/i18n";
 import { buildMicroSnap, nextMicroCase } from "../lib/microCoach";
-import {
-  decodeCostKey,
-  isaHeading,
-  uopNounKey,
-} from "./labCoachAluIoView";
+import { decodeCostKey, isaHeading, uopNounKey } from "./labCoachAluIoView";
 import type { LabCoachAluIoPanelsProps } from "./LabCoachAluIoPanels";
 
 export function LabCoachIsaView(p: LabCoachAluIoPanelsProps): JSX.Element {
@@ -27,8 +23,7 @@ export function LabCoachIsaView(p: LabCoachAluIoPanelsProps): JSX.Element {
             {t(decodeCostKey(microSnap()!.decodeCost), localeId())}
           </span>
           <span class="cs-chip cs-chip--xs ml-1" data-isa-uop-count>
-            {microSnap()!.microOps.length}{" "}
-            {t(uopNounKey(microSnap()!.microOps.length), localeId())}
+            {microSnap()!.microOps.length} {t(uopNounKey(microSnap()!.microOps.length), localeId())}
           </span>
         </div>
         <p class="mb-0.5 font-mono" data-isa-x86>
@@ -61,7 +56,9 @@ export function LabCoachIsaView(p: LabCoachAluIoPanelsProps): JSX.Element {
             p.setMicroCase(n);
             p.status(buildMicroSnap(n).takeaway);
           }}
-        >{t("coach.nextCase", localeId())}</button>
+        >
+          {t("coach.nextCase", localeId())}
+        </button>
       </div>
     </Show>
   );

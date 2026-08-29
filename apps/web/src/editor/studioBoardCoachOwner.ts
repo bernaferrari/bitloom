@@ -54,12 +54,14 @@ export function coachFoundryFloorVisible(completedCount: number): boolean {
   return completedCount >= 5;
 }
 
-export function foldSelectedOrHint(input: Readonly<{
-  hasSelection: boolean;
-  fold: () => void;
-  setStatus: (message: string) => void;
-  hint: string;
-}>): void {
+export function foldSelectedOrHint(
+  input: Readonly<{
+    hasSelection: boolean;
+    fold: () => void;
+    setStatus: (message: string) => void;
+    hint: string;
+  }>,
+): void {
   if (!input.hasSelection) {
     input.setStatus(input.hint);
     return;
@@ -90,12 +92,13 @@ export function createStudioBoardCoachOwner(p: StudioBoardCoachOwnerPorts): Boar
     armedId: p.armedId,
     armedRef: p.armedRef,
     onPrimary: p.onPrimary,
-    onFold: () => foldSelectedOrHint({
-      hasSelection: p.hasSelection,
-      fold: p.foldSelected,
-      setStatus: p.setStatus,
-      hint: t("status.hierarchyFoldHint", locale),
-    }),
+    onFold: () =>
+      foldSelectedOrHint({
+        hasSelection: p.hasSelection,
+        fold: p.foldSelected,
+        setStatus: p.setStatus,
+        hint: t("status.hierarchyFoldHint", locale),
+      }),
     onArmModule: p.onArmModule,
     wallMeter: p.wallMeter,
     onStamp: p.onStamp,

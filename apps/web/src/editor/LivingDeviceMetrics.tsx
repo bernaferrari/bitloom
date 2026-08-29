@@ -19,12 +19,22 @@ export function LivingDeviceMetrics(props: {
     <>
       <div class="cs-metrics-row">
         <span>{t("living.coverage", props.locale)}</span>
-        <span data-living-coverage>{t("living.coverageDetail", props.locale).replace("{have}", String(props.device.emitterCount)).replace("{need}", String(props.device.socketsNeeded))}</span>
+        <span data-living-coverage>
+          {t("living.coverageDetail", props.locale)
+            .replace("{have}", String(props.device.emitterCount))
+            .replace("{need}", String(props.device.socketsNeeded))}
+        </span>
       </div>
       <div class="cs-metrics-row" data-living-capacity-row>
         <span>{t("living.capacityLabel", props.locale)}</span>
-        <span data-living-capacity data-capacity-ok={livingFlag(props.device.capacityOk)} data-bottleneck={props.device.bottleneck}>
-          {t("living.capacityDetail", props.locale).replace("{have}", String(props.device.capacity)).replace("{need}", String(props.device.capacityNeed))}
+        <span
+          data-living-capacity
+          data-capacity-ok={livingFlag(props.device.capacityOk)}
+          data-bottleneck={props.device.bottleneck}
+        >
+          {t("living.capacityDetail", props.locale)
+            .replace("{have}", String(props.device.capacity))
+            .replace("{need}", String(props.device.capacityNeed))}
         </span>
       </div>
       <Show when={!props.device.flowing && bottleneckKey()}>
@@ -36,17 +46,31 @@ export function LivingDeviceMetrics(props: {
       </Show>
       <div class="cs-metrics-row">
         <span>{t("living.demandLabel", props.locale)}</span>
-        <span data-demand-level data-demand-tier={props.demand.tier} aria-label={t("living.demandLevelAria", props.locale).replace("{n}", String(props.demand.level)).replace("{tier}", tierLabel())}>
+        <span
+          data-demand-level
+          data-demand-tier={props.demand.tier}
+          aria-label={t("living.demandLevelAria", props.locale)
+            .replace("{n}", String(props.demand.level))
+            .replace("{tier}", tierLabel())}
+        >
           {props.demand.level} · {tierLabel()}
         </span>
       </div>
       <div class="cs-metrics-row">
-        <span>{t("living.resolution", props.locale).replace("{n}", String(props.demand.resolution))}</span>
-        <span>{t("living.refresh", props.locale).replace("{n}", String(props.demand.refreshHz))}</span>
+        <span>
+          {t("living.resolution", props.locale).replace("{n}", String(props.demand.resolution))}
+        </span>
+        <span>
+          {t("living.refresh", props.locale).replace("{n}", String(props.demand.refreshHz))}
+        </span>
       </div>
       <div class="cs-metrics-row">
-        <span>{t("living.colorDepth", props.locale).replace("{n}", String(props.demand.colorBits))}</span>
-        <span data-living-pxhz>{Math.round(props.device.measuredPixelHz).toLocaleString()} px·Hz</span>
+        <span>
+          {t("living.colorDepth", props.locale).replace("{n}", String(props.demand.colorBits))}
+        </span>
+        <span data-living-pxhz>
+          {Math.round(props.device.measuredPixelHz).toLocaleString()} px·Hz
+        </span>
       </div>
     </>
   );

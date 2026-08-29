@@ -3,7 +3,6 @@ import { t } from "./i18n";
 
 describe("pause + settings chrome names Living Device", () => {
   it("resume/settings/rails/keymap are not bare stubs", () => {
-
     expect(t("pause.resume", "en")).toMatch(/Living Device/i);
     expect(t("pause.settings", "en")).toMatch(/Living Device/i);
     expect(t("pause.title", "en")).toMatch(/Living Device/i);

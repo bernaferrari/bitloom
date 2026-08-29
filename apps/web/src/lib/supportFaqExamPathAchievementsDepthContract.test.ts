@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("exam/path/achievements FAQ depth", () => {
   it("keeps post-cert and mastery framing concrete on Living Device", () => {
@@ -10,8 +10,14 @@ describe("exam/path/achievements FAQ depth", () => {
         expect(row.a, id).toMatch(/Living Device|Dispositivo Vivo/);
       }
     }
-    expect(supportFaqItems("en").find((x) => x.id === "exam")!.a).toMatch(/backup|not a hard lock/i);
-    expect(supportFaqItems("en").find((x) => x.id === "pathChoice")!.a).toMatch(/sealed chips|Predict/i);
-    expect(supportFaqItems("en").find((x) => x.id === "achievements")!.a).toMatch(/Grey|mastery|backup/i);
+    expect(supportFaqItems("en").find((x) => x.id === "exam")!.a).toMatch(
+      /backup|not a hard lock/i,
+    );
+    expect(supportFaqItems("en").find((x) => x.id === "pathChoice")!.a).toMatch(
+      /sealed chips|Predict/i,
+    );
+    expect(supportFaqItems("en").find((x) => x.id === "achievements")!.a).toMatch(
+      /Grey|mastery|backup/i,
+    );
   });
 });

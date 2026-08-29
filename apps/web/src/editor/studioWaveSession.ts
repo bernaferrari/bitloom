@@ -20,9 +20,17 @@ export function createWaveSession(p: {
       }
       return { previousBreakValues: prevBreakValues, previousWaveTime: waveT };
     },
-    get waveT() { return waveT; },
-    set waveT(v: number) { waveT = v; },
-    get prevBreakValues() { return prevBreakValues; },
-    set prevBreakValues(v: Record<string, string>) { prevBreakValues = v; },
+    get waveT() {
+      return waveT;
+    },
+    set waveT(v: number) {
+      waveT = v;
+    },
+    get prevBreakValues() {
+      return prevBreakValues;
+    },
+    set prevBreakValues(v: Record<string, string>) {
+      prevBreakValues = v;
+    },
   };
 }

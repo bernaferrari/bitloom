@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { nextMissionAfterClear } from "./nextMission";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";

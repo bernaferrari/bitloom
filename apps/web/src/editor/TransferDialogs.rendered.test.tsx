@@ -16,24 +16,32 @@ describe("TransferDialogs", () => {
     const [importOpen, setImportOpen] = createSignal(false);
     const onCloseVhdl = vi.fn(() => setVhdlOpen(false));
     const onCloseImport = vi.fn(() => setImportOpen(false));
-    rendered = renderSolid(() => <>
-      <button type="button" data-vhdl-trigger onClick={() => setVhdlOpen(true)}>Export VHDL</button>
-      <button type="button" data-import-trigger onClick={() => setImportOpen(true)}>Import Logisim</button>
-      <TransferDialogs
-        locale="en"
-        vhdlOpen={vhdlOpen()}
-        vhdlText="entity demo is end;"
-        importOpen={importOpen()}
-        importReport={null}
-        onCloseVhdl={onCloseVhdl}
-        onCloseImport={onCloseImport}
-        onCopiedVhdl={vi.fn()}
-        onImportFile={vi.fn()}
-        onOpenImportSupport={vi.fn()}
-      />
-    </>);
+    rendered = renderSolid(() => (
+      <>
+        <button type="button" data-vhdl-trigger onClick={() => setVhdlOpen(true)}>
+          Export VHDL
+        </button>
+        <button type="button" data-import-trigger onClick={() => setImportOpen(true)}>
+          Import Logisim
+        </button>
+        <TransferDialogs
+          locale="en"
+          vhdlOpen={vhdlOpen()}
+          vhdlText="entity demo is end;"
+          importOpen={importOpen()}
+          importReport={null}
+          onCloseVhdl={onCloseVhdl}
+          onCloseImport={onCloseImport}
+          onCopiedVhdl={vi.fn()}
+          onImportFile={vi.fn()}
+          onOpenImportSupport={vi.fn()}
+        />
+      </>
+    ));
 
-    const vhdlTrigger = rendered.container.querySelector("[data-vhdl-trigger]") as HTMLButtonElement;
+    const vhdlTrigger = rendered.container.querySelector(
+      "[data-vhdl-trigger]",
+    ) as HTMLButtonElement;
     vhdlTrigger.focus();
     vhdlTrigger.click();
     await Promise.resolve();
@@ -50,7 +58,9 @@ describe("TransferDialogs", () => {
     expect(onCloseVhdl).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(vhdlTrigger);
 
-    const importTrigger = rendered.container.querySelector("[data-import-trigger]") as HTMLButtonElement;
+    const importTrigger = rendered.container.querySelector(
+      "[data-import-trigger]",
+    ) as HTMLButtonElement;
     importTrigger.focus();
     importTrigger.click();
     await Promise.resolve();

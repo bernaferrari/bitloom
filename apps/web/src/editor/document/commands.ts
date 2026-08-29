@@ -93,7 +93,12 @@ export type AddWireCommand = Readonly<{
   options?: AddWireOptions;
 }>;
 export type DeleteWireCommand = Readonly<{ type: "wire.delete"; id: WireId; origin?: string }>;
-export type UpdateWireCommand = Readonly<{ type: "wire.update"; id: WireId; fields: WireFields; origin?: string }>;
+export type UpdateWireCommand = Readonly<{
+  type: "wire.update";
+  id: WireId;
+  fields: WireFields;
+  origin?: string;
+}>;
 export type AddJunctionCommand = Readonly<{
   type: "junction.add";
   position: EditorPoint;
@@ -107,7 +112,11 @@ export type MoveJunctionCommand = Readonly<{
   position: EditorPoint;
   origin?: string;
 }>;
-export type DeleteJunctionCommand = Readonly<{ type: "junction.delete"; id: JunctionId; origin?: string }>;
+export type DeleteJunctionCommand = Readonly<{
+  type: "junction.delete";
+  id: JunctionId;
+  origin?: string;
+}>;
 export type AtomicEditorCommand =
   | PlaceComponentCommand
   | MoveComponentCommand
@@ -138,7 +147,12 @@ export type EditorCommandPorts = Readonly<{
   addWire: (points: readonly EditorPoint[], options?: AddWireOptions) => WireId;
   updateWire: (id: WireId, fields: WireFields, origin?: string) => void;
   deleteWire: (id: WireId, origin?: string) => void;
-  addJunction: (position: EditorPoint, wireIds?: readonly WireId[], id?: JunctionId, origin?: string) => JunctionId;
+  addJunction: (
+    position: EditorPoint,
+    wireIds?: readonly WireId[],
+    id?: JunctionId,
+    origin?: string,
+  ) => JunctionId;
   moveJunction: (id: JunctionId, position: EditorPoint, origin?: string) => void;
   deleteJunction: (id: JunctionId, origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
@@ -150,7 +164,10 @@ export function dispatchEditorCommand(
   ports: EditorCommandPorts,
 ): ComponentId;
 export function dispatchEditorCommand(command: AddWireCommand, ports: EditorCommandPorts): WireId;
-export function dispatchEditorCommand(command: AddJunctionCommand, ports: EditorCommandPorts): JunctionId;
+export function dispatchEditorCommand(
+  command: AddJunctionCommand,
+  ports: EditorCommandPorts,
+): JunctionId;
 export function dispatchEditorCommand(
   command: Exclude<EditorCommand, PlaceComponentCommand | AddWireCommand>,
   ports: EditorCommandPorts,

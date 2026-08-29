@@ -15,7 +15,9 @@ export function readDeckPref(): boolean | null {
   return null;
 }
 
-export function looksLikeSteamDeck(ua = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
+export function looksLikeSteamDeck(
+  ua = typeof navigator !== "undefined" ? navigator.userAgent : "",
+): boolean {
   const s = ua.toLowerCase();
   // Steam Deck browser / Big Picture / SteamOS handheld
   if (s.includes("steam deck") || s.includes("steamos")) return true;

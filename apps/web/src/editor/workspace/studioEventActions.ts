@@ -36,7 +36,18 @@ export type StudioEventActionPorts = Readonly<{
   setStatus: (message: string) => void;
 }>;
 
-const STATUS_KEYS: Readonly<Record<StudioEventStatusKey, "status.aiDisabledHardline" | "status.selectPartFirst" | "status.editProperties" | "banner.viewerStatus" | "status.selectModuleFirst" | "status.alreadyAtRoot" | "status.achievements">> = {
+const STATUS_KEYS: Readonly<
+  Record<
+    StudioEventStatusKey,
+    | "status.aiDisabledHardline"
+    | "status.selectPartFirst"
+    | "status.editProperties"
+    | "banner.viewerStatus"
+    | "status.selectModuleFirst"
+    | "status.alreadyAtRoot"
+    | "status.achievements"
+  >
+> = {
   aiDisabledHardline: "status.aiDisabledHardline",
   selectPartFirst: "status.selectPartFirst",
   editProperties: "status.editProperties",
@@ -48,7 +59,9 @@ const STATUS_KEYS: Readonly<Record<StudioEventStatusKey, "status.aiDisabledHardl
 
 export function readLocalCollaborationRole(): "owner" | "editor" | "viewer" | null {
   const localRole = localStorage.getItem("cs.role");
-  return localRole === "owner" || localRole === "editor" || localRole === "viewer" ? localRole : null;
+  return localRole === "owner" || localRole === "editor" || localRole === "viewer"
+    ? localRole
+    : null;
 }
 
 export function selectedEventComponent(
@@ -63,8 +76,12 @@ export function selectedEventComponent(
 }
 
 export function scrollSupportFaq(topic: string): void {
-  document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-  document.querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)?.scrollIntoView({ block: "nearest" });
+  document
+    .querySelector<HTMLElement>("[data-settings-support]")
+    ?.scrollIntoView({ block: "nearest" });
+  document
+    .querySelector<HTMLElement>(`[data-support-faq="${topic}"]`)
+    ?.scrollIntoView({ block: "nearest" });
 }
 
 export function createStudioEventActions(p: StudioEventActionPorts): StudioEventActions {

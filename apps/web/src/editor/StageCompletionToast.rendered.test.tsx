@@ -27,8 +27,14 @@ describe("StageCompletionToast", () => {
     ));
 
     expect(rendered.container.querySelectorAll("[data-stage-toast-unlock]")).toHaveLength(2);
-    expect(rendered.container.querySelector("[data-stage-toast-beat]")?.getAttribute("data-stage-toast-beat-n")).toBe("2");
-    (rendered.container.querySelector("[data-stage-toast-tip-support-faq]") as HTMLButtonElement).click();
+    expect(
+      rendered.container
+        .querySelector("[data-stage-toast-beat]")
+        ?.getAttribute("data-stage-toast-beat-n"),
+    ).toBe("2");
+    (
+      rendered.container.querySelector("[data-stage-toast-tip-support-faq]") as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector("[data-stage-toast-go]") as HTMLButtonElement).click();
     expect(onOpenProgressSupport).toHaveBeenCalledOnce();
     expect(onStartNext).toHaveBeenCalledOnce();

@@ -25,12 +25,24 @@ function harness(mission: Mission) {
   const binding = createCircuitDoc(`coach-${mission.id}` as CircuitId, mission.title);
   const transact = vi.fn((origin: string, run: () => void) => binding.doc.transact(run, origin));
   const commandPorts: EditorCommandPorts = {
-    placeComponent: (typeId, position, options) => placeComponent(binding, typeId, position, options),
+    placeComponent: (typeId, position, options) =>
+      placeComponent(binding, typeId, position, options),
     moveComponent: (id, position, origin) => moveComponent(binding, id, position, origin),
     deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
     updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
     addWire: (points, options) => addWire(binding, points, options),
-    updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
+    updateWire: (id, fields, origin) =>
+      setWireFields(
+        binding,
+        id,
+        {
+          ...fields,
+          ...(fields.points
+            ? { points: fields.points.flatMap((point) => [point.x, point.y]) }
+            : {}),
+        },
+        origin,
+      ),
     deleteWire: (id, origin) => deleteWire(binding, id, origin),
     transact,
   };
@@ -60,7 +72,10 @@ function harness(mission: Mission) {
     grantAchievement,
     runMissionCheck: vi.fn(),
   };
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 1; });
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    callback(0);
+    return 1;
+  });
   return { binding, controller, transact, completeMission, grantAchievement };
 }
 
@@ -92,7 +107,9 @@ describe("post-boss mission actions", () => {
     placeComponent(binding, "C-OUTPUT", { x: 420, y: 140 }, { label: "Q" });
 
     runPostBossCoachAction(controller);
-    expect(listComponents(binding).some((component) => component.typeId === "C-REGISTER")).toBe(true);
+    expect(listComponents(binding).some((component) => component.typeId === "C-REGISTER")).toBe(
+      true,
+    );
     expect(listWires(binding).length).toBeGreaterThanOrEqual(2);
   });
 

@@ -13,7 +13,10 @@ const handle: BoardWireHandleView = {
   y: 24,
   segmentIndex: 0,
   wireId: "wire-1",
-  points: [{ x: 0, y: 0 }, { x: 32, y: 0 }],
+  points: [
+    { x: 0, y: 0 },
+    { x: 32, y: 0 },
+  ],
   screen: { x: 16, y: 24 },
 };
 
@@ -44,8 +47,12 @@ describe("BoardCanvasViewport", () => {
         onHandleKeyDown={onHandleKeyDown}
       />
     ));
-    expect(rendered.container.querySelector("canvas")?.getAttribute("aria-label")).toContain("Demo");
-    const reroute = rendered.container.querySelector<HTMLButtonElement>("[data-wire-reroute-handle]");
+    expect(rendered.container.querySelector("canvas")?.getAttribute("aria-label")).toContain(
+      "Demo",
+    );
+    const reroute = rendered.container.querySelector<HTMLButtonElement>(
+      "[data-wire-reroute-handle]",
+    );
     expect(reroute).not.toBeNull();
     reroute?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     reroute?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));

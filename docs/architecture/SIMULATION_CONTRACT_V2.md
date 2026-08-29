@@ -47,13 +47,13 @@ outcomes per affected cell and bit; it is never a silent no-op.
 
 ## Executable profiles
 
-| Profile | Shared vectors | JS | Rust | Production/WASM |
-| --- | ---: | --- | --- | --- |
-| `packed-operators-v1` | 18 | Exact differential | Exact differential | Not routed |
-| `packed-state-v1` | 17 action checkpoints | Exact differential | Exact differential | Not routed |
-| `packed-netlist-v1` schema/elaboration | 1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Build-time boundary; execution consumes the elaborated form |
-| `packed-netlist-v1` execution | prior atomic/nested traces plus driven mux, add/equal, and counter production traces | Exact differential | Exact differential | WASM packaged and capability-routed in Studio |
-| Packed transport timing | 10 transitions across 3 traces | Exact differential | Exact differential | WASM packaged and available through Studio timed mode |
+| Profile                                |                                                                       Shared vectors | JS                 | Rust               | Production/WASM                                             |
+| -------------------------------------- | -----------------------------------------------------------------------------------: | ------------------ | ------------------ | ----------------------------------------------------------- |
+| `packed-operators-v1`                  |                                                                                   18 | Exact differential | Exact differential | Not routed                                                  |
+| `packed-state-v1`                      |                                                                17 action checkpoints | Exact differential | Exact differential | Not routed                                                  |
+| `packed-netlist-v1` schema/elaboration |                                                    1 hierarchy + 3 rejection vectors | Exact differential | Exact differential | Build-time boundary; execution consumes the elaborated form |
+| `packed-netlist-v1` execution          | prior atomic/nested traces plus driven mux, add/equal, and counter production traces | Exact differential | Exact differential | WASM packaged and capability-routed in Studio               |
+| Packed transport timing                |                                                       10 transitions across 3 traces | Exact differential | Exact differential | WASM packaged and available through Studio timed mode       |
 
 `test-vectors/simulation-contract-v2-operators.json` covers bitwise gates, mux, decoder,
 add/subtract/compare, shifts, concat/slice/split, X/Z propagation, and per-bit resolution provenance.

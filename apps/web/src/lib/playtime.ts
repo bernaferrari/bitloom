@@ -23,7 +23,8 @@ export function flushPlaySession(state: PlaytimeState): PlaytimeState {
   if (!state.sessionStartedAt) return state;
   const add = Math.max(0, Date.now() - state.sessionStartedAt);
   const next = { totalMs: state.totalMs + add, sessionStartedAt: Date.now() };
-  if (typeof localStorage !== "undefined") localStorage.setItem(KEY, JSON.stringify({ totalMs: next.totalMs }));
+  if (typeof localStorage !== "undefined")
+    localStorage.setItem(KEY, JSON.stringify({ totalMs: next.totalMs }));
   return next;
 }
 

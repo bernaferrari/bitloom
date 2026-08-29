@@ -1,12 +1,5 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import {
-  availableLocales,
-  configuredLocale,
-  detectBrowserLocale,
-  setLocale,
-  t,
-} from "./i18n";
+import { availableLocales, configuredLocale, detectBrowserLocale, setLocale, t } from "./i18n";
 
 describe("i18n Steam multi-language foundation", () => {
   beforeEach(() => {

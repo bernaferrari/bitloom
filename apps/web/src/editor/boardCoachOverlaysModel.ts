@@ -12,7 +12,10 @@ export function boardModeClassList(kind: BoardCoachModeKind): {
   };
 }
 
-export function boardModeFlag(kind: BoardCoachModeKind, expected: BoardCoachModeKind): "" | undefined {
+export function boardModeFlag(
+  kind: BoardCoachModeKind,
+  expected: BoardCoachModeKind,
+): "" | undefined {
   return kind === expected ? "" : undefined;
 }
 

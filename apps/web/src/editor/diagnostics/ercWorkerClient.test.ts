@@ -3,11 +3,19 @@ import { ErcWorkerClient, isErcWorkerResponse, type ErcWorkerRequest } from "./e
 
 describe("ERC worker protocol", () => {
   it("accepts only revision-tagged result/error envelopes", () => {
-    expect(isErcWorkerResponse({ type: "result", requestId: 1, revision: 4, issues: [] })).toBe(true);
-    expect(isErcWorkerResponse({ type: "error", requestId: 1, revision: 4, message: "failed" })).toBe(true);
+    expect(isErcWorkerResponse({ type: "result", requestId: 1, revision: 4, issues: [] })).toBe(
+      true,
+    );
+    expect(
+      isErcWorkerResponse({ type: "error", requestId: 1, revision: 4, message: "failed" }),
+    ).toBe(true);
     expect(isErcWorkerResponse({ type: "result", requestId: 1, revision: 4 })).toBe(false);
-    expect(isErcWorkerResponse({ type: "result", requestId: "1", revision: 4, issues: [] })).toBe(false);
-    expect(isErcWorkerResponse({ type: "result", requestId: 1, revision: 0.5, issues: [] })).toBe(false);
+    expect(isErcWorkerResponse({ type: "result", requestId: "1", revision: 4, issues: [] })).toBe(
+      false,
+    );
+    expect(isErcWorkerResponse({ type: "result", requestId: 1, revision: 0.5, issues: [] })).toBe(
+      false,
+    );
   });
 
   it("forwards canonical junction and net facts to the worker", async () => {
@@ -15,7 +23,9 @@ describe("ERC worker protocol", () => {
     const worker = {
       onmessage: null as Worker["onmessage"],
       onerror: null as Worker["onerror"],
-      postMessage: (request: ErcWorkerRequest) => { posted = request; },
+      postMessage: (request: ErcWorkerRequest) => {
+        posted = request;
+      },
       terminate: () => undefined,
     } as unknown as Worker;
     const client = new ErcWorkerClient(worker);

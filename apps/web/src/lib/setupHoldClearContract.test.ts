@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
 import { nextLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
@@ -36,12 +35,21 @@ describe("sf.setup-hold timing desk", () => {
     expect(nextLabPathStep([...open, "sf.ring3", "sf.edge-rise"], "sf.edge-rise")).toBe(
       "sf.traffic",
     );
-    expect(
-      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic"], "sf.traffic"),
-    ).toBe("sf.mutex-light");
+    expect(nextLabPathStep([...open, "sf.edge-rise", "sf.traffic"], "sf.traffic")).toBe(
+      "sf.mutex-light",
+    );
     expect(
       nextLabPathStep(
-        [...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live"],
+        [
+          ...open,
+          "sf.edge-rise",
+          "sf.traffic",
+          "sf.mutex-light",
+          "sf.seq-10",
+          "sf.sr-nor",
+          "sf.jk-ff",
+          "sf.setup-live",
+        ],
         "sf.setup-live",
       ),
     ).toBe("sf.setup-hold");
@@ -69,14 +77,54 @@ describe("sf.setup-hold timing desk", () => {
 
   it("next after setup-hold is two-ff then meta-sync then uart-shift boss", () => {
     expect(
-      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold"], "sf.setup-hold"),
+      nextLabPathStep(
+        [
+          ...open,
+          "sf.edge-rise",
+          "sf.traffic",
+          "sf.mutex-light",
+          "sf.seq-10",
+          "sf.sr-nor",
+          "sf.jk-ff",
+          "sf.setup-live",
+          "sf.setup-hold",
+        ],
+        "sf.setup-hold",
+      ),
     ).toBe("sf.two-ff");
     expect(
-      nextLabPathStep([...open, "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff"], "sf.two-ff"),
+      nextLabPathStep(
+        [
+          ...open,
+          "sf.edge-rise",
+          "sf.traffic",
+          "sf.mutex-light",
+          "sf.seq-10",
+          "sf.sr-nor",
+          "sf.jk-ff",
+          "sf.setup-live",
+          "sf.setup-hold",
+          "sf.two-ff",
+        ],
+        "sf.two-ff",
+      ),
     ).toBe("sf.meta-sync");
     expect(
       nextLabPathStep(
-        [...open, "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync"],
+        [
+          ...open,
+          "sf.ring3",
+          "sf.edge-rise",
+          "sf.traffic",
+          "sf.mutex-light",
+          "sf.seq-10",
+          "sf.sr-nor",
+          "sf.jk-ff",
+          "sf.setup-live",
+          "sf.setup-hold",
+          "sf.two-ff",
+          "sf.meta-sync",
+        ],
         "sf.meta-sync",
       ),
     ).toBe("sf.uart-shift");

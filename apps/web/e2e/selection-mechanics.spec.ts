@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { openBlankProject, placePart, placePartAtWorld, primaryShortcut } from "./helpers";
 
-test("duplicates by Alt-drag as one undo unit and exposes precise context actions", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "pointer mechanics are covered once at a deterministic desktop canvas size");
+test("duplicates by Alt-drag as one undo unit and exposes precise context actions", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "pointer mechanics are covered once at a deterministic desktop canvas size",
+  );
   const { studio, canvas } = await openBlankProject(page);
   await placePart(page, canvas, "C-NOT", 420, 300);
   await page.locator('[data-dock-tool="select"]').click();
@@ -19,7 +24,9 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await page.keyboard.down("Alt");
   await page.mouse.move(bounds.x + toolbarPosition.x, bounds.y + toolbarPosition.y);
   await page.mouse.down();
-  await page.mouse.move(bounds.x + toolbarPosition.x + 120, bounds.y + toolbarPosition.y + 60, { steps: 4 });
+  await page.mouse.move(bounds.x + toolbarPosition.x + 120, bounds.y + toolbarPosition.y + 60, {
+    steps: 4,
+  });
   await page.mouse.up();
   await page.keyboard.up("Alt");
   await expect(studio).toHaveAttribute("data-component-count", "2");
@@ -48,7 +55,11 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   // Solid icon components mount after the menu shell; wait for the complete
   // visual affordance before taking a pixel baseline.
   await expect(menu.locator("svg")).toHaveCount(9);
-  await expect(menu).toHaveScreenshot("selection-context-menu.png", { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01 });
+  await expect(menu).toHaveScreenshot("selection-context-menu.png", {
+    animations: "disabled",
+    caret: "hide",
+    maxDiffPixelRatio: 0.01,
+  });
   const revision = await studio.getAttribute("data-document-revision");
   expect(revision).not.toBeNull();
   await menu.getByRole("menuitem", { name: "Distribute horizontally" }).click();

@@ -1,4 +1,3 @@
-
 import { validateProject, type ProjectDocument } from "@signal-foundry/project-model";
 import { listValidProjects, mergeProjects } from "./projectStore";
 
@@ -65,7 +64,9 @@ export function collectLocalBackup(project?: ProjectDocument): LocalBackupV3 {
   }
   if (typeof sessionStorage !== "undefined") {
     try {
-      local["session:circuit-studio.coreLab.v1"] = sessionStorage.getItem("circuit-studio.coreLab.v1");
+      local["session:circuit-studio.coreLab.v1"] = sessionStorage.getItem(
+        "circuit-studio.coreLab.v1",
+      );
       local["session:circuit-studio.examWeakDomains"] = sessionStorage.getItem(
         "circuit-studio.examWeakDomains",
       );
@@ -122,11 +123,8 @@ function validatedProjects(data: Record<string, unknown>): ProjectDocument[] {
   if (version !== undefined && version !== 2 && version !== 3) {
     throw new Error(`Unsupported backup version: ${String(version)}`);
   }
-  const candidates = data.version === 3
-    ? data.projects
-    : data.project === undefined
-      ? []
-      : [data.project];
+  const candidates =
+    data.version === 3 ? data.projects : data.project === undefined ? [] : [data.project];
   if (!Array.isArray(candidates)) throw new Error("Backup projects must be an array");
   const ids = new Set<string>();
   return candidates.map((candidate, index) => {
@@ -135,7 +133,8 @@ function validatedProjects(data: Record<string, unknown>): ProjectDocument[] {
       const detail = result.error.map((issue) => issue.path || issue.message).join(", ");
       throw new Error(`Invalid backup project ${index + 1}: ${detail}`);
     }
-    if (ids.has(result.value.id)) throw new Error(`Duplicate backup project id: ${result.value.id}`);
+    if (ids.has(result.value.id))
+      throw new Error(`Duplicate backup project id: ${result.value.id}`);
     ids.add(result.value.id);
     return result.value;
   });
@@ -167,9 +166,13 @@ function buildRestorePlan(data: Record<string, unknown>): RestorePlan {
   return { projects: validatedProjects(data), writes };
 }
 
-export function applyLocalBackup(data: LocalBackup | Record<string, unknown>): { ok: boolean; error?: string } {
+export function applyLocalBackup(data: LocalBackup | Record<string, unknown>): {
+  ok: boolean;
+  error?: string;
+} {
   try {
-    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid backup JSON");
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw new Error("Invalid backup JSON");
     const plan = buildRestorePlan(data as Record<string, unknown>);
     const previous = plan.writes.map((write) => ({
       ...write,

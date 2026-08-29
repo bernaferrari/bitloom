@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("Support FAQ softlock names MIT lab beat + coach", () => {
   it("EN+pt-BR softlock and testStructure guide Living Device strangers", () => {

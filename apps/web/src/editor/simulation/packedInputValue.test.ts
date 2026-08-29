@@ -3,10 +3,22 @@ import { formatPackedInputValue, parsePackedInputValue } from "./packedInputValu
 
 describe("packed input values", () => {
   it("accepts hex, binary, decimal, and exact-width four-state values", () => {
-    expect(parsePackedInputValue("0xA5", 8)).toMatchObject({ ok: true, value: { bits: [..."10100101"] } });
-    expect(parsePackedInputValue("0b11", 8)).toMatchObject({ ok: true, value: { bits: [..."00000011"] } });
-    expect(parsePackedInputValue("17", 8)).toMatchObject({ ok: true, value: { bits: [..."00010001"] } });
-    expect(parsePackedInputValue("10XZ_01Z0", 8)).toMatchObject({ ok: true, value: { bits: [..."10XZ01Z0"] } });
+    expect(parsePackedInputValue("0xA5", 8)).toMatchObject({
+      ok: true,
+      value: { bits: [..."10100101"] },
+    });
+    expect(parsePackedInputValue("0b11", 8)).toMatchObject({
+      ok: true,
+      value: { bits: [..."00000011"] },
+    });
+    expect(parsePackedInputValue("17", 8)).toMatchObject({
+      ok: true,
+      value: { bits: [..."00010001"] },
+    });
+    expect(parsePackedInputValue("10XZ_01Z0", 8)).toMatchObject({
+      ok: true,
+      value: { bits: [..."10XZ01Z0"] },
+    });
   });
 
   it("rejects overflow and ambiguous partial unknown values", () => {

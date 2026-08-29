@@ -34,30 +34,36 @@ describe("studio leftover selection and version leftovers", () => {
     expect(growSelectionNeeded([], ["w"])).toBe(true);
     expect(cycleSelectionCandidates(["b"], ["a", "b"])).toEqual(["b"]);
     expect(cycleSelectionCandidates([], ["a", "b"])).toEqual(["a", "b"]);
-    expect(deletedSelectionStatus(
-      { parts: "1 part", wires: "", skipped: "" },
-      1,
-      "Deleted {detail}",
-      "locked",
-      "nothing",
-    )).toBe("Deleted 1 part");
-    expect(deletedSelectionStatus(
-      { parts: "", wires: "", skipped: "" },
-      1,
-      "Deleted {detail}",
-      "locked",
-      "nothing",
-    )).toBe("locked");
+    expect(
+      deletedSelectionStatus(
+        { parts: "1 part", wires: "", skipped: "" },
+        1,
+        "Deleted {detail}",
+        "locked",
+        "nothing",
+      ),
+    ).toBe("Deleted 1 part");
+    expect(
+      deletedSelectionStatus(
+        { parts: "", wires: "", skipped: "" },
+        1,
+        "Deleted {detail}",
+        "locked",
+        "nothing",
+      ),
+    ).toBe("locked");
   });
 
   it("keeps named-version storage, parse, signature, and checkpoint skip", () => {
     expect(versionsStorageKey("p1", "c1")).toBe("cs:versions:p1:c1");
     expect(parseNamedVersions('[{"id":"v1"}]')).toEqual([{ id: "v1" }]);
     expect(parseNamedVersions("nope")).toEqual([]);
-    expect(circuitSignatureFrom(
-      [{ id: "a", typeId: "C-AND", x: 1, y: 2, label: "A" }],
-      [{ id: "w", points: [0, 0, 1, 1] }],
-    )).toBe("a:C-AND:1,2:A:#w:0,0,1,1");
+    expect(
+      circuitSignatureFrom(
+        [{ id: "a", typeId: "C-AND", x: 1, y: 2, label: "A" }],
+        [{ id: "w", points: [0, 0, 1, 1] }],
+      ),
+    ).toBe("a:C-AND:1,2:A:#w:0,0,1,1");
     expect(autoCheckpointShouldSkip("", "", true)).toBe(true);
     expect(autoCheckpointShouldSkip("sig", "sig", false)).toBe(true);
     expect(autoCheckpointShouldSkip("sig", "old", false)).toBe(false);

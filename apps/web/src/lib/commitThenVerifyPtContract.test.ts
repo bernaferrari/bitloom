@@ -9,7 +9,9 @@ describe("first-hour PT uses trave-e-verifique not commit-then-verify", () => {
     expect(t("mission.predictHelp", "pt-BR").toLowerCase()).toMatch(/trave-e-verifique/);
     expect(t("mission.predictHelp", "pt-BR").toLowerCase()).not.toMatch(/commit-then-verify/);
     // EN keeps commit-then-verify pedagogy phrase
-    expect(t("mission.centerCoach", "en").toLowerCase()).toMatch(/commit-then-verify|commit then verify|lock/);
+    expect(t("mission.centerCoach", "en").toLowerCase()).toMatch(
+      /commit-then-verify|commit then verify|lock/,
+    );
   });
 
   it("onboard predict step stays dual-language calm", () => {

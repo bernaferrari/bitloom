@@ -104,8 +104,7 @@ describe("studioFoundryWidthActions", () => {
   it("runPrimaryNext falls back to status when the check runner throws", () => {
     const actions = createStudioFoundryWidthActions(
       basePorts({
-        primaryNext: () =>
-          ({ id: "test_structure", label: "L", detail: "boom-detail" }) as never,
+        primaryNext: () => ({ id: "test_structure", label: "L", detail: "boom-detail" }) as never,
         runMissionCheckRef: {
           current: () => {
             throw new Error("x");

@@ -56,10 +56,7 @@ describe("debug panel model — probe and diagnostic ports", () => {
   });
 
   it("builds stat tiles, driver inputs, and fanout copy", () => {
-    const tiles = debugStatTiles(
-      { deltas: 4, high: 2, low: 1, unknown: 1, floating: 1 },
-      "en",
-    );
+    const tiles = debugStatTiles({ deltas: 4, high: 2, low: 1, unknown: 1, floating: 1 }, "en");
     expect(tiles.map((t) => [t.key, t.value])).toEqual([
       ["Δ", "4"],
       ["1", "2"],

@@ -58,7 +58,9 @@ export function livingTierCopyKey(tier: DemandTier): (typeof TIER_COPY)[DemandTi
   return TIER_COPY[tier];
 }
 
-export function livingDemandStatusKey(satisfied: boolean): "living.demandMet" | "living.demandStarved" {
+export function livingDemandStatusKey(
+  satisfied: boolean,
+): "living.demandMet" | "living.demandStarved" {
   return satisfied ? "living.demandMet" : "living.demandStarved";
 }
 

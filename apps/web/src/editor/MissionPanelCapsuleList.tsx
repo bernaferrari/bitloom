@@ -12,12 +12,14 @@ export function MissionPanelCapsuleList(props: MissionPanelProgressProps) {
         {t("mission.capsules", locale())}
       </div>
       <ul class="space-y-1">
-        <For each={visibleCapsuleList({
-          missions: props.capsules,
-          primaryCoachOwns: props.primaryCoachOwns,
-          currentId: props.mission.id,
-          completed: props.completed,
-        })}>
+        <For
+          each={visibleCapsuleList({
+            missions: props.capsules,
+            primaryCoachOwns: props.primaryCoachOwns,
+            currentId: props.mission.id,
+            completed: props.completed,
+          })}
+        >
           {(m) => (
             <li>
               <button
@@ -31,7 +33,9 @@ export function MissionPanelCapsuleList(props: MissionPanelProgressProps) {
                 <span class="truncate font-medium">{missionCopy(m.id, locale(), m).title}</span>
                 <span class="flex items-center gap-1">
                   <Show when={m.scaffold === "blueprint"}>
-                    <span class="text-[12px] text-violet-300">{t("mission.staticBadge", locale())}</span>
+                    <span class="text-[12px] text-violet-300">
+                      {t("mission.staticBadge", locale())}
+                    </span>
                   </Show>
                   <Show when={props.completed.has(m.id)}>
                     <span class="text-emerald-400">✓</span>

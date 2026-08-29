@@ -1,10 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import {
-  showNandCoach,
-  showRunCoach,
-  showSuCoach,
-  showSynCoach,
-} from "./labCoachPathFrontModel";
+import { showNandCoach, showRunCoach, showSuCoach, showSynCoach } from "./labCoachPathFrontModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";
 import { LabCoachNandView } from "./LabCoachNandView";
 import { LabCoachRunView } from "./LabCoachRunView";

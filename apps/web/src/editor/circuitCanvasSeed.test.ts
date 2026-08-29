@@ -41,12 +41,14 @@ describe("demo canvas seed", () => {
     const doc = binding();
     const undo = createUndoStack(doc);
     const ports = createCollabCommandPorts(doc);
-    expect(applyDemoCanvasSeed({
-      loaded: false,
-      componentCount: 0,
-      ports,
-      history: { stopCapturing: () => undo.undoManager.stopCapturing() },
-    })).toBe(true);
+    expect(
+      applyDemoCanvasSeed({
+        loaded: false,
+        componentCount: 0,
+        ports,
+        history: { stopCapturing: () => undo.undoManager.stopCapturing() },
+      }),
+    ).toBe(true);
     expect(listComponents(doc).map((component) => component.typeId)).toEqual([
       "C-INPUT",
       "C-NOT",
@@ -68,11 +70,13 @@ describe("demo canvas seed", () => {
     expect(listComponents(persisted)).toHaveLength(0);
 
     applyDemoCanvasSeed({ loaded: false, componentCount: 0, ports });
-    expect(applyDemoCanvasSeed({
-      loaded: false,
-      componentCount: listComponents(persisted).length,
-      ports,
-    })).toBe(false);
+    expect(
+      applyDemoCanvasSeed({
+        loaded: false,
+        componentCount: listComponents(persisted).length,
+        ports,
+      }),
+    ).toBe(false);
     expect(listComponents(persisted)).toHaveLength(3);
     persisted.doc.destroy();
   });

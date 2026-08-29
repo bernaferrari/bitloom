@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock FAQ depth for stranger recovery", () => {
   it("names Living Device, coach/seed, backup, and Test structure", () => {

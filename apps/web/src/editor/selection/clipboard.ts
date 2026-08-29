@@ -39,7 +39,7 @@ export function pasteBaseForLocation(
 ): EditorPoint {
   const point = options.inPlace
     ? { x: clipboard.originX, y: clipboard.originY }
-    : options.lastPointer ?? options.canvasCenter;
+    : (options.lastPointer ?? options.canvasCenter);
   return {
     x: Math.round(point.x / options.grid) * options.grid,
     y: Math.round(point.y / options.grid) * options.grid,

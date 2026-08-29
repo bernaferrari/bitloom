@@ -100,7 +100,9 @@ describe("BoardInteractionOverlays", () => {
       />
     ));
 
-    expect(rendered.container.querySelector("[data-wire-connection-hint]")?.textContent).toContain("Valid endpoint");
+    expect(rendered.container.querySelector("[data-wire-connection-hint]")?.textContent).toContain(
+      "Valid endpoint",
+    );
     expect(rendered.container.textContent).toContain("Place a part");
     expect(rendered.container.textContent).toContain("Select end pin");
   });

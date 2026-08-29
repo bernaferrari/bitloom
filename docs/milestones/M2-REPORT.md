@@ -5,11 +5,11 @@
 
 ## Implemented
 
-| ID | Evidence |
-|---|---|
-| E-020 Rust four-state core | `cargo test -p simulator-core` 5/5 |
-| E-021 WASM bindings | `wasm-pack` → `packages/simulator-wasm/pkg` |
-| E-022 Live probes + run | Browser Run sim; probes panel; input toggle |
+| ID                         | Evidence                                    |
+| -------------------------- | ------------------------------------------- |
+| E-020 Rust four-state core | `cargo test -p simulator-core` 5/5          |
+| E-021 WASM bindings        | `wasm-pack` → `packages/simulator-wasm/pkg` |
+| E-022 Live probes + run    | Browser Run sim; probes panel; input toggle |
 
 ## Design notes
 

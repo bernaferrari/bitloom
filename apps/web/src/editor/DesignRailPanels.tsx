@@ -1,7 +1,15 @@
 import { Show } from "solid-js";
-import { ArchitecturePanel, ResearchPanel, type ArchitecturePanelProps, type ResearchPanelProps } from "./ProductLabsPanels";
+import {
+  ArchitecturePanel,
+  ResearchPanel,
+  type ArchitecturePanelProps,
+  type ResearchPanelProps,
+} from "./ProductLabsPanels";
 import { ComponentCodePanel, type ComponentCodePanelProps } from "./ComponentCodePanel";
-import { InspectorPropertiesPanel, type InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";
+import {
+  InspectorPropertiesPanel,
+  type InspectorPropertiesPanelProps,
+} from "./InspectorPropertiesPanel";
 import { InspectorTabBar } from "./InspectorTabBar";
 import { ShareCard, type ShareCardProps } from "./ShareCard";
 import { WhyPanel, type WhyPanelProps } from "./WhyPanel";

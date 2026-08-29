@@ -4,10 +4,17 @@ import { PackedEngineV2 } from "@signal-foundry/simulator-js";
 import { buildPackedStudioNetlist } from "./packedStudioNetlist";
 
 const component = (id: string, typeId: string, x: number, y: number): YComponent => ({
-  id: id as YComponent["id"], typeId, x, y, rotation: 0, label: "",
+  id: id as YComponent["id"],
+  typeId,
+  x,
+  y,
+  rotation: 0,
+  label: "",
 });
 const wire = (id: string, points: number[], bitWidth: number): YWire => ({
-  id: id as YWire["id"], points, bitWidth,
+  id: id as YWire["id"],
+  points,
+  bitWidth,
 });
 
 describe("packed Studio netlist", () => {
@@ -23,14 +30,29 @@ describe("packed Studio netlist", () => {
     expect(result?.ok).toBe(true);
     if (!result?.ok) return;
     const engine = new PackedEngineV2(result.build.flat);
-    engine.setInput(result.build.inputGateByComponent.input!, { width: 8, bits: [..."10100101"] as never });
+    engine.setInput(result.build.inputGateByComponent.input!, {
+      width: 8,
+      bits: [..."10100101"] as never,
+    });
     const step = engine.settle();
-    expect(step.values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("01011010");
+    expect(step.values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe(
+      "01011010",
+    );
     expect(result.build.componentByGate["main/g_1"]).toBe("not");
     expect(result.build.flat.sourceMap.gates["main/g_1"]).toMatchObject({ localId: "g_1" });
     expect(result.build.ports).toEqual([
-      { id: "input", node: result.build.nodeByComponentPin["input.y"], direction: "input", width: 8 },
-      { id: "output", node: result.build.nodeByComponentPin["output.a"], direction: "output", width: 8 },
+      {
+        id: "input",
+        node: result.build.nodeByComponentPin["input.y"],
+        direction: "input",
+        width: 8,
+      },
+      {
+        id: "output",
+        node: result.build.nodeByComponentPin["output.a"],
+        direction: "output",
+        width: 8,
+      },
     ]);
   });
 
@@ -77,8 +99,13 @@ describe("packed Studio netlist", () => {
     expect(result?.ok).toBe(true);
     if (!result?.ok) return;
     const engine = new PackedEngineV2(result.build.flat);
-    engine.setInput(result.build.inputGateByComponent.input!, { width: 8, bits: [..."11001010"] as never });
-    expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("11001010");
+    engine.setInput(result.build.inputGateByComponent.input!, {
+      width: 8,
+      bits: [..."11001010"] as never,
+    });
+    expect(
+      engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join(""),
+    ).toBe("11001010");
   });
 
   it("samples an 8-bit register on a packed control edge", () => {
@@ -106,9 +133,13 @@ describe("packed Studio netlist", () => {
     engine.setInput(data, { width: 8, bits: [..."10100101"] as never });
     engine.setInput(clock, { width: 1, bits: ["0"] });
     engine.setInput(reset, { width: 1, bits: ["0"] });
-    expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("00000000");
+    expect(
+      engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join(""),
+    ).toBe("00000000");
     engine.setInput(clock, { width: 1, bits: ["1"] });
-    expect(engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join("")).toBe("10100101");
+    expect(
+      engine.settle().values[result.build.nodeByComponentPin["output.a"]!]?.bits.join(""),
+    ).toBe("10100101");
   });
 
   it("emits every advanced Studio part as a strict V2 gate", () => {
@@ -127,9 +158,11 @@ describe("packed Studio netlist", () => {
     );
     expect(result?.ok).toBe(true);
     if (!result?.ok) return;
-    expect(result.build.flat.gates.map((gate) =>
-      gate.kind === "binary" ? `${gate.kind}:${gate.op}` : gate.kind,
-    )).toEqual([
+    expect(
+      result.build.flat.gates.map((gate) =>
+        gate.kind === "binary" ? `${gate.kind}:${gate.op}` : gate.kind,
+      ),
+    ).toEqual([
       "mux",
       "binary:add",
       "binary:sub",

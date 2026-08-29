@@ -1,13 +1,36 @@
-import { createPackedLogicValue, type LogicValue, type PackedLogicValue } from "@signal-foundry/core";
 import {
-  packedAdd, packedAnd, packedConcat, packedDecoder, packedEqual, packedMux, packedNot, packedOr,
-  packedShift, packedSlice, packedSplit, packedSub, packedUnsignedLessThan, packedXor,
-  resolvePackedDrivers, type PackedBitResolution,
+  createPackedLogicValue,
+  type LogicValue,
+  type PackedLogicValue,
+} from "@signal-foundry/core";
+import {
+  packedAdd,
+  packedAnd,
+  packedConcat,
+  packedDecoder,
+  packedEqual,
+  packedMux,
+  packedNot,
+  packedOr,
+  packedShift,
+  packedSlice,
+  packedSplit,
+  packedSub,
+  packedUnsignedLessThan,
+  packedXor,
+  resolvePackedDrivers,
+  type PackedBitResolution,
 } from "./packedLogic";
 import type { FlatPackedNetlistV2, PackedGateV2 } from "./packedNetlistV2";
 import {
-  createPackedRamState, createPackedRegisterState, readPackedRam, stepPackedCounter,
-  stepPackedRegister, writePackedRam, type PackedRamState, type PackedRegisterState,
+  createPackedRamState,
+  createPackedRegisterState,
+  readPackedRam,
+  stepPackedCounter,
+  stepPackedRegister,
+  writePackedRam,
+  type PackedRamState,
+  type PackedRegisterState,
 } from "./packedState";
 
 const MAX_EVENTS = 100_000;
@@ -50,11 +73,16 @@ function possible(bit: LogicValue): readonly boolean[] {
   return [false, true];
 }
 
-function edgeWriteEnable(previous: LogicValue, current: LogicValue, writeEnable: LogicValue): LogicValue {
+function edgeWriteEnable(
+  previous: LogicValue,
+  current: LogicValue,
+  writeEnable: LogicValue,
+): LogicValue {
   const outcomes = new Set<boolean>();
-  for (const prior of possible(previous)) for (const next of possible(current)) {
-    for (const enabled of possible(writeEnable)) outcomes.add(!prior && next && enabled);
-  }
+  for (const prior of possible(previous))
+    for (const next of possible(current)) {
+      for (const enabled of possible(writeEnable)) outcomes.add(!prior && next && enabled);
+    }
   if (outcomes.size !== 1) return "X";
   return outcomes.has(true) ? "1" : "0";
 }
@@ -78,17 +106,24 @@ export class PackedTimedEngineV2 {
   private sequence = 0;
   private timePs = 0;
 
-  constructor(private readonly netlist: FlatPackedNetlistV2, private readonly defaultDelayPs = 100) {
-    if (!Number.isSafeInteger(defaultDelayPs) || defaultDelayPs < 0) throw new Error("default delay must be a non-negative safe integer");
+  constructor(
+    private readonly netlist: FlatPackedNetlistV2,
+    private readonly defaultDelayPs = 100,
+  ) {
+    if (!Number.isSafeInteger(defaultDelayPs) || defaultDelayPs < 0)
+      throw new Error("default delay must be a non-negative safe integer");
     for (const node of netlist.nodes) {
       this.widths.set(node.id, node.width);
       this.values.set(node.id, filled(node.width, "Z"));
-      this.resolution.set(node.id, Array.from({ length: node.width }, (_, bitIndex) => ({
-        bitIndex,
-        value: "Z",
-        classification: "undriven",
-        contributingDriverIds: [],
-      })));
+      this.resolution.set(
+        node.id,
+        Array.from({ length: node.width }, (_, bitIndex) => ({
+          bitIndex,
+          value: "Z",
+          classification: "undriven",
+          contributingDriverIds: [],
+        })),
+      );
     }
     netlist.gates.forEach((gate, index) => {
       for (const input of this.inputs(gate)) {
@@ -108,7 +143,10 @@ export class PackedTimedEngineV2 {
         this.counters.set(gate.id, state);
         this.schedule(gate.id, gate.output, state.value, 0);
       } else if (gate.kind === "ram") {
-        this.memories.set(gate.id, createPackedRamState(gate.addressWidth, gate.dataWidth, gate.initial));
+        this.memories.set(
+          gate.id,
+          createPackedRamState(gate.addressWidth, gate.dataWidth, gate.initial),
+        );
         this.memoryClocks.set(gate.id, "0");
       }
     });
@@ -118,7 +156,8 @@ export class PackedTimedEngineV2 {
     const gate = this.inputGates.get(gateId);
     if (!gate) throw new Error(`gate ${gateId} is not a packed input`);
     if (gate.value.width !== value.width) throw new Error(`packed input ${gateId} width mismatch`);
-    if (!Number.isSafeInteger(timePs) || timePs < this.timePs) throw new Error("input time must be a safe integer at or after current time");
+    if (!Number.isSafeInteger(timePs) || timePs < this.timePs)
+      throw new Error("input time must be a safe integer at or after current time");
     this.schedule(gateId, gate.output, value, timePs);
   }
 
@@ -148,7 +187,9 @@ export class PackedTimedEngineV2 {
       }
       const changedNodes: string[] = [];
       for (const [node, gateId] of affectedNodes) {
-        const result = resolvePackedDrivers([...this.drives.get(node)!].map(([driverId, value]) => ({ driverId, value })));
+        const result = resolvePackedDrivers(
+          [...this.drives.get(node)!].map(([driverId, value]) => ({ driverId, value })),
+        );
         this.resolution.set(node, result.bits);
         if (!equal(this.values.get(node)!, result.value)) {
           this.values.set(node, result.value);
@@ -164,9 +205,17 @@ export class PackedTimedEngineV2 {
       const nextMemoryClocks = new Map<string, LogicValue>();
       for (const index of [...affectedGates].sort((a, b) => a - b)) {
         const gate = this.netlist.gates[index]!;
-        const outputs = this.evaluate(gate, snapshot, nextRegisters, nextCounters, nextMemories, nextMemoryClocks);
+        const outputs = this.evaluate(
+          gate,
+          snapshot,
+          nextRegisters,
+          nextCounters,
+          nextMemories,
+          nextMemoryClocks,
+        );
         const delay = this.delay(gate);
-        for (const output of outputs) this.schedule(gate.id, output.node, output.value, timePs + delay);
+        for (const output of outputs)
+          this.schedule(gate.id, output.node, output.value, timePs + delay);
       }
       for (const [id, state] of nextRegisters) this.registers.set(id, state);
       for (const [id, state] of nextCounters) this.counters.set(id, state);
@@ -184,7 +233,8 @@ export class PackedTimedEngineV2 {
   }
 
   private schedule(gateId: string, node: string, value: PackedLogicValue, timePs: number): void {
-    if (!Number.isSafeInteger(timePs) || timePs < 0) throw new Error("event time must be a non-negative safe integer");
+    if (!Number.isSafeInteger(timePs) || timePs < 0)
+      throw new Error("event time must be a non-negative safe integer");
     const events = this.queue.get(timePs) ?? [];
     events.push({ timePs, sequence: this.sequence++, gateId, node, value });
     this.queue.set(timePs, events);
@@ -198,16 +248,29 @@ export class PackedTimedEngineV2 {
 
   private inputs(gate: PackedGateV2): readonly string[] {
     switch (gate.kind) {
-      case "input": return [];
-      case "unary": case "decoder": case "slice": return [gate.input];
-      case "binary": return [gate.left, gate.right];
-      case "mux": return [gate.whenZero, gate.whenOne, gate.select];
-      case "concat": case "resolve": return gate.inputs;
-      case "split": return [gate.input];
-      case "shift": return [gate.value, gate.amount];
-      case "register": return [gate.data, gate.clock, gate.reset];
-      case "counter": return [gate.clock, gate.reset, gate.enable];
-      case "ram": return [gate.address, gate.writeData, gate.writeEnable, gate.clock];
+      case "input":
+        return [];
+      case "unary":
+      case "decoder":
+      case "slice":
+        return [gate.input];
+      case "binary":
+        return [gate.left, gate.right];
+      case "mux":
+        return [gate.whenZero, gate.whenOne, gate.select];
+      case "concat":
+      case "resolve":
+        return gate.inputs;
+      case "split":
+        return [gate.input];
+      case "shift":
+        return [gate.value, gate.amount];
+      case "register":
+        return [gate.data, gate.clock, gate.reset];
+      case "counter":
+        return [gate.clock, gate.reset, gate.enable];
+      case "ram":
+        return [gate.address, gate.writeData, gate.writeEnable, gate.clock];
     }
   }
 
@@ -226,35 +289,86 @@ export class PackedTimedEngineV2 {
     const value = (node: string) => snapshot.get(node)!;
     const output = (node: string, result: PackedLogicValue) => [{ node, value: result }];
     switch (gate.kind) {
-      case "input": return [];
-      case "unary": return output(gate.output, packedNot(value(gate.input)));
+      case "input":
+        return [];
+      case "unary":
+        return output(gate.output, packedNot(value(gate.input)));
       case "binary": {
-        const left = value(gate.left); const right = value(gate.right);
-        const result = gate.op === "and" ? packedAnd(left, right) : gate.op === "or" ? packedOr(left, right)
-          : gate.op === "xor" ? packedXor(left, right) : gate.op === "add" ? packedAdd(left, right)
-          : gate.op === "sub" ? packedSub(left, right) : gate.op === "equal" ? packedEqual(left, right)
-          : packedUnsignedLessThan(left, right);
+        const left = value(gate.left);
+        const right = value(gate.right);
+        const result =
+          gate.op === "and"
+            ? packedAnd(left, right)
+            : gate.op === "or"
+              ? packedOr(left, right)
+              : gate.op === "xor"
+                ? packedXor(left, right)
+                : gate.op === "add"
+                  ? packedAdd(left, right)
+                  : gate.op === "sub"
+                    ? packedSub(left, right)
+                    : gate.op === "equal"
+                      ? packedEqual(left, right)
+                      : packedUnsignedLessThan(left, right);
         return output(gate.output, result);
       }
-      case "mux": return output(gate.output, packedMux(value(gate.whenZero), value(gate.whenOne), value(gate.select)));
-      case "decoder": return output(gate.output, packedDecoder(value(gate.input)));
-      case "concat": return output(gate.output, packedConcat(gate.inputs.map(value)));
-      case "slice": return output(gate.output, packedSlice(value(gate.input), gate.msb, gate.lsb));
-      case "split": return packedSplit(value(gate.input), gate.outputs.map((node) => this.width(node))).map((result, index) => ({ node: gate.outputs[index]!, value: result }));
-      case "shift": return output(gate.output, packedShift(value(gate.value), value(gate.amount), gate.direction));
-      case "resolve": return output(gate.output, resolvePackedDrivers(gate.inputs.map((node) => ({ driverId: node, value: value(node) }))).value);
+      case "mux":
+        return output(
+          gate.output,
+          packedMux(value(gate.whenZero), value(gate.whenOne), value(gate.select)),
+        );
+      case "decoder":
+        return output(gate.output, packedDecoder(value(gate.input)));
+      case "concat":
+        return output(gate.output, packedConcat(gate.inputs.map(value)));
+      case "slice":
+        return output(gate.output, packedSlice(value(gate.input), gate.msb, gate.lsb));
+      case "split":
+        return packedSplit(
+          value(gate.input),
+          gate.outputs.map((node) => this.width(node)),
+        ).map((result, index) => ({ node: gate.outputs[index]!, value: result }));
+      case "shift":
+        return output(
+          gate.output,
+          packedShift(value(gate.value), value(gate.amount), gate.direction),
+        );
+      case "resolve":
+        return output(
+          gate.output,
+          resolvePackedDrivers(gate.inputs.map((node) => ({ driverId: node, value: value(node) })))
+            .value,
+        );
       case "register": {
-        const state = stepPackedRegister(this.registers.get(gate.id)!, value(gate.data), value(gate.clock).bits[0]!, value(gate.reset).bits[0]!);
-        nextRegisters.set(gate.id, state); return output(gate.output, state.value);
+        const state = stepPackedRegister(
+          this.registers.get(gate.id)!,
+          value(gate.data),
+          value(gate.clock).bits[0]!,
+          value(gate.reset).bits[0]!,
+        );
+        nextRegisters.set(gate.id, state);
+        return output(gate.output, state.value);
       }
       case "counter": {
-        const state = stepPackedCounter(this.counters.get(gate.id)!, value(gate.clock).bits[0]!, value(gate.reset).bits[0]!, value(gate.enable).bits[0]!);
-        nextCounters.set(gate.id, state); return output(gate.output, state.value);
+        const state = stepPackedCounter(
+          this.counters.get(gate.id)!,
+          value(gate.clock).bits[0]!,
+          value(gate.reset).bits[0]!,
+          value(gate.enable).bits[0]!,
+        );
+        nextCounters.set(gate.id, state);
+        return output(gate.output, state.value);
       }
       case "ram": {
         const clock = value(gate.clock).bits[0]!;
-        const state = writePackedRam(this.memories.get(gate.id)!, value(gate.address), edgeWriteEnable(this.memoryClocks.get(gate.id)!, clock, value(gate.writeEnable).bits[0]!), value(gate.writeData));
-        nextMemories.set(gate.id, state); nextMemoryClocks.set(gate.id, behavioral(clock));
+        const state = writePackedRam(
+          this.memories.get(gate.id)!,
+          value(gate.address),
+          edgeWriteEnable(this.memoryClocks.get(gate.id)!, clock, value(gate.writeEnable).bits[0]!),
+          value(gate.writeData),
+        );
+        nextMemories.set(gate.id, state);
+        nextMemoryClocks.set(gate.id, behavioral(clock));
         return output(gate.readData, readPackedRam(state, value(gate.address)));
       }
     }

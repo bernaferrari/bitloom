@@ -123,12 +123,14 @@ export function listGroups(binding: CircuitBinding): YGroup[] {
     const id = String(m.get("id") ?? "");
     const memberIds = ((m.get("memberIds") as string[]) ?? []).slice();
     const members = comps.filter((c) => memberIds.includes(c.id as string));
-    const b = members.length ? boundsOf(members) : {
-      x: Number(m.get("x") ?? 0),
-      y: Number(m.get("y") ?? 0),
-      w: Number(m.get("w") ?? 40),
-      h: Number(m.get("h") ?? 28),
-    };
+    const b = members.length
+      ? boundsOf(members)
+      : {
+          x: Number(m.get("x") ?? 0),
+          y: Number(m.get("y") ?? 0),
+          w: Number(m.get("w") ?? 40),
+          h: Number(m.get("h") ?? 28),
+        };
     out.push({
       id,
       name: String(m.get("name") ?? "Group"),
@@ -225,7 +227,7 @@ export function replyToThread(
     createdAt: new Date().toISOString(),
   };
   binding.doc.transact(() => {
-    const replies = ((m.get("replies") as typeof reply[]) ?? []).slice();
+    const replies = ((m.get("replies") as (typeof reply)[]) ?? []).slice();
     replies.push(reply);
     m.set("replies", replies);
   }, origin);
@@ -258,7 +260,9 @@ export function listThreads(binding: CircuitBinding): YThread[] {
   return out.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
-export function listPeers(awareness?: AwarenessLike | null): { id: string; name?: string; color?: string }[] {
+export function listPeers(
+  awareness?: AwarenessLike | null,
+): { id: string; name?: string; color?: string }[] {
   if (!awareness) return [];
   const states = awareness.getStates?.() ?? new Map();
   const out: { id: string; name?: string; color?: string }[] = [];
@@ -292,9 +296,10 @@ function compSignature(c: YComponent): string {
   ].join("|");
 }
 
-function asPlainCircuit(
-  x: { components: YComponent[]; wires: YWire[] } | CircuitBinding,
-): { components: YComponent[]; wires: YWire[] } {
+function asPlainCircuit(x: { components: YComponent[]; wires: YWire[] } | CircuitBinding): {
+  components: YComponent[];
+  wires: YWire[];
+} {
   const maybe = x as { components?: unknown; wires?: unknown };
   if (Array.isArray(maybe.components) && Array.isArray(maybe.wires)) {
     return { components: maybe.components as YComponent[], wires: maybe.wires as YWire[] };
@@ -368,7 +373,11 @@ export function bindYjsProvider(
 
   const onMsg = (ev: Event) => {
     if (destroyed) return;
-    const data = (ev as MessageEvent).data as { type?: string; update?: number[]; state?: number[] };
+    const data = (ev as MessageEvent).data as {
+      type?: string;
+      update?: number[];
+      state?: number[];
+    };
     if (data?.type === "update" && data.update) {
       Y.applyUpdate(doc, new Uint8Array(data.update), "remote-bc");
     } else if (data?.type === "sync-request" && channel) {

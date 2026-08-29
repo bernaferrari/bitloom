@@ -14,10 +14,7 @@ export type MissionRailHostProps = {
   onPredictionChange: (next: Record<string, "0" | "1">) => void;
   onCommitPrediction: () => void;
   onToggleBlueprint: (on: boolean) => void;
-  onBlueprintSubmit: (
-    answer: string,
-    result: { ok: boolean; score: number },
-  ) => void;
+  onBlueprintSubmit: (answer: string, result: { ok: boolean; score: number }) => void;
   onCheck: () => MissionCheck | void | null | undefined;
   onNext: () => void;
   onSelect: (m: Mission) => void;

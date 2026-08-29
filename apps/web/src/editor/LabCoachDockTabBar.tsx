@@ -28,7 +28,9 @@ export function LabCoachDockTabs(props: {
             class={`cs-chip cs-chip--xs ${props.domainFilter() === null ? "cs-chip--on" : ""}`}
             data-lab-coach-domain-all
             onClick={() => props.setDomainFilter(null)}
-          >{t("coach.all", props.locale)}</button>
+          >
+            {t("coach.all", props.locale)}
+          </button>
           <For each={props.domains()}>
             {(domain) => (
               <button
@@ -67,7 +69,11 @@ export function LabCoachDockTabs(props: {
             data-lab-coach-more
             onClick={() => props.setExpanded((open) => !open)}
           >
-            {labCoachMoreLabel(props.expanded(), props.tabs().length - props.tabsVisible().length, props.locale)}
+            {labCoachMoreLabel(
+              props.expanded(),
+              props.tabs().length - props.tabsVisible().length,
+              props.locale,
+            )}
           </button>
         </Show>
       </div>

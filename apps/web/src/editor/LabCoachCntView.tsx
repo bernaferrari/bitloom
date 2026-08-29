@@ -41,9 +41,16 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
         onClick={() => {
           const nq = counterNext(p.cntQ(), p.cntWidth());
           p.setCntQ(nq);
-          p.status(t("coach.counterSnap", localeId()).replace("{bits}", buildCounterSnap({ width: p.cntWidth(), q: nq, locale: localeId() }).bits));
+          p.status(
+            t("coach.counterSnap", localeId()).replace(
+              "{bits}",
+              buildCounterSnap({ width: p.cntWidth(), q: nq, locale: localeId() }).bits,
+            ),
+          );
         }}
-      >{t("coach.posedgePlus1", localeId())}</button>
+      >
+        {t("coach.posedgePlus1", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -52,7 +59,9 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
           p.setCntQ(0);
           p.status(counterResetNote());
         }}
-      >{t("coach.reset0", localeId())}</button>
+      >
+        {t("coach.reset0", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -61,7 +70,9 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
           p.setCntQ(counterMask(p.cntWidth()));
           p.status(counterWrapNote());
         }}
-      >{t("coach.armWrap", localeId())}</button>
+      >
+        {t("coach.armWrap", localeId())}
+      </button>
     </div>
   );
 }

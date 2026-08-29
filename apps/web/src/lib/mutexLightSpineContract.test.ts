@@ -47,9 +47,7 @@ describe("living mutex-light on sequential spine (MIT one-hot pedagogy)", () => 
     ]);
     expect(st.requiredIds).toContain("sf.mutex-light");
     expect(nextLabPathStep(prior, "sf.traffic")).toBe("sf.mutex-light");
-    expect(nextLabPathStep([...prior, "sf.mutex-light"], "sf.mutex-light")).toBe(
-      "sf.seq-10",
-    );
+    expect(nextLabPathStep([...prior, "sf.mutex-light"], "sf.mutex-light")).toBe("sf.seq-10");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.mutex-light")!;
     expect(cap.scaffold).toBe("living");

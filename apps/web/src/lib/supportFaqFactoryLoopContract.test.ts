@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("Support FAQ factory item teaches full loop", () => {
   it("EN/PT factory answers cover Living Device, demand, Make Chip, stamp, wire, guts", () => {

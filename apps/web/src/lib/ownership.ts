@@ -4,13 +4,7 @@
  */
 
 export type ModuleState =
-  | "borrowed"
-  | "observed"
-  | "understood"
-  | "repaired"
-  | "authored"
-  | "proven"
-  | "optimized";
+  "borrowed" | "observed" | "understood" | "repaired" | "authored" | "proven" | "optimized";
 
 export const MODULE_STATES: { id: ModuleState; title: string; blurb: string }[] = [
   { id: "borrowed", title: "Borrowed", blurb: "Trusted reference implementation." },
@@ -173,7 +167,6 @@ export function ownershipFrontier(state: OwnershipState): {
   }
   return { borrowed, owned, total: POCKET_MODULES.length };
 }
-
 
 /** Board seeds when dropping a pocket module onto the SoC sheet. */
 export function pocketModuleSeed(moduleId: string): {

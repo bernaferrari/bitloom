@@ -23,7 +23,11 @@ export function MobileCodeSelected(props: {
     <>
       <div class="text-[12px] font-medium">{componentDisplayName(props.selected)}</div>
       <p class="text-[12px] text-muted-foreground">{t("rail.structuralPinStub", props.locale)}</p>
-      <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", props.locale)}>
+      <div
+        class="flex flex-wrap gap-1"
+        role="tablist"
+        aria-label={t("chrome.codeLang", props.locale)}
+      >
         {languages.map((id) => (
           <button
             type="button"
@@ -59,11 +63,20 @@ export function MobileCodeSelected(props: {
           hidden={props.language !== id}
         >
           <Show when={props.language === id}>
-            <CodeView code={props.code} lang={id} class="min-h-[10rem]" title={t("status.componentCodeSource", props.locale).replace("{name}", componentDisplayName(props.selected)).replace("{lang}", id)} />
+            <CodeView
+              code={props.code}
+              lang={id}
+              class="min-h-[10rem]"
+              title={t("status.componentCodeSource", props.locale)
+                .replace("{name}", componentDisplayName(props.selected))
+                .replace("{lang}", id)}
+            />
           </Show>
         </div>
       ))}
-      <Button size="xs" class="h-8" data-mobile-code-copy onClick={props.onCopy}>{t("common.copy", props.locale)}</Button>
+      <Button size="xs" class="h-8" data-mobile-code-copy onClick={props.onCopy}>
+        {t("common.copy", props.locale)}
+      </Button>
     </>
   );
 }

@@ -1,5 +1,9 @@
 import { wireIdAtPoint } from "./selection/connectivity";
-import { componentIdsAtPoint, junctionIdAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
+import {
+  componentIdsAtPoint,
+  junctionIdAtPoint,
+  screenPixelsToWorldDistance,
+} from "./selection/hitTesting";
 
 export function studioHitComponents<T extends { id: unknown; x: number; y: number }>(
   components: readonly T[],
@@ -7,7 +11,13 @@ export function studioHitComponents<T extends { id: unknown; x: number; y: numbe
 ): { id: string; x: number; y: number; width: number; height: number }[] {
   return components.map((component) => {
     const size = sizeOf(component);
-    return { id: String(component.id), x: component.x, y: component.y, width: size.w, height: size.h };
+    return {
+      id: String(component.id),
+      x: component.x,
+      y: component.y,
+      width: size.w,
+      height: size.h,
+    };
   });
 }
 

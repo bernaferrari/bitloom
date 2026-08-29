@@ -51,8 +51,16 @@ describe("VersionHistoryPanel", () => {
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     (rendered.container.querySelector("[data-history-support-faq]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-version-diff] button") as HTMLButtonElement).click();
-    (rendered.container.querySelector(`[data-version-compare="${version.id}"]`) as HTMLButtonElement).click();
-    (rendered.container.querySelector(`[data-version-restore="${version.id}"]`) as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector(
+        `[data-version-compare="${version.id}"]`,
+      ) as HTMLButtonElement
+    ).click();
+    (
+      rendered.container.querySelector(
+        `[data-version-restore="${version.id}"]`,
+      ) as HTMLButtonElement
+    ).click();
 
     expect(onNameChange).toHaveBeenCalledWith("Release");
     expect(onSave).toHaveBeenCalledOnce();

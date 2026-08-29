@@ -33,4 +33,3 @@ describe("labCoachFpCpiSeqModel", () => {
     expect(nextCpiFormula("ideal")).toBeTruthy();
   });
 });
-

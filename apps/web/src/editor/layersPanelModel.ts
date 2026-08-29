@@ -21,10 +21,7 @@ export function layersModulesSummary(locale: LocaleId): string {
   return locale === "pt-BR" ? "Módulos e conquistas" : "Modules and achievements";
 }
 
-export function layerDisplayName(
-  raw: string,
-  floorLabel: string,
-): string {
+export function layerDisplayName(raw: string, floorLabel: string): string {
   const match = raw.match(/^(?:Floor|Layer)\s*(\d+)$/i);
   if (match) return floorLabel.replace("{n}", match[1]!);
   if (raw === "Layer" || raw === "Floor") return floorLabel.replace("{n}", "0");

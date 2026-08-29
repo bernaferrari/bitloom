@@ -18,7 +18,12 @@ describe("studio sim-sync leftover", () => {
 
   it("does nothing without an active mission", () => {
     const events: string[] = [];
-    studioOscillationStuck(undefined, () => events.push("err"), () => ({ count: 2 }), () => events.push("stuck"));
+    studioOscillationStuck(
+      undefined,
+      () => events.push("err"),
+      () => ({ count: 2 }),
+      () => events.push("stuck"),
+    );
     expect(events).toEqual([]);
   });
 });

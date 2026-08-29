@@ -16,7 +16,10 @@ export type GuestRefreshRecord = {
   expiresAt: number;
   status: "active" | "rotated" | "revoked";
 };
-type GuestRefreshReplacement = Pick<GuestRefreshRecord, "credentialHash" | "origin" | "expiresAt" | "status">;
+type GuestRefreshReplacement = Pick<
+  GuestRefreshRecord,
+  "credentialHash" | "origin" | "expiresAt" | "status"
+>;
 
 export interface GuestRefreshStore {
   create(record: GuestRefreshRecord): Promise<void>;
@@ -45,10 +48,14 @@ function parseState(value: unknown): GuestRefreshState {
       throw new Error("guest_refresh_store_invalid");
     }
     const item = record as Record<string, unknown>;
-    if (typeof item.credentialHash !== "string" || typeof item.userId !== "string"
-      || typeof item.displayName !== "string" || typeof item.origin !== "string"
-      || !Number.isSafeInteger(item.expiresAt)
-      || (item.status !== "active" && item.status !== "rotated" && item.status !== "revoked")) {
+    if (
+      typeof item.credentialHash !== "string" ||
+      typeof item.userId !== "string" ||
+      typeof item.displayName !== "string" ||
+      typeof item.origin !== "string" ||
+      !Number.isSafeInteger(item.expiresAt) ||
+      (item.status !== "active" && item.status !== "rotated" && item.status !== "revoked")
+    ) {
       throw new Error("guest_refresh_store_invalid");
     }
     return item as GuestRefreshRecord;
@@ -101,10 +108,22 @@ export class FileGuestRefreshStore implements GuestRefreshStore {
     now: number,
   ): Promise<GuestRefreshRecord | null> {
     return this.mutate((state) => {
-      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
-      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return null;
-      state.records = state.records.filter((candidate) => candidate.status === "active"
-        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
+      const current = state.records.find(
+        (candidate) => candidate.credentialHash === credentialHash,
+      );
+      if (
+        !current ||
+        current.status !== "active" ||
+        current.origin !== origin ||
+        current.expiresAt <= now
+      )
+        return null;
+      state.records = state.records.filter(
+        (candidate) =>
+          candidate.status === "active" &&
+          candidate.expiresAt > now &&
+          candidate.credentialHash !== credentialHash,
+      );
       state.records.push({
         ...replacement,
         userId: current.userId,
@@ -116,10 +135,22 @@ export class FileGuestRefreshStore implements GuestRefreshStore {
 
   async revoke(credentialHash: string, origin: string, now: number): Promise<boolean> {
     return this.mutate((state) => {
-      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
-      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return false;
-      state.records = state.records.filter((candidate) => candidate.status === "active"
-        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
+      const current = state.records.find(
+        (candidate) => candidate.credentialHash === credentialHash,
+      );
+      if (
+        !current ||
+        current.status !== "active" ||
+        current.origin !== origin ||
+        current.expiresAt <= now
+      )
+        return false;
+      state.records = state.records.filter(
+        (candidate) =>
+          candidate.status === "active" &&
+          candidate.expiresAt > now &&
+          candidate.credentialHash !== credentialHash,
+      );
       return true;
     });
   }
@@ -152,8 +183,10 @@ export class RedisGuestRefreshStore implements GuestRefreshStore {
 
   static async connect(options: RedisGuestRefreshStoreOptions): Promise<RedisGuestRefreshStore> {
     if (!options.url) throw new Error("COLLAB_REDIS_URL is required for Redis guest storage");
-    if (!Number.isSafeInteger(options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES)
-      || (options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES) < 1_024) {
+    if (
+      !Number.isSafeInteger(options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES) ||
+      (options.maxStateBytes ?? DEFAULT_REDIS_GUEST_STATE_BYTES) < 1_024
+    ) {
       throw new Error("invalid Redis guest state limit");
     }
     const client = createClient({ url: options.url });
@@ -175,7 +208,8 @@ export class RedisGuestRefreshStore implements GuestRefreshStore {
           const state = await this.readState();
           result = operation(state);
           const encoded = `${JSON.stringify(state)}\n`;
-          if (Buffer.byteLength(encoded) > this.maxStateBytes) throw new Error("guest_state_too_large");
+          if (Buffer.byteLength(encoded) > this.maxStateBytes)
+            throw new Error("guest_state_too_large");
           const committed = await this.client.multi().set(this.key, encoded).exec();
           if (committed !== null) return result;
         } catch (error) {
@@ -185,7 +219,10 @@ export class RedisGuestRefreshStore implements GuestRefreshStore {
       }
       throw new Error("guest_state_conflict");
     });
-    this.queue = next.then(() => undefined, () => undefined);
+    this.queue = next.then(
+      () => undefined,
+      () => undefined,
+    );
     await next;
     return result;
   }
@@ -206,21 +243,49 @@ export class RedisGuestRefreshStore implements GuestRefreshStore {
     now: number,
   ): Promise<GuestRefreshRecord | null> {
     return this.mutate((state) => {
-      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
-      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return null;
-      state.records = state.records.filter((candidate) => candidate.status === "active"
-        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
-      state.records.push({ ...replacement, userId: current.userId, displayName: current.displayName });
+      const current = state.records.find(
+        (candidate) => candidate.credentialHash === credentialHash,
+      );
+      if (
+        !current ||
+        current.status !== "active" ||
+        current.origin !== origin ||
+        current.expiresAt <= now
+      )
+        return null;
+      state.records = state.records.filter(
+        (candidate) =>
+          candidate.status === "active" &&
+          candidate.expiresAt > now &&
+          candidate.credentialHash !== credentialHash,
+      );
+      state.records.push({
+        ...replacement,
+        userId: current.userId,
+        displayName: current.displayName,
+      });
       return { ...current };
     });
   }
 
   async revoke(credentialHash: string, origin: string, now: number): Promise<boolean> {
     return this.mutate((state) => {
-      const current = state.records.find((candidate) => candidate.credentialHash === credentialHash);
-      if (!current || current.status !== "active" || current.origin !== origin || current.expiresAt <= now) return false;
-      state.records = state.records.filter((candidate) => candidate.status === "active"
-        && candidate.expiresAt > now && candidate.credentialHash !== credentialHash);
+      const current = state.records.find(
+        (candidate) => candidate.credentialHash === credentialHash,
+      );
+      if (
+        !current ||
+        current.status !== "active" ||
+        current.origin !== origin ||
+        current.expiresAt <= now
+      )
+        return false;
+      state.records = state.records.filter(
+        (candidate) =>
+          candidate.status === "active" &&
+          candidate.expiresAt > now &&
+          candidate.credentialHash !== credentialHash,
+      );
       return true;
     });
   }
@@ -262,7 +327,11 @@ export class DurableGuestIdentityIssuer implements GuestIdentityIssuer {
     private readonly now: () => number = Date.now,
   ) {}
 
-  private pair(userId: string, displayName: string, refreshCredential: string): GuestCredentialPair {
+  private pair(
+    userId: string,
+    displayName: string,
+    refreshCredential: string,
+  ): GuestCredentialPair {
     const issuedAt = this.now();
     return {
       credential: this.identities.issue(userId, displayName, GUEST_IDENTITY_TTL_MS),

@@ -63,9 +63,7 @@ describe("cache-hit on structure spine (MIT memory hierarchy pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.cache-hit");
     expect(st.bossId).toBe("sf.handshake");
     expect(nextLabPathStep(prior, "sf.tag-hit")).toBe("sf.cache-hit");
-    expect(nextLabPathStep([...prior, "sf.cache-hit"], "sf.cache-hit")).toBe(
-      "sf.ready-valid",
-    );
+    expect(nextLabPathStep([...prior, "sf.cache-hit"], "sf.cache-hit")).toBe("sf.ready-valid");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.cache-hit")!;
     expect(cap.scaffold).toBe("blueprint");

@@ -19,7 +19,11 @@ describe("shared button contract", () => {
       "destructive",
     ];
     rendered = renderSolid(() => (
-      <>{variants.map((variant) => <Button variant={variant}>{variant}</Button>)}</>
+      <>
+        {variants.map((variant) => (
+          <Button variant={variant}>{variant}</Button>
+        ))}
+      </>
     ));
 
     const buttons = [...rendered.container.querySelectorAll("button")];
@@ -32,11 +36,17 @@ describe("shared button contract", () => {
   it("maps text and icon sizes to stable box classes", () => {
     const sizes: ButtonSize[] = ["xs", "sm", "md", "lg", "icon-xs", "icon-sm"];
     rendered = renderSolid(() => (
-      <>{sizes.map((size) => <Button size={size} aria-label={size}>{size}</Button>)}</>
+      <>
+        {sizes.map((size) => (
+          <Button size={size} aria-label={size}>
+            {size}
+          </Button>
+        ))}
+      </>
     ));
 
-    expect([...rendered.container.querySelectorAll("button")].map((button) => button.className)).toEqual(
-      sizes.map((size) => `cs-btn cs-btn--primary cs-btn--${size}`),
-    );
+    expect(
+      [...rendered.container.querySelectorAll("button")].map((button) => button.className),
+    ).toEqual(sizes.map((size) => `cs-btn cs-btn--primary cs-btn--${size}`));
   });
 });

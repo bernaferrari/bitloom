@@ -21,13 +21,7 @@ describe("lab beat progress on stage labels (MIT stranger pacing)", () => {
       beatSize: 4,
     });
     // after first four boolean labs → beat 2
-    const afterCover = [
-      ...cert,
-      "sf.alu-or",
-      "sf.or-cover",
-      "sf.kmap2",
-      "sf.pla-sop",
-    ];
+    const afterCover = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"];
     expect(labBeatProgress(bool, afterCover)?.beat).toBe(2);
 
     expect(labBeatProgress(seq, [...cert, ...bool.labPath])).toEqual({
@@ -61,7 +55,12 @@ describe("lab beat progress on stage labels (MIT stranger pacing)", () => {
       // recompute
     }
     // width/structure/rv/pipeline start at beat 1
-    expect(labBeatProgress(CURRICULUM_STAGES.find((s) => s.id === "pipeline")!, cert)?.beats).toBe(3);
+    expect(
+      labBeatProgress(
+        CURRICULUM_STAGES.find((s) => s.id === "pipeline")!,
+        cert,
+      )?.beats,
+    ).toBe(3);
     for (const st of CURRICULUM_STAGES.filter((s) => s.labPath?.length)) {
       const h = labBeatHint(st, 1, "en");
       expect(h, st.id).toBeTruthy();

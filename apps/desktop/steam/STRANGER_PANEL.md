@@ -3,6 +3,7 @@
 Automation cannot pass this gate. Use this form for **N ≥ 10** people who did **not** ship Signal Foundry.
 
 ## Protocol
+
 - **Duration:** first **30 minutes** only
 - **Coaching:** none beyond in-app UI (no talking them past softlocks)
 - **Locale:** note EN vs pt-BR if they switch
@@ -47,18 +48,18 @@ Critical softlock this session? Y/N
 
 ## Rollup (facilitator)
 
-| # | Device | Locale | Critical softlock | Rage-quit risk | Notes file |
-|--:|--------|--------|:-----------------:|:--------------:|------------|
-| 1 |  |  |  |  |  |
-| 2 |  |  |  |  |  |
-| 3 |  |  |  |  |  |
-| 4 |  |  |  |  |  |
-| 5 |  |  |  |  |  |
-| 6 |  |  |  |  |  |
-| 7 |  |  |  |  |  |
-| 8 |  |  |  |  |  |
-| 9 |  |  |  |  |  |
-| 10 |  |  |  |  |  |
+|   # | Device | Locale | Critical softlock | Rage-quit risk | Notes file |
+| --: | ------ | ------ | :---------------: | :------------: | ---------- |
+|   1 |        |        |                   |                |            |
+|   2 |        |        |                   |                |            |
+|   3 |        |        |                   |                |            |
+|   4 |        |        |                   |                |            |
+|   5 |        |        |                   |                |            |
+|   6 |        |        |                   |                |            |
+|   7 |        |        |                   |                |            |
+|   8 |        |        |                   |                |            |
+|   9 |        |        |                   |                |            |
+|  10 |        |        |                   |                |            |
 
 **Ship decision:** pass only if N≥10 rows filled and critical softlocks = 0.
 
@@ -70,6 +71,7 @@ In-app **Support FAQ** lives on Home + Studio Settings (softlock, Test structure
 If testers never find it, that is a UX fail — file under T+15–30 even when no softlock.
 
 Product already teaches the MIT loop in-UI:
+
 - **Predict first** → lock Y → **Test structure** (fail chips, not a mystery red X)
 - Track chips **BUILD / RUN / EXPLAIN** (pt-BR: **MONTAR / RODAR / EXPLICAR**)
 - Softlock escape + **Restore seed** / placa inicial without wiping project files
@@ -77,7 +79,8 @@ Product already teaches the MIT loop in-UI:
 
 Do **not** coach past those surfaces — if they fail, the software needs a fix, not a script.
 
-## What this does *not* replace
+## What this does _not_ replace
+
 - Steam AppID + signing
 - Deck 2h checklist (`apps/web/docs/DECK_PLAYTEST_CHECKLIST.md`)
 - Live Steam rating (never auto-claimed)

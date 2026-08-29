@@ -20,15 +20,12 @@ export type PriSnap = {
 
 export function encodePriority(i: PriInputs): { y1: 0 | 1; y0: 0 | 1; v: 0 | 1 } {
   const y1 = i.a;
-  const y0 = ((!i.a && i.b) ? 1 : 0) as 0 | 1;
+  const y0 = (!i.a && i.b ? 1 : 0) as 0 | 1;
   const v = (i.a || i.b ? 1 : 0) as 0 | 1;
   return { y1, y0, v };
 }
 
-export function buildPriSnap(
-  inputs: PriInputs,
-  locale: LocaleId = "en",
-): PriSnap {
+export function buildPriSnap(inputs: PriInputs, locale: LocaleId = "en"): PriSnap {
   const pt = locale === "pt-BR";
   const { y1, y0, v } = encodePriority(inputs);
   const code = v ? `${y1}${y0}` : "--";
@@ -72,22 +69,13 @@ export function buildPriSnap(
   };
 }
 
-export function togglePri(
-  inputs: PriInputs,
-  key: keyof PriInputs,
-): PriInputs {
+export function togglePri(inputs: PriInputs, key: keyof PriInputs): PriInputs {
   return { ...inputs, [key]: inputs[key] ? 0 : 1 };
 }
 
-export function isPriEncCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isPriEncCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.pri-enc" ||
-    missionId === "sf.dec24" ||
-    missionId === "sf.mutex-light"
-  ) {
+  if (missionId === "sf.pri-enc" || missionId === "sf.dec24" || missionId === "sf.mutex-light") {
     return true;
   }
   return /pri|priority|encoder|arbiter/i.test(missionId);

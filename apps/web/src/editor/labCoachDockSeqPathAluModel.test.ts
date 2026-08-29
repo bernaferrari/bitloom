@@ -36,7 +36,11 @@ describe("lab coach dock seq/path/alu leftovers", () => {
   it("binds shared chrome and panel-specific snaps/setters", () => {
     const p = stubBind();
     expect(dockShared(p)).toMatchObject({ tab: "mutex", locale: "en" });
-    expect(dockSeqMemBind(p)).toMatchObject({ missionId: "m1", mutexSnap: "mutexSnap", mutexLamps: "lamps" });
+    expect(dockSeqMemBind(p)).toMatchObject({
+      missionId: "m1",
+      mutexSnap: "mutexSnap",
+      mutexLamps: "lamps",
+    });
     expect(dockPathRunBind(p)).toMatchObject({ nandSnap: "nandSnap", nandA: "nandA" });
     expect(dockAluIoBind(p)).toMatchObject({ npcSnap: "npcSnap", npcTaken: "npcTaken" });
   });

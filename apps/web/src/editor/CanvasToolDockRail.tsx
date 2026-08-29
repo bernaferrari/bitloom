@@ -24,7 +24,12 @@ export function CanvasToolDockRail(props: {
   onFrameSelection: () => void;
 }) {
   return (
-    <div class="cs-dock absolute bottom-5 left-1/2 z-20 -translate-x-1/2 max-[520px]:bottom-4" role="toolbar" aria-label={t("dock.tools", props.locale)} data-canvas-tool-dock>
+    <div
+      class="cs-dock absolute bottom-5 left-1/2 z-20 -translate-x-1/2 max-[520px]:bottom-4"
+      role="toolbar"
+      aria-label={t("dock.tools", props.locale)}
+      data-canvas-tool-dock
+    >
       <CanvasToolDockTools
         locale={props.locale}
         tool={props.tool}

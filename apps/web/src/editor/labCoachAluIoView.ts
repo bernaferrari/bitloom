@@ -32,7 +32,9 @@ export function isAddArithMode(mode: string): boolean {
   return mode === "half" || mode === "full";
 }
 
-export function decodeCostKey(cost: string): "coach.decodeCost.low" | "coach.decodeCost.high" | "coach.decodeCost.mid" {
+export function decodeCostKey(
+  cost: string,
+): "coach.decodeCost.low" | "coach.decodeCost.high" | "coach.decodeCost.mid" {
   if (cost === "low") return "coach.decodeCost.low";
   if (cost === "high") return "coach.decodeCost.high";
   return "coach.decodeCost.mid";

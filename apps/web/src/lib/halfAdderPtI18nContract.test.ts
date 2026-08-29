@@ -13,10 +13,24 @@ describe("half-adder / scaffold phrasing calm in pt-BR", () => {
     expect(t("status.scaffoldPaused", "pt-BR")).not.toMatch(/\bScaffold\b/);
     expect(t("pred.sum_0_cout_0_if_all_inputs_0", "pt-BR")).toMatch(/todas as entradas/i);
     expect(t("pred.sum_0_cout_0_if_all_inputs_0", "pt-BR")).not.toMatch(/all inputs/i);
-    expect(coachToastCopy("Half-adder lab — place XOR→Sum and AND→Carry, then lock prediction", "pt-BR")).toMatch(/meio-somador|Soma/i);
-    expect(coachToastCopy("Half-adder lab — place XOR→Sum and AND→Carry, then lock prediction", "pt-BR")).not.toMatch(/half-adder/i);
-    expect(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction", "pt-BR")).toMatch(/somador completo|Soma/i);
-    expect(coachToastCopy("Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction", "pt-BR")).not.toMatch(/full-adder/i);
+    expect(
+      coachToastCopy("Half-adder lab — place XOR→Sum and AND→Carry, then lock prediction", "pt-BR"),
+    ).toMatch(/meio-somador|Soma/i);
+    expect(
+      coachToastCopy("Half-adder lab — place XOR→Sum and AND→Carry, then lock prediction", "pt-BR"),
+    ).not.toMatch(/half-adder/i);
+    expect(
+      coachToastCopy(
+        "Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction",
+        "pt-BR",
+      ),
+    ).toMatch(/somador completo|Soma/i);
+    expect(
+      coachToastCopy(
+        "Full-adder lab — place XOR/AND/OR network for Sum & Cout, then lock prediction",
+        "pt-BR",
+      ),
+    ).not.toMatch(/full-adder/i);
     expect(coachToastCopy("Wire half-adder (XOR+AND)", "pt-BR")).toMatch(/meio-somador/i);
     const rv = achievementCopy("rv_builder", "pt-BR", { title: "x", blurb: "y" });
     expect(rv.blurb).toMatch(/esqueleto/i);

@@ -35,7 +35,10 @@ export type StudioMissionRailSnapshotPorts = Readonly<{
   spineComplete?: boolean;
 }>;
 
-export function railFirstSessionVisible(onboardComplete: boolean, hasPrimaryCoach: boolean): boolean {
+export function railFirstSessionVisible(
+  onboardComplete: boolean,
+  hasPrimaryCoach: boolean,
+): boolean {
   return !onboardComplete && !hasPrimaryCoach;
 }
 

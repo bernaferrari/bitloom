@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
-import { LivingDevicePanel, type DeviceDemandModel, type LivingDeviceModel } from "./LivingDevicePanel";
+import {
+  LivingDevicePanel,
+  type DeviceDemandModel,
+  type LivingDeviceModel,
+} from "./LivingDevicePanel";
 
 let rendered: RenderedSolid | undefined;
 
@@ -9,10 +13,19 @@ afterEach(() => {
   rendered = undefined;
 });
 
-const demand: DeviceDemandModel = { level: 2, tier: "matrix", resolution: 8, refreshHz: 60, colorBits: 1 };
+const demand: DeviceDemandModel = {
+  level: 2,
+  tier: "matrix",
+  resolution: 8,
+  refreshHz: 60,
+  colorBits: 1,
+};
 const device: LivingDeviceModel = {
   grid: 2,
-  cells: [{ lit: true, emitterId: "led-1" }, { lit: false, emitterId: null }],
+  cells: [
+    { lit: true, emitterId: "led-1" },
+    { lit: false, emitterId: null },
+  ],
   emitterCount: 1,
   socketsNeeded: 4,
   capacityOk: false,
@@ -47,7 +60,9 @@ describe("LivingDevicePanel", () => {
     expect(rendered.container.querySelectorAll("[data-living-cell]")).toHaveLength(2);
     (rendered.container.querySelector("[data-living-run]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-demand-raise]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-living-device-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-living-device-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onRunSimulation).toHaveBeenCalledOnce();
     expect(onRaiseDemand).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledWith("factory");
@@ -69,8 +84,12 @@ describe("LivingDevicePanel", () => {
         onOpenSupport={vi.fn()}
       />
     ));
-    expect((rendered.container.querySelector("[data-demand-raise]") as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (rendered.container.querySelector("[data-demand-raise]") as HTMLButtonElement).disabled,
+    ).toBe(true);
     expect(rendered.container.querySelector("[data-demand-max-tip]")).not.toBeNull();
-    expect(rendered.container.querySelector("[data-living-guide]")?.textContent).toContain("Package a chip");
+    expect(rendered.container.querySelector("[data-living-guide]")?.textContent).toContain(
+      "Package a chip",
+    );
   });
 });

@@ -1,12 +1,6 @@
 import { splitProps, type JSX } from "solid-js";
 
-export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "outline"
-  | "soft"
-  | "ghost"
-  | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "soft" | "ghost" | "destructive";
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon-sm" | "icon-xs";
 
@@ -38,12 +32,7 @@ export function Button(props: ButtonProps) {
   const variant = () => local.variant ?? "primary";
   const size = () => local.size ?? "md";
   const className = () => {
-    return [
-      "cs-btn",
-      VARIANT_CLASS[variant()],
-      SIZE_CLASS[size()],
-      local.class ?? "",
-    ]
+    return ["cs-btn", VARIANT_CLASS[variant()], SIZE_CLASS[size()], local.class ?? ""]
       .filter(Boolean)
       .join(" ");
   };

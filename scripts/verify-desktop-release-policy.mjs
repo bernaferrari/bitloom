@@ -22,11 +22,16 @@ try {
   process.exit(2);
 }
 
-if (manifest.format !== 1 || manifest.product !== "signal-foundry") failures.push("manifest identity/format is invalid");
-if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(manifest.version ?? ""))) failures.push("manifest version is invalid");
-if (typeof manifest.commit !== "string" || manifest.commit.length === 0) failures.push("manifest commit provenance is missing");
-if (manifest.schemaGate !== "project-model-v1") failures.push("project schema gate is missing or changed");
-if (!Array.isArray(manifest.files) || manifest.files.length === 0) failures.push("manifest has no hashed artifact files");
+if (manifest.format !== 1 || manifest.product !== "signal-foundry")
+  failures.push("manifest identity/format is invalid");
+if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(String(manifest.version ?? "")))
+  failures.push("manifest version is invalid");
+if (typeof manifest.commit !== "string" || manifest.commit.length === 0)
+  failures.push("manifest commit provenance is missing");
+if (manifest.schemaGate !== "project-model-v1")
+  failures.push("project schema gate is missing or changed");
+if (!Array.isArray(manifest.files) || manifest.files.length === 0)
+  failures.push("manifest has no hashed artifact files");
 
 const signing = manifest.signing;
 if (!signing || signing.requiredForPublicRelease !== true) {
@@ -35,7 +40,10 @@ if (!signing || signing.requiredForPublicRelease !== true) {
   warnings.push(`artifact signing status is ${String(signing.status ?? "missing")}`);
   if (strict) failures.push("strict public release requires configured code signing");
 }
-if (!manifest.provenance || manifest.provenance.generatedBy !== "scripts/desktop-release-manifest.mjs") {
+if (
+  !manifest.provenance ||
+  manifest.provenance.generatedBy !== "scripts/desktop-release-manifest.mjs"
+) {
   failures.push("artifact provenance is incomplete");
 }
 
@@ -46,5 +54,7 @@ if (failures.length) {
   process.exit(2);
 }
 
-console.log(`desktop release policy: ${strict ? "strict " : ""}pass (${manifest.files.length} hashed files)`);
+console.log(
+  `desktop release policy: ${strict ? "strict " : ""}pass (${manifest.files.length} hashed files)`,
+);
 for (const warning of warnings) console.log(`  warning: ${warning}`);

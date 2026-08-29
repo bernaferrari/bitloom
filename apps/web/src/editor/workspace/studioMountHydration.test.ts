@@ -8,7 +8,11 @@ describe("studio mount hydration helpers", () => {
   });
 
   it("prefers a mission-id seed over the capsule default", () => {
-    expect(resolveMissionSeed({ id: "sf.and", seed: "fallback" }, (id) => id === "sf.and" ? "taught" : undefined)).toBe("taught");
+    expect(
+      resolveMissionSeed({ id: "sf.and", seed: "fallback" }, (id) =>
+        id === "sf.and" ? "taught" : undefined,
+      ),
+    ).toBe("taught");
     expect(resolveMissionSeed({ id: "sf.or", seed: "capsule" }, () => undefined)).toBe("capsule");
   });
 });

@@ -8,13 +8,25 @@ export function CircuitCanvasToolbar(props: CircuitCanvasChromeProps) {
   const localeId = () => props.localeId;
   return (
     <div class="editor-toolbar" role="toolbar" aria-label={t("canvas.editorToolsAria", localeId())}>
-      <Button variant={props.tool === "select" ? "primary" : "ghost"} aria-pressed={props.tool === "select"} onClick={() => props.onTool("select")}>
+      <Button
+        variant={props.tool === "select" ? "primary" : "ghost"}
+        aria-pressed={props.tool === "select"}
+        onClick={() => props.onTool("select")}
+      >
         {t("canvas.toolSelect", localeId())}
       </Button>
-      <Button variant={props.tool === "place" ? "primary" : "ghost"} aria-pressed={props.tool === "place"} onClick={() => props.onTool("place")}>
+      <Button
+        variant={props.tool === "place" ? "primary" : "ghost"}
+        aria-pressed={props.tool === "place"}
+        onClick={() => props.onTool("place")}
+      >
         {t("canvas.toolPlace", localeId())}
       </Button>
-      <Button variant={props.tool === "wire" ? "primary" : "ghost"} aria-pressed={props.tool === "wire"} onClick={() => props.onTool("wire")}>
+      <Button
+        variant={props.tool === "wire" ? "primary" : "ghost"}
+        aria-pressed={props.tool === "wire"}
+        onClick={() => props.onTool("wire")}
+      >
         {t("canvas.toolWire", localeId())}
       </Button>
       <Button variant="ghost" data-undo disabled={!props.canUndo} onClick={props.onUndo}>
@@ -32,16 +44,24 @@ export function CircuitCanvasToolbar(props: CircuitCanvasChromeProps) {
       <Button variant="ghost" onClick={props.onExportGit}>
         {t("canvas.exportGit", localeId())}
       </Button>
-      <span class="cs-badge" data-canvas-status>{props.status}</span>
-      <span class="cs-badge" data-canvas-sim>{props.simNote}</span>
+      <span class="cs-badge" data-canvas-status>
+        {props.status}
+      </span>
+      <span class="cs-badge" data-canvas-sim>
+        {props.simNote}
+      </span>
       <span class="cs-badge" data-canvas-counts>
-        {t("status.partsWires", localeId()).replace("{p}", String(props.partCount)).replace("{w}", String(props.wireCount))}
+        {t("status.partsWires", localeId())
+          .replace("{p}", String(props.partCount))
+          .replace("{w}", String(props.wireCount))}
       </span>
       <span class="cs-badge" data-canvas-tool-tip>
         {t(canvasToolTipKey(props.tool), localeId())}
       </span>
       <Show when={props.peerCount > 0}>
-        <span class="cs-badge">{t("canvas.peers", localeId()).replace("{n}", String(props.peerCount))}</span>
+        <span class="cs-badge">
+          {t("canvas.peers", localeId()).replace("{n}", String(props.peerCount))}
+        </span>
       </Show>
     </div>
   );

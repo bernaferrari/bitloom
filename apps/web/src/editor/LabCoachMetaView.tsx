@@ -9,12 +9,16 @@ export function LabCoachMetaView(p: LabCoachMidPanelsProps): JSX.Element {
   return (
     <Show when={p.tab === "meta" && p.metaSnap()}>
       <div class="text-[12px]" data-meta-coach data-meta-phase={p.metaSnap()!.phase}>
-        <div class="mb-0.5 font-650">{t("coach.twoFlopSync", localeId())}<span class="cs-chip cs-chip--xs ml-1" data-meta-phase-chip>
+        <div class="mb-0.5 font-650">
+          {t("coach.twoFlopSync", localeId())}
+          <span class="cs-chip cs-chip--xs ml-1" data-meta-phase-chip>
             {metaPhaseLabel(p.metaSnap()!.phase, localeId())}
           </span>
         </div>
         <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-meta-chain>
-          <span class="cs-chip cs-chip--xs">{labCoachPinLabel("async", labCoachBoolBit(!!p.metaSnap()!.asyncIn))}</span>
+          <span class="cs-chip cs-chip--xs">
+            {labCoachPinLabel("async", labCoachBoolBit(!!p.metaSnap()!.asyncIn))}
+          </span>
           <span class="cs-chip cs-chip--xs" data-meta-ff1>
             {labCoachPinLabel("FF1", p.metaSnap()!.ff1)}
           </span>
@@ -32,26 +36,33 @@ export function LabCoachMetaView(p: LabCoachMidPanelsProps): JSX.Element {
           {p.faceLiving(p.metaSnap()!.whyTwo)}
         </p>
         <div class="mb-1 font-mono text-[12px] opacity-70" data-meta-stats>
-          {t("coach.chip.beats", localeId())} {p.metaSnap()!.beats} · {t("coach.chip.metaEvents", localeId())} {p.metaSnap()!.metaEvents}
+          {t("coach.chip.beats", localeId())} {p.metaSnap()!.beats} ·{" "}
+          {t("coach.chip.metaEvents", localeId())} {p.metaSnap()!.metaEvents}
         </div>
         <button
           type="button"
           class="cs-btn cs-btn--xs"
           data-meta-async
           onClick={() => p.setMetaState(toggleAsync(p.metaState()))}
-        >{t("coach.toggleAsync", localeId())}</button>
+        >
+          {t("coach.toggleAsync", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
           data-meta-clock
           onClick={() => p.setMetaState(stepMetaClock(p.metaState()))}
-        >{t("coach.clock", localeId())}</button>
+        >
+          {t("coach.clock", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
           data-meta-force
           onClick={() => p.setMetaState(forceMetaSample(p.metaState()))}
-        >{t("coach.forceSample", localeId())}</button>
+        >
+          {t("coach.forceSample", localeId())}
+        </button>
       </div>
     </Show>
   );

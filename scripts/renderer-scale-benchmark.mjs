@@ -32,7 +32,11 @@ for (const count of [1_000, 5_000, 10_000]) {
   const index = new SceneSpatialIndex(scene);
   const buildMs = performance.now() - buildStart;
   const documentHeight = Math.ceil(count / 100) * 80;
-  const viewport = viewportWorldBounds({ x: 4_000, y: Math.max(0, documentHeight / 2 - 450), zoom: 1 }, 1_440, 900);
+  const viewport = viewportWorldBounds(
+    { x: 4_000, y: Math.max(0, documentHeight / 2 - 450), zoom: 1 },
+    1_440,
+    900,
+  );
   for (let warm = 0; warm < 50; warm++) index.query(viewport);
   const samples = [];
   let visible = 0;
@@ -41,10 +45,13 @@ for (const count of [1_000, 5_000, 10_000]) {
     visible = index.query(viewport).components.length;
     samples.push(performance.now() - start);
   }
-  if (visible > 2_000) throw new Error(`${count}-object query returned ${visible} visible components`);
+  if (visible > 2_000)
+    throw new Error(`${count}-object query returned ${visible} visible components`);
   const p95 = percentile(samples, 0.95);
   if (p95 > QUERY_P95_BUDGET_MS) {
-    throw new Error(`${count}-object spatial query p95 ${p95.toFixed(3)}ms exceeded ${QUERY_P95_BUDGET_MS}ms`);
+    throw new Error(
+      `${count}-object spatial query p95 ${p95.toFixed(3)}ms exceeded ${QUERY_P95_BUDGET_MS}ms`,
+    );
   }
   results.push({
     objects: count,
@@ -56,10 +63,16 @@ for (const count of [1_000, 5_000, 10_000]) {
 }
 
 console.table(results);
-console.log(JSON.stringify({
-  runtime: process.version,
-  platform: `${process.platform}/${process.arch}`,
-  iterations: ITERATIONS,
-  queryP95BudgetMs: QUERY_P95_BUDGET_MS,
-  results,
-}, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      runtime: process.version,
+      platform: `${process.platform}/${process.arch}`,
+      iterations: ITERATIONS,
+      queryP95BudgetMs: QUERY_P95_BUDGET_MS,
+      results,
+    },
+    null,
+    2,
+  ),
+);

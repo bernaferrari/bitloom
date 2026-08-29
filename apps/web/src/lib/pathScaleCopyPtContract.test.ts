@@ -27,6 +27,8 @@ describe("path + scale PT overlays avoid bare EN craft/single-cycle", () => {
     expect(core.efficiencyLabel).not.toMatch(/\bhazards\b/i);
     expect(scaleMaturityCopy("stub", "pt-BR")).toMatch(/esqueleto/i);
     // EN base path still Logic craft when locale en
-    expect(pathCopy("logic_only", "en", { title: "Logic craft", blurb: "stay" }).title).toBe("Logic craft");
+    expect(pathCopy("logic_only", "en", { title: "Logic craft", blurb: "stay" }).title).toBe(
+      "Logic craft",
+    );
   });
 });

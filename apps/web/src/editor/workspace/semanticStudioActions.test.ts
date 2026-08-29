@@ -14,7 +14,17 @@ function ports(overrides: Partial<Parameters<typeof createSemanticStudioActions>
   return {
     canInsert: () => true,
     insertionCenter: () => ({ x: 100, y: 100 }),
-    palette: () => [{ typeId: "C-AND", name: "AND", family: "gates", width: 60, height: 40, pins: [], description: "" }],
+    palette: () => [
+      {
+        typeId: "C-AND",
+        name: "AND",
+        family: "gates",
+        width: 60,
+        height: 40,
+        pins: [],
+        description: "",
+      },
+    ],
     components: () => [],
     componentSize: () => ({ w: 40, h: 28 }),
     activeLayerId: () => "L0",
@@ -46,26 +56,45 @@ describe("semantic studio actions", () => {
 
     const actionPorts = ports({ components: () => [input("existing", 70, 80)] });
     createSemanticStudioActions(actionPorts).insert("C-AND");
-    expect(actionPorts.placeComponent).toHaveBeenCalledWith("C-AND", expect.not.objectContaining({ x: 70, y: 80 }), "L0");
-    expect(actionPorts.onInserted).toHaveBeenCalledWith(expect.objectContaining({ id: "new-component" }));
+    expect(actionPorts.placeComponent).toHaveBeenCalledWith(
+      "C-AND",
+      expect.not.objectContaining({ x: 70, y: 80 }),
+      "L0",
+    );
+    expect(actionPorts.onInserted).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "new-component" }),
+    );
   });
 
   it("normalizes valid semantic connections and reports invalid ones", () => {
     const actionPorts = ports({
       components: () => [input("source", 0, 0), { ...input("sink", 120, 0), typeId: "C-OUTPUT" }],
-      pinWorld: (component) => component.typeId === "C-INPUT"
-        ? [{ id: "out", x: component.x + 20, y: component.y, dir: "out" as const, width: 1 }]
-        : [{ id: "in", x: component.x, y: component.y, dir: "in" as const, width: 1 }],
+      pinWorld: (component) =>
+        component.typeId === "C-INPUT"
+          ? [{ id: "out", x: component.x + 20, y: component.y, dir: "out" as const, width: 1 }]
+          : [{ id: "in", x: component.x, y: component.y, dir: "in" as const, width: 1 }],
     });
     const actions = createSemanticStudioActions(actionPorts);
-    actions.connect({ from: { componentIndex: 1, pinId: "in" }, to: { componentIndex: 0, pinId: "out" } });
-    expect(actionPorts.addWire).toHaveBeenCalledWith([{ x: 20, y: 0 }, { x: 120, y: 0 }], expect.objectContaining({
-      start: { componentId: "source", pinId: "out", role: "source" },
-      end: { componentId: "sink", pinId: "in", role: "target" },
-    }));
+    actions.connect({
+      from: { componentIndex: 1, pinId: "in" },
+      to: { componentIndex: 0, pinId: "out" },
+    });
+    expect(actionPorts.addWire).toHaveBeenCalledWith(
+      [
+        { x: 20, y: 0 },
+        { x: 120, y: 0 },
+      ],
+      expect.objectContaining({
+        start: { componentId: "source", pinId: "out", role: "source" },
+        end: { componentId: "sink", pinId: "in", role: "target" },
+      }),
+    );
     expect(actionPorts.onConnected).toHaveBeenCalledOnce();
 
-    actions.connect({ from: { componentIndex: 0, pinId: "missing" }, to: { componentIndex: 1, pinId: "in" } });
+    actions.connect({
+      from: { componentIndex: 0, pinId: "missing" },
+      to: { componentIndex: 1, pinId: "in" },
+    });
     expect(actionPorts.addWire).toHaveBeenCalledTimes(1);
   });
 });

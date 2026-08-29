@@ -11,9 +11,11 @@ type Call = { op: string; args: unknown[] };
 /** Records every 2D-context op so tests can assert on drawn geometry. */
 function recorderCtx() {
   const calls: Call[] = [];
-  const rec = (op: string) => (...args: unknown[]) => {
-    calls.push({ op, args });
-  };
+  const rec =
+    (op: string) =>
+    (...args: unknown[]) => {
+      calls.push({ op, args });
+    };
   const ctx = {
     save: rec("save"),
     restore: rec("restore"),

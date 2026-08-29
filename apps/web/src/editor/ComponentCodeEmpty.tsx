@@ -25,12 +25,24 @@ export function ComponentCodeEmpty(props: {
             if (first) props.onSelectComponent(first);
           }}
         >
-          {props.components.length ? t("empty.selectFirst", props.locale) : t("empty.boardEmpty", props.locale)}
+          {props.components.length
+            ? t("empty.selectFirst", props.locale)
+            : t("empty.boardEmpty", props.locale)}
         </button>
-        <button type="button" class="cs-btn cs-btn--sm w-full" data-code-empty-support-faq onClick={props.onOpenSupport}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--sm w-full"
+          data-code-empty-support-faq
+          onClick={props.onOpenSupport}
+        >
           {t("empty.codeSupport", props.locale)}
         </button>
-        <button type="button" class="cs-btn cs-btn--ghost cs-btn--sm w-full" data-code-open-share onClick={props.onOpenShare}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--ghost cs-btn--sm w-full"
+          data-code-open-share
+          onClick={props.onOpenShare}
+        >
           {t("rail.openShareExports", props.locale)}
         </button>
       </div>

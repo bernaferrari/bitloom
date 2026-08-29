@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("hierarchy/exam/deck/ai FAQ depth", () => {
   it("names stamp guts, delayed exam, Deck MIT loop, and reject-safe AI", () => {

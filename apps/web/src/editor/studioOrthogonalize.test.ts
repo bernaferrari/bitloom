@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { circuitToStarlarkSource, minispecKindFromTypeId, orthogonalizePoints, resolveMinispecPlacement } from "./studioOrthogonalize";
+import {
+  circuitToStarlarkSource,
+  minispecKindFromTypeId,
+  orthogonalizePoints,
+  resolveMinispecPlacement,
+} from "./studioOrthogonalize";
 
 describe("studio orthogonalize / starlark / minispec", () => {
   const sizeOf = () => ({ width: 40, height: 28 });
 
   it("returns a straight segment when already aligned", () => {
     expect(orthogonalizePoints({ x: 0, y: 0 }, { x: 40, y: 0 }, [], sizeOf, 10)).toEqual([
-      { x: 0, y: 0 }, { x: 40, y: 0 },
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
     ]);
   });
 
@@ -24,10 +30,14 @@ describe("studio orthogonalize / starlark / minispec", () => {
   });
 
   it("exports starlark place/wire lines and maps minispec kinds", () => {
-    expect(circuitToStarlarkSource(
-      [{ typeId: "C-AND", x: 8, y: 16, label: "A" }],
-      [{ points: [0, 0, 10, 0] }],
-    )).toBe('comment("exported from Signal Foundry")\nplace("C-AND", 8, 16, name = "A")\nwire([0,0,10,0])\n');
+    expect(
+      circuitToStarlarkSource(
+        [{ typeId: "C-AND", x: 8, y: 16, label: "A" }],
+        [{ points: [0, 0, 10, 0] }],
+      ),
+    ).toBe(
+      'comment("exported from Signal Foundry")\nplace("C-AND", 8, 16, name = "A")\nwire([0,0,10,0])\n',
+    );
     expect(minispecKindFromTypeId("C-NOT")).toBe("not");
     expect(minispecKindFromTypeId("C-XOR")).toBe("xor");
     expect(minispecKindFromTypeId("C-AND")).toBe("and");
@@ -41,7 +51,12 @@ describe("studio orthogonalize / starlark / minispec", () => {
       firstGateTypeId: "C-XOR",
       elaborateExpr: (expr) => expr.kind,
       placementFromNetwork: (net, origin) => ({ mode: "scalar" as const, net, origin }),
-      placementFromVectorNetwork: (net, width, origin) => ({ mode: "vector" as const, net, width, origin }),
+      placementFromVectorNetwork: (net, width, origin) => ({
+        mode: "vector" as const,
+        net,
+        width,
+        origin,
+      }),
     });
     expect(place).toEqual({ mode: "vector", net: "xor", width: 4, origin: { x: 200, y: 160 } });
   });

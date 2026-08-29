@@ -1,11 +1,6 @@
 import { t } from "../lib/i18n";
 import { nandMatchLabel, toggleBit01 } from "./labCoachPathRunModel";
-import {
-  matchAttr,
-  nandBoth1Note,
-  nandDeMorganLine,
-  nandGateLine,
-} from "./labCoachPathFrontModel";
+import { matchAttr, nandBoth1Note, nandDeMorganLine, nandGateLine } from "./labCoachPathFrontModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";
 
 export function LabCoachNandView(p: LabCoachPathRunPanelsProps) {
@@ -61,7 +56,9 @@ export function LabCoachNandView(p: LabCoachPathRunPanelsProps) {
           p.setNandB(1);
           p.status(nandBoth1Note());
         }}
-      >{t("coach.abEq1", localeId())}</button>
+      >
+        {t("coach.abEq1", localeId())}
+      </button>
     </div>
   );
 }

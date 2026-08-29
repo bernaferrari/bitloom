@@ -15,6 +15,5 @@ describe("welcome, place starter, timed path name Living Device", () => {
     expect(t("status.timedPathOff", "en")).toMatch(/Living Device|instant/i);
     expect(t("status.timedPathOn", "pt-BR")).toMatch(/Dispositivo Vivo|atraso/i);
     expect(t("onboard.title", "en")).toMatch(/Living Device|First hour/i);
-
   });
 });

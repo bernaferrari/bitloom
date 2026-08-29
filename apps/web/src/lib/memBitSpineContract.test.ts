@@ -61,9 +61,7 @@ describe("living mem-bit on structure spine (MIT RF cell pedagogy)", () => {
     ]);
     expect(st.requiredIds).toContain("sf.mem-bit");
     expect(nextLabPathStep(prior, "sf.branch-pc")).toBe("sf.mem-bit");
-    expect(nextLabPathStep([...prior, "sf.mem-bit"], "sf.mem-bit")).toBe(
-      "sf.regfile2",
-    );
+    expect(nextLabPathStep([...prior, "sf.mem-bit"], "sf.mem-bit")).toBe("sf.regfile2");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.mem-bit")!;
     expect(cap.scaffold).toBe("living");

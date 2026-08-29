@@ -93,7 +93,10 @@ function missionDone(done: Set<string>, id: string): boolean {
   return false;
 }
 
-export function syncMissionsToUnlocks(p: UnlockProgress, completedMissions: string[]): UnlockProgress {
+export function syncMissionsToUnlocks(
+  p: UnlockProgress,
+  completedMissions: string[],
+): UnlockProgress {
   let next = p;
   const done = new Set(completedMissions.map(String));
   for (const u of UNLOCKS) {

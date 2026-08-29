@@ -37,13 +37,16 @@ export function LabCoachSuView(p: LabCoachPathRunPanelsProps) {
       <button
         type="button"
         class="cs-btn cs-btn--xs"
-        data-su-next data-su-step
+        data-su-next
+        data-su-step
         onClick={() => {
           const n = nextSetupHoldPhase(p.suPhase());
           p.setSuPhase(n);
           p.status(buildSetupHoldSnap(n).title);
         }}
-      >{t("coach.nextBeat", localeId())}</button>
+      >
+        {t("coach.nextBeat", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -52,7 +55,9 @@ export function LabCoachSuView(p: LabCoachPathRunPanelsProps) {
           p.setSuPhase("hold_fail");
           p.status(buildSetupHoldSnap("hold_fail").title);
         }}
-      >{t("coach.holdFail", localeId())}</button>
+      >
+        {t("coach.holdFail", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -61,7 +66,9 @@ export function LabCoachSuView(p: LabCoachPathRunPanelsProps) {
           p.setSuPhase("setup_fail");
           p.status(buildSetupHoldSnap("setup_fail").title);
         }}
-      >{t("coach.setupFail", localeId())}</button>
+      >
+        {t("coach.setupFail", localeId())}
+      </button>
     </div>
   );
 }

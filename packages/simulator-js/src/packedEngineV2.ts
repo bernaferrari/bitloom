@@ -1,4 +1,8 @@
-import { createPackedLogicValue, type LogicValue, type PackedLogicValue } from "@signal-foundry/core";
+import {
+  createPackedLogicValue,
+  type LogicValue,
+  type PackedLogicValue,
+} from "@signal-foundry/core";
 import {
   packedAdd,
   packedAnd,
@@ -53,7 +57,11 @@ function possible(bit: LogicValue): readonly boolean[] {
   return [false, true];
 }
 
-function edgeWriteEnable(previous: LogicValue, current: LogicValue, writeEnable: LogicValue): LogicValue {
+function edgeWriteEnable(
+  previous: LogicValue,
+  current: LogicValue,
+  writeEnable: LogicValue,
+): LogicValue {
   const outcomes = new Set<LogicValue>();
   for (const prior of possible(previous)) {
     for (const next of possible(current)) {
@@ -99,7 +107,10 @@ export class PackedEngineV2 {
         this.counters.set(gate.id, createPackedRegisterState(width, gate.initial));
       }
       if (gate.kind === "ram") {
-        this.memories.set(gate.id, createPackedRamState(gate.addressWidth, gate.dataWidth, gate.initial));
+        this.memories.set(
+          gate.id,
+          createPackedRamState(gate.addressWidth, gate.dataWidth, gate.initial),
+        );
         this.memoryClocks.set(gate.id, "0");
       }
     }
@@ -130,13 +141,24 @@ export class PackedEngineV2 {
       const nextMemories = new Map<string, PackedRamState>();
       const nextMemoryClocks = new Map<string, LogicValue>();
       const drives = new Map<string, { driverId: string; value: PackedLogicValue }[]>();
-      const drive = (gateId: string, output: Readonly<{ node: string; value: PackedLogicValue }>) => {
+      const drive = (
+        gateId: string,
+        output: Readonly<{ node: string; value: PackedLogicValue }>,
+      ) => {
         const nodeDrives = drives.get(output.node) ?? [];
         nodeDrives.push({ driverId: gateId, value: output.value });
         drives.set(output.node, nodeDrives);
       };
       for (const gate of this.netlist.gates) {
-        const outputs = this.evaluate(gate, snapshot, this.initialized, nextRegisters, nextCounters, nextMemories, nextMemoryClocks);
+        const outputs = this.evaluate(
+          gate,
+          snapshot,
+          this.initialized,
+          nextRegisters,
+          nextCounters,
+          nextMemories,
+          nextMemoryClocks,
+        );
         outputs.forEach((output) => drive(gate.id, output));
       }
       for (const [id, state] of nextRegisters) this.registers.set(id, state);
@@ -199,34 +221,69 @@ export class PackedEngineV2 {
     nextMemoryClocks: Map<string, LogicValue>,
   ): GateDrives {
     const value = (node: string) => this.value(snapshot, node);
-    const output = (node: string, result: PackedLogicValue): GateDrives => [{ node, value: result }];
+    const output = (node: string, result: PackedLogicValue): GateDrives => [
+      { node, value: result },
+    ];
     switch (gate.kind) {
-      case "input": return output(gate.output, this.inputValues.get(gate.id)!);
-      case "unary": return output(gate.output, packedNot(value(gate.input)));
+      case "input":
+        return output(gate.output, this.inputValues.get(gate.id)!);
+      case "unary":
+        return output(gate.output, packedNot(value(gate.input)));
       case "binary": {
         const left = value(gate.left);
         const right = value(gate.right);
-        const result = gate.op === "and" ? packedAnd(left, right)
-          : gate.op === "or" ? packedOr(left, right)
-          : gate.op === "xor" ? packedXor(left, right)
-          : gate.op === "add" ? packedAdd(left, right)
-          : gate.op === "sub" ? packedSub(left, right)
-          : gate.op === "equal" ? packedEqual(left, right)
-          : packedUnsignedLessThan(left, right);
+        const result =
+          gate.op === "and"
+            ? packedAnd(left, right)
+            : gate.op === "or"
+              ? packedOr(left, right)
+              : gate.op === "xor"
+                ? packedXor(left, right)
+                : gate.op === "add"
+                  ? packedAdd(left, right)
+                  : gate.op === "sub"
+                    ? packedSub(left, right)
+                    : gate.op === "equal"
+                      ? packedEqual(left, right)
+                      : packedUnsignedLessThan(left, right);
         return output(gate.output, result);
       }
-      case "mux": return output(gate.output, packedMux(value(gate.whenZero), value(gate.whenOne), value(gate.select)));
-      case "decoder": return output(gate.output, packedDecoder(value(gate.input)));
-      case "concat": return output(gate.output, packedConcat(gate.inputs.map(value)));
-      case "slice": return output(gate.output, packedSlice(value(gate.input), gate.msb, gate.lsb));
-      case "split": return packedSplit(value(gate.input), gate.outputs.map((node) => this.width(node)))
-        .map((result, index) => ({ node: gate.outputs[index]!, value: result }));
-      case "shift": return output(gate.output, packedShift(value(gate.value), value(gate.amount), gate.direction));
-      case "resolve": return output(gate.output, resolvePackedDrivers(gate.inputs.map((node) => ({ driverId: node, value: value(node) }))).value);
+      case "mux":
+        return output(
+          gate.output,
+          packedMux(value(gate.whenZero), value(gate.whenOne), value(gate.select)),
+        );
+      case "decoder":
+        return output(gate.output, packedDecoder(value(gate.input)));
+      case "concat":
+        return output(gate.output, packedConcat(gate.inputs.map(value)));
+      case "slice":
+        return output(gate.output, packedSlice(value(gate.input), gate.msb, gate.lsb));
+      case "split":
+        return packedSplit(
+          value(gate.input),
+          gate.outputs.map((node) => this.width(node)),
+        ).map((result, index) => ({ node: gate.outputs[index]!, value: result }));
+      case "shift":
+        return output(
+          gate.output,
+          packedShift(value(gate.value), value(gate.amount), gate.direction),
+        );
+      case "resolve":
+        return output(
+          gate.output,
+          resolvePackedDrivers(gate.inputs.map((node) => ({ driverId: node, value: value(node) })))
+            .value,
+        );
       case "register": {
         const current = this.registers.get(gate.id)!;
         const state = sampleState
-          ? stepPackedRegister(current, value(gate.data), value(gate.clock).bits[0]!, value(gate.reset).bits[0]!)
+          ? stepPackedRegister(
+              current,
+              value(gate.data),
+              value(gate.clock).bits[0]!,
+              value(gate.reset).bits[0]!,
+            )
           : current;
         nextRegisters.set(gate.id, state);
         return output(gate.output, state.value);
@@ -234,7 +291,12 @@ export class PackedEngineV2 {
       case "counter": {
         const current = this.counters.get(gate.id)!;
         const state = sampleState
-          ? stepPackedCounter(current, value(gate.clock).bits[0]!, value(gate.reset).bits[0]!, value(gate.enable).bits[0]!)
+          ? stepPackedCounter(
+              current,
+              value(gate.clock).bits[0]!,
+              value(gate.reset).bits[0]!,
+              value(gate.enable).bits[0]!,
+            )
           : current;
         nextCounters.set(gate.id, state);
         return output(gate.output, state.value);
@@ -242,12 +304,19 @@ export class PackedEngineV2 {
       case "ram": {
         const clock = value(gate.clock).bits[0]!;
         const current = this.memories.get(gate.id)!;
-        const effectiveWrite = edgeWriteEnable(this.memoryClocks.get(gate.id)!, clock, value(gate.writeEnable).bits[0]!);
+        const effectiveWrite = edgeWriteEnable(
+          this.memoryClocks.get(gate.id)!,
+          clock,
+          value(gate.writeEnable).bits[0]!,
+        );
         const state = sampleState
           ? writePackedRam(current, value(gate.address), effectiveWrite, value(gate.writeData))
           : current;
         nextMemories.set(gate.id, state);
-        nextMemoryClocks.set(gate.id, sampleState ? behavioral(clock) : this.memoryClocks.get(gate.id)!);
+        nextMemoryClocks.set(
+          gate.id,
+          sampleState ? behavioral(clock) : this.memoryClocks.get(gate.id)!,
+        );
         return output(gate.readData, readPackedRam(state, value(gate.address)));
       }
     }

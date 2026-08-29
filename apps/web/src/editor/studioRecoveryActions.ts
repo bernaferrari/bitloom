@@ -31,7 +31,10 @@ export function questHintStatus(
   missionHint: string,
   failRowMissing: boolean,
 ): string {
-  return missionHint || (failRowMissing ? t("status.readCoachTip", locale) : t("status.checkFailingRow", locale));
+  return (
+    missionHint ||
+    (failRowMissing ? t("status.readCoachTip", locale) : t("status.checkFailingRow", locale))
+  );
 }
 
 export function applyQuestHint(p: {
@@ -49,15 +52,21 @@ export function foldNonContractSelection<T extends { id: string | number; typeId
   components: readonly T[],
   contractType: string,
 ): string[] {
-  return components.filter((component) => component.typeId !== contractType).map((component) => String(component.id));
+  return components
+    .filter((component) => component.typeId !== contractType)
+    .map((component) => String(component.id));
 }
 
 export function scrollPredictCoach(): void {
-  document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  document
+    .querySelector<HTMLElement>("[data-pred-coach]")
+    ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 export function scrollKeymapCard(): void {
-  document.querySelector("[data-keymap-card]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  document
+    .querySelector("[data-keymap-card]")
+    ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 export type StudioRecoveryActionPorts = Readonly<{
@@ -198,7 +207,11 @@ export function applyProgressReset(p: {
   p.resetLocalProgress("progress");
   p.clearStuck();
   p.setStatus(t("status.progressResetQuest", p.locale));
-  try { p.reload(); } catch { /* */ }
+  try {
+    p.reload();
+  } catch {
+    /* */
+  }
 }
 
 export function applyFreePlayWorkspace(p: {
@@ -213,7 +226,11 @@ export function applyFreePlayWorkspace(p: {
   locale: LocaleId;
 }): void {
   p.setActiveMission(null);
-  try { p.setActiveMissionId?.(""); } catch { /* optional */ }
+  try {
+    p.setActiveMissionId?.("");
+  } catch {
+    /* optional */
+  }
   p.persistWorkspaceMode("freeplay");
   p.setBlueprintMode(false);
   p.setMissionCheck(null);

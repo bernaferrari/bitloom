@@ -5,7 +5,9 @@ describe("remix local-first + pause MIT loop", () => {
   it("remix copy states local-only Living Device proof", () => {
     for (const loc of ["en", "pt-BR"] as const) {
       expect(t("status.remixCopied", loc)).toMatch(/Living Device|Dispositivo Vivo/i);
-      expect(t("status.remixCopied", loc).toLowerCase()).toMatch(/local|no cloud|sem nuvem|device|aparelho/);
+      expect(t("status.remixCopied", loc).toLowerCase()).toMatch(
+        /local|no cloud|sem nuvem|device|aparelho/,
+      );
       expect(t("share.copyRemix", loc).toLowerCase()).toMatch(/local|no cloud|sem nuvem|snapshot/);
     }
   });

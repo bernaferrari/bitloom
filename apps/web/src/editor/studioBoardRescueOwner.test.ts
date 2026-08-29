@@ -67,45 +67,53 @@ describe("studio board rescue leftover", () => {
   });
 
   it("marks blueprint desks and hides empty chrome while a clear toast is up", () => {
-    const ports = createStudioBoardRescueOwner(stubRescuePorts({
-      empty: true,
-      clearedToast: true,
-      blueprintMode: false,
-      missionScaffold: "blueprint",
-    }));
+    const ports = createStudioBoardRescueOwner(
+      stubRescuePorts({
+        empty: true,
+        clearedToast: true,
+        blueprintMode: false,
+        missionScaffold: "blueprint",
+      }),
+    );
     expect(ports.emptyVisible).toBe(false);
     expect(ports.blueprint).toBe(true);
   });
 
   it("opens the quest rail before focusing the blueprint answer", () => {
     const events: string[] = [];
-    const ports = createStudioBoardRescueOwner(stubRescuePorts({
-      setInspectorTab: (tab) => events.push(tab),
-      setRightPanelOpen: (open) => events.push(`open:${open}`),
-    }));
+    const ports = createStudioBoardRescueOwner(
+      stubRescuePorts({
+        setInspectorTab: (tab) => events.push(tab),
+        setRightPanelOpen: (open) => events.push(`open:${open}`),
+      }),
+    );
     ports.onFocusBlueprint();
     expect(events).toEqual(["mission", "open:true"]);
   });
 
   it("does not arm a build when the document is unbound", () => {
     const events: string[] = [];
-    const ports = createStudioBoardRescueOwner(stubRescuePorts({
-      bindingReady: false,
-      recommended: "C-AND",
-      choosePlaceType: (typeId) => events.push(typeId),
-    }));
+    const ports = createStudioBoardRescueOwner(
+      stubRescuePorts({
+        bindingReady: false,
+        recommended: "C-AND",
+        choosePlaceType: (typeId) => events.push(typeId),
+      }),
+    );
     ports.onArmBuild();
     expect(events).toEqual([]);
   });
 
   it("arms the recommended part when the document is bound", () => {
     const events: string[] = [];
-    const ports = createStudioBoardRescueOwner(stubRescuePorts({
-      bindingReady: true,
-      recommended: "C-AND",
-      choosePlaceType: (typeId) => events.push(typeId),
-      setStatus: (message) => events.push(message),
-    }));
+    const ports = createStudioBoardRescueOwner(
+      stubRescuePorts({
+        bindingReady: true,
+        recommended: "C-AND",
+        choosePlaceType: (typeId) => events.push(typeId),
+        setStatus: (message) => events.push(message),
+      }),
+    );
     ports.onArmBuild();
     expect(events[0]).toBe("C-AND");
     expect(events[1]).toContain("AND");
@@ -113,11 +121,13 @@ describe("studio board rescue leftover", () => {
 
   it("opens prediction on the quest rail", () => {
     const events: string[] = [];
-    const ports = createStudioBoardRescueOwner(stubRescuePorts({
-      setRightOpen: (open) => events.push(`right:${open}`),
-      setInspectorTab: (tab) => events.push(tab),
-      setStatus: (message) => events.push(message),
-    }));
+    const ports = createStudioBoardRescueOwner(
+      stubRescuePorts({
+        setRightOpen: (open) => events.push(`right:${open}`),
+        setInspectorTab: (tab) => events.push(tab),
+        setStatus: (message) => events.push(message),
+      }),
+    );
     ports.onOpenPrediction();
     expect(events[0]).toBe("right:true");
     expect(events[1]).toBe("mission");

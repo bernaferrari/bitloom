@@ -99,13 +99,10 @@ describe("createRateLimitMiddleware", () => {
     let now = 0;
     const limiter = new SlidingWindowRateLimiter(100, 1_000, () => now);
     let forwarded = 0;
-    const middleware = createRateLimitMiddleware(
-      async () => {
-        forwarded += 1;
-        return true;
-      },
-      limiter,
-    );
+    const middleware = createRateLimitMiddleware(async () => {
+      forwarded += 1;
+      return true;
+    }, limiter);
     const statuses: number[] = [];
     for (let i = 0; i < 200; i += 1) {
       const response = stubResponse();

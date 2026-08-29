@@ -22,7 +22,9 @@ const WEIGHTS: Record<ImportClass, number> = {
  * object score, not a marketing compatibility percentage: approximations and
  * opaque records remain visible in the denominator.
  */
-export function summarizeImportReport(report: Pick<ImportReport, "items" | "ok" | "errors">): ImportSummary {
+export function summarizeImportReport(
+  report: Pick<ImportReport, "items" | "ok" | "errors">,
+): ImportSummary {
   const counts: Record<ImportClass, number> = {
     exact: 0,
     equivalent: 0,
@@ -32,13 +34,17 @@ export function summarizeImportReport(report: Pick<ImportReport, "items" | "ok" 
   };
   for (const item of report.items) counts[item.classification] += 1;
   const totalObjects = report.items.length;
-  const weightedScore = totalObjects === 0
-    ? 0
-    : Math.round(
-        (Object.entries(counts).reduce((sum, [classification, count]) => sum + WEIGHTS[classification as ImportClass] * count, 0) /
-          totalObjects) *
-          1000,
-      ) / 1000;
+  const weightedScore =
+    totalObjects === 0
+      ? 0
+      : Math.round(
+          (Object.entries(counts).reduce(
+            (sum, [classification, count]) => sum + WEIGHTS[classification as ImportClass] * count,
+            0,
+          ) /
+            totalObjects) *
+            1000,
+        ) / 1000;
   const mappedObjects = counts.exact + counts.equivalent + counts.approximated;
   const preservedObjects = counts.opaque_preserved + counts.unsupported;
   return {
@@ -47,10 +53,20 @@ export function summarizeImportReport(report: Pick<ImportReport, "items" | "ok" 
     mappedObjects,
     preservedObjects,
     weightedScore,
-    status: !report.ok ? "rejected" : preservedObjects === 0 ? "exact" : mappedObjects > 0 ? "partial" : "unsupported",
+    status: !report.ok
+      ? "rejected"
+      : preservedObjects === 0
+        ? "exact"
+        : mappedObjects > 0
+          ? "partial"
+          : "unsupported",
   };
 }
 
-export function summarizeImportItems(items: readonly ImportItem[], ok = true, errors: readonly string[] = []): ImportSummary {
+export function summarizeImportItems(
+  items: readonly ImportItem[],
+  ok = true,
+  errors: readonly string[] = [],
+): ImportSummary {
   return summarizeImportReport({ items: [...items], ok, errors: [...errors] });
 }

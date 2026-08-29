@@ -1,5 +1,5 @@
 import { Show, createSignal } from "solid-js";
-import { useNavigate, useSearchParams, A} from "@solidjs/router";
+import { useNavigate, useSearchParams, A } from "@solidjs/router";
 import { AssessmentPanel } from "../editor/AssessmentPanel";
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { domainById } from "../lib/foundryCurriculum";
@@ -68,9 +68,7 @@ export function QuizPage() {
           <h1 id="quiz-page-title" class="text-lg font-650 tracking-normal" data-quiz-title>
             {title()}
           </h1>
-          <p class="mt-1 text-[12px] text-muted-foreground">
-            {t("quiz.disclaimer", localeId())}
-          </p>
+          <p class="mt-1 text-[12px] text-muted-foreground">{t("quiz.disclaimer", localeId())}</p>
           <div
             class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2.5 py-1.5 text-[12px] leading-snug"
             data-quiz-mode-tip
@@ -109,24 +107,38 @@ export function QuizPage() {
                 {t("coach.gate2Transfer", localeId())}
               </div>
             </Show>
-          <A href="/#support" class="cs-btn cs-btn--xs mt-1.5 inline-flex" data-quiz-mode-support-faq>
-            {t("quiz.modeSupport", localeId())}
-          </A>
+            <A
+              href="/#support"
+              class="cs-btn cs-btn--xs mt-1.5 inline-flex"
+              data-quiz-mode-support-faq
+            >
+              {t("quiz.modeSupport", localeId())}
+            </A>
           </div>
           <Show when={mode() === "practice" && domainIds().length > 0}>
             <p class="mt-1 text-[12px] text-amber-100/90" data-practice-domains>
               {t("quiz.focusing", localeId()).replace(
                 "{domains}",
-                domainIds().map((d) => humanizeDomain(d, localeId())).join(" · "),
+                domainIds()
+                  .map((d) => humanizeDomain(d, localeId()))
+                  .join(" · "),
               )}
             </p>
           </Show>
         </div>
-        <button type="button" class="cs-btn cs-btn--ghost cs-btn--sm" onClick={() => navigate("/#support")}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--ghost cs-btn--sm"
+          onClick={() => navigate("/#support")}
+        >
           {t("quiz.home", localeId())}
         </button>
       </div>
-      <Show when={mode() === "exam" || mode() === "heldout" || mode() === "delayed" || mode() === "path"}>
+      <Show
+        when={
+          mode() === "exam" || mode() === "heldout" || mode() === "delayed" || mode() === "path"
+        }
+      >
         <div
           class="mb-3 rounded-xl border border-sky-500/20 bg-sky-500/10 px-2.5 py-2 text-[12px] leading-snug"
           data-quiz-support-tip

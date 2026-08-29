@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { openStudioMission, shouldForceMissionSeed, unknownMissionStatus, type StudioOpenMissionPorts } from "./studioOpenMission";
+import {
+  openStudioMission,
+  shouldForceMissionSeed,
+  unknownMissionStatus,
+  type StudioOpenMissionPorts,
+} from "./studioOpenMission";
 import type { Mission } from "../lib/missions";
 
 function mission(overrides: Partial<Mission> = {}): Mission {
@@ -55,27 +60,45 @@ function stubPorts(overrides: Partial<StudioOpenMissionPorts> = {}): StudioOpenM
 
 describe("studio open mission", () => {
   it("reports unknown mission ids", () => {
-    expect(unknownMissionStatus("en", "missing")).toBe(t("status.unknownMission", "en").replace("{id}", "missing"));
+    expect(unknownMissionStatus("en", "missing")).toBe(
+      t("status.unknownMission", "en").replace("{id}", "missing"),
+    );
     expect(openStudioMission("missing", undefined, stubPorts())).toBe(false);
   });
 
   it("blocks locked capsules and opens unlocked ones", () => {
     const events: string[] = [];
-    expect(openStudioMission("sf.and", undefined, stubPorts({
-      unlockedCapsuleIds: () => new Set(),
-      setStatus: (status) => events.push(status),
-      openMissionRail: () => events.push("rail"),
-    }))).toBe(false);
+    expect(
+      openStudioMission(
+        "sf.and",
+        undefined,
+        stubPorts({
+          unlockedCapsuleIds: () => new Set(),
+          setStatus: (status) => events.push(status),
+          openMissionRail: () => events.push("rail"),
+        }),
+      ),
+    ).toBe(false);
     expect(events).toContain("rail");
-    expect(openStudioMission("sf.and", { forceSeed: false }, stubPorts({
-      setActiveMission: (current) => events.push(`open:${current.id}`),
-    }))).toBe(true);
+    expect(
+      openStudioMission(
+        "sf.and",
+        { forceSeed: false },
+        stubPorts({
+          setActiveMission: (current) => events.push(`open:${current.id}`),
+        }),
+      ),
+    ).toBe(true);
     expect(events).toContain("open:sf.and");
   });
 
   it("does not force-seed blueprint or static desks", () => {
-    expect(shouldForceMissionSeed(mission({ scaffold: "blueprint", seed: "and" }), "and", true)).toBe(false);
-    expect(shouldForceMissionSeed(mission({ kind: "static_cert", seed: "and" }), "and", true)).toBe(false);
+    expect(
+      shouldForceMissionSeed(mission({ scaffold: "blueprint", seed: "and" }), "and", true),
+    ).toBe(false);
+    expect(shouldForceMissionSeed(mission({ kind: "static_cert", seed: "and" }), "and", true)).toBe(
+      false,
+    );
     expect(shouldForceMissionSeed(mission({ seed: "and" }), "and", true)).toBe(true);
   });
 });

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer } from "./missions";
 import { nextLabPathStep, firstLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
@@ -12,9 +11,9 @@ describe("sf.kmap2 lab clear", () => {
     expect(st.labPath[1]).toBe("sf.or-cover");
     expect(st.labPath[2]).toBe("sf.kmap2");
     expect(firstLabPathStep(st)).toBe("sf.alu-or");
-    expect(
-      nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or"),
-    ).toBe("sf.or-cover");
+    expect(nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or"], "sf.alu-or")).toBe(
+      "sf.or-cover",
+    );
     expect(
       nextLabPathStep([...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover"], "sf.or-cover"),
     ).toBe("sf.kmap2");

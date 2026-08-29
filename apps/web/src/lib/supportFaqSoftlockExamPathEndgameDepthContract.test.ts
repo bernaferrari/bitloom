@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock/exam/path/endgame FAQ depth", () => {
   it("keeps rescue, readiness, and free-play framing concrete", () => {

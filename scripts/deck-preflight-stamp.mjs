@@ -37,7 +37,6 @@ for (const name of coachFiles) {
   if (!/LocaleId|locale\?:|from "\.\/i18n"/.test(src)) noLoc++;
 }
 
-
 const livingSpineContracts = [
   "livingSpineCoachCoverageContract.test.ts",
   "livingSpineFailCoachContract.test.ts",
@@ -47,14 +46,11 @@ const livingSpineContracts = [
   "remainingSpineCoachContract.test.ts",
   "softlockBeatTipContract.test.ts",
 ];
-const livingPresent = livingSpineContracts.filter((n) =>
-  existsSync(join(coachDir, n)),
-);
+const livingPresent = livingSpineContracts.filter((n) => existsSync(join(coachDir, n)));
 const livingSpineOk =
   livingPresent.length === livingSpineContracts.length
     ? `living-spine MIT softlock pack ${livingPresent.length}/${livingSpineContracts.length}`
     : `living-spine pack partial ${livingPresent.length}/${livingSpineContracts.length} (missing ${livingSpineContracts.filter((n) => !livingPresent.includes(n)).join(", ")})`;
-
 
 const certSpinePack = [
   "certSpineEmptyFreepassContract.test.ts",
@@ -66,7 +62,6 @@ const certSpineOk =
   certPresent.length === certSpinePack.length
     ? `cert spine MIT pack ${certPresent.length}/${certSpinePack.length}`
     : `cert spine MIT pack partial ${certPresent.length}/${certSpinePack.length}`;
-
 
 const postCertPack = [
   "pathQuizFreepassContract.test.ts",
@@ -82,16 +77,31 @@ const postCertOk =
     ? `post-cert MIT pack ${postPresent.length}/${postCertPack.length}`
     : `post-cert MIT pack partial ${postPresent.length}/${postCertPack.length}`;
 
-const tipOk = (report.ok || []).find((x) => /foundry tip coverage/.test(x)) || "tip coverage unknown";
+const tipOk =
+  (report.ok || []).find((x) => /foundry tip coverage/.test(x)) || "tip coverage unknown";
 const coachOk =
   noLoc === 0
     ? `lab coaches locale-complete ${coachFiles.length}/${coachFiles.length}`
     : `coaches missing locale: ${noLoc}`;
-const stranger = (report.ok || []).find((x) => /stranger-quality contracts/.test(x)) || "stranger contracts unknown";
-const panel = (report.ok || []).find((x) => /STRANGER_PANEL/.test(x)) || (existsSync(join(root, "apps/desktop/steam/STRANGER_PANEL.md")) ? "STRANGER_PANEL template on disk" : "STRANGER_PANEL missing");
-const csv = (report.ok || []).find((x) => /steamworks CSV/.test(x)) || (existsSync(join(root, "apps/desktop/steam/achievements.steamworks_import.csv")) ? "achievements CSV on disk" : "achievements CSV missing");
-const capsule = existsSync(join(root, "apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md")) ? "STORE_CAPSULE_CHECKLIST present" : "STORE_CAPSULE_CHECKLIST missing";
-const ship = existsSync(join(root, "apps/desktop/steam/SHIP_CHECKLIST.md")) ? "SHIP_CHECKLIST present" : "SHIP_CHECKLIST missing";
+const stranger =
+  (report.ok || []).find((x) => /stranger-quality contracts/.test(x)) ||
+  "stranger contracts unknown";
+const panel =
+  (report.ok || []).find((x) => /STRANGER_PANEL/.test(x)) ||
+  (existsSync(join(root, "apps/desktop/steam/STRANGER_PANEL.md"))
+    ? "STRANGER_PANEL template on disk"
+    : "STRANGER_PANEL missing");
+const csv =
+  (report.ok || []).find((x) => /steamworks CSV/.test(x)) ||
+  (existsSync(join(root, "apps/desktop/steam/achievements.steamworks_import.csv"))
+    ? "achievements CSV on disk"
+    : "achievements CSV missing");
+const capsule = existsSync(join(root, "apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md"))
+  ? "STORE_CAPSULE_CHECKLIST present"
+  : "STORE_CAPSULE_CHECKLIST missing";
+const ship = existsSync(join(root, "apps/desktop/steam/SHIP_CHECKLIST.md"))
+  ? "SHIP_CHECKLIST present"
+  : "SHIP_CHECKLIST missing";
 
 const ts = new Date().toISOString();
 const stamp = [

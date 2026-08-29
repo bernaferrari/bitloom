@@ -9,7 +9,9 @@ const LS_KEY = "circuit-studio.steamAppId";
 
 export function configuredSteamAppId(): number {
   try {
-    const env = String((import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STEAM_APP_ID ?? "").trim();
+    const env = String(
+      (import.meta as ImportMeta & { env?: Record<string, string> }).env?.VITE_STEAM_APP_ID ?? "",
+    ).trim();
     if (env && /^\d+$/.test(env) && env !== "0") return Number(env);
   } catch {
     /* non-vite */
@@ -45,10 +47,7 @@ export type SteamCta = {
   blurb: string;
 };
 
-export function steamHomeCta(
-  appId?: number,
-  locale: LocaleId = configuredLocale(),
-): SteamCta {
+export function steamHomeCta(appId?: number, locale: LocaleId = configuredLocale()): SteamCta {
   const id = appId != null && appId > 0 ? appId : configuredSteamAppId();
   if (steamStoreReady(id)) {
     return {

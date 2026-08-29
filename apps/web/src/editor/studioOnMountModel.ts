@@ -17,10 +17,15 @@ export function wasmUnavailableDiagnostic(reason?: string): Readonly<{
   return { backend: "js", limitations: [], reason: reason ?? "wasm-unavailable" };
 }
 
-export function keyboardClearStatusKey(hasStamp: boolean): "chrome.stampModeCancel" | "status.selectionCleared" {
+export function keyboardClearStatusKey(
+  hasStamp: boolean,
+): "chrome.stampModeCancel" | "status.selectionCleared" {
   return hasStamp ? "chrome.stampModeCancel" : "status.selectionCleared";
 }
 
-export function boardSurfaceModes(armed: boolean, tool: string): Readonly<{ stampMode: boolean; wireMode: boolean }> {
+export function boardSurfaceModes(
+  armed: boolean,
+  tool: string,
+): Readonly<{ stampMode: boolean; wireMode: boolean }> {
   return { stampMode: armed, wireMode: tool === "wire" };
 }

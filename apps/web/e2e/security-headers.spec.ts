@@ -10,7 +10,9 @@ test("preview server sends security headers enforced at the HTTP level", async (
   expect(csp, "Content-Security-Policy header must be present").toBeTruthy();
   expect(csp).toContain("frame-ancestors");
 
-  expect(headers["x-content-type-options"], "X-Content-Type-Options must be nosniff").toBe("nosniff");
+  expect(headers["x-content-type-options"], "X-Content-Type-Options must be nosniff").toBe(
+    "nosniff",
+  );
 
   const xfo = headers["x-frame-options"];
   expect(xfo, "X-Frame-Options must be present").toBeTruthy();

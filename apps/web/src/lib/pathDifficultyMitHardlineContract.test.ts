@@ -8,7 +8,9 @@ describe("path difficulty chrome teaches hardline Predict-first", () => {
       expect(cycle).toMatch(/hardline|rígido|gentle|suave/i);
       expect(cycle).toMatch(/Predict|Prever/i);
       expect(cycle.toLowerCase()).toMatch(/optional|opcional|fomo|honest/);
-      expect(t("status.assist.hardlineLiving", loc)).toMatch(/Predict|Prever|Living Device|Dispositivo Vivo/i);
+      expect(t("status.assist.hardlineLiving", loc)).toMatch(
+        /Predict|Prever|Living Device|Dispositivo Vivo/i,
+      );
       expect(t("status.assist.gentleLiving", loc)).toMatch(/Living Device|Dispositivo Vivo/i);
       expect(t("status.aiDisabledHardline", loc)).toMatch(/Predict|Prever|Why|Por quê/i);
     }

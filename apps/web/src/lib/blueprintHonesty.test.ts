@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer } from "./missions";
 
@@ -32,13 +31,13 @@ describe("static cert blueprint honesty", () => {
   });
 });
 
-  it("gate1-boss static rejects or/not/4 freepass", () => {
-    const m = missionById("sf.gate1-boss")!;
-    expect(scoreBlueprintAnswer("or not 4 no nand", m.blueprint!).ok).toBe(false);
-    expect(
-      scoreBlueprintAnswer(
-        "De Morgan: NOT(A AND B) = NOT A OR NOT B. Static CMOS NAND2 uses four FETs. Holding Y needs a register for state/memory. VOH=3.0 is illegal vs VIH=3.5 (noise margin).",
-        m.blueprint!,
-      ).ok,
-    ).toBe(true);
-  });
+it("gate1-boss static rejects or/not/4 freepass", () => {
+  const m = missionById("sf.gate1-boss")!;
+  expect(scoreBlueprintAnswer("or not 4 no nand", m.blueprint!).ok).toBe(false);
+  expect(
+    scoreBlueprintAnswer(
+      "De Morgan: NOT(A AND B) = NOT A OR NOT B. Static CMOS NAND2 uses four FETs. Holding Y needs a register for state/memory. VOH=3.0 is illegal vs VIH=3.5 (noise margin).",
+      m.blueprint!,
+    ).ok,
+  ).toBe(true);
+});

@@ -3,14 +3,16 @@ import { applyRetryReset, applySubmitStep, sessionNextReview } from "./assessmen
 
 describe("assessment session actions leftovers", () => {
   it("returns null submit without an item and resets retry fields", () => {
-    expect(applySubmitStep({
-      item: undefined,
-      answer: "x",
-      answers: {},
-      results: [],
-      idx: 0,
-      total: 2,
-    })).toBeNull();
+    expect(
+      applySubmitStep({
+        item: undefined,
+        answer: "x",
+        answers: {},
+        results: [],
+        idx: 0,
+        total: 2,
+      }),
+    ).toBeNull();
     const reset = applyRetryReset("practice");
     expect(reset.idx).toBe(0);
     expect(reset.answer).toBe("");

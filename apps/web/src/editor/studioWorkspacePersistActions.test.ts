@@ -44,9 +44,10 @@ describe("studioWorkspacePersistActions", () => {
         // A truthy binding selects the snapshot branch; a stub cannot satisfy
         // the real Yjs reader, which proves the bound path (not the passthrough)
         // was taken.
-        binding: () => ({}) as unknown as NonNullable<
-          StudioWorkspacePersistPorts["binding"] extends () => infer B ? B : never
-        >,
+        binding: () =>
+          ({}) as unknown as NonNullable<
+            StudioWorkspacePersistPorts["binding"] extends () => infer B ? B : never
+          >,
       }),
     );
     let tookBoundPath = false;
@@ -57,7 +58,6 @@ describe("studioWorkspacePersistActions", () => {
     }
     expect(tookBoundPath).toBe(true);
   });
-
 
   it("does not retry while a retry is already in flight", async () => {
     let retried = false;

@@ -16,13 +16,15 @@ function astToJson(node) {
   if (!node) return null;
   switch (node.type) {
     case "ObjectExpression":
-      return Object.fromEntries(node.properties.flatMap((property) => {
-        if (property.type !== "ObjectProperty" || property.computed) {
-          throw new Error(`non-literal object property ${property.type}`);
-        }
-        const value = astToJson(property.value);
-        return value === undefined ? [] : [[propKey(property.key), value]];
-      }));
+      return Object.fromEntries(
+        node.properties.flatMap((property) => {
+          if (property.type !== "ObjectProperty" || property.computed) {
+            throw new Error(`non-literal object property ${property.type}`);
+          }
+          const value = astToJson(property.value);
+          return value === undefined ? [] : [[propKey(property.key), value]];
+        }),
+      );
     case "ArrayExpression":
       return node.elements.map((element) => astToJson(element));
     case "StringLiteral":
@@ -35,7 +37,8 @@ function astToJson(node) {
       if (node.name === "undefined") return undefined;
       throw new Error(`non-literal identifier ${node.name}`);
     case "UnaryExpression":
-      if (node.operator === "-" && node.argument.type === "NumericLiteral") return -node.argument.value;
+      if (node.operator === "-" && node.argument.type === "NumericLiteral")
+        return -node.argument.value;
       throw new Error(`unsupported unary ${node.operator}`);
     case "TemplateLiteral":
       if (node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? "";
@@ -55,14 +58,15 @@ function findArray(ast, name) {
   function visit(node) {
     if (!node || typeof node !== "object" || found) return;
     if (
-      (node.type === "VariableDeclarator" || node.type === "TSDeclareVariable")
-      && node.id?.type === "Identifier"
-      && node.id.name === name
-      && node.init
+      (node.type === "VariableDeclarator" || node.type === "TSDeclareVariable") &&
+      node.id?.type === "Identifier" &&
+      node.id.name === name &&
+      node.init
     ) {
-      found = node.init.type === "TSAsExpression" || node.init.type === "TSSatisfiesExpression"
-        ? node.init.expression
-        : node.init;
+      found =
+        node.init.type === "TSAsExpression" || node.init.type === "TSSatisfiesExpression"
+          ? node.init.expression
+          : node.init;
       return;
     }
     for (const value of Object.values(node)) {
@@ -95,7 +99,7 @@ const jobs = [
     name: "PRACTICE_POOL",
     json: "quiz1-practice.json",
     importName: "quiz1PracticeRecords",
-    replacement: "quiz1PracticeRecords as (Omit<QuizItem, \"id\"> & { bankId: string })[]",
+    replacement: 'quiz1PracticeRecords as (Omit<QuizItem, "id"> & { bankId: string })[]',
   },
   {
     file: "src/lib/quiz1Bank.ts",
@@ -109,7 +113,7 @@ const jobs = [
     name: "PATH_POOL",
     json: "quiz2-path.json",
     importName: "quiz2PathRecords",
-    replacement: "quiz2PathRecords as (Omit<QuizItem, \"id\"> & { bankId: string })[]",
+    replacement: 'quiz2PathRecords as (Omit<QuizItem, "id"> & { bankId: string })[]',
   },
 ];
 
@@ -132,9 +136,15 @@ for (const job of jobs) {
   let next = replaceRange(source, array, job.replacement);
   if (!next.includes(job.importName)) {
     const firstImport = next.indexOf("import ");
-    next = firstImport === -1 ? importLine + next : next.slice(0, firstImport) + importLine + next.slice(firstImport);
+    next =
+      firstImport === -1
+        ? importLine + next
+        : next.slice(0, firstImport) + importLine + next.slice(firstImport);
   }
-  next = next.replace(/\n\/\/ @ts-expect-error TS2590[^\n]*\nexport const SIGNAL_FOUNDRY/, "\nexport const SIGNAL_FOUNDRY");
+  next = next.replace(
+    /\n\/\/ @ts-expect-error TS2590[^\n]*\nexport const SIGNAL_FOUNDRY/,
+    "\nexport const SIGNAL_FOUNDRY",
+  );
   sources.set(path, next);
   console.log(`${job.file}:${job.name} -> ${records.length} records`);
 }

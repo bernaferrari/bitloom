@@ -6,7 +6,11 @@ import type { StudioViewActionSlices } from "./studioViewActionSlices";
 import type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
 import { Show } from "solid-js";
 import { BoardRescueSurface } from "./BoardRescueSurface";
-import { createBoardRescueSurfaceProps, boardCelebrationBudget, celebrationNextLabLabel } from "./boardRescueSurfaceModel";
+import {
+  createBoardRescueSurfaceProps,
+  boardCelebrationBudget,
+  celebrationNextLabLabel,
+} from "./boardRescueSurfaceModel";
 import { createStudioBoardRescueOwner } from "./studioBoardRescueOwner";
 import { BoardCoachSurface } from "./BoardCoachSurface";
 import { createBoardCoachSurfaceProps } from "./boardCoachModel";
@@ -24,7 +28,12 @@ import {
   scrollPredictCoach,
   stuckLabPathLabel,
 } from "./studioRecoveryActions";
-import { applyArchitecturePathChoice, applyRailPathChoice, createMissionRailActions, cycleCampaignDifficulty } from "./studioMissionRailActions";
+import {
+  applyArchitecturePathChoice,
+  applyRailPathChoice,
+  createMissionRailActions,
+  cycleCampaignDifficulty,
+} from "./studioMissionRailActions";
 import { hasPrimaryAssembleCoach, needsSeedRescue, recommendedPlaceType } from "../lib/firstHour";
 import {
   applyLogicOnlyPathChoice,
@@ -40,7 +49,13 @@ import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { resetLocalProgress } from "../lib/softlockRecovery";
 import { clearFanfareLabel } from "../lib/clearFanfare";
 import { budgetCoachCopy } from "../lib/budgetCoachCopy";
-import { capsuleTitle, currentStage, labBeatForCapsule, teachingSpineComplete, highestClearedStageIndex } from "../lib/curriculumStages";
+import {
+  capsuleTitle,
+  currentStage,
+  labBeatForCapsule,
+  teachingSpineComplete,
+  highestClearedStageIndex,
+} from "../lib/curriculumStages";
 import { loadMissionProgress, buildScaffoldHint, MISSIONS } from "../lib/missions";
 import { loadCampaign } from "../lib/campaignPaths";
 import { hasCmosForgeOpened } from "../lib/studioSession";
@@ -296,145 +311,203 @@ export function StudioBoardOverlaysSection(props: {
   } = props.ctx;
   return (
     <>
-      <BoardRescueSurface {...createBoardRescueSurfaceProps(createStudioBoardRescueOwner({
-        locale: localeId(),
-        empty: isEmpty(),
-        clearedToast: !!clearedToast(),
-        blueprintMode: blueprintMode(),
-        missionScaffold: activeMission()?.scaffold,
-        insideModule: moduleStack().length > 0,
-        onPlaceStarter: seedDemo,
-        onLeaveModule: leaveParentModule,
-        onOpenSupport: openSettingsSupport,
-        setInspectorTab,
-        setRightPanelOpen,
-        setRightOpen,
-        setStatus,
-        achievement: achToast() ? { id: achToast()!.id, title: achToast()!.title, blurb: achToast()!.blurb } : null,
-        ghostText: ghostToast(),
-        celebrating: celebrate(),
-        fanfare: clearFanfareKind(),
-        totalCleared: completedMissions().length,
-        fanfareKicker: clearFanfareLabel(clearFanfareKind(), localeId() === "pt-BR" ? "pt-BR" : "en"),
-        mission: activeMission(),
-        missionTitle: activeMission() ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title : "",
-        celebrationBudget: boardCelebrationBudget(localeId(), boardBudget(), activeMission()?.budget, budgetCoachCopy),
-        ghostBest: activeMission() ? foundryFloor().ghosts[activeMission()!.id] ?? null : null,
-        nextLabLabel: clearNextLabId() ? celebrationNextLabLabel(clearNextLabId(), labBeatForCapsule(currentStage(completedMissions()), clearNextLabId()!, localeId()), capsuleTitle(clearNextLabId()!, localeId()), localeId()) : null,
-        nextUnlockTitle: nextUnlockToast(),
-        stuckOpen: stuckOpen(),
-        hasPrimaryCoach: hasPrimaryAssembleCoach(activeMission()?.id),
-        seedNeeded: needsSeedRescue({
-          mission: activeMission(),
-          componentCount: components().length,
-          gateCount: gateCountExcludingIo(components()),
-          predictionLocked: getPredictionLocked(),
-        }),
-        tip: notTipSnap(),
-        openNextLab: () => {
-          const id = clearNextLabId();
-          if (id) openMissionById(id, { forceSeed: true });
-          setClearNextLabId(null);
-          setCelebrate(false);
-        },
-        seedMission: () => {
-          const mission = activeMission();
-          if (mission) openMissionById(mission.id, { forceSeed: true });
-        },
-        rescueVisible: boardRescueModel().visible,
-        missionId: activeMission()?.id ?? null,
-        codeMode: boardRescueModel().codeMode,
-        wireReady: boardRescueModel().wireReady,
-        staticReview: boardRescueModel().staticReview,
-        bossStatic: boardRescueModel().bossStatic,
-        recommendedType: boardRescueModel().recommendedType,
-        predictionRequired: boardRescueModel().predictionRequired,
-        bindingReady: !!binding,
-        recommended: recommendedPlaceType(activeMission(), components()),
-        choosePlaceType,
-        findCode: () => binding ? listComponents(binding).find((component) => component.typeId === "C-CODE") : undefined,
-        editCode: (id) => {
-          setSelectedIds([id]);
-          setInspectorTab("props");
-          setRightPanelOpen(true);
-          setTool("select");
-          setStatus(t("status.editCodeBody", localeId()));
-          refresh();
-        },
-        focusBlueprint: focusBlueprintAnswer,
-        focusPrediction: focusPredictionCoach,
-      }))} />
-
-      <BoardCoachSurface {...createBoardCoachSurfaceProps(createStudioBoardCoachOwner({
-        locale: localeId(),
-        missionId: activeMission()?.id ?? null,
-        scaffold: activeMission()?.scaffold ?? null,
-        kind: activeMission()?.kind ?? null,
-        bossPhase: bossPhase(),
-        cmosOpen: hasCmosForgeOpened(),
-        implLevel: implLevel(),
-        wireBridgeVisible: boardWireBridgeModel().visible,
-        tip: notTipSnap(),
-        onRunWireBridge: runCoachAction,
-        onOpenSupport: openSettingsSupport,
-        empty: isEmpty(),
-        primaryNext: primaryNext(),
-        hierarchyBlock: hierarchyBlock(),
-        armedName: armedFoundryMod()?.name ?? null,
-        paused: pausedStudio(),
-        tool: tool(),
-        foundryModules: foundryFloor().modules,
-        armedId: armedFoundryMod()?.id ?? null,
-        armedRef: armedFoundryMod()?.ref ?? null,
-        onPrimary: runPrimaryNext,
-        hasSelection: selectedIds().length > 0,
-        foldSelected: () => { void foldModule(); },
-        setStatus,
-        onArmModule: armFoundryModule,
-        wallMeter: wallMeterSnap(),
-        onStamp: stampWidthModules,
-        onChain: chainWidthModules,
-        sequentialVisible: !!seqCoachSnap() && !labDockOpenChrome(),
-        sequentialLevel: seqCoachSnap()?.level ?? 0,
-        labelsRequired: missionWantsSeqLabels(activeMission()),
-        edges: edgeWaveStrip().edges,
-        timing: timingCoachSnap(),
-        onDistributeClock: distributeClockTree,
-        onStepEdge: stepClockEdge,
-        onTick: () => tickSequentialWave({
-          simRunning: simRunning(),
-          setSimRunning,
-          runSim,
-          sample: sampleSeqLabeledValues,
-          clockPhase,
-          setEdgeWave,
-          pushSample: pushEdgeWaveSample,
-        }),
-        completedCount: completedCountChrome(),
-        onOpenFoundry: () => { armFoundryModule("latest"); goFoundryFloorNav(); },
-        labCoach: {
-          missionId: activeMission()?.id ?? null,
-          completedCount: (loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0,
-          ...(loadCampaign().difficulty ? { pathDifficulty: loadCampaign().difficulty } : {}),
-          onStatus: (msg) => setStatus(msg),
-          onApplyBoard: () => applyMissionBoardSeed({
-            mission: activeMission(),
-            seed: seedMissionBoard,
-            setStatus,
+      <BoardRescueSurface
+        {...createBoardRescueSurfaceProps(
+          createStudioBoardRescueOwner({
             locale: localeId(),
+            empty: isEmpty(),
+            clearedToast: !!clearedToast(),
+            blueprintMode: blueprintMode(),
+            missionScaffold: activeMission()?.scaffold,
+            insideModule: moduleStack().length > 0,
+            onPlaceStarter: seedDemo,
+            onLeaveModule: leaveParentModule,
+            onOpenSupport: openSettingsSupport,
+            setInspectorTab,
+            setRightPanelOpen,
+            setRightOpen,
+            setStatus,
+            achievement: achToast()
+              ? { id: achToast()!.id, title: achToast()!.title, blurb: achToast()!.blurb }
+              : null,
+            ghostText: ghostToast(),
+            celebrating: celebrate(),
+            fanfare: clearFanfareKind(),
+            totalCleared: completedMissions().length,
+            fanfareKicker: clearFanfareLabel(
+              clearFanfareKind(),
+              localeId() === "pt-BR" ? "pt-BR" : "en",
+            ),
+            mission: activeMission(),
+            missionTitle: activeMission()
+              ? missionCopy(activeMission()!.id, localeId(), activeMission()!).title
+              : "",
+            celebrationBudget: boardCelebrationBudget(
+              localeId(),
+              boardBudget(),
+              activeMission()?.budget,
+              budgetCoachCopy,
+            ),
+            ghostBest: activeMission()
+              ? (foundryFloor().ghosts[activeMission()!.id] ?? null)
+              : null,
+            nextLabLabel: clearNextLabId()
+              ? celebrationNextLabLabel(
+                  clearNextLabId(),
+                  labBeatForCapsule(
+                    currentStage(completedMissions()),
+                    clearNextLabId()!,
+                    localeId(),
+                  ),
+                  capsuleTitle(clearNextLabId()!, localeId()),
+                  localeId(),
+                )
+              : null,
+            nextUnlockTitle: nextUnlockToast(),
+            stuckOpen: stuckOpen(),
+            hasPrimaryCoach: hasPrimaryAssembleCoach(activeMission()?.id),
+            seedNeeded: needsSeedRescue({
+              mission: activeMission(),
+              componentCount: components().length,
+              gateCount: gateCountExcludingIo(components()),
+              predictionLocked: getPredictionLocked(),
+            }),
+            tip: notTipSnap(),
+            openNextLab: () => {
+              const id = clearNextLabId();
+              if (id) openMissionById(id, { forceSeed: true });
+              setClearNextLabId(null);
+              setCelebrate(false);
+            },
+            seedMission: () => {
+              const mission = activeMission();
+              if (mission) openMissionById(mission.id, { forceSeed: true });
+            },
+            rescueVisible: boardRescueModel().visible,
+            missionId: activeMission()?.id ?? null,
+            codeMode: boardRescueModel().codeMode,
+            wireReady: boardRescueModel().wireReady,
+            staticReview: boardRescueModel().staticReview,
+            bossStatic: boardRescueModel().bossStatic,
+            recommendedType: boardRescueModel().recommendedType,
+            predictionRequired: boardRescueModel().predictionRequired,
+            bindingReady: !!binding,
+            recommended: recommendedPlaceType(activeMission(), components()),
+            choosePlaceType,
+            findCode: () =>
+              binding
+                ? listComponents(binding).find((component) => component.typeId === "C-CODE")
+                : undefined,
+            editCode: (id) => {
+              setSelectedIds([id]);
+              setInspectorTab("props");
+              setRightPanelOpen(true);
+              setTool("select");
+              setStatus(t("status.editCodeBody", localeId()));
+              refresh();
+            },
+            focusBlueprint: focusBlueprintAnswer,
+            focusPrediction: focusPredictionCoach,
           }),
-        },
-        pathChoiceNeeded: pathChoiceNeeded(),
-        onContinuePath: () => applyLogicOnlyPathChoice({
-          locale: localeId(), projectId: viewProps.project.id, completedMissions: completedMissions(),
-          openMission: (id) => openMissionById(id, { forceSeed: true }), setLabHint, setStatus, setClearedToast,
-          bumpCampaign: () => setCampaignTick((value) => value + 1),
-          grantPathWalker: () => grantAchievement("path_walker"),
-          openMissionRail: () => { setInspectorTab("mission"); setRightOpen(true); },
-          choosePath: applyArchitecturePathChoice,
-        }),
-        onShowPaths: () => { setClearedToast(null); setInspectorTab("mission"); setRightOpen(true); setStatus(t("status.questArchCards", localeId())); },
-      }))} />
+        )}
+      />
+
+      <BoardCoachSurface
+        {...createBoardCoachSurfaceProps(
+          createStudioBoardCoachOwner({
+            locale: localeId(),
+            missionId: activeMission()?.id ?? null,
+            scaffold: activeMission()?.scaffold ?? null,
+            kind: activeMission()?.kind ?? null,
+            bossPhase: bossPhase(),
+            cmosOpen: hasCmosForgeOpened(),
+            implLevel: implLevel(),
+            wireBridgeVisible: boardWireBridgeModel().visible,
+            tip: notTipSnap(),
+            onRunWireBridge: runCoachAction,
+            onOpenSupport: openSettingsSupport,
+            empty: isEmpty(),
+            primaryNext: primaryNext(),
+            hierarchyBlock: hierarchyBlock(),
+            armedName: armedFoundryMod()?.name ?? null,
+            paused: pausedStudio(),
+            tool: tool(),
+            foundryModules: foundryFloor().modules,
+            armedId: armedFoundryMod()?.id ?? null,
+            armedRef: armedFoundryMod()?.ref ?? null,
+            onPrimary: runPrimaryNext,
+            hasSelection: selectedIds().length > 0,
+            foldSelected: () => {
+              void foldModule();
+            },
+            setStatus,
+            onArmModule: armFoundryModule,
+            wallMeter: wallMeterSnap(),
+            onStamp: stampWidthModules,
+            onChain: chainWidthModules,
+            sequentialVisible: !!seqCoachSnap() && !labDockOpenChrome(),
+            sequentialLevel: seqCoachSnap()?.level ?? 0,
+            labelsRequired: missionWantsSeqLabels(activeMission()),
+            edges: edgeWaveStrip().edges,
+            timing: timingCoachSnap(),
+            onDistributeClock: distributeClockTree,
+            onStepEdge: stepClockEdge,
+            onTick: () =>
+              tickSequentialWave({
+                simRunning: simRunning(),
+                setSimRunning,
+                runSim,
+                sample: sampleSeqLabeledValues,
+                clockPhase,
+                setEdgeWave,
+                pushSample: pushEdgeWaveSample,
+              }),
+            completedCount: completedCountChrome(),
+            onOpenFoundry: () => {
+              armFoundryModule("latest");
+              goFoundryFloorNav();
+            },
+            labCoach: {
+              missionId: activeMission()?.id ?? null,
+              completedCount:
+                (loadMissionProgress() as { completed?: string[] }).completed?.length ?? 0,
+              ...(loadCampaign().difficulty ? { pathDifficulty: loadCampaign().difficulty } : {}),
+              onStatus: (msg) => setStatus(msg),
+              onApplyBoard: () =>
+                applyMissionBoardSeed({
+                  mission: activeMission(),
+                  seed: seedMissionBoard,
+                  setStatus,
+                  locale: localeId(),
+                }),
+            },
+            pathChoiceNeeded: pathChoiceNeeded(),
+            onContinuePath: () =>
+              applyLogicOnlyPathChoice({
+                locale: localeId(),
+                projectId: viewProps.project.id,
+                completedMissions: completedMissions(),
+                openMission: (id) => openMissionById(id, { forceSeed: true }),
+                setLabHint,
+                setStatus,
+                setClearedToast,
+                bumpCampaign: () => setCampaignTick((value) => value + 1),
+                grantPathWalker: () => grantAchievement("path_walker"),
+                openMissionRail: () => {
+                  setInspectorTab("mission");
+                  setRightOpen(true);
+                },
+                choosePath: applyArchitecturePathChoice,
+              }),
+            onShowPaths: () => {
+              setClearedToast(null);
+              setInspectorTab("mission");
+              setRightOpen(true);
+              setStatus(t("status.questArchCards", localeId()));
+            },
+          }),
+        )}
+      />
       <StudioRecoverySurface
         locale={localeId()}
         mission={activeMission}
@@ -447,13 +520,19 @@ export function StudioBoardOverlaysSection(props: {
         stageToast={stageToast}
         stageToastUnlocks={stageToastUnlocks}
         stageToastNextId={stageToastNextId}
-        nextStageBeat={(id) => labBeatForCapsule(currentStage(completedMissions()), id, localeId()) ?? null}
+        nextStageBeat={(id) =>
+          labBeatForCapsule(currentStage(completedMissions()), id, localeId()) ?? null
+        }
         stageNextTitle={(id) => capsuleTitle(id, localeId())}
         nextLabLabel={() => {
           const id = clearNextLabId() || labHint()?.stepId;
-          return stuckLabPathLabel(id, id ? labBeatForCapsule(currentStage(completedMissions()), id, localeId()) : null, localeId());
+          return stuckLabPathLabel(
+            id,
+            id ? labBeatForCapsule(currentStage(completedMissions()), id, localeId()) : null,
+            localeId(),
+          );
         }}
-        supportTopic={() => hierarchyBlock() ? "hierarchy" : "softlock"}
+        supportTopic={() => (hierarchyBlock() ? "hierarchy" : "softlock")}
         notTip={notTipSnap}
         missionCheck={missionCheck}
         lastFailureHasOutputs={() => !!lastFailTrace()?.outs?.length}
@@ -472,49 +551,117 @@ export function StudioBoardOverlaysSection(props: {
         focusPref={focusPref}
         coreLabPassed={() => coreLabPassed("sum3")}
         actions={createStudioRecoveryActions({
-          locale: localeId(), projectId: viewProps.project.id,
-          runCoachAction, openSupport: openSettingsSupport,
+          locale: localeId(),
+          projectId: viewProps.project.id,
+          runCoachAction,
+          openSupport: openSettingsSupport,
           foldSelected: () => {
             if (!binding) return;
             setSelectedIds(foldNonContractSelection(listComponents(binding), CONTRACT_TYPE));
-            void foldModule().then(() => setClearedToast((current) => current ? { ...current, offerFold: false } : current));
+            void foldModule().then(() =>
+              setClearedToast((current) => (current ? { ...current, offerFold: false } : current)),
+            );
           },
-          goNextOrOpen: (id) => { try { goNextMission(); } catch { openMissionById(id, { forceSeed: true }); } },
+          goNextOrOpen: (id) => {
+            try {
+              goNextMission();
+            } catch {
+              openMissionById(id, { forceSeed: true });
+            }
+          },
           clearedNextId: () => clearedToast()?.nextId,
           clearClearedToast: () => setClearedToast(null),
-          setFreePlay: () => applyFreePlayWorkspace({
-            setActiveMission, setActiveMissionId, persistWorkspaceMode, setBlueprintMode,
-            setMissionCheck, setInspectorTab, setRightPanelOpen, setStatus, locale: localeId(),
-          }),
+          setFreePlay: () =>
+            applyFreePlayWorkspace({
+              setActiveMission,
+              setActiveMissionId,
+              persistWorkspaceMode,
+              setBlueprintMode,
+              setMissionCheck,
+              setInspectorTab,
+              setRightPanelOpen,
+              setStatus,
+              locale: localeId(),
+            }),
           persistFreePlay: () => persistFreePlaySession(viewProps.project.id),
-          restoreSeed: () => { restoreActiveMissionSeed(); setStuckState(emptyStuck()); setStuckOpen(false); },
-          openInspector: (tab) => { setInspectorTab(tab); setRightPanelOpen(true); },
+          restoreSeed: () => {
+            restoreActiveMissionSeed();
+            setStuckState(emptyStuck());
+            setStuckOpen(false);
+          },
+          openInspector: (tab) => {
+            setInspectorTab(tab);
+            setRightPanelOpen(true);
+          },
           closeStuck: () => setStuckOpen(false),
           oscillationStuck: () => stuckState().lastSig === "oscillation",
-          askWhyOnFail, focusPredict: focusPredictionCoach,
+          askWhyOnFail,
+          focusPredict: focusPredictionCoach,
           nextLabId: () => clearNextLabId() || labHint()?.stepId,
           openMission: (id) => openMissionById(id, { forceSeed: true }),
           confirmReset: () => window.confirm(t("confirm.resetCertDevice", localeId())),
-          resetProgress: () => applyProgressReset({
-            resetLocalProgress, setStatus, locale: localeId(), reload: () => location.reload(),
-            clearStuck: () => { setStuckState(emptyStuck()); setStuckOpen(false); },
-          }),
+          resetProgress: () =>
+            applyProgressReset({
+              resetLocalProgress,
+              setStatus,
+              locale: localeId(),
+              reload: () => location.reload(),
+              clearStuck: () => {
+                setStuckState(emptyStuck());
+                setStuckOpen(false);
+              },
+            }),
           stageNextId: () => stageToastNextId(),
-          clearStageToast: () => { setStageToast(null); setStageToastNextId(null); setStageToastUnlocks([]); },
-          dismissKeyboardTip: () => { setKeyboardTip(false); dismissLocalTip("circuit-studio.keyTip"); },
-          dismissControllerTip: () => { setControllerTip(false); dismissLocalTip("circuit-studio.padTip"); },
+          clearStageToast: () => {
+            setStageToast(null);
+            setStageToastNextId(null);
+            setStageToastUnlocks([]);
+          },
+          dismissKeyboardTip: () => {
+            setKeyboardTip(false);
+            dismissLocalTip("circuit-studio.keyTip");
+          },
+          dismissControllerTip: () => {
+            setControllerTip(false);
+            dismissLocalTip("circuit-studio.padTip");
+          },
           resume: () => setPausedStudio(false),
-          openKeymap: () => { setPausedStudio(false); setSettingsOpen(true); queueMicrotask(() => scrollKeymapCard()); },
-          openSettings: () => { setPausedStudio(false); setSettingsSupportOpen(false); setSettingsOpen(true); },
+          openKeymap: () => {
+            setPausedStudio(false);
+            setSettingsOpen(true);
+            queueMicrotask(() => scrollKeymapCard());
+          },
+          openSettings: () => {
+            setPausedStudio(false);
+            setSettingsSupportOpen(false);
+            setSettingsOpen(true);
+          },
           setQuitConfirm,
-          scrollToPredict: () => { setRightOpen(true); setInspectorTab("mission"); queueMicrotask(() => scrollPredictCoach()); },
-          recordQuestHint: () => setStatus(applyQuestHint({
-            mission: activeMission(), locale: localeId(), failRowMissing: missionCheck()?.failRow == null,
-            recordHint: (id, kind) => studyEvents.recordHint(id, kind),
-            scaffoldHint: (current) => scaffoldHintCopy(current.id, localeId(), buildScaffoldHint(current) || current.hint || ""),
-          })),
-          focusWhy: askWhyOnFail, focusCmos: focusCmosForge,
-          focusPref, setFocusPref, saveFocusPref,
+          scrollToPredict: () => {
+            setRightOpen(true);
+            setInspectorTab("mission");
+            queueMicrotask(() => scrollPredictCoach());
+          },
+          recordQuestHint: () =>
+            setStatus(
+              applyQuestHint({
+                mission: activeMission(),
+                locale: localeId(),
+                failRowMissing: missionCheck()?.failRow == null,
+                recordHint: (id, kind) => studyEvents.recordHint(id, kind),
+                scaffoldHint: (current) =>
+                  scaffoldHintCopy(
+                    current.id,
+                    localeId(),
+                    buildScaffoldHint(current) || current.hint || "",
+                  ),
+              }),
+            ),
+          focusWhy: askWhyOnFail,
+          focusCmos: focusCmosForge,
+          focusPref,
+          setFocusPref,
+          saveFocusPref,
         })}
       />
     </>
@@ -660,14 +807,25 @@ export function StudioMissionPanelSection(props: {
             labHint: labHint(),
             readinessVisible: showFullRailChrome(),
             readinessModel: buildMissionReadinessModel({
-              mission: activeMission(), completedMissionIds: completedMissions(), campaign: campaignForUnlocks(),
-              locale: localeId(), mastery: masteryState(), missionCheckOk: !!missionCheck()?.ok,
-              gateReadiness: gate1ReadinessPct(), campaignEpoch: campaignEpoch(),
-              effectiveRequirePrediction: effectiveRequirePrediction(), lastFailTrace: lastFailTrace(),
+              mission: activeMission(),
+              completedMissionIds: completedMissions(),
+              campaign: campaignForUnlocks(),
+              locale: localeId(),
+              mastery: masteryState(),
+              missionCheckOk: !!missionCheck()?.ok,
+              gateReadiness: gate1ReadinessPct(),
+              campaignEpoch: campaignEpoch(),
+              effectiveRequirePrediction: effectiveRequirePrediction(),
+              lastFailTrace: lastFailTrace(),
             }),
             pathChoiceNeeded: pathChoiceNeeded(),
             examPassed: examPassed(),
-            glossaryTerms: glossaryTermsIn(missionGlossarySource(activeMission(), missionCopy(activeMission()!.id, localeId(), activeMission()!))),
+            glossaryTerms: glossaryTermsIn(
+              missionGlossarySource(
+                activeMission(),
+                missionCopy(activeMission()!.id, localeId(), activeMission()!),
+              ),
+            ),
             glossaryFocus: glossaryFocus(),
             celebrateActive: !!clearedToast(),
             epoch: checkEpoch(),
@@ -677,41 +835,74 @@ export function StudioMissionPanelSection(props: {
             prediction: predictionDraft(),
             predictionLocked: predLockedUi(),
             blueprintMode: blueprintMode(),
-            spineComplete: teachingSpineComplete(completedMissions()) || highestClearedStageIndex(completedMissions()) >= 6,
+            spineComplete:
+              teachingSpineComplete(completedMissions()) ||
+              highestClearedStageIndex(completedMissions()) >= 6,
           })}
           actions={createMissionRailActions({
-            locale: localeId(), runSim,
+            locale: localeId(),
+            runSim,
             easeDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
             raiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
             openSupport: openSettingsSupport,
             openMission: (id) => openMissionById(id, { forceSeed: true }),
-            firstBasicsId: MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id,
+            firstBasicsId:
+              MISSIONS.find((mission) => mission.id === "sf.and")?.id ?? MISSIONS[0]!.id,
             openElective: () => {
               const id = firstOpenElective(MISSIONS, completedMissions());
               if (id) openMissionById(id, { forceSeed: true });
             },
-            openArchitecture: () => { setInspectorTab("arch"); setRightPanelOpen(true); setStatus(t("arch.status", localeId())); },
-            openResearch: () => { setInspectorTab("research"); setRightPanelOpen(true); setStatus(t("research.status", localeId())); },
-            setTourStep, persistTourStep,
+            openArchitecture: () => {
+              setInspectorTab("arch");
+              setRightPanelOpen(true);
+              setStatus(t("arch.status", localeId()));
+            },
+            openResearch: () => {
+              setInspectorTab("research");
+              setRightPanelOpen(true);
+              setStatus(t("research.status", localeId()));
+            },
+            setTourStep,
+            persistTourStep,
             dismissOnboard: () => setOnboard(dismissOnboard()),
-            setRailChromeMode, setSettingsSupportOpen, setSettingsOpen, setStatus,
-            onRelatedLocked: (reason) => setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
-            cycleDifficulty: () => cycleCampaignDifficulty({
-              locale: localeId(), loadDifficulty: () => loadCampaign().difficulty, setDifficulty: setCampaignDifficulty,
-              bumpEpoch: () => setCampaignEpoch((value) => value + 1), setStatus,
-              syncPrediction: () => setPredictionLockedSig(getPredictionLocked()),
-            }),
-            takeExam: () => { window.location.href = "/quiz?mode=exam"; },
-            choosePath: (pathId) => applyRailPathChoice(pathId, {
-              locale: localeId(), projectId: viewProps.project.id, completedMissions: completedMissions(),
-              openMission: (id) => openMissionById(id, { forceSeed: true }), setLabHint, setStatus,
-              bumpCampaign: () => setCampaignTick((value) => value + 1),
-              grantPathWalker: () => grantAchievement("path_walker"),
-              bumpCheck: () => setCheckEpoch((value) => value + 1),
-              openMissionRail: () => { setInspectorTab("mission"); setRightOpen(true); },
-            }),
-            toggleGlossaryTerm: (term) => setGlossaryFocus((current) => current?.term === term.term ? null : term),
-            setPredictionDraft, missionHost: missionHostActions,
+            setRailChromeMode,
+            setSettingsSupportOpen,
+            setSettingsOpen,
+            setStatus,
+            onRelatedLocked: (reason) =>
+              setStatus(reason + " · " + t("status.relatedLockedTip", localeId())),
+            cycleDifficulty: () =>
+              cycleCampaignDifficulty({
+                locale: localeId(),
+                loadDifficulty: () => loadCampaign().difficulty,
+                setDifficulty: setCampaignDifficulty,
+                bumpEpoch: () => setCampaignEpoch((value) => value + 1),
+                setStatus,
+                syncPrediction: () => setPredictionLockedSig(getPredictionLocked()),
+              }),
+            takeExam: () => {
+              window.location.href = "/quiz?mode=exam";
+            },
+            choosePath: (pathId) =>
+              applyRailPathChoice(pathId, {
+                locale: localeId(),
+                projectId: viewProps.project.id,
+                completedMissions: completedMissions(),
+                openMission: (id) => openMissionById(id, { forceSeed: true }),
+                setLabHint,
+                setStatus,
+                bumpCampaign: () => setCampaignTick((value) => value + 1),
+                grantPathWalker: () => grantAchievement("path_walker"),
+                bumpCheck: () => setCheckEpoch((value) => value + 1),
+                openMissionRail: () => {
+                  setInspectorTab("mission");
+                  setRightOpen(true);
+                },
+              }),
+            toggleGlossaryTerm: (term) =>
+              setGlossaryFocus((current) => (current?.term === term.term ? null : term)),
+            setPredictionDraft,
+            missionHost: missionHostActions,
           })}
         />
       </div>
@@ -997,9 +1188,7 @@ export function StudioDesignRailSection(props: {
               },
               runStarlark: (example) => {
                 const program =
-                  example === "inverter"
-                    ? exampleInverterProgram()
-                    : exampleHalfAdderProgram();
+                  example === "inverter" ? exampleInverterProgram() : exampleHalfAdderProgram();
                 if (program.source) void runStarlarkSource(program.source, example);
               },
               onAlign: alignSelection,

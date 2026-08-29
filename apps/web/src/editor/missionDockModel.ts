@@ -65,7 +65,8 @@ export function pickUnlockedCapsule(
   completedIds: readonly string[],
 ): Mission | undefined {
   return (
-    missions.find((m) => unlocked.has(m.id) && !completedIds.includes(m.id) && !dockIsGate1(m.id)) ||
-    missions.find((m) => unlocked.has(m.id) && !completedIds.includes(m.id))
+    missions.find(
+      (m) => unlocked.has(m.id) && !completedIds.includes(m.id) && !dockIsGate1(m.id),
+    ) || missions.find((m) => unlocked.has(m.id) && !completedIds.includes(m.id))
   );
 }

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
 import {
@@ -13,10 +12,7 @@ describe("first-light e2e contract", () => {
   it("place → wire arm → predict → structure clear", () => {
     resetPredGate(true);
     const m = missionById("sf.blink")!;
-    const io = [
-      { typeId: "C-INPUT" },
-      { typeId: "C-LED" },
-    ];
+    const io = [{ typeId: "C-INPUT" }, { typeId: "C-LED" }];
     expect(recommendedPlaceType(m, io)).toBe("C-NOT");
 
     const afterNot = [

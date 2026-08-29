@@ -1,9 +1,17 @@
 import { Show } from "solid-js";
-import { CanvasCollaborationOverlay, type CanvasCollaborationOverlayProps } from "./CanvasCollaborationOverlay";
+import {
+  CanvasCollaborationOverlay,
+  type CanvasCollaborationOverlayProps,
+} from "./CanvasCollaborationOverlay";
 import { CanvasMetricsHud, type CanvasMetricsHudProps } from "./CanvasMetricsHud";
 import { CanvasMissionOverlay, type CanvasMissionOverlayProps } from "./CanvasMissionOverlay";
 import { DebugPanel, type DebugPanelProps } from "./DebugPanel";
-import { SelectionContextMenu, SelectionToolbar, type SelectionContextMenuProps, type SelectionToolbarProps } from "./EditorCommandMenus";
+import {
+  SelectionContextMenu,
+  SelectionToolbar,
+  type SelectionContextMenuProps,
+  type SelectionToolbarProps,
+} from "./EditorCommandMenus";
 import { BoardThroughputHud, type BoardThroughputHudProps } from "./BoardThroughputHud";
 
 export type BoardInteractionOverlaysProps = Readonly<{
@@ -65,7 +73,9 @@ export function BoardInteractionOverlays(props: BoardInteractionOverlaysProps) {
       </Show>
       <Show when={props.toolHints.wireVisible}>
         <div class="cs-pill pointer-events-none absolute bottom-[4.75rem] left-1/2 z-10 -translate-x-1/2 px-3 py-1.5 text-[12px] font-medium text-foreground/85 shadow-sm">
-          {props.toolHints.wireActive ? props.toolHints.wireActiveLabel : props.toolHints.wireIdleLabel}
+          {props.toolHints.wireActive
+            ? props.toolHints.wireActiveLabel
+            : props.toolHints.wireIdleLabel}
         </div>
       </Show>
     </>

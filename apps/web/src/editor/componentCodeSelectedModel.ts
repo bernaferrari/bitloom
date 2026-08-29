@@ -2,7 +2,11 @@ import type { ComponentCodeLang } from "@signal-foundry/hdl";
 
 export type CodeLanguage = ComponentCodeLang;
 
-export const CODE_LANGUAGES = ["vhdl", "verilog", "starlark"] as const satisfies readonly CodeLanguage[];
+export const CODE_LANGUAGES = [
+  "vhdl",
+  "verilog",
+  "starlark",
+] as const satisfies readonly CodeLanguage[];
 
 export const CODE_LANGUAGE_LABELS = {
   vhdl: "VHDL",

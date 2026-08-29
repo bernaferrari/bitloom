@@ -9,11 +9,7 @@ import {
   toggleStudioClock,
 } from "./studioSimControl";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
-import {
-  listComponents,
-  type CircuitBinding,
-  type YComponent,
-} from "@signal-foundry/collab";
+import { listComponents, type CircuitBinding, type YComponent } from "@signal-foundry/collab";
 import type { Logic } from "@signal-foundry/simulator-js";
 import type { BatchEditorCommand } from "./document/commands";
 
@@ -36,9 +32,7 @@ export type StudioSimClockPorts = Readonly<{
   startClockTimer: () => void;
   simRunning: () => boolean;
   components: () => YComponent[];
-  packedInputValueFor: (
-    component: YComponent,
-  ) => { bits: readonly string[] };
+  packedInputValueFor: (component: YComponent) => { bits: readonly string[] };
   inputDrives: () => Record<string, Logic>;
   setInputDrives: (drives: Record<string, Logic>) => void;
   componentDisplayName: (component: YComponent) => string;
@@ -62,9 +56,7 @@ export interface StudioSimClockActions {
 }
 
 /** Sim gate + clock toggle + input drive + first-light seed actions (verbatim move). */
-export function createStudioSimClockActions(
-  p: StudioSimClockPorts,
-): StudioSimClockActions {
+export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimClockActions {
   function runSim() {
     const m = p.activeMission();
     if (
@@ -122,9 +114,9 @@ export function createStudioSimClockActions(
   }
 
   function toggleInputDrive(compId: string) {
-    const packedComponent = p.components().find(
-      (component) => component.id === compId && isPackedBusInput(component.typeId),
-    );
+    const packedComponent = p
+      .components()
+      .find((component) => component.id === compId && isPackedBusInput(component.typeId));
     applyStudioInputDriveToggle({
       components: p.components(),
       compId,

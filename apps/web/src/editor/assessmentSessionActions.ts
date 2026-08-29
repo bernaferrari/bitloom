@@ -1,5 +1,9 @@
 import { markGate1StaticReady } from "../lib/campaignPaths";
-import { scheduleNextReview, nextConsecutivePasses, type RetrievalSchedule } from "../lib/retrievalSchedule";
+import {
+  scheduleNextReview,
+  nextConsecutivePasses,
+  type RetrievalSchedule,
+} from "../lib/retrievalSchedule";
 import { type QuizItem, scoreQuizAnswer } from "../lib/quiz1Bank";
 import { applyClosedToolPass, scoreClosedToolForm } from "./assessmentFinalize";
 import {
@@ -17,11 +21,7 @@ import {
   shouldPersistExamDraft,
   writeExamDraft,
 } from "./assessmentPanelModel";
-import {
-  isLastQuestion,
-  nextQuestionIndex,
-  shouldSkipClosedFinalize,
-} from "./assessmentSession";
+import { isLastQuestion, nextQuestionIndex, shouldSkipClosedFinalize } from "./assessmentSession";
 import type { LocaleId } from "../lib/i18n";
 
 export function applyClosedFinalize(opts: {
@@ -30,7 +30,10 @@ export function applyClosedFinalize(opts: {
   items: QuizItem[];
   answers: Record<string, string>;
   locale: LocaleId;
-}): { form: ReturnType<typeof scoreClosedToolForm>; toast: ReturnType<typeof applyClosedToolPass> } | null {
+}): {
+  form: ReturnType<typeof scoreClosedToolForm>;
+  toast: ReturnType<typeof applyClosedToolPass>;
+} | null {
   if (shouldSkipClosedFinalize(opts.hasSummary, isGradedClosedMode(opts.mode))) return null;
   const form = scoreClosedToolForm(opts.mode, opts.items, opts.answers);
   persistExamWeakDomains(form.domainFail ?? []);
@@ -61,7 +64,9 @@ export function applySubmitStep(opts: {
   return { answers, results, next, last: isLastQuestion(next, opts.total), text: opts.answer };
 }
 
-export function applyPracticeDone(results: ExamResultRow[]): ReturnType<typeof practiceSessionOutcome> {
+export function applyPracticeDone(
+  results: ExamResultRow[],
+): ReturnType<typeof practiceSessionOutcome> {
   const outcome = practiceSessionOutcome(results);
   if (outcome.markReady) markGate1StaticReady();
   return outcome;
@@ -75,10 +80,7 @@ export function sessionNextReview(
   now: Date,
 ): RetrievalSchedule | null {
   if (results.length === 0) return null;
-  const streak = results.reduce(
-    (n, row) => nextConsecutivePasses(n, row.ok ? "pass" : "fail"),
-    0,
-  );
+  const streak = results.reduce((n, row) => nextConsecutivePasses(n, row.ok ? "pass" : "fail"), 0);
   return scheduleNextReview(now, streak - 1, streak > 0 ? "pass" : "fail");
 }
 
@@ -101,11 +103,14 @@ export function applyAutosaveWrite(opts: {
   draft: ReturnType<typeof buildAutosaveDraft>;
 }): { sig: string; at: number } | null {
   const sig = examDraftSignature(opts.draft);
-  if (!shouldPersistExamDraft({
-    contentChanged: sig !== opts.lastSig,
-    lastWriteAt: opts.lastWriteAt,
-    now: opts.now,
-  })) return null;
+  if (
+    !shouldPersistExamDraft({
+      contentChanged: sig !== opts.lastSig,
+      lastWriteAt: opts.lastWriteAt,
+      now: opts.now,
+    })
+  )
+    return null;
   writeExamDraft(opts.draft);
   return { sig, at: opts.now };
 }

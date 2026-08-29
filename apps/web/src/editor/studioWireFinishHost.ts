@@ -63,9 +63,7 @@ function session(s: SessionBag): WireFinishHostView {
 }
 
 /** App-closure ports for the finish-wire wrapper (mirrors studioAppSession builders). */
-export function createStudioWireFinishAction(
-  bag: SessionBag,
-): (snap: WireFinishSnap) => boolean {
+export function createStudioWireFinishAction(bag: SessionBag): (snap: WireFinishSnap) => boolean {
   const s = session(bag);
   return (snap) =>
     applyStudioFinishWire({
@@ -151,4 +149,3 @@ export function createStudioWireFinishAction(
       refresh: s.refresh,
     });
 }
-

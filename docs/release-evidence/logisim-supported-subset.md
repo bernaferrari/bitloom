@@ -20,11 +20,11 @@ reused in place and remain MIT-licensed work authored for this repository.
 
 Import class is derived from the clean-room parser, not from marketing language:
 
-| Class | Meaning |
-| --- | --- |
-| `supported` | Every component is `exact` or `equivalent`. No opaque children, invalid wires, or opaque project/circuit elements. Supported-subset export succeeds. |
-| `mixed` | At least one mapped `exact`/`equivalent` object and at least one blocking construct (`unsupported`, `approximated`, `opaque_preserved`, invalid wire, or opaque element). Export fails closed. |
-| `unsupported` | Nothing in the useful subset; blocking constructs remain visible in the import report. Export fails closed. |
+| Class         | Meaning                                                                                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `supported`   | Every component is `exact` or `equivalent`. No opaque children, invalid wires, or opaque project/circuit elements. Supported-subset export succeeds.                                           |
+| `mixed`       | At least one mapped `exact`/`equivalent` object and at least one blocking construct (`unsupported`, `approximated`, `opaque_preserved`, invalid wire, or opaque element). Export fails closed. |
+| `unsupported` | Nothing in the useful subset; blocking constructs remain visible in the import report. Export fails closed.                                                                                    |
 
 Round-trip policy is `exact` only when export can preserve semantics. Otherwise
 it is `reject`. The exporter still refuses approximated, opaque, and unsupported

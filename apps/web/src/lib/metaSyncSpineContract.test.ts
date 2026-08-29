@@ -54,9 +54,7 @@ describe("meta-sync on sequential spine (MIT metastability pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.meta-sync");
     expect(st.bossId).toBe("sf.uart-shift");
     expect(nextLabPathStep(prior, "sf.two-ff")).toBe("sf.meta-sync");
-    expect(nextLabPathStep([...prior, "sf.meta-sync"], "sf.meta-sync")).toBe(
-      "sf.uart-shift",
-    );
+    expect(nextLabPathStep([...prior, "sf.meta-sync"], "sf.meta-sync")).toBe("sf.uart-shift");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.meta-sync")!;
     expect(cap.scaffold).toBe("blueprint");

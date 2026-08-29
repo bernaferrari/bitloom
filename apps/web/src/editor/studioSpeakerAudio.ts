@@ -24,7 +24,9 @@ type SpeakerPulseAudioContext = {
 
 type SpeakerAudioContextCtor = { new (): SpeakerPulseAudioContext };
 
-function resolveSpeakerAudioContext(explicit?: SpeakerAudioContextCtor): SpeakerAudioContextCtor | undefined {
+function resolveSpeakerAudioContext(
+  explicit?: SpeakerAudioContextCtor,
+): SpeakerAudioContextCtor | undefined {
   if (explicit) return explicit;
   const win = globalThis as typeof globalThis & {
     AudioContext?: SpeakerAudioContextCtor;

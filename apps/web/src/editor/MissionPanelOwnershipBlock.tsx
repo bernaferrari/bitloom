@@ -10,7 +10,12 @@ export function MissionPanelOwnershipBlock(props: MissionPanelProgressProps) {
       <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-ownership>
         <div class="font-600">{t("mission.ownership", locale())}</div>
         <p class="mt-1 text-muted-foreground">
-          {ownedBorrowedLine(props.frontier!.owned, props.frontier!.total, props.frontier!.borrowed, locale())}
+          {ownedBorrowedLine(
+            props.frontier!.owned,
+            props.frontier!.total,
+            props.frontier!.borrowed,
+            locale(),
+          )}
         </p>
         <button
           type="button"

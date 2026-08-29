@@ -29,7 +29,9 @@ export function LabCoachKmapView(p: LabCoachEarlyPanelsProps): JSX.Element {
             </span>
           </Show>
         </div>
-        <div class="mb-0.5 text-[12px] opacity-70" data-kmap-legend>{t("coach.abCellsGray", localeId())}</div>
+        <div class="mb-0.5 text-[12px] opacity-70" data-kmap-legend>
+          {t("coach.abCellsGray", localeId())}
+        </div>
         <div class="mb-1 grid grid-cols-4 gap-0.5" data-kmap-grid>
           <For each={KMAP_LABELS}>
             {(lab) => (
@@ -65,13 +67,17 @@ export function LabCoachKmapView(p: LabCoachEarlyPanelsProps): JSX.Element {
           class="cs-btn cs-btn--xs"
           data-kmap-paint-aorb
           onClick={() => p.setKmapCells(paintAorB())}
-        >{t("coach.paintAB", localeId())}</button>
+        >
+          {t("coach.paintAB", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
           data-kmap-clear
           onClick={() => p.setKmapCells(emptyKMap())}
-        >{t("coach.clear", localeId())}</button>
+        >
+          {t("coach.clear", localeId())}
+        </button>
       </div>
     </Show>
   );

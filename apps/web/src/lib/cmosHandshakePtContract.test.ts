@@ -39,8 +39,6 @@ describe("CMOS toast + handshake contrapressão PT", () => {
       blurb: "z",
     });
     // goal may be overlaid if present
-    expect(
-      `${copy.goal} ${hint}`.toLowerCase(),
-    ).toMatch(/contrapressão|ready|valid/);
+    expect(`${copy.goal} ${hint}`.toLowerCase()).toMatch(/contrapressão|ready|valid/);
   });
 });

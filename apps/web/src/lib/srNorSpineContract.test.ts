@@ -49,9 +49,7 @@ describe("living sr-nor on sequential spine (MIT latch pedagogy)", () => {
     ]);
     expect(st.requiredIds).toContain("sf.sr-nor");
     expect(nextLabPathStep(prior, "sf.seq-10")).toBe("sf.sr-nor");
-    expect(nextLabPathStep([...prior, "sf.sr-nor"], "sf.sr-nor")).toBe(
-      "sf.jk-ff",
-    );
+    expect(nextLabPathStep([...prior, "sf.sr-nor"], "sf.sr-nor")).toBe("sf.jk-ff");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.sr-nor")!;
     expect(cap.scaffold).toBe("living");

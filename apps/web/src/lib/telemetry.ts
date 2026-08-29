@@ -103,8 +103,11 @@ export function recordCrash(err: unknown, path?: string): void {
     const stack = err instanceof Error ? err.stack?.slice(0, 2000) : undefined;
     const desktopBridge =
       typeof window !== "undefined"
-        ? (window as unknown as { circuitStudioDesktop?: { reportCrash?: (p: CrashNote) => Promise<unknown> } })
-            .circuitStudioDesktop
+        ? (
+            window as unknown as {
+              circuitStudioDesktop?: { reportCrash?: (p: CrashNote) => Promise<unknown> };
+            }
+          ).circuitStudioDesktop
         : undefined;
     const desktop = !!desktopBridge;
     const note: CrashNote = { at: Date.now(), message: message.slice(0, 500), desktop };

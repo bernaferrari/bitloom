@@ -83,13 +83,19 @@ export function buildVoltageSnap(opts: {
           .replace("high level not recognized.", "nível alto não reconhecido.")
           .replace("low level not recognized.", "nível baixo não reconhecido.")
       : reason0;
-    blurb += pt ? " Aviso de composição no Dispositivo Vivo: " + reason : " Compose warn on Living Device: " + reason;
+    blurb += pt
+      ? " Aviso de composição no Dispositivo Vivo: " + reason
+      : " Compose warn on Living Device: " + reason;
   }
 
   const probes = [
     { v: 0.4, cls: classifyVoltage(0.4, spec), note: pt ? "perto de VOL" : "near VOL" },
     { v: 2.0, cls: classifyVoltage(2.0, spec), note: pt ? "meio / suspeito" : "mid / suspicious" },
-    { v: 3.5, cls: classifyVoltage(3.5, spec), note: pt ? "depende da família" : "family-dependent" },
+    {
+      v: 3.5,
+      cls: classifyVoltage(3.5, spec),
+      note: pt ? "depende da família" : "family-dependent",
+    },
     { v: 4.8, cls: classifyVoltage(4.8, spec), note: pt ? "perto do trilho" : "near rail" },
   ];
 
@@ -104,9 +110,14 @@ export function buildVoltageSnap(opts: {
     composeOk: comp.ok,
     composeReasons: comp.reasons,
     blurb,
-    title: opts.family === "ttl"
-      ? (pt ? "Níveis · estilo TTL" : "Levels · TTL-like")
-      : (pt ? "Níveis · CMOS 5V" : "Levels · CMOS 5V"),
+    title:
+      opts.family === "ttl"
+        ? pt
+          ? "Níveis · estilo TTL"
+          : "Levels · TTL-like"
+        : pt
+          ? "Níveis · CMOS 5V"
+          : "Levels · CMOS 5V",
     probes,
   };
 }
@@ -118,9 +129,7 @@ export function stepVoltage(v: number, delta = 0.5): number {
   return n;
 }
 
-export function isVoltageCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isVoltageCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.voltage" ||

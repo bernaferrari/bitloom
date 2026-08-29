@@ -58,6 +58,8 @@ describe("DebugPanel simulation diagnostic", () => {
         onClose={vi.fn()}
       />
     ));
-    expect(rendered.container.querySelector("[data-erc-panel]")?.textContent).toContain("floating-input");
+    expect(rendered.container.querySelector("[data-erc-panel]")?.textContent).toContain(
+      "floating-input",
+    );
   });
 });

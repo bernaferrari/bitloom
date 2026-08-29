@@ -5,11 +5,19 @@ import { missionCheckMessageCopy } from "./missionCheckCopy";
 
 describe("coachFace title residue + SR/INPUT PT", () => {
   it("timing/OP title chips are PT", () => {
-    expect(localizeCoachFace("OP is mux select / control", "pt-BR")).toMatch(/select|controle|mux/i);
+    expect(localizeCoachFace("OP is mux select / control", "pt-BR")).toMatch(
+      /select|controle|mux/i,
+    );
     expect(localizeCoachFace("OP is mux select / control", "pt-BR")).not.toMatch(/^OP is /);
-    expect(localizeCoachFace("Setup is pre-edge stability", "pt-BR")).toMatch(/pré-borda|estabilidade/i);
-    expect(localizeCoachFace("Hold is post-edge stability", "pt-BR")).toMatch(/pós-borda|estabilidade/i);
-    expect(localizeCoachFace("Period helps setup, not hold", "pt-BR")).toMatch(/período|setup|hold/i);
+    expect(localizeCoachFace("Setup is pre-edge stability", "pt-BR")).toMatch(
+      /pré-borda|estabilidade/i,
+    );
+    expect(localizeCoachFace("Hold is post-edge stability", "pt-BR")).toMatch(
+      /pós-borda|estabilidade/i,
+    );
+    expect(localizeCoachFace("Period helps setup, not hold", "pt-BR")).toMatch(
+      /período|setup|hold/i,
+    );
     expect(localizeCoachFace("Period helps setup, not hold", "pt-BR")).not.toMatch(/^Period helps/);
     expect(localizeCoachFace("Two-flop sync", "pt-BR")).toMatch(/dois flop|sincron/i);
     expect(localizeCoachFace("Write-enable bit", "pt-BR")).toMatch(/habilita/i);

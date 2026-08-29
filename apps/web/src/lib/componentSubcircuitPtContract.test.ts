@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { componentCopy } from "./componentCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("component SUBCIRCUIT + support testStructure PT", () => {
   it("localizes folded module palette entry", () => {

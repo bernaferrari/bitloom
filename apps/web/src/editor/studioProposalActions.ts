@@ -31,20 +31,27 @@ export function acceptStudioProposal(p: StudioProposalPorts, onlySelected = fals
   }
   const draft = p.draft();
   if (!p.canMutate() || !draft?.components.length) return;
-  const ids = onlySelected ? [...p.selectedGhostIds()] : draft.components.map((component) => component.id);
+  const ids = onlySelected
+    ? [...p.selectedGhostIds()]
+    : draft.components.map((component) => component.id);
   if (!ids.length) {
     p.setStatus(t("status.selectGhost", p.locale));
     return;
   }
-  const placement = draft.agent && !onlySelected
-    ? acceptSnapshotPlacement(p.snapshotCircuit(draft.agent.proposal))
-    : acceptDraftPlacement(draft, ids, onlySelected);
+  const placement =
+    draft.agent && !onlySelected
+      ? acceptSnapshotPlacement(p.snapshotCircuit(draft.agent.proposal))
+      : acceptDraftPlacement(draft, ids, onlySelected);
   p.dispatchPlacement(generatedPlacementCommand(placement, { origin: "agent:builder:accept" }));
   p.setProposalDraft(null);
   p.setProposalDiff(null);
   p.setSelectedGhostIds([]);
   p.setProposalStatus("accepted");
-  p.appendAgentLog(t("agent.logAccepted", p.locale).replace("{n}", String(placement.components.length)).replace("{w}", String(placement.wires.length)));
+  p.appendAgentLog(
+    t("agent.logAccepted", p.locale)
+      .replace("{n}", String(placement.components.length))
+      .replace("{w}", String(placement.wires.length)),
+  );
   p.setSeededEmpty(true);
   p.refresh();
   p.setStatus(t("status.acceptedAi", p.locale).replace("{n}", String(placement.components.length)));
@@ -56,7 +63,11 @@ export function rejectStudioProposal(p: StudioProposalPorts): void {
   p.setProposalDiff(null);
   p.setSelectedGhostIds([]);
   p.setProposalStatus("rejected");
-  p.appendAgentLog(n ? t("agent.logRejectedN", p.locale).replace("{n}", String(n)) : t("agent.logRejected", p.locale));
+  p.appendAgentLog(
+    n
+      ? t("agent.logRejectedN", p.locale).replace("{n}", String(n))
+      : t("agent.logRejected", p.locale),
+  );
   p.refresh();
   p.setStatus(t("status.proposalRejected", p.locale));
 }

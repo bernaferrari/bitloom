@@ -7,14 +7,7 @@ import type { VinNorm } from "../lib/cmosCoach";
 import type { LabCoachTabId } from "../lib/labCoachPolicy";
 import { LabCoachKmapCmosViews } from "./LabCoachKmapCmosViews";
 import { LabCoachPipeBitsPanels } from "./LabCoachPipeBitsPanels";
-import {
-  snapBits,
-  snapCache,
-  snapCmos,
-  snapFsm,
-  snapKmap,
-  snapPipe,
-} from "./labCoachSnaps";
+import { snapBits, snapCache, snapCmos, snapFsm, snapKmap, snapPipe } from "./labCoachSnaps";
 
 export type LabCoachEarlyPanelsProps = {
   tab: LabCoachTabId;
@@ -56,11 +49,8 @@ export type LabCoachEarlyPanelsProps = {
 export function LabCoachEarlyPanels(p: LabCoachEarlyPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachPipeBitsPanels {...p} />
-          <LabCoachKmapCmosViews {...p} />
-
-          
-          
+      <LabCoachPipeBitsPanels {...p} />
+      <LabCoachKmapCmosViews {...p} />
     </>
   );
 }

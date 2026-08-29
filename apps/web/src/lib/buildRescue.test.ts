@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById } from "./missions";
 import {
@@ -14,15 +13,9 @@ describe("build rescue for I/O scaffolds", () => {
   it("recommends AND for sf.and and detects missing gate", () => {
     const m = missionById("sf.and")!;
     expect(recommendedPlaceType(m, [])).toBe("C-AND");
-    const io = [
-      { typeId: "C-INPUT" },
-      { typeId: "C-INPUT" },
-      { typeId: "C-OUTPUT" },
-    ];
+    const io = [{ typeId: "C-INPUT" }, { typeId: "C-INPUT" }, { typeId: "C-OUTPUT" }];
     expect(scaffoldMissingTaughtGate(m, io)).toBe(true);
-    expect(
-      needsBuildRescue({ mission: m, components: io, predictionLocked: false }),
-    ).toBe(true);
+    expect(needsBuildRescue({ mission: m, components: io, predictionLocked: false })).toBe(true);
     expect(scaffoldMissingTaughtGate(m, [...io, { typeId: "C-AND" }])).toBe(false);
     expect(recommendedPlaceType(m, [...io, { typeId: "C-AND" }])).toBeNull();
   });
@@ -32,9 +25,9 @@ describe("build rescue for I/O scaffolds", () => {
     expect(recommendedPlaceType(m, [])).toBe("C-XOR");
     expect(shouldArmWireAfterPlace(m, "C-XOR", [{ typeId: "C-XOR" }])).toBe(false);
     expect(recommendedPlaceType(m, [{ typeId: "C-XOR" }])).toBe("C-AND");
-    expect(
-      shouldArmWireAfterPlace(m, "C-AND", [{ typeId: "C-XOR" }, { typeId: "C-AND" }]),
-    ).toBe(true);
+    expect(shouldArmWireAfterPlace(m, "C-AND", [{ typeId: "C-XOR" }, { typeId: "C-AND" }])).toBe(
+      true,
+    );
     expect(recommendedPlaceType(m, [{ typeId: "C-XOR" }, { typeId: "C-AND" }])).toBeNull();
   });
 

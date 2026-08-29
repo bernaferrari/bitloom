@@ -4,10 +4,7 @@ import { wireMagnetPx } from "../lib/firstHour";
 import { screenPixelsToWorldDistance } from "./selection/hitTesting";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { marqueeStatusPlan } from "./studioKeyboardEdit";
-import {
-  resolvePointerRelease,
-  type PointerReleasePlan,
-} from "./workspace/pointerRelease";
+import { resolvePointerRelease, type PointerReleasePlan } from "./workspace/pointerRelease";
 import type { PointerGesture } from "./gestures/state";
 import type { SessionBag } from "./studioAppSession";
 

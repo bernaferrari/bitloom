@@ -1,6 +1,10 @@
 import type { ComponentId, WireId } from "@signal-foundry/core";
 import { t, type LocaleId } from "../lib/i18n";
-import { pasteBaseForLocation, pasteSelectionCommands, type SelectionClipboard } from "./selection/clipboard";
+import {
+  pasteBaseForLocation,
+  pasteSelectionCommands,
+  type SelectionClipboard,
+} from "./selection/clipboard";
 import { cycleSelectionId } from "./selection/model";
 import { connectedWireIds, growConnectedSelection } from "./selection/connectivity";
 import { alignSelectionCommands, distributeSelectionCommands } from "./selection/transforms";
@@ -54,7 +58,11 @@ export type StudioLeftoverSelectionPorts = Readonly<{
   lastPlaceType: () => string | null;
   getComponentDef: (typeId: string) => { name: string } | undefined;
   dispatchBatch: (commands: readonly AtomicEditorCommand[]) => void;
-  dispatchGestureBatch: (command: { type: "batch"; origin: "local"; commands: readonly AtomicEditorCommand[] }) => void;
+  dispatchGestureBatch: (command: {
+    type: "batch";
+    origin: "local";
+    commands: readonly AtomicEditorCommand[];
+  }) => void;
   dispatchClear: (command: ReturnType<typeof clearCircuitCommand>) => void;
   refresh: () => void;
   styleClipboard: () => { label?: string; variant?: string } | null;
@@ -113,7 +121,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     }));
     if (commands.length) p.dispatchBatch(commands);
     p.refresh();
-    p.setStatus(commands.length ? t("status.styleAppliedN", p.locale()).replace("{n}", String(commands.length)) : t("status.nothingUpdated", p.locale()));
+    p.setStatus(
+      commands.length
+        ? t("status.styleAppliedN", p.locale()).replace("{n}", String(commands.length))
+        : t("status.nothingUpdated", p.locale()),
+    );
   }
 
   function replaceSelectionType() {
@@ -130,12 +142,20 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       p.setStatus(t("status.selectReplace", p.locale()));
       return;
     }
-    const commands = replaceTypeCommands(p.components(), p.selectedIds(), typeId).map((command) => ({
-      ...command,
-      id: command.id as ComponentId,
-    }));
+    const commands = replaceTypeCommands(p.components(), p.selectedIds(), typeId).map(
+      (command) => ({
+        ...command,
+        id: command.id as ComponentId,
+      }),
+    );
     if (commands.length) p.dispatchBatch(commands);
-    p.setStatus(commands.length ? t("status.replacedN", p.locale()).replace("{n}", String(commands.length)).replace("{name}", def.name) : t("status.nothingReplaced", p.locale()));
+    p.setStatus(
+      commands.length
+        ? t("status.replacedN", p.locale())
+            .replace("{n}", String(commands.length))
+            .replace("{name}", def.name)
+        : t("status.nothingReplaced", p.locale()),
+    );
     p.refresh();
   }
 
@@ -171,7 +191,10 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       pinPointsFor: p.pinPointsFor,
     });
     const commands: AtomicEditorCommand[] = [
-      ...plan.deleteComponentIds.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+      ...plan.deleteComponentIds.map((id) => ({
+        type: "component.delete" as const,
+        id: id as ComponentId,
+      })),
       ...plan.deleteWireIds.map((id) => ({ type: "wire.delete" as const, id: id as WireId })),
     ];
     if (commands.length) p.dispatchBatch(commands);
@@ -179,25 +202,33 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     p.setSelectedIds([]);
     p.refresh();
     const labels = deleteCountLabels(plan);
-    p.setStatus(deletedSelectionStatus(
-      labels,
-      selectedPartIds.length,
-      t("status.deletedParts", p.locale()),
-      t("status.lockedNotDeleted", p.locale()),
-      t("status.nothingDeleted", p.locale()),
-    ));
+    p.setStatus(
+      deletedSelectionStatus(
+        labels,
+        selectedPartIds.length,
+        t("status.deletedParts", p.locale()),
+        t("status.lockedNotDeleted", p.locale()),
+        t("status.nothingDeleted", p.locale()),
+      ),
+    );
   }
 
   function duplicateSelection(inPlace = false, continuous = false): string[] {
     if (!p.binding()) return [];
     if (!p.selectedIds().length) {
-      p.setStatus(t("status.nothingTo", p.locale()).replace("{action}", t("status.actionDuplicate", p.locale())));
+      p.setStatus(
+        t("status.nothingTo", p.locale()).replace(
+          "{action}",
+          t("status.actionDuplicate", p.locale()),
+        ),
+      );
       return [];
     }
     const clip = p.clipboardForSelection();
     if (!clip || !clip.comps.length) return [];
     p.setSelectionClipboard(clip);
-    const comps = p.selectedIds()
+    const comps = p
+      .selectedIds()
       .map((id) => p.components().find((c) => c.id === id))
       .filter((c): c is Part => !!c);
     if (!comps.length) return [];
@@ -221,18 +252,27 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
 
   function mirrorDuplicate(axis: "h" | "v" = "h") {
     if (!p.selectedIds().length) {
-      p.setStatus(t("status.nothingTo", p.locale()).replace("{action}", t("status.actionDuplicate", p.locale())));
+      p.setStatus(
+        t("status.nothingTo", p.locale()).replace(
+          "{action}",
+          t("status.actionDuplicate", p.locale()),
+        ),
+      );
       return;
     }
     duplicateSelection();
     p.flipSelection(axis);
-    p.setStatus(axis === "h" ? t("status.mirroredH", p.locale()) : t("status.mirroredH", p.locale()));
+    p.setStatus(
+      axis === "h" ? t("status.mirroredH", p.locale()) : t("status.mirroredH", p.locale()),
+    );
   }
 
   function cutSelection() {
     if (!p.binding() || !p.canMutate()) return;
     if (!p.selectedIds().length) {
-      p.setStatus(t("status.nothingTo", p.locale()).replace("{action}", t("status.actionCut", p.locale())));
+      p.setStatus(
+        t("status.nothingTo", p.locale()).replace("{action}", t("status.actionCut", p.locale())),
+      );
       return;
     }
     p.copySelection();
@@ -245,11 +285,13 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       attachThreshold: p.grid * 0.6,
     });
     if (plan.componentIds.length || plan.wireIds.length) {
-      p.dispatchClear(clearCircuitCommand({
-        componentIds: [...plan.componentIds],
-        wireIds: [...plan.wireIds],
-        junctionIds: [...plan.junctionIds],
-      }));
+      p.dispatchClear(
+        clearCircuitCommand({
+          componentIds: [...plan.componentIds],
+          wireIds: [...plan.wireIds],
+          junctionIds: [...plan.junctionIds],
+        }),
+      );
     }
     p.setSelectedIds([]);
     p.refresh();
@@ -272,7 +314,9 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     p.dispatchBatch(paste.commands);
     p.setSelectedIds(paste.componentIds);
     p.refresh();
-    p.setStatus(t("status.pastedInPlace", p.locale()).replace("{n}", String(paste.componentIds.length)));
+    p.setStatus(
+      t("status.pastedInPlace", p.locale()).replace("{n}", String(paste.componentIds.length)),
+    );
   }
 
   function alignSelection(mode: "left" | "right" | "top" | "bottom" | "hcenter" | "vcenter") {
@@ -283,7 +327,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
     p.dispatchBatch(alignSelectionCommands(selected, mode, p.componentSize));
     p.refresh();
-    p.setStatus(t("status.aligned", p.locale()).replace("{n}", String(selected.length)).replace("{mode}", mode));
+    p.setStatus(
+      t("status.aligned", p.locale())
+        .replace("{n}", String(selected.length))
+        .replace("{mode}", mode),
+    );
   }
 
   function distributeSelection(axis: "h" | "v") {
@@ -294,7 +342,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
     p.dispatchBatch(distributeSelectionCommands(selected, axis, p.componentSize));
     p.refresh();
-    p.setStatus(t("status.distributed", p.locale()).replace("{n}", String(selected.length)).replace("{axis}", axis));
+    p.setStatus(
+      t("status.distributed", p.locale())
+        .replace("{n}", String(selected.length))
+        .replace("{axis}", axis),
+    );
   }
 
   function doUngroup() {
@@ -331,7 +383,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     );
     p.setSelectedIds(selection.componentIds);
     p.setSelectedWireIds(selection.wireIds);
-    p.setStatus(t("status.grewTo", p.locale()).replace("{parts}", String(selection.componentIds.length)).replace("{wires}", String(selection.wireIds.length)));
+    p.setStatus(
+      t("status.grewTo", p.locale())
+        .replace("{parts}", String(selection.componentIds.length))
+        .replace("{wires}", String(selection.wireIds.length)),
+    );
     p.refresh();
   }
 
@@ -340,16 +396,31 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       p.setStatus(t("status.selectPartFirst", p.locale()));
       return;
     }
-    const ids = connectedWireIds(p.selectedIds(), p.selectionPinOwners(), p.listWires(), 10, p.junctions());
+    const ids = connectedWireIds(
+      p.selectedIds(),
+      p.selectionPinOwners(),
+      p.listWires(),
+      10,
+      p.junctions(),
+    );
     p.setSelectedWireIds(ids);
-    p.setStatus(ids.length ? t("status.selectedConnectedWires", p.locale()).replace("{n}", String(ids.length)) : t("status.nothingSelect", p.locale()));
+    p.setStatus(
+      ids.length
+        ? t("status.selectedConnectedWires", p.locale()).replace("{n}", String(ids.length))
+        : t("status.nothingSelect", p.locale()),
+    );
     p.refresh();
   }
 
   function cycleSelectionAtCursor(reverse = false) {
     const world = p.cursorWorld();
     const hits = world ? p.hitTestAll(world) : [];
-    const candidates = [...cycleSelectionCandidates(hits, p.components().map(({ id }) => String(id)))];
+    const candidates = [
+      ...cycleSelectionCandidates(
+        hits,
+        p.components().map(({ id }) => String(id)),
+      ),
+    ];
     if (candidates.length < 2) {
       if (candidates.length === 1) {
         p.setSelectedIds([candidates[0]!]);
@@ -361,7 +432,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     const idx = candidates.indexOf(id);
     p.setSelectedIds([id]);
     p.setSelectedGroupId(null);
-    p.setStatus(t("status.cycle", p.locale()).replace("{a}", String(idx + 1)).replace("{b}", String(candidates.length)));
+    p.setStatus(
+      t("status.cycle", p.locale())
+        .replace("{a}", String(idx + 1))
+        .replace("{b}", String(candidates.length)),
+    );
     p.refresh();
   }
 

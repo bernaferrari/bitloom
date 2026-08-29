@@ -50,7 +50,9 @@ export function LabCoachDpView(p: LabCoachPathRunPanelsProps) {
           p.setDpInst(n);
           p.status(buildDatapathSnap(n).takeaway);
         }}
-      >{t("coach.nextInst", localeId())}</button>
+      >
+        {t("coach.nextInst", localeId())}
+      </button>
     </div>
   );
 }

@@ -22,7 +22,9 @@ export function menuLocaleLabel(locale: LocaleId, en: string, pt: string): strin
 
 export function commandButtonClass(danger?: boolean): string {
   return `cs-sel-ico inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 ${
-    danger ? "cs-sel-danger text-destructive hover:bg-destructive/10" : "text-muted-foreground hover:bg-hover hover:text-foreground"
+    danger
+      ? "cs-sel-danger text-destructive hover:bg-destructive/10"
+      : "text-muted-foreground hover:bg-hover hover:text-foreground"
   }`;
 }
 

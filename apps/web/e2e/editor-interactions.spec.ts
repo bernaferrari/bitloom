@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { openBlankProject, placePart, primaryShortcut } from "./helpers";
 
-test("selects, copies, pastes, undoes, redoes, and restores a saved board", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "coordinate workflow is covered at the desktop canvas size");
+test("selects, copies, pastes, undoes, redoes, and restores a saved board", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "coordinate workflow is covered at the desktop canvas size",
+  );
   const { studio, canvas } = await openBlankProject(page);
   await placePart(page, canvas, "C-INPUT", 260, 300);
   await placePart(page, canvas, "C-NOT", 460, 300);

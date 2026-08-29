@@ -54,9 +54,7 @@ describe("studioWireFinishHost", () => {
   });
 
   it("returns false without an origin even when bound", () => {
-    const finish = createStudioWireFinishAction(
-      baseBag({ getBinding: () => ({}) }),
-    );
+    const finish = createStudioWireFinishAction(baseBag({ getBinding: () => ({}) }));
     expect(finish(snap)).toBe(false);
   });
 });

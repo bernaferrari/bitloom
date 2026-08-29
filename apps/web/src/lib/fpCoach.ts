@@ -5,12 +5,7 @@
 
 import type { LocaleId } from "./i18n";
 
-export type FpCaseId =
-  | "neg_vs_pos"
-  | "neg_mags"
-  | "plus_minus_zero"
-  | "nan"
-  | "inf";
+export type FpCaseId = "neg_vs_pos" | "neg_mags" | "plus_minus_zero" | "nan" | "inf";
 
 export type FpCase = {
   id: FpCaseId;
@@ -131,10 +126,7 @@ export type FpSnap = {
   pitfall: string;
 };
 
-export function buildFpSnap(
-  caseId: FpCaseId,
-  locale: LocaleId = "en",
-): FpSnap {
+export function buildFpSnap(caseId: FpCaseId, locale: LocaleId = "en"): FpSnap {
   const pt = locale === "pt-BR";
   const base = FP_BASE.find((x) => x.id === caseId) ?? FP_BASE[0]!;
   const c: FpCase = {

@@ -22,7 +22,9 @@ describe("edge step, CMOS depth, and hardline desk name Living Device", () => {
     expect(t("status.whyCausal", "en")).toMatch(/Living Device|Why|causal/i);
     expect(t("status.clockTreeEmpty", "en")).toMatch(/Living Device|clock|edge/i);
     expect(t("status.edgeRise", "pt-BR")).toMatch(/Dispositivo Vivo|subida|Q/i);
-    expect(t("status.blueprintDeskOffline", "pt-BR")).toMatch(/Dispositivo Vivo|apagado|Esqueleto/i);
+    expect(t("status.blueprintDeskOffline", "pt-BR")).toMatch(
+      /Dispositivo Vivo|apagado|Esqueleto/i,
+    );
     expect(t("chrome.deckGlyphs", "pt-BR")).toMatch(/Dispositivo Vivo|Teste|Pausa/i);
   });
 });

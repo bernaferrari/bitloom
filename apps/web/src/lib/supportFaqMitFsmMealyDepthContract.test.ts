@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("MIT + crash FAQ FSM/Mealy depth", () => {
   it("names Mealy/Moore, one-hot, static-1/glitch, and export-before-reset", () => {

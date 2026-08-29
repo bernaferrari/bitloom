@@ -9,10 +9,13 @@ export function SequentialCoachTiming(props: {
 }) {
   return (
     <div class="mt-1" data-edge-wave data-timing-coach>
-      <span class="opacity-80">
-        {props.edges.join("") || t("status.waveIdle", props.locale)}
-      </span>
-      <button type="button" class="cs-btn cs-btn--xs ml-1" data-edge-wave-data-tick onClick={props.onTick}>
+      <span class="opacity-80">{props.edges.join("") || t("status.waveIdle", props.locale)}</span>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs ml-1"
+        data-edge-wave-data-tick
+        onClick={props.onTick}
+      >
         {t("status.edgeTickBtn", props.locale)}
       </button>
       <Show when={props.timing}>
@@ -24,7 +27,11 @@ export function SequentialCoachTiming(props: {
             <div class="mt-0.5 flex flex-wrap gap-1" data-timing-chips>
               <For each={timing().chips}>
                 {(chip) => (
-                  <span class={`cs-chip cs-chip--xs ${chip.ok ? "" : "opacity-90"}`} data-timing-chip={chip.id} data-timing-chip-ok={chip.ok ? "1" : "0"}>
+                  <span
+                    class={`cs-chip cs-chip--xs ${chip.ok ? "" : "opacity-90"}`}
+                    data-timing-chip={chip.id}
+                    data-timing-chip-ok={chip.ok ? "1" : "0"}
+                  >
                     {chip.label}
                   </span>
                 )}

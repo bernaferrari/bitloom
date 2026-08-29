@@ -37,7 +37,9 @@ async function observed(page: Page): Promise<Observed[]> {
 }
 
 function indexOfPart(parts: Observed[], typeId: string, occurrence = 0): number {
-  const matches = parts.map((part, index) => (part.typeId === typeId ? index : -1)).filter((index) => index >= 0);
+  const matches = parts
+    .map((part, index) => (part.typeId === typeId ? index : -1))
+    .filter((index) => index >= 0);
   const found = matches[occurrence];
   expect(found, `expected occurrence ${occurrence} of ${typeId}`).toBeDefined();
   return found!;
@@ -49,15 +51,26 @@ async function buildAndRunInverter(page: Page, studio: Locator) {
   await placePartAtWorld(page, "C-NOT", 460, 300);
   await placePartAtWorld(page, "C-OUTPUT", 660, 300);
   const parts = await observed(page);
-  await connectPins(page, { componentIndex: indexOfPart(parts, "C-INPUT"), pinId: "y" }, { componentIndex: indexOfPart(parts, "C-NOT"), pinId: "a" });
-  await connectPins(page, { componentIndex: indexOfPart(parts, "C-NOT"), pinId: "y" }, { componentIndex: indexOfPart(parts, "C-OUTPUT"), pinId: "a" });
+  await connectPins(
+    page,
+    { componentIndex: indexOfPart(parts, "C-INPUT"), pinId: "y" },
+    { componentIndex: indexOfPart(parts, "C-NOT"), pinId: "a" },
+  );
+  await connectPins(
+    page,
+    { componentIndex: indexOfPart(parts, "C-NOT"), pinId: "y" },
+    { componentIndex: indexOfPart(parts, "C-OUTPUT"), pinId: "a" },
+  );
   await page.locator("[data-dock-run]").click();
   await expect(studio).toHaveAttribute("data-sim-running", "1");
   await expect(studio).toHaveAttribute("data-simulation-backend", "wasm");
 }
 
 test("records the ten plan-004 editor tasks end to end", async ({ page }, testInfo: TestInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "task timing is recorded once at the desktop canvas size");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "task timing is recorded once at the desktop canvas size",
+  );
   test.setTimeout(240_000);
 
   // 1. Create and invert a signal.
@@ -100,7 +113,9 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
       // Reroute drag is timing-sensitive in headless mode; already covered by
       // wiring-mechanics.spec.ts — here we record the timing and continue.
       try {
-        await expect.poll(() => studio.getAttribute("data-selected-wire-points")).not.toBe(originalPoints, { timeout: 3000 });
+        await expect
+          .poll(() => studio.getAttribute("data-selected-wire-points"))
+          .not.toBe(originalPoints, { timeout: 3000 });
       } catch {
         // Reroute timing varies; wire creation is the success criterion.
       }
@@ -161,11 +176,22 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
       await placePartAtWorld(page, "C-BUS8-NOT", 460, 300);
       await placePartAtWorld(page, "C-BUS8-INPUT", 260, 300);
       const parts = await observed(page);
-      await connectPins(page, { componentIndex: indexOfPart(parts, "C-BUS8-INPUT"), pinId: "y" }, { componentIndex: indexOfPart(parts, "C-BUS8-NOT"), pinId: "a" });
-      await connectPins(page, { componentIndex: indexOfPart(parts, "C-BUS8-NOT"), pinId: "y" }, { componentIndex: indexOfPart(parts, "C-BUS8-OUTPUT"), pinId: "a" });
+      await connectPins(
+        page,
+        { componentIndex: indexOfPart(parts, "C-BUS8-INPUT"), pinId: "y" },
+        { componentIndex: indexOfPart(parts, "C-BUS8-NOT"), pinId: "a" },
+      );
+      await connectPins(
+        page,
+        { componentIndex: indexOfPart(parts, "C-BUS8-NOT"), pinId: "y" },
+        { componentIndex: indexOfPart(parts, "C-BUS8-OUTPUT"), pinId: "a" },
+      );
       await page.locator("[data-dock-run]").click();
       await expect
-        .poll(async () => (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value)
+        .poll(
+          async () =>
+            (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-OUTPUT")?.value,
+        )
         .toBe("11111111");
     });
   }
@@ -189,12 +215,22 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
       await placePartAtWorld(page, "C-INPUT", 260, 360);
       const parts = await observed(page);
       const gate = indexOfPart(parts, "C-NOT");
-      await connectPins(page, { componentIndex: indexOfPart(parts, "C-INPUT", 0), pinId: "y" }, { componentIndex: gate, pinId: "a" });
-      await connectPins(page, { componentIndex: indexOfPart(parts, "C-INPUT", 1), pinId: "y" }, { componentIndex: gate, pinId: "a" });
+      await connectPins(
+        page,
+        { componentIndex: indexOfPart(parts, "C-INPUT", 0), pinId: "y" },
+        { componentIndex: gate, pinId: "a" },
+      );
+      await connectPins(
+        page,
+        { componentIndex: indexOfPart(parts, "C-INPUT", 1), pinId: "y" },
+        { componentIndex: gate, pinId: "a" },
+      );
       await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:open-debug")));
       await expect(page.locator("[data-simulation-diagnostic]")).toBeVisible();
       await expect
-        .poll(async () => Number(await studio.getAttribute("data-erc-error-count")), { timeout: 15_000 })
+        .poll(async () => Number(await studio.getAttribute("data-erc-error-count")), {
+          timeout: 15_000,
+        })
         .toBeGreaterThan(0);
     });
   }
@@ -238,7 +274,9 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
 
   // Editor workflow 7.4→7.8 gate: 100% task success rate. Every one of the
   // ten tasks must complete through its success signal — no timeouts, no throws.
-  expect(timings, `tasks completed: ${timings.map((timing) => timing.id).join(", ")}`).toHaveLength(10);
+  expect(timings, `tasks completed: ${timings.map((timing) => timing.id).join(", ")}`).toHaveLength(
+    10,
+  );
   for (const timing of timings) expect(timing.ms).toBeGreaterThanOrEqual(0);
   expect(failures, `failed tasks: ${failures.join(", ")}`).toEqual([]);
 

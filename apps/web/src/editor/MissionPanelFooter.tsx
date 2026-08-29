@@ -14,17 +14,17 @@ export function MissionPanelFooter(props: {
   onNext?: (() => void) | undefined;
 }) {
   return (
-      <div class="flex gap-2 border-t border-border/70 px-3 py-2">
-        <Show when={!props.isBlueprint}>
-          <Button class="flex-1" disabled={props.checkDisabled} onClick={() => props.onCheck()}>
-            {t("mission.testStructure", props.locale)}
-          </Button>
-        </Show>
-        <Show when={showNextAction(props.checkOk, props.blueprintOk, props.completed)}>
-          <Button variant="soft" onClick={() => props.onNext?.()}>
-            {t("mission.next", props.locale)}
-          </Button>
-        </Show>
-      </div>
+    <div class="flex gap-2 border-t border-border/70 px-3 py-2">
+      <Show when={!props.isBlueprint}>
+        <Button class="flex-1" disabled={props.checkDisabled} onClick={() => props.onCheck()}>
+          {t("mission.testStructure", props.locale)}
+        </Button>
+      </Show>
+      <Show when={showNextAction(props.checkOk, props.blueprintOk, props.completed)}>
+        <Button variant="soft" onClick={() => props.onNext?.()}>
+          {t("mission.next", props.locale)}
+        </Button>
+      </Show>
+    </div>
   );
 }

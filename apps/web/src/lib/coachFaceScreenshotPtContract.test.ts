@@ -4,8 +4,7 @@ import { missionCheckMessageCopy } from "./missionCheckCopy";
 
 describe("coachFace screenshot + RF hold path PT", () => {
   it("core lab face uses captura de tela grammar", () => {
-    const en =
-      "Core Lab runs a tiny RV32I subset — proof is register state, not a screenshot.";
+    const en = "Core Lab runs a tiny RV32I subset — proof is register state, not a screenshot.";
     const pt = localizeCoachFace(en, "pt-BR");
     expect(pt.toLowerCase()).toMatch(/captura de tela/);
     expect(pt.toLowerCase()).not.toMatch(/screenshot/);

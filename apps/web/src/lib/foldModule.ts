@@ -61,15 +61,20 @@ export async function foldSelectionToModule(
   const selected = components.filter((c) => selectedIds.includes(c.id as string));
   if (!selected.length) return null;
 
-  const geometryLibrary = Object.fromEntries(Object.entries(loadProject(projectId)?.circuitDocuments ?? {}).map(
-    ([id, circuit]) => [id, {
-      components: circuit.components.map((component) => ({
-        id: component.id as string,
-        typeId: component.typeId,
-        ...(typeof component.properties.label === "string" ? { label: component.properties.label } : {}),
-      })),
-    }],
-  ));
+  const geometryLibrary = Object.fromEntries(
+    Object.entries(loadProject(projectId)?.circuitDocuments ?? {}).map(([id, circuit]) => [
+      id,
+      {
+        components: circuit.components.map((component) => ({
+          id: component.id as string,
+          typeId: component.typeId,
+          ...(typeof component.properties.label === "string"
+            ? { label: component.properties.label }
+            : {}),
+        })),
+      },
+    ]),
+  );
   const bp = createBlueprintFromSelection(name, components, wires, selectedIds, geometryLibrary);
   if (!bp) return null;
 

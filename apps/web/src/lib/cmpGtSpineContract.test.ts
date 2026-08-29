@@ -33,9 +33,7 @@ describe("living cmp-gt on boolean spine (MIT ALU compare pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.cmp-gt");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.rom-lut")).toBe("sf.cmp-gt");
-    expect(nextLabPathStep([...prior, "sf.cmp-gt"], "sf.cmp-gt")).toBe(
-      "sf.fp-order",
-    );
+    expect(nextLabPathStep([...prior, "sf.cmp-gt"], "sf.cmp-gt")).toBe("sf.fp-order");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.cmp-gt")!;
     expect(cap.scaffold).toBe("living");
@@ -44,8 +42,6 @@ describe("living cmp-gt on boolean spine (MIT ALU compare pedagogy)", () => {
     expect(`${cap.desire} ${cap.blurb}`).toMatch(/Living Device/i);
     expect(seedForMissionId("sf.cmp-gt")).toBe("cmp-gt");
     expect(cap.rows.filter((r) => r.out.Y === "1")).toHaveLength(1);
-    expect(
-      cap.rows.find((r) => r.in.A === "1" && r.in.B === "0")!.out.Y,
-    ).toBe("1");
+    expect(cap.rows.find((r) => r.in.A === "1" && r.in.B === "0")!.out.Y).toBe("1");
   });
 });

@@ -36,8 +36,18 @@ describe("semantic canvas commands", () => {
   });
 
   it("places at the snapped viewport center and finds the nearest free slot", () => {
-    expect(viewportPlacementPoint({ x: 100, y: 100 }, { width: 80, height: 40 }, [], 20)).toEqual({ x: 60, y: 80 });
-    expect(viewportPlacementPoint({ x: 100, y: 100 }, { width: 80, height: 40 }, [{ x: 60, y: 80, width: 80, height: 40 }], 20)).toEqual({ x: -40, y: 80 });
+    expect(viewportPlacementPoint({ x: 100, y: 100 }, { width: 80, height: 40 }, [], 20)).toEqual({
+      x: 60,
+      y: 80,
+    });
+    expect(
+      viewportPlacementPoint(
+        { x: 100, y: 100 },
+        { width: 80, height: 40 },
+        [{ x: 60, y: 80, width: 80, height: 40 }],
+        20,
+      ),
+    ).toEqual({ x: -40, y: 80 });
   });
 
   it("does not overlap wider occupied component bounds", () => {

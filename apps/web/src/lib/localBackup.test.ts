@@ -1,14 +1,8 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
 import { createEmptyProject, type ProjectDocument } from "@signal-foundry/project-model";
 import { createComponentId } from "@signal-foundry/core";
 import { listProjects, saveProject } from "./projectStore";
-import {
-  applyLocalBackup,
-  collectLocalBackup,
-  parseBackupJson,
-  BACKUP_KEYS,
-} from "./localBackup";
+import { applyLocalBackup, collectLocalBackup, parseBackupJson, BACKUP_KEYS } from "./localBackup";
 
 describe("localBackup round-trip", () => {
   beforeEach(() => {
@@ -22,7 +16,10 @@ describe("localBackup round-trip", () => {
     localStorage.setItem("circuit-studio.mute", "1");
     localStorage.setItem("circuit-studio.uiScale", "130");
     localStorage.setItem("circuit-studio.deck", "1");
-    localStorage.setItem("circuit-studio.onboarding.v1", JSON.stringify({ dismissed: true, done: ["open_quest"] }));
+    localStorage.setItem(
+      "circuit-studio.onboarding.v1",
+      JSON.stringify({ dismissed: true, done: ["open_quest"] }),
+    );
     sessionStorage.setItem("circuit-studio.coreLab.v1", JSON.stringify(["sum3"]));
     const project = createEmptyProject({ name: "Recovered circuit", random: () => 0.42 });
     const circuitId = project.activeCircuitId!;
@@ -32,13 +29,15 @@ describe("localBackup round-trip", () => {
         ...project.circuitDocuments,
         [circuitId]: {
           ...project.circuitDocuments[circuitId]!,
-          components: [{
-            id: createComponentId(() => 0.55),
-            typeId: "C-INPUT",
-            position: { x: 120, y: 80 },
-            rotation: 0,
-            properties: { label: "A" },
-          }],
+          components: [
+            {
+              id: createComponentId(() => 0.55),
+              typeId: "C-INPUT",
+              position: { x: 120, y: 80 },
+              rotation: 0,
+              properties: { label: "A" },
+            },
+          ],
         },
       },
     };
@@ -67,16 +66,21 @@ describe("localBackup round-trip", () => {
     const second = createEmptyProject({ name: "Two", random: () => 0.8 });
     saveProject(first);
     saveProject(second);
-    expect(collectLocalBackup().projects.map(({ id }) => id).sort()).toEqual(
-      [first.id, second.id].sort(),
-    );
+    expect(
+      collectLocalBackup()
+        .projects.map(({ id }) => id)
+        .sort(),
+    ).toEqual([first.id, second.id].sort());
   });
 
   it("refuses to silently omit a damaged local project", () => {
     const project = createEmptyProject({ name: "Damaged", random: () => 0.4 });
-    localStorage.setItem("circuit-studio.m0.projects", JSON.stringify({
-      [project.id]: { ...project, activeCircuitId: "missing" },
-    }));
+    localStorage.setItem(
+      "circuit-studio.m0.projects",
+      JSON.stringify({
+        [project.id]: { ...project, activeCircuitId: "missing" },
+      }),
+    );
     expect(() => collectLocalBackup()).toThrow(/Cannot back up project/);
   });
 
@@ -100,13 +104,19 @@ describe("localBackup round-trip", () => {
     saveProject(retained);
     const result = applyLocalBackup(collectLocalBackup(restored));
     expect(result.ok).toBe(true);
-    expect(listProjects().map(({ id }) => id).sort()).toEqual([retained.id, restored.id].sort());
+    expect(
+      listProjects()
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual([retained.id, restored.id].sort());
   });
 
   it("rejects unknown versions and duplicate project ids", () => {
     const project = createEmptyProject({ random: () => 0.6 });
     expect(applyLocalBackup({ version: 99, local: {}, projects: [] }).ok).toBe(false);
-    expect(applyLocalBackup({ version: 3, local: {}, projects: [project, project] }).ok).toBe(false);
+    expect(applyLocalBackup({ version: 3, local: {}, projects: [project, project] }).ok).toBe(
+      false,
+    );
   });
 
   it("rejects malformed workspace metadata before restoring any progress", () => {

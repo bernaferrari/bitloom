@@ -41,7 +41,10 @@ export function enterPathShortName(pathId: ArchitecturePathId, locale: LocaleId)
   return pathCopy(pathId, locale, p ?? { title: "lab", blurb: "" }).short || p?.short || "lab";
 }
 
-export function commitArchitecturePath(pathId: ArchitecturePathId, difficulty: PathDifficulty): void {
+export function commitArchitecturePath(
+  pathId: ArchitecturePathId,
+  difficulty: PathDifficulty,
+): void {
   chooseArchitecturePath(pathId, difficulty);
   const path = ARCHITECTURE_PATHS.find((x) => x.id === pathId);
   if (path?.isaId) {

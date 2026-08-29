@@ -18,7 +18,9 @@ export type SimulationPresentationApplyPorts = Readonly<{
   setSignalNames: (names: Record<string, string>) => void;
   appendWaveSample: (sample: WaveSample) => void;
   setBreakArmed: (armed: boolean) => void;
-  setSimStats: (stats: ScalarSimulationPresentation["stats"] | PackedSimulationPresentation["stats"]) => void;
+  setSimStats: (
+    stats: ScalarSimulationPresentation["stats"] | PackedSimulationPresentation["stats"],
+  ) => void;
   setSimRunning: (running: boolean) => void;
   setStatus: (message: string) => void;
   onBreakpoint: () => void;

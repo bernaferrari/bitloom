@@ -25,11 +25,21 @@ export function CmosForgeNetworkStim(props: {
     <>
       <div class="mt-2 flex flex-wrap items-center gap-2">
         <span class="text-[12px] text-muted-foreground">{t("cmos.stimulus", props.locale)}</span>
-        <button type="button" class="cs-btn cs-btn--sm font-mono" data-cmos-stim-a onClick={() => props.onStimA(nextBit(props.stimA))}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--sm font-mono"
+          data-cmos-stim-a
+          onClick={() => props.onStimA(nextBit(props.stimA))}
+        >
           {forgePinLabel("A", props.stimA)}
         </button>
         <Show when={forgeHasInputB(props.inputs)}>
-          <button type="button" class="cs-btn cs-btn--sm font-mono" data-cmos-stim-b onClick={() => props.onStimB(nextBit(props.stimB))}>
+          <button
+            type="button"
+            class="cs-btn cs-btn--sm font-mono"
+            data-cmos-stim-b
+            onClick={() => props.onStimB(nextBit(props.stimB))}
+          >
             {forgePinLabel("B", props.stimB)}
           </button>
         </Show>
@@ -37,10 +47,7 @@ export function CmosForgeNetworkStim(props: {
       </div>
       <Show when={props.check}>
         {(ch) => (
-          <div
-            class="mt-2 rounded-lg px-2 py-1.5 text-[12px]"
-            classList={forgeCheckClass(ch().ok)}
-          >
+          <div class="mt-2 rounded-lg px-2 py-1.5 text-[12px]" classList={forgeCheckClass(ch().ok)}>
             {forgeCheckLine(ch().ok)}
             <For each={ch().notes}>{(n) => <div class="text-muted-foreground">{n}</div>}</For>
           </div>

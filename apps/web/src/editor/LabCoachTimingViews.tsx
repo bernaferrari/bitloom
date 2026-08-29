@@ -7,9 +7,9 @@ import { LabCoachVoltView } from "./LabCoachVoltView";
 export function LabCoachTimingViews(p: LabCoachMidPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachDelayView {...p} />
-          <LabCoachVoltView {...p} />
-          <LabCoachClaView {...p} />
+      <LabCoachDelayView {...p} />
+      <LabCoachVoltView {...p} />
+      <LabCoachClaView {...p} />
     </>
   );
 }

@@ -34,9 +34,7 @@ describe("fp-order on boolean spine (MIT IEEE compare pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.fp-order");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.cmp-gt")).toBe("sf.fp-order");
-    expect(nextLabPathStep([...prior, "sf.fp-order"], "sf.fp-order")).toBe(
-      "sf.shift2",
-    );
+    expect(nextLabPathStep([...prior, "sf.fp-order"], "sf.fp-order")).toBe("sf.shift2");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.fp-order")!;
     expect(cap.scaffold).toBe("blueprint");

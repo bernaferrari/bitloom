@@ -7,7 +7,10 @@ async function runCommand(page: Page, query: string, name: string) {
   const dialog = page.getByRole("dialog", { name: "Command palette" });
   const search = dialog.getByRole("searchbox", { name: "Search commands" });
   await search.fill(query);
-  await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await search.press("Enter");
   await expect(dialog).toBeHidden();
 }
@@ -21,19 +24,25 @@ async function selectComponents(page: Page, firstIndex: number, secondIndex?: nu
   for (let index = 0; index < firstIndex; index += 1) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Shift+Enter");
   if (secondIndex === undefined) return;
-  for (let index = firstIndex; index < secondIndex; index += 1) await page.keyboard.press("ArrowDown");
+  for (let index = firstIndex; index < secondIndex; index += 1)
+    await page.keyboard.press("ArrowDown");
   await expect(rows.nth(secondIndex)).toBeFocused();
   await page.keyboard.press("Shift+Enter");
 }
 
 async function observedValue(studio: Locator, typeId: string) {
-  const values = JSON.parse(await studio.getAttribute("data-observed-values") ?? "[]") as { typeId: string; value: string }[];
+  const values = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as {
+    typeId: string;
+    value: string;
+  }[];
   return values.find((entry) => entry.typeId === typeId)?.value;
 }
 
-
 test("completes the inverter flow with zero pointer input", async ({ page }, testInfo) => {
-  test.fixme(true, "command palette option name doesn't match in headless mode — needs in-browser palette debugging");
+  test.fixme(
+    true,
+    "command palette option name doesn't match in headless mode — needs in-browser palette debugging",
+  );
   const { studio } = await openBlankProject(page);
   await page.locator("canvas.circuit-canvas").focus();
 

@@ -29,9 +29,9 @@ internals. Empty multi-app sprawl without shared types would fragment codecs.
 
 ## Consequences
 
-+ Shared types and codecs across web/desktop  
-+ Browser remains fully functional without Electron  
-− Must discipline package boundaries so renderer never sees Node APIs  
+- Shared types and codecs across web/desktop
+- Browser remains fully functional without Electron  
+  − Must discipline package boundaries so renderer never sees Node APIs
 
 ## Migration & test impact
 

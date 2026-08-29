@@ -6,9 +6,13 @@ import { onboardStepCopy } from "./onboardCopy";
 describe("next-mission + welcome avoid grow FOMO; onboard place/next name Living Device", () => {
   it("dock nextMissionAria and welcome title stay optional/no keep-growing", () => {
     expect(t("dock.nextMissionAria", "en")).toMatch(/Living Device/i);
-    expect(t("dock.nextMissionAria", "en").toLowerCase()).not.toMatch(/keep growing|must grow|hurry/);
+    expect(t("dock.nextMissionAria", "en").toLowerCase()).not.toMatch(
+      /keep growing|must grow|hurry/,
+    );
     expect(t("dock.nextMissionAria", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    expect(t("dock.nextMissionAria", "pt-BR").toLowerCase()).not.toMatch(/continue expandindo|continue crescendo|keep growing/);
+    expect(t("dock.nextMissionAria", "pt-BR").toLowerCase()).not.toMatch(
+      /continue expandindo|continue crescendo|keep growing/,
+    );
     expect(t("welcome.title", "en")).toMatch(/Living Device|Optional demand/i);
     expect(t("welcome.title", "en")).not.toMatch(/Raise demand/i);
     expect(t("welcome.title", "pt-BR")).toMatch(/Dispositivo Vivo|opcional/i);

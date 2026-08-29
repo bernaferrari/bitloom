@@ -18,7 +18,10 @@ export function nextBit(v: "0" | "1"): "0" | "1" {
 }
 
 export function firstAssignableCodeLine(code: string | undefined): string | undefined {
-  return code?.split("\n").map((l) => l.trim()).find((l) => /=/.test(l));
+  return code
+    ?.split("\n")
+    .map((l) => l.trim())
+    .find((l) => /=/.test(l));
 }
 
 export function previewCellForType(typeId: string): CmosNetwork | null {

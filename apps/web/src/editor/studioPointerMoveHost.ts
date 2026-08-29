@@ -2,15 +2,9 @@ import { screenToWorld, snapToGrid } from "@signal-foundry/renderer";
 import { t, type LocaleId } from "../lib/i18n";
 import { wireMagnetPx } from "../lib/firstHour";
 import { snapMoveToAlignment } from "./selection/alignment";
-import {
-  rerouteOrthogonalSegment,
-  validateConnection,
-} from "./wiring/connection";
+import { rerouteOrthogonalSegment, validateConnection } from "./wiring/connection";
 import { componentDisplayName } from "./labels";
-import {
-  applyStudioPointerMove,
-  type StudioPointerMovePorts,
-} from "./studioPointerMoveHandler";
+import { applyStudioPointerMove, type StudioPointerMovePorts } from "./studioPointerMoveHandler";
 import type { PointerGesture } from "./gestures/state";
 import type { SessionBag } from "./studioAppSession";
 
@@ -67,9 +61,7 @@ function session(s: SessionBag): PointerMoveHostView {
 }
 
 /** App-closure ports for the pointer-move wrapper (verbatim move of onPointerMove). */
-export function createStudioPointerMoveAction(
-  bag: SessionBag,
-): (e: PointerEvent) => void {
+export function createStudioPointerMoveAction(bag: SessionBag): (e: PointerEvent) => void {
   const s = session(bag);
   return (e) =>
     applyStudioPointerMove(

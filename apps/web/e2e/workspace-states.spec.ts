@@ -30,7 +30,9 @@ async function wireFirstTwoComponents(page: Page) {
   await page.keyboard.press("Enter");
 }
 
-test("workspace states occupy layout space and expose real offline/read-only actions", async ({ page }, testInfo) => {
+test("workspace states occupy layout space and expose real offline/read-only actions", async ({
+  page,
+}, testInfo) => {
   const { studio, canvas } = await openBlankProject(page);
   await expect(studio).toHaveAttribute("data-document-persisted", "true");
   const bar = page.locator("[data-workspace-statebar]");
@@ -54,7 +56,9 @@ test("workspace states occupy layout space and expose real offline/read-only act
     window.dispatchEvent(new CustomEvent("cs:settings-changed"));
   });
   await expect(page.locator("[data-workspace-readonly]")).toBeVisible();
-  const accessibility = await new AxeBuilder({ page }).include("[data-workspace-statebar]").analyze();
+  const accessibility = await new AxeBuilder({ page })
+    .include("[data-workspace-statebar]")
+    .analyze();
   expect(accessibility.violations.map(({ id }) => id)).toEqual([]);
   await expect(bar).toHaveScreenshot("workspace-statebar.png", {
     animations: "disabled",
@@ -65,14 +69,24 @@ test("workspace states occupy layout space and expose real offline/read-only act
   await expect(studio).toHaveAttribute("data-component-count", "0");
 });
 
-test("large-document advisory is driven by the live document threshold", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "document threshold is viewport independent");
+test("large-document advisory is driven by the live document threshold", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "document threshold is viewport independent",
+  );
   const { studio } = await openBlankProject(page);
   await page.evaluate(() => {
     for (let index = 0; index < 1_000; index += 1) {
-      window.dispatchEvent(new CustomEvent("circuit-studio:place-component", {
-        detail: { typeId: "C-INPUT", position: { x: (index % 50) * 88, y: Math.floor(index / 50) * 64 } },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("circuit-studio:place-component", {
+          detail: {
+            typeId: "C-INPUT",
+            position: { x: (index % 50) * 88, y: Math.floor(index / 50) * 64 },
+          },
+        }),
+      );
     }
   });
   await expect(studio).toHaveAttribute("data-component-count", "1000");
@@ -91,7 +105,10 @@ test("large-document advisory is driven by the live document threshold", async (
 });
 
 test("free-play mode survives an ordinary close and reopen", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "workspace mode is viewport independent");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workspace mode is viewport independent",
+  );
   const { studio } = await openBlankProject(page);
   const projectUrl = page.url();
   await insertInput(page);
@@ -106,7 +123,10 @@ test("free-play mode survives an ordinary close and reopen", async ({ page }, te
 });
 
 test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "hydration behavior is viewport independent");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "hydration behavior is viewport independent",
+  );
   await page.addInitScript(() => {
     const factory = window.indexedDB;
     const open = factory.open.bind(factory);
@@ -123,7 +143,8 @@ test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
           readyState: { get: () => inner.readyState },
           transaction: { get: () => inner.transaction },
         });
-        inner.onupgradeneeded = (event) => wrapper.onupgradeneeded?.call(wrapper as IDBOpenDBRequest, event);
+        inner.onupgradeneeded = (event) =>
+          wrapper.onupgradeneeded?.call(wrapper as IDBOpenDBRequest, event);
         inner.onerror = (event) => wrapper.onerror?.call(wrapper as IDBOpenDBRequest, event);
         inner.onblocked = (event) => wrapper.onblocked?.call(wrapper as IDBOpenDBRequest, event);
         inner.onsuccess = (event) => {
@@ -140,7 +161,10 @@ test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
   });
 
   await page.goto("/");
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
   await page.reload();
   await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
@@ -150,14 +174,22 @@ test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
   await insertInput(page);
   await expect(studio).toHaveAttribute("data-component-count", "0");
 
-  await page.evaluate(() => (window as unknown as { releaseWorkspaceIdb: () => void }).releaseWorkspaceIdb());
+  await page.evaluate(() =>
+    (window as unknown as { releaseWorkspaceIdb: () => void }).releaseWorkspaceIdb(),
+  );
   await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   await insertInput(page);
   await expect(studio).toHaveAttribute("data-component-count", "1");
 });
 
-test("IndexedDB failure is distinct from an empty circuit and offers recovery actions", async ({ browser, page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "persistence behavior is viewport independent");
+test("IndexedDB failure is distinct from an empty circuit and offers recovery actions", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "persistence behavior is viewport independent",
+  );
   await page.addInitScript(() => {
     if (localStorage.getItem("__workspace_idb_fault") === "off") return;
     const original = window.indexedDB;
@@ -166,7 +198,10 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
       Object.defineProperty(window, "indexedDB", { configurable: true, value: original });
   });
   await page.goto("/");
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
   await page.reload();
   await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
@@ -178,40 +213,64 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   await wireFirstTwoComponents(page);
   await expect(studio).toHaveAttribute("data-component-count", "2");
   await expect(studio).toHaveAttribute("data-wire-count", "1");
-  await expect.poll(async () => JSON.parse(await studio.getAttribute("data-observed-values") ?? "[]") as { typeId: string }[])
-    .toEqual(expect.arrayContaining([
-      expect.objectContaining({ typeId: "C-INPUT" }),
-      expect.objectContaining({ typeId: "C-NOT" }),
-    ]));
+  await expect
+    .poll(
+      async () =>
+        JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as {
+          typeId: string;
+        }[],
+    )
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ typeId: "C-INPUT" }),
+        expect.objectContaining({ typeId: "C-NOT" }),
+      ]),
+    );
   const backupEvent = page.waitForEvent("download");
   await page.locator("[data-workspace-error-backup]").click();
   const backup = await backupEvent;
   const backupPath = await backup.path();
   if (!backupPath) throw new Error("recovery backup has no file path");
   const downloaded = JSON.parse(await readFile(backupPath, "utf8")) as {
-    projects: { id: string; activeCircuitId: string; circuitDocuments: Record<string, {
-      components: { id: string; typeId: string }[];
-      wires: { id: string }[];
-    }> }[];
+    projects: {
+      id: string;
+      activeCircuitId: string;
+      circuitDocuments: Record<
+        string,
+        {
+          components: { id: string; typeId: string }[];
+          wires: { id: string }[];
+        }
+      >;
+    }[];
   };
   const downloadedProject = downloaded.projects[0];
   const downloadedCircuit = downloadedProject?.circuitDocuments[downloadedProject.activeCircuitId];
   expect(downloadedCircuit?.components.map(({ typeId }) => typeId)).toEqual(["C-INPUT", "C-NOT"]);
   expect(downloadedCircuit?.wires).toHaveLength(1);
   const currentRevision = await studio.getAttribute("data-document-revision");
-  await page.evaluate(() => (window as unknown as { restoreWorkspaceIdb: () => void }).restoreWorkspaceIdb());
+  await page.evaluate(() =>
+    (window as unknown as { restoreWorkspaceIdb: () => void }).restoreWorkspaceIdb(),
+  );
   await page.locator("[data-workspace-retry]").click();
   await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   await expect(studio).toHaveAttribute("data-persisted-revision", currentRevision!);
   const fallbackComponentCount = await page.evaluate(() => {
-    const projects = JSON.parse(localStorage.getItem("circuit-studio.m0.projects") ?? "{}") as Record<string, {
-      activeCircuitId: string;
-      circuitDocuments: Record<string, { components: unknown[] }>;
-    }>;
+    const projects = JSON.parse(
+      localStorage.getItem("circuit-studio.m0.projects") ?? "{}",
+    ) as Record<
+      string,
+      {
+        activeCircuitId: string;
+        circuitDocuments: Record<string, { components: unknown[] }>;
+      }
+    >;
     const project = Object.values(projects)[0];
-    return project?.circuitDocuments[project.activeCircuitId]?.components.map((component) =>
-      (component as { typeId: string }).typeId,
-    ) ?? [];
+    return (
+      project?.circuitDocuments[project.activeCircuitId]?.components.map(
+        (component) => (component as { typeId: string }).typeId,
+      ) ?? []
+    );
   });
   expect(fallbackComponentCount).toEqual(["C-INPUT", "C-NOT"]);
 
@@ -235,10 +294,15 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   await (await restoredDialog).accept();
   await restoredReload;
   const importedCircuit = await recoveryPage.evaluate((projectId) => {
-    const projects = JSON.parse(localStorage.getItem("circuit-studio.m0.projects") ?? "{}") as Record<string, {
-      activeCircuitId: string;
-      circuitDocuments: Record<string, { components: { typeId: string }[]; wires: unknown[] }>;
-    }>;
+    const projects = JSON.parse(
+      localStorage.getItem("circuit-studio.m0.projects") ?? "{}",
+    ) as Record<
+      string,
+      {
+        activeCircuitId: string;
+        circuitDocuments: Record<string, { components: { typeId: string }[]; wires: unknown[] }>;
+      }
+    >;
     const project = projects[projectId];
     return project?.circuitDocuments[project.activeCircuitId] ?? null;
   }, downloadedProject!.id);
@@ -247,21 +311,45 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   await recoveryPage.goto(`/project/${downloadedProject!.id}`);
   const restoredStudio = recoveryPage.locator("[data-component-count]");
   await expect(restoredStudio).toHaveAttribute("data-hydration-state", "ready");
-  const restoredDiagnostic = await recoveryPage.evaluate((projectId) => ({
-    observed: document.querySelector("[data-component-count]")?.getAttribute("data-observed-values"),
-    stored: JSON.parse(localStorage.getItem("circuit-studio.m0.projects") ?? "{}")[projectId],
-  }), downloadedProject!.id);
-  expect(restoredDiagnostic.stored.circuitDocuments[restoredDiagnostic.stored.activeCircuitId].components).toHaveLength(2);
+  const restoredDiagnostic = await recoveryPage.evaluate(
+    (projectId) => ({
+      observed: document
+        .querySelector("[data-component-count]")
+        ?.getAttribute("data-observed-values"),
+      stored: JSON.parse(localStorage.getItem("circuit-studio.m0.projects") ?? "{}")[projectId],
+    }),
+    downloadedProject!.id,
+  );
+  expect(
+    restoredDiagnostic.stored.circuitDocuments[restoredDiagnostic.stored.activeCircuitId]
+      .components,
+  ).toHaveLength(2);
   await expect(restoredStudio).toHaveAttribute("data-component-count", "2");
   await expect(restoredStudio).toHaveAttribute("data-wire-count", "1");
-  await expect.poll(async () => JSON.parse(await restoredStudio.getAttribute("data-component-ids") ?? "[]") as string[])
+  await expect
+    .poll(
+      async () =>
+        JSON.parse((await restoredStudio.getAttribute("data-component-ids")) ?? "[]") as string[],
+    )
     .toEqual(expect.arrayContaining(downloadedCircuit!.components.map(({ id }) => id)));
-  await expect.poll(async () => JSON.parse(await restoredStudio.getAttribute("data-wire-ids") ?? "[]") as string[])
+  await expect
+    .poll(
+      async () =>
+        JSON.parse((await restoredStudio.getAttribute("data-wire-ids")) ?? "[]") as string[],
+    )
     .toEqual(downloadedCircuit!.wires.map(({ id }) => id));
-  await expect.poll(async () => JSON.parse(await restoredStudio.getAttribute("data-observed-values") ?? "[]") as { typeId: string }[])
-    .toEqual(expect.arrayContaining([
-      expect.objectContaining({ typeId: "C-INPUT" }),
-      expect.objectContaining({ typeId: "C-NOT" }),
-    ]));
+  await expect
+    .poll(
+      async () =>
+        JSON.parse((await restoredStudio.getAttribute("data-observed-values")) ?? "[]") as {
+          typeId: string;
+        }[],
+    )
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ typeId: "C-INPUT" }),
+        expect.objectContaining({ typeId: "C-NOT" }),
+      ]),
+    );
   await recoveryContext.close();
 });

@@ -1,5 +1,8 @@
 import { Show } from "solid-js";
-import { BoardInteractionOverlays, type BoardInteractionOverlaysProps } from "./BoardInteractionOverlays";
+import {
+  BoardInteractionOverlays,
+  type BoardInteractionOverlaysProps,
+} from "./BoardInteractionOverlays";
 import { CanvasWorkspaceSurface, type CanvasWorkspaceSurfaceProps } from "./CanvasWorkspaceSurface";
 
 export type StudioBoardChromeProps = Readonly<{

@@ -23,7 +23,9 @@ describe("finale/held-out/chrome pt-BR framing", () => {
       expect(pt.toLowerCase(), key).not.toMatch(/\bchrome\b/);
       expect(t(key, "en").length, key).toBeGreaterThan(5);
     }
-    expect(t("status.staticFinaleSubmit", "pt-BR")).toMatch(/Final estático|Finale estático|finale estático/i);
+    expect(t("status.staticFinaleSubmit", "pt-BR")).toMatch(
+      /Final estático|Finale estático|finale estático/i,
+    );
     expect(t("quiz.heldoutTitle", "pt-BR")).toMatch(/retenção/i);
     expect(t("settings.studioTipBlurb", "pt-BR")).toMatch(/interface|Limpo/i);
     expect(t("status.bossStaticNotes", "pt-BR")).toMatch(/Enviar/);

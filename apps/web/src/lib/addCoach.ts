@@ -27,7 +27,7 @@ export function halfAdd(a: 0 | 1, b: 0 | 1): { sum: 0 | 1; cout: 0 | 1 } {
 export function fullAdd(a: 0 | 1, b: 0 | 1, cin: 0 | 1): { sum: 0 | 1; cout: 0 | 1 } {
   const s1 = (a ^ b) as 0 | 1;
   const sum = (s1 ^ cin) as 0 | 1;
-  const cout = (((a & b) | (cin & s1)) ? 1 : 0) as 0 | 1;
+  const cout = ((a & b) | (cin & s1) ? 1 : 0) as 0 | 1;
   return { sum, cout };
 }
 
@@ -145,7 +145,9 @@ export function isAddCoachMission(missionId: string | null | undefined): boolean
   ) {
     return true;
   }
-  return /half-?add|full-?add|ripple|cmp-eq|cmp-gt/i.test(missionId) && !/cla|w4|w8/i.test(missionId);
+  return (
+    /half-?add|full-?add|ripple|cmp-eq|cmp-gt/i.test(missionId) && !/cla|w4|w8/i.test(missionId)
+  );
 }
 
 export function addModeForMission(missionId: string | null | undefined): AddMode {

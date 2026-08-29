@@ -26,10 +26,12 @@ export function prepareScalarStudioHdlExport(
     ok: false,
     diagnosticCount: result.diagnostics.length,
     gateKinds: [...new Set(result.diagnostics.map((diagnostic) => diagnostic.gateKind))],
-    visibleComponentIds: [...new Set(
-      result.diagnostics
-        .map((diagnostic) => diagnostic.source.gateId)
-        .filter((id) => visibleComponentIds.has(id)),
-    )],
+    visibleComponentIds: [
+      ...new Set(
+        result.diagnostics
+          .map((diagnostic) => diagnostic.source.gateId)
+          .filter((id) => visibleComponentIds.has(id)),
+      ),
+    ],
   };
 }

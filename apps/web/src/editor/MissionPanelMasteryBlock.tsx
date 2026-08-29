@@ -8,7 +8,10 @@ export function MissionPanelMasteryBlock(props: MissionPanelProgressProps) {
   const locale = () => props.locale;
   return (
     <Show when={props.completedIds && !props.primaryCoachOwns}>
-      <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-distinct-mastery>
+      <div
+        class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]"
+        data-distinct-mastery
+      >
         <div class="font-600">{t("mission.distinctMastery", locale())}</div>
         <p class="mt-1 text-muted-foreground" data-distinct-mastery-line>
           {(() => {

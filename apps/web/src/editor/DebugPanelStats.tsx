@@ -17,7 +17,9 @@ export function DebugPanelStats(props: { locale: LocaleId; stats: SimStats | nul
                   <div class="font-mono text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
                     {tile.key}
                   </div>
-                  <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums">{tile.value}</div>
+                  <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums">
+                    {tile.value}
+                  </div>
                 </div>
               )}
             </For>

@@ -11,8 +11,16 @@ describe("studio palette groups", () => {
   it("shows recents and core tiles when browsing", () => {
     const groups = buildPaletteGroups({
       locale: "en",
-      catalog: [def("C-AND", "gates", "AND"), def("C-OR", "gates", "OR"), def("C-TTL7400", "gates", "TTL")],
-      filtered: [def("C-AND", "gates", "AND"), def("C-OR", "gates", "OR"), def("C-TTL7400", "gates", "TTL")],
+      catalog: [
+        def("C-AND", "gates", "AND"),
+        def("C-OR", "gates", "OR"),
+        def("C-TTL7400", "gates", "TTL"),
+      ],
+      filtered: [
+        def("C-AND", "gates", "AND"),
+        def("C-OR", "gates", "OR"),
+        def("C-TTL7400", "gates", "TTL"),
+      ],
       recentTypeIds: ["C-AND"],
       query: "",
     });
@@ -30,6 +38,9 @@ describe("studio palette groups", () => {
       query: "ttl",
     });
     expect(groups.find((group) => group.id === "recents")).toBeUndefined();
-    expect(groups.find((group) => group.id === "gates")?.items.map((item) => item.typeId)).toEqual(["C-AND", "C-TTL7400"]);
+    expect(groups.find((group) => group.id === "gates")?.items.map((item) => item.typeId)).toEqual([
+      "C-AND",
+      "C-TTL7400",
+    ]);
   });
 });

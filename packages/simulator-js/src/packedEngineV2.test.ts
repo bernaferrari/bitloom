@@ -68,7 +68,8 @@ function generatedPackedNetlistVectors() {
             {
               id: "binary_gate",
               kind: "binary" as const,
-              op: (index % 3 === 0 ? "and" : index % 3 === 1 ? "or" : "xor") as "and" | "or" | "xor",
+              op: (index % 3 === 0 ? "and" : index % 3 === 1 ? "or" : "xor") as
+                "and" | "or" | "xor",
               ports: { left: "inverted", right: "b", output: "combined" },
             },
             {
@@ -188,18 +189,32 @@ describe("PackedEngineV2", () => {
       vectors.map((vector) => {
         const engine = new PackedEngineV2(elaboratePackedNetlistV2(vector.netlist));
         const checkpoints = [];
-        for (const action of vector.actions as ({ type: "setInput"; gateId: string; value: ReturnType<typeof bits> } | { type: "settle"; expect: Record<string, string> })[]) {
+        for (const action of vector.actions as (
+          | { type: "setInput"; gateId: string; value: ReturnType<typeof bits> }
+          | { type: "settle"; expect: Record<string, string> }
+        )[]) {
           if (action.type === "setInput") engine.setInput(action.gateId, action.value);
           else checkpoints.push(engine.settle());
         }
         return [vector.id, checkpoints];
       }),
     );
-    const rust = JSON.parse(execFileSync(
-      "cargo",
-      ["run", "--quiet", "-p", "simulator-core", "--example", "contract_v2_netlist_execution_runner", "--", generatedPath],
-      { cwd: workspace, encoding: "utf8" },
-    )) as unknown;
+    const rust = JSON.parse(
+      execFileSync(
+        "cargo",
+        [
+          "run",
+          "--quiet",
+          "-p",
+          "simulator-core",
+          "--example",
+          "contract_v2_netlist_execution_runner",
+          "--",
+          generatedPath,
+        ],
+        { cwd: workspace, encoding: "utf8" },
+      ),
+    ) as unknown;
     expect(rust).toEqual(javascript);
   }, 60_000);
 

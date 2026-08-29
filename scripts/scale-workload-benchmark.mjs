@@ -53,8 +53,18 @@ function hierarchyIr(count) {
     },
     top: {
       nodes: Array.from({ length: count }, (_, index) => [`in-${index}`, `out-${index}`]).flat(),
-      gates: Array.from({ length: count }, (_, index) => ({ id: `input-${index}`, kind: "INPUT", inputs: [], output: `in-${index}`, drive: "0" })),
-      instances: Array.from({ length: count }, (_, index) => ({ id: `leaf-${index}`, module: "leaf", connections: { input: `in-${index}`, output: `out-${index}` } })),
+      gates: Array.from({ length: count }, (_, index) => ({
+        id: `input-${index}`,
+        kind: "INPUT",
+        inputs: [],
+        output: `in-${index}`,
+        drive: "0",
+      })),
+      instances: Array.from({ length: count }, (_, index) => ({
+        id: `leaf-${index}`,
+        module: "leaf",
+        connections: { input: `in-${index}`, output: `out-${index}` },
+      })),
     },
   };
   return { version: "hierarchical-netlist-v1", top: "top", modules };
@@ -143,7 +153,8 @@ function measure(label, count, execute) {
     deltas: check?.deltas ?? null,
     oscillation: check?.oscillation ?? false,
   };
-  if (result.p95Ms > P95_BUDGET_MS) throw new Error(`${label}/${count} p95 ${result.p95Ms}ms exceeded ${P95_BUDGET_MS}ms`);
+  if (result.p95Ms > P95_BUDGET_MS)
+    throw new Error(`${label}/${count} p95 ${result.p95Ms}ms exceeded ${P95_BUDGET_MS}ms`);
   return result;
 }
 
@@ -154,13 +165,15 @@ for (const count of COUNTS) {
   results.push(measure("wire-routing", count, () => runWireRouting(count)));
   results.push(measure("waveform-window", count, () => runWaveform(count)));
   results.push(measure("erc-diagnostics", count, () => runDiagnostics(count)));
-  results.push(measure("hierarchy-elaboration", count, () => {
-    const start = performance.now();
-    const flat = elaborateHierarchicalNetlist(hierarchyIr(count));
-    const elapsed = performance.now() - start;
-    if (flat.gates.length < count * 3) throw new Error("hierarchy lost elaborated gates");
-    return { deltas: flat.gates.length, oscillation: false, elapsed };
-  }));
+  results.push(
+    measure("hierarchy-elaboration", count, () => {
+      const start = performance.now();
+      const flat = elaborateHierarchicalNetlist(hierarchyIr(count));
+      const elapsed = performance.now() - start;
+      if (flat.gates.length < count * 3) throw new Error("hierarchy lost elaborated gates");
+      return { deltas: flat.gates.length, oscillation: false, elapsed };
+    }),
+  );
 }
 
 const report = {

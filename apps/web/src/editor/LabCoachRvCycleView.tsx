@@ -1,6 +1,10 @@
 import { t } from "../lib/i18n";
 import { cycleFunct } from "../lib/rvCoach";
-import { labCoachBranchLabel, labCoachPinLabel, labCoachRvFunctHeading } from "./labCoachRvViewModel";
+import {
+  labCoachBranchLabel,
+  labCoachPinLabel,
+  labCoachRvFunctHeading,
+} from "./labCoachRvViewModel";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";
 
 export function LabCoachRvCycleView(p: LabCoachMidPanelsProps) {
@@ -22,7 +26,9 @@ export function LabCoachRvCycleView(p: LabCoachMidPanelsProps) {
         class="cs-btn cs-btn--xs"
         data-rv-cycle-funct
         onClick={() => p.setRvFunct(cycleFunct(p.rvFunct()))}
-      >{t("coach.cycleFunct", localeId())}</button>
+      >
+        {t("coach.cycleFunct", localeId())}
+      </button>
       <label class="ml-2 inline-flex items-center gap-1">
         <input
           type="checkbox"

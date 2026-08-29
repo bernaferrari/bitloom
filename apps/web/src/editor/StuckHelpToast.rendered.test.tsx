@@ -20,7 +20,13 @@ describe("StuckHelpToast", () => {
         visible
         failureCount={3}
         signature="oscillation"
-        tip={{ missionId: "sf.fsm-toggle", goal: "Stabilize feedback", place: "At the register", truth: "Q toggles on edges", blurb: "Check the clock path" }}
+        tip={{
+          missionId: "sf.fsm-toggle",
+          goal: "Stabilize feedback",
+          place: "At the register",
+          truth: "Q toggles on edges",
+          blurb: "Check the clock path",
+        }}
         whyAvailable
         nextLabLabel="Continue lab beat 2"
         supportTopic="softlock"
@@ -35,7 +41,9 @@ describe("StuckHelpToast", () => {
       />
     ));
 
-    expect(rendered.container.querySelector("[data-stuck-osc-why]")?.getAttribute("data-stuck-osc-why")).toBe("1");
+    expect(
+      rendered.container.querySelector("[data-stuck-osc-why]")?.getAttribute("data-stuck-osc-why"),
+    ).toBe("1");
     (rendered.container.querySelector("[data-stuck-why]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-stuck-next]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-stuck-support-faq]") as HTMLButtonElement).click();

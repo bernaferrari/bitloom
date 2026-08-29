@@ -21,10 +21,12 @@ describe.skipIf(!redisUrl)("Redis shared storage", () => {
         membershipsA.setMembership("room-a", "owner-a", "owner"),
         membershipsB.setMembership("room-a", "editor-b", "editor"),
       ]);
-      expect(await membershipsA.listMemberships("room-a")).toEqual(expect.arrayContaining([
-        expect.objectContaining({ userId: "owner-a", role: "owner" }),
-        expect.objectContaining({ userId: "editor-b", role: "editor" }),
-      ]));
+      expect(await membershipsA.listMemberships("room-a")).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ userId: "owner-a", role: "owner" }),
+          expect.objectContaining({ userId: "editor-b", role: "editor" }),
+        ]),
+      );
 
       const first = new Y.Doc();
       first.getMap("circuit").set("from-a", true);
@@ -42,7 +44,10 @@ describe.skipIf(!redisUrl)("Redis shared storage", () => {
       restored.destroy();
     } finally {
       await Promise.all([
-        membershipsA.close(), membershipsB.close(), documentsA.close(), documentsB.close(),
+        membershipsA.close(),
+        membershipsB.close(),
+        documentsA.close(),
+        documentsB.close(),
       ]);
     }
   }, 15_000);
@@ -62,17 +67,41 @@ describe.skipIf(!redisUrl)("Redis shared storage", () => {
     try {
       await first.create(base);
       const [left, right] = await Promise.all([
-        first.rotate("old-hash", base.origin, {
-          credentialHash: "next-a", origin: base.origin, expiresAt: base.expiresAt, status: "active",
-        }, Date.now()),
-        second.rotate("old-hash", base.origin, {
-          credentialHash: "next-b", origin: base.origin, expiresAt: base.expiresAt, status: "active",
-        }, Date.now()),
+        first.rotate(
+          "old-hash",
+          base.origin,
+          {
+            credentialHash: "next-a",
+            origin: base.origin,
+            expiresAt: base.expiresAt,
+            status: "active",
+          },
+          Date.now(),
+        ),
+        second.rotate(
+          "old-hash",
+          base.origin,
+          {
+            credentialHash: "next-b",
+            origin: base.origin,
+            expiresAt: base.expiresAt,
+            status: "active",
+          },
+          Date.now(),
+        ),
       ]);
       expect([left, right].filter(Boolean)).toHaveLength(1);
-      const winner = (await first.rotate("old-hash", base.origin, {
-        credentialHash: "never", origin: base.origin, expiresAt: base.expiresAt, status: "active",
-      }, Date.now()));
+      const winner = await first.rotate(
+        "old-hash",
+        base.origin,
+        {
+          credentialHash: "never",
+          origin: base.origin,
+          expiresAt: base.expiresAt,
+          status: "active",
+        },
+        Date.now(),
+      );
       expect(winner).toBeNull();
     } finally {
       await Promise.all([first.close(), second.close()]);

@@ -335,26 +335,113 @@ describe("M5 sequential clear contracts", () => {
     // REGISTER: d(0,12) clk(0,28) q(56,20)
     const wires = [
       // A → mx1.b (parallel)
-      { id: "w1", points: [{ x: 108, y: 134 }, { x: 180, y: 134 }, { x: 180, y: 162 }, { x: 240, y: 162 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 108, y: 134 },
+          { x: 180, y: 134 },
+          { x: 180, y: 162 },
+          { x: 240, y: 162 },
+        ],
+      },
       // r0.q → mx1.a (shift)
-      { id: "w2", points: [{ x: 456, y: 280 }, { x: 200, y: 280 }, { x: 200, y: 150 }, { x: 240, y: 150 }] },
+      {
+        id: "w2",
+        points: [
+          { x: 456, y: 280 },
+          { x: 200, y: 280 },
+          { x: 200, y: 150 },
+          { x: 240, y: 150 },
+        ],
+      },
       // LOAD → mx1.s
-      { id: "w3", points: [{ x: 108, y: 334 }, { x: 180, y: 334 }, { x: 180, y: 174 }, { x: 240, y: 174 }] },
+      {
+        id: "w3",
+        points: [
+          { x: 108, y: 334 },
+          { x: 180, y: 334 },
+          { x: 180, y: 174 },
+          { x: 240, y: 174 },
+        ],
+      },
       // mx1.y → r1.d
-      { id: "w4", points: [{ x: 292, y: 162 }, { x: 360, y: 162 }, { x: 360, y: 152 }, { x: 400, y: 152 }] },
+      {
+        id: "w4",
+        points: [
+          { x: 292, y: 162 },
+          { x: 360, y: 162 },
+          { x: 360, y: 152 },
+          { x: 400, y: 152 },
+        ],
+      },
       // B → mx0.b
-      { id: "w5", points: [{ x: 108, y: 234 }, { x: 180, y: 234 }, { x: 180, y: 282 }, { x: 240, y: 282 }] },
+      {
+        id: "w5",
+        points: [
+          { x: 108, y: 234 },
+          { x: 180, y: 234 },
+          { x: 180, y: 282 },
+          { x: 240, y: 282 },
+        ],
+      },
       // Z0 → mx0.a (shift 0)
-      { id: "w6", points: [{ x: 108, y: 494 }, { x: 180, y: 494 }, { x: 180, y: 270 }, { x: 240, y: 270 }] },
+      {
+        id: "w6",
+        points: [
+          { x: 108, y: 494 },
+          { x: 180, y: 494 },
+          { x: 180, y: 270 },
+          { x: 240, y: 270 },
+        ],
+      },
       // LOAD → mx0.s
-      { id: "w7", points: [{ x: 108, y: 334 }, { x: 200, y: 334 }, { x: 200, y: 294 }, { x: 240, y: 294 }] },
+      {
+        id: "w7",
+        points: [
+          { x: 108, y: 334 },
+          { x: 200, y: 334 },
+          { x: 200, y: 294 },
+          { x: 240, y: 294 },
+        ],
+      },
       // mx0.y → r0.d
-      { id: "w8", points: [{ x: 292, y: 282 }, { x: 360, y: 282 }, { x: 360, y: 272 }, { x: 400, y: 272 }] },
+      {
+        id: "w8",
+        points: [
+          { x: 292, y: 282 },
+          { x: 360, y: 282 },
+          { x: 360, y: 272 },
+          { x: 400, y: 272 },
+        ],
+      },
       // CLK → r1.clk, r0.clk
-      { id: "w9", points: [{ x: 108, y: 414 }, { x: 360, y: 414 }, { x: 360, y: 168 }, { x: 400, y: 168 }] },
-      { id: "w10", points: [{ x: 108, y: 414 }, { x: 380, y: 414 }, { x: 380, y: 288 }, { x: 400, y: 288 }] },
+      {
+        id: "w9",
+        points: [
+          { x: 108, y: 414 },
+          { x: 360, y: 414 },
+          { x: 360, y: 168 },
+          { x: 400, y: 168 },
+        ],
+      },
+      {
+        id: "w10",
+        points: [
+          { x: 108, y: 414 },
+          { x: 380, y: 414 },
+          { x: 380, y: 288 },
+          { x: 400, y: 288 },
+        ],
+      },
       // r1.q → SOUT
-      { id: "w11", points: [{ x: 456, y: 160 }, { x: 560, y: 160 }, { x: 560, y: 154 }] },
+      {
+        id: "w11",
+        points: [
+          { x: 456, y: 160 },
+          { x: 560, y: 160 },
+          { x: 560, y: 154 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -373,16 +460,47 @@ describe("M5 sequential clear contracts", () => {
       { id: "y1", typeId: "C-LED", x: 500, y: 280, label: "Y1" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 168, y: 214 }, { x: 240, y: 214 }, { x: 240, y: 210 }, { x: 320, y: 210 }] },
-      { id: "w2", points: [{ x: 168, y: 314 }, { x: 240, y: 314 }, { x: 240, y: 226 }, { x: 320, y: 226 }] },
-      { id: "w3", points: [{ x: 376, y: 210 }, { x: 440, y: 210 }, { x: 440, y: 194 }, { x: 500, y: 194 }] },
-      { id: "w4", points: [{ x: 376, y: 226 }, { x: 440, y: 226 }, { x: 440, y: 294 }, { x: 500, y: 294 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 168, y: 214 },
+          { x: 240, y: 214 },
+          { x: 240, y: 210 },
+          { x: 320, y: 210 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 168, y: 314 },
+          { x: 240, y: 314 },
+          { x: 240, y: 226 },
+          { x: 320, y: 226 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 376, y: 210 },
+          { x: 440, y: 210 },
+          { x: 440, y: 194 },
+          { x: 500, y: 194 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 376, y: 226 },
+          { x: 440, y: 226 },
+          { x: 440, y: 294 },
+          { x: 500, y: 294 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
     expect(r.passed).toBe(m.rows.length);
   });
-
 
   it("native C-JKFF clears sf.jk-ff multi-step", () => {
     const m = missionById("sf.jk-ff")!;
@@ -395,10 +513,41 @@ describe("M5 sequential clear contracts", () => {
       { id: "q", typeId: "C-LED", x: 520, y: 190, label: "Q" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 148, y: 174 }, { x: 240, y: 174 }, { x: 240, y: 192 }, { x: 320, y: 192 }] },
-      { id: "w2", points: [{ x: 148, y: 254 }, { x: 240, y: 254 }, { x: 240, y: 204 }, { x: 320, y: 204 }] },
-      { id: "w3", points: [{ x: 148, y: 334 }, { x: 240, y: 334 }, { x: 240, y: 216 }, { x: 320, y: 216 }] },
-      { id: "w4", points: [{ x: 380, y: 204 }, { x: 520, y: 204 }, { x: 520, y: 204 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 148, y: 174 },
+          { x: 240, y: 174 },
+          { x: 240, y: 192 },
+          { x: 320, y: 192 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 148, y: 254 },
+          { x: 240, y: 254 },
+          { x: 240, y: 204 },
+          { x: 320, y: 204 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 148, y: 334 },
+          { x: 240, y: 334 },
+          { x: 240, y: 216 },
+          { x: 320, y: 216 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 380, y: 204 },
+          { x: 520, y: 204 },
+          { x: 520, y: 204 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -415,9 +564,32 @@ describe("M5 sequential clear contracts", () => {
       { id: "q", typeId: "C-LED", x: 500, y: 196, label: "Q" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 168, y: 194 }, { x: 240, y: 194 }, { x: 240, y: 208 }, { x: 320, y: 208 }] },
-      { id: "w2", points: [{ x: 168, y: 294 }, { x: 240, y: 294 }, { x: 240, y: 224 }, { x: 320, y: 224 }] },
-      { id: "w3", points: [{ x: 376, y: 216 }, { x: 500, y: 216 }, { x: 500, y: 210 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 168, y: 194 },
+          { x: 240, y: 194 },
+          { x: 240, y: 208 },
+          { x: 320, y: 208 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 168, y: 294 },
+          { x: 240, y: 294 },
+          { x: 240, y: 224 },
+          { x: 320, y: 224 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 376, y: 216 },
+          { x: 500, y: 216 },
+          { x: 500, y: 210 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -437,16 +609,63 @@ describe("M5 sequential clear contracts", () => {
       { id: "y3", typeId: "C-LED", x: 500, y: 320, label: "Y3" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 148, y: 194 }, { x: 220, y: 194 }, { x: 220, y: 196 }, { x: 300, y: 196 }] },
-      { id: "w2", points: [{ x: 148, y: 314 }, { x: 220, y: 314 }, { x: 220, y: 220 }, { x: 300, y: 220 }] },
-      { id: "w3", points: [{ x: 364, y: 190 }, { x: 430, y: 190 }, { x: 430, y: 154 }, { x: 500, y: 154 }] },
-      { id: "w4", points: [{ x: 364, y: 202 }, { x: 430, y: 202 }, { x: 430, y: 214 }, { x: 500, y: 214 }] },
-      { id: "w5", points: [{ x: 364, y: 214 }, { x: 430, y: 214 }, { x: 430, y: 274 }, { x: 500, y: 274 }] },
-      { id: "w6", points: [{ x: 364, y: 226 }, { x: 430, y: 226 }, { x: 430, y: 334 }, { x: 500, y: 334 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 148, y: 194 },
+          { x: 220, y: 194 },
+          { x: 220, y: 196 },
+          { x: 300, y: 196 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 148, y: 314 },
+          { x: 220, y: 314 },
+          { x: 220, y: 220 },
+          { x: 300, y: 220 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 364, y: 190 },
+          { x: 430, y: 190 },
+          { x: 430, y: 154 },
+          { x: 500, y: 154 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 364, y: 202 },
+          { x: 430, y: 202 },
+          { x: 430, y: 214 },
+          { x: 500, y: 214 },
+        ],
+      },
+      {
+        id: "w5",
+        points: [
+          { x: 364, y: 214 },
+          { x: 430, y: 214 },
+          { x: 430, y: 274 },
+          { x: 500, y: 274 },
+        ],
+      },
+      {
+        id: "w6",
+        points: [
+          { x: 364, y: 226 },
+          { x: 430, y: 226 },
+          { x: 430, y: 334 },
+          { x: 500, y: 334 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
     expect(r.passed).toBe(m.rows.length);
   });
-
 });

@@ -23,7 +23,10 @@ export function LabCoachRunHeader(p: LabCoachPathRunPanelsProps) {
           </span>
         </Show>
       </div>
-      <pre class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug" data-run-source>
+      <pre
+        class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug"
+        data-run-source
+      >
         {snap().source}
       </pre>
       <Show when={snap().result}>

@@ -60,46 +60,64 @@ function stubCoachPorts(
 describe("studio board coach leftover", () => {
   it("hints instead of folding when nothing is selected", () => {
     const events: string[] = [];
-    const ports = createStudioBoardCoachOwner(stubCoachPorts({
-      hasSelection: false,
-      foldSelected: () => events.push("fold"),
-      setStatus: (message) => events.push(message),
-    }));
+    const ports = createStudioBoardCoachOwner(
+      stubCoachPorts({
+        hasSelection: false,
+        foldSelected: () => events.push("fold"),
+        setStatus: (message) => events.push(message),
+      }),
+    );
     ports.onFold();
     expect(events).toEqual([t("status.hierarchyFoldHint", "en")]);
   });
 
   it("folds the selection when parts are selected", () => {
     const events: string[] = [];
-    const ports = createStudioBoardCoachOwner(stubCoachPorts({
-      hasSelection: true,
-      foldSelected: () => events.push("fold"),
-    }));
+    const ports = createStudioBoardCoachOwner(
+      stubCoachPorts({
+        hasSelection: true,
+        foldSelected: () => events.push("fold"),
+      }),
+    );
     ports.onFold();
     expect(events).toEqual(["fold"]);
   });
 
   it("marks the static boss desk only for the living-to-static finale", () => {
-    expect(createStudioBoardCoachOwner(stubCoachPorts({
-      missionId: "sf.gate1-boss",
-      bossPhase: "static",
-    })).bossStatic).toBe(true);
-    expect(createStudioBoardCoachOwner(stubCoachPorts({
-      missionId: "sf.gate1-boss",
-      bossPhase: "living",
-    })).bossStatic).toBe(false);
+    expect(
+      createStudioBoardCoachOwner(
+        stubCoachPorts({
+          missionId: "sf.gate1-boss",
+          bossPhase: "static",
+        }),
+      ).bossStatic,
+    ).toBe(true);
+    expect(
+      createStudioBoardCoachOwner(
+        stubCoachPorts({
+          missionId: "sf.gate1-boss",
+          bossPhase: "living",
+        }),
+      ).bossStatic,
+    ).toBe(false);
   });
 
   it("shows the foundry floor once five labs are cleared", () => {
-    expect(createStudioBoardCoachOwner(stubCoachPorts({ completedCount: 4 })).foundryFloorVisible).toBe(false);
-    expect(createStudioBoardCoachOwner(stubCoachPorts({ completedCount: 5 })).foundryFloorVisible).toBe(true);
+    expect(
+      createStudioBoardCoachOwner(stubCoachPorts({ completedCount: 4 })).foundryFloorVisible,
+    ).toBe(false);
+    expect(
+      createStudioBoardCoachOwner(stubCoachPorts({ completedCount: 5 })).foundryFloorVisible,
+    ).toBe(true);
   });
 
   it("asks for a clock when the sequential coach needs one", () => {
     const events: string[] = [];
-    const ports = createStudioBoardCoachOwner(stubCoachPorts({
-      setStatus: (message) => events.push(message),
-    }));
+    const ports = createStudioBoardCoachOwner(
+      stubCoachPorts({
+        setStatus: (message) => events.push(message),
+      }),
+    );
     ports.onAddClock();
     expect(events).toEqual([t("status.placeClockRegister", "en")]);
   });

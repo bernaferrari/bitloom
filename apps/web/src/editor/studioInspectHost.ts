@@ -1,6 +1,12 @@
 import { t, type LocaleId } from "../lib/i18n";
 import { predictionMismatchLines } from "../lib/predGate";
-import { failingOutputsForWhy, failingWhyStatus, firstResolvedFailOutput, selectFailOutputIds, WHY_OUTPUT_TYPES } from "./studioInspectExplain";
+import {
+  failingOutputsForWhy,
+  failingWhyStatus,
+  firstResolvedFailOutput,
+  selectFailOutputIds,
+  WHY_OUTPUT_TYPES,
+} from "./studioInspectExplain";
 
 export function formatPredMismatchStatusLine(
   locked: boolean,
@@ -16,7 +22,7 @@ export function formatPredMismatchStatusLine(
   const row =
     result.failRow != null && result.rows && result.rows[result.failRow]
       ? result.rows[result.failRow]
-      : result.rows?.find((entry) => entry && entry.ok === false) ?? null;
+      : (result.rows?.find((entry) => entry && entry.ok === false) ?? null);
   const lines = predictionMismatchLines(
     draft as never,
     result.failOutputs,
@@ -38,7 +44,11 @@ export function applySelectFailOutputs(
   setSelectedIds: (ids: string[]) => void,
   setSelectedWireIds: (ids: string[]) => void,
 ): boolean {
-  const ids = selectFailOutputIds(outs, components.map((component) => ({ ...component, id: String(component.id) })), WHY_OUTPUT_TYPES);
+  const ids = selectFailOutputIds(
+    outs,
+    components.map((component) => ({ ...component, id: String(component.id) })),
+    WHY_OUTPUT_TYPES,
+  );
   if (!ids.length) return false;
   setSelectedIds([...ids]);
   setSelectedWireIds([]);
@@ -68,7 +78,11 @@ export function applyAskWhyOnFail(p: {
 }): void {
   p.applyFailVector(p.failIn);
   if (!p.simRunning) p.setSimRunning(true);
-  try { p.runSim(); } catch { /* */ }
+  try {
+    p.runSim();
+  } catch {
+    /* */
+  }
   const outs = failingOutputsForWhy(p.outLabel, p.failOutputs, p.traceOuts);
   const resolved = firstResolvedFailOutput(outs, p.resolveEmitter);
   const node = resolved?.node ?? null;
@@ -85,10 +99,12 @@ export function applyAskWhyOnFail(p: {
   p.inspectNode(node);
   p.setInspectorTab("debug");
   p.setRightPanelOpen(true);
-  p.setStatus(failingWhyStatus({
-    row: p.failRow ?? p.traceRow,
-    hitLabel,
-    failingVectorRow: t("status.failingVectorRow", p.locale),
-    whyCausal: t("status.whyCausal", p.locale),
-  }));
+  p.setStatus(
+    failingWhyStatus({
+      row: p.failRow ?? p.traceRow,
+      hitLabel,
+      failingVectorRow: t("status.failingVectorRow", p.locale),
+      whyCausal: t("status.whyCausal", p.locale),
+    }),
+  );
 }

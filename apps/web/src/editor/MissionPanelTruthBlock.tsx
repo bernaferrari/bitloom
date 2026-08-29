@@ -7,7 +7,10 @@ export function MissionPanelTruthBlock(props: MissionPanelProgressProps) {
   const locale = () => props.locale;
   return (
     <Show when={!!props.check}>
-      <div class="mb-3 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-2" data-truth-progress>
+      <div
+        class="mb-3 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-2"
+        data-truth-progress
+      >
         <div class="flex items-center justify-between gap-2 text-[12px]">
           <span class="font-600">{t("mission.truthTable", locale())}</span>
           <span class="font-mono text-muted-foreground">

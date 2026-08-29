@@ -35,7 +35,9 @@ describe("BuildRescueToast", () => {
     expect(rendered.container.querySelector("[data-build-rescue]")?.textContent).toContain("AND");
     (rendered.container.querySelector("[data-toast-lock-pred]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-build-rescue-arm]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-build-rescue-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-build-rescue-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onOpenPrediction).toHaveBeenCalledOnce();
     expect(onArmBuild).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledOnce();

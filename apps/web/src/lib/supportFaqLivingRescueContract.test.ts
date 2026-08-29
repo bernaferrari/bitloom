@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("Support FAQ softlock + Test structure name Living Device rescue", () => {
   it("EN/PT softlock and testStructure answers point at Living Device lamps and Why", () => {

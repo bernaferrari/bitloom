@@ -27,11 +27,7 @@ const SIM_PT: Record<string, Piece> = {
   analog_mixed: { title: "Misto analógico", blurb: "Comportamento misto" },
 };
 
-export function representationCopy(
-  id: string,
-  locale: LocaleId,
-  base: Piece,
-): Piece {
+export function representationCopy(id: string, locale: LocaleId, base: Piece): Piece {
   if (locale !== "pt-BR") return base;
   const o = REP_PT[id];
   if (!o) return base;

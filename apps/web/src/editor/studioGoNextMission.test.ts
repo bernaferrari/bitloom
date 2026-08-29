@@ -52,41 +52,49 @@ function stubPorts(overrides: Partial<StudioGoNextMissionPorts> = {}): StudioGoN
 describe("studio go next mission", () => {
   it("does nothing without an active mission", () => {
     const events: string[] = [];
-    goStudioNextMission(stubPorts({
-      current: null,
-      openMissionById: (id) => events.push(id),
-    }));
+    goStudioNextMission(
+      stubPorts({
+        current: null,
+        openMissionById: (id) => events.push(id),
+      }),
+    );
     expect(events).toEqual([]);
   });
 
   it("opens the next unlocked mission with a forced seed", () => {
     const events: string[] = [];
-    goStudioNextMission(stubPorts({
-      openMissionById: (id, opts) => events.push(`${id}:${opts.forceSeed}`),
-      setMissionOpen: (open) => events.push(`open:${open}`),
-      persistActiveId: (id) => events.push(`persist:${id}`),
-    }));
+    goStudioNextMission(
+      stubPorts({
+        openMissionById: (id, opts) => events.push(`${id}:${opts.forceSeed}`),
+        setMissionOpen: (open) => events.push(`open:${open}`),
+        persistActiveId: (id) => events.push(`persist:${id}`),
+      }),
+    );
     expect(events).toEqual(["sf.or:true", "open:true", "persist:sf.or"]);
   });
 
   it("keeps the current board when stay-on-clear is set", () => {
     const events: string[] = [];
-    goStudioNextMission(stubPorts({
-      stayOnClear: () => true,
-      setActiveMission: (current) => events.push(`meta:${current.id}`),
-      openMissionById: (id) => events.push(`seed:${id}`),
-    }));
+    goStudioNextMission(
+      stubPorts({
+        stayOnClear: () => true,
+        setActiveMission: (current) => events.push(`meta:${current.id}`),
+        openMissionById: (id) => events.push(`seed:${id}`),
+      }),
+    );
     expect(events).toEqual(["meta:sf.or"]);
     expect(events.join()).not.toContain("seed:");
   });
 
   it("reports when no further missions remain", () => {
     const events: string[] = [];
-    goStudioNextMission(stubPorts({
-      unlockedIds: () => new Set(["sf.and"]),
-      catalog: [mission("sf.and")],
-      setStatus: (status) => events.push(status),
-    }));
+    goStudioNextMission(
+      stubPorts({
+        unlockedIds: () => new Set(["sf.and"]),
+        catalog: [mission("sf.and")],
+        setStatus: (status) => events.push(status),
+      }),
+    );
     expect(events).toEqual([t("status.noFurtherMissions", "en")]);
   });
 });

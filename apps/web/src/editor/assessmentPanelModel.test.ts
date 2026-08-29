@@ -81,7 +81,11 @@ describe("assessment panel model — draft persistence", () => {
       parseExamDraft(JSON.stringify({ mode: "path", seed: 1, idx: 0, savedAt: now }), "exam", now),
     ).toBeNull();
     expect(
-      parseExamDraft(JSON.stringify({ mode: "exam", seed: "x", idx: 0, savedAt: now }), "exam", now),
+      parseExamDraft(
+        JSON.stringify({ mode: "exam", seed: "x", idx: 0, savedAt: now }),
+        "exam",
+        now,
+      ),
     ).toBeNull();
     expect(
       parseExamDraft(
@@ -114,8 +118,12 @@ describe("assessment panel model — draft persistence", () => {
 
   it("throttles autosave unless content moved or 15s elapsed", () => {
     expect(shouldPersistExamDraft({ contentChanged: false, lastWriteAt: 0, now: 10 })).toBe(true);
-    expect(shouldPersistExamDraft({ contentChanged: false, lastWriteAt: 1, now: 14_999 })).toBe(false);
-    expect(shouldPersistExamDraft({ contentChanged: false, lastWriteAt: 1, now: 15_001 })).toBe(true);
+    expect(shouldPersistExamDraft({ contentChanged: false, lastWriteAt: 1, now: 14_999 })).toBe(
+      false,
+    );
+    expect(shouldPersistExamDraft({ contentChanged: false, lastWriteAt: 1, now: 15_001 })).toBe(
+      true,
+    );
     expect(shouldPersistExamDraft({ contentChanged: true, lastWriteAt: 1, now: 2 })).toBe(true);
   });
 
@@ -149,9 +157,7 @@ describe("assessment panel model — result and CTA ports", () => {
 
   it("builds weak-domain practice and rebuild hrefs", () => {
     expect(practiceWeakHref([])).toBe("/quiz?mode=practice");
-    expect(practiceWeakHref(["cmos", "fsm"])).toBe(
-      "/quiz?mode=practice&domains=cmos%2Cfsm",
-    );
+    expect(practiceWeakHref(["cmos", "fsm"])).toBe("/quiz?mode=practice&domains=cmos%2Cfsm");
     expect(rebuildMissionHref("sf.or-cover")).toBe("/?rebuildMission=sf.or-cover");
     expect(resolvePracticeWeakDomains(["cmos"], ["fsm"])).toEqual(["cmos"]);
     expect(resolvePracticeWeakDomains([], ["fsm"])).toEqual(["fsm"]);
@@ -170,7 +176,7 @@ describe("assessment panel model — result and CTA ports", () => {
   });
 
   it("advances the per-sit seed the same way New form does", () => {
-    expect(nextExamSessionSeed(1)).toBe((1 + 9973) % 100000 + 1);
+    expect(nextExamSessionSeed(1)).toBe(((1 + 9973) % 100000) + 1);
   });
 
   it("grades leftover blanks on time-up and computes practice readiness", () => {
@@ -178,10 +184,15 @@ describe("assessment panel model — result and CTA ports", () => {
       { id: "a", prompt: "A", domainId: "cmos", accept: ["1"] },
       { id: "b", prompt: "B", domainId: "cmos", accept: ["1"] },
     ];
-    const filled = fillMissingExamResults(items, { a: "1" }, [{ id: "a", ok: true, score: 1 }], (item, ans) => ({
-      ok: ans === "1",
-      score: ans === "1" ? 1 : 0,
-    }));
+    const filled = fillMissingExamResults(
+      items,
+      { a: "1" },
+      [{ id: "a", ok: true, score: 1 }],
+      (item, ans) => ({
+        ok: ans === "1",
+        score: ans === "1" ? 1 : 0,
+      }),
+    );
     expect(filled).toEqual([
       { id: "a", ok: true, score: 1 },
       { id: "b", ok: false, score: 0 },
@@ -244,15 +255,17 @@ describe("assessment panel model — leftover session ports", () => {
     expect(appendSubmitRow([], "q1", { ok: true, score: 1 })).toEqual([
       { id: "q1", ok: true, score: 1 },
     ]);
-    expect(buildAutosaveDraft({
-      mode: "exam",
-      seed: 1,
-      idx: 0,
-      seconds: 9,
-      answers: {},
-      results: [],
-      answer: "",
-      now: 50,
-    }).savedAt).toBe(50);
+    expect(
+      buildAutosaveDraft({
+        mode: "exam",
+        seed: 1,
+        idx: 0,
+        seconds: 9,
+        answers: {},
+        results: [],
+        answer: "",
+        now: 50,
+      }).savedAt,
+    ).toBe(50);
   });
 });

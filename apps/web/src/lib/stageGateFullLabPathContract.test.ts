@@ -12,7 +12,7 @@ function idsUpTo(stageId: string, includeStage = true): string[] {
   for (const st of CURRICULUM_STAGES) {
     if (st.id === "foundations") continue;
     if (st.id === stageId && !includeStage) break;
-    out.push(...(st.requiredIds?.length ? st.requiredIds : st.labPath ?? []));
+    out.push(...(st.requiredIds?.length ? st.requiredIds : (st.labPath ?? [])));
     if (st.id === stageId) break;
   }
   return out;
@@ -47,10 +47,7 @@ describe("stage gates require full MIT lab paths (no freepass)", () => {
     const pipe = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;
     const beforePipe = idsUpTo("rv32i_build", true);
     expect(currentStage(beforePipe)?.id).toBe("pipeline");
-    const almostPipe = [
-      ...beforePipe,
-      ...pipe.requiredIds.filter((id) => id !== "sf.path-synth"),
-    ];
+    const almostPipe = [...beforePipe, ...pipe.requiredIds.filter((id) => id !== "sf.path-synth")];
     expect(currentStage(almostPipe)?.id).toBe("pipeline");
     const full = [...beforePipe, ...pipe.requiredIds];
     expect(teachingSpineComplete(full)).toBe(true);

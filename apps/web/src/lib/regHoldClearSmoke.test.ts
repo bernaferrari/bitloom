@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
 import { regHoldBridgeSegments } from "./firstHour";

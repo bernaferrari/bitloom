@@ -16,7 +16,9 @@ describe("notTip half-adder + PLA plane PT", () => {
       prompt: "Majority in SOP",
       hint: "Three products; AND plane + OR plane.",
     });
-    expect(bp.hint?.toLowerCase() ?? bp.prompt.toLowerCase()).toMatch(/plano and|plano or|produtos/);
+    expect(bp.hint?.toLowerCase() ?? bp.prompt.toLowerCase()).toMatch(
+      /plano and|plano or|produtos/,
+    );
     expect((bp.hint ?? "") + bp.prompt).not.toMatch(/AND plane \+ OR plane/);
     expect(
       localizeCoachFace("Y = A⊕B · Cout = A∧B (half-add lane)", "pt-BR").toLowerCase(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, supportFaqCoverageIds, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, supportFaqCoverageIds, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 describe("support FAQ + syllabus week label name Living Device", () => {

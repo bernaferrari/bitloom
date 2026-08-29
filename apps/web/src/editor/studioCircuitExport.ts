@@ -34,13 +34,21 @@ export function circuitFileDocument(
   components: CircuitPartSnapshot[];
   wires: { points: number[] }[];
 } {
-  return { format: "circuit-studio-circuit@1", name, circuit, ...circuitPartsSnapshot(components, wires) };
+  return {
+    format: "circuit-studio-circuit@1",
+    name,
+    circuit,
+    ...circuitPartsSnapshot(components, wires),
+  };
 }
 
-export function starlarkWiresFromPoints(wires: readonly { points: readonly number[] }[]): { points: { x: number; y: number }[] }[] {
+export function starlarkWiresFromPoints(
+  wires: readonly { points: readonly number[] }[],
+): { points: { x: number; y: number }[] }[] {
   return wires.flatMap((wire) => {
     const points: { x: number; y: number }[] = [];
-    for (let i = 0; i + 1 < wire.points.length; i += 2) points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
+    for (let i = 0; i + 1 < wire.points.length; i += 2)
+      points.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
     return points.length >= 2 ? [{ points }] : [];
   });
 }
@@ -50,7 +58,14 @@ export function circuitDownloadStem(name: string): string {
 }
 
 export function starlarkGeneratedComponents<TId>(
-  components: readonly { id: TId; typeId: string; x: number; y: number; label?: string; rotation?: number }[],
+  components: readonly {
+    id: TId;
+    typeId: string;
+    x: number;
+    y: number;
+    label?: string;
+    rotation?: number;
+  }[],
 ): {
   id: TId;
   typeId: string;
@@ -72,7 +87,13 @@ export function starlarkGeneratedComponents<TId>(
 }
 
 export function importedCircuitSnapshot(data: {
-  components?: readonly { typeId: string; x: number; y: number; label?: string; variant?: string }[];
+  components?: readonly {
+    typeId: string;
+    x: number;
+    y: number;
+    label?: string;
+    variant?: string;
+  }[];
   wires?: readonly { points: number[] }[];
 }): {
   components: {

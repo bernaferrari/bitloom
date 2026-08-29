@@ -52,10 +52,13 @@ export function mountStudioEditor(options: StudioEditorMountOptions): StudioEdit
       onThemeChanged: options.onThemeChanged,
     });
   } catch (error) {
-    (options.ownerDispose ?? (() => {
-      runtime.dispose();
-      platform.dispose();
-    }))();
+    (
+      options.ownerDispose ??
+      (() => {
+        runtime.dispose();
+        platform.dispose();
+      })
+    )();
     throw error;
   }
   let disposed = false;
@@ -67,10 +70,13 @@ export function mountStudioEditor(options: StudioEditorMountOptions): StudioEdit
       if (disposed) return;
       disposed = true;
       canvas.dispose();
-      (options.ownerDispose ?? (() => {
-        runtime.dispose();
-        platform.dispose();
-      }))();
+      (
+        options.ownerDispose ??
+        (() => {
+          runtime.dispose();
+          platform.dispose();
+        })
+      )();
     },
   };
 }

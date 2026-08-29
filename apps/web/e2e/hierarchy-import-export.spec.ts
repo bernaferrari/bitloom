@@ -2,7 +2,10 @@ import { expect, test } from "@playwright/test";
 import { openBlankProject, placePart } from "./helpers";
 
 test.beforeEach(({}, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "workflow is covered at the desktop canvas size");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workflow is covered at the desktop canvas size",
+  );
 });
 
 test("enters and exits a referenced child circuit", async ({ page }) => {
@@ -35,7 +38,9 @@ test("enters and exits a referenced child circuit", async ({ page }) => {
   await expect(page.locator("[data-module-breadcrumb]")).toHaveCount(0);
 });
 
-test("imports a Logisim circuit with a visible report and exports structural VHDL", async ({ page }) => {
+test("imports a Logisim circuit with a visible report and exports structural VHDL", async ({
+  page,
+}) => {
   const { studio } = await openBlankProject(page);
   await page.locator("[data-open-share]").click();
   await expect(page.locator("[data-share-card]")).toBeVisible();
@@ -59,8 +64,12 @@ test("imports a Logisim circuit with a visible report and exports structural VHD
   await expect(report).toHaveAttribute("data-logisim-ok", "1");
   await expect(report).toHaveAttribute("data-logisim-profile", "classic");
   expect(await report.locator("[data-logisim-item]").count()).toBeGreaterThanOrEqual(4);
-  await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(3);
-  await expect(report.locator('[data-logisim-item][data-logisim-class="opaque_preserved"]')).not.toHaveCount(0);
+  await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(
+    3,
+  );
+  await expect(
+    report.locator('[data-logisim-item][data-logisim-class="opaque_preserved"]'),
+  ).not.toHaveCount(0);
   await expect(studio).toHaveAttribute("data-component-count", "3");
 
   await page.locator("[data-share-export-vhdl]").click();

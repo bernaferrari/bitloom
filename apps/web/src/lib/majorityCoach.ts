@@ -45,10 +45,7 @@ export function majorityTerms(i: MajInputs): MajTerm[] {
   ];
 }
 
-export function buildMajSnap(
-  inputs: MajInputs,
-  locale: LocaleId = "en",
-): MajSnap {
+export function buildMajSnap(inputs: MajInputs, locale: LocaleId = "en"): MajSnap {
   const pt = locale === "pt-BR";
   const y = majorityY(inputs);
   const terms = majorityTerms(inputs);
@@ -98,22 +95,13 @@ export function buildMajSnap(
   };
 }
 
-export function toggleMajInput(
-  inputs: MajInputs,
-  key: keyof MajInputs,
-): MajInputs {
+export function toggleMajInput(inputs: MajInputs, key: keyof MajInputs): MajInputs {
   return { ...inputs, [key]: inputs[key] ? 0 : 1 };
 }
 
-export function isMajorityCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isMajorityCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.pla-sop" ||
-    missionId === "sf.kmap2" ||
-    missionId === "sf.gate1-boss"
-  ) {
+  if (missionId === "sf.pla-sop" || missionId === "sf.kmap2" || missionId === "sf.gate1-boss") {
     return true;
   }
   return /pla|majority|sop/i.test(missionId);

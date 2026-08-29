@@ -22,12 +22,14 @@ describe("resolveContextMenu", () => {
   });
 
   it("selects a wire without disturbing an already selected wire", () => {
-    expect(resolveContextMenu({ ...base, hitWireId: "w1", selectedWireIds: ["w1"] })).toMatchObject({
-      kind: "open",
-      selectedComponentIds: [],
-      selectedWireIds: ["w1"],
-      clearGroup: false,
-    });
+    expect(resolveContextMenu({ ...base, hitWireId: "w1", selectedWireIds: ["w1"] })).toMatchObject(
+      {
+        kind: "open",
+        selectedComponentIds: [],
+        selectedWireIds: ["w1"],
+        clearGroup: false,
+      },
+    );
   });
 
   it("dismisses an empty-board context menu without a selection", () => {
@@ -35,7 +37,9 @@ describe("resolveContextMenu", () => {
   });
 
   it("keeps an existing selection when opening away from a hit", () => {
-    expect(resolveContextMenu({ ...base, clientX: -10, clientY: -5, selectedComponentIds: ["c1"] })).toMatchObject({
+    expect(
+      resolveContextMenu({ ...base, clientX: -10, clientY: -5, selectedComponentIds: ["c1"] }),
+    ).toMatchObject({
       kind: "open",
       position: { x: 8, y: 8 },
       selectedComponentIds: ["c1"],

@@ -3,11 +3,7 @@ import type { LocaleId } from "../lib/i18n";
 import { LabCoachAluIoPanels } from "./LabCoachAluIoPanels";
 import { LabCoachPathRunPanels } from "./LabCoachPathRunPanels";
 import { LabCoachSeqMemPanels } from "./LabCoachSeqMemPanels";
-import {
-  dockAluIoBind,
-  dockPathRunBind,
-  dockSeqMemBind,
-} from "./labCoachDockSeqPathAluModel";
+import { dockAluIoBind, dockPathRunBind, dockSeqMemBind } from "./labCoachDockSeqPathAluModel";
 import type { LabCoachDockSnapshots } from "./labCoachDockSnapshots";
 import type { LabCoachDockState } from "./labCoachDockState";
 

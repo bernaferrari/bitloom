@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { coachModeOverlay, coachPathDecision, createBoardCoachSurfaceProps } from "./boardCoachModel";
+import {
+  coachModeOverlay,
+  coachPathDecision,
+  createBoardCoachSurfaceProps,
+} from "./boardCoachModel";
 import { t } from "../lib/i18n";
 
 describe("board coach overlays", () => {

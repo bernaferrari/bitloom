@@ -15,14 +15,7 @@ import {
 } from "./productModel";
 
 export type { RepresentationMode, SimMode };
-export {
-  NORTH_STAR,
-  PRODUCT_THESIS,
-  REPRESENTATION_MODES,
-  SIM_MODES,
-  STUDIO_VIEWS,
-  BUILD_STAGES,
-};
+export { NORTH_STAR, PRODUCT_THESIS, REPRESENTATION_MODES, SIM_MODES, STUDIO_VIEWS, BUILD_STAGES };
 
 export const FLAT_SHEETS_OK = true;
 

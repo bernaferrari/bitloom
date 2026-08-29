@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("language FAQ clk-to-q and De Morgan locale depth", () => {
   it("names clk-to-q, De Morgan coach faces, CPI, same profile fabric", () => {

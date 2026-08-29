@@ -40,7 +40,12 @@ export function resolveContextMenu(input: ContextMenuInput): ContextMenuDecision
     selectedComponentIds = [];
     selectedWireIds = [hitWireId];
     clearGroup = true;
-  } else if (!hitComponentId && !hitWireId && !selectedComponentIds.length && !selectedWireIds.length) {
+  } else if (
+    !hitComponentId &&
+    !hitWireId &&
+    !selectedComponentIds.length &&
+    !selectedWireIds.length
+  ) {
     return { kind: "dismiss" };
   }
 

@@ -67,7 +67,10 @@ export function settleCircuitSim(opts: {
   wires: readonly { id: string; points: number[] }[];
   drives: Record<string, Logic>;
 }): { values: Record<string, Logic>; note: ReturnType<typeof simResultNote>; nodeCount: number } {
-  const nl = netlistFromCircuit(mapCompsForNetlist(opts.components), mapWiresForNetlist(opts.wires));
+  const nl = netlistFromCircuit(
+    mapCompsForNetlist(opts.components),
+    mapWiresForNetlist(opts.wires),
+  );
   const eng = new JsEngine(nl);
   applyInputDrives((id, v) => eng.setInput(id, v), nl.gates, opts.drives);
   const result = eng.settle();
@@ -99,12 +102,19 @@ export function exportCircuitProject(opts: {
     components: opts.components,
     wires: opts.wires,
   });
-  const files = exportProjectFolder(opts.project as never, { [opts.circuitId]: circuitDoc as never });
-  triggerBlobDownload(new Blob([exportFolderText(files)], { type: "text/plain" }), exportDownloadName(opts.project.name));
+  const files = exportProjectFolder(opts.project as never, {
+    [opts.circuitId]: circuitDoc as never,
+  });
+  triggerBlobDownload(
+    new Blob([exportFolderText(files)], { type: "text/plain" }),
+    exportDownloadName(opts.project.name),
+  );
   return { ok: true, fileCount: files.length };
 }
 
-export function buildCircuitCanvasChrome(props: CircuitCanvasChromeProps): CircuitCanvasChromeProps {
+export function buildCircuitCanvasChrome(
+  props: CircuitCanvasChromeProps,
+): CircuitCanvasChromeProps {
   return props;
 }
 

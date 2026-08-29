@@ -2,12 +2,12 @@
 
 The web test suite is split by the kind of contract it protects:
 
-| Class | Runner | Purpose |
-| --- | --- | --- |
-| Domain unit | Vitest, Node | Pure circuit, simulation, import/export, curriculum, and persistence behavior |
-| Rendered UI | Vitest, jsdom | Solid component behavior and accessibility without implementation-text assertions |
-| Browser workflow | Playwright, Chromium | User-visible editor workflows, screenshots, reduced motion, and axe checks |
-| Static package/docs | Vitest, Node | Package manifests, generated artifacts, and documentation contracts only |
+| Class               | Runner               | Purpose                                                                           |
+| ------------------- | -------------------- | --------------------------------------------------------------------------------- |
+| Domain unit         | Vitest, Node         | Pure circuit, simulation, import/export, curriculum, and persistence behavior     |
+| Rendered UI         | Vitest, jsdom        | Solid component behavior and accessibility without implementation-text assertions |
+| Browser workflow    | Playwright, Chromium | User-visible editor workflows, screenshots, reduced motion, and axe checks        |
+| Static package/docs | Vitest, Node         | Package manifests, generated artifacts, and documentation contracts only          |
 
 UI implementation files are not a supported assertion surface. `pnpm lint` rejects tests that use
 `readFile` or `readFileSync` to inspect `.tsx`, `.jsx`, `.css`, or `.html` files.

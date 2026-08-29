@@ -4,13 +4,7 @@ import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
 import { seedForMissionId } from "./missionSeed";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
-const prior = [
-  ...CERTIFICATION_CAPSULE_IDS,
-  "sf.alu-or",
-  "sf.or-cover",
-  "sf.kmap2",
-  "sf.pla-sop",
-];
+const prior = [...CERTIFICATION_CAPSULE_IDS, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop"];
 
 describe("living pri-enc on boolean spine (MIT interrupt pedagogy)", () => {
   it("places priority encoder after PLA majority and before decode + shift", () => {
@@ -30,9 +24,7 @@ describe("living pri-enc on boolean spine (MIT interrupt pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.pri-enc");
     expect(st.bossId).toBe("sf.shift2");
     expect(nextLabPathStep(prior, "sf.pla-sop")).toBe("sf.pri-enc");
-    expect(nextLabPathStep([...prior, "sf.pri-enc"], "sf.pri-enc")).toBe(
-      "sf.dec24",
-    );
+    expect(nextLabPathStep([...prior, "sf.pri-enc"], "sf.pri-enc")).toBe("sf.dec24");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.pri-enc")!;
     expect(cap.scaffold).toBe("living");

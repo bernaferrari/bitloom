@@ -32,7 +32,11 @@ describe("labCoachNpcRfModel", () => {
     const held = memClockResult(0, 1, 1, (s) => s);
     expect(held.q).toBe(1);
     expect(held.last).toBe("hold");
-    expect(memHoldDemo()).toEqual({ we: 0, din: 1, status: "WE=0 · Din ignored — next edge holds Q" });
+    expect(memHoldDemo()).toEqual({
+      we: 0,
+      din: 1,
+      status: "WE=0 · Din ignored — next edge holds Q",
+    });
   });
 
   it("cycles ALU lanes and RF select", () => {

@@ -21,7 +21,7 @@ export type RegfileSnap = {
 
 export function clampSel(sel: number, width: RegfileWidth): number {
   const m = width - 1;
-  return ((sel % width) + width) % width & m;
+  return (((sel % width) + width) % width) & m;
 }
 
 export function emptySlots(width: RegfileWidth): (0 | 1)[] {
@@ -57,15 +57,9 @@ export function buildRegfileSnap(opts: {
   const pt = opts.locale === "pt-BR";
   const width = opts.width;
   const sel = clampSel(opts.sel, width);
-  const slots =
-    opts.slots.length === width
-      ? (opts.slots.slice() as (0 | 1)[])
-      : emptySlots(width);
+  const slots = opts.slots.length === width ? (opts.slots.slice() as (0 | 1)[]) : emptySlots(width);
   const q = readRegfile(slots, sel);
-  const selBits =
-    width === 4
-      ? `${(sel >> 1) & 1}${sel & 1}`
-      : String(sel & 1);
+  const selBits = width === 4 ? `${(sel >> 1) & 1}${sel & 1}` : String(sel & 1);
   let blurb =
     width === 4
       ? pt
@@ -103,20 +97,14 @@ export function buildRegfileSnap(opts: {
   };
 }
 
-export function regfileWidthForMission(
-  missionId: string | null | undefined,
-): RegfileWidth {
+export function regfileWidthForMission(missionId: string | null | undefined): RegfileWidth {
   if (missionId && /reg-w4|w4.*reg|4-slot|4×/i.test(missionId)) return 4;
   return 2;
 }
 
 export function isRegfileCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.regfile2" ||
-    missionId === "sf.reg-w4" ||
-    missionId === "sf.reg-hold"
-  ) {
+  if (missionId === "sf.regfile2" || missionId === "sf.reg-w4" || missionId === "sf.reg-hold") {
     return true;
   }
   return /regfile|reg-w|reg-hold/i.test(missionId);

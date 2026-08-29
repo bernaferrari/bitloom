@@ -61,8 +61,10 @@ export class RedisDocumentStore implements DurableDocumentStore {
 
   static async connect(options: RedisDocumentStoreOptions): Promise<RedisDocumentStore> {
     if (!options.url) throw new Error("COLLAB_REDIS_URL is required for Redis document storage");
-    if (!Number.isSafeInteger(options.maxStateBytes ?? DEFAULT_MAX_REDIS_DOCUMENT_BYTES)
-      || (options.maxStateBytes ?? DEFAULT_MAX_REDIS_DOCUMENT_BYTES) < 1_024) {
+    if (
+      !Number.isSafeInteger(options.maxStateBytes ?? DEFAULT_MAX_REDIS_DOCUMENT_BYTES) ||
+      (options.maxStateBytes ?? DEFAULT_MAX_REDIS_DOCUMENT_BYTES) < 1_024
+    ) {
       throw new Error("invalid Redis document state limit");
     }
     const client = createClient({ url: options.url }) as RedisClient;
@@ -107,7 +109,8 @@ export class RedisDocumentStore implements DurableDocumentStore {
             }
             Y.applyUpdate(merged, state);
             const mergedState = Y.encodeStateAsUpdate(merged);
-            if (mergedState.byteLength > this.maxStateBytes) throw new Error("document_state_too_large");
+            if (mergedState.byteLength > this.maxStateBytes)
+              throw new Error("document_state_too_large");
             const encoded = Buffer.from(mergedState).toString("base64");
             committed = await this.client.multi().set(key, encoded).exec();
           } finally {
@@ -121,7 +124,10 @@ export class RedisDocumentStore implements DurableDocumentStore {
       }
       throw new Error("document_state_conflict");
     });
-    const completion = next.then(() => undefined, () => undefined);
+    const completion = next.then(
+      () => undefined,
+      () => undefined,
+    );
     this.queue.set(key, completion);
     try {
       await next;

@@ -14,8 +14,42 @@ describe("held-out MIT domain depth", () => {
     expect(byDom.get("combinational_hdl") ?? 0).toBeGreaterThanOrEqual(6);
     expect(byDom.get("boolean_algebra") ?? 0).toBeGreaterThanOrEqual(6);
     const cov = new Set(quizPromptCoverageIds());
-    for (const id of ["hold.q1.01", "hold.q1.02", "hold.q1.03", "hold.q1.04", "hold.q1.05", "hold.q1.06", "hold.q1.07", "hold.q1.08", "hold.q1.abs01", "hold.q1.abs02", "hold.q1.fsm01", "hold.q1.fsm02", "hold.q1.cmos01", "hold.q1.seq01", "hold.q1.seq02", "hold.q1.comb01", "hold.q1.comb02", "hold.q1.bool01", "hold.q1.comb03", "hold.q1.fsm03", "hold.q1.seq03", "hold.q1.abs03", "hold.q1.bool02", "hold.q1.cmos02", "hold.q1.cmos03", "hold.q1.bool03", "hold.q1.abs04", "hold.q1.seq04", "hold.q1.fsm04", "hold.q1.comb04"]) {
-      expect(items.some((x) => x.id === id), id).toBe(true);
+    for (const id of [
+      "hold.q1.01",
+      "hold.q1.02",
+      "hold.q1.03",
+      "hold.q1.04",
+      "hold.q1.05",
+      "hold.q1.06",
+      "hold.q1.07",
+      "hold.q1.08",
+      "hold.q1.abs01",
+      "hold.q1.abs02",
+      "hold.q1.fsm01",
+      "hold.q1.fsm02",
+      "hold.q1.cmos01",
+      "hold.q1.seq01",
+      "hold.q1.seq02",
+      "hold.q1.comb01",
+      "hold.q1.comb02",
+      "hold.q1.bool01",
+      "hold.q1.comb03",
+      "hold.q1.fsm03",
+      "hold.q1.seq03",
+      "hold.q1.abs03",
+      "hold.q1.bool02",
+      "hold.q1.cmos02",
+      "hold.q1.cmos03",
+      "hold.q1.bool03",
+      "hold.q1.abs04",
+      "hold.q1.seq04",
+      "hold.q1.fsm04",
+      "hold.q1.comb04",
+    ]) {
+      expect(
+        items.some((x) => x.id === id),
+        id,
+      ).toBe(true);
       expect(cov.has(id), id).toBe(true);
       const it = items.find((x) => x.id === id)!;
       expect(quizPromptCopy(it, "pt-BR")).not.toBe(it.prompt);

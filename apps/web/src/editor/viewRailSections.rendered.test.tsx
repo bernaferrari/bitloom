@@ -64,7 +64,11 @@ function leftRailCtx(overrides: Record<string, unknown> = {}) {
     versionDiff: () => null,
     compareVersionId: () => null,
     setVersionName: vi.fn(),
-    versionActions: { saveNamedVersion: vi.fn(), compareNamedVersion: vi.fn(), restoreNamedVersion: vi.fn() },
+    versionActions: {
+      saveNamedVersion: vi.fn(),
+      compareNamedVersion: vi.fn(),
+      restoreNamedVersion: vi.fn(),
+    },
     setVersionDiff: vi.fn(),
     setCompareVersionId: vi.fn(),
     ...overrides,
@@ -175,9 +179,11 @@ describe("StudioTopBarSection", () => {
     expect(undo.hasAttribute("disabled")).toBe(false);
     undo.click();
     expect(ctx.performHistory).toHaveBeenCalledWith(false);
-    expect((rendered.container.querySelector("[data-redo]") as HTMLButtonElement).hasAttribute("disabled")).toBe(
-      true,
-    );
+    expect(
+      (rendered.container.querySelector("[data-redo]") as HTMLButtonElement).hasAttribute(
+        "disabled",
+      ),
+    ).toBe(true);
   });
 
   it("renders the live status line from ctx", () => {

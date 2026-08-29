@@ -36,8 +36,22 @@ export function LabCoachMemView(p: LabCoachNpcRfPanelsProps): JSX.Element {
         <p class="mb-1 opacity-80" data-mem-blurb>
           {p.faceLiving(p.memSnap()!.blurb)}
         </p>
-        <button type="button" class="cs-btn cs-btn--xs" data-mem-we onClick={() => p.setMemWe((v) => labCoachToggleBit(v))}>{t("coach.toggleWe", localeId())}</button>
-        <button type="button" class="cs-btn cs-btn--xs ml-1" data-mem-din onClick={() => p.setMemDin((v) => labCoachToggleBit(v))}>{t("coach.toggleDin", localeId())}</button>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs"
+          data-mem-we
+          onClick={() => p.setMemWe((v) => labCoachToggleBit(v))}
+        >
+          {t("coach.toggleWe", localeId())}
+        </button>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs ml-1"
+          data-mem-din
+          onClick={() => p.setMemDin((v) => labCoachToggleBit(v))}
+        >
+          {t("coach.toggleDin", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
@@ -48,7 +62,9 @@ export function LabCoachMemView(p: LabCoachNpcRfPanelsProps): JSX.Element {
             p.setMemLast(r.last);
             p.status(r.status);
           }}
-        >{t("coach.posedgeClk", localeId())}</button>
+        >
+          {t("coach.posedgeClk", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
@@ -59,7 +75,9 @@ export function LabCoachMemView(p: LabCoachNpcRfPanelsProps): JSX.Element {
             p.setMemDin(demo.din);
             p.status(demo.status);
           }}
-        >{t("coach.proveHold", localeId())}</button>
+        >
+          {t("coach.proveHold", localeId())}
+        </button>
       </div>
     </Show>
   );

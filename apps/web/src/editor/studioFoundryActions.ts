@@ -1,5 +1,10 @@
 import { t, type LocaleId } from "../lib/i18n";
-import { analyzeEdgeTiming, pushEdgeWaveSample, touchModuleUse, type EdgeWaveSample } from "../lib/foundryFloor";
+import {
+  analyzeEdgeTiming,
+  pushEdgeWaveSample,
+  touchModuleUse,
+  type EdgeWaveSample,
+} from "../lib/foundryFloor";
 import { localizeTimingCoach } from "../lib/timingCoachCopy";
 import { planClockEdge, planClockTree } from "./studioStampActions";
 import { clockEdgeStatusLine } from "./studioMissionUi";
@@ -78,11 +83,19 @@ export function applyStepClockEdge(p: {
 }): void {
   const before = p.clockPhase;
   if (!p.simRunning) p.setSimRunning(true);
-  try { p.runSim(); } catch { /* */ }
+  try {
+    p.runSim();
+  } catch {
+    /* */
+  }
   const beforeVals = p.sample();
   const after = planClockEdge({ before, beforeVals, afterVals: {} }).after;
   p.setClockPhase(after);
-  try { p.runSim(); } catch { /* */ }
+  try {
+    p.runSim();
+  } catch {
+    /* */
+  }
   const planned = planClockEdge({ before, beforeVals, afterVals: p.sample() });
   let nextWave = p.edgeWave();
   p.setEdgeWave((w) => {
@@ -94,7 +107,12 @@ export function applyStepClockEdge(p: {
     return nextWave;
   });
   try {
-    p.setStatus(clockEdgeStatusLine(t(planned.edgeKey, p.locale), localizeTimingCoach(analyzeEdgeTiming(nextWave), p.locale)));
+    p.setStatus(
+      clockEdgeStatusLine(
+        t(planned.edgeKey, p.locale),
+        localizeTimingCoach(analyzeEdgeTiming(nextWave), p.locale),
+      ),
+    );
   } catch {
     p.setStatus(t(planned.edgeKey, p.locale));
   }

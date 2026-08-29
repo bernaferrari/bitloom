@@ -5,10 +5,7 @@ export function circuitNameById(
   return circuits.find((circuit) => circuit.id === id)?.name ?? id;
 }
 
-export function parentModuleId(
-  moduleStack: readonly string[],
-  fallbackId: string,
-): string {
+export function parentModuleId(moduleStack: readonly string[], fallbackId: string): string {
   return moduleStack[moduleStack.length - 2] ?? fallbackId;
 }
 

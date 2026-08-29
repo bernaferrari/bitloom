@@ -67,7 +67,9 @@ export function calculateBoardBudget(
     for (let pointIndex = 0; pointIndex + 1 < wire.points.length; pointIndex += 2) {
       const x = Number(wire.points[pointIndex]) || 0;
       const y = Number(wire.points[pointIndex + 1]) || 0;
-      for (const gateIndex of spatial.get(key(Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE))) ?? []) {
+      for (const gateIndex of spatial.get(
+        key(Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE)),
+      ) ?? []) {
         const gate = gates[gateIndex]!;
         if (x >= gate.x - 4 && x <= gate.x + 48 && y >= gate.y - 4 && y <= gate.y + 40) {
           hits.add(gateIndex);

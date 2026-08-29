@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
 import { failingWhyStatus } from "./studioInspectExplain";
-import { applyAskWhyOnFail, applySelectFailOutputs, formatPredMismatchStatusLine } from "./studioInspectHost";
+import {
+  applyAskWhyOnFail,
+  applySelectFailOutputs,
+  formatPredMismatchStatusLine,
+} from "./studioInspectHost";
 
 describe("studio inspect leftovers", () => {
   it("skips pred-mismatch copy when unlocked or empty", () => {
@@ -75,12 +79,14 @@ describe("studio inspect leftovers", () => {
     expect(events).toContain("inspect:nY");
     expect(events).toContain("tab:debug");
     expect(events).toContain("panel:true");
-    expect(events).toContain(failingWhyStatus({
-      row: 0,
-      hitLabel: "Y",
-      failingVectorRow: t("status.failingVectorRow", "en"),
-      whyCausal: t("status.whyCausal", "en"),
-    }));
+    expect(events).toContain(
+      failingWhyStatus({
+        row: 0,
+        hitLabel: "Y",
+        failingVectorRow: t("status.failingVectorRow", "en"),
+        whyCausal: t("status.whyCausal", "en"),
+      }),
+    );
     expect(events).not.toContain("askWhy");
   });
 });

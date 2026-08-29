@@ -35,9 +35,7 @@ export type StudioExportWrapperPorts = Readonly<{
   setSeededEmpty: (v: boolean) => void;
   choosePlaceType: (typeId: string) => void;
   setInputDrives: (
-    next:
-      | Record<string, string>
-      | ((prev: Record<string, string>) => Record<string, string>),
+    next: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
   ) => void;
   inputDrives: () => Record<string, string>;
   setInspectorTab: (tab: string) => void;
@@ -55,9 +53,7 @@ export interface StudioExportWrappers {
 }
 
 /** Inline export/seed wrapper bodies lifted verbatim out of the app closure. */
-export function createStudioExportWrappers(
-  p: StudioExportWrapperPorts,
-): StudioExportWrappers {
+export function createStudioExportWrappers(p: StudioExportWrapperPorts): StudioExportWrappers {
   function runStarlarkSource(source: string, label = "generator") {
     return applyRunStarlarkSource(
       {
@@ -95,8 +91,7 @@ export function createStudioExportWrappers(
       writeClipboard: (text: string) => navigator.clipboard.writeText(text),
       circuitName: p.circuitName,
       buildNetlist: p.buildNetlist,
-      netlistToBlif: (name, nl) =>
-        netlistToBlif(name, nl as Parameters<typeof netlistToBlif>[1]),
+      netlistToBlif: (name, nl) => netlistToBlif(name, nl as Parameters<typeof netlistToBlif>[1]),
     });
   }
   function exportSvg() {

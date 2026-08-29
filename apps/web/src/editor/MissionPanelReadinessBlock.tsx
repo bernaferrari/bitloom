@@ -20,7 +20,9 @@ export function MissionPanelReadinessBlock(props: MissionPanelProgressProps) {
               )}`
             : ""}
         </p>
-        <p class="mt-1 text-[12px] text-muted-foreground/90">{t("readiness.disclaimer", locale())}</p>
+        <p class="mt-1 text-[12px] text-muted-foreground/90">
+          {t("readiness.disclaimer", locale())}
+        </p>
         <button
           type="button"
           class="cs-btn cs-btn--xs mt-1.5 w-full"

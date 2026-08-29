@@ -45,15 +45,27 @@ describe("P0 catalog", () => {
     expect(getComponentDef("C-BUS8-SPLIT4")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 4, 4]);
     expect(getComponentDef("C-BUS8-CONCAT4")?.pins.map((pin) => pin.bitWidth)).toEqual([4, 4, 8]);
     expect(getComponentDef("C-BUS8-MUX")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 8, 1, 8]);
-    expect(getComponentDef("C-BUS8-REGISTER")?.pins.map((pin) => pin.bitWidth)).toEqual([8, 1, 1, 8]);
-    expect(getComponentDef("C-BUS8-RAM16")?.pins.map((pin) => pin.bitWidth)).toEqual([4, 8, 1, 1, 8]);
+    expect(getComponentDef("C-BUS8-REGISTER")?.pins.map((pin) => pin.bitWidth)).toEqual([
+      8, 1, 1, 8,
+    ]);
+    expect(getComponentDef("C-BUS8-RAM16")?.pins.map((pin) => pin.bitWidth)).toEqual([
+      4, 8, 1, 1, 8,
+    ]);
   });
 });
 
 describe("debug instruments", () => {
   it("lists probe hex and assert in palette", () => {
     const ids = listPalette().map((c) => c.typeId);
-    for (const id of ["C-PROBE", "C-HEXDIG", "C-BITBAR", "C-SCOPE", "C-ASSERT", "C-LABEL", "C-SEVEN_SEG"]) {
+    for (const id of [
+      "C-PROBE",
+      "C-HEXDIG",
+      "C-BITBAR",
+      "C-SCOPE",
+      "C-ASSERT",
+      "C-LABEL",
+      "C-SEVEN_SEG",
+    ]) {
       expect(ids).toContain(id);
       expect(getComponentDef(id)?.family).toBe("debug");
     }

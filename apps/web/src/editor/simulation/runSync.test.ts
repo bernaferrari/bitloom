@@ -24,25 +24,30 @@ describe("editor simulation sync helpers", () => {
   });
 
   it("renders scalar feedback from the executed assertion kind", () => {
-    expect(scalarFeedbackStatus({ kind: "assertion-failed", failed: 3 }, translate, "en"))
-      .toBe(t("status.assertFail", "en").replace("{n}", "3"));
-    expect(scalarFeedbackStatus({ kind: "assertions-ok" }, translate, "en"))
-      .toBe(t("status.assertAllOk", "en"));
-    expect(scalarFeedbackStatus({ kind: "four-state" }, translate, "en"))
-      .toBe(t("status.fourStateTip", "en"));
+    expect(scalarFeedbackStatus({ kind: "assertion-failed", failed: 3 }, translate, "en")).toBe(
+      t("status.assertFail", "en").replace("{n}", "3"),
+    );
+    expect(scalarFeedbackStatus({ kind: "assertions-ok" }, translate, "en")).toBe(
+      t("status.assertAllOk", "en"),
+    );
+    expect(scalarFeedbackStatus({ kind: "four-state" }, translate, "en")).toBe(
+      t("status.fourStateTip", "en"),
+    );
     expect(scalarFeedbackStatus({ kind: "live" }, translate, "en")).toBe("");
   });
 
   it("reports oscillation before X/Z unsettled copy", () => {
-    expect(simulationOutcomeCopy({
-      oscillation: true,
-      workUnits: 4,
-      unknown: 2,
-      floating: 1,
-      collapse: false,
-      locale: "en",
-      translate,
-    })).toEqual({
+    expect(
+      simulationOutcomeCopy({
+        oscillation: true,
+        workUnits: 4,
+        unknown: 2,
+        floating: 1,
+        collapse: false,
+        locale: "en",
+        translate,
+      }),
+    ).toEqual({
       note: t("status.oscillationDeltas", "en").replace("{n}", "4"),
       status: t("status.oscillation", "en"),
       oscillation: true,
@@ -50,31 +55,37 @@ describe("editor simulation sync helpers", () => {
   });
 
   it("keeps collapse from overwriting a live X/Z tip", () => {
-    expect(simulationOutcomeCopy({
-      oscillation: false,
-      workUnits: 2,
-      unknown: 1,
-      floating: 0,
-      collapse: true,
-      locale: "en",
-      translate,
-    }).status).toBeNull();
+    expect(
+      simulationOutcomeCopy({
+        oscillation: false,
+        workUnits: 2,
+        unknown: 1,
+        floating: 0,
+        collapse: true,
+        locale: "en",
+        translate,
+      }).status,
+    ).toBeNull();
   });
 
   it("advances throughput only from the executed timed delta", () => {
-    expect(nextThroughputTrace(
-      { previousTimePs: 100, executedCycles: 1, simulatedTimePs: 50, toggles: 3 },
-      { timePs: 140, transitionCount: 2, timed: true },
-    )).toEqual({
+    expect(
+      nextThroughputTrace(
+        { previousTimePs: 100, executedCycles: 1, simulatedTimePs: 50, toggles: 3 },
+        { timePs: 140, transitionCount: 2, timed: true },
+      ),
+    ).toEqual({
       previousTimePs: 140,
       executedCycles: 2,
       simulatedTimePs: 90,
       toggles: 5,
     });
-    expect(nextThroughputTrace(
-      { previousTimePs: 100, executedCycles: 1, simulatedTimePs: 50, toggles: 3 },
-      { timePs: 140, transitionCount: 2, timed: false },
-    ).simulatedTimePs).toBe(50);
+    expect(
+      nextThroughputTrace(
+        { previousTimePs: 100, executedCycles: 1, simulatedTimePs: 50, toggles: 3 },
+        { timePs: 140, transitionCount: 2, timed: false },
+      ).simulatedTimePs,
+    ).toBe(50);
   });
 });
 
@@ -164,28 +175,31 @@ describe("applyPresentedSimulation liveBottleneck", () => {
 
   function ports(liveBottleneck?: unknown) {
     const snapshots: ThroughputSnapshot[] = [];
-    applyPresentedSimulation(scalarExecution([
-      { timePs: 0, node: "a", value: "1" },
-      { timePs: 80, node: "y", value: "1" },
-    ]), {
-      pulseSpeaker: vi.fn(),
-      track: vi.fn(),
-      setSimNote: vi.fn(),
-      setStatus: vi.fn(),
-      collapse: false,
-      locale: "en",
-      translate,
-      onOscillation: vi.fn(),
-      onMissionFeedback: vi.fn(),
-      refresh: vi.fn(),
-      throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
-      setThroughput: (snapshot) => snapshots.push(snapshot),
-      commitThroughput: vi.fn(),
-      gateCount: 3,
-      wireCount: 0,
-      timed: true,
-      ...(liveBottleneck ? { liveBottleneck } : {}),
-    });
+    applyPresentedSimulation(
+      scalarExecution([
+        { timePs: 0, node: "a", value: "1" },
+        { timePs: 80, node: "y", value: "1" },
+      ]),
+      {
+        pulseSpeaker: vi.fn(),
+        track: vi.fn(),
+        setSimNote: vi.fn(),
+        setStatus: vi.fn(),
+        collapse: false,
+        locale: "en",
+        translate,
+        onOscillation: vi.fn(),
+        onMissionFeedback: vi.fn(),
+        refresh: vi.fn(),
+        throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
+        setThroughput: (snapshot) => snapshots.push(snapshot),
+        commitThroughput: vi.fn(),
+        gateCount: 3,
+        wireCount: 0,
+        timed: true,
+        ...(liveBottleneck ? { liveBottleneck } : {}),
+      },
+    );
     return snapshots;
   }
 

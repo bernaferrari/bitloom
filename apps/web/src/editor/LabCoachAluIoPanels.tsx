@@ -82,8 +82,8 @@ export type LabCoachAluIoPanelsProps = {
 export function LabCoachAluIoPanels(p: LabCoachAluIoPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachNpcRfPanels {...p} />
-          <LabCoachAluIoViews {...p} />
+      <LabCoachNpcRfPanels {...p} />
+      <LabCoachAluIoViews {...p} />
     </>
   );
 }

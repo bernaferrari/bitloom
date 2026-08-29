@@ -134,12 +134,19 @@ export function createStudioMissionUiActions(p: StudioMissionUiPorts): StudioMis
 
 /** Unlock bookkeeping shared by the open/advance flow. */
 export interface StudioUnlockHelpers {
-  stageFromCompleted(completed: readonly string[]): { id: string; labPath?: readonly string[] } | undefined;
+  stageFromCompleted(
+    completed: readonly string[],
+  ): { id: string; labPath?: readonly string[] } | undefined;
   unlockedFromCampaign(campaign: {
     completed: readonly string[];
     certificationComplete?: boolean;
   }): Set<string>;
-  lockedReason(id: string, completed: readonly string[], certComplete: boolean, locale: LocaleId): string | null;
+  lockedReason(
+    id: string,
+    completed: readonly string[],
+    certComplete: boolean,
+    locale: LocaleId,
+  ): string | null;
   blueprintDeskOf(mission: { scaffold?: string; kind?: string; id?: string }): boolean;
 }
 
@@ -285,8 +292,7 @@ export function createStudioMissionFlowActions(
         typeof window === "undefined" || window.confirm(t("confirm.resetProgressApp", p.locale())),
       clearKeys: () => clearStudioProgressKeys(localStorage),
       clearCompleted: () => p.setCompletedMissions([]),
-      clearAchievements: () =>
-        p.setAchievements({ unlocked: [] as AchievementId[], at: {} }),
+      clearAchievements: () => p.setAchievements({ unlocked: [] as AchievementId[], at: {} }),
       openFirst: () => openMissionById(MISSIONS[0]?.id || "sf.blink", { forceSeed: true }),
       fallbackFirst: () => {
         p.setActiveMission(MISSIONS[0]!);
@@ -441,4 +447,3 @@ export function createDemandNudgeAction(p: StudioDemandNudgePorts): DemandNudgeA
   }
   return { maybeNudgeDemandAfterClear };
 }
-

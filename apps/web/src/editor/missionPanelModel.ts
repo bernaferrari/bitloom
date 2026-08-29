@@ -204,7 +204,9 @@ export function filterMissionList<T extends { id: string; title?: string }>(opts
     (m) => opts.unlocked.has(m.id) || opts.completed.has(m.id) || m.id === opts.currentId,
   );
   if (!q) return base;
-  return base.filter((m) => m.id.toLowerCase().includes(q) || (m.title || "").toLowerCase().includes(q));
+  return base.filter(
+    (m) => m.id.toLowerCase().includes(q) || (m.title || "").toLowerCase().includes(q),
+  );
 }
 
 export function visibleCapsuleList<T extends { id: string }>(opts: {
@@ -242,7 +244,10 @@ export function predSuggestionsFor(
   return row;
 }
 
-export function scaffoldBadgeLabel(scaffold: string | undefined, locale: LocaleId): string | undefined {
+export function scaffoldBadgeLabel(
+  scaffold: string | undefined,
+  locale: LocaleId,
+): string | undefined {
   if (!scaffold) return undefined;
   if (scaffold === "living") return t("mission.scaffoldLiving", locale);
   if (scaffold === "blueprint") return t("mission.scaffoldBlueprint", locale);
@@ -250,7 +255,9 @@ export function scaffoldBadgeLabel(scaffold: string | undefined, locale: LocaleI
 }
 
 export function certCountLabel(done: number, total: number, locale: LocaleId): string {
-  return t("mission.certCount", locale).replace("{done}", String(done)).replace("{total}", String(total));
+  return t("mission.certCount", locale)
+    .replace("{done}", String(done))
+    .replace("{total}", String(total));
 }
 
 export function missionBeatLabel(
@@ -300,7 +307,8 @@ export function readExternalPredLock(): { documentLocked: boolean; globalLocked:
   let documentLocked = false;
   let globalLocked = false;
   try {
-    documentLocked = typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1";
+    documentLocked =
+      typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1";
   } catch {
     /* ignore */
   }
@@ -332,7 +340,10 @@ export function resolveLiveMission<T extends { id: string }>(
   return missions.find((m) => m.id === sessionMissionId) ?? fallback;
 }
 
-export function completedIdSet(sessionIds: readonly string[], propIds?: readonly string[]): Set<string> {
+export function completedIdSet(
+  sessionIds: readonly string[],
+  propIds?: readonly string[],
+): Set<string> {
   return new Set(sessionIds.length ? sessionIds : (propIds ?? []));
 }
 
@@ -349,7 +360,9 @@ export function showAssessmentPanel(kind: string | undefined, id: string): boole
 }
 
 export function skillsLine(ready: number, total: number, locale: LocaleId): string {
-  return t("mission.skillsLine", locale).replace("{ready}", String(ready)).replace("{total}", String(total));
+  return t("mission.skillsLine", locale)
+    .replace("{ready}", String(ready))
+    .replace("{total}", String(total));
 }
 
 export function ownedBorrowedLine(

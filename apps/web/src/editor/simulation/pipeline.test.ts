@@ -3,15 +3,8 @@ import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
 import type { Netlist } from "@signal-foundry/simulator-js";
-import {
-  PackedSimulationSessionManager,
-  SimulationSessionManager,
-} from "./SimulationSession";
-import {
-  buildSimulationErcInput,
-  componentHdlSupport,
-  runSimulationPipeline,
-} from "./pipeline";
+import { PackedSimulationSessionManager, SimulationSessionManager } from "./SimulationSession";
+import { buildSimulationErcInput, componentHdlSupport, runSimulationPipeline } from "./pipeline";
 
 const component = (id: string, typeId: string, x = 0, y = 0): YComponent => ({
   id: id as YComponent["id"],
@@ -57,13 +50,15 @@ describe("simulation pipeline", () => {
     const components = [component("in", "C-INPUT")];
     const dangling = wire("dangling", [0, 0, 20, 0]);
     expect(buildSimulationErcInput(components, [dangling], {})).toMatchObject({
-      components: [{
-        id: "in",
-        kind: "C-INPUT",
-        stateful: false,
-        simulationSupport: "supported",
-        hdlSupport: "supported",
-      }],
+      components: [
+        {
+          id: "in",
+          kind: "C-INPUT",
+          stateful: false,
+          simulationSupport: "supported",
+          hdlSupport: "supported",
+        },
+      ],
       wires: [dangling],
       junctions: [],
       nets: [{ wireIds: ["dangling"] }],
@@ -92,14 +87,16 @@ describe("simulation pipeline", () => {
       {},
       [junction("join", ["source-wire", "register-wire"])],
     );
-    expect(facts.nets).toMatchObject([{
-      wireIds: ["register-wire", "source-wire"],
-      junctionIds: ["join"],
-      endpoints: [
-        { componentId: "register", pinId: "d" },
-        { componentId: "source", pinId: "y" },
-      ],
-    }]);
+    expect(facts.nets).toMatchObject([
+      {
+        wireIds: ["register-wire", "source-wire"],
+        junctionIds: ["join"],
+        endpoints: [
+          { componentId: "register", pinId: "d" },
+          { componentId: "source", pinId: "y" },
+        ],
+      },
+    ]);
     expect(facts.components.find((entry) => entry.id === "register")).toMatchObject({
       stateful: true,
       simulationSupport: "supported",
@@ -154,10 +151,7 @@ describe("simulation pipeline", () => {
     const result = await runSimulationPipeline({
       ...requestBase(),
       components,
-      wires: [
-        wire("left", [72, 16, 100, 16], 8),
-        wire("right", [172, 16, 220, 16], 8),
-      ],
+      wires: [wire("left", [72, 16, 100, 16], 8), wire("right", [172, 16, 220, 16], 8)],
       packedInputValueFor: () => createPackedLogicValue([..."10100101"]),
       buildNetlist: () => {
         throw new Error("packed route must not build a scalar netlist");

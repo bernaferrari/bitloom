@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-const KEYS = [
-  "coach.andBuild",
-  "coach.blinkNot",
-  "coach.placeNot",
-  "toast.gateArmed",
-] as const;
+const KEYS = ["coach.andBuild", "coach.blinkNot", "coach.placeNot", "toast.gateArmed"] as const;
 
 describe("wire shortcut coach tips stay calm in pt-BR", () => {
   it("explains pin-to-pin wiring without bare W pino / Gates EN category", () => {

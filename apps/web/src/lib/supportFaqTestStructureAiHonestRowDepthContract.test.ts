@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("testStructure/ai FAQ honest-row and accept-on-lamps depth", () => {
   it("names one honest row four-state and reject keeps fabric unchanged", () => {

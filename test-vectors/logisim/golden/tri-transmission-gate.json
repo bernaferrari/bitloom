@@ -22,9 +22,7 @@
       "visibleItems": [
         {
           "name": "Transmission Gate",
-          "classifications": [
-            "unsupported"
-          ]
+          "classifications": ["unsupported"]
         }
       ]
     }

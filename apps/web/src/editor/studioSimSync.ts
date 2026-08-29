@@ -1,5 +1,9 @@
 import { t, type LocaleId } from "../lib/i18n";
-import { packedIssueStatusKey, runEditorSimulationSync, scalarFeedbackStatus } from "./simulation/runSync";
+import {
+  packedIssueStatusKey,
+  runEditorSimulationSync,
+  scalarFeedbackStatus,
+} from "./simulation/runSync";
 import { studioSimRequiresExplanation } from "./studioSimRun";
 import { stuckThreshold } from "../lib/steamBridge";
 
@@ -26,7 +30,10 @@ export type StudioSimSyncPorts = Readonly<{
   setSimRunning: (running: boolean) => void;
   recordError: (missionId: string, code: string) => void;
   activeMissionId: () => string | undefined;
-  rememberPacked: (presentation: { waveTime: number; breakpoint: { previous: Record<string, string> } }) => void;
+  rememberPacked: (presentation: {
+    waveTime: number;
+    breakpoint: { previous: Record<string, string> };
+  }) => void;
   rememberScalar: (
     session: unknown,
     presentation: { waveTime: number; breakpoint: { previous: Record<string, string> } },
@@ -65,7 +72,9 @@ export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
       revision: revisionAtStart,
       timed: p.timedSim(),
       defaultDelayPs: 100,
-      requireExplanation: compsNow.some((component) => studioSimRequiresExplanation(component.typeId)),
+      requireExplanation: compsNow.some((component) =>
+        studioSimRequiresExplanation(component.typeId),
+      ),
       componentName: p.componentDisplayName,
       pinName: p.pinSignalName,
       breakpoints: p.breakpoints(),

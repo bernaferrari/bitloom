@@ -85,10 +85,7 @@ for (const row of rows)
 const totals = { initial: 0, lazy: 0 };
 for (const row of rows) totals[row.category] += row.bytes;
 const lazyRows = rows.filter((row) => row.category === "lazy");
-const largestLazy = lazyRows.reduce(
-  (max, row) => (row.bytes > max.bytes ? row : max),
-  lazyRows[0],
-);
+const largestLazy = lazyRows.reduce((max, row) => (row.bytes > max.bytes ? row : max), lazyRows[0]);
 const cssBytes = cssAssets.reduce((sum, asset) => sum + asset.bytes, 0);
 
 console.log("bundle budget (gzip) summary:", {

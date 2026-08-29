@@ -113,15 +113,10 @@ export function assistForPathDifficulty(
   return {
     ...base,
     requirePrediction:
-      base.id === "blueprint" || base.id === "creative"
-        ? base.requirePrediction
-        : true,
+      base.id === "blueprint" || base.id === "creative" ? base.requirePrediction : true,
     aiEnabled: false,
     // Keep why (causal) — MIT-level; strip only AI chrome
     whyEnabled: base.id === "blueprint" ? false : true,
-    label:
-      base.id === "living" || base.id === "creative"
-        ? "Hardline — predict first"
-        : base.label,
+    label: base.id === "living" || base.id === "creative" ? "Hardline — predict first" : base.label,
   };
 }

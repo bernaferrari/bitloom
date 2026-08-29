@@ -168,7 +168,10 @@ export function unlockedSelectedIds(
   });
 }
 
-export function groupFieldCommands(ids: readonly string[], groupId: string): readonly UpdateCommand[] {
+export function groupFieldCommands(
+  ids: readonly string[],
+  groupId: string,
+): readonly UpdateCommand[] {
   return ids.map((id) => ({
     type: "component.update" as const,
     id,

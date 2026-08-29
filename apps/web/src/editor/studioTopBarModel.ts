@@ -10,23 +10,25 @@ export function persistStudioFlag(key: string, enabled: boolean): void {
   }
 }
 
-export function createStudioTopBarCommandHandler(p: Readonly<{
-  closeMore: () => void;
-  runSim: () => void;
-  openMission: () => void;
-  openDebug: () => void;
-  exportVhdl: () => void;
-  exportVerilog: () => void;
-  exportBlif: () => void;
-  runAgent: () => void;
-  saveBlueprint: () => void;
-  foldModule: () => void;
-  openAchievements: () => void;
-  openSettings: () => void;
-  openSupport: () => void;
-  openResetViaSupport: () => void;
-  saveVersion: () => void;
-}>): (command: MoreCommand) => void {
+export function createStudioTopBarCommandHandler(
+  p: Readonly<{
+    closeMore: () => void;
+    runSim: () => void;
+    openMission: () => void;
+    openDebug: () => void;
+    exportVhdl: () => void;
+    exportVerilog: () => void;
+    exportBlif: () => void;
+    runAgent: () => void;
+    saveBlueprint: () => void;
+    foldModule: () => void;
+    openAchievements: () => void;
+    openSettings: () => void;
+    openSupport: () => void;
+    openResetViaSupport: () => void;
+    saveVersion: () => void;
+  }>,
+): (command: MoreCommand) => void {
   return (command) => {
     p.closeMore();
     if (command === "run") p.runSim();
@@ -47,11 +49,15 @@ export function createStudioTopBarCommandHandler(p: Readonly<{
 }
 
 export function createStudioTopBarSettings(
-  p: Omit<StudioSettingsPanelProps, "onPerformanceModeChange" | "onStayOnClearChange" | "onMutedChange"> & Readonly<{
-    setPerformanceMode: (enabled: boolean) => void;
-    setStayOnClear: (enabled: boolean) => void;
-    setMuted: (enabled: boolean) => void;
-  }>,
+  p: Omit<
+    StudioSettingsPanelProps,
+    "onPerformanceModeChange" | "onStayOnClearChange" | "onMutedChange"
+  > &
+    Readonly<{
+      setPerformanceMode: (enabled: boolean) => void;
+      setStayOnClear: (enabled: boolean) => void;
+      setMuted: (enabled: boolean) => void;
+    }>,
 ): StudioSettingsPanelProps {
   return {
     ...p,
@@ -119,11 +125,7 @@ export function circuitSelectedStatus(locale: LocaleId, name: string): string {
   return t("status.crumbChip", locale).replace("{name}", name);
 }
 
-export function confirmAndReset(
-  message: string,
-  apply: () => void,
-  after: () => void,
-): void {
+export function confirmAndReset(message: string, apply: () => void, after: () => void): void {
   if (!confirm(message)) return;
   apply();
   after();

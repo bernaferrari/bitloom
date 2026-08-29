@@ -62,14 +62,18 @@ describe("studioExportWrappers", () => {
         },
       }),
     );
-    await actions.runStarlarkSource("place(\"C-AND\", 0, 0)");
+    await actions.runStarlarkSource('place("C-AND", 0, 0)');
     expect(dispatched).toBe(false);
   });
 
   it("exports blif only when a netlist builds", async () => {
     let copied = "";
     const actions = createStudioExportWrappers(
-      basePorts({ writeClipboard: async (text) => { copied = text; } }),
+      basePorts({
+        writeClipboard: async (text) => {
+          copied = text;
+        },
+      }),
     );
     await actions.exportBlif();
     expect(copied).toBe("");
@@ -78,7 +82,11 @@ describe("studioExportWrappers", () => {
   it("does not download an svg scene when the renderer is absent", () => {
     let downloaded = false;
     const actions = createStudioExportWrappers(
-      basePorts({ downloadBlob: () => { downloaded = true; } }),
+      basePorts({
+        downloadBlob: () => {
+          downloaded = true;
+        },
+      }),
     );
     actions.exportSvg();
     expect(downloaded).toBe(false);

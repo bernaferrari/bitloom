@@ -137,7 +137,10 @@ describe("logisim golden corpus", () => {
       if (golden.mode === "classification" && goldenVectors) {
         // Spec-only rows may carry authoritative clean-room vectors for the
         // future promotion; they must never be exercised while blocked.
-        expect(golden.expectation.classification!.note, `${id}: spec vectors need a note`).toBeDefined();
+        expect(
+          golden.expectation.classification!.note,
+          `${id}: spec vectors need a note`,
+        ).toBeDefined();
       }
       assertBlockingClassification(id, golden.fixture, golden.expectation.classification!);
     }
@@ -161,7 +164,10 @@ describe("logisim golden corpus", () => {
           item.classification === "opaque_preserved" ||
           item.classification === "approximated",
       );
-      expect(blocking.map((item) => item.name), id).toEqual([]);
+      expect(
+        blocking.map((item) => item.name),
+        id,
+      ).toEqual([]);
     }
   });
 
@@ -209,9 +215,11 @@ function isSimulable(golden: GoldenFile): boolean {
   if (!golden.expectation.vectors) return false;
   const classification = golden.expectation.classification;
   if (!classification) return true;
-  return classification.visibleItems?.some(
-    (item) => item.name === "D Flip-Flop" && item.classifications.includes("approximated"),
-  ) === true;
+  return (
+    classification.visibleItems?.some(
+      (item) => item.name === "D Flip-Flop" && item.classifications.includes("approximated"),
+    ) === true
+  );
 }
 
 function isClassificationAsserted(golden: GoldenFile): boolean {
@@ -240,7 +248,9 @@ function assertBlockingClassification(
     expect(matching.length > 0, `${id}: report lacks a '${visible.name}' item`).toBe(true);
     const classes = matching.map((item) => item.classification);
     for (const wanted of visible.classifications) {
-      expect(classes, `${id}: '${visible.name}' missing classification ${wanted}`).toContain(wanted);
+      expect(classes, `${id}: '${visible.name}' missing classification ${wanted}`).toContain(
+        wanted,
+      );
     }
   }
 

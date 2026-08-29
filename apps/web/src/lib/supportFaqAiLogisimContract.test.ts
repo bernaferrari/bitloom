@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("support FAQ AI + Logisim topics", () => {
   it("covers optional AI safety and Logisim classification honesty", () => {
@@ -17,7 +17,9 @@ describe("support FAQ AI + Logisim topics", () => {
       expect(lg.a.length).toBeGreaterThan(180);
       expect(mit.a).toMatch(/6\.1910|Predict|Prever|CPU/i);
     }
-    expect(supportFaqItems("en").find((x) => x.id === "ai")!.a).toMatch(/hardline|exam|typed tools/i);
+    expect(supportFaqItems("en").find((x) => x.id === "ai")!.a).toMatch(
+      /hardline|exam|typed tools/i,
+    );
     expect(supportFaqItems("en").find((x) => x.id === "logisim")!.a).toMatch(/Unsupported|Exact/i);
   });
 });

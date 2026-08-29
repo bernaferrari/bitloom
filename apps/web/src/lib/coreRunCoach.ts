@@ -3,13 +3,7 @@
  */
 
 import type { LocaleId } from "./i18n";
-import {
-  checkExpect,
-  DEMO_PROGRAMS,
-  runProgram,
-  type RunMode,
-  type RunResult,
-} from "./rv32iMini";
+import { checkExpect, DEMO_PROGRAMS, runProgram, type RunMode, type RunResult } from "./rv32iMini";
 
 export type CoreDemoId = "sum3" | "xor_swap" | "branch_count" | "load_use";
 
@@ -103,9 +97,7 @@ export function buildCoreRunSnap(opts: {
     : pt
       ? "Aperte Run no core de ensino — aritmética no papel não conta."
       : "Press Run on the Living Device teaching core — paper arithmetic doesn't count.";
-  const title = pt
-    ? (DEMO_TITLE_PT[opts.demoId as CoreDemoId] ?? demo.title)
-    : demo.title;
+  const title = pt ? (DEMO_TITLE_PT[opts.demoId as CoreDemoId] ?? demo.title) : demo.title;
   return {
     demoId: opts.demoId as CoreDemoId,
     title,
@@ -124,9 +116,7 @@ export function nextCoreDemo(id: CoreDemoId): CoreDemoId {
   return order[(order.indexOf(id) + 1) % order.length]!;
 }
 
-export function isCoreRunCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isCoreRunCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (missionId === "sf.rv32i-sum" || missionId === "sf.cpi-reflect") return true;
   return /rv32i-sum|core.?lab|sum.?1/i.test(missionId);

@@ -27,22 +27,26 @@ describe("studio finish wire", () => {
   });
 
   it("routes a living boss clear to the static finale", () => {
-    expect(postWireClearStatus({
-      locale: "en",
-      mission: { id: "sf.gate1-boss" } as never,
-      result: { ok: true } as never,
-      requirePrediction: false,
-      predictionLocked: true,
-      bossPhase: "living",
-    })).toBe("boss-living");
-    expect(postWireClearStatus({
-      locale: "en",
-      mission: { id: "sf.and" } as never,
-      result: { ok: true } as never,
-      requirePrediction: false,
-      predictionLocked: true,
-      bossPhase: "living",
-    })).toBe("complete");
+    expect(
+      postWireClearStatus({
+        locale: "en",
+        mission: { id: "sf.gate1-boss" } as never,
+        result: { ok: true } as never,
+        requirePrediction: false,
+        predictionLocked: true,
+        bossPhase: "living",
+      }),
+    ).toBe("boss-living");
+    expect(
+      postWireClearStatus({
+        locale: "en",
+        mission: { id: "sf.and" } as never,
+        result: { ok: true } as never,
+        requirePrediction: false,
+        predictionLocked: true,
+        bossPhase: "living",
+      }),
+    ).toBe("complete");
   });
 
   it("plans keyboard wire finish from selected pins", () => {
@@ -50,27 +54,47 @@ describe("studio finish wire", () => {
       { compId: "a", pinId: "y", dir: "out" as const, x: 0, y: 0, width: 1 },
       { compId: "b", pinId: "a", dir: "in" as const, x: 40, y: 0, width: 1 },
     ];
-    expect(planKeyboardWire({ selectedCount: 0, pins, originCompId: null, connected: () => false }).kind).toBe("no-selection");
-    expect(planKeyboardWire({ selectedCount: 2, pins, originCompId: null, connected: () => false })).toMatchObject({
-      kind: "finish", source: pins[0], target: pins[1],
+    expect(
+      planKeyboardWire({ selectedCount: 0, pins, originCompId: null, connected: () => false }).kind,
+    ).toBe("no-selection");
+    expect(
+      planKeyboardWire({ selectedCount: 2, pins, originCompId: null, connected: () => false }),
+    ).toMatchObject({
+      kind: "finish",
+      source: pins[0],
+      target: pins[1],
     });
-    expect(planKeyboardWire({ selectedCount: 2, pins, originCompId: "a", connected: () => true }).kind).toBe("no-free");
+    expect(
+      planKeyboardWire({ selectedCount: 2, pins, originCompId: "a", connected: () => true }).kind,
+    ).toBe("no-free");
   });
 
   it("localizes connected-pin and fail status", () => {
-    expect(connectedPinStatus("en", "AND", "a")).toBe(t("status.connectedPin", "en").replace("{dst}", "AND.A"));
+    expect(connectedPinStatus("en", "AND", "a")).toBe(
+      t("status.connectedPin", "en").replace("{dst}", "AND.A"),
+    );
     expect(postWireFailStatus("en", undefined)).toContain(t("coach.genericFail", "en"));
     expect(connectionVerdictCopy({ valid: true, width: 1 }, "en")).toContain("1");
-    expect(connectionVerdictCopy({ valid: false, width: 1, code: "same-pin" }, "en")).toBe(t("wire.samePin", "en"));
+    expect(connectionVerdictCopy({ valid: false, width: 1, code: "same-pin" }, "en")).toBe(
+      t("wire.samePin", "en"),
+    );
   });
 
   it("plans finish-wire early exits before dispatch", () => {
     const snap = { compId: "b", pinId: "a", x: 40, y: 0, dir: "in" as const, width: 1 };
     const origin = { ...snap, compId: "a", pinId: "y", dir: "out" as const, x: 0, y: 0 };
-    expect(planFinishWire({ bindingReady: false, origin, snap, verdictValid: true }).kind).toBe("no-binding");
-    expect(planFinishWire({ bindingReady: true, origin, snap: origin, verdictValid: true }).kind).toBe("same-port");
-    expect(planFinishWire({ bindingReady: true, origin, snap, verdictValid: false }).kind).toBe("invalid");
-    expect(planFinishWire({ bindingReady: true, origin, snap, verdictValid: true }).kind).toBe("ok");
+    expect(planFinishWire({ bindingReady: false, origin, snap, verdictValid: true }).kind).toBe(
+      "no-binding",
+    );
+    expect(
+      planFinishWire({ bindingReady: true, origin, snap: origin, verdictValid: true }).kind,
+    ).toBe("same-port");
+    expect(planFinishWire({ bindingReady: true, origin, snap, verdictValid: false }).kind).toBe(
+      "invalid",
+    );
+    expect(planFinishWire({ bindingReady: true, origin, snap, verdictValid: true }).kind).toBe(
+      "ok",
+    );
   });
 
   it("finishes a leftover wire and starts the Factorio loop", () => {
@@ -135,7 +159,17 @@ describe("studio finish wire", () => {
     };
     try {
       expect(applyStudioFinishWire(ports)).toBe(true);
-      expect(seen).toEqual(["preview", "add", "flash", "clear", "preview", "status", "track", "sim", "refresh"]);
+      expect(seen).toEqual([
+        "preview",
+        "add",
+        "flash",
+        "clear",
+        "preview",
+        "status",
+        "track",
+        "sim",
+        "refresh",
+      ]);
       expect(applyStudioFinishWire({ ...ports, ready: false })).toBe(false);
     } finally {
       globalThis.setTimeout = realSetTimeout;

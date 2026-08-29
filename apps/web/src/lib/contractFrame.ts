@@ -72,9 +72,7 @@ export function scopeToContractFrame(
     return { components, wires, framed: false, frame: null };
   }
   const r = frameRect(frame);
-  const comps = components.filter(
-    (c) => c.id === frame.id || componentInFrame(c, r, sizeOf),
-  );
+  const comps = components.filter((c) => c.id === frame.id || componentInFrame(c, r, sizeOf));
   // Drop the frame itself from sim/check parts
   const parts = comps.filter((c) => c.typeId !== CONTRACT_TYPE);
   const idSet = new Set(parts.map((c) => c.id as string));

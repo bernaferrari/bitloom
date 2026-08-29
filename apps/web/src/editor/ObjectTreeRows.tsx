@@ -20,11 +20,15 @@ export function ObjectTreeRows(props: {
   onAnnounce: (message: string) => void;
 }) {
   return (
-    <For each={props.visibleRows}>{({ row, index }) => {
-      if (row.kind === "component") return <ObjectTreeComponentRow {...props} row={row} index={index} />;
-      if (row.kind === "pin") return <ObjectTreePinRow {...props} row={row} index={index} />;
-      if (row.kind === "section") return <ObjectTreeSectionRow row={row} index={index} copy={props.copy} />;
-      return <ObjectTreeNetRow {...props} row={row} index={index} />;
-    }}</For>
+    <For each={props.visibleRows}>
+      {({ row, index }) => {
+        if (row.kind === "component")
+          return <ObjectTreeComponentRow {...props} row={row} index={index} />;
+        if (row.kind === "pin") return <ObjectTreePinRow {...props} row={row} index={index} />;
+        if (row.kind === "section")
+          return <ObjectTreeSectionRow row={row} index={index} copy={props.copy} />;
+        return <ObjectTreeNetRow {...props} row={row} index={index} />;
+      }}
+    </For>
   );
 }

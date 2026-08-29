@@ -48,7 +48,9 @@ export type DebugBoardSnapshotInput = Readonly<{
   predictionLocked?: boolean;
 }>;
 
-export function debugBoardSnapshot(input: DebugBoardSnapshotInput): Readonly<Record<string, unknown>> {
+export function debugBoardSnapshot(
+  input: DebugBoardSnapshotInput,
+): Readonly<Record<string, unknown>> {
   if (!input.bindingReady) return { err: "no binding" };
   const components = input.components ?? [];
   const wires = input.wires ?? [];
@@ -74,7 +76,9 @@ export function debugBoardSnapshot(input: DebugBoardSnapshotInput): Readonly<Rec
     })),
     activeLayer: active,
     layers: layers.map((layer) => `${layer.id}:${layer.visible}`),
-    labels: components.map((component) => `${component.typeId}:${component.label || ""}@${component.layerId || "L0"}`),
+    labels: components.map(
+      (component) => `${component.typeId}:${component.label || ""}@${component.layerId || "L0"}`,
+    ),
     cam: input.camera,
     tool: input.tool,
     hasRenderer: !!input.hasRenderer,
@@ -88,7 +92,9 @@ export function debugBoardSnapshot(input: DebugBoardSnapshotInput): Readonly<Rec
     })),
     wireN: wires.length,
     sceneWireN: input.sceneWires?.length ?? 0,
-    wireSample: (input.sceneWires ?? []).slice(0, 3).map((wire) => wire.points.flatMap((point) => [point.x, point.y])),
+    wireSample: (input.sceneWires ?? [])
+      .slice(0, 3)
+      .map((wire) => wire.points.flatMap((point) => [point.x, point.y])),
     pred: !!input.predictionLocked,
     result,
   };

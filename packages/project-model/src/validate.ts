@@ -1,10 +1,4 @@
-import {
-  PROJECT_SCHEMA_VERSION,
-  isProductId,
-  type Result,
-  err,
-  ok,
-} from "@signal-foundry/core";
+import { PROJECT_SCHEMA_VERSION, isProductId, type Result, err, ok } from "@signal-foundry/core";
 import type { ProjectDocument, ValidationIssue } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -146,7 +140,11 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
               });
             }
           }
-          if (wire.junctionIds !== undefined && (!Array.isArray(wire.junctionIds) || wire.junctionIds.some((id) => typeof id !== "string" || !isProductId(id)))) {
+          if (
+            wire.junctionIds !== undefined &&
+            (!Array.isArray(wire.junctionIds) ||
+              wire.junctionIds.some((id) => typeof id !== "string" || !isProductId(id)))
+          ) {
             issues.push({
               path: `circuitDocuments.${key}.wires[${i}].junctionIds`,
               message: "junctionIds must contain product ids",
@@ -154,31 +152,64 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
           }
           if (wire.busTap !== undefined) {
             const tap = wire.busTap;
-            const sourceWidth = isRecord(tap) && typeof tap.sourceWidth === "number" ? tap.sourceWidth : NaN;
+            const sourceWidth =
+              isRecord(tap) && typeof tap.sourceWidth === "number" ? tap.sourceWidth : NaN;
             const offset = isRecord(tap) && typeof tap.offset === "number" ? tap.offset : NaN;
             const width = isRecord(tap) && typeof tap.width === "number" ? tap.width : NaN;
-            if (!Number.isSafeInteger(sourceWidth) || !Number.isSafeInteger(offset)
-              || !Number.isSafeInteger(width) || sourceWidth <= 0 || offset < 0 || width <= 0
-              || offset + width > sourceWidth) {
-              issues.push({ path: `circuitDocuments.${key}.wires[${i}].busTap`, message: "invalid bus tap" });
+            if (
+              !Number.isSafeInteger(sourceWidth) ||
+              !Number.isSafeInteger(offset) ||
+              !Number.isSafeInteger(width) ||
+              sourceWidth <= 0 ||
+              offset < 0 ||
+              width <= 0 ||
+              offset + width > sourceWidth
+            ) {
+              issues.push({
+                path: `circuitDocuments.${key}.wires[${i}].busTap`,
+                message: "invalid bus tap",
+              });
             }
           }
         });
       }
       if (doc.junctions !== undefined) {
         if (!Array.isArray(doc.junctions)) {
-          issues.push({ path: `circuitDocuments.${key}.junctions`, message: "junctions must be array" });
+          issues.push({
+            path: `circuitDocuments.${key}.junctions`,
+            message: "junctions must be array",
+          });
         } else {
           doc.junctions.forEach((junction, i) => {
-            if (!isRecord(junction) || typeof junction.id !== "string" || !isProductId(junction.id) || !isPoint(junction.position) || !Array.isArray(junction.wireIds) || junction.wireIds.some((id) => typeof id !== "string" || !isProductId(id))) {
-              issues.push({ path: `circuitDocuments.${key}.junctions[${i}]`, message: "invalid junction" });
+            if (
+              !isRecord(junction) ||
+              typeof junction.id !== "string" ||
+              !isProductId(junction.id) ||
+              !isPoint(junction.position) ||
+              !Array.isArray(junction.wireIds) ||
+              junction.wireIds.some((id) => typeof id !== "string" || !isProductId(id))
+            ) {
+              issues.push({
+                path: `circuitDocuments.${key}.junctions[${i}]`,
+                message: "invalid junction",
+              });
             }
           });
         }
       }
-      if (doc.connectivity !== undefined &&
-        (!isRecord(doc.connectivity) || doc.connectivity.version !== 1 || !Array.isArray(doc.connectivity.legacyAmbiguousWireIds) || doc.connectivity.legacyAmbiguousWireIds.some((id) => typeof id !== "string" || !isProductId(id)))) {
-        issues.push({ path: `circuitDocuments.${key}.connectivity`, message: "invalid connectivity metadata" });
+      if (
+        doc.connectivity !== undefined &&
+        (!isRecord(doc.connectivity) ||
+          doc.connectivity.version !== 1 ||
+          !Array.isArray(doc.connectivity.legacyAmbiguousWireIds) ||
+          doc.connectivity.legacyAmbiguousWireIds.some(
+            (id) => typeof id !== "string" || !isProductId(id),
+          ))
+      ) {
+        issues.push({
+          path: `circuitDocuments.${key}.connectivity`,
+          message: "invalid connectivity metadata",
+        });
       }
     }
   }

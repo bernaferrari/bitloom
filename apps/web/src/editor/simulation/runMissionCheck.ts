@@ -22,7 +22,11 @@ export type StudioMissionCheckRunnerPorts = Readonly<{
   implLevel: () => string;
   bossPhase: () => "living" | "static";
   check: (mission: Mission) => MissionCheck;
-  cmosInspectSatisfied: (input: { structureOk: boolean; forgeOpened: boolean; implLevel: string }) => boolean;
+  cmosInspectSatisfied: (input: {
+    structureOk: boolean;
+    forgeOpened: boolean;
+    implLevel: string;
+  }) => boolean;
   noteFail: (signature: string) => StuckState;
   stuckThreshold: (state: StuckState) => boolean;
   formatPredMismatch: (result: MissionCheck) => string | null;
@@ -100,7 +104,9 @@ function pulseFail(
   p.schedule(() => p.setCollapse(false), delayMs);
 }
 
-export function executeStudioMissionCheck(p: StudioMissionCheckRunnerPorts): MissionCheck | undefined {
+export function executeStudioMissionCheck(
+  p: StudioMissionCheckRunnerPorts,
+): MissionCheck | undefined {
   installDebugHooks(p, () => executeStudioMissionCheck(p));
   if (!p.hasBinding()) return;
   const current = p.activeMission();
@@ -151,7 +157,8 @@ export function executeStudioMissionCheck(p: StudioMissionCheckRunnerPorts): Mis
       pulseFail(
         p,
         "test",
-        missionCheckMessageCopy(result.message, p.locale()) || t("status.labelPinsMatch", p.locale()),
+        missionCheckMessageCopy(result.message, p.locale()) ||
+          t("status.labelPinsMatch", p.locale()),
         1800,
       );
     },

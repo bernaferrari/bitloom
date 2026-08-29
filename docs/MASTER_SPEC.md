@@ -67,22 +67,22 @@ Capabilities: four-state `0|1|X|Z`, drive resolution & contention provenance, ar
 
 ### 2.6 Languages (order)
 
-1. Visual circuit model  
-2. Starlark generators  
-3. VHDL entities & structural export  
-4. Isolated VHDL simulation  
-5. Verilog  
-6. Synthesizable SystemVerilog  
-7. Optional MyHDL bridge  
-8. BLIF & interchange  
+1. Visual circuit model
+2. Starlark generators
+3. VHDL entities & structural export
+4. Isolated VHDL simulation
+5. Verilog
+6. Synthesizable SystemVerilog
+7. Optional MyHDL bridge
+8. BLIF & interchange
 
 Starlark is the native generator language (deterministic, hermetic, safe).  
 MyHDL is optional isolated Python — not a core browser dependency.
 
 ### 2.7 History triad
 
-1. **Per-user undo** — local editing transactions.  
-2. **Figma-style versions** — auto checkpoints, named versions, restore, product branches.  
+1. **Per-user undo** — local editing transactions.
+2. **Figma-style versions** — auto checkpoints, named versions, restore, product branches.
 3. **Git** — deterministic folder export, commits, PRs, semantic merges.
 
 Native Git layout:
@@ -103,15 +103,15 @@ project/
 
 Agents never edit raw project JSON or `.circ` under normal operation.
 
-1. Pin base project version.  
-2. Isolated proposal Yjs document.  
-3. Bounded circuit summary.  
-4. Typed inspection/editing tools only.  
-5. Compile.  
-6. Run relevant tests.  
-7. Semantic circuit diff.  
-8. Ghost components / rewired paths.  
-9. Accept all / selected / revise / reject.  
+1. Pin base project version.
+2. Isolated proposal Yjs document.
+3. Bounded circuit summary.
+4. Typed inspection/editing tools only.
+5. Compile.
+6. Run relevant tests.
+7. Semantic circuit diff.
+8. Ghost components / rewired paths.
+9. Accept all / selected / revise / reject.
 10. Apply as labeled undoable transaction.
 
 Agent roles (least privilege): Builder, Debugger, Teacher, Verifier, Refactorer, Layout, HDL, Compatibility, Reviewer.

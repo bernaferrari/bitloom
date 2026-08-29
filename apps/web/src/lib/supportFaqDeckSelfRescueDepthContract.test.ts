@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("Deck FAQ self-rescue depth", () => {
   it("names Steam Input, MIT loop, and facilitator-free softlock rescue", () => {

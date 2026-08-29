@@ -23,7 +23,10 @@ export function probeValueClass(value: string): string {
   return "text-muted-foreground";
 }
 
-export function isProbeWatched(row: Pick<ProbeRow, "node" | "name">, watches: readonly string[]): boolean {
+export function isProbeWatched(
+  row: Pick<ProbeRow, "node" | "name">,
+  watches: readonly string[],
+): boolean {
   return watches.includes(row.node) || watches.includes(row.name);
 }
 
@@ -41,7 +44,9 @@ export function ercWaiverLabel(
   waiver: { reason: string; author: string },
   locale: LocaleId,
 ): string {
-  return t("debug.ercWaived", locale).replace("{reason}", waiver.reason).replace("{author}", waiver.author);
+  return t("debug.ercWaived", locale)
+    .replace("{reason}", waiver.reason)
+    .replace("{author}", waiver.author);
 }
 
 export function ercCountLabel(count: number, locale: LocaleId): string {

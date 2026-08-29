@@ -1,13 +1,31 @@
 import { t, type LocaleId } from "../lib/i18n";
 import type { AnalyticsEvent } from "../lib/analytics";
 import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
-import { packedDesignToSystemVerilog, packedDesignToVhdl, type PackedHdlDesign } from "@signal-foundry/hdl";
+import {
+  packedDesignToSystemVerilog,
+  packedDesignToVhdl,
+  type PackedHdlDesign,
+} from "@signal-foundry/hdl";
 import { exportProjectFolder, type ProjectDocument } from "@signal-foundry/project-model";
-import { gitCircuitDoc, gitFolderFilename, importClassificationSummary, placeablesToGenerated, scaledPlaceablesToGenerated } from "./studioCircImport";
-import { hdlCircuitName, hdlLanguageLabel, logisimImportStatus, packedHdlStatusKey } from "./studioHdlExport";
+import {
+  gitCircuitDoc,
+  gitFolderFilename,
+  importClassificationSummary,
+  placeablesToGenerated,
+  scaledPlaceablesToGenerated,
+} from "./studioCircImport";
+import {
+  hdlCircuitName,
+  hdlLanguageLabel,
+  logisimImportStatus,
+  packedHdlStatusKey,
+} from "./studioHdlExport";
 import { prepareScalarStudioHdlExport } from "./hdl/scalarExport";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
-import { buildPackedStudioNetlist, type PackedStudioIssueCode } from "./simulation/packedStudioNetlist";
+import {
+  buildPackedStudioNetlist,
+  type PackedStudioIssueCode,
+} from "./simulation/packedStudioNetlist";
 import type { Netlist } from "@signal-foundry/simulator-js";
 
 export type StudioImportExportPorts = Readonly<{
@@ -16,7 +34,13 @@ export type StudioImportExportPorts = Readonly<{
   canMutate: () => boolean;
   circuitName: string;
   project: ProjectDocument;
-  listComponents: () => readonly { id: unknown; typeId: string; x: number; y: number; label?: string }[];
+  listComponents: () => readonly {
+    id: unknown;
+    typeId: string;
+    x: number;
+    y: number;
+    label?: string;
+  }[];
   listWires: () => readonly { id: unknown; points: number[] }[];
   listJunctions: () => readonly unknown[];
   circuitLibrary: () => Parameters<typeof buildPackedStudioNetlist>[2];
@@ -46,16 +70,30 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
   function buildPackedHdlDesign(name: string): PackedHdlDesign | null | false {
     const binding = p.binding();
     if (!binding) return false;
-    const packed = buildPackedStudioNetlist(p.listComponents() as never, p.listWires() as never, p.circuitLibrary(), p.listJunctions() as never);
+    const packed = buildPackedStudioNetlist(
+      p.listComponents() as never,
+      p.listWires() as never,
+      p.circuitLibrary(),
+      p.listJunctions() as never,
+    );
     if (!packed) return null;
     if (!packed.ok) {
-      p.setStatus(t(packedHdlStatusKey(packed.code as PackedStudioIssueCode), p.locale()).replace("{detail}", packed.detail));
+      p.setStatus(
+        t(packedHdlStatusKey(packed.code as PackedStudioIssueCode), p.locale()).replace(
+          "{detail}",
+          packed.detail,
+        ),
+      );
       return false;
     }
     return { name, netlist: packed.build.flat, ports: packed.build.ports };
   }
 
-  function scalarHdlCodeOrReport(language: "verilog" | "vhdl", name: string, netlist: Netlist): string | null {
+  function scalarHdlCodeOrReport(
+    language: "verilog" | "vhdl",
+    name: string,
+    netlist: Netlist,
+  ): string | null {
     const currentIds = new Set(p.listComponents().map((component) => String(component.id)));
     const result = prepareScalarStudioHdlExport(language, name, netlist, currentIds);
     if (result.ok) return result.code;
@@ -89,16 +127,18 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
       }
     }
     importClassificationSummary(report.items);
-    p.setStatus(logisimImportStatus(
-      report.ok,
-      String(report.profile),
-      report.warnings.length,
-      report.errors[0],
-      t("status.seeShareReport", p.locale()),
-      (err) => t("status.logisimImportFailed", p.locale()).replace("{err}", err),
-      (profile) => t("status.logisimCirc", p.locale()).replace("{profile}", profile),
-      (n) => t("status.logisimWarnSuffix", p.locale()).replace("{n}", n),
-    ));
+    p.setStatus(
+      logisimImportStatus(
+        report.ok,
+        String(report.profile),
+        report.warnings.length,
+        report.errors[0],
+        t("status.seeShareReport", p.locale()),
+        (err) => t("status.logisimImportFailed", p.locale()).replace("{err}", err),
+        (profile) => t("status.logisimCirc", p.locale()).replace("{profile}", profile),
+        (n) => t("status.logisimWarnSuffix", p.locale()).replace("{n}", n),
+      ),
+    );
     p.setInspectorTab("share");
     p.setRightPanelOpen(true);
     return report;
@@ -107,11 +147,18 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
   function exportGit() {
     const binding = p.binding();
     if (!binding) return;
-    const circuitDoc = gitCircuitDoc(String(binding.circuitId), p.circuitName, p.listComponents() as never, p.listWires() as never);
+    const circuitDoc = gitCircuitDoc(
+      String(binding.circuitId),
+      p.circuitName,
+      p.listComponents() as never,
+      p.listWires() as never,
+    );
     const files = exportProjectFolder(p.project, {
       [String(binding.circuitId)]: circuitDoc as never,
     });
-    const blob = new Blob([files.map((f) => `--- ${f.path}\n${f.content}`).join("\n")], { type: "text/plain" });
+    const blob = new Blob([files.map((f) => `--- ${f.path}\n${f.content}`).join("\n")], {
+      type: "text/plain",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -142,7 +189,9 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
     if (packed === false) return;
     const nl = packed ? null : p.buildNetlist();
     if (!packed && !nl) return;
-    const text = packed ? packedDesignToSystemVerilog(packed) : scalarHdlCodeOrReport("verilog", name, nl!);
+    const text = packed
+      ? packedDesignToSystemVerilog(packed)
+      : scalarHdlCodeOrReport("verilog", name, nl!);
     if (text === null) return;
     void p.writeClipboard(text).then(() => {
       p.setStatus(t("status.verilogCopied", p.locale()));
@@ -165,9 +214,17 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
           p.fitCircuitToView();
           p.runSim();
         });
-        p.setStatus(t("status.importedParts", p.locale()).replace("{parts}", String(generated.components.length)).replace("{wires}", String(generated.wires.length)));
+        p.setStatus(
+          t("status.importedParts", p.locale())
+            .replace("{parts}", String(generated.components.length))
+            .replace("{wires}", String(generated.wires.length)),
+        );
       } else {
-        p.setStatus(report.ok ? t("status.importClassified", p.locale()) : t("status.importBlocked", p.locale()));
+        p.setStatus(
+          report.ok
+            ? t("status.importClassified", p.locale())
+            : t("status.importBlocked", p.locale()),
+        );
       }
       p.track({ type: "export", kind: "logisim-import" });
     };

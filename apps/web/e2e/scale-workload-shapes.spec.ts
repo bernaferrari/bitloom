@@ -15,7 +15,10 @@ function idFor(index: number): string {
 }
 
 test("keeps wire-heavy and diagnostic-heavy documents observable", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "shape timing is recorded on one stable viewport");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "shape timing is recorded on one stable viewport",
+  );
   test.setTimeout(120_000);
   const { studio } = await openBlankProject(page, { reducedMotion: true });
 
@@ -47,19 +50,23 @@ test("keeps wire-heavy and diagnostic-heavy documents observable", async ({ page
   const hydrationStart = Date.now();
   await page.reload();
   await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: 10_000 });
-  await expect(studio).toHaveAttribute("data-component-count", String(COMPONENT_COUNT), { timeout: 10_000 });
+  await expect(studio).toHaveAttribute("data-component-count", String(COMPONENT_COUNT), {
+    timeout: 10_000,
+  });
   await expect(studio).toHaveAttribute("data-wire-count", String(COMPONENT_COUNT - 1));
 
   const canvasMetrics = await page.locator("canvas.circuit-canvas").evaluate(async (canvas) => {
     const rect = canvas.getBoundingClientRect();
     for (let index = 0; index < 90; index += 1) {
-      canvas.dispatchEvent(new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        clientX: rect.left + rect.width / 2,
-        clientY: rect.top + rect.height / 2,
-        deltaY: index % 2 === 0 ? 18 : -18,
-      }));
+      canvas.dispatchEvent(
+        new WheelEvent("wheel", {
+          bubbles: true,
+          cancelable: true,
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+          deltaY: index % 2 === 0 ? 18 : -18,
+        }),
+      );
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     }
     return {
@@ -72,7 +79,11 @@ test("keeps wire-heavy and diagnostic-heavy documents observable", async ({ page
 
   await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:open-debug")));
   await expect(page.locator("[data-simulation-diagnostic]")).toBeVisible();
-  await expect.poll(async () => Number(await studio.getAttribute("data-erc-error-count")), { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect
+    .poll(async () => Number(await studio.getAttribute("data-erc-error-count")), {
+      timeout: 15_000,
+    })
+    .toBeGreaterThan(0);
   const ercErrors = Number(await studio.getAttribute("data-erc-error-count"));
   const hydrationMs = Date.now() - hydrationStart;
   const waveform = page.locator("[data-waveform-panel]");

@@ -22,9 +22,7 @@
       "visibleItems": [
         {
           "name": "Constant",
-          "classifications": [
-            "approximated"
-          ]
+          "classifications": ["approximated"]
         }
       ],
       "note": "Fail-closed approximation keeps the constant visible; no simulation leg is claimed."

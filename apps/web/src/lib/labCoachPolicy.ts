@@ -91,11 +91,7 @@ export function labCoachDockAllowed(
 }
 
 export type PrimaryNextKind =
-  | "open_quest"
-  | "predict"
-  | "place_or_seed"
-  | "test_structure"
-  | "next_mission";
+  "open_quest" | "predict" | "place_or_seed" | "test_structure" | "next_mission";
 
 export type PrimaryNextAction = {
   id: PrimaryNextKind | string;
@@ -112,7 +108,6 @@ export function primaryNextVerb(id: string): PrimaryNextAction["verb"] {
   if (id === "test_structure") return "run_check";
   return "advance";
 }
-
 
 /**
  * One Steam-friendly next action for the HUD (not a wall of CTAs).
@@ -196,7 +191,6 @@ export function primaryNextAction(opts: {
   return null;
 }
 
-
 export type LabCoachTabId =
   | "seq"
   | "pipe"
@@ -239,9 +233,7 @@ export type LabCoachTabId =
   | "nand";
 
 /** Prefer the coach that matches the mission domain (Steam: one teaching face). */
-export function preferredLabCoachTab(
-  missionId: string | null | undefined,
-): LabCoachTabId | null {
+export function preferredLabCoachTab(missionId: string | null | undefined): LabCoachTabId | null {
   if (!missionId) return null;
   const id = missionId;
   if (/rv32i-build|datapath1|single-cycle/i.test(id)) return "dp";
@@ -266,7 +258,8 @@ export function preferredLabCoachTab(
   if (/cmos|fet/i.test(id)) return "cmos";
   if (/mux21/i.test(id)) return "mux";
   if (/add-w4|ripple/i.test(id)) return "rip";
-  if (/half-?add|full-?add|add2|cmp-eq|cmp-gt/i.test(id) && !/cla|w4|w8|alu/i.test(id)) return "add";
+  if (/half-?add|full-?add|add2|cmp-eq|cmp-gt/i.test(id) && !/cla|w4|w8|alu/i.test(id))
+    return "add";
   if (/or-static/i.test(id)) return "bits";
   if (/kmap|pla|sop|bool/i.test(id) && !/alu|add|xor/i.test(id)) return "kmap";
   if (/counter2|counter4|up-count/i.test(id) && !/gray/i.test(id)) return "cnt";
@@ -375,7 +368,6 @@ export function filterLabCoachTabsByDomain<T extends { id: string }>(
   const hit = tabs.filter((t) => labCoachDomain(t.id) === domain);
   return hit.length ? hit : tabs;
 }
-
 
 export function orderLabCoachTabs<T extends { id: string }>(opts: {
   tabs: T[];

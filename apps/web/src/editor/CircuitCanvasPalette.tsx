@@ -10,7 +10,11 @@ export function CircuitCanvasPalette(props: CircuitCanvasChromeProps) {
       <p class="cs-muted" style={{ margin: "0 0 0.5rem", "font-size": "0.8rem" }}>
         {t("canvas.paletteP0", localeId())}
       </p>
-      <p class="cs-muted" style={{ margin: "0 0 0.5rem", "font-size": "0.75rem" }} data-canvas-palette-tip>
+      <p
+        class="cs-muted"
+        style={{ margin: "0 0 0.5rem", "font-size": "0.75rem" }}
+        data-canvas-palette-tip
+      >
         {t("canvas.tipPalette", localeId())}
       </p>
       <ul class="palette-list">

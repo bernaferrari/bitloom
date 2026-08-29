@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("hierarchy/deck FAQ ownership and stay-on-clear depth", () => {
   it("names ownership frontier and stay-on-board after clear", () => {

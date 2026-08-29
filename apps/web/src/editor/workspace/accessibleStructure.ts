@@ -51,10 +51,13 @@ export function buildAccessibleCircuitStructure(
     return name;
   };
   const selectedComponents = components.filter((component) => selected.has(String(component.id)));
-  const candidates = components.length <= CANVAS_TREE_NODE_LIMIT
-    ? components
-    : [...components.slice(0, CANVAS_TREE_NODE_LIMIT), ...selectedComponents];
-  const uniqueCandidates = [...new Map(candidates.map((component) => [String(component.id), component])).values()];
+  const candidates =
+    components.length <= CANVAS_TREE_NODE_LIMIT
+      ? components
+      : [...components.slice(0, CANVAS_TREE_NODE_LIMIT), ...selectedComponents];
+  const uniqueCandidates = [
+    ...new Map(candidates.map((component) => [String(component.id), component])).values(),
+  ];
   return {
     nodes: uniqueCandidates.map((component) => ({
       id: String(component.id),

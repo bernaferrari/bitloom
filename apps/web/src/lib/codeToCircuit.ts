@@ -24,10 +24,7 @@ const DEFAULT_CODE = `def block(a, b) -> (y):
   y = a and b
 `;
 
-export function codeToCircuit(
-  src: string,
-  origin = { x: 220, y: 200 },
-): CodeToCircuitResult {
+export function codeToCircuit(src: string, origin = { x: 220, y: 200 }): CodeToCircuitResult {
   const source = (src || DEFAULT_CODE).trim();
   const net =
     elaborateCodeBlock(source) ||

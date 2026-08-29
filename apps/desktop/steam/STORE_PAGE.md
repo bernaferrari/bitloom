@@ -1,9 +1,11 @@
 # Signal Foundry — Steam store draft
 
 ## Short description (300 chars)
+
 Predict before the sim, shape live signals, Make Chip, optional Demand Dial, grow lamp → RISC‑V. Zen factory + serious digital studio. MIT-aligned Academy optional — not MIT official.
 
 ## About this game
+
 Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-systems studio:
 
 - **Build → Predict → test → optional Demand Dial → Make Chip → stamp at scale**
@@ -23,6 +25,7 @@ Signal Foundry is a browser-first, Steam-ready **signal factory** and digital-sy
 Not MIT-affiliated. Internal readiness standard aligned with topics from courses like 6.1101.
 
 ## Capsule trailer script (30–45s)
+
 1. Cold open: dark grid, LED Y glows on the Living Device. VO: "Don't watch the answer. Predict it."
 2. Smash cut: truth table fails, bridge collapses toast. VO: "Prove the structure."
 3. Optional Demand Dial pressure; Make Chip seals a slice and stamps copies when you want width. Montage: half adder → hazard/bus elective → counter → Core lab CPI.
@@ -30,8 +33,8 @@ Not MIT-affiliated. Internal readiness standard aligned with topics from courses
 5. End card: Signal Foundry · Wishlist · "Build machines. Prove them."
 
 ## Tags
-Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
+Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automated green (repo — not a substitute for Steamworks)
 

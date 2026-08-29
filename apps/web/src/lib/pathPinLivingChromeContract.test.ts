@@ -25,7 +25,9 @@ describe("path lock, pin wire, and post-cert chrome name Living Device", () => {
     expect(t("home.feat3b", "en")).toMatch(/Living Device|factory|MIT/i);
     expect(t("rail.allStagesClear", "en")).toMatch(/Living Device|pipeline|stages/i);
     expect(t("status.pathLocked", "pt-BR")).toMatch(/Dispositivo Vivo|Caminho|cápsulas/i);
-    expect(t("status.pathLogicCraft", "pt-BR")).toMatch(/Dispositivo Vivo|Ofício lógico|Make Chip/i);
+    expect(t("status.pathLogicCraft", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Ofício lógico|Make Chip/i,
+    );
     expect(t("status.hoverPinConnect", "pt-BR")).toMatch(/Dispositivo Vivo|pino/i);
     expect(t("canvas.selectToolHint", "pt-BR")).toMatch(/Dispositivo Vivo|placa|Colocar|Fio/i);
   });

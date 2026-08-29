@@ -1,6 +1,10 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { CollaborationAuthError } from "./errors.js";
-import { normalizeIdentityText, type AuthenticatedIdentity, type IdentityVerifier } from "./identity.js";
+import {
+  normalizeIdentityText,
+  type AuthenticatedIdentity,
+  type IdentityVerifier,
+} from "./identity.js";
 
 export type OidcIdentityVerifierOptions = Readonly<{
   issuer: string;
@@ -16,7 +20,8 @@ function validateEndpoint(value: string, field: string): URL {
   } catch {
     throw new Error(`${field} must be an absolute URL`);
   }
-  const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1";
+  const local =
+    url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "::1";
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) {
     throw new Error(`${field} must use https`);
   }
@@ -45,7 +50,11 @@ export class OidcIdentityVerifier implements IdentityVerifier {
       throw new Error("OIDC audience is required and bounded");
     }
     const clockToleranceSeconds = options.clockToleranceSeconds ?? 30;
-    if (!Number.isSafeInteger(clockToleranceSeconds) || clockToleranceSeconds < 0 || clockToleranceSeconds > 120) {
+    if (
+      !Number.isSafeInteger(clockToleranceSeconds) ||
+      clockToleranceSeconds < 0 ||
+      clockToleranceSeconds > 120
+    ) {
       throw new Error("OIDC clock tolerance is out of bounds");
     }
     this.issuer = issuer.toString().replace(/\/$/, "");
@@ -68,7 +77,8 @@ export class OidcIdentityVerifier implements IdentityVerifier {
       const claims = payload as Record<string, unknown>;
       const rawUserId = claimText(claims, "sub");
       if (!rawUserId) throw new CollaborationAuthError("credential_invalid");
-      const rawDisplayName = claimText(claims, "name", "preferred_username", "email", "sub") ?? rawUserId;
+      const rawDisplayName =
+        claimText(claims, "name", "preferred_username", "email", "sub") ?? rawUserId;
       const userId = normalizeIdentityText(rawUserId);
       const displayName = normalizeIdentityText(rawDisplayName);
       return { userId, displayName };

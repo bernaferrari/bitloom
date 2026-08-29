@@ -92,9 +92,7 @@ if (!readiness.ok) console.log(readiness.tail);
 // readiness exits 0 even with blockers unless --strict; surface report path
 let readyReport = null;
 try {
-  readyReport = JSON.parse(
-    readFileSync(join(root, ".local", "steam-readiness.json"), "utf8"),
-  );
+  readyReport = JSON.parse(readFileSync(join(root, ".local", "steam-readiness.json"), "utf8"));
 } catch {
   /* optional */
 }

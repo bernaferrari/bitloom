@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
 
-test("aligns and distributes a selection through visible context actions", async ({ page }, testInfo) => {
+test("aligns and distributes a selection through visible context actions", async ({
+  page,
+}, testInfo) => {
   test.skip(
     testInfo.project.name !== "chromium-1440x900",
     "alignment workflow is covered once at the desktop canvas size",

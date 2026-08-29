@@ -71,7 +71,9 @@ export function LabCoachRingView(p: LabCoachRomRingPanelsProps): JSX.Element {
             else p.setRingQ(rotateRing(p.ringQ()));
             p.status(labCoachRingPosedgeNote());
           }}
-        >{t("coach.posedge", localeId())}</button>
+        >
+          {t("coach.posedge", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
@@ -80,7 +82,9 @@ export function LabCoachRingView(p: LabCoachRomRingPanelsProps): JSX.Element {
             p.setRingQ(seedRing(3));
             p.status(labCoachRingSeedNote());
           }}
-        >{t("coach.seed100", localeId())}</button>
+        >
+          {t("coach.seed100", localeId())}
+        </button>
       </div>
     </Show>
   );

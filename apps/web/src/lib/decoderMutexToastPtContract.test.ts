@@ -6,9 +6,9 @@ import { blueprintCopy } from "./blueprintCopy";
 
 describe("decoder/SR/mutex PT labels", () => {
   it("decoder lab toast + SR spark ports", () => {
-    expect(
-      coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", "pt-BR"),
-    ).toMatch(/decodificador/i);
+    expect(coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", "pt-BR")).toMatch(
+      /decodificador/i,
+    );
     expect(
       coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", "pt-BR"),
     ).not.toMatch(/Lab decoder/i);

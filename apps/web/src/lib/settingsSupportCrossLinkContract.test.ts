@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("settings tips cross-link Support FAQ", () => {
   it("softlock/backup blurbs and crash FAQ stay EN+pt-BR", () => {

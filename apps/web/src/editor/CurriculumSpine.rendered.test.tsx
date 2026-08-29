@@ -34,7 +34,9 @@ describe("CurriculumSpine", () => {
 
     expect(rendered.container.querySelector("[data-rail-chrome-compact]")).not.toBeNull();
     (rendered.container.querySelector("[data-rail-chrome-toggle]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-stage-spine-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-stage-spine-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onRailModeChange).toHaveBeenCalledWith("full");
     expect(onSettingsSupportOpenChange).toHaveBeenCalledWith(true);
     expect(onSettingsOpenChange).toHaveBeenCalledWith(true);

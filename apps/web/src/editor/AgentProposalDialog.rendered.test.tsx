@@ -31,9 +31,13 @@ describe("AgentProposalDialog", () => {
       />
     ));
 
-    expect(rendered.container.querySelector('[role="dialog"]')?.textContent).toContain("Add one inverter");
+    expect(rendered.container.querySelector('[role="dialog"]')?.textContent).toContain(
+      "Add one inverter",
+    );
     (rendered.container.querySelector("[data-share-draft-ai]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-agent-panel-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-agent-panel-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onDraft).toHaveBeenCalledOnce();
     expect(onSupport).toHaveBeenCalledOnce();
   });
@@ -41,23 +45,27 @@ describe("AgentProposalDialog", () => {
   it("owns modal focus and restores the invoking control after Escape", async () => {
     const [open, setOpen] = createSignal(false);
     const onDismiss = vi.fn(() => setOpen(false));
-    rendered = renderSolid(() => <>
-      <button type="button" data-agent-trigger onClick={() => setOpen(true)}>Open assistant</button>
-      <AgentProposalDialog
-        open={open()}
-        locale="en"
-        status="idle"
-        diff={null}
-        draft={null}
-        log={[]}
-        onDismiss={onDismiss}
-        onOpenSupport={vi.fn()}
-        onDraft={vi.fn()}
-        onAcceptAll={vi.fn()}
-        onAcceptSelected={vi.fn()}
-        onReject={vi.fn()}
-      />
-    </>);
+    rendered = renderSolid(() => (
+      <>
+        <button type="button" data-agent-trigger onClick={() => setOpen(true)}>
+          Open assistant
+        </button>
+        <AgentProposalDialog
+          open={open()}
+          locale="en"
+          status="idle"
+          diff={null}
+          draft={null}
+          log={[]}
+          onDismiss={onDismiss}
+          onOpenSupport={vi.fn()}
+          onDraft={vi.fn()}
+          onAcceptAll={vi.fn()}
+          onAcceptSelected={vi.fn()}
+          onReject={vi.fn()}
+        />
+      </>
+    ));
     const trigger = rendered.container.querySelector("[data-agent-trigger]") as HTMLButtonElement;
     trigger.focus();
     trigger.click();

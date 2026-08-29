@@ -170,6 +170,7 @@ if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
     const artifactPath = parseOutArgument(process.argv.slice(2));
     const verdict = await runBackupDrill({ artifactPath });
     console.log(JSON.stringify(verdict, null, 2));
-    if (artifactPath) console.log(`collab backup drill: artifact written to ${resolve(artifactPath)}`);
+    if (artifactPath)
+      console.log(`collab backup drill: artifact written to ${resolve(artifactPath)}`);
   }
 }

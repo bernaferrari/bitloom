@@ -18,7 +18,6 @@ export type StudioExportMediaWire = {
   points: readonly number[];
 };
 
-
 export type StudioImportedCircuitSnapshot = {
   components: {
     id: string;
@@ -67,10 +66,7 @@ export type StudioDesktopOpenCircuitPorts = Readonly<{
   locale: () => LocaleId;
   binding: () => unknown | null | undefined;
   getDesktopBridge: () => StudioDesktopFileBridge | null;
-  restoreSnapshot: (
-    binding: unknown,
-    snap: StudioImportedCircuitSnapshot,
-  ) => void;
+  restoreSnapshot: (binding: unknown, snap: StudioImportedCircuitSnapshot) => void;
   refresh: () => void;
   setStatus: (status: string) => void;
   track: (event: { type: string; kind: string }) => void;

@@ -7,7 +7,9 @@ describe("read-only document mirror", () => {
     const authoritative = new Y.Doc();
     authoritative.getMap("circuit").set("name", "canonical");
     const replacements: Y.Doc[] = [];
-    const mirror = createReadOnlyDocumentMirror(authoritative, (document) => replacements.push(document));
+    const mirror = createReadOnlyDocumentMirror(authoritative, (document) =>
+      replacements.push(document),
+    );
     expect(mirror.getDocument().getMap("circuit").get("name")).toBe("canonical");
 
     const contaminated = mirror.getDocument();

@@ -60,16 +60,12 @@ export function buildCounterSnap(opts: {
   };
 }
 
-export function counterWidthForMission(
-  missionId: string | null | undefined,
-): 2 | 4 {
+export function counterWidthForMission(missionId: string | null | undefined): 2 | 4 {
   if (missionId && /counter4|4-bit.*count/i.test(missionId)) return 4;
   return 2;
 }
 
-export function isCounterCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isCounterCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (missionId === "sf.counter2" || missionId === "sf.counter4") return true;
   // pure binary counters — not gray

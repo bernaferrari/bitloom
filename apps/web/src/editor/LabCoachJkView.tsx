@@ -47,7 +47,9 @@ export function LabCoachJkView(p: LabCoachMutexSrPanelsProps): JSX.Element {
               p.setJkQ(n.qNext);
               p.status(n.action);
             }}
-          >{t("coach.posedge", localeId())}</button>
+          >
+            {t("coach.posedge", localeId())}
+          </button>
           <button
             type="button"
             class="cs-btn cs-btn--xs ml-1"
@@ -74,7 +76,9 @@ export function LabCoachJkView(p: LabCoachMutexSrPanelsProps): JSX.Element {
               p.setJkK(pins.k);
               p.status(labCoachJkArmNote());
             }}
-          >{t("coach.jkEq1", localeId())}</button>
+          >
+            {t("coach.jkEq1", localeId())}
+          </button>
         </>
       )}
     </Show>

@@ -8,7 +8,12 @@ import {
   type ObjectTreeCopy,
   type ObjectTreeRow,
 } from "./objectTreePanelModel";
-import { treeAriaRowIndex, treeEmptyCell, treeRowTranslate, treeToggleLabel } from "./objectTreeRowsModel";
+import {
+  treeAriaRowIndex,
+  treeEmptyCell,
+  treeRowTranslate,
+  treeToggleLabel,
+} from "./objectTreeRowsModel";
 
 export function ObjectTreeComponentRow(props: {
   row: Extract<ObjectTreeRow, { kind: "component" }>;
@@ -30,10 +35,20 @@ export function ObjectTreeComponentRow(props: {
   return (
     <div
       class="cs-object-tree__row cs-object-tree__button cs-object-tree__virtual-row"
-      classList={{ "is-selected": isSelected() }} style={treeRowTranslate(props.index)}
-      role="row" aria-level="2" aria-rowindex={treeAriaRowIndex(props.index)} aria-expanded={isExpanded()} aria-selected={isSelected()}
-      tabindex={props.rowTabIndex(props.row.key)} data-object-row data-object-key={props.row.key} data-object-component={component.id}
-      onFocus={() => props.onActiveRow(props.row.key)} onClick={() => props.onSelectComponent(component.id)} onDblClick={() => props.onToggle(component.id)}
+      classList={{ "is-selected": isSelected() }}
+      style={treeRowTranslate(props.index)}
+      role="row"
+      aria-level="2"
+      aria-rowindex={treeAriaRowIndex(props.index)}
+      aria-expanded={isExpanded()}
+      aria-selected={isSelected()}
+      tabindex={props.rowTabIndex(props.row.key)}
+      data-object-row
+      data-object-key={props.row.key}
+      data-object-component={component.id}
+      onFocus={() => props.onActiveRow(props.row.key)}
+      onClick={() => props.onSelectComponent(component.id)}
+      onDblClick={() => props.onToggle(component.id)}
       onKeyDown={(event) => {
         if (props.onMoveFocus(event)) return;
         if (event.key === "ArrowRight" && !isExpanded()) props.onToggle(component.id);
@@ -49,13 +64,26 @@ export function ObjectTreeComponentRow(props: {
       }}
     >
       <span role="gridcell">
-        <button type="button" tabindex={-1} class="cs-object-tree__toggle" aria-label={treeToggleLabel(isExpanded(), props.copy, component.name)} onClick={(event) => { event.stopPropagation(); props.onToggle(component.id); }}>
-          <Show when={isExpanded()} fallback={<LucideChevronRight size={14} aria-hidden="true" />}><LucideChevronDown size={14} aria-hidden="true" /></Show>
+        <button
+          type="button"
+          tabindex={-1}
+          class="cs-object-tree__toggle"
+          aria-label={treeToggleLabel(isExpanded(), props.copy, component.name)}
+          onClick={(event) => {
+            event.stopPropagation();
+            props.onToggle(component.id);
+          }}
+        >
+          <Show when={isExpanded()} fallback={<LucideChevronRight size={14} aria-hidden="true" />}>
+            <LucideChevronDown size={14} aria-hidden="true" />
+          </Show>
         </button>
-        <LucideBox size={14} aria-hidden="true" /><span class="truncate">{component.name}</span>
+        <LucideBox size={14} aria-hidden="true" />
+        <span class="truncate">{component.name}</span>
       </span>
       <span role="gridcell">{componentKindLabel(component, props.copy)}</span>
-      <span role="gridcell">{connectedPinCount(component)}</span><span role="gridcell">{treeEmptyCell()}</span>
+      <span role="gridcell">{connectedPinCount(component)}</span>
+      <span role="gridcell">{treeEmptyCell()}</span>
     </div>
   );
 }

@@ -219,7 +219,9 @@ export type MeasureLiveArchitectureArgs = Readonly<{
   labelForNode?: (nodeId: string) => string;
 }>;
 
-export function measureLiveBottleneck(args: MeasureLiveArchitectureArgs): ThroughputBottleneck | null {
+export function measureLiveBottleneck(
+  args: MeasureLiveArchitectureArgs,
+): ThroughputBottleneck | null {
   if (args.transitions.length === 0) return null;
   const events = args.transitions.map((transition) => ({
     atPs: transition.atPs,

@@ -17,7 +17,11 @@ export type StudioMissionCheckPorts = Readonly<{
   implLevel: string;
   bossPhase: "living" | "static";
   check: (mission: Mission) => MissionCheck;
-  cmosInspectSatisfied: (input: { structureOk: boolean; forgeOpened: boolean; implLevel: string }) => boolean;
+  cmosInspectSatisfied: (input: {
+    structureOk: boolean;
+    forgeOpened: boolean;
+    implLevel: string;
+  }) => boolean;
   noteFail: (signature: string) => StuckState;
   stuckThreshold: (state: StuckState) => boolean;
   formatPredMismatch: (result: MissionCheck) => string | null;
@@ -42,11 +46,11 @@ export function evaluateStudioMissionCheck(p: StudioMissionCheckPorts): MissionC
   const predIsLocked = isPredictionLocked(p.getPredictionLocked);
   const mission = p.mission;
   if (
-    p.requirePrediction
-    && !predIsLocked
-    && !p.blueprintMode
-    && mission.scaffold !== "blueprint"
-    && mission.kind !== "static_cert"
+    p.requirePrediction &&
+    !predIsLocked &&
+    !p.blueprintMode &&
+    mission.scaffold !== "blueprint" &&
+    mission.kind !== "static_cert"
   ) {
     const state = p.noteFail("predict-first");
     p.onPredictFirst(state);
@@ -57,14 +61,17 @@ export function evaluateStudioMissionCheck(p: StudioMissionCheckPorts): MissionC
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: coachToastCopy("Prediction required before testing — MIT-style commit then verify", p.locale),
+      message: coachToastCopy(
+        "Prediction required before testing — MIT-style commit then verify",
+        p.locale,
+      ),
     };
   }
   p.clearSelection();
   let result = p.check(mission);
   if (
-    mission.id === "sf.cmos-inv"
-    && !p.cmosInspectSatisfied({
+    mission.id === "sf.cmos-inv" &&
+    !p.cmosInspectSatisfied({
       structureOk: result.ok,
       forgeOpened: p.cmosForgeOpened,
       implLevel: p.implLevel,
@@ -77,7 +84,10 @@ export function evaluateStudioMissionCheck(p: StudioMissionCheckPorts): MissionC
       rows: [],
       passed: 0,
       total: mission.rows.length,
-      message: coachToastCopy("Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)", p.locale),
+      message: coachToastCopy(
+        "Double-click the NOT gate → open CMOS depth (pMOS up, nMOS down)",
+        p.locale,
+      ),
     };
   }
   p.setCheck(result);
@@ -92,12 +102,14 @@ export function evaluateStudioMissionCheck(p: StudioMissionCheckPorts): MissionC
     const state = p.noteFail(`${p.componentCount}:${p.wireCount}:${result.message ?? ""}`);
     p.onStructureFail(result, state);
   } else {
-    const state = p.noteFail(`${p.componentCount}:${p.wireCount}:${result.passed}/${result.total}:${result.message ?? ""}`);
+    const state = p.noteFail(
+      `${p.componentCount}:${p.wireCount}:${result.passed}/${result.total}:${result.message ?? ""}`,
+    );
     let failStatus = result.budgetFail
       ? missionCheckMessageCopy(result.message, p.locale) || t("status.overBudget", p.locale)
-      : missionCheckMessageCopy(result.message, p.locale)
-        || t("coach.genericFail", p.locale)
-        || t("status.truthBridgeCollapse", p.locale)
+      : missionCheckMessageCopy(result.message, p.locale) ||
+        t("coach.genericFail", p.locale) ||
+        t("status.truthBridgeCollapse", p.locale)
           .replace("{passed}", String(result.passed))
           .replace("{total}", String(result.total));
     if (!result.budgetFail) {

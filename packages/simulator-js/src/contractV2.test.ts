@@ -17,8 +17,9 @@ const document = parseSimulationContractV2Operators(rawDocument);
 
 describe("SimulationContractV2 packed operator vectors", () => {
   it("covers every foundational operator category", () => {
-    expect(new Set(document.vectors.map((vector) => vector.category)))
-      .toEqual(new Set(V2_OPERATOR_CATEGORIES));
+    expect(new Set(document.vectors.map((vector) => vector.category))).toEqual(
+      new Set(V2_OPERATOR_CATEGORIES),
+    );
   });
 
   it("executes every JavaScript vector at its declared checkpoint", () => {
@@ -29,11 +30,22 @@ describe("SimulationContractV2 packed operator vectors", () => {
 
   it("matches the independent Rust implementation exactly", () => {
     const workspace = fileURLToPath(new URL("../../..", import.meta.url));
-    const rust = JSON.parse(execFileSync(
-      "cargo",
-      ["run", "--quiet", "-p", "simulator-core", "--example", "contract_v2_runner", "--", vectorPath],
-      { cwd: workspace, encoding: "utf8" },
-    )) as Record<string, V2OperatorResult>;
+    const rust = JSON.parse(
+      execFileSync(
+        "cargo",
+        [
+          "run",
+          "--quiet",
+          "-p",
+          "simulator-core",
+          "--example",
+          "contract_v2_runner",
+          "--",
+          vectorPath,
+        ],
+        { cwd: workspace, encoding: "utf8" },
+      ),
+    ) as Record<string, V2OperatorResult>;
     expect(Object.keys(rust).sort()).toEqual(document.vectors.map((vector) => vector.id).sort());
     for (const vector of document.vectors) {
       expect(rust[vector.id], vector.id).toEqual(runV2Operator(vector.operation));
@@ -52,7 +64,9 @@ describe("SimulationContractV2 packed operator vectors", () => {
     const duplicateDriver = structuredClone(rawDocument) as {
       vectors: { operation: { kind: string; drivers?: { driverId: string }[] } }[];
     };
-    const resolution = duplicateDriver.vectors.find((vector) => vector.operation.kind === "resolve")!;
+    const resolution = duplicateDriver.vectors.find(
+      (vector) => vector.operation.kind === "resolve",
+    )!;
     resolution.operation.drivers![1]!.driverId = resolution.operation.drivers![0]!.driverId;
     expect(() => parseSimulationContractV2Operators(duplicateDriver)).toThrow(/duplicate driver/);
   });

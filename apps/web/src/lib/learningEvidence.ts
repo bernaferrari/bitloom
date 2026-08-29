@@ -1,10 +1,5 @@
 import type { YComponent, YWire } from "@signal-foundry/collab";
-import {
-  checkMissionOnRows,
-  missionById,
-  type MissionCheck,
-  type MissionRow,
-} from "./missions";
+import { checkMissionOnRows, missionById, type MissionCheck, type MissionRow } from "./missions";
 
 export type LearningAssessment = Readonly<{
   id: string;

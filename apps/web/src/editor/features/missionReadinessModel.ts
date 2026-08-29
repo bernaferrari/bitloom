@@ -1,7 +1,12 @@
 import type { Mission } from "../../lib/missions";
 import type { LocaleId } from "../../lib/i18n";
 import type { CampaignProgress } from "../../lib/campaignPaths";
-import { ARCHITECTURE_PATHS, PATH_DIFFICULTIES, pathChallengeScore, unlockedCapsuleIds } from "../../lib/campaignPaths";
+import {
+  ARCHITECTURE_PATHS,
+  PATH_DIFFICULTIES,
+  pathChallengeScore,
+  unlockedCapsuleIds,
+} from "../../lib/campaignPaths";
 import { capsuleLockedReason, capsuleTitle } from "../../lib/curriculumStages";
 import { difficultyCopy, pathCopy } from "../../lib/pathCopy";
 import { missingSkillPrereqs, relatedMissionLinks } from "../../lib/prereqs";
@@ -12,7 +17,10 @@ import { readinessPercent, type MasteryState } from "../../lib/mastery";
 import { hoursForMission, pathHoursLabel, syllabusSummary } from "../../lib/syllabusHours";
 import type { MissionReadinessModel } from "../MissionReadinessCard";
 
-function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): { title?: string; blurb?: string } {
+function copyTitleBlurb(meta?: { title?: string; blurb?: string } | null): {
+  title?: string;
+  blurb?: string;
+} {
   if (!meta) return {};
   return {
     ...(meta.title === undefined ? {} : { title: meta.title }),
@@ -46,11 +54,19 @@ export function buildMissionReadinessModel(input: MissionReadinessInput): Missio
   const unlocked = unlockedCapsuleIds(input.campaign);
   const path = ARCHITECTURE_PATHS.find((entry) => entry.id === input.campaign.pathId);
   const difficulty = input.campaign.difficulty || "standard";
-  const difficultyEntry = PATH_DIFFICULTIES.find((entry) => entry.id === difficulty) ?? { title: difficulty, blurb: "" };
+  const difficultyEntry = PATH_DIFFICULTIES.find((entry) => entry.id === difficulty) ?? {
+    title: difficulty,
+    blurb: "",
+  };
   const skillId = mission?.skillIds?.[0];
-  const failTrace = input.lastFailTrace && input.lastFailTrace.missionId === mission?.id && !input.missionCheckOk
-    ? { row: input.lastFailTrace.row, inputs: input.lastFailTrace.inn, outputs: input.lastFailTrace.outs }
-    : null;
+  const failTrace =
+    input.lastFailTrace && input.lastFailTrace.missionId === mission?.id && !input.missionCheckOk
+      ? {
+          row: input.lastFailTrace.row,
+          inputs: input.lastFailTrace.inn,
+          outputs: input.lastFailTrace.outs,
+        }
+      : null;
   return {
     certDone: summary.certDone,
     certTotal: summary.certTotal,
@@ -69,29 +85,45 @@ export function buildMissionReadinessModel(input: MissionReadinessInput): Missio
       const open = unlocked.has(related.id) || completed.includes(related.id);
       const reason = open
         ? ""
-        : capsuleLockedReason(related.id, input.campaign.completed, !!input.campaign.certificationComplete, input.locale) || "Locked";
-      return { id: related.id, title: capsuleTitle(related.id, input.locale) || related.title, open, reason };
+        : capsuleLockedReason(
+            related.id,
+            input.campaign.completed,
+            !!input.campaign.certificationComplete,
+            input.locale,
+          ) || "Locked";
+      return {
+        id: related.id,
+        title: capsuleTitle(related.id, input.locale) || related.title,
+        open,
+        reason,
+      };
     }),
     sequentialTip: mission?.domainId === "sequential_timing" || mission?.domainId === "fsm",
     gateReadiness: input.missionCheckOk && mission?.skillIds?.length ? input.gateReadiness : null,
-    pathMode: input.campaign.pathId || input.campaign.difficulty
-      ? {
-          id: input.campaign.pathId || "",
-          epoch: input.campaignEpoch,
-          difficulty,
-          difficultyTitle: difficultyCopy(difficulty, input.locale, copyTitleBlurb(difficultyEntry)).title,
-          title: path ? pathCopy(path.id, input.locale, path).title : input.campaign.pathId || "",
-          requirePrediction: input.effectiveRequirePrediction,
-          challengeScore: input.campaign.pathId && input.campaign.difficulty
-            ? pathChallengeScore(input.campaign.pathId, difficulty)
-            : null,
-        }
-      : null,
+    pathMode:
+      input.campaign.pathId || input.campaign.difficulty
+        ? {
+            id: input.campaign.pathId || "",
+            epoch: input.campaignEpoch,
+            difficulty,
+            difficultyTitle: difficultyCopy(
+              difficulty,
+              input.locale,
+              copyTitleBlurb(difficultyEntry),
+            ).title,
+            title: path ? pathCopy(path.id, input.locale, path).title : input.campaign.pathId || "",
+            requirePrediction: input.effectiveRequirePrediction,
+            challengeScore:
+              input.campaign.pathId && input.campaign.difficulty
+                ? pathChallengeScore(input.campaign.pathId, difficulty)
+                : null,
+          }
+        : null,
     mastery: MASTERY_DIMS.slice(0, 5).map((dimension) => ({
       id: dimension.id,
       title: masteryDimCopy(dimension.id, input.locale, dimension).title,
       blurb: masteryDimCopy(dimension.id, input.locale, dimension).blurb,
-      score: skillId ? input.mastery.skills[skillId]?.dims?.[dimension.id] ?? 0 : 0,
+      score: skillId ? (input.mastery.skills[skillId]?.dims?.[dimension.id] ?? 0) : 0,
     })),
   };
 }

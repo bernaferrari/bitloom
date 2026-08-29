@@ -6,8 +6,8 @@ import { LabCoachMemView } from "./LabCoachMemView";
 export function LabCoachMemAluViews(p: LabCoachNpcRfPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachMemView {...p} />
-          <LabCoachAluView {...p} />
+      <LabCoachMemView {...p} />
+      <LabCoachAluView {...p} />
     </>
   );
 }

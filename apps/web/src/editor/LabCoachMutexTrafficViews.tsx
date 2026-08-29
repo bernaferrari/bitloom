@@ -1,8 +1,6 @@
 import { Show, type JSX } from "solid-js";
 import { t } from "../lib/i18n";
-import {
-  labCoachMutexBugLabel,
-} from "./labCoachSeqMemView";
+import { labCoachMutexBugLabel } from "./labCoachSeqMemView";
 import {
   lampChip,
   mutexBugVisible,

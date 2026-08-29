@@ -9,7 +9,12 @@ import {
   isTrafficMutexMission,
   labCoachSeqSnap,
 } from "./labCoachTabsModel";
-import { labCoachBitsWrapLabel, labCoachKmapSop, labCoachPipeBubbleAttr, labCoachPipeStageCell } from "./labCoachEarlyView";
+import {
+  labCoachBitsWrapLabel,
+  labCoachKmapSop,
+  labCoachPipeBubbleAttr,
+  labCoachPipeStageCell,
+} from "./labCoachEarlyView";
 import {
   labCoachCacheAmatLabel,
   labCoachCacheHitMiss,
@@ -119,9 +124,8 @@ describe("lab coach copy", () => {
 
 describe("lab coach tabs + gates", () => {
   it("builds tabs only for present snaps, in dock order", () => {
-    const tabs = buildLabCoachTabs(
-      { seq: true, pipe: { cpi: 1 }, nand: { y: 0 } },
-      (spec) => (isLivingTabLabel(spec.label) ? `${spec.label} · Living Device` : spec.label),
+    const tabs = buildLabCoachTabs({ seq: true, pipe: { cpi: 1 }, nand: { y: 0 } }, (spec) =>
+      isLivingTabLabel(spec.label) ? `${spec.label} · Living Device` : spec.label,
     );
     expect(tabs.map((t) => t.id)).toEqual(["seq", "pipe", "nand"]);
     expect(tabs[0]!.label).toMatch(/Seq/);

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { createCircuitDoc, listComponents, listWires } from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";

@@ -57,8 +57,8 @@ export function buildBlueprintPlacement(blueprint: Blueprint, origin: { x: numbe
     })),
     wires: blueprint.wires.map((wire) => ({
       ...wire,
-      points: wire.points.map((coordinate, index) =>
-        coordinate + (index % 2 === 0 ? origin.x : origin.y),
+      points: wire.points.map(
+        (coordinate, index) => coordinate + (index % 2 === 0 ? origin.x : origin.y),
       ),
     })),
   };
@@ -110,17 +110,18 @@ export function createBlueprintFromSelection(
   const minX = Math.min(...selected.map((c) => c.x));
   const minY = Math.min(...selected.map((c) => c.y));
   const selectedPins = selected.flatMap((component) => componentWorldPins(component, library));
-  const endpointIsSelectedPin = (x: number, y: number) => selectedPins.some((pin) =>
-    Math.hypot(pin.x - x, pin.y - y) <= 1,
-  );
+  const endpointIsSelectedPin = (x: number, y: number) =>
+    selectedPins.some((pin) => Math.hypot(pin.x - x, pin.y - y) <= 1);
 
   // A folded wire is internal only when both of its endpoints terminate on
   // authoritative pins owned by the selection. Body proximity is not connectivity.
   const keptWires = wires.filter((w) => {
     const pts = w.points;
     if (pts.length < 4) return false;
-    return endpointIsSelectedPin(pts[0]!, pts[1]!)
-      && endpointIsSelectedPin(pts[pts.length - 2]!, pts[pts.length - 1]!);
+    return (
+      endpointIsSelectedPin(pts[0]!, pts[1]!) &&
+      endpointIsSelectedPin(pts[pts.length - 2]!, pts[pts.length - 1]!)
+    );
   });
 
   const bp: Blueprint = {

@@ -14,7 +14,11 @@ export type StudioFoldModulePorts = Readonly<{
   dispatchBatch: (commands: readonly unknown[]) => void;
   refreshChildLibrary: (result: FoldModuleResult) => Promise<void>;
   childHasIoPorts: (components: FoldModuleResult["childComponents"]) => boolean;
-  promotePorts: (subId: string, origin: { x: number; y: number }, components: FoldModuleResult["childComponents"]) => { portIds: readonly string[] };
+  promotePorts: (
+    subId: string,
+    origin: { x: number; y: number },
+    components: FoldModuleResult["childComponents"],
+  ) => { portIds: readonly string[] };
   setSelectedIds: (ids: string[]) => void;
   setTool: (tool: string) => void;
   refresh: () => void;
@@ -32,7 +36,9 @@ export function foldModuleName(locale: LocaleId, circuitCount: number): string {
 
 export function foldSealStatus(locale: LocaleId, name: string, promoted: number): string {
   return promoted > 0
-    ? t("status.makeChipSealedPorts", locale).replace("{name}", name).replace("{n}", String(promoted))
+    ? t("status.makeChipSealedPorts", locale)
+        .replace("{name}", name)
+        .replace("{n}", String(promoted))
     : t("status.makeChipSealed", locale).replace("{name}", name);
 }
 
@@ -61,12 +67,19 @@ export async function runStudioFoldModule(p: StudioFoldModulePorts): Promise<voi
   // Remove folded parts and place the sealed module in one undoable action.
   const subId = p.createSubcircuitId();
   p.dispatchBatch([
-    ...result.selectedIds.map((id) => ({ type: "component.delete" as const, id: id as ComponentId })),
+    ...result.selectedIds.map((id) => ({
+      type: "component.delete" as const,
+      id: id as ComponentId,
+    })),
     {
       type: "component.place" as const,
       typeId: "C-SUBCIRCUIT",
       position: result.origin,
-      options: { id: subId as ComponentId, label: result.childName, refCircuitId: result.childCircuitId },
+      options: {
+        id: subId as ComponentId,
+        label: result.childName,
+        refCircuitId: result.childCircuitId,
+      },
     },
   ]);
   // refresh library cache for child ports BEFORE promote (pins need lib)

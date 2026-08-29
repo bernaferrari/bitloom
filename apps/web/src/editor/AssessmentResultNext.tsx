@@ -19,7 +19,12 @@ export function AssessmentResultNext(props: AssessmentResultViewProps) {
       <button type="button" class="cs-btn w-full" data-exam-retry onClick={props.onRetry}>
         {retryCtaLabel(!!props.examSummary?.pass, locale())}
       </button>
-      <button type="button" class="cs-btn cs-btn--sm w-full" data-exam-new-form onClick={props.onNewForm}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--sm w-full"
+        data-exam-new-form
+        onClick={props.onNewForm}
+      >
         {t("quiz.newForm", locale())}
       </button>
       <a
@@ -42,7 +47,11 @@ export function AssessmentResultNext(props: AssessmentResultViewProps) {
       </Show>
       <AssessmentResultLivingLabs {...props} />
       <AssessmentResultSpecialty {...props} />
-      <a class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center" href={examHomeHref()} data-exam-home>
+      <a
+        class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center"
+        href={examHomeHref()}
+        data-exam-home
+      >
         {t("assess.backHome", locale())}
       </a>
     </div>

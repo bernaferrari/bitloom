@@ -14,7 +14,9 @@ describe("path choice + static finale instructional copy use Mission", () => {
     ] as const) {
       const en = t(key, "en");
       expect(en, key).toMatch(/Living Device|Mission|STATIC|Path|Logic/i);
-      expect(en, key).not.toMatch(/\bQuest →|\bQuest —|\bin Quest\b|\bfrom Quest\b|\bOpen Quest for\b|\bin Quest to\b/);
+      expect(en, key).not.toMatch(
+        /\bQuest →|\bQuest —|\bin Quest\b|\bfrom Quest\b|\bOpen Quest for\b|\bin Quest to\b/,
+      );
     }
   });
 

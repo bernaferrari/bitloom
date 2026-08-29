@@ -20,7 +20,10 @@ export function MissionBlueprintDesk(props: {
   const bp = () => blueprintCopy(props.mission.id, locale(), props.mission.blueprint);
   const tip = () => notTipForMission(props.mission.id, locale());
   return (
-    <div class="mb-3 rounded-xl border border-violet-500/30 bg-violet-500/10 p-2.5" data-blueprint-desk>
+    <div
+      class="mb-3 rounded-xl border border-violet-500/30 bg-violet-500/10 p-2.5"
+      data-blueprint-desk
+    >
       <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
         {t("mission.blueprintDesk", locale())}
       </div>

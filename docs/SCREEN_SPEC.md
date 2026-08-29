@@ -6,12 +6,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-HOME — `/` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M0 |
-| Purpose | Landing |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M0                    |
+| Purpose    | Landing               |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -29,12 +29,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ANALYTICS — `/analytics` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Analytics |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Analytics             |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -52,12 +52,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SETTINGS — `/settings` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M9 |
-| Purpose | Settings |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M9                    |
+| Purpose    | Settings              |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -75,12 +75,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PROJECT_SHELL — `/project/:id` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Studio shell |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Studio shell          |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -98,12 +98,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-EDITOR_CANVAS — `canvas` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Canvas |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Canvas                |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -121,12 +121,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PALETTE — `palette` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Palette |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Palette               |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -144,12 +144,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-INSPECTOR — `inspector` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Inspector |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Inspector             |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -167,12 +167,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-DEBUG_CHRONOGRAM — `debug` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M2 |
-| Purpose | Chronogram |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M2                    |
+| Purpose    | Chronogram            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -190,12 +190,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SIM_CONTROLS — `sim` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M2 |
-| Purpose | Simulation controls |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M2                    |
+| Purpose    | Simulation controls   |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -213,12 +213,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-COLLAB_AWARENESS — `presence` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M3 |
-| Purpose | Awareness |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M3                    |
+| Purpose    | Awareness             |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -236,12 +236,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-OFFLINE_BANNER — `offline` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M3 |
-| Purpose | Offline banner |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M3                    |
+| Purpose    | Offline banner        |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -259,12 +259,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PERMISSION_BANNER — `permission` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M3 |
-| Purpose | Permission banner |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M3                    |
+| Purpose    | Permission banner     |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -282,12 +282,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-VERSIONS — `versions` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M4 |
-| Purpose | Versions |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M4                    |
+| Purpose    | Versions              |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -305,12 +305,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AI_PROPOSAL — `ai` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M7 |
-| Purpose | AI proposal |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M7                    |
+| Purpose    | AI proposal           |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -328,12 +328,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-LOGISIM_IMPORT — `import` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M8 |
-| Purpose | Logisim import |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M8                    |
+| Purpose    | Logisim import        |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -351,12 +351,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-HDL_EXPORT — `hdl` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M6 |
-| Purpose | HDL export |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M6                    |
+| Purpose    | HDL export            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -374,12 +374,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-COMMAND_PALETTE — `cmdk` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Command palette |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Command palette       |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -397,12 +397,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SHARE_CARD — `share` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M4 |
-| Purpose | Share card |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M4                    |
+| Purpose    | Share card            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -420,12 +420,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-MISSIONS — `missions` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1 |
-| Purpose | Missions |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1                    |
+| Purpose    | Missions              |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -443,12 +443,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-DESKTOP_SHELL — `electron` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M9 |
-| Purpose | Desktop shell |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M9                    |
+| Purpose    | Desktop shell         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -466,12 +466,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TOOL_SELECT — `tool-select` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Tool Select |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Tool Select           |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -489,12 +489,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TOOL_PLACE — `tool-place` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Tool Place |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Tool Place            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -512,12 +512,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TOOL_WIRE — `tool-wire` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Tool Wire |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Tool Wire             |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -535,12 +535,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TOOL_PAN — `tool-pan` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Tool Pan |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Tool Pan              |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -558,12 +558,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TOOL_DELETE — `tool-delete` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Tool Delete |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Tool Delete           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -581,12 +581,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SNAP_GRID — `snap-grid` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Snap Grid |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Snap Grid             |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -604,12 +604,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ALIGN_PANEL — `align-panel` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Align Panel |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Align Panel           |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -627,12 +627,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-DISTRIBUTE_PANEL — `distribute-panel` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Distribute Panel |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Distribute Panel      |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -650,12 +650,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-FLIP_PANEL — `flip-panel` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Flip Panel |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Flip Panel            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -673,12 +673,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ZORDER_PANEL — `zorder-panel` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Zorder Panel |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Zorder Panel          |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -696,12 +696,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-LOCK_PANEL — `lock-panel` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Lock Panel |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Lock Panel            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -719,12 +719,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-LABEL_EDIT — `label-edit` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Label Edit |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Label Edit            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -742,12 +742,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-VARIANT_PICKER — `variant-picker` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Variant Picker |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Variant Picker        |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -765,12 +765,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-MULTI_SELECT — `multi-select` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Multi Select |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Multi Select          |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -788,12 +788,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-MARQUEE — `marquee` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Marquee |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Marquee               |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -811,12 +811,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-UNDO_STACK — `undo-stack` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Undo Stack |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Undo Stack            |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -834,12 +834,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-REDO_STACK — `redo-stack` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Redo Stack |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Redo Stack            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -857,12 +857,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-CLIPBOARD — `clipboard` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Clipboard |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Clipboard             |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -880,12 +880,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-DUPLICATE — `duplicate` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Duplicate |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Duplicate             |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -903,12 +903,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-MIRROR_DUP — `mirror-dup` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Mirror Dup |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Mirror Dup            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -926,12 +926,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PEER_CURSOR — `peer-cursor` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Peer Cursor |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Peer Cursor           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -949,12 +949,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PEER_SELECTION — `peer-selection` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Peer Selection |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Peer Selection        |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -972,12 +972,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SOFT_LOCK — `soft-lock` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Soft Lock |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Soft Lock             |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -995,12 +995,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-FOLLOW_MODE — `follow-mode` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Follow Mode |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Follow Mode           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1018,12 +1018,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-COMMENT_THREAD — `comment-thread` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Comment Thread |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Comment Thread        |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1041,12 +1041,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AUTO_VERSION — `auto-version` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Auto Version |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Auto Version          |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1064,12 +1064,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-NAMED_VERSION — `named-version` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Named Version |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Named Version         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1087,12 +1087,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-VERSION_DIFF — `version-diff` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Version Diff |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Version Diff          |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1110,12 +1110,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-GIT_EXPORT — `git-export` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Git Export |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Git Export            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1133,12 +1133,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PROJECT_JSON — `project-json` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Project Json |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Project Json          |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1156,12 +1156,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-WAVE_ZOOM — `wave-zoom` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Wave Zoom |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Wave Zoom             |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1179,12 +1179,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PROBE_LIST — `probe-list` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Probe List |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Probe List            |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1202,12 +1202,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-EXPLAIN_WHY — `explain-why` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Explain Why |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Explain Why           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1225,12 +1225,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-BREAKPOINT — `breakpoint` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Breakpoint |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Breakpoint            |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1248,12 +1248,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PERF_HUD — `perf-hud` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Perf Hud |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Perf Hud              |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1271,12 +1271,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TRUTH_TABLE — `truth-table` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Truth Table |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Truth Table           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1294,12 +1294,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AGENT_BUILDER — `agent-builder` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Agent Builder |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Agent Builder         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1317,12 +1317,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AGENT_DEBUGGER — `agent-debugger` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Agent Debugger |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Agent Debugger        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1340,12 +1340,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AGENT_TEACHER — `agent-teacher` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Agent Teacher |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Agent Teacher         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1363,12 +1363,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AGENT_VERIFIER — `agent-verifier` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Agent Verifier |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Agent Verifier        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1386,12 +1386,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-AGENT_REVIEWER — `agent-reviewer` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Agent Reviewer |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Agent Reviewer        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1409,12 +1409,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-GHOST_LIST — `ghost-list` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Ghost List |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Ghost List            |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1432,12 +1432,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ACCEPT_ALL — `accept-all` · e2e
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Accept All |
-| Automation | e2e |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Accept All            |
+| Automation | e2e                   |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1455,12 +1455,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ACCEPT_SELECTED — `accept-selected` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Accept Selected |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Accept Selected       |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1478,12 +1478,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-REJECT_PROPOSAL — `reject-proposal` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Reject Proposal |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Reject Proposal       |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1501,12 +1501,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-IMPORT_REPORT — `import-report` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Import Report |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Import Report         |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1524,12 +1524,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-CLASSIFICATION — `classification` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Classification |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Classification        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1547,12 +1547,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-TTL_LIBRARY — `ttl-library` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Ttl Library |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Ttl Library           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1570,12 +1570,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-GATE_LIBRARY — `gate-library` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Gate Library |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Gate Library          |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1593,12 +1593,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-MEMORY_LIBRARY — `memory-library` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Memory Library |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Memory Library        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1616,12 +1616,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-PLEXER_LIBRARY — `plexer-library` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Plexer Library |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Plexer Library        |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1639,12 +1639,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-IO_LIBRARY — `io-library` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Io Library |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Io Library            |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1662,12 +1662,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SEARCH_FILTER — `search-filter` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Search Filter |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Search Filter         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1685,12 +1685,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-FAMILY_TABS — `family-tabs` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Family Tabs |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Family Tabs           |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1708,12 +1708,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SYMBOL_PREVIEW — `symbol-preview` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Symbol Preview |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Symbol Preview        |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1731,12 +1731,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-EMPTY_CANVAS — `empty-canvas` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Empty Canvas |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Empty Canvas          |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1754,12 +1754,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-LOADING_PROJECT — `loading-project` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Loading Project |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Loading Project       |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1777,12 +1777,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-ERROR_PROJECT — `error-project` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Error Project |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Error Project         |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1800,12 +1800,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-EMPTY_SELECTION — `empty-selection` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Empty Selection |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Empty Selection       |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1823,12 +1823,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-WIRE_ONLY_SEL — `wire-only-sel` · unit
 
-| Field | Value |
-|---|---|
-| Milestone | M1-M9 |
-| Purpose | Wire Only Sel |
-| Automation | unit |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M1-M9                 |
+| Purpose    | Wire Only Sel         |
+| Automation | unit                  |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1846,12 +1846,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SURFACE_81 — `surface-81` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M9 |
-| Purpose | Studio surface 81 |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M9                    |
+| Purpose    | Studio surface 81     |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1869,12 +1869,12 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## S-SURFACE_82 — `surface-82` · deferred
 
-| Field | Value |
-|---|---|
-| Milestone | M9 |
-| Purpose | Studio surface 82 |
-| Automation | deferred |
-| Roles | viewer, editor, owner |
+| Field      | Value                 |
+| ---------- | --------------------- |
+| Milestone  | M9                    |
+| Purpose    | Studio surface 82     |
+| Automation | deferred              |
+| Roles      | viewer, editor, owner |
 
 ### Acceptance cases
 
@@ -1892,11 +1892,11 @@ Automation tags: `e2e` (Playwright smoke), `unit` (package/unit evidence), `defe
 
 ## Totals
 
-| Metric | Count |
-|---|---:|
-| Surfaces | 82 |
-| Cases/surface | 11 |
-| Total contracts | 902 |
-| e2e-tagged surfaces | 16 |
-| unit-tagged surfaces | 47 |
-| deferred surfaces | 19 |
+| Metric               | Count |
+| -------------------- | ----: |
+| Surfaces             |    82 |
+| Cases/surface        |    11 |
+| Total contracts      |   902 |
+| e2e-tagged surfaces  |    16 |
+| unit-tagged surfaces |    47 |
+| deferred surfaces    |    19 |

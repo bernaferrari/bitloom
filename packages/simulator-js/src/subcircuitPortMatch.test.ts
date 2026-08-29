@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 // Mirror hierarchyElab subcircuitPorts vs components layout formulas via netlist pin positions
 import { netlistFromCircuit } from "./engine";

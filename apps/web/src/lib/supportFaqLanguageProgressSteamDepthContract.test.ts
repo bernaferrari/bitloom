@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("language/progress FAQ climb-labs and AppID depth", () => {
   it("names climb-labs locale switch and AppID-not-wipe", () => {

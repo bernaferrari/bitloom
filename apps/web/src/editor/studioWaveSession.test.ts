@@ -48,12 +48,7 @@ describe("studio wave session", () => {
 
     const snapshot = session.prepare("circuit-b");
 
-    expect(events).toEqual([
-      "armed:false",
-      "history:0",
-      "resetThroughput",
-      "throughput:null",
-    ]);
+    expect(events).toEqual(["armed:false", "history:0", "resetThroughput", "throughput:null"]);
     expect(session.waveT).toBe(0);
     expect(session.prevBreakValues).toEqual({});
     expect(snapshot).toEqual({

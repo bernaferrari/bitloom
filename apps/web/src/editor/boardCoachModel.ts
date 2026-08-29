@@ -87,12 +87,7 @@ export function coachInventoryOverlay(
 }
 
 export type BoardCoachSupportTopic =
-  | "factory"
-  | "hierarchy"
-  | "progress"
-  | "softlock"
-  | "testStructure"
-  | "pathChoice";
+  "factory" | "hierarchy" | "progress" | "softlock" | "testStructure" | "pathChoice";
 
 export type BoardCoachSurfacePorts = Readonly<{
   locale: LocaleId;
@@ -158,13 +153,14 @@ export function createBoardCoachSurfaceProps(p: BoardCoachSurfacePorts): BoardCo
       onOpenSupport: () => p.onOpenSupport("softlock"),
     },
     overlays: {
-      primary: !p.empty && p.primaryNext
-        ? {
-            verb: p.primaryNext.verb,
-            label: localizePrimaryNextLabel(p.primaryNext.label, locale),
-            detail: localizePrimaryNextDetail(p.primaryNext.detail, locale),
-          }
-        : null,
+      primary:
+        !p.empty && p.primaryNext
+          ? {
+              verb: p.primaryNext.verb,
+              label: localizePrimaryNextLabel(p.primaryNext.label, locale),
+              detail: localizePrimaryNextDetail(p.primaryNext.detail, locale),
+            }
+          : null,
       tip: p.tip ? { truth: "", blurb: "", ...p.tip } : null,
       hierarchy: hierarchy
         ? {

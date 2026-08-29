@@ -34,7 +34,9 @@ describe("WorkspaceGuidance", () => {
       />
     ));
 
-    (rendered.container.querySelector("[data-keyboard-tip-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-keyboard-tip-support-faq]") as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector("[data-keyboard-tip-dismiss]") as HTMLButtonElement).click();
     expect(onOpenDeckSupport).toHaveBeenCalledOnce();
     expect(onDismissKeyboardTip).toHaveBeenCalledOnce();
@@ -57,8 +59,12 @@ describe("WorkspaceGuidance", () => {
       />
     ));
 
-    expect(rendered.container.querySelector("[data-desktop-badge]")?.textContent).toContain("1.2.3");
-    (rendered.container.querySelector("[data-gamepad-hint-support-faq]") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-desktop-badge]")?.textContent).toContain(
+      "1.2.3",
+    );
+    (
+      rendered.container.querySelector("[data-gamepad-hint-support-faq]") as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector("[data-gamepad-hint-dismiss]") as HTMLButtonElement).click();
     expect(onOpenDeckSupport).toHaveBeenCalledOnce();
     expect(onDismissControllerTip).toHaveBeenCalledOnce();

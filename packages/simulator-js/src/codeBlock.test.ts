@@ -19,9 +19,7 @@ describe("code blocks", () => {
 
   it("updates layout pin count when ports change", () => {
     const one = layoutCodeBlock(parseCodeBlock("def f(a) -> (y):\n  y = not a\n"));
-    const two = layoutCodeBlock(
-      parseCodeBlock("def f(a, b, c) -> (y, z):\n  y = a\n  z = b\n"),
-    );
+    const two = layoutCodeBlock(parseCodeBlock("def f(a, b, c) -> (y, z):\n  y = a\n  z = b\n"));
     expect(one.pins.filter((p) => p.direction === "in")).toHaveLength(1);
     expect(two.pins.filter((p) => p.direction === "in")).toHaveLength(3);
     expect(two.pins.filter((p) => p.direction === "out")).toHaveLength(2);

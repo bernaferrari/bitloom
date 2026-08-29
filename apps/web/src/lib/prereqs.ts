@@ -41,10 +41,7 @@ export function relatedMissionLinks(
     .map((id) => {
       const m = missionById(id) || SIGNAL_FOUNDRY.find((c) => c.id === id);
       if (!m) return null;
-      const title =
-        capsuleTitle(m.id, locale) ||
-        missionCopy(m.id, locale, m).title ||
-        m.title;
+      const title = capsuleTitle(m.id, locale) || missionCopy(m.id, locale, m).title || m.title;
       return { id: m.id, title };
     })
     .filter(Boolean) as { id: string; title: string }[];

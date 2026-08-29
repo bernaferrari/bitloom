@@ -27,39 +27,60 @@ describe("studio keyboard leftover", () => {
   });
 
   it("nudges unlocked selected parts onto the grid", () => {
-    expect(nudgeMoveCommands(
-      [{ id: "a", x: 0, y: 0 }, { id: "b", x: 8, y: 0, locked: true }],
-      ["a", "b"],
-      8,
-      0,
-      8,
-    )).toEqual([{ type: "component.move", id: "a", position: { x: 8, y: 0 } }]);
+    expect(
+      nudgeMoveCommands(
+        [
+          { id: "a", x: 0, y: 0 },
+          { id: "b", x: 8, y: 0, locked: true },
+        ],
+        ["a", "b"],
+        8,
+        0,
+        8,
+      ),
+    ).toEqual([{ type: "component.move", id: "a", position: { x: 8, y: 0 } }]);
   });
 
   it("routes pointer-down status keys and parameterized copies", () => {
-    expect(pointerDownMessagePlan("hoverPinConnect")).toEqual({ kind: "static", i18nKey: "status.hoverPinConnect" });
-    expect(pointerDownMessagePlan("fromPickTarget", "AND.A")).toEqual({ kind: "fromPickTarget", src: "AND.A" });
+    expect(pointerDownMessagePlan("hoverPinConnect")).toEqual({
+      kind: "static",
+      i18nKey: "status.hoverPinConnect",
+    });
+    expect(pointerDownMessagePlan("fromPickTarget", "AND.A")).toEqual({
+      kind: "fromPickTarget",
+      src: "AND.A",
+    });
     expect(pointerDownMessagePlan("groupMove")).toEqual({ kind: "groupMove", name: "group" });
     expect(pointerDownMessagePlan("wiresN", "3")).toEqual({ kind: "wiresN", n: "3" });
-    expect(pointerDownMessagePlan("unknown")).toEqual({ kind: "static", i18nKey: "status.selected" });
+    expect(pointerDownMessagePlan("unknown")).toEqual({
+      kind: "static",
+      i18nKey: "status.selected",
+    });
   });
 
   it("plans marquee and camera status copy", () => {
-    expect(marqueeStatusPlan({
-      additive: true,
-      componentCount: 2,
-      wireCount: 1,
-      hitComponentCount: 2,
-      hitWireCount: 1,
-    })).toEqual({ kind: "partsWiresPlus", parts: 2, wires: 1 });
-    expect(marqueeStatusPlan({
-      additive: false,
-      componentCount: 0,
-      wireCount: 0,
-      hitComponentCount: 0,
-      hitWireCount: 0,
-    })).toEqual({ kind: "cleared" });
-    expect(cameraStatusPlan("empty-frame")).toEqual({ key: "status.nothingTo", action: "status.actionFrame" });
+    expect(
+      marqueeStatusPlan({
+        additive: true,
+        componentCount: 2,
+        wireCount: 1,
+        hitComponentCount: 2,
+        hitWireCount: 1,
+      }),
+    ).toEqual({ kind: "partsWiresPlus", parts: 2, wires: 1 });
+    expect(
+      marqueeStatusPlan({
+        additive: false,
+        componentCount: 0,
+        wireCount: 0,
+        hitComponentCount: 0,
+        hitWireCount: 0,
+      }),
+    ).toEqual({ kind: "cleared" });
+    expect(cameraStatusPlan("empty-frame")).toEqual({
+      key: "status.nothingTo",
+      action: "status.actionFrame",
+    });
     expect(cameraStatusPlan("framed-all")).toEqual({ key: "status.framedAll" });
   });
 });

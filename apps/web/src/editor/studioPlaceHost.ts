@@ -52,13 +52,18 @@ export type StudioPlaceReadyPorts = Readonly<{
   setStatus: (status: string) => void;
 }>;
 
-export function applyPlaceElaboratedNet(p: StudioPlaceReadyPorts & {
-  kind: "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor";
-  elaborateExpr: (expr: ElaborateInput) => BooleanNetwork;
-  placementFromNetwork: (net: BooleanNetwork, origin: { x: number; y: number }) => ElaboratePlacement;
-  dispatch: (placement: ElaboratePlacement) => void;
-  openProps: () => void;
-}): void {
+export function applyPlaceElaboratedNet(
+  p: StudioPlaceReadyPorts & {
+    kind: "not" | "and" | "or" | "nand" | "nor" | "xor" | "xnor";
+    elaborateExpr: (expr: ElaborateInput) => BooleanNetwork;
+    placementFromNetwork: (
+      net: BooleanNetwork,
+      origin: { x: number; y: number },
+    ) => ElaboratePlacement;
+    dispatch: (placement: ElaboratePlacement) => void;
+    openProps: () => void;
+  },
+): void {
   if (!p.ready) return;
   const net = p.elaborateExpr(
     p.kind === "not" ? { kind: "not", a: "A" } : { kind: p.kind, a: "A", b: "B" },
@@ -70,13 +75,15 @@ export function applyPlaceElaboratedNet(p: StudioPlaceReadyPorts & {
   p.openProps();
 }
 
-export function applyPlaceCodeToCircuit(p: StudioPlaceReadyPorts & {
-  src?: string | undefined;
-  selectedCode?: string | undefined;
-  dispatch: (placement: ElaboratePlacement) => void;
-  estimate: (net: BooleanNetwork) => { area: number; delay: number };
-  grantAchievement: (id: AchievementId) => void;
-}): void {
+export function applyPlaceCodeToCircuit(
+  p: StudioPlaceReadyPorts & {
+    src?: string | undefined;
+    selectedCode?: string | undefined;
+    dispatch: (placement: ElaboratePlacement) => void;
+    estimate: (net: BooleanNetwork) => { area: number; delay: number };
+    grantAchievement: (id: AchievementId) => void;
+  },
+): void {
   if (!p.ready) return;
   const code = p.src ?? p.selectedCode ?? "y = a and b";
   const result = codeToCircuit(code, { x: 220, y: 200 });
@@ -98,10 +105,12 @@ export function applyPlaceCodeToCircuit(p: StudioPlaceReadyPorts & {
   queueMicrotask(() => p.runSim());
 }
 
-export function applyPlaceAluBitNest(p: StudioPlaceReadyPorts & {
-  dispatch: (placement: ElaboratePlacement) => void;
-  advanceOwnership: (moduleId: string, state: ModuleState) => void;
-}): void {
+export function applyPlaceAluBitNest(
+  p: StudioPlaceReadyPorts & {
+    dispatch: (placement: ElaboratePlacement) => void;
+    advanceOwnership: (moduleId: string, state: ModuleState) => void;
+  },
+): void {
   if (!p.ready) return;
   p.dispatch(placeAluBitBlock({ x: 240, y: 200 }));
   p.advanceOwnership("alu_bit", "authored");
@@ -145,18 +154,18 @@ export function applyPlacePocketModule(p: {
     options: { label, layerId: p.layerId(), ...(seed.code ? { code: seed.code } : {}) },
   });
   p.advanceOwnership(p.moduleId, "observed");
-  p.setStatus(
-    t("status.pocket", p.locale).replace("{label}", label).replace("{id}", p.moduleId),
-  );
+  p.setStatus(t("status.pocket", p.locale).replace("{label}", label).replace("{id}", p.moduleId));
   if (p.moduleId === "cpu_core") {
     p.setStatus(t("status.pocketCoreNote", p.locale).replace("{label}", label));
   }
   p.refresh();
 }
 
-export function applyPlaceCircuitOps(p: StudioPlaceCircuitPorts & {
-  ops: readonly PlaceOp[];
-}): void {
+export function applyPlaceCircuitOps(
+  p: StudioPlaceCircuitPorts & {
+    ops: readonly PlaceOp[];
+  },
+): void {
   if (!p.binding || !p.canMutate()) return;
   p.dispatch(generatedPlacementCommand(placementFromOps(p.ops), { layerId: p.layerId() }));
   p.refresh();
@@ -164,12 +173,14 @@ export function applyPlaceCircuitOps(p: StudioPlaceCircuitPorts & {
   queueMicrotask(() => p.runSim());
 }
 
-export function applyPlaceFsmExample(p: StudioPlaceCircuitPorts & {
-  kind?: "traffic" | "counter";
-  locale: LocaleId;
-  setStatus: (status: string) => void;
-  track: (event: StudioPlaceExportTrack) => void;
-}): void {
+export function applyPlaceFsmExample(
+  p: StudioPlaceCircuitPorts & {
+    kind?: "traffic" | "counter";
+    locale: LocaleId;
+    setStatus: (status: string) => void;
+    track: (event: StudioPlaceExportTrack) => void;
+  },
+): void {
   const model = p.kind === "counter" ? exampleCounterFsm : exampleTrafficFsm;
   try {
     applyPlaceCircuitOps({ ...p, ops: [...fsmBuiltToOps(compileFsmToCircuit(model))] });
@@ -236,19 +247,25 @@ export function applyPlaceCpuFactory(p: {
   const researched =
     prog.unlocked.includes(factory.requiresResearch) ||
     prog.researched.includes(factory.requiresResearch) ||
-    isNodeResearched({
-      id: factory.requiresResearch,
-      title: "",
-      blurb: "",
-      requires: [],
-      track: "isa",
-      cost: 0,
-    }, prog);
+    isNodeResearched(
+      {
+        id: factory.requiresResearch,
+        title: "",
+        blurb: "",
+        requires: [],
+        track: "isa",
+        cost: 0,
+      },
+      prog,
+    );
   if (!researched) {
     const node = RESEARCH_NODES.find((entry) => entry.id === factory.requiresResearch);
     p.setStatus(
       node
-        ? t("research.factoryPreview", p.locale).replace("{title}", researchNodeCopy(node.id, p.locale, node).title)
+        ? t("research.factoryPreview", p.locale).replace(
+            "{title}",
+            researchNodeCopy(node.id, p.locale, node).title,
+          )
         : t("research.factoryPreviewRec", p.locale),
     );
   }
@@ -257,10 +274,13 @@ export function applyPlaceCpuFactory(p: {
   p.setStatus(
     cpi
       ? t("status.factoryCpi", p.locale)
-        .replace("{isa}", cpuFactoryCopy(factory.id, p.locale, factory).title)
-        .replace("{cpi}", cpi.label)
-        .replace("{ipc}", String(cpi.ipc))
-      : t("status.factoryIsa", p.locale).replace("{isa}", cpuFactoryCopy(factory.id, p.locale, factory).title),
+          .replace("{isa}", cpuFactoryCopy(factory.id, p.locale, factory).title)
+          .replace("{cpi}", cpi.label)
+          .replace("{ipc}", String(cpi.ipc))
+      : t("status.factoryIsa", p.locale).replace(
+          "{isa}",
+          cpuFactoryCopy(factory.id, p.locale, factory).title,
+        ),
   );
   p.grantAchievement("factory_floor");
   p.track({ type: "export", kind: "verilog" });
@@ -281,7 +301,10 @@ export function applyDoResearch(p: {
   const node = RESEARCH_NODES.find((entry) => entry.id === p.id);
   p.setStatus(
     node
-      ? t("research.researched", p.locale).replace("{title}", researchNodeCopy(node.id, p.locale, node).title)
+      ? t("research.researched", p.locale).replace(
+          "{title}",
+          researchNodeCopy(node.id, p.locale, node).title,
+        )
       : t("research.researchedPlain", p.locale),
   );
 }

@@ -11,7 +11,9 @@ describe("gate1 boss + free-play endgame Mission language", () => {
   it("free-play hint avoids bare Arch and points Support FAQ", () => {
     expect(t("studio.freePlayHint", "en")).toMatch(/Living Device|Support FAQ|elective/i);
     expect(t("studio.freePlayHint", "en")).not.toMatch(/\bArch\b/);
-    expect(t("studio.freePlayHint", "pt-BR")).toMatch(/Dispositivo Vivo|Suporte|eletivas|arquitetura/i);
+    expect(t("studio.freePlayHint", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Suporte|eletivas|arquitetura/i,
+    );
     expect(t("path.pickerTip", "en")).toMatch(/Support FAQ/i);
     expect(t("home.pathDelayedTip", "en")).toMatch(/Support FAQ/i);
   });

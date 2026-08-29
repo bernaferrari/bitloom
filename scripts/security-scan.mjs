@@ -5,7 +5,11 @@ import { extname } from "node:path";
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
   .split("\0")
   .filter(Boolean)
-  .filter((file) => !file.endsWith(".lock") && ![".png", ".jpg", ".jpeg", ".gif", ".wasm"].includes(extname(file)));
+  .filter(
+    (file) =>
+      !file.endsWith(".lock") &&
+      ![".png", ".jpg", ".jpeg", ".gif", ".wasm"].includes(extname(file)),
+  );
 
 const findings = [];
 for (const file of files) {
@@ -23,7 +27,11 @@ for (const file of files) {
   lines.forEach((line, index) => {
     if (isTestArtifact) return;
     if (/example|placeholder|your[_-]|dummy|replace[_-]?me/i.test(line)) return;
-    if (/(?:api[_-]?key|secret|access[_-]?token|password)\s*[:=]\s*["'][A-Za-z0-9_./+=-]{24,}["']/i.test(line)) {
+    if (
+      /(?:api[_-]?key|secret|access[_-]?token|password)\s*[:=]\s*["'][A-Za-z0-9_./+=-]{24,}["']/i.test(
+        line,
+      )
+    ) {
       findings.push(`${file}:${index + 1}: probable hard-coded credential`);
     }
   });

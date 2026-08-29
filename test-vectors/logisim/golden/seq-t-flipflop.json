@@ -23,9 +23,7 @@
       "visibleItems": [
         {
           "name": "T Flip-Flop",
-          "classifications": [
-            "unsupported"
-          ]
+          "classifications": ["unsupported"]
         }
       ]
     }

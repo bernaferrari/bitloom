@@ -140,9 +140,7 @@ describe("createStudioMissionUiActions", () => {
 });
 
 describe("createDemandNudgeAction", () => {
-  function stubNudgePorts(
-    overrides: Partial<StudioDemandNudgePorts> = {},
-  ): StudioDemandNudgePorts {
+  function stubNudgePorts(overrides: Partial<StudioDemandNudgePorts> = {}): StudioDemandNudgePorts {
     return {
       locale: () => "en",
       demandNudgeSeen: () => false,

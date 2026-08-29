@@ -7,7 +7,6 @@
 import { BACKUP_KEYS } from "./localBackup";
 import { resetStudioSession } from "./studioSession";
 
-
 /** Stranger-facing law: escape never wipes Living Device circuit files. */
 export const SOFTLOCK_STRANGER_LAW =
   "Law: softlock escape restarts the Living Device spine after export backup — Support FAQ first; circuit files stay unless you delete them.";
@@ -70,7 +69,11 @@ export function listResetKeys(scope: ResetScope = "progress"): string[] {
   const keys = new Set<string>(PROGRESS_RESET_KEYS);
   // include any backup progress keys that look mission/campaign related
   for (const k of BACKUP_KEYS) {
-    if (/mission|campaign|exam|achiev|onboard|playtime|research|delayed|analytics|firstRun|unlock|blueprint|tour|mastery|streak|steamAch|floor|focusMode|ownership/i.test(k)) {
+    if (
+      /mission|campaign|exam|achiev|onboard|playtime|research|delayed|analytics|firstRun|unlock|blueprint|tour|mastery|streak|steamAch|floor|focusMode|ownership/i.test(
+        k,
+      )
+    ) {
       keys.add(k);
     }
   }

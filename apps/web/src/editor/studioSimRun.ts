@@ -60,12 +60,12 @@ export function ercDiagnosticsPath(
   return hasWorker ? "worker" : "fallback";
 }
 
-export function planInputDriveToggle(input: Readonly<{
-  packed: { id: string; typeId: string; name: string } | undefined;
-  currentDrive: string;
-}>):
-  | { kind: "packed"; id: string; name: string }
-  | { kind: "scalar"; next: "0" | "1" } {
+export function planInputDriveToggle(
+  input: Readonly<{
+    packed: { id: string; typeId: string; name: string } | undefined;
+    currentDrive: string;
+  }>,
+): { kind: "packed"; id: string; name: string } | { kind: "scalar"; next: "0" | "1" } {
   if (input.packed) return { kind: "packed", id: input.packed.id, name: input.packed.name };
   return { kind: "scalar", next: nextScalarDrive(input.currentDrive) };
 }
@@ -78,11 +78,16 @@ export function speakerRiseFromValues(
   let rise = false;
   for (const speaker of speakers) {
     // instrument node naming follows `${id}:a` or label patterns used by probes
-    const keys = Object.keys(values).filter((key) => key.includes(speaker.id) || (speaker.label && key.includes(speaker.label)));
+    const keys = Object.keys(values).filter(
+      (key) => key.includes(speaker.id) || (speaker.label && key.includes(speaker.label)),
+    );
     let value = "0";
     for (const key of keys) {
       const raw = values[key];
-      if (raw === 1 || raw === "1") { value = "1"; break; }
+      if (raw === 1 || raw === "1") {
+        value = "1";
+        break;
+      }
     }
     // also check plain pin maps from sim stats
     const previous = prev.get(speaker.id) ?? "0";

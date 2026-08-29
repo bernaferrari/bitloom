@@ -1,10 +1,5 @@
 import { t, type LocaleId } from "../lib/i18n";
-import {
-  checkExpect,
-  runProgram,
-  type RunMode,
-  type RunResult,
-} from "../lib/rv32iMini";
+import { checkExpect, runProgram, type RunMode, type RunResult } from "../lib/rv32iMini";
 import { markCoreLabPass } from "../lib/coreLabGate";
 import { coreLabErrorMessage, coreLabMismatchDetail } from "./coreLabPanelModel";
 
@@ -44,7 +39,10 @@ export function applyCoreLabRun(opts: {
     return {
       result: r,
       error: null,
-      passMsg: t("core.failRegs", opts.locale).replace("{detail}", coreLabMismatchDetail(ck.mismatches)),
+      passMsg: t("core.failRegs", opts.locale).replace(
+        "{detail}",
+        coreLabMismatchDetail(ck.mismatches),
+      ),
     };
   } catch (e) {
     return { result: null, error: coreLabErrorMessage(e), passMsg: null };

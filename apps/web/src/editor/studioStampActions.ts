@@ -11,7 +11,10 @@ export function subcircuitModuleBounds(
 ): { minX: number; minY: number; maxX: number; maxY: number } | null {
   const modules = existing.filter((c) => String(c.typeId) === "C-SUBCIRCUIT");
   if (!modules.length) return null;
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
   for (const c of modules) {
     const x = Number(c.x) || 0;
     const y = Number(c.y) || 0;
@@ -51,10 +54,24 @@ export function planStampWidthModules(input: {
   armWire: boolean;
 } {
   if (!input.canMutate) {
-    return { kind: "no-board", origins: [], placement: [], placed: 0, need: input.need, armWire: false };
+    return {
+      kind: "no-board",
+      origins: [],
+      placement: [],
+      placed: 0,
+      need: input.need,
+      armWire: false,
+    };
   }
   if (!input.module?.ref) {
-    return { kind: "need-fold", origins: [], placement: [], placed: 0, need: input.need, armWire: false };
+    return {
+      kind: "need-fold",
+      origins: [],
+      placement: [],
+      placed: 0,
+      need: input.need,
+      armWire: false,
+    };
   }
   const origins = stampRowOrigins({
     count: Math.max(1, input.need),
@@ -156,11 +173,13 @@ export function planClockTree(input: {
   if (!input.canMutate) {
     return { kind: "empty", segs: [], wires: [], links: 0, armEdge: false };
   }
-  const segs = clockTreeSegments(input.components.map((c) => ({
-    typeId: String(c.typeId),
-    x: Number(c.x) || 0,
-    y: Number(c.y) || 0,
-  })));
+  const segs = clockTreeSegments(
+    input.components.map((c) => ({
+      typeId: String(c.typeId),
+      x: Number(c.x) || 0,
+      y: Number(c.y) || 0,
+    })),
+  );
   const wires = placementWiresFromSegments(segs, input.layerId);
   return {
     kind: wires.length > 0 ? "done" : "empty",
@@ -237,7 +256,10 @@ export function toggleClockPhase(before: string): "0" | "1" {
   return before === "0" ? "1" : "0";
 }
 
-export function clockEdgeStatusKey(before: string, after: string): "status.edgeRise" | "status.edgeFall" | "status.edgeHold" {
+export function clockEdgeStatusKey(
+  before: string,
+  after: string,
+): "status.edgeRise" | "status.edgeFall" | "status.edgeHold" {
   if (before === "0" && after === "1") return "status.edgeRise";
   if (before === "1" && after === "0") return "status.edgeFall";
   return "status.edgeHold";

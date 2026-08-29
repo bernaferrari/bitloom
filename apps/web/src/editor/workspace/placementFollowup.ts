@@ -25,9 +25,10 @@ export function resolvePlacementFollowup(input: PlacementFollowupInput): Placeme
   // this explicit prevents the first XOR from prematurely entering wire mode.
   if (mission.id === "sf.half-add") {
     const hasXor = components.some((component) => component.typeId === "C-XOR");
-    const hasAnd = components.some((component) => component.typeId === "C-AND")
-      || (components.some((component) => component.typeId === "C-NAND")
-        && components.some((component) => component.typeId === "C-NOT"));
+    const hasAnd =
+      components.some((component) => component.typeId === "C-AND") ||
+      (components.some((component) => component.typeId === "C-NAND") &&
+        components.some((component) => component.typeId === "C-NOT"));
     if (hasXor && hasAnd) return { kind: "wire" };
     if (!hasXor) return { kind: "place", typeId: "C-XOR" };
     return { kind: "place", typeId: "C-AND" };

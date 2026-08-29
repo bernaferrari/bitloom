@@ -5,13 +5,7 @@
 
 import type { LocaleId } from "./i18n";
 
-export type ShPhase =
-  | "idle"
-  | "d_early"
-  | "at_edge"
-  | "d_late_hold"
-  | "hold_fail"
-  | "setup_fail";
+export type ShPhase = "idle" | "d_early" | "at_edge" | "d_late_hold" | "hold_fail" | "setup_fail";
 
 export type SetupHoldSnap = {
   phase: ShPhase;
@@ -26,14 +20,7 @@ export type SetupHoldSnap = {
   takeaway: string;
 };
 
-const PHASES: ShPhase[] = [
-  "idle",
-  "d_early",
-  "at_edge",
-  "d_late_hold",
-  "hold_fail",
-  "setup_fail",
-];
+const PHASES: ShPhase[] = ["idle", "d_early", "at_edge", "d_late_hold", "hold_fail", "setup_fail"];
 
 type Pack = {
   /** EN title key — dock/status localizes via coachFace */
@@ -58,7 +45,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "idle":
       return {
         title: pt ? "Quieto antes de armar" : "Quiet before arm",
-        clk: 0, d: 0, q: 0, setupOk: true, holdOk: true,
+        clk: 0,
+        d: 0,
+        q: 0,
+        setupOk: true,
+        holdOk: true,
         blurb: pt
           ? "CLK baixo, D baixo, Q mantém o anterior. Ainda sem borda no Dispositivo Vivo."
           : "CLK low, D low, Living Device Q holds prior. No edge yet — timing is the edge neighborhood.",
@@ -70,7 +61,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "d_early":
       return {
         title: pt ? "D chega com margem" : "D arrives with margin",
-        clk: 0, d: 1, q: 0, setupOk: true, holdOk: true,
+        clk: 0,
+        d: 1,
+        q: 0,
+        setupOk: true,
+        holdOk: true,
         blurb: pt
           ? "D subiu com CLK ainda 0 — orçamento de setup está sendo pago cedo. Bom no Dispositivo Vivo."
           : "D rose while CLK still 0 — setup budget paid early. Living Device will sample a stable D.",
@@ -82,7 +77,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "at_edge":
       return {
         title: pt ? "Borda de subida captura" : "Rising edge captures",
-        clk: 1, d: 1, q: 1, setupOk: true, holdOk: true,
+        clk: 1,
+        d: 1,
+        q: 1,
+        setupOk: true,
+        holdOk: true,
         blurb: pt
           ? "0→1 no CLK amostra D=1 em Q. Depois disso, Q deve ignorar D até a próxima borda no Dispositivo Vivo."
           : "0→1 on CLK samples D=1 into Living Device Q. After this, Q ignores D until the next edge.",
@@ -94,7 +93,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "d_late_hold":
       return {
         title: pt ? "D muda após captura (legal)" : "D moves after capture (legal)",
-        clk: 1, d: 0, q: 1, setupOk: true, holdOk: true,
+        clk: 1,
+        d: 0,
+        q: 1,
+        setupOk: true,
+        holdOk: true,
         blurb: pt
           ? "CLK ainda alto, D cai — Q fica 1. Hold já satisfeito logo após a borda no Dispositivo Vivo."
           : "CLK still high, D falls — Living Device Q stays 1. Hold window already cleared just after the edge.",
@@ -106,7 +109,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "hold_fail":
       return {
         title: pt ? "Violação de hold" : "Hold violation",
-        clk: 1, d: 0, q: 0, setupOk: true, holdOk: false,
+        clk: 1,
+        d: 0,
+        q: 0,
+        setupOk: true,
+        holdOk: false,
         blurb: pt
           ? "D mudou cedo demais após a subida — o FF pode capturar lixo / metastabilidade. Falha de hold no Dispositivo Vivo."
           : "D snapped too soon after the rise — Living Device Q may go X/garbage (hold fail / metastability).",
@@ -118,7 +125,11 @@ function packFor(phase: ShPhase, locale: LocaleId): Pack {
     case "setup_fail":
       return {
         title: pt ? "Violação de setup" : "Setup violation",
-        clk: 1, d: 1, q: 0, setupOk: false, holdOk: true,
+        clk: 1,
+        d: 1,
+        q: 0,
+        setupOk: false,
+        holdOk: true,
         blurb: pt
           ? "D ainda mudava na borda — Q não recebeu o valor novo com confiança. Falha de setup no Dispositivo Vivo."
           : "D was still changing into the edge — Living Device Q didn't reliably get the new value. Setup fail.",
@@ -140,9 +151,7 @@ export function nextSetupHoldPhase(p: ShPhase): ShPhase {
   return PHASES[(i + 1) % PHASES.length]!;
 }
 
-export function isSetupHoldCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isSetupHoldCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.setup-live" ||

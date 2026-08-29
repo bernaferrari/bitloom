@@ -1,4 +1,3 @@
-
 import { t, type LocaleId, type MessageKey } from "./i18n";
 import type { VizLens } from "./productLenses";
 

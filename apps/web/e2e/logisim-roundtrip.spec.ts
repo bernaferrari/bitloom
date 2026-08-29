@@ -74,7 +74,8 @@ function exportEditedXml(): string {
   const parsed = parseLogisimProject(ORIGINAL_CIRC);
   if (!parsed.ok) throw new Error(`fixture failed to parse: ${parsed.errors[0]}`);
   const exported = exportLogisimProject(withEditedWire(parsed.project));
-  if (!exported.ok) throw new Error(`supported subset failed export: ${exported.issues[0]?.message}`);
+  if (!exported.ok)
+    throw new Error(`supported subset failed export: ${exported.issues[0]?.message}`);
   return exported.xml;
 }
 
@@ -124,12 +125,17 @@ async function componentIdByLabel(page: Page, label: string): Promise<string> {
 test("imports, edits, exports, and re-imports a supported circuit with identical behavior", async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "workflow is covered at the desktop canvas size");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workflow is covered at the desktop canvas size",
+  );
   const { studio } = await openBlankProject(page);
 
   // --- Import: classification report renders mapped items -------------------
   const report = await importCirc(page, "xor-roundtrip.circ", ORIGINAL_CIRC);
-  await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(4);
+  await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(
+    4,
+  );
   await expect(report.locator('[data-logisim-item][data-logisim-class="exact"]')).toHaveCount(4); // circuit + 3 wires
   await expect(studio).toHaveAttribute("data-component-count", "4");
   await expect(studio).toHaveAttribute("data-wire-count", "3");
@@ -172,7 +178,9 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
 
   const reopened = await openBlankProject(page);
   const reReport = await importCirc(page, "xor-roundtrip-exported.circ", exportedXml);
-  await expect(reReport.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(4);
+  await expect(
+    reReport.locator('[data-logisim-item][data-logisim-class="equivalent"]'),
+  ).toHaveCount(4);
   await expect(reReport.locator('[data-logisim-item][data-logisim-class="exact"]')).toHaveCount(5); // circuit + 4 wires
   await expect(reopened).toHaveAttribute("data-component-count", "4");
   await expect(reopened).toHaveAttribute("data-wire-count", "4"); // the edit survived the round trip

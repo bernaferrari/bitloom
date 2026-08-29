@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("AI FAQ hardline off and accept-on-lamps depth", () => {
   it("names typed tools, reject unchanged, hardline/exam off, sealed law", () => {

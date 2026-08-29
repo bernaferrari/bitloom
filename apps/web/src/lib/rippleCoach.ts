@@ -23,7 +23,10 @@ function nibble(n: number): number[] {
   return [v & 1, (v >> 1) & 1, (v >> 2) & 1, (v >> 3) & 1];
 }
 
-export function rippleAdd4(a: number, b: number): {
+export function rippleAdd4(
+  a: number,
+  b: number,
+): {
   sum: number;
   cout: number;
   carries: number[];
@@ -45,11 +48,7 @@ export function rippleAdd4(a: number, b: number): {
   return { sum, cout: c, carries, bitSums };
 }
 
-export function buildRippleSnap(
-  a: number,
-  b: number,
-  locale: LocaleId = "en",
-): RippleSnap {
+export function buildRippleSnap(a: number, b: number, locale: LocaleId = "en"): RippleSnap {
   const pt = locale === "pt-BR";
   const r = rippleAdd4(a, b);
   const depth = 4; // serial carry hops
@@ -75,9 +74,7 @@ export function buildRippleSnap(
   };
 }
 
-export function isRippleCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isRippleCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (missionId === "sf.add-w4" || missionId === "sf.add2" || missionId === "sf.cla-idea") {
     return true;

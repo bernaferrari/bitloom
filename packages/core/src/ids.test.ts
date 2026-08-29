@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  assertProductId,
-  createCircuitId,
-  createId,
-  createProjectId,
-  isProductId,
-} from "./ids";
+import { assertProductId, createCircuitId, createId, createProjectId, isProductId } from "./ids";
 import { PROJECT_SCHEMA_VERSION } from "./schema";
 
 describe("createId", () => {

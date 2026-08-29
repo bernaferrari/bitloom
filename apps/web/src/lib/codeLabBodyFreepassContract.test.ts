@@ -17,9 +17,14 @@ import {
 } from "./codeLabBody";
 
 function codeOnly(code: string, labels: { ins: string[]; outs: string[] }) {
-  const comps: { id: string; typeId: string; x: number; y: number; label: string; code?: string }[] = [
-    { id: "code", typeId: "C-CODE", x: 120, y: 40, label: "CODE", code },
-  ];
+  const comps: {
+    id: string;
+    typeId: string;
+    x: number;
+    y: number;
+    label: string;
+    code?: string;
+  }[] = [{ id: "code", typeId: "C-CODE", x: 120, y: 40, label: "CODE", code }];
   let i = 0;
   for (const lab of labels.ins) {
     comps.push({ id: `i${i++}`, typeId: "C-INPUT", x: 0, y: i * 30, label: lab });

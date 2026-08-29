@@ -45,50 +45,61 @@ const COPY: Record<
 > = {
   ideal: {
     en: {
-      blurb: "No hazards → CPI ≈ 1.0 once the pipe is full (ignore fill/drain). Living Device throughput is cycles per instruction.",
-      mitigation: "Keep forwarding + predict healthy; schedule independent work on Living Device paths.",
+      blurb:
+        "No hazards → CPI ≈ 1.0 once the pipe is full (ignore fill/drain). Living Device throughput is cycles per instruction.",
+      mitigation:
+        "Keep forwarding + predict healthy; schedule independent work on Living Device paths.",
     },
     pt: {
-      blurb: "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.",
-      mitigation: "Mantenha encaminhamento + predição saudáveis; agende trabalho independente nos caminhos do Dispositivo Vivo.",
+      blurb:
+        "Sem riscos → CPI ≈ 1.0 com o pipe cheio. Throughput do Dispositivo Vivo = ciclos por instrução.",
+      mitigation:
+        "Mantenha encaminhamento + predição saudáveis; agende trabalho independente nos caminhos do Dispositivo Vivo.",
     },
   },
   load_use: {
     en: {
-      blurb: "If 1/5 of insts are load-use needing one bubble, stalls ≈ 20 on 100 insts — Living Device pays idle cycles.",
-      mitigation: "Forwarding can't always hide load-use — interlock + compiler schedule on Living Device data paths.",
+      blurb:
+        "If 1/5 of insts are load-use needing one bubble, stalls ≈ 20 on 100 insts — Living Device pays idle cycles.",
+      mitigation:
+        "Forwarding can't always hide load-use — interlock + compiler schedule on Living Device data paths.",
     },
     pt: {
-      blurb: "Se 1/5 das insts são load-use com uma bolha, pausas ≈ 20 em 100 insts — o Dispositivo Vivo paga ciclos ociosos.",
-      mitigation: "Encaminhamento nem sempre esconde load-use — interlock + agenda do compilador nos caminhos do Dispositivo Vivo.",
+      blurb:
+        "Se 1/5 das insts são load-use com uma bolha, pausas ≈ 20 em 100 insts — o Dispositivo Vivo paga ciclos ociosos.",
+      mitigation:
+        "Encaminhamento nem sempre esconde load-use — interlock + agenda do compilador nos caminhos do Dispositivo Vivo.",
     },
   },
   branch_mispred: {
     en: {
-      blurb: "Mispredict penalty × rate dominates control CPI. 8×3=24 extra cycles — wrong-path work on Living Device is waste.",
-      mitigation: "Better predictors, shorter front-end, delayed branch effects — protect Living Device fetch.",
+      blurb:
+        "Mispredict penalty × rate dominates control CPI. 8×3=24 extra cycles — wrong-path work on Living Device is waste.",
+      mitigation:
+        "Better predictors, shorter front-end, delayed branch effects — protect Living Device fetch.",
     },
     pt: {
-      blurb: "Penalidade de erro de predição × taxa domina o CPI de controle. 8×3=24 ciclos extras — caminho errado no Dispositivo Vivo é desperdício.",
-      mitigation: "Melhores preditores, front-end mais curto, efeitos de branch atrasados — proteja o fetch do Dispositivo Vivo.",
+      blurb:
+        "Penalidade de erro de predição × taxa domina o CPI de controle. 8×3=24 ciclos extras — caminho errado no Dispositivo Vivo é desperdício.",
+      mitigation:
+        "Melhores preditores, front-end mais curto, efeitos de branch atrasados — proteja o fetch do Dispositivo Vivo.",
     },
   },
   mixed: {
     en: {
-      blurb: "Hazards add. CPI = 1 + stalls/insts — Living Device performance is a first-class digital outcome.",
+      blurb:
+        "Hazards add. CPI = 1 + stalls/insts — Living Device performance is a first-class digital outcome.",
       mitigation: "Attack the biggest stall source first (profile the Living Device pipe).",
     },
     pt: {
-      blurb: "Riscos somam. CPI = 1 + pausas/insts — desempenho do Dispositivo Vivo é resultado digital de primeira classe.",
+      blurb:
+        "Riscos somam. CPI = 1 + pausas/insts — desempenho do Dispositivo Vivo é resultado digital de primeira classe.",
       mitigation: "Ataque primeiro a maior fonte de pausa (perfil do pipe do Dispositivo Vivo).",
     },
   },
 };
 
-export function buildCpiSnap(
-  scenario: CpiScenarioId,
-  locale: LocaleId = "en",
-): CpiSnap {
+export function buildCpiSnap(scenario: CpiScenarioId, locale: LocaleId = "en"): CpiSnap {
   const s = BASE[scenario];
   const c = locale === "pt-BR" ? COPY[scenario].pt : COPY[scenario].en;
   const idealCycles = s.n; // 1 CPI baseline after fill

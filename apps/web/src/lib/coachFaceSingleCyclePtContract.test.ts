@@ -9,10 +9,7 @@ describe("coach face single-cycle / Next-PC / stall-source PT", () => {
     expect(localizeCoachFace("RV32I single-cycle", "pt-BR")).toMatch(/ciclo único/i);
     expect(localizeCoachFace("RV32I single-cycle", "pt-BR")).not.toMatch(/single-cycle/i);
     expect(
-      localizeCoachFace(
-        "Single-cycle still has five jobs — they just share one clock.",
-        "pt-BR",
-      ),
+      localizeCoachFace("Single-cycle still has five jobs — they just share one clock.", "pt-BR"),
     ).toMatch(/ciclo único/i);
     expect(
       localizeCoachFace(

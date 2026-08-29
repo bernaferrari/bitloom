@@ -6,7 +6,10 @@ import { expect, test } from "@playwright/test";
 const STARTUP_BUDGET_MS = 30_000;
 
 test("mounts the studio from app root within the startup budget", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "startup timing is recorded on one stable desktop viewport");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "startup timing is recorded on one stable desktop viewport",
+  );
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
@@ -20,5 +23,7 @@ test("mounts the studio from app root within the startup budget", async ({ page 
   // The timeout IS the budget: waitForSelector rejects past 3s, failing the test.
   await page.waitForSelector("[data-component-count]", { timeout: STARTUP_BUDGET_MS });
   const studio = page.locator("[data-component-count]");
-  await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: STARTUP_BUDGET_MS });
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready", {
+    timeout: STARTUP_BUDGET_MS,
+  });
 });

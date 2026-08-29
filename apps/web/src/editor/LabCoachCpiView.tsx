@@ -42,7 +42,9 @@ export function LabCoachCpiView(p: LabCoachFpCpiSeqPanelsProps) {
           p.setCpiScenario(n);
           p.status(buildCpiSnap(n).formula);
         }}
-      >{t("coach.nextScenario", localeId())}</button>
+      >
+        {t("coach.nextScenario", localeId())}
+      </button>
     </div>
   );
 }

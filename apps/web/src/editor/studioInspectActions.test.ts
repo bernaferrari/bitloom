@@ -38,9 +38,7 @@ function basePorts(over: Partial<StudioInspectPorts> = {}): StudioInspectPorts {
 describe("studioInspectActions", () => {
   it("reports no selection when askWhy finds nothing selected", () => {
     const statuses: string[] = [];
-    const actions = createStudioInspectActions(
-      basePorts({ setStatus: (s) => statuses.push(s) }),
-    );
+    const actions = createStudioInspectActions(basePorts({ setStatus: (s) => statuses.push(s) }));
     actions.askWhy();
     expect(statuses.length).toBeGreaterThan(0);
   });

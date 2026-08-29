@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("MIT/testStructure/language FAQ metastability depth", () => {
   it("names two-flop synchronizers, contamination/clk-to-q, and locale switch", () => {

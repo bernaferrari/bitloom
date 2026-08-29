@@ -45,7 +45,18 @@ export function createCmosForgeState(opts: {
   });
 
   return {
-    stimA, setStimA, stimB, setStimB, exprKind, setExprKind, customFets, setCustomFets,
-    activeCell, y, check, elab, pushed,
+    stimA,
+    setStimA,
+    stimB,
+    setStimB,
+    exprKind,
+    setExprKind,
+    customFets,
+    setCustomFets,
+    activeCell,
+    y,
+    check,
+    elab,
+    pushed,
   };
 }

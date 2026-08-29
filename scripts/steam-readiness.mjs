@@ -41,44 +41,45 @@ try {
     mapCount = map.achievements.length;
     ok.push(`${map.achievements.length} achievement mappings`);
 
-  // pt-BR Steamworks display pack (optional upload strings)
-  try {
-    const dpt = JSON.parse(read("apps/desktop/steam/achievements.display.pt-BR.json"));
-    const n = Array.isArray(dpt.achievements) ? dpt.achievements.length : 0;
-    const mapped = Array.isArray(map.achievements) ? map.achievements.length : 0;
-    if (n >= mapped && mapped > 0) {
-      const untranslated = dpt.achievements.filter(
-        (a) => a.display_en && a.display_pt_BR && a.display_en === a.display_pt_BR,
-      ).length;
-      ok.push(`achievements pt-BR display pack ${n}/${mapped}`);
-      if (untranslated > mapped * 0.25) {
-        warnings.push(`achievements pt-BR still EN-identical: ${untranslated}/${n}`);
-      }
-    } else {
-      warnings.push(`achievements.display.pt-BR.json thin (${n} vs map ${mapped})`);
-    }
-  } catch (e) {
-    warnings.push("achievements.display.pt-BR.json unreadable");
-  }
-
-  try {
-    if (exists("apps/desktop/steam/achievements.steamworks_import.csv")) {
-      const csv = read("apps/desktop/steam/achievements.steamworks_import.csv");
-      const lines = csv.split(/\n/).filter((l) => l.trim());
+    // pt-BR Steamworks display pack (optional upload strings)
+    try {
+      const dpt = JSON.parse(read("apps/desktop/steam/achievements.display.pt-BR.json"));
+      const n = Array.isArray(dpt.achievements) ? dpt.achievements.length : 0;
       const mapped = Array.isArray(map.achievements) ? map.achievements.length : 0;
-      if (lines.length >= mapped + 1) ok.push(`achievements steamworks CSV ${mapped} rows`);
-      else warnings.push(`achievements CSV thin (${lines.length - 1} vs ${mapped})`);
-    } else warnings.push("achievements.steamworks_import.csv missing");
-  } catch (e) {
-    warnings.push("achievements CSV check failed: " + e.message);
-  }
+      if (n >= mapped && mapped > 0) {
+        const untranslated = dpt.achievements.filter(
+          (a) => a.display_en && a.display_pt_BR && a.display_en === a.display_pt_BR,
+        ).length;
+        ok.push(`achievements pt-BR display pack ${n}/${mapped}`);
+        if (untranslated > mapped * 0.25) {
+          warnings.push(`achievements pt-BR still EN-identical: ${untranslated}/${n}`);
+        }
+      } else {
+        warnings.push(`achievements.display.pt-BR.json thin (${n} vs map ${mapped})`);
+      }
+    } catch (e) {
+      warnings.push("achievements.display.pt-BR.json unreadable");
+    }
 
+    try {
+      if (exists("apps/desktop/steam/achievements.steamworks_import.csv")) {
+        const csv = read("apps/desktop/steam/achievements.steamworks_import.csv");
+        const lines = csv.split(/\n/).filter((l) => l.trim());
+        const mapped = Array.isArray(map.achievements) ? map.achievements.length : 0;
+        if (lines.length >= mapped + 1) ok.push(`achievements steamworks CSV ${mapped} rows`);
+        else warnings.push(`achievements CSV thin (${lines.length - 1} vs ${mapped})`);
+      } else warnings.push("achievements.steamworks_import.csv missing");
+    } catch (e) {
+      warnings.push("achievements CSV check failed: " + e.message);
+    }
 
     const apis = map.achievements.map((a) => a.steam_api).filter(Boolean);
     if (apis.length !== map.achievements.length) blockers.push("achievement missing steam_api");
-    if (new Set(apis).size !== apis.length) blockers.push("duplicate steam_api in achievements map");
+    if (new Set(apis).size !== apis.length)
+      blockers.push("duplicate steam_api in achievements map");
     const locals = map.achievements.map((a) => a.local_id).filter(Boolean);
-    if (new Set(locals).size !== locals.length) blockers.push("duplicate local_id in achievements map");
+    if (new Set(locals).size !== locals.length)
+      blockers.push("duplicate local_id in achievements map");
   }
   if (appId > 0 && map.appid && Number(map.appid) !== appId) {
     blockers.push(`AppID mismatch: vdf=${appId} map=${map.appid}`);
@@ -95,9 +96,7 @@ if (!appId || appId === 0) {
 try {
   const bridge = read("apps/web/src/lib/steamBridge.ts");
   const map = JSON.parse(read("apps/desktop/steam/achievements.map.json"));
-  const br = new Map(
-    [...bridge.matchAll(/(\w+):\s*"(ACH_[^"]+)"/g)].map((m) => [m[1], m[2]]),
-  );
+  const br = new Map([...bridge.matchAll(/(\w+):\s*"(ACH_[^"]+)"/g)].map((m) => [m[1], m[2]]));
   let miss = 0;
   let mism = 0;
   for (const a of map.achievements || []) {
@@ -134,21 +133,27 @@ if (exists("scripts/set-steam-appid.mjs")) ok.push("set-steam-appid.mjs present"
 else warnings.push("missing scripts/set-steam-appid.mjs");
 if (exists("apps/desktop/steam/ENV.example")) {
   const envEx = read("apps/desktop/steam/ENV.example");
-  if (/VITE_STEAM_APP_ID=\d{3,}/.test(envEx)) blockers.push("ENV.example hardcodes a real-looking AppID");
+  if (/VITE_STEAM_APP_ID=\d{3,}/.test(envEx))
+    blockers.push("ENV.example hardcodes a real-looking AppID");
   else ok.push("ENV.example present (no fictional AppID)");
 } else warnings.push("missing apps/desktop/steam/ENV.example");
-if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md") || exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) {
+if (
+  exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md") ||
+  exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")
+) {
   ok.push("Deck/MIT quality docs present");
 }
 
 // Product gates documented
-if (!exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) blockers.push("missing STEAM_MIT_QUALITY_BAR.md");
+if (!exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md"))
+  blockers.push("missing STEAM_MIT_QUALITY_BAR.md");
 else ok.push("STEAM_MIT_QUALITY_BAR.md present");
 if (!exists("apps/desktop/steam/STORE_PAGE.md")) warnings.push("missing STORE_PAGE.md");
 else ok.push("STORE_PAGE.md present");
 if (exists("apps/desktop/steam/STORE_PAGE.pt-BR.md")) ok.push("STORE_PAGE.pt-BR.md present");
 else warnings.push("STORE_PAGE.pt-BR.md missing (BR store draft)");
-if (exists("apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md")) ok.push("STORE_CAPSULE_CHECKLIST.md present");
+if (exists("apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md"))
+  ok.push("STORE_CAPSULE_CHECKLIST.md present");
 else warnings.push("STORE_CAPSULE_CHECKLIST.md missing");
 if (exists("apps/desktop/steam/SHIP_CHECKLIST.md")) ok.push("SHIP_CHECKLIST.md present");
 else warnings.push("SHIP_CHECKLIST.md missing");
@@ -156,11 +161,15 @@ if (!exists("apps/desktop/steam/SUPPORT_FAQ.md")) warnings.push("missing SUPPORT
 else ok.push("SUPPORT_FAQ.md present");
 if (exists("apps/desktop/steam/SUPPORT_FAQ.pt-BR.md")) ok.push("SUPPORT_FAQ.pt-BR.md present");
 else warnings.push("SUPPORT_FAQ.pt-BR.md missing");
-if (!exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) warnings.push("missing DECK_PLAYTEST_CHECKLIST.md");
+if (!exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md"))
+  warnings.push("missing DECK_PLAYTEST_CHECKLIST.md");
 else ok.push("DECK_PLAYTEST_CHECKLIST.md present");
 if (!exists("apps/desktop/steam/SOAK_PROTOCOL.md")) warnings.push("missing SOAK_PROTOCOL.md");
 else ok.push("SOAK_PROTOCOL.md present");
-if (exists("apps/desktop/steam/STRANGER_PANEL.md") && exists("apps/desktop/steam/STRANGER_PANEL.csv"))
+if (
+  exists("apps/desktop/steam/STRANGER_PANEL.md") &&
+  exists("apps/desktop/steam/STRANGER_PANEL.csv")
+)
   ok.push("STRANGER_PANEL template present");
 else warnings.push("STRANGER_PANEL.md/.csv missing");
 
@@ -180,7 +189,6 @@ const humanGates = [
 next.push("pnpm soak:gate1  # automated regression; not a Deck substitute");
 next.push("file human soak results in apps/web/docs/DECK_PLAYTEST_CHECKLIST.md");
 
-
 // Pedagogy / lab spine (in-repo quality — not a live Steam rating)
 try {
   const tips = read("apps/web/src/lib/notTip.ts");
@@ -194,7 +202,8 @@ try {
     warnings.push(`missing stuck tips: ${missingTips.slice(0, 8).join(", ")}`);
   }
   if (exists("scripts/gate1-smoke.mjs")) ok.push("gate1-smoke script present");
-  if (exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md")) ok.push("Deck playtest checklist present");
+  if (exists("apps/web/docs/DECK_PLAYTEST_CHECKLIST.md"))
+    ok.push("Deck playtest checklist present");
   // Software stranger-quality contracts (not a Deck substitute)
   const softContracts = [
     "apps/web/src/lib/deckSoftwareSpineContract.test.ts",
@@ -1351,7 +1360,7 @@ try {
   } catch (e) {
     warnings.push("coach locale scan failed: " + e.message);
   }
-  
+
   const certSpinePack = [
     "apps/web/src/lib/certSpineEmptyFreepassContract.test.ts",
     "apps/web/src/lib/certSpineFailCoachContract.test.ts",
@@ -1364,7 +1373,7 @@ try {
     warnings.push(`cert spine MIT pack ${certOk.length}/${certSpinePack.length}`);
   }
 
-// Lab coach status funnel must not scatter props.onStatus
+  // Lab coach status funnel must not scatter props.onStatus
 
   const postCertPack = [
     "apps/web/src/lib/pathQuizFreepassContract.test.ts",
@@ -1403,12 +1412,10 @@ try {
   warnings.push("pedagogy coverage check failed: " + e.message);
 }
 
-
 if (!blockers.some((b) => /AppID/i.test(b))) {
   /* AppID clear — still need human gates */
 }
 next.push("Human Deck 2h soak + stranger panel (N≥10) before any 90%+ claim");
-
 
 // Root pnpm steam:ship-check convenience
 try {
@@ -1422,7 +1429,6 @@ try {
 } catch {
   /* optional */
 }
-
 
 try {
   if (exists("docs/CIRCUIT_FOUNDRY_READINESS.md")) {
@@ -1483,7 +1489,14 @@ try {
 try {
   if (exists("apps/web/docs/STEAM_MIT_QUALITY_BAR.md")) {
     const qb = read("apps/web/docs/STEAM_MIT_QUALITY_BAR.md");
-    if (/(?:9[0-9]\d+|1[0-9]{3})\+/.test(qb) && /(?:1[6-9][0-9]\d|20\d{2})\+/.test(qb) && /[4-9]\d{2}\+/.test(qb) && /readyForNinetyPlusClaim/.test(qb) && /In-app support FAQ|supportFaqInAppContract/.test(qb) && /Make Chip|Living Device/.test(qb)) {
+    if (
+      /(?:9[0-9]\d+|1[0-9]{3})\+/.test(qb) &&
+      /(?:1[6-9][0-9]\d|20\d{2})\+/.test(qb) &&
+      /[4-9]\d{2}\+/.test(qb) &&
+      /readyForNinetyPlusClaim/.test(qb) &&
+      /In-app support FAQ|supportFaqInAppContract/.test(qb) &&
+      /Make Chip|Living Device/.test(qb)
+    ) {
       ok.push("STEAM_MIT quality bar snapshot current");
     } else {
       warnings.push("STEAM_MIT quality bar snapshot stale vs automated spine");
@@ -1496,7 +1509,11 @@ try {
 try {
   if (exists("apps/desktop/steam/README.md")) {
     const rm = read("apps/desktop/steam/README.md");
-    if (/steam:ship-check/.test(rm) && /SHIP_CHECKLIST/.test(rm) && /data-home-support|In-app FAQ/i.test(rm)) {
+    if (
+      /steam:ship-check/.test(rm) &&
+      /SHIP_CHECKLIST/.test(rm) &&
+      /data-home-support|In-app FAQ/i.test(rm)
+    ) {
       ok.push("steam README ship-check + in-app FAQ path");
     } else {
       warnings.push("steam README missing ship-check or in-app FAQ");
@@ -1522,7 +1539,11 @@ try {
 try {
   if (exists("apps/desktop/steam/SHIP_CHECKLIST.md")) {
     const sh = read("apps/desktop/steam/SHIP_CHECKLIST.md");
-    if (/steam:ship-check/.test(sh) && /data-home-support/.test(sh) && /data-settings-support/.test(sh)) {
+    if (
+      /steam:ship-check/.test(sh) &&
+      /data-home-support/.test(sh) &&
+      /data-settings-support/.test(sh)
+    ) {
       ok.push("SHIP_CHECKLIST in-app FAQ + ship-check");
     } else {
       warnings.push("SHIP_CHECKLIST missing in-app FAQ markers");

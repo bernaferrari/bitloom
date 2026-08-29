@@ -79,7 +79,11 @@ export function applyFitCircuitToView(p: {
   getCamera: () => { x: number; y: number; zoom: number };
   setCamera: (camera: { x: number; y: number; zoom: number }) => void;
   reducedMotion: boolean;
-  lerp: (from: { x: number; y: number; zoom: number }, to: { x: number; y: number; zoom: number }, t: number) => { x: number; y: number; zoom: number };
+  lerp: (
+    from: { x: number; y: number; zoom: number },
+    to: { x: number; y: number; zoom: number },
+    t: number,
+  ) => { x: number; y: number; zoom: number };
   bump: (zoom: number) => void;
   refresh: () => void;
   now: () => number;

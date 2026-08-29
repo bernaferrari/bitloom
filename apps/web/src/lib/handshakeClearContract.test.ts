@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
 import {
@@ -48,7 +47,8 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit",
+  "sf.regfile2",
+  "sf.tag-hit",
 ];
 
 describe("sf.handshake structure boss", () => {
@@ -58,7 +58,9 @@ describe("sf.handshake structure boss", () => {
     expect(st.labPath).toContain("sf.ready-valid");
     expect(st.labPath.at(-1)).toBe("sf.handshake");
     expect(nextLabPathStep([...prior, "sf.tag-hit"], "sf.tag-hit")).toBe("sf.cache-hit");
-    expect(nextLabPathStep([...prior, "sf.tag-hit", "sf.cache-hit"], "sf.cache-hit")).toBe("sf.ready-valid");
+    expect(nextLabPathStep([...prior, "sf.tag-hit", "sf.cache-hit"], "sf.cache-hit")).toBe(
+      "sf.ready-valid",
+    );
     expect(nextLabPathStep([...prior, "sf.ready-valid"], "sf.ready-valid")).toBe("sf.handshake");
     const m = missionById("sf.handshake")!;
     expect(m.scaffold).toBe("blueprint");
@@ -76,7 +78,9 @@ describe("sf.handshake structure boss", () => {
     expect(good.hits.length).toBeGreaterThanOrEqual(4);
     const bad = scoreBlueprintAnswer("just connect the wires bro", m.blueprint!);
     expect(bad.ok).toBe(false);
-    expect(blueprintMisses("just connect the wires bro", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+    expect(
+      blueprintMisses("just connect the wires bro", m.blueprint!.keyPhrases).length,
+    ).toBeGreaterThan(0);
   });
 
   it("structure clears into rv32i_build on rv-decode", () => {

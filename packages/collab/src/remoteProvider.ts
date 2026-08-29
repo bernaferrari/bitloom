@@ -12,9 +12,7 @@ export type RemoteCollaborationProviderOptions = {
   /** Optimistic UI hint only. The authenticated server scope remains authoritative. */
   writable: boolean;
   hydrationIntent:
-    | { kind: "create-room" }
-    | { kind: "join-room" }
-    | { kind: "resume-room"; cacheRoomId: string };
+    { kind: "create-room" } | { kind: "join-room" } | { kind: "resume-room"; cacheRoomId: string };
   onDocumentReplaced?: (document: Y.Doc) => void;
   WebSocketPolyfill?: unknown;
 };
@@ -43,9 +41,11 @@ export function seedCollaborationRoom(source: Y.Doc, target: Y.Doc, roomId: stri
 export function createRemoteCollaborationProvider(
   options: RemoteCollaborationProviderOptions,
 ): CollaborationProvider {
-  if (options.hydrationIntent.kind === "resume-room"
-    && (options.hydrationIntent.cacheRoomId !== options.roomId
-      || collaborationRoomMarker(options.document) !== options.roomId)) {
+  if (
+    options.hydrationIntent.kind === "resume-room" &&
+    (options.hydrationIntent.cacheRoomId !== options.roomId ||
+      collaborationRoomMarker(options.document) !== options.roomId)
+  ) {
     throw new Error("collaboration_room_cache_mismatch");
   }
   let currentDocument = options.document;
@@ -95,7 +95,11 @@ export function createRemoteCollaborationProvider(
 
   const completeHydration = () => {
     if (hydrationReady) return;
-    if (!actualWritable || forceAuthoritativeHydration || options.hydrationIntent.kind === "join-room") {
+    if (
+      !actualWritable ||
+      forceAuthoritativeHydration ||
+      options.hydrationIntent.kind === "join-room"
+    ) {
       replaceVisibleFromNetwork();
     } else if (options.hydrationIntent.kind === "resume-room") {
       Y.applyUpdate(networkDocument, Y.encodeStateAsUpdate(currentDocument), "ui-bridge");
@@ -128,7 +132,12 @@ export function createRemoteCollaborationProvider(
       onStatus: ({ status }) => {
         if (myGeneration !== generation) return;
         publish({
-          status: status === "connected" ? "connected" : status === "connecting" ? "connecting" : "disconnected",
+          status:
+            status === "connected"
+              ? "connected"
+              : status === "connecting"
+                ? "connecting"
+                : "disconnected",
         });
       },
       onAuthenticated: ({ scope }) => {

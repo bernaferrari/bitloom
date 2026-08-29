@@ -14,10 +14,7 @@ import {
   type PathHandoffProps,
 } from "./CurriculumContextPanels";
 import { CurriculumSpine, type CurriculumSpineProps } from "./CurriculumSpine";
-import {
-  MissionReadinessCard,
-  type MissionReadinessCardProps,
-} from "./MissionReadinessCard";
+import { MissionReadinessCard, type MissionReadinessCardProps } from "./MissionReadinessCard";
 import { LivingDevicePanel, type LivingDevicePanelProps } from "./LivingDevicePanel";
 
 /**

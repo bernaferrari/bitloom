@@ -11,7 +11,11 @@ export function AssessmentResultSpecialty(props: AssessmentResultViewProps) {
   const electives = () => specialtyElectivesForWeakDomains(props.examSummary?.domainFail);
   return (
     <Show when={hasSpecialtyElectives(props.examSummary?.domainFail, electives().length)}>
-      <div class="mt-2 space-y-1.5" data-exam-specialty-electives data-exam-specialty-path={examPathAttr(isPathMode(props.mode))}>
+      <div
+        class="mt-2 space-y-1.5"
+        data-exam-specialty-electives
+        data-exam-specialty-path={examPathAttr(isPathMode(props.mode))}
+      >
         <div class="text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
           {t("exam.specialtyElectivesGoal", locale())}
         </div>

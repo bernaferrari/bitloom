@@ -22,7 +22,9 @@ describe("FileMembershipDirectory", () => {
   it("persists room initialization reservation atomically", async () => {
     const path = await directoryPath();
     const first = new FileMembershipDirectory(path);
-    expect(await first.createRoom("room-new", "owner-a", "init-a")).toMatchObject({ role: "owner" });
+    expect(await first.createRoom("room-new", "owner-a", "init-a")).toMatchObject({
+      role: "owner",
+    });
     expect(await first.createRoom("room-new", "owner-b", "init-b")).toBeNull();
     expect(await first.markRoomInitialized("room-new", "init-b")).toBe(false);
     expect(await first.markRoomInitialized("room-new", "init-a")).toBe(true);
@@ -52,10 +54,9 @@ describe("FileMembershipDirectory", () => {
       revokedAt: 42,
       revision: 2,
     });
-    await expect(new RoomAccessService(afterRestart, SECRET, () => 1_100).acceptInvite(
-      invite.token,
-      "user-c",
-    )).rejects.toThrow("invite_revoked");
+    await expect(
+      new RoomAccessService(afterRestart, SECRET, () => 1_100).acceptInvite(invite.token, "user-c"),
+    ).rejects.toThrow("invite_revoked");
   });
 
   it("does not burn an invite when the atomic membership commit fails", async () => {
@@ -70,9 +71,13 @@ describe("FileMembershipDirectory", () => {
     const access = new RoomAccessService(directory, SECRET, () => 2_000);
     const invite = await access.issueInvite("room-a", "owner-a", "editor", 1_000);
     failCommit = true;
-    await expect(access.acceptInvite(invite.token, "user-b")).rejects.toThrow("injected_commit_failure");
+    await expect(access.acceptInvite(invite.token, "user-b")).rejects.toThrow(
+      "injected_commit_failure",
+    );
     failCommit = false;
-    await expect(access.acceptInvite(invite.token, "user-b")).resolves.toMatchObject({ role: "editor" });
+    await expect(access.acceptInvite(invite.token, "user-b")).resolves.toMatchObject({
+      role: "editor",
+    });
   });
 
   it("allows only one concurrent invite acceptance", async () => {
@@ -91,8 +96,12 @@ describe("FileMembershipDirectory", () => {
 
   it("rejects corrupt authorization state and migrates legacy revoked invite IDs fail-closed", async () => {
     const path = await directoryPath();
-    await writeFile(path, JSON.stringify({ version: 1, memberships: [{ role: "owner" }], revokedInviteIds: [] }));
-    await expect(new FileMembershipDirectory(path).getMembership("room-a", "owner-a"))
-      .rejects.toThrow("membership_store_invalid");
+    await writeFile(
+      path,
+      JSON.stringify({ version: 1, memberships: [{ role: "owner" }], revokedInviteIds: [] }),
+    );
+    await expect(
+      new FileMembershipDirectory(path).getMembership("room-a", "owner-a"),
+    ).rejects.toThrow("membership_store_invalid");
   });
 });

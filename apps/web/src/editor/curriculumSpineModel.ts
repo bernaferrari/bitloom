@@ -30,7 +30,10 @@ export { beatThemeBit, formatBeatTemplate } from "./curriculumSpineCopy";
 
 export const PATH_QUIZ_HREF = "/quiz?mode=path";
 
-export function labBeatChunkClasses(beatDone: boolean, beatActive: boolean): Record<string, boolean> {
+export function labBeatChunkClasses(
+  beatDone: boolean,
+  beatActive: boolean,
+): Record<string, boolean> {
   return {
     "border-emerald-500/30 bg-emerald-500/5": beatDone,
     "border-primary/35 bg-primary/5": beatActive && !beatDone,
@@ -188,8 +191,12 @@ export function missionTrackKind(missionId: string): string | undefined {
 
 export function scrollSupportFaq(topic: string): void {
   try {
-    document.querySelector<HTMLElement>("[data-settings-support]")?.scrollIntoView({ block: "nearest" });
-    document.querySelector<HTMLElement>(supportFaqSelector(topic))?.scrollIntoView({ block: "nearest" });
+    document
+      .querySelector<HTMLElement>("[data-settings-support]")
+      ?.scrollIntoView({ block: "nearest" });
+    document
+      .querySelector<HTMLElement>(supportFaqSelector(topic))
+      ?.scrollIntoView({ block: "nearest" });
   } catch {
     /* */
   }
@@ -348,9 +355,7 @@ export function buildCurriculumSpineView(input: {
     t("rail.labBeat", locale),
   );
   const hintMatches = !!input.labHint && input.labHint.stageId === current?.id;
-  const hintBeat = hintMatches
-    ? labBeatForCapsule(current, input.labHint!.stepId, locale)
-    : null;
+  const hintBeat = hintMatches ? labBeatForCapsule(current, input.labHint!.stepId, locale) : null;
   const hintTrack = hintMatches ? missionTrackKind(input.labHint!.stepId) : undefined;
 
   return {
@@ -367,9 +372,7 @@ export function buildCurriculumSpineView(input: {
     currentBlurb: current && copy ? copy.blurb : allStagesClearBlurb(locale),
     narrative: current && copy ? copy.narrative : "",
     showNarrative: !!(current && copy?.narrative),
-    coach: coachMeta
-      ? { meta: coachMeta, ...stageCoachCopy(coachMeta, locale) }
-      : null,
+    coach: coachMeta ? { meta: coachMeta, ...stageCoachCopy(coachMeta, locale) } : null,
     showLabCoachSupport: !!coachMeta,
     remaining: remainingRaw.map((x) => ({
       ...x,

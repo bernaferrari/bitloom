@@ -1,5 +1,8 @@
 import { JsEngine } from "@signal-foundry/simulator-js";
-import type { SimulationWorkerRequest, SimulationWorkerResponse } from "@signal-foundry/simulator-js";
+import type {
+  SimulationWorkerRequest,
+  SimulationWorkerResponse,
+} from "@signal-foundry/simulator-js";
 
 type WorkerScope = {
   onmessage: ((event: MessageEvent<SimulationWorkerRequest>) => void) | null;
@@ -16,7 +19,12 @@ scope.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
     return;
   }
   if (request.type === "dispose") {
-    scope.postMessage({ type: "result", requestId: request.requestId, revision: Math.max(0, newestRevision), result: { deltas: 0, changed: [], oscillation: false, values: {} } } satisfies SimulationWorkerResponse);
+    scope.postMessage({
+      type: "result",
+      requestId: request.requestId,
+      revision: Math.max(0, newestRevision),
+      result: { deltas: 0, changed: [], oscillation: false, values: {} },
+    } satisfies SimulationWorkerResponse);
     return;
   }
   newestRevision = Math.max(newestRevision, request.revision);
@@ -26,11 +34,17 @@ scope.onmessage = (event: MessageEvent<SimulationWorkerRequest>) => {
       ...(request.defaultDelayPs === undefined ? {} : { defaultDelayPs: request.defaultDelayPs }),
     });
     for (const gate of request.netlist.gates) {
-      if (gate.kind === "INPUT" || gate.kind === "CLOCK") engine.setInput(gate.id, request.inputs[gate.id] ?? gate.drive ?? "0");
+      if (gate.kind === "INPUT" || gate.kind === "CLOCK")
+        engine.setInput(gate.id, request.inputs[gate.id] ?? gate.drive ?? "0");
     }
     const result = request.timed ? engine.settleTimed() : engine.settle();
     if (request.revision < newestRevision) return;
-    scope.postMessage({ type: "result", requestId: request.requestId, revision: request.revision, result } satisfies SimulationWorkerResponse);
+    scope.postMessage({
+      type: "result",
+      requestId: request.requestId,
+      revision: request.revision,
+      result,
+    } satisfies SimulationWorkerResponse);
   } catch (error) {
     if (request.revision < newestRevision) return;
     scope.postMessage({

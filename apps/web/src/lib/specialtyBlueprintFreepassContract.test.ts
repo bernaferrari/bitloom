@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  blueprintModelPasses,
-  missionById,
-  scoreBlueprintAnswer,
-} from "./missions";
+import { blueprintModelPasses, missionById, scoreBlueprintAnswer } from "./missions";
 
 const SPECIALTY = [
   "sf.tri-state",
@@ -26,9 +22,11 @@ describe("specialty elective blueprint desks reject oral freepass glue", () => {
       expect(m, id).toBeTruthy();
       expect(m!.scaffold, id).toBe("blueprint");
       expect(m!.blueprint, id).toBeTruthy();
-      expect((m!.blueprint!.minPhrases ?? 0), id).toBeGreaterThanOrEqual(3);
-      expect((m!.blueprint!.keyPhrases?.length ?? 0), id).toBeGreaterThanOrEqual(3);
-      expect(m!.blueprint!.prompt, id).toMatch(/Living Device|four-state|hazard|Mealy|predict|pull-up|noise|tri-state|open-drain|CPI|wired/i);
+      expect(m!.blueprint!.minPhrases ?? 0, id).toBeGreaterThanOrEqual(3);
+      expect(m!.blueprint!.keyPhrases?.length ?? 0, id).toBeGreaterThanOrEqual(3);
+      expect(m!.blueprint!.prompt, id).toMatch(
+        /Living Device|four-state|hazard|Mealy|predict|pull-up|noise|tri-state|open-drain|CPI|wired/i,
+      );
       expect(scoreBlueprintAnswer(GLUE, m!.blueprint!).ok, id).toBe(false);
       expect(scoreBlueprintAnswer("or and not mux", m!.blueprint!).ok, id).toBe(false);
       expect(blueprintModelPasses(m!.blueprint!), id).toBe(true);

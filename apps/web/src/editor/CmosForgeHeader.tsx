@@ -41,8 +41,14 @@ export function CmosForgeHeader(props: {
               data-cmos-level={l.id}
               aria-pressed={cmosLevelPressed(props.level, l.id)}
               classList={{
-                "border-primary/50 bg-primary/15 text-foreground": cmosLevelPressed(props.level, l.id),
-                "border-border/70 text-muted-foreground hover:bg-muted/40": !cmosLevelPressed(props.level, l.id),
+                "border-primary/50 bg-primary/15 text-foreground": cmosLevelPressed(
+                  props.level,
+                  l.id,
+                ),
+                "border-border/70 text-muted-foreground hover:bg-muted/40": !cmosLevelPressed(
+                  props.level,
+                  l.id,
+                ),
               }}
               onClick={() => props.onLevel(l.id)}
             >

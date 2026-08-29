@@ -10,7 +10,9 @@ describe("collaboration server configuration", () => {
       access: new RoomAccessService(new MemoryMembershipDirectory(), SECRET),
       documents: { read: vi.fn(async () => null), write: vi.fn(async () => undefined) },
     });
-    expect(server.configuration.websocketOptions).toMatchObject({ maxPayload: DEFAULT_MAX_PAYLOAD_BYTES });
+    expect(server.configuration.websocketOptions).toMatchObject({
+      maxPayload: DEFAULT_MAX_PAYLOAD_BYTES,
+    });
     expect(server.configuration.stopOnSignals).toBe(false);
     expect(server.hocuspocus.configuration).toMatchObject({
       maxUnauthenticatedQueueSize: DEFAULT_MAX_PAYLOAD_BYTES,

@@ -47,8 +47,8 @@ export type LabCoachMutexSrPanelsProps = {
 export function LabCoachMutexSrPanels(p: LabCoachMutexSrPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachMutexTrafficPanels {...p} />
-          <LabCoachPriSrViews {...p} />
+      <LabCoachMutexTrafficPanels {...p} />
+      <LabCoachPriSrViews {...p} />
     </>
   );
 }

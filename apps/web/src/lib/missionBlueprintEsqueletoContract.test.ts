@@ -14,11 +14,7 @@ describe("mission/path Blueprint titles use Esqueleto in pt-BR", () => {
     expect(m.title).toMatch(/^Esqueleto:/i);
     expect(m.title).not.toMatch(/Blueprint/i);
     expect(m.desire.toLowerCase()).toMatch(/revisão de projeto|offline/);
-    const h = scaffoldHintCopy(
-      "sf.datapath1",
-      "pt-BR",
-      "Blueprint: name IF/ID/EX/MEM/WB jobs.",
-    );
+    const h = scaffoldHintCopy("sf.datapath1", "pt-BR", "Blueprint: name IF/ID/EX/MEM/WB jobs.");
     expect(h).toMatch(/^Esqueleto:/i);
     expect(h).not.toMatch(/Blueprint/i);
     const orH = scaffoldHintCopy("sf.or-static", "pt-BR", "Blueprint: fill OR notes.");

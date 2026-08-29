@@ -328,7 +328,12 @@ export function runProgram(
 }
 
 /** Demo programs for Core lab */
-export const DEMO_PROGRAMS: { id: string; title: string; source: string; expect?: Record<number, number> }[] = [
+export const DEMO_PROGRAMS: {
+  id: string;
+  title: string;
+  source: string;
+  expect?: Record<number, number>;
+}[] = [
   {
     id: "sum3",
     title: "Sum 1..3 into x5",
@@ -382,7 +387,10 @@ halt
   },
 ];
 
-export function checkExpect(result: RunResult, expect: Record<number, number>): {
+export function checkExpect(
+  result: RunResult,
+  expect: Record<number, number>,
+): {
   ok: boolean;
   mismatches: { reg: number; want: number; got: number }[];
 } {

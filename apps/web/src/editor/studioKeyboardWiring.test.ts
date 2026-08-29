@@ -38,7 +38,7 @@ function makeBag(overrides: Record<string, unknown> = {}) {
     components: () => [{ id: "c1" }],
     refresh: vi.fn(),
     dispatchDocumentCommand: vi.fn(),
-    canvasEl: () => ({ focus: vi.fn() } as unknown as HTMLCanvasElement),
+    canvasEl: () => ({ focus: vi.fn() }) as unknown as HTMLCanvasElement,
     getBinding: () => null,
     runCoachMissionCheck: vi.fn(),
     setLeftPanel: vi.fn(),

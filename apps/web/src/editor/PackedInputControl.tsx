@@ -63,10 +63,17 @@ export function PackedInputControl(props: PackedInputControlProps) {
           }
         }}
       />
-      <div id="packed-input-bits" class="mt-1 break-all font-mono text-[12px] text-muted-foreground">
+      <div
+        id="packed-input-bits"
+        class="mt-1 break-all font-mono text-[12px] text-muted-foreground"
+      >
         {props.value.bits.join("")}
       </div>
-      <div id="packed-input-error" class="mt-1 min-h-4 text-[12px] text-destructive" role={error() ? "alert" : undefined}>
+      <div
+        id="packed-input-error"
+        class="mt-1 min-h-4 text-[12px] text-destructive"
+        role={error() ? "alert" : undefined}
+      >
         {error()}
       </div>
     </div>

@@ -51,7 +51,10 @@ export function packedXor(left: PackedLogicValue, right: PackedLogicValue): Pack
   return mapBinary(left, right, xor2);
 }
 
-function resolveBit(drivers: readonly { driverId: string; value: LogicValue }[], bitIndex: number): PackedBitResolution {
+function resolveBit(
+  drivers: readonly { driverId: string; value: LogicValue }[],
+  bitIndex: number,
+): PackedBitResolution {
   const active = drivers.filter((driver) => driver.value !== "Z");
   const contributingDriverIds = active.map((driver) => driver.driverId);
   if (active.length === 0) {
@@ -78,10 +81,15 @@ export function resolvePackedDrivers(drivers: readonly PackedDriver[]): PackedRe
     throw new Error("packed driver ids must be unique");
   }
   const width = assertSameWidth(drivers.map((driver) => driver.value));
-  const resolutions = Array.from({ length: width }, (_, bitIndex) => resolveBit(
-    drivers.map((driver) => ({ driverId: driver.driverId, value: packedLogicBit(driver.value, bitIndex) })),
-    bitIndex,
-  ));
+  const resolutions = Array.from({ length: width }, (_, bitIndex) =>
+    resolveBit(
+      drivers.map((driver) => ({
+        driverId: driver.driverId,
+        value: packedLogicBit(driver.value, bitIndex),
+      })),
+      bitIndex,
+    ),
+  );
   return {
     value: createPackedLogicValue([...resolutions].reverse().map((resolution) => resolution.value)),
     bits: resolutions,
@@ -98,8 +106,11 @@ export function packedMux(
   const selection = select.bits[0]!;
   if (selection === "0") return behavioralValue(whenZero);
   if (selection === "1") return behavioralValue(whenOne);
-  return createPackedLogicValue(whenZero.bits.map((bit, index) =>
-    bit === whenOne.bits[index] && (bit === "0" || bit === "1") ? bit : "X"));
+  return createPackedLogicValue(
+    whenZero.bits.map((bit, index) =>
+      bit === whenOne.bits[index] && (bit === "0" || bit === "1") ? bit : "X",
+    ),
+  );
 }
 
 export function packedConcat(values: readonly PackedLogicValue[]): PackedLogicValue {
@@ -108,14 +119,26 @@ export function packedConcat(values: readonly PackedLogicValue[]): PackedLogicVa
 }
 
 export function packedSlice(value: PackedLogicValue, msb: number, lsb: number): PackedLogicValue {
-  if (!Number.isSafeInteger(msb) || !Number.isSafeInteger(lsb)
-    || lsb < 0 || msb < lsb || msb >= value.width) throw new Error("invalid packed slice");
+  if (
+    !Number.isSafeInteger(msb) ||
+    !Number.isSafeInteger(lsb) ||
+    lsb < 0 ||
+    msb < lsb ||
+    msb >= value.width
+  )
+    throw new Error("invalid packed slice");
   return createPackedLogicValue(value.bits.slice(value.width - 1 - msb, value.width - lsb));
 }
 
-export function packedSplit(value: PackedLogicValue, widthsHighToLow: readonly number[]): PackedLogicValue[] {
-  if (widthsHighToLow.length === 0 || widthsHighToLow.some((width) => !Number.isSafeInteger(width) || width < 1)
-    || widthsHighToLow.reduce((sum, width) => sum + width, 0) !== value.width) {
+export function packedSplit(
+  value: PackedLogicValue,
+  widthsHighToLow: readonly number[],
+): PackedLogicValue[] {
+  if (
+    widthsHighToLow.length === 0 ||
+    widthsHighToLow.some((width) => !Number.isSafeInteger(width) || width < 1) ||
+    widthsHighToLow.reduce((sum, width) => sum + width, 0) !== value.width
+  ) {
     throw new Error("split widths must be positive and cover the value exactly");
   }
   let offset = 0;
@@ -142,8 +165,11 @@ export function packedFromUnsigned(width: number, input: bigint): PackedLogicVal
   }
   const modulus = 1n << BigInt(width);
   const wrapped = input % modulus;
-  return createPackedLogicValue(Array.from({ length: width }, (_, index) =>
-    ((wrapped >> BigInt(width - 1 - index)) & 1n) === 1n ? "1" : "0"));
+  return createPackedLogicValue(
+    Array.from({ length: width }, (_, index) =>
+      ((wrapped >> BigInt(width - 1 - index)) & 1n) === 1n ? "1" : "0",
+    ),
+  );
 }
 
 export function packedToUnsigned(value: PackedLogicValue): bigint | null {
@@ -189,9 +215,11 @@ function packedArithmetic(
       for (const b of possibilities(right.bits[index]!)) {
         for (const carryOrBorrow of state) {
           outputs.add((a !== b) !== carryOrBorrow);
-          nextState.add(mode === "add"
-            ? (a && b) || (a && carryOrBorrow) || (b && carryOrBorrow)
-            : (!a && (b || carryOrBorrow)) || (b && carryOrBorrow));
+          nextState.add(
+            mode === "add"
+              ? (a && b) || (a && carryOrBorrow) || (b && carryOrBorrow)
+              : (!a && (b || carryOrBorrow)) || (b && carryOrBorrow),
+          );
         }
       }
     }
@@ -224,7 +252,10 @@ export function packedEqual(left: PackedLogicValue, right: PackedLogicValue): Pa
   return createPackedLogicValue([unknownBit ? "X" : "1"]);
 }
 
-export function packedUnsignedLessThan(left: PackedLogicValue, right: PackedLogicValue): PackedLogicValue {
+export function packedUnsignedLessThan(
+  left: PackedLogicValue,
+  right: PackedLogicValue,
+): PackedLogicValue {
   assertSameWidth([left, right]);
   let relations = new Set<-1 | 0 | 1>([0]);
   for (let index = 0; index < left.width; index += 1) {

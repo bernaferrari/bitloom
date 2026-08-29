@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("MIT FAQ noise margin and drive-strength depth", () => {
   it("names Vih/Vil, fanout, and pull-up/open-drain/tri-state", () => {

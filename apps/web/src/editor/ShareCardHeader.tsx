@@ -13,7 +13,9 @@ export function ShareCardHeader(props: ShareCardProps & { locale: LocaleId; shar
         </div>
         <Badge variant="live">{t("share.badge", props.locale)}</Badge>
       </div>
-      <p class="mt-3 font-mono text-[12px] leading-relaxed text-muted-foreground">{props.shareText}</p>
+      <p class="mt-3 font-mono text-[12px] leading-relaxed text-muted-foreground">
+        {props.shareText}
+      </p>
       <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-share-offline-hint>
         {shareOfflineHint(props.offlineHint, props.locale)}
       </p>

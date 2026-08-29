@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Mission, MissionCheck } from "../../lib/missions";
 import type { StuckState } from "../../lib/steamBridge";
-import { executeStudioMissionCheck, exposeStudioMissionCheck, type StudioMissionCheckRunnerPorts } from "./runMissionCheck";
+import {
+  executeStudioMissionCheck,
+  exposeStudioMissionCheck,
+  type StudioMissionCheckRunnerPorts,
+} from "./runMissionCheck";
 
 function mission(overrides: Partial<Mission> = {}): Mission {
   return {
@@ -22,7 +26,15 @@ function pass(): MissionCheck {
 }
 
 function structureFail(): MissionCheck {
-  return { ok: false, missingInputs: ["A"], missingOutputs: [], rows: [], passed: 0, total: 1, message: "missing" };
+  return {
+    ok: false,
+    missingInputs: ["A"],
+    missingOutputs: [],
+    rows: [],
+    passed: 0,
+    total: 1,
+    message: "missing",
+  };
 }
 
 function truthFail(budgetFail = false): MissionCheck {
@@ -44,7 +56,9 @@ function stuck(fails = 1): StuckState {
   return { missionId: "sf.and", fails, lastSig: "sig" };
 }
 
-function stubPorts(overrides: Partial<StudioMissionCheckRunnerPorts> = {}): StudioMissionCheckRunnerPorts {
+function stubPorts(
+  overrides: Partial<StudioMissionCheckRunnerPorts> = {},
+): StudioMissionCheckRunnerPorts {
   return {
     hasBinding: () => true,
     components: () => [{ id: "c1", typeId: "C-AND" }],
@@ -91,13 +105,17 @@ function stubPorts(overrides: Partial<StudioMissionCheckRunnerPorts> = {}): Stud
 describe("executeStudioMissionCheck", () => {
   it("returns undefined when the document binding is missing", () => {
     let checked = false;
-    expect(executeStudioMissionCheck(stubPorts({
-      hasBinding: () => false,
-      check: () => {
-        checked = true;
-        return pass();
-      },
-    }))).toBeUndefined();
+    expect(
+      executeStudioMissionCheck(
+        stubPorts({
+          hasBinding: () => false,
+          check: () => {
+            checked = true;
+            return pass();
+          },
+        }),
+      ),
+    ).toBeUndefined();
     expect(checked).toBe(false);
   });
 
@@ -107,55 +125,65 @@ describe("executeStudioMissionCheck", () => {
 
   it("clears stuck state and completes a passing mission", () => {
     const events: string[] = [];
-    const result = executeStudioMissionCheck(stubPorts({
-      check: () => pass(),
-      clearStuck: () => events.push("clear"),
-      completeMissionFoundry: (current) => events.push(`pass:${current.id}`),
-    }));
+    const result = executeStudioMissionCheck(
+      stubPorts({
+        check: () => pass(),
+        clearStuck: () => events.push("clear"),
+        completeMissionFoundry: (current) => events.push(`pass:${current.id}`),
+      }),
+    );
     expect(result?.ok).toBe(true);
     expect(events).toEqual(["clear", "pass:sf.and"]);
   });
 
   it("opens the quest rail when prediction must be locked first", () => {
     const events: string[] = [];
-    executeStudioMissionCheck(stubPorts({
-      requirePrediction: () => true,
-      getPredictionLocked: () => false,
-      setFailKind: (kind) => events.push(kind),
-      openMissionInspector: () => events.push("inspector"),
-      playFailPulse: () => events.push("pulse"),
-    }));
+    executeStudioMissionCheck(
+      stubPorts({
+        requirePrediction: () => true,
+        getPredictionLocked: () => false,
+        setFailKind: (kind) => events.push(kind),
+        openMissionInspector: () => events.push("inspector"),
+        playFailPulse: () => events.push("pulse"),
+      }),
+    );
     expect(events).toEqual(["pulse", "predict", "inspector"]);
   });
 
   it("marks a structure fail as a test collapse", () => {
     const kinds: string[] = [];
-    executeStudioMissionCheck(stubPorts({
-      check: () => structureFail(),
-      setFailKind: (kind) => kinds.push(kind),
-    }));
+    executeStudioMissionCheck(
+      stubPorts({
+        check: () => structureFail(),
+        setFailKind: (kind) => kinds.push(kind),
+      }),
+    );
     expect(kinds).toEqual(["test"]);
   });
 
   it("marks a budget truth fail as a budget collapse", () => {
     const kinds: string[] = [];
-    executeStudioMissionCheck(stubPorts({
-      check: () => truthFail(true),
-      setFailKind: (kind) => kinds.push(kind),
-    }));
+    executeStudioMissionCheck(
+      stubPorts({
+        check: () => truthFail(true),
+        setFailKind: (kind) => kinds.push(kind),
+      }),
+    );
     expect(kinds).toEqual(["budget"]);
   });
 
   it("enters the static finale after the living boss half", () => {
     const events: string[] = [];
-    executeStudioMissionCheck(stubPorts({
-      activeMission: () => mission({ id: "sf.gate1-boss" }),
-      check: () => pass(),
-      bossPhase: () => "living",
-      enterBossStaticFinale: () => events.push("finale"),
-      setMissionCheck: () => events.push("clear-check"),
-      bumpCheckEpoch: () => events.push("epoch"),
-    }));
+    executeStudioMissionCheck(
+      stubPorts({
+        activeMission: () => mission({ id: "sf.gate1-boss" }),
+        check: () => pass(),
+        bossPhase: () => "living",
+        enterBossStaticFinale: () => events.push("finale"),
+        setMissionCheck: () => events.push("clear-check"),
+        bumpCheckEpoch: () => events.push("epoch"),
+      }),
+    );
     expect(events).toEqual(["finale", "clear-check", "epoch"]);
   });
 

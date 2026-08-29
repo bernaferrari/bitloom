@@ -23,10 +23,11 @@ function pinsOf(c: ComponentHdlInput): ComponentPinView[] {
   const t = c.typeId ?? "";
   if (t === "C-INPUT") return [{ name: "Y", dir: "out" }];
   if (t === "C-OUTPUT" || t === "C-LED") return [{ name: "A", dir: "in" }];
-  if (t === "C-NOT") return [
-    { name: "A", dir: "in" },
-    { name: "Y", dir: "out" },
-  ];
+  if (t === "C-NOT")
+    return [
+      { name: "A", dir: "in" },
+      { name: "Y", dir: "out" },
+    ];
   if (t === "C-AND" || t === "C-OR" || t === "C-XOR" || t === "C-XNOR") {
     return [
       { name: "A", dir: "in" },
@@ -142,7 +143,12 @@ export function componentToCode(
   if (lang === "verilog") return componentToVerilog(c);
   if (lang === "starlark") return componentToStarlark(c);
   if (lang === "text") {
-    return `${c.typeId ?? "part"} ${c.label ?? ""}\n` + pinsOf(c).map((p) => `  ${p.dir ?? "in"} ${p.name}`).join("\n");
+    return (
+      `${c.typeId ?? "part"} ${c.label ?? ""}\n` +
+      pinsOf(c)
+        .map((p) => `  ${p.dir ?? "in"} ${p.name}`)
+        .join("\n")
+    );
   }
   return componentToVhdl(c);
 }

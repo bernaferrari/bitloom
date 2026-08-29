@@ -28,8 +28,12 @@ describe("boss static, import, and home chrome name Living Device", () => {
     expect(t("home.eyebrow", "en")).toMatch(/Living Device|CMOS|CPU/i);
     expect(t("rail.openElectiveRing", "en")).toMatch(/Living Device|elective|physics/i);
     expect(t("share.logisimHelp", "en")).toMatch(/Living Device|classified|circ/i);
-    expect(t("status.bossStaticNotes", "pt-BR")).toMatch(/Dispositivo Vivo|Chefe|ESTÁTICO|apagado/i);
-    expect(t("status.gate1BossStatic", "pt-BR")).toMatch(/Dispositivo Vivo|Portão|Mesa de esqueleto/i);
+    expect(t("status.bossStaticNotes", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Chefe|ESTÁTICO|apagado/i,
+    );
+    expect(t("status.gate1BossStatic", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Portão|Mesa de esqueleto/i,
+    );
     expect(t("status.clickPlace", "pt-BR")).toMatch(/Dispositivo Vivo|área de desenho|Fio|Rodar/i);
     expect(t("home.hero3", "pt-BR")).toMatch(/Dispositivo Vivo|lâmpadas|computadores/i);
   });

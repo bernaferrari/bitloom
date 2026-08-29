@@ -29,7 +29,10 @@ export function failingWhyStatus(input: {
   whyCausal: string;
 }): string {
   if (input.row != null) {
-    return input.failingVectorRow.replace("{n}", String(input.row + 1)) + (input.hitLabel ? ` · ${input.hitLabel}` : "");
+    return (
+      input.failingVectorRow.replace("{n}", String(input.row + 1)) +
+      (input.hitLabel ? ` · ${input.hitLabel}` : "")
+    );
   }
   return input.whyCausal;
 }
@@ -70,7 +73,9 @@ export function resolveWhyNode(
 ): string | null {
   // Prefer selected component output net, else first probe
   if (selectedId) {
-    const out = Object.keys(pinMap).find((key) => key.startsWith(`${selectedId}.`) && /\.y$|\.q$|\.out$/i.test(key));
+    const out = Object.keys(pinMap).find(
+      (key) => key.startsWith(`${selectedId}.`) && /\.y$|\.q$|\.out$/i.test(key),
+    );
     if (out) return pinMap[out] ?? null;
     // fallback any pin of component
     const any = Object.keys(pinMap).find((key) => key.startsWith(`${selectedId}.`));
@@ -92,7 +97,9 @@ export function resolveLabeledEmitterNode(
   }
   const want = label.toUpperCase();
   const row = probeRows.find(
-    (entry) => String(entry.name ?? "").toUpperCase() === want || String(entry.node ?? "").toUpperCase() === want,
+    (entry) =>
+      String(entry.name ?? "").toUpperCase() === want ||
+      String(entry.node ?? "").toUpperCase() === want,
   );
   return row?.node ?? null;
 }
@@ -152,7 +159,13 @@ export function inspectFallbackView(input: {
   return {
     summary: inspectFallbackSummary(input),
     value: inspectFallbackLogic(input.val),
-    status: inspectFallbackStatus(input.hasProbe, input.pretty, input.val, input.explainEq, input.noExplanation),
+    status: inspectFallbackStatus(
+      input.hasProbe,
+      input.pretty,
+      input.val,
+      input.explainEq,
+      input.noExplanation,
+    ),
   };
 }
 
@@ -169,31 +182,33 @@ export function inspectAssignStatus(pretty: string, value: string, template: str
   return template.replace("{pretty}", pretty).replace("{value}", String(value));
 }
 
-export function applyStudioInspectNode(p: Readonly<{
-  node: string;
-  hasEngine: boolean;
-  runSim: () => void;
-  enableExplanation: () => boolean;
-  applyDiagnostic: () => void;
-  explanation: { summary: string; value: unknown } | null;
-  pretty: string;
-  probeRows: readonly { node: string; name: string; val: string }[];
-  humanizeSummary: (summary: string) => string;
-  assignTemplate: string;
-  noProbe: string;
-  fallback: string;
-  explainEq: string;
-  noExplanation: string;
-  setExplanation: (explanation: {
-    summary: string;
-    value: "0" | "1" | "X" | "Z";
+export function applyStudioInspectNode(
+  p: Readonly<{
     node: string;
-    drivers: readonly never[];
-  }) => void;
-  setStatus: (status: string) => void;
-  openDebug: () => void;
-  track: (node: string) => void;
-}>): void {
+    hasEngine: boolean;
+    runSim: () => void;
+    enableExplanation: () => boolean;
+    applyDiagnostic: () => void;
+    explanation: { summary: string; value: unknown } | null;
+    pretty: string;
+    probeRows: readonly { node: string; name: string; val: string }[];
+    humanizeSummary: (summary: string) => string;
+    assignTemplate: string;
+    noProbe: string;
+    fallback: string;
+    explainEq: string;
+    noExplanation: string;
+    setExplanation: (explanation: {
+      summary: string;
+      value: "0" | "1" | "X" | "Z";
+      node: string;
+      drivers: readonly never[];
+    }) => void;
+    setStatus: (status: string) => void;
+    openDebug: () => void;
+    track: (node: string) => void;
+  }>,
+): void {
   if (!p.hasEngine) p.runSim();
   if (p.enableExplanation()) p.applyDiagnostic();
   if (p.explanation) {
@@ -216,7 +231,12 @@ export function applyStudioInspectNode(p: Readonly<{
       noExplanation: p.noExplanation,
       hasProbe: !!row,
     });
-    p.setExplanation({ summary: fallback.summary, value: fallback.value, node: p.node, drivers: [] });
+    p.setExplanation({
+      summary: fallback.summary,
+      value: fallback.value,
+      node: p.node,
+      drivers: [],
+    });
     p.setStatus(fallback.status);
   }
   p.openDebug();

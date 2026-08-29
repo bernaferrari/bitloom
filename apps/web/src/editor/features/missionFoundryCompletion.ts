@@ -6,10 +6,7 @@ import type { Mission } from "../../lib/missions";
 import type { MissionCheck } from "../../lib/missions";
 import type { MissionClearedToastPlan, MissionStageToastPlan } from "./missionCompletionPlan";
 import { planMissionCompletion } from "./missionCompletionPlan";
-import {
-  evaluateMissionFoundryGate,
-  type MissionFoundryGateView,
-} from "./missionCompletionApply";
+import { evaluateMissionFoundryGate, type MissionFoundryGateView } from "./missionCompletionApply";
 
 export type MissionFoundryBoardCost = Readonly<{ gates: number; wires: number; delay: number }>;
 
@@ -65,10 +62,7 @@ export type MissionFoundryPorts = Readonly<{
  * Owns foundry certification side effects after a mission check passes.
  * Document commands and Solid signals stay in the editor owner.
  */
-export function runMissionFoundryCompletion(
-  mission: Mission,
-  ports: MissionFoundryPorts,
-): void {
+export function runMissionFoundryCompletion(mission: Mission, ports: MissionFoundryPorts): void {
   const gate = evaluateMissionFoundryGate({
     hierarchyOk: ports.hierarchyOk,
     hierarchyMessage: ports.hierarchyMessage,
@@ -139,10 +133,7 @@ export function runMissionFoundryCompletion(
   ports.completeStudy(mission.id);
 }
 
-function applyStageToast(
-  toast: MissionStageToastPlan | null,
-  ports: MissionFoundryPorts,
-): void {
+function applyStageToast(toast: MissionStageToastPlan | null, ports: MissionFoundryPorts): void {
   if (!toast) return;
   ports.setStageToast(toast.message);
   ports.setStageToastUnlocks(toast.unlocks);

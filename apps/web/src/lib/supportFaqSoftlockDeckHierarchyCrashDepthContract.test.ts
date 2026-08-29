@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock/deck/hierarchy/crash FAQ depth", () => {
   it("names rescue-before-rage, Deck chrome, seal-once, and export-before-reset", () => {

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import {
   CURRICULUM_STAGES,
@@ -47,11 +46,22 @@ const throughStage4 = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
 ];
 
 const stage5 = ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"];
-const stage6 = ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"];
+const stage6 = [
+  "sf.forward-mux",
+  "sf.load-use-stall",
+  "sf.pipe-hazard",
+  "sf.stall-tax",
+  "sf.cpi-reflect",
+  "sf.path-synth",
+];
 
 describe("Stage-5/6 RV + pipeline spine complete", () => {
   it("Stage-5 lab path builds and explains RV then runs sum", () => {
@@ -62,7 +72,9 @@ describe("Stage-5/6 RV + pipeline spine complete", () => {
     expect(missionById("sf.rv32i-build")?.scaffold).toBe("living");
     const exp = missionById("sf.rv-explain")!;
     expect(exp.scaffold).toBe("blueprint");
-    expect(scoreBlueprintAnswer(modelBlueprintAnswer(exp.blueprint!), exp.blueprint!).ok).toBe(true);
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(exp.blueprint!), exp.blueprint!).ok).toBe(
+      true,
+    );
     expect(nextLabPathStep(throughStage4, "sf.handshake")).toBe("sf.rv-decode");
   });
 
@@ -76,7 +88,9 @@ describe("Stage-5/6 RV + pipeline spine complete", () => {
         expect(m.rows?.length ?? 0).toBeGreaterThan(0);
       } else {
         expect(m.scaffold).toBe("blueprint");
-        expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(true);
+        expect(scoreBlueprintAnswer(modelBlueprintAnswer(m.blueprint!), m.blueprint!).ok).toBe(
+          true,
+        );
       }
     }
     const full = [...throughStage4, ...stage5, ...stage6];

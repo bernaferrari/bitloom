@@ -62,9 +62,7 @@ export type StudioObservedValuesPorts = Readonly<{
   simValues: () => Record<string, string>;
   packedSimValues: () => Record<string, { bits: readonly string[] } | undefined>;
   inputDrives: () => Record<string, string>;
-  geometryFor: (
-    component: YComponent,
-  ) => { pins: readonly { id: string; direction: string }[] };
+  geometryFor: (component: YComponent) => { pins: readonly { id: string; direction: string }[] };
 }>;
 
 export interface StudioObservedValue {
@@ -105,10 +103,13 @@ export type StudioDebugHooksBag = Readonly<{
   ghostOtherLayers: () => boolean;
   activeMission: () => Mission | null;
   getPredictionLocked: () => boolean;
-  getRenderer: () => {
-    getCamera?: () => unknown;
-    getScene?: () => { components?: unknown[]; wires?: unknown[] } | null;
-  } | null | undefined;
+  getRenderer: () =>
+    | {
+        getCamera?: () => unknown;
+        getScene?: () => { components?: unknown[]; wires?: unknown[] } | null;
+      }
+    | null
+    | undefined;
   tool: () => string;
 }>;
 

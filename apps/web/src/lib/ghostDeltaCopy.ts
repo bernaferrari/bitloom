@@ -11,7 +11,8 @@ export function localizeGhostDelta(
   if (!ghost) {
     return {
       beat: true,
-      text: locale === "pt-BR" ? "Primeira limpeza — ghost gravado" : "First clear — ghost recorded",
+      text:
+        locale === "pt-BR" ? "Primeira limpeza — ghost gravado" : "First clear — ghost recorded",
     };
   }
   if (isBetterCost(cost, ghost)) {

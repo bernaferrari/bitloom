@@ -34,12 +34,18 @@ export function CmosForgeMinispec(props: {
         </button>
       </Show>
       <Show when={props.onAluBitPlace}>
-        <button type="button" class="cs-btn cs-btn--ghost cs-btn--sm mt-1.5 w-full" onClick={() => props.onAluBitPlace?.()}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--ghost cs-btn--sm mt-1.5 w-full"
+          onClick={() => props.onAluBitPlace?.()}
+        >
           {t("cmos.nestAlu", props.locale)}
         </button>
       </Show>
       <div class="mt-2">
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">{t("cmos.minispec", configuredLocale())}</div>
+        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+          {t("cmos.minispec", configuredLocale())}
+        </div>
         <For each={MINISPEC_EXAMPLES}>
           {(ex) => (
             <button

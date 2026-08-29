@@ -10,8 +10,7 @@ import {
 
 describe("labPath blueprint oral rigor (MIT desks)", () => {
   it("every path blueprint has multi-word anchors, minPhrases≥4, model passes, glue fails", () => {
-    const glue =
-      "or and not xor hit mux alu cpi sop cover select pc ex mem wb tag valid ready";
+    const glue = "or and not xor hit mux alu cpi sop cover select pc ex mem wb tag valid ready";
     const weak: string[] = [];
     for (const st of CURRICULUM_STAGES) {
       for (const id of st.labPath ?? []) {

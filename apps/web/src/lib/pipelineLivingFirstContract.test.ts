@@ -67,14 +67,11 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
     expect(st.requiredIds[0]).toBe("sf.forward-mux");
     expect(st.bossId).toBe("sf.path-synth");
     expect(nextLabPathStep(throughRv, "sf.x86-micro")).toBe("sf.forward-mux");
+    expect(nextLabPathStep([...throughRv, "sf.forward-mux"], "sf.forward-mux")).toBe(
+      "sf.load-use-stall",
+    );
     expect(
-      nextLabPathStep([...throughRv, "sf.forward-mux"], "sf.forward-mux"),
-    ).toBe("sf.load-use-stall");
-    expect(
-      nextLabPathStep(
-        [...throughRv, "sf.forward-mux", "sf.load-use-stall"],
-        "sf.load-use-stall",
-      ),
+      nextLabPathStep([...throughRv, "sf.forward-mux", "sf.load-use-stall"], "sf.load-use-stall"),
     ).toBe("sf.pipe-hazard");
     expect(
       nextLabPathStep(
@@ -84,13 +81,7 @@ describe("pipeline living-first hazard spine (MIT pipe pedagogy)", () => {
     ).toBe("sf.stall-tax");
     expect(
       nextLabPathStep(
-        [
-          ...throughRv,
-          "sf.forward-mux",
-          "sf.load-use-stall",
-          "sf.pipe-hazard",
-          "sf.stall-tax",
-        ],
+        [...throughRv, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax"],
         "sf.stall-tax",
       ),
     ).toBe("sf.cpi-reflect");

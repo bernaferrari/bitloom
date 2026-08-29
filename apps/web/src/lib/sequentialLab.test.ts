@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, scoreBlueprintAnswer } from "./missions";
 import {
@@ -10,7 +9,19 @@ import {
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 const cert = [...CERTIFICATION_CAPSULE_IDS];
-const boolDone = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"];
+const boolDone = [
+  ...cert,
+  "sf.alu-or",
+  "sf.or-cover",
+  "sf.kmap2",
+  "sf.pla-sop",
+  "sf.pri-enc",
+  "sf.dec24",
+  "sf.rom-lut",
+  "sf.cmp-gt",
+  "sf.fp-order",
+  "sf.shift2",
+];
 
 function W(id: string, pts: number[]) {
   return { id, points: pts };
@@ -132,8 +143,39 @@ describe("sequential lab path", () => {
   it("lab path and sequential stage clear → width", () => {
     expect(nextLabPathStep(boolDone)).toBe("sf.counter2");
     expect(nextLabPathStep([...boolDone, "sf.counter4"], "sf.counter4")).toBe("sf.gray2");
-    const after = [...boolDone, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"];
-    const before = [...boolDone, "sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold"];
+    const after = [
+      ...boolDone,
+      "sf.counter2",
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.meta-sync",
+      "sf.uart-shift",
+    ];
+    const before = [
+      ...boolDone,
+      "sf.counter2",
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+    ];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("sequential");
     expect(ev.next?.id).toBe("width");

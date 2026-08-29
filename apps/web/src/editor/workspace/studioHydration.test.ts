@@ -24,7 +24,9 @@ describe("studio document hydration", () => {
   it("hydrates before persistence/realtime and reports the durable revision", async () => {
     const actionPorts = ports();
     expect(await hydrateStudioDocument(actionPorts)).toBe(true);
-    expect(actionPorts.documentSession.hydrate).toHaveBeenCalledBefore(actionPorts.documentSession.installPersistence);
+    expect(actionPorts.documentSession.hydrate).toHaveBeenCalledBefore(
+      actionPorts.documentSession.installPersistence,
+    );
     expect(actionPorts.installLocalCollaboration).toHaveBeenCalledOnce();
     expect(actionPorts.onPersistedRevision).toHaveBeenCalledWith(7);
     expect(actionPorts.retryPersistence).not.toHaveBeenCalled();
@@ -36,7 +38,9 @@ describe("studio document hydration", () => {
         hydrate: vi.fn(async () => false),
         installPersistence: vi.fn(),
       } as unknown as Parameters<typeof hydrateStudioDocument>[0]["documentSession"],
-      reconnectCollaboration: vi.fn(async () => { throw new Error("offline"); }),
+      reconnectCollaboration: vi.fn(async () => {
+        throw new Error("offline");
+      }),
       hydrationState: vi.fn(() => "ready" as const),
     });
     expect(await hydrateStudioDocument(actionPorts)).toBe(false);

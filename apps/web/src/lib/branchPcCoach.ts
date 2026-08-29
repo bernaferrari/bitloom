@@ -50,9 +50,7 @@ export function buildBranchPcSnap(opts: {
   };
 }
 
-export function isBranchPcCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isBranchPcCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.branch-pc" ||

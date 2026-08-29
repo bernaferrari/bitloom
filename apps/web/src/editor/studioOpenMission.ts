@@ -10,10 +10,20 @@ export type StudioOpenMissionPorts = Readonly<{
   projectId: string;
   missions: readonly Mission[];
   completedMissions: () => readonly string[];
-  currentStage: (completed: readonly string[]) => { id: string; labPath?: readonly string[] } | undefined;
+  currentStage: (
+    completed: readonly string[],
+  ) => { id: string; labPath?: readonly string[] } | undefined;
   campaignForUnlocks: () => { completed: readonly string[]; certificationComplete?: boolean };
-  unlockedCapsuleIds: (campaign: { completed: readonly string[]; certificationComplete?: boolean }) => Set<string>;
-  capsuleLockedReason: (id: string, completed: readonly string[], certComplete: boolean, locale: LocaleId) => string | null;
+  unlockedCapsuleIds: (campaign: {
+    completed: readonly string[];
+    certificationComplete?: boolean;
+  }) => Set<string>;
+  capsuleLockedReason: (
+    id: string,
+    completed: readonly string[],
+    certComplete: boolean,
+    locale: LocaleId,
+  ) => string | null;
   persistLabHint: (hint: { stageId: string; stepId: string }) => void;
   setLabHint: (hint: { stageId: string; stepId: string }) => void;
   setStatus: (status: string) => void;
@@ -47,13 +57,19 @@ export function shouldForceMissionSeed(
   resolvedSeed: string | undefined,
   forceSeed: boolean | undefined,
 ): boolean {
-  return !!(resolvedSeed || mission.seed) &&
+  return (
+    !!(resolvedSeed || mission.seed) &&
     mission.scaffold !== "blueprint" &&
     mission.kind !== "static_cert" &&
-    forceSeed !== false;
+    forceSeed !== false
+  );
 }
 
-export function openStudioMission(id: string, opts: { forceSeed?: boolean } | undefined, p: StudioOpenMissionPorts): boolean {
+export function openStudioMission(
+  id: string,
+  opts: { forceSeed?: boolean } | undefined,
+  p: StudioOpenMissionPorts,
+): boolean {
   const mission = p.missions.find((entry) => entry.id === id);
   if (!mission) {
     p.setStatus(unknownMissionStatus(p.locale, id));
@@ -73,8 +89,8 @@ export function openStudioMission(id: string, opts: { forceSeed?: boolean } | un
   const unlocked = p.unlockedCapsuleIds(campaign);
   if (!unlocked.has(id) && !p.completedMissions().includes(id)) {
     p.setStatus(
-      p.capsuleLockedReason(id, campaign.completed, !!campaign.certificationComplete, p.locale)
-        || coachToastCopy("Locked by curriculum stage", p.locale),
+      p.capsuleLockedReason(id, campaign.completed, !!campaign.certificationComplete, p.locale) ||
+        coachToastCopy("Locked by curriculum stage", p.locale),
     );
     p.openMissionRail();
     return false;
@@ -90,10 +106,11 @@ export function openStudioMission(id: string, opts: { forceSeed?: boolean } | un
   p.setBlueprintMode(policy.isBlueprint);
   if (policy.isBlueprint) p.clearLivingSeed();
   p.syncMissionUi(mission);
-  const forceSeed = !!(p.seedForMissionId(mission.id, mission.seed) || mission.seed)
-    && mission.scaffold !== "blueprint"
-    && mission.kind !== "static_cert"
-    && opts?.forceSeed !== false;
+  const forceSeed =
+    !!(p.seedForMissionId(mission.id, mission.seed) || mission.seed) &&
+    mission.scaffold !== "blueprint" &&
+    mission.kind !== "static_cert" &&
+    opts?.forceSeed !== false;
   if (forceSeed) p.queueMicrotask(() => p.seedMissionBoard(mission, { force: true }));
   p.setMissionCheck(null);
   p.openMissionRail();

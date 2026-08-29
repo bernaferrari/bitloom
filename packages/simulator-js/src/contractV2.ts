@@ -38,7 +38,12 @@ export type V2Operator =
   | { kind: "concat"; values: readonly PackedLogicValue[] }
   | { kind: "slice"; value: PackedLogicValue; msb: number; lsb: number }
   | { kind: "split"; value: PackedLogicValue; widthsHighToLow: readonly number[] }
-  | { kind: "shift"; value: PackedLogicValue; amount: PackedLogicValue; direction: "left" | "right" | "arithmetic-right" }
+  | {
+      kind: "shift";
+      value: PackedLogicValue;
+      amount: PackedLogicValue;
+      direction: "left" | "right" | "arithmetic-right";
+    }
   | { kind: "resolve"; drivers: readonly PackedDriver[] };
 
 export type V2OperatorResult = Readonly<{
@@ -70,7 +75,8 @@ export type SimulationContractV2Operators = Readonly<{
 type JsonRecord = Record<string, unknown>;
 
 function record(input: unknown, label: string): JsonRecord {
-  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error(`${label} must be an object`);
+  if (!input || typeof input !== "object" || Array.isArray(input))
+    throw new Error(`${label} must be an object`);
   return input as JsonRecord;
 }
 
@@ -80,7 +86,8 @@ function exactKeys(input: JsonRecord, allowed: readonly string[], label: string)
 }
 
 function integer(input: unknown, label: string): number {
-  if (!Number.isSafeInteger(input) || (input as number) < 0) throw new Error(`${label} must be a non-negative integer`);
+  if (!Number.isSafeInteger(input) || (input as number) < 0)
+    throw new Error(`${label} must be a non-negative integer`);
   return input as number;
 }
 
@@ -116,21 +123,38 @@ function parseOperation(input: unknown, label: string): V2Operator {
   }
   if (operation.kind === "concat") {
     exactKeys(operation, ["kind", "values"], label);
-    if (!Array.isArray(operation.values) || operation.values.length === 0) throw new Error(`${label}.values are required`);
-    return { kind: "concat", values: operation.values.map((value, index) => packed(value, `${label}.values[${index}]`)) };
+    if (!Array.isArray(operation.values) || operation.values.length === 0)
+      throw new Error(`${label}.values are required`);
+    return {
+      kind: "concat",
+      values: operation.values.map((value, index) => packed(value, `${label}.values[${index}]`)),
+    };
   }
   if (operation.kind === "slice") {
     exactKeys(operation, ["kind", "value", "msb", "lsb"], label);
-    return { kind: "slice", value: packed(operation.value, `${label}.value`), msb: integer(operation.msb, `${label}.msb`), lsb: integer(operation.lsb, `${label}.lsb`) };
+    return {
+      kind: "slice",
+      value: packed(operation.value, `${label}.value`),
+      msb: integer(operation.msb, `${label}.msb`),
+      lsb: integer(operation.lsb, `${label}.lsb`),
+    };
   }
   if (operation.kind === "split") {
     exactKeys(operation, ["kind", "value", "widthsHighToLow"], label);
-    if (!Array.isArray(operation.widthsHighToLow) || operation.widthsHighToLow.length === 0) throw new Error(`${label}.widthsHighToLow are required`);
-    return { kind: "split", value: packed(operation.value, `${label}.value`), widthsHighToLow: operation.widthsHighToLow.map((width, index) => integer(width, `${label}.widthsHighToLow[${index}]`)) };
+    if (!Array.isArray(operation.widthsHighToLow) || operation.widthsHighToLow.length === 0)
+      throw new Error(`${label}.widthsHighToLow are required`);
+    return {
+      kind: "split",
+      value: packed(operation.value, `${label}.value`),
+      widthsHighToLow: operation.widthsHighToLow.map((width, index) =>
+        integer(width, `${label}.widthsHighToLow[${index}]`),
+      ),
+    };
   }
   if (operation.kind === "shift") {
     exactKeys(operation, ["kind", "value", "amount", "direction"], label);
-    if (!(["left", "right", "arithmetic-right"] as unknown[]).includes(operation.direction)) throw new Error(`${label}.direction is invalid`);
+    if (!(["left", "right", "arithmetic-right"] as unknown[]).includes(operation.direction))
+      throw new Error(`${label}.direction is invalid`);
     return {
       kind: "shift",
       value: packed(operation.value, `${label}.value`),
@@ -140,14 +164,20 @@ function parseOperation(input: unknown, label: string): V2Operator {
   }
   if (operation.kind === "resolve") {
     exactKeys(operation, ["kind", "drivers"], label);
-    if (!Array.isArray(operation.drivers) || operation.drivers.length === 0) throw new Error(`${label}.drivers are required`);
+    if (!Array.isArray(operation.drivers) || operation.drivers.length === 0)
+      throw new Error(`${label}.drivers are required`);
     const drivers = operation.drivers.map((input, index) => {
       const driver = record(input, `${label}.drivers[${index}]`);
       exactKeys(driver, ["driverId", "value"], `${label}.drivers[${index}]`);
-      if (typeof driver.driverId !== "string" || !driver.driverId) throw new Error(`${label}.driverId is required`);
-      return { driverId: driver.driverId, value: packed(driver.value, `${label}.drivers[${index}].value`) };
+      if (typeof driver.driverId !== "string" || !driver.driverId)
+        throw new Error(`${label}.driverId is required`);
+      return {
+        driverId: driver.driverId,
+        value: packed(driver.value, `${label}.drivers[${index}].value`),
+      };
     });
-    if (new Set(drivers.map((driver) => driver.driverId)).size !== drivers.length) throw new Error(`${label} has duplicate driver ids`);
+    if (new Set(drivers.map((driver) => driver.driverId)).size !== drivers.length)
+      throw new Error(`${label} has duplicate driver ids`);
     return { kind: "resolve", drivers };
   }
   throw new Error(`${label}.kind is unsupported`);
@@ -158,14 +188,24 @@ function parseExpected(input: unknown, label: string): V2OperatorResult {
   exactKeys(expected, ["value", "values", "resolutionBits"], label);
   let resolutionBits: PackedBitResolution[] | undefined;
   if (expected.resolutionBits !== undefined) {
-    if (!Array.isArray(expected.resolutionBits)) throw new Error(`${label}.resolutionBits must be an array`);
+    if (!Array.isArray(expected.resolutionBits))
+      throw new Error(`${label}.resolutionBits must be an array`);
     resolutionBits = expected.resolutionBits.map((input, index) => {
       const bit = record(input, `${label}.resolutionBits[${index}]`);
-      exactKeys(bit, ["bitIndex", "value", "classification", "contributingDriverIds"], `${label}.resolutionBits[${index}]`);
-      if (!( ["0", "1", "X", "Z"] as unknown[]).includes(bit.value)
-        || !(["undriven", "resolved", "indeterminate", "contention"] as unknown[]).includes(bit.classification)
-        || !Array.isArray(bit.contributingDriverIds)
-        || bit.contributingDriverIds.some((id) => typeof id !== "string")) throw new Error(`${label}.resolutionBits[${index}] is invalid`);
+      exactKeys(
+        bit,
+        ["bitIndex", "value", "classification", "contributingDriverIds"],
+        `${label}.resolutionBits[${index}]`,
+      );
+      if (
+        !(["0", "1", "X", "Z"] as unknown[]).includes(bit.value) ||
+        !(["undriven", "resolved", "indeterminate", "contention"] as unknown[]).includes(
+          bit.classification,
+        ) ||
+        !Array.isArray(bit.contributingDriverIds) ||
+        bit.contributingDriverIds.some((id) => typeof id !== "string")
+      )
+        throw new Error(`${label}.resolutionBits[${index}] is invalid`);
       return {
         bitIndex: integer(bit.bitIndex, `${label}.resolutionBits[${index}].bitIndex`),
         value: bit.value as "0" | "1" | "X" | "Z",
@@ -175,33 +215,65 @@ function parseExpected(input: unknown, label: string): V2OperatorResult {
     });
   }
   const value = expected.value === undefined ? undefined : packed(expected.value, `${label}.value`);
-  const values = expected.values === undefined ? undefined : (() => {
-    if (!Array.isArray(expected.values) || expected.values.length === 0) throw new Error(`${label}.values must be a non-empty array`);
-    return expected.values.map((entry, index) => packed(entry, `${label}.values[${index}]`));
-  })();
-  if ((value ? 1 : 0) + (values ? 1 : 0) !== 1) throw new Error(`${label} requires exactly one value or values result`);
-  return { ...(value ? { value } : {}), ...(values ? { values } : {}), ...(resolutionBits ? { resolutionBits } : {}) };
+  const values =
+    expected.values === undefined
+      ? undefined
+      : (() => {
+          if (!Array.isArray(expected.values) || expected.values.length === 0)
+            throw new Error(`${label}.values must be a non-empty array`);
+          return expected.values.map((entry, index) => packed(entry, `${label}.values[${index}]`));
+        })();
+  if ((value ? 1 : 0) + (values ? 1 : 0) !== 1)
+    throw new Error(`${label} requires exactly one value or values result`);
+  return {
+    ...(value ? { value } : {}),
+    ...(values ? { values } : {}),
+    ...(resolutionBits ? { resolutionBits } : {}),
+  };
 }
 
 export function parseSimulationContractV2Operators(input: unknown): SimulationContractV2Operators {
   const document = record(input, "contract document");
-  exactKeys(document, ["contract", "profile", "signalModel", "bitOrder", "resolutionBitOrder", "widthPolicy", "maxWidth", "vectors"], "contract document");
-  if (document.contract !== "SimulationContractV2" || document.profile !== "packed-operators-v1"
-    || document.signalModel !== "packed-four-state" || document.bitOrder !== "msb-first"
-    || document.resolutionBitOrder !== "lsb-first" || document.widthPolicy !== "exact"
-    || document.maxWidth !== 4096 || !Array.isArray(document.vectors) || document.vectors.length === 0) {
+  exactKeys(
+    document,
+    [
+      "contract",
+      "profile",
+      "signalModel",
+      "bitOrder",
+      "resolutionBitOrder",
+      "widthPolicy",
+      "maxWidth",
+      "vectors",
+    ],
+    "contract document",
+  );
+  if (
+    document.contract !== "SimulationContractV2" ||
+    document.profile !== "packed-operators-v1" ||
+    document.signalModel !== "packed-four-state" ||
+    document.bitOrder !== "msb-first" ||
+    document.resolutionBitOrder !== "lsb-first" ||
+    document.widthPolicy !== "exact" ||
+    document.maxWidth !== 4096 ||
+    !Array.isArray(document.vectors) ||
+    document.vectors.length === 0
+  ) {
     throw new Error("invalid SimulationContractV2 operator header");
   }
   const ids = new Set<string>();
   const vectors = document.vectors.map((input, index) => {
     const vector = record(input, `vectors[${index}]`);
     exactKeys(vector, ["id", "category", "operation", "expected", "support"], `vectors[${index}]`);
-    if (typeof vector.id !== "string" || !vector.id || ids.has(vector.id)) throw new Error(`duplicate or empty vector id: ${String(vector.id)}`);
+    if (typeof vector.id !== "string" || !vector.id || ids.has(vector.id))
+      throw new Error(`duplicate or empty vector id: ${String(vector.id)}`);
     ids.add(vector.id);
-    if (!(V2_OPERATOR_CATEGORIES as readonly unknown[]).includes(vector.category)) throw new Error(`invalid V2 category: ${String(vector.category)}`);
+    if (!(V2_OPERATOR_CATEGORIES as readonly unknown[]).includes(vector.category))
+      throw new Error(`invalid V2 category: ${String(vector.category)}`);
     const support = record(vector.support, `vectors[${index}].support`);
     exactKeys(support, ["js", "rust"], `vectors[${index}].support`);
-    if (support.js !== "executable" || support.rust !== "executable") throw new Error(`invalid V2 support: ${vector.id}`);
+    if (support.js !== "executable" || support.rust !== "executable")
+      throw new Error(`invalid V2 support: ${vector.id}`);
     return {
       id: vector.id,
       category: vector.category as V2OperatorVector["category"],
@@ -210,25 +282,48 @@ export function parseSimulationContractV2Operators(input: unknown): SimulationCo
       support: { js: "executable" as const, rust: "executable" as const },
     };
   });
-  return { contract: "SimulationContractV2", profile: "packed-operators-v1", signalModel: "packed-four-state", bitOrder: "msb-first", resolutionBitOrder: "lsb-first", widthPolicy: "exact", maxWidth: 4096, vectors };
+  return {
+    contract: "SimulationContractV2",
+    profile: "packed-operators-v1",
+    signalModel: "packed-four-state",
+    bitOrder: "msb-first",
+    resolutionBitOrder: "lsb-first",
+    widthPolicy: "exact",
+    maxWidth: 4096,
+    vectors,
+  };
 }
 
 export function runV2Operator(operation: V2Operator): V2OperatorResult {
   switch (operation.kind) {
-    case "not": return { value: packedNot(operation.value) };
-    case "decoder": return { value: packedDecoder(operation.value) };
-    case "and": return { value: packedAnd(operation.left, operation.right) };
-    case "or": return { value: packedOr(operation.left, operation.right) };
-    case "xor": return { value: packedXor(operation.left, operation.right) };
-    case "add": return { value: packedAdd(operation.left, operation.right) };
-    case "sub": return { value: packedSub(operation.left, operation.right) };
-    case "equal": return { value: packedEqual(operation.left, operation.right) };
-    case "unsigned-less-than": return { value: packedUnsignedLessThan(operation.left, operation.right) };
-    case "mux": return { value: packedMux(operation.whenZero, operation.whenOne, operation.select) };
-    case "concat": return { value: packedConcat(operation.values) };
-    case "slice": return { value: packedSlice(operation.value, operation.msb, operation.lsb) };
-    case "split": return { values: packedSplit(operation.value, operation.widthsHighToLow) };
-    case "shift": return { value: packedShift(operation.value, operation.amount, operation.direction) };
+    case "not":
+      return { value: packedNot(operation.value) };
+    case "decoder":
+      return { value: packedDecoder(operation.value) };
+    case "and":
+      return { value: packedAnd(operation.left, operation.right) };
+    case "or":
+      return { value: packedOr(operation.left, operation.right) };
+    case "xor":
+      return { value: packedXor(operation.left, operation.right) };
+    case "add":
+      return { value: packedAdd(operation.left, operation.right) };
+    case "sub":
+      return { value: packedSub(operation.left, operation.right) };
+    case "equal":
+      return { value: packedEqual(operation.left, operation.right) };
+    case "unsigned-less-than":
+      return { value: packedUnsignedLessThan(operation.left, operation.right) };
+    case "mux":
+      return { value: packedMux(operation.whenZero, operation.whenOne, operation.select) };
+    case "concat":
+      return { value: packedConcat(operation.values) };
+    case "slice":
+      return { value: packedSlice(operation.value, operation.msb, operation.lsb) };
+    case "split":
+      return { values: packedSplit(operation.value, operation.widthsHighToLow) };
+    case "shift":
+      return { value: packedShift(operation.value, operation.amount, operation.direction) };
     case "resolve": {
       const result = resolvePackedDrivers(operation.drivers);
       return { value: result.value, resolutionBits: result.bits };

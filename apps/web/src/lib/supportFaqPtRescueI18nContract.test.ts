@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqCoverageIds, supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("support FAQ pt-BR stranger self-rescue", () => {
   it("avoids Board/Run/seed English and pairs softlock with trava", () => {

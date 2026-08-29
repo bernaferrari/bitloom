@@ -46,25 +46,32 @@ describe("simulation session kernel", () => {
   });
 
   it("summarizes packed values per bit and exports standard VCD vectors", () => {
-    expect(summarizePackedSimulation({
-      bus: { width: 4, bits: ["1", "0", "X", "Z"] },
-    })).toMatchObject({ nodeCount: 1, high: 1, low: 1, unknown: 1, floating: 1 });
-    const vcd = waveSamplesToVcd([
-      { t: 0, values: { bus: "10XZ", ready: "0" } },
-      { t: 5, values: { bus: "0110", ready: "1" } },
-    ], { bus: "DATA[3:0]" });
+    expect(
+      summarizePackedSimulation({
+        bus: { width: 4, bits: ["1", "0", "X", "Z"] },
+      }),
+    ).toMatchObject({ nodeCount: 1, high: 1, low: 1, unknown: 1, floating: 1 });
+    const vcd = waveSamplesToVcd(
+      [
+        { t: 0, values: { bus: "10XZ", ready: "0" } },
+        { t: 5, values: { bus: "0110", ready: "1" } },
+      ],
+      { bus: "DATA[3:0]" },
+    );
     expect(vcd).toContain("$var wire 4 ! DATA_3_0_ $end");
     expect(vcd).toContain("b10xz !");
     expect(vcd).toContain("#5");
-    expect(vcd).toContain("1\"");
+    expect(vcd).toContain('1"');
   });
 
   it("maps packed component pins to stable display names", () => {
-    expect(buildPackedSignalPresentation(
-      { "input.y": "main.n0", "output.a": "main.n1" },
-      [{ id: "input" }, { id: "output" }],
-      (component) => component.id.toUpperCase(),
-    )).toEqual({
+    expect(
+      buildPackedSignalPresentation(
+        { "input.y": "main.n0", "output.a": "main.n1" },
+        [{ id: "input" }, { id: "output" }],
+        (component) => component.id.toUpperCase(),
+      ),
+    ).toEqual({
       nodeByCompPin: { "input.y": "main.n0", "output.a": "main.n1" },
       signalNames: { "main.n0": "INPUT.y", "main.n1": "OUTPUT.a" },
     });
@@ -110,7 +117,9 @@ describe("simulation session kernel", () => {
       "assert.a": "out",
     });
     expect(presentation.signalNames).toMatchObject({ in: "A", out: "N.y" });
-    expect(evaluateAssertions(components, presentation.nodeByCompPin, { in: "0", out: "1" })).toEqual({
+    expect(
+      evaluateAssertions(components, presentation.nodeByCompPin, { in: "0", out: "1" }),
+    ).toEqual({
       count: 1,
       failed: 0,
     });

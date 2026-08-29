@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  hierarchyReliefHint,
-  hierarchyReliefLabel,
-  floorBayStatusLine,
-} from "./foundryFloor";
+import { hierarchyReliefHint, hierarchyReliefLabel, floorBayStatusLine } from "./foundryFloor";
 import { localizeWallMeter } from "./wallMeterCopy";
 import { t } from "./i18n";
 import type { HierarchyGateResult, WallBudgetMeter } from "./foundryFloor";
@@ -30,7 +26,11 @@ describe("hierarchy relief + syllabus pace name Living Device", () => {
       missionId: "sf.add-w4",
       jobTitle: "Nibble adder contract",
       chips: [],
-      stamp: { need: 2, canStamp: false, blurb: "Make Chip a bit-slice first, then stamp ×2 for width." },
+      stamp: {
+        need: 2,
+        canStamp: false,
+        blurb: "Make Chip a bit-slice first, then stamp ×2 for width.",
+      },
     } as unknown as WallBudgetMeter;
     expect(localizeWallMeter(meter, "en").stamp?.blurb).toMatch(/Living Device/i);
     expect(localizeWallMeter(meter, "pt-BR").stamp?.blurb).toMatch(/Dispositivo Vivo|Make Chip/i);

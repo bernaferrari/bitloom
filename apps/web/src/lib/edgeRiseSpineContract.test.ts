@@ -45,9 +45,7 @@ describe("living edge-rise on sequential spine (MIT edge pedagogy)", () => {
     expect(st.requiredIds).toContain("sf.edge-rise");
     expect(nextLabPathStep(open, "sf.gray2")).toBe("sf.ring3");
     expect(nextLabPathStep([...open, "sf.ring3"], "sf.ring3")).toBe("sf.edge-rise");
-    expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe(
-      "sf.traffic",
-    );
+    expect(nextLabPathStep([...open, "sf.edge-rise"], "sf.edge-rise")).toBe("sf.traffic");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.edge-rise")!;
     expect(cap.scaffold).toBe("living");

@@ -28,10 +28,7 @@ const baseProps: CanvasMissionOverlayProps = {
 describe("CanvasMissionOverlay demand goal", () => {
   it("renders the localized demand line when throughputGoal is present", () => {
     rendered = renderSolid(() => (
-      <CanvasMissionOverlay
-        {...baseProps}
-        mission={{ ...MISSIONS[0]!, throughputGoal: 4 }}
-      />
+      <CanvasMissionOverlay {...baseProps} mission={{ ...MISSIONS[0]!, throughputGoal: 4 }} />
     ));
     const line = rendered.container.querySelector("[data-mission-demand]");
     expect(line?.textContent).toContain("Deliver ≥ 4 items within 0.4 ns");

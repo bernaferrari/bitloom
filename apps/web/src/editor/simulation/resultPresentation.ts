@@ -48,11 +48,13 @@ export type ScalarSimulationFeedback =
   | Readonly<{ kind: "live" }>;
 
 /** Keep learner-facing status policy deterministic and independent of rendering. */
-export function scalarSimulationFeedback(input: Readonly<{
-  assertions: { count: number; failed: number };
-  values: Readonly<Record<string, Logic>>;
-  oscillation: boolean;
-}>): ScalarSimulationFeedback {
+export function scalarSimulationFeedback(
+  input: Readonly<{
+    assertions: { count: number; failed: number };
+    values: Readonly<Record<string, Logic>>;
+    oscillation: boolean;
+  }>,
+): ScalarSimulationFeedback {
   if (input.assertions.count > 0) {
     return input.assertions.failed > 0
       ? { kind: "assertion-failed", failed: input.assertions.failed }
@@ -61,18 +63,21 @@ export function scalarSimulationFeedback(input: Readonly<{
   const values = Object.values(input.values);
   const unknown = values.filter((value) => value === "X").length;
   const floating = values.filter((value) => value === "Z").length;
-  if (!input.oscillation && unknown + floating > 0) return { kind: "four-state", unknown, floating };
+  if (!input.oscillation && unknown + floating > 0)
+    return { kind: "four-state", unknown, floating };
   return { kind: "live" };
 }
 
 type WaveTransition<T> = Readonly<{ timePs: number; node: string; value: T }>;
 
-function timedWaveSamples<T>(input: Readonly<{
-  finalValues: Readonly<Record<string, T>>;
-  transitions: readonly WaveTransition<T>[];
-  stringify: (value: T) => string;
-  resultTime: number;
-}>): WaveSample[] {
+function timedWaveSamples<T>(
+  input: Readonly<{
+    finalValues: Readonly<Record<string, T>>;
+    transitions: readonly WaveTransition<T>[];
+    stringify: (value: T) => string;
+    resultTime: number;
+  }>,
+): WaveSample[] {
   const transitionNodes = new Set(input.transitions.map((transition) => transition.node));
   const stableValues = Object.fromEntries(
     Object.entries(input.finalValues)
@@ -82,9 +87,8 @@ function timedWaveSamples<T>(input: Readonly<{
   const samples: WaveSample[] = [];
   for (const transition of input.transitions) {
     const last = samples.at(-1);
-    const values = last?.t === transition.timePs
-      ? last.values
-      : { ...(last?.values ?? stableValues) };
+    const values =
+      last?.t === transition.timePs ? last.values : { ...(last?.values ?? stableValues) };
     values[transition.node] = input.stringify(transition.value);
     if (last?.t === transition.timePs) continue;
     samples.push({ t: transition.timePs, values });
@@ -99,14 +103,16 @@ function timedWaveSamples<T>(input: Readonly<{
   return samples;
 }
 
-function simulationWaveSamples<T>(input: Readonly<{
-  finalValues: Readonly<Record<string, T>>;
-  transitions: readonly WaveTransition<T>[] | undefined;
-  stringify: (value: T) => string;
-  resultTime: number;
-  previousWaveTime: number;
-  timed: boolean;
-}>): WaveSample[] {
+function simulationWaveSamples<T>(
+  input: Readonly<{
+    finalValues: Readonly<Record<string, T>>;
+    transitions: readonly WaveTransition<T>[] | undefined;
+    stringify: (value: T) => string;
+    resultTime: number;
+    previousWaveTime: number;
+    timed: boolean;
+  }>,
+): WaveSample[] {
   const finalValues = Object.fromEntries(
     Object.entries(input.finalValues).map(([node, value]) => [node, input.stringify(value)]),
   );
@@ -124,16 +130,18 @@ function simulationWaveSamples<T>(input: Readonly<{
  * deliberately free of Solid/Yjs state so the same transformation can be
  * checked independently from the canvas and mission UI.
  */
-export function presentPackedSimulation<T extends ComponentLike>(input: Readonly<{
-  build: PackedStudioBuild;
-  components: readonly T[];
-  result: PackedSimulationStep;
-  componentName: (component: T) => string;
-  breakpoints: readonly string[];
-  previousBreakValues: Readonly<Record<string, string>>;
-  previousWaveTime: number;
-  timed: boolean;
-}>): PackedSimulationPresentation {
+export function presentPackedSimulation<T extends ComponentLike>(
+  input: Readonly<{
+    build: PackedStudioBuild;
+    components: readonly T[];
+    result: PackedSimulationStep;
+    componentName: (component: T) => string;
+    breakpoints: readonly string[];
+    previousBreakValues: Readonly<Record<string, string>>;
+    previousWaveTime: number;
+    timed: boolean;
+  }>,
+): PackedSimulationPresentation {
   const values = input.result.values;
   const valueStrings = Object.fromEntries(
     Object.entries(values).map(([node, value]) => [node, value.bits.join("")]),
@@ -151,7 +159,11 @@ export function presentPackedSimulation<T extends ComponentLike>(input: Readonly
   return {
     values,
     valueStrings,
-    signal: buildPackedSignalPresentation(input.build.nodeByComponentPin, input.components, input.componentName),
+    signal: buildPackedSignalPresentation(
+      input.build.nodeByComponentPin,
+      input.components,
+      input.componentName,
+    ),
     stats: summarizePackedSimulation(values, input.result),
     timePs: resultTime,
     waveTime,
@@ -161,19 +173,26 @@ export function presentPackedSimulation<T extends ComponentLike>(input: Readonly
 }
 
 /** Convert one scalar engine step into editor-facing signal and diagnostic data. */
-export function presentScalarSimulation<T extends ComponentLike>(input: Readonly<{
-  netlist: Netlist;
-  components: readonly T[];
-  result: StepResult;
-  componentName: (component: T) => string;
-  pinName: (component: T, pin: string) => string;
-  breakpoints: readonly string[];
-  previousBreakValues: Readonly<Record<string, string>>;
-  previousWaveTime: number;
-  timed: boolean;
-}>): ScalarSimulationPresentation {
+export function presentScalarSimulation<T extends ComponentLike>(
+  input: Readonly<{
+    netlist: Netlist;
+    components: readonly T[];
+    result: StepResult;
+    componentName: (component: T) => string;
+    pinName: (component: T, pin: string) => string;
+    breakpoints: readonly string[];
+    previousBreakValues: Readonly<Record<string, string>>;
+    previousWaveTime: number;
+    timed: boolean;
+  }>,
+): ScalarSimulationPresentation {
   const values = input.result.values;
-  const signal = buildSignalPresentation(input.netlist, input.components, input.componentName, input.pinName);
+  const signal = buildSignalPresentation(
+    input.netlist,
+    input.components,
+    input.componentName,
+    input.pinName,
+  );
   const resultTime = input.result.timePs ?? 0;
   const waveSamples = simulationWaveSamples({
     finalValues: values,

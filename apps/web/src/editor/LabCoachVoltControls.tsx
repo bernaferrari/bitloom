@@ -18,11 +18,13 @@ export function LabCoachVoltControls(p: LabCoachMidPanelsProps) {
               data-volt-probe-v={probe.v}
               onClick={() => {
                 p.setVoltV(probe.v);
-                p.status(labCoachVoltProbeNote(
-                  t("coach.voltageProbe", localeId()),
-                  probe.v,
-                  p.faceLiving(probe.note),
-                ));
+                p.status(
+                  labCoachVoltProbeNote(
+                    t("coach.voltageProbe", localeId()),
+                    probe.v,
+                    p.faceLiving(probe.note),
+                  ),
+                );
               }}
             >
               {labCoachVoltProbeLabel(probe.v, clsLabel(probe.cls))}
@@ -42,7 +44,9 @@ export function LabCoachVoltControls(p: LabCoachMidPanelsProps) {
           p.setVoltV(n);
           p.status(buildVoltageSnap({ family: p.voltFamily(), v: n, locale: localeId() }).clsLabel);
         }}
-      >{t("coach.sweepVin", localeId())}</button>
+      >
+        {t("coach.sweepVin", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -54,7 +58,9 @@ export function LabCoachVoltControls(p: LabCoachMidPanelsProps) {
             return n;
           })
         }
-      >{t("coach.family", localeId())}</button>
+      >
+        {t("coach.family", localeId())}
+      </button>
     </>
   );
 }

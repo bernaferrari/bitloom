@@ -9,9 +9,7 @@ describe("living spine missions carry Living Device blurbs", () => {
       ...CERTIFICATION_CAPSULE_IDS,
       ...CURRICULUM_STAGES.flatMap((s) => s.labPath),
     ]);
-    const living = SIGNAL_FOUNDRY.filter(
-      (c) => c.scaffold === "living" && onPath.has(c.id),
-    );
+    const living = SIGNAL_FOUNDRY.filter((c) => c.scaffold === "living" && onPath.has(c.id));
     expect(living.length).toBeGreaterThan(30);
     for (const c of living) {
       expect(c.blurb?.trim().length, c.id).toBeGreaterThan(12);

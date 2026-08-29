@@ -6,7 +6,10 @@ export function findExistingContract<T extends { typeId: string; code?: string; 
   return comps.find(
     (c) =>
       c.typeId === contractType &&
-      (c.code === mission.id || c.label === mission.id || c.label === mission.title || c.label === `contract:${mission.id}`),
+      (c.code === mission.id ||
+        c.label === mission.id ||
+        c.label === mission.title ||
+        c.label === `contract:${mission.id}`),
   );
 }
 
@@ -27,7 +30,11 @@ export function contractCoverBounds(
   };
 }
 
-export function shouldMoveContractFrame(existing: { x: number; y: number }, minX: number, minY: number): boolean {
+export function shouldMoveContractFrame(
+  existing: { x: number; y: number },
+  minX: number,
+  minY: number,
+): boolean {
   return existing.x > minX + 8 || existing.y > minY + 8;
 }
 
@@ -70,13 +77,19 @@ export function scopedFramedMessage(input: {
   return input.base || undefined;
 }
 
-export function layerIdForComponent(typeId: string | undefined, layerId: string | undefined, activeLayerId: string): string {
+export function layerIdForComponent(
+  typeId: string | undefined,
+  layerId: string | undefined,
+  activeLayerId: string,
+): string {
   // Vias span all floors
   if (typeId === "C-VIA") return activeLayerId;
   return layerId ?? "L0";
 }
 
-export function applyEnsureContractFrame<T extends { id: unknown; typeId: string; x: number; y: number }>(p: {
+export function applyEnsureContractFrame<
+  T extends { id: unknown; typeId: string; x: number; y: number },
+>(p: {
   ready: boolean;
   components: readonly T[];
   contractType: string;
@@ -108,14 +121,24 @@ export function applyEnsureContractFrame<T extends { id: unknown; typeId: string
   p.announce();
 }
 
-export function applyScopedMissionCheck<M extends { id: string; scaffold?: string }, R extends { ok: boolean; message?: string }>(p: {
+export function applyScopedMissionCheck<
+  M extends { id: string; scaffold?: string },
+  R extends { ok: boolean; message?: string },
+>(p: {
   bindingReady: boolean;
   mission: M;
   wantsFrame: boolean;
   ensureFrame: (mission: M) => void;
   scope: (missionId: string) => { components: unknown[]; wires: unknown[]; framed: boolean };
   check: (mission: M, components: unknown[], wires: unknown[]) => R;
-  framedMessage: (input: { framed: boolean; ok: boolean; base: string; scopedFail: string; clearSuffix: string; framedClear: string }) => string | undefined;
+  framedMessage: (input: {
+    framed: boolean;
+    ok: boolean;
+    base: string;
+    scopedFail: string;
+    clearSuffix: string;
+    framedClear: string;
+  }) => string | undefined;
   baseMessage: (result: R) => string;
   scopedFail: string;
   clearSuffix: string;
@@ -123,7 +146,11 @@ export function applyScopedMissionCheck<M extends { id: string; scaffold?: strin
 }): R {
   if (!p.bindingReady) return p.check(p.mission, [], []);
   if (p.wantsFrame) {
-    try { p.ensureFrame(p.mission); } catch { /* */ }
+    try {
+      p.ensureFrame(p.mission);
+    } catch {
+      /* */
+    }
   }
   const scoped = p.scope(p.mission.id);
   const result = p.check(p.mission, scoped.components, scoped.wires);

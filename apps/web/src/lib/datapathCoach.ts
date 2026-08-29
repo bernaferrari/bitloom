@@ -70,17 +70,21 @@ const COPY: Record<
     },
     pt: {
       blurb: "Um ciclo no Dispositivo Vivo: busca, lê dois regs, ALU, escreve rd. Sem DMEM.",
-      takeaway: "Ciclo único ainda tem cinco trabalhos no Dispositivo Vivo — só compartilham um clock.",
+      takeaway:
+        "Ciclo único ainda tem cinco trabalhos no Dispositivo Vivo — só compartilham um clock.",
     },
   },
   lw: {
     en: {
-      blurb: "ALU makes the address; memory returns data; RF writeback from DMEM lights Living Device path.",
+      blurb:
+        "ALU makes the address; memory returns data; RF writeback from DMEM lights Living Device path.",
       takeaway: "Load uses every major Living Device block — critical path often through memory.",
     },
     pt: {
-      blurb: "ALU faz o endereço; memória devolve o dado; writeback do RF do DMEM ilumina o caminho no Dispositivo Vivo.",
-      takeaway: "Load usa todos os blocos grandes do Dispositivo Vivo — caminho crítico muitas vezes pela memória.",
+      blurb:
+        "ALU faz o endereço; memória devolve o dado; writeback do RF do DMEM ilumina o caminho no Dispositivo Vivo.",
+      takeaway:
+        "Load usa todos os blocos grandes do Dispositivo Vivo — caminho crítico muitas vezes pela memória.",
     },
   },
   sw: {
@@ -89,26 +93,29 @@ const COPY: Record<
       takeaway: "Store is a side exit on Living Device — control must not also write the regfile.",
     },
     pt: {
-      blurb: "Sem writeback no RF. O caminho do Dispositivo Vivo se divide: endereço vs dado de store.",
-      takeaway: "Store é saída lateral no Dispositivo Vivo — o controle não pode também escrever no regfile.",
+      blurb:
+        "Sem writeback no RF. O caminho do Dispositivo Vivo se divide: endereço vs dado de store.",
+      takeaway:
+        "Store é saída lateral no Dispositivo Vivo — o controle não pode também escrever no regfile.",
     },
   },
   beq: {
     en: {
-      blurb: "Same RF+ALU compare as datapath; control steers Living Device fetch for the *next* beat.",
-      takeaway: "Branch is why Next-PC is a mux on Living Device — control hazard root before pipelining.",
+      blurb:
+        "Same RF+ALU compare as datapath; control steers Living Device fetch for the *next* beat.",
+      takeaway:
+        "Branch is why Next-PC is a mux on Living Device — control hazard root before pipelining.",
     },
     pt: {
-      blurb: "Mesmo compare RF+ALU do caminho de dados; o controle direciona a busca do *próximo* ciclo no Dispositivo Vivo.",
-      takeaway: "Branch explica o mux de Próx.-PC no Dispositivo Vivo — raiz do risco de controle antes do pipeline.",
+      blurb:
+        "Mesmo compare RF+ALU do caminho de dados; o controle direciona a busca do *próximo* ciclo no Dispositivo Vivo.",
+      takeaway:
+        "Branch explica o mux de Próx.-PC no Dispositivo Vivo — raiz do risco de controle antes do pipeline.",
     },
   },
 };
 
-const BASE_PT: Record<
-  DpInstId,
-  Pick<CaseBase, "title" | "pathLine" | "ctrlLine">
-> = {
+const BASE_PT: Record<DpInstId, Pick<CaseBase, "title" | "pathLine" | "ctrlLine">> = {
   add: {
     title: "ADD tipo R",
     pathLine: "PC→IMEM→RF→ALU→RF(wb) · NPC=PC+4",
@@ -131,10 +138,7 @@ const BASE_PT: Record<
   },
 };
 
-export function buildDatapathSnap(
-  inst: DpInstId,
-  locale: LocaleId = "en",
-): DpSnap {
+export function buildDatapathSnap(inst: DpInstId, locale: LocaleId = "en"): DpSnap {
   const b = BASE[inst];
   const c = locale === "pt-BR" ? COPY[inst].pt : COPY[inst].en;
   const o = locale === "pt-BR" ? BASE_PT[inst] : null;
@@ -155,9 +159,7 @@ export function nextDpInst(id: DpInstId): DpInstId {
   return order[(order.indexOf(id) + 1) % order.length]!;
 }
 
-export function isDatapathCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isDatapathCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.rv32i-build" ||

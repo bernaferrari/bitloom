@@ -27,9 +27,9 @@ timestamps would create noisy diffs and break zero-diff round-trips.
 
 ## Consequences
 
-+ Zero-diff no-op exports  
-+ Clear migration path via schema version  
-− Must update fixtures on every schema bump  
+- Zero-diff no-op exports
+- Clear migration path via schema version  
+  − Must update fixtures on every schema bump
 
 ## Migration & test impact
 

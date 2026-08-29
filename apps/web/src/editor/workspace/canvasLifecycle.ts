@@ -1,7 +1,4 @@
-import {
-  CanvasRenderer,
-  type Camera,
-} from "@signal-foundry/renderer";
+import { CanvasRenderer, type Camera } from "@signal-foundry/renderer";
 import { bindStudioEvents, type StudioEventHandlers } from "./eventBindings";
 
 export type CanvasLifecycleOptions = Readonly<{

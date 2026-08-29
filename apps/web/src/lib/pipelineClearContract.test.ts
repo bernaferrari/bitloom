@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
 import {
@@ -49,7 +48,11 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
   "sf.rv-decode",
   "sf.rv32i-build",
   "sf.rv-explain",
@@ -76,7 +79,9 @@ describe("Stage 6 pipeline spine capstone", () => {
     expect(good.ok).toBe(true);
     const bad = scoreBlueprintAnswer("pipelines are fast", m.blueprint!);
     expect(bad.ok).toBe(false);
-    expect(blueprintMisses("pipelines are fast", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+    expect(blueprintMisses("pipelines are fast", m.blueprint!.keyPhrases).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("cpi-reflect + path clear full spine", () => {
@@ -86,8 +91,19 @@ describe("Stage 6 pipeline spine capstone", () => {
       cpi.blueprint!,
     );
     expect(r.ok).toBe(true);
-    expect(nextLabPathStep([...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"], "sf.pipe-hazard")).toBe("sf.stall-tax");
-    const before = [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax"];
+    expect(
+      nextLabPathStep(
+        [...prior, "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard"],
+        "sf.pipe-hazard",
+      ),
+    ).toBe("sf.stall-tax");
+    const before = [
+      ...prior,
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+    ];
     const mid = [...before, "sf.cpi-reflect"];
     expect(stageClearEvent(before, mid)).toBeNull();
     const after = [...mid, "sf.path-synth"];
@@ -96,7 +112,11 @@ describe("Stage 6 pipeline spine capstone", () => {
     // full curriculum stages cleared
     const allDone = [
       ...prior,
-      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
       "sf.path-synth",
     ];
     expect(highestClearedStageIndex(allDone)).toBe(CURRICULUM_STAGES.length);

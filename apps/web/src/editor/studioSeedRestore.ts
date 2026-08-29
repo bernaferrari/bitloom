@@ -55,11 +55,13 @@ export function applySeedMissionBoard(p: StudioSeedMissionBoardPorts): void {
   const comps = p.listComponents();
   if (comps.length > 0 && !p.force) return;
   if (comps.length > 0 && p.force) {
-    p.dispatchClear(clearCircuitCommand({
-      componentIds: p.listComponents().map((component) => String(component.id)),
-      wireIds: p.listWires().map((wire) => String(wire.id)),
-      junctionIds: p.listJunctions().map((junction) => String(junction.id)),
-    }));
+    p.dispatchClear(
+      clearCircuitCommand({
+        componentIds: p.listComponents().map((component) => String(component.id)),
+        wireIds: p.listWires().map((wire) => String(wire.id)),
+        junctionIds: p.listJunctions().map((junction) => String(junction.id)),
+      }),
+    );
   }
   p.resetStarterSeedGuard();
   p.applyStarterSeed(seed);
@@ -108,9 +110,7 @@ export function applyFocusPredictCoach(p: StudioFocusPredictCoachPorts): void {
   const root = p.document ?? (typeof document === "undefined" ? undefined : document);
   schedule(() => {
     try {
-      root
-        ?.querySelector<HTMLElement>("[data-pred-coach]")
-        ?.scrollIntoView({ block: "nearest" });
+      root?.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest" });
     } catch {
       /* */
     }

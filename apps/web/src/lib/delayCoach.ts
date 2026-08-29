@@ -60,8 +60,7 @@ export function buildDelaySnap(opts: {
   const yOld = inverterY(aOld);
   const t = opts.t;
   const phase = t < 0 ? "settled" : phaseAt(t, tcd, tpd);
-  const yNow =
-    t < 0 ? yFinal : yAt({ t, aNew: a, yOld, tcd, tpd });
+  const yNow = t < 0 ? yFinal : yAt({ t, aNew: a, yOld, tcd, tpd });
   const pt = opts.locale === "pt-BR";
 
   let blurb = pt
@@ -111,9 +110,7 @@ export function stepDelayTime(t: number, tpd: number): number {
   return t + 1;
 }
 
-export function isDelayCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isDelayCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.timing-delay" ||

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("logisim/AI FAQ reject-safe and classification depth", () => {
   it("names nothing silent-dropped and reject keeps Living Device unchanged", () => {

@@ -11,8 +11,18 @@ describe("studio debug board leftover", () => {
       { id: "a", typeId: "C-AND", label: "A", layerId: "L0" },
       { id: "b", typeId: "C-OR", label: "B", layerId: "L1" },
     ];
-    expect(visibleBoardComponents(parts, "L0", false, [{ id: "L0", visible: true }, { id: "L1", visible: true }]).map((part) => part.id)).toEqual(["a"]);
-    expect(visibleBoardComponents(parts, "L0", true, [{ id: "L0", visible: true }, { id: "L1", visible: false }]).map((part) => part.id)).toEqual(["a"]);
+    expect(
+      visibleBoardComponents(parts, "L0", false, [
+        { id: "L0", visible: true },
+        { id: "L1", visible: true },
+      ]).map((part) => part.id),
+    ).toEqual(["a"]);
+    expect(
+      visibleBoardComponents(parts, "L0", true, [
+        { id: "L0", visible: true },
+        { id: "L1", visible: false },
+      ]).map((part) => part.id),
+    ).toEqual(["a"]);
   });
 
   it("includes mission check output and camera when bound", () => {
@@ -29,7 +39,14 @@ describe("studio debug board leftover", () => {
       tool: "select",
       hasRenderer: true,
       sceneComps: [{ typeId: "C-NOT", x: 0, y: 0, width: 40, height: 28, label: "N" }],
-      sceneWires: [{ points: [{ x: 0, y: 0 }, { x: 8, y: 0 }] }],
+      sceneWires: [
+        {
+          points: [
+            { x: 0, y: 0 },
+            { x: 8, y: 0 },
+          ],
+        },
+      ],
       predictionLocked: true,
     });
     expect(snap).toMatchObject({

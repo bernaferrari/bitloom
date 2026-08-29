@@ -26,7 +26,8 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "riscv",
     title: "RISC-V",
     short: "RV32I",
-    blurb: "Open ISA; MIT 6.1910-style path. Clean single-cycle → pipeline story. Living Device demand still forces clean datapath seals.",
+    blurb:
+      "Open ISA; MIT 6.1910-style path. Clean single-cycle → pipeline story. Living Device demand still forces clean datapath seals.",
     courses: ["MIT 6.1910", "many undergrad arch courses"],
     asm: "RISC-V asm",
     xlen: 32,
@@ -38,7 +39,8 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "arm",
     title: "ARM",
     short: "AArch32/64",
-    blurb: "Phone-class mental model: load/store, flags/NZCV, A64 later. Same Make Chip factory under rising demand on Living Device.",
+    blurb:
+      "Phone-class mental model: load/store, flags/NZCV, A64 later. Same Make Chip factory under rising demand on Living Device.",
     courses: ["Cornell-style smartphone narrative", "embedded systems"],
     asm: "ARM asm",
     xlen: 32,
@@ -50,7 +52,8 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "x86",
     title: "x86",
     short: "IA-32/x64",
-    blurb: "CISC teaching view: variable-length decode, micro-ops story, legacy + long mode. Living Device still scales the machine.",
+    blurb:
+      "CISC teaching view: variable-length decode, micro-ops story, legacy + long mode. Living Device still scales the machine.",
     courses: ["systems courses", "compiler/arch electives"],
     asm: "x86 asm",
     xlen: 64,
@@ -62,7 +65,8 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "lc3",
     title: "LC-3",
     short: "LC-3",
-    blurb: "Teaching ISA from classic intro sequences — tiny, complete computer on the same Living Device fabric.",
+    blurb:
+      "Teaching ISA from classic intro sequences — tiny, complete computer on the same Living Device fabric.",
     courses: ["Patt/Patel lineage", "intro computer systems"],
     asm: "LC-3 asm",
     xlen: 16,
@@ -74,7 +78,8 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "beta",
     title: "Beta",
     short: "Beta",
-    blurb: "Historical MIT/Jade Beta — keep the lineage alive as a lab skin. Factory loop unchanged on Living Device.",
+    blurb:
+      "Historical MIT/Jade Beta — keep the lineage alive as a lab skin. Factory loop unchanged on Living Device.",
     courses: ["Computation Structures / Jade era"],
     asm: "Beta asm",
     xlen: 32,

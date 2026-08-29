@@ -7,9 +7,9 @@ import { LabCoachMetaView } from "./LabCoachMetaView";
 export function LabCoachLogicViews(p: LabCoachMidPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachGrayView {...p} />
-          <LabCoachMetaView {...p} />
-          <LabCoachMajView {...p} />
+      <LabCoachGrayView {...p} />
+      <LabCoachMetaView {...p} />
+      <LabCoachMajView {...p} />
     </>
   );
 }

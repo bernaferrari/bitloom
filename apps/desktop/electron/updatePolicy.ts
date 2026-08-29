@@ -27,21 +27,37 @@ const SHA256 = /^[a-f0-9]{64}$/;
 export function validateReleaseManifest(value: unknown): value is DesktopReleaseManifest {
   if (!value || typeof value !== "object") return false;
   const manifest = value as Partial<DesktopReleaseManifest>;
-  if (manifest.format !== DESKTOP_RELEASE_FORMAT
-    || manifest.product !== "signal-foundry"
-    || typeof manifest.version !== "string"
-    || !VERSION.test(manifest.version)
-    || typeof manifest.commit !== "string"
-    || manifest.commit.length === 0
-    || manifest.schemaGate !== PROJECT_SCHEMA_GATE
-    || !Array.isArray(manifest.files)
-    || manifest.files.length === 0) return false;
+  if (
+    manifest.format !== DESKTOP_RELEASE_FORMAT ||
+    manifest.product !== "signal-foundry" ||
+    typeof manifest.version !== "string" ||
+    !VERSION.test(manifest.version) ||
+    typeof manifest.commit !== "string" ||
+    manifest.commit.length === 0 ||
+    manifest.schemaGate !== PROJECT_SCHEMA_GATE ||
+    !Array.isArray(manifest.files) ||
+    manifest.files.length === 0
+  )
+    return false;
   const paths = new Set<string>();
   return manifest.files.every((file) => {
     if (!file || typeof file !== "object") return false;
     const entry = file as Partial<DesktopReleaseFile>;
-    if (typeof entry.path !== "string" || entry.path.length === 0 || entry.path.startsWith("/") || paths.has(entry.path)) return false;
-    if (typeof entry.bytes !== "number" || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || typeof entry.sha256 !== "string" || !SHA256.test(entry.sha256)) return false;
+    if (
+      typeof entry.path !== "string" ||
+      entry.path.length === 0 ||
+      entry.path.startsWith("/") ||
+      paths.has(entry.path)
+    )
+      return false;
+    if (
+      typeof entry.bytes !== "number" ||
+      !Number.isSafeInteger(entry.bytes) ||
+      entry.bytes < 0 ||
+      typeof entry.sha256 !== "string" ||
+      !SHA256.test(entry.sha256)
+    )
+      return false;
     paths.add(entry.path);
     return true;
   });
@@ -69,6 +85,8 @@ export function selectRollbackManifest(
   current: DesktopReleaseManifest,
   candidates: readonly unknown[],
 ): DesktopReleaseManifest | null {
-  const valid = candidates.filter(validateReleaseManifest).filter((candidate) => candidate.version !== current.version);
+  const valid = candidates
+    .filter(validateReleaseManifest)
+    .filter((candidate) => candidate.version !== current.version);
   return valid.length ? valid[valid.length - 1]! : null;
 }

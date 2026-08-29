@@ -12,8 +12,12 @@ function executeSeed(kind: string) {
   let inputDrives: Record<string, string> = {};
   const host: StarterSeedHost = {
     binding,
-    setStatus: (next) => { status = next; },
-    setSeededEmpty: (next) => { seededEmpty = next; },
+    setStatus: (next) => {
+      status = next;
+    },
+    setSeededEmpty: (next) => {
+      seededEmpty = next;
+    },
     fitCircuitToView: vi.fn(),
     refresh: vi.fn(),
     runSim: vi.fn(),
@@ -33,9 +37,10 @@ function executeSeed(kind: string) {
   return { host, status, seededEmpty, components: listComponents(binding) };
 }
 
-const missionSeeds = MISSIONS.flatMap((mission) => mission.seed ? [mission.seed] : []);
-const publicSeeds = [...new Set([...STARTERS.map((starter) => starter.seed), ...missionSeeds])]
-  .filter((seed): seed is string => seed !== "blank");
+const missionSeeds = MISSIONS.flatMap((mission) => (mission.seed ? [mission.seed] : []));
+const publicSeeds = [
+  ...new Set([...STARTERS.map((starter) => starter.seed), ...missionSeeds]),
+].filter((seed): seed is string => seed !== "blank");
 
 describe("starterSeeds runtime contract", () => {
   it("executes every public starter and mission seed without source inspection", () => {

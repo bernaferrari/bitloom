@@ -9,10 +9,7 @@ describe("calculateBoardBudget", () => {
       { typeId: "C-XOR", x: 200, y: 0 },
       { typeId: "C-AND", x: 300, y: 0 },
     ];
-    const wires = [
-      { points: [140, 14, 200, 14] },
-      { points: [240, 14, 300, 14] },
-    ];
+    const wires = [{ points: [140, 14, 200, 14] }, { points: [240, 14, 300, 14] }];
 
     expect(calculateBoardBudget(components, wires, (typeId) => typeId !== "C-INPUT")).toEqual({
       parts: 4,

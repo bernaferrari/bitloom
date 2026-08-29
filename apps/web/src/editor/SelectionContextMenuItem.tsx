@@ -8,10 +8,21 @@ export function SelectionContextMenuItem(props: {
   onClick: () => void;
 }) {
   return (
-    <button type="button" tabIndex={-1} class="cs-selection-menu-item" classList={{ "is-danger": props.danger }} role="menuitem" onClick={props.onClick}>
-      <span class="cs-selection-menu-icon" aria-hidden="true">{props.icon}</span>
+    <button
+      type="button"
+      tabIndex={-1}
+      class="cs-selection-menu-item"
+      classList={{ "is-danger": props.danger }}
+      role="menuitem"
+      onClick={props.onClick}
+    >
+      <span class="cs-selection-menu-icon" aria-hidden="true">
+        {props.icon}
+      </span>
       <span>{props.label}</span>
-      <Show when={props.shortcut}><kbd>{props.shortcut}</kbd></Show>
+      <Show when={props.shortcut}>
+        <kbd>{props.shortcut}</kbd>
+      </Show>
     </button>
   );
 }

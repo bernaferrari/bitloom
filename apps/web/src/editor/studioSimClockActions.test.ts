@@ -45,8 +45,7 @@ describe("studioSimClockActions", () => {
     let ran = false;
     const actions = createStudioSimClockActions(
       basePorts({
-        activeMission: () =>
-          ({ id: "m1", scaffold: "blueprint" }) as never,
+        activeMission: () => ({ id: "m1", scaffold: "blueprint" }) as never,
         missionAssistAllowSim: () => false,
         assistLabelLocalized: () => "Coach Label",
         setStatus: (s) => events.push(s),

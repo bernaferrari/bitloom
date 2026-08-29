@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("testStructure/MIT/language FAQ depth", () => {
   it("names honest-row law, MIT-aligned original boards, same-profile language", () => {

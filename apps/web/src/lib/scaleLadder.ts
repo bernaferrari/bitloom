@@ -4,14 +4,7 @@
  */
 
 export type ScaleRungId =
-  | "device"
-  | "gate"
-  | "block"
-  | "core"
-  | "soc"
-  | "accelerator"
-  | "machine"
-  | "cluster";
+  "device" | "gate" | "block" | "core" | "soc" | "accelerator" | "machine" | "cluster";
 
 export type EfficiencyCurrency =
   | "fet_area"

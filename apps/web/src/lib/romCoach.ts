@@ -44,8 +44,7 @@ export function buildRomSnap(opts: {
     y: mem[i]!,
     active: i === addr,
   }));
-  const isXor =
-    mem[0] === 0 && mem[1] === 1 && mem[2] === 1 && mem[3] === 0;
+  const isXor = mem[0] === 0 && mem[1] === 1 && mem[2] === 1 && mem[3] === 0;
   let blurb = pt
     ? "ROM/LUT: endereço escolhe a linha; data out é verdade fio no Dispositivo Vivo — fabric FPGA é LUTs."
     : "ROM/LUT: address selects a row; data out is wired truth on Living Device — FPGA fabric is LUTs.";
@@ -79,11 +78,7 @@ export function toggleRomCell(mem: (0 | 1)[], index: number): (0 | 1)[] {
 
 export function isRomCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.rom-lut" ||
-    missionId === "sf.code-and" ||
-    missionId === "sf.pla-sop"
-  ) {
+  if (missionId === "sf.rom-lut" || missionId === "sf.code-and" || missionId === "sf.pla-sop") {
     return true;
   }
   return /rom|lut|code-and/i.test(missionId);

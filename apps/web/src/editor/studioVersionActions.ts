@@ -47,7 +47,14 @@ export type StudioVersionActionPorts = Readonly<{
   toYWires: Parameters<typeof applyStudioVersionCompare>[0]["toYWires"];
   diffCircuits: Parameters<typeof applyStudioVersionCompare>[0]["diffCircuits"];
   track: (event: Extract<AnalyticsEvent, { type: "version_save" | "version_restore" }>) => void;
-  listComponents: () => readonly Readonly<{ id: string; typeId: string; x: number; y: number; label?: string; inputValue?: string }>[];
+  listComponents: () => readonly Readonly<{
+    id: string;
+    typeId: string;
+    x: number;
+    y: number;
+    label?: string;
+    inputValue?: string;
+  }>[];
   listWires: () => readonly Readonly<{ id: string; points: readonly number[] }>[];
   storage: {
     getItem: (key: string) => string | null;
@@ -76,7 +83,9 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
   function saveNamedVersion() {
     const binding = p.binding();
     if (!binding) return;
-    const name = p.versionName().trim() || t("status.versionName", p.locale()).replace("{n}", String(p.versions().length + 1));
+    const name =
+      p.versionName().trim() ||
+      t("status.versionName", p.locale()).replace("{n}", String(p.versions().length + 1));
     const ver = p.captureVersion(binding, name);
     persistVersions([ver, ...p.versions()].slice(0, 40));
     p.setVersionName("");
@@ -118,7 +127,9 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
     });
     p.setVersionDiff(rich);
     p.setCompareVersionId(ver.id);
-    p.setStatus(t("status.diffVs", p.locale()).replace("{name}", ver.name).replace("{summary}", summary));
+    p.setStatus(
+      t("status.diffVs", p.locale()).replace("{name}", ver.name).replace("{summary}", summary),
+    );
   }
 
   function circuitSignature(): string {
@@ -144,7 +155,9 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
       const active = p.binding();
       if (!active) return;
       const ver = p.captureVersion(active, `Auto ${new Date().toLocaleTimeString()}`);
-      persistVersions([ver, ...p.versions()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40));
+      persistVersions(
+        [ver, ...p.versions()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40),
+      );
     }, 2500);
   }
 

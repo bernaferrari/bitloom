@@ -35,7 +35,10 @@ export function LabCoachVoltLevels(p: LabCoachMidPanelsProps) {
           data-volt-compose
           data-volt-compose-ok={labCoachComposeOkAttr(snap.composeOk)}
         >
-          {labCoachComposeChip(p.faceLiving("compose"), p.faceLiving(labCoachComposeState(snap.composeOk)))}
+          {labCoachComposeChip(
+            p.faceLiving("compose"),
+            p.faceLiving(labCoachComposeState(snap.composeOk)),
+          )}
         </span>
       </div>
     </>

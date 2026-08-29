@@ -74,9 +74,7 @@ export interface StudioBoardOverlayOwner {
 }
 
 /** Board overlay memos + hierarchy foreshadow effect (verbatim move). */
-export function createStudioBoardOverlayOwner(
-  p: StudioBoardOverlayPorts,
-): StudioBoardOverlayOwner {
+export function createStudioBoardOverlayOwner(p: StudioBoardOverlayPorts): StudioBoardOverlayOwner {
   const notTipSnap = createMemo(() => notTipForMission(p.activeMission()?.id, p.locale()));
 
   const missionClearedModel = createMemo(() => {

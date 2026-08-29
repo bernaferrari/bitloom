@@ -2,10 +2,7 @@ import { For, Show, type JSX } from "solid-js";
 import { t } from "../lib/i18n";
 import { buildDelaySnap, stepDelayTime } from "../lib/delayCoach";
 import { delayFlipA } from "./labCoachMidModel";
-import {
-  labCoachDelayMark,
-  labCoachPinLabel,
-} from "./labCoachTimingView";
+import { labCoachDelayMark, labCoachPinLabel } from "./labCoachTimingView";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";
 
 export function LabCoachDelayView(p: LabCoachMidPanelsProps): JSX.Element {
@@ -56,7 +53,9 @@ export function LabCoachDelayView(p: LabCoachMidPanelsProps): JSX.Element {
             p.setDelayT(flip.t);
             p.status(flip.status);
           }}
-        >{t("coach.flipA", localeId())}</button>
+        >
+          {t("coach.flipA", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"

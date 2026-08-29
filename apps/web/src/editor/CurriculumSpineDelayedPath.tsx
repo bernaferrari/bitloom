@@ -6,7 +6,10 @@ export function CurriculumSpineDelayedPath(props: {
   openSupport: (topic: string) => void;
 }) {
   return (
-    <div class="mt-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1.5" data-path-delayed>
+    <div
+      class="mt-1 rounded border border-violet-500/30 bg-violet-500/10 px-2 py-1.5"
+      data-path-delayed
+    >
       <p class="text-[12px] leading-snug text-violet-50/95">
         {t("rail.pathDelayedReady", props.locale)}
       </p>

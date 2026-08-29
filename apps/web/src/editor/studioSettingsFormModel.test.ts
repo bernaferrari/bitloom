@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  boolAttr,
-  preferenceChange,
-  preferenceChecked,
-} from "./studioSettingsFormModel";
+import { boolAttr, preferenceChange, preferenceChecked } from "./studioSettingsFormModel";
 import type { StudioSettingsPanelProps } from "./studioSettingsModel";
 
 function stubProps(overrides: Partial<StudioSettingsPanelProps> = {}): StudioSettingsPanelProps {

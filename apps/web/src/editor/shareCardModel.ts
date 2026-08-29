@@ -23,13 +23,12 @@ const ALWAYS_EXPORTS: readonly ShareExportAction[] = [
   { kind: "vhdl", attr: "data-share-export-vhdl", labelKey: "share.vhdl" },
 ];
 
-export function visibleShareExports(opts: {
-  svg: boolean;
-  verilog: boolean;
-}): ShareExportAction[] {
+export function visibleShareExports(opts: { svg: boolean; verilog: boolean }): ShareExportAction[] {
   const out: ShareExportAction[] = [
     ALWAYS_EXPORTS[0]!,
-    ...(opts.svg ? [{ kind: "svg" as const, attr: "data-share-export-svg", labelKey: "share.svg" }] : []),
+    ...(opts.svg
+      ? [{ kind: "svg" as const, attr: "data-share-export-svg", labelKey: "share.svg" }]
+      : []),
     ALWAYS_EXPORTS[1]!,
     ALWAYS_EXPORTS[2]!,
     ...(opts.verilog

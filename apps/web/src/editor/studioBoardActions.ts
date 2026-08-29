@@ -10,12 +10,23 @@ export function focusPropsLabel(): void {
 }
 
 export function focusPredictionCoach(): void {
-  document.querySelector<HTMLElement>("[data-pred-coach]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  document.querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")?.focus?.();
+  document
+    .querySelector<HTMLElement>("[data-pred-coach]")
+    ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  document
+    .querySelector<HTMLElement>("[data-pred-outputs] button, [data-pred-out] button")
+    ?.focus?.();
 }
 
-export function gateCountExcludingIo<T extends { typeId: string }>(components: readonly T[]): number {
-  return components.filter((component) => component.typeId !== "C-INPUT" && component.typeId !== "C-OUTPUT" && component.typeId !== "C-CLOCK").length;
+export function gateCountExcludingIo<T extends { typeId: string }>(
+  components: readonly T[],
+): number {
+  return components.filter(
+    (component) =>
+      component.typeId !== "C-INPUT" &&
+      component.typeId !== "C-OUTPUT" &&
+      component.typeId !== "C-CLOCK",
+  ).length;
 }
 
 export function armRecommendedOrEditCode(input: {
@@ -28,7 +39,9 @@ export function armRecommendedOrEditCode(input: {
 }): boolean {
   if (input.recommended) {
     input.choosePlaceType(input.recommended);
-    input.setStatus(t("status.clickPlace", input.locale).replace("{name}", input.recommended.replace(/^C-/, "")));
+    input.setStatus(
+      t("status.clickPlace", input.locale).replace("{name}", input.recommended.replace(/^C-/, "")),
+    );
     return true;
   }
   const code = input.findCode();
@@ -107,7 +120,10 @@ export function tickSequentialWave(input: {
   sample: () => Record<string, string>;
   clockPhase: () => number;
   setEdgeWave: (update: (wave: unknown[]) => unknown[]) => void;
-  pushSample: (wave: unknown[], sample: { t: number; edge: "tick"; values: Record<string, string> }) => unknown[];
+  pushSample: (
+    wave: unknown[],
+    sample: { t: number; edge: "tick"; values: Record<string, string> },
+  ) => unknown[];
 }): void {
   if (!input.simRunning) input.setSimRunning(true);
   try {
@@ -117,18 +133,22 @@ export function tickSequentialWave(input: {
   }
   const values = input.sample();
   input.setEdgeWave(() => []);
-  input.setEdgeWave((wave) => input.pushSample(wave, {
-    t: 1,
-    edge: "tick",
-    values: { ...values, CLK: String(input.clockPhase()), D: values.D ?? values.d ?? "0" },
-  }));
+  input.setEdgeWave((wave) =>
+    input.pushSample(wave, {
+      t: 1,
+      edge: "tick",
+      values: { ...values, CLK: String(input.clockPhase()), D: values.D ?? values.d ?? "0" },
+    }),
+  );
 }
 
 export function firstOpenElective(
   missions: readonly { id: string }[],
   completed: readonly string[],
 ): string | undefined {
-  return (missions.find((entry) => entry.id === "sf.ring3")
-    ?? missions.find((entry) => entry.id === "sf.meta-sync")
-    ?? missions.find((entry) => !completed.includes(entry.id)))?.id;
+  return (
+    missions.find((entry) => entry.id === "sf.ring3") ??
+    missions.find((entry) => entry.id === "sf.meta-sync") ??
+    missions.find((entry) => !completed.includes(entry.id))
+  )?.id;
 }

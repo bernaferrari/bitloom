@@ -12,15 +12,32 @@ function scene(components: RenderComponent[]): Scene {
 
 describe("SceneSpatialIndex", () => {
   it("returns only viewport candidates while preserving scene draw order", () => {
-    const items = [component("first", 500, 20), component("second", 20, 20), component("third", 80, 20)];
-    const visible = new SceneSpatialIndex(scene(items), 64).query({ x: 0, y: 0, width: 160, height: 100 });
+    const items = [
+      component("first", 500, 20),
+      component("second", 20, 20),
+      component("third", 80, 20),
+    ];
+    const visible = new SceneSpatialIndex(scene(items), 64).query({
+      x: 0,
+      y: 0,
+      width: 160,
+      height: 100,
+    });
     expect(visible.components.map(({ id }) => id)).toEqual(["second", "third"]);
   });
 
   it("conservatively includes rotated components, crossing wires, and large groups", () => {
     const input: Scene = {
       components: [{ ...component("rotated", 190, 20), width: 20, height: 120, rotation: 90 }],
-      wires: [{ id: "crossing", points: [{ x: -200, y: 50 }, { x: 200, y: 50 }] }],
+      wires: [
+        {
+          id: "crossing",
+          points: [
+            { x: -200, y: 50 },
+            { x: 200, y: 50 },
+          ],
+        },
+      ],
       groups: [{ id: "large", x: -10_000, y: -10_000, w: 20_000, h: 20_000 }],
       gridSize: 20,
     };
@@ -31,11 +48,9 @@ describe("SceneSpatialIndex", () => {
   });
 
   it("keeps a 10k document query bounded to the visible working set", () => {
-    const components = Array.from({ length: 10_000 }, (_, index) => component(
-      `c${index}`,
-      (index % 100) * 120,
-      Math.floor(index / 100) * 80,
-    ));
+    const components = Array.from({ length: 10_000 }, (_, index) =>
+      component(`c${index}`, (index % 100) * 120, Math.floor(index / 100) * 80),
+    );
     const visible = new SceneSpatialIndex(scene(components)).query(
       viewportWorldBounds({ x: 4_000, y: 3_000, zoom: 1 }, 1_440, 900),
     );

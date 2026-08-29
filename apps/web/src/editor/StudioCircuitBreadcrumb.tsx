@@ -36,7 +36,9 @@ export function StudioCircuitBreadcrumb(props: StudioCircuitSwitcherProps) {
         aria-label={t("module.up", props.locale)}
         title={t("module.tip", props.locale)}
         onClick={() =>
-          props.onSelectCircuit(parentModuleId(props.moduleStack, props.circuits[0]?.id ?? props.circuitId))
+          props.onSelectCircuit(
+            parentModuleId(props.moduleStack, props.circuits[0]?.id ?? props.circuitId),
+          )
         }
       >
         ← {t("module.up", props.locale)}

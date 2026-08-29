@@ -26,7 +26,11 @@ export function labCoachCacheHitMiss(hit: boolean): "HIT" | "MISS" {
   return hit ? "HIT" : "MISS";
 }
 
-export function labCoachCacheLineLabel(index: number, valid: boolean, tag: number | null | undefined): string {
+export function labCoachCacheLineLabel(
+  index: number,
+  valid: boolean,
+  tag: number | null | undefined,
+): string {
   return valid ? `L${index}:t${tag}` : `L${index}:inv`;
 }
 

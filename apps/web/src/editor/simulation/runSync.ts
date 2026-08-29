@@ -12,16 +12,25 @@ import {
 import type { FlatPackedNetlistV2, Netlist } from "@signal-foundry/simulator-js";
 import type { PackedStudioIssueCode } from "./packedStudioNetlist";
 import type { PackedSimulationExecution, ScalarSimulationExecution } from "./controller";
-import { runStudioSimulation, type PresentedSimulationExecution, type StudioSimulationRunPorts } from "./run";
+import {
+  runStudioSimulation,
+  type PresentedSimulationExecution,
+  type StudioSimulationRunPorts,
+} from "./run";
 
 export const PACKED_ISSUE_STATUS_KEY = {
   "mixed-simulation-models": "status.packedMixed",
   "unsupported-packed-component": "status.packedUnsupported",
   "wire-width-mismatch": "status.packedWidth",
   "net-width-mismatch": "status.packedWidth",
-} as const satisfies Record<PackedStudioIssueCode, "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth">;
+} as const satisfies Record<
+  PackedStudioIssueCode,
+  "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
+>;
 
-export function packedIssueStatusKey(code: PackedStudioIssueCode): typeof PACKED_ISSUE_STATUS_KEY[PackedStudioIssueCode] {
+export function packedIssueStatusKey(
+  code: PackedStudioIssueCode,
+): (typeof PACKED_ISSUE_STATUS_KEY)[PackedStudioIssueCode] {
   return PACKED_ISSUE_STATUS_KEY[code];
 }
 
@@ -44,19 +53,23 @@ export type SimulationOutcomeCopy = Readonly<{
   oscillation: boolean;
 }>;
 
-export function simulationOutcomeCopy(input: Readonly<{
-  oscillation: boolean;
-  workUnits: number;
-  unknown: number;
-  floating: number;
-  collapse: boolean;
-  locale: LocaleId;
-  translate: typeof t;
-}>): SimulationOutcomeCopy {
-  const note = input.translate(
-    input.oscillation ? "status.oscillationDeltas" : "status.settledDeltas",
-    input.locale,
-  ).replace("{n}", String(input.workUnits));
+export function simulationOutcomeCopy(
+  input: Readonly<{
+    oscillation: boolean;
+    workUnits: number;
+    unknown: number;
+    floating: number;
+    collapse: boolean;
+    locale: LocaleId;
+    translate: typeof t;
+  }>,
+): SimulationOutcomeCopy {
+  const note = input
+    .translate(
+      input.oscillation ? "status.oscillationDeltas" : "status.settledDeltas",
+      input.locale,
+    )
+    .replace("{n}", String(input.workUnits));
   if (input.oscillation) {
     return { note, status: input.translate("status.oscillation", input.locale), oscillation: true };
   }
@@ -64,7 +77,8 @@ export function simulationOutcomeCopy(input: Readonly<{
   if (input.unknown + input.floating > 0) {
     return {
       note,
-      status: input.translate("status.xzUnsettled", input.locale)
+      status: input
+        .translate("status.xzUnsettled", input.locale)
         .replace("{x}", String(input.unknown))
         .replace("{z}", String(input.floating)),
       oscillation: false,
@@ -104,7 +118,15 @@ export function liveBottleneckFromExecution(
     const raw = transition.value;
     // Scalar traces carry "0"/"1"/"X"/"Z"; packed values arrive as bit vectors.
     const value: "0" | "1" | "X" | "Z" =
-      typeof raw === "string" ? raw : raw.bits.includes("1") ? "1" : raw.bits.includes("X") ? "X" : raw.bits.every((bit) => bit === "Z") ? "Z" : "0";
+      typeof raw === "string"
+        ? raw
+        : raw.bits.includes("1")
+          ? "1"
+          : raw.bits.includes("X")
+            ? "X"
+            : raw.bits.every((bit) => bit === "Z")
+              ? "Z"
+              : "0";
     return { atPs: transition.timePs, node: transition.node, value };
   });
   const netlist = ports.netlist;
@@ -113,8 +135,7 @@ export function liveBottleneckFromExecution(
     transitions,
     sinkNodes: sinkOutputNodes(netlist),
     // Sink gates observe their first input node; the trace records that wire.
-    sinkIdFor: (sinkId) =>
-      netlist.gates.find((gate) => gate.id === sinkId)?.inputs[0] ?? sinkId,
+    sinkIdFor: (sinkId) => netlist.gates.find((gate) => gate.id === sinkId)?.inputs[0] ?? sinkId,
   });
 }
 
@@ -139,7 +160,9 @@ export function nextThroughputTrace(
   };
 }
 
-export function presentedValueStrings(execution: PresentedSimulationExecution): Readonly<Record<string, string>> {
+export function presentedValueStrings(
+  execution: PresentedSimulationExecution,
+): Readonly<Record<string, string>> {
   return execution.kind === "packed"
     ? execution.presentation.valueStrings
     : execution.presentation.values;
@@ -158,7 +181,9 @@ export function simulationTransitionCount(execution: PresentedSimulationExecutio
 
 export type PresentedSimulationApplyPorts = Readonly<{
   pulseSpeaker: (values: Readonly<Record<string, string>>) => void;
-  track: (event: Readonly<{ type: "sim_run"; deltas: number; nodes: number; oscillation: boolean }>) => void;
+  track: (
+    event: Readonly<{ type: "sim_run"; deltas: number; nodes: number; oscillation: boolean }>,
+  ) => void;
   setSimNote: (note: string) => void;
   setStatus: (status: string) => void;
   collapse: boolean;
@@ -190,12 +215,10 @@ export function applyPresentedSimulation(
     nodes: Object.keys(execution.result.values ?? {}).length,
     oscillation: execution.result.oscillation,
   });
-  const unknown = "unknown" in execution.presentation.stats
-    ? execution.presentation.stats.unknown
-    : 0;
-  const floating = "floating" in execution.presentation.stats
-    ? execution.presentation.stats.floating
-    : 0;
+  const unknown =
+    "unknown" in execution.presentation.stats ? execution.presentation.stats.unknown : 0;
+  const floating =
+    "floating" in execution.presentation.stats ? execution.presentation.stats.floating : 0;
   const outcome = simulationOutcomeCopy({
     oscillation: execution.result.oscillation,
     workUnits,

@@ -28,26 +28,24 @@ export type PipeCoachSnap = {
   cpiBlurb: string;
 };
 
-const SCENARIO_META: Record<
-  PipeScenarioId,
-  { title: string; producer: string; consumer: string }
-> = {
-  alu_raw: {
-    title: "ALU→ALU RAW",
-    producer: "add x1,x2,x3",
-    consumer: "sub x4,x1,x5",
-  },
-  load_use: {
-    title: "Load-use",
-    producer: "lw x1,0(x2)",
-    consumer: "add x3,x1,x4",
-  },
-  branch: {
-    title: "Control / branch",
-    producer: "beq x1,x2,L",
-    consumer: "add x3,x4,x5",
-  },
-};
+const SCENARIO_META: Record<PipeScenarioId, { title: string; producer: string; consumer: string }> =
+  {
+    alu_raw: {
+      title: "ALU→ALU RAW",
+      producer: "add x1,x2,x3",
+      consumer: "sub x4,x1,x5",
+    },
+    load_use: {
+      title: "Load-use",
+      producer: "lw x1,0(x2)",
+      consumer: "add x3,x1,x4",
+    },
+    branch: {
+      title: "Control / branch",
+      producer: "beq x1,x2,L",
+      consumer: "add x3,x4,x5",
+    },
+  };
 
 const TITLE_PT: Record<PipeScenarioId, string> = {
   alu_raw: "RAW ALU→ALU",
@@ -211,7 +209,6 @@ export function isPipeCoachMission(missionId: string | null | undefined): boolea
   if (!missionId) return false;
   return (
     missionId === "sf.stall-tax" ||
-    
     missionId === "sf.pipe-hazard" ||
     missionId === "sf.forward-mux" ||
     missionId === "sf.load-use-stall" ||
@@ -222,7 +219,6 @@ export function isPipeCoachMission(missionId: string | null | undefined): boolea
     missionId === "sf.path-synth"
   );
 }
-
 
 /** Prefer the coach strip that matches the open lab. */
 export function preferredPipeScenario(missionId: string | null | undefined): PipeScenarioId {
@@ -239,10 +235,7 @@ export function nextPipeScenario(cur: PipeScenarioId): PipeScenarioId {
   return "alu_raw";
 }
 
-export function pipeHazardLabel(
-  h: PipeCoachSnap["hazard"],
-  locale: LocaleId = "en",
-): string {
+export function pipeHazardLabel(h: PipeCoachSnap["hazard"], locale: LocaleId = "en"): string {
   const pt = locale === "pt-BR";
   if (h === "none") return pt ? "risco: nenhum" : "hazard: none";
   if (h === "raw") return pt ? "risco: RAW" : "hazard: RAW";

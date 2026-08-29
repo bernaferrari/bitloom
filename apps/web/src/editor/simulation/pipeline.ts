@@ -2,7 +2,12 @@ import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
 import type { PackedLogicValue } from "@signal-foundry/core";
 import { componentSimulationCapability } from "@signal-foundry/components";
 import type { Logic, Netlist, StepResult } from "@signal-foundry/simulator-js";
-import { buildPackedStudioNetlist, type PackedStudioBuild, type PackedStudioBuildResult, type PackedStudioIssueCode } from "./packedStudioNetlist";
+import {
+  buildPackedStudioNetlist,
+  type PackedStudioBuild,
+  type PackedStudioBuildResult,
+  type PackedStudioIssueCode,
+} from "./packedStudioNetlist";
 import {
   PackedSimulationSessionManager,
   SimulationSessionManager,
@@ -67,7 +72,9 @@ const HDL_SINGLE_FORMAT_SCALAR = new Set(["C-CLOCK", "C-LED", "C-REGISTER"]);
  */
 export function componentHdlSupport(
   typeId: string,
-  simulationCapability: ReturnType<typeof componentSimulationCapability> = componentSimulationCapability(typeId),
+  simulationCapability: ReturnType<
+    typeof componentSimulationCapability
+  > = componentSimulationCapability(typeId),
 ): ErcSupport {
   if (simulationCapability === "packed-v2") return "supported";
   if (HDL_EXACT_SCALAR.has(typeId)) return "supported";
@@ -77,26 +84,26 @@ export function componentHdlSupport(
 
 export type SimulationPipelineResult =
   | Readonly<{
-    kind: "unsupported-packed";
-    erc: SimulationErcInput;
-    code: PackedStudioIssueCode;
-    detail: string;
-  }>
+      kind: "unsupported-packed";
+      erc: SimulationErcInput;
+      code: PackedStudioIssueCode;
+      detail: string;
+    }>
   | Readonly<{
-    kind: "packed";
-    erc: SimulationErcInput;
-    build: PackedStudioBuild;
-    session: PackedSimulationSession;
-    result: PackedSimulationStep;
-  }>
+      kind: "packed";
+      erc: SimulationErcInput;
+      build: PackedStudioBuild;
+      session: PackedSimulationSession;
+      result: PackedSimulationStep;
+    }>
   | Readonly<{
-    kind: "scalar";
-    erc: SimulationErcInput;
-    netlist: Netlist;
-    session: SimulationSession;
-    result: StepResult;
-    components: readonly YComponent[];
-  }>;
+      kind: "scalar";
+      erc: SimulationErcInput;
+      netlist: Netlist;
+      session: SimulationSession;
+      result: StepResult;
+      components: readonly YComponent[];
+    }>;
 
 export function buildSimulationErcInput(
   components: readonly YComponent[],
@@ -109,24 +116,30 @@ export function buildSimulationErcInput(
     const capability = componentSimulationCapability(component.typeId);
     const hierarchyPort = component.typeId === "C-SUBCIRCUIT";
     const hierarchyReachable = Boolean(component.refCircuitId && library[component.refCircuitId]);
-    const simulationSupport: ErcSupport = hierarchyPort && hierarchyReachable
-      ? "mixed"
-      : capability === "scalar-v1" || capability === "packed-v2"
-        ? "supported"
-        : "unsupported";
-    const memory = component.typeId === "C-RAM8"
-      ? { addressWidth: 3, dataWidth: 1, depth: 8 }
-      : component.typeId === "C-ROM4"
-        ? { addressWidth: 2, dataWidth: 1, depth: 4 }
-        : component.typeId === "C-BUS8-RAM16"
-          ? { addressWidth: 4, dataWidth: 8, depth: 16 }
-          : undefined;
+    const simulationSupport: ErcSupport =
+      hierarchyPort && hierarchyReachable
+        ? "mixed"
+        : capability === "scalar-v1" || capability === "packed-v2"
+          ? "supported"
+          : "unsupported";
+    const memory =
+      component.typeId === "C-RAM8"
+        ? { addressWidth: 3, dataWidth: 1, depth: 8 }
+        : component.typeId === "C-ROM4"
+          ? { addressWidth: 2, dataWidth: 1, depth: 4 }
+          : component.typeId === "C-BUS8-RAM16"
+            ? { addressWidth: 4, dataWidth: 8, depth: 16 }
+            : undefined;
     return {
       id: String(component.id),
       kind: component.typeId,
       stateful: isStatefulErcKind(component.typeId),
-      requiresClock: pins.some((pin) => pin.direction === "in" && /^(clk|clock|tck)$/i.test(pin.id)),
-      requiresReset: pins.some((pin) => pin.direction === "in" && /^(reset|rst|clear|clr)$/i.test(pin.id)),
+      requiresClock: pins.some(
+        (pin) => pin.direction === "in" && /^(clk|clock|tck)$/i.test(pin.id),
+      ),
+      requiresReset: pins.some(
+        (pin) => pin.direction === "in" && /^(reset|rst|clear|clr)$/i.test(pin.id),
+      ),
       simulationSupport,
       hdlSupport: hierarchyPort ? "unsupported" : componentHdlSupport(component.typeId, capability),
       ...(hierarchyPort ? { hierarchyPort: true, reachable: hierarchyReachable } : {}),
@@ -148,7 +161,9 @@ export function buildSimulationErcInput(
     wires,
     junctions: ercJunctions,
     nets: buildErcNets(wires, ercJunctions),
-    legacyAmbiguousWireIds: wires.filter((wire) => !wire.start && !wire.end).map((wire) => String(wire.id)),
+    legacyAmbiguousWireIds: wires
+      .filter((wire) => !wire.start && !wire.end)
+      .map((wire) => String(wire.id)),
   };
 }
 
@@ -169,7 +184,8 @@ function scalarInputs(netlist: Netlist, request: SimulationPipelineRequest): Rec
   const inputs: Record<string, Logic> = {};
   for (const gate of netlist.gates) {
     if (gate.kind === "INPUT") inputs[gate.id] = request.inputDrives[gate.id] ?? gate.drive ?? "0";
-    if (gate.kind === "CLOCK" || (gate.kind as string) === "CLOCKEN") inputs[gate.id] = request.clockPhase;
+    if (gate.kind === "CLOCK" || (gate.kind as string) === "CLOCKEN")
+      inputs[gate.id] = request.clockPhase;
   }
   return inputs;
 }
@@ -195,7 +211,13 @@ export async function runSimulationPipeline(
     request.junctions,
   );
   if (packedResult) {
-    if (!packedResult.ok) return { kind: "unsupported-packed", erc, code: packedResult.code, detail: packedResult.detail };
+    if (!packedResult.ok)
+      return {
+        kind: "unsupported-packed",
+        erc,
+        code: packedResult.code,
+        detail: packedResult.detail,
+      };
     const session = request.packedSimulationSessions.session({
       netlist: packedResult.build.netlist,
       timed: request.timed,
@@ -220,7 +242,9 @@ export async function runSimulationPipeline(
     revision: request.revision,
     timed: request.timed,
     ...(request.defaultDelayPs === undefined ? {} : { defaultDelayPs: request.defaultDelayPs }),
-    ...(request.requireExplanation === undefined ? {} : { requireExplanation: request.requireExplanation }),
+    ...(request.requireExplanation === undefined
+      ? {}
+      : { requireExplanation: request.requireExplanation }),
   });
   return {
     kind: "scalar",

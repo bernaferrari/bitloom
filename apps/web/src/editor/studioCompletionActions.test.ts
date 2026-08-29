@@ -114,7 +114,11 @@ describe("studioCompletionActions", () => {
   it("clears the fail trace when a later check passes", () => {
     let cleared = false;
     const actions = createStudioCompletionActions(
-      basePorts({ setLastFailTrace: (t) => { if (t === null) cleared = true; } }),
+      basePorts({
+        setLastFailTrace: (t) => {
+          if (t === null) cleared = true;
+        },
+      }),
     );
     actions.recordFailTrace({ ok: true }, "sf.blink");
     expect(cleared).toBe(true);
@@ -128,7 +132,10 @@ describe("studioCompletionActions", () => {
     };
     try {
       const actions = createStudioCompletionActions(basePorts());
-      actions.recordFailTrace({ ok: false, failRow: 2, failIn: { A: "1" }, failOutputs: ["Y"] }, "sf.and");
+      actions.recordFailTrace(
+        { ok: false, failRow: 2, failIn: { A: "1" }, failOutputs: ["Y"] },
+        "sf.and",
+      );
       expect(stored[0]).toBe("cs:lastFail:p1");
     } finally {
       sessionStorage.setItem = original;

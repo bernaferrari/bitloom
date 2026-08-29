@@ -1,11 +1,6 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
 import { checkMission, missionById, MISSIONS } from "./missions";
-import {
-  markCoreLabPass,
-  resetCoreLabPass,
-  coreLabPassed,
-} from "./coreLabGate";
+import { markCoreLabPass, resetCoreLabPass, coreLabPassed } from "./coreLabGate";
 import {
   CERTIFICATION_CAPSULE_IDS,
   certificationComplete,
@@ -36,7 +31,13 @@ describe("sf.rv32i-sum cert finale", () => {
       { id: "y", typeId: "C-LED", x: 480, y: 220, label: "Y" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 228, y: 234 }, { x: 480, y: 234 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 228, y: 234 },
+          { x: 480, y: 234 },
+        ],
+      },
     ] as never[];
     expect(checkMission(m, comps, wires).ok).toBe(false);
     expect(checkMission(m, comps, wires).message || "").toMatch(/Core lab|Sum 1/i);

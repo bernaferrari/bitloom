@@ -2,10 +2,17 @@ import { describe, expect, it } from "vitest";
 import { hierarchyReliefHint, type HierarchyGateResult } from "./foundryFloor";
 import { localizeHierarchyReliefHint } from "./hierarchyWallCopy";
 
-function fail(relief: "place_module" | "inventory" | "fold"): Extract<HierarchyGateResult, { ok: false }> {
+function fail(
+  relief: "place_module" | "inventory" | "fold",
+): Extract<HierarchyGateResult, { ok: false }> {
   return {
     ok: false,
-    code: relief === "place_module" ? "need_modules" : relief === "inventory" ? "need_inventory" : "flat_cap",
+    code:
+      relief === "place_module"
+        ? "need_modules"
+        : relief === "inventory"
+          ? "need_inventory"
+          : "flat_cap",
     message: "test",
     wall: {
       missionId: "sf.test",

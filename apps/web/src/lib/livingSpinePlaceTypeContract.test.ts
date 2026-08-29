@@ -19,15 +19,13 @@ describe("living spine recommended place types (stranger softlock)", () => {
       const m = missionById(id)!;
       expect(m.scaffold, id).toBe("living");
       expect(recommendedPlaceType(m, []), id).toBe(typeId);
-      expect(scaffoldMissingTaughtGate(m, [{ typeId: "C-INPUT" }, { typeId: "C-OUTPUT" }]), id).toBe(
-        true,
-      );
+      expect(
+        scaffoldMissingTaughtGate(m, [{ typeId: "C-INPUT" }, { typeId: "C-OUTPUT" }]),
+        id,
+      ).toBe(true);
       if (typeId === "C-REGISTER") {
         expect(
-          recommendedPlaceType(m, [
-            { typeId: "C-REGISTER" },
-            { typeId: "C-REGISTER" },
-          ]),
+          recommendedPlaceType(m, [{ typeId: "C-REGISTER" }, { typeId: "C-REGISTER" }]),
           id,
         ).toBeNull();
       } else {

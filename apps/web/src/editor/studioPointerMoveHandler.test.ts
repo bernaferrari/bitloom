@@ -47,36 +47,50 @@ function stubPorts(overrides: Partial<StudioPointerMovePorts> = {}): StudioPoint
 describe("studio pointer-move leftover", () => {
   it("does nothing when the board is not ready", () => {
     const events: string[] = [];
-    applyStudioPointerMove(stubPorts({
-      ready: false,
-      setCursorWorld: () => events.push("cursor"),
-    }), { clientX: 1, clientY: 2 } as PointerEvent);
+    applyStudioPointerMove(
+      stubPorts({
+        ready: false,
+        setCursorWorld: () => events.push("cursor"),
+      }),
+      { clientX: 1, clientY: 2 } as PointerEvent,
+    );
     expect(events).toEqual([]);
   });
 
   it("updates a marquee gesture and refreshes", () => {
     const events: string[] = [];
-    applyStudioPointerMove(stubPorts({
-      drag: () => ({ kind: "marquee", start: { x: 0, y: 0 }, current: { x: 0, y: 0 }, additive: false }),
-      setDrag: (drag) => events.push(drag.kind),
-      refresh: () => events.push("refresh"),
-    }), { clientX: 8, clientY: 8 } as PointerEvent);
+    applyStudioPointerMove(
+      stubPorts({
+        drag: () => ({
+          kind: "marquee",
+          start: { x: 0, y: 0 },
+          current: { x: 0, y: 0 },
+          additive: false,
+        }),
+        setDrag: (drag) => events.push(drag.kind),
+        refresh: () => events.push("refresh"),
+      }),
+      { clientX: 8, clientY: 8 } as PointerEvent,
+    );
     expect(events).toEqual(["marquee", "refresh"]);
   });
 
   it("paints idle hover onto a snap pin", () => {
     const events: string[] = [];
-    applyStudioPointerMove(stubPorts({
-      tool: () => "wire",
-      magnetEnabled: () => true,
-      wireOrigin: () => ({ x: 0, y: 0, compId: "a", pinId: "y", dir: "out", width: 1 }),
-      nearestPin: () => ({ x: 16, y: 0, compId: "b", pinId: "a", dir: "in", width: 1 }),
-      pinLabel: () => "AND.B",
-      setMagnet: (point) => events.push(`magnet:${point?.x}`),
-      setStatus: (status) => events.push(status),
-      setHoverId: () => events.push("hover"),
-      scheduleRefresh: () => events.push("raf"),
-    }), { clientX: 16, clientY: 0 } as PointerEvent);
+    applyStudioPointerMove(
+      stubPorts({
+        tool: () => "wire",
+        magnetEnabled: () => true,
+        wireOrigin: () => ({ x: 0, y: 0, compId: "a", pinId: "y", dir: "out", width: 1 }),
+        nearestPin: () => ({ x: 16, y: 0, compId: "b", pinId: "a", dir: "in", width: 1 }),
+        pinLabel: () => "AND.B",
+        setMagnet: (point) => events.push(`magnet:${point?.x}`),
+        setStatus: (status) => events.push(status),
+        setHoverId: () => events.push("hover"),
+        scheduleRefresh: () => events.push("raf"),
+      }),
+      { clientX: 16, clientY: 0 } as PointerEvent,
+    );
     expect(events[0]).toBe("magnet:16");
     expect(events).toContain("AND.B");
     expect(events).toContain("raf");

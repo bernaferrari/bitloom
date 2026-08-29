@@ -32,13 +32,28 @@ export function LabCoachShlView(p: LabCoachNpcRfPanelsProps) {
       <p class="mb-1 opacity-80" data-shift-blurb>
         {p.faceLiving(snap().blurb)}
       </p>
-      <button type="button" class="cs-btn cs-btn--xs" data-shift-a1 onClick={() => p.setShA1((v) => labCoachToggleBit(v))}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs"
+        data-shift-a1
+        onClick={() => p.setShA1((v) => labCoachToggleBit(v))}
+      >
         A1={p.shA1()}
       </button>
-      <button type="button" class="cs-btn cs-btn--xs ml-1" data-shift-a0 onClick={() => p.setShA0((v) => labCoachToggleBit(v))}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs ml-1"
+        data-shift-a0
+        onClick={() => p.setShA0((v) => labCoachToggleBit(v))}
+      >
         A0={p.shA0()}
       </button>
-      <button type="button" class="cs-btn cs-btn--xs ml-1" data-shift-s onClick={() => p.setShS((v) => labCoachToggleBit(v))}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs ml-1"
+        data-shift-s
+        onClick={() => p.setShS((v) => labCoachToggleBit(v))}
+      >
         S={p.shS()}
       </button>
       <button

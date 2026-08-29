@@ -3,7 +3,11 @@ import { createClient, type RedisClientType } from "redis";
 export type RoomUpdateHandler = (update: Uint8Array) => void | Promise<void>;
 
 export interface CollaborationUpdateBus {
-  subscribe(roomId: string, instanceId: string, handler: RoomUpdateHandler): Promise<() => Promise<void>>;
+  subscribe(
+    roomId: string,
+    instanceId: string,
+    handler: RoomUpdateHandler,
+  ): Promise<() => Promise<void>>;
   publish(roomId: string, instanceId: string, update: Uint8Array): Promise<void>;
   close(): Promise<void>;
 }
@@ -16,7 +20,11 @@ function channelFor(prefix: string, roomId: string): string {
 export class MemoryCollaborationUpdateBus implements CollaborationUpdateBus {
   private readonly rooms = new Map<string, Map<RoomUpdateHandler, string>>();
 
-  async subscribe(roomId: string, instanceId: string, handler: RoomUpdateHandler): Promise<() => Promise<void>> {
+  async subscribe(
+    roomId: string,
+    instanceId: string,
+    handler: RoomUpdateHandler,
+  ): Promise<() => Promise<void>> {
     const handlers = this.rooms.get(roomId) ?? new Map<RoomUpdateHandler, string>();
     handlers.set(handler, instanceId);
     this.rooms.set(roomId, handlers);
@@ -28,7 +36,11 @@ export class MemoryCollaborationUpdateBus implements CollaborationUpdateBus {
 
   async publish(roomId: string, instanceId: string, update: Uint8Array): Promise<void> {
     const handlers = [...(this.rooms.get(roomId)?.entries() ?? [])];
-    await Promise.all(handlers.filter(([, owner]) => owner !== instanceId).map(([handler]) => handler(new Uint8Array(update))));
+    await Promise.all(
+      handlers
+        .filter(([, owner]) => owner !== instanceId)
+        .map(([handler]) => handler(new Uint8Array(update))),
+    );
   }
 
   async close(): Promise<void> {
@@ -51,14 +63,20 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
   private readonly subscriptions = new Map<string, Set<RoomUpdateHandler>>();
   private connected = false;
 
-  private constructor(options: RedisCollaborationUpdateBusOptions, publisher: RedisClientType, subscriber: RedisClientType) {
+  private constructor(
+    options: RedisCollaborationUpdateBusOptions,
+    publisher: RedisClientType,
+    subscriber: RedisClientType,
+  ) {
     this.prefix = options.channelPrefix ?? "signal-foundry:room";
     this.maxUpdateBytes = options.maxUpdateBytes ?? 512 * 1024;
     this.publisher = publisher;
     this.subscriber = subscriber;
   }
 
-  static async connect(options: RedisCollaborationUpdateBusOptions): Promise<RedisCollaborationUpdateBus> {
+  static async connect(
+    options: RedisCollaborationUpdateBusOptions,
+  ): Promise<RedisCollaborationUpdateBus> {
     if (!options.url) throw new Error("COLLAB_REDIS_URL is required for Redis collaboration mode");
     const publisher = createClient({ url: options.url });
     const subscriber = publisher.duplicate();
@@ -68,7 +86,11 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
     return bus;
   }
 
-  async subscribe(roomId: string, instanceId: string, handler: RoomUpdateHandler): Promise<() => Promise<void>> {
+  async subscribe(
+    roomId: string,
+    instanceId: string,
+    handler: RoomUpdateHandler,
+  ): Promise<() => Promise<void>> {
     if (!this.connected) throw new Error("Redis collaboration bus is not connected");
     const channel = channelFor(this.prefix, roomId);
     let handlers = this.subscriptions.get(channel);
@@ -82,7 +104,12 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
         } catch {
           return;
         }
-        if (envelope.instanceId === instanceId || typeof envelope.instanceId !== "string" || typeof envelope.update !== "string") return;
+        if (
+          envelope.instanceId === instanceId ||
+          typeof envelope.instanceId !== "string" ||
+          typeof envelope.update !== "string"
+        )
+          return;
         let bytes: Uint8Array;
         try {
           bytes = Uint8Array.from(Buffer.from(envelope.update, "base64"));
@@ -90,7 +117,9 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
           return;
         }
         if (bytes.byteLength > this.maxUpdateBytes) return;
-        void Promise.all([...(this.subscriptions.get(channel) ?? [])].map((listener) => listener(bytes)));
+        void Promise.all(
+          [...(this.subscriptions.get(channel) ?? [])].map((listener) => listener(bytes)),
+        );
       });
     }
     handlers.add(handler);
@@ -106,8 +135,12 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
 
   async publish(roomId: string, instanceId: string, update: Uint8Array): Promise<void> {
     if (!this.connected) throw new Error("Redis collaboration bus is not connected");
-    if (update.byteLength > this.maxUpdateBytes) throw new Error("collaboration update exceeds bus limit");
-    await this.publisher.publish(channelFor(this.prefix, roomId), JSON.stringify({ instanceId, update: Buffer.from(update).toString("base64") }));
+    if (update.byteLength > this.maxUpdateBytes)
+      throw new Error("collaboration update exceeds bus limit");
+    await this.publisher.publish(
+      channelFor(this.prefix, roomId),
+      JSON.stringify({ instanceId, update: Buffer.from(update).toString("base64") }),
+    );
   }
 
   async close(): Promise<void> {

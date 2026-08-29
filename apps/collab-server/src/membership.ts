@@ -8,11 +8,7 @@ import {
   type RoomMembership,
 } from "@signal-foundry/collab";
 import { CollaborationAuthError } from "./errors.js";
-import {
-  createSignedToken,
-  verifyInviteToken,
-  verifySessionCredential,
-} from "./tokens.js";
+import { createSignedToken, verifyInviteToken, verifySessionCredential } from "./tokens.js";
 
 export type MembershipRecord = RoomMembership & { revision: number };
 export type InviteRecord = InviteClaims & { status: "active" | "revoked" | "consumed" };
@@ -27,7 +23,11 @@ function requireBoundedTtl(ttlMs: number, maximum: number): void {
 }
 
 export interface MembershipDirectory {
-  createRoom(roomId: string, ownerUserId: string, initializationId: string): Promise<MembershipRecord | null>;
+  createRoom(
+    roomId: string,
+    ownerUserId: string,
+    initializationId: string,
+  ): Promise<MembershipRecord | null>;
   getRoom(roomId: string): Promise<RoomRecord | null>;
   markRoomInitialized(roomId: string, initializationId: string): Promise<boolean>;
   getMembership(roomId: string, userId: string): Promise<MembershipRecord | null>;
@@ -125,9 +125,15 @@ export class MemoryMembershipDirectory implements MembershipDirectory {
     userId: string,
   ): Promise<MembershipRecord | null> {
     const invite = this.invites.get(claims.inviteId);
-    if (!invite || invite.status !== "active" || invite.roomId !== claims.roomId
-      || invite.invitedByUserId !== claims.invitedByUserId || invite.role !== claims.role
-      || invite.expiresAt !== claims.expiresAt) return null;
+    if (
+      !invite ||
+      invite.status !== "active" ||
+      invite.roomId !== claims.roomId ||
+      invite.invitedByUserId !== claims.invitedByUserId ||
+      invite.role !== claims.role ||
+      invite.expiresAt !== claims.expiresAt
+    )
+      return null;
     const key = this.key(claims.roomId, userId);
     const previous = this.memberships.get(key);
     const membership: MembershipRecord = {
@@ -165,13 +171,11 @@ export class RoomAccessService {
     throw new Error("room_id_collision");
   }
 
-  async claimRoomInitialization(
-    session: CollaborationSession,
-    socketId: string,
-  ): Promise<boolean> {
+  async claimRoomInitialization(session: CollaborationSession, socketId: string): Promise<boolean> {
     if (!session.initializationId) return false;
     const room = await this.directory.getRoom(session.roomId);
-    if (!room || room.initialized || room.initializationId !== session.initializationId) return false;
+    if (!room || room.initialized || room.initializationId !== session.initializationId)
+      return false;
     const current = this.initializingConnections.get(session.roomId);
     if (current && current !== socketId) return false;
     this.initializingConnections.set(session.roomId, socketId);
@@ -191,8 +195,12 @@ export class RoomAccessService {
   }
 
   async completeRoomInitialization(session: CollaborationSession, socketId: string): Promise<void> {
-    if (!session.initializationId || !session.initializationGranted
-      || this.initializingConnections.get(session.roomId) !== socketId) return;
+    if (
+      !session.initializationId ||
+      !session.initializationGranted ||
+      this.initializingConnections.get(session.roomId) !== socketId
+    )
+      return;
     await this.directory.markRoomInitialized(session.roomId, session.initializationId);
     this.initializingConnections.delete(session.roomId);
   }
@@ -230,7 +238,10 @@ export class RoomAccessService {
     const claims = verifyInviteToken(token, this.secret, this.now());
     const inviter = await this.requireLiveMembership(claims.roomId, claims.invitedByUserId);
     if (inviter.role !== "owner") throw new CollaborationAuthError("permission_denied");
-    const membership = await this.directory.consumeInviteAndSetMembership(claims, authenticatedUserId);
+    const membership = await this.directory.consumeInviteAndSetMembership(
+      claims,
+      authenticatedUserId,
+    );
     if (!membership) throw new CollaborationAuthError("invite_revoked");
     return membership;
   }
@@ -245,17 +256,20 @@ export class RoomAccessService {
     requireBoundedTtl(ttlMs, MAX_SESSION_TTL_MS);
     await this.requireLiveMembership(roomId, authenticatedUserId);
     const issuedAt = this.now();
-    return createSignedToken({
-      kind: "room-session",
-      version: COLLABORATION_PROTOCOL_VERSION,
-      credentialId: randomUUID(),
-      roomId,
-      userId: authenticatedUserId,
-      displayName,
-      issuedAt,
-      expiresAt: issuedAt + ttlMs,
-      ...(initializationId ? { initializationId } : {}),
-    }, this.secret);
+    return createSignedToken(
+      {
+        kind: "room-session",
+        version: COLLABORATION_PROTOCOL_VERSION,
+        credentialId: randomUUID(),
+        roomId,
+        userId: authenticatedUserId,
+        displayName,
+        issuedAt,
+        expiresAt: issuedAt + ttlMs,
+        ...(initializationId ? { initializationId } : {}),
+      },
+      this.secret,
+    );
   }
 
   async authenticate(token: string, documentName: string): Promise<CollaborationSession> {

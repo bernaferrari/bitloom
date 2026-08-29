@@ -34,7 +34,10 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
     onClose: props.onClose,
   });
   const label = (en: string, pt: string) => menuLocaleLabel(props.locale, en, pt);
-  const run = (action: () => void) => { action(); props.onClose(); };
+  const run = (action: () => void) => {
+    action();
+    props.onClose();
+  };
   const position = props.position;
   return (
     <Show when={props.open && position}>

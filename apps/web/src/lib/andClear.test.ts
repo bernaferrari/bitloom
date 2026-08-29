@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, coachFirstFail } from "./missions";
 import { shouldArmWireAfterPlace, scaffoldMissingTaughtGate } from "./firstHour";
@@ -121,12 +120,48 @@ describe("sf.half-add clear contract", () => {
       { id: "c", typeId: "C-LED", x: 560, y: 294, label: "Carry" },
     ] as never[];
     const wires = [
-      { id: "w1", points: [{ x: 208, y: 214 }, { x: 360, y: 200 }] },
-      { id: "w2", points: [{ x: 208, y: 214 }, { x: 360, y: 300 }] },
-      { id: "w3", points: [{ x: 208, y: 314 }, { x: 360, y: 216 }] },
-      { id: "w4", points: [{ x: 208, y: 314 }, { x: 360, y: 316 }] },
-      { id: "w5", points: [{ x: 408, y: 208 }, { x: 560, y: 208 }] },
-      { id: "w6", points: [{ x: 408, y: 308 }, { x: 560, y: 308 }] },
+      {
+        id: "w1",
+        points: [
+          { x: 208, y: 214 },
+          { x: 360, y: 200 },
+        ],
+      },
+      {
+        id: "w2",
+        points: [
+          { x: 208, y: 214 },
+          { x: 360, y: 300 },
+        ],
+      },
+      {
+        id: "w3",
+        points: [
+          { x: 208, y: 314 },
+          { x: 360, y: 216 },
+        ],
+      },
+      {
+        id: "w4",
+        points: [
+          { x: 208, y: 314 },
+          { x: 360, y: 316 },
+        ],
+      },
+      {
+        id: "w5",
+        points: [
+          { x: 408, y: 208 },
+          { x: 560, y: 208 },
+        ],
+      },
+      {
+        id: "w6",
+        points: [
+          { x: 408, y: 308 },
+          { x: 560, y: 308 },
+        ],
+      },
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);

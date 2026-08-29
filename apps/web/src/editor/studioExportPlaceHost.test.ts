@@ -19,7 +19,9 @@ describe("studio export place host", () => {
       binding: () => null,
       listComponents: () => [{ typeId: "C-NOT", x: 0, y: 0 }],
       listWires: () => [],
-      writeClipboard: async (text) => { clips.push(text); },
+      writeClipboard: async (text) => {
+        clips.push(text);
+      },
       setStatus: (status) => statuses.push(status),
       track: (event) => tracks.push(event),
     });
@@ -33,49 +35,63 @@ describe("studio export place host", () => {
     const commands: unknown[] = [];
     const components = [{ id: "c1", typeId: "C-NOT", x: 4, y: 8 }];
     const wires = [{ points: [0, 0, 10, 0] }];
-    await applyRunStarlarkSource({
-      locale: () => "en",
-      binding: () => ({}),
-      role: () => "owner",
-      canMutate: () => true,
-      setStatus: (status) => events.push(status),
-      evaluateStarlark: async () => ({ circuit: { components, wires } }),
-      dispatchGenerated: (command) => commands.push(command),
-      refresh: () => events.push("refresh"),
-      fitCircuitToView: () => events.push("fit"),
-      runSim: () => events.push("sim"),
-    }, "place(\"C-NOT\", 4, 8)", "inverter");
-    expect(commands).toEqual([generatedPlacementCommand({
-      components: starlarkGeneratedComponents(components),
-      wires: starlarkWiresFromPoints(wires),
-    }, { origin: "starlark-generator" })]);
+    await applyRunStarlarkSource(
+      {
+        locale: () => "en",
+        binding: () => ({}),
+        role: () => "owner",
+        canMutate: () => true,
+        setStatus: (status) => events.push(status),
+        evaluateStarlark: async () => ({ circuit: { components, wires } }),
+        dispatchGenerated: (command) => commands.push(command),
+        refresh: () => events.push("refresh"),
+        fitCircuitToView: () => events.push("fit"),
+        runSim: () => events.push("sim"),
+      },
+      'place("C-NOT", 4, 8)',
+      "inverter",
+    );
+    expect(commands).toEqual([
+      generatedPlacementCommand(
+        {
+          components: starlarkGeneratedComponents(components),
+          wires: starlarkWiresFromPoints(wires),
+        },
+        { origin: "starlark-generator" },
+      ),
+    ]);
     expect(events).toContain("refresh");
     expect(events).toContain("fit");
-    expect(events).toContain(t("status.starlarkResult", "en")
-      .replace("{label}", "inverter")
-      .replace("{parts}", "1")
-      .replace("{wires}", "1"));
+    expect(events).toContain(
+      t("status.starlarkResult", "en")
+        .replace("{label}", "inverter")
+        .replace("{parts}", "1")
+        .replace("{wires}", "1"),
+    );
     await Promise.resolve();
     expect(events).toContain("sim");
   });
 
   it("does not run Starlark without a mutable binding", async () => {
     const events: string[] = [];
-    await applyRunStarlarkSource({
-      locale: () => "en",
-      binding: () => null,
-      role: () => "owner",
-      canMutate: () => true,
-      setStatus: (status) => events.push(status),
-      evaluateStarlark: async () => {
-        events.push("eval");
-        return { circuit: { components: [], wires: [] } };
+    await applyRunStarlarkSource(
+      {
+        locale: () => "en",
+        binding: () => null,
+        role: () => "owner",
+        canMutate: () => true,
+        setStatus: (status) => events.push(status),
+        evaluateStarlark: async () => {
+          events.push("eval");
+          return { circuit: { components: [], wires: [] } };
+        },
+        dispatchGenerated: () => events.push("dispatch"),
+        refresh: () => events.push("refresh"),
+        fitCircuitToView: () => events.push("fit"),
+        runSim: () => events.push("sim"),
       },
-      dispatchGenerated: () => events.push("dispatch"),
-      refresh: () => events.push("refresh"),
-      fitCircuitToView: () => events.push("fit"),
-      runSim: () => events.push("sim"),
-    }, "place()");
+      "place()",
+    );
     expect(events).toEqual([]);
   });
 
@@ -88,7 +104,9 @@ describe("studio export place host", () => {
       circuitName: "My Circuit!",
       buildNetlist: () => ({ gates: 1 }),
       netlistToBlif: (name, nl) => `blif:${name}:${nl && typeof nl === "object" ? "ok" : "no"}`,
-      writeClipboard: async (text) => { clips.push(text); },
+      writeClipboard: async (text) => {
+        clips.push(text);
+      },
       setStatus: (status) => statuses.push(status),
       track: (event) => tracks.push(event),
     });
@@ -105,7 +123,9 @@ describe("studio export place host", () => {
       circuitName: "main",
       buildNetlist: () => null,
       netlistToBlif: () => "nope",
-      writeClipboard: async (text) => { clips.push(text); },
+      writeClipboard: async (text) => {
+        clips.push(text);
+      },
       setStatus: () => undefined,
       track: () => undefined,
     });
@@ -120,11 +140,23 @@ describe("studio export place host", () => {
       locale: () => "en",
       projectName: "My Circuit",
       rendererScene: () => ({
-        components: [{ id: "c1", typeId: "C-NOT", x: 0, y: 0, width: 40, height: 24, label: "NOT" }],
-        wires: [{ id: "w1", points: [{ x: 0, y: 12 }, { x: 40, y: 12 }] }],
+        components: [
+          { id: "c1", typeId: "C-NOT", x: 0, y: 0, width: 40, height: 24, label: "NOT" },
+        ],
+        wires: [
+          {
+            id: "w1",
+            points: [
+              { x: 0, y: 12 },
+              { x: 40, y: 12 },
+            ],
+          },
+        ],
         gridSize: 8,
       }),
-      downloadBlob: (blob, name) => { downloads.push({ blob, name }); },
+      downloadBlob: (blob, name) => {
+        downloads.push({ blob, name });
+      },
       setStatus: (status) => statuses.push(status),
       track: (event) => tracks.push(event),
     });

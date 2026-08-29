@@ -60,7 +60,6 @@ const RV_PT: Record<MicroCaseId, string> = {
   jcc_fuse: "bne x1, x0, L  (compare-e-desvio fundidos na ISA)",
 };
 
-
 const COPY: Record<
   MicroCaseId,
   {
@@ -72,25 +71,24 @@ const COPY: Record<
     en: {
       blurb:
         "Even on x86, the friendly case collapses to one µop on Living Device — complexity hides in the other forms.",
-      takeaway: "CISC surface ≠ CISC execute when the frontend rewrites to RISC-like µops on Living Device.",
-      ops: [
-        { label: "ADD", note: "Integer ALU — one µop when operands are registers." },
-      ],
+      takeaway:
+        "CISC surface ≠ CISC execute when the frontend rewrites to RISC-like µops on Living Device.",
+      ops: [{ label: "ADD", note: "Integer ALU — one µop when operands are registers." }],
     },
     pt: {
       blurb:
         "Mesmo no x86, o caso amigável vira um µop no Dispositivo Vivo — a complexidade se esconde nas outras formas.",
-      takeaway: "Superfície CISC ≠ execução CISC quando o frontend reescreve em µops estilo RISC no Dispositivo Vivo.",
-      ops: [
-        { label: "ADD", note: "ALU inteira — um µop quando os operandos são registradores." },
-      ],
+      takeaway:
+        "Superfície CISC ≠ execução CISC quando o frontend reescreve em µops estilo RISC no Dispositivo Vivo.",
+      ops: [{ label: "ADD", note: "ALU inteira — um µop quando os operandos são registradores." }],
     },
   },
   load_rm: {
     en: {
       blurb:
         "One x86 instruction became load→add on Living Device. Variable forms force decode/rename work RV pays in the asm.",
-      takeaway: "Memory operands explode into multi-µop sequences on Living Device — decode cost is real.",
+      takeaway:
+        "Memory operands explode into multi-µop sequences on Living Device — decode cost is real.",
       ops: [
         { label: "LOAD", note: "AGU + cache read of [rbx+8]." },
         { label: "ADD", note: "ALU uses load result + rax." },
@@ -99,7 +97,8 @@ const COPY: Record<
     pt: {
       blurb:
         "Uma instrução x86 virou load→add no Dispositivo Vivo. Formas variáveis forçam decode/rename; no RV o asm já nomeia a divisão.",
-      takeaway: "Operandos de memória explodem em sequências multi-µop no Dispositivo Vivo — custo de decode é real.",
+      takeaway:
+        "Operandos de memória explodem em sequências multi-µop no Dispositivo Vivo — custo de decode é real.",
       ops: [
         { label: "LOAD", note: "AGU + leitura de cache de [rbx+8]." },
         { label: "ADD", note: "ALU usa resultado do load + rax." },
@@ -110,7 +109,8 @@ const COPY: Record<
     en: {
       blurb:
         "x86 splits flag write and redirect; RV often folds compare into the branch opcode on Living Device.",
-      takeaway: "ISA shape moves complexity between software, decode, and the Living Device branch unit.",
+      takeaway:
+        "ISA shape moves complexity between software, decode, and the Living Device branch unit.",
       ops: [
         { label: "SUB/CMP", note: "Flags from rax−0 (or test)." },
         { label: "JCC", note: "Branch on flags — may fuse with cmp on some cores." },
@@ -119,7 +119,8 @@ const COPY: Record<
     pt: {
       blurb:
         "x86 separa escrita de flags e redirect; RV costuma fundir o compare no opcode de branch no Dispositivo Vivo.",
-      takeaway: "A forma da ISA move complexidade entre software, decode e a unidade de branch do Dispositivo Vivo.",
+      takeaway:
+        "A forma da ISA move complexidade entre software, decode e a unidade de branch do Dispositivo Vivo.",
       ops: [
         { label: "SUB/CMP", note: "Flags de rax−0 (ou test)." },
         { label: "JCC", note: "Branch nas flags — pode fundir com cmp em alguns cores." },
@@ -128,10 +129,7 @@ const COPY: Record<
   },
 };
 
-export function buildMicroSnap(
-  caseId: MicroCaseId,
-  locale: LocaleId = "en",
-): MicroSnap {
+export function buildMicroSnap(caseId: MicroCaseId, locale: LocaleId = "en"): MicroSnap {
   const b = BASE[caseId];
   const c = locale === "pt-BR" ? COPY[caseId].pt : COPY[caseId].en;
   return {

@@ -14,7 +14,15 @@ describe("blueprint oral freepass hardening (MIT desks)", () => {
     for (const p of ["or", "and", "not", "hit", "mux", "alu", "cpi", "sop", "pc", "ex"]) {
       expect(isEligibleBlueprintPhrase(p), p).toBe(false);
     }
-    for (const p of ["k-map", "noise margin", "a+b", "generate", "propagate", "lookahead", "sum-of-products"]) {
+    for (const p of [
+      "k-map",
+      "noise margin",
+      "a+b",
+      "generate",
+      "propagate",
+      "lookahead",
+      "sum-of-products",
+    ]) {
       expect(isEligibleBlueprintPhrase(p), p).toBe(true);
     }
   });
@@ -77,7 +85,9 @@ describe("blueprint oral freepass hardening (MIT desks)", () => {
       if (!blueprintModelPasses(m.blueprint)) {
         const ans = modelBlueprintAnswer(m.blueprint);
         const sc = scoreBlueprintAnswer(ans, m.blueprint);
-        fail.push(`${id} hits=${sc.hits.length}/${m.blueprint.minPhrases} eligible=${sc.hits.concat(sc.misses).length}`);
+        fail.push(
+          `${id} hits=${sc.hits.length}/${m.blueprint.minPhrases} eligible=${sc.hits.concat(sc.misses).length}`,
+        );
       }
     }
     expect(fail, fail.join(" | ")).toEqual([]);

@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handlePlacePointerDown, type PlaceGestureState, type PlacePointerContext } from "./placePointer";
+import {
+  handlePlacePointerDown,
+  type PlaceGestureState,
+  type PlacePointerContext,
+} from "./placePointer";
 
 function context(overrides: Partial<PlacePointerContext> = {}) {
   const calls: string[] = [];
@@ -42,14 +46,16 @@ describe("place pointer controller", () => {
     const state = context();
 
     expect(handlePlacePointerDown(state.value)).toBe(true);
-    expect(state.calls).toEqual(expect.arrayContaining([
-      "place",
-      "selected:component-1",
-      "seeded:true",
-      "last:C-INPUT",
-      "track:C-INPUT",
-      "refresh",
-    ]));
+    expect(state.calls).toEqual(
+      expect.arrayContaining([
+        "place",
+        "selected:component-1",
+        "seeded:true",
+        "last:C-INPUT",
+        "track:C-INPUT",
+        "refresh",
+      ]),
+    );
     expect(state.gesture.lockedUntilUp).toBe(true);
     expect(handlePlacePointerDown(state.value)).toBe(true);
     expect(state.calls.filter((entry) => entry === "place")).toHaveLength(1);

@@ -4,7 +4,12 @@ import { checkMission, missionById, coachFirstFailKey } from "./missions";
 
 describe("CODE living fail coach EN+pt-BR", () => {
   it("mutex/ripple/pla coach keys localize both locales", () => {
-    for (const key of ["coach.mutexMultiHot", "coach.rippleAdd", "coach.plaMajority", "coach.aluWidth"] as const) {
+    for (const key of [
+      "coach.mutexMultiHot",
+      "coach.rippleAdd",
+      "coach.plaMajority",
+      "coach.aluWidth",
+    ] as const) {
       const en = t(key, "en");
       const pt = t(key, "pt-BR");
       expect(en.length).toBeGreaterThan(20);

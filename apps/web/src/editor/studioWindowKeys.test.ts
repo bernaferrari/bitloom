@@ -10,23 +10,94 @@ import {
 
 describe("studio window keys / dblclick / arm", () => {
   it("classifies Escape and ? help", () => {
-    expect(resolveEscapeAction({ key: "a", target: null, settingsOpen: false, moreOpen: false, paused: false })).toBe("ignore");
-    expect(resolveEscapeAction({ key: "Escape", target: null, settingsOpen: true, moreOpen: false, paused: false })).toBe("close-settings");
-    expect(resolveEscapeAction({ key: "Escape", target: null, settingsOpen: false, moreOpen: true, paused: false })).toBe("close-more");
-    expect(resolveEscapeAction({ key: "Escape", target: null, settingsOpen: false, moreOpen: false, paused: true })).toBe("unpause");
-    expect(resolveEscapeAction({ key: "Escape", target: null, settingsOpen: false, moreOpen: false, paused: false })).toBe("pause");
-    expect(resolveHelpAction({ key: "?", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null })).toBe(true);
-    expect(resolveHelpAction({ key: "?", shiftKey: false, metaKey: true, ctrlKey: false, altKey: false, target: null })).toBe(false);
+    expect(
+      resolveEscapeAction({
+        key: "a",
+        target: null,
+        settingsOpen: false,
+        moreOpen: false,
+        paused: false,
+      }),
+    ).toBe("ignore");
+    expect(
+      resolveEscapeAction({
+        key: "Escape",
+        target: null,
+        settingsOpen: true,
+        moreOpen: false,
+        paused: false,
+      }),
+    ).toBe("close-settings");
+    expect(
+      resolveEscapeAction({
+        key: "Escape",
+        target: null,
+        settingsOpen: false,
+        moreOpen: true,
+        paused: false,
+      }),
+    ).toBe("close-more");
+    expect(
+      resolveEscapeAction({
+        key: "Escape",
+        target: null,
+        settingsOpen: false,
+        moreOpen: false,
+        paused: true,
+      }),
+    ).toBe("unpause");
+    expect(
+      resolveEscapeAction({
+        key: "Escape",
+        target: null,
+        settingsOpen: false,
+        moreOpen: false,
+        paused: false,
+      }),
+    ).toBe("pause");
+    expect(
+      resolveHelpAction({
+        key: "?",
+        shiftKey: false,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        target: null,
+      }),
+    ).toBe(true);
+    expect(
+      resolveHelpAction({
+        key: "?",
+        shiftKey: false,
+        metaKey: true,
+        ctrlKey: false,
+        altKey: false,
+        target: null,
+      }),
+    ).toBe(false);
   });
 
   it("routes canvas double-click and foundry arm/nudge", () => {
     expect(resolveCanvasDblClick({ tool: "wire", hitId: "c1" })).toBe("ignore");
     expect(resolveCanvasDblClick({ tool: "select", hitId: null })).toBe("fit");
-    expect(resolveCanvasDblClick({ tool: "select", hitId: "c1", typeId: "C-SUBCIRCUIT", refCircuitId: "child" })).toBe("enter-module");
-    expect(resolveCanvasDblClick({ tool: "select", hitId: "c1", typeId: "C-NOT" })).toBe("open-cmos");
-    expect(resolveCanvasDblClick({ tool: "select", hitId: "c1", typeId: "C-INPUT" })).toBe("open-props");
+    expect(
+      resolveCanvasDblClick({
+        tool: "select",
+        hitId: "c1",
+        typeId: "C-SUBCIRCUIT",
+        refCircuitId: "child",
+      }),
+    ).toBe("enter-module");
+    expect(resolveCanvasDblClick({ tool: "select", hitId: "c1", typeId: "C-NOT" })).toBe(
+      "open-cmos",
+    );
+    expect(resolveCanvasDblClick({ tool: "select", hitId: "c1", typeId: "C-INPUT" })).toBe(
+      "open-props",
+    );
     expect(resolveArmedFoundryModule([{ id: "m1", ref: "child", name: "ALU" }], "latest")).toEqual({
-      id: "m1", ref: "child", name: "ALU",
+      id: "m1",
+      ref: "child",
+      name: "ALU",
     });
     expect(resolveArmedFoundryModule([], "latest")).toBeNull();
     expect(shouldNudgeDemandAfterClear(false, 1)).toBe(true);
@@ -41,10 +112,18 @@ describe("studio window keys / dblclick / arm", () => {
     const prevWindow = (globalThis as { window?: unknown }).window;
     const prevNavigator = (globalThis as { navigator?: unknown }).navigator;
     const fakeWindow = {
-      addEventListener(type: string, fn: EventListenerOrEventListenerObject, opts?: boolean | AddEventListenerOptions) {
+      addEventListener(
+        type: string,
+        fn: EventListenerOrEventListenerObject,
+        opts?: boolean | AddEventListenerOptions,
+      ) {
         added.push({ type, fn, capture: typeof opts === "boolean" ? opts : !!opts?.capture });
       },
-      removeEventListener(type: string, fn: EventListenerOrEventListenerObject, opts?: boolean | AddEventListenerOptions) {
+      removeEventListener(
+        type: string,
+        fn: EventListenerOrEventListenerObject,
+        opts?: boolean | AddEventListenerOptions,
+      ) {
         removed.push({ type, fn, capture: typeof opts === "boolean" ? opts : !!opts?.capture });
       },
     };
@@ -86,7 +165,15 @@ describe("studio window keys / dblclick / arm", () => {
       invoke(disconnected, { type: "gamepaddisconnected" });
       expect(gamepad.at(-1)).toBe(true);
       invoke(keyHandlers[0]!, { key: "Escape", target: null, preventDefault() {} });
-      invoke(keyHandlers[1]!, { key: "?", shiftKey: false, metaKey: false, ctrlKey: false, altKey: false, target: null, preventDefault() {} });
+      invoke(keyHandlers[1]!, {
+        key: "?",
+        shiftKey: false,
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        target: null,
+        preventDefault() {},
+      });
       expect(events).toEqual(["settings:false", "help"]);
       dispose();
       expect(removed).toEqual(added);
@@ -94,7 +181,11 @@ describe("studio window keys / dblclick / arm", () => {
       if (prevWindow === undefined) Reflect.deleteProperty(globalThis, "window");
       else Object.defineProperty(globalThis, "window", { configurable: true, value: prevWindow });
       if (prevNavigator === undefined) Reflect.deleteProperty(globalThis, "navigator");
-      else Object.defineProperty(globalThis, "navigator", { configurable: true, value: prevNavigator });
+      else
+        Object.defineProperty(globalThis, "navigator", {
+          configurable: true,
+          value: prevNavigator,
+        });
     }
   });
 });

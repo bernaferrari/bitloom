@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock/achievements FAQ rescue and mastery depth", () => {
   it("names escape-the-trap curriculum pressure and grey-is-curriculum mastery", () => {

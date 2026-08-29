@@ -44,12 +44,7 @@ import {
   type EditorCommandPorts,
 } from "./document/commands";
 
-
-export function pointerWorld(
-  renderer: CanvasRenderer,
-  e: PointerEvent,
-  snap: boolean,
-): Point {
+export function pointerWorld(renderer: CanvasRenderer, e: PointerEvent, snap: boolean): Point {
   const screen = renderer.clientToScreen(e.clientX, e.clientY);
   const world = screenToWorld(renderer.getCamera(), screen);
   return snap ? snapToGrid(world, CANVAS_GRID) : world;
@@ -118,13 +113,21 @@ export function applyCircuitPointerPlan(opts: {
   toggleInputDrive: (id: string) => void;
 }): void {
   const canMutate = opts.canMutate !== false;
-  if ((opts.plan.kind === "place" || opts.plan.kind === "wire-start" || opts.plan.kind === "wire-finish")
-    && (!canMutate || !opts.commandPorts)) {
+  if (
+    (opts.plan.kind === "place" ||
+      opts.plan.kind === "wire-start" ||
+      opts.plan.kind === "wire-finish") &&
+    (!canMutate || !opts.commandPorts)
+  ) {
     opts.setStatus(t("banner.viewerStatus", configuredLocale()));
     return;
   }
   if (opts.plan.kind === "place") {
-    const command = { type: "component.place" as const, typeId: opts.placeType, position: opts.plan.world };
+    const command = {
+      type: "component.place" as const,
+      typeId: opts.placeType,
+      position: opts.plan.world,
+    };
     const id = opts.history
       ? dispatchUndoableEditorCommand(command, opts.commandPorts!, opts.history)
       : dispatchEditorCommand(command, opts.commandPorts!);
@@ -147,7 +150,9 @@ export function applyCircuitPointerPlan(opts: {
     opts.refresh();
     return;
   }
-  const hit = hitTestComponent(opts.world, opts.components, (typeId) => componentSizeOf(typeId, getComponentDef));
+  const hit = hitTestComponent(opts.world, opts.components, (typeId) =>
+    componentSizeOf(typeId, getComponentDef),
+  );
   opts.setSelectedId(hit);
   opts.awareness?.setLocalStateField("selection", hit ? [hit] : []);
   opts.awareness?.setLocalStateField("softLock", hit);
@@ -247,7 +252,11 @@ export function toggleCircuitInputDrive(opts: {
   const next = nextInputDrive(opts.drives[opts.compId] ?? "0");
   opts.setInputDrives({ ...opts.drives, [opts.compId]: next });
   const drive = inputDriveLabel(opts.compId, next);
-  opts.setStatus(t("canvas.inputDrive", configuredLocale()).replace("{id}", drive.idSlice).replace("{val}", drive.val));
+  opts.setStatus(
+    t("canvas.inputDrive", configuredLocale())
+      .replace("{id}", drive.idSlice)
+      .replace("{val}", drive.val),
+  );
   if (opts.simRunning) queueMicrotask(opts.runSim);
 }
 
@@ -286,7 +295,9 @@ export function exportCircuitGitAction(opts: {
     opts.setStatus(t(result.statusKey, configuredLocale()));
     return;
   }
-  opts.setStatus(t("status.exportedFiles", configuredLocale()).replace("{n}", String(result.fileCount)));
+  opts.setStatus(
+    t("status.exportedFiles", configuredLocale()).replace("{n}", String(result.fileCount)),
+  );
 }
 
 export function circuitChromeFromState(opts: CircuitCanvasChromeProps): CircuitCanvasChromeProps {

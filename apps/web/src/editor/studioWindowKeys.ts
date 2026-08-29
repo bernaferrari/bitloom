@@ -60,8 +60,12 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
     }
   };
   syncPads();
-  const onConnected = () => { ports.setGamepadConnected(true); };
-  const onDisconnected = () => { syncPads(); };
+  const onConnected = () => {
+    ports.setGamepadConnected(true);
+  };
+  const onDisconnected = () => {
+    syncPads();
+  };
   const onWinEsc = (event: KeyboardEvent) => {
     const action = resolveEscapeAction({
       key: event.key,
@@ -72,8 +76,14 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
     });
     if (action === "ignore") return;
     event.preventDefault();
-    if (action === "close-settings") { ports.setSettingsOpen(false); return; }
-    if (action === "close-more") { ports.setMoreOpen(false); return; }
+    if (action === "close-settings") {
+      ports.setSettingsOpen(false);
+      return;
+    }
+    if (action === "close-more") {
+      ports.setMoreOpen(false);
+      return;
+    }
     if (action === "unpause") {
       ports.setPaused(false);
       ports.setQuitConfirm(false);
@@ -82,14 +92,17 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
     ports.onPause();
   };
   const onWinHelp = (event: KeyboardEvent) => {
-    if (!resolveHelpAction({
-      key: event.key,
-      shiftKey: event.shiftKey,
-      metaKey: event.metaKey,
-      ctrlKey: event.ctrlKey,
-      altKey: event.altKey,
-      target: event.target,
-    })) return;
+    if (
+      !resolveHelpAction({
+        key: event.key,
+        shiftKey: event.shiftKey,
+        metaKey: event.metaKey,
+        ctrlKey: event.ctrlKey,
+        altKey: event.altKey,
+        target: event.target,
+      })
+    )
+      return;
     event.preventDefault();
     ports.onHelp();
   };
@@ -127,7 +140,7 @@ export function resolveArmedFoundryModule(
   const mod =
     ref === "latest" || !ref
       ? modules[0]
-      : modules.find((m) => m.id === ref || m.ref === ref) ?? modules[0];
+      : (modules.find((m) => m.id === ref || m.ref === ref) ?? modules[0]);
   if (!mod?.ref) return null;
   return { id: mod.id, ref: mod.ref, name: mod.name };
 }

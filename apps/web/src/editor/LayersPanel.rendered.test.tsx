@@ -1,4 +1,9 @@
-import { createCircuitDoc, listComponents, placeComponent, type CircuitLayer } from "@signal-foundry/collab";
+import {
+  createCircuitDoc,
+  listComponents,
+  placeComponent,
+  type CircuitLayer,
+} from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadAchievements } from "../lib/achievements";
@@ -19,7 +24,9 @@ describe("LayersPanel", () => {
     const binding = createCircuitDoc(createCircuitId());
     const componentId = placeComponent(binding, "C-AND", { x: 10, y: 20 });
     const components = listComponents(binding);
-    const layers: CircuitLayer[] = [{ id: "L0", name: "Logic", visible: true, color: "#38bdf8", z: 0 }];
+    const layers: CircuitLayer[] = [
+      { id: "L0", name: "Logic", visible: true, color: "#38bdf8", z: 0 },
+    ];
     const onOpenSupport = vi.fn();
     const onGhostOtherLayersChange = vi.fn();
     const onAddLayer = vi.fn();
@@ -42,7 +49,11 @@ describe("LayersPanel", () => {
         selectedWireIds={[]}
         ghostOtherLayers={false}
         ownership={loadOwnership()}
-        ownershipFrontier={{ owned: 0, borrowed: POCKET_MODULES.length, total: POCKET_MODULES.length }}
+        ownershipFrontier={{
+          owned: 0,
+          borrowed: POCKET_MODULES.length,
+          total: POCKET_MODULES.length,
+        }}
         achievements={loadAchievements()}
         onOpenSupport={onOpenSupport}
         onGhostOtherLayersChange={onGhostOtherLayersChange}
@@ -60,10 +71,20 @@ describe("LayersPanel", () => {
     (rendered.container.querySelector("[data-layers-add]") as HTMLButtonElement).click();
     (rendered.container.querySelector('[data-layer-visibility="L0"]') as HTMLButtonElement).click();
     (rendered.container.querySelector('[data-layer-select="L0"]') as HTMLButtonElement).click();
-    (rendered.container.querySelector(`[data-object-component="${componentId}"]`) as HTMLButtonElement).click();
-    (rendered.container.querySelector(`[data-pocket-module="${POCKET_MODULES[0]!.id}"]`) as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector(
+        `[data-object-component="${componentId}"]`,
+      ) as HTMLButtonElement
+    ).click();
+    (
+      rendered.container.querySelector(
+        `[data-pocket-module="${POCKET_MODULES[0]!.id}"]`,
+      ) as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector("[data-place-cpu-factory]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-achievements-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-achievements-support-faq]") as HTMLButtonElement
+    ).click();
 
     expect(onGhostOtherLayersChange).toHaveBeenCalledWith(true);
     expect(onAddLayer).toHaveBeenCalledOnce();

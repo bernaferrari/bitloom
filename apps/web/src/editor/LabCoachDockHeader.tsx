@@ -1,10 +1,7 @@
 import { t, type LocaleId } from "../lib/i18n";
 import { dispatchLabCoachSupport } from "./labCoachChromeModel";
 
-export function LabCoachDockHeader(props: {
-  locale: LocaleId;
-  status: (msg: string) => void;
-}) {
+export function LabCoachDockHeader(props: { locale: LocaleId; status: (msg: string) => void }) {
   return (
     <>
       <div class="mb-1 flex items-center justify-between gap-1" data-lab-coach-header>

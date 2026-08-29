@@ -6,7 +6,10 @@ async function runCommand(page: Page, query: string, name: string) {
   const dialog = page.getByRole("dialog", { name: "Command palette" });
   const search = dialog.getByRole("searchbox", { name: "Search commands" });
   await search.fill(query);
-  await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await search.press("Enter");
   await expect(dialog).toBeHidden();
 }
@@ -20,12 +23,19 @@ async function selectComponents(page: Page, firstIndex: number, secondIndex?: nu
   for (let index = 0; index < firstIndex; index += 1) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Shift+Enter");
   if (secondIndex === undefined) return;
-  for (let index = firstIndex; index < secondIndex; index += 1) await page.keyboard.press("ArrowDown");
+  for (let index = firstIndex; index < secondIndex; index += 1)
+    await page.keyboard.press("ArrowDown");
   await expect(rows.nth(secondIndex)).toBeFocused();
   await page.keyboard.press("Shift+Enter");
 }
 
-async function wireComponents(page: Page, studio: import("@playwright/test").Locator, firstIndex: number, secondIndex: number, expectedWireCount: number) {
+async function wireComponents(
+  page: Page,
+  studio: import("@playwright/test").Locator,
+  firstIndex: number,
+  secondIndex: number,
+  expectedWireCount: number,
+) {
   await selectComponents(page, firstIndex, secondIndex);
   await expect(studio).toHaveAttribute("data-selection-count", "2");
   await page.keyboard.press("w");
@@ -34,12 +44,18 @@ async function wireComponents(page: Page, studio: import("@playwright/test").Loc
 }
 
 async function observedValue(studio: import("@playwright/test").Locator, typeId: string) {
-  const values = JSON.parse(await studio.getAttribute("data-observed-values") ?? "[]") as { typeId: string; value: string }[];
+  const values = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as {
+    typeId: string;
+    value: string;
+  }[];
   return values.find((entry) => entry.typeId === typeId)?.value;
 }
 
 test("builds and runs a student inverter without pointer input", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "keyboard workflow is viewport independent");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "keyboard workflow is viewport independent",
+  );
   const { studio } = await openBlankProject(page);
 
   await runCommand(page, "insert input", "Insert Input");
@@ -50,7 +66,9 @@ test("builds and runs a student inverter without pointer input", async ({ page }
   await expect(label).toBeFocused();
   await label.fill("Inverter");
   await expect(label).toHaveValue("Inverter");
-  await expect.poll(async () => Number(await studio.getAttribute("data-document-revision"))).toBeGreaterThan(revisionBeforeRename);
+  await expect
+    .poll(async () => Number(await studio.getAttribute("data-document-revision")))
+    .toBeGreaterThan(revisionBeforeRename);
 
   await runCommand(page, "insert output", "Insert Output");
   await expect(studio).toHaveAttribute("data-component-count", "3");
@@ -68,8 +86,13 @@ test("builds and runs a student inverter without pointer input", async ({ page }
   await expect.poll(() => observedValue(studio, "C-OUTPUT")).toBe("0");
 });
 
-test("creates, enters, and exits a sequential chip without pointer input", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "keyboard workflow is viewport independent");
+test("creates, enters, and exits a sequential chip without pointer input", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "keyboard workflow is viewport independent",
+  );
   const { studio, canvas } = await openBlankProject(page);
   const circuitSwitch = page.locator("[data-circuit-switch]");
   const parentCircuit = await circuitSwitch.inputValue();
@@ -99,7 +122,9 @@ test("creates, enters, and exits a sequential chip without pointer input", async
   await expect(studio).toHaveAttribute("data-selection-count", "4");
 
   await runCommand(page, "make chip", "Make Chip from selection");
-  await expect.poll(async () => Number(await studio.getAttribute("data-component-count"))).toBeLessThan(4);
+  await expect
+    .poll(async () => Number(await studio.getAttribute("data-component-count")))
+    .toBeLessThan(4);
   await expect(studio).toHaveAttribute("data-selection-count", "1");
   await expect(circuitSwitch.locator("option")).toHaveCount(2);
 
@@ -107,12 +132,20 @@ test("creates, enters, and exits a sequential chip without pointer input", async
   await expect(circuitSwitch).not.toHaveValue(parentCircuit);
   await expect(page.locator("[data-module-breadcrumb]")).toBeVisible();
   await expect(page.locator("canvas.circuit-canvas")).toBeFocused();
-  await expect.poll(async () => Number(await studio.getAttribute("data-component-count"))).toBeGreaterThanOrEqual(3);
-  await expect.poll(async () => Number(await studio.getAttribute("data-wire-count"))).toBeGreaterThanOrEqual(3);
-  await expect.poll(async () => {
-    const values = JSON.parse(await studio.getAttribute("data-observed-values") ?? "[]") as { typeId: string }[];
-    return values.map(({ typeId }) => typeId);
-  }).toEqual(expect.arrayContaining(["C-CLOCK", "C-DFF"]));
+  await expect
+    .poll(async () => Number(await studio.getAttribute("data-component-count")))
+    .toBeGreaterThanOrEqual(3);
+  await expect
+    .poll(async () => Number(await studio.getAttribute("data-wire-count")))
+    .toBeGreaterThanOrEqual(3);
+  await expect
+    .poll(async () => {
+      const values = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as {
+        typeId: string;
+      }[];
+      return values.map(({ typeId }) => typeId);
+    })
+    .toEqual(expect.arrayContaining(["C-CLOCK", "C-DFF"]));
 
   await runCommand(page, "exit parent", "Exit to parent module");
   await expect(circuitSwitch).toHaveValue(parentCircuit);

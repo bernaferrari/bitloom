@@ -56,11 +56,13 @@ describe("studio seed restore", () => {
       listJunctions: () => [{ id: "j1" }],
     });
     applySeedMissionBoard(ports);
-    expect(commands).toEqual([clearCircuitCommand({
-      componentIds: ["c1"],
-      wireIds: ["w1"],
-      junctionIds: ["j1"],
-    })]);
+    expect(commands).toEqual([
+      clearCircuitCommand({
+        componentIds: ["c1"],
+        wireIds: ["w1"],
+        junctionIds: ["j1"],
+      }),
+    ]);
     expect(events).toEqual(["clear", "reset", "seed:and"]);
   });
 
@@ -74,33 +76,39 @@ describe("studio seed restore", () => {
 
   it("returns false when there is no active mission to restore", () => {
     const events: string[] = [];
-    expect(applyRestoreActiveMissionSeed({
-      mission: null,
-      openMissionById: () => events.push("open"),
-      seedMissionBoard: () => events.push("seed"),
-      setStatus: (status) => events.push(status),
-      locale: "en",
-    })).toBe(false);
-    expect(applyRestoreActiveMissionSeed({
-      mission: undefined,
-      openMissionById: () => events.push("open"),
-      seedMissionBoard: () => events.push("seed"),
-      setStatus: (status) => events.push(status),
-      locale: "en",
-    })).toBe(false);
+    expect(
+      applyRestoreActiveMissionSeed({
+        mission: null,
+        openMissionById: () => events.push("open"),
+        seedMissionBoard: () => events.push("seed"),
+        setStatus: (status) => events.push(status),
+        locale: "en",
+      }),
+    ).toBe(false);
+    expect(
+      applyRestoreActiveMissionSeed({
+        mission: undefined,
+        openMissionById: () => events.push("open"),
+        seedMissionBoard: () => events.push("seed"),
+        setStatus: (status) => events.push(status),
+        locale: "en",
+      }),
+    ).toBe(false);
     expect(events).toEqual([]);
   });
 
   it("restores the active mission with a forced seed", () => {
     const events: string[] = [];
     const current = mission();
-    expect(applyRestoreActiveMissionSeed({
-      mission: current,
-      openMissionById: (id, opts) => events.push(`open:${id}:${String(opts.forceSeed)}`),
-      seedMissionBoard: (next, opts) => events.push(`seed:${next.id}:${String(opts?.force)}`),
-      setStatus: (status) => events.push(status),
-      locale: "en",
-    })).toBe(true);
+    expect(
+      applyRestoreActiveMissionSeed({
+        mission: current,
+        openMissionById: (id, opts) => events.push(`open:${id}:${String(opts.forceSeed)}`),
+        seedMissionBoard: (next, opts) => events.push(`seed:${next.id}:${String(opts?.force)}`),
+        setStatus: (status) => events.push(status),
+        locale: "en",
+      }),
+    ).toBe(true);
     expect(events).toEqual([
       "open:sf.and:true",
       "seed:sf.and:true",

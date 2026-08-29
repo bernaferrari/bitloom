@@ -20,12 +20,16 @@ export function LabCoachSynView(p: LabCoachPathRunPanelsProps) {
       </p>
       <Show when={p.synReveal()}>
         <div class="mb-1 rounded border border-border/40 bg-black/25 p-1" data-syn-model>
-          <div class="mb-0.5 text-[12px] font-650 opacity-70">{t("coach.modelAnswer", localeId())}</div>
+          <div class="mb-0.5 text-[12px] font-650 opacity-70">
+            {t("coach.modelAnswer", localeId())}
+          </div>
           <p class="mb-1" data-syn-model-text>
             {p.faceLiving(snap().model)}
           </p>
           <ul class="list-inside list-disc text-[12px]" data-syn-check>
-            <For each={snap().checklist}>{(c) => <li data-syn-check-item>{p.faceLiving(c)}</li>}</For>
+            <For each={snap().checklist}>
+              {(c) => <li data-syn-check-item>{p.faceLiving(c)}</li>}
+            </For>
           </ul>
         </div>
       </Show>

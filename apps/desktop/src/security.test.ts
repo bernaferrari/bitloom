@@ -27,16 +27,26 @@ describe("desktop security boundaries", () => {
   });
 
   it("bounds save payloads and keeps the suggested name path-free", () => {
-    expect(normalizeFileSavePayload({ name: "backup.json", data: "{}", mime: "application/json" })).toEqual({
-      name: "backup.json", data: "{}", mime: "application/json",
+    expect(
+      normalizeFileSavePayload({ name: "backup.json", data: "{}", mime: "application/json" }),
+    ).toEqual({
+      name: "backup.json",
+      data: "{}",
+      mime: "application/json",
     });
     expect(normalizeFileSavePayload({ name: "../escape.json", data: "{}" })).toBeNull();
-    expect(normalizeFileSavePayload({ name: "backup.json", data: new Uint8Array([1, 2]) })).toMatchObject({ name: "backup.json" });
-    expect(normalizeFileSavePayload({ name: "backup.json", data: "x".repeat(16 * 1024 * 1024 + 1) })).toBeNull();
+    expect(
+      normalizeFileSavePayload({ name: "backup.json", data: new Uint8Array([1, 2]) }),
+    ).toMatchObject({ name: "backup.json" });
+    expect(
+      normalizeFileSavePayload({ name: "backup.json", data: "x".repeat(16 * 1024 * 1024 + 1) }),
+    ).toBeNull();
   });
 
   it("accepts only bounded open-file filter hints", () => {
-    expect(normalizeFileOpenOptions({ accept: "application/json,.json" })).toEqual({ accept: "application/json,.json" });
+    expect(normalizeFileOpenOptions({ accept: "application/json,.json" })).toEqual({
+      accept: "application/json,.json",
+    });
     expect(normalizeFileOpenOptions({ accept: "javascript:alert(1)" })).toBeNull();
     expect(normalizeFileOpenOptions({ accept: "x".repeat(129) })).toBeNull();
   });
@@ -57,8 +67,12 @@ describe("desktop security boundaries", () => {
         "/Applications/Signal Foundry.app/dist-renderer",
       ),
     ).toBe(false);
-    expect(isTrustedRendererUrl("http://localhost:5173/studio", "http://localhost:5173")).toBe(true);
-    expect(isTrustedRendererUrl("http://localhost:5174/studio", "http://localhost:5173")).toBe(false);
+    expect(isTrustedRendererUrl("http://localhost:5173/studio", "http://localhost:5173")).toBe(
+      true,
+    );
+    expect(isTrustedRendererUrl("http://localhost:5174/studio", "http://localhost:5173")).toBe(
+      false,
+    );
     expect(isTrustedRendererUrl("https://evil.example", "http://localhost:5173")).toBe(false);
   });
 

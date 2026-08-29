@@ -22,9 +22,7 @@
       "visibleItems": [
         {
           "name": "TTY",
-          "classifications": [
-            "unsupported"
-          ]
+          "classifications": ["unsupported"]
         }
       ]
     }

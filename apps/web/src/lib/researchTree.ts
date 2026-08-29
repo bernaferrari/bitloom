@@ -125,7 +125,10 @@ export function isNodeResearched(node: ResearchNode, prog: ResearchProgress): bo
   return prog.unlocked.includes(node.id) || prog.researched.includes(node.id);
 }
 
-export function syncMissionsToResearch(prog: ResearchProgress, completed: string[]): ResearchProgress {
+export function syncMissionsToResearch(
+  prog: ResearchProgress,
+  completed: string[],
+): ResearchProgress {
   const unlocked = new Set(prog.unlocked);
   const researched = new Set(prog.researched);
   for (const n of RESEARCH_NODES) {

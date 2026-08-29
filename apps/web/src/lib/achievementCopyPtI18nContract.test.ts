@@ -17,7 +17,10 @@ describe("achievementCopy pt-BR avoids EN leftovers on stranger blurbs", () => {
     const cpi = achievementCopy("cpi_sense", "pt-BR", { title: "x", blurb: "y" });
     expect(cpi.blurb).toMatch(/pausas|CPI/i);
     expect(cpi.blurb).not.toMatch(/\bstalls\b/i);
-    const en = achievementCopy("half_adder", "en", { title: "Half", blurb: "Clear the half adder." });
+    const en = achievementCopy("half_adder", "en", {
+      title: "Half",
+      blurb: "Clear the half adder.",
+    });
     expect(en.blurb).toMatch(/half adder/i);
   });
 });

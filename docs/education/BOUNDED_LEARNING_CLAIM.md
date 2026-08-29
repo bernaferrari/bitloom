@@ -7,11 +7,11 @@ Product wording remains **MIT 6.1910-aligned**.
 
 ## Claim spine
 
-| Objective | Lesson activity | Independent measure | Misconception | Rubric |
-| --- | --- | --- | --- | --- |
-| Invert a signal | `sf.blink` living inverter | `logic-inverter-v1` + `pre.near.inverter` / `pre.far.inverter` | wires-invert | Y is the complement; a wire cannot invert |
-| Conjunction | `sf.and` predict-then-build | `logic-and-v1` + `post.near.and` / `post.far.and` | or-for-and | Y=1 only when both inputs are 1 |
-| Edge-triggered memory | `sf.reg-hold` | `state-register-v1` + `delayed.near.seq` / `delayed.far.seq` | combo-has-memory | Q holds until a rising edge |
+| Objective             | Lesson activity             | Independent measure                                            | Misconception    | Rubric                                    |
+| --------------------- | --------------------------- | -------------------------------------------------------------- | ---------------- | ----------------------------------------- |
+| Invert a signal       | `sf.blink` living inverter  | `logic-inverter-v1` + `pre.near.inverter` / `pre.far.inverter` | wires-invert     | Y is the complement; a wire cannot invert |
+| Conjunction           | `sf.and` predict-then-build | `logic-and-v1` + `post.near.and` / `post.far.and`              | or-for-and       | Y=1 only when both inputs are 1           |
+| Edge-triggered memory | `sf.reg-hold`               | `state-register-v1` + `delayed.near.seq` / `delayed.far.seq`   | combo-has-memory | Q holds until a rising edge               |
 
 Forms: `pre-v1`, `post-v1`, `delayed-v1` in `apps/web/src/lib/learningInstruments.ts`.
 Grading of construction uses `gradeHeldOutCircuit` (topology + behavior, not labels).

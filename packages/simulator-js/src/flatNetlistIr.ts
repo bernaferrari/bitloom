@@ -16,7 +16,12 @@ export function parseFlatNetlistV1(input: unknown): FlatNetlistV1 {
   if (ir.version !== "flat-netlist-v1") throw new Error("unsupported flat netlist version");
   if (ir.signalModel !== "scalar-four-state")
     throw new Error("flat-netlist-v1 supports scalar four-state signals only");
-  if (!ir.name || !ir.netlist || !Array.isArray(ir.netlist.nodes) || !Array.isArray(ir.netlist.gates))
+  if (
+    !ir.name ||
+    !ir.netlist ||
+    !Array.isArray(ir.netlist.nodes) ||
+    !Array.isArray(ir.netlist.gates)
+  )
     throw new Error("flat netlist name, nodes, and gates are required");
   const nodes = new Set(ir.netlist.nodes);
   const gateIds = new Set<string>();

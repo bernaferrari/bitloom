@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock/crash/language/progress thin FAQ depth", () => {
   it("names closed-tool dark desk, Core lamp truth, and CMOS locale switch", () => {

@@ -28,7 +28,9 @@ describe("BoardWireBridgeCoach", () => {
     ));
     expect(rendered.container.querySelector("[data-wire-bridge-tip]")).not.toBeNull();
     (rendered.container.querySelector("[data-wire-bridge]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-wire-bridge-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-wire-bridge-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onRun).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledOnce();
   });

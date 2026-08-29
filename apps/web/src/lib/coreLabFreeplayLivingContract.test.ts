@@ -28,6 +28,8 @@ describe("core lab, freeplay, and cert-clear chrome name Living Device", () => {
     expect(t("mission.blueprintTipGoal", "en")).toMatch(/Living Device|Static|dark/i);
     expect(t("status.coreLabHint", "pt-BR")).toMatch(/Dispositivo Vivo|Lab central|Arq/i);
     expect(t("status.spineComplete", "pt-BR")).toMatch(/Dispositivo Vivo|Eixo|livre/i);
-    expect(t("cta.continueBoolean", "pt-BR")).toMatch(/Dispositivo Vivo|Ofício lógico|ofício lógico/i);
+    expect(t("cta.continueBoolean", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Ofício lógico|ofício lógico/i,
+    );
   });
 });

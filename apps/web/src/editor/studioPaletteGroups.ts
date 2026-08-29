@@ -55,8 +55,28 @@ export const CORE_BY_FAMILY: Record<string, readonly string[]> = {
     "C-BUS8-NOT",
     "C-BUS8-AND",
   ],
-  sequential: ["C-REGISTER", "C-BUS8-REGISTER", "C-BUS8-COUNTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR", "C-CLOCK"],
-  wiring: ["C-VIA", "C-INPUT", "C-OUTPUT", "C-BUS8-SPLIT4", "C-BUS8-CONCAT4", "C-PROBE", "C-LABEL", "C-TRI", "C-PULL"],
+  sequential: [
+    "C-REGISTER",
+    "C-BUS8-REGISTER",
+    "C-BUS8-COUNTER",
+    "C-DFF",
+    "C-TFF",
+    "C-JKFF",
+    "C-LATCH",
+    "C-SR",
+    "C-CLOCK",
+  ],
+  wiring: [
+    "C-VIA",
+    "C-INPUT",
+    "C-OUTPUT",
+    "C-BUS8-SPLIT4",
+    "C-BUS8-CONCAT4",
+    "C-PROBE",
+    "C-LABEL",
+    "C-TRI",
+    "C-PULL",
+  ],
   memory: ["C-ROM4", "C-RAM8", "C-BUS8-RAM16"],
   plexers: ["C-MUX2", "C-BUS8-MUX", "C-DEMUX12", "C-DECODER24"],
   arith: ["C-HALFADD", "C-ADDER", "C-BUS8-ADD", "C-BUS8-SUB", "C-BUS8-EQ", "C-BUS8-LT"],
@@ -103,7 +123,8 @@ export function buildPaletteGroups(input: {
       .map((id) => byId.get(id))
       .filter((item): item is ComponentDef => !!item)
       .slice(0, 8);
-    if (recents.length) groups.push({ id: "recents", label: t("palette.recents", input.locale), items: recents });
+    if (recents.length)
+      groups.push({ id: "recents", label: t("palette.recents", input.locale), items: recents });
   }
   // Default browse = short core lists (FigJam "Basic"). Search unlocks the long tail.
   const browsing = !q;

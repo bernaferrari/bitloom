@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  createStudioCanvasNavActions,
-  type StudioCanvasNavPorts,
-} from "./studioCanvasNavActions";
+import { createStudioCanvasNavActions, type StudioCanvasNavPorts } from "./studioCanvasNavActions";
 import type { YComponent } from "@signal-foundry/collab";
 
 function basePorts(over: Partial<StudioCanvasNavPorts> = {}): StudioCanvasNavPorts {
@@ -56,8 +53,12 @@ describe("studioCanvasNavActions", () => {
     let navigated = "";
     const actions = createStudioCanvasNavActions(
       basePorts({
-        setModuleStack: () => { stackSet = true; },
-        onSelectCircuit: (id) => { navigated = id; },
+        setModuleStack: () => {
+          stackSet = true;
+        },
+        onSelectCircuit: (id) => {
+          navigated = id;
+        },
       }),
     );
     actions.enterModule({ ...subcircuit, typeId: "C-AND" } as unknown as YComponent);
@@ -86,7 +87,11 @@ describe("studioCanvasNavActions", () => {
   it("ignores double-click when the renderer or binding is missing", () => {
     let selected: string[] | null = null;
     const actions = createStudioCanvasNavActions(
-      basePorts({ setSelectedIds: (ids) => { selected = ids; } }),
+      basePorts({
+        setSelectedIds: (ids) => {
+          selected = ids;
+        },
+      }),
     );
     actions.onCanvasDblClick({ clientX: 10, clientY: 10 } as MouseEvent);
     expect(selected).toBeNull();
@@ -97,8 +102,12 @@ describe("studioCanvasNavActions", () => {
     let selected: string[] | null = null;
     const actions = createStudioCanvasNavActions(
       basePorts({
-        fitCircuitToView: () => { fitted = true; },
-        setSelectedIds: (ids) => { selected = ids; },
+        fitCircuitToView: () => {
+          fitted = true;
+        },
+        setSelectedIds: (ids) => {
+          selected = ids;
+        },
       }),
     );
     actions.onCanvasDblClick({ clientX: 10, clientY: 10 } as MouseEvent);

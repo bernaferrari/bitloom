@@ -8,11 +8,13 @@ import {
 
 describe("studio sim leftover", () => {
   it("selects the first-light NOT gate after a seed", () => {
-    expect(seedDemoNotId([
-      { id: "in", typeId: "C-INPUT" },
-      { id: "not-1", typeId: "C-NOT" },
-      { id: "out", typeId: "C-OUTPUT" },
-    ])).toBe("not-1");
+    expect(
+      seedDemoNotId([
+        { id: "in", typeId: "C-INPUT" },
+        { id: "not-1", typeId: "C-NOT" },
+        { id: "out", typeId: "C-OUTPUT" },
+      ]),
+    ).toBe("not-1");
     expect(seedDemoNotId([{ id: "in", typeId: "C-INPUT" }])).toBeUndefined();
   });
 
@@ -28,13 +30,17 @@ describe("studio sim leftover", () => {
   });
 
   it("plans a packed bus toggle before a scalar flip", () => {
-    expect(planInputDriveToggle({
-      packed: { id: "bus", typeId: "C-BUS8-INPUT", name: "IN" },
-      currentDrive: "0",
-    })).toEqual({ kind: "packed", id: "bus", name: "IN" });
-    expect(planInputDriveToggle({
-      packed: undefined,
-      currentDrive: "0",
-    })).toEqual({ kind: "scalar", next: "1" });
+    expect(
+      planInputDriveToggle({
+        packed: { id: "bus", typeId: "C-BUS8-INPUT", name: "IN" },
+        currentDrive: "0",
+      }),
+    ).toEqual({ kind: "packed", id: "bus", name: "IN" });
+    expect(
+      planInputDriveToggle({
+        packed: undefined,
+        currentDrive: "0",
+      }),
+    ).toEqual({ kind: "scalar", next: "1" });
   });
 });

@@ -24,7 +24,12 @@ describe("mission readiness model", () => {
 
   it("preserves a failed mission trace only for the active failed mission", () => {
     const model = buildMissionReadinessModel({
-      mission: { id: "sf.seq", skillIds: ["g1.bool.and_or"], domainId: "sequential_timing", difficulty: 3 } as never,
+      mission: {
+        id: "sf.seq",
+        skillIds: ["g1.bool.and_or"],
+        domainId: "sequential_timing",
+        difficulty: 3,
+      } as never,
       completedMissionIds: [],
       campaign: { completed: [], certificationComplete: false },
       locale: "en",

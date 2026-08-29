@@ -27,7 +27,10 @@ export type WireConnectionVerdict = {
   width: number;
 };
 
-export function sameWirePort(origin: { x: number; y: number }, snap: { x: number; y: number }): boolean {
+export function sameWirePort(
+  origin: { x: number; y: number },
+  snap: { x: number; y: number },
+): boolean {
   return Math.hypot(origin.x - snap.x, origin.y - snap.y) < 1;
 }
 
@@ -44,10 +47,16 @@ export function planFinishWire(input: {
 }
 
 export function connectionVerdictCopy(
-  verdict: { valid: boolean; width: number; code?: string; params?: { sourceWidth?: number; targetWidth?: number } },
+  verdict: {
+    valid: boolean;
+    width: number;
+    code?: string;
+    params?: { sourceWidth?: number; targetWidth?: number };
+  },
   locale: LocaleId,
 ): string {
-  if (verdict.valid) return t("wire.connectionValid", locale).replace("{width}", String(verdict.width));
+  if (verdict.valid)
+    return t("wire.connectionValid", locale).replace("{width}", String(verdict.width));
   if (verdict.code === "same-pin") return t("wire.samePin", locale);
   if (verdict.code === "no-driver") return t("wire.noDriver", locale);
   if (verdict.code === "multiple-drivers") return t("wire.multipleDrivers", locale);
@@ -104,13 +113,17 @@ export function planKeyboardWire(input: {
   if (!input.originCompId) {
     const source = input.pins.find((pin) => pin.dir === "out" || pin.dir === "inout");
     if (!source) return { kind: "no-output" };
-    const receivers = input.pins.filter((pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"));
+    const receivers = input.pins.filter(
+      (pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"),
+    );
     const target = receivers.find((pin) => !input.connected(pin));
     if (target) return { kind: "finish", source, target };
     if (receivers.length) return { kind: "no-free", source };
     return { kind: "need-target", source };
   }
-  const receivers = input.pins.filter((pin) => pin.compId !== input.originCompId && (pin.dir === "in" || pin.dir === "inout"));
+  const receivers = input.pins.filter(
+    (pin) => pin.compId !== input.originCompId && (pin.dir === "in" || pin.dir === "inout"),
+  );
   const target = receivers.find((pin) => !input.connected(pin));
   if (target) return { kind: "finish", target };
   return { kind: receivers.length ? "no-free" : "need-input" };
@@ -180,7 +193,10 @@ export type StudioFinishWirePorts = Readonly<{
   setPreview: (verdict: WireConnectionVerdict | null) => void;
   samePortStatus: string;
   verdictCopy: (verdict: WireConnectionVerdict) => string;
-  orthogonalize: (from: { x: number; y: number }, to: { x: number; y: number }) => { x: number; y: number }[];
+  orthogonalize: (
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+  ) => { x: number; y: number }[];
   dispatchAdd: (verdict: WireConnectionVerdict, points: { x: number; y: number }[]) => void;
   setFlash: (points: { x: number; y: number }[] | null) => void;
   clearFlashTimer: () => void;
@@ -232,7 +248,12 @@ export function applyStudioFinishWire(p: StudioFinishWirePorts): boolean {
     { componentId: origin.compId, pinId: origin.pinId, direction: origin.dir, width: origin.width },
     { componentId: p.snap.compId, pinId: p.snap.pinId, direction: p.snap.dir, width: p.snap.width },
   );
-  const plan = planFinishWire({ bindingReady: true, origin, snap: p.snap, verdictValid: verdict.valid });
+  const plan = planFinishWire({
+    bindingReady: true,
+    origin,
+    snap: p.snap,
+    verdictValid: verdict.valid,
+  });
   p.setPreview(verdict);
   if (plan.kind === "same-port") {
     p.setStatus(p.samePortStatus);
@@ -274,13 +295,15 @@ export function applyStudioFinishWire(p: StudioFinishWirePorts): boolean {
     p.patchSession({ check: result });
     const kind = postWireMissionKind({
       completed: false,
-      award: result.ok && p.canAward({
-        requirePrediction: p.requirePrediction(),
-        predictionLocked: p.predictionLocked(),
-        structureOk: true,
-        ...(mission.scaffold !== undefined ? { scaffold: mission.scaffold } : {}),
-        ...(mission.kind !== undefined ? { kind: mission.kind } : {}),
-      }),
+      award:
+        result.ok &&
+        p.canAward({
+          requirePrediction: p.requirePrediction(),
+          predictionLocked: p.predictionLocked(),
+          structureOk: true,
+          ...(mission.scaffold !== undefined ? { scaffold: mission.scaffold } : {}),
+          ...(mission.kind !== undefined ? { kind: mission.kind } : {}),
+        }),
       ...(result.message ? { resultMessage: result.message } : {}),
       clear: {
         locale: p.locale,

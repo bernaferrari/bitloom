@@ -1,7 +1,9 @@
 export function createUndoReset(createUndo: (binding: unknown) => { destroy(): void } | undefined) {
   let undo: { destroy(): void } | undefined;
   return {
-    get undo() { return undo; },
+    get undo() {
+      return undo;
+    },
     reset(binding: unknown | null | undefined) {
       undo?.destroy();
       undo = binding ? createUndo(binding) : undefined;
@@ -9,12 +11,18 @@ export function createUndoReset(createUndo: (binding: unknown) => { destroy(): v
   };
 }
 
-export function createDocumentRefreshScheduler(refresh: () => void, raf: (cb: () => void) => number = requestAnimationFrame) {
+export function createDocumentRefreshScheduler(
+  refresh: () => void,
+  raf: (cb: () => void) => number = requestAnimationFrame,
+) {
   let id = 0;
   return {
     schedule() {
       if (id) return;
-      id = raf(() => { id = 0; refresh(); });
+      id = raf(() => {
+        id = 0;
+        refresh();
+      });
     },
     cancel() {
       if (!id) return;
@@ -38,12 +46,18 @@ export function createStudioDocumentRuntime(ports: {
   return {
     undo,
     refresh,
-    setCanvasEl(el: HTMLCanvasElement | undefined) { canvasEl = el; },
-    get canvasEl() { return canvasEl; },
+    setCanvasEl(el: HTMLCanvasElement | undefined) {
+      canvasEl = el;
+    },
+    get canvasEl() {
+      return canvasEl;
+    },
     mount() {
       if (!canvasEl) return;
       dispose = ports.runOnMount(canvasEl);
     },
-    dispose() { dispose?.(); },
+    dispose() {
+      dispose?.();
+    },
   };
 }

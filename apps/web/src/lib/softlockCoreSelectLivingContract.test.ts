@@ -15,7 +15,9 @@ describe("softlock escape, core lab residual, and select status name Living Devi
     expect(t("core.sumPass", "en")).toMatch(/Living Device|Sum|PASS/i);
     expect(t("status.rvSpineTesting", "en")).toMatch(/Living Device|RV spine|Core lab|testing/i);
     expect(t("status.scaffoldPaused", "en")).toMatch(/Living Device|paused|dark|Lab frame/i);
-    expect(t("status.scaffoldPaused", "pt-BR")).toMatch(/Dispositivo Vivo|Esqueleto|simulação pausada/i);
+    expect(t("status.scaffoldPaused", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Esqueleto|simulação pausada/i,
+    );
     expect(t("status.chainDone", "en")).toMatch(/Living Device|carry|bit I\/O|I\/O/i);
     expect(t("mission.predLocked", "en")).toMatch(/Living Device|Prediction|Test/i);
     expect(t("status.assist.predict", "en")).toMatch(/Living Device|Prediction|Test/i);
@@ -29,7 +31,9 @@ describe("softlock escape, core lab residual, and select status name Living Devi
     expect(t("status.lockedN", "en")).toMatch(/Living Device|Locked|seals/i);
     expect(t("status.logisimPlaceFailed", "en")).toMatch(/Living Device|Logisim|fabric/i);
     expect(t("chrome.stampModeCancel", "en")).toMatch(/Living Device|Stamp|cleared/i);
-    expect(t("status.resetProgressSoft", "pt-BR")).toMatch(/Dispositivo Vivo|softlock|trava|Suporte|Reiniciar/i);
+    expect(t("status.resetProgressSoft", "pt-BR")).toMatch(
+      /Dispositivo Vivo|softlock|trava|Suporte|Reiniciar/i,
+    );
     expect(t("status.coreLabPassPid", "pt-BR")).toMatch(/Dispositivo Vivo|Lab central|OK/i);
     expect(t("status.truthBridgeCollapse", "pt-BR")).toMatch(/Dispositivo Vivo|Tabela|lâmpadas/i);
     expect(t("core.passRegs", "pt-BR")).toMatch(/Dispositivo Vivo|PASSOU|regs|CPI/i);

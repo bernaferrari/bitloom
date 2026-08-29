@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("softlock/path/ai/endgame FAQ depth", () => {
   it("names escape-keep-law, path-as-depth, agent-propose, factory-open", () => {

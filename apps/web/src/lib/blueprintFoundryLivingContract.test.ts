@@ -7,7 +7,11 @@ describe("blueprint desk + mastery dims name Living Device honesty", () => {
   it("closed-tool blueprint copy and MIT mastery dims keep Living Device vocabulary", () => {
     const m = missionById("sf.blink");
     expect(m?.blueprint || true).toBeTruthy();
-    const en = blueprintCopy("sf.blink", "en", m?.blueprint ?? { prompt: "If A is 1, what is Y on an inverter?", hint: "Y is not A." });
+    const en = blueprintCopy(
+      "sf.blink",
+      "en",
+      m?.blueprint ?? { prompt: "If A is 1, what is Y on an inverter?", hint: "Y is not A." },
+    );
     expect(en.prompt + " " + (en.hint || "")).toMatch(/Living Device/i);
     expect(en.prompt + " " + (en.hint || "")).toMatch(/dark on purpose|closed-tool/i);
     const pt = blueprintCopy("sf.blink", "pt-BR", m?.blueprint);

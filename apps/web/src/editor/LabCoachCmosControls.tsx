@@ -40,7 +40,9 @@ export function LabCoachCmosControls(p: LabCoachEarlyPanelsProps) {
           p.setCmosVin(n);
           p.status(buildCmosSnap(n).path);
         }}
-      >{t("coach.stepVin", localeId())}</button>
+      >
+        {t("coach.stepVin", localeId())}
+      </button>
     </>
   );
 }

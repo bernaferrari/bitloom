@@ -45,4 +45,4 @@ Dark patterns are forbidden: no streaks, timers-as-scarcity, loot, or social pre
 - Median common editor-task time <= 1.25x the faster comparator
 - Task success >= 90%, catastrophic errors 0, novice SUS >= 80
 - After the required factory goal, median voluntary continuation >= 20 minutes
-- >= 70% perform at least one optional redesign
+- > = 70% perform at least one optional redesign

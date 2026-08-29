@@ -16,7 +16,11 @@ describe("planSemanticConnection", () => {
       (from, to) => [from, { x: 50, y: from.y }, to],
     );
     expect(plan?.verdict).toMatchObject({ valid: true, width: 4 });
-    expect(plan?.routed).toEqual([{ x: 10, y: 20 }, { x: 50, y: 20 }, { x: 90, y: 20 }]);
+    expect(plan?.routed).toEqual([
+      { x: 10, y: 20 },
+      { x: 50, y: 20 },
+      { x: 90, y: 20 },
+    ]);
     expect(plan?.endpointOptions).toEqual({
       start: { componentId: "source", pinId: "out", role: "source" },
       end: { componentId: "sink", pinId: "in", role: "target" },
@@ -27,7 +31,11 @@ describe("planSemanticConnection", () => {
     const plan = planSemanticConnection(
       components,
       { from: { componentIndex: 0, pinId: "out" }, to: { componentIndex: 1, pinId: "in" } },
-      (component) => pins[components.indexOf(component)]?.map((pin) => ({ ...pin, width: components.indexOf(component) === 0 ? 1 : 4 })) ?? [],
+      (component) =>
+        pins[components.indexOf(component)]?.map((pin) => ({
+          ...pin,
+          width: components.indexOf(component) === 0 ? 1 : 4,
+        })) ?? [],
       (from, to) => [from, to],
     );
     expect(plan?.verdict).toMatchObject({ valid: false, code: "width-mismatch" });
@@ -36,12 +44,14 @@ describe("planSemanticConnection", () => {
   });
 
   it("rejects stale component or pin references before routing", () => {
-    expect(planSemanticConnection(
-      components,
-      { from: { componentIndex: 9, pinId: "out" }, to: { componentIndex: 1, pinId: "in" } },
-      () => [],
-      (from, to) => [from, to],
-    )).toBeNull();
+    expect(
+      planSemanticConnection(
+        components,
+        { from: { componentIndex: 9, pinId: "out" }, to: { componentIndex: 1, pinId: "in" } },
+        () => [],
+        (from, to) => [from, to],
+      ),
+    ).toBeNull();
   });
 
   it("routes a reverse request from the resolved driver to the receiver", () => {
@@ -51,6 +61,9 @@ describe("planSemanticConnection", () => {
       (component) => pins[components.indexOf(component)] ?? [],
       (from, to) => [from, to],
     );
-    expect(plan?.routed).toEqual([{ x: 10, y: 20 }, { x: 90, y: 20 }]);
+    expect(plan?.routed).toEqual([
+      { x: 10, y: 20 },
+      { x: 90, y: 20 },
+    ]);
   });
 });

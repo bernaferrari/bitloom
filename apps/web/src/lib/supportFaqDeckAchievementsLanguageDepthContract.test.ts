@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("deck/achievements/language FAQ depth for Steam strangers", () => {
   it("names Steam Input, grey mastery, and locale-safe switch", () => {
@@ -14,8 +14,12 @@ describe("deck/achievements/language FAQ depth for Steam strangers", () => {
       expect(deck.a + ach.a + lang.a).toMatch(/Living Device|Dispositivo Vivo/);
     }
     expect(supportFaqItems("en").find((x) => x.id === "deck")!.a).toMatch(/Steam Input|A=Test/i);
-    expect(supportFaqItems("en").find((x) => x.id === "achievements")!.a).toMatch(/Grey|mastery|backup/i);
-    expect(supportFaqItems("en").find((x) => x.id === "language")!.a).toMatch(/AI\/Logisim|sealed chips/i);
+    expect(supportFaqItems("en").find((x) => x.id === "achievements")!.a).toMatch(
+      /Grey|mastery|backup/i,
+    );
+    expect(supportFaqItems("en").find((x) => x.id === "language")!.a).toMatch(
+      /AI\/Logisim|sealed chips/i,
+    );
     expect(supportFaqItems("pt-BR").find((x) => x.id === "deck")!.a).toMatch(/Steam Input|Testar/i);
   });
 });

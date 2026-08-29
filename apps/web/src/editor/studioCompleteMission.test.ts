@@ -16,8 +16,12 @@ describe("studio complete mission", () => {
   it("writes and clears the lab-hint session key", () => {
     const store = new Map<string, string>();
     const storage = {
-      removeItem: (key: string) => { store.delete(key); },
-      setItem: (key: string, value: string) => { store.set(key, value); },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      setItem: (key: string, value: string) => {
+        store.set(key, value);
+      },
     };
     persistStudioLabHint(storage, "p1", { stageId: "s1", stepId: "sf.and" });
     expect(store.get("cs:labHint:p1")).toContain("sf.and");
@@ -27,23 +31,34 @@ describe("studio complete mission", () => {
 
   it("applies a blocked hierarchy gate to inspector and fail pulse", () => {
     const events: string[] = [];
-    applyFoundryBlocked({
-      kind: "blocked",
-      focus: "mission",
-      status: "fold first",
-      playFailPulse: true,
-      focusCmosForge: false,
-      failure: { ok: false, message: "fold first", missingInputs: [], missingOutputs: [], rows: [], passed: 0, total: 1 },
-    }, {
-      setStatus: (status) => events.push(`status:${status}`),
-      setMissionCheck: (check) => events.push(`check:${check.message}`),
-      setMissionCheckGate: (check) => events.push(`gate:${check.message}`),
-      setFailKind: (kind) => events.push(`fail:${kind}`),
-      playFailPulse: () => events.push("pulse"),
-      focusCmosForge: () => events.push("cmos"),
-      setInspectorTab: (tab) => events.push(`tab:${tab}`),
-      setRightPanelOpen: (open) => events.push(`right:${open}`),
-    });
+    applyFoundryBlocked(
+      {
+        kind: "blocked",
+        focus: "mission",
+        status: "fold first",
+        playFailPulse: true,
+        focusCmosForge: false,
+        failure: {
+          ok: false,
+          message: "fold first",
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [],
+          passed: 0,
+          total: 1,
+        },
+      },
+      {
+        setStatus: (status) => events.push(`status:${status}`),
+        setMissionCheck: (check) => events.push(`check:${check.message}`),
+        setMissionCheckGate: (check) => events.push(`gate:${check.message}`),
+        setFailKind: (kind) => events.push(`fail:${kind}`),
+        playFailPulse: () => events.push("pulse"),
+        focusCmosForge: () => events.push("cmos"),
+        setInspectorTab: (tab) => events.push(`tab:${tab}`),
+        setRightPanelOpen: (open) => events.push(`right:${open}`),
+      },
+    );
     expect(events).toEqual([
       "status:fold first",
       "check:fold first",

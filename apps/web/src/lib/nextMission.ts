@@ -1,9 +1,4 @@
-
-import {
-  certificationComplete,
-  nextCertificationId,
-  type CampaignProgress,
-} from "./campaignPaths";
+import { certificationComplete, nextCertificationId, type CampaignProgress } from "./campaignPaths";
 import {
   highestClearedStageIndex,
   nextLabPathStep,
@@ -48,7 +43,9 @@ export function nextMissionAfterClear(opts: {
   );
 }
 
-export function shouldOfferPathChoice(camp: Pick<CampaignProgress, "certificationComplete" | "completed" | "pathId">): boolean {
+export function shouldOfferPathChoice(
+  camp: Pick<CampaignProgress, "certificationComplete" | "completed" | "pathId">,
+): boolean {
   const done = camp.certificationComplete || certificationComplete(camp.completed || []);
   return done && !camp.pathId;
 }

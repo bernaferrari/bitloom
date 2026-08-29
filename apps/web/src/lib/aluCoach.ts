@@ -33,12 +33,7 @@ export function aluEval(a: 0 | 1, b: 0 | 1, op: AluOp): { y: 0 | 1; cout: 0 | 1 
   return { y: (a ^ b) as 0 | 1, cout: (a & b) as 0 | 1 };
 }
 
-export function buildAluSnap(
-  a: 0 | 1,
-  b: 0 | 1,
-  op: AluOp,
-  locale: LocaleId = "en",
-): AluSnap {
+export function buildAluSnap(a: 0 | 1, b: 0 | 1, op: AluOp, locale: LocaleId = "en"): AluSnap {
   const pt = locale === "pt-BR";
   const { y, cout } = aluEval(a, b, op);
   const opName = OP_NAME[op];

@@ -14,9 +14,7 @@ export function MissionPredLite(props: MissionPredCoachProps) {
         <div class="text-[12px] font-700 uppercase tracking-wide text-amber-100/90">
           {t("mission.predictBefore", locale())}
         </div>
-        <p class="mt-1 text-[12px] text-muted-foreground">
-          {t("mission.centerCoach", locale())}
-        </p>
+        <p class="mt-1 text-[12px] text-muted-foreground">{t("mission.centerCoach", locale())}</p>
         <button
           type="button"
           class="cs-btn cs-btn--xs mt-1.5 w-full"

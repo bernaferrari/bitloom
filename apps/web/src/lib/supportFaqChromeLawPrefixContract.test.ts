@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("chrome FAQs lead with Law/Lei and keep honesty phrases", () => {
   it("achievements language ai logisim open with Law/Lei + Living Device", () => {

@@ -3,7 +3,6 @@ import { t } from "./i18n";
 
 describe("shell chrome i18n", () => {
   it("home/command palette/project empty/canvas aria + placeholders", () => {
-
     expect(t("project.notFound", "pt-BR")).toMatch(/Projeto|Project/i);
     expect(t("shell.searchActions", "pt-BR")).toMatch(/Buscar|Search/i);
   });

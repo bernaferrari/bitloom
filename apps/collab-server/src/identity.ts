@@ -42,15 +42,17 @@ export class SignedIdentityVerifier implements IdentityVerifier {
     userId = normalizeIdentityText(userId);
     displayName = normalizeIdentityText(displayName);
     const issuedAt = this.now();
-    return createSignedToken({
-      kind: "identity-session",
-      version: COLLABORATION_PROTOCOL_VERSION,
-      credentialId: randomUUID(),
-      userId,
-      displayName,
-      issuedAt,
-      expiresAt: issuedAt + ttlMs,
-    }, this.secret);
+    return createSignedToken(
+      {
+        kind: "identity-session",
+        version: COLLABORATION_PROTOCOL_VERSION,
+        credentialId: randomUUID(),
+        userId,
+        displayName,
+        issuedAt,
+        expiresAt: issuedAt + ttlMs,
+      },
+      this.secret,
+    );
   }
-
 }

@@ -107,8 +107,8 @@ export function bodyToElaborate(body: string, args: string[]): ElaborateInput | 
   if (m) return { kind: "or", a: up(m[1]!), b: up(m[2]!) };
   m = e.match(/^([a-z0-9_]+)\s+xor\s+([a-z0-9_]+)$/);
   if (m) return { kind: "xor", a: up(m[1]!), b: up(m[2]!) };
-    m = e.match(/^([a-z0-9_]+)\s+xnor\s+([a-z0-9_]+)$/);
-    if (m) return { kind: "xnor", a: up(m[1]!), b: up(m[2]!) };
+  m = e.match(/^([a-z0-9_]+)\s+xnor\s+([a-z0-9_]+)$/);
+  if (m) return { kind: "xnor", a: up(m[1]!), b: up(m[2]!) };
   m = e.match(/^not\s*\(\s*([a-z0-9_]+)\s+and\s+([a-z0-9_]+)\s*\)$/);
   if (m) return { kind: "nand", a: up(m[1]!), b: up(m[2]!) };
   m = e.match(/^not\s*\(\s*([a-z0-9_]+)\s+or\s+([a-z0-9_]+)\s*\)$/);
@@ -202,9 +202,7 @@ export function elaborateMinispec(src: string): {
     inputs,
     outputs,
     gates,
-    expr: fn.generated
-      ? `generate Bit#(${width}) ${fn.body}`
-      : `Bit#(${width}) bitwise ${fn.body}`,
+    expr: fn.generated ? `generate Bit#(${width}) ${fn.body}` : `Bit#(${width}) bitwise ${fn.body}`,
   };
   return { fn: { ...fn, width }, net, slices };
 }
@@ -240,9 +238,9 @@ endfunction`;
           ? "^"
           : opts.op === "xnor"
             ? "xnor"
-          : opts.op === "nand"
-            ? "nand"
-            : "nor";
+            : opts.op === "nand"
+              ? "nand"
+              : "nor";
   if (style === "generate" && w > 1) {
     const expr =
       opts.op === "nand"
@@ -251,7 +249,7 @@ endfunction`;
           ? "~(a[i] | b[i])"
           : opts.op === "xnor"
             ? "~(a[i] ^ b[i])"
-          : `a[i] ${sym} b[i]`;
+            : `a[i] ${sym} b[i]`;
     return `function Bit#(${w}) ${opts.name}(Bit#(${w}) a, Bit#(${w}) b);
   Bit#(${w}) y = 0;
   for (Integer i = 0; i < ${w}; i = i + 1)
@@ -259,12 +257,7 @@ endfunction`;
   return y;
 endfunction`;
   }
-  const ret =
-    opts.op === "nand"
-      ? "~(a & b)"
-      : opts.op === "nor"
-        ? "~(a | b)"
-        : `a ${sym} b`;
+  const ret = opts.op === "nand" ? "~(a & b)" : opts.op === "nor" ? "~(a | b)" : `a ${sym} b`;
   return `function Bit#(${w}) ${opts.name}(Bit#(${w}) a, Bit#(${w}) b);
   return ${ret};
 endfunction`;
@@ -293,7 +286,7 @@ const AREA: Record<string, number> = {
   "C-AND": 3,
   "C-OR": 3,
   "C-XOR": 4,
-    "C-XNOR": 4,
+  "C-XNOR": 4,
 };
 const DELAY: Record<string, number> = {
   "C-NOT": 1,
@@ -302,7 +295,7 @@ const DELAY: Record<string, number> = {
   "C-AND": 2,
   "C-OR": 2,
   "C-XOR": 3,
-    "C-XNOR": 3,
+  "C-XNOR": 3,
 };
 
 export function estimateAreaDelay(net: BooleanNetwork): AreaDelay {

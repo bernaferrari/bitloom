@@ -31,10 +31,7 @@ export function mutexKind(l: MutexLamps): MutexKind {
   return "multi";
 }
 
-export function buildMutexSnap(
-  lamps: MutexLamps,
-  locale: LocaleId = "en",
-): MutexSnap {
+export function buildMutexSnap(lamps: MutexLamps, locale: LocaleId = "en"): MutexSnap {
   const pt = locale === "pt-BR";
   const kind = mutexKind(lamps);
   const safe = (kind === "one" ? 1 : 0) as 0 | 1;
@@ -56,8 +53,7 @@ export function buildMutexSnap(
       ? "SAFE=0 · multi-hot no Dispositivo Vivo — bug classe dois verdes; pegue com lógica mutex."
       : "SAFE=0 · multi-hot on Living Device — two-greens class bug; catch with mutex logic.";
   }
-  const boolLine =
-    "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R)";
+  const boolLine = "SAFE = (G∧¬Y∧¬R) ∨ (¬G∧Y∧¬R) ∨ (¬G∧¬Y∧R)";
 
   return {
     lamps,
@@ -79,10 +75,7 @@ export function buildDecoderSnap(a: 0 | 1, b: 0 | 1): MutexSnap["dec"] {
   return { a, b, y: [y0, y1, y2, y3] };
 }
 
-export function toggleLamp(
-  lamps: MutexLamps,
-  key: keyof MutexLamps,
-): MutexLamps {
+export function toggleLamp(lamps: MutexLamps, key: keyof MutexLamps): MutexLamps {
   return { ...lamps, [key]: lamps[key] ? 0 : 1 };
 }
 
@@ -159,9 +152,7 @@ export function nextTrafficQ(q1: 0 | 1, q0: 0 | 1): { q1: 0 | 1; q0: 0 | 1 } {
   return { q1: ((n >> 1) & 1) as 0 | 1, q0: (n & 1) as 0 | 1 };
 }
 
-export function isMutexCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isMutexCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.mutex-light" ||

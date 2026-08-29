@@ -15,13 +15,15 @@ export class FramePerformanceWindow {
   private readonly durations: number[] = [];
 
   constructor(private readonly capacity = 120) {
-    if (!Number.isInteger(capacity) || capacity < 1) throw new Error("frame performance capacity must be positive");
+    if (!Number.isInteger(capacity) || capacity < 1)
+      throw new Error("frame performance capacity must be positive");
   }
 
   record(durationMs: number): FramePerformanceSnapshot {
     if (Number.isFinite(durationMs) && durationMs >= 0) {
       this.durations.push(durationMs);
-      if (this.durations.length > this.capacity) this.durations.splice(0, this.durations.length - this.capacity);
+      if (this.durations.length > this.capacity)
+        this.durations.splice(0, this.durations.length - this.capacity);
     }
     return this.snapshot();
   }
@@ -33,7 +35,10 @@ export class FramePerformanceWindow {
       medianMs: percentile(sorted, 0.5),
       p95Ms: percentile(sorted, 0.95),
       maxMs: sorted.at(-1) ?? 0,
-      jankRate: sorted.length === 0 ? 0 : sorted.filter((duration) => duration > 33.3).length / sorted.length,
+      jankRate:
+        sorted.length === 0
+          ? 0
+          : sorted.filter((duration) => duration > 33.3).length / sorted.length,
     };
   }
 }

@@ -117,13 +117,14 @@ export function recordGhostClear(
   meta?: { title?: string; underBudget?: boolean },
 ): FoundryFloorState {
   const prev = state.ghosts[missionId];
-  const nextGhost: GhostBest = prev && !isBetterCost(cost, prev)
-    ? { ...prev, clears: (prev.clears || 1) + 1 }
-    : {
-        ...cost,
-        at: new Date().toISOString(),
-        clears: (prev?.clears || 0) + 1,
-      };
+  const nextGhost: GhostBest =
+    prev && !isBetterCost(cost, prev)
+      ? { ...prev, clears: (prev.clears || 1) + 1 }
+      : {
+          ...cost,
+          at: new Date().toISOString(),
+          clears: (prev?.clears || 0) + 1,
+        };
   const spaghetti = isSpaghetti(cost);
   return {
     ...state,
@@ -192,18 +193,12 @@ export type FactoryScore = {
 export function scoreFactory(state: FoundryFloorState): FactoryScore {
   const ghosts = Object.values(state.ghosts);
   const avgGates =
-    ghosts.length === 0
-      ? 0
-      : ghosts.reduce((s, g) => s + g.gates, 0) / ghosts.length;
+    ghosts.length === 0 ? 0 : ghosts.reduce((s, g) => s + g.gates, 0) / ghosts.length;
   const avgDelay =
-    ghosts.length === 0
-      ? 0
-      : ghosts.reduce((s, g) => s + g.delay, 0) / ghosts.length;
+    ghosts.length === 0 ? 0 : ghosts.reduce((s, g) => s + g.delay, 0) / ghosts.length;
   const moduleUses = state.modules.reduce((s, m) => s + m.uses, 0);
   const reuse =
-    state.modules.length === 0
-      ? 0
-      : Math.min(100, moduleUses * 12 + state.modules.length * 8);
+    state.modules.length === 0 ? 0 : Math.min(100, moduleUses * 12 + state.modules.length * 8);
   const hierarchy = Math.min(100, state.stats.folds * 15 + state.modules.length * 5);
   // lean boards score higher on area/delay axes
   const area = Math.max(0, Math.min(100, 100 - avgGates * 6));
@@ -215,12 +210,7 @@ export function scoreFactory(state: FoundryFloorState): FactoryScore {
     state.modules.length * 14 + moduleUses * 8 + state.stats.folds * 4,
   );
   const total = Math.round(
-    area * 0.15 +
-      delay * 0.1 +
-      reuse * 0.28 +
-      hierarchy * 0.22 +
-      capacity * 0.15 +
-      clears * 0.1,
+    area * 0.15 + delay * 0.1 + reuse * 0.28 + hierarchy * 0.22 + capacity * 0.15 + clears * 0.1,
   );
   let label = "Workbench";
   let blurb = "Clear jobs. Make Chip what repeats. Beat your ghost on Living Device.";
@@ -264,7 +254,8 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 14,
     maxDelay: 8,
     jobTitle: "Full-adder cell fab",
-    wallBlurb: "If the board balloons past 14 gates flat, Make Chip the half-adder and stamp it on Living Device.",
+    wallBlurb:
+      "If the board balloons past 14 gates flat, Make Chip the half-adder and stamp it on Living Device.",
   },
   {
     missionId: "sf.counter4",
@@ -272,7 +263,8 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 12,
     maxDelay: 10,
     jobTitle: "Nibble counter line",
-    wallBlurb: "A toggle cell sealed once with Make Chip beats four copy-pasted FF messes on Living Device.",
+    wallBlurb:
+      "A toggle cell sealed once with Make Chip beats four copy-pasted FF messes on Living Device.",
   },
   {
     missionId: "sf.counter2",
@@ -285,7 +277,8 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     missionId: "sf.mux-chain",
     maxFlatGates: 12,
     jobTitle: "Mux tree assembly",
-    wallBlurb: "Make Chip a 2:1 mux leaf; grow the tree by stamping, not redrawing on Living Device.",
+    wallBlurb:
+      "Make Chip a 2:1 mux leaf; grow the tree by stamping, not redrawing on Living Device.",
   },
   {
     missionId: "sf.add-w4",
@@ -294,7 +287,8 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 10,
     maxArea: 48,
     jobTitle: "Nibble adder contract",
-    wallBlurb: "Width jobs demand a Make Chip bit-slice — not one giant flat adder on Living Device.",
+    wallBlurb:
+      "Width jobs demand a Make Chip bit-slice — not one giant flat adder on Living Device.",
   },
   {
     missionId: "sf.reg-w4",
@@ -322,7 +316,8 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxDelay: 14,
     maxArea: 80,
     jobTitle: "Byte ALU production",
-    wallBlurb: "Reuse two stamped bit-slice chips. Width is a factory problem now on Living Device.",
+    wallBlurb:
+      "Reuse two stamped bit-slice chips. Width is a factory problem now on Living Device.",
   },
   {
     missionId: "sf.regfile2",
@@ -368,28 +363,32 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     requireFoldedInventory: 1,
     maxFlatGates: 18,
     jobTitle: "Core sum bring-up",
-    wallBlurb: "Bring at least one sealed chip into inventory before core sum chaos on Living Device.",
+    wallBlurb:
+      "Bring at least one sealed chip into inventory before core sum chaos on Living Device.",
   },
   {
     missionId: "sf.rv32i-build",
     requireModules: 2,
     requireFoldedInventory: 2,
     jobTitle: "Core integration bay",
-    wallBlurb: "A core is composed chips — ALU/decode blocks, not one flat netlist on Living Device.",
+    wallBlurb:
+      "A core is composed chips — ALU/decode blocks, not one flat netlist on Living Device.",
   },
   {
     missionId: "sf.fsm-toggle",
     maxFlatGates: 10,
     maxDelay: 8,
     jobTitle: "Toggle cell bay",
-    wallBlurb: "Edge-triggered toggle is a sealed FF chip — not a pile of gates without a clock on Living Device.",
+    wallBlurb:
+      "Edge-triggered toggle is a sealed FF chip — not a pile of gates without a clock on Living Device.",
   },
   {
     missionId: "sf.fsm-door",
     maxFlatGates: 14,
     requireModules: 1,
     jobTitle: "Door FSM bay",
-    wallBlurb: "Make Chip the state cell; the door is a machine with a clocked core on Living Device.",
+    wallBlurb:
+      "Make Chip the state cell; the door is a machine with a clocked core on Living Device.",
   },
   {
     missionId: "sf.shift-reg",
@@ -411,14 +410,16 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     maxFlatGates: 8,
     maxDelay: 6,
     jobTitle: "Hold register bay",
-    wallBlurb: "One clocked register chip — prove hold with edge, not combo loops on Living Device.",
+    wallBlurb:
+      "One clocked register chip — prove hold with edge, not combo loops on Living Device.",
   },
   {
     missionId: "sf.setup-hold",
     maxFlatGates: 8,
     maxDelay: 6,
     jobTitle: "Setup/hold lab",
-    wallBlurb: "D must be stable around the clock edge — budget the path, don't race the edge on Living Device.",
+    wallBlurb:
+      "D must be stable around the clock edge — budget the path, don't race the edge on Living Device.",
   },
   {
     missionId: "sf.jk-ff",
@@ -438,14 +439,16 @@ export const HIERARCHY_WALLS: HierarchyWall[] = [
     requireModules: 1,
     maxFlatGates: 16,
     jobTitle: "Traffic controller bay",
-    wallBlurb: "Controller = clocked state chip + output decode — Make Chip the state core on Living Device.",
+    wallBlurb:
+      "Controller = clocked state chip + output decode — Make Chip the state core on Living Device.",
   },
   {
     missionId: "sf.uart-shift",
     requireModules: 1,
     maxFlatGates: 14,
     jobTitle: "UART shift bay",
-    wallBlurb: "Serial is a stamped shift chain under a clock — Make Chip the FF leaf on Living Device.",
+    wallBlurb:
+      "Serial is a stamped shift chain under a clock — Make Chip the FF leaf on Living Device.",
   },
 ];
 
@@ -469,10 +472,20 @@ export function foreshadowHierarchyWall(
   if (wall.requireFoldedInventory != null && floor.stats.folds < wall.requireFoldedInventory) {
     return `${wall.jobTitle}: foundry inventory ${floor.stats.folds}/${wall.requireFoldedInventory} folds. ${wall.wallBlurb}`;
   }
-  if (wall.maxDelay != null && board.delay != null && board.delay >= wall.maxDelay - 1 && board.delay <= wall.maxDelay) {
+  if (
+    wall.maxDelay != null &&
+    board.delay != null &&
+    board.delay >= wall.maxDelay - 1 &&
+    board.delay <= wall.maxDelay
+  ) {
     return `${wall.jobTitle}: τ${board.delay}/${wall.maxDelay} — path is tight; Make Chip before it blows.`;
   }
-  if (wall.maxArea != null && board.area != null && board.area >= wall.maxArea - 8 && board.area <= wall.maxArea) {
+  if (
+    wall.maxArea != null &&
+    board.area != null &&
+    board.area >= wall.maxArea - 8 &&
+    board.area <= wall.maxArea
+  ) {
     return `${wall.jobTitle}: area ${board.area}/${wall.maxArea} — Make Chip repeated structure soon.`;
   }
   return null;
@@ -519,11 +532,7 @@ export function checkHierarchyWall(
       message: `${wall.jobTitle}: place ${wall.requireModules}+ sealed chip(s) on the board (have ${board.modules}). ${wall.wallBlurb}`,
     };
   }
-  if (
-    wall.maxFlatGates != null &&
-    board.modules === 0 &&
-    board.gates > wall.maxFlatGates
-  ) {
+  if (wall.maxFlatGates != null && board.modules === 0 && board.gates > wall.maxFlatGates) {
     return {
       ok: false,
       code: "flat_cap",
@@ -570,7 +579,6 @@ export function hierarchyReliefHint(result: HierarchyGateResult): string {
   return "Select the repeated slice → Make Chip → stamp instances on Living Device. Support FAQ → hierarchy if stuck.";
 }
 
-
 export function ghostDelta(
   ghost: GhostBest | undefined,
   cost: CostSnap,
@@ -596,10 +604,7 @@ export function countSubcircuits(components: { typeId: string }[]): number {
 }
 
 /** Job-site identity — engineer on a contract, not "Module 4.2". */
-export function jobTitleForMission(
-  missionId: string,
-  fallback: string,
-): string {
+export function jobTitleForMission(missionId: string, fallback: string): string {
   const wall = hierarchyWallFor(missionId);
   if (wall) return wall.jobTitle;
   const JOBS: Record<string, string> = {
@@ -629,14 +634,16 @@ export function jobTitleForMission(
   return JOBS[missionId] || fallback;
 }
 
-
 /** Canonical name for the persistent factory board inside a project. */
 export const FOUNDRY_FLOOR_NAME = "Foundry Floor";
 export const FOUNDRY_FLOOR_META_KEY = "foundryFloorId";
 
 export function isFoundryFloorCircuit(
   circuitId: string | null | undefined,
-  project: { circuits: { id: string; name: string }[]; metadata?: Record<string, string> } | null | undefined,
+  project:
+    | { circuits: { id: string; name: string }[]; metadata?: Record<string, string> }
+    | null
+    | undefined,
 ): boolean {
   if (!circuitId || !project) return false;
   const meta = project.metadata?.[FOUNDRY_FLOOR_META_KEY];
@@ -662,7 +669,18 @@ export function ensureFoundryFloorCircuit(
       [k: string]: unknown;
     } | null;
     saveProject: (p: never) => void;
-    addCircuitToProject: (projectId: string, name: string) => { project: { id: string; circuits: { id: string; name: string }[]; metadata?: Record<string, string>; activeCircuitId?: string | null }; circuitId: string } | null;
+    addCircuitToProject: (
+      projectId: string,
+      name: string,
+    ) => {
+      project: {
+        id: string;
+        circuits: { id: string; name: string }[];
+        metadata?: Record<string, string>;
+        activeCircuitId?: string | null;
+      };
+      circuitId: string;
+    } | null;
   },
 ): { circuitId: string; created: boolean } | null {
   const p = deps.loadProject(projectId);
@@ -701,12 +719,15 @@ export function ensureFoundryFloorCircuit(
  * Floor engages once hierarchy pressure or a folded inventory exists.
  */
 export function missionUsesFoundryFloor(
-  m: {
-    id?: string;
-    scaffold?: string | null;
-    kind?: string | null;
-    seed?: string | null;
-  } | null | undefined,
+  m:
+    | {
+        id?: string;
+        scaffold?: string | null;
+        kind?: string | null;
+        seed?: string | null;
+      }
+    | null
+    | undefined,
   opts?: {
     foldedCount?: number;
     completedCount?: number;
@@ -723,15 +744,15 @@ export function missionUsesFoundryFloor(
   return false;
 }
 
-
 /** Axis-aligned board bounds (component centers). */
 export type BoardBounds = { minX: number; minY: number; maxX: number; maxY: number };
 
-export function boundsOfPoints(
-  pts: readonly { x: number; y: number }[],
-): BoardBounds | null {
+export function boundsOfPoints(pts: readonly { x: number; y: number }[]): BoardBounds | null {
   if (!pts.length) return null;
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
   for (const p of pts) {
     if (p.x < minX) minX = p.x;
     if (p.y < minY) minY = p.y;
@@ -800,13 +821,18 @@ export function translateFlatPoints(points: number[], dx: number, dy: number): n
   return out;
 }
 
-export function floorBayStatusLine(jobTitle: string, placed: "right" | "below" | "stay", moduleCount: number): string {
+export function floorBayStatusLine(
+  jobTitle: string,
+  placed: "right" | "below" | "stay",
+  moduleCount: number,
+): string {
   if (moduleCount <= 0) return jobTitle + " · Living Device floor";
-  if (placed === "stay") return jobTitle + " · Living Device floor bay ready · " + moduleCount + " chip(s)";
-  if (placed === "below") return jobTitle + " · new row under Living Device factory · wire chips up";
+  if (placed === "stay")
+    return jobTitle + " · Living Device floor bay ready · " + moduleCount + " chip(s)";
+  if (placed === "below")
+    return jobTitle + " · new row under Living Device factory · wire chips up";
   return jobTitle + " · Living Device job bay right of chips · wire them in";
 }
-
 
 export type WallBudgetMeter = {
   missionId: string;
@@ -918,7 +944,6 @@ export function wallBudgetMeter(
   return meter;
 }
 
-
 /**
  * Lay out N module stamps in a horizontal row (width pedagogy).
  * Prefer right of existing modules / job bay; snap-friendly integers.
@@ -976,7 +1001,6 @@ export function stampStatusLine(name: string, placed: number, need: number): str
   if (placed >= need) return `Stamped ${placed}× “${name}” — wire width slices, then Check`;
   return `Stamped ${placed}/${need}× “${name}” — stamp again or wire what you have`;
 }
-
 
 export type StampModulePos = { id?: string; x: number; y: number };
 
@@ -1062,7 +1086,6 @@ export function chainStatusLine(links: number): string {
   return `Chained ${links} carry/link wire(s) — finish bit I/O, then Check`;
 }
 
-
 /** Missions that teach edge-triggered / timed sequential discipline. */
 export const SEQUENTIAL_MISSION_IDS = new Set([
   "sf.fsm-toggle",
@@ -1081,14 +1104,7 @@ export const SEQUENTIAL_MISSION_IDS = new Set([
   "sf.uart-shift",
 ]);
 
-const SEQ_TYPE_IDS = new Set([
-  "C-REGISTER",
-  "C-DFF",
-  "C-TFF",
-  "C-JKFF",
-  "C-LATCH",
-  "C-SR",
-]);
+const SEQ_TYPE_IDS = new Set(["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH", "C-SR"]);
 
 export type SeqCoach = {
   missionId: string;
@@ -1177,7 +1193,6 @@ export function sequentialCoach(
   };
 }
 
-
 const SEQ_CELL_TYPES = new Set([
   "C-REGISTER",
   "C-DFF",
@@ -1193,9 +1208,7 @@ export type ClockTreeComp = { id?: string; typeId: string; x: number; y: number 
 /**
  * Fan clock source to every sequential cell / stamped module (CLK pin left-bottomish).
  */
-export function clockTreeSegments(
-  components: ClockTreeComp[],
-): { x: number; y: number }[][] {
+export function clockTreeSegments(components: ClockTreeComp[]): { x: number; y: number }[][] {
   const clocks = components.filter((c) => String(c.typeId) === "C-CLOCK");
   if (!clocks.length) return [];
   const clk = clocks.slice().sort((a, b) => a.x - b.x || a.y - b.y)[0]!;
@@ -1206,10 +1219,7 @@ export function clockTreeSegments(
   for (const t of targets) {
     const tid = String(t.typeId);
     // C-REGISTER clk at (0,28); subcircuit approx left mid-low
-    const dst =
-      tid === "C-SUBCIRCUIT"
-        ? { x: t.x, y: t.y + 56 }
-        : { x: t.x, y: t.y + 28 };
+    const dst = tid === "C-SUBCIRCUIT" ? { x: t.x, y: t.y + 56 } : { x: t.x, y: t.y + 28 };
     if (Math.abs(src.y - dst.y) < 1) {
       segs.push([src, dst]);
     } else {
@@ -1251,7 +1261,6 @@ export function edgeStepStatusLine(opts: {
   return `${edge}${q} — state updates on the active edge only`;
 }
 
-
 export type EdgeWaveSample = {
   t: number;
   edge: "rise" | "fall" | "tick";
@@ -1267,10 +1276,7 @@ export function edgeKind(before: string, after: string): EdgeWaveSample["edge"] 
 }
 
 /** Prefer CLK, D*, Q*, then short labels — max `limit` keys. */
-export function selectWaveSignalKeys(
-  values: Record<string, string>,
-  limit = 4,
-): string[] {
+export function selectWaveSignalKeys(values: Record<string, string>, limit = 4): string[] {
   const keys = Object.keys(values || {});
   const score = (k: string) => {
     const u = k.toUpperCase();
@@ -1331,7 +1337,6 @@ export function waveStripAriaLabel(strip: ReturnType<typeof formatEdgeWaveStrip>
   const parts = strip.rows.map((r) => `${r.key} ${r.cells.join("")}`);
   return `Edge wave ${strip.edges.join("")} · ${parts.join(" · ")}`;
 }
-
 
 export type TimingCoach = {
   level: "ok" | "warn" | "blocked";
@@ -1432,7 +1437,11 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
     }
   }
 
-  chips.push({ id: "setup", label: setupHits ? `setup!${setupHits}` : "setup ok", ok: setupHits === 0 });
+  chips.push({
+    id: "setup",
+    label: setupHits ? `setup!${setupHits}` : "setup ok",
+    ok: setupHits === 0,
+  });
   chips.push({ id: "hold", label: holdHits ? `hold!${holdHits}` : "hold ok", ok: holdHits === 0 });
   if (captureOk > 0) {
     chips.push({ id: "cap", label: `cap ${captureOk}`, ok: true });

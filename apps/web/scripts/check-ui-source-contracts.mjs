@@ -22,7 +22,9 @@ function walk(directory) {
 
 walk(sourceRoot.pathname);
 if (violations.length > 0) {
-  console.error("UI tests must render or exercise behavior instead of reading implementation files:");
+  console.error(
+    "UI tests must render or exercise behavior instead of reading implementation files:",
+  );
   for (const path of violations) console.error(`- ${path}`);
   process.exit(1);
 }

@@ -9,7 +9,9 @@ describe("Make Chip + path unlock toasts avoid FOMO pressure", () => {
       expect(b.toLowerCase()).toMatch(/optional|opcional|when you want|quando quiser/);
       expect(t("toast.stageGateGoal", loc)).toMatch(/Living Device|Dispositivo Vivo/i);
       expect(t("toast.unlockedPath", loc)).toMatch(/Support FAQ|Suporte|path/i);
-      expect(t("status.pocketCoreNote", loc)).toMatch(/black box|caixa-preta|Living Device|Dispositivo Vivo/i);
+      expect(t("status.pocketCoreNote", loc)).toMatch(
+        /black box|caixa-preta|Living Device|Dispositivo Vivo/i,
+      );
       expect(t("status.pocketCoreNote", loc).toLowerCase()).toMatch(/honest|honesta/);
     }
   });

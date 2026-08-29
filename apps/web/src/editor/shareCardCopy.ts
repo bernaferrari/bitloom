@@ -17,7 +17,11 @@ export function importClassLabel(classification: string, locale: LocaleId): stri
   }
 }
 
-export function copyActionStatus(copied: boolean, idleKey: Parameters<typeof t>[0], locale: LocaleId): string {
+export function copyActionStatus(
+  copied: boolean,
+  idleKey: Parameters<typeof t>[0],
+  locale: LocaleId,
+): string {
   return copied ? t("share.copied", locale) : t(idleKey, locale);
 }
 

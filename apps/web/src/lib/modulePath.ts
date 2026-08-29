@@ -32,7 +32,11 @@ export function pushModuleParent(projectId: string, parentCircuitId: string): st
 }
 
 /** Truncate stack so `circuitId` becomes current (drop everything after it). */
-export function navigateModuleStack(projectId: string, circuitId: string, rootId?: string): string[] {
+export function navigateModuleStack(
+  projectId: string,
+  circuitId: string,
+  rootId?: string,
+): string[] {
   const stack = loadModuleStack(projectId);
   const idx = stack.indexOf(circuitId);
   if (idx >= 0) {

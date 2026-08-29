@@ -10,7 +10,16 @@ import { join, relative } from "node:path";
 
 const editorDir = new URL("../src/editor/", import.meta.url).pathname;
 const MAX_IMPORTERS = 30;
-const EXEMPT = new Set(["CircuitStudioApp.tsx", "CircuitStudioView.tsx", "index.ts", "circuitStudioViewCtx.ts", "studioAppSession.ts", "i18n", "missions", "labCoachPolicy"]);
+const EXEMPT = new Set([
+  "CircuitStudioApp.tsx",
+  "CircuitStudioView.tsx",
+  "index.ts",
+  "circuitStudioViewCtx.ts",
+  "studioAppSession.ts",
+  "i18n",
+  "missions",
+  "labCoachPolicy",
+]);
 
 function walk(dir) {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -56,4 +65,6 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`import fan-out: ${sourceFiles.length} editor modules checked; max importers ${MAX_IMPORTERS}; no violations`);
+console.log(
+  `import fan-out: ${sourceFiles.length} editor modules checked; max importers ${MAX_IMPORTERS}; no violations`,
+);

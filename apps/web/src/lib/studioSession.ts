@@ -52,7 +52,9 @@ export function resetStudioSession(): void {
     document.documentElement.dataset.sessionMid = "";
     document.documentElement.dataset.sessionOk = "0";
     document.documentElement.dataset.cmosOpen = "0";
-    window.dispatchEvent(new CustomEvent("cs:session", { detail: { ...globalThis.__csSessionData } }));
+    window.dispatchEvent(
+      new CustomEvent("cs:session", { detail: { ...globalThis.__csSessionData } }),
+    );
   } catch {
     /* */
   }

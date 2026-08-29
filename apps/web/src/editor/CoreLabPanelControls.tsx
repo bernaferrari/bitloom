@@ -37,7 +37,10 @@ export function CoreLabPanelControls(props: {
           class="rounded-md border px-2 py-0.5 text-[12px] font-600"
           data-core-mode-single
           aria-pressed={props.mode === "single"}
-          classList={coreLabModeClass(props.mode === "single", "border-emerald-400/40 bg-emerald-500/10")}
+          classList={coreLabModeClass(
+            props.mode === "single",
+            "border-emerald-400/40 bg-emerald-500/10",
+          )}
           onClick={() => props.onMode("single")}
         >
           {t("core.modeSingle", props.locale)}
@@ -47,7 +50,10 @@ export function CoreLabPanelControls(props: {
           class="rounded-md border px-2 py-0.5 text-[12px] font-600"
           data-core-mode-pipe5
           aria-pressed={props.mode === "pipe5"}
-          classList={coreLabModeClass(props.mode === "pipe5", "border-amber-400/40 bg-amber-500/10")}
+          classList={coreLabModeClass(
+            props.mode === "pipe5",
+            "border-amber-400/40 bg-amber-500/10",
+          )}
           onClick={() => props.onMode("pipe5")}
         >
           {t("core.modePipe5", props.locale)}

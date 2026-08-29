@@ -50,12 +50,16 @@ describe("studio runtime bootstrap", () => {
   it("cleans the platform if runtime construction fails", () => {
     const platformDispose = vi.fn();
     mocks.mountStudioPlatform.mockReturnValueOnce(platform(platformDispose));
-    mocks.createStudioRuntime.mockImplementationOnce(() => { throw new Error("runtime failed"); });
+    mocks.createStudioRuntime.mockImplementationOnce(() => {
+      throw new Error("runtime failed");
+    });
 
-    expect(() => bootstrapStudioRuntime({
-      platform: {} as StudioPlatformOptions,
-      runtime: {} as StudioRuntimeOptions,
-    })).toThrow("runtime failed");
+    expect(() =>
+      bootstrapStudioRuntime({
+        platform: {} as StudioPlatformOptions,
+        runtime: {} as StudioRuntimeOptions,
+      }),
+    ).toThrow("runtime failed");
     expect(platformDispose).toHaveBeenCalledOnce();
   });
 });

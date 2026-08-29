@@ -45,7 +45,10 @@ export function noiseMarginHigh(spec: VoltageSpec): number {
 }
 
 /** Can driver compose into receiver? */
-export function canCompose(driver: VoltageSpec, receiver: VoltageSpec): {
+export function canCompose(
+  driver: VoltageSpec,
+  receiver: VoltageSpec,
+): {
   ok: boolean;
   reasons: string[];
 } {

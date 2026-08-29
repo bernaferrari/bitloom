@@ -10,17 +10,19 @@ import {
 
 describe("board rescue surface model", () => {
   it("hides celebration until the board is celebrating", () => {
-    expect(boardCelebration({
-      locale: "en",
-      celebrating: false,
-      fanfare: "clear",
-      fanfareKicker: "kicker",
-      totalCleared: 3,
-      title: "title",
-      budget: "budget",
-      ghostBest: null,
-      nextLabLabel: null,
-    })).toBeNull();
+    expect(
+      boardCelebration({
+        locale: "en",
+        celebrating: false,
+        fanfare: "clear",
+        fanfareKicker: "kicker",
+        totalCleared: 3,
+        title: "title",
+        budget: "budget",
+        ghostBest: null,
+        nextLabLabel: null,
+      }),
+    ).toBeNull();
   });
 
   it("uses the bridge-holds kicker for a clear fanfare", () => {
@@ -45,24 +47,21 @@ describe("board rescue surface model", () => {
   });
 
   it("hides seed rescue when a primary coach already owns the board", () => {
-    expect(boardSeedRescue({
-      locale: "en",
-      stuckOpen: false,
-      hasPrimaryCoach: true,
-      needed: true,
-      mission: null,
-      missionTitle: "",
-      softlockTip: "tip",
-    })).toBeNull();
+    expect(
+      boardSeedRescue({
+        locale: "en",
+        stuckOpen: false,
+        hasPrimaryCoach: true,
+        needed: true,
+        mission: null,
+        missionTitle: "",
+        softlockTip: "tip",
+      }),
+    ).toBeNull();
   });
 
   it("formats the next-lab beat label", () => {
-    const label = celebrationNextLabLabel(
-      "sf.or",
-      { beat: 2, beats: 4, theme: "ALU" },
-      "OR",
-      "en",
-    );
+    const label = celebrationNextLabLabel("sf.or", { beat: 2, beats: 4, theme: "ALU" }, "OR", "en");
     expect(label).toContain("OR");
     expect(label).toContain("ALU");
   });

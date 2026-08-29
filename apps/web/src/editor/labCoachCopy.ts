@@ -12,7 +12,7 @@ export function faceLiving(s: string, locale: LocaleId): string {
 export function domainLabel(dom: string, locale: LocaleId): string {
   const key = `coach.domain.${dom}` as Parameters<typeof t>[0];
   const out = t(key, locale);
-  return out === key ? (LAB_COACH_DOMAIN_LABEL as Record<string, string>)[dom] ?? dom : out;
+  return out === key ? ((LAB_COACH_DOMAIN_LABEL as Record<string, string>)[dom] ?? dom) : out;
 }
 
 export function tabLabel(id: string, fallback: string, locale: LocaleId): string {

@@ -12,7 +12,9 @@ export function BoardEmptyDefault(props: {
   return (
     <>
       <h2 class="text-[15px] font-semibold tracking-normal text-foreground" data-empty-board-title>
-        {props.insideModule ? t("empty.insideChip", props.locale) : t("empty.newBoard", props.locale)}
+        {props.insideModule
+          ? t("empty.insideChip", props.locale)
+          : t("empty.newBoard", props.locale)}
       </h2>
       <p class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground" data-empty-board-body>
         {props.insideModule

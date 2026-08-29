@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { emptyStuck, noteMissionCheckFail, stuckThreshold } from "./steamBridge";
 import { coachFirstFail, missionById } from "./missions";

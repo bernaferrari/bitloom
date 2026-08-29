@@ -92,7 +92,11 @@ describe("editor command dispatcher", () => {
       target,
     );
     expect(target.addWire).toHaveBeenCalledWith(points, { bitWidth: 8 });
-    expect(target.updateWire).toHaveBeenCalledWith("wire-1", { label: "data", bitWidth: 8 }, undefined);
+    expect(target.updateWire).toHaveBeenCalledWith(
+      "wire-1",
+      { label: "data", bitWidth: 8 },
+      undefined,
+    );
     expect(target.deleteWire).toHaveBeenCalledWith("wire-1", "keyboard");
   });
 
@@ -125,7 +129,18 @@ describe("editor command dispatcher", () => {
       deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
       updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
       addWire: (points, options) => addWire(binding, points, options),
-      updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
+      updateWire: (id, fields, origin) =>
+        setWireFields(
+          binding,
+          id,
+          {
+            ...fields,
+            ...(fields.points
+              ? { points: fields.points.flatMap((point) => [point.x, point.y]) }
+              : {}),
+          },
+          origin,
+        ),
       deleteWire: (id, origin) => deleteWire(binding, id, origin),
       transact: (origin, run) => binding.doc.transact(run, origin),
     };
@@ -160,16 +175,32 @@ describe("editor command dispatcher", () => {
 
   it("undoes and redoes one segment reroute as one document change", () => {
     const binding = createCircuitDoc("wire-reroute-test" as CircuitId, "Wire reroute");
-    const wireId = addWire(binding, [{ x: 0, y: 0 }, { x: 80, y: 0 }]);
+    const wireId = addWire(binding, [
+      { x: 0, y: 0 },
+      { x: 80, y: 0 },
+    ]);
     const undo = createUndoStack(binding);
     const target: EditorCommandPorts = {
       ...ports(),
-      updateWire: (id, fields, origin) => setWireFields(binding, id, {
-        ...fields,
-        ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}),
-      }, origin),
+      updateWire: (id, fields, origin) =>
+        setWireFields(
+          binding,
+          id,
+          {
+            ...fields,
+            ...(fields.points
+              ? { points: fields.points.flatMap((point) => [point.x, point.y]) }
+              : {}),
+          },
+          origin,
+        ),
     };
-    const points = [{ x: 0, y: 0 }, { x: 0, y: 40 }, { x: 80, y: 40 }, { x: 80, y: 0 }];
+    const points = [
+      { x: 0, y: 0 },
+      { x: 0, y: 40 },
+      { x: 80, y: 40 },
+      { x: 80, y: 0 },
+    ];
     dispatchUndoableEditorCommand({ type: "wire.update", id: wireId, fields: { points } }, target, {
       stopCapturing: () => undo.undoManager.stopCapturing(),
     });
@@ -191,7 +222,18 @@ describe("editor command dispatcher", () => {
       deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
       updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
       addWire: (points, options) => addWire(binding, points, options),
-      updateWire: (id, fields, origin) => setWireFields(binding, id, { ...fields, ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}) }, origin),
+      updateWire: (id, fields, origin) =>
+        setWireFields(
+          binding,
+          id,
+          {
+            ...fields,
+            ...(fields.points
+              ? { points: fields.points.flatMap((point) => [point.x, point.y]) }
+              : {}),
+          },
+          origin,
+        ),
       deleteWire: (id, origin) => deleteWire(binding, id, origin),
       transact: (origin, run) => binding.doc.transact(run, origin),
     };
@@ -224,30 +266,48 @@ describe("editor command dispatcher", () => {
 
   it("undoes a packed source value update independently", () => {
     const binding = createCircuitDoc("packed-value-undo-test" as CircuitId, "Packed value undo");
-    const componentId = placeComponent(binding, "C-BUS8-INPUT", { x: 0, y: 0 }, {
-      inputValue: "10100101",
-    });
+    const componentId = placeComponent(
+      binding,
+      "C-BUS8-INPUT",
+      { x: 0, y: 0 },
+      {
+        inputValue: "10100101",
+      },
+    );
     const undo = createUndoStack(binding);
     const target: EditorCommandPorts = {
-      placeComponent: (typeId, position, options) => placeComponent(binding, typeId, position, options),
+      placeComponent: (typeId, position, options) =>
+        placeComponent(binding, typeId, position, options),
       moveComponent: (id, position, origin) => moveComponent(binding, id, position, origin),
       deleteComponent: (id, origin) => deleteComponent(binding, id, origin),
       updateComponent: (id, fields, origin) => setComponentFields(binding, id, fields, origin),
       addWire: (points, options) => addWire(binding, points, options),
-      updateWire: (id, fields, origin) => setWireFields(binding, id, {
-        ...fields,
-        ...(fields.points ? { points: fields.points.flatMap((point) => [point.x, point.y]) } : {}),
-      }, origin),
+      updateWire: (id, fields, origin) =>
+        setWireFields(
+          binding,
+          id,
+          {
+            ...fields,
+            ...(fields.points
+              ? { points: fields.points.flatMap((point) => [point.x, point.y]) }
+              : {}),
+          },
+          origin,
+        ),
       deleteWire: (id, origin) => deleteWire(binding, id, origin),
       transact: (origin, run) => binding.doc.transact(run, origin),
     };
     const history = { stopCapturing: () => undo.undoManager.stopCapturing() };
 
-    dispatchUndoableEditorCommand({
-      type: "component.update",
-      id: componentId,
-      fields: { inputValue: "10100110" },
-    }, target, history);
+    dispatchUndoableEditorCommand(
+      {
+        type: "component.update",
+        id: componentId,
+        fields: { inputValue: "10100110" },
+      },
+      target,
+      history,
+    );
     expect(listComponents(binding)[0]?.inputValue).toBe("10100110");
 
     undo.undo();

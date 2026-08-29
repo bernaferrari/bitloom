@@ -6,10 +6,6 @@ export type SceneGraph = {
   dpr: number;
 };
 
-export function createSceneGraph(
-  camera: Camera,
-  scene: Scene,
-  dpr = 1,
-): SceneGraph {
+export function createSceneGraph(camera: Camera, scene: Scene, dpr = 1): SceneGraph {
   return { camera, scene, dpr };
 }

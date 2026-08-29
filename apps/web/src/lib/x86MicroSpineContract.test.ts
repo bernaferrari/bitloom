@@ -68,12 +68,8 @@ describe("x86-micro on RV spine (MIT ISA/decode pedagogy)", () => {
     // rv32i-sum is often already in cert — next undone after x86 is pipeline
     expect(CERTIFICATION_CAPSULE_IDS).toContain("sf.rv32i-sum");
     // sum already certified — next undone after x86 is pipeline living lab
-    expect(nextLabPathStep([...prior, "sf.x86-micro"], "sf.x86-micro")).toBe(
-      "sf.forward-mux",
-    );
-    expect(st.labPath.indexOf("sf.x86-micro")).toBeLessThan(
-      st.labPath.indexOf("sf.rv32i-sum"),
-    );
+    expect(nextLabPathStep([...prior, "sf.x86-micro"], "sf.x86-micro")).toBe("sf.forward-mux");
+    expect(st.labPath.indexOf("sf.x86-micro")).toBeLessThan(st.labPath.indexOf("sf.rv32i-sum"));
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.x86-micro")!;
     expect(cap.scaffold).toBe("blueprint");

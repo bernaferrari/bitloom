@@ -22,7 +22,10 @@ export function CurriculumSpineLabBeats(props: {
             data-lab-beat={chunk.beat}
             data-lab-beat-done={labBeatDoneAttr(chunk.beatDone)}
           >
-            <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground" data-lab-beat-label>
+            <div
+              class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground"
+              data-lab-beat-label
+            >
               {chunk.label}
             </div>
             <div class="flex flex-wrap items-center gap-1">

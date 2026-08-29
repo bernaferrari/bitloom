@@ -47,7 +47,10 @@ const BASE: Record<HdlCaseId, CaseBase> = {
 
 const COPY: Record<
   HdlCaseId,
-  { en: { title: string; blurb: string; takeaway: string }; pt: { title: string; blurb: string; takeaway: string } }
+  {
+    en: { title: string; blurb: string; takeaway: string };
+    pt: { title: string; blurb: string; takeaway: string };
+  }
 > = {
   and2: {
     en: {
@@ -60,7 +63,8 @@ const COPY: Record<
       title: "AND como função",
       blurb:
         "A assinatura é o pinout no Dispositivo Vivo. O corpo é a regra combinacional — não precisa de AND desenhado à mão.",
-      takeaway: "Edite o código → portas se movem no Dispositivo Vivo. Estrutura não é um desenho separado.",
+      takeaway:
+        "Edite o código → portas se movem no Dispositivo Vivo. Estrutura não é um desenho separado.",
     },
   },
   pins_count: {
@@ -74,7 +78,8 @@ const COPY: Record<
       title: "Conte os pinos",
       blurb:
         "Args antes de -> são entradas; a tupla depois de -> são saídas. Nomes viram rótulos no bloco do Dispositivo Vivo.",
-      takeaway: "Se o def lista c, aparece um pino no Dispositivo Vivo — mesmo se o corpo for trivial.",
+      takeaway:
+        "Se o def lista c, aparece um pino no Dispositivo Vivo — mesmo se o corpo for trivial.",
     },
   },
   add_port: {
@@ -82,13 +87,15 @@ const COPY: Record<
       title: "Refactor pins",
       blurb:
         "Adding en grows the left side of the box on Living Device. Wires that targeted old pins must be re-aimed.",
-      takeaway: "Code refactors are schematic refactors on Living Device — that's the point of C-CODE.",
+      takeaway:
+        "Code refactors are schematic refactors on Living Device — that's the point of C-CODE.",
     },
     pt: {
       title: "Refatore pinos",
       blurb:
         "Adicionar en cresce o lado esquerdo da caixa no Dispositivo Vivo. Fios que miravam pinos antigos precisam ser reapontados.",
-      takeaway: "Refactors de código são refactors de esquemático no Dispositivo Vivo — esse é o ponto do C-CODE.",
+      takeaway:
+        "Refactors de código são refactors de esquemático no Dispositivo Vivo — esse é o ponto do C-CODE.",
     },
   },
 };
@@ -99,10 +106,7 @@ const PIN_PT: Record<HdlCaseId, string> = {
   add_port: "3 ent · 1 sai",
 };
 
-export function buildHdlSnap(
-  caseId: HdlCaseId,
-  locale: LocaleId = "en",
-): HdlSnap {
+export function buildHdlSnap(caseId: HdlCaseId, locale: LocaleId = "en"): HdlSnap {
   const b = BASE[caseId];
   const c = locale === "pt-BR" ? COPY[caseId].pt : COPY[caseId].en;
   return {
@@ -120,11 +124,7 @@ export function nextHdlCase(id: HdlCaseId): HdlCaseId {
 
 export function isHdlCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.code-and" ||
-    missionId === "sf.alu-w8" ||
-    missionId === "sf.rv32i-sum"
-  ) {
+  if (missionId === "sf.code-and" || missionId === "sf.alu-w8" || missionId === "sf.rv32i-sum") {
     return true;
   }
   return /code-and|hdl|c-code|code.block/i.test(missionId);

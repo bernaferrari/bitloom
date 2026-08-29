@@ -62,10 +62,7 @@ export function toggleBit(bits: number[], indexFromMsb: number): number[] {
   return next;
 }
 
-export function buildBitsSnap(
-  bits: number[],
-  locale: LocaleId = "en",
-): BitsSnap {
+export function buildBitsSnap(bits: number[], locale: LocaleId = "en"): BitsSnap {
   const pt = locale === "pt-BR";
   const width = bits.length || 4;
   const unsigned = bitsToUnsigned(bits);

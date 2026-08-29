@@ -1,7 +1,14 @@
 import type { Mission } from "../../lib/missions";
 import { hydrateStudioDocument, type StudioHydrationPorts } from "./studioHydration";
-import { hydrateMissionWorkspace, type MissionHydrationPorts, type MissionHydrationResult } from "./missionHydration";
-import { restoreStudioWorkspace, type StudioWorkspaceHydrationPorts } from "./studioWorkspaceHydration";
+import {
+  hydrateMissionWorkspace,
+  type MissionHydrationPorts,
+  type MissionHydrationResult,
+} from "./missionHydration";
+import {
+  restoreStudioWorkspace,
+  type StudioWorkspaceHydrationPorts,
+} from "./studioWorkspaceHydration";
 
 export type StudioMountHydrationPorts = Readonly<{
   document: StudioHydrationPorts;

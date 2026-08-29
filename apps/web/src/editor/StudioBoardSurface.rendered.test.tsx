@@ -14,7 +14,9 @@ describe("StudioBoardSurface", () => {
     const onPointerDown = vi.fn();
     rendered = renderSolid(() => (
       <StudioBoardSurface stampMode wireMode onPointerDown={onPointerDown}>
-        <button type="button" data-board-child>Child surface</button>
+        <button type="button" data-board-child>
+          Child surface
+        </button>
       </StudioBoardSurface>
     ));
 

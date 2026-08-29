@@ -13,7 +13,9 @@ import {
 
 describe("assessment result view leftovers", () => {
   it("keeps pass/score classes, row titles, and weak-domain gates", () => {
-    expect(examPassClassList(true)["border-emerald-500/40 bg-emerald-500/10 text-emerald-100"]).toBe(true);
+    expect(
+      examPassClassList(true)["border-emerald-500/40 bg-emerald-500/10 text-emerald-100"],
+    ).toBe(true);
     expect(examPassAttr(false)).toBe("0");
     expect(examRowTitle("ALU", "q1")).toBe("ALU · q1");
     expect(examRowTitle("", "q1")).toBe("q1");

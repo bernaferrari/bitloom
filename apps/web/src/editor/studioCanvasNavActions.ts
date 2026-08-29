@@ -41,17 +41,9 @@ export interface StudioCanvasNavActions {
 }
 
 /** Canvas double-click navigation + obstacle-aware wire routing (verbatim move). */
-export function createStudioCanvasNavActions(
-  p: StudioCanvasNavPorts,
-): StudioCanvasNavActions {
+export function createStudioCanvasNavActions(p: StudioCanvasNavPorts): StudioCanvasNavActions {
   function orthogonalize(a: StudioPoint, b: StudioPoint): StudioPoint[] {
-    return orthogonalizePoints(
-      a,
-      b,
-      p.components(),
-      p.componentDefSize,
-      GRID,
-    );
+    return orthogonalizePoints(a, b, p.components(), p.componentDefSize, GRID);
   }
 
   function enterModule(component: YComponent) {

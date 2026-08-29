@@ -4,10 +4,7 @@ import { t, type LocaleId } from "../lib/i18n";
 import { importClassLabel } from "./shareCardCopy";
 import { importClassSummary, importReportHeadline } from "./shareCardModel";
 
-export function ShareLogisimReport(props: {
-  locale: LocaleId;
-  report: ImportReport;
-}) {
+export function ShareLogisimReport(props: { locale: LocaleId; report: ImportReport }) {
   return (
     <div
       class="mt-2 max-h-48 space-y-1 overflow-auto rounded-lg border border-border/70 bg-background/50 p-2"
@@ -15,12 +12,18 @@ export function ShareLogisimReport(props: {
       data-logisim-ok={props.report.ok ? "1" : "0"}
       data-logisim-profile={props.report.profile}
     >
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground" data-logisim-place-count={String(props.report.placeables?.length ?? 0)}>
+      <div
+        class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground"
+        data-logisim-place-count={String(props.report.placeables?.length ?? 0)}
+      >
         {importReportHeadline(props.report, props.locale)}
       </div>
       <Show when={props.report.items.length}>
         <div class="text-[12px] text-muted-foreground" data-logisim-class-summary>
-          {t("share.classSummary", props.locale).replace("{summary}", importClassSummary(props.report.items, props.locale))}
+          {t("share.classSummary", props.locale).replace(
+            "{summary}",
+            importClassSummary(props.report.items, props.locale),
+          )}
         </div>
       </Show>
       <Show when={props.report.errors.length}>
@@ -51,7 +54,9 @@ export function ShareLogisimReport(props: {
             <span>
               {item.kind}:{item.name}
             </span>
-            <span class="shrink-0 text-foreground/80">{importClassLabel(item.classification, props.locale)}</span>
+            <span class="shrink-0 text-foreground/80">
+              {importClassLabel(item.classification, props.locale)}
+            </span>
           </div>
         )}
       </For>

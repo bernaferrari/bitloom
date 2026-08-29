@@ -70,9 +70,7 @@
       "visibleItems": [
         {
           "name": "D Flip-Flop",
-          "classifications": [
-            "approximated"
-          ]
+          "classifications": ["approximated"]
         }
       ]
     }

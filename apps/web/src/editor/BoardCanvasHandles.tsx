@@ -12,22 +12,27 @@ export function BoardCanvasHandles(props: {
   onHandleKeyDown: (handle: BoardWireHandleView, event: KeyboardEvent) => void;
 }) {
   return (
-    <For each={props.handles}>{(handle) =>
-      <button
-        type="button"
-        class="cs-wire-reroute-handle"
-        aria-label={t("wire.rerouteSegment", props.locale).replace("{n}", String(handle.segmentIndex + 1))}
-        data-wire-reroute-handle={handle.segmentIndex}
-        style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
-        onPointerDown={(event) => {
-          props.onHandlePointerDown(handle, event);
-        }}
-        onPointerMove={props.onHandlePointerMove}
-        onPointerUp={props.onHandlePointerUp}
-        onPointerCancel={props.onHandlePointerUp}
-        onClick={() => props.onHandleClick(handle)}
-        onKeyDown={(event) => props.onHandleKeyDown(handle, event)}
-      />
-    }</For>
+    <For each={props.handles}>
+      {(handle) => (
+        <button
+          type="button"
+          class="cs-wire-reroute-handle"
+          aria-label={t("wire.rerouteSegment", props.locale).replace(
+            "{n}",
+            String(handle.segmentIndex + 1),
+          )}
+          data-wire-reroute-handle={handle.segmentIndex}
+          style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
+          onPointerDown={(event) => {
+            props.onHandlePointerDown(handle, event);
+          }}
+          onPointerMove={props.onHandlePointerMove}
+          onPointerUp={props.onHandlePointerUp}
+          onPointerCancel={props.onHandlePointerUp}
+          onClick={() => props.onHandleClick(handle)}
+          onKeyDown={(event) => props.onHandleKeyDown(handle, event)}
+        />
+      )}
+    </For>
   );
 }

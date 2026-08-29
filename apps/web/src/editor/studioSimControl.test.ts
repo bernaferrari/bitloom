@@ -54,7 +54,9 @@ describe("studio sim control leftover", () => {
     });
     expect(events[0]).toBe("drive:1");
     expect(events).not.toContain("start");
-    expect(events[1]).toBe(t("status.arrowNext", "en").replace("{name}", "A").replace("{next}", "1"));
+    expect(events[1]).toBe(
+      t("status.arrowNext", "en").replace("{name}", "A").replace("{next}", "1"),
+    );
   });
 
   it("seeds first light and selects the NOT gate", () => {
@@ -115,24 +117,28 @@ describe("studio sim control leftover", () => {
 
   it("stops a running clock and starts an idle one", () => {
     const events: string[] = [];
-    expect(toggleStudioClock({
-      clockOn: true,
-      locale: "en",
-      clearClock: () => events.push("clear"),
-      setClockOn: (on) => events.push(`clock:${on}`),
-      setStatus: (status) => events.push(status),
-      startClock: () => events.push("start"),
-    })).toBe("stop");
+    expect(
+      toggleStudioClock({
+        clockOn: true,
+        locale: "en",
+        clearClock: () => events.push("clear"),
+        setClockOn: (on) => events.push(`clock:${on}`),
+        setStatus: (status) => events.push(status),
+        startClock: () => events.push("start"),
+      }),
+    ).toBe("stop");
     expect(events).toEqual(["clear", "clock:false", t("status.clockStopped", "en")]);
     events.length = 0;
-    expect(toggleStudioClock({
-      clockOn: false,
-      locale: "en",
-      clearClock: () => events.push("clear"),
-      setClockOn: (on) => events.push(`clock:${on}`),
-      setStatus: (status) => events.push(status),
-      startClock: () => events.push("start"),
-    })).toBe("start");
+    expect(
+      toggleStudioClock({
+        clockOn: false,
+        locale: "en",
+        clearClock: () => events.push("clear"),
+        setClockOn: (on) => events.push(`clock:${on}`),
+        setStatus: (status) => events.push(status),
+        startClock: () => events.push("start"),
+      }),
+    ).toBe("start");
     expect(events).toEqual(["clock:true", t("status.clockRunning", "en"), "start"]);
   });
 });

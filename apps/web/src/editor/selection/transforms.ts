@@ -117,17 +117,19 @@ export function alignSelectionCommands<T extends TransformComponent>(
     },
     { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity },
   );
-  return components.filter((component) => !component.locked).map((component) => {
-    const { w, h } = sizeOf(component);
-    const position = { x: component.x, y: component.y };
-    if (mode === "left") position.x = bounds.left;
-    if (mode === "right") position.x = bounds.right - w;
-    if (mode === "top") position.y = bounds.top;
-    if (mode === "bottom") position.y = bounds.bottom - h;
-    if (mode === "hcenter") position.x = Math.round((bounds.left + bounds.right - w) / 2);
-    if (mode === "vcenter") position.y = Math.round((bounds.top + bounds.bottom - h) / 2);
-    return { type: "component.move", id: component.id as ComponentId, position };
-  });
+  return components
+    .filter((component) => !component.locked)
+    .map((component) => {
+      const { w, h } = sizeOf(component);
+      const position = { x: component.x, y: component.y };
+      if (mode === "left") position.x = bounds.left;
+      if (mode === "right") position.x = bounds.right - w;
+      if (mode === "top") position.y = bounds.top;
+      if (mode === "bottom") position.y = bounds.bottom - h;
+      if (mode === "hcenter") position.x = Math.round((bounds.left + bounds.right - w) / 2);
+      if (mode === "vcenter") position.y = Math.round((bounds.top + bounds.bottom - h) / 2);
+      return { type: "component.move", id: component.id as ComponentId, position };
+    });
 }
 
 export function distributeSelectionCommands<T extends TransformComponent>(
@@ -140,7 +142,7 @@ export function distributeSelectionCommands<T extends TransformComponent>(
   const start = axis === "h" ? sorted[0]!.x : sorted[0]!.y;
   const last = sorted.at(-1)!;
   const lastSize = sizeOf(last);
-  const end = (axis === "h" ? last.x + lastSize.w : last.y + lastSize.h);
+  const end = axis === "h" ? last.x + lastSize.w : last.y + lastSize.h;
   const occupied = sorted.reduce((total, component) => {
     const size = sizeOf(component);
     return total + (axis === "h" ? size.w : size.h);
@@ -149,9 +151,10 @@ export function distributeSelectionCommands<T extends TransformComponent>(
   let cursor = start;
   return sorted.flatMap((component, index) => {
     const size = sizeOf(component);
-    const position = axis === "h"
-      ? { x: Math.round(cursor), y: component.y }
-      : { x: component.x, y: Math.round(cursor) };
+    const position =
+      axis === "h"
+        ? { x: Math.round(cursor), y: component.y }
+        : { x: component.x, y: Math.round(cursor) };
     cursor += (axis === "h" ? size.w : size.h) + gap;
     if (index === 0 || index === sorted.length - 1 || component.locked) return [];
     return [{ type: "component.move" as const, id: component.id as ComponentId, position }];

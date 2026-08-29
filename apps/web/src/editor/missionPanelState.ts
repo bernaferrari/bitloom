@@ -64,7 +64,9 @@ export function createMissionPanelState(props: MissionPanelProps) {
     gateTick();
     return resolveLiveMission(getStudioSession().missionId, MISSIONS, props.mission);
   };
-  const copy = createMemo(() => missionCopy(liveMission().id, localeId(), missionCopyFallback(liveMission())));
+  const copy = createMemo(() =>
+    missionCopy(liveMission().id, localeId(), missionCopyFallback(liveMission())),
+  );
   const completed = () => completedIdSet(getStudioSession().completedIds, props.completedIds);
   const [mountedCheck] = createSignal<MissionCheck | null>(
     (getMissionCheck() as MissionCheck | null) ?? props.check ?? null,
@@ -85,7 +87,11 @@ export function createMissionPanelState(props: MissionPanelProps) {
   const frontier = createMemo(() => (props.ownership ? ownershipFrontier(props.ownership) : null));
 
   const [bpAnswer, setBpAnswer] = createSignal("");
-  const [bpResult, setBpResult] = createSignal<{ ok: boolean; hits: string[]; score: number } | null>(null);
+  const [bpResult, setBpResult] = createSignal<{
+    ok: boolean;
+    hits: string[];
+    score: number;
+  } | null>(null);
   const [predLocal, setPredLocal] = createSignal<Record<string, "0" | "1">>({});
   let predMissionId = "";
   createEffect(() => {

@@ -48,9 +48,7 @@ describe("living jk-ff on sequential spine (MIT universal FF pedagogy)", () => {
     ]);
     expect(st.requiredIds).toContain("sf.jk-ff");
     expect(nextLabPathStep(prior, "sf.seq-10")).toBe("sf.sr-nor");
-    expect(nextLabPathStep([...prior, "sf.jk-ff"], "sf.jk-ff")).toBe(
-      "sf.setup-live",
-    );
+    expect(nextLabPathStep([...prior, "sf.jk-ff"], "sf.jk-ff")).toBe("sf.setup-live");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.jk-ff")!;
     expect(cap.scaffold).toBe("living");

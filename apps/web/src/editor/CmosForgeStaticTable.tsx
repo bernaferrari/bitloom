@@ -15,7 +15,9 @@ export function CmosForgeStaticTable(props: { locale: LocaleId }) {
           return (
             <div class="mt-1 flex gap-2 border-t border-border/40 py-1">
               <span class="w-10 font-mono font-600">{fn}</span>
-              <span classList={{ "text-emerald-300/90": r.ok, "text-amber-200/80": !r.ok }}>{r.yesNo}</span>
+              <span classList={{ "text-emerald-300/90": r.ok, "text-amber-200/80": !r.ok }}>
+                {r.yesNo}
+              </span>
               <span class="text-muted-foreground">{r.reason}</span>
             </div>
           );

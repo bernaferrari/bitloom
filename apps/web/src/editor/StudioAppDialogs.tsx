@@ -39,8 +39,14 @@ export type StudioAppDialogsProps = Readonly<{
   onOpenImportSupport: () => void;
   agentOpen: boolean;
   proposalStatus: "idle" | "draft" | "accepted" | "rejected";
-  proposalDiff: { summary: string; added: Array<{ typeId: string; x?: number; y?: number; label?: string }> } | null;
-  proposalDraft: { components: Array<{ typeId: string; x?: number; y?: number; label?: string }>; wires: readonly unknown[] } | null;
+  proposalDiff: {
+    summary: string;
+    added: Array<{ typeId: string; x?: number; y?: number; label?: string }>;
+  } | null;
+  proposalDraft: {
+    components: Array<{ typeId: string; x?: number; y?: number; label?: string }>;
+    wires: readonly unknown[];
+  } | null;
   agentLog: readonly string[];
   onDismissAgent: () => void;
   onDraftAgent: () => void;
@@ -63,7 +69,11 @@ export function StudioAppDialogs(props: StudioAppDialogsProps) {
         onLanguageChange={props.onLanguageChange}
         onCopy={props.onCopyCode}
       />
-      <MobileCodeLauncher visible={!!props.selected} locale={props.locale} onOpen={props.onOpenMobileCode} />
+      <MobileCodeLauncher
+        visible={!!props.selected}
+        locale={props.locale}
+        onOpen={props.onOpenMobileCode}
+      />
       <WireNameDialog
         open={!!props.wireNameEditor}
         locale={props.locale}

@@ -202,9 +202,14 @@ export function computeReadiness(state: MasteryState): ReadinessSnapshot {
     domainScores[dom] = ids.length ? ready / ids.length : 0;
   }
   const staticPasses = state.evidence.filter(
-    (e) => e.dim === "transfer" && (e.scaffold === "blueprint" || e.scaffold === "timed") && (e.score ?? 0) >= 0.7,
+    (e) =>
+      e.dim === "transfer" &&
+      (e.scaffold === "blueprint" || e.scaffold === "timed") &&
+      (e.score ?? 0) >= 0.7,
   ).length;
-  const predictPasses = state.evidence.filter((e) => e.dim === "predict" && (e.score ?? 0) >= 0.7).length;
+  const predictPasses = state.evidence.filter(
+    (e) => e.dim === "predict" && (e.score ?? 0) >= 0.7,
+  ).length;
   const domainsOk = Object.values(domainScores).every((v) => v >= 0.5);
   const gate1Ready =
     skillReady >= Math.ceil(GATE1_SKILLS.length * 0.7) &&

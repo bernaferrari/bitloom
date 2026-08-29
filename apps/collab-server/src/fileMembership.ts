@@ -39,9 +39,14 @@ function parseMemberships(value: unknown): MembershipRecord[] {
       throw new Error("membership_store_invalid");
     }
     const candidate = membership as Record<string, unknown>;
-    if (typeof candidate.roomId !== "string" || typeof candidate.userId !== "string"
-      || !isRole(candidate.role) || (candidate.revokedAt !== null && typeof candidate.revokedAt !== "number")
-      || !Number.isSafeInteger(candidate.revision) || Number(candidate.revision) < 1) {
+    if (
+      typeof candidate.roomId !== "string" ||
+      typeof candidate.userId !== "string" ||
+      !isRole(candidate.role) ||
+      (candidate.revokedAt !== null && typeof candidate.revokedAt !== "number") ||
+      !Number.isSafeInteger(candidate.revision) ||
+      Number(candidate.revision) < 1
+    ) {
       throw new Error("membership_store_invalid");
     }
     return candidate as MembershipRecord;
@@ -77,13 +82,17 @@ export function parseMembershipState(value: unknown): PersistedMembershipState {
       throw new Error("membership_store_invalid");
     }
     const candidate = invite as Record<string, unknown>;
-    if (typeof candidate.inviteId !== "string"
-      || (candidate.roomId !== null && typeof candidate.roomId !== "string")
-      || (candidate.invitedByUserId !== null && typeof candidate.invitedByUserId !== "string")
-      || (candidate.role !== null && candidate.role !== "editor" && candidate.role !== "viewer")
-      || (candidate.issuedAt !== null && !Number.isSafeInteger(candidate.issuedAt))
-      || (candidate.expiresAt !== null && !Number.isSafeInteger(candidate.expiresAt))
-      || (candidate.status !== "active" && candidate.status !== "revoked" && candidate.status !== "consumed")) {
+    if (
+      typeof candidate.inviteId !== "string" ||
+      (candidate.roomId !== null && typeof candidate.roomId !== "string") ||
+      (candidate.invitedByUserId !== null && typeof candidate.invitedByUserId !== "string") ||
+      (candidate.role !== null && candidate.role !== "editor" && candidate.role !== "viewer") ||
+      (candidate.issuedAt !== null && !Number.isSafeInteger(candidate.issuedAt)) ||
+      (candidate.expiresAt !== null && !Number.isSafeInteger(candidate.expiresAt)) ||
+      (candidate.status !== "active" &&
+        candidate.status !== "revoked" &&
+        candidate.status !== "consumed")
+    ) {
       throw new Error("membership_store_invalid");
     }
     return candidate as StoredInvite;
@@ -95,8 +104,12 @@ export function parseMembershipState(value: unknown): PersistedMembershipState {
       throw new Error("membership_store_invalid");
     }
     const candidate = room as Record<string, unknown>;
-    if (typeof candidate.roomId !== "string" || typeof candidate.initializationId !== "string"
-      || typeof candidate.initialized !== "boolean") throw new Error("membership_store_invalid");
+    if (
+      typeof candidate.roomId !== "string" ||
+      typeof candidate.initializationId !== "string" ||
+      typeof candidate.initialized !== "boolean"
+    )
+      throw new Error("membership_store_invalid");
     return candidate as RoomRecord;
   });
   return { version: 3, memberships, invites, rooms: parsedRooms };
@@ -149,8 +162,11 @@ export class FileMembershipDirectory implements MembershipDirectory {
     initializationId: string,
   ): Promise<MembershipRecord | null> {
     return this.mutate((state) => {
-      if (state.rooms.some((room) => room.roomId === roomId)
-        || state.memberships.some((membership) => membership.roomId === roomId)) return null;
+      if (
+        state.rooms.some((room) => room.roomId === roomId) ||
+        state.memberships.some((membership) => membership.roomId === roomId)
+      )
+        return null;
       state.rooms.push({ roomId, initializationId, initialized: false });
       return this.upsertMembership(state, roomId, ownerUserId, "owner");
     });
@@ -172,12 +188,18 @@ export class FileMembershipDirectory implements MembershipDirectory {
 
   async getMembership(roomId: string, userId: string): Promise<MembershipRecord | null> {
     await this.queue;
-    return (await this.readState()).memberships.find(
-      (membership) => membership.roomId === roomId && membership.userId === userId,
-    ) ?? null;
+    return (
+      (await this.readState()).memberships.find(
+        (membership) => membership.roomId === roomId && membership.userId === userId,
+      ) ?? null
+    );
   }
 
-  async setMembership(roomId: string, userId: string, role: CollaborationRole): Promise<MembershipRecord> {
+  async setMembership(
+    roomId: string,
+    userId: string,
+    role: CollaborationRole,
+  ): Promise<MembershipRecord> {
     return this.mutate((state) => this.upsertMembership(state, roomId, userId, role));
   }
 
@@ -217,7 +239,9 @@ export class FileMembershipDirectory implements MembershipDirectory {
 
   async listMemberships(roomId: string): Promise<MembershipRecord[]> {
     await this.queue;
-    return (await this.readState()).memberships.filter((membership) => membership.roomId === roomId);
+    return (await this.readState()).memberships.filter(
+      (membership) => membership.roomId === roomId,
+    );
   }
 
   async registerInvite(claims: InviteClaims): Promise<void> {
@@ -244,9 +268,15 @@ export class FileMembershipDirectory implements MembershipDirectory {
   ): Promise<MembershipRecord | null> {
     return this.mutate((state) => {
       const invite = state.invites.find((candidate) => candidate.inviteId === claims.inviteId);
-      if (!invite || invite.status !== "active" || invite.roomId !== claims.roomId
-        || invite.invitedByUserId !== claims.invitedByUserId || invite.role !== claims.role
-        || invite.expiresAt !== claims.expiresAt) return null;
+      if (
+        !invite ||
+        invite.status !== "active" ||
+        invite.roomId !== claims.roomId ||
+        invite.invitedByUserId !== claims.invitedByUserId ||
+        invite.role !== claims.role ||
+        invite.expiresAt !== claims.expiresAt
+      )
+        return null;
       const membership = this.upsertMembership(state, claims.roomId, userId, claims.role);
       invite.status = "consumed";
       return membership;

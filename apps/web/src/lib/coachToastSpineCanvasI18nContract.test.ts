@@ -34,7 +34,9 @@ describe("coachToast high-vis spine/canvas/boss/core localized in pt-BR", () => 
       expect(pt, k).not.toMatch(/\bem Gates\b/);
     }
     expect(coachToastCopy("Blank board", "pt-BR")).toMatch(/placa|Dispositivo Vivo|branco/i);
-    expect(coachToastCopy("Spine cleared — sandbox open", "pt-BR")).toMatch(/Eixo limpo|área livre/i);
+    expect(coachToastCopy("Spine cleared — sandbox open", "pt-BR")).toMatch(
+      /Eixo limpo|área livre/i,
+    );
     expect(coachToastCopy(" · predict before run", "pt-BR")).toMatch(/preveja/i);
     expect(t("rail.freePlayTip", "pt-BR")).not.toMatch(/\bsandbox\b/i);
     expect(t("studio.sandboxFirstLightHint", "pt-BR")).not.toMatch(/\bSandbox\b/);

@@ -1,5 +1,12 @@
 export function formatSelectionText(
-  components: readonly { typeId: string; id: string; x: number; y: number; rotation?: number; label?: string }[],
+  components: readonly {
+    typeId: string;
+    id: string;
+    x: number;
+    y: number;
+    rotation?: number;
+    label?: string;
+  }[],
   wires: readonly { id: string; points: number[] }[],
 ): string {
   const lines: string[] = ["# circuit-studio selection"];

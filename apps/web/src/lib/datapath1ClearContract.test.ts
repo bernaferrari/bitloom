@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
 import { nextLabPathStep, firstLabPathStep, CURRICULUM_STAGES } from "./curriculumStages";
@@ -63,10 +62,14 @@ describe("sf.datapath1 structure lab open", () => {
     expect(good.hits.length).toBeGreaterThanOrEqual(6);
     const bad = scoreBlueprintAnswer("cpu does stuff with wires", m.blueprint!);
     expect(bad.ok).toBe(false);
-    expect(blueprintMisses("cpu does stuff with wires", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+    expect(
+      blueprintMisses("cpu does stuff with wires", m.blueprint!.keyPhrases).length,
+    ).toBeGreaterThan(0);
   });
 
   it("next after datapath1 is branch-pc", () => {
-    expect(nextLabPathStep([...prior, "sf.wb-mux", "sf.datapath1"], "sf.datapath1")).toBe("sf.branch-pc");
+    expect(nextLabPathStep([...prior, "sf.wb-mux", "sf.datapath1"], "sf.datapath1")).toBe(
+      "sf.branch-pc",
+    );
   });
 });

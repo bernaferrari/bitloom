@@ -5,17 +5,17 @@ condition: metadata, UI labels, or category fixtures do not count as packed simu
 
 ## Current boundary
 
-| Layer | Current source truth | V2 gap |
-| --- | --- | --- |
-| Shared model | `packages/core/src/schema.ts` defines one scalar `LogicValue`. | Add one canonical packed value and width contract; keep the scalar alias for V1 compatibility. |
-| Component catalog | `PinDef.bitWidth` is optional, but `catalog.ts` assigns it to zero pins. | Real bus-bearing definitions must declare widths or a typed width parameter. |
-| Document/wires | Yjs wires persist optional `bitWidth`; commands can set or clear it. | Width must derive from typed endpoints/net IR and be validated at import and mutation boundaries. |
-| JS simulator | Packed operators/state/netlist/timing engines are executable; the flat execution IR remains normalized for the engines. | Route every production document through the canonical packed hierarchy where capability negotiation permits. |
-| Rust/WASM | Native packed representation, strict canonical hierarchy parser, independent elaborator, and differential runners are green. | Keep the canonical schema and WASM capability surface synchronized as production coverage expands. |
-| Renderer | `LogicValue` admits arbitrary strings; wire width is presentational metadata. | Typed packed summaries, zoom-stable bus strokes, bit/radix presentation, and no arbitrary string values. |
-| Editor | Connection validation compares numeric endpoint widths, which currently default to one. | Catalog-backed endpoints, explicit adapters, navigable ERC findings, and truthful bus tools. |
-| Logisim | Parser has no width/data-bit mapping. | Import widths and classify exact/equivalent/approximated/unsupported vector behavior. |
-| HDL | Export views reserve a numeric width but scalar exporters dominate. | Typed packed IR, declared ranges, signedness policy, import round trips, and tool-backed syntax/equivalence. |
+| Layer             | Current source truth                                                                                                         | V2 gap                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Shared model      | `packages/core/src/schema.ts` defines one scalar `LogicValue`.                                                               | Add one canonical packed value and width contract; keep the scalar alias for V1 compatibility.               |
+| Component catalog | `PinDef.bitWidth` is optional, but `catalog.ts` assigns it to zero pins.                                                     | Real bus-bearing definitions must declare widths or a typed width parameter.                                 |
+| Document/wires    | Yjs wires persist optional `bitWidth`; commands can set or clear it.                                                         | Width must derive from typed endpoints/net IR and be validated at import and mutation boundaries.            |
+| JS simulator      | Packed operators/state/netlist/timing engines are executable; the flat execution IR remains normalized for the engines.      | Route every production document through the canonical packed hierarchy where capability negotiation permits. |
+| Rust/WASM         | Native packed representation, strict canonical hierarchy parser, independent elaborator, and differential runners are green. | Keep the canonical schema and WASM capability surface synchronized as production coverage expands.           |
+| Renderer          | `LogicValue` admits arbitrary strings; wire width is presentational metadata.                                                | Typed packed summaries, zoom-stable bus strokes, bit/radix presentation, and no arbitrary string values.     |
+| Editor            | Connection validation compares numeric endpoint widths, which currently default to one.                                      | Catalog-backed endpoints, explicit adapters, navigable ERC findings, and truthful bus tools.                 |
+| Logisim           | Parser has no width/data-bit mapping.                                                                                        | Import widths and classify exact/equivalent/approximated/unsupported vector behavior.                        |
+| HDL               | Export views reserve a numeric width but scalar exporters dominate.                                                          | Typed packed IR, declared ranges, signedness policy, import round trips, and tool-backed syntax/equivalence. |
 
 Inventory command:
 
@@ -86,10 +86,10 @@ Rust 1.96.0. Single warm command invocation, development TS execution; values ar
 not yet a stable benchmark gate.
 
 | Scalar BUF workload | Construction | First settle | Deltas |
-| ---: | ---: | ---: | ---: |
-| 1,000 gates | 1.31 ms | 2.35 ms | 3 |
-| 5,000 gates | 3.18 ms | 7.30 ms | 3 |
-| 10,000 gates | 4.87 ms | 11.08 ms | 3 |
+| ------------------: | -----------: | -----------: | -----: |
+|         1,000 gates |      1.31 ms |      2.35 ms |      3 |
+|         5,000 gates |      3.18 ms |      7.30 ms |      3 |
+|        10,000 gates |      4.87 ms |     11.08 ms |      3 |
 
 Reproduce with a generated `INPUT -> BUF` workload using `JsEngine` and `performance.now()`. The
 checked-in benchmark added with the packed engine must run multiple warm iterations, report median and
@@ -97,14 +97,14 @@ p95, verify output, and record runtime/hardware metadata.
 
 Initial regression budgets:
 
-| Surface | Gate before Plan007 can claim scale |
-| --- | --- |
-| Packed simulator | Verified 1k/5k/10k mixed workloads; p95 no more than 25% above an accepted checked-in baseline on the same runner. |
-| Renderer | A checked-in world-space index must keep a 10k scene to at most 2k document candidates with query p95 <=5 ms. Actual Canvas paint must reach median <=16.7 ms, p95 <=25 ms, and <=1% frames over 33.3 ms. |
-| Object tree | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document. |
-| Editor mutation | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects. |
-| Memory | The 10k production fixture stays below 150 MiB peak JS heap and 75 MiB retained JS heap after forced GC. Record 1k/5k scaling curves before making a linear-scaling claim. |
-| Startup bundle | Home must not preload the Studio route; initial JS <=600 KiB, every lazy JS chunk <=3.5 MiB, and CSS <=180 KiB. |
+| Surface          | Gate before Plan007 can claim scale                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Packed simulator | Verified 1k/5k/10k mixed workloads; p95 no more than 25% above an accepted checked-in baseline on the same runner.                                                                                        |
+| Renderer         | A checked-in world-space index must keep a 10k scene to at most 2k document candidates with query p95 <=5 ms. Actual Canvas paint must reach median <=16.7 ms, p95 <=25 ms, and <=1% frames over 33.3 ms. |
+| Object tree      | DOM row count stays at or below 200 while keyboard navigation addresses a 10k-object document.                                                                                                            |
+| Editor mutation  | Place, select, wire, undo, and ERC navigation p95 below 50 ms at 10k objects.                                                                                                                             |
+| Memory           | The 10k production fixture stays below 150 MiB peak JS heap and 75 MiB retained JS heap after forced GC. Record 1k/5k scaling curves before making a linear-scaling claim.                                |
+| Startup bundle   | Home must not preload the Studio route; initial JS <=600 KiB, every lazy JS chunk <=3.5 MiB, and CSS <=180 KiB.                                                                                           |
 
 The renderer now uses a conservative 256-world-unit grid index with stable draw ordering and 96px
 screen-space overscan. `pnpm benchmark:renderer` measures 500 warm queries at 1k, 5k, and 10k objects,

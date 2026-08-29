@@ -28,7 +28,9 @@ describe("livingDevice", () => {
       y: 0,
       nodeKey: `led${i}.a`,
     }));
-    const values = Object.fromEntries(emitters.map((e, i) => [e.nodeKey!, i % 2 === 0 ? "1" : "0"]));
+    const values = Object.fromEntries(
+      emitters.map((e, i) => [e.nodeKey!, i % 2 === 0 ? "1" : "0"]),
+    );
     const snap = sampleLivingDevice({
       profile: d1,
       emitters,
@@ -56,10 +58,12 @@ describe("livingDevice", () => {
 
     expect(isLitValue("1")).toBe(true);
     expect(isLitValue("0")).toBe(false);
-    expect(sortEmitters([
-      { id: "b", typeId: "C-LED", x: 0, y: 20 },
-      { id: "a", typeId: "C-LED", x: 0, y: 10 },
-    ]).map((e) => e.id)).toEqual(["a", "b"]);
+    expect(
+      sortEmitters([
+        { id: "b", typeId: "C-LED", x: 0, y: 20 },
+        { id: "a", typeId: "C-LED", x: 0, y: 10 },
+      ]).map((e) => e.id),
+    ).toEqual(["a", "b"]);
   });
 
   it("never marks preview or wall-clock compatibility samples as flowing", () => {

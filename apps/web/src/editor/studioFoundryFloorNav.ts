@@ -9,7 +9,10 @@ export type StudioFoundryFloorNavPorts = Readonly<{
   loadProject: (id: string) => unknown;
   saveProject: (project: unknown) => void;
   setProjectLive: (project: unknown) => void;
-  addCircuitToProject: (projectId: string, name: string) => { project?: unknown } | null | undefined;
+  addCircuitToProject: (
+    projectId: string,
+    name: string,
+  ) => { project?: unknown } | null | undefined;
   onSelectCircuit: (circuitId: string) => void;
   setStatus: (status: string) => void;
 }>;
@@ -36,7 +39,8 @@ export function loadFoundryNavProject(
 export function goStudioFoundryFloorNav(p: StudioFoundryFloorNavPorts): void {
   try {
     const ens = ensureFoundryFloorCircuit(p.projectId, {
-      loadProject: (id) => loadFoundryNavProject(id, p.liveProject(), p.loadProject, p.fallbackProject) as never,
+      loadProject: (id) =>
+        loadFoundryNavProject(id, p.liveProject(), p.loadProject, p.fallbackProject) as never,
       saveProject: (project) => {
         try {
           p.saveProject(project);

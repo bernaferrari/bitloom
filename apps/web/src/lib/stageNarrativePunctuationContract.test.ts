@@ -13,7 +13,9 @@ describe("stage narrative punctuation after specialty grafts", () => {
         expect(text, sid).not.toMatch(
           /(?:Device|lamps|honesty|depth|stage|fabric) (?:Bus electives|Branch-predict|Static discipline|Tri-state|Post-cert|Mealy\/Moore|Cache\/AMAT|Memory hierarchy|CMOS guts|Datapath width|Optional hazard|CMOS pMOS)/,
         );
-        expect(text, sid).not.toMatch(/Living Device (?:CMOS|Optional|Bus electives|Branch-predict)/);
+        expect(text, sid).not.toMatch(
+          /Living Device (?:CMOS|Optional|Bus electives|Branch-predict)/,
+        );
       }
       const both = st.narrative + " " + st.blurb;
       if (sid === "pipeline" || sid === "rv32i_build" || sid === "structure" || sid === "boolean") {
@@ -22,6 +24,8 @@ describe("stage narrative punctuation after specialty grafts", () => {
     }
     const rv = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
     expect(rv.labPath.join(" ")).toMatch(/sf\.rv32i-build/);
-    expect(rv.labPath.indexOf("sf.rv-explain")).toBeGreaterThan(rv.labPath.indexOf("sf.rv32i-build"));
+    expect(rv.labPath.indexOf("sf.rv-explain")).toBeGreaterThan(
+      rv.labPath.indexOf("sf.rv32i-build"),
+    );
   });
 });

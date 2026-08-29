@@ -31,7 +31,9 @@ describe("PackedInputControl", () => {
     input.value = "256";
     input.dispatchEvent(new InputEvent("input", { bubbles: true }));
     input.dispatchEvent(new Event("blur", { bubbles: true }));
-    expect(rendered.container.querySelector('[role="alert"]')?.textContent).toContain("does not fit");
+    expect(rendered.container.querySelector('[role="alert"]')?.textContent).toContain(
+      "does not fit",
+    );
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 

@@ -10,7 +10,10 @@ import { MissionReadinessTrack } from "./MissionReadinessTrack";
 export function MissionReadinessCard(props: MissionReadinessCardProps) {
   return (
     <Show when={props.visible}>
-      <div class="mb-2 rounded-lg border border-border/60 bg-black/20 px-2.5 py-2" data-syllabus-hours>
+      <div
+        class="mb-2 rounded-lg border border-border/60 bg-black/20 px-2.5 py-2"
+        data-syllabus-hours
+      >
         <MissionReadinessPace {...props} />
         <MissionReadinessTrack {...props} />
         <MissionReadinessFailWave {...props} />

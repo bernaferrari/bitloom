@@ -6,23 +6,48 @@ export function MissionReadinessFailWave(props: MissionReadinessCardProps) {
   return (
     <Show when={props.model.failTrace}>
       {(trace) => (
-        <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5" data-fail-wave>
+        <div
+          class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5"
+          data-fail-wave
+        >
           <div class="text-[12px] font-700 uppercase tracking-wide text-rose-100/90">
             {t("status.failingVectorRow", props.locale).replace("{n}", String(trace().row + 1))}
           </div>
           <div class="mt-1 flex flex-wrap gap-1" aria-label={t("props.inputWave", props.locale)}>
-            <For each={Object.entries(trace().inputs)}>{([key, value]) => (
-              <span class="inline-flex items-center gap-1 rounded border border-border/50 bg-black/30 px-1.5 py-0.5 font-mono text-[12px]">
-                <span class="text-muted-foreground">{key}</span>
-                <span classList={{ "text-emerald-300": value === "1", "text-rose-200": value === "0", "text-amber-200": value !== "0" && value !== "1" }}>{value}</span>
-                <span class="text-muted-foreground" aria-hidden="true">{value === "1" ? "▮" : "▯"}</span>
-              </span>
-            )}</For>
+            <For each={Object.entries(trace().inputs)}>
+              {([key, value]) => (
+                <span class="inline-flex items-center gap-1 rounded border border-border/50 bg-black/30 px-1.5 py-0.5 font-mono text-[12px]">
+                  <span class="text-muted-foreground">{key}</span>
+                  <span
+                    classList={{
+                      "text-emerald-300": value === "1",
+                      "text-rose-200": value === "0",
+                      "text-amber-200": value !== "0" && value !== "1",
+                    }}
+                  >
+                    {value}
+                  </span>
+                  <span class="text-muted-foreground" aria-hidden="true">
+                    {value === "1" ? "▮" : "▯"}
+                  </span>
+                </span>
+              )}
+            </For>
           </div>
           <Show when={trace().outputs.length}>
-            <p class="mt-1 text-[12px] text-rose-100/85">{t("status.mismatchedOuts", props.locale).replace("{outs}", trace().outputs.join(", "))}</p>
+            <p class="mt-1 text-[12px] text-rose-100/85">
+              {t("status.mismatchedOuts", props.locale).replace(
+                "{outs}",
+                trace().outputs.join(", "),
+              )}
+            </p>
           </Show>
-          <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-fail-wave-support-faq onClick={() => props.onOpenSupport("testStructure")}>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1 w-full"
+            data-fail-wave-support-faq
+            onClick={() => props.onOpenSupport("testStructure")}
+          >
             {t("status.failWaveSupport", props.locale)}
           </button>
         </div>

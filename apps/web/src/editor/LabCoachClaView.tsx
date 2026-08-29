@@ -1,11 +1,7 @@
 import { For, Show, type JSX } from "solid-js";
 import { t } from "../lib/i18n";
 import { toggleClaBit } from "../lib/claCoach";
-import {
-  labCoachClaBitLabel,
-  labCoachClaDepth,
-  labCoachPinLabel,
-} from "./labCoachTimingView";
+import { labCoachClaBitLabel, labCoachClaDepth, labCoachPinLabel } from "./labCoachTimingView";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";
 
 export function LabCoachClaView(p: LabCoachMidPanelsProps): JSX.Element {
@@ -20,7 +16,9 @@ export function LabCoachClaView(p: LabCoachMidPanelsProps): JSX.Element {
           </span>
         </div>
         <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cla-depth>
-          <span class="cs-chip cs-chip--xs">{t("coach.chip.rippleHops", localeId())} {p.claSnap()!.rippleDepth}</span>
+          <span class="cs-chip cs-chip--xs">
+            {t("coach.chip.rippleHops", localeId())} {p.claSnap()!.rippleDepth}
+          </span>
           <span class="cs-chip cs-chip--xs" data-cla-cla-depth>
             {labCoachClaDepth(p.claSnap()!.claDepth)}
           </span>
@@ -51,13 +49,17 @@ export function LabCoachClaView(p: LabCoachMidPanelsProps): JSX.Element {
           class="cs-btn cs-btn--xs"
           data-cla-a0
           onClick={() => p.setClaA(toggleClaBit(p.claA(), 0))}
-        >{t("coach.toggleA0", localeId())}</button>
+        >
+          {t("coach.toggleA0", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
           data-cla-b0
           onClick={() => p.setClaB(toggleClaBit(p.claB(), 0))}
-        >{t("coach.toggleB0", localeId())}</button>
+        >
+          {t("coach.toggleB0", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"

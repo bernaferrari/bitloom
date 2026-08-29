@@ -4,7 +4,10 @@
  */
 export type HapticKind = "clear" | "fail" | "tick";
 
-const PATTERNS: Record<HapticKind, { duration: number; weakMagnitude: number; strongMagnitude: number; vibrate: number | number[] }> = {
+const PATTERNS: Record<
+  HapticKind,
+  { duration: number; weakMagnitude: number; strongMagnitude: number; vibrate: number | number[] }
+> = {
   clear: { duration: 40, weakMagnitude: 0.4, strongMagnitude: 0.7, vibrate: [12, 30, 18] },
   fail: { duration: 24, weakMagnitude: 0.25, strongMagnitude: 0.35, vibrate: 18 },
   tick: { duration: 12, weakMagnitude: 0.15, strongMagnitude: 0.2, vibrate: 8 },

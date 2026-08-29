@@ -16,16 +16,18 @@ export function BoardCanvasStructure(props: {
         aria-label={t("status.circuitAria", props.locale).replace("{name}", props.circuitName)}
         data-canvas-structure
       >
-        <For each={props.structure?.nodes ?? []}>{(node) =>
-          <div
-            role="treeitem"
-            aria-level="1"
-            aria-selected={node.selected ? "true" : "false"}
-            data-canvas-node={node.id}
-          >
-            {node.label || node.typeId} · {node.typeId.replace(/^C-/, "")} · {node.pinCount} pins
-          </div>
-        }</For>
+        <For each={props.structure?.nodes ?? []}>
+          {(node) => (
+            <div
+              role="treeitem"
+              aria-level="1"
+              aria-selected={node.selected ? "true" : "false"}
+              data-canvas-node={node.id}
+            >
+              {node.label || node.typeId} · {node.typeId.replace(/^C-/, "")} · {node.pinCount} pins
+            </div>
+          )}
+        </For>
       </div>
       <div role="status" data-canvas-wire-summary>
         {props.structure?.wireCount ?? 0} wires · {props.structure?.totalNodeCount ?? 0} components

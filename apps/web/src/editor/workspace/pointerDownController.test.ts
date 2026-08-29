@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPointerDownController, type PointerDownControllerPorts } from "./pointerDownController";
+import {
+  createPointerDownController,
+  type PointerDownControllerPorts,
+} from "./pointerDownController";
 
 function makeController(overrides: Partial<PointerDownControllerPorts> = {}) {
   const setDrag = vi.fn();
@@ -83,7 +86,16 @@ function makeController(overrides: Partial<PointerDownControllerPorts> = {}) {
 }
 
 function event(button: number, extra: Partial<PointerEvent> = {}) {
-  return { button, clientX: 12, clientY: 18, detail: 1, shiftKey: false, altKey: false, preventDefault: vi.fn(), ...extra } as unknown as PointerEvent;
+  return {
+    button,
+    clientX: 12,
+    clientY: 18,
+    detail: 1,
+    shiftKey: false,
+    altKey: false,
+    preventDefault: vi.fn(),
+    ...extra,
+  } as unknown as PointerEvent;
 }
 
 describe("pointer-down controller", () => {

@@ -5,9 +5,15 @@ import { livingDeviceGuide } from "./livingDeviceGuide";
 describe("Demand Dial optional invitation (not FOMO)", () => {
   it("raise-demand guide copy is optional invitation EN+pt-BR", () => {
     for (const loc of ["en", "pt-BR"] as const) {
-      expect(t("living.demandRaise", loc).toLowerCase()).toMatch(/optional|opcional|when ready|quando quiser/);
-      expect(t("living.raiseDemandGuideBlurb", loc).toLowerCase()).toMatch(/optional|opcional|invitation|convite/);
-      expect(t("living.raiseDemandGuideBlurb", loc).toLowerCase()).not.toMatch(/\bmust\b|\bprecisa\b.*timer|fomo timer/);
+      expect(t("living.demandRaise", loc).toLowerCase()).toMatch(
+        /optional|opcional|when ready|quando quiser/,
+      );
+      expect(t("living.raiseDemandGuideBlurb", loc).toLowerCase()).toMatch(
+        /optional|opcional|invitation|convite/,
+      );
+      expect(t("living.raiseDemandGuideBlurb", loc).toLowerCase()).not.toMatch(
+        /\bmust\b|\bprecisa\b.*timer|fomo timer/,
+      );
       expect(t("living.coachFirstGlowBlurb", loc).toLowerCase()).toMatch(/optional|opcional|fomo/);
     }
     expect(t("living.demandRaise", "en")).not.toBe(t("living.demandRaise", "pt-BR"));

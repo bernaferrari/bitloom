@@ -1,9 +1,11 @@
 # Signal Foundry — rascunho da loja Steam (pt-BR)
 
 ## Descrição curta (300 chars)
+
 Preveja antes da sim, modele sinais ao vivo, Make Chip, seletor de demanda opcional, da lâmpada ao RISC‑V. Fábrica zen + estúdio digital sério. Academia alinhada ao MIT opcional — não é MIT oficial.
 
 ## Sobre este jogo
+
 Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, first-browser, pronta para Steam:
 
 - **Construa → Preveja → teste → seletor de demanda opcional → Make Chip → carimbe em escala**
@@ -23,6 +25,7 @@ Signal Foundry é uma **fábrica de sinais** e estúdio de sistemas digitais, fi
 Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de cursos como 6.1101.
 
 ## Roteiro do trailer cápsula (30–45s)
+
 1. Abertura fria: grade escura, LED Y acende no Dispositivo Vivo. VO: "Não assista a resposta. Preveja."
 2. Corte: tabela verdade falha, toast de colapso. VO: "Prove a estrutura."
 3. Pressão opcional do seletor de demanda; Make Chip sela uma fatia e carimba cópias no Dispositivo Vivo quando quiser largura. Montagem: meio somador → contador → Lab central CPI · eletiva hazard/barramento na montagem.
@@ -30,8 +33,8 @@ Não afiliado ao MIT. Padrão interno de prontidão alinhado a tópicos de curso
 5. Card final: Signal Foundry · Wishlist · "Construa máquinas. Prove-as."
 
 ## Tags
-Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
+Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 
 ## Automatizado verde (repo — não substitui Steamworks)
 
@@ -54,5 +57,6 @@ Education, Simulation, Programming, Sandbox, Singleplayer, Design & Illustration
 Até as linhas humanas/Steamworks estarem verdes, o copy da loja deve permanecer em **Early Access ou frame de demo**.
 
 ## Paridade com a loja EN
+
 Mantenha `STORE_PAGE.md` e este arquivo alinhados em promessas e bloqueios.
 Não use AppID fictício nem claim de rating Steam ao vivo.

@@ -22,7 +22,9 @@ export function TransferVhdlDialog(props: {
     <Show when={props.open}>
       <div
         class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm"
-        onMouseDown={(event) => isBackdropClick(event.target, event.currentTarget) && props.onClose()}
+        onMouseDown={(event) =>
+          isBackdropClick(event.target, event.currentTarget) && props.onClose()
+        }
       >
         <div
           ref={dialog}
@@ -34,7 +36,9 @@ export function TransferVhdlDialog(props: {
           data-vhdl-dialog
           onKeyDown={focusOwner.onKeyDown}
         >
-          <h2 class="text-base font-semibold tracking-normal">{t("share.structuralVhdl", props.locale)}</h2>
+          <h2 class="text-base font-semibold tracking-normal">
+            {t("share.structuralVhdl", props.locale)}
+          </h2>
           <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
             {t("share.generatedNetlist", props.locale)}
           </p>
@@ -45,11 +49,19 @@ export function TransferVhdlDialog(props: {
             {props.text}
           </pre>
           <div class="mt-3 flex justify-end gap-2">
-            <Button variant="ghost" data-vhdl-copy onClick={async () => {
-              await navigator.clipboard.writeText(props.text);
-              props.onCopied();
-            }}>{t("common.copy", props.locale)}</Button>
-            <Button data-vhdl-close onClick={props.onClose}>{t("common.close", props.locale)}</Button>
+            <Button
+              variant="ghost"
+              data-vhdl-copy
+              onClick={async () => {
+                await navigator.clipboard.writeText(props.text);
+                props.onCopied();
+              }}
+            >
+              {t("common.copy", props.locale)}
+            </Button>
+            <Button data-vhdl-close onClick={props.onClose}>
+              {t("common.close", props.locale)}
+            </Button>
           </div>
         </div>
       </div>

@@ -42,7 +42,7 @@ describe("mission workspace hydration", () => {
       statusText: (key) => key,
       loadMissions: async () => ({
         MISSIONS: [mission],
-        missionById: (id) => id === mission.id ? mission : undefined,
+        missionById: (id) => (id === mission.id ? mission : undefined),
         missionBySeed: () => undefined,
         saveMissionProgress: vi.fn(),
       }),

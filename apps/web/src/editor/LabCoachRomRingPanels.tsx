@@ -28,8 +28,8 @@ export type LabCoachRomRingPanelsProps = {
 export function LabCoachRomRingPanels(p: LabCoachRomRingPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachRomView {...p} />
-          <LabCoachRingView {...p} />
+      <LabCoachRomView {...p} />
+      <LabCoachRingView {...p} />
     </>
   );
 }

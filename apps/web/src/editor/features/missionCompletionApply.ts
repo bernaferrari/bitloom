@@ -28,9 +28,7 @@ export type MissionFoundryGateInput = Readonly<{
  * Turns certification gates into the inspector/status view Studio applies.
  * Document mutations stay in the editor owner.
  */
-export function evaluateMissionFoundryGate(
-  input: MissionFoundryGateInput,
-): MissionFoundryGateView {
+export function evaluateMissionFoundryGate(input: MissionFoundryGateInput): MissionFoundryGateView {
   const gate = resolveMissionCompletionGate({
     hierarchyOk: input.hierarchyOk,
     hierarchyMessage: input.hierarchyMessage,

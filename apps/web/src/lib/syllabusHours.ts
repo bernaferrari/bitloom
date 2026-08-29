@@ -111,7 +111,10 @@ export function remainingCertHours(completed: string[]): number {
   );
 }
 
-export function remainingPathHours(pathId: ArchitecturePathId | null | undefined, completed: string[]): number {
+export function remainingPathHours(
+  pathId: ArchitecturePathId | null | undefined,
+  completed: string[],
+): number {
   if (!pathId) return PATH_BASE_HOURS;
   // approximate: path total minus completed path capsules we know hours for
   const doneH = completed.reduce((a, id) => a + (CERT_HOURS[id] ?? 0), 0);
@@ -124,7 +127,7 @@ export function pathHoursLabel(
   pathId?: ArchitecturePathId | null,
   locale: "en" | "pt-BR" = "en",
 ): string {
-  const h = pathId ? PATH_HOURS[pathId] ?? PATH_BASE_HOURS : PATH_BASE_HOURS;
+  const h = pathId ? (PATH_HOURS[pathId] ?? PATH_BASE_HOURS) : PATH_BASE_HOURS;
   if (!pathId) {
     return locale === "pt-BR"
       ? `Trilha de caminho ~${PATH_BASE_HOURS}+h após a cert`
@@ -132,7 +135,7 @@ export function pathHoursLabel(
   }
   const name =
     locale === "pt-BR"
-      ? (
+      ? ((
           {
             logic_only: "só lógica",
             riscv: "RISC-V",
@@ -141,7 +144,7 @@ export function pathHoursLabel(
             beta: "Beta",
             x86: "x86",
           } as Record<string, string>
-        )[pathId] ?? pathId
+        )[pathId] ?? pathId)
       : pathId;
   return locale === "pt-BR"
     ? `Caminho ${name} ~${h}h internas após a cert`
@@ -167,7 +170,7 @@ export function syllabusSummary(
   const hoursDone = done.reduce((a, id) => a + hoursForMission(id), 0);
   const certLeft = remainingCertHours(completed);
   const examLeft = completed.length >= CERTIFICATION_CAPSULE_IDS.length ? 0 : EXAM_HOURS;
-  const pathH = pathId ? PATH_HOURS[pathId] ?? PATH_BASE_HOURS : PATH_BASE_HOURS;
+  const pathH = pathId ? (PATH_HOURS[pathId] ?? PATH_BASE_HOURS) : PATH_BASE_HOURS;
   const hoursLeft = certLeft + examLeft + (pathId ? 0 : pathH * 0.5);
   const summary: {
     certDone: number;
@@ -191,7 +194,6 @@ export function syllabusSummary(
   return summary;
 }
 
-
 /** Rough 4-week home plan for Gate 1 cert pace (~hours buckets). */
 export function weeklySyllabusPlan(
   completed: string[] = [],
@@ -199,16 +201,56 @@ export function weeklySyllabusPlan(
 ): { week: number; title: string; hours: number; focus: string }[] {
   const done = new Set(completed);
   const weeksEn = [
-    { week: 1, title: "Boolean + gates", hours: 3.5, focus: "AND/OR/NOT, mux, K-maps, first living truths" },
-    { week: 2, title: "Arithmetic + CMOS intuition", hours: 3.5, focus: "Adders, compare, CODE blocks, static CMOS sanity" },
-    { week: 3, title: "Sequential + timing", hours: 4, focus: "Latches, FF, counters, setup/hold, UART shift" },
-    { week: 4, title: "Datapath + exam", hours: 3.5, focus: "ALU, hazards, single-cycle map, held-out exam" },
+    {
+      week: 1,
+      title: "Boolean + gates",
+      hours: 3.5,
+      focus: "AND/OR/NOT, mux, K-maps, first living truths",
+    },
+    {
+      week: 2,
+      title: "Arithmetic + CMOS intuition",
+      hours: 3.5,
+      focus: "Adders, compare, CODE blocks, static CMOS sanity",
+    },
+    {
+      week: 3,
+      title: "Sequential + timing",
+      hours: 4,
+      focus: "Latches, FF, counters, setup/hold, UART shift",
+    },
+    {
+      week: 4,
+      title: "Datapath + exam",
+      hours: 3.5,
+      focus: "ALU, hazards, single-cycle map, held-out exam",
+    },
   ];
   const weeksPt = [
-    { week: 1, title: "Boolean + portas", hours: 3.5, focus: "AND/OR/NOT, mux, K-maps, primeiras verdades ao vivo" },
-    { week: 2, title: "Aritmética + intuição CMOS", hours: 3.5, focus: "Somadores, compare, blocos CODE, sanidade CMOS estática" },
-    { week: 3, title: "Sequencial + timing", hours: 4, focus: "Latches, FF, contadores, setup/hold, shift UART" },
-    { week: 4, title: "Datapath + exame", hours: 3.5, focus: "ALU, riscos, mapa ciclo único, exame separado" },
+    {
+      week: 1,
+      title: "Boolean + portas",
+      hours: 3.5,
+      focus: "AND/OR/NOT, mux, K-maps, primeiras verdades ao vivo",
+    },
+    {
+      week: 2,
+      title: "Aritmética + intuição CMOS",
+      hours: 3.5,
+      focus: "Somadores, compare, blocos CODE, sanidade CMOS estática",
+    },
+    {
+      week: 3,
+      title: "Sequencial + timing",
+      hours: 4,
+      focus: "Latches, FF, contadores, setup/hold, shift UART",
+    },
+    {
+      week: 4,
+      title: "Datapath + exame",
+      hours: 3.5,
+      focus: "ALU, riscos, mapa ciclo único, exame separado",
+    },
   ];
   const weeks = locale === "pt-BR" ? weeksPt : weeksEn;
   // light personalization: if many done, mark early weeks lighter

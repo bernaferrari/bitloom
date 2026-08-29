@@ -8,8 +8,8 @@ const WHAT_PT: Record<string, string> = {
   "4-bit up-counter assembled": "Contador ascendente de 4 bits montado",
   "4-slot regfile assembled": "Banco de registradores de 4 slots montado",
   "ALU XOR/OR mux assembled": "ALU XOR/OR mux montado",
-  "AND": "AND",
-  "OR": "OR",
+  AND: "AND",
+  OR: "OR",
   "AND gate wired": "Porta AND ligada",
   "Two-flop sync assembled": "Sync de dois flops montado",
   "2-bit counter assembled": "Contador de 2 bits montado",
@@ -36,7 +36,8 @@ const WHAT_PT: Record<string, string> = {
   "Bridge wired half-adder": "Ponte do meio-somador ligada",
   "CMOS depth open — pMOS up, nMOS down": "Profundidade CMOS aberta — pMOS em cima, nMOS embaixo",
   "CMOS depth opened": "Profundidade CMOS aberta",
-  "CMOS inverter path ready — open Design for pMOS/nMOS": "Caminho inversor CMOS pronto — abra Desenho para pMOS/nMOS",
+  "CMOS inverter path ready — open Design for pMOS/nMOS":
+    "Caminho inversor CMOS pronto — abra Desenho para pMOS/nMOS",
   "Code body set to y = a and b": "Corpo do código: y = a and b",
   "Equality comparator wired": "Comparador de igualdade ligado",
   "First light wired": "Primeira luz ligada",
@@ -46,7 +47,7 @@ const WHAT_PT: Record<string, string> = {
   "Majority SOP written": "SOP de maioria escrito",
   "NAND (Y=NOT(A∧B))": "NAND (Y=NOT(A∧B))",
   "NAND bridge wired": "Ponte NAND ligada",
-  "NOT": "NOT",
+  NOT: "NOT",
   "Next-PC mux assembled": "Mux de Próx.-PC montado",
   "REGISTER hold wired": "Hold (retenção) do registrador ligado",
   "RV decode mux assembled": "RV decode mux montado",
@@ -117,7 +118,8 @@ function withPlaceLiving(token: string, locale: LocaleId): string {
     return token;
   }
   if (locale === "pt-BR") {
-    if (!/Dispositivo Vivo/i.test(token)) return `${token.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
+    if (!/Dispositivo Vivo/i.test(token))
+      return `${token.replace(/[.\s]+$/, "")} · Dispositivo Vivo`;
   } else if (!/Living Device/i.test(token)) {
     return `${token.replace(/[.\s]+$/, "")} · Living Device`;
   }
@@ -125,7 +127,7 @@ function withPlaceLiving(token: string, locale: LocaleId): string {
 }
 
 export function placeWhatCopy(token: string, locale: LocaleId): string {
-  const base = locale === "pt-BR" ? WHAT_PT[token] ?? token : token;
+  const base = locale === "pt-BR" ? (WHAT_PT[token] ?? token) : token;
   return withPlaceLiving(base, locale);
 }
 

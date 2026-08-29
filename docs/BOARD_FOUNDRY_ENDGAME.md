@@ -5,14 +5,14 @@
 
 ## Boundary (non-negotiable)
 
-| Product | Teaches |
-|---------|---------|
-| **Signal Foundry** | What the machine should compute and how its internal logic is organized |
-| **Hardware Bridge** | How that machine meets pins, clocks, voltage, and FPGA/SoC fabric |
-| **Board Foundry** | How computation becomes a physical product (power, connectors, manufacturing) |
+| Product             | Teaches                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| **Signal Foundry**  | What the machine should compute and how its internal logic is organized       |
+| **Hardware Bridge** | How that machine meets pins, clocks, voltage, and FPGA/SoC fabric             |
+| **Board Foundry**   | How computation becomes a physical product (power, connectors, manufacturing) |
 
 **Bad progression:** finish CPU → suddenly resistors, stack-ups, Gerbers.  
-**Good progression:** the player’s own RISC-V + display already run on a (real or simulated) FPGA board; the board campaign starts from *that* desire.
+**Good progression:** the player’s own RISC-V + display already run on a (real or simulated) FPGA board; the board campaign starts from _that_ desire.
 
 ```text
 digital logic → RISC-V → FPGA/SoC → package & pins → physical board → product
@@ -22,9 +22,9 @@ PCB is a **zoom-out** of the same organism (Spore / Parabox), not a second unrel
 
 ## Product family
 
-1. **Signal Foundry** — gates, Living Device, RISC-V, SoC (shipping spine).  
-2. **Hardware Bridge** — FPGA deploy, pin planning, clocks, I/O voltage domains, external LEDs/buttons/display.  
-3. **Board Foundry** — game-like placement/routing of the player’s machine as a carrier board.  
+1. **Signal Foundry** — gates, Living Device, RISC-V, SoC (shipping spine).
+2. **Hardware Bridge** — FPGA deploy, pin planning, clocks, I/O voltage domains, external LEDs/buttons/display.
+3. **Board Foundry** — game-like placement/routing of the player’s machine as a carrier board.
 4. **PCB Studio** — professional depth via **KiCad interoperability first**, native editor only if needed later.
 
 ## Three layers of PCB capability
@@ -47,14 +47,14 @@ Do **not** attempt a full KiCad competitor before Signal Foundry’s digital loo
 
 ## Campaign boards (from the player’s creations)
 
-| # | Board | Learns |
-|---|--------|--------|
-| 1 | Light badge | Power, polarity, footprints, outline |
-| 2 | Music sequencer | Mixed regions, decoupling, grounding |
-| 3 | Pocket console (player RV) | Pin count, buses, power tree, area/cost |
-| 4 | Custom FPGA carrier | Config, JTAG, sequencing, external mem |
-| 5 | High-performance | Diff pairs, length match, stack-up |
-| 6 | Safety / industrial | Temp, redundancy, ECC, mechanical |
+| #   | Board                      | Learns                                  |
+| --- | -------------------------- | --------------------------------------- |
+| 1   | Light badge                | Power, polarity, footprints, outline    |
+| 2   | Music sequencer            | Mixed regions, decoupling, grounding    |
+| 3   | Pocket console (player RV) | Pin count, buses, power tree, area/cost |
+| 4   | Custom FPGA carrier        | Config, JTAG, sequencing, external mem  |
+| 5   | High-performance           | Diff pairs, length match, stack-up      |
+| 6   | Safety / industrial        | Temp, redundancy, ECC, mechanical       |
 
 First serious prototype target:
 
@@ -70,11 +70,11 @@ Digital design and PCB **constrain each other** (pin count, memory distance, pow
 
 ## Simulation honesty
 
-| Fidelity | Use |
-|----------|-----|
-| Guided rules | Intro campaign: widths, clearances, simple current/timing |
-| Circuit (SPICE) | Power / simple analog sections |
-| Advanced SI/PI | Specialist path only — never fake full EM in intro |
+| Fidelity        | Use                                                       |
+| --------------- | --------------------------------------------------------- |
+| Guided rules    | Intro campaign: widths, clearances, simple current/timing |
+| Circuit (SPICE) | Power / simple analog sections                            |
+| Advanced SI/PI  | Specialist path only — never fake full EM in intro        |
 
 ## Controller boundary
 

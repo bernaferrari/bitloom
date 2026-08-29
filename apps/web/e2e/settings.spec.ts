@@ -11,7 +11,9 @@ test("persists preferences and opens support from settings", async ({ page }, te
   await expect(panel).toBeVisible();
 
   await page.locator("[data-settings-perf]").click();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("circuit-studio.perf"))).toBe("1");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("circuit-studio.perf")))
+    .toBe("1");
 
   await page.locator("[data-settings-deck-tip-support-faq]").click();
   await expect(page.locator("[data-settings-support]")).toHaveJSProperty("open", true);

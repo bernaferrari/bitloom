@@ -176,7 +176,10 @@ export function isCacheCoachMission(missionId: string | null | undefined): boole
   );
 }
 
-export function nextDemoAddr(streamIndex: number, stream = CACHE_DEMO_STREAM): {
+export function nextDemoAddr(
+  streamIndex: number,
+  stream = CACHE_DEMO_STREAM,
+): {
   addr: number;
   nextIndex: number;
 } {

@@ -90,8 +90,12 @@ function parseStoredRoom(raw: string): StoredRoom {
     throw new Error("collaboration_config_invalid");
   }
   const candidate = value as Record<string, unknown>;
-  if (typeof candidate.baseUrl !== "string" || typeof candidate.roomId !== "string"
-    || !isRole(candidate.role)) throw new Error("collaboration_config_invalid");
+  if (
+    typeof candidate.baseUrl !== "string" ||
+    typeof candidate.roomId !== "string" ||
+    !isRole(candidate.role)
+  )
+    throw new Error("collaboration_config_invalid");
   const baseUrl = new URL(candidate.baseUrl);
   if ((baseUrl.protocol !== "http:" && baseUrl.protocol !== "https:") || !candidate.roomId) {
     throw new Error("collaboration_config_invalid");
@@ -111,10 +115,16 @@ function parseGuestRecovery(raw: string): GuestRecovery {
     throw new Error("collaboration_recovery_invalid");
   }
   const candidate = value as Record<string, unknown>;
-  if (candidate.version !== 1 || typeof candidate.baseUrl !== "string"
-    || typeof candidate.roomId !== "string" || typeof candidate.displayName !== "string"
-    || typeof candidate.refreshCredential !== "string" || !candidate.roomId
-    || !candidate.displayName || !candidate.refreshCredential) {
+  if (
+    candidate.version !== 1 ||
+    typeof candidate.baseUrl !== "string" ||
+    typeof candidate.roomId !== "string" ||
+    typeof candidate.displayName !== "string" ||
+    typeof candidate.refreshCredential !== "string" ||
+    !candidate.roomId ||
+    !candidate.displayName ||
+    !candidate.refreshCredential
+  ) {
     throw new Error("collaboration_recovery_invalid");
   }
   const baseUrl = new URL(candidate.baseUrl);
@@ -138,8 +148,14 @@ function remotePeers(awareness: LocalAwareness): StudioCollaborationPeer[] {
   for (const [clientId, value] of awareness.getStates()) {
     if (clientId === awareness.clientID) continue;
     const user = value.user as Record<string, unknown> | undefined;
-    if (!user || typeof user.id !== "string" || typeof user.name !== "string"
-      || typeof user.color !== "string" || !isRole(user.role)) continue;
+    if (
+      !user ||
+      typeof user.id !== "string" ||
+      typeof user.name !== "string" ||
+      typeof user.color !== "string" ||
+      !isRole(user.role)
+    )
+      continue;
     peers.push({ clientId, userId: user.id, name: user.name, color: user.color, role: user.role });
   }
   return peers.sort((a, b) => a.name.localeCompare(b.name) || a.clientId - b.clientId);
@@ -157,7 +173,9 @@ export function collaborationMutationAllowed(
   return mode === "connected" ? providerWritable : mode === "reconnecting" && offlineAuthorized;
 }
 
-export function createStudioCollaborationController(options: ControllerOptions): StudioCollaborationController {
+export function createStudioCollaborationController(
+  options: ControllerOptions,
+): StudioCollaborationController {
   const durableStorage = options.localStorage ?? globalThis.localStorage;
   const credentialStorage = options.sessionStorage ?? globalThis.sessionStorage;
   const refreshKey = `${options.credentialKey}:refresh`;
@@ -189,7 +207,8 @@ export function createStudioCollaborationController(options: ControllerOptions):
   };
 
   function installLocal() {
-    if (!stopLocal) stopLocal = bindBroadcastSync(options.localRoomId, options.getDocument(), options.awareness);
+    if (!stopLocal)
+      stopLocal = bindBroadcastSync(options.localRoomId, options.getDocument(), options.awareness);
     if (!awarenessListening) {
       awarenessListening = true;
       options.awareness.on("change", onAwarenessChange);
@@ -209,10 +228,13 @@ export function createStudioCollaborationController(options: ControllerOptions):
     expiresAt: number;
     refreshCredential: string;
   }) {
-    credentialStorage.setItem(options.credentialKey, JSON.stringify({
-      credential: guest.credential,
-      expiresAt: guest.expiresAt,
-    } satisfies StoredGuestSession));
+    credentialStorage.setItem(
+      options.credentialKey,
+      JSON.stringify({
+        credential: guest.credential,
+        expiresAt: guest.expiresAt,
+      } satisfies StoredGuestSession),
+    );
     durableStorage.setItem(refreshKey, guest.refreshCredential);
   }
 
@@ -228,8 +250,12 @@ export function createStudioCollaborationController(options: ControllerOptions):
     if (stored) {
       try {
         const session = JSON.parse(stored) as Partial<StoredGuestSession>;
-        if (typeof session.credential === "string" && typeof session.expiresAt === "number"
-          && session.expiresAt - Date.now() > 30_000) return session.credential;
+        if (
+          typeof session.credential === "string" &&
+          typeof session.expiresAt === "number" &&
+          session.expiresAt - Date.now() > 30_000
+        )
+          return session.credential;
       } catch {
         // Refresh below from the durable rotating credential.
       }
@@ -249,13 +275,14 @@ export function createStudioCollaborationController(options: ControllerOptions):
   }
 
   const applySnapshot = (room: StoredRoom, snapshot: CollaborationProviderSnapshot) => {
-    const mode: StudioCollaborationState["mode"] = snapshot.status === "authentication-failed" || snapshot.status === "error"
-      ? "error"
-      : snapshot.remoteSynchronized
-        ? "connected"
-        : snapshot.status === "disconnected"
-          ? "reconnecting"
-          : "connecting";
+    const mode: StudioCollaborationState["mode"] =
+      snapshot.status === "authentication-failed" || snapshot.status === "error"
+        ? "error"
+        : snapshot.remoteSynchronized
+          ? "connected"
+          : snapshot.status === "disconnected"
+            ? "reconnecting"
+            : "connecting";
     publish({ mode, roomId: room.roomId, role: authorizedRole, reason: snapshot.limitation });
   };
 
@@ -294,11 +321,12 @@ export function createStudioCollaborationController(options: ControllerOptions):
       updateAuthorizedRole(connection.room, session.role);
       return session.token;
     };
-    const hydrationIntent = connection.intent === "create"
-      ? { kind: "create-room" as const }
-      : connection.intent === "join"
-        ? { kind: "join-room" as const }
-        : { kind: "resume-room" as const, cacheRoomId: connection.room.roomId };
+    const hydrationIntent =
+      connection.intent === "create"
+        ? { kind: "create-room" as const }
+        : connection.intent === "join"
+          ? { kind: "join-room" as const }
+          : { kind: "resume-room" as const, cacheRoomId: connection.room.roomId };
     provider = createRemoteCollaborationProvider({
       roomId: connection.room.roomId,
       url: webSocketUrl(connection.room.baseUrl),
@@ -309,7 +337,9 @@ export function createStudioCollaborationController(options: ControllerOptions):
       hydrationIntent,
       onDocumentReplaced: options.replaceDocument,
     });
-    unsubscribeProvider = provider.subscribe((snapshot) => applySnapshot(connection.room, snapshot));
+    unsubscribeProvider = provider.subscribe((snapshot) =>
+      applySnapshot(connection.room, snapshot),
+    );
     applySnapshot(connection.room, provider.getSnapshot());
     durableStorage.setItem(options.storageKey, JSON.stringify(connection.room));
   }
@@ -321,7 +351,10 @@ export function createStudioCollaborationController(options: ControllerOptions):
     return { client: clientFor(room), room };
   }
 
-  async function acquireIdentity(baseUrl: string, displayName: string): Promise<{
+  async function acquireIdentity(
+    baseUrl: string,
+    displayName: string,
+  ): Promise<{
     credential: string;
     identityKind: "guest" | "external";
     displayName: string;
@@ -394,9 +427,10 @@ export function createStudioCollaborationController(options: ControllerOptions):
       };
       const client = new CollaborationControlClient({
         baseUrl,
-        identityCredential: identity.identityKind === "external"
-          ? externalIdentityCredential
-          : () => identityCredential(room),
+        identityCredential:
+          identity.identityKind === "external"
+            ? externalIdentityCredential
+            : () => identityCredential(room),
       });
       const created = await client.createRoom();
       room.roomId = created.roomId;
@@ -418,9 +452,10 @@ export function createStudioCollaborationController(options: ControllerOptions):
       };
       const client = new CollaborationControlClient({
         baseUrl,
-        identityCredential: identity.identityKind === "external"
-          ? externalIdentityCredential
-          : () => identityCredential(pendingRoom),
+        identityCredential:
+          identity.identityKind === "external"
+            ? externalIdentityCredential
+            : () => identityCredential(pendingRoom),
       });
       const joined = await client.acceptInvite(inviteToken);
       pendingRoom.roomId = joined.roomId;
@@ -456,7 +491,11 @@ export function createStudioCollaborationController(options: ControllerOptions):
       if (room.identityKind === "guest") {
         const refreshCredential = durableStorage.getItem(refreshKey);
         if (refreshCredential) {
-          try { await CollaborationControlClient.forgetGuest(room.baseUrl, refreshCredential); } catch { /* membership is already revoked */ }
+          try {
+            await CollaborationControlClient.forgetGuest(room.baseUrl, refreshCredential);
+          } catch {
+            /* membership is already revoked */
+          }
         }
       }
       returnToLocal(true);
@@ -466,7 +505,8 @@ export function createStudioCollaborationController(options: ControllerOptions):
       const refreshCredential = durableStorage.getItem(refreshKey);
       if (!raw || !refreshCredential) throw new Error("collaboration_guest_recovery_unavailable");
       const room = parseStoredRoom(raw);
-      if (room.identityKind !== "guest") throw new Error("collaboration_guest_recovery_unavailable");
+      if (room.identityKind !== "guest")
+        throw new Error("collaboration_guest_recovery_unavailable");
       return JSON.stringify({
         version: 1,
         baseUrl: room.baseUrl,

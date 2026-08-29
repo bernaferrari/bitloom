@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("exam/crash FAQ held-out and 17/17 path unlock depth", () => {
   it("names lab cert unlocks paths and held-out offline is not crash", () => {

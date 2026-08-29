@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("testStructure/MIT FAQ static-1 and Gray depth", () => {
   it("names static-1 hazard, Gray async risk, and one-hot illegal codes", () => {

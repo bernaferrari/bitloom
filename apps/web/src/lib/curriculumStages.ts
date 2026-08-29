@@ -9,13 +9,7 @@ import { missionCopy } from "./missionCopy";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 export type CurriculumStageId =
-  | "foundations"
-  | "boolean"
-  | "sequential"
-  | "width"
-  | "structure"
-  | "rv32i_build"
-  | "pipeline";
+  "foundations" | "boolean" | "sequential" | "width" | "structure" | "rv32i_build" | "pipeline";
 
 export type CurriculumStage = {
   id: CurriculumStageId;
@@ -43,9 +37,22 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
     id: "boolean",
     index: 1,
     title: "Boolean craft",
-    blurb: "Law: Mux, SOP/PLA, K-map, shifts — clean combinational thinking on Living Device. Make Chip when a slice is reusable; electives deepen CMOS/hazards.",
-    narrative: "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check. Electives on this stage: static-1/static-0/dynamic hazard desks and CMOS inverter/NAND atoms (plus valid-levels) — closed-tool/living desks on purpose, still Living Device law Later. Mealy/Moore and bus electives wait on sequential/structure stages on Living Device. Bus electives (tri-state/open-drain) wait on structure stage on Living Device. Branch-predict waits on pipeline stage on Living Device. Optional Gate-2 transfer catalog on Living Device: Maxterm/POS duals and two-level vs multi-level factoring; Prime implicants and essential primes; Quine–McCluskey tabular covering; Two's complement and parity/Hamming ECC intuition; BCD/excess-3 and CRC/LFSR checks; Sign-magnitude and saturation arithmetic; One-hot vs binary FSM area tradeoffs; Logical effort and charge-sharing honesty; FO4 delay yardsticks and fanout-of-4 path budgets; Antenna diodes and design-rule/via enclosure honesty; Current mirrors and Miller phase-margin intuition.",
-    labPath: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"],
+    blurb:
+      "Law: Mux, SOP/PLA, K-map, shifts — clean combinational thinking on Living Device. Make Chip when a slice is reusable; electives deepen CMOS/hazards.",
+    narrative:
+      "Lab 1 — Combinational craft on Living Device in three beats: (1) select→cover — ALU XOR/OR, OR-of-ANDs, K-map, PLA majority; (2) encode/decode/memory — priority encode, 2-to-4 one-hot, ROM/LUT; (3) compare & steer — 1-bit GT, IEEE float-order desk, then shift2 boss. Control a function, compress it, then steer bits — lamps stay the honesty check. Electives on this stage: static-1/static-0/dynamic hazard desks and CMOS inverter/NAND atoms (plus valid-levels) — closed-tool/living desks on purpose, still Living Device law Later. Mealy/Moore and bus electives wait on sequential/structure stages on Living Device. Bus electives (tri-state/open-drain) wait on structure stage on Living Device. Branch-predict waits on pipeline stage on Living Device. Optional Gate-2 transfer catalog on Living Device: Maxterm/POS duals and two-level vs multi-level factoring; Prime implicants and essential primes; Quine–McCluskey tabular covering; Two's complement and parity/Hamming ECC intuition; BCD/excess-3 and CRC/LFSR checks; Sign-magnitude and saturation arithmetic; One-hot vs binary FSM area tradeoffs; Logical effort and charge-sharing honesty; FO4 delay yardsticks and fanout-of-4 path budgets; Antenna diodes and design-rule/via enclosure honesty; Current mirrors and Miller phase-margin intuition.",
+    labPath: [
+      "sf.alu-or",
+      "sf.or-cover",
+      "sf.kmap2",
+      "sf.pla-sop",
+      "sf.pri-enc",
+      "sf.dec24",
+      "sf.rom-lut",
+      "sf.cmp-gt",
+      "sf.fp-order",
+      "sf.shift2",
+    ],
     bossId: "sf.shift2",
     capsuleIds: [
       "sf.alu-bit",
@@ -724,15 +731,44 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.vtc",
       "sf.fp-order",
     ],
-    requiredIds: ["sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"],
+    requiredIds: [
+      "sf.alu-or",
+      "sf.or-cover",
+      "sf.kmap2",
+      "sf.pla-sop",
+      "sf.pri-enc",
+      "sf.dec24",
+      "sf.rom-lut",
+      "sf.cmp-gt",
+      "sf.fp-order",
+      "sf.shift2",
+    ],
   },
   {
     id: "sequential",
     index: 2,
     title: "Sequential & timing",
-    blurb: "Law: State, edges, counters, UART sample, timing contracts on Living Device clocks and lamps. Electives deepen Mealy/Moore and CDC; Gate-2 stays optional.",
-    narrative: "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss Earlier. CMOS atoms stay inspectable in sealed guts; hazard desks remain optional closed-tool depth on Living Device. Bus electives stay on structure stage; Living Device lamps still decide. Branch-predict elective opens with pipeline pressure on Living Device. Optional Gate-2 transfer catalog on Living Device: Clock gating, STA false paths, and multicycle exceptions; Power gating and IR-drop awareness; Switch debounce and ring/Johnson counters; MTBF synchronizer depth, setup/hold slack, and clock jitter/duty; Master-slave/SR/D latches, ICG gated clocks, clock-tree skew, and PLL lock; Time borrowing and decap/grid-noise awareness; OCV/CRPR, min/max delay, and contamination tcd; Metastability windows and POR/brownout gating; Sample-and-hold aperture jitter.",
-    labPath: ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
+    blurb:
+      "Law: State, edges, counters, UART sample, timing contracts on Living Device clocks and lamps. Electives deepen Mealy/Moore and CDC; Gate-2 stays optional.",
+    narrative:
+      "Lab 2 — Time on Living Device in four MIT beats: (1) count/encode — 2-bit→4-bit→Gray→one-hot ring; (2) edges & FSMs — rise detect, traffic, mutex SAFE, Mealy-10; (3) memory cells & timing — SR latch, JK, capture window, setup/hold desk; (4) CDC & off-chip — two-flop sync, metastability desk, UART sample shift. Clock is the contract lamps obey — finish a beat before rushing the boss Earlier. CMOS atoms stay inspectable in sealed guts; hazard desks remain optional closed-tool depth on Living Device. Bus electives stay on structure stage; Living Device lamps still decide. Branch-predict elective opens with pipeline pressure on Living Device. Optional Gate-2 transfer catalog on Living Device: Clock gating, STA false paths, and multicycle exceptions; Power gating and IR-drop awareness; Switch debounce and ring/Johnson counters; MTBF synchronizer depth, setup/hold slack, and clock jitter/duty; Master-slave/SR/D latches, ICG gated clocks, clock-tree skew, and PLL lock; Time borrowing and decap/grid-noise awareness; OCV/CRPR, min/max delay, and contamination tcd; Metastability windows and POR/brownout gating; Sample-and-hold aperture jitter.",
+    labPath: [
+      "sf.counter2",
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.meta-sync",
+      "sf.uart-shift",
+    ],
     bossId: "sf.uart-shift",
     capsuleIds: [
       "sf.reg-hold",
@@ -1736,15 +1772,41 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.vil",
       "sf.cdc-reconverge",
     ],
-    requiredIds: ["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"],
+    requiredIds: [
+      "sf.counter2",
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.meta-sync",
+      "sf.uart-shift",
+    ],
   },
   {
     id: "width",
     index: 3,
     title: "N-bit datapath",
-    blurb: "Law: Bit→nibble ALU, ripple vs CLA, regfile scale on Living Device. Electives deepen AMAT/locality; Gate-2 transfer stays optional.",
-    narrative: "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth. Electives: open-drain/tri-state/noise-margin desks — fanout and bus honesty still decide at width on Living Device; CMOS atoms from earlier stages stay inspectable in sealed guts. Hazard electives from boolean remain optional closed-tool depth on Living Device. Mealy/Moore stays on sequential electives on Living Device. Branch-predict waits on pipeline on Living Device. Optional Gate-2 transfer catalog on Living Device: Direct-mapped vs set-associative tag/valid hits; Write buffers and critical-word-first fills; Carry-lookahead generate/propagate and barrel shifters; Booth/Wallace multiply and overflow detect; Seven-segment decode and restoring dividers; Directory MESI scaling; Latchup/guard-ring awareness; Elmore RC wire delay and repeater insertion; Soft-error/SEU and ECC scrub intuition; SAR/flash ADCs and R-2R DACs.",
-    labPath: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
+    blurb:
+      "Law: Bit→nibble ALU, ripple vs CLA, regfile scale on Living Device. Electives deepen AMAT/locality; Gate-2 transfer stays optional.",
+    narrative:
+      "Lab 3 — Width on Living Device in three MIT beats: (1) bit→nibble — ALU bit-slice then 4-bit ALU; (2) add & speed — 2-bit ripple, 4-bit ripple, CLA vs ripple desk; (3) store & scale — 4-slot regfile, then 8-bit ALU boss. Stamp Make Chip slices — same laws, more wires, same lamp truth. Electives: open-drain/tri-state/noise-margin desks — fanout and bus honesty still decide at width on Living Device; CMOS atoms from earlier stages stay inspectable in sealed guts. Hazard electives from boolean remain optional closed-tool depth on Living Device. Mealy/Moore stays on sequential electives on Living Device. Branch-predict waits on pipeline on Living Device. Optional Gate-2 transfer catalog on Living Device: Direct-mapped vs set-associative tag/valid hits; Write buffers and critical-word-first fills; Carry-lookahead generate/propagate and barrel shifters; Booth/Wallace multiply and overflow detect; Seven-segment decode and restoring dividers; Directory MESI scaling; Latchup/guard-ring awareness; Elmore RC wire delay and repeater insertion; Soft-error/SEU and ECC scrub intuition; SAR/flash ADCs and R-2R DACs.",
+    labPath: [
+      "sf.alu-bit",
+      "sf.alu-w4",
+      "sf.add2",
+      "sf.add-w4",
+      "sf.cla-idea",
+      "sf.reg-w4",
+      "sf.alu-w8",
+    ],
     bossId: "sf.alu-w8",
     capsuleIds: [
       "sf.alu-bit",
@@ -2512,15 +2574,35 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.schmitt-t",
       "sf.hyst",
     ],
-    requiredIds: ["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"],
+    requiredIds: [
+      "sf.alu-bit",
+      "sf.alu-w4",
+      "sf.add2",
+      "sf.add-w4",
+      "sf.cla-idea",
+      "sf.reg-w4",
+      "sf.alu-w8",
+    ],
   },
   {
     id: "structure",
     index: 4,
     title: "Processor structure",
-    blurb: "Law: Single-cycle map, PC mux, regfile, handshakes, cache intuition on Living Device. Seal blocks under demand; electives deepen buses/DFT.",
-    narrative: "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device. CMOS pMOS/nMOS guts stay inspectable inside sealed chips on Living Device. Optional hazard/Mealy/Moore desks remain valid closed-tool depth before pipeline pressure on Living Device. Branch-predict elective opens next on the pipeline stage on Living Device. Open-collector/wired-OR bus rules stay honest on Living Device beside tri-state discipline. Optional Gate-2 transfer catalog on Living Device: Write-through vs write-back and compulsory/conflict misses; Scan-chain DFT and stuck-at ATPG intuition; JTAG boundary-scan and LFSR BIST; Virtual memory/TLB walks and ECC SECDED; I2C/SPI/PWM and unaligned byte-lane discipline; SerDes 8b/10b and AXI ready/valid; Termination and handshake-FSM protocols; LVDS differential pairs and TTL/LVCMOS level honesty; March MBIST and transition/path-delay faults; Row hammer and chipkill ECC.",
-    labPath: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
+    blurb:
+      "Law: Single-cycle map, PC mux, regfile, handshakes, cache intuition on Living Device. Seal blocks under demand; electives deepen buses/DFT.",
+    narrative:
+      "Lab 4 — Processor structure on Living Device in three MIT beats: (1) name the cycle — WB mux, single-cycle map desk, next-PC branch; (2) memory hierarchy — WE bit cell, 2-slot regfile, tag-hit lamp, hit/miss desk; (3) flow control — ready/valid fire, handshake boss. Seal blocks under demand before pipeline pressure. Electives: tri-state/open-drain/noise-margin desks — four-state bus honesty on Living Device. CMOS pMOS/nMOS guts stay inspectable inside sealed chips on Living Device. Optional hazard/Mealy/Moore desks remain valid closed-tool depth before pipeline pressure on Living Device. Branch-predict elective opens next on the pipeline stage on Living Device. Open-collector/wired-OR bus rules stay honest on Living Device beside tri-state discipline. Optional Gate-2 transfer catalog on Living Device: Write-through vs write-back and compulsory/conflict misses; Scan-chain DFT and stuck-at ATPG intuition; JTAG boundary-scan and LFSR BIST; Virtual memory/TLB walks and ECC SECDED; I2C/SPI/PWM and unaligned byte-lane discipline; SerDes 8b/10b and AXI ready/valid; Termination and handshake-FSM protocols; LVDS differential pairs and TTL/LVCMOS level honesty; March MBIST and transition/path-delay faults; Row hammer and chipkill ECC.",
+    labPath: [
+      "sf.wb-mux",
+      "sf.datapath1",
+      "sf.branch-pc",
+      "sf.mem-bit",
+      "sf.regfile2",
+      "sf.tag-hit",
+      "sf.cache-hit",
+      "sf.ready-valid",
+      "sf.handshake",
+    ],
     bossId: "sf.handshake",
     capsuleIds: [
       "sf.datapath1",
@@ -3535,14 +3617,26 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.gpio-irq",
       "sf.sar-dac",
     ],
-    requiredIds: ["sf.wb-mux", "sf.datapath1", "sf.branch-pc", "sf.mem-bit", "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake"],
+    requiredIds: [
+      "sf.wb-mux",
+      "sf.datapath1",
+      "sf.branch-pc",
+      "sf.mem-bit",
+      "sf.regfile2",
+      "sf.tag-hit",
+      "sf.cache-hit",
+      "sf.ready-valid",
+      "sf.handshake",
+    ],
   },
   {
     id: "rv32i_build",
     index: 5,
     title: "Build RV32I slice",
-    blurb: "Law: Assemble a single-cycle RV datapath on Living Device fabric — not only Core lab. Electives deepen ISA contrast; Gate-2 stays optional.",
-    narrative: "Lab 5 — RV32I on Living Device in three MIT beats: (1) decode lanes — opcode/control on canvas; (2) assemble & defend — single-cycle spine scaffold, then explain desk; (3) ISA contrast & prove — x86 micro-op desk, Core lab Sum 1..3. Same fabric as earlier labs — lamps stay the honesty check. Electives: branch-predict, single-cycle map, CPI reflect, and forward-mux desks — control/data-hazard depth on Living Device after Core lab. CMOS guts stay inspectable inside sealed chips on Living Device. Mealy/Moore electives remain available from sequential on Living Device. Bus electives (tri-state/open-drain) remain available from structure on Living Device. Safe FSM illegal-code recovery stays honest on Living Device beside the single-cycle spine. Sign-extend immediates and MMIO byte enables stay honest on Living Device beside the single-cycle spine. Schmitt hysteresis on async inputs stays honest on Living Device beside the single-cycle spine. ICG and master-slave latch honesty stay available as Living Device electives beside the single-cycle spine. Optional Gate-2 transfer catalog on Living Device: CPI equation (ideal + stalls + memory); Trap vector/mret and watchdog/NMI intuition; Macro/micro-fusion intuition; DIBL/stack-effect CMOS guts; IDDQ and aging (NBTI/EM/TDDB) awareness; SSTL/HSTL memory-class I/O.",
+    blurb:
+      "Law: Assemble a single-cycle RV datapath on Living Device fabric — not only Core lab. Electives deepen ISA contrast; Gate-2 stays optional.",
+    narrative:
+      "Lab 5 — RV32I on Living Device in three MIT beats: (1) decode lanes — opcode/control on canvas; (2) assemble & defend — single-cycle spine scaffold, then explain desk; (3) ISA contrast & prove — x86 micro-op desk, Core lab Sum 1..3. Same fabric as earlier labs — lamps stay the honesty check. Electives: branch-predict, single-cycle map, CPI reflect, and forward-mux desks — control/data-hazard depth on Living Device after Core lab. CMOS guts stay inspectable inside sealed chips on Living Device. Mealy/Moore electives remain available from sequential on Living Device. Bus electives (tri-state/open-drain) remain available from structure on Living Device. Safe FSM illegal-code recovery stays honest on Living Device beside the single-cycle spine. Sign-extend immediates and MMIO byte enables stay honest on Living Device beside the single-cycle spine. Schmitt hysteresis on async inputs stays honest on Living Device beside the single-cycle spine. ICG and master-slave latch honesty stay available as Living Device electives beside the single-cycle spine. Optional Gate-2 transfer catalog on Living Device: CPI equation (ideal + stalls + memory); Trap vector/mret and watchdog/NMI intuition; Macro/micro-fusion intuition; DIBL/stack-effect CMOS guts; IDDQ and aging (NBTI/EM/TDDB) awareness; SSTL/HSTL memory-class I/O.",
     labPath: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
     bossId: "sf.rv32i-build",
     capsuleIds: [
@@ -4164,17 +4258,33 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.store-buffer",
       "sf.rvv-vector",
     ],
-    requiredIds: ["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"],
+    requiredIds: [
+      "sf.rv-decode",
+      "sf.rv32i-build",
+      "sf.rv-explain",
+      "sf.x86-micro",
+      "sf.rv32i-sum",
+    ],
   },
   {
     id: "pipeline",
     index: 6,
     title: "Pipeline & systems",
-    blurb: "Law: Hazards, CPI, and life after a working single-cycle core on Living Device. Factory still rewards clean physics; Gate-2 microarch stays optional.",
-    narrative: "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory. Elective: branch-predict desk — control-hazard CPI on Living Device Sealed. CMOS guts from earlier stages stay inspectable; bus electives still enforce four-state honesty on Living Device. Mealy/Moore electives remain available from sequential on Living Device. Bus electives remain available from structure on Living Device. Optional Gate-2 transfer catalog on Living Device: scoreboard/Tomasulo, MESI/TLB, exception/EPC; ILP/SIMD/atomic transfer; Load-to-use stalls, bypass/forwarding, structural hazards, and pipeline bubbles; BTB vs RAS prediction and sequential consistency/TSO; True vs false sharing and loop-buffer/unroll depth; IEEE 754 rounding special cases; Thermometer codes; Store-to-load forwarding and issue-queue wakeup; gshare/TAGE predictors, mispredict recovery, and physical-register free lists; ROB/LSQ full stalls and move-elimination/zeroing idioms; Lockstep/TMR and windowed watchdogs; FPGA bitstream scrub.",
-    labPath: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
+    blurb:
+      "Law: Hazards, CPI, and life after a working single-cycle core on Living Device. Factory still rewards clean physics; Gate-2 microarch stays optional.",
+    narrative:
+      "Lab 6 — Pipeline honesty on Living Device in three MIT beats: (1) fix data hazards — forward mux, load-use stall; (2) name the cost — bubble desk, stall-tax lamp; (3) defend the path — CPI after the bubble, path-synthesis review boss. CPI is a living measurement, not a poster — finish a beat before claiming the factory. Elective: branch-predict desk — control-hazard CPI on Living Device Sealed. CMOS guts from earlier stages stay inspectable; bus electives still enforce four-state honesty on Living Device. Mealy/Moore electives remain available from sequential on Living Device. Bus electives remain available from structure on Living Device. Optional Gate-2 transfer catalog on Living Device: scoreboard/Tomasulo, MESI/TLB, exception/EPC; ILP/SIMD/atomic transfer; Load-to-use stalls, bypass/forwarding, structural hazards, and pipeline bubbles; BTB vs RAS prediction and sequential consistency/TSO; True vs false sharing and loop-buffer/unroll depth; IEEE 754 rounding special cases; Thermometer codes; Store-to-load forwarding and issue-queue wakeup; gshare/TAGE predictors, mispredict recovery, and physical-register free lists; ROB/LSQ full stalls and move-elimination/zeroing idioms; Lockstep/TMR and windowed watchdogs; FPGA bitstream scrub.",
+    labPath: [
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
+      "sf.path-synth",
+    ],
     bossId: "sf.path-synth",
-    capsuleIds: ["sf.forward-mux",
+    capsuleIds: [
+      "sf.forward-mux",
       "sf.byp-mux",
       "sf.fwd-ab",
       "sf.store-fwd",
@@ -4617,7 +4727,8 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.microcode-seq",
       "sf.lsq-store-fwd",
       "sf.store-buffer",
-      "sf.rvv-vector", "sf.load-use-stall",
+      "sf.rvv-vector",
+      "sf.load-use-stall",
       "sf.fwd-m",
       "sf.ld-use",
       "sf.clk-en",
@@ -4705,7 +4816,9 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.pw",
       "sf.glitch2",
       "sf.platch",
-      "sf.mpw", "sf.pipe-hazard", "sf.branch-predict",
+      "sf.mpw",
+      "sf.pipe-hazard",
+      "sf.branch-predict",
       "sf.btb-ras",
       "sf.spectre-fence",
       "sf.booth-float",
@@ -4714,8 +4827,19 @@ export const CURRICULUM_STAGES: CurriculumStage[] = [
       "sf.muldiv-unit",
       "sf.fpu-pipe",
       "sf.delay-slot",
-      "sf.microcode-stack", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
-    requiredIds: ["sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect", "sf.path-synth"],
+      "sf.microcode-stack",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
+      "sf.path-synth",
+    ],
+    requiredIds: [
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
+      "sf.path-synth",
+    ],
   },
 ];
 
@@ -4731,11 +4855,7 @@ export function allStagedCapsuleIds(): Set<string> {
 
 export function stageRequiredComplete(stage: CurriculumStage, completed: string[]): boolean {
   const need =
-    stage.requiredIds.length > 0
-      ? stage.requiredIds
-      : stage.labPath?.length
-        ? stage.labPath
-        : [];
+    stage.requiredIds.length > 0 ? stage.requiredIds : stage.labPath?.length ? stage.labPath : [];
   // Empty gate with no labPath (foundations) stays open; never freepass a lab stage.
   if (need.length === 0) return stage.id === "foundations" || stage.index === 0;
   const done = new Set(completed);
@@ -4787,18 +4907,13 @@ export function stageUnlockedCapsuleIds(
         continue;
       }
       // Path skins may omit electives; required + lab-path spine always open with the stage
-      if (
-        pathAllow.has(id) ||
-        st.requiredIds.includes(id) ||
-        st.labPath.includes(id)
-      ) {
+      if (pathAllow.has(id) || st.requiredIds.includes(id) || st.labPath.includes(id)) {
         out.add(id);
       }
     }
   }
   return out;
 }
-
 
 const STAGE_BEAT_SIZES: Record<string, number[]> = {
   boolean: [4, 3, 3],
@@ -4829,8 +4944,6 @@ const STAGE_BEAT_HINTS_PT: Record<string, string[]> = {
   pipeline: ["forward e stall", "hazards e CPI", "fechar o livro"],
 };
 
-
-
 export function labBeatProgress(
   stage: CurriculumStage | null | undefined,
   completed: string[],
@@ -4856,7 +4969,12 @@ export function labBeatProgress(
     }
     cursor = end;
   }
-  return { beat: sizes.length, beats: sizes.length, stepInBeat: sizes[sizes.length - 1]!, beatSize: sizes[sizes.length - 1]! };
+  return {
+    beat: sizes.length,
+    beats: sizes.length,
+    stepInBeat: sizes[sizes.length - 1]!,
+    beatSize: sizes[sizes.length - 1]!,
+  };
 }
 
 /** Theme for the beat the learner just cleared (1-based beat index of completed beat). */
@@ -4930,9 +5048,6 @@ export function labBeatForCapsule(
   return null;
 }
 
-
-
-
 export function stageProgressSummary(
   completed: string[],
   locale: LocaleId = configuredLocale() as LocaleId,
@@ -4953,16 +5068,14 @@ export function stageProgressSummary(
   const themeEn = current ? labBeatHint(current, beat?.beat ?? 1, "en") : null;
   const themePt = current ? labBeatHint(current, beat?.beat ?? 1, "pt-BR") : null;
   const beatEn = beat
-    ? beat.stepInBeat >= beat.beatSize &&
-      current!.labPath.every((id) => done.has(id))
+    ? beat.stepInBeat >= beat.beatSize && current!.labPath.every((id) => done.has(id))
       ? ` · beats complete · Living Device`
       : themeEn
         ? ` · beat ${beat.beat}/${beat.beats} · ${themeEn} · Living Device`
         : ` · beat ${beat.beat}/${beat.beats} · Living Device`
     : "";
   const beatPt = beat
-    ? beat.stepInBeat >= beat.beatSize &&
-      current!.labPath.every((id) => done.has(id))
+    ? beat.stepInBeat >= beat.beatSize && current!.labPath.every((id) => done.has(id))
       ? ` · batidas ok · Dispositivo Vivo`
       : themePt
         ? ` · batida ${beat.beat}/${beat.beats} · ${themePt} · Dispositivo Vivo`
@@ -5069,11 +5182,13 @@ const CAPSULE_TITLES: Record<string, string> = {
   "sf.pipe-hazard": "Why the bubble?",
 };
 
-export function capsuleTitle(id: string, locale: LocaleId = configuredLocale() as LocaleId): string {
+export function capsuleTitle(
+  id: string,
+  locale: LocaleId = configuredLocale() as LocaleId,
+): string {
   const base = CAPSULE_TITLES[id] ?? id.replace(/^sf\./, "").replace(/-/g, " ");
   return missionCopy(id, locale, { title: base }).title || base;
 }
-
 
 /** If completing `justId` newly clears a stage, return that stage and the next. */
 export function stageClearEvent(
@@ -5092,7 +5207,9 @@ export function stageClearEvent(
   const cleared = CURRICULUM_STAGES.find((s) => s.index === a) ?? null;
   if (!cleared) return null;
   const next = CURRICULUM_STAGES.find((s) => s.index === a + 1) ?? null;
-  const unlockedIds = next ? [...next.labPath, ...next.requiredIds].filter((v, i, arr) => arr.indexOf(v) === i) : [];
+  const unlockedIds = next
+    ? [...next.labPath, ...next.requiredIds].filter((v, i, arr) => arr.indexOf(v) === i)
+    : [];
   // Prefer newly opened stage capsules (lab path first)
   const uniq = next
     ? [...next.labPath, ...next.capsuleIds.filter((id) => !next.labPath.includes(id))].slice(0, 6)
@@ -5110,9 +5227,10 @@ export function isCapsuleUnlocked(
   completed: string[],
   unlocked: Set<string>,
 ): boolean {
-  return unlocked.has(capsuleId) || (CERTIFICATION_CAPSULE_IDS as readonly string[]).includes(capsuleId);
+  return (
+    unlocked.has(capsuleId) || (CERTIFICATION_CAPSULE_IDS as readonly string[]).includes(capsuleId)
+  );
 }
-
 
 /** Single line: Cert done · Stage i/n · required a/b */
 export function spineProgressLine(
@@ -5121,9 +5239,7 @@ export function spineProgressLine(
   certTotal: number,
   opts?: { certificationComplete?: boolean; locale?: "en" | "pt-BR" | LocaleId },
 ): string {
-  const certDoneAll =
-    opts?.certificationComplete === true ||
-    certDone >= certTotal;
+  const certDoneAll = opts?.certificationComplete === true || certDone >= certTotal;
   const loc = (opts?.locale ?? "en") as "en" | "pt-BR";
   const board = loc === "pt-BR" ? "Dispositivo Vivo" : "Living Device";
   if (!certDoneAll) {
@@ -5164,9 +5280,7 @@ export function nextLabPathStep(completed: string[], fromId?: string | null): st
   const done = new Set(completed);
   // Prefer the stage that owns the just-cleared mission so lab stories finish
   // even when requiredIds already advanced currentStage (e.g. RV build before explain).
-  const owner = fromId
-    ? CURRICULUM_STAGES.find((s) => s.labPath.includes(fromId))
-    : null;
+  const owner = fromId ? CURRICULUM_STAGES.find((s) => s.labPath.includes(fromId)) : null;
   if (owner?.labPath?.length && fromId) {
     const i = owner.labPath.indexOf(fromId);
     for (let j = i + 1; j < owner.labPath.length; j++) {

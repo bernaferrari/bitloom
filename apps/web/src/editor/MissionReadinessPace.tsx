@@ -31,9 +31,17 @@ export function MissionReadinessPace(props: MissionReadinessCardProps) {
         <span class="font-700 text-emerald-300/95">{props.model.readiness}%</span>
       </div>
       <div class="mt-0.5 h-1.5 overflow-hidden rounded-full bg-black/40" aria-hidden="true">
-        <div class="h-full rounded-full bg-emerald-500/80" style={{ width: `${props.model.readiness}%` }} />
+        <div
+          class="h-full rounded-full bg-emerald-500/80"
+          style={{ width: `${props.model.readiness}%` }}
+        />
       </div>
-      <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-exam-readiness-support-faq onClick={() => props.onOpenSupport("exam")}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs mt-1 w-full"
+        data-exam-readiness-support-faq
+        onClick={() => props.onOpenSupport("exam")}
+      >
         {t("exam.readinessSupport", props.locale)}
       </button>
     </>

@@ -1,9 +1,5 @@
 import { loadMissionProgress } from "../lib/missions";
-import {
-  loadCampaign,
-  certificationComplete,
-  type CampaignProgress,
-} from "../lib/campaignPaths";
+import { loadCampaign, certificationComplete, type CampaignProgress } from "../lib/campaignPaths";
 
 export type StudioCampaignPorts = Readonly<{
   completedMissions: () => readonly string[];

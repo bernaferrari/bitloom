@@ -25,7 +25,9 @@ export function TransferImportDialog(props: {
     <Show when={props.open}>
       <div
         class="fixed inset-0 z-40 grid place-items-center bg-black/55 p-4 backdrop-blur-sm"
-        onMouseDown={(event) => isBackdropClick(event.target, event.currentTarget) && props.onClose()}
+        onMouseDown={(event) =>
+          isBackdropClick(event.target, event.currentTarget) && props.onClose()
+        }
       >
         <div
           ref={dialog}
@@ -37,7 +39,9 @@ export function TransferImportDialog(props: {
           data-import-dialog
           onKeyDown={focusOwner.onKeyDown}
         >
-          <h2 class="text-base font-semibold tracking-normal">{t("share.importLogisim", props.locale)}</h2>
+          <h2 class="text-base font-semibold tracking-normal">
+            {t("share.importLogisim", props.locale)}
+          </h2>
           <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
             {t("share.logisimSecure", props.locale)}
           </p>
@@ -61,7 +65,9 @@ export function TransferImportDialog(props: {
           />
           <TransferImportReport locale={props.locale} report={props.report} />
           <div class="mt-3 flex justify-end gap-2">
-            <Button data-import-close onClick={props.onClose}>{t("common.close", props.locale)}</Button>
+            <Button data-import-close onClick={props.onClose}>
+              {t("common.close", props.locale)}
+            </Button>
           </div>
         </div>
       </div>

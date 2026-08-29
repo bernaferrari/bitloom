@@ -67,20 +67,24 @@ describe("StudioPauseOverlay", () => {
   it("focuses Resume, contains Tab, closes on Escape, and restores focus", async () => {
     const [visible, setVisible] = createSignal(false);
     const onResume = vi.fn(() => setVisible(false));
-    rendered = renderSolid(() => <>
-      <button type="button" data-pause-trigger onClick={() => setVisible(true)}>Pause</button>
-      <StudioPauseOverlay
-        visible={visible()}
-        locale="en"
-        deckMode={false}
-        quitConfirm={false}
-        onResume={onResume}
-        onOpenKeymap={vi.fn()}
-        onOpenSettings={vi.fn()}
-        onOpenSupport={vi.fn()}
-        onQuitConfirmChange={vi.fn()}
-      />
-    </>);
+    rendered = renderSolid(() => (
+      <>
+        <button type="button" data-pause-trigger onClick={() => setVisible(true)}>
+          Pause
+        </button>
+        <StudioPauseOverlay
+          visible={visible()}
+          locale="en"
+          deckMode={false}
+          quitConfirm={false}
+          onResume={onResume}
+          onOpenKeymap={vi.fn()}
+          onOpenSettings={vi.fn()}
+          onOpenSupport={vi.fn()}
+          onQuitConfirmChange={vi.fn()}
+        />
+      </>
+    ));
     const trigger = rendered.container.querySelector("[data-pause-trigger]") as HTMLButtonElement;
     trigger.focus();
     trigger.click();

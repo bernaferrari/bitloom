@@ -1,7 +1,11 @@
 import { t, type LocaleId } from "../lib/i18n";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "../lib/firstHour";
 import { armRecommendedOrEditCode } from "./studioBoardActions";
-import type { BoardRescueSurfacePorts, AchievementToast, GhostStats } from "./boardRescueSurfaceModel";
+import type {
+  BoardRescueSurfacePorts,
+  AchievementToast,
+  GhostStats,
+} from "./boardRescueSurfaceModel";
 import type { Mission } from "../lib/missions";
 
 export type StudioBoardRescueOwnerPorts = Readonly<{
@@ -57,7 +61,9 @@ export function rescueCelebrationTitle(missionTitle: string, locale: LocaleId): 
   return missionTitle || t("toast.levelCleared", locale);
 }
 
-export function createStudioBoardRescueOwner(p: StudioBoardRescueOwnerPorts): BoardRescueSurfacePorts {
+export function createStudioBoardRescueOwner(
+  p: StudioBoardRescueOwnerPorts,
+): BoardRescueSurfacePorts {
   const locale = p.locale;
   return {
     locale,

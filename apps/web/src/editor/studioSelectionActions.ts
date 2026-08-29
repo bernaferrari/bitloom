@@ -60,13 +60,22 @@ export type StudioSelectionActionPorts = Readonly<{
   trackGroup: (count: number) => void;
   setDupCascade: (n: number) => void;
   setSelectionClipboard: (clipboard: SelectionClipboard) => void;
-  setWireNameEditor: (editor: { wireId: string; initialName: string; returnFocus: HTMLElement | null }) => void;
+  setWireNameEditor: (editor: {
+    wireId: string;
+    initialName: string;
+    returnFocus: HTMLElement | null;
+  }) => void;
   activeElement: () => HTMLElement | null;
 }>;
 
 export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   function clipboardForSelection(ids = p.selectedIds()): SelectionClipboard | null {
-    return createSelectionClipboard(pickByIds(p.components(), ids), p.listWires(), p.selectionPinOwners(), p.grid * 0.6);
+    return createSelectionClipboard(
+      pickByIds(p.components(), ids),
+      p.listWires(),
+      p.selectionPinOwners(),
+      p.grid * 0.6,
+    );
   }
 
   function doGroup() {
@@ -77,7 +86,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       p.setStatus(t("status.select2Group", p.locale()));
       return;
     }
-    const grouped = groupComponents(binding, ids, t("status.groupName", p.locale()).replace("{n}", String(p.groupsCount() + 1)));
+    const grouped = groupComponents(
+      binding,
+      ids,
+      t("status.groupName", p.locale()).replace("{n}", String(p.groupsCount() + 1)),
+    );
     p.setSelectedGroupId(grouped?.id ?? null);
     p.setSelectedIds(ids);
     p.setStatus(t("status.grouped", p.locale()));
@@ -91,10 +104,15 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       p.setStatus(t("status.selectCopyText", p.locale()));
       return;
     }
-    const text = formatSelectionText(pickByIds(p.components(), ids), pickByIds(p.listWires(), p.selectedWireIds()));
+    const text = formatSelectionText(
+      pickByIds(p.components(), ids),
+      pickByIds(p.listWires(), p.selectedWireIds()),
+    );
     try {
       await navigator.clipboard.writeText(text);
-      p.setStatus(t("status.copiedLines", p.locale()).replace("{n}", String(copiedLineCount(text))));
+      p.setStatus(
+        t("status.copiedLines", p.locale()).replace("{n}", String(copiedLineCount(text))),
+      );
     } catch {
       p.setStatus(t("status.clipboardUnavailable", p.locale()));
     }
@@ -104,11 +122,16 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     p.setDupCascade(0);
     const clipboard = clipboardForSelection();
     if (!clipboard) {
-      p.setStatus(t("status.nothingTo", p.locale()).replace("{action}", t("status.actionCopy", p.locale())));
+      p.setStatus(
+        t("status.nothingTo", p.locale()).replace("{action}", t("status.actionCopy", p.locale())),
+      );
       return;
     }
     p.setSelectionClipboard(clipboard);
-    p.setStatus(t("status.partsCopied", p.locale()).replace("{n}", String(clipboard.comps.length)) + copiedWiresSuffix(clipboard.wires.length));
+    p.setStatus(
+      t("status.partsCopied", p.locale()).replace("{n}", String(clipboard.comps.length)) +
+        copiedWiresSuffix(clipboard.wires.length),
+    );
   }
 
   function snapAllToGrid() {
@@ -119,7 +142,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     }));
     if (commands.length) p.dispatchBatch(commands);
     p.refresh();
-    p.setStatus(commands.length ? t("status.snappedN", p.locale()).replace("{n}", String(commands.length)) : t("status.alreadyOnGrid", p.locale()));
+    p.setStatus(
+      commands.length
+        ? t("status.snappedN", p.locale()).replace("{n}", String(commands.length))
+        : t("status.alreadyOnGrid", p.locale()),
+    );
   }
 
   function snapSelectionToGrid() {
@@ -135,7 +162,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     }));
     if (commands.length) p.dispatchBatch(commands);
     p.refresh();
-    p.setStatus(commands.length ? t("status.snappedN", p.locale()).replace("{n}", String(commands.length)) : t("status.alreadyOnGrid", p.locale()));
+    p.setStatus(
+      commands.length
+        ? t("status.snappedN", p.locale()).replace("{n}", String(commands.length))
+        : t("status.alreadyOnGrid", p.locale()),
+    );
   }
 
   function flipSelection(axis: "h" | "v") {
@@ -146,7 +177,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
     p.dispatchBatch(mirrorSelectionCommands(selected, axis, p.componentSize));
     p.refresh();
-    p.setStatus(t("status.flipped", p.locale()).replace("{n}", String(selected.length)).replace("{axis}", axis));
+    p.setStatus(
+      t("status.flipped", p.locale())
+        .replace("{n}", String(selected.length))
+        .replace("{axis}", axis),
+    );
   }
 
   function rotateSelection(delta: 90 | -90 = 90) {
@@ -154,14 +189,20 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       p.setStatus(t("status.selectRotate", p.locale()));
       return;
     }
-    const selected = p.components().filter((component) => p.selectedIds().includes(component.id) && !component.locked);
+    const selected = p
+      .components()
+      .filter((component) => p.selectedIds().includes(component.id) && !component.locked);
     if (!selected.length) {
       p.setStatus(t("status.selectionLocked", p.locale()));
       return;
     }
     p.dispatchBatch(rotateSelectionCommands(selected, delta, p.grid, p.componentSize));
     p.refresh();
-    p.setStatus(t("status.rotated", p.locale()).replace("{n}", String(selected.length)).replace("{deg}", delta > 0 ? "+90" : "-90"));
+    p.setStatus(
+      t("status.rotated", p.locale())
+        .replace("{n}", String(selected.length))
+        .replace("{deg}", delta > 0 ? "+90" : "-90"),
+    );
   }
 
   function renameSelectedWire() {
@@ -183,7 +224,12 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       return;
     }
     const gid = `g_${Date.now().toString(36)}`;
-    p.dispatchBatch(groupFieldCommands(ids, gid).map((command) => ({ ...command, id: command.id as ComponentId })));
+    p.dispatchBatch(
+      groupFieldCommands(ids, gid).map((command) => ({
+        ...command,
+        id: command.id as ComponentId,
+      })),
+    );
     p.setSelectedGroupId(gid);
     p.refresh();
     p.setStatus(t("status.grouped", p.locale()));
@@ -191,14 +237,20 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
 
   function ungroupSelection() {
     if (!p.binding()) return;
-    const commands = ungroupCommands(p.components(), p.selectedIds(), p.selectedGroupId()).map((command) => ({
-      ...command,
-      id: command.id as ComponentId,
-    }));
+    const commands = ungroupCommands(p.components(), p.selectedIds(), p.selectedGroupId()).map(
+      (command) => ({
+        ...command,
+        id: command.id as ComponentId,
+      }),
+    );
     if (commands.length) p.dispatchBatch(commands);
     p.setSelectedGroupId(null);
     p.refresh();
-    p.setStatus(commands.length ? t("status.ungroupedN", p.locale()).replace("{n}", String(commands.length)) : t("status.nothingSelect", p.locale()));
+    p.setStatus(
+      commands.length
+        ? t("status.ungroupedN", p.locale()).replace("{n}", String(commands.length))
+        : t("status.nothingSelect", p.locale()),
+    );
   }
 
   function cycleZOrder(dir: 1 | -1 = 1) {
@@ -212,7 +264,9 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     if (dir > 0) bringToFront(binding, ids);
     else sendToBack(binding, ids);
     p.refresh();
-    p.setStatus(dir > 0 ? t("status.broughtForward", p.locale()) : t("status.sentBackward", p.locale()));
+    p.setStatus(
+      dir > 0 ? t("status.broughtForward", p.locale()) : t("status.sentBackward", p.locale()),
+    );
   }
 
   function toggleLockSelection() {
@@ -223,21 +277,33 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       return;
     }
     const plan = lockSelectionPlan(p.components(), ids);
-    p.dispatchBatch(plan.commands.map((command) => ({ ...command, id: command.id as ComponentId })));
+    p.dispatchBatch(
+      plan.commands.map((command) => ({ ...command, id: command.id as ComponentId })),
+    );
     p.refresh();
-    p.setStatus(plan.locking ? t("status.lockedN", p.locale()).replace("{n}", String(ids.length)) : t("status.unlockedN", p.locale()).replace("{n}", String(ids.length)));
+    p.setStatus(
+      plan.locking
+        ? t("status.lockedN", p.locale()).replace("{n}", String(ids.length))
+        : t("status.unlockedN", p.locale()).replace("{n}", String(ids.length)),
+    );
   }
 
   function invertSelection() {
     const all = p.components().map((component) => component.id);
     if (!all.length) {
-      p.setStatus(t("status.nothingTo", p.locale()).replace("{action}", t("status.actionInvert", p.locale())));
+      p.setStatus(
+        t("status.nothingTo", p.locale()).replace("{action}", t("status.actionInvert", p.locale())),
+      );
       return;
     }
     const next = invertSelectedIds(all, p.selectedIds());
     p.setSelectedIds([...next]);
     p.setSelectedGroupId(null);
-    p.setStatus(next.length ? t("status.invertedN", p.locale()).replace("{n}", String(next.length)) : t("status.nothingSelect", p.locale()));
+    p.setStatus(
+      next.length
+        ? t("status.invertedN", p.locale()).replace("{n}", String(next.length))
+        : t("status.nothingSelect", p.locale()),
+    );
   }
 
   function selectAllWires() {
@@ -249,7 +315,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     p.setSelectedWireIds(ids);
     p.setSelectedIds([]);
     p.setSelectedGroupId(null);
-    p.setStatus(ids.length ? t("status.selectedWiresN", p.locale()).replace("{n}", String(ids.length)) : t("status.nothingSelect", p.locale()));
+    p.setStatus(
+      ids.length
+        ? t("status.selectedWiresN", p.locale()).replace("{n}", String(ids.length))
+        : t("status.nothingSelect", p.locale()),
+    );
     p.refresh();
   }
 
@@ -257,7 +327,11 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
     const ids = p.components().map((component) => component.id);
     p.setSelectedIds(ids);
     p.setSelectedGroupId(null);
-    p.setStatus(ids.length ? t("status.selectedN", p.locale()).replace("{n}", String(ids.length)) : t("status.nothingSelect", p.locale()));
+    p.setStatus(
+      ids.length
+        ? t("status.selectedN", p.locale()).replace("{n}", String(ids.length))
+        : t("status.nothingSelect", p.locale()),
+    );
   }
 
   return {

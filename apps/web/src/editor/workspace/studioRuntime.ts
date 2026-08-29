@@ -7,7 +7,11 @@ import {
 } from "@signal-foundry/collab";
 import type { CircuitId } from "@signal-foundry/core";
 import type { CollaborationRole } from "@signal-foundry/collab";
-import { EditorDocumentSession, type CircuitSnapshot, type DocumentSessionState } from "../document/session";
+import {
+  EditorDocumentSession,
+  type CircuitSnapshot,
+  type DocumentSessionState,
+} from "../document/session";
 import {
   createStudioCollaborationController,
   type StudioCollaborationController,

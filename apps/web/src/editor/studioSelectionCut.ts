@@ -3,14 +3,16 @@ type Part = Readonly<{
   locked?: boolean;
 }>;
 
-export function deleteSelectionPlan(input: Readonly<{
-  components: readonly Part[];
-  selectedIds: readonly string[];
-  selectedWireIds: readonly string[];
-  wires: readonly { id: string; points: number[] }[];
-  pinPointsFor: (id: string) => readonly { x: number; y: number }[];
-  attachThreshold?: number;
-}>): Readonly<{
+export function deleteSelectionPlan(
+  input: Readonly<{
+    components: readonly Part[];
+    selectedIds: readonly string[];
+    selectedWireIds: readonly string[];
+    wires: readonly { id: string; points: number[] }[];
+    pinPointsFor: (id: string) => readonly { x: number; y: number }[];
+    attachThreshold?: number;
+  }>,
+): Readonly<{
   deleteComponentIds: readonly string[];
   deleteWireIds: readonly string[];
   lockedSkipped: number;
@@ -29,21 +31,27 @@ export function deleteSelectionPlan(input: Readonly<{
       { x: points[0]!, y: points[1]! },
       { x: points[points.length - 2]!, y: points[points.length - 1]! },
     ];
-    if (ends.some((end) => pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= threshold))) {
+    if (
+      ends.some((end) =>
+        pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= threshold),
+      )
+    ) {
       wireIds.add(wire.id);
     }
   }
   return { deleteComponentIds, deleteWireIds: [...wireIds], lockedSkipped };
 }
 
-export function cutSelectionPlan(input: Readonly<{
-  components: readonly Part[];
-  selectedIds: readonly string[];
-  wires: readonly { id: string; points: number[] }[];
-  junctions: readonly { id: string; wireIds: readonly string[] }[];
-  pinPointsFor: (id: string) => readonly { x: number; y: number }[];
-  attachThreshold: number;
-}>): Readonly<{
+export function cutSelectionPlan(
+  input: Readonly<{
+    components: readonly Part[];
+    selectedIds: readonly string[];
+    wires: readonly { id: string; points: number[] }[];
+    junctions: readonly { id: string; wireIds: readonly string[] }[];
+    pinPointsFor: (id: string) => readonly { x: number; y: number }[];
+    attachThreshold: number;
+  }>,
+): Readonly<{
   componentIds: readonly string[];
   wireIds: readonly string[];
   junctionIds: readonly string[];
@@ -69,7 +77,9 @@ export function cutSelectionPlan(input: Readonly<{
   return { componentIds, wireIds, junctionIds };
 }
 
-export function flatWirePoints(points: readonly number[]): readonly { readonly x: number; readonly y: number }[] {
+export function flatWirePoints(
+  points: readonly number[],
+): readonly { readonly x: number; readonly y: number }[] {
   const paired: { x: number; y: number }[] = [];
   for (let index = 0; index + 1 < points.length; index += 2) {
     paired.push({ x: points[index]!, y: points[index + 1]! });
@@ -77,12 +87,14 @@ export function flatWirePoints(points: readonly number[]): readonly { readonly x
   return paired;
 }
 
-export function duplicatePasteOrigin(input: Readonly<{
-  positions: readonly { x: number; y: number }[];
-  inPlace: boolean;
-  cascade: number;
-  grid: number;
-}>): Readonly<{ cascade: number; base: { readonly x: number; readonly y: number } }> {
+export function duplicatePasteOrigin(
+  input: Readonly<{
+    positions: readonly { x: number; y: number }[];
+    inPlace: boolean;
+    cascade: number;
+    grid: number;
+  }>,
+): Readonly<{ cascade: number; base: { readonly x: number; readonly y: number } }> {
   const minX = Math.min(...input.positions.map((position) => position.x));
   const minY = Math.min(...input.positions.map((position) => position.y));
   const cascade = input.inPlace ? input.cascade : input.cascade + 1;
@@ -103,11 +115,13 @@ export function copiedLineCount(text: string): number {
   return text.split("\n").length - 1;
 }
 
-export function deleteCountLabels(plan: Readonly<{
-  deleteComponentIds: readonly string[];
-  deleteWireIds: readonly string[];
-  lockedSkipped: number;
-}>): Readonly<{ parts: string; wires: string; skipped: string }> {
+export function deleteCountLabels(
+  plan: Readonly<{
+    deleteComponentIds: readonly string[];
+    deleteWireIds: readonly string[];
+    lockedSkipped: number;
+  }>,
+): Readonly<{ parts: string; wires: string; skipped: string }> {
   const partCount = plan.deleteComponentIds.length;
   const wireCount = plan.deleteWireIds.length;
   return {

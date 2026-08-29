@@ -7,7 +7,10 @@ export function createCollaborationPanelState(defaultServerUrl?: string) {
   const [invite, setInvite] = createSignal("");
   const [recovery, setRecovery] = createSignal("");
   const [confirmForget, setConfirmForget] = createSignal(false);
-  const [generatedInvite, setGeneratedInvite] = createSignal<{ token: string; inviteId: string } | null>(null);
+  const [generatedInvite, setGeneratedInvite] = createSignal<{
+    token: string;
+    inviteId: string;
+  } | null>(null);
   const [busy, setBusy] = createSignal(false);
   const [formError, setFormError] = createSignal(false);
 
@@ -24,8 +27,20 @@ export function createCollaborationPanelState(defaultServerUrl?: string) {
   }
 
   return {
-    serverUrl, setServerUrl, displayName, setDisplayName, invite, setInvite,
-    recovery, setRecovery, confirmForget, setConfirmForget, generatedInvite, setGeneratedInvite,
-    busy, formError, run,
+    serverUrl,
+    setServerUrl,
+    displayName,
+    setDisplayName,
+    invite,
+    setInvite,
+    recovery,
+    setRecovery,
+    confirmForget,
+    setConfirmForget,
+    generatedInvite,
+    setGeneratedInvite,
+    busy,
+    formError,
+    run,
   };
 }

@@ -1,5 +1,10 @@
 import { t, type LocaleId } from "../lib/i18n";
-import { planChainWidthModules, planStampWidthModules, stampStatusKind, stampStatusMessage } from "./studioStampActions";
+import {
+  planChainWidthModules,
+  planStampWidthModules,
+  stampStatusKind,
+  stampStatusMessage,
+} from "./studioStampActions";
 
 export function applyStampWidthModules(p: {
   locale: LocaleId;
@@ -21,7 +26,15 @@ export function applyStampWidthModules(p: {
   }
   if (plan.placed > 0) p.dispatch(plan.placement);
   if (plan.placed > 0 && plan.moduleId) p.touchUses(plan.moduleId, plan.placed);
-  p.setStatus(stampStatusMessage(stampStatusKind(plan.placed, plan.need), p.locale, plan.placed, plan.need, plan.moduleName ?? ""));
+  p.setStatus(
+    stampStatusMessage(
+      stampStatusKind(plan.placed, plan.need),
+      p.locale,
+      plan.placed,
+      plan.need,
+      plan.moduleName ?? "",
+    ),
+  );
   if (plan.armWire) p.armWire();
   p.refresh();
   return plan.origins;
@@ -45,7 +58,11 @@ export function applyChainWidthModules(p: {
     return [];
   }
   if (plan.links > 0) p.dispatchWires(plan.wires);
-  p.setStatus(plan.links <= 0 ? t("status.chainNeedStamps", p.locale) : t("status.chainDone", p.locale).replace("{n}", String(plan.links)));
+  p.setStatus(
+    plan.links <= 0
+      ? t("status.chainNeedStamps", p.locale)
+      : t("status.chainDone", p.locale).replace("{n}", String(plan.links)),
+  );
   if (plan.armWire) p.armWire();
   p.refresh();
   return plan.segs;

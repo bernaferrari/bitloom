@@ -34,7 +34,10 @@ export function delayedReady(now = Date.now()): boolean {
 export function delayedReadyOrDebug(now = Date.now()): boolean {
   const s = loadDelayed();
   if (!s.unlockedAt || s.completedAt) return delayedReady(now);
-  if (typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.delayed.debug") === "1") {
+  if (
+    typeof localStorage !== "undefined" &&
+    localStorage.getItem("circuit-studio.delayed.debug") === "1"
+  ) {
     return true;
   }
   return delayedReady(now);
@@ -81,7 +84,10 @@ export function markStageForPathDelay(stageId: string): void {
 export function pathDelayedReady(now = Date.now()): boolean {
   const s = loadPathDelayed();
   if (!s.unlockedAt || s.completedAt) return false;
-  if (typeof localStorage !== "undefined" && localStorage.getItem("circuit-studio.delayed.debug") === "1") {
+  if (
+    typeof localStorage !== "undefined" &&
+    localStorage.getItem("circuit-studio.delayed.debug") === "1"
+  ) {
     return true;
   }
   return now - s.unlockedAt >= COOLDOWN_MS;

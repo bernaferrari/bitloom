@@ -16,6 +16,8 @@ describe("ISA skin + demand label honesty (not FOMO engine)", () => {
     expect(t("living.demandLabel", "en").toLowerCase()).toMatch(/optional/);
     expect(t("living.demandLabel", "en").toLowerCase()).not.toMatch(/growth$/);
     expect(t("living.demandLabel", "pt-BR")).toMatch(/Dispositivo Vivo|opcional|demanda/i);
-    expect(t("living.demandLabel", "pt-BR").toLowerCase()).not.toMatch(/crescimento do dispositivo vivo/);
+    expect(t("living.demandLabel", "pt-BR").toLowerCase()).not.toMatch(
+      /crescimento do dispositivo vivo/,
+    );
   });
 });

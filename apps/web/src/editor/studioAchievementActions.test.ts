@@ -75,9 +75,7 @@ describe("installStudioAchievementListener", () => {
     await Promise.resolve();
     listeners.get("cs:achievement")?.({ detail: { id: "first_light" } });
     expect(ports.setAchievements).toHaveBeenCalledWith(loadAchievements());
-    expect(ports.setAchToast).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "first_light" }),
-    );
+    expect(ports.setAchToast).toHaveBeenCalledWith(expect.objectContaining({ id: "first_light" }));
     listeners.get("cs:achievement")?.({ detail: {} });
     expect(ports.setAchToast).toHaveBeenCalledTimes(1);
     dispose();

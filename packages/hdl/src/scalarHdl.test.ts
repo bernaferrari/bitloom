@@ -24,7 +24,7 @@ function isolatedGateNetlist(kind: GateKind): Netlist {
 
 describe("scalar HDL capability truth", () => {
   it("exhaustively classifies every scalar GateKind for both languages", () => {
-    expect(ALL_GATE_KINDS).toHaveLength(43);
+    expect(ALL_GATE_KINDS).toHaveLength(44);
     expect(getScalarHdlCapability("verilog").supportedGateKinds).toEqual([
       "AND",
       "OR",

@@ -26,7 +26,9 @@ describe("assessment session leftovers", () => {
     expect(shouldSkipClosedFinalize(false, true)).toBe(false);
     expect(shouldRunTimeUp(false, false)).toBe(true);
     expect(shouldRunTimeUp(true, false)).toBe(false);
-    expect(shouldRunAutosave({ restore: true, hasSummary: false, delayedLocked: false })).toBe(true);
+    expect(shouldRunAutosave({ restore: true, hasSummary: false, delayedLocked: false })).toBe(
+      true,
+    );
     expect(pathToastMs()).toBe(3600);
     expect(nextQuestionIndex(2)).toBe(3);
     expect(isLastQuestion(4, 4)).toBe(true);

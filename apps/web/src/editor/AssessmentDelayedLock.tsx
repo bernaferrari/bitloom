@@ -5,7 +5,10 @@ import { dispatchOpenSupport } from "./assessmentPanelModel";
 
 export function AssessmentDelayedLock(props: { locale: LocaleId }) {
   return (
-    <div class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px]" data-delayed-locked>
+    <div
+      class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px]"
+      data-delayed-locked
+    >
       <div class="font-650">{t("quiz.notYet", props.locale)}</div>
       <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
         {t("quiz.delayedSpacing", props.locale)}

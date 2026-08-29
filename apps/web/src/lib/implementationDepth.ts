@@ -196,7 +196,12 @@ export function checkCmosNetwork(cell: CmosNetwork): CmosCheck {
   if (p.length === 0) notes.push("Missing pMOS devices.");
   if (n.length === 0) notes.push("Missing nMOS devices.");
   return {
-    ok: hasPullUp && hasPullDown && cell.fets.length === cell.fetCount && p.length > 0 && n.length > 0,
+    ok:
+      hasPullUp &&
+      hasPullDown &&
+      cell.fets.length === cell.fetCount &&
+      p.length > 0 &&
+      n.length > 0,
     fetCount: cell.fets.length,
     expectedFetCount: cell.fetCount,
     hasPullUp,
@@ -220,7 +225,8 @@ export function canBeSingleStaticCmos(
     case "AND":
       return {
         ok: false,
-        reason: "AND is non-inverting. Use NAND + inverter (or AOI structure), not one static CMOS stage.",
+        reason:
+          "AND is non-inverting. Use NAND + inverter (or AOI structure), not one static CMOS stage.",
       };
     case "OR":
       return {
@@ -235,7 +241,8 @@ export function canBeSingleStaticCmos(
     case "XNOR":
       return {
         ok: false,
-        reason: "XNOR (equality) is not one basic static CMOS stage — use XOR+NOT or a complex gate / transmission structure.",
+        reason:
+          "XNOR (equality) is not one basic static CMOS stage — use XOR+NOT or a complex gate / transmission structure.",
       };
   }
 }
@@ -266,7 +273,6 @@ export function canBeSingleStaticCmosCopy(
   };
 }
 
-
 let gid = 0;
 
 function fresh(prefix = "g"): string {
@@ -284,7 +290,14 @@ export function elaborateExpr(input: ElaborateInput): BooleanNetwork {
   const out = "Y";
   if (input.kind === "not") {
     gates.push({ id: fresh("g"), typeId: "C-NOT", inputs: [input.a], output: out });
-    return { id: "elab.not", title: "NOT", inputs: [input.a], outputs: [out], gates, expr: `NOT ${input.a}` };
+    return {
+      id: "elab.not",
+      title: "NOT",
+      inputs: [input.a],
+      outputs: [out],
+      gates,
+      expr: `NOT ${input.a}`,
+    };
   }
   if (input.kind === "and") {
     gates.push({ id: fresh("g"), typeId: "C-AND", inputs: [input.a, input.b], output: out });
@@ -390,7 +403,9 @@ export function pushGatesTowardCmos(net: BooleanNetwork): {
       warnings.push("XOR has no single basic static CMOS cell in the teaching library.");
     } else if (g.typeId === "C-XNOR") {
       gates.push(g);
-      warnings.push("XNOR (equality) has no single basic static CMOS cell — teach XOR+NOT or complex/transmission gate.");
+      warnings.push(
+        "XNOR (equality) has no single basic static CMOS cell — teach XOR+NOT or complex/transmission gate.",
+      );
     }
   }
   return {
@@ -484,7 +499,10 @@ export function elaborateCodeBlock(src: string): BooleanNetwork | null {
     inputs: [...inputs],
     outputs,
     gates,
-    expr: nets.map((n) => n.expr).filter(Boolean).join("; "),
+    expr: nets
+      .map((n) => n.expr)
+      .filter(Boolean)
+      .join("; "),
   };
 }
 
@@ -496,7 +514,13 @@ export function defaultLevelForType(typeId: string): ImplementationLevel {
 
 export function levelsAvailableForType(typeId: string): ImplementationLevel[] {
   const base: ImplementationLevel[] = ["behavior", "gate"];
-  if (cmosCellForGate(typeId) || typeId === "C-AND" || typeId === "C-OR" || typeId === "C-XOR" || typeId === "C-XNOR") {
+  if (
+    cmosCellForGate(typeId) ||
+    typeId === "C-AND" ||
+    typeId === "C-OR" ||
+    typeId === "C-XOR" ||
+    typeId === "C-XNOR"
+  ) {
     return ["behavior", "boolean", "gate", "cmos"];
   }
   if (typeId === "C-CODE") return ["behavior", "boolean", "gate", "cmos"];

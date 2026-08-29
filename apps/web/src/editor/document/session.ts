@@ -64,7 +64,9 @@ export class EditorDocumentSession {
     rebindCircuitDoc(this.binding);
     this.options.onBindingReplaced(this.binding);
     this.attach();
-    const componentIds = new Set(listComponents(this.binding).map((component) => String(component.id)));
+    const componentIds = new Set(
+      listComponents(this.binding).map((component) => String(component.id)),
+    );
     const wireIds = new Set(listWires(this.binding).map((wire) => String(wire.id)));
     this.options.onSelectionPrune(componentIds, wireIds);
     this.options.refresh();
@@ -92,7 +94,8 @@ export class EditorDocumentSession {
     rebindCircuitDoc(this.binding);
     this.options.onBindingReplaced(this.binding);
     const fallback = this.options.getFallbackSnapshot();
-    const durableDocumentIsEmpty = listComponents(this.binding).length === 0 && listWires(this.binding).length === 0;
+    const durableDocumentIsEmpty =
+      listComponents(this.binding).length === 0 && listWires(this.binding).length === 0;
     if (
       fallback &&
       ((fallback.components?.length ?? 0) > 0 || (fallback.wires?.length ?? 0) > 0) &&

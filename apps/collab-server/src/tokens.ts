@@ -66,12 +66,14 @@ function decodeSignedToken(token: string, secret: string): unknown {
 }
 
 function hasCommonClaims(value: Record<string, unknown>, now: number): boolean {
-  return value.version === COLLABORATION_PROTOCOL_VERSION
-    && isNonEmptyString(value.roomId)
-    && isTimestamp(value.issuedAt)
-    && isTimestamp(value.expiresAt)
-    && value.expiresAt > value.issuedAt
-    && Number(value.issuedAt) <= now + MAX_CLOCK_SKEW_MS;
+  return (
+    value.version === COLLABORATION_PROTOCOL_VERSION &&
+    isNonEmptyString(value.roomId) &&
+    isTimestamp(value.issuedAt) &&
+    isTimestamp(value.expiresAt) &&
+    value.expiresAt > value.issuedAt &&
+    Number(value.issuedAt) <= now + MAX_CLOCK_SKEW_MS
+  );
 }
 
 export function verifySessionCredential(
@@ -80,11 +82,15 @@ export function verifySessionCredential(
   now: number,
 ): SessionCredentialClaims {
   const value = decodeSignedToken(token, secret);
-  if (!isRecord(value) || !hasCommonClaims(value, now)
-    || value.kind !== "room-session"
-    || !isNonEmptyString(value.credentialId) || !isNonEmptyString(value.userId)
-    || !isNonEmptyString(value.displayName)
-    || (value.initializationId !== undefined && !isNonEmptyString(value.initializationId))) {
+  if (
+    !isRecord(value) ||
+    !hasCommonClaims(value, now) ||
+    value.kind !== "room-session" ||
+    !isNonEmptyString(value.credentialId) ||
+    !isNonEmptyString(value.userId) ||
+    !isNonEmptyString(value.displayName) ||
+    (value.initializationId !== undefined && !isNonEmptyString(value.initializationId))
+  ) {
     throw new CollaborationAuthError("credential_invalid");
   }
   if (now >= Number(value.expiresAt)) throw new CollaborationAuthError("credential_expired");
@@ -93,9 +99,13 @@ export function verifySessionCredential(
 
 export function verifyInviteToken(token: string, secret: string, now: number): InviteClaims {
   const value = decodeSignedToken(token, secret);
-  if (!isRecord(value) || !hasCommonClaims(value, now)
-    || !isNonEmptyString(value.inviteId) || !isNonEmptyString(value.invitedByUserId)
-    || (value.role !== "editor" && value.role !== "viewer")) {
+  if (
+    !isRecord(value) ||
+    !hasCommonClaims(value, now) ||
+    !isNonEmptyString(value.inviteId) ||
+    !isNonEmptyString(value.invitedByUserId) ||
+    (value.role !== "editor" && value.role !== "viewer")
+  ) {
     throw new CollaborationAuthError("credential_invalid");
   }
   if (now >= Number(value.expiresAt)) throw new CollaborationAuthError("invite_expired");
@@ -108,12 +118,18 @@ export function verifyIdentityCredential(
   now: number,
 ): IdentityCredentialClaims {
   const value = decodeSignedToken(token, secret);
-  if (!isRecord(value) || value.version !== COLLABORATION_PROTOCOL_VERSION
-    || value.kind !== "identity-session" || !isNonEmptyString(value.credentialId)
-    || !isNonEmptyString(value.userId) || !isNonEmptyString(value.displayName)
-    || !isTimestamp(value.issuedAt)
-    || !isTimestamp(value.expiresAt) || value.expiresAt <= value.issuedAt
-    || value.issuedAt > now + MAX_CLOCK_SKEW_MS) {
+  if (
+    !isRecord(value) ||
+    value.version !== COLLABORATION_PROTOCOL_VERSION ||
+    value.kind !== "identity-session" ||
+    !isNonEmptyString(value.credentialId) ||
+    !isNonEmptyString(value.userId) ||
+    !isNonEmptyString(value.displayName) ||
+    !isTimestamp(value.issuedAt) ||
+    !isTimestamp(value.expiresAt) ||
+    value.expiresAt <= value.issuedAt ||
+    value.issuedAt > now + MAX_CLOCK_SKEW_MS
+  ) {
     throw new CollaborationAuthError("credential_invalid");
   }
   if (now >= value.expiresAt) throw new CollaborationAuthError("credential_expired");

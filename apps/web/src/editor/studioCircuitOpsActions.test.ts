@@ -36,7 +36,11 @@ describe("studioExportMediaActions", () => {
   it("skips png export without a canvas", () => {
     let downloaded = false;
     const actions = createStudioExportMediaActions(
-      basePorts({ downloadUrl: () => { downloaded = true; } }),
+      basePorts({
+        downloadUrl: () => {
+          downloaded = true;
+        },
+      }),
     );
     actions.exportPng();
     expect(downloaded).toBe(false);
@@ -59,7 +63,11 @@ describe("studioExportMediaActions", () => {
   it("exports fsm bluespec to the clipboard", async () => {
     let copied = "";
     const actions = createStudioExportMediaActions(
-      basePorts({ writeClipboard: async (text) => { copied = text; } }),
+      basePorts({
+        writeClipboard: async (text) => {
+          copied = text;
+        },
+      }),
     );
     await actions.exportFsmBluespec("traffic");
     expect(copied.length).toBeGreaterThan(0);

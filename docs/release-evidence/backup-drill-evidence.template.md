@@ -7,16 +7,16 @@
 
 ## Run record
 
-| Field | Value |
-|-------|-------|
-| Date (UTC) | [fill: YYYY-MM-DD HH:MM] |
-| Operator | [fill: name/role of the human who ran it] |
-| Environment | [fill: local docker drill / staging / production] |
-| Storage mode | [fill: `file` or `redis`] |
-| Backup id / snapshot ref | [fill: id of the backup set exercised] |
-| Server version | [fill: commit SHA + version] |
-| Commands run | [fill: exact commands, e.g. `pnpm collab:backup:drill -- --out <path>`] |
-| Verdict | [fill: pass / fail — copy the JSON verdict below] |
+| Field                    | Value                                                                   |
+| ------------------------ | ----------------------------------------------------------------------- |
+| Date (UTC)               | [fill: YYYY-MM-DD HH:MM]                                                |
+| Operator                 | [fill: name/role of the human who ran it]                               |
+| Environment              | [fill: local docker drill / staging / production]                       |
+| Storage mode             | [fill: `file` or `redis`]                                               |
+| Backup id / snapshot ref | [fill: id of the backup set exercised]                                  |
+| Server version           | [fill: commit SHA + version]                                            |
+| Commands run             | [fill: exact commands, e.g. `pnpm collab:backup:drill -- --out <path>`] |
+| Verdict                  | [fill: pass / fail — copy the JSON verdict below]                       |
 
 ## Drill protocol (what a pass means)
 
@@ -30,7 +30,7 @@ in the run being recorded. Mark each step `[done]` or explain the gap.
    the same secrets and Redis namespace (file mode) or restored keys (Redis
    mode).
 3. **Probes** — startup log lines confirmed (`Signal Foundry collaboration
-   server listening on <url>` and `collaboration auth mode: <mode>`);
+server listening on <url>` and `collaboration auth mode: <mode>`);
    `GET /healthz` and `GET /readyz` returned 200 with the intended
    `storage`/`authMode`.
 4. **Data integrity** — a restored document was opened and matched topology,
@@ -46,14 +46,14 @@ in the run being recorded. Mark each step `[done]` or explain the gap.
 From `pnpm collab:backup:drill` (optionally `-- --out <path>` to write the
 artifact file). Field meaning:
 
-| Field | Meaning |
-|-------|---------|
-| `schema` | `collaboration-backup-drill-v1` — stable contract |
-| `roomId` | drill-created room, restored from the checkpoint |
-| `restored.components` / `restored.wires` | document topology after restore |
-| `restored.editorRole` | membership role after restore |
-| `revokedGuestCannotRotate` | revoked guest credential refused rotation |
-| `status` | `pass`; any failure exits non-zero instead |
+| Field                                    | Meaning                                           |
+| ---------------------------------------- | ------------------------------------------------- |
+| `schema`                                 | `collaboration-backup-drill-v1` — stable contract |
+| `roomId`                                 | drill-created room, restored from the checkpoint  |
+| `restored.components` / `restored.wires` | document topology after restore                   |
+| `restored.editorRole`                    | membership role after restore                     |
+| `revokedGuestCannotRotate`               | revoked guest credential refused rotation         |
+| `status`                                 | `pass`; any failure exits non-zero instead        |
 
 ```json
 [fill: paste the archived verdict JSON here]

@@ -29,14 +29,14 @@ Manual one-pager: [`SHIP_CHECKLIST.md`](./SHIP_CHECKLIST.md)
 
 ## Player support (must ship in depot)
 
-| Surface | Location |
-|---------|----------|
-| Markdown FAQ (EN) | [`SUPPORT_FAQ.md`](./SUPPORT_FAQ.md) |
-| Markdown FAQ (pt-BR) | [`SUPPORT_FAQ.pt-BR.md`](./SUPPORT_FAQ.pt-BR.md) |
-| **In-app FAQ** | Home + Settings (`data-home-support` / `data-settings-support`), **collapsed** — expand Show answers |
-| Store draft EN | [`STORE_PAGE.md`](./STORE_PAGE.md) |
-| Store draft pt-BR | [`STORE_PAGE.pt-BR.md`](./STORE_PAGE.pt-BR.md) |
-| Capsule art checklist | [`STORE_CAPSULE_CHECKLIST.md`](./STORE_CAPSULE_CHECKLIST.md) |
+| Surface               | Location                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| Markdown FAQ (EN)     | [`SUPPORT_FAQ.md`](./SUPPORT_FAQ.md)                                                                 |
+| Markdown FAQ (pt-BR)  | [`SUPPORT_FAQ.pt-BR.md`](./SUPPORT_FAQ.pt-BR.md)                                                     |
+| **In-app FAQ**        | Home + Settings (`data-home-support` / `data-settings-support`), **collapsed** — expand Show answers |
+| Store draft EN        | [`STORE_PAGE.md`](./STORE_PAGE.md)                                                                   |
+| Store draft pt-BR     | [`STORE_PAGE.pt-BR.md`](./STORE_PAGE.pt-BR.md)                                                       |
+| Capsule art checklist | [`STORE_CAPSULE_CHECKLIST.md`](./STORE_CAPSULE_CHECKLIST.md)                                         |
 
 In-app FAQ covers softlock, Test structure, progress/backup, exam, Deck comfort, MIT honesty, and post-spine endgame.
 
@@ -83,12 +83,12 @@ pnpm smoke:desktop  # headless Linux (CI): xvfb-run -a pnpm smoke:desktop
 Expected `apps/desktop/release/` layouts (host arch only; dmg/AppImage/nsis
 files in `release/` are ignored by the smoke):
 
-| Platform | Executable the smoke accepts |
-|----------|------------------------------|
+| Platform            | Executable the smoke accepts                                 |
+| ------------------- | ------------------------------------------------------------ |
 | macOS (arm64 build) | `mac-arm64/Signal Foundry.app/Contents/MacOS/Signal Foundry` |
-| macOS (x64 build) | `mac/Signal Foundry.app/Contents/MacOS/Signal Foundry` |
-| Linux (x64) | `linux-unpacked/signal-foundry` (or `Signal Foundry`) |
-| Windows (x64) | `win-unpacked/Signal Foundry.exe` |
+| macOS (x64 build)   | `mac/Signal Foundry.app/Contents/MacOS/Signal Foundry`       |
+| Linux (x64)         | `linux-unpacked/signal-foundry` (or `Signal Foundry`)        |
+| Windows (x64)       | `win-unpacked/Signal Foundry.exe`                            |
 
 Runtime contract: the executable is spawned with `--signal-foundry-smoke
 --no-sandbox` and must print `desktop launch smoke: renderer loaded` on stdout

@@ -31,14 +31,17 @@ export function LabCoachTrafficPhaseView(p: LabCoachMutexTrafficPanelsProps): JS
       <button
         type="button"
         class="cs-btn cs-btn--xs"
-        data-traffic-next data-traffic-tick
+        data-traffic-next
+        data-traffic-tick
         onClick={() => {
           const n = nextTrafficQ(p.trafQ1(), p.trafQ0());
           p.setTrafQ1(n.q1);
           p.setTrafQ0(n.q0);
           p.status(labCoachTrafficNextNote());
         }}
-      >{t("coach.nextPhase", p.locale)}</button>
+      >
+        {t("coach.nextPhase", p.locale)}
+      </button>
     </>
   );
 }

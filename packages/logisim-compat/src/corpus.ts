@@ -193,7 +193,8 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
   {
     id: "pla-exotic-width",
     profile: "classic",
-    purpose: "a PLA with an input count outside the scalar 2-input subset stays fail-closed unsupported",
+    purpose:
+      "a PLA with an input count outside the scalar 2-input subset stays fail-closed unsupported",
     expectedKinds: ["circuit", "component"],
     xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="9" loc="(20,20)" name="PLA"><a name="inputs" val="4"/></comp></circuit></project>`,
   },
@@ -256,8 +257,7 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
   {
     id: "jkff-timing",
     profile: "classic",
-    purpose:
-      "edge JK flip-flop holds, sets, resets, toggles, and refuses to edge on an X clock",
+    purpose: "edge JK flip-flop holds, sets, resets, toggles, and refuses to edge on an X clock",
     expectedKinds: ["circuit", "component", "wire"],
     xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="J"/></comp><comp lib="0" loc="(10,30)" name="Pin"><a name="label" val="K"/></comp><comp lib="0" loc="(60,60)" name="Clock"><a name="label" val="CLK"/></comp><comp lib="4" loc="(90,20)" name="JK Flip-Flop"/><comp lib="0" loc="(160,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Q"/></comp><wire from="(10,10)" to="(50,10)"/><wire from="(10,30)" to="(50,30)"/><wire from="(60,60)" to="(60,50)"/><wire from="(90,20)" to="(160,20)"/></circuit></project>`,
     timing: [

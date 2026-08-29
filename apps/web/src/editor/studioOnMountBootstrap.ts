@@ -4,16 +4,33 @@ import { t, type LocaleId } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
 import { recommendedPlaceType } from "../lib/firstHour";
 import { bootstrapStudioRuntime } from "./workspace/studioRuntimeBootstrap";
-import { createSemanticStudioActions, persistRecentParts, placeArmedStatus, rememberRecentPart } from "./workspace/semanticStudioActions";
+import {
+  createSemanticStudioActions,
+  persistRecentParts,
+  placeArmedStatus,
+  rememberRecentPart,
+} from "./workspace/semanticStudioActions";
 import { bindStudioEvents } from "./workspace/eventBindings";
 import { createSemanticEventHandlers } from "./workspace/semanticEvents";
-import { blankOrFreePlayStatus, hydrateAndRestoreStudio, resolveMissionSeed } from "./workspace/studioMountHydration";
-import { createStudioEventActions, readLocalCollaborationRole, selectedEventComponent } from "./workspace/studioEventActions";
+import {
+  blankOrFreePlayStatus,
+  hydrateAndRestoreStudio,
+  resolveMissionSeed,
+} from "./workspace/studioMountHydration";
+import {
+  createStudioEventActions,
+  readLocalCollaborationRole,
+  selectedEventComponent,
+} from "./workspace/studioEventActions";
 import { createStudioEventHandlers } from "./workspace/studioEvents";
 import { mountStudioEditor } from "./workspace/studioEditorMount";
 import { fromProjectCircuit, toProjectCircuit } from "./workspace/projectSnapshot";
 import { listPaletteAll } from "@signal-foundry/components";
-import { readInjectedCollaborationIdentity, wasmUnavailableDiagnostic, type InjectedCollaborationIdentity } from "./studioOnMountModel";
+import {
+  readInjectedCollaborationIdentity,
+  wasmUnavailableDiagnostic,
+  type InjectedCollaborationIdentity,
+} from "./studioOnMountModel";
 import { focusPropsLabel } from "./studioBoardActions";
 import { themeResolved } from "../lib/theme";
 import { loadProject, saveProject } from "../lib/projectStore";
@@ -49,14 +66,33 @@ export type StudioOnMountEnv = {
   setBinding: (binding: unknown) => void;
   getBinding: () => unknown;
   setStudioRuntime: (runtime: unknown) => void;
-  getStudioRuntime: () => { binding: unknown; documentSession: unknown; awareness: unknown; collaborationController: unknown } | undefined;
+  getStudioRuntime: () =>
+    | {
+        binding: unknown;
+        documentSession: unknown;
+        awareness: unknown;
+        collaborationController: unknown;
+      }
+    | undefined;
   setDocumentSession: (session: unknown) => void;
   getDocumentSession: () => { retryPersistence: () => Promise<boolean> } | undefined;
   setAwareness: (awareness: unknown) => void;
   setCollaborationController: (c: unknown) => void;
-  getCollaborationController: () => { installLocal: () => void; reconnect: () => Promise<void>; handleOffline: () => void; handleOnline: () => void } | undefined;
+  getCollaborationController: () =>
+    | {
+        installLocal: () => void;
+        reconnect: () => Promise<void>;
+        handleOffline: () => void;
+        handleOnline: () => void;
+      }
+    | undefined;
   setRenderer: (renderer: unknown) => void;
-  getRenderer: () => { clientToScreen: (x: number, y: number) => { x: number; y: number }; getCamera: () => unknown } | undefined;
+  getRenderer: () =>
+    | {
+        clientToScreen: (x: number, y: number) => { x: number; y: number };
+        getCamera: () => unknown;
+      }
+    | undefined;
   setDisposeCanvas: (fn: (() => void) | undefined) => void;
   getDisposeCanvas: () => (() => void) | undefined;
   resetUndoForActiveBinding: () => void;
@@ -148,7 +184,11 @@ export type StudioOnMountEnv = {
 };
 
 export function runStudioOnMount(p: StudioOnMountEnv): void {
-  const injected = readInjectedCollaborationIdentity(window as unknown as Readonly<{ signalFoundryCollaborationIdentity?: InjectedCollaborationIdentity }>);
+  const injected = readInjectedCollaborationIdentity(
+    window as unknown as Readonly<{
+      signalFoundryCollaborationIdentity?: InjectedCollaborationIdentity;
+    }>,
+  );
   const bootstrap = bootstrapStudioRuntime({
     platform: {
       onWasmReady: (backend) => {
@@ -229,7 +269,10 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       const renderer = p.getRenderer();
       if (!renderer) return null;
       const rect = p.canvasEl.getBoundingClientRect();
-      const screen = renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const screen = renderer.clientToScreen(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
       return screenToWorld(renderer.getCamera() as never, screen);
     },
     palette: listPaletteAll,
@@ -254,7 +297,13 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       p.setSelectedWireIds([]);
       p.setTool("select");
       p.setSeededEmpty(true);
-      p.setStatus(placeArmedStatus(p.locale(), typeId, componentCopy(typeId, p.locale(), { name: typeId.replace(/^C-/, "") }).name));
+      p.setStatus(
+        placeArmedStatus(
+          p.locale(),
+          typeId,
+          componentCopy(typeId, p.locale(), { name: typeId.replace(/^C-/, "") }).name,
+        ),
+      );
       p.trackPlace(typeId);
       p.refresh();
       queueMicrotask(() => p.canvasEl.focus({ preventScroll: true }));
@@ -262,19 +311,28 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     onConnectionRejected: (verdict) => p.setStatus(p.connectionVerdictCopy(verdict)),
     onConnected: p.scheduleDocumentRefresh,
   });
-  const disposeSemanticEvents = bindStudioEvents(window, createSemanticEventHandlers(semanticActions));
+  const disposeSemanticEvents = bindStudioEvents(
+    window,
+    createSemanticEventHandlers(semanticActions),
+  );
   p.onCleanup(() => disposeSemanticEvents());
 
   void hydrateAndRestoreStudio({
     document: {
       documentSession: p.getDocumentSession() as never,
       installLocalCollaboration: () => p.getCollaborationController()?.installLocal(),
-      reconnectCollaboration: () => p.getCollaborationController()?.reconnect() ?? Promise.resolve(),
+      reconnectCollaboration: () =>
+        p.getCollaborationController()?.reconnect() ?? Promise.resolve(),
       hasStoredCollaborationSession: () => !!localStorage.getItem(p.storageKey),
       currentRevision: () => p.getDocumentRevisionValue(),
       hydrationState: p.hydrationState as never,
       onPersistedRevision: p.setPersistedRevision,
-      onReconnectFailure: () => p.setCollaborationState((state: { mode: string }) => ({ ...state, mode: "error", reason: "reconnect-failed" })),
+      onReconnectFailure: () =>
+        p.setCollaborationState((state: { mode: string }) => ({
+          ...state,
+          mode: "error",
+          reason: "reconnect-failed",
+        })),
       retryPersistence: () => p.getDocumentSession()?.retryPersistence() ?? Promise.resolve(false),
     },
     mission: {
@@ -295,11 +353,22 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       bumpCampaign: p.bumpCampaign,
       setActiveMission: p.setActiveMission as never,
       setActiveMissionId,
-      openMissionPanel: () => { p.setInspectorTab("mission"); p.setRightPanelOpen(true); },
-      openArchitecturePanel: () => { p.setInspectorTab("arch"); p.setRightPanelOpen(true); },
+      openMissionPanel: () => {
+        p.setInspectorTab("mission");
+        p.setRightPanelOpen(true);
+      },
+      openArchitecturePanel: () => {
+        p.setInspectorTab("arch");
+        p.setRightPanelOpen(true);
+      },
       syncMissionUi: p.syncMissionUi as never,
       setStatus: p.setStatus,
-      statusText: (key) => blankOrFreePlayStatus(key, t("status.blankCanvas", p.locale()), t("status.freePlay", p.locale())),
+      statusText: (key) =>
+        blankOrFreePlayStatus(
+          key,
+          t("status.blankCanvas", p.locale()),
+          t("status.freePlay", p.locale()),
+        ),
       loadMissions: () => import("../lib/missions"),
     },
     restore: {
@@ -336,50 +405,82 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     p.setCameraRevision((revision) => revision + 1);
     p.refresh();
   };
-  const studioEventHandlers = createStudioEventHandlers(createStudioEventActions({
-    locale: p.locale(),
-    resize: onResize,
-    setTool: p.setTool, runSimulation: p.runSim,
-    openImport: () => p.setImportOpen(true),
-    exportVhdl: p.exportVhdl, exportVerilog: p.exportVerilog,
-    setOnline: p.setOnline,
-    handleOffline: () => p.getCollaborationController()?.handleOffline(),
-    handleOnline: () => p.getCollaborationController()?.handleOnline(),
-    syncLocalRole: () => {
-      if (p.collaborationState().mode !== "local" && p.collaborationState().mode !== "error") return;
-      const localRole = readLocalCollaborationRole();
-      if (localRole) p.setRole(localRole);
-    },
-    showAchievements: () => { p.setLeftPanel("layers"); p.setStatus(t("status.achievements", p.locale())); },
-    aiEnabled: () => p.missionAssist().aiEnabled,
-    openAgent: () => p.setAgentOpen(true),
-    openDebug: () => { p.setDebugOpen(true); p.setInspectorTab("debug"); if (!p.simRunning()) p.runSim(); },
-    openShare: () => { p.setRightPanelOpen(true); p.setInspectorTab("share"); },
-    openParts: () => { p.setLeftPanel("assets"); p.setLeftPanelOpen(true); },
-    openInspector: () => p.setRightPanelOpen(true),
-    frameSelection: p.fitSelection,
-    toggleGrid: () => { p.setShowGrid((visible) => !visible); p.refresh(); },
-    openLayers: () => { p.setLeftPanel("layers"); p.setLeftPanelOpen(true); p.setTreeFocusRequest((request) => request + 1); },
-    selectedComponent: () => selectedEventComponent(p.selectedOne() as never),
-    toggleSelectedInput: p.toggleInputDrive,
-    stepClock: p.stepClockEdge,
-    openEditProperties: () => {
-      p.setInspectorTab("props"); p.setRightPanelOpen(true); p.setStatus(t("status.editProperties", p.locale()));
-      queueMicrotask(focusPropsLabel);
-    },
-    role: p.role as never, makeChip: () => { void p.foldModule(); },
-    enterModule: (component) => {
-      const current = p.selectedOne();
-      if (current && String(current.id) === component.id) p.enterModule(current);
-    },
-    moduleDepth: () => p.moduleStack().length,
-    exitModule: p.leaveParentModule,
-    openSupport: (topic) => {
-      p.setSettingsSupportOpen(true); p.setSettingsOpen(true); p.setStatus(t("status.openSupportFaq", p.locale()));
-      queueMicrotask(() => p.scrollSupportFaq(topic));
-    },
-    setStatus: p.setStatus,
-  }));
+  const studioEventHandlers = createStudioEventHandlers(
+    createStudioEventActions({
+      locale: p.locale(),
+      resize: onResize,
+      setTool: p.setTool,
+      runSimulation: p.runSim,
+      openImport: () => p.setImportOpen(true),
+      exportVhdl: p.exportVhdl,
+      exportVerilog: p.exportVerilog,
+      setOnline: p.setOnline,
+      handleOffline: () => p.getCollaborationController()?.handleOffline(),
+      handleOnline: () => p.getCollaborationController()?.handleOnline(),
+      syncLocalRole: () => {
+        if (p.collaborationState().mode !== "local" && p.collaborationState().mode !== "error")
+          return;
+        const localRole = readLocalCollaborationRole();
+        if (localRole) p.setRole(localRole);
+      },
+      showAchievements: () => {
+        p.setLeftPanel("layers");
+        p.setStatus(t("status.achievements", p.locale()));
+      },
+      aiEnabled: () => p.missionAssist().aiEnabled,
+      openAgent: () => p.setAgentOpen(true),
+      openDebug: () => {
+        p.setDebugOpen(true);
+        p.setInspectorTab("debug");
+        if (!p.simRunning()) p.runSim();
+      },
+      openShare: () => {
+        p.setRightPanelOpen(true);
+        p.setInspectorTab("share");
+      },
+      openParts: () => {
+        p.setLeftPanel("assets");
+        p.setLeftPanelOpen(true);
+      },
+      openInspector: () => p.setRightPanelOpen(true),
+      frameSelection: p.fitSelection,
+      toggleGrid: () => {
+        p.setShowGrid((visible) => !visible);
+        p.refresh();
+      },
+      openLayers: () => {
+        p.setLeftPanel("layers");
+        p.setLeftPanelOpen(true);
+        p.setTreeFocusRequest((request) => request + 1);
+      },
+      selectedComponent: () => selectedEventComponent(p.selectedOne() as never),
+      toggleSelectedInput: p.toggleInputDrive,
+      stepClock: p.stepClockEdge,
+      openEditProperties: () => {
+        p.setInspectorTab("props");
+        p.setRightPanelOpen(true);
+        p.setStatus(t("status.editProperties", p.locale()));
+        queueMicrotask(focusPropsLabel);
+      },
+      role: p.role as never,
+      makeChip: () => {
+        void p.foldModule();
+      },
+      enterModule: (component) => {
+        const current = p.selectedOne();
+        if (current && String(current.id) === component.id) p.enterModule(current);
+      },
+      moduleDepth: () => p.moduleStack().length,
+      exitModule: p.leaveParentModule,
+      openSupport: (topic) => {
+        p.setSettingsSupportOpen(true);
+        p.setSettingsOpen(true);
+        p.setStatus(t("status.openSupportFaq", p.locale()));
+        queueMicrotask(() => p.scrollSupportFaq(topic));
+      },
+      setStatus: p.setStatus,
+    }),
+  );
   const editorMount = mountStudioEditor({
     canvas: p.canvasEl,
     focusOnMount: false,

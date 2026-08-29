@@ -1,7 +1,7 @@
 # Steam release gap list — human-gated items remaining
 
 Status as of the 8.5 release-readiness push. Automation can verify everything
-below is *wired*; none of it can be *cleared* without a human. Mirrors the
+below is _wired_; none of it can be _cleared_ without a human. Mirrors the
 `humanGates` list in `scripts/steam-readiness.mjs` (never auto-cleared) and the
 depot gates in `apps/web/docs/STEAM_MIT_QUALITY_BAR.md`.
 

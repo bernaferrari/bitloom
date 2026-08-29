@@ -3,6 +3,7 @@
 Public Steam shipping is **blocked** until a real Steamworks AppID is set. Do not invent one.
 
 ## Fast path
+
 ```bash
 # after Steamworks partner app exists:
 node scripts/set-steam-appid.mjs <AppID> --env
@@ -14,6 +15,7 @@ pnpm pack:steam
 `--clear` resets VDF/map back to `0` for honesty in dev forks.
 
 ## Manual checklist
+
 1. Create/join the Steamworks partner app → copy **App ID**.
 2. Write it into:
    - `apps/desktop/steam/app_build.vdf` → `"AppID" "<id>"`
@@ -34,7 +36,8 @@ pnpm pack:steam
 
 ## Honesty
 
-Never invent an AppID. 
+Never invent an AppID.
+
 - `steamStore` refuses AppID `0` so Home never deep-links a fake store page.
 - `readyForNinetyPlusClaim` stays **false** in automation even when depot gates clear.
 - Do not commit a real AppID to public forks unless the partner app is yours to publish.
@@ -49,4 +52,3 @@ pnpm steam:ship-check
 ```
 
 `readyForNinetyPlusClaim` stays **false** until Deck 2h + stranger N≥10 are filed. Do not claim 90%+ from AppID alone.
-

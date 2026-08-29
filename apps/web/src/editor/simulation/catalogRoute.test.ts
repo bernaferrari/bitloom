@@ -29,7 +29,8 @@ describe("production catalog simulation routes", () => {
       const component = componentAtOrigin(definition.typeId);
       if (capability === "packed-v2") {
         const result = buildPackedStudioNetlist([component], []);
-        if (!result?.ok) failures.push(`${definition.typeId}: packed route ${result?.code ?? "missing"}`);
+        if (!result?.ok)
+          failures.push(`${definition.typeId}: packed route ${result?.code ?? "missing"}`);
         continue;
       }
       try {

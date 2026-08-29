@@ -59,7 +59,10 @@ describe("SimulationContractV2 packed state", () => {
     ]);
     const unknownAddress = writePackedRam(initial, value(["0", "X"]), "1", value(["1", "1", "1"]));
     expect(unknownAddress.cells.map((cell) => cell.bits)).toEqual([
-      ["1", "X", "1"], ["1", "X", "1"], ["0", "0", "0"], ["0", "0", "0"],
+      ["1", "X", "1"],
+      ["1", "X", "1"],
+      ["0", "0", "0"],
+      ["0", "0", "0"],
     ]);
     const unknownControl = writePackedRam(initial, value(["1", "0"]), "X", value(["0", "1", "0"]));
     expect(unknownControl.cells[2]!.bits).toEqual(["0", "X", "0"]);

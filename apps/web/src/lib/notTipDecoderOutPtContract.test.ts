@@ -19,8 +19,8 @@ describe("notTip decoder out + SR spark PT", () => {
     expect(sr).toMatch(/entrada/);
     expect(sr).toMatch(/saída/);
     expect(sr).not.toMatch(/S\/R in/);
-    expect(
-      coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", "pt-BR"),
-    ).toMatch(/decodificador/i);
+    expect(coachToastCopy("Decoder lab — place 2×NOT + 4×AND for Y0..Y3 one-hot", "pt-BR")).toMatch(
+      /decodificador/i,
+    );
   });
 });

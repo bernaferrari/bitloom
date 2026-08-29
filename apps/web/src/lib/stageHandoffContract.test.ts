@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { nextLabPathStep, stageUnlockedCapsuleIds } from "./curriculumStages";
 import { nextMissionAfterClear } from "./nextMission";

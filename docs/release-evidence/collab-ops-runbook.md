@@ -70,7 +70,7 @@ authorization local; it does not delegate authorization to the provider.
    and a signed (non-OIDC) identity credential is rejected with a generic 401
    on `/v1/` endpoints.
 6. Rollback to `noop` is a mode change plus restart: set `COLLAB_AUTH_MODE=
-   noop` (or unset it) and restart. This is an operator decision to accept
+noop` (or unset it) and restart. This is an operator decision to accept
    signed-identity credentials issued under `COLLAB_IDENTITY_SECRET`, not a
    silent fallback; announce it to users of the affected origin.
 
@@ -112,7 +112,7 @@ restore verification is host-specific tooling on top of the checks in
 ## Monitoring hooks
 
 - `GET /healthz` — unauthenticated liveness. 200 with `Cache-Control:
-  no-store` while the process serves requests; 405 for non-GET/HEAD.
+no-store` while the process serves requests; 405 for non-GET/HEAD.
 - `GET /readyz` — unauthenticated readiness. 200 while ready, 503 once
   shutdown begins. Payload (both probes):
 

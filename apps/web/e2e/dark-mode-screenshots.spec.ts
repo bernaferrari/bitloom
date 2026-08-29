@@ -22,7 +22,9 @@ test("studio shell renders dark mode across every viewport", async ({ page }, te
 
   const board = page.locator("[data-board-surface]");
   await expect(board).toBeVisible();
-  const boardBackground = await board.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const boardBackground = await board.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
   // Browsers serialize oklch to lab() differently per engine — check it's
   // NOT the light value instead of asserting an exact dark value.
   expect(boardBackground).not.toBe(LIGHT_CANVAS);

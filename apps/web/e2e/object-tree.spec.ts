@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
 
-test("keeps object-tree keyboard selection synchronized with the canvas", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "interaction is covered once; viewport layout has its own matrix");
+test("keeps object-tree keyboard selection synchronized with the canvas", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "interaction is covered once; viewport layout has its own matrix",
+  );
   const { studio } = await openBlankProject(page);
   await placePartAtWorld(page, "C-INPUT", 260, 300);
   await placePartAtWorld(page, "C-NOT", 460, 300);

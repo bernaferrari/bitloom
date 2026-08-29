@@ -28,7 +28,9 @@ export type CollaborationServerOptions = {
   onUpdateBusError?: (error: unknown, roomId: string) => void;
 };
 
-export function createCollaborationServer(options: CollaborationServerOptions): Server<CollaborationSession> {
+export function createCollaborationServer(
+  options: CollaborationServerOptions,
+): Server<CollaborationSession> {
   const maxPayloadBytes = options.maxPayloadBytes ?? DEFAULT_MAX_PAYLOAD_BYTES;
   const limiter = new FixedWindowRateLimiter(
     options.maxMessagesPerMinute ?? DEFAULT_MAX_MESSAGES_PER_MINUTE,
@@ -84,17 +86,19 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
       await ensureRoomBusSubscription(session.roomId);
       const initializationPending = await options.access.roomInitializationPending(session.roomId);
       const initializationGranted = await options.access.claimRoomInitialization(session, socketId);
-      connectionConfig.readOnly = !(await options.access.canWrite(session))
-        || (initializationPending && !initializationGranted);
+      connectionConfig.readOnly =
+        !(await options.access.canWrite(session)) ||
+        (initializationPending && !initializationGranted);
       return { ...session, initializationGranted };
     },
     async beforeHandleMessage({ context, connection, socketId, update }) {
       limiter.consume(socketId);
       if (update.byteLength > maxPayloadBytes) throw new Error("payload_too_large");
       const membership = await options.access.reauthorize(context);
-      connection.readOnly = membership.role === "viewer"
-        || ((await options.access.roomInitializationPending(context.roomId))
-          && !context.initializationGranted);
+      connection.readOnly =
+        membership.role === "viewer" ||
+        ((await options.access.roomInitializationPending(context.roomId)) &&
+          !context.initializationGranted);
       if (membership.revision !== context.membershipRevision || membership.role !== context.role) {
         options.onAuthorizationChanged?.(context);
         throw new AuthorizationChangedCloseError();
@@ -133,7 +137,7 @@ export function createCollaborationServer(options: CollaborationServerOptions): 
       awarenessClientIds.delete(socketId);
     },
     async onLoadDocument({ documentName }) {
-      return await options.documents.read(documentName) ?? undefined;
+      return (await options.documents.read(documentName)) ?? undefined;
     },
     async onStoreDocument({ document, documentName }) {
       // Persist the compact Yjs binary state only. Awareness remains session-scoped.

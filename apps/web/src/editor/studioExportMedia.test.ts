@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { circuitFileDocument, circuitPartsSnapshot, importedCircuitSnapshot } from "./studioCircuitExport";
+import {
+  circuitFileDocument,
+  circuitPartsSnapshot,
+  importedCircuitSnapshot,
+} from "./studioCircuitExport";
 import {
   applyCopyRemixJson,
   applyDesktopOpenCircuit,
@@ -104,7 +108,11 @@ describe("studio export media", () => {
     const { clips, statuses, tracks, ports } = remixPorts();
     await applyCopyRemixJson(ports);
     expect(clips).toEqual([
-      JSON.stringify({ name: "My Circuit", circuit: "main", ...circuitPartsSnapshot(parts, wires) }, null, 2),
+      JSON.stringify(
+        { name: "My Circuit", circuit: "main", ...circuitPartsSnapshot(parts, wires) },
+        null,
+        2,
+      ),
     ]);
     expect(statuses).toEqual([t("status.remixCopied", "en")]);
     expect(tracks).toEqual([{ type: "export", kind: "remix" }]);
@@ -133,11 +141,13 @@ describe("studio export media", () => {
       }),
     });
     expect(clips).toEqual([]);
-    expect(saved).toEqual([{
-      name: "my-circuit.json",
-      data: JSON.stringify(circuitFileDocument("My Circuit", "main", parts, wires), null, 2),
-      mime: "application/json",
-    }]);
+    expect(saved).toEqual([
+      {
+        name: "my-circuit.json",
+        data: JSON.stringify(circuitFileDocument("My Circuit", "main", parts, wires), null, 2),
+        mime: "application/json",
+      },
+    ]);
     expect(statuses).toEqual([t("status.savedFile", "en").replace("{name}", "my-circuit.json")]);
     expect(tracks).toEqual([{ type: "export", kind: "remix" }]);
   });
@@ -208,13 +218,15 @@ describe("studio export media", () => {
       track: (event) => tracks.push(event),
     });
     const imported = importedCircuitSnapshot(fileData);
-    expect(snaps).toEqual([{
-      binding: { id: "active" },
-      snap: {
-        components: imported.components.map((component) => ({ ...component, id: component.id })),
-        wires: imported.wires,
+    expect(snaps).toEqual([
+      {
+        binding: { id: "active" },
+        snap: {
+          components: imported.components.map((component) => ({ ...component, id: component.id })),
+          wires: imported.wires,
+        },
       },
-    }]);
+    ]);
     expect(events).toEqual([
       "application/json,.json",
       "refresh",

@@ -25,7 +25,10 @@ describe("flat-netlist-v1 schema", () => {
         ...valid,
         netlist: {
           ...valid.netlist,
-          gates: [...valid.netlist.gates, { id: "not", kind: "BUF", inputs: ["missing"], output: "y" }],
+          gates: [
+            ...valid.netlist.gates,
+            { id: "not", kind: "BUF", inputs: ["missing"], output: "y" },
+          ],
         },
       }),
     ).toThrow(/duplicate/);

@@ -29,23 +29,23 @@ CMOS is the **inner world of a part** (open the chip), not a fork of the product
 
 ## Levels
 
-| Level | UI | Meaning |
-|-------|-----|---------|
-| Interface | I/O | Ports + contract |
-| Boolean | Bool | Expression / TT |
-| Logic | Gates | Gate net |
-| Devices | CMOS | Pull-up / pull-down |
-| Timed | τ | Later |
+| Level     | UI    | Meaning             |
+| --------- | ----- | ------------------- |
+| Interface | I/O   | Ports + contract    |
+| Boolean   | Bool  | Expression / TT     |
+| Logic     | Gates | Gate net            |
+| Devices   | CMOS  | Pull-up / pull-down |
+| Timed     | τ     | Later               |
 
 ## Build slices
 
-| Slice | Scope | Exit |
-|-------|--------|------|
-| **A** Abstraction spine | `ImplementationLevel`, depth chip, openable INV | Open NOT → CMOS forge |
-| **B** Cell library | NAND2/NOR2, checks, static prompts | Blueprint CMOS items |
-| **C** Elaborate | expr/TT/code → gates → push CMOS | Code line elaborates |
-| **D** Gate 1 breadth | Voltage, FSM, boss capsules | Quest unlocks after path |
-| **E** Readiness | Practice generators + held-out form | Internal bank exists |
+| Slice                   | Scope                                           | Exit                     |
+| ----------------------- | ----------------------------------------------- | ------------------------ |
+| **A** Abstraction spine | `ImplementationLevel`, depth chip, openable INV | Open NOT → CMOS forge    |
+| **B** Cell library      | NAND2/NOR2, checks, static prompts              | Blueprint CMOS items     |
+| **C** Elaborate         | expr/TT/code → gates → push CMOS                | Code line elaborates     |
+| **D** Gate 1 breadth    | Voltage, FSM, boss capsules                     | Quest unlocks after path |
+| **E** Readiness         | Practice generators + held-out form             | Internal bank exists     |
 
 ## Optional later zoom (Board Foundry)
 
@@ -68,7 +68,6 @@ Depth must feed **static transfer** (Blueprint Desk / held-out items). Spectacle
 
 Internal readiness alignment only — not MIT credit or endorsement.
 
-
 ## Progress log
 
 - Auto-wire on elaborate place + Minispec area/delay estimates
@@ -77,7 +76,6 @@ Internal readiness alignment only — not MIT credit or endorsement.
 - `/quiz?mode=practice|heldout` route + home links
 - Gate1 boss board seed when capsule selected on empty sheet
 
-
 - Timed `JsEngine.settleTimed` + gate `delayPs`
 - Voltage Gatehouse living panel + `voltageSandbox.ts`
 - Elaborate → place on board; Minispec subset → gates
@@ -85,7 +83,6 @@ Internal readiness alignment only — not MIT credit or endorsement.
 - Practice + held-out quiz UI in Quest (`AssessmentPanel`)
 - Gate1 capsules unlocked after certification
 - Unit tests: foundry 12, simulator 13, catalog 2
-
 
 ## Poly Bridge loop (construction game)
 
@@ -97,7 +94,6 @@ Internal readiness alignment only — not MIT credit or endorsement.
 - Capsule budgets on First light, AND, half-add, code-and
 - Timed path (τ rail) + scaffold banner
 
-
 ## Debug kit v1 (Shapez / Factorio instruments)
 
 Loadless instruments — never count toward Poly Bridge budget:
@@ -106,7 +102,6 @@ LED, Probe, Hex digit, 7-segment, Bit bar, Scope, Assert lamp, Label plate.
 - Palette **Debug kit**
 - Rail **01** = Show values (alt-mode)
 - Collapse toast: first failing row / inputs / bad outputs
-
 
 ## Spatial multi-layer floors (3D-ready)
 

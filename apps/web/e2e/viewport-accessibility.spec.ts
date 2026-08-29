@@ -7,21 +7,52 @@ async function computedFloors(root: Locator) {
     const visible = (element: HTMLElement) => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
-      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect.width > 0 &&
+        rect.height > 0
+      );
     };
     const smallCopy = [...container.querySelectorAll<HTMLElement>("*")]
-      .filter((element) => visible(element) && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+      .filter(
+        (element) =>
+          visible(element) &&
+          [...element.childNodes].some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          ),
+      )
       .filter((element) => Number.parseFloat(getComputedStyle(element).fontSize) < 12)
       .map((element) => `${element.tagName}.${element.className}`);
     const coarse = matchMedia("(pointer: coarse)").matches;
-    const smallTargets = coarse ? [...container.querySelectorAll<HTMLElement>('button,a[href],summary,[role="button"],[role="option"],[role="menuitem"]')]
-      .filter(visible)
-      .filter((element) => element.getBoundingClientRect().width < 44 || element.getBoundingClientRect().height < 44)
-      .map((element) => `${element.tagName}.${element.className}`) : [];
-    const smallInputs = coarse ? [...container.querySelectorAll<HTMLElement>('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea')]
-      .filter(visible)
-      .filter((element) => element.getBoundingClientRect().height < 44 || Number.parseFloat(getComputedStyle(element).fontSize) < 16)
-      .map((element) => `${element.tagName}.${element.className}`) : [];
+    const smallTargets = coarse
+      ? [
+          ...container.querySelectorAll<HTMLElement>(
+            'button,a[href],summary,[role="button"],[role="option"],[role="menuitem"]',
+          ),
+        ]
+          .filter(visible)
+          .filter(
+            (element) =>
+              element.getBoundingClientRect().width < 44 ||
+              element.getBoundingClientRect().height < 44,
+          )
+          .map((element) => `${element.tagName}.${element.className}`)
+      : [];
+    const smallInputs = coarse
+      ? [
+          ...container.querySelectorAll<HTMLElement>(
+            'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea',
+          ),
+        ]
+          .filter(visible)
+          .filter(
+            (element) =>
+              element.getBoundingClientRect().height < 44 ||
+              Number.parseFloat(getComputedStyle(element).fontSize) < 16,
+          )
+          .map((element) => `${element.tagName}.${element.className}`)
+      : [];
     return { smallCopy, smallTargets, smallInputs };
   });
 }
@@ -33,7 +64,12 @@ async function expectFloors(root: Locator) {
   expect(result.smallInputs).toEqual([]);
 }
 
-async function expectPanelAxeClean(page: Page, testInfo: TestInfo, selector: string, label: string) {
+async function expectPanelAxeClean(
+  page: Page,
+  testInfo: TestInfo,
+  selector: string,
+  label: string,
+) {
   const accessibility = await new AxeBuilder({ page }).include(selector).analyze();
   await testInfo.attach(`axe-report-${label}`, {
     body: Buffer.from(JSON.stringify(accessibility, null, 2)),
@@ -58,7 +94,8 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
   const boardBounds = await board.boundingBox();
   const canvasBounds = await canvas.boundingBox();
   if (!boardBounds || !canvasBounds) throw new Error("Board or canvas has no layout bounds");
-  const boardAreaRatio = (boardBounds.width * boardBounds.height) / (viewport.width * viewport.height);
+  const boardAreaRatio =
+    (boardBounds.width * boardBounds.height) / (viewport.width * viewport.height);
   expect(boardAreaRatio).toBeGreaterThanOrEqual(viewport.width <= 1024 ? 0.7 : 0.6);
   expect(Math.abs(canvasBounds.width - boardBounds.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(canvasBounds.height - boardBounds.height)).toBeLessThanOrEqual(1);
@@ -70,19 +107,20 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
   expect(dockBounds.x).toBeGreaterThanOrEqual(boardBounds.x);
   expect(dockBounds.x + dockBounds.width).toBeLessThanOrEqual(boardBounds.x + boardBounds.width);
   expect(dockBounds.y + dockBounds.height).toBeLessThanOrEqual(boardBounds.y + boardBounds.height);
-  const dockItems = await dock.locator(":scope > button, :scope > div.relative").evaluateAll((elements) =>
-    elements.map((element) => element.getBoundingClientRect().toJSON()),
-  );
+  const dockItems = await dock
+    .locator(":scope > button, :scope > div.relative")
+    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON()));
   for (let index = 1; index < dockItems.length; index += 1) {
     expect(dockItems[index]!.left).toBeGreaterThanOrEqual(dockItems[index - 1]!.right);
     expect(Math.abs(dockItems[index]!.top - dockItems[0]!.top)).toBeLessThanOrEqual(1);
   }
   const emptyStateBounds = await page.locator("[data-board-empty] button").boundingBox();
   if (emptyStateBounds) {
-    const overlapsEmptyState = dockBounds.x < emptyStateBounds.x + emptyStateBounds.width
-      && dockBounds.x + dockBounds.width > emptyStateBounds.x
-      && dockBounds.y < emptyStateBounds.y + emptyStateBounds.height
-      && dockBounds.y + dockBounds.height > emptyStateBounds.y;
+    const overlapsEmptyState =
+      dockBounds.x < emptyStateBounds.x + emptyStateBounds.width &&
+      dockBounds.x + dockBounds.width > emptyStateBounds.x &&
+      dockBounds.y < emptyStateBounds.y + emptyStateBounds.height &&
+      dockBounds.y + dockBounds.height > emptyStateBounds.y;
     expect(overlapsEmptyState).toBe(false);
   }
 
@@ -97,7 +135,9 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
         .map((child) => child.getBoundingClientRect().toJSON()),
     );
     for (let index = 1; index < toolbarChildren.length; index += 1) {
-      expect(toolbarChildren[index]!.left).toBeGreaterThanOrEqual(toolbarChildren[index - 1]!.right);
+      expect(toolbarChildren[index]!.left).toBeGreaterThanOrEqual(
+        toolbarChildren[index - 1]!.right,
+      );
     }
   }
 
@@ -135,27 +175,54 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
     const visible = (element: HTMLElement) => {
       const style = getComputedStyle(element);
       const rect = element.getBoundingClientRect();
-      return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+      return (
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect.width > 0 &&
+        rect.height > 0
+      );
     };
     const smallCopy = [...root.querySelectorAll<HTMLElement>("*")]
-      .filter((element) => visible(element) && [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+      .filter(
+        (element) =>
+          visible(element) &&
+          [...element.childNodes].some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+          ),
+      )
       .filter((element) => Number.parseFloat(getComputedStyle(element).fontSize) < 12)
       .slice(0, 10)
       .map((element) => `${element.tagName}.${element.className}`);
     const coarse = matchMedia("(pointer: coarse)").matches;
-    const smallTargets = coarse ? [...root.querySelectorAll<HTMLElement>('button,a[href],summary,[role="button"],[role="option"]')]
-      .filter(visible)
-      .filter((element) => {
-        const rect = element.getBoundingClientRect();
-        return rect.width < 44 || rect.height < 44;
-      })
-      .slice(0, 10)
-      .map((element) => `${element.tagName}.${element.className}`) : [];
-    const smallInputs = coarse ? [...root.querySelectorAll<HTMLElement>('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea')]
-      .filter(visible)
-      .filter((element) => element.getBoundingClientRect().height < 44 || Number.parseFloat(getComputedStyle(element).fontSize) < 16)
-      .slice(0, 10)
-      .map((element) => `${element.tagName}.${element.className}`) : [];
+    const smallTargets = coarse
+      ? [
+          ...root.querySelectorAll<HTMLElement>(
+            'button,a[href],summary,[role="button"],[role="option"]',
+          ),
+        ]
+          .filter(visible)
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width < 44 || rect.height < 44;
+          })
+          .slice(0, 10)
+          .map((element) => `${element.tagName}.${element.className}`)
+      : [];
+    const smallInputs = coarse
+      ? [
+          ...root.querySelectorAll<HTMLElement>(
+            'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea',
+          ),
+        ]
+          .filter(visible)
+          .filter(
+            (element) =>
+              element.getBoundingClientRect().height < 44 ||
+              Number.parseFloat(getComputedStyle(element).fontSize) < 16,
+          )
+          .slice(0, 10)
+          .map((element) => `${element.tagName}.${element.className}`)
+      : [];
     return { coarse, smallCopy, smallTargets, smallInputs };
   });
   expect(typographyAndTouch.smallCopy).toEqual([]);
@@ -186,7 +253,9 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
   await page.locator("[data-settings-close]").click();
 
   await studio.focus();
-  const modifier = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control");
+  const modifier = await page.evaluate(() =>
+    /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control",
+  );
   await page.keyboard.press(`${modifier}+k`);
   const commandPalette = page.getByRole("dialog", { name: "Command palette" });
   await expect(commandPalette).toBeVisible();
@@ -204,9 +273,15 @@ test("boots with reduced motion and records viewport accessibility", async ({ pa
 });
 
 test("home page has no rendered copy below 12px", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "home typography is stable across the studio viewport matrix");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "home typography is stable across the studio viewport matrix",
+  );
   await page.goto("/");
-  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
   await page.reload();
   await dismissWelcome(page);
   const home = page.locator("[data-home-page]");
@@ -214,8 +289,13 @@ test("home page has no rendered copy below 12px", async ({ page }, testInfo) => 
   await expectFloors(home);
 });
 
-test("keeps workspace focus and form boundaries visible in forced colors", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "forced-colors is a focused accessibility regression gate");
+test("keeps workspace focus and form boundaries visible in forced colors", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "forced-colors is a focused accessibility regression gate",
+  );
   await page.emulateMedia({ forcedColors: "active" });
   const { studio } = await openBlankProject(page);
   await expect(studio).toBeVisible();
@@ -240,7 +320,10 @@ test("keeps workspace focus and form boundaries visible in forced colors", async
 });
 
 test("mission, version history, and collaboration panels pass axe", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "panel axe scans are a focused desktop gate");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "panel axe scans are a focused desktop gate",
+  );
   await openBlankProject(page);
 
   // Version history panel first: opening a living mission later engages focus mode,
@@ -249,4 +332,3 @@ test("mission, version history, and collaboration panels pass axe", async ({ pag
   await expect(page.locator("[data-history-panel]")).toBeVisible();
   await expectPanelAxeClean(page, testInfo, "[data-history-panel]", "version-history");
 });
-

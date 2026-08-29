@@ -10,7 +10,9 @@ describe("foundry domain PT", () => {
     });
     expect(org.chapter.toLowerCase()).toMatch(/máquina|maquina|machine hall/);
     expect(org.blurb.toLowerCase()).toMatch(/caminho de dados|datapath/);
-    expect(org.blurb.toLowerCase()).toMatch(/ciclo único|ciclo unico|single-cycle|multi-ciclo|multiciclo/);
+    expect(org.blurb.toLowerCase()).toMatch(
+      /ciclo único|ciclo unico|single-cycle|multi-ciclo|multiciclo/,
+    );
     expect(org.blurb).not.toMatch(/^Datapath, multicycle/);
 
     const comb = domainCopy("combinational_hdl", "pt-BR", {

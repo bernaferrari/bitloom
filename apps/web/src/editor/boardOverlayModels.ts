@@ -131,7 +131,9 @@ export type MissionClearedModelInput = Readonly<{
   tip: MissionClearedModel["tip"];
 }>;
 
-export function buildMissionClearedModel(input: MissionClearedModelInput): MissionClearedModel | null {
+export function buildMissionClearedModel(
+  input: MissionClearedModelInput,
+): MissionClearedModel | null {
   const cleared = input.cleared;
   if (!cleared) return null;
   return {

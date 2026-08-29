@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  defaultOwnership,
-  ownershipFrontier,
-  advanceModule,
-  POCKET_MODULES,
-} from "./ownership";
+import { defaultOwnership, ownershipFrontier, advanceModule, POCKET_MODULES } from "./ownership";
 
 describe("ownership frontier", () => {
   it("starts fully borrowed/observed bucket", () => {

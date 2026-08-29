@@ -1,8 +1,6 @@
 import { highestClearedStageIndex, teachingSpineComplete } from "../lib/curriculumStages";
 
-export function mergeCompletedIds(
-  ...lists: readonly (readonly string[] | undefined)[]
-): string[] {
+export function mergeCompletedIds(...lists: readonly (readonly string[] | undefined)[]): string[] {
   const out: string[] = [];
   for (const list of lists) {
     if (!list) continue;
@@ -49,7 +47,10 @@ export function railSessionEvent(): "cs:session" {
   return "cs:session";
 }
 
-export function railShouldClearCheck(okBit: string | undefined, checkOk: boolean | undefined): boolean {
+export function railShouldClearCheck(
+  okBit: string | undefined,
+  checkOk: boolean | undefined,
+): boolean {
   return okBit === "0" && !!checkOk;
 }
 

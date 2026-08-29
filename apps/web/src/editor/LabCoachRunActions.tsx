@@ -21,7 +21,9 @@ export function LabCoachRunActions(p: LabCoachPathRunPanelsProps) {
           });
           p.status(s.takeaway + " · " + s.expectLine);
         }}
-      >{t("coach.runCore", localeId())}</button>
+      >
+        {t("coach.runCore", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -31,7 +33,9 @@ export function LabCoachRunActions(p: LabCoachPathRunPanelsProps) {
           p.setRunArmed(false);
           p.status(runModeToggleNote());
         }}
-      >{t("coach.mode", localeId())}</button>
+      >
+        {t("coach.mode", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -40,9 +44,14 @@ export function LabCoachRunActions(p: LabCoachPathRunPanelsProps) {
           const n = nextCoreDemo(p.runDemo());
           p.setRunDemo(n);
           p.setRunArmed(false);
-          p.status(buildCoreRunSnap({ demoId: n, mode: p.runMode(), ran: false, locale: localeId() }).title);
+          p.status(
+            buildCoreRunSnap({ demoId: n, mode: p.runMode(), ran: false, locale: localeId() })
+              .title,
+          );
         }}
-      >{t("coach.nextDemo", localeId())}</button>
+      >
+        {t("coach.nextDemo", localeId())}
+      </button>
     </>
   );
 }

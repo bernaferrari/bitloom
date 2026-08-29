@@ -27,10 +27,10 @@ function baseBag(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     localeId: () => "en",
     getBinding: () => {
-        const binding = createCircuitDoc("test");
-        placeComponent(binding, "C-INPUT", { x: 0, y: 0 }, { id: "a" as never });
-        return binding;
-      },
+      const binding = createCircuitDoc("test");
+      placeComponent(binding, "C-INPUT", { x: 0, y: 0 }, { id: "a" as never });
+      return binding;
+    },
     getCollaborationController: () => ({ canMutate: () => true }),
     role: () => "owner",
     projectId,

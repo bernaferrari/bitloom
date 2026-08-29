@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("factory FAQ CMOS fight depth", () => {
   it("names pMOS/nMOS inside seals and fight→X", () => {

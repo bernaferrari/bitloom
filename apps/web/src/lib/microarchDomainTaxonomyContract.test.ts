@@ -15,7 +15,11 @@ describe("microarchitecture domain taxonomy (MIT path honesty)", () => {
 
     const caps = SIGNAL_FOUNDRY;
     const mustMicro = [
-      "sf.forward-mux", "sf.load-use-stall", "sf.pipe-hazard", "sf.stall-tax", "sf.cpi-reflect",
+      "sf.forward-mux",
+      "sf.load-use-stall",
+      "sf.pipe-hazard",
+      "sf.stall-tax",
+      "sf.cpi-reflect",
       "sf.path-synth",
       "sf.branch-pc",
       "sf.rv32i-sum",

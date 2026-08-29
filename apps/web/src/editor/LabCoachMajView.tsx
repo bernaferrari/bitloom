@@ -47,10 +47,7 @@ export function LabCoachMajView(p: LabCoachMidPanelsProps): JSX.Element {
         <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-maj-rows>
           <For each={p.majSnap()!.rows}>
             {(r) => (
-              <span
-                class={labCoachChipOn(r.active)}
-                data-maj-row={labCoachMajRowKey(r)}
-              >
+              <span class={labCoachChipOn(r.active)} data-maj-row={labCoachMajRowKey(r)}>
                 {labCoachMajRowLabel(r)}
               </span>
             )}

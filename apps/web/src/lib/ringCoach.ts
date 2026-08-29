@@ -104,9 +104,7 @@ export function buildRingSnap(opts: {
   };
 }
 
-export function isRingCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isRingCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.ring3" ||
@@ -119,9 +117,7 @@ export function isRingCoachMission(
   return /ring|uart|shift/i.test(missionId);
 }
 
-export function ringModeForMission(
-  missionId: string | null | undefined,
-): RingMode {
+export function ringModeForMission(missionId: string | null | undefined): RingMode {
   if (!missionId) return "ring";
   if (/uart|shift/i.test(missionId) && !/ring/i.test(missionId)) return "shift";
   return "ring";

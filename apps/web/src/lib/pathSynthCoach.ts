@@ -36,7 +36,8 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "A,B shared across lanes",
         "Y is one selected function",
       ],
-      blurb: "Datapath reuse on Living Device — width grows the buses, not the number of OP stories.",
+      blurb:
+        "Datapath reuse on Living Device — width grows the buses, not the number of OP stories.",
     },
     pt: {
       title: "Select da ALU",
@@ -48,7 +49,8 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "A,B compartilhados entre faixas",
         "Y é uma função selecionada",
       ],
-      blurb: "Reúso do caminho de dados no Dispositivo Vivo — a largura cresce os barramentos, não o número de histórias de OP.",
+      blurb:
+        "Reúso do caminho de dados no Dispositivo Vivo — a largura cresce os barramentos, não o número de histórias de OP.",
     },
   },
   setup_period: {
@@ -88,11 +90,13 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Use needs it in EX earlier",
         "Stall/bubble or schedule around it",
       ],
-      blurb: "Forwarding isn't magic on Living Device — some producer→consumer gaps are structural.",
+      blurb:
+        "Forwarding isn't magic on Living Device — some producer→consumer gaps are structural.",
     },
     pt: {
       title: "Risco de pipe",
-      prompt: "Por que um load seguido de uso dependente pode forçar bolha mesmo com encaminhamento?",
+      prompt:
+        "Por que um load seguido de uso dependente pode forçar bolha mesmo com encaminhamento?",
       model:
         "O dado do load só fica disponível no fim de MEM. A próxima instrução precisa dele em EX um ciclo antes do que o encaminhamento MEM→EX consegue entregar nesse par. O interlock insere pausa (bolha) para EX esperar o resultado do load.",
       checklist: [
@@ -100,15 +104,13 @@ const CASES: Record<PathSynthId, { en: CaseCopy; pt: CaseCopy }> = {
         "Uso precisa dele em EX antes",
         "Pausa/bolha ou agende em volta",
       ],
-      blurb: "Encaminhamento não é mágica no Dispositivo Vivo — alguns gaps produtor→consumidor são estruturais.",
+      blurb:
+        "Encaminhamento não é mágica no Dispositivo Vivo — alguns gaps produtor→consumidor são estruturais.",
     },
   },
 };
 
-export function buildPathSynthSnap(
-  id: PathSynthId,
-  locale: LocaleId = "en",
-): PathSynthSnap {
+export function buildPathSynthSnap(id: PathSynthId, locale: LocaleId = "en"): PathSynthSnap {
   const c = locale === "pt-BR" ? CASES[id].pt : CASES[id].en;
   return { id, ...c };
 }
@@ -118,9 +120,7 @@ export function nextPathSynth(id: PathSynthId): PathSynthId {
   return order[(order.indexOf(id) + 1) % order.length]!;
 }
 
-export function isPathSynthCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isPathSynthCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (missionId === "sf.path-synth" || missionId === "sf.gate1-boss") return true;
   return /path-synth|path.?synthesis|exit.?ticket/i.test(missionId);

@@ -6,15 +6,12 @@ import { coachToastCopy } from "./coachToastCopy";
 
 describe("CMOS Design place token + ALU ownership carry dual PT", () => {
   it("open Design becomes Desenho", () => {
-    const s = placeWhatCopy(
-      "CMOS inverter path ready — open Design for pMOS/nMOS",
-      "pt-BR",
-    );
+    const s = placeWhatCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "pt-BR");
     expect(s).toMatch(/Desenho/i);
     expect(s).not.toMatch(/\bDesign\b/);
-    expect(
-      placeWhatCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "en"),
-    ).toMatch(/Design/);
+    expect(placeWhatCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "en")).toMatch(
+      /Design/,
+    );
   });
 
   it("alu_bit ownership blurb dual carry", () => {
@@ -32,9 +29,9 @@ describe("CMOS Design place token + ALU ownership carry dual PT", () => {
     expect(t("empty.designBody", "pt-BR")).toMatch(/^Desenho /);
     expect(t("empty.designBody", "pt-BR")).not.toMatch(/^Design /);
     expect(t("tab.design", "en")).toMatch(/Design/i);
-    expect(
-      coachToastCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "pt-BR"),
-    ).toMatch(/Desenho/i);
+    expect(coachToastCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "pt-BR")).toMatch(
+      /Desenho/i,
+    );
     expect(
       coachToastCopy("CMOS inverter path ready — open Design for pMOS/nMOS", "pt-BR"),
     ).not.toMatch(/\bDesign\b/);

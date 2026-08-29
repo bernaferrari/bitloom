@@ -60,7 +60,17 @@ describe("CollapseFailureToast", () => {
       <CollapseFailureToast
         locale="en"
         visible
-        model={{ ...baseModel, kind: "predict", notTip: { missionId: "sf.and", goal: "Predict Y", blurb: "Use the truth table", truth: "11 -> 1", place: "AND" } }}
+        model={{
+          ...baseModel,
+          kind: "predict",
+          notTip: {
+            missionId: "sf.and",
+            goal: "Predict Y",
+            blurb: "Use the truth table",
+            truth: "11 -> 1",
+            place: "AND",
+          },
+        }}
         onOpenQuestLock={onOpenQuestLock}
         onOpenQuestHint={vi.fn()}
         onOpenWhy={vi.fn()}
@@ -72,7 +82,9 @@ describe("CollapseFailureToast", () => {
     ));
 
     (rendered.container.querySelector("[data-fail-lock-pred]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-fail-predict-tip-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-fail-predict-tip-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onOpenQuestLock).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledWith("testStructure");
   });

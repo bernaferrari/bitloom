@@ -26,7 +26,10 @@ function harness() {
     selected,
     drafts,
     refresh,
-    apply(plan: Parameters<typeof applyCircuitPointerPlan>[0]["plan"], overrides: Partial<Parameters<typeof applyCircuitPointerPlan>[0]> = {}) {
+    apply(
+      plan: Parameters<typeof applyCircuitPointerPlan>[0]["plan"],
+      overrides: Partial<Parameters<typeof applyCircuitPointerPlan>[0]> = {},
+    ) {
       applyCircuitPointerPlan({
         plan,
         world: "world" in plan ? plan.world : { x: 0, y: 0 },
@@ -72,7 +75,13 @@ describe("circuit canvas pointer commands", () => {
     expect(listWires(h.binding)).toHaveLength(0);
     expect(h.drafts).toEqual([[{ x: 0, y: 0 }]]);
 
-    h.apply({ kind: "wire-finish", points: [{ x: 0, y: 0 }, { x: 80, y: 0 }] });
+    h.apply({
+      kind: "wire-finish",
+      points: [
+        { x: 0, y: 0 },
+        { x: 80, y: 0 },
+      ],
+    });
     expect(listWires(h.binding)[0]?.points).toEqual([0, 0, 80, 0]);
     expect(h.drafts.at(-1)).toBeNull();
     expect(h.events.at(-1)).toBe(t("canvas.wireAdded", "en"));
@@ -83,7 +92,16 @@ describe("circuit canvas pointer commands", () => {
     const h = harness();
     h.apply({ kind: "place", world: { x: 10, y: 10 } }, { canMutate: false });
     h.apply({ kind: "wire-start", world: { x: 0, y: 0 } }, { canMutate: false });
-    h.apply({ kind: "wire-finish", points: [{ x: 0, y: 0 }, { x: 8, y: 0 }] }, { canMutate: false, commandPorts: null });
+    h.apply(
+      {
+        kind: "wire-finish",
+        points: [
+          { x: 0, y: 0 },
+          { x: 8, y: 0 },
+        ],
+      },
+      { canMutate: false, commandPorts: null },
+    );
     expect(listComponents(h.binding)).toHaveLength(0);
     expect(listWires(h.binding)).toHaveLength(0);
     expect(h.drafts).toEqual([]);

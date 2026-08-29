@@ -45,12 +45,14 @@ export function worldPoint3(
   layerId: string | undefined,
   layers: readonly CircuitLayer[],
 ): { x: number; y: number; z: number } {
-  const i = Math.max(0, layers.findIndex((l) => l.id === (layerId ?? "L0")));
+  const i = Math.max(
+    0,
+    layers.findIndex((l) => l.id === (layerId ?? "L0")),
+  );
   const layer = layers[i] ?? layers[0];
   const z = layer?.z ?? i * LAYER_Z_SPACING;
   return { x, y, z };
 }
-
 
 export type YComponent = {
   id: ComponentId;
@@ -247,7 +249,17 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
 export function addWire(
   binding: CircuitBinding,
   points: readonly Point[],
-  options: { id?: WireId; origin?: string; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: readonly JunctionId[]; busTap?: WireBusTap } = {},
+  options: {
+    id?: WireId;
+    origin?: string;
+    bitWidth?: number;
+    label?: string;
+    layerId?: string;
+    start?: WireEndpoint;
+    end?: WireEndpoint;
+    junctionIds?: readonly JunctionId[];
+    busTap?: WireBusTap;
+  } = {},
 ): WireId {
   readBindingMaps(binding);
   const id = options.id ?? (createWireId() as WireId);
@@ -347,7 +359,10 @@ function normalizeWireEndpoint(value: object): WireEndpoint {
   return {
     componentId: String(endpoint.componentId) as ComponentId,
     pinId: String(endpoint.pinId ?? ""),
-    role: endpoint.role === "source" || endpoint.role === "target" || endpoint.role === "inout" ? endpoint.role : "inout",
+    role:
+      endpoint.role === "source" || endpoint.role === "target" || endpoint.role === "inout"
+        ? endpoint.role
+        : "inout",
   };
 }
 
@@ -359,7 +374,9 @@ export function listJunctions(binding: CircuitBinding): YJunction[] {
       id: m.get("id") as JunctionId,
       x: Number(m.get("x") ?? 0),
       y: Number(m.get("y") ?? 0),
-      wireIds: Array.isArray(m.get("wireIds")) ? (m.get("wireIds") as string[]).map(String) as WireId[] : [],
+      wireIds: Array.isArray(m.get("wireIds"))
+        ? ((m.get("wireIds") as string[]).map(String) as WireId[])
+        : [],
     });
   });
   return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -383,7 +400,9 @@ export function addJunction(
     for (const wireId of wireIds) {
       const wire = binding.wires.get(wireId);
       if (!wire) continue;
-      const existing = Array.isArray(wire.get("junctionIds")) ? [...(wire.get("junctionIds") as string[])] : [];
+      const existing = Array.isArray(wire.get("junctionIds"))
+        ? [...(wire.get("junctionIds") as string[])]
+        : [];
       if (!existing.includes(id)) wire.set("junctionIds", [...existing, id]);
     }
   }, options.origin ?? "local");
@@ -410,8 +429,14 @@ export function deleteJunction(binding: CircuitBinding, id: JunctionId, origin =
   binding.doc.transact(() => {
     binding.junctions.delete(id);
     binding.wires.forEach((wire) => {
-      const ids = Array.isArray(wire.get("junctionIds")) ? (wire.get("junctionIds") as string[]) : [];
-      if (ids.includes(id)) wire.set("junctionIds", ids.filter((candidate) => candidate !== id));
+      const ids = Array.isArray(wire.get("junctionIds"))
+        ? (wire.get("junctionIds") as string[])
+        : [];
+      if (ids.includes(id))
+        wire.set(
+          "junctionIds",
+          ids.filter((candidate) => candidate !== id),
+        );
     });
   }, origin);
 }
@@ -566,7 +591,17 @@ export function restoreSnapshot(
   binding: CircuitBinding,
   snap: {
     components?: Array<Partial<YComponent> & { typeId: string; x: number; y: number }>;
-    wires?: Array<{ id?: string; points: number[] | Point[]; bitWidth?: number; label?: string; layerId?: string; start?: WireEndpoint; end?: WireEndpoint; junctionIds?: string[]; busTap?: WireBusTap }>;
+    wires?: Array<{
+      id?: string;
+      points: number[] | Point[];
+      bitWidth?: number;
+      label?: string;
+      layerId?: string;
+      start?: WireEndpoint;
+      end?: WireEndpoint;
+      junctionIds?: string[];
+      busTap?: WireBusTap;
+    }>;
     junctions?: Array<{ id?: string; x: number; y: number; wireIds?: string[] }>;
     name?: string;
     layers?: CircuitLayer[];
@@ -648,7 +683,6 @@ export function restoreSnapshot(
   }, origin);
 }
 
-
 /** Re-attach map handles after Y.applyUpdate / IDB load. */
 export function rebindCircuitDoc(binding: CircuitBinding): CircuitBinding {
   const root = binding.doc.getMap("circuit");
@@ -679,7 +713,6 @@ export function mergeDocs(a: Y.Doc, b: Y.Doc): void {
   Y.applyUpdate(a, ub);
   Y.applyUpdate(b, ua);
 }
-
 
 export function ensureDefaultLayers(
   binding: CircuitBinding,
@@ -717,11 +750,7 @@ export function listLayers(binding: CircuitBinding): CircuitLayer[] {
   return ensureDefaultLayers(binding);
 }
 
-export function setLayers(
-  binding: CircuitBinding,
-  layers: CircuitLayer[],
-  origin = "local",
-): void {
+export function setLayers(binding: CircuitBinding, layers: CircuitLayer[], origin = "local"): void {
   readBindingMaps(binding);
   binding.doc.transact(() => {
     binding.meta.set(
@@ -754,7 +783,11 @@ export function setActiveLayerId(binding: CircuitBinding, id: string, origin = "
 export function setWireFields(
   binding: CircuitBinding,
   id: string,
-  fields: Partial<Omit<YWire, "bitWidth" | "junctionIds" | "busTap">> & { bitWidth?: number | null; junctionIds?: readonly JunctionId[]; busTap?: WireBusTap | null },
+  fields: Partial<Omit<YWire, "bitWidth" | "junctionIds" | "busTap">> & {
+    bitWidth?: number | null;
+    junctionIds?: readonly JunctionId[];
+    busTap?: WireBusTap | null;
+  },
   origin = "local",
 ): void {
   readBindingMaps(binding);
@@ -781,11 +814,7 @@ export function setWireFields(
   }, origin);
 }
 
-export function addLayer(
-  binding: CircuitBinding,
-  name?: string,
-  origin = "local",
-): CircuitLayer {
+export function addLayer(binding: CircuitBinding, name?: string, origin = "local"): CircuitLayer {
   const layers = listLayers(binding);
   const n = layers.length;
   const layer: CircuitLayer = {

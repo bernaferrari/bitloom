@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { acceptStudioProposal, rejectStudioProposal, type StudioProposalPorts } from "./studioProposalActions";
+import {
+  acceptStudioProposal,
+  rejectStudioProposal,
+  type StudioProposalPorts,
+} from "./studioProposalActions";
 
 function ports(overrides: Partial<StudioProposalPorts> = {}): StudioProposalPorts {
   return {

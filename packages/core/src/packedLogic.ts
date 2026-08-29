@@ -11,7 +11,11 @@ export type PackedLogicValue = Readonly<{
 const logicValues = new Set<LogicValue>(LOGIC_VALUES);
 
 export function createPackedLogicValue(bits: readonly LogicValue[]): PackedLogicValue {
-  if (!Number.isSafeInteger(bits.length) || bits.length < 1 || bits.length > PACKED_LOGIC_MAX_WIDTH) {
+  if (
+    !Number.isSafeInteger(bits.length) ||
+    bits.length < 1 ||
+    bits.length > PACKED_LOGIC_MAX_WIDTH
+  ) {
     throw new Error(`packed logic width must be between 1 and ${PACKED_LOGIC_MAX_WIDTH}`);
   }
   if (bits.some((bit) => !logicValues.has(bit))) throw new Error("invalid packed logic bit");
@@ -23,8 +27,11 @@ export function parsePackedLogicValue(input: unknown): PackedLogicValue {
     throw new Error("packed logic value must be an object");
   }
   const candidate = input as Record<string, unknown>;
-  if (!Number.isSafeInteger(candidate.width) || !Array.isArray(candidate.bits)
-    || candidate.bits.length !== candidate.width) {
+  if (
+    !Number.isSafeInteger(candidate.width) ||
+    !Array.isArray(candidate.bits) ||
+    candidate.bits.length !== candidate.width
+  ) {
     throw new Error("packed logic width must match bits");
   }
   return createPackedLogicValue(candidate.bits as LogicValue[]);

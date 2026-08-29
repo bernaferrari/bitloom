@@ -27,7 +27,10 @@ export type DesktopBridge = {
   saveFile: (payload: FileSavePayload) => Promise<{ ok: boolean; error?: string }>;
   openFile: (options?: FileOpenOptions) => Promise<{ name: string; data: string } | null>;
   reportCrash: (payload: CrashPayload) => Promise<{ ok: boolean; file?: string; error?: string }>;
-  unlockAchievement: (payload: { id: string; api: string }) => Promise<{ ok: boolean; file?: string; error?: string }>;
+  unlockAchievement: (payload: {
+    id: string;
+    api: string;
+  }) => Promise<{ ok: boolean; file?: string; error?: string }>;
 };
 
 export const PRELOAD_WORLD_KEY = "circuitStudioDesktop";
@@ -55,7 +58,9 @@ export function createDesktopBridge(ipc: DesktopIpc): DesktopBridge {
         name?: unknown;
         data?: unknown;
       } | null;
-      return result?.ok === true && typeof result.name === "string" && typeof result.data === "string"
+      return result?.ok === true &&
+        typeof result.name === "string" &&
+        typeof result.data === "string"
         ? { name: result.name, data: result.data }
         : null;
     },

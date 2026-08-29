@@ -1,7 +1,17 @@
-
 import { describe, expect, it, beforeEach } from "vitest";
-import { createCircuitDoc, placeComponent, addWire, listComponents, listWires } from "@signal-foundry/collab";
-import { addCircuitToProject, createAndSaveProject, loadProject, saveProject } from "./projectStore";
+import {
+  createCircuitDoc,
+  placeComponent,
+  addWire,
+  listComponents,
+  listWires,
+} from "@signal-foundry/collab";
+import {
+  addCircuitToProject,
+  createAndSaveProject,
+  loadProject,
+  saveProject,
+} from "./projectStore";
 import { foldSelectionToModule } from "./foldModule";
 import { componentWorldPins } from "../editor/document/componentGeometry";
 import { toProjectCircuit } from "../editor/workspace/projectSnapshot";
@@ -75,20 +85,30 @@ describe("foldSelectionToModule e2e", () => {
 
     const doc = createCircuitDoc(parentId as never, "Main");
     const source = "def invert(a) -> (y):\n  y = not a\n";
-    const codeId = placeComponent(doc, "C-CODE", { x: 40, y: 80 }, {
-      label: "Logic",
-      code: source,
-      rotation: 90,
-      locked: true,
-      layerId: "L2",
-      zIndex: 7,
-    });
-    const subId = placeComponent(doc, "C-SUBCIRCUIT", { x: 260, y: 80 }, {
-      label: "Nested instance",
-      refCircuitId: nested.circuitId,
-      layerId: "L2",
-      zIndex: 9,
-    });
+    const codeId = placeComponent(
+      doc,
+      "C-CODE",
+      { x: 40, y: 80 },
+      {
+        label: "Logic",
+        code: source,
+        rotation: 90,
+        locked: true,
+        layerId: "L2",
+        zIndex: 7,
+      },
+    );
+    const subId = placeComponent(
+      doc,
+      "C-SUBCIRCUIT",
+      { x: 260, y: 80 },
+      {
+        label: "Nested instance",
+        refCircuitId: nested.circuitId,
+        layerId: "L2",
+        zIndex: 9,
+      },
+    );
     const components = listComponents(doc);
     const library = { [nested.circuitId]: { components: nestedComponents } };
     const code = components.find((component) => component.id === codeId)!;
@@ -97,7 +117,10 @@ describe("foldSelectionToModule e2e", () => {
     const receiver = componentWorldPins(sub, library).find((pin) => pin.dir === "in")!;
     addWire(doc, [driver, receiver], { bitWidth: 4, label: "result", layerId: "L2" });
     // These points lie inside the wide code block, but do not terminate on pins.
-    addWire(doc, [{ x: code.x + 12, y: code.y + 12 }, { x: code.x + 24, y: code.y + 12 }]);
+    addWire(doc, [
+      { x: code.x + 12, y: code.y + 12 },
+      { x: code.x + 24, y: code.y + 12 },
+    ]);
 
     const result = await foldSelectionToModule(
       project.id,
@@ -117,7 +140,9 @@ describe("foldSelectionToModule e2e", () => {
       layerId: "L2",
       zIndex: 7,
     });
-    expect(result!.childComponents.find((component) => component.typeId === "C-SUBCIRCUIT")).toMatchObject({
+    expect(
+      result!.childComponents.find((component) => component.typeId === "C-SUBCIRCUIT"),
+    ).toMatchObject({
       refCircuitId: nested.circuitId,
       layerId: "L2",
       zIndex: 9,
@@ -125,11 +150,17 @@ describe("foldSelectionToModule e2e", () => {
     expect(result!.childWires).toHaveLength(1);
     expect(result!.childWires[0]).toMatchObject({ bitWidth: 4, label: "result", layerId: "L2" });
     const persisted = loadProject(project.id)!.circuitDocuments[result!.childCircuitId]!;
-    expect(persisted.components.find((component) => component.typeId === "C-CODE")?.properties).toMatchObject({
+    expect(
+      persisted.components.find((component) => component.typeId === "C-CODE")?.properties,
+    ).toMatchObject({
       code: source,
       locked: true,
       layerId: "L2",
     });
-    expect(persisted.wires[0]?.properties).toMatchObject({ bitWidth: 4, label: "result", layerId: "L2" });
+    expect(persisted.wires[0]?.properties).toMatchObject({
+      bitWidth: 4,
+      label: "result",
+      layerId: "L2",
+    });
   });
 });

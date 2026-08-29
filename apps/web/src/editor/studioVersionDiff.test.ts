@@ -20,7 +20,8 @@ describe("studio version diff", () => {
       lookup: (id) => {
         if (id === "n1") return { id, typeId: "C-AND", label: "G1", x: 4, y: 8 };
         if (id === "o1") return { id, typeId: "C-OR", label: "old", x: 0, y: 0 };
-        if (id === "m1") return { id, typeId: "C-XOR", label: "X", x: 10, y: 12, from: { x: 1, y: 2 } };
+        if (id === "m1")
+          return { id, typeId: "C-XOR", label: "X", x: 10, y: 12, from: { x: 1, y: 2 } };
         return undefined;
       },
     });
@@ -36,9 +37,16 @@ describe("studio version diff", () => {
   });
 
   it("maps leftover version snapshots onto a circuit diff", () => {
-    expect(studioVersionPartFields({
-      id: 7, typeId: "C-AND", x: 4, y: 8, label: undefined, variant: "2",
-    })).toEqual({ id: "7", typeId: "C-AND", x: 4, y: 8, label: "", variant: "2" });
+    expect(
+      studioVersionPartFields({
+        id: 7,
+        typeId: "C-AND",
+        x: 4,
+        y: 8,
+        label: undefined,
+        variant: "2",
+      }),
+    ).toEqual({ id: "7", typeId: "C-AND", x: 4, y: 8, label: "", variant: "2" });
     const left = new Map([["m1", { id: "m1", typeId: "C-XOR", x: 1, y: 2, label: "X" }]]);
     const right = new Map([["m1", { id: "m1", typeId: "C-XOR", x: 10, y: 12, label: "X" }]]);
     expect(studioVersionLookupPart("m1", left, right)?.from).toEqual({ x: 1, y: 2 });

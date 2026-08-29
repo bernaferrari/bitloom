@@ -27,7 +27,9 @@ describe("quiz closed-tool, place-armed, and mission-clear chrome name Living De
     expect(t("settings.keymap.wire", "en")).toMatch(/Living Device|Wire/i);
     expect(t("status.partsWires", "en")).toMatch(/Living Device|fabric/i);
     expect(t("status.grewTo", "en")).toMatch(/Living Device|fabric|Grew/i);
-    expect(t("quiz.closedTool", "pt-BR")).toMatch(/Dispositivo Vivo|Ferramenta fechada|offline|sem simulação/i);
+    expect(t("quiz.closedTool", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Ferramenta fechada|offline|sem simulação/i,
+    );
     expect(t("status.placeArmedWire", "pt-BR")).toMatch(/Dispositivo Vivo|lâmpadas|pino/i);
     expect(t("status.missionCleared", "pt-BR")).toMatch(/Dispositivo Vivo|MISSÃO|lei/i);
     expect(t("home.timedExam", "pt-BR")).toMatch(/Dispositivo Vivo|prova|offline/i);

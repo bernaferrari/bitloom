@@ -1,5 +1,13 @@
 import { needsSeedRescue, budgetCoachLine } from "./firstHour";
-import { noteMissionCheckFail, emptyStuck, stuckThreshold, blueprintMisses, steamApiName, pendingSteamUnlocks, queueSteamUnlock } from "./steamBridge";
+import {
+  noteMissionCheckFail,
+  emptyStuck,
+  stuckThreshold,
+  blueprintMisses,
+  steamApiName,
+  pendingSteamUnlocks,
+  queueSteamUnlock,
+} from "./steamBridge";
 import { coreLabPassed, markCoreLabPass, resetCoreLabPass } from "./coreLabGate";
 import { describe, expect, it } from "vitest";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
@@ -33,13 +41,43 @@ import {
   evalCmosCell,
   pushGatesTowardCmos,
 } from "./implementationDepth";
-import { cmosStaticSanity, generatePracticeQuiz, heldOutQuiz1, scoreQuizAnswer, scoreExamForm, timedGate1Exam, pathHeldOutQuiz, scorePathHeldOut } from "./quiz1Bank";
+import {
+  cmosStaticSanity,
+  generatePracticeQuiz,
+  heldOutQuiz1,
+  scoreQuizAnswer,
+  scoreExamForm,
+  timedGate1Exam,
+  pathHeldOutQuiz,
+  scorePathHeldOut,
+} from "./quiz1Bank";
 import { codeToCircuit, aluBitBlockNet } from "./codeToCircuit";
-import { certHoursTotal, pathHoursLabel, syllabusSummary, weeklySyllabusPlan } from "./syllabusHours";
+import {
+  certHoursTotal,
+  pathHoursLabel,
+  syllabusSummary,
+  weeklySyllabusPlan,
+} from "./syllabusHours";
 import { formatPlaytime } from "./playtime";
-import { highestClearedStageIndex, stageUnlockedCapsuleIds, CURRICULUM_STAGES, remainingRequiredInCurrentStage, stageClearEvent, capsuleLockedReason, capsuleTitle, spineProgressLine, nextLabPathStep, firstLabPathStep } from "./curriculumStages";
+import {
+  highestClearedStageIndex,
+  stageUnlockedCapsuleIds,
+  CURRICULUM_STAGES,
+  remainingRequiredInCurrentStage,
+  stageClearEvent,
+  capsuleLockedReason,
+  capsuleTitle,
+  spineProgressLine,
+  nextLabPathStep,
+  firstLabPathStep,
+} from "./curriculumStages";
 import { missingSkillPrereqs, relatedMissionLinks } from "./prereqs";
-import { markOnboardStep, onboardComplete, loadOnboard, dismissOnboard } from "./onboardingChecklist";
+import {
+  markOnboardStep,
+  onboardComplete,
+  loadOnboard,
+  dismissOnboard,
+} from "./onboardingChecklist";
 import {
   ARCHITECTURE_PATHS,
   CERTIFICATION_CAPSULE_IDS,
@@ -63,7 +101,12 @@ import {
 import { achievementsForMission, defaultAchievements, unlockAchievement } from "./achievements";
 import { canCompose, CMOS_5V, classifyVoltage, TTL_LIKE } from "./voltageSandbox";
 import { checkExpect, DEMO_PROGRAMS, runProgram } from "./rv32iMini";
-import { elaborateMinispec, estimateAreaDelay, generateMinispec, parseMinispecFunction } from "./minispec";
+import {
+  elaborateMinispec,
+  estimateAreaDelay,
+  generateMinispec,
+  parseMinispecFunction,
+} from "./minispec";
 import { generatePathQuiz, pathQuizItemByBankId } from "./quiz2Bank";
 import { inferScaleRung, orderedRungs, SCALE_LADDER } from "./scaleLadder";
 import {
@@ -156,7 +199,9 @@ describe("campaign paths", () => {
     expect(needsPathChoice(chosen)).toBe(false);
     const unlocked = unlockedCapsuleIds(chosen);
     expect(unlocked.has("sf.code-and")).toBe(true);
-    expect(pathChallengeScore("x86", "hardline")).toBeGreaterThan(pathChallengeScore("logic_only", "gentle"));
+    expect(pathChallengeScore("x86", "hardline")).toBeGreaterThan(
+      pathChallengeScore("logic_only", "gentle"),
+    );
     expect(ARCHITECTURE_PATHS.length).toBeGreaterThanOrEqual(5);
   });
 });
@@ -213,7 +258,6 @@ describe("scaffold assist", () => {
   });
 });
 
-
 describe("voltage sandbox", () => {
   it("classifies levels and composition", () => {
     expect(classifyVoltage(0.2, CMOS_5V)).toBe("valid0");
@@ -234,7 +278,6 @@ describe("elaborate place", () => {
     expect(p.wires.every((w) => (Array.isArray(w) ? w : w.points).length >= 2)).toBe(true);
   });
 });
-
 
 describe("multi-pin route and vector place", () => {
   it("routes with intermediate jog and labels wires", () => {
@@ -448,7 +491,6 @@ describe("rv32i mini core", () => {
   });
 });
 
-
 describe("sequential + timing cert path", () => {
   it("cert path includes register, timing, then core", () => {
     expect(CERTIFICATION_CAPSULE_IDS).toContain("sf.reg-hold");
@@ -522,7 +564,6 @@ describe("first-fail coach", () => {
     expect(msg.toLowerCase()).toContain("backward");
   });
 });
-
 
 describe("held-out exam gate", () => {
   it("times exam has domain coverage and floors", () => {
@@ -606,7 +647,6 @@ describe("fsm toggle", () => {
   });
 });
 
-
 describe("post-cert path content", () => {
   it("riscv path unlocks alu setup hazard and rv-decode", () => {
     const p = pathById("riscv");
@@ -658,7 +698,6 @@ describe("path quiz2", () => {
     expect(q.every((i) => !i.heldOut)).toBe(true);
   });
 });
-
 
 describe("living labs volume", () => {
   it("cert path includes full-add cmp-eq shift-reg", () => {
@@ -749,7 +788,6 @@ describe("living labs volume", () => {
   });
 });
 
-
 describe("memory and counter path labs", () => {
   it("paths unlock rom-lut and counter2", () => {
     expect(pathById("riscv")?.unlockCapsuleIds).toEqual(
@@ -815,7 +853,6 @@ describe("delayed retrieval", () => {
   });
 });
 
-
 describe("sequence detector", () => {
   it("seq-10 mealy detector passes living vectors", () => {
     const m = missionById("sf.seq-10")!;
@@ -842,7 +879,6 @@ describe("sequence detector", () => {
     expect(pathById("riscv")?.unlockCapsuleIds).toContain("sf.seq-10");
   });
 });
-
 
 describe("traffic decode", () => {
   it("G Y R decode from phase bits", () => {
@@ -880,7 +916,7 @@ describe("traffic decode", () => {
 describe("onboarding checklist", () => {
   it("marks steps and completes", () => {
     localStorage.removeItem("circuit-studio.onboarding.v1");
-    
+
     markOnboardStep("open_quest");
     expect(loadOnboard().done).toContain("open_quest");
     dismissOnboard();
@@ -888,7 +924,6 @@ describe("onboarding checklist", () => {
     localStorage.removeItem("circuit-studio.onboarding.v1");
   });
 });
-
 
 describe("edge rise detector", () => {
   it("pulses Y on 0→1 of A", () => {
@@ -912,7 +947,6 @@ describe("edge rise detector", () => {
     expect(checkMission(m, components, wires).ok).toBe(true);
   });
 });
-
 
 describe("cmp-gt and setup-live", () => {
   it("cmp-gt is A and not B", () => {
@@ -954,7 +988,6 @@ describe("cmp-gt and setup-live", () => {
     expect(syllabusSummary([], "riscv").totalArcHours).toBeGreaterThan(10);
   });
 });
-
 
 describe("priority encode and SR latch", () => {
   it("priority encoder A beats B", () => {
@@ -1001,7 +1034,6 @@ describe("priority encode and SR latch", () => {
     expect(checkMission(m, components, wires).ok).toBe(true);
   });
 });
-
 
 describe("JK and 2-to-4 decoder", () => {
   it("decoder one-hot outputs", () => {
@@ -1076,7 +1108,6 @@ describe("JK and 2-to-4 decoder", () => {
   });
 });
 
-
 describe("ring counter and CLA", () => {
   it("ring3 rotates one-hot", () => {
     const m = missionById("sf.ring3")!;
@@ -1108,7 +1139,6 @@ describe("ring counter and CLA", () => {
   });
 });
 
-
 describe("adder and mem-bit", () => {
   it("add2 CODE ripple", () => {
     const m = missionById("sf.add2")!;
@@ -1131,7 +1161,8 @@ cout = (a1 and b1) or (t and c0)
     ] as any;
     // wire by label proximity is not enough — netlist uses wire points to pins
     // Use direct pin geometry from layoutCodeBlock defaults: left inputs top-down, right outs
-    const cx = 280, cy = 180;
+    const cx = 280,
+      cy = 180;
     const pins = {
       a0: { x: cx + 0, y: cy + 18 },
       a1: { x: cx + 0, y: cy + 44.666666666666664 },
@@ -1186,7 +1217,6 @@ cout = (a1 and b1) or (t and c0)
     expect(missionById("sf.path-synth")?.scaffold).toBe("blueprint");
   });
 });
-
 
 describe("counter4 and pipe-hazard", () => {
   it("counter4 counts 0..8", () => {
@@ -1252,7 +1282,6 @@ describe("counter4 and pipe-hazard", () => {
   });
 });
 
-
 describe("alu-or and cache-hit", () => {
   it("alu-or mux selects XOR vs OR", () => {
     const m = missionById("sf.alu-or")!;
@@ -1283,7 +1312,6 @@ describe("alu-or and cache-hit", () => {
   });
 });
 
-
 describe("datapath and branch-pc", () => {
   it("branch-pc mux steers NEXT", () => {
     const m = missionById("sf.branch-pc")!;
@@ -1308,7 +1336,6 @@ describe("datapath and branch-pc", () => {
   });
 });
 
-
 describe("regfile and mutex", () => {
   it("mutex-light CODE one-hot SAFE", () => {
     const m = missionById("sf.mutex-light")!;
@@ -1318,7 +1345,8 @@ t1 = not g and y and not r
 t2 = not g and not y and r
 safe = t0 or t1 or t2
 `;
-    const cx = 320, cy = 200;
+    const cx = 320,
+      cy = 200;
     // layout pins for 3 in 1 out
     const components = [
       { id: "g", typeId: "C-INPUT", x: 120, y: 160, label: "G" },
@@ -1348,13 +1376,13 @@ safe = t0 or t1 or t2
   });
 });
 
-
 describe("glossary", () => {
   it("finds mux term", () => {
-    expect(glossaryTermsIn("build a mux for the datapath").some((g) => g.term === "mux")).toBe(true);
+    expect(glossaryTermsIn("build a mux for the datapath").some((g) => g.term === "mux")).toBe(
+      true,
+    );
   });
 });
-
 
 describe("uart-shift and fp-order", () => {
   it("uart-shift walks SI through three flops", () => {
@@ -1401,7 +1429,6 @@ describe("uart-shift and fp-order", () => {
   });
 });
 
-
 describe("kmap meta weekly readiness", () => {
   it("kmap and meta are blueprints", () => {
     expect(missionById("sf.kmap2")?.scaffold).toBe("blueprint");
@@ -1418,7 +1445,6 @@ describe("kmap meta weekly readiness", () => {
     expect(p).toBeLessThanOrEqual(99);
   });
 });
-
 
 describe("gray2 and pla-sop", () => {
   it("gray2 walks reflected binary", () => {
@@ -1448,7 +1474,8 @@ describe("gray2 and pla-sop", () => {
     const src = `# ports: in a, in b, in c, out y
 y = (a and b) or (a and c) or (b and c)
 `;
-    const cx = 300, cy = 180;
+    const cx = 300,
+      cy = 180;
     const box = layoutCodeBlock(parseCodeBlock(src));
     const pin = (id: string) => {
       const p = box.pins.find((x) => x.id === id)!;
@@ -1470,7 +1497,6 @@ y = (a and b) or (a and c) or (b and c)
     expect(checkMission(m, components, wires).ok).toBe(true);
   });
 });
-
 
 describe("shift2 handshake playtime", () => {
   it("shift2 mux left shift", () => {
@@ -1510,7 +1536,6 @@ describe("shift2 handshake playtime", () => {
   });
 });
 
-
 describe("stage-locked spine", () => {
   it("remaining required lists stage-1 ids after cert", () => {
     const completed = [...CERTIFICATION_CAPSULE_IDS];
@@ -1542,10 +1567,17 @@ describe("stage-locked spine", () => {
     expect(st.narrative).toMatch(/handshake/i);
   });
 
-
   it("width lab path living steps seedable", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "width")!;
-    expect(st.labPath).toEqual(["sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"]);
+    expect(st.labPath).toEqual([
+      "sf.alu-bit",
+      "sf.alu-w4",
+      "sf.add2",
+      "sf.add-w4",
+      "sf.cla-idea",
+      "sf.reg-w4",
+      "sf.alu-w8",
+    ]);
     for (const mid of st.labPath) {
       const m = missionById(mid)!;
       if (m.scaffold === "living") expect(m.seed, mid).toBeTruthy();
@@ -1562,7 +1594,23 @@ describe("stage-locked spine", () => {
 
   it("sequential lab path living steps seedable", () => {
     const st = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
-    expect(st.labPath).toEqual(["sf.counter2", "sf.counter4", "sf.gray2", "sf.ring3", "sf.edge-rise", "sf.traffic", "sf.mutex-light", "sf.seq-10", "sf.sr-nor", "sf.jk-ff", "sf.setup-live", "sf.setup-hold", "sf.two-ff", "sf.meta-sync", "sf.uart-shift"]);
+    expect(st.labPath).toEqual([
+      "sf.counter2",
+      "sf.counter4",
+      "sf.gray2",
+      "sf.ring3",
+      "sf.edge-rise",
+      "sf.traffic",
+      "sf.mutex-light",
+      "sf.seq-10",
+      "sf.sr-nor",
+      "sf.jk-ff",
+      "sf.setup-live",
+      "sf.setup-hold",
+      "sf.two-ff",
+      "sf.meta-sync",
+      "sf.uart-shift",
+    ]);
     for (const mid of st.labPath) {
       const m = missionById(mid)!;
       if (m.scaffold === "living") expect(m.seed, mid).toBeTruthy();
@@ -1586,11 +1634,6 @@ describe("stage-locked spine", () => {
     expect(firstLabPathStep(seq)).toBe("sf.counter2");
     expect(firstLabPathStep(null)).toBeNull();
   });
-
-  
-
-
-
 
   it("predGate lock roundtrip", async () => {
     const g = await import("./predGate");
@@ -1621,7 +1664,13 @@ describe("stage-locked spine", () => {
     const m = missionById("sf.blink")!;
     expect(needsSeedRescue({ mission: m, componentCount: 0, predictionLocked: true })).toBe(true);
     expect(needsSeedRescue({ mission: m, componentCount: 3, predictionLocked: true })).toBe(false);
-    expect(needsSeedRescue({ mission: missionById("sf.kmap2"), componentCount: 0, predictionLocked: false })).toBe(false);
+    expect(
+      needsSeedRescue({
+        mission: missionById("sf.kmap2"),
+        componentCount: 0,
+        predictionLocked: false,
+      }),
+    ).toBe(false);
     // I/O-only after commit (Deck wipe) still rescues
     expect(
       needsSeedRescue({
@@ -1702,11 +1751,25 @@ describe("stage-locked spine", () => {
     expect(hs.blueprint!.minPhrases).toBeGreaterThanOrEqual(4);
   });
 
-it("nextLabPathStep walks boolean lab", () => {
+  it("nextLabPathStep walks boolean lab", () => {
     const cert = [...CERTIFICATION_CAPSULE_IDS];
     expect(nextLabPathStep(cert)).toBe("sf.alu-or");
     expect(nextLabPathStep([...cert, "sf.alu-or"], "sf.alu-or")).toBe("sf.or-cover");
-    expect(nextLabPathStep([...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order", "sf.shift2"])).not.toBe("sf.alu-or");
+    expect(
+      nextLabPathStep([
+        ...cert,
+        "sf.alu-or",
+        "sf.or-cover",
+        "sf.kmap2",
+        "sf.pla-sop",
+        "sf.pri-enc",
+        "sf.dec24",
+        "sf.rom-lut",
+        "sf.cmp-gt",
+        "sf.fp-order",
+        "sf.shift2",
+      ]),
+    ).not.toBe("sf.alu-or");
   });
 
   it("pipeline stage includes CPI reflection", () => {
@@ -1743,7 +1806,12 @@ it("nextLabPathStep walks boolean lab", () => {
 
   it("post-cert opens only stage 1 until required cleared", () => {
     const completed = [...CERTIFICATION_CAPSULE_IDS];
-    const camp = { ...defaultCampaign(), completed, certificationComplete: true, pathId: "riscv" as const };
+    const camp = {
+      ...defaultCampaign(),
+      completed,
+      certificationComplete: true,
+      pathId: "riscv" as const,
+    };
     const u = unlockedCapsuleIds(camp);
     expect(u.has("sf.alu-or")).toBe(true);
     expect(u.has("sf.alu-w4")).toBe(false);
@@ -1770,27 +1838,36 @@ y1 = (a1 xor b1) if not op else (a1 or b1)
 y2 = (a2 xor b2) if not op else (a2 or b2)
 y3 = (a3 xor b3) if not op else (a3 or b3)
 `;
-    const cx = 320, cy = 200;
+    const cx = 320,
+      cy = 200;
     const box = layoutCodeBlock(parseCodeBlock(src));
     const pin = (id: string) => {
       const p = box.pins.find((x) => x.id === id)!;
       return { x: cx + p.offset.x, y: cy + p.offset.y };
     };
     const components = [
-      ...["A0","A1","A2","A3","B0","B1","B2","B3","OP"].map((lab, i) => ({
-        id: lab.toLowerCase(), typeId: "C-INPUT", x: 80, y: 100 + i * 44, label: lab,
+      ...["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "OP"].map((lab, i) => ({
+        id: lab.toLowerCase(),
+        typeId: "C-INPUT",
+        x: 80,
+        y: 100 + i * 44,
+        label: lab,
       })),
       { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU4", code: src },
-      ...["Y0","Y1","Y2","Y3"].map((lab, i) => ({
-        id: lab.toLowerCase(), typeId: "C-OUTPUT", x: 560, y: 180 + i * 48, label: lab,
+      ...["Y0", "Y1", "Y2", "Y3"].map((lab, i) => ({
+        id: lab.toLowerCase(),
+        typeId: "C-OUTPUT",
+        x: 560,
+        y: 180 + i * 48,
+        label: lab,
       })),
     ] as any;
     const wires = [
-      ...["a0","a1","a2","a3","b0","b1","b2","b3","op"].map((id, i) => ({
+      ...["a0", "a1", "a2", "a3", "b0", "b1", "b2", "b3", "op"].map((id, i) => ({
         id: `w${i}`,
         points: [108, 114 + i * 44, pin(id).x, pin(id).y],
       })),
-      ...["y0","y1","y2","y3"].map((id, i) => ({
+      ...["y0", "y1", "y2", "y3"].map((id, i) => ({
         id: `o${i}`,
         points: [pin(id).x, pin(id).y, 560, 194 + i * 48],
       })),
@@ -1829,7 +1906,6 @@ describe("rv32i build milestone", () => {
     expect(empty.message || "").toMatch(/missing|Label/i);
   });
 });
-
 
 describe("honest RV assemble", () => {
   const blocks = [

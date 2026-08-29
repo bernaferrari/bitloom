@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("crash/MIT/achievements FAQ depth", () => {
   it("names restore seed, law-first coaches, and mastery not loot", () => {

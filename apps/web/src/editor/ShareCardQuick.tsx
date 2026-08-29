@@ -4,12 +4,14 @@ import { copyActionStatus } from "./shareCardCopy";
 import { clipboardShareText, pageHref } from "./shareCardModel";
 import type { ShareCardProps } from "./ShareCard";
 
-export function ShareCardQuick(props: ShareCardProps & {
-  locale: LocaleId;
-  shareText: string;
-  copied: "link" | "remix" | null;
-  onCopy: (kind: "link" | "remix", fn: () => Promise<void> | void) => void;
-}) {
+export function ShareCardQuick(
+  props: ShareCardProps & {
+    locale: LocaleId;
+    shareText: string;
+    copied: "link" | "remix" | null;
+    onCopy: (kind: "link" | "remix", fn: () => Promise<void> | void) => void;
+  },
+) {
   return (
     <div>
       <SectionLabel class="mb-1.5">{t("share.quick", props.locale)}</SectionLabel>

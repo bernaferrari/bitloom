@@ -30,11 +30,11 @@ export type JkSnap = {
 };
 
 /** Apply SR to current Q (level-sensitive NOR SR pedagogy). */
-export function stepSr(opts: {
-  s: 0 | 1;
-  r: 0 | 1;
+export function stepSr(opts: { s: 0 | 1; r: 0 | 1; q: SrLevel }): {
   q: SrLevel;
-}): { q: SrLevel; qb: SrLevel; mode: SrSnap["mode"] } {
+  qb: SrLevel;
+  mode: SrSnap["mode"];
+} {
   const { s, r, q } = opts;
   if (s === 1 && r === 1) {
     return { q: "X", qb: "X", mode: "illegal" };
@@ -46,12 +46,7 @@ export function stepSr(opts: {
   return { q, qb: (q ? 0 : 1) as 0 | 1, mode: "hold" };
 }
 
-export function buildSrSnap(opts: {
-  s: 0 | 1;
-  r: 0 | 1;
-  q: SrLevel;
-  locale?: LocaleId;
-}): SrSnap {
+export function buildSrSnap(opts: { s: 0 | 1; r: 0 | 1; q: SrLevel; locale?: LocaleId }): SrSnap {
   const pt = opts.locale === "pt-BR";
   const st = stepSr(opts);
   let blurb = pt
@@ -88,25 +83,24 @@ export function buildSrSnap(opts: {
   };
 }
 
-export function jkNext(j: 0 | 1, k: 0 | 1, q: 0 | 1): {
+export function jkNext(
+  j: 0 | 1,
+  k: 0 | 1,
+  q: 0 | 1,
+): {
   qNext: 0 | 1;
   action: JkSnap["action"];
   d: 0 | 1;
 } {
   // D=(J∧¬Q)∨(¬K∧Q)
-  const d = (((j & (q ? 0 : 1)) | ((k ? 0 : 1) & q)) ? 1 : 0) as 0 | 1;
+  const d = ((j & (q ? 0 : 1)) | ((k ? 0 : 1) & q) ? 1 : 0) as 0 | 1;
   if (j === 0 && k === 0) return { qNext: q, action: "hold", d };
   if (j === 0 && k === 1) return { qNext: 0, action: "reset", d };
   if (j === 1 && k === 0) return { qNext: 1, action: "set", d };
   return { qNext: (q ? 0 : 1) as 0 | 1, action: "toggle", d };
 }
 
-export function buildJkSnap(opts: {
-  j: 0 | 1;
-  k: 0 | 1;
-  q: 0 | 1;
-  locale?: LocaleId;
-}): JkSnap {
+export function buildJkSnap(opts: { j: 0 | 1; k: 0 | 1; q: 0 | 1; locale?: LocaleId }): JkSnap {
   const pt = opts.locale === "pt-BR";
   const { qNext, action, d } = jkNext(opts.j, opts.k, opts.q);
   let blurb = pt

@@ -52,9 +52,7 @@ describe("cla-idea on width spine (MIT arithmetic critical-path pedagogy)", () =
     expect(st.requiredIds).toContain("sf.cla-idea");
     expect(st.bossId).toBe("sf.alu-w8");
     expect(nextLabPathStep(prior, "sf.add-w4")).toBe("sf.cla-idea");
-    expect(nextLabPathStep([...prior, "sf.cla-idea"], "sf.cla-idea")).toBe(
-      "sf.reg-w4",
-    );
+    expect(nextLabPathStep([...prior, "sf.cla-idea"], "sf.cla-idea")).toBe("sf.reg-w4");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.cla-idea")!;
     expect(cap.scaffold).toBe("blueprint");

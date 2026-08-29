@@ -56,13 +56,19 @@ export function missionOpenPresentation(
   if (policy.pathOpenKey) {
     const statusKey = policy.pathOpenKey;
     const status =
-      statusKey === "status.cacheOpen" ? t("status.cacheOpen", locale)
-      : statusKey === "status.fsmOpen" ? t("status.fsmOpen", locale)
-      : statusKey === "status.handshakeOpen" ? t("status.handshakeOpen", locale)
-      : statusKey === "status.rvOpen" ? t("status.rvOpen", locale)
-      : statusKey === "status.datapathOpen" ? t("status.datapathOpen", locale)
-      : statusKey === "status.branchPcOpen" ? t("status.branchPcOpen", locale)
-      : title;
+      statusKey === "status.cacheOpen"
+        ? t("status.cacheOpen", locale)
+        : statusKey === "status.fsmOpen"
+          ? t("status.fsmOpen", locale)
+          : statusKey === "status.handshakeOpen"
+            ? t("status.handshakeOpen", locale)
+            : statusKey === "status.rvOpen"
+              ? t("status.rvOpen", locale)
+              : statusKey === "status.datapathOpen"
+                ? t("status.datapathOpen", locale)
+                : statusKey === "status.branchPcOpen"
+                  ? t("status.branchPcOpen", locale)
+                  : title;
     return {
       status: status.replace("{title}", title),
       focus: { selector: PATH_FOCUS[statusKey] ?? "[data-lab-coach-dock]", focus: false },
@@ -71,7 +77,9 @@ export function missionOpenPresentation(
   if (policy.preferredCoachTab) {
     const tabLabel = translateTab(policy.preferredCoachTab);
     return {
-      status: t("status.coachTabOpen", locale).replace("{title}", title).replace("{tab}", tabLabel || policy.preferredCoachTab),
+      status: t("status.coachTabOpen", locale)
+        .replace("{title}", title)
+        .replace("{tab}", tabLabel || policy.preferredCoachTab),
       focus: { selector: coachSelector(policy.preferredCoachTab), focus: false },
     };
   }
@@ -79,8 +87,6 @@ export function missionOpenPresentation(
     status: policy.isBlueprint
       ? t("status.blueprintColon", locale).replace("{title}", title)
       : t("status.labBoardColon", locale).replace("{title}", title),
-    focus: policy.isBlueprint
-      ? { selector: "[data-blueprint-answer]", focus: true }
-      : null,
+    focus: policy.isBlueprint ? { selector: "[data-blueprint-answer]", focus: true } : null,
   };
 }

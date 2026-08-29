@@ -10,7 +10,10 @@ import type { ImportReport } from "@signal-foundry/logisim-compat";
 import type { LocaleId } from "../lib/i18n";
 import type { UnlockProgress } from "../lib/unlocks";
 import type { ResearchProgress } from "../lib/researchTreeMulti";
-import type { StudioCollaborationController, StudioCollaborationState } from "./collaboration/studioCollaborationController";
+import type {
+  StudioCollaborationController,
+  StudioCollaborationState,
+} from "./collaboration/studioCollaborationController";
 import type { DesignRailTab } from "./designRailModel";
 import type {
   CollaborationIdentity,
@@ -111,7 +114,13 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   dispatchDocumentCommand: (command: {
     type: "component.update" | "component.move";
     id: ComponentId;
-    fields?: { label?: string; variant?: string; locked?: boolean; inputValue?: string; code?: string };
+    fields?: {
+      label?: string;
+      variant?: string;
+      locked?: boolean;
+      inputValue?: string;
+      code?: string;
+    };
     position?: { x: number; y: number };
   }) => void;
   onElaboratePlace: InspectorPropertiesPanelProps["onElaboratePlace"];
@@ -128,7 +137,9 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   markCmosOpened: () => void;
 }>;
 
-function requireCollaboration(controller: StudioCollaborationController | null): StudioCollaborationController {
+function requireCollaboration(
+  controller: StudioCollaborationController | null,
+): StudioCollaborationController {
   if (!controller) throw new Error("collaboration_controller_unavailable");
   return controller;
 }
@@ -187,8 +198,10 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onExportVerilog: p.onExportVerilog,
       onCopyRemix: p.onCopyRemix,
       onImportCirc: p.onImportCirc,
-      onCreateRoom: (serverUrl, displayName) => requireCollaboration(collab).createRoom(serverUrl, displayName),
-      onJoinRoom: (serverUrl, displayName, invite) => requireCollaboration(collab).joinRoom(serverUrl, displayName, invite),
+      onCreateRoom: (serverUrl, displayName) =>
+        requireCollaboration(collab).createRoom(serverUrl, displayName),
+      onJoinRoom: (serverUrl, displayName, invite) =>
+        requireCollaboration(collab).joinRoom(serverUrl, displayName, invite),
       onReconnect: () => requireCollaboration(collab).reconnect(),
       onWorkOffline: () => collab?.workOffline(),
       onLeaveRoom: () => requireCollaboration(collab).leaveRoom(),

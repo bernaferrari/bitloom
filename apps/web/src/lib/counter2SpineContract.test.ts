@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import {
-  CURRICULUM_STAGES,
-  firstLabPathStep,
-  nextLabPathStep,
-} from "./curriculumStages";
+import { CURRICULUM_STAGES, firstLabPathStep, nextLabPathStep } from "./curriculumStages";
 import { seedForMissionId } from "./missionSeed";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
@@ -45,9 +41,7 @@ describe("living counter2 on sequential spine (MIT binary count pedagogy)", () =
     expect(st.requiredIds).toContain("sf.counter2");
     expect(firstLabPathStep(st)).toBe("sf.counter2");
     expect(nextLabPathStep(afterBool, "sf.shift2")).toBe("sf.counter2");
-    expect(nextLabPathStep([...afterBool, "sf.counter2"], "sf.counter2")).toBe(
-      "sf.counter4",
-    );
+    expect(nextLabPathStep([...afterBool, "sf.counter2"], "sf.counter2")).toBe("sf.counter4");
 
     const cap = SIGNAL_FOUNDRY.find((c) => c.id === "sf.counter2")!;
     expect(cap.scaffold).toBe("living");

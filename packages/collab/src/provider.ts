@@ -3,11 +3,7 @@ import type { LocalAwareness } from "./awareness";
 import { bindBroadcastSync } from "./broadcast";
 
 export type CollaborationProviderStatus =
-  | "connecting"
-  | "connected"
-  | "disconnected"
-  | "authentication-failed"
-  | "error";
+  "connecting" | "connected" | "disconnected" | "authentication-failed" | "error";
 
 export type CollaborationProviderSnapshot = {
   kind: "local" | "remote";

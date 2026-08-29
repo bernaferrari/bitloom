@@ -3,8 +3,13 @@ import { openBlankProject } from "./helpers";
 
 const NOT_COUNT = 500;
 
-test("runs a large stateless packed graph in the revision-tagged worker", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "worker behavior is viewport independent");
+test("runs a large stateless packed graph in the revision-tagged worker", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "worker behavior is viewport independent",
+  );
   test.setTimeout(120_000);
   const { studio } = await openBlankProject(page, { reducedMotion: true });
 
@@ -56,7 +61,10 @@ test("runs a large stateless packed graph in the revision-tagged worker", async 
       endPinId: string,
     ) => ({
       id,
-      points: [{ x: x1, y: 16 }, { x: x2, y: 16 }],
+      points: [
+        { x: x1, y: 16 },
+        { x: x2, y: 16 },
+      ],
       properties: {
         bitWidth: 4,
         startComponentId,
@@ -92,20 +100,31 @@ test("runs a large stateless packed graph in the revision-tagged worker", async 
 
   await page.reload();
   await expect(studio).toHaveAttribute("data-hydration-state", "ready", { timeout: 15_000 });
-  await expect(studio).toHaveAttribute("data-component-count", String(NOT_COUNT + 2), { timeout: 15_000 });
-  await expect(studio).toHaveAttribute("data-wire-count", String(NOT_COUNT + 1), { timeout: 15_000 });
+  await expect(studio).toHaveAttribute("data-component-count", String(NOT_COUNT + 2), {
+    timeout: 15_000,
+  });
+  await expect(studio).toHaveAttribute("data-wire-count", String(NOT_COUNT + 1), {
+    timeout: 15_000,
+  });
 
   await page.locator("[data-dock-run]").click();
   await expect(studio).toHaveAttribute("data-simulation-execution", "worker", { timeout: 15_000 });
   await expect(studio).toHaveAttribute("data-simulation-backend", "js");
-  await expect(studio).toHaveAttribute("data-simulation-reason", "large-packed-combinational-graph");
-  await expect.poll(async () => {
-    const observed = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as Array<{
-      typeId: string;
-      value: string;
-    }>;
-    return observed.find((component) => component.typeId === "C-BUS4-OUTPUT")?.value;
-  }).toBe("0000");
+  await expect(studio).toHaveAttribute(
+    "data-simulation-reason",
+    "large-packed-combinational-graph",
+  );
+  await expect
+    .poll(async () => {
+      const observed = JSON.parse(
+        (await studio.getAttribute("data-observed-values")) ?? "[]",
+      ) as Array<{
+        typeId: string;
+        value: string;
+      }>;
+      return observed.find((component) => component.typeId === "C-BUS4-OUTPUT")?.value;
+    })
+    .toBe("0000");
 
   await page.locator("[data-dock-debug]").click();
   await expect(page.locator("[data-simulation-diagnostic]")).toContainText("worker");

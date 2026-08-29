@@ -11,13 +11,23 @@ export function SequentialCoachActions(props: {
 }) {
   return (
     <>
-      <button type="button" class="cs-btn cs-btn--xs w-full mb-0.5" data-seq-coach-support-faq onClick={() => props.onOpenSupport("softlock")}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs w-full mb-0.5"
+        data-seq-coach-support-faq
+        onClick={() => props.onOpenSupport("softlock")}
+      >
         {t("status.seqCoachSupport", props.locale)}
       </button>
       <button type="button" class="cs-btn cs-btn--xs" data-seq-add-clock onClick={props.onAddClock}>
         {t("status.addClock", props.locale)}
       </button>
-      <button type="button" class="cs-btn cs-btn--xs ml-1" data-seq-clock-tree onClick={props.onDistributeClock}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs ml-1"
+        data-seq-clock-tree
+        onClick={props.onDistributeClock}
+      >
         {t("status.clockTree", props.locale)}
       </button>
       <button
@@ -35,7 +45,12 @@ export function SequentialCoachActions(props: {
         <p class="mt-0.5 max-w-[16rem] text-[12px] leading-snug opacity-80" data-seq-edge-tip>
           {t("status.edgeStepTip", props.locale)}
         </p>
-        <button type="button" class="cs-btn cs-btn--xs mt-1 w-full" data-seq-edge-tip-support-faq onClick={() => props.onOpenSupport("testStructure")}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs mt-1 w-full"
+          data-seq-edge-tip-support-faq
+          onClick={() => props.onOpenSupport("testStructure")}
+        >
           {t("status.edgeStepSupport", props.locale)}
         </button>
       </Show>

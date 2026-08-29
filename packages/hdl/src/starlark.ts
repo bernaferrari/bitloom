@@ -16,7 +16,15 @@ import {
 } from "@signal-foundry/starlark-wasm";
 
 export type GenOp =
-  | { op: "place"; typeId: string; x: number; y: number; name?: string; id?: string; rotation?: number }
+  | {
+      op: "place";
+      typeId: string;
+      x: number;
+      y: number;
+      name?: string;
+      id?: string;
+      rotation?: number;
+    }
   | { op: "connect"; from: string; to: string }
   | { op: "comment"; text: string }
   | { op: "wire"; points: number[] };
@@ -90,7 +98,10 @@ export async function runGeneratorProgram(program: GeneratorProgram): Promise<Ge
 
 export async function runGenerator(program: GeneratorProgram): Promise<GeneratorResult> {
   if (program.source && program.source.trim()) {
-    const evaluated = await evaluateStarlarkSource(program.source, `${program.name || "generator"}.star`);
+    const evaluated = await evaluateStarlarkSource(
+      program.source,
+      `${program.name || "generator"}.star`,
+    );
     return evaluated;
   }
   if (program.ops) {

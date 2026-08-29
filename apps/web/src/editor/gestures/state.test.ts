@@ -39,9 +39,20 @@ describe("pointer gesture state", () => {
   });
 
   it("snapshots a wire segment reroute gesture", () => {
-    const points = [{ x: 0, y: 0 }, { x: 40, y: 0 }];
+    const points = [
+      { x: 0, y: 0 },
+      { x: 40, y: 0 },
+    ];
     const gesture = beginWireSegmentGesture("wire", 0, points);
     points[0]!.x = 99;
-    expect(gesture).toEqual({ kind: "wire-segment", wireId: "wire", segmentIndex: 0, points: [{ x: 0, y: 0 }, { x: 40, y: 0 }] });
+    expect(gesture).toEqual({
+      kind: "wire-segment",
+      wireId: "wire",
+      segmentIndex: 0,
+      points: [
+        { x: 0, y: 0 },
+        { x: 40, y: 0 },
+      ],
+    });
   });
 });

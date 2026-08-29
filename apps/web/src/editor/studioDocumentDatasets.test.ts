@@ -47,14 +47,23 @@ describe("studio document datasets", () => {
     expect(el.dataset.pinValues).toBe("1");
     expect(events).toEqual(["values:true"]);
     applyJobTitleDataset({
-      el, mission: null, jobTitle: () => "", wantsSeqLabels: false, wantsPinValues: false, setShowValues: () => undefined,
+      el,
+      mission: null,
+      jobTitle: () => "",
+      wantsSeqLabels: false,
+      wantsPinValues: false,
+      setShowValues: () => undefined,
     });
     expect(el.dataset.jobTitle).toBeUndefined();
   });
 
   it("clears reset keys and toggles component selection", () => {
     const store = new Map<string, string>(STUDIO_RESET_KEYS.map((key) => [key, "1"]));
-    clearStudioProgressKeys({ removeItem: (key) => { store.delete(key); } });
+    clearStudioProgressKeys({
+      removeItem: (key) => {
+        store.delete(key);
+      },
+    });
     expect(store.size).toBe(0);
     expect(toggleComponentSelection(["a"], "b")).toEqual(["a", "b"]);
     expect(toggleComponentSelection(["a", "b"], "a")).toEqual(["b"]);

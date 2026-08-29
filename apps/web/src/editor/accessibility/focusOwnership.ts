@@ -15,7 +15,10 @@ let pendingDialogRestoreTarget: HTMLElement | null = null;
 let pendingDialogRestoreToken = 0;
 
 function canReceiveFocus(element: HTMLElement) {
-  return !element.classList.contains("hidden") && !element.closest("[hidden], [inert], [aria-hidden='true']");
+  return (
+    !element.classList.contains("hidden") &&
+    !element.closest("[hidden], [inert], [aria-hidden='true']")
+  );
 }
 
 function focusableElements(container: HTMLElement) {
@@ -34,7 +37,7 @@ function restoreTargetFor(element: Element | null) {
   if (menuTrigger instanceof HTMLElement) return menuTrigger;
   const owningDialog = element.closest<HTMLElement>("[role='dialog']");
   return owningDialog && dialogRestoreTargets.has(owningDialog)
-    ? dialogRestoreTargets.get(owningDialog) ?? null
+    ? (dialogRestoreTargets.get(owningDialog) ?? null)
     : element;
 }
 
@@ -73,7 +76,9 @@ export function createDialogFocusOwner(options: DialogFocusOwnerOptions) {
         const container = options.container();
         if (!container) return;
         dialogRestoreTargets.set(container, restoreTarget);
-        focusWithoutScrolling(options.initialFocus?.() ?? focusableElements(container)[0] ?? container);
+        focusWithoutScrolling(
+          options.initialFocus?.() ?? focusableElements(container)[0] ?? container,
+        );
       });
       return;
     }
@@ -127,14 +132,16 @@ type MenuFocusOwnerOptions = {
 };
 
 function menuItems(menu: HTMLElement) {
-  return [...menu.querySelectorAll<HTMLElement>("[role='menuitem']:not([disabled])")].filter(canReceiveFocus);
+  return [...menu.querySelectorAll<HTMLElement>("[role='menuitem']:not([disabled])")].filter(
+    canReceiveFocus,
+  );
 }
 
 function focusMenuItem(menu: HTMLElement, index: number) {
   const items = menuItems(menu);
   if (items.length === 0) return;
   const nextIndex = (index + items.length) % items.length;
-  items.forEach((item, itemIndex) => item.tabIndex = itemIndex === nextIndex ? 0 : -1);
+  items.forEach((item, itemIndex) => (item.tabIndex = itemIndex === nextIndex ? 0 : -1));
   focusWithoutScrolling(items[nextIndex]);
 }
 
@@ -142,9 +149,10 @@ export function createMenuFocusOwner(options: MenuFocusOwnerOptions) {
   let wasOpen = false;
   let triggerAtOpen: HTMLElement | null = null;
 
-  const trigger = () => options.trigger
-    ? options.trigger()
-    : options.menu()?.previousElementSibling as HTMLElement | undefined;
+  const trigger = () =>
+    options.trigger
+      ? options.trigger()
+      : (options.menu()?.previousElementSibling as HTMLElement | undefined);
   const restoreIfFocusWasLost = () => {
     if (options.restoreFocus === false) return;
     const menu = options.menu();
@@ -154,7 +162,7 @@ export function createMenuFocusOwner(options: MenuFocusOwnerOptions) {
       if (
         nextCurrent === document.body ||
         nextCurrent == null ||
-        (current instanceof Node && menu?.contains(current)) && nextCurrent === current
+        (current instanceof Node && menu?.contains(current) && nextCurrent === current)
       ) {
         focusWithoutScrolling(triggerAtOpen ?? trigger());
       }

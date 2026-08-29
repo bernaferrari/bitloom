@@ -27,11 +27,7 @@ describe("coach toast + checks PT use REGISTRADOR", () => {
     expect(
       missionCheckMessageCopy("Priority enc needs NOT+AND+OR (Y1=A, Y0=¬A∧B, V=A∨B)", "pt-BR"),
     ).toMatch(/prioridade/i);
-    const hint = scaffoldHintCopy(
-      "sf.reg-hold",
-      "pt-BR",
-      "Place REGISTER: D and CLK in, Q out.",
-    );
+    const hint = scaffoldHintCopy("sf.reg-hold", "pt-BR", "Place REGISTER: D and CLK in, Q out.");
     // if overlay exists it should avoid bare REGISTER when PT
     if (hint !== "Place REGISTER: D and CLK in, Q out.") {
       expect(hint).not.toMatch(/\bREGISTER\b/);

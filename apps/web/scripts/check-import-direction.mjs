@@ -21,8 +21,10 @@ async function sourceFiles(directory, prefix = "") {
   const result = [];
   for (const entry of entries) {
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) result.push(...await sourceFiles(new URL(`${entry.name}/`, directory), relative));
-    else if (/\.(?:ts|tsx)$/.test(entry.name) && !/\.(?:test|spec)\./.test(entry.name)) result.push(relative);
+    if (entry.isDirectory())
+      result.push(...(await sourceFiles(new URL(`${entry.name}/`, directory), relative)));
+    else if (/\.(?:ts|tsx)$/.test(entry.name) && !/\.(?:test|spec)\./.test(entry.name))
+      result.push(relative);
   }
   return result;
 }
@@ -44,7 +46,8 @@ const violations = [];
 
 for (const relative of files) {
   const sourceText = await readFile(new URL(relative, editorRoot), "utf8");
-  const importRegex = /(?:^|\n)\s*(?:import\s[^;]*?from\s*|export\s[^;]*?from\s*|import\s*\(\s*|require\s*\(\s*)["']([^"']+)["']/g;
+  const importRegex =
+    /(?:^|\n)\s*(?:import\s[^;]*?from\s*|export\s[^;]*?from\s*|import\s*\(\s*|require\s*\(\s*)["']([^"']+)["']/g;
   let match;
   const edges = new Set();
   while ((match = importRegex.exec(sourceText)) !== null) {
@@ -56,7 +59,9 @@ for (const relative of files) {
     const ceiling = forbiddenImportCeiling.get(relative) ?? 0;
     const forbidden = [...edges].filter((target) => forbiddenTargets.has(target));
     if (forbidden.length > ceiling) {
-      violations.push(`${relative}: ${forbidden.length} forbidden imports (${forbidden.join(", ")}) exceed ceiling ${ceiling} (communicate through typed ports instead)`);
+      violations.push(
+        `${relative}: ${forbidden.length} forbidden imports (${forbidden.join(", ")}) exceed ceiling ${ceiling} (communicate through typed ports instead)`,
+      );
     }
   }
 }
@@ -101,7 +106,10 @@ for (const node of files) {
   if (!index.has(node)) strongConnect(node);
 }
 
-if (cycles.length > debtCeiling.sccCount || cycles.reduce((sum, c) => sum + c.length, 0) > debtCeiling.sccNodes) {
+if (
+  cycles.length > debtCeiling.sccCount ||
+  cycles.reduce((sum, c) => sum + c.length, 0) > debtCeiling.sccNodes
+) {
   for (const cycle of cycles) {
     violations.push(`circular dependency: ${[...cycle, cycle[0]].join(" -> ")}`);
   }
@@ -114,5 +122,7 @@ if (violations.length > 0) {
   violations.forEach((violation) => console.error(violation));
   process.exitCode = 1;
 } else {
-  console.log(`import direction: ${files.size} editor modules checked; ${forbiddenImportCeiling.size} legacy coordinator import(s) frozen; circular-dependency ceiling { sccCount: ${debtCeiling.sccCount}, sccNodes: ${debtCeiling.sccNodes} }`);
+  console.log(
+    `import direction: ${files.size} editor modules checked; ${forbiddenImportCeiling.size} legacy coordinator import(s) frozen; circular-dependency ceiling { sccCount: ${debtCeiling.sccCount}, sccNodes: ${debtCeiling.sccNodes} }`,
+  );
 }

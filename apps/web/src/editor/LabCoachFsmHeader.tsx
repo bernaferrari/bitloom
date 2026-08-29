@@ -21,7 +21,9 @@ export function LabCoachFsmHeader(p: LabCoachFsmViewProps) {
           Y={snap().lastY}
         </span>
         <Show when={labCoachFsmIsMealy(snap().machine)}>
-          <span class="cs-chip cs-chip--xs ml-1" data-fsm-mealy>{t("coach.mealy", localeId())}</span>
+          <span class="cs-chip cs-chip--xs ml-1" data-fsm-mealy>
+            {t("coach.mealy", localeId())}
+          </span>
         </Show>
       </div>
       <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[12px]" data-fsm-graph>
@@ -38,7 +40,8 @@ export function LabCoachFsmHeader(p: LabCoachFsmViewProps) {
         </For>
       </div>
       <div class="mb-0.5 font-mono text-[12px]" data-fsm-state>
-        {t("coach.chip.state", localeId())} {stateLine().stateId} · {t("coach.chip.in", localeId())} {stateLine().input}
+        {t("coach.chip.state", localeId())} {stateLine().stateId} · {t("coach.chip.in", localeId())}{" "}
+        {stateLine().input}
       </div>
       <p class="mb-0.5 opacity-80" data-fsm-blurb>
         {p.faceLiving(snap().blurb)}

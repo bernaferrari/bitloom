@@ -22,14 +22,20 @@ describe("selection geometry", () => {
 
   it("selects components by center with either drag direction", () => {
     expect(componentIdsInRect({ x: 0, y: 0 }, { x: 55, y: 45 }, components, sizeOf)).toEqual(["a"]);
-    expect(componentIdsInRect({ x: 95, y: 70 }, { x: 75, y: 0 }, components, sizeOf)).toEqual(["b"]);
+    expect(componentIdsInRect({ x: 95, y: 70 }, { x: 75, y: 0 }, components, sizeOf)).toEqual([
+      "b",
+    ]);
   });
 
   it("treats a zero-area marquee as an exact center or vertex hit", () => {
-    expect(componentIdsInRect({ x: 30, y: 30 }, { x: 30, y: 30 }, components, sizeOf)).toEqual(["a"]);
-    expect(wireIdsInRect({ x: 20, y: 20 }, { x: 20, y: 20 }, [
-      { id: "wire", points: [0, 0, 20, 20, 40, 0] },
-    ])).toEqual(["wire"]);
+    expect(componentIdsInRect({ x: 30, y: 30 }, { x: 30, y: 30 }, components, sizeOf)).toEqual([
+      "a",
+    ]);
+    expect(
+      wireIdsInRect({ x: 20, y: 20 }, { x: 20, y: 20 }, [
+        { id: "wire", points: [0, 0, 20, 20, 40, 0] },
+      ]),
+    ).toEqual(["wire"]);
   });
 
   it("selects wires with a vertex or crossing segment inside the rectangle", () => {
@@ -38,7 +44,10 @@ describe("selection geometry", () => {
       { id: "crossing", points: [0, 20, 40, 20] },
       { id: "outside", points: [0, 10, 40, 10] },
     ];
-    expect(wireIdsInRect({ x: 15, y: 15 }, { x: 25, y: 25 }, wires)).toEqual(["inside", "crossing"]);
+    expect(wireIdsInRect({ x: 15, y: 15 }, { x: 25, y: 25 }, wires)).toEqual([
+      "inside",
+      "crossing",
+    ]);
   });
 
   it("includes boundary touches and ignores incomplete or non-finite points", () => {

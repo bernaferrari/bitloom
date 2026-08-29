@@ -22,7 +22,9 @@ describe("home endgame/demand tips + computer_org predict handoff", () => {
 
     const org = livingLabsForWeakDomains(["computer_org"], 6).map((l) => l.missionId);
     expect(org.some((id) => id.includes("datapath") || id.includes("branch"))).toBe(true);
-    expect(org).toEqual(expect.arrayContaining([expect.stringMatching(/branch-predict|branch-pc|datapath/)]));
+    expect(org).toEqual(
+      expect.arrayContaining([expect.stringMatching(/branch-predict|branch-pc|datapath/)]),
+    );
     // specialty predict available in org rebuild list when limit allows
     expect(org.join(" ")).toMatch(/branch-predict|branch-pc/);
   });

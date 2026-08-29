@@ -16,7 +16,12 @@ export function isBlueprintDeskMission(mission: {
   kind?: string | undefined;
   track?: string | undefined;
 }): boolean {
-  return mission.scaffold === "blueprint" || mission.kind === "static_cert" || mission.kind === "design_review" || mission.track === "explain";
+  return (
+    mission.scaffold === "blueprint" ||
+    mission.kind === "static_cert" ||
+    mission.kind === "design_review" ||
+    mission.track === "explain"
+  );
 }
 
 export function pocketStampPosition(existingCount: number): { x: number; y: number } {
@@ -40,7 +45,12 @@ export function nudgeSelectionDelta(
 
 export function postWireActionStatus(
   kind: "boss-living" | "boss-static" | "complete" | "predict" | "fail" | null,
-): "status.livingHalfCleared" | "status.staticFinaleQuest" | "status.connectedHolds" | "status.connectedMatches" | null {
+):
+  | "status.livingHalfCleared"
+  | "status.staticFinaleQuest"
+  | "status.connectedHolds"
+  | "status.connectedMatches"
+  | null {
   if (kind === "boss-living") return "status.livingHalfCleared";
   if (kind === "boss-static") return "status.staticFinaleQuest";
   if (kind === "complete") return "status.connectedHolds";
@@ -107,9 +117,11 @@ export function scaffoldBannerBody(input: {
   predict: string;
   whyOff: string;
 }): string {
-  return (input.allowSim ? (input.liveValues ? input.live : input.probes) : input.frozen)
-    + (input.requirePrediction ? input.predict : "")
-    + (input.whyEnabled ? "" : input.whyOff);
+  return (
+    (input.allowSim ? (input.liveValues ? input.live : input.probes) : input.frozen) +
+    (input.requirePrediction ? input.predict : "") +
+    (input.whyEnabled ? "" : input.whyOff)
+  );
 }
 
 export function nextNamedVersions<T>(current: readonly T[], next: T, limit = 24): T[] {

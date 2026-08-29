@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("in-app supportFaq pt-BR uses Missão / Arq / área livre", () => {
   it("avoids bare Quest/Arch/sandbox leftovers", () => {

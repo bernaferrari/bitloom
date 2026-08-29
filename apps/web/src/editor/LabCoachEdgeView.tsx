@@ -36,7 +36,9 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
         class="cs-btn cs-btn--xs"
         data-edge-a
         onClick={() => p.setEdgeA((v) => (v ? 0 : 1) as 0 | 1)}
-      >{t("coach.toggleA", localeId())}</button>
+      >
+        {t("coach.toggleA", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -47,7 +49,9 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
           p.setEdgeLast(edgeLastOp(!!y));
           p.status(edgeClockStatus(!!y));
         }}
-      >{t("coach.posedgeClk", localeId())}</button>
+      >
+        {t("coach.posedgeClk", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -58,7 +62,9 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
           p.setEdgeLast("reset");
           p.status(edgeResetNote());
         }}
-      >{t("coach.reset", localeId())}</button>
+      >
+        {t("coach.reset", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -70,7 +76,9 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
           p.setEdgeA(1);
           p.status(edgeRiseNote());
         }}
-      >{t("coach.demoRise", localeId())}</button>
+      >
+        {t("coach.demoRise", localeId())}
+      </button>
     </div>
   );
 }

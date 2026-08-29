@@ -10,7 +10,9 @@ describe("studio onMount / keyboard / board leftovers", () => {
   it("reads injected collaboration identity and wasm fallback", () => {
     expect(readInjectedCollaborationIdentity({})).toBeUndefined();
     const identity = { displayName: "Ada", getCredential: () => "tok" };
-    expect(readInjectedCollaborationIdentity({ signalFoundryCollaborationIdentity: identity })).toBe(identity);
+    expect(
+      readInjectedCollaborationIdentity({ signalFoundryCollaborationIdentity: identity }),
+    ).toBe(identity);
     expect(wasmUnavailableDiagnostic().reason).toBe("wasm-unavailable");
     expect(wasmUnavailableDiagnostic("offline").backend).toBe("js");
   });

@@ -24,7 +24,11 @@ export function ComponentCodeTabs(props: {
   const languageTabs = new Map<CodeLanguage, HTMLButtonElement>();
   return (
     <>
-      <div class="flex flex-wrap gap-1" role="tablist" aria-label={t("chrome.codeLang", props.locale)}>
+      <div
+        class="flex flex-wrap gap-1"
+        role="tablist"
+        aria-label={t("chrome.codeLang", props.locale)}
+      >
         {CODE_LANGUAGES.map((id) => (
           <button
             type="button"

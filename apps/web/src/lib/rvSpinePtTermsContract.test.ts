@@ -28,11 +28,7 @@ describe("RV spine PT avoids bare datapath/REGFILE/commit-then-verify", () => {
   });
 
   it("mission/stage/achievement overlays", () => {
-    const hint = scaffoldHintCopy(
-      "sf.rv32i-build",
-      "pt-BR",
-      "Wire PC→IMEM→REGFILE…",
-    );
+    const hint = scaffoldHintCopy("sf.rv32i-build", "pt-BR", "Wire PC→IMEM→REGFILE…");
     expect(hint.toLowerCase()).toMatch(/banco de regs|lab central/);
     expect(hint).not.toMatch(/REGFILE/);
     const mux = missionCopy("sf.mux21", "pt-BR", {

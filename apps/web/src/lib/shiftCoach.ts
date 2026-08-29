@@ -16,21 +16,12 @@ export type ShiftSnap = {
   title: string;
 };
 
-export function shift2(
-  a1: 0 | 1,
-  a0: 0 | 1,
-  s: 0 | 1,
-): { y1: 0 | 1; y0: 0 | 1 } {
+export function shift2(a1: 0 | 1, a0: 0 | 1, s: 0 | 1): { y1: 0 | 1; y0: 0 | 1 } {
   if (s) return { y1: a0, y0: 0 };
   return { y1: a1, y0: a0 };
 }
 
-export function buildShiftSnap(
-  a1: 0 | 1,
-  a0: 0 | 1,
-  s: 0 | 1,
-  locale: LocaleId = "en",
-): ShiftSnap {
+export function buildShiftSnap(a1: 0 | 1, a0: 0 | 1, s: 0 | 1, locale: LocaleId = "en"): ShiftSnap {
   const pt = locale === "pt-BR";
   const { y1, y0 } = shift2(a1, a0, s);
   return {

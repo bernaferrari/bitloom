@@ -6,7 +6,13 @@ export type HitComponent = Readonly<{
   width: number;
   height: number;
 }>;
-export type HitPin = Readonly<{ id: string; x: number; y: number; dir: "in" | "out" | "inout"; width?: number }>;
+export type HitPin = Readonly<{
+  id: string;
+  x: number;
+  y: number;
+  dir: "in" | "out" | "inout";
+  width?: number;
+}>;
 export type PinHitOwner = Readonly<{ id: string; pins: readonly HitPin[] }>;
 export type HitJunction = Readonly<{ id: string; x: number; y: number }>;
 
@@ -53,7 +59,14 @@ export function nearestPinAtPoint(
   owners: readonly PinHitOwner[],
   maximumDistance: number,
   prefer?: "in" | "out",
-): { compId: string; pinId: string; x: number; y: number; dir: "in" | "out" | "inout"; width?: number } | null {
+): {
+  compId: string;
+  pinId: string;
+  x: number;
+  y: number;
+  dir: "in" | "out" | "inout";
+  width?: number;
+} | null {
   const candidates: Array<{
     compId: string;
     pinId: string;
@@ -74,15 +87,32 @@ export function nearestPinAtPoint(
           : prefer === "in"
             ? pin.dir === "in" || pin.dir === "inout"
             : false;
-      candidates.push({ compId: owner.id, pinId: pin.id, x: pin.x, y: pin.y, dir: pin.dir, ...(pin.width ? { width: pin.width } : {}), distance, preferred });
+      candidates.push({
+        compId: owner.id,
+        pinId: pin.id,
+        x: pin.x,
+        y: pin.y,
+        dir: pin.dir,
+        ...(pin.width ? { width: pin.width } : {}),
+        distance,
+        preferred,
+      });
     }
   }
-  const pool = prefer && candidates.some((candidate) => candidate.preferred)
-    ? candidates.filter((candidate) => candidate.preferred)
-    : candidates;
+  const pool =
+    prefer && candidates.some((candidate) => candidate.preferred)
+      ? candidates.filter((candidate) => candidate.preferred)
+      : candidates;
   pool.sort((left, right) => left.distance - right.distance);
   const best = pool[0];
   return best
-    ? { compId: best.compId, pinId: best.pinId, x: best.x, y: best.y, dir: best.dir, ...(best.width ? { width: best.width } : {}) }
+    ? {
+        compId: best.compId,
+        pinId: best.pinId,
+        x: best.x,
+        y: best.y,
+        dir: best.dir,
+        ...(best.width ? { width: best.width } : {}),
+      }
     : null;
 }

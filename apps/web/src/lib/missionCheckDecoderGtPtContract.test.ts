@@ -17,10 +17,7 @@ describe("missionCheck decoder/GT/code ROM PT labels", () => {
     );
     expect(rom.toLowerCase()).toMatch(/rom de código/);
     expect(rom).not.toMatch(/Code ROM/);
-    const code = missionCheckMessageCopy(
-      "Place a Code block and wire A,B → block → Y",
-      "pt-BR",
-    );
+    const code = missionCheckMessageCopy("Place a Code block and wire A,B → block → Y", "pt-BR");
     expect(code.toLowerCase()).toMatch(/bloco de código|bloco code/);
     // EN identity
     expect(

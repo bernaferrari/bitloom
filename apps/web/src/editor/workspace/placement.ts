@@ -30,27 +30,28 @@ export type PlacementPlanInput = Readonly<{
 /** Derive pointer-placement fields without coupling the canvas handler to catalog quirks. */
 export function createPlacementPlan(input: PlacementPlanInput): PlacementPlan {
   const { typeId, components } = input;
-  const label = typeId === "C-INPUT"
-    ? nextPortLabel("C-INPUT", components)
-    : typeId === "C-OUTPUT"
-      ? nextPortLabel("C-OUTPUT", components)
-      : typeId === "C-TUNNEL"
-        ? "net"
-        : typeId === "C-ROM4"
-          ? "1010"
-          : typeId === "C-BIT_CONST"
-            ? "1"
-            : typeId === "C-BUS_CONST"
-              ? "1010"
-              : typeId === "C-PULL"
-                ? "up"
-                : typeId === "C-NOTE"
-                  ? input.noteLabel
-                  : typeId === "C-BUS4"
-                    ? "A"
-                    : typeId === "C-DIP8"
-                      ? "FF"
-                      : undefined;
+  const label =
+    typeId === "C-INPUT"
+      ? nextPortLabel("C-INPUT", components)
+      : typeId === "C-OUTPUT"
+        ? nextPortLabel("C-OUTPUT", components)
+        : typeId === "C-TUNNEL"
+          ? "net"
+          : typeId === "C-ROM4"
+            ? "1010"
+            : typeId === "C-BIT_CONST"
+              ? "1"
+              : typeId === "C-BUS_CONST"
+                ? "1010"
+                : typeId === "C-PULL"
+                  ? "up"
+                  : typeId === "C-NOTE"
+                    ? input.noteLabel
+                    : typeId === "C-BUS4"
+                      ? "A"
+                      : typeId === "C-DIP8"
+                        ? "FF"
+                        : undefined;
   const options: { label?: string; refCircuitId?: string; code?: string; layerId: string } = {
     layerId: input.layerId,
     ...(label ? { label } : {}),

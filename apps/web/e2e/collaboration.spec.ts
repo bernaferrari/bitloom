@@ -38,18 +38,23 @@ test.afterAll(async () => {
 });
 
 async function injectIdentity(page: Page, credential: string, displayName: string) {
-  await page.addInitScript(({ credential: token, displayName: name }) => {
-    sessionStorage.setItem("e2e:external-identity", token);
-    (window as unknown as {
-      signalFoundryCollaborationIdentity: {
-        displayName: string;
-        getCredential: () => Promise<string>;
+  await page.addInitScript(
+    ({ credential: token, displayName: name }) => {
+      sessionStorage.setItem("e2e:external-identity", token);
+      (
+        window as unknown as {
+          signalFoundryCollaborationIdentity: {
+            displayName: string;
+            getCredential: () => Promise<string>;
+          };
+        }
+      ).signalFoundryCollaborationIdentity = {
+        displayName: name,
+        getCredential: async () => sessionStorage.getItem("e2e:external-identity") ?? "",
       };
-    }).signalFoundryCollaborationIdentity = {
-      displayName: name,
-      getCredential: async () => sessionStorage.getItem("e2e:external-identity") ?? "",
-    };
-  }, { credential, displayName });
+    },
+    { credential, displayName },
+  );
 }
 
 async function openCollaborationPanel(page: Page) {
@@ -82,8 +87,14 @@ async function createIdentityContext(
   return { context, page };
 }
 
-test("renews authorization, converges offline edits, and enforces room lifecycle", async ({ browser, page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "collaboration semantics are viewport independent");
+test("renews authorization, converges offline edits, and enforces room lifecycle", async ({
+  browser,
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "collaboration semantics are viewport independent",
+  );
   await injectIdentity(page, runtime.identities.issue("owner", "Owner", 60 * 60 * 1_000), "Owner");
   const { studio: ownerStudio } = await openBlankProject(page);
   await placePartAtWorld(page, "C-INPUT", 120, 120);
@@ -129,22 +140,30 @@ test("renews authorization, converges offline edits, and enforces room lifecycle
     // session and update both the visible role and local mutation policy.
     serverNow += 16 * 60 * 1_000;
     await runtime.memberships.setMembership(roomId!, "editor", "viewer");
-    await editor.page.evaluate((credential) => {
-      sessionStorage.setItem("e2e:external-identity", credential);
-    }, runtime.identities.issue("editor", "Ada Editor", 60 * 60 * 1_000));
+    await editor.page.evaluate(
+      (credential) => {
+        sessionStorage.setItem("e2e:external-identity", credential);
+      },
+      runtime.identities.issue("editor", "Ada Editor", 60 * 60 * 1_000),
+    );
     await editor.page.locator("[data-collaboration-work-offline]").click();
     await editor.page.locator("[data-collaboration-reconnect]").click();
     await expect(editor.page.locator("[data-collaboration-state=connected]")).toBeVisible();
     await expect(editor.page.locator("[data-collaboration-role]")).toHaveText("Viewer");
     await expect(editor.page.locator("[data-workspace-readonly]")).toBeVisible();
-    await editor.page.evaluate(() => window.dispatchEvent(new CustomEvent("circuit-studio:place-component", {
-      detail: { typeId: "C-AND", position: { x: 480, y: 120 } },
-    })));
+    await editor.page.evaluate(() =>
+      window.dispatchEvent(
+        new CustomEvent("circuit-studio:place-component", {
+          detail: { typeId: "C-AND", position: { x: 480, y: 120 } },
+        }),
+      ),
+    );
     await expect(editorStudio).toHaveAttribute("data-component-count", "3");
 
     await editor.page.locator("[data-collaboration-leave]").click();
     await expect(editor.page.locator("[data-collaboration-state=local]")).toBeVisible();
-    await expect.poll(async () => (await runtime.memberships.getMembership(roomId!, "editor"))?.revokedAt)
+    await expect
+      .poll(async () => (await runtime.memberships.getMembership(roomId!, "editor"))?.revokedAt)
       .not.toBeNull();
     await expect(page.locator("[data-collaboration-peer-list]")).not.toContainText("Ada Editor");
   } finally {
@@ -173,7 +192,9 @@ test("renews authorization, converges offline edits, and enforces room lifecycle
   await expect(page.locator("[data-collaboration-room]")).toHaveText(roomId!);
 });
 
-test("guest collaboration panel is accessible and contained at every viewport", async ({ page }, testInfo) => {
+test("guest collaboration panel is accessible and contained at every viewport", async ({
+  page,
+}, testInfo) => {
   await openBlankProject(page);
   await openCollaborationPanel(page);
   await fillServer(page);
@@ -183,7 +204,9 @@ test("guest collaboration panel is accessible and contained at every viewport", 
     await expect(page.locator("[data-collaboration-state=connected]")).toBeVisible();
     await expect(page.locator("[data-collaboration-identity-kind]")).toHaveText("Guest");
   }
-  expect((await new AxeBuilder({ page }).include("[data-collaboration-panel]").analyze()).violations).toEqual([]);
+  expect(
+    (await new AxeBuilder({ page }).include("[data-collaboration-panel]").analyze()).violations,
+  ).toEqual([]);
   const panel = await page.locator("[data-collaboration-panel]").boundingBox();
   const viewport = page.viewportSize();
   expect(panel).not.toBeNull();
@@ -192,7 +215,10 @@ test("guest collaboration panel is accessible and contained at every viewport", 
   expect(panel!.y).toBeGreaterThanOrEqual(0);
   expect(panel!.x + panel!.width).toBeLessThanOrEqual(viewport!.width);
   expect(panel!.y + panel!.height).toBeLessThanOrEqual(viewport!.height);
-  const styledButton = page.locator("[data-collaboration-panel] .cs-btn").filter({ has: page.locator("svg") }).first();
+  const styledButton = page
+    .locator("[data-collaboration-panel] .cs-btn")
+    .filter({ has: page.locator("svg") })
+    .first();
   const buttonStyle = await styledButton.evaluate((element) => {
     const style = getComputedStyle(element);
     return {
@@ -211,15 +237,17 @@ test("guest collaboration panel is accessible and contained at every viewport", 
     gap: "8px",
   });
   expect(buttonStyle.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-  expect(buttonStyle.height).toBeGreaterThanOrEqual(testInfo.project.name === "chromium-800x1280" ? 44 : 32);
-  await expect(page.locator("[data-collaboration-panel]")).toHaveScreenshot("collaboration-panel.png", {
-    animations: "disabled",
-    mask: [
-      page.locator("[data-collaboration-room]"),
-      page.getByLabel("Server", { exact: true }),
-    ],
-    maskColor: "#0c1118",
-  });
+  expect(buttonStyle.height).toBeGreaterThanOrEqual(
+    testInfo.project.name === "chromium-800x1280" ? 44 : 32,
+  );
+  await expect(page.locator("[data-collaboration-panel]")).toHaveScreenshot(
+    "collaboration-panel.png",
+    {
+      animations: "disabled",
+      mask: [page.locator("[data-collaboration-room]"), page.getByLabel("Server", { exact: true })],
+      maskColor: "#0c1118",
+    },
+  );
   await page.locator("[data-collaboration-panel]").screenshot({
     path: testInfo.outputPath(`collaboration-panel-${testInfo.project.name}.png`),
   });
@@ -249,17 +277,30 @@ test("guest collaboration panel is accessible and contained at every viewport", 
     await page.locator("[data-collaboration-export-recovery]").click();
     const currentPath = await (await currentDownload).path();
     const currentRecovery = await readFile(currentPath!, "utf8");
-    const importedRefresh = (JSON.parse(currentRecovery) as { refreshCredential: string }).refreshCredential;
-    const recovered = await browserContextForRecovery(page, currentRecovery, async (recoveryPage) => {
-      await recoveryPage.route("**/v1/rooms/*/session", (route) => route.fulfill({
-        status: 503,
-        contentType: "application/json",
-        body: JSON.stringify({ error: "temporarily_unavailable" }),
-      }), { times: 1 });
-    });
+    const importedRefresh = (JSON.parse(currentRecovery) as { refreshCredential: string })
+      .refreshCredential;
+    const recovered = await browserContextForRecovery(
+      page,
+      currentRecovery,
+      async (recoveryPage) => {
+        await recoveryPage.route(
+          "**/v1/rooms/*/session",
+          (route) =>
+            route.fulfill({
+              status: 503,
+              contentType: "application/json",
+              body: JSON.stringify({ error: "temporarily_unavailable" }),
+            }),
+          { times: 1 },
+        );
+      },
+    );
     await expect(recovered.locator("[data-collaboration-error]")).toBeVisible();
-    const retainedRefresh = await recovered.evaluate(() => Object.entries(localStorage)
-      .find(([key]) => key.endsWith(".identity:refresh"))?.[1] ?? null);
+    const retainedRefresh = await recovered.evaluate(
+      () =>
+        Object.entries(localStorage).find(([key]) => key.endsWith(".identity:refresh"))?.[1] ??
+        null,
+    );
     expect(retainedRefresh).not.toBeNull();
     expect(retainedRefresh).not.toBe(importedRefresh);
     await recovered.reload();
@@ -268,8 +309,9 @@ test("guest collaboration panel is accessible and contained at every viewport", 
 
     const recoveredRoomId = await recovered.locator("[data-collaboration-room]").textContent();
     expect(recoveredRoomId).toBeTruthy();
-    const guestMembership = (await runtime.memberships.listMemberships(recoveredRoomId!))
-      .find((membership) => membership.userId.startsWith("guest-"));
+    const guestMembership = (await runtime.memberships.listMemberships(recoveredRoomId!)).find(
+      (membership) => membership.userId.startsWith("guest-"),
+    );
     expect(guestMembership).toBeTruthy();
     const latestDownload = recovered.waitForEvent("download");
     await recovered.locator("[data-collaboration-export-recovery]").click();
@@ -280,8 +322,11 @@ test("guest collaboration panel is accessible and contained at every viewport", 
     await recovered.locator("[data-collaboration-confirm-forget]").click();
     await expect(recovered.locator("[data-collaboration-error]")).toBeVisible();
     await expect(recovered.locator("[data-collaboration-state=connected]")).toBeVisible();
-    expect(await recovered.evaluate(() => Object.keys(localStorage)
-      .some((key) => key.endsWith(".identity:refresh")))).toBe(true);
+    expect(
+      await recovered.evaluate(() =>
+        Object.keys(localStorage).some((key) => key.endsWith(".identity:refresh")),
+      ),
+    ).toBe(true);
 
     await runtime.memberships.setMembership(recoveredRoomId!, "backup-owner", "owner");
     await runtime.memberships.setMembership(recoveredRoomId!, guestMembership!.userId, "editor");

@@ -18,8 +18,7 @@ export function AssessmentResultSummary(props: AssessmentResultViewProps) {
               classList={examPassClassList(s().pass)}
               data-exam-pass={examPassAttr(s().pass)}
             >
-              {s().pass ? t("quiz.passBadge", locale()) : t("quiz.notYetBadge", locale())}{" "}
-              ·{" "}
+              {s().pass ? t("quiz.passBadge", locale()) : t("quiz.notYetBadge", locale())} ·{" "}
               {overallNeedLabel(s().overall, locale())}
               <Show when={s().domainFail.length}>
                 <div class="mt-1 text-[12px] opacity-90" data-exam-weak-domains>

@@ -22,7 +22,9 @@ export function LabCoachSrLatchActions(p: LabCoachMutexSrPanelsProps) {
           p.setSrQ(n.q);
           p.status(n.mode);
         }}
-      >{t("coach.eval", localeId())}</button>
+      >
+        {t("coach.eval", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -32,7 +34,9 @@ export function LabCoachSrLatchActions(p: LabCoachMutexSrPanelsProps) {
           p.setSrS(pins.s);
           p.setSrR(pins.r);
         }}
-      >{t("coach.set", localeId())}</button>
+      >
+        {t("coach.set", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -42,7 +46,9 @@ export function LabCoachSrLatchActions(p: LabCoachMutexSrPanelsProps) {
           p.setSrS(pins.s);
           p.setSrR(pins.r);
         }}
-      >{t("coach.reset", localeId())}</button>
+      >
+        {t("coach.reset", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -52,7 +58,9 @@ export function LabCoachSrLatchActions(p: LabCoachMutexSrPanelsProps) {
           p.setSrS(pins.s);
           p.setSrR(pins.r);
         }}
-      >{t("coach.hold00", localeId())}</button>
+      >
+        {t("coach.hold00", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -63,7 +71,9 @@ export function LabCoachSrLatchActions(p: LabCoachMutexSrPanelsProps) {
           p.setSrR(pins.r);
           p.status(labCoachSrForce11Note());
         }}
-      >{t("coach.force11", localeId())}</button>
+      >
+        {t("coach.force11", localeId())}
+      </button>
     </>
   );
 }

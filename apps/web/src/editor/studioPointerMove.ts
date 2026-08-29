@@ -9,7 +9,13 @@ export function studioPointerDragKind(
   drag: { kind: string } | null | undefined,
 ): StudioPointerDrag["kind"] | null {
   if (!drag) return null;
-  if (drag.kind === "pan" || drag.kind === "marquee" || drag.kind === "move" || drag.kind === "wire-segment" || drag.kind === "junction") {
+  if (
+    drag.kind === "pan" ||
+    drag.kind === "marquee" ||
+    drag.kind === "move" ||
+    drag.kind === "wire-segment" ||
+    drag.kind === "junction"
+  ) {
     return drag.kind;
   }
   return null;
@@ -23,7 +29,11 @@ export function studioMoveCommands(input: {
   grid: number;
   locked: (id: string) => boolean;
 }): Array<{ type: "component.move"; id: string; position: { x: number; y: number } }> {
-  const commands: Array<{ type: "component.move"; id: string; position: { x: number; y: number } }> = [];
+  const commands: Array<{
+    type: "component.move";
+    id: string;
+    position: { x: number; y: number };
+  }> = [];
   for (const id of input.ids) {
     const start = input.starts[id];
     if (!start || input.locked(id)) continue;
@@ -50,7 +60,12 @@ export function studioIdleHoverPreview(input: {
   | { kind: "snap"; at: { x: number; y: number }; valid: boolean; label: string } {
   if (input.tool !== "wire" && input.tool !== "place") return { kind: "clear" };
   if (input.snap) {
-    return { kind: "snap", at: { x: input.snap.x, y: input.snap.y }, valid: input.snap.valid, label: input.snap.label };
+    return {
+      kind: "snap",
+      at: { x: input.snap.x, y: input.snap.y },
+      valid: input.snap.valid,
+      label: input.snap.label,
+    };
   }
   if (input.tool === "wire" && input.origin) return { kind: "preview", to: input.world };
   return { kind: "clear" };
@@ -65,15 +80,17 @@ export type IdleHoverPaint = Readonly<{
   validateWire: boolean;
 }>;
 
-export function planIdleHoverPaint(input: Readonly<{
-  hover:
-    | { kind: "clear" }
-    | { kind: "preview"; to: { x: number; y: number } }
-    | { kind: "snap"; at: { x: number; y: number }; valid: boolean; label: string };
-  snap: { readonly x: number; readonly y: number } | null;
-  tool: string;
-  hasOrigin: boolean;
-}>): IdleHoverPaint {
+export function planIdleHoverPaint(
+  input: Readonly<{
+    hover:
+      | { kind: "clear" }
+      | { kind: "preview"; to: { x: number; y: number } }
+      | { kind: "snap"; at: { x: number; y: number }; valid: boolean; label: string };
+    snap: { readonly x: number; readonly y: number } | null;
+    tool: string;
+    hasOrigin: boolean;
+  }>,
+): IdleHoverPaint {
   // Idle hover — magnet + rubber-band + hover (refresh paints)
   if (input.hover.kind === "snap" && input.snap) {
     const wireRoute = input.tool === "wire" && input.hasOrigin;

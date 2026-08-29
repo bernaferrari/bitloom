@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("Support FAQ factory + empty endgame optional framing", () => {
   it("factory Demand Dial is optional invitation EN+pt-BR", () => {

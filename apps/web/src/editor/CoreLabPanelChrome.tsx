@@ -18,7 +18,9 @@ export function CoreLabPanelChrome(props: { locale: LocaleId }) {
         class="cs-btn cs-btn--xs w-full"
         data-core-lab-support-faq
         onClick={() => {
-          window.dispatchEvent(new CustomEvent("cs:open-support", { detail: coreLabSupportDetail() }));
+          window.dispatchEvent(
+            new CustomEvent("cs:open-support", { detail: coreLabSupportDetail() }),
+          );
         }}
       >
         {t("core.labSupport", props.locale)}

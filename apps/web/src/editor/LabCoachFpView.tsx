@@ -25,9 +25,14 @@ export function LabCoachFpView(p: LabCoachFpCpiSeqPanelsProps) {
         </span>
       </div>
       <div class="mb-0.5 font-mono text-[12px]" data-fp-fields>
-        A {t("coach.fp.sign", localeId())}{fieldsA().s} {t("coach.fp.exp", localeId())}{fieldsA().e} {t("coach.fp.frac", localeId())}{fieldsA().f}
-        {" · "}
-        B {t("coach.fp.sign", localeId())}{fieldsB().s} {t("coach.fp.exp", localeId())}{fieldsB().e} {t("coach.fp.frac", localeId())}{fieldsB().f}
+        A {t("coach.fp.sign", localeId())}
+        {fieldsA().s} {t("coach.fp.exp", localeId())}
+        {fieldsA().e} {t("coach.fp.frac", localeId())}
+        {fieldsA().f}
+        {" · "}B {t("coach.fp.sign", localeId())}
+        {fieldsB().s} {t("coach.fp.exp", localeId())}
+        {fieldsB().e} {t("coach.fp.frac", localeId())}
+        {fieldsB().f}
       </div>
       <div class="mb-0.5" data-fp-ieee-order>
         IEEE: <span data-fp-ieee>{snap().c.ieeeOrder}</span>
@@ -49,7 +54,9 @@ export function LabCoachFpView(p: LabCoachFpCpiSeqPanelsProps) {
           p.setFpCaseId(n);
           p.status(buildFpSnap(n).c.label);
         }}
-      >{t("coach.nextCase", localeId())}</button>
+      >
+        {t("coach.nextCase", localeId())}
+      </button>
     </div>
   );
 }

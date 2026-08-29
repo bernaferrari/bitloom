@@ -59,12 +59,13 @@ export function listValidProjects(): ProjectDocument[] {
     if (!result.ok) {
       const id = typeof project.id === "string" ? project.id : "unknown";
       const issue = result.error[0];
-      throw new Error(`Cannot back up project ${id}: ${issue?.path || issue?.message || "invalid project"}`);
+      throw new Error(
+        `Cannot back up project ${id}: ${issue?.path || issue?.message || "invalid project"}`,
+      );
     }
     return result.value;
   });
 }
-
 
 export function addCircuitToProject(
   projectId: string,

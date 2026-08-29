@@ -17,7 +17,9 @@ describe("cert-complete and settings goals point at Support FAQ", () => {
       "banner.viewerTip",
       "home.welcomeTipGoal",
     ] as const) {
-      expect(t(key, "en")).toMatch(/Support FAQ|softlock|path choice|Test structure|achievements|Deck/i);
+      expect(t(key, "en")).toMatch(
+        /Support FAQ|softlock|path choice|Test structure|achievements|Deck/i,
+      );
       expect(t(key, "pt-BR")).toMatch(/Suporte|softlock|path|estrutura|conquistas|Deck/i);
     }
     expect(t("toast.stageClearedSpine", "en")).toMatch(/\{index\}/);

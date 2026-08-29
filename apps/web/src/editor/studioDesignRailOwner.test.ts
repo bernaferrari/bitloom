@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { createStudioDesignRailOwner, type StudioDesignRailOwnerPorts } from "./studioDesignRailOwner";
+import {
+  createStudioDesignRailOwner,
+  type StudioDesignRailOwnerPorts,
+} from "./studioDesignRailOwner";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 
 const localCollab: StudioCollaborationState = {
@@ -13,7 +16,9 @@ const localCollab: StudioCollaborationState = {
   reason: null,
 };
 
-function stubPorts(overrides: Partial<StudioDesignRailOwnerPorts> = {}): StudioDesignRailOwnerPorts {
+function stubPorts(
+  overrides: Partial<StudioDesignRailOwnerPorts> = {},
+): StudioDesignRailOwnerPorts {
   return {
     locale: "en",
     whyEnabled: true,
@@ -117,52 +122,62 @@ function stubPorts(overrides: Partial<StudioDesignRailOwnerPorts> = {}): StudioD
 describe("createStudioDesignRailOwner", () => {
   it("opens debug by selecting the debug tab", () => {
     const tabs: string[] = [];
-    const owner = createStudioDesignRailOwner(stubPorts({
-      setInspectorTab: (tab) => tabs.push(String(tab)),
-      setRightPanelOpen: (open) => tabs.push(open ? "open" : "closed"),
-    }));
+    const owner = createStudioDesignRailOwner(
+      stubPorts({
+        setInspectorTab: (tab) => tabs.push(String(tab)),
+        setRightPanelOpen: (open) => tabs.push(open ? "open" : "closed"),
+      }),
+    );
     owner.debug.openDebug();
     expect(tabs).toEqual(["debug", "open"]);
   });
 
   it("starts simulation from the properties rail when idle", () => {
     const events: string[] = [];
-    const owner = createStudioDesignRailOwner(stubPorts({
-      simRunning: false,
-      setSimRunning: () => events.push("start"),
-      runSimulation: () => events.push("run"),
-    }));
+    const owner = createStudioDesignRailOwner(
+      stubPorts({
+        simRunning: false,
+        setSimRunning: () => events.push("start"),
+        runSimulation: () => events.push("run"),
+      }),
+    );
     owner.properties.onRunSimulation();
     expect(events).toEqual(["start", "run"]);
   });
 
   it("fails closed when guest recovery has no desktop saveFile", () => {
-    const owner = createStudioDesignRailOwner(stubPorts({
-      collaboration: {
-        installLocal: () => undefined,
-        createRoom: async () => undefined,
-        joinRoom: async () => undefined,
-        reconnect: async () => undefined,
-        workOffline: () => undefined,
-        leaveRoom: async () => undefined,
-        exportGuestRecovery: () => "{}",
-        recoverGuest: async () => undefined,
-        forgetGuest: async () => undefined,
-        createInvite: async () => ({ token: "t", inviteId: "i" }),
-        revokeInvite: async () => undefined,
-        handleOffline: () => undefined,
-        handleOnline: () => undefined,
-        canMutate: () => true,
-        destroy: () => undefined,
-      },
-    }));
-    expect(() => owner.share.onExportGuestRecovery()).toThrow("collaboration_recovery_export_unavailable");
+    const owner = createStudioDesignRailOwner(
+      stubPorts({
+        collaboration: {
+          installLocal: () => undefined,
+          createRoom: async () => undefined,
+          joinRoom: async () => undefined,
+          reconnect: async () => undefined,
+          workOffline: () => undefined,
+          leaveRoom: async () => undefined,
+          exportGuestRecovery: () => "{}",
+          recoverGuest: async () => undefined,
+          forgetGuest: async () => undefined,
+          createInvite: async () => ({ token: "t", inviteId: "i" }),
+          revokeInvite: async () => undefined,
+          handleOffline: () => undefined,
+          handleOnline: () => undefined,
+          canMutate: () => true,
+          destroy: () => undefined,
+        },
+      }),
+    );
+    expect(() => owner.share.onExportGuestRecovery()).toThrow(
+      "collaboration_recovery_export_unavailable",
+    );
   });
 
   it("does not mutate the document when no binding is mounted", () => {
     const refresh = vi.fn();
     const dispatch = vi.fn();
-    const owner = createStudioDesignRailOwner(stubPorts({ binding: null, refresh, dispatchDocumentCommand: dispatch }));
+    const owner = createStudioDesignRailOwner(
+      stubPorts({ binding: null, refresh, dispatchDocumentCommand: dispatch }),
+    );
     owner.properties.onBringToFront();
     owner.properties.updateComponent("c1" as never, { label: "x" });
     expect(refresh).not.toHaveBeenCalled();

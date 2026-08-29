@@ -8,7 +8,7 @@ const PT_LABEL: Record<string, string> = {
   "Predict first": "Preveja primeiro",
   "Build the bridge": "Monte a ponte",
   "Test structure": "Testar estrutura",
-  "Advance": "Avançar",
+  Advance: "Avançar",
 };
 
 const PT_DETAIL: Record<string, string> = {
@@ -17,7 +17,8 @@ const PT_DETAIL: Record<string, string> = {
   "Commit Y, then verify — MIT style.": "Trave Y, depois verifique — estilo MIT.",
   "Place parts or use the seed I/O.": "Coloque partes ou use a placa inicial de E/S.",
   "Run the truth table under budget.": "Rode a tabela-verdade dentro do orçamento.",
-  "Clear this beat, then take the next capsule.": "Conclua este passo, depois pegue a próxima cápsula.",
+  "Clear this beat, then take the next capsule.":
+    "Conclua este passo, depois pegue a próxima cápsula.",
 };
 
 export function localizePrimaryNextLabel(label: string, locale: LocaleId = "en"): string {

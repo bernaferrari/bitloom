@@ -1,10 +1,8 @@
-
 import { describe, expect, it } from "vitest";
 import { BACKUP_KEYS, collectLocalBackup, applyLocalBackup } from "./localBackup";
 
 describe("home local backup stranger surface", () => {
   it("home recovery exports and restores progress JSON", () => {
-
     expect(BACKUP_KEYS).toContain("circuit-studio.firstRun.v1");
   });
 

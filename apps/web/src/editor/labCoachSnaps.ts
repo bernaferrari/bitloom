@@ -32,7 +32,11 @@ import {
 } from "../lib/mutexCoach";
 import { buildMuxSnap, isMuxCoachMission } from "../lib/muxCoach";
 import { buildNandSnap, isNandCoachMission } from "../lib/nandCoach";
-import { buildPathSynthSnap, isPathSynthCoachMission, type PathSynthId } from "../lib/pathSynthCoach";
+import {
+  buildPathSynthSnap,
+  isPathSynthCoachMission,
+  type PathSynthId,
+} from "../lib/pathSynthCoach";
 import { buildPipeSnapshot, isPipeCoachMission, type PipeScenarioId } from "../lib/pipeCoach";
 import { buildPriSnap, isPriEncCoachMission, type PriInputs } from "../lib/priEncCoach";
 import { buildRegfileSnap, isRegfileCoachMission, type RegfileWidth } from "../lib/regfileCoach";
@@ -52,7 +56,12 @@ import {
   labCoachSeqSnap,
 } from "./labCoachTabsModel";
 
-export function snapPipe(missionId: string | null | undefined, scenario: PipeScenarioId, forward: boolean, locale: LocaleId) {
+export function snapPipe(
+  missionId: string | null | undefined,
+  scenario: PipeScenarioId,
+  forward: boolean,
+  locale: LocaleId,
+) {
   return isPipeCoachMission(missionId) ? buildPipeSnapshot(scenario, forward, locale) : null;
 }
 
@@ -154,15 +163,30 @@ export function snapMaj(missionId: string | null | undefined, inputs: MajInputs,
   return isMajorityCoachMission(missionId) ? buildMajSnap(inputs, locale) : null;
 }
 
-export function snapDelay(missionId: string | null | undefined, a: 0 | 1, t: number, locale: LocaleId) {
+export function snapDelay(
+  missionId: string | null | undefined,
+  a: 0 | 1,
+  t: number,
+  locale: LocaleId,
+) {
   return isDelayCoachMission(missionId) ? buildDelaySnap({ a, t, locale }) : null;
 }
 
-export function snapVolt(missionId: string | null | undefined, family: FamilyId, v: number, locale: LocaleId) {
+export function snapVolt(
+  missionId: string | null | undefined,
+  family: FamilyId,
+  v: number,
+  locale: LocaleId,
+) {
   return isVoltageCoachMission(missionId) ? buildVoltageSnap({ family, v, locale }) : null;
 }
 
-export function snapCla(missionId: string | null | undefined, aBits: number[], bBits: number[], locale: LocaleId) {
+export function snapCla(
+  missionId: string | null | undefined,
+  aBits: number[],
+  bBits: number[],
+  locale: LocaleId,
+) {
   return isClaCoachMission(missionId) ? buildClaSnap({ aBits, bBits, locale }) : null;
 }
 
@@ -237,11 +261,19 @@ export function snapFp(missionId: string | null | undefined, caseId: FpCaseId, l
   return isFpCoachMission(missionId) ? buildFpSnap(caseId, locale) : null;
 }
 
-export function snapCpi(missionId: string | null | undefined, scenario: CpiScenarioId, locale: LocaleId) {
+export function snapCpi(
+  missionId: string | null | undefined,
+  scenario: CpiScenarioId,
+  locale: LocaleId,
+) {
   return isCpiCoachMission(missionId) ? buildCpiSnap(scenario, locale) : null;
 }
 
-export function snapMicro(missionId: string | null | undefined, caseId: MicroCaseId, locale: LocaleId) {
+export function snapMicro(
+  missionId: string | null | undefined,
+  caseId: MicroCaseId,
+  locale: LocaleId,
+) {
   return isMicroCoachMission(missionId) ? buildMicroSnap(caseId, locale) : null;
 }
 
@@ -325,7 +357,12 @@ export function snapHdl(missionId: string | null | undefined, caseId: HdlCaseId,
   return isHdlCoachMission(missionId) ? buildHdlSnap(caseId, locale) : null;
 }
 
-export function snapRip(missionId: string | null | undefined, a: number, b: number, locale: LocaleId) {
+export function snapRip(
+  missionId: string | null | undefined,
+  a: number,
+  b: number,
+  locale: LocaleId,
+) {
   return isRippleCoachMission(missionId) ? buildRippleSnap(a, b, locale) : null;
 }
 
@@ -370,7 +407,12 @@ export function snapSyn(missionId: string | null | undefined, id: PathSynthId, l
   return isPathSynthCoachMission(missionId) ? buildPathSynthSnap(id, locale) : null;
 }
 
-export function snapNand(missionId: string | null | undefined, a: 0 | 1, b: 0 | 1, locale: LocaleId) {
+export function snapNand(
+  missionId: string | null | undefined,
+  a: 0 | 1,
+  b: 0 | 1,
+  locale: LocaleId,
+) {
   return isNandCoachMission(missionId) ? buildNandSnap(a, b, locale) : null;
 }
 

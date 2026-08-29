@@ -97,7 +97,9 @@ export function nextInputDrive(cur: Logic | undefined): Logic {
   return cur === "0" || cur === undefined ? "1" : "0";
 }
 
-export function canvasToolTipKey(tool: EditorTool): "canvas.tipPlace" | "canvas.tipWire" | "canvas.tipSelect" {
+export function canvasToolTipKey(
+  tool: EditorTool,
+): "canvas.tipPlace" | "canvas.tipWire" | "canvas.tipSelect" {
   if (tool === "place") return "canvas.tipPlace";
   if (tool === "wire") return "canvas.tipWire";
   return "canvas.tipSelect";
@@ -233,10 +235,7 @@ export function exportFolderText(files: readonly { path: string; content: string
   return files.map((f) => `--- ${f.path}\n${f.content}`).join("\n");
 }
 
-export function probeEntries(
-  values: Record<string, Logic>,
-  limit = 24,
-): [string, Logic][] {
+export function probeEntries(values: Record<string, Logic>, limit = 24): [string, Logic][] {
   return Object.entries(values).slice(0, limit);
 }
 
@@ -280,7 +279,10 @@ export function applyInputDrives(
 
 export type PointerSelectKind = "toggle-input" | "selected" | "cleared";
 
-export function pointerSelectKind(hit: string | null, typeId: string | undefined): PointerSelectKind {
+export function pointerSelectKind(
+  hit: string | null,
+  typeId: string | undefined,
+): PointerSelectKind {
   if (!hit) return "cleared";
   if (typeId === "C-INPUT") return "toggle-input";
   return "selected";

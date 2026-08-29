@@ -36,8 +36,8 @@ describe("mission pin/seq pedagogy covers MIT spine gaps", () => {
     expect(missionWantsSeqLabels({ id: "sf.meta-sync", title: "Why two flops?" })).toBe(true);
     expect(missionWantsSeqLabels({ id: "g1.seq.reg" })).toBe(true);
     // pure static explain without seq words stays calm
-    expect(missionWantsSeqLabels({ id: "sf.fp-order", kind: "static_cert", scaffold: "blueprint" })).toBe(
-      false,
-    );
+    expect(
+      missionWantsSeqLabels({ id: "sf.fp-order", kind: "static_cert", scaffold: "blueprint" }),
+    ).toBe(false);
   });
 });

@@ -8,10 +8,22 @@ export type StudioGoNextMissionPorts = Readonly<{
   locale: LocaleId;
   current: Mission | null;
   markNextOnboard: () => void;
-  campaign: () => { completed: readonly string[]; pathId?: string | null; certificationComplete?: boolean };
-  unlockedIds: (campaign: { completed: readonly string[]; certificationComplete?: boolean }) => Set<string>;
+  campaign: () => {
+    completed: readonly string[];
+    pathId?: string | null;
+    certificationComplete?: boolean;
+  };
+  unlockedIds: (campaign: {
+    completed: readonly string[];
+    certificationComplete?: boolean;
+  }) => Set<string>;
   catalog: readonly Mission[];
-  capsuleLockedReason: (id: string, completed: readonly string[], certComplete: boolean, locale: LocaleId) => string | null;
+  capsuleLockedReason: (
+    id: string,
+    completed: readonly string[],
+    certComplete: boolean,
+    locale: LocaleId,
+  ) => string | null;
   setStatus: (status: string) => void;
   openMissionRail: () => void;
   markCertFinished: () => void;
@@ -49,11 +61,13 @@ export function goStudioNextMission(p: StudioGoNextMissionPorts): void {
   });
   let next = nextId ? p.catalog.find((mission) => mission.id === nextId) : undefined;
   if (!next) {
-    if (needsPathChoice({
-      completed,
-      certificationComplete: !!campaign.certificationComplete,
-      ...(campaign.pathId != null ? { pathId: campaign.pathId as ArchitecturePathId } : {}),
-    })) {
+    if (
+      needsPathChoice({
+        completed,
+        certificationComplete: !!campaign.certificationComplete,
+        ...(campaign.pathId != null ? { pathId: campaign.pathId as ArchitecturePathId } : {}),
+      })
+    ) {
       p.openMissionRail();
       p.markCertFinished();
       p.setStatus(t("status.certCompletePath", p.locale));
@@ -62,17 +76,24 @@ export function goStudioNextMission(p: StudioGoNextMissionPorts): void {
     }
     // Peek at a locked later mission for a clear reason
     const index = p.catalog.findIndex((mission) => mission.id === current.id);
-    const locked = p.catalog.slice(Math.max(0, index) + 1).find((mission) => !unlocked.has(mission.id));
+    const locked = p.catalog
+      .slice(Math.max(0, index) + 1)
+      .find((mission) => !unlocked.has(mission.id));
     if (locked) {
       p.setStatus(
-        p.capsuleLockedReason(locked.id, campaign.completed, !!campaign.certificationComplete, p.locale)
-          || coachToastCopy("Locked by curriculum stage", p.locale),
+        p.capsuleLockedReason(
+          locked.id,
+          campaign.completed,
+          !!campaign.certificationComplete,
+          p.locale,
+        ) || coachToastCopy("Locked by curriculum stage", p.locale),
       );
       p.openMissionRail();
       p.bumpCheck();
       return;
     }
-    next = p.catalog.find((mission) => unlocked.has(mission.id) && mission.id !== current.id) ?? current;
+    next =
+      p.catalog.find((mission) => unlocked.has(mission.id) && mission.id !== current.id) ?? current;
     if (next.id === current.id) {
       p.setStatus(t("status.noFurtherMissions", p.locale));
       return;

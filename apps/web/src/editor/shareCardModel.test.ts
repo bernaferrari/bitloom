@@ -40,9 +40,7 @@ describe("share card model — export and import ports", () => {
         ],
         "en",
       ),
-    ).toBe(
-      `${t("share.classExact", "en")} 2 · ${t("share.classUnsupported", "en")} 1 · custom 1`,
-    );
+    ).toBe(`${t("share.classExact", "en")} 2 · ${t("share.classUnsupported", "en")} 1 · custom 1`);
   });
 
   it("builds the card line, clipboard payload, and report headline", () => {

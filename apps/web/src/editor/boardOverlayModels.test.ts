@@ -42,13 +42,15 @@ describe("board overlay models", () => {
   });
 
   it("normalizes optional completion fields into the toast contract", () => {
-    expect(buildMissionClearedModel({
-      cleared: { title: "AND complete", nextId: "sf.or", offerFold: true },
-      nextTrack: "lab",
-      nextLabel: "Next mission",
-      pathChoiceNeeded: false,
-      tip: null,
-    })).toEqual({
+    expect(
+      buildMissionClearedModel({
+        cleared: { title: "AND complete", nextId: "sf.or", offerFold: true },
+        nextTrack: "lab",
+        nextLabel: "Next mission",
+        pathChoiceNeeded: false,
+        tip: null,
+      }),
+    ).toEqual({
       title: "AND complete",
       nextTitle: null,
       nextId: "sf.or",
@@ -60,13 +62,15 @@ describe("board overlay models", () => {
       spineDone: false,
       tip: null,
     });
-    expect(buildMissionClearedModel({
-      cleared: null,
-      nextTrack: "lab",
-      nextLabel: "Next mission",
-      pathChoiceNeeded: false,
-      tip: null,
-    })).toBeNull();
+    expect(
+      buildMissionClearedModel({
+        cleared: null,
+        nextTrack: "lab",
+        nextLabel: "Next mission",
+        pathChoiceNeeded: false,
+        tip: null,
+      }),
+    ).toBeNull();
   });
 
   it("normalizes a failed check without leaking mutable check state", () => {

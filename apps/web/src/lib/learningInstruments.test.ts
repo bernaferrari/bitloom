@@ -19,7 +19,9 @@ describe("independent learning instruments", () => {
   });
 
   it("has no verbatim overlap with practice-bank prompts", () => {
-    const instrumentPrompts = LEARNING_INSTRUMENTS.flatMap((form) => form.items.map((item) => item.prompt));
+    const instrumentPrompts = LEARNING_INSTRUMENTS.flatMap((form) =>
+      form.items.map((item) => item.prompt),
+    );
     const trainingPrompts = quiz1PracticeRecords.map((record) => record.prompt);
     expect(contaminationHits(instrumentPrompts, trainingPrompts)).toEqual([]);
   });

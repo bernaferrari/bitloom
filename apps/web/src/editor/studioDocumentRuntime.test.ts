@@ -9,7 +9,9 @@ describe("studio document runtime", () => {
   it("resets undo when binding is missing", () => {
     const destroyed: string[] = [];
     const stack = createUndoReset((binding) => ({
-      destroy() { destroyed.push(String(binding)); },
+      destroy() {
+        destroyed.push(String(binding));
+      },
     }));
     stack.reset("doc");
     expect(stack.undo).toBeDefined();
@@ -22,7 +24,9 @@ describe("studio document runtime", () => {
     const queued: Array<() => void> = [];
     let refreshCount = 0;
     const scheduler = createDocumentRefreshScheduler(
-      () => { refreshCount += 1; },
+      () => {
+        refreshCount += 1;
+      },
       (cb) => {
         queued.push(cb);
         return queued.length;
@@ -40,7 +44,11 @@ describe("studio document runtime", () => {
     const events: string[] = [];
     const canvas = {} as HTMLCanvasElement;
     const runtime = createStudioDocumentRuntime({
-      createUndo: () => ({ destroy() { events.push("undo"); } }),
+      createUndo: () => ({
+        destroy() {
+          events.push("undo");
+        },
+      }),
       refresh: () => events.push("refresh"),
       raf: (cb) => {
         cb();

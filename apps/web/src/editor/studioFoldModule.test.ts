@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { foldModuleName, foldSealStatus, foldSealToast, runStudioFoldModule, type StudioFoldModulePorts } from "./studioFoldModule";
+import {
+  foldModuleName,
+  foldSealStatus,
+  foldSealToast,
+  runStudioFoldModule,
+  type StudioFoldModulePorts,
+} from "./studioFoldModule";
 
 function stubPorts(overrides: Partial<StudioFoldModulePorts> = {}): StudioFoldModulePorts {
   return {
@@ -47,25 +53,31 @@ describe("studio fold module", () => {
 
   it("blocks viewers and empty selections", async () => {
     const events: string[] = [];
-    await runStudioFoldModule(stubPorts({
-      role: () => "viewer",
-      setStatus: (message) => events.push(message),
-    }));
-    await runStudioFoldModule(stubPorts({
-      selectedIds: () => [],
-      setStatus: (message) => events.push(message),
-    }));
+    await runStudioFoldModule(
+      stubPorts({
+        role: () => "viewer",
+        setStatus: (message) => events.push(message),
+      }),
+    );
+    await runStudioFoldModule(
+      stubPorts({
+        selectedIds: () => [],
+        setStatus: (message) => events.push(message),
+      }),
+    );
     expect(events).toEqual([t("banner.viewerStatus", "en"), t("status.selectPartsFold", "en")]);
   });
 
   it("seals, selects, and arms the folded chip", async () => {
     const events: string[] = [];
-    await runStudioFoldModule(stubPorts({
-      setSelectedIds: (ids) => events.push(`sel:${ids.join(",")}`),
-      setTool: (tool) => events.push(tool),
-      armStamp: (result) => events.push(`arm:${result.childCircuitId}`),
-      trackFold: (count) => events.push(`track:${count}`),
-    }));
+    await runStudioFoldModule(
+      stubPorts({
+        setSelectedIds: (ids) => events.push(`sel:${ids.join(",")}`),
+        setTool: (tool) => events.push(tool),
+        armStamp: (result) => events.push(`arm:${result.childCircuitId}`),
+        trackFold: (count) => events.push(`track:${count}`),
+      }),
+    );
     expect(events).toEqual(["sel:sub-1", "select", "track:1", "arm:child"]);
   });
 });

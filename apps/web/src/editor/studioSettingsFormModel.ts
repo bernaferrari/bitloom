@@ -1,7 +1,4 @@
-import type {
-  StudioPreferenceId,
-  StudioSettingsPanelProps,
-} from "./studioSettingsModel";
+import type { StudioPreferenceId, StudioSettingsPanelProps } from "./studioSettingsModel";
 
 export function preferenceChecked(
   props: StudioSettingsPanelProps,

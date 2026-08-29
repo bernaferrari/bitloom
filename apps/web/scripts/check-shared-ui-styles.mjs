@@ -16,10 +16,13 @@ if (!webEntry.includes('import "@signal-foundry/ui/styles.css"')) {
   violations.push("web entry does not import @signal-foundry/ui/styles.css");
 }
 for (const className of exportedClasses) {
-  if (!styles.includes(`.${className}`)) violations.push(`shared UI class has no style: ${className}`);
+  if (!styles.includes(`.${className}`))
+    violations.push(`shared UI class has no style: ${className}`);
 }
 if (/(^|[}\n])\s*(?::root|html|body|#root|\*)\b/m.test(styles)) {
-  violations.push("shared UI stylesheet must remain component-scoped and cannot define root/global selectors");
+  violations.push(
+    "shared UI stylesheet must remain component-scoped and cannot define root/global selectors",
+  );
 }
 
 if (violations.length) {

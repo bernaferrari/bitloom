@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
 import {
@@ -33,14 +32,38 @@ describe("post-cert boolean lab", () => {
       { id: "y", typeId: "C-LED", x: 640, y: 188, label: "Y" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 128, y: 154 }, { x: 280, y: 152 }]),
-      W("w2", [{ x: 128, y: 234 }, { x: 280, y: 168 }]),
-      W("w3", [{ x: 128, y: 154 }, { x: 280, y: 252 }]),
-      W("w4", [{ x: 128, y: 234 }, { x: 280, y: 268 }]),
-      W("w5", [{ x: 328, y: 160 }, { x: 460, y: 190 }]),
-      W("w6", [{ x: 328, y: 260 }, { x: 460, y: 202 }]),
-      W("w7", [{ x: 128, y: 334 }, { x: 460, y: 214 }]),
-      W("w8", [{ x: 512, y: 202 }, { x: 640, y: 202 }]),
+      W("w1", [
+        { x: 128, y: 154 },
+        { x: 280, y: 152 },
+      ]),
+      W("w2", [
+        { x: 128, y: 234 },
+        { x: 280, y: 168 },
+      ]),
+      W("w3", [
+        { x: 128, y: 154 },
+        { x: 280, y: 252 },
+      ]),
+      W("w4", [
+        { x: 128, y: 234 },
+        { x: 280, y: 268 },
+      ]),
+      W("w5", [
+        { x: 328, y: 160 },
+        { x: 460, y: 190 },
+      ]),
+      W("w6", [
+        { x: 328, y: 260 },
+        { x: 460, y: 202 },
+      ]),
+      W("w7", [
+        { x: 128, y: 334 },
+        { x: 460, y: 214 },
+      ]),
+      W("w8", [
+        { x: 512, y: 202 },
+        { x: 640, y: 202 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -58,5 +81,4 @@ describe("post-cert boolean lab", () => {
     expect(needsPathChoice(loadCampaign())).toBe(false);
     expect(loadCampaign().pathId).toBe("riscv");
   });
-
 });

@@ -31,9 +31,7 @@ function nextReviewLine(): HTMLElement | null | undefined {
 
 describe("AssessmentResultNext spaced-retrieval line", () => {
   it("renders the next review from the graded rows' pass streak", () => {
-    rendered = renderSolid(() => (
-      <AssessmentResultNext {...BASE_PROPS} results={[OK, OK]} />
-    ));
+    rendered = renderSolid(() => <AssessmentResultNext {...BASE_PROPS} results={[OK, OK]} />);
     const line = nextReviewLine();
     expect(line).not.toBeNull();
     expect(line?.textContent).toContain("Next review:");
@@ -42,9 +40,7 @@ describe("AssessmentResultNext spaced-retrieval line", () => {
   });
 
   it("drops back to the 1d rung when the session ends on a fail", () => {
-    rendered = renderSolid(() => (
-      <AssessmentResultNext {...BASE_PROPS} results={[OK, OK, BAD]} />
-    ));
+    rendered = renderSolid(() => <AssessmentResultNext {...BASE_PROPS} results={[OK, OK, BAD]} />);
     expect(nextReviewLine()?.textContent).toContain("(1d)");
   });
 
@@ -55,17 +51,11 @@ describe("AssessmentResultNext spaced-retrieval line", () => {
 
   it("localizes the line for pt-BR", () => {
     rendered = renderSolid(() => (
-      <AssessmentResultNext
-        {...BASE_PROPS}
-        locale="pt-BR"
-        results={[OK, OK, OK]}
-      />
+      <AssessmentResultNext {...BASE_PROPS} locale="pt-BR" results={[OK, OK, OK]} />
     ));
     const line = nextReviewLine();
     expect(line?.textContent).toContain("Próxima revisão:");
     expect(line?.textContent).toContain("(7d)");
-    expect(line?.textContent).toContain(
-      new Date(Date.now() + 7 * DAY).toLocaleDateString("pt-BR"),
-    );
+    expect(line?.textContent).toContain(new Date(Date.now() + 7 * DAY).toLocaleDateString("pt-BR"));
   });
 });

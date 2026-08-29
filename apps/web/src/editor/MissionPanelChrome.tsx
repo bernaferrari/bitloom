@@ -1,10 +1,5 @@
 import { CERTIFICATION_CAPSULE_IDS } from "../lib/campaignPaths";
-import {
-  checkDisabled,
-  panelLayout,
-  showFillHint,
-  showPredLocked,
-} from "./missionPanelModel";
+import { checkDisabled, panelLayout, showFillHint, showPredLocked } from "./missionPanelModel";
 import type { MissionPanelViewProps } from "./missionPanelTypes";
 import { MissionPanelBody } from "./MissionPanelBody";
 import { MissionPanelFooter } from "./MissionPanelFooter";

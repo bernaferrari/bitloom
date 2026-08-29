@@ -1,6 +1,10 @@
 import type { PointerGesture } from "./gestures/state";
 import { cameraForPanGesture, updateMarqueeGesture } from "./gestures/state";
-import { planIdleHoverPaint, studioIdleHoverPreview, studioMoveCommands } from "./studioPointerMove";
+import {
+  planIdleHoverPaint,
+  studioIdleHoverPreview,
+  studioMoveCommands,
+} from "./studioPointerMove";
 
 export type StudioPointerMovePorts = Readonly<{
   ready: boolean;
@@ -24,7 +28,9 @@ export type StudioPointerMovePorts = Readonly<{
   ) => { dx: number; dy: number; guides: unknown };
   setGuides: (guides: unknown) => void;
   grid: number;
-  dispatchMove: (commands: readonly { type: "component.move"; id: string; position: { x: number; y: number } }[]) => void;
+  dispatchMove: (
+    commands: readonly { type: "component.move"; id: string; position: { x: number; y: number } }[],
+  ) => void;
   dispatchWireUpdate: (wireId: string, points: readonly { x: number; y: number }[]) => void;
   dispatchJunctionMove: (junctionId: string, position: { x: number; y: number }) => void;
   rerouteSegment: (
@@ -34,7 +40,10 @@ export type StudioPointerMovePorts = Readonly<{
   ) => readonly { x: number; y: number }[];
   tool: () => string;
   magnetEnabled: () => boolean;
-  nearestPin: (world: { x: number; y: number }, prefer: "in" | "out" | undefined) => {
+  nearestPin: (
+    world: { x: number; y: number },
+    prefer: "in" | "out" | undefined,
+  ) => {
     x: number;
     y: number;
     compId: string;
@@ -42,7 +51,14 @@ export type StudioPointerMovePorts = Readonly<{
     dir: "in" | "out" | "inout";
     width: number;
   } | null;
-  wireOrigin: () => { x: number; y: number; compId: string; pinId: string; dir: "in" | "out" | "inout"; width: number } | null;
+  wireOrigin: () => {
+    x: number;
+    y: number;
+    compId: string;
+    pinId: string;
+    dir: "in" | "out" | "inout";
+    width: number;
+  } | null;
   pinLabel: (compId: string, pinId: string) => string;
   validateConnection: (
     from: { componentId: string; pinId: string; direction: string; width: number },
@@ -54,7 +70,10 @@ export type StudioPointerMovePorts = Readonly<{
   setStatus: (status: string) => void;
   snapPinStatus: (label: string) => string;
   verdictCopy: (preview: { valid: boolean }) => string;
-  orthogonalize: (from: { x: number; y: number }, to: { x: number; y: number }) => readonly { x: number; y: number }[];
+  orthogonalize: (
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+  ) => readonly { x: number; y: number }[];
   setHoverId: (id: string | null) => void;
   hitTest: (world: { x: number; y: number }) => string | null;
   scheduleRefresh: () => void;
@@ -102,7 +121,10 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
     return;
   }
   if (drag?.kind === "wire-segment") {
-    p.dispatchWireUpdate(drag.wireId, p.rerouteSegment(drag.points, drag.segmentIndex, p.snapToGrid(world)));
+    p.dispatchWireUpdate(
+      drag.wireId,
+      p.rerouteSegment(drag.points, drag.segmentIndex, p.snapToGrid(world)),
+    );
     p.refresh();
     return;
   }
@@ -114,18 +136,19 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
 
   const tool = p.tool();
   const origin = p.wireOrigin();
-  const snap = tool === "wire" && p.magnetEnabled()
-    ? p.nearestPin(world, origin ? "in" : "out")
-    : null;
+  const snap =
+    tool === "wire" && p.magnetEnabled() ? p.nearestPin(world, origin ? "in" : "out") : null;
   const hover = studioIdleHoverPreview({
     tool,
     origin: origin ? { x: origin.x, y: origin.y } : null,
-    snap: snap ? {
-      x: snap.x,
-      y: snap.y,
-      valid: true,
-      label: p.pinLabel(snap.compId, snap.pinId),
-    } : null,
+    snap: snap
+      ? {
+          x: snap.x,
+          y: snap.y,
+          valid: true,
+          label: p.pinLabel(snap.compId, snap.pinId),
+        }
+      : null,
     world,
   });
   const paint = planIdleHoverPaint({
@@ -139,7 +162,12 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
   if (paint.clearPreview) p.setWirePreviewPts(null);
   if (paint.validateWire && snap && origin) {
     const verdict = p.validateConnection(
-      { componentId: origin.compId, pinId: origin.pinId, direction: origin.dir, width: origin.width },
+      {
+        componentId: origin.compId,
+        pinId: origin.pinId,
+        direction: origin.dir,
+        width: origin.width,
+      },
       { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
     );
     p.setWireConnectionPreview(verdict);

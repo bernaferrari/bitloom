@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("progress FAQ depth for profile/backup strangers", () => {
   it("names backup, profile isolation, and softlock last resort", () => {

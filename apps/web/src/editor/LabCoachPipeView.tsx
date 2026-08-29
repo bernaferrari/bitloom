@@ -15,7 +15,12 @@ export function LabCoachPipeView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
   const pipeSnap = p.pipeSnap;
   return (
     <Show when={p.tab === "pipe" && pipeSnap()}>
-      <div class="text-[12px] leading-snug" data-pipe-coach data-pipe-stages data-pipe-hazard={pipeSnap()!.hazard}>
+      <div
+        class="text-[12px] leading-snug"
+        data-pipe-coach
+        data-pipe-stages
+        data-pipe-hazard={pipeSnap()!.hazard}
+      >
         <div class="mb-0.5 font-650">
           {labCoachPipeHeading(t("coach.sec.pipe", localeId()), p.faceLiving(pipeSnap()!.title))}
           <span class="cs-chip cs-chip--xs ml-1" data-pipe-cpi>
@@ -53,7 +58,9 @@ export function LabCoachPipeView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
             checked={p.pipeForward()}
             data-pipe-forward-toggle
             onChange={(e) => p.setPipeForward(e.currentTarget.checked)}
-          />{t("coach.forwarding", localeId())}</label>
+          />
+          {t("coach.forwarding", localeId())}
+        </label>
         <button
           type="button"
           class="cs-btn cs-btn--xs"
@@ -63,7 +70,9 @@ export function LabCoachPipeView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
             p.setPipeScenario(n);
             p.status(buildPipeSnapshot(n, p.pipeForward(), localeId()).title);
           }}
-        >{t("coach.nextHazard", localeId())}</button>
+        >
+          {t("coach.nextHazard", localeId())}
+        </button>
       </div>
     </Show>
   );

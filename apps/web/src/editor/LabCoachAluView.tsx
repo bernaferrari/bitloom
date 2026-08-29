@@ -50,10 +50,20 @@ export function LabCoachAluView(p: LabCoachNpcRfPanelsProps): JSX.Element {
         <p class="mb-1 opacity-80" data-alu-blurb>
           {p.faceLiving(p.aluSnap()!.blurb)}
         </p>
-        <button type="button" class="cs-btn cs-btn--xs" data-alu-a onClick={() => p.setAluA((v) => labCoachToggleBit(v))}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs"
+          data-alu-a
+          onClick={() => p.setAluA((v) => labCoachToggleBit(v))}
+        >
           {labCoachPinLabel("A", p.aluA())}
         </button>
-        <button type="button" class="cs-btn cs-btn--xs ml-1" data-alu-b onClick={() => p.setAluB((v) => labCoachToggleBit(v))}>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs ml-1"
+          data-alu-b
+          onClick={() => p.setAluB((v) => labCoachToggleBit(v))}
+        >
           {labCoachPinLabel("B", p.aluB())}
         </button>
         <button
@@ -61,7 +71,9 @@ export function LabCoachAluView(p: LabCoachNpcRfPanelsProps): JSX.Element {
           class="cs-btn cs-btn--xs ml-1"
           data-alu-op
           onClick={() => p.setAluOp(nextAluOp(p.aluOp()))}
-        >{t("coach.nextOp", localeId())}</button>
+        >
+          {t("coach.nextOp", localeId())}
+        </button>
       </div>
     </Show>
   );

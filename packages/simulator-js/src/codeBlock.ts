@@ -26,7 +26,10 @@ export function defaultCodeBlockSource(): string {
 }
 
 function slug(name: string, fallback: string): string {
-  const s = name.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_");
+  const s = name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, "_");
   return s || fallback;
 }
 
@@ -75,7 +78,12 @@ export function parseCodeBlock(source: string): CodeBlockModel {
     // bare expression: treat free names as inputs, result as y
     const free = [...text.matchAll(/\b([A-Za-z_][\w]*)\b/g)]
       .map((m) => m[1]!)
-      .filter((n) => !["and", "or", "not", "true", "false", "return", "def", "if", "else"].includes(n.toLowerCase()));
+      .filter(
+        (n) =>
+          !["and", "or", "not", "true", "false", "return", "def", "if", "else"].includes(
+            n.toLowerCase(),
+          ),
+      );
     const uniq = [...new Set(free)].slice(0, 6);
     const model: CodeBlockModel = {
       name: "expr",
@@ -214,7 +222,12 @@ export function layoutCodeBlock(model: CodeBlockModel): {
   const rows = Math.max(model.inputs.length, model.outputs.length, 1);
   const height = Math.max(56, 28 + rows * 22);
   const width = Math.max(120, 72 + Math.max(model.name.length, 8) * 7);
-  const pins: { id: string; name: string; direction: "in" | "out"; offset: { x: number; y: number } }[] = [];
+  const pins: {
+    id: string;
+    name: string;
+    direction: "in" | "out";
+    offset: { x: number; y: number };
+  }[] = [];
   const place = (list: CodePort[], dir: "in" | "out") => {
     const n = Math.max(list.length, 1);
     list.forEach((p, i) => {
@@ -360,7 +373,11 @@ export function evalBitExpr(expr: string, env: Record<string, Logic>): Logic {
 
   const parseAnd = (): Logic => {
     let left = parsePrimary();
-    while (peek()?.k === "op" && (peek() as { v: string }).v === "and" || (peek()?.k === "op" && (peek() as { v: string }).v === "&&") || (peek()?.k === "op" && (peek() as { v: string }).v === "&")) {
+    while (
+      (peek()?.k === "op" && (peek() as { v: string }).v === "and") ||
+      (peek()?.k === "op" && (peek() as { v: string }).v === "&&") ||
+      (peek()?.k === "op" && (peek() as { v: string }).v === "&")
+    ) {
       take();
       const right = parsePrimary();
       const a = logicToBool(left);
@@ -445,9 +462,7 @@ export function evalCodeBlock(
     const line = raw.replace(/#.*$/, "").trim();
     if (!line) continue;
     // ternary: y = d1 if sel else d0
-    const tern = line.match(
-      /^([A-Za-z_][\w]*)\s*=\s*(.+?)\s+if\s+(.+?)\s+else\s+(.+)$/,
-    );
+    const tern = line.match(/^([A-Za-z_][\w]*)\s*=\s*(.+?)\s+if\s+(.+?)\s+else\s+(.+)$/);
     if (tern) {
       const [, lhs, a, cond, b] = tern;
       const c = evalBitExpr(cond!, env);

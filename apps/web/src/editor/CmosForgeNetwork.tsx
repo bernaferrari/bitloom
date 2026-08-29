@@ -26,7 +26,9 @@ export function CmosForgeNetwork(props: {
         <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
           {forgeHeading(c().title)}
         </div>
-        <span class="font-mono text-[12px] text-muted-foreground">{forgeFetCountLabel(c().fetCount)}</span>
+        <span class="font-mono text-[12px] text-muted-foreground">
+          {forgeFetCountLabel(c().fetCount)}
+        </span>
       </div>
       <div class="mt-2">
         <CmosNetworkCanvas

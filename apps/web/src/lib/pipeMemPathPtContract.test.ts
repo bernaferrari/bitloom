@@ -33,19 +33,11 @@ describe("pipe/mem/path review PT human chrome", () => {
     expect(pipe.desire.toLowerCase()).not.toMatch(/\bstall\b/);
     expect((pipe.goal ?? "").toLowerCase()).toMatch(/risco/);
     expect((pipe.goal ?? "").toLowerCase()).not.toMatch(/\bhazard\b/);
-    const hint = scaffoldHintCopy(
-      "sf.pipe-hazard",
-      "pt-BR",
-      "Blueprint: load-use needs stall",
-    );
+    const hint = scaffoldHintCopy("sf.pipe-hazard", "pt-BR", "Blueprint: load-use needs stall");
     expect(hint.toLowerCase()).toMatch(/pausa\/bolha|encaminhamento/);
     expect(hint.toLowerCase()).not.toMatch(/\bforwarding\b/);
     expect(hint.toLowerCase()).not.toMatch(/\bstall\/bolha/);
-    const cpi = scaffoldHintCopy(
-      "sf.cpi-reflect",
-      "pt-BR",
-      "Blueprint: stall fraction raises CPI",
-    );
+    const cpi = scaffoldHintCopy("sf.cpi-reflect", "pt-BR", "Blueprint: stall fraction raises CPI");
     expect(cpi.toLowerCase()).toMatch(/pausa|encaminhamento/);
     expect(cpi.toLowerCase()).not.toMatch(/\bforwarding\b/);
   });

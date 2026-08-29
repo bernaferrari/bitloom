@@ -18,9 +18,16 @@ export function ShareLogisimImport(props: {
       <SectionLabel class="mb-1.5">{t("share.logisim", locale())}</SectionLabel>
       <div class="mb-1.5 text-[12px] leading-snug text-muted-foreground" data-logisim-import-help>
         {t("share.logisimHelp", locale())}
-        <p class="mt-1 text-[12px] opacity-85" data-logisim-parity>{t("share.logisimParityNote", locale())}</p>
+        <p class="mt-1 text-[12px] opacity-85" data-logisim-parity>
+          {t("share.logisimParityNote", locale())}
+        </p>
       </div>
-      <button type="button" class="cs-btn cs-btn--xs mb-1.5 w-full" data-logisim-import-support-faq onClick={() => dispatchShareSupport("hierarchy")}>
+      <button
+        type="button"
+        class="cs-btn cs-btn--xs mb-1.5 w-full"
+        data-logisim-import-support-faq
+        onClick={() => dispatchShareSupport("hierarchy")}
+      >
         {t("share.logisimSupport", locale())}
       </button>
       <label class="cs-btn cs-btn--sm flex w-full cursor-pointer items-center justify-center">
@@ -39,9 +46,17 @@ export function ShareLogisimImport(props: {
         />
       </label>
       <Show when={props.importErr}>
-        <div class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100" data-logisim-import-error>
+        <div
+          class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100"
+          data-logisim-import-error
+        >
           {props.importErr}
-          <button type="button" class="cs-btn cs-btn--xs mt-1.5 w-full" data-logisim-import-error-support-faq onClick={() => dispatchShareSupport("softlock")}>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1.5 w-full"
+            data-logisim-import-error-support-faq
+            onClick={() => dispatchShareSupport("softlock")}
+          >
             {t("share.logisimSupport", locale())}
           </button>
         </div>

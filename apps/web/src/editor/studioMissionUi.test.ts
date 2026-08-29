@@ -21,8 +21,12 @@ describe("studio mission / place leftovers", () => {
     expect(missionWantsTimedPath("sf.timing-delay")).toBe(true);
     expect(missionWantsTimedPath("sf.and")).toBe(false);
     expect(isBlueprintDeskMission({ scaffold: "blueprint", kind: "lab", track: "lab" })).toBe(true);
-    expect(isBlueprintDeskMission({ scaffold: "living", kind: "static_cert", track: "lab" })).toBe(true);
-    expect(isBlueprintDeskMission({ scaffold: "living", kind: "lab", track: "explain" })).toBe(true);
+    expect(isBlueprintDeskMission({ scaffold: "living", kind: "static_cert", track: "lab" })).toBe(
+      true,
+    );
+    expect(isBlueprintDeskMission({ scaffold: "living", kind: "lab", track: "explain" })).toBe(
+      true,
+    );
     expect(isBlueprintDeskMission({ scaffold: "living", kind: "lab", track: "lab" })).toBe(false);
   });
 
@@ -44,7 +48,10 @@ describe("studio mission / place leftovers", () => {
 
   it("patches mission-open session and clock-edge status", () => {
     expect(missionUiSessionPatch("sf.cmos-inv", true, "living", "lab")).toMatchObject({
-      missionId: "sf.cmos-inv", cmosForgeOpened: false, predictionLocked: false, blueprintMode: false,
+      missionId: "sf.cmos-inv",
+      cmosForgeOpened: false,
+      predictionLocked: false,
+      blueprintMode: false,
     });
     expect(shouldResetCmosOnOpen("sf.cmos-inv")).toBe(true);
     expect(shouldOpenArchLab("sf.rv32i-sum")).toBe(true);
@@ -53,10 +60,19 @@ describe("studio mission / place leftovers", () => {
     expect(scaffoldBannerTone("blueprint", false)).toBe("violet");
     expect(scaffoldBannerTone("limited", false)).toBe("amber");
     expect(scaffoldBannerTone("predict", true)).toBe("amber");
-    expect(scaffoldBannerBody({
-      allowSim: true, liveValues: false, requirePrediction: true, whyEnabled: false,
-      live: "live", probes: "probes", frozen: "frozen", predict: " · pred", whyOff: " · why",
-    })).toBe("probes · pred · why");
+    expect(
+      scaffoldBannerBody({
+        allowSim: true,
+        liveValues: false,
+        requirePrediction: true,
+        whyEnabled: false,
+        live: "live",
+        probes: "probes",
+        frozen: "frozen",
+        predict: " · pred",
+        whyOff: " · why",
+      }),
+    ).toBe("probes · pred · why");
     expect(nextNamedVersions(["a", "b"], "c", 2)).toEqual(["c", "a"]);
   });
 });

@@ -41,8 +41,20 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
         ...(wire.label ? { label: wire.label } : {}),
         ...(wire.bitWidth ? { bitWidth: wire.bitWidth } : {}),
         ...(wire.layerId ? { layerId: wire.layerId } : {}),
-        ...(wire.start ? { startComponentId: String(wire.start.componentId), startPinId: wire.start.pinId, startRole: wire.start.role } : {}),
-        ...(wire.end ? { endComponentId: String(wire.end.componentId), endPinId: wire.end.pinId, endRole: wire.end.role } : {}),
+        ...(wire.start
+          ? {
+              startComponentId: String(wire.start.componentId),
+              startPinId: wire.start.pinId,
+              startRole: wire.start.role,
+            }
+          : {}),
+        ...(wire.end
+          ? {
+              endComponentId: String(wire.end.componentId),
+              endPinId: wire.end.pinId,
+              endRole: wire.end.role,
+            }
+          : {}),
         ...(wire.junctionIds?.length ? { junctionIds: wire.junctionIds.join(",") } : {}),
       },
       ...(wire.busTap ? { busTap: { ...wire.busTap } } : {}),
@@ -76,21 +88,51 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
       zIndex: Number(component.properties.zIndex ?? 0),
       layerId: String(component.properties.layerId ?? "L0"),
       ...(component.properties.groupId ? { groupId: String(component.properties.groupId) } : {}),
-      ...(component.properties.refCircuitId ? { refCircuitId: String(component.properties.refCircuitId) } : {}),
+      ...(component.properties.refCircuitId
+        ? { refCircuitId: String(component.properties.refCircuitId) }
+        : {}),
       ...(component.properties.code != null ? { code: String(component.properties.code) } : {}),
-      ...(component.properties.inputValue != null ? { inputValue: String(component.properties.inputValue) } : {}),
+      ...(component.properties.inputValue != null
+        ? { inputValue: String(component.properties.inputValue) }
+        : {}),
     })),
     wires: circuit.wires.map((wire) => ({
       id: wire.id as WireId,
       points: wire.points.flatMap((point) => [point.x, point.y]),
       ...(typeof wire.properties?.label === "string" ? { label: wire.properties.label } : {}),
-      ...(typeof wire.properties?.bitWidth === "number" ? { bitWidth: wire.properties.bitWidth } : {}),
-      ...(typeof wire.properties?.layerId === "string" ? { layerId: wire.properties.layerId } : {}),
-      ...(typeof wire.properties?.startComponentId === "string" && typeof wire.properties?.startPinId === "string"
-        ? { start: { componentId: wire.properties.startComponentId as ComponentId, pinId: wire.properties.startPinId, role: wire.properties.startRole === "source" || wire.properties.startRole === "target" || wire.properties.startRole === "inout" ? wire.properties.startRole : "inout" } }
+      ...(typeof wire.properties?.bitWidth === "number"
+        ? { bitWidth: wire.properties.bitWidth }
         : {}),
-      ...(typeof wire.properties?.endComponentId === "string" && typeof wire.properties?.endPinId === "string"
-        ? { end: { componentId: wire.properties.endComponentId as ComponentId, pinId: wire.properties.endPinId, role: wire.properties.endRole === "source" || wire.properties.endRole === "target" || wire.properties.endRole === "inout" ? wire.properties.endRole : "inout" } }
+      ...(typeof wire.properties?.layerId === "string" ? { layerId: wire.properties.layerId } : {}),
+      ...(typeof wire.properties?.startComponentId === "string" &&
+      typeof wire.properties?.startPinId === "string"
+        ? {
+            start: {
+              componentId: wire.properties.startComponentId as ComponentId,
+              pinId: wire.properties.startPinId,
+              role:
+                wire.properties.startRole === "source" ||
+                wire.properties.startRole === "target" ||
+                wire.properties.startRole === "inout"
+                  ? wire.properties.startRole
+                  : "inout",
+            },
+          }
+        : {}),
+      ...(typeof wire.properties?.endComponentId === "string" &&
+      typeof wire.properties?.endPinId === "string"
+        ? {
+            end: {
+              componentId: wire.properties.endComponentId as ComponentId,
+              pinId: wire.properties.endPinId,
+              role:
+                wire.properties.endRole === "source" ||
+                wire.properties.endRole === "target" ||
+                wire.properties.endRole === "inout"
+                  ? wire.properties.endRole
+                  : "inout",
+            },
+          }
         : {}),
       ...(typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
         ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }

@@ -29,8 +29,8 @@ describe("missionCheck PT uses REGISTRADOR not bare REGISTER", () => {
       }
     }
     // EN identity
-    expect(
-      missionCheckMessageCopy("Toggle FF needs XOR (T⊕Q) feeding a REGISTER", "en"),
-    ).toMatch(/REGISTER/);
+    expect(missionCheckMessageCopy("Toggle FF needs XOR (T⊕Q) feeding a REGISTER", "en")).toMatch(
+      /REGISTER/,
+    );
   });
 });

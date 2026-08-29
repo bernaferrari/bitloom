@@ -8,10 +8,7 @@ import {
   freePlayTitleKey,
 } from "./missionRailFreePlayModel";
 
-export function MissionRailFreePlayChrome(props: {
-  locale: LocaleId;
-  cleared: boolean;
-}) {
+export function MissionRailFreePlayChrome(props: { locale: LocaleId; cleared: boolean }) {
   return (
     <>
       <div class="mb-1 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
@@ -30,10 +27,16 @@ export function MissionRailFreePlayChrome(props: {
         <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-free-play-gate2-tip>
           {t("rail.gate2Tip", props.locale)}
         </p>
-        <p class="mt-1 text-[12px] leading-snug text-muted-foreground/90" data-free-play-gate2-blurb>
+        <p
+          class="mt-1 text-[12px] leading-snug text-muted-foreground/90"
+          data-free-play-gate2-blurb
+        >
           {t("rail.freePlayGate2", props.locale)}
         </p>
-        <p class="mt-1 text-[12px] leading-snug text-muted-foreground/90" data-free-play-gate2-elective>
+        <p
+          class="mt-1 text-[12px] leading-snug text-muted-foreground/90"
+          data-free-play-gate2-elective
+        >
           {t("living.gate2Elective", props.locale)}
         </p>
         <a
@@ -50,7 +53,9 @@ export function MissionRailFreePlayChrome(props: {
         data-free-play-support-faq
         onClick={() => {
           window.dispatchEvent(
-            new CustomEvent("cs:open-support", { detail: { topic: railFreePlaySupportTopic(props.cleared) } }),
+            new CustomEvent("cs:open-support", {
+              detail: { topic: railFreePlaySupportTopic(props.cleared) },
+            }),
           );
         }}
       >

@@ -34,15 +34,23 @@ if (assertionless.length || editorSourceReaders.length || uiSourceReaders.length
     for (const path of assertionless) console.error(`- ${relative(sourceRoot.pathname, path)}`);
   }
   if (editorSourceReaders.length) {
-    console.error("Editor tests must execute the editor contract instead of reading implementation files:");
+    console.error(
+      "Editor tests must execute the editor contract instead of reading implementation files:",
+    );
     for (const path of editorSourceReaders) console.error(`- ${path}`);
   }
   if (uiSourceReaders.length) {
-    console.error("UI tests must render or exercise behavior instead of reading implementation files:");
+    console.error(
+      "UI tests must render or exercise behavior instead of reading implementation files:",
+    );
     for (const path of uiSourceReaders) console.error(`- ${path}`);
   }
   process.exit(1);
 }
 
-const sourceReaderCount = testFiles.filter((path) => /\breadFile(?:Sync)?\b/.test(readFileSync(path, "utf8"))).length;
-console.log(`Test quality: ${testFiles.length} files, ${sourceReaderCount} legacy data/content readers, no empty/editor/UI source-contract suites`);
+const sourceReaderCount = testFiles.filter((path) =>
+  /\breadFile(?:Sync)?\b/.test(readFileSync(path, "utf8")),
+).length;
+console.log(
+  `Test quality: ${testFiles.length} files, ${sourceReaderCount} legacy data/content readers, no empty/editor/UI source-contract suites`,
+);

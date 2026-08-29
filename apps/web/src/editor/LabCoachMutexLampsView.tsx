@@ -16,10 +16,7 @@ export function LabCoachMutexLampsView(p: LabCoachMutexTrafficPanelsProps): JSX.
       <div class="mb-0.5 flex flex-wrap gap-1" data-mutex-lamps>
         <For each={MUTEX_LAMP_KEYS}>
           {(k) => (
-            <span
-              class={lampOnClass(!!p.mutexLamps()[k])}
-              data-mutex-lamp-state={k}
-            >
+            <span class={lampOnClass(!!p.mutexLamps()[k])} data-mutex-lamp-state={k}>
               {lampChip(k, p.mutexLamps()[k])}
             </span>
           )}
@@ -51,7 +48,9 @@ export function LabCoachMutexLampsView(p: LabCoachMutexTrafficPanelsProps): JSX.
           p.setMutexLamps(nextLegalPhase(p.mutexLamps()));
           p.status(labCoachMutexLegalNote());
         }}
-      >{t("coach.legalWalk", localeId())}</button>
+      >
+        {t("coach.legalWalk", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -60,7 +59,9 @@ export function LabCoachMutexLampsView(p: LabCoachMutexTrafficPanelsProps): JSX.
           p.setMutexLamps(multiHotLamps());
           p.status(labCoachMutexMultiNote());
         }}
-      >{t("coach.forceMulti", localeId())}</button>
+      >
+        {t("coach.forceMulti", localeId())}
+      </button>
     </>
   );
 }

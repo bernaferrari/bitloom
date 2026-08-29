@@ -29,7 +29,14 @@ export function MoreCommandMenu(props: MoreCommandMenuProps) {
   };
   return (
     <Show when={props.open}>
-      <div ref={menu} id="studio-more-command-menu" class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1" role="menu" aria-label={t("menu.more", props.locale)} onKeyDown={menuFocusOwner.onKeyDown}>
+      <div
+        ref={menu}
+        id="studio-more-command-menu"
+        class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1"
+        role="menu"
+        aria-label={t("menu.more", props.locale)}
+        onKeyDown={menuFocusOwner.onKeyDown}
+      >
         {MORE_MENU_ITEMS.map(([command, key]) => (
           <button
             type="button"
@@ -47,7 +54,14 @@ export function MoreCommandMenu(props: MoreCommandMenuProps) {
           </button>
         ))}
         <Show when={props.aiEnabled}>
-          <button type="button" role="menuitem" tabIndex={-1} class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent" data-menu-ai-assist onClick={() => run("ai")}>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
+            data-menu-ai-assist
+            onClick={() => run("ai")}
+          >
             {t("menu.aiAssist", props.locale)}
           </button>
         </Show>

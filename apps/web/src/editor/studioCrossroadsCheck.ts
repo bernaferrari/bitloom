@@ -9,10 +9,7 @@
  * either choice.
  */
 import type { Mission, MissionCheck } from "../lib/missions";
-import {
-  CROSSROADS_ARCHITECTURE_ID,
-  probeFactoryCrossroadsLive,
-} from "../lib/factoryCrossroads";
+import { CROSSROADS_ARCHITECTURE_ID, probeFactoryCrossroadsLive } from "../lib/factoryCrossroads";
 import type { LiveTraceTransition } from "../lib/factoryLiveBridge";
 
 export type CrossroadsCheckPorts = Readonly<{
@@ -42,10 +39,7 @@ export function runCrossroadsProbeCheck(
   } catch {
     netlist = null;
   }
-  const probe = probeFactoryCrossroadsLive(
-    (netlist ?? null) as never,
-    ports.executedTransitions(),
-  );
+  const probe = probeFactoryCrossroadsLive((netlist ?? null) as never, ports.executedTransitions());
   const strategyLabel =
     probe.strategy === "wide-stamp"
       ? "wide stamping"

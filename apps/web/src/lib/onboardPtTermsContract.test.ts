@@ -18,8 +18,12 @@ describe("onboard + beat PT uses Missão/passo not Quest/batimento", () => {
   });
 
   it("primaryNext + coach beat labels", () => {
-    expect(localizePrimaryNextDetail("Clear this beat, then take the next capsule.", "pt-BR")).toMatch(/passo/i);
-    expect(localizePrimaryNextDetail("Clear this beat, then take the next capsule.", "pt-BR")).not.toMatch(/batimento/i);
+    expect(
+      localizePrimaryNextDetail("Clear this beat, then take the next capsule.", "pt-BR"),
+    ).toMatch(/passo/i);
+    expect(
+      localizePrimaryNextDetail("Clear this beat, then take the next capsule.", "pt-BR"),
+    ).not.toMatch(/batimento/i);
     expect(t("coach.beat", "pt-BR")).toMatch(/^Passo$/i);
     expect(t("coach.nextBeat", "pt-BR")).toMatch(/passo/i);
     expect(t("coach.beat", "pt-BR")).not.toMatch(/batimento/i);

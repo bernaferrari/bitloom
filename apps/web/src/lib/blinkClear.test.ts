@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, flattenWirePoints } from "./missions";
 import { setPredLocked, setPredDraft, resetPredGate, getPredictionLocked } from "./predGate";
@@ -25,8 +24,20 @@ describe("blink clear contract", () => {
     { id: "o1", typeId: "C-LED", x: 520, y: 260, label: "Y" },
   ] as never[];
   const wiresObj = [
-    { id: "w1", points: [{ x: 228, y: 274 }, { x: 360, y: 274 }] },
-    { id: "w2", points: [{ x: 400, y: 274 }, { x: 520, y: 274 }] },
+    {
+      id: "w1",
+      points: [
+        { x: 228, y: 274 },
+        { x: 360, y: 274 },
+      ],
+    },
+    {
+      id: "w2",
+      points: [
+        { x: 400, y: 274 },
+        { x: 520, y: 274 },
+      ],
+    },
   ] as never[];
   const wiresFlat = [
     { id: "w1", points: [228, 274, 360, 274] },
@@ -34,7 +45,12 @@ describe("blink clear contract", () => {
   ] as never[];
 
   it("flattenWirePoints accepts object or flat points", () => {
-    expect(flattenWirePoints([{ x: 1, y: 2 }, { x: 3, y: 4 }])).toEqual([1, 2, 3, 4]);
+    expect(
+      flattenWirePoints([
+        { x: 1, y: 2 },
+        { x: 3, y: 4 },
+      ]),
+    ).toEqual([1, 2, 3, 4]);
     expect(flattenWirePoints([1, 2, 3, 4])).toEqual([1, 2, 3, 4]);
   });
 

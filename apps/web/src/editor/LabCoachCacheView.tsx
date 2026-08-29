@@ -39,7 +39,9 @@ export function LabCoachCacheView(p: LabCoachCacheViewProps): JSX.Element {
             else p.setCacheMisses((m) => m + 1);
             p.status(r.note);
           }}
-        >{t("coach.accessNext", p.locale)}</button>
+        >
+          {t("coach.accessNext", p.locale)}
+        </button>
       </div>
     </Show>
   );

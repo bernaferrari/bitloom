@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("emptyEndgame FAQ ritmo factory depth", () => {
   it("names opens-the-factory, first light physics, Logic craft ritmo, backup", () => {

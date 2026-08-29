@@ -5,7 +5,9 @@ import { missionCopy } from "./missionCopy";
 
 describe("skill transfer + reward copy", () => {
   it("every Gate-1 skill requires transfer mastery dim", () => {
-    const missing = GATE1_SKILLS.filter((s) => !s.requiredDims.includes("transfer")).map((s) => s.id);
+    const missing = GATE1_SKILLS.filter((s) => !s.requiredDims.includes("transfer")).map(
+      (s) => s.id,
+    );
     expect(missing, missing.join(",")).toEqual([]);
   });
 

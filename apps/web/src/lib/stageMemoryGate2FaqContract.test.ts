@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const STAGE_NEEDLE: Record<string, RegExp> = {
   boolean: /static discipline|four-state|Gate-2|Living Device/i,

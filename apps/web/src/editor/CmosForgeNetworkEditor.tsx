@@ -28,7 +28,9 @@ export function CmosForgeNetworkEditor(props: {
                   <select
                     class="cs-fig-input max-w-[4.5rem]"
                     value={f.kind}
-                    onChange={(e) => props.onCustomFets(toggleFetField(fets(), i(), "kind", e.currentTarget.value))}
+                    onChange={(e) =>
+                      props.onCustomFets(toggleFetField(fets(), i(), "kind", e.currentTarget.value))
+                    }
                   >
                     <option value="pmos">pMOS</option>
                     <option value="nmos">nMOS</option>
@@ -37,18 +39,24 @@ export function CmosForgeNetworkEditor(props: {
                   <input
                     class="cs-fig-input max-w-[3rem]"
                     value={f.gate}
-                    onInput={(e) => props.onCustomFets(toggleFetField(fets(), i(), "gate", e.currentTarget.value))}
+                    onInput={(e) =>
+                      props.onCustomFets(toggleFetField(fets(), i(), "gate", e.currentTarget.value))
+                    }
                   />
                   <input
                     class="cs-fig-input max-w-[3rem]"
                     value={f.a}
-                    onInput={(e) => props.onCustomFets(toggleFetField(fets(), i(), "a", e.currentTarget.value))}
+                    onInput={(e) =>
+                      props.onCustomFets(toggleFetField(fets(), i(), "a", e.currentTarget.value))
+                    }
                   />
                   <span>—</span>
                   <input
                     class="cs-fig-input max-w-[3rem]"
                     value={f.b}
-                    onInput={(e) => props.onCustomFets(toggleFetField(fets(), i(), "b", e.currentTarget.value))}
+                    onInput={(e) =>
+                      props.onCustomFets(toggleFetField(fets(), i(), "b", e.currentTarget.value))
+                    }
                   />
                 </div>
               )}

@@ -24,6 +24,8 @@ describe("palette component copy names Living Device", () => {
       const pt = componentCopy(id, "pt-BR", { name: id, description: "base" });
       expect(pt.description, id).toMatch(/Dispositivo Vivo/i);
     }
-    expect(componentCopy("C-ASSERT", "en", {}).description.toLowerCase()).toMatch(/assert|green|expect/);
+    expect(componentCopy("C-ASSERT", "en", {}).description.toLowerCase()).toMatch(
+      /assert|green|expect/,
+    );
   });
 });

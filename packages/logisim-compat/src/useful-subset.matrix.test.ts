@@ -141,7 +141,10 @@ describe("useful-subset matrix", () => {
       );
       expect(visible, row.id).toBe(true);
       if (report.preservedUnknownXml.length > 0) {
-        expect(report.preservedUnknownXml.some((chunk) => chunk.length > 0), row.id).toBe(true);
+        expect(
+          report.preservedUnknownXml.some((chunk) => chunk.length > 0),
+          row.id,
+        ).toBe(true);
       }
     }
   });

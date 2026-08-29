@@ -7,7 +7,10 @@ export function MissionPredStimulus(props: MissionPredCoachProps) {
   const locale = () => props.locale;
   const mission = () => props.mission;
   return (
-    <div class="mt-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5" data-pred-stimulus>
+    <div
+      class="mt-2 rounded-lg border border-border/50 bg-background/40 px-2 py-1.5"
+      data-pred-stimulus
+    >
       <div class="mb-1 text-[12px] font-600 uppercase tracking-wide text-muted-foreground">
         {t("mission.firstStimulus", locale())}
       </div>

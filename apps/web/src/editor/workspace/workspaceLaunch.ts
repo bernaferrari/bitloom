@@ -5,12 +5,14 @@ export type WorkspaceLaunch = Readonly<{
   seed: string | null;
 }>;
 
-export function resolveWorkspaceLaunch(input: Readonly<{
-  metadata: Readonly<Record<string, string>>;
-  sessionFreePlay: boolean;
-  sessionMissionId: string | null;
-  sessionSeed: string | null;
-}>): WorkspaceLaunch {
+export function resolveWorkspaceLaunch(
+  input: Readonly<{
+    metadata: Readonly<Record<string, string>>;
+    sessionFreePlay: boolean;
+    sessionMissionId: string | null;
+    sessionSeed: string | null;
+  }>,
+): WorkspaceLaunch {
   const missionId = input.sessionMissionId || input.metadata.missionId || null;
   const durableFreePlay = input.metadata.workspaceMode === "freeplay";
   const seedFreePlay = (input.sessionSeed === "blank" || input.sessionSeed === "or") && !missionId;

@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES, nextLabPathStep } from "./curriculumStages";
 import { missionById, modelBlueprintAnswer, scoreBlueprintAnswer } from "./missions";
@@ -59,7 +58,9 @@ describe("Stage-4 processor structure stranger path", () => {
     expect(missionById("sf.tag-hit")?.scaffold).toBe("living");
     const map = missionById("sf.datapath1")!;
     expect(map.scaffold).toBe("blueprint");
-    expect(scoreBlueprintAnswer(modelBlueprintAnswer(map.blueprint!), map.blueprint!).ok).toBe(true);
+    expect(scoreBlueprintAnswer(modelBlueprintAnswer(map.blueprint!), map.blueprint!).ok).toBe(
+      true,
+    );
     expect(missionById("sf.branch-pc")?.scaffold).toBe("living");
     expect(missionById("sf.regfile2")?.scaffold).toBe("living");
     const hs = missionById("sf.handshake")!;

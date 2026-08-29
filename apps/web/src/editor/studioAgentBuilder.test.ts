@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { agentBuilderOrigin, runStudioAgentBuilder, type StudioAgentBuilderPorts } from "./studioAgentBuilder";
+import {
+  agentBuilderOrigin,
+  runStudioAgentBuilder,
+  type StudioAgentBuilderPorts,
+} from "./studioAgentBuilder";
 
 function stubPorts(overrides: Partial<StudioAgentBuilderPorts> = {}): StudioAgentBuilderPorts {
   return {
@@ -13,7 +17,14 @@ function stubPorts(overrides: Partial<StudioAgentBuilderPorts> = {}): StudioAgen
       wires: [{ points: [0, 0, 8, 0] }],
     }),
     liveSnapshot: () => ({ components: [], wires: [] }),
-    diffProposal: () => ({ added: ["a"], removed: [], moved: [], changed: [], wireAdded: [], wireRemoved: [] }),
+    diffProposal: () => ({
+      added: ["a"],
+      removed: [],
+      moved: [],
+      changed: [],
+      wireAdded: [],
+      wireRemoved: [],
+    }),
     setProposalDraft: () => undefined,
     setSelectedGhostIds: () => undefined,
     setProposalDiff: () => undefined,
@@ -35,21 +46,25 @@ describe("studio agent builder", () => {
 
   it("blocks viewers before creating a proposal", () => {
     const events: string[] = [];
-    runStudioAgentBuilder(stubPorts({
-      role: () => "viewer",
-      setStatus: (message) => events.push(message),
-      setAgentOpen: () => events.push("open"),
-    }));
+    runStudioAgentBuilder(
+      stubPorts({
+        role: () => "viewer",
+        setStatus: (message) => events.push(message),
+        setAgentOpen: () => events.push("open"),
+      }),
+    );
     expect(events).toEqual([t("banner.viewerStatus", "en")]);
   });
 
   it("blocks hardline AI before creating a proposal", () => {
     const events: string[] = [];
-    runStudioAgentBuilder(stubPorts({
-      aiEnabled: () => false,
-      setStatus: (message) => events.push(message),
-      setAgentOpen: () => events.push("open"),
-    }));
+    runStudioAgentBuilder(
+      stubPorts({
+        aiEnabled: () => false,
+        setStatus: (message) => events.push(message),
+        setAgentOpen: () => events.push("open"),
+      }),
+    );
     expect(events).toEqual([t("status.aiDisabledHardline", "en")]);
   });
 });

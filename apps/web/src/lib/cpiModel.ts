@@ -20,7 +20,10 @@ export function detectFactoryOnBoard(labels: string[]): string | null {
   if (L.some((x) => x === "IF") && L.some((x) => x === "WB") && L.some((x) => x === "EX")) {
     return "rv32i-pipe5";
   }
-  if (L.some((x) => x === "PC") && (L.some((x) => x.includes("SUM")) || L.some((x) => x === "ALU"))) {
+  if (
+    L.some((x) => x === "PC") &&
+    (L.some((x) => x.includes("SUM")) || L.some((x) => x === "ALU"))
+  ) {
     return "rv32i-single";
   }
   if (L.some((x) => x.includes("RV32") || x.includes("SINGLE"))) return "rv32i-single";

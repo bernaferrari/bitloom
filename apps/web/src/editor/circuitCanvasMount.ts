@@ -22,7 +22,9 @@ export function mountCircuitCanvas(opts: {
   circuitId: string;
   circuitName: string;
   onRefresh: () => void;
-  onPeers: (peers: { clientID: number; name: string; color: string; x: number; y: number }[]) => void;
+  onPeers: (
+    peers: { clientID: number; name: string; color: string; x: number; y: number }[],
+  ) => void;
 }): {
   binding: CircuitBinding;
   awareness: LocalAwareness;

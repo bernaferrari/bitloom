@@ -114,7 +114,9 @@ describe("MissionPreludeRail", () => {
 
     expect(rendered.container.querySelector("[data-living-device]")).not.toBeNull();
     expect(rendered.container.querySelector("[data-free-play-rail]")).not.toBeNull();
-    (rendered.container.querySelector("[data-free-play-tip-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-free-play-tip-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onOpenSupport).toHaveBeenCalledOnce();
   });
 });

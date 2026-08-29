@@ -7,15 +7,15 @@ was reverted after the artifacts were written.
 
 ## Evidence
 
-| Before | After target | Why |
-| --- | --- | --- |
-| Fixed 248 px and 300 px rails leave 892 px at 1440, 732 px at 1280, and only 476 px at 1024. | Responsive rails with a full-bleed canvas and overlay drawers below the desktop breakpoint. | The circuit, not panel chrome, is the primary work surface. |
-| At 800 x 1280 both rails and the floating toolbar overlap; the usable canvas is effectively absent and the rightmost 252 px are blank. | Canvas remains visible at every supported viewport; one dismissible drawer is shown at a time. | Portrait tablet is currently unusable for placement or wiring. |
-| The desktop dot grid occupies only part of the nominal center column, leaving a large black region at its right edge. | Canvas and renderer bounds track the full center column after every rail change. | Misframing makes pan, zoom, and component coordinates feel unreliable. |
-| Toolbar status, right-panel tabs, and bottom coach surfaces clip or cover one another as width decreases. | Stable toolbar tracks, overflow-safe labels, and reserved overlay zones. | Controls must not obscure the document or each other. |
-| Frequent 9-11 px labels, 27-34 px controls, and sub-16 px inputs. | 12 px minimum normal copy, 40 px compact desktop controls, 44 px coarse-pointer targets, and 16 px inputs. | Current text and targets are difficult to scan and operate on touch. |
-| Near-black/slate surfaces with cyan carrying most state, plus low-contrast muted text. | Neutral OKLCH surfaces with distinct blue action, teal success, amber warning, and red danger roles. | Semantic state should not depend on one hue or faint contrast. |
-| Empty-state instruction, coach, toolbar, and inspector compete for attention. | Quiet shell hierarchy: document first, commands second, contextual guidance last. | Repeated guidance increases density without helping expert workflows. |
+| Before                                                                                                                                 | After target                                                                                               | Why                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Fixed 248 px and 300 px rails leave 892 px at 1440, 732 px at 1280, and only 476 px at 1024.                                           | Responsive rails with a full-bleed canvas and overlay drawers below the desktop breakpoint.                | The circuit, not panel chrome, is the primary work surface.            |
+| At 800 x 1280 both rails and the floating toolbar overlap; the usable canvas is effectively absent and the rightmost 252 px are blank. | Canvas remains visible at every supported viewport; one dismissible drawer is shown at a time.             | Portrait tablet is currently unusable for placement or wiring.         |
+| The desktop dot grid occupies only part of the nominal center column, leaving a large black region at its right edge.                  | Canvas and renderer bounds track the full center column after every rail change.                           | Misframing makes pan, zoom, and component coordinates feel unreliable. |
+| Toolbar status, right-panel tabs, and bottom coach surfaces clip or cover one another as width decreases.                              | Stable toolbar tracks, overflow-safe labels, and reserved overlay zones.                                   | Controls must not obscure the document or each other.                  |
+| Frequent 9-11 px labels, 27-34 px controls, and sub-16 px inputs.                                                                      | 12 px minimum normal copy, 40 px compact desktop controls, 44 px coarse-pointer targets, and 16 px inputs. | Current text and targets are difficult to scan and operate on touch.   |
+| Near-black/slate surfaces with cyan carrying most state, plus low-contrast muted text.                                                 | Neutral OKLCH surfaces with distinct blue action, teal success, amber warning, and red danger roles.       | Semantic state should not depend on one hue or faint contrast.         |
+| Empty-state instruction, coach, toolbar, and inspector compete for attention.                                                          | Quiet shell hierarchy: document first, commands second, contextual guidance last.                          | Repeated guidance increases density without helping expert workflows.  |
 
 ## Viewport findings
 

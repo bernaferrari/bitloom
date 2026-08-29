@@ -112,9 +112,7 @@ export function stepHandshake(opts: {
   };
 }
 
-export function isHandshakeCoachMission(
-  missionId: string | null | undefined,
-): boolean {
+export function isHandshakeCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
   if (
     missionId === "sf.handshake" ||

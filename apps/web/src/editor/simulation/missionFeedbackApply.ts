@@ -3,7 +3,8 @@ import { evaluateMissionFeedback } from "./missionFeedback";
 
 export function isPredictionLocked(getLocked: () => boolean): boolean {
   if (getLocked()) return true;
-  if (typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1") return true;
+  if (typeof document !== "undefined" && document.documentElement.dataset.predLocked === "1")
+    return true;
   const gate = Reflect.get(globalThis, "__csPredGate");
   return typeof gate === "object" && gate !== null && Reflect.get(gate, "locked") === true;
 }

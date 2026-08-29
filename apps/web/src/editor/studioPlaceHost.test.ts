@@ -41,7 +41,10 @@ function readyPorts(overrides: Partial<Parameters<typeof applyPlaceElaboratedNet
     kind: "and",
     elaborateExpr,
     placementFromNetwork,
-    dispatch: (placement) => { placements.push(placement); events.push("dispatch"); },
+    dispatch: (placement) => {
+      placements.push(placement);
+      events.push("dispatch");
+    },
     refresh: () => events.push("refresh"),
     runSim: () => events.push("sim"),
     setStatus: (status) => events.push(status),
@@ -65,7 +68,14 @@ describe("studio place host reserved closer", () => {
     expect(events).toContain("dispatch");
     expect(events).toContain("refresh");
     expect(events).toContain("props");
-    expect(events.some((event) => event.includes("Elaborated") || event.includes("elaborated") || event.startsWith("Law: elaborated"))).toBe(true);
+    expect(
+      events.some(
+        (event) =>
+          event.includes("Elaborated") ||
+          event.includes("elaborated") ||
+          event.startsWith("Law: elaborated"),
+      ),
+    ).toBe(true);
     await Promise.resolve();
     expect(events).toContain("sim");
   });
@@ -119,12 +129,14 @@ describe("studio place host reserved closer", () => {
       runSim: () => events.push("sim"),
       setStatus: (status) => events.push(status),
     });
-    expect(events).toEqual(expect.arrayContaining([
-      "dispatch",
-      "alu_bit:authored",
-      t("status.blockNestAlu", "en"),
-      "refresh",
-    ]));
+    expect(events).toEqual(
+      expect.arrayContaining([
+        "dispatch",
+        "alu_bit:authored",
+        t("status.blockNestAlu", "en"),
+        "refresh",
+      ]),
+    );
   });
 
   it("reports missing pocket seed and stamps a known module", () => {
@@ -149,16 +161,21 @@ describe("studio place host reserved closer", () => {
       locale: "en",
       moduleId: "alu_bit",
       componentCount: 2,
-      dispatchPlace: (command) => { commands.push(command); events.push("place"); },
+      dispatchPlace: (command) => {
+        commands.push(command);
+        events.push("place");
+      },
       layerId: () => "L1",
       advanceOwnership: (id, state) => events.push(`${id}:${state}`),
       refresh: () => events.push("refresh"),
       setStatus: (status) => events.push(status),
     });
-    expect(commands[0]).toEqual(expect.objectContaining({
-      type: "component.place",
-      position: pocketStampPosition(2),
-    }));
+    expect(commands[0]).toEqual(
+      expect.objectContaining({
+        type: "component.place",
+        position: pocketStampPosition(2),
+      }),
+    );
     expect(events).toContain("alu_bit:observed");
     expect(events).toContain("refresh");
   });
@@ -171,11 +188,17 @@ function circuitPorts(overrides: Partial<Parameters<typeof applyPlaceCircuitOps>
   const ports: Parameters<typeof applyPlaceCircuitOps>[0] = {
     binding: {},
     canMutate: () => true,
-    dispatch: (command) => { commands.push(command); events.push("dispatch"); },
+    dispatch: (command) => {
+      commands.push(command);
+      events.push("dispatch");
+    },
     layerId: () => "L1",
     refresh: () => events.push("refresh"),
     simRunning: () => simRunning,
-    setSimRunning: (running) => { simRunning = running; events.push(`sim:${running}`); },
+    setSimRunning: (running) => {
+      simRunning = running;
+      events.push(`sim:${running}`);
+    },
     runSim: () => events.push("sim"),
     ops: [],
     ...overrides,
@@ -185,11 +208,17 @@ function circuitPorts(overrides: Partial<Parameters<typeof applyPlaceCircuitOps>
 
 describe("studio remaining placement", () => {
   it("does not place circuit ops without a mutable binding", () => {
-    const { events, ports } = circuitPorts({ binding: null, ops: [{ kind: "component", typeId: "C-AND", x: 1, y: 2 }] });
+    const { events, ports } = circuitPorts({
+      binding: null,
+      ops: [{ kind: "component", typeId: "C-AND", x: 1, y: 2 }],
+    });
     applyPlaceCircuitOps(ports);
     expect(events).toEqual([]);
 
-    const blocked = circuitPorts({ canMutate: () => false, ops: [{ kind: "component", typeId: "C-AND", x: 1, y: 2 }] });
+    const blocked = circuitPorts({
+      canMutate: () => false,
+      ops: [{ kind: "component", typeId: "C-AND", x: 1, y: 2 }],
+    });
     applyPlaceCircuitOps(blocked.ports);
     expect(blocked.events).toEqual([]);
   });
@@ -197,7 +226,13 @@ describe("studio remaining placement", () => {
   it("places circuit ops, starts sim, and runs it", async () => {
     const ops = [
       { kind: "component" as const, typeId: "C-AND", x: 8, y: 16, label: "A" },
-      { kind: "wire" as const, points: [{ x: 0, y: 0 }, { x: 8, y: 0 }] },
+      {
+        kind: "wire" as const,
+        points: [
+          { x: 0, y: 0 },
+          { x: 8, y: 0 },
+        ],
+      },
     ];
     const { events, commands, ports } = circuitPorts({ ops });
     applyPlaceCircuitOps(ports);
@@ -217,9 +252,14 @@ describe("studio remaining placement", () => {
       track: (event) => tracks.push(event),
     });
     expect(commands).toEqual([
-      generatedPlacementCommand(placementFromOps([...fsmBuiltToOps(compileFsmToCircuit(exampleTrafficFsm))]), { layerId: "L1" }),
+      generatedPlacementCommand(
+        placementFromOps([...fsmBuiltToOps(compileFsmToCircuit(exampleTrafficFsm))]),
+        { layerId: "L1" },
+      ),
     ]);
-    expect(events).toContain(t("status.fsmEdit", "en").replace("{name}", exampleTrafficFsm.name ?? exampleTrafficFsm.id));
+    expect(events).toContain(
+      t("status.fsmEdit", "en").replace("{name}", exampleTrafficFsm.name ?? exampleTrafficFsm.id),
+    );
     expect(tracks).toEqual([{ type: "export", kind: "verilog" }]);
     await Promise.resolve();
     expect(events).toContain("sim");
@@ -242,7 +282,11 @@ describe("studio remaining placement", () => {
       setStatus: (status) => events.push(status),
       track: () => events.push("track"),
     });
-    expect(events.some((event) => event.includes("FSM compile failed") || event.includes("compile failed"))).toBe(true);
+    expect(
+      events.some(
+        (event) => event.includes("FSM compile failed") || event.includes("compile failed"),
+      ),
+    ).toBe(true);
     expect(events).not.toContain("dispatch");
     expect(events).not.toContain("track");
   });
@@ -254,7 +298,9 @@ describe("studio remaining placement", () => {
     applyExportFsmBluespec({
       kind: "counter",
       locale: "en",
-      writeClipboard: (text) => { clips.push(text); },
+      writeClipboard: (text) => {
+        clips.push(text);
+      },
       setStatus: (status) => statuses.push(status),
       track: (event) => tracks.push(event),
     });
@@ -285,7 +331,9 @@ describe("studio remaining placement", () => {
       locale: "en",
       circuitName: "demo",
       buildNetlist: () => nl,
-      writeClipboard: (text) => { clips.push(text); },
+      writeClipboard: (text) => {
+        clips.push(text);
+      },
       setStatus: (status) => statuses.push(status),
     });
     expect(clips).toEqual([netlistToBluespec("demo", nl)]);
@@ -303,7 +351,10 @@ describe("studio remaining placement", () => {
       canMutate: () => true,
       locale: "en",
       researchProg: () => ({ unlocked: ["riscv-base"], researched: ["riscv-base"] }),
-      dispatch: (command) => { commands.push(command); events.push("dispatch"); },
+      dispatch: (command) => {
+        commands.push(command);
+        events.push("dispatch");
+      },
       layerId: () => "L1",
       setStatus: (status) => events.push(status),
       grantAchievement: (id) => events.push(id),
@@ -347,7 +398,10 @@ describe("studio remaining placement", () => {
     const node = RESEARCH_NODES.find((entry) => entry.id === factory.requiresResearch);
     expect(statuses[0]).toBe(
       node
-        ? t("research.factoryPreview", "en").replace("{title}", researchNodeCopy(node.id, "en", node).title)
+        ? t("research.factoryPreview", "en").replace(
+            "{title}",
+            researchNodeCopy(node.id, "en", node).title,
+          )
         : t("research.factoryPreviewRec", "en"),
     );
     expect(statuses).toHaveLength(2);
@@ -379,7 +433,9 @@ describe("studio remaining placement", () => {
       id: "gates",
       locale: "en",
       researchProg: () => ({ unlocked: ["bits"], researched: ["bits"] }),
-      setResearchProg: (next) => { known.push(next); },
+      setResearchProg: (next) => {
+        known.push(next);
+      },
       setStatus: (status) => knownStatus.push(status),
     });
     const gates = RESEARCH_NODES.find((entry) => entry.id === "gates");
@@ -387,7 +443,10 @@ describe("studio remaining placement", () => {
     expect(known[0]?.researched).toContain("gates");
     expect(knownStatus).toEqual([
       gates
-        ? t("research.researched", "en").replace("{title}", researchNodeCopy(gates.id, "en", gates).title)
+        ? t("research.researched", "en").replace(
+            "{title}",
+            researchNodeCopy(gates.id, "en", gates).title,
+          )
         : t("research.researchedPlain", "en"),
     ]);
 
@@ -397,7 +456,9 @@ describe("studio remaining placement", () => {
       id: "no-such-node",
       locale: "en",
       researchProg: () => ({ unlocked: ["bits"], researched: [] }),
-      setResearchProg: (next) => { unknown.push(next); },
+      setResearchProg: (next) => {
+        unknown.push(next);
+      },
       setStatus: (status) => unknownStatus.push(status),
     });
     expect(unknown[0]).toEqual({ unlocked: ["bits"], researched: [] });

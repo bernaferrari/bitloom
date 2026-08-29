@@ -28,7 +28,9 @@ function labeledComponent(input: {
   };
 }
 
-function wiresFromFlat(points: readonly number[]): readonly { points: readonly { x: number; y: number }[] }[] {
+function wiresFromFlat(
+  points: readonly number[],
+): readonly { points: readonly { x: number; y: number }[] }[] {
   const paired = flatWirePoints(points);
   return paired.length >= 2 ? [{ points: paired }] : [];
 }
@@ -46,10 +48,12 @@ export function placementFromOps(ops: readonly PlaceOp[]): GeneratedPlacement {
   };
 }
 
-export function fsmBuiltToOps(built: Readonly<{
-  components: readonly { typeId: string; x: number; y: number; label?: string }[];
-  wires: readonly { points: number[] }[];
-}>): readonly PlaceOp[] {
+export function fsmBuiltToOps(
+  built: Readonly<{
+    components: readonly { typeId: string; x: number; y: number; label?: string }[];
+    wires: readonly { points: number[] }[];
+  }>,
+): readonly PlaceOp[] {
   return [
     ...built.components.map((component) => ({
       kind: "component",
@@ -65,10 +69,12 @@ export function fsmBuiltToOps(built: Readonly<{
   ];
 }
 
-export function acceptSnapshotPlacement(snap: Readonly<{
-  components: readonly { typeId: string; x: number; y: number; label?: string }[];
-  wires: readonly { points: number[] }[];
-}>): GeneratedPlacement {
+export function acceptSnapshotPlacement(
+  snap: Readonly<{
+    components: readonly { typeId: string; x: number; y: number; label?: string }[];
+    wires: readonly { points: number[] }[];
+  }>,
+): GeneratedPlacement {
   return {
     components: snap.components.map((component) => labeledComponent(component)),
     wires: snap.wires.flatMap((wire) => wiresFromFlat(wire.points)),

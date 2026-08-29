@@ -26,10 +26,14 @@ export function LabCoachFsmActions(p: LabCoachFsmViewProps) {
           const r = stepFsm(m, prev, inp, localeId());
           p.setFsmState(r.stateId);
           p.setFsmY(r.y);
-          p.setFsmTrace((tr) => fsmTraceAppend(tr, labCoachFsmTraceLine(prev, inp, r.stateId, r.y)));
+          p.setFsmTrace((tr) =>
+            fsmTraceAppend(tr, labCoachFsmTraceLine(prev, inp, r.stateId, r.y)),
+          );
           p.status(fsmStepStatus(r.note, r.y, t("coach.yEquals", localeId())));
         }}
-      >{t("coach.step", localeId())}</button>
+      >
+        {t("coach.step", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -50,7 +54,9 @@ export function LabCoachFsmActions(p: LabCoachFsmViewProps) {
           p.setFsmTrace([]);
           p.status(labCoachFsmResetNote());
         }}
-      >{t("coach.reset", localeId())}</button>
+      >
+        {t("coach.reset", localeId())}
+      </button>
     </>
   );
 }

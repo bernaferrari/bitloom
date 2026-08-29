@@ -6,7 +6,9 @@ describe("next mission toast/status Living Device growth", () => {
     expect(t("toast.nextMission", "en")).toMatch(/Living Device|Next:|\{title\}/i);
     expect(t("toast.nextMission", "pt-BR")).toMatch(/Próximo|Dispositivo Vivo|\{title\}/i);
     expect(t("status.nextMissionKept", "en")).toMatch(/board|Living Device|mission|\{title\}/i);
-    expect(t("status.nextMissionKept", "pt-BR")).toMatch(/placa|Dispositivo Vivo|missão|\{title\}/i);
+    expect(t("status.nextMissionKept", "pt-BR")).toMatch(
+      /placa|Dispositivo Vivo|missão|\{title\}/i,
+    );
     expect(t("status.nextMissionKept", "pt-BR").toLowerCase()).not.toMatch(/\bboard\b/);
     expect(t("dock.clearedTip", "en")).toMatch(/Make Chip|holds/i);
   });

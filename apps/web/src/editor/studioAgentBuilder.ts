@@ -27,7 +27,14 @@ export type StudioAgentBuilderPorts = Readonly<{
   diffProposal: (
     base: { components: ReturnType<typeof toYComponents>; wires: ReturnType<typeof toYWires> },
     draft: { components: ReturnType<typeof toYComponents>; wires: ReturnType<typeof toYWires> },
-  ) => { added: string[]; removed: string[]; moved: string[]; changed: string[]; wireAdded: string[]; wireRemoved: string[] };
+  ) => {
+    added: string[];
+    removed: string[];
+    moved: string[];
+    changed: string[];
+    wireAdded: string[];
+    wireRemoved: string[];
+  };
   setProposalDraft: (draft: AgentProposalDraft | null) => void;
   setSelectedGhostIds: (ids: string[]) => void;
   setProposalDiff: (diff: StudioCircuitDiff | null) => void;
@@ -87,7 +94,12 @@ export function runStudioAgentBuilder(p: StudioAgentBuilderPorts): void {
         .replace("{parts}", String(draft.components.length))
         .replace("{wires}", String(draft.wires.length)),
     );
-    logs.push(coachToastCopy("Review ghosts, then Accept or Reject — nothing hits the live board yet.", p.locale));
+    logs.push(
+      coachToastCopy(
+        "Review ghosts, then Accept or Reject — nothing hits the live board yet.",
+        p.locale,
+      ),
+    );
     p.setProposalDraft({
       components: draft.components.map((component) => ({
         id: String(component.id),
@@ -102,48 +114,64 @@ export function runStudioAgentBuilder(p: StudioAgentBuilderPorts): void {
     p.setSelectedGhostIds(draft.components.map((component) => String(component.id)));
     const live = p.liveSnapshot();
     const baseSnap = {
-      components: toYComponents((live?.components ?? []).map((component) => ({
-        id: String(component.id),
-        typeId: component.typeId,
-        x: component.x,
-        y: component.y,
-        label: component.label ?? "",
-      }))),
-      wires: toYWires((live?.wires ?? []).map((wire) => ({
-        id: String(wire.id),
-        points: [...wire.points],
-      }))),
+      components: toYComponents(
+        (live?.components ?? []).map((component) => ({
+          id: String(component.id),
+          typeId: component.typeId,
+          x: component.x,
+          y: component.y,
+          label: component.label ?? "",
+        })),
+      ),
+      wires: toYWires(
+        (live?.wires ?? []).map((wire) => ({
+          id: String(wire.id),
+          points: [...wire.points],
+        })),
+      ),
     };
     const draftSnap = {
-      components: toYComponents(draft.components.map((component) => ({
-        id: String(component.id),
-        typeId: component.typeId,
-        x: component.x,
-        y: component.y,
-        label: component.label ?? "",
-      }))),
-      wires: toYWires(draft.wires.map((wire, index) => ({
-        id: `pw${index}`,
-        points: [...wire.points],
-      }))),
+      components: toYComponents(
+        draft.components.map((component) => ({
+          id: String(component.id),
+          typeId: component.typeId,
+          x: component.x,
+          y: component.y,
+          label: component.label ?? "",
+        })),
+      ),
+      wires: toYWires(
+        draft.wires.map((wire, index) => ({
+          id: `pw${index}`,
+          points: [...wire.points],
+        })),
+      ),
     };
     const diff = p.diffProposal(baseSnap, draftSnap);
     const byId = new Map(draft.components.map((component) => [String(component.id), component]));
-    p.setProposalDiff(studioCircuitDiffFromParts({
-      locale: p.locale,
-      added: diff.added,
-      removed: diff.removed,
-      moved: diff.moved,
-      changed: diff.changed,
-      wireAdded: diff.wireAdded,
-      wireRemoved: diff.wireRemoved,
-      lookup: (id) => {
-        const component = byId.get(String(id));
-        return component
-          ? { id: String(id), typeId: component.typeId, label: component.label ?? "", x: component.x, y: component.y }
-          : { id: String(id), typeId: "C-UNKNOWN", label: "" };
-      },
-    }));
+    p.setProposalDiff(
+      studioCircuitDiffFromParts({
+        locale: p.locale,
+        added: diff.added,
+        removed: diff.removed,
+        moved: diff.moved,
+        changed: diff.changed,
+        wireAdded: diff.wireAdded,
+        wireRemoved: diff.wireRemoved,
+        lookup: (id) => {
+          const component = byId.get(String(id));
+          return component
+            ? {
+                id: String(id),
+                typeId: component.typeId,
+                label: component.label ?? "",
+                x: component.x,
+                y: component.y,
+              }
+            : { id: String(id), typeId: "C-UNKNOWN", label: "" };
+        },
+      }),
+    );
     p.setProposalStatus("draft");
   } catch (err) {
     logs.push(err instanceof Error ? err.message : String(err));

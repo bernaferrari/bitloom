@@ -6,10 +6,7 @@ import { missionById } from "../../lib/missions";
 import { componentCopy } from "../../lib/componentCopy";
 import { t, type LocaleId } from "../../lib/i18n";
 import { resolvePlacementFollowup } from "./placementFollowup";
-import {
-  createPlacementPlan,
-  type PlacementOptions,
-} from "./placement";
+import { createPlacementPlan, type PlacementOptions } from "./placement";
 import { shouldAcceptPlaceGesture } from "../../lib/firstHour";
 import { getStudioSession } from "../../lib/studioSession";
 import { getActiveMissionId } from "../../lib/predGate";
@@ -78,19 +75,28 @@ export function handlePlacePointerDown(context: PlacePointerContext): boolean {
     context.setStatus(
       t("status.placeArmedShift", locale).replace(
         "{name}",
-        componentCopy(placeType, locale, { name: definition?.name ?? placeType }).name || definition?.name || placeType,
+        componentCopy(placeType, locale, { name: definition?.name ?? placeType }).name ||
+          definition?.name ||
+          placeType,
       ),
     );
   } else {
     context.setSelectedIds([id]);
-    const placedName = componentCopy(placeType, locale, { name: definition?.name ?? placeType }).name || definition?.name || placeType;
+    const placedName =
+      componentCopy(placeType, locale, { name: definition?.name ?? placeType }).name ||
+      definition?.name ||
+      placeType;
     queueMicrotask(() => {
       const after = context.getComponentsAfter();
       const mission =
         context.getMission() ||
         missionById(String(getStudioSession().missionId || getActiveMissionId() || "")) ||
         null;
-      const followup = resolvePlacementFollowup({ mission, placedTypeId: placeType, components: after });
+      const followup = resolvePlacementFollowup({
+        mission,
+        placedTypeId: placeType,
+        components: after,
+      });
       if (followup.kind === "wire") {
         context.setTool("wire");
         context.setStatus(t("status.placeArmedWire", locale).replace("{name}", placedName));
@@ -104,8 +110,8 @@ export function handlePlacePointerDown(context: PlacePointerContext): boolean {
             .replace("{name}", placedName)
             .replace(
               "{next}",
-              componentCopy(followup.typeId, locale, { name: followup.typeId.replace(/^C-/, "") }).name ||
-                followup.typeId.replace(/^C-/, ""),
+              componentCopy(followup.typeId, locale, { name: followup.typeId.replace(/^C-/, "") })
+                .name || followup.typeId.replace(/^C-/, ""),
             ),
         );
         return;
@@ -116,7 +122,19 @@ export function handlePlacePointerDown(context: PlacePointerContext): boolean {
   context.setSeededEmpty(true);
   context.setLastPlaceType(placeType);
   context.trackPlace(placeType);
-  if (["C-LED", "C-PROBE", "C-HEXDIG", "C-SEVEN_SEG", "C-BITBAR", "C-SCOPE", "C-ASSERT", "C-LABEL", "C-VIA"].includes(placeType)) {
+  if (
+    [
+      "C-LED",
+      "C-PROBE",
+      "C-HEXDIG",
+      "C-SEVEN_SEG",
+      "C-BITBAR",
+      "C-SCOPE",
+      "C-ASSERT",
+      "C-LABEL",
+      "C-VIA",
+    ].includes(placeType)
+  ) {
     context.grantDebugKitAchievement();
   }
   if (placeType === "C-ASSERT") context.setStatus(t("status.assertPlaced", locale));

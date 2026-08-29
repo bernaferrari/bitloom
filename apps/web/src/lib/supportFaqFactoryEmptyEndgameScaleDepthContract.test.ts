@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("factory/emptyEndgame FAQ seal-once and opens-factory depth", () => {
   it("names seal-once stamp-width CMOS fight and opens-the-factory not credits wall", () => {

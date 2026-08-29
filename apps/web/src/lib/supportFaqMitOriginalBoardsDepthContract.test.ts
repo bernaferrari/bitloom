@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("MIT FAQ original-boards and tri-state depth", () => {
   it("names Not MIT, 6.1910 original boards, De Morgan, open-drain tri-state, Mealy/Moore", () => {

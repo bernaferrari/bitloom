@@ -45,7 +45,9 @@ export function livingBoardGateCount(comps: readonly { typeId: string }[]): numb
 export function packedValuesAsStrings(
   packed: Record<string, { bits: readonly string[] }>,
 ): Record<string, string> {
-  return Object.fromEntries(Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]));
+  return Object.fromEntries(
+    Object.entries(packed).map(([node, value]) => [node, value.bits.join("")]),
+  );
 }
 
 export function showFullRailChromeDecision(input: {

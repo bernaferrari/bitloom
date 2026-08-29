@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
@@ -54,7 +53,8 @@ y1 = (a1 xor b1) if not op else (a1 or b1)
 y2 = (a2 xor b2) if not op else (a2 or b2)
 y3 = (a3 xor b3) if not op else (a3 or b3)
 `;
-    const cx = 320, cy = 200;
+    const cx = 320,
+      cy = 200;
     const components = [
       ...["A0", "A1", "A2", "A3", "B0", "B1", "B2", "B3", "OP"].map((lab, i) => ({
         id: lab.toLowerCase(),
@@ -120,10 +120,26 @@ y5 = (a5 xor b5) if not op else (a5 or b5)
 y6 = (a6 xor b6) if not op else (a6 or b6)
 y7 = (a7 xor b7) if not op else (a7 or b7)
 `;
-    const cx = 300, cy = 200;
+    const cx = 300,
+      cy = 200;
     const inLabs = [
-      "A0","A1","A2","A3","A4","A5","A6","A7",
-      "B0","B1","B2","B3","B4","B5","B6","B7","OP",
+      "A0",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "B0",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "OP",
     ];
     const components = [
       ...inLabs.map((lab, i) => ({
@@ -134,7 +150,7 @@ y7 = (a7 xor b7) if not op else (a7 or b7)
         label: lab,
       })),
       { id: "c", typeId: "C-CODE", x: cx, y: cy, label: "ALU8", code: src },
-      ...[0,1,2,3,4,5,6,7].map((i) => ({
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
         id: `y${i}`,
         typeId: "C-OUTPUT",
         x: 560,
@@ -143,15 +159,30 @@ y7 = (a7 xor b7) if not op else (a7 or b7)
       })),
     ] as never[];
     const inIds = [
-      "a0","a1","a2","a3","a4","a5","a6","a7",
-      "b0","b1","b2","b3","b4","b5","b6","b7","op",
+      "a0",
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7",
+      "b0",
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5",
+      "b6",
+      "b7",
+      "op",
     ];
     const wires = [
       ...inIds.map((id, i) => ({
         id: `wi${i}`,
         points: [88, 94 + i * 32, pinAt(src, cx, cy, id).x, pinAt(src, cx, cy, id).y],
       })),
-      ...[0,1,2,3,4,5,6,7].map((i) => ({
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({
         id: `wo${i}`,
         points: [pinAt(src, cx, cy, `y${i}`).x, pinAt(src, cx, cy, `y${i}`).y, 560, 134 + i * 36],
       })),
@@ -162,8 +193,25 @@ y7 = (a7 xor b7) if not op else (a7 or b7)
 
   it("width lab path then structure handoff", () => {
     expect(nextLabPathStep(prior)).toBe("sf.alu-bit");
-    const after = [...prior, "sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4", "sf.alu-w8"];
-    const before = [...prior, "sf.alu-bit", "sf.alu-w4", "sf.add2", "sf.add-w4", "sf.cla-idea", "sf.reg-w4"];
+    const after = [
+      ...prior,
+      "sf.alu-bit",
+      "sf.alu-w4",
+      "sf.add2",
+      "sf.add-w4",
+      "sf.cla-idea",
+      "sf.reg-w4",
+      "sf.alu-w8",
+    ];
+    const before = [
+      ...prior,
+      "sf.alu-bit",
+      "sf.alu-w4",
+      "sf.add2",
+      "sf.add-w4",
+      "sf.cla-idea",
+      "sf.reg-w4",
+    ];
     const ev = stageClearEvent(before, after)!;
     expect(ev.cleared.id).toBe("width");
     expect(ev.next?.id).toBe("structure");

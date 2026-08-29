@@ -6,12 +6,7 @@ import type { LocaleId } from "./i18n";
 
 export type VinNorm = 0 | 0.25 | 0.5 | 0.75 | 1;
 
-export type LogicRegion =
-  | "valid0"
-  | "invalid"
-  | "valid1"
-  | "drive0"
-  | "drive1";
+export type LogicRegion = "valid0" | "invalid" | "valid1" | "drive0" | "drive1";
 
 export type CmosSnap = {
   vin: VinNorm;

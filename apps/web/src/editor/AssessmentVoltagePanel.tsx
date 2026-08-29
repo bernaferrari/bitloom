@@ -18,7 +18,10 @@ export function VoltagePanel() {
   const vout = () => voltageOut(v(), spec());
 
   return (
-    <div class="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/5 p-2.5" data-voltage-panel="1">
+    <div
+      class="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/5 p-2.5"
+      data-voltage-panel="1"
+    >
       <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-sky-100/90">
         {t("volt.gatehouse", localeId())}
       </div>

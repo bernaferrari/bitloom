@@ -22,10 +22,15 @@ export function CollapseFailureHeader(props: {
       <span class="cs-toast-next">
         {props.predictive
           ? t("fail.predictNext", props.locale)
-          : missionCheckMessageCopy(props.model.message ?? undefined, props.locale) || t("fail.rebuild", props.locale)}
+          : missionCheckMessageCopy(props.model.message ?? undefined, props.locale) ||
+            t("fail.rebuild", props.locale)}
       </span>
       <Show when={props.hasCheck && !props.predictive}>
-        <span class="cs-toast-budget" data-fail-coach>{props.model.coach || missionCheckMessageCopy(props.model.message ?? undefined, props.locale) || t("coach.genericFail", props.locale)}</span>
+        <span class="cs-toast-budget" data-fail-coach>
+          {props.model.coach ||
+            missionCheckMessageCopy(props.model.message ?? undefined, props.locale) ||
+            t("coach.genericFail", props.locale)}
+        </span>
       </Show>
     </>
   );

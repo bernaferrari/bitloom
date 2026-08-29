@@ -8,17 +8,11 @@ export function closedToolDefault(mode: AssessmentMode): boolean {
   return mode !== "practice";
 }
 
-export function shouldSkipClosedFinalize(
-  hasSummary: boolean,
-  graded: boolean,
-): boolean {
+export function shouldSkipClosedFinalize(hasSummary: boolean, graded: boolean): boolean {
   return hasSummary || !graded;
 }
 
-export function shouldRunTimeUp(
-  hasSummary: boolean,
-  delayedLocked: boolean,
-): boolean {
+export function shouldRunTimeUp(hasSummary: boolean, delayedLocked: boolean): boolean {
   return !hasSummary && !delayedLocked;
 }
 

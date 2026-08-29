@@ -12,7 +12,7 @@ export type Guide = {
 };
 
 export function formatZoom(camera: Camera | number): string {
-  const z = typeof camera === "number" ? camera : camera.zoom ?? 1;
+  const z = typeof camera === "number" ? camera : (camera.zoom ?? 1);
   return `${Math.round(z * 100)}%`;
 }
 
@@ -100,52 +100,229 @@ function compSvg(c: RenderComponent): string {
   if (c.typeId === "C-NOT") {
     const tip = x + w - 8;
     return [
-      "<path d=\"M " + (x + 2) + " " + (y + 2) + " L " + (tip - 8) + " " + (y + h / 2) + " L " + (x + 2) + " " + (y + h - 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>",
-      "<circle cx=\"" + (tip - 3.6) + "\" cy=\"" + (y + h / 2) + "\" r=\"3.6\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>",
+      '<path d="M ' +
+        (x + 2) +
+        " " +
+        (y + 2) +
+        " L " +
+        (tip - 8) +
+        " " +
+        (y + h / 2) +
+        " L " +
+        (x + 2) +
+        " " +
+        (y + h - 2) +
+        ' Z" fill="' +
+        fill +
+        '" stroke="' +
+        stroke +
+        '" stroke-width="1.8" stroke-linejoin="round"/>',
+      '<circle cx="' +
+        (tip - 3.6) +
+        '" cy="' +
+        (y + h / 2) +
+        '" r="3.6" fill="' +
+        fill +
+        '" stroke="' +
+        stroke +
+        '" stroke-width="1.8"/>',
     ].join("");
   }
   if (c.typeId === "C-AND") {
     return (
-      "<path d=\"M " + (x + 2) + " " + (y + 2) + " H " + (x + w * 0.45) +
-      " C " + (x + w - 2) + " " + (y + 2) + ", " + (x + w - 2) + " " + (y + h - 2) + ", " + (x + w * 0.45) + " " + (y + h - 2) +
-      " H " + (x + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>" +
-      "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
+      '<path d="M ' +
+      (x + 2) +
+      " " +
+      (y + 2) +
+      " H " +
+      (x + w * 0.45) +
+      " C " +
+      (x + w - 2) +
+      " " +
+      (y + 2) +
+      ", " +
+      (x + w - 2) +
+      " " +
+      (y + h - 2) +
+      ", " +
+      (x + w * 0.45) +
+      " " +
+      (y + h - 2) +
+      " H " +
+      (x + 2) +
+      ' Z" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.8"/>' +
+      '<text x="' +
+      (x + w * 0.42) +
+      '" y="' +
+      (y + h / 2) +
+      '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Sans,sans-serif" font-weight="650">' +
+      label +
+      "</text>"
     );
   }
   if (c.typeId === "C-NAND" || c.typeId === "C-NOR") {
     const body =
       c.typeId === "C-NAND"
-        ? "<path d=\"M " + (x + 2) + " " + (y + 2) + " H " + (x + w * 0.45) +
-          " C " + (x + w - 2) + " " + (y + 2) + ", " + (x + w - 2) + " " + (y + h - 2) + ", " + (x + w * 0.45) + " " + (y + h - 2) +
-          " H " + (x + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>"
-        : "<path d=\"M " + (x + 8) + " " + (y + 2) + " Q " + (x + w * 0.58) + " " + (y + 2) + " " + (x + w - 2) + " " + (y + h / 2) +
-          " Q " + (x + w * 0.58) + " " + (y + h - 2) + " " + (x + 8) + " " + (y + h - 2) +
-          " Q " + (x + w * 0.32) + " " + (y + h / 2) + " " + (x + 8) + " " + (y + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>";
+        ? '<path d="M ' +
+          (x + 2) +
+          " " +
+          (y + 2) +
+          " H " +
+          (x + w * 0.45) +
+          " C " +
+          (x + w - 2) +
+          " " +
+          (y + 2) +
+          ", " +
+          (x + w - 2) +
+          " " +
+          (y + h - 2) +
+          ", " +
+          (x + w * 0.45) +
+          " " +
+          (y + h - 2) +
+          " H " +
+          (x + 2) +
+          ' Z" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.8"/>'
+        : '<path d="M ' +
+          (x + 8) +
+          " " +
+          (y + 2) +
+          " Q " +
+          (x + w * 0.58) +
+          " " +
+          (y + 2) +
+          " " +
+          (x + w - 2) +
+          " " +
+          (y + h / 2) +
+          " Q " +
+          (x + w * 0.58) +
+          " " +
+          (y + h - 2) +
+          " " +
+          (x + 8) +
+          " " +
+          (y + h - 2) +
+          " Q " +
+          (x + w * 0.32) +
+          " " +
+          (y + h / 2) +
+          " " +
+          (x + 8) +
+          " " +
+          (y + 2) +
+          ' Z" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.8"/>';
     return (
       body +
-      "<circle cx=\"" + (x + w - 3) + "\" cy=\"" + (y + h / 2) + "\" r=\"3.2\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.4\"/>" +
-      "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
+      '<circle cx="' +
+      (x + w - 3) +
+      '" cy="' +
+      (y + h / 2) +
+      '" r="3.2" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.4"/>' +
+      '<text x="' +
+      (x + w * 0.42) +
+      '" y="' +
+      (y + h / 2) +
+      '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Sans,sans-serif" font-weight="650">' +
+      label +
+      "</text>"
     );
   }
   if (c.typeId === "C-OR" || c.typeId === "C-XOR" || c.typeId === "C-XNOR") {
     const extra =
       c.typeId === "C-XOR" || c.typeId === "C-XNOR"
-        ? "<path d=\"M " + (x + 1) + " " + (y + 3) + " Q " + (x + w * 0.22) + " " + (y + h / 2) + " " + (x + 1) + " " + (y + h - 3) + "\" fill=\"none\" stroke=\"" + stroke + "\" stroke-width=\"1.6\"/>"
+        ? '<path d="M ' +
+          (x + 1) +
+          " " +
+          (y + 3) +
+          " Q " +
+          (x + w * 0.22) +
+          " " +
+          (y + h / 2) +
+          " " +
+          (x + 1) +
+          " " +
+          (y + h - 3) +
+          '" fill="none" stroke="' +
+          stroke +
+          '" stroke-width="1.6"/>'
         : "";
     return (
       extra +
-      "<path d=\"M " + (x + 8) + " " + (y + 2) + " Q " + (x + w * 0.58) + " " + (y + 2) + " " + (x + w - 2) + " " + (y + h / 2) +
-      " Q " + (x + w * 0.58) + " " + (y + h - 2) + " " + (x + 8) + " " + (y + h - 2) +
-      " Q " + (x + w * 0.32) + " " + (y + h / 2) + " " + (x + 8) + " " + (y + 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>" +
-      "<text x=\"" + (x + w * 0.48) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
+      '<path d="M ' +
+      (x + 8) +
+      " " +
+      (y + 2) +
+      " Q " +
+      (x + w * 0.58) +
+      " " +
+      (y + 2) +
+      " " +
+      (x + w - 2) +
+      " " +
+      (y + h / 2) +
+      " Q " +
+      (x + w * 0.58) +
+      " " +
+      (y + h - 2) +
+      " " +
+      (x + 8) +
+      " " +
+      (y + h - 2) +
+      " Q " +
+      (x + w * 0.32) +
+      " " +
+      (y + h / 2) +
+      " " +
+      (x + 8) +
+      " " +
+      (y + 2) +
+      ' Z" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.8"/>' +
+      '<text x="' +
+      (x + w * 0.48) +
+      '" y="' +
+      (y + h / 2) +
+      '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Sans,sans-serif" font-weight="650">' +
+      label +
+      "</text>"
     );
   }
   if (c.typeId === "C-LED") {
     const on = c.value === "1";
     const ledFill = on ? "#2dd4bf" : "#1a2230";
     return (
-      "<circle cx=\"" + (x + w / 2) + "\" cy=\"" + (y + h / 2) + "\" r=\"" + (Math.min(w, h) * 0.38) +
-      "\" fill=\"" + ledFill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.7\"/>"
+      '<circle cx="' +
+      (x + w / 2) +
+      '" cy="' +
+      (y + h / 2) +
+      '" r="' +
+      Math.min(w, h) * 0.38 +
+      '" fill="' +
+      ledFill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.7"/>'
     );
   }
   if (
@@ -159,30 +336,145 @@ function compSvg(c: RenderComponent): string {
     const wedgeY = y + h * (c.typeId === "C-JKFF" ? 0.75 : 0.7);
     const half = h * 0.1;
     return (
-      "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h +
-      "\" rx=\"6\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"" +
-      (latch ? " stroke-dasharray=\"5 3\"" : "") + "/>" +
+      '<rect x="' +
+      x +
+      '" y="' +
+      y +
+      '" width="' +
+      w +
+      '" height="' +
+      h +
+      '" rx="6" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="1.8"' +
+      (latch ? ' stroke-dasharray="5 3"' : "") +
+      "/>" +
       (latch
         ? ""
-        : "<path d=\"M " + (x + 1) + " " + (wedgeY - half) + " L " + (x + 8) + " " + wedgeY + " L " + (x + 1) + " " + (wedgeY + half) + "\" fill=\"none\" stroke=\"" + stroke + "\" stroke-width=\"1.5\"/>") +
-      "<text x=\"" + (x + w / 2) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + (c.label ? esc(c.label) : kind) + "</text>"
+        : '<path d="M ' +
+          (x + 1) +
+          " " +
+          (wedgeY - half) +
+          " L " +
+          (x + 8) +
+          " " +
+          wedgeY +
+          " L " +
+          (x + 1) +
+          " " +
+          (wedgeY + half) +
+          '" fill="none" stroke="' +
+          stroke +
+          '" stroke-width="1.5"/>') +
+      '<text x="' +
+      (x + w / 2) +
+      '" y="' +
+      (y + h / 2) +
+      '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Sans,sans-serif" font-weight="650">' +
+      (c.label ? esc(c.label) : kind) +
+      "</text>"
     );
   }
   if (c.typeId === "C-INPUT" || c.typeId === "C-OUTPUT") {
     const r = 8;
     const body =
       c.typeId === "C-INPUT"
-        ? "<path d=\"M " + (x + w) + " " + y + " L " + (x + r) + " " + y + " Q " + x + " " + y + " " + x + " " + (y + r) + " L " + x + " " + (y + h - r) + " Q " + x + " " + (y + h) + " " + (x + r) + " " + (y + h) + " L " + (x + w) + " " + (y + h) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>"
-        : "<path d=\"M " + (x + 2) + " " + (y + 2) + " L " + (x + w - 9) + " " + (y + 2) + " L " + (x + w - 2) + " " + (y + h / 2) + " L " + (x + w - 9) + " " + (y + h - 2) + " L " + (x + 2) + " " + (y + h - 2) + " Z\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>";
+        ? '<path d="M ' +
+          (x + w) +
+          " " +
+          y +
+          " L " +
+          (x + r) +
+          " " +
+          y +
+          " Q " +
+          x +
+          " " +
+          y +
+          " " +
+          x +
+          " " +
+          (y + r) +
+          " L " +
+          x +
+          " " +
+          (y + h - r) +
+          " Q " +
+          x +
+          " " +
+          (y + h) +
+          " " +
+          (x + r) +
+          " " +
+          (y + h) +
+          " L " +
+          (x + w) +
+          " " +
+          (y + h) +
+          ' Z" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.8"/>'
+        : '<path d="M ' +
+          (x + 2) +
+          " " +
+          (y + 2) +
+          " L " +
+          (x + w - 9) +
+          " " +
+          (y + 2) +
+          " L " +
+          (x + w - 2) +
+          " " +
+          (y + h / 2) +
+          " L " +
+          (x + w - 9) +
+          " " +
+          (y + h - 2) +
+          " L " +
+          (x + 2) +
+          " " +
+          (y + h - 2) +
+          ' Z" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.8"/>';
     return (
       body +
-      "<text x=\"" + (x + w * 0.42) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Mono,monospace\" font-weight=\"750\">" + esc(String(c.value ?? label)) + "</text>"
+      '<text x="' +
+      (x + w * 0.42) +
+      '" y="' +
+      (y + h / 2) +
+      '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Mono,monospace" font-weight="750">' +
+      esc(String(c.value ?? label)) +
+      "</text>"
     );
   }
   return (
-    "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + w + "\" height=\"" + h +
-    "\" rx=\"8\" fill=\"" + fill + "\" stroke=\"" + stroke + "\" stroke-width=\"1.8\"/>" +
-    "<text x=\"" + (x + w / 2) + "\" y=\"" + (y + h / 2) + "\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#e8ecf4\" font-size=\"11\" font-family=\"IBM Plex Sans,sans-serif\" font-weight=\"650\">" + label + "</text>"
+    '<rect x="' +
+    x +
+    '" y="' +
+    y +
+    '" width="' +
+    w +
+    '" height="' +
+    h +
+    '" rx="8" fill="' +
+    fill +
+    '" stroke="' +
+    stroke +
+    '" stroke-width="1.8"/>' +
+    '<text x="' +
+    (x + w / 2) +
+    '" y="' +
+    (y + h / 2) +
+    '" text-anchor="middle" dominant-baseline="middle" fill="#e8ecf4" font-size="11" font-family="IBM Plex Sans,sans-serif" font-weight="650">' +
+    label +
+    "</text>"
   );
 }
 
@@ -235,7 +527,10 @@ export function sceneToSvg(scene: Scene, _opts?: unknown): string {
 
   const comps = scene.components.map(compSvg).join("");
   const junctions = (scene.junctions ?? [])
-    .map((junction) => `<circle cx="${junction.x}" cy="${junction.y}" r="4" fill="#3dd68c" stroke="#0b0e14" stroke-width="1.25"/>`)
+    .map(
+      (junction) =>
+        `<circle cx="${junction.x}" cy="${junction.y}" r="4" fill="#3dd68c" stroke="#0b0e14" stroke-width="1.25"/>`,
+    )
     .join("");
   const pins = scene.components
     .flatMap((c) => c.pins ?? [])

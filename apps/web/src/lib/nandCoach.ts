@@ -23,11 +23,7 @@ export function bitOrNot(a: 0 | 1, b: 0 | 1): 0 | 1 {
   return (!a || !b ? 1 : 0) as 0 | 1;
 }
 
-export function buildNandSnap(
-  a: 0 | 1,
-  b: 0 | 1,
-  locale: LocaleId = "en",
-): NandSnap {
+export function buildNandSnap(a: 0 | 1, b: 0 | 1, locale: LocaleId = "en"): NandSnap {
   const pt = locale === "pt-BR";
   const nand = bitNand(a, b);
   const demorgan = bitOrNot(a, b);
@@ -54,11 +50,7 @@ export function buildNandSnap(
 
 export function isNandCoachMission(missionId: string | null | undefined): boolean {
   if (!missionId) return false;
-  if (
-    missionId === "sf.gate1-boss" ||
-    missionId === "sf.cmos-nand" ||
-    missionId === "sf.and"
-  ) {
+  if (missionId === "sf.gate1-boss" || missionId === "sf.cmos-nand" || missionId === "sf.and") {
     return true;
   }
   return /nand|de.?morgan|gate1-boss/i.test(missionId);

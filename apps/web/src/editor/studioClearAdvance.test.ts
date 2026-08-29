@@ -32,7 +32,7 @@ describe("createStudioClearAdvanceActions", () => {
   it("never arms the countdown while stay-on-clear is set", () => {
     createRoot((dispose) => {
       const actions = createStudioClearAdvanceActions({
-        clearedToast: () => ({ nextId: "sf.and" } as never),
+        clearedToast: () => ({ nextId: "sf.and" }) as never,
         setClearedToast: vi.fn(),
         stayOnClear: () => true,
         openDeferred: vi.fn(),

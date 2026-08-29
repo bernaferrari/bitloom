@@ -76,7 +76,12 @@ describe("circuitCanvasModel", () => {
       cursorWorld: { x: 14, y: 16 },
       wireDraft: null,
     });
-    expect(scene.components[0]).toMatchObject({ id: "c1", selected: true, label: "AND", width: 40 });
+    expect(scene.components[0]).toMatchObject({
+      id: "c1",
+      selected: true,
+      label: "AND",
+      width: 40,
+    });
     expect(scene.wires[0]?.points).toEqual([
       { x: 0, y: 0 },
       { x: 10, y: 0 },
@@ -92,8 +97,14 @@ describe("circuitCanvasModel", () => {
   });
 
   it("routes pointer and keyboard without Solid", () => {
-    expect(planPointerDown("place", { x: 1, y: 2 }, null)).toEqual({ kind: "place", world: { x: 1, y: 2 } });
-    expect(planPointerDown("wire", { x: 4, y: 5 }, null)).toEqual({ kind: "wire-start", world: { x: 4, y: 5 } });
+    expect(planPointerDown("place", { x: 1, y: 2 }, null)).toEqual({
+      kind: "place",
+      world: { x: 1, y: 2 },
+    });
+    expect(planPointerDown("wire", { x: 4, y: 5 }, null)).toEqual({
+      kind: "wire-start",
+      world: { x: 4, y: 5 },
+    });
     expect(planPointerDown("wire", { x: 8, y: 6 }, [{ x: 0, y: 0 }])).toEqual({
       kind: "wire-finish",
       points: [
@@ -103,10 +114,18 @@ describe("circuitCanvasModel", () => {
       ],
     });
     expect(planPointerDown("select", { x: 1, y: 1 }, null)).toEqual({ kind: "select" });
-    expect(canvasKeyAction({ key: "z", metaKey: true, ctrlKey: false, shiftKey: false })).toBe("undo");
-    expect(canvasKeyAction({ key: "z", metaKey: true, ctrlKey: false, shiftKey: true })).toBe("redo");
-    expect(canvasKeyAction({ key: "Escape", metaKey: false, ctrlKey: false, shiftKey: false })).toBe("escape");
-    expect(canvasKeyAction({ key: "w", metaKey: false, ctrlKey: false, shiftKey: false })).toBe("wire");
+    expect(canvasKeyAction({ key: "z", metaKey: true, ctrlKey: false, shiftKey: false })).toBe(
+      "undo",
+    );
+    expect(canvasKeyAction({ key: "z", metaKey: true, ctrlKey: false, shiftKey: true })).toBe(
+      "redo",
+    );
+    expect(
+      canvasKeyAction({ key: "Escape", metaKey: false, ctrlKey: false, shiftKey: false }),
+    ).toBe("escape");
+    expect(canvasKeyAction({ key: "w", metaKey: false, ctrlKey: false, shiftKey: false })).toBe(
+      "wire",
+    );
     expect(canvasToolTipKey("place")).toBe("canvas.tipPlace");
     expect(nextInputDrive("0")).toBe("1");
     expect(nextInputDrive("1")).toBe("0");
@@ -124,7 +143,10 @@ describe("circuitCanvasModel", () => {
     expect(seed.components.map((c) => c.typeId)).toEqual(["C-INPUT", "C-NOT", "C-OUTPUT"]);
     expect(seed.wires).toHaveLength(2);
     expect(componentSizeOf("C-AND", () => undefined)).toEqual({ width: 40, height: 28 });
-    expect(componentSizeOf("C-AND", () => ({ width: 12, height: 9 }))).toEqual({ width: 12, height: 9 });
+    expect(componentSizeOf("C-AND", () => ({ width: 12, height: 9 }))).toEqual({
+      width: 12,
+      height: 9,
+    });
     expect(simResultNote(true, 4)).toEqual({ key: "canvas.simOscillation", n: "4" });
     expect(simResultNote(false, 2)).toEqual({ key: "canvas.simSettled", n: "2" });
     expect(versionsAfterCapture(["a", "b"], "c", 2)).toEqual(["c", "a"]);
@@ -147,9 +169,16 @@ describe("circuitCanvasModel", () => {
     expect(canvasAriaLabel("Top")).toBe("Circuit canvas Top");
     expect(inputDriveLabel("abcdefghij", "1")).toEqual({ idSlice: "abcdefgh", val: "1" });
     const set: [string, string][] = [];
-    applyInputDrives((id, v) => set.push([id, v]), [{ id: "i1", kind: "INPUT" }, { id: "g", kind: "AND" }], {
-      i1: "1",
-    });
+    applyInputDrives(
+      (id, v) => set.push([id, v]),
+      [
+        { id: "i1", kind: "INPUT" },
+        { id: "g", kind: "AND" },
+      ],
+      {
+        i1: "1",
+      },
+    );
     expect(set).toEqual([["i1", "1"]]);
   });
 });
@@ -179,7 +208,11 @@ describe("circuitCanvasSession", () => {
   it("persists named versions and settles an empty sim", () => {
     const store: Record<string, string> = {};
     const next = persistNamedVersions(
-      { setItem: (k, v) => { store[k] = v; } },
+      {
+        setItem: (k, v) => {
+          store[k] = v;
+        },
+      },
       "c1",
       [],
       { name: "Version 1", ts: 1, snapshot: {} } as never,

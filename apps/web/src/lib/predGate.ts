@@ -104,7 +104,6 @@ export function getActiveMissionId() {
   return gate().missionId;
 }
 
-
 /** Compare locked forecast to first failing Living Device row (MIT commit-then-verify). */
 export function predictionMismatchLines(
   draft: PredDraft,

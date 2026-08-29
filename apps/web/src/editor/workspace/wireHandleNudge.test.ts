@@ -6,7 +6,10 @@ describe("wireHandleNudgeTarget", () => {
     x: 10,
     y: 4,
     segmentIndex: 0,
-    points: [{ x: 0, y: 4 }, { x: 20, y: 4 }],
+    points: [
+      { x: 0, y: 4 },
+      { x: 20, y: 4 },
+    ],
   };
 
   it("nudges a horizontal segment only on the vertical axis", () => {
@@ -19,7 +22,10 @@ describe("wireHandleNudgeTarget", () => {
       x: 4,
       y: 10,
       segmentIndex: 0,
-      points: [{ x: 4, y: 0 }, { x: 4, y: 20 }],
+      points: [
+        { x: 4, y: 0 },
+        { x: 4, y: 20 },
+      ],
     };
     expect(wireHandleNudgeTarget(vertical, "ArrowRight", 5)).toEqual({ x: 9, y: 10 });
     expect(wireHandleNudgeTarget(vertical, "ArrowDown", 5)).toBeNull();

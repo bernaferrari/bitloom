@@ -59,9 +59,17 @@ describe("studio top bar model", () => {
     const events: string[] = [];
     const previous = globalThis.confirm;
     globalThis.confirm = () => false;
-    confirmAndReset("no", () => events.push("apply"), () => events.push("after"));
+    confirmAndReset(
+      "no",
+      () => events.push("apply"),
+      () => events.push("after"),
+    );
     globalThis.confirm = () => true;
-    confirmAndReset("yes", () => events.push("apply"), () => events.push("after"));
+    confirmAndReset(
+      "yes",
+      () => events.push("apply"),
+      () => events.push("after"),
+    );
     globalThis.confirm = previous;
     expect(events).toEqual(["apply", "after"]);
   });

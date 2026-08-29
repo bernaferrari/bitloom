@@ -13,7 +13,12 @@ import { isFpCoachMission, type FpCaseId } from "../lib/fpCoach";
 import { initialFsmState, isFsmCoachMission, machineForMission } from "../lib/fsmCoach";
 import { isHdlCoachMission, type HdlCaseId } from "../lib/hdlCoach";
 import { emptyKMap, isKMapCoachMission } from "../lib/kmapCoach";
-import { labCoachDomain, preferredLabCoachTab, type LabCoachDomain, type LabCoachTabId } from "../lib/labCoachPolicy";
+import {
+  labCoachDomain,
+  preferredLabCoachTab,
+  type LabCoachDomain,
+  type LabCoachTabId,
+} from "../lib/labCoachPolicy";
 import { isMembitCoachMission } from "../lib/membitCoach";
 import { initialMetaState, isMetaCoachMission } from "../lib/metaCoach";
 import { isMicroCoachMission, type MicroCaseId } from "../lib/microCoach";
@@ -22,7 +27,12 @@ import { isMutexCoachMission } from "../lib/mutexCoach";
 import { isNandCoachMission } from "../lib/nandCoach";
 import { isPathSynthCoachMission, type PathSynthId } from "../lib/pathSynthCoach";
 import { isPipeCoachMission, preferredPipeScenario, type PipeScenarioId } from "../lib/pipeCoach";
-import { emptySlots, isRegfileCoachMission, regfileWidthForMission, type RegfileWidth } from "../lib/regfileCoach";
+import {
+  emptySlots,
+  isRegfileCoachMission,
+  regfileWidthForMission,
+  type RegfileWidth,
+} from "../lib/regfileCoach";
 import { isRingCoachMission, seedRing } from "../lib/ringCoach";
 import { isRippleCoachMission } from "../lib/rippleCoach";
 import { defaultXorRom, isRomCoachMission } from "../lib/romCoach";

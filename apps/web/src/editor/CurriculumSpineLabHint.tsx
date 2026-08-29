@@ -1,10 +1,6 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
-import {
-  type CurriculumSpineView,
-  labHintBeatN,
-  spineSupportTopic,
-} from "./curriculumSpineModel";
+import { type CurriculumSpineView, labHintBeatN, spineSupportTopic } from "./curriculumSpineModel";
 
 export function CurriculumSpineLabHint(props: {
   locale: LocaleId;
@@ -15,7 +11,10 @@ export function CurriculumSpineLabHint(props: {
   return (
     <Show when={props.view.labHint}>
       {(hint) => (
-        <div class="mt-1.5 flex flex-col gap-1 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1" data-lab-hint>
+        <div
+          class="mt-1.5 flex flex-col gap-1 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1"
+          data-lab-hint
+        >
           <Show when={hint().beat}>
             {(b) => (
               <span
@@ -29,8 +28,7 @@ export function CurriculumSpineLabHint(props: {
           </Show>
           <div class="flex items-center justify-between gap-2">
             <span class="text-[12px] text-sky-50/95">
-              {t("rail.continueLab", props.locale)}{" "}
-              <span class="font-700">{hint().title}</span>
+              {t("rail.continueLab", props.locale)} <span class="font-700">{hint().title}</span>
             </span>
             <Show when={hint().track}>
               <span

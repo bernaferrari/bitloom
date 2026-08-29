@@ -158,10 +158,7 @@ export function sopFromGroups(groups: KGroup[]): string {
   return terms.join(" + ");
 }
 
-export function buildKMapSnap(
-  cells: KMapCells,
-  locale: LocaleId = "en",
-): KMapSnap {
+export function buildKMapSnap(cells: KMapCells, locale: LocaleId = "en"): KMapSnap {
   const pt = locale === "pt-BR";
   const groups = findKGroups(cells);
   const sop = sopFromGroups(groups);

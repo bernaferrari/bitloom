@@ -45,7 +45,10 @@ describe("debounced document persistence", () => {
     const onPersisted = vi.fn();
     const unbind = bindDebouncedDocPersistence(
       doc,
-      () => new Promise<boolean>((resolve) => { complete = resolve; }),
+      () =>
+        new Promise<boolean>((resolve) => {
+          complete = resolve;
+        }),
       onPersisted,
       10,
     );
@@ -138,10 +141,16 @@ describe("debounced document persistence", () => {
 });
 
 describe("persistence outcomes", () => {
-  const memoryStore = (initial?: ArrayBuffer): BinaryPersistenceStore & { value?: ArrayBuffer } => ({
+  const memoryStore = (
+    initial?: ArrayBuffer,
+  ): BinaryPersistenceStore & { value?: ArrayBuffer } => ({
     ...(initial ? { value: initial } : {}),
-    async read() { return this.value; },
-    async write(_key, value) { this.value = value; },
+    async read() {
+      return this.value;
+    },
+    async write(_key, value) {
+      this.value = value;
+    },
   });
 
   it("distinguishes empty storage from a stored update", async () => {
@@ -160,8 +169,12 @@ describe("persistence outcomes", () => {
     const corrupt = memoryStore(new Uint8Array([255, 255]).buffer);
     expect((await loadDocFromStore("doc", new Y.Doc(), corrupt)).status).toBe("error");
     const unavailable: BinaryPersistenceStore = {
-      async read() { throw new Error("unavailable"); },
-      async write() { throw new Error("unavailable"); },
+      async read() {
+        throw new Error("unavailable");
+      },
+      async write() {
+        throw new Error("unavailable");
+      },
     };
     expect((await loadDocFromStore("doc", new Y.Doc(), unavailable)).status).toBe("error");
     expect((await saveDocToStore("doc", new Y.Doc(), unavailable)).status).toBe("error");
@@ -170,9 +183,14 @@ describe("persistence outcomes", () => {
   it("closes the database when an operation fails", async () => {
     const close = vi.fn();
     const database = { close } as unknown as IDBDatabase;
-    await expect(withPersistenceDatabase(async () => database, async () => {
-      throw new Error("request failed");
-    })).rejects.toThrow("request failed");
+    await expect(
+      withPersistenceDatabase(
+        async () => database,
+        async () => {
+          throw new Error("request failed");
+        },
+      ),
+    ).rejects.toThrow("request failed");
     expect(close).toHaveBeenCalledOnce();
   });
 });

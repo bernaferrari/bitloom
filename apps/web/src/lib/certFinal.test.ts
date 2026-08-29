@@ -1,8 +1,13 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, scoreBlueprintAnswer } from "./missions";
 import { markCoreLabPass, resetCoreLabPass, coreLabPassed } from "./coreLabGate";
-import { nextCertificationId, CERTIFICATION_CAPSULE_IDS, needsPathChoice, defaultCampaign, certificationComplete } from "./campaignPaths";
+import {
+  nextCertificationId,
+  CERTIFICATION_CAPSULE_IDS,
+  needsPathChoice,
+  defaultCampaign,
+  certificationComplete,
+} from "./campaignPaths";
 
 function W(id: string, pts: { x: number; y: number }[]) {
   return { id, points: pts };
@@ -18,9 +23,18 @@ describe("cert finale", () => {
       { id: "y", typeId: "C-LED", x: 560, y: 246, label: "Y" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 208, y: 214 }, { x: 380, y: 252 }]),
-      W("w2", [{ x: 208, y: 314 }, { x: 380, y: 268 }]),
-      W("w3", [{ x: 428, y: 260 }, { x: 560, y: 260 }]),
+      W("w1", [
+        { x: 208, y: 214 },
+        { x: 380, y: 252 },
+      ]),
+      W("w2", [
+        { x: 208, y: 314 },
+        { x: 380, y: 268 },
+      ]),
+      W("w3", [
+        { x: 428, y: 260 },
+        { x: 560, y: 260 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -43,8 +57,14 @@ describe("cert finale", () => {
       { id: "y", typeId: "C-LED", x: 560, y: 220, label: "Y" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 228, y: 234 }, { x: 380, y: 234 }]),
-      W("w2", [{ x: 420, y: 234 }, { x: 560, y: 234 }]),
+      W("w1", [
+        { x: 228, y: 234 },
+        { x: 380, y: 234 },
+      ]),
+      W("w2", [
+        { x: 420, y: 234 },
+        { x: 560, y: 234 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
@@ -57,7 +77,12 @@ describe("cert finale", () => {
       { id: "a", typeId: "C-INPUT", x: 200, y: 220, label: "A" },
       { id: "y", typeId: "C-LED", x: 480, y: 220, label: "Y" },
     ] as never[];
-    const wires = [W("w1", [{ x: 228, y: 234 }, { x: 480, y: 234 }])] as never[];
+    const wires = [
+      W("w1", [
+        { x: 228, y: 234 },
+        { x: 480, y: 234 },
+      ]),
+    ] as never[];
     expect(checkMission(m, comps, wires).ok).toBe(false);
     markCoreLabPass("sum3");
     expect(coreLabPassed("sum3")).toBe(true);

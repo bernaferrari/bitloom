@@ -145,10 +145,26 @@ describe("factoryLiveBridge", () => {
   it("falls back to the simulator delay table for packed ops without explicit delays", () => {
     const flat = {
       version: "flat-packed-netlist-v2",
-      nodes: [{ id: "main.a", width: 4 }, { id: "main.b", width: 4 }, { id: "main.y", width: 4 }],
+      nodes: [
+        { id: "main.a", width: 4 },
+        { id: "main.b", width: 4 },
+        { id: "main.y", width: 4 },
+      ],
       gates: [
-        { id: "g_in", kind: "input", output: "main.a", value: { width: 4, bits: ["0","0","0","0"] } },
-        { id: "g_and", kind: "binary", op: "and", left: "main.a", right: "main.b", output: "main.y" },
+        {
+          id: "g_in",
+          kind: "input",
+          output: "main.a",
+          value: { width: 4, bits: ["0", "0", "0", "0"] },
+        },
+        {
+          id: "g_and",
+          kind: "binary",
+          op: "and",
+          left: "main.a",
+          right: "main.b",
+          output: "main.y",
+        },
       ],
       sourceMap: { gates: {}, nodes: {} },
     } as const;
@@ -162,9 +178,11 @@ describe("factoryLiveBridge", () => {
       { atPs: 160, node: "y", value: "1" },
     ]);
     const restored = JSON.parse(JSON.stringify(first));
-    expect(measure([
-      { atPs: 0, node: "a", value: "1" },
-      { atPs: 160, node: "y", value: "1" },
-    ])).toEqual(restored);
+    expect(
+      measure([
+        { atPs: 0, node: "a", value: "1" },
+        { atPs: 160, node: "y", value: "1" },
+      ]),
+    ).toEqual(restored);
   });
 });

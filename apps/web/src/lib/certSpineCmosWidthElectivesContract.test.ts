@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { t } from "./i18n";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("cert spine names CMOS; width stage offers bus electives", () => {
   it("home cert spine + climb labs + width capsules + AI specialty CMOS", () => {
@@ -33,6 +33,8 @@ describe("cert spine names CMOS; width stage offers bus electives", () => {
     const ai = supportFaqItems("en").find((x) => x.id === "ai")!;
     expect(ai.a).toMatch(/CMOS|hazard|tri-state|Mealy|branch-predict/i);
     expect(ai.a).toMatch(/^Law:/);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "ai")!.a).toMatch(/CMOS|Mealy|Dispositivo Vivo/i);
+    expect(supportFaqItems("pt-BR").find((x) => x.id === "ai")!.a).toMatch(
+      /CMOS|Mealy|Dispositivo Vivo/i,
+    );
   });
 });

@@ -28,7 +28,8 @@ test.beforeAll(async () => {
   const runtime = await createServerRuntime(config, { now: () => Date.now() });
   await runtime.server.listen();
   serverUrl = `http://127.0.0.1:${runtime.server.address.port}`;
-  issueIdentity = (userId, displayName, ttlMs) => runtime.identities.issue(userId, displayName, ttlMs);
+  issueIdentity = (userId, displayName, ttlMs) =>
+    runtime.identities.issue(userId, displayName, ttlMs);
   destroyServer = async () => {
     await runtime.server.destroy();
     await rm(dataDirectory, { recursive: true, force: true });
@@ -40,18 +41,23 @@ test.afterAll(async () => {
 });
 
 async function injectIdentity(page: Page, credential: string, displayName: string) {
-  await page.addInitScript(({ credential: token, displayName: name }) => {
-    sessionStorage.setItem("e2e:external-identity", token);
-    (window as unknown as {
-      signalFoundryCollaborationIdentity: {
-        displayName: string;
-        getCredential: () => Promise<string>;
+  await page.addInitScript(
+    ({ credential: token, displayName: name }) => {
+      sessionStorage.setItem("e2e:external-identity", token);
+      (
+        window as unknown as {
+          signalFoundryCollaborationIdentity: {
+            displayName: string;
+            getCredential: () => Promise<string>;
+          };
+        }
+      ).signalFoundryCollaborationIdentity = {
+        displayName: name,
+        getCredential: async () => sessionStorage.getItem("e2e:external-identity") ?? "",
       };
-    }).signalFoundryCollaborationIdentity = {
-      displayName: name,
-      getCredential: async () => sessionStorage.getItem("e2e:external-identity") ?? "",
-    };
-  }, { credential, displayName });
+    },
+    { credential, displayName },
+  );
 }
 
 async function openCollaborationPanel(page: Page) {
@@ -75,9 +81,17 @@ async function createIdentityContext(
   return { context, page };
 }
 
-test("two tabs in the same room see each other and converge placed components", async ({ browser }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "collaboration semantics are viewport independent");
-  test.fixme(true, "requires a running collab-server for cross-tab convergence; local e2e has no server");
+test("two tabs in the same room see each other and converge placed components", async ({
+  browser,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "collaboration semantics are viewport independent",
+  );
+  test.fixme(
+    true,
+    "requires a running collab-server for cross-tab convergence; local e2e has no server",
+  );
 
   // Tab A: create the room.
   const tabA = await createIdentityContext(browser, "tab-a-owner", "Tab A Owner");
@@ -89,7 +103,9 @@ test("two tabs in the same room see each other and converge placed components", 
     await expect(tabA.page.locator("[data-collaboration-state=connected]")).toBeVisible();
 
     await tabA.page.locator("[data-collaboration-invite-editor]").click();
-    const editorInvite = await tabA.page.locator("[data-collaboration-generated-invite]").textContent();
+    const editorInvite = await tabA.page
+      .locator("[data-collaboration-generated-invite]")
+      .textContent();
     expect(editorInvite).toBeTruthy();
 
     // Tab B: separate browser context, same project room via the invite.

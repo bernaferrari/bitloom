@@ -16,7 +16,12 @@ export function MissionRailFreePlay(props: {
     mergeCompletedIds(props.completedIds, props.sessionCompletedIds, props.progressCompleted);
   const cleared = () => railSpineCleared(done());
   return (
-    <div class="flex h-full min-h-0 flex-col px-3 py-4" data-free-play-rail="1" role="complementary" aria-label={t("rail.freePlayPlain", props.locale)}>
+    <div
+      class="flex h-full min-h-0 flex-col px-3 py-4"
+      data-free-play-rail="1"
+      role="complementary"
+      aria-label={t("rail.freePlayPlain", props.locale)}
+    >
       <MissionRailFreePlayChrome locale={props.locale} cleared={cleared()} />
       <MissionRailFreePlayActions
         locale={props.locale}

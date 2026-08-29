@@ -1472,21 +1472,29 @@ describe("path held-out depth", () => {
     const domains = new Set(items.map((i) => i.domainId));
     expect(domains.has("sequential_timing")).toBe(true);
     expect(domains.has("combinational_hdl")).toBe(true);
-    expect(items.filter((i) => i.domainId === "combinational_hdl").length).toBeGreaterThanOrEqual(221);
+    expect(items.filter((i) => i.domainId === "combinational_hdl").length).toBeGreaterThanOrEqual(
+      221,
+    );
     expect(domains.has("microarchitecture")).toBe(true);
     expect(domains.has("memory_systems")).toBe(true);
     expect(domains.has("interconnect")).toBe(true);
     expect(domains.has("computer_org")).toBe(true);
     expect(domains.size).toBeGreaterThanOrEqual(6);
-    expect(items.filter((i) => i.domainId === "microarchitecture").length).toBeGreaterThanOrEqual(175);
+    expect(items.filter((i) => i.domainId === "microarchitecture").length).toBeGreaterThanOrEqual(
+      175,
+    );
     expect(items.filter((i) => i.domainId === "memory_systems").length).toBeGreaterThanOrEqual(161);
-  expect(items.filter((i) => i.domainId === "fsm").length).toBeGreaterThanOrEqual(86);
-  expect(items.filter((i) => i.domainId === "digital_abstraction").length).toBeGreaterThanOrEqual(94);
-  expect(items.filter((i) => i.domainId === "boolean_algebra").length).toBeGreaterThanOrEqual(91);
-  expect(items.filter((i) => i.domainId === "cmos").length).toBeGreaterThanOrEqual(101);
+    expect(items.filter((i) => i.domainId === "fsm").length).toBeGreaterThanOrEqual(86);
+    expect(items.filter((i) => i.domainId === "digital_abstraction").length).toBeGreaterThanOrEqual(
+      94,
+    );
+    expect(items.filter((i) => i.domainId === "boolean_algebra").length).toBeGreaterThanOrEqual(91);
+    expect(items.filter((i) => i.domainId === "cmos").length).toBeGreaterThanOrEqual(101);
     expect(items.filter((i) => i.domainId === "interconnect").length).toBeGreaterThanOrEqual(174);
     expect(items.filter((i) => i.domainId === "computer_org").length).toBeGreaterThanOrEqual(168);
-    expect(items.filter((i) => i.domainId === "sequential_timing").length).toBeGreaterThanOrEqual(189);
+    expect(items.filter((i) => i.domainId === "sequential_timing").length).toBeGreaterThanOrEqual(
+      189,
+    );
 
     const cov = new Set(quizPromptCoverageIds());
     const byId = new Map(items.map((i) => [i.id, i]));
@@ -1498,8 +1506,12 @@ describe("path held-out depth", () => {
       expect(it!.prompt.length, id).toBeGreaterThan(60);
     }
     expect(byId.get("hold.path.tlb01")!.prompt.toLowerCase()).toMatch(/tlb|virtual|page/);
-    expect(byId.get("hold.path.exc01")!.prompt.toLowerCase()).toMatch(/syscall|trap|exception|privilege|epc|handler/);
-    expect(byId.get("hold.path.cdc01")!.prompt.toLowerCase()).toMatch(/cdc|synchron|gray|async|fifo/);
+    expect(byId.get("hold.path.exc01")!.prompt.toLowerCase()).toMatch(
+      /syscall|trap|exception|privilege|epc|handler/,
+    );
+    expect(byId.get("hold.path.cdc01")!.prompt.toLowerCase()).toMatch(
+      /cdc|synchron|gray|async|fifo/,
+    );
     expect(byId.get("hold.path.axi01")!.prompt.toLowerCase()).toMatch(/axi|valid|ready|handshake/);
   });
 });

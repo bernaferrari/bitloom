@@ -8,7 +8,9 @@ describe("Living Device blurb + certified home avoid must-grow FOMO", () => {
       expect(b).toMatch(/Living Device|Dispositivo Vivo/i);
       expect(b.toLowerCase()).toMatch(/optional|opcional|fomo|honest/);
       expect(b.toLowerCase()).not.toMatch(/\bmust make chip\b|\bprecisar de make chip\b/);
-      expect(t("home.certified", loc)).toMatch(/Living Device|Dispositivo Vivo|Support FAQ|Suporte/i);
+      expect(t("home.certified", loc)).toMatch(
+        /Living Device|Dispositivo Vivo|Support FAQ|Suporte/i,
+      );
       expect(t("home.certified", loc).toLowerCase()).not.toMatch(/keep growing|continue crescendo/);
     }
   });

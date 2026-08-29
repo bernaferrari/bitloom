@@ -27,20 +27,31 @@ function checkQuiz(records, idField, domains, errors, warnings) {
     if (!Array.isArray(record.keyPhrases) || record.keyPhrases.length === 0) {
       collect(errors, itemId, `${path}.keyPhrases`, "keyPhrases must be a non-empty array");
     } else if (
-      typeof record.minPhrases !== "number"
-      || record.minPhrases < 1
-      || record.minPhrases > record.keyPhrases.length
+      typeof record.minPhrases !== "number" ||
+      record.minPhrases < 1 ||
+      record.minPhrases > record.keyPhrases.length
     ) {
-      collect(errors, itemId, `${path}.keyPhrases.minPhrases`, "minPhrases must be between 1 and keyPhrases.length");
+      collect(
+        errors,
+        itemId,
+        `${path}.keyPhrases.minPhrases`,
+        "minPhrases must be between 1 and keyPhrases.length",
+      );
     }
   });
 }
 
 const curriculum = await readFile(new URL("src/lib/foundryCurriculum.ts", webRoot), "utf8");
 const domains = new Set(
-  [...curriculum.matchAll(/id: "(digital_abstraction|boolean_algebra|cmos|combinational_hdl|sequential_timing|fsm|microarchitecture|memory_systems|interconnect|computer_org)"/g)].map((match) => match[1]),
+  [
+    ...curriculum.matchAll(
+      /id: "(digital_abstraction|boolean_algebra|cmos|combinational_hdl|sequential_timing|fsm|microarchitecture|memory_systems|interconnect|computer_org)"/g,
+    ),
+  ].map((match) => match[1]),
 );
-const skills = new Set([...curriculum.matchAll(/id: "(g1\.[a-z0-9_.]+)"/g)].map((match) => match[1]));
+const skills = new Set(
+  [...curriculum.matchAll(/id: "(g1\.[a-z0-9_.]+)"/g)].map((match) => match[1]),
+);
 const capsules = await loadJson("src/lib/content-data/signal-foundry-capsules.json");
 const practice = await loadJson("src/lib/content-data/quiz1-practice.json");
 const heldOut = await loadJson("src/lib/content-data/quiz1-held-out.json");
@@ -69,7 +80,8 @@ capsules.forEach((capsule, index) => {
     collect(errors, itemId, `${path}.skillIds`, "skillIds must be a non-empty array");
   } else {
     capsule.skillIds.forEach((skillId, skillIndex) => {
-      if (!skills.has(skillId)) collect(warnings, itemId, `${path}.skillIds[${skillIndex}]`, `dangling skill ${skillId}`);
+      if (!skills.has(skillId))
+        collect(warnings, itemId, `${path}.skillIds[${skillIndex}]`, `dangling skill ${skillId}`);
     });
   }
   if (!Array.isArray(capsule.rows) || capsule.rows.length === 0) {
@@ -77,7 +89,12 @@ capsules.forEach((capsule, index) => {
   }
   capsule.relatedIds?.forEach((relatedId, relatedIndex) => {
     if (!capsuleIds.has(relatedId)) {
-      collect(warnings, itemId, `${path}.relatedIds[${relatedIndex}]`, `dangling relatedId ${relatedId}`);
+      collect(
+        warnings,
+        itemId,
+        `${path}.relatedIds[${relatedIndex}]`,
+        `dangling relatedId ${relatedId}`,
+      );
     }
   });
 });
@@ -92,12 +109,16 @@ checkQuiz(heldOut, "id", domains, errors, warnings);
 checkQuiz(pathPool, "bankId", domains, errors, warnings);
 
 if (warnings.length > 0) {
-  console.log(`content data warnings: ${warnings.length} pre-existing dangling/duplicate records (ids unchanged)`);
+  console.log(
+    `content data warnings: ${warnings.length} pre-existing dangling/duplicate records (ids unchanged)`,
+  );
 }
 if (errors.length > 0) {
   errors.slice(0, 40).forEach((issue) => console.error(issue));
   if (errors.length > 40) console.error(`… ${errors.length - 40} more`);
   process.exitCode = 1;
 } else {
-  console.log(`content data: ${capsules.length} capsules, ${practice.length + heldOut.length + pathPool.length} quiz records, 0 blocking schema issues`);
+  console.log(
+    `content data: ${capsules.length} capsules, ${practice.length + heldOut.length + pathPool.length} quiz records, 0 blocking schema issues`,
+  );
 }

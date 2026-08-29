@@ -33,7 +33,9 @@ export function PathPickerChoices(props: {
               onClick={() => props.onDifficulty(d.id)}
             >
               <div class="text-[12px] font-600">{difficultyCopy(d.id, props.locale, d).title}</div>
-              <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">{difficultyCopy(d.id, props.locale, d).blurb}</div>
+              <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+                {difficultyCopy(d.id, props.locale, d).blurb}
+              </div>
             </button>
           )}
         </For>
@@ -55,9 +57,13 @@ export function PathPickerChoices(props: {
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[12px] font-600">{pathCopy(p.id, props.locale, p).title}</span>
-                  <span class="font-mono text-[12px] text-muted-foreground">★ {score().toFixed(1)}</span>
+                  <span class="font-mono text-[12px] text-muted-foreground">
+                    ★ {score().toFixed(1)}
+                  </span>
                 </div>
-                <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">{pathCopy(p.id, props.locale, p).blurb}</div>
+                <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+                  {pathCopy(p.id, props.locale, p).blurb}
+                </div>
                 <Show when={p.topics.length}>
                   <div class="mt-1 flex flex-wrap gap-1">
                     <For each={pathTopicPreview(p.topics)}>

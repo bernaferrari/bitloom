@@ -20,7 +20,11 @@ describe("core lab panel leftovers", () => {
     expect(coreLabPassLooksOk("PASS · cpi")).toBe(true);
     expect(coreLabPassAttr("FAIL")).toBe("0");
     expect(coreLabProgClass(true)["border-violet-400/50 bg-violet-500/15"]).toBe(true);
-    expect(coreLabModeClass(true, "border-emerald-400/40 bg-emerald-500/10")["border-emerald-400/40 bg-emerald-500/10"]).toBe(true);
+    expect(
+      coreLabModeClass(true, "border-emerald-400/40 bg-emerald-500/10")[
+        "border-emerald-400/40 bg-emerald-500/10"
+      ],
+    ).toBe(true);
     expect(coreLabRegLabel(3, 7)).toBe("x3=7");
     expect(coreLabTraceLine(4, "addi", " stall")).toBe("[4] addi stall");
     expect(coreLabSupportDetail()).toEqual({ topic: "testStructure" });

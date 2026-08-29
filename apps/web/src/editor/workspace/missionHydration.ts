@@ -64,16 +64,31 @@ export async function hydrateMissionWorkspace(
 
   const progress = ports.loadProgress();
   const campaign = ports.loadCampaign();
-  const completedIds = Array.from(new Set([
-    ...(Array.isArray(progress.completed) ? progress.completed.map(String) : []),
-    ...(Array.isArray(campaign.completed) ? campaign.completed.map(String) : []),
-  ]));
+  const completedIds = Array.from(
+    new Set([
+      ...(Array.isArray(progress.completed) ? progress.completed.map(String) : []),
+      ...(Array.isArray(campaign.completed) ? campaign.completed.map(String) : []),
+    ]),
+  );
   ports.setCompleted(completedIds);
   ports.bumpCampaign();
-  if (completedIds.length > progress.completed.length) ports.saveProgress({ ...progress, completed: completedIds });
-  try { ports.patchSession({ completedIds: progress.completed ?? [] }); } catch { /* session storage is optional */ }
-  try { ports.setResearch(ports.syncResearch(ports.research(), completedIds)); } catch { /* optional progression */ }
-  try { ports.setUnlocks(ports.syncUnlocks(ports.unlocks(), completedIds)); } catch { /* optional progression */ }
+  if (completedIds.length > progress.completed.length)
+    ports.saveProgress({ ...progress, completed: completedIds });
+  try {
+    ports.patchSession({ completedIds: progress.completed ?? [] });
+  } catch {
+    /* session storage is optional */
+  }
+  try {
+    ports.setResearch(ports.syncResearch(ports.research(), completedIds));
+  } catch {
+    /* optional progression */
+  }
+  try {
+    ports.setUnlocks(ports.syncUnlocks(ports.unlocks(), completedIds));
+  } catch {
+    /* optional progression */
+  }
 
   const catalog = await ports.loadMissions();
   const launch = resolveWorkspaceLaunch({
@@ -84,24 +99,36 @@ export async function hydrateMissionWorkspace(
   });
   const missionHint = launch.missionId;
   const fromSeed = catalog.missionById(missionHint) ?? catalog.missionBySeed(seed || undefined);
-  const loadedMission = fromSeed ?? (
-    launch.freePlay ? null : catalog.missionById(progress.activeId) ?? catalog.MISSIONS[0] ?? null
-  );
+  const loadedMission =
+    fromSeed ??
+    (launch.freePlay
+      ? null
+      : (catalog.missionById(progress.activeId) ?? catalog.MISSIONS[0] ?? null));
 
   if (launch.freePlay || launch.blank) {
     ports.setActiveMission(null);
     ports.setStatus(ports.statusText(launch.blank ? "blank" : "freePlay"));
-    try { ports.setActiveMissionId(""); } catch { /* optional UI compatibility */ }
+    try {
+      ports.setActiveMissionId("");
+    } catch {
+      /* optional UI compatibility */
+    }
   } else if (loadedMission) {
     ports.setActiveMission(loadedMission);
     ports.openMissionPanel();
-    try { ports.syncMissionUi(loadedMission); } catch (error) { console.warn("syncMissionUi", error); }
+    try {
+      ports.syncMissionUi(loadedMission);
+    } catch (error) {
+      console.warn("syncMissionUi", error);
+    }
     if (fromSeed) {
       try {
         catalog.saveMissionProgress({ completed: progress.completed ?? [], activeId: fromSeed.id });
         ports.sessionStorage?.removeItem(`cs:mission:${ports.projectId}`);
         ports.sessionStorage?.removeItem(`cs:seed:${ports.projectId}`);
-      } catch { /* session storage is optional */ }
+      } catch {
+        /* session storage is optional */
+      }
     }
   }
   return { loadedMission, seed, missionHint, completedIds };

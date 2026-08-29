@@ -40,32 +40,39 @@ export async function withPersistenceDatabase<T>(
 }
 
 const indexedDbStore: BinaryPersistenceStore = {
-  read: (key) => withPersistenceDatabase(openDb, (database) => new Promise<ArrayBuffer | undefined>((resolve, reject) => {
-    const transaction = database.transaction(STORE, "readonly");
-    const request = transaction.objectStore(STORE).get(key);
-    request.onsuccess = () => resolve(request.result as ArrayBuffer | undefined);
-    request.onerror = () => reject(request.error ?? new Error("idb read failed"));
-    transaction.onerror = () => reject(transaction.error ?? new Error("idb read transaction failed"));
-  })),
-  write: (key, value) => withPersistenceDatabase(openDb, (database) => new Promise<void>((resolve, reject) => {
-    const transaction = database.transaction(STORE, "readwrite");
-    transaction.objectStore(STORE).put(value, key);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("idb write failed"));
-    transaction.onabort = () => reject(transaction.error ?? new Error("idb write aborted"));
-  })),
+  read: (key) =>
+    withPersistenceDatabase(
+      openDb,
+      (database) =>
+        new Promise<ArrayBuffer | undefined>((resolve, reject) => {
+          const transaction = database.transaction(STORE, "readonly");
+          const request = transaction.objectStore(STORE).get(key);
+          request.onsuccess = () => resolve(request.result as ArrayBuffer | undefined);
+          request.onerror = () => reject(request.error ?? new Error("idb read failed"));
+          transaction.onerror = () =>
+            reject(transaction.error ?? new Error("idb read transaction failed"));
+        }),
+    ),
+  write: (key, value) =>
+    withPersistenceDatabase(
+      openDb,
+      (database) =>
+        new Promise<void>((resolve, reject) => {
+          const transaction = database.transaction(STORE, "readwrite");
+          transaction.objectStore(STORE).put(value, key);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error ?? new Error("idb write failed"));
+          transaction.onabort = () => reject(transaction.error ?? new Error("idb write aborted"));
+        }),
+    ),
 };
 
 export type LoadDocResult =
-  | { status: "loaded" }
-  | { status: "empty" }
-  | { status: "error"; error: Error };
+  { status: "loaded" } | { status: "empty" } | { status: "error"; error: Error };
 
-export type SaveDocResult =
-  | { status: "saved" }
-  | { status: "error"; error: Error };
+export type SaveDocResult = { status: "saved" } | { status: "error"; error: Error };
 
-const asError = (error: unknown) => error instanceof Error ? error : new Error(String(error));
+const asError = (error: unknown) => (error instanceof Error ? error : new Error(String(error)));
 
 /** Load full document state from IndexedDB and distinguish empty storage from failure. */
 export async function loadDocFromStore(
@@ -175,7 +182,7 @@ export function bindDebouncedDocPersistence(
   return bindDebouncedDocPersistenceResult(
     doc,
     persist,
-    (saved) => saved ? onPersisted?.() : onFailed?.(),
+    (saved) => (saved ? onPersisted?.() : onFailed?.()),
     delayMs,
     onFailed,
   );

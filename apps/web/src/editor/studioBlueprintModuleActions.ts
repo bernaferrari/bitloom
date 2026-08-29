@@ -8,11 +8,7 @@ import {
   type Blueprint,
 } from "../lib/blueprints";
 import { listComponents, listWires, type CircuitBinding } from "@signal-foundry/collab";
-import {
-  createComponentId,
-  type ComponentId,
-  type Point,
-} from "@signal-foundry/core";
+import { createComponentId, type ComponentId, type Point } from "@signal-foundry/core";
 import { snapToGrid } from "@signal-foundry/renderer";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 

@@ -35,7 +35,9 @@ export function DebugSignalList(props: {
                 <Button
                   variant={on() ? "soft" : "ghost"}
                   size="icon-xs"
-                  aria-label={on() ? t("debug.unwatch", props.locale) : t("debug.watch", props.locale)}
+                  aria-label={
+                    on() ? t("debug.unwatch", props.locale) : t("debug.watch", props.locale)
+                  }
                   onClick={() => props.onToggleWatch(row.node)}
                 >
                   <LucideStar size={14} fill={on() ? "currentColor" : "none"} aria-hidden="true" />
@@ -43,7 +45,11 @@ export function DebugSignalList(props: {
                 <Button
                   variant={broken() ? "soft" : "ghost"}
                   size="icon-xs"
-                  aria-label={broken() ? t("debug.removeBreakpoint", props.locale) : t("debug.addBreakpoint", props.locale)}
+                  aria-label={
+                    broken()
+                      ? t("debug.removeBreakpoint", props.locale)
+                      : t("debug.addBreakpoint", props.locale)
+                  }
                   aria-pressed={broken()}
                   data-debug-breakpoint={row.node}
                   onClick={() => props.onToggleBreakpoint(row.node)}

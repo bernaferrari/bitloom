@@ -2,11 +2,7 @@
 const KEY = "circuit-studio.onboarding.v1";
 
 export type OnboardStepId =
-  | "open_quest"
-  | "predict"
-  | "place_or_seed"
-  | "test_structure"
-  | "next_mission";
+  "open_quest" | "predict" | "place_or_seed" | "test_structure" | "next_mission";
 
 export type OnboardState = {
   dismissed: boolean;
@@ -18,11 +14,34 @@ export const ONBOARD_STEPS: {
   title: string;
   blurb: string;
 }[] = [
-  { id: "open_quest", title: "Open Mission", blurb: "Law: Mission rail holds the MIT beat — brief, Predict, Test. Living Device mirrors the lamps." },
-  { id: "predict", title: "Predict first", blurb: "Law: lock Y before the sim — MIT commit-then-verify. Living Device mirrors the result." },
-  { id: "place_or_seed", title: "Build the bridge", blurb: "Law: seed or place from the palette — wire until Living Device lamps can glow." },
-  { id: "test_structure", title: "Test structure", blurb: "Law: truth table must hold under the budget. Check Living Device lamps — Support FAQ if dark fabric looks like a softlock." },
-  { id: "next_mission", title: "Advance", blurb: "Law: clear the beat, then take the next capsule — Living Device keeps the physics honest. Softlock escape in Settings is last resort after export backup · Support FAQ." },
+  {
+    id: "open_quest",
+    title: "Open Mission",
+    blurb:
+      "Law: Mission rail holds the MIT beat — brief, Predict, Test. Living Device mirrors the lamps.",
+  },
+  {
+    id: "predict",
+    title: "Predict first",
+    blurb: "Law: lock Y before the sim — MIT commit-then-verify. Living Device mirrors the result.",
+  },
+  {
+    id: "place_or_seed",
+    title: "Build the bridge",
+    blurb: "Law: seed or place from the palette — wire until Living Device lamps can glow.",
+  },
+  {
+    id: "test_structure",
+    title: "Test structure",
+    blurb:
+      "Law: truth table must hold under the budget. Check Living Device lamps — Support FAQ if dark fabric looks like a softlock.",
+  },
+  {
+    id: "next_mission",
+    title: "Advance",
+    blurb:
+      "Law: clear the beat, then take the next capsule — Living Device keeps the physics honest. Softlock escape in Settings is last resort after export backup · Support FAQ.",
+  },
 ];
 
 export function loadOnboard(): OnboardState {

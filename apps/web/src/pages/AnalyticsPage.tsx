@@ -13,10 +13,10 @@ function CrashLogPanel(props: { locale: LocaleId }) {
   onMount(() => setRows(loadCrashes()));
   return (
     <section class="mt-8 rounded-xl border border-border/70 bg-card/40 p-3" data-crash-log>
-      <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">{t("analytics.crashes", props.locale)}</div>
-      <p class="mt-1 text-[12px] text-muted-foreground">
-        {t("analytics.crashHint", props.locale)}
-      </p>
+      <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+        {t("analytics.crashes", props.locale)}
+      </div>
+      <p class="mt-1 text-[12px] text-muted-foreground">{t("analytics.crashHint", props.locale)}</p>
       <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-crash-log-tip>
         {t("analytics.crashLogTip", props.locale)}
       </p>
@@ -26,7 +26,11 @@ function CrashLogPanel(props: { locale: LocaleId }) {
 
       <Show
         when={rows().length > 0}
-        fallback={<div class="mt-2 text-[12px] text-muted-foreground">{t("analytics.noCrashes", props.locale)}</div>}
+        fallback={
+          <div class="mt-2 text-[12px] text-muted-foreground">
+            {t("analytics.noCrashes", props.locale)}
+          </div>
+        }
       >
         <ul class="mt-2 max-h-40 space-y-1 overflow-auto font-mono text-[12px]">
           <For each={rows()}>
@@ -68,11 +72,14 @@ export function AnalyticsPage() {
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <SectionLabel>{t("analytics.studioLabel", localeId())}</SectionLabel>
-            <h1 id="analytics-page-title" class="mt-1 text-2xl font-650 tracking-normal">{t("analytics.heading", localeId())}</h1>
-            <p class="mt-1 text-sm text-muted-foreground">
-              {t("analytics.sub", localeId())}
-            </p>
-            <p class="mt-2 max-w-xl text-[12px] leading-snug text-muted-foreground" data-analytics-tip>
+            <h1 id="analytics-page-title" class="mt-1 text-2xl font-650 tracking-normal">
+              {t("analytics.heading", localeId())}
+            </h1>
+            <p class="mt-1 text-sm text-muted-foreground">{t("analytics.sub", localeId())}</p>
+            <p
+              class="mt-2 max-w-xl text-[12px] leading-snug text-muted-foreground"
+              data-analytics-tip
+            >
               {t("analytics.tip", localeId())}
             </p>
             <A
@@ -82,7 +89,6 @@ export function AnalyticsPage() {
             >
               {t("analytics.supportFaq", localeId())}
             </A>
-
           </div>
           <div class="flex gap-2">
             <A href="/#support">
@@ -108,9 +114,15 @@ export function AnalyticsPage() {
         </div>
 
         <div class="mt-6 flex flex-wrap gap-2" data-analytics-kpis>
-          <Badge>{t("analytics.studioTime", localeId())} {formatPlaytime(playMs())}</Badge>
-          <Badge>{t("analytics.missionsCleared", localeId())} {clears()}</Badge>
-          <Badge>{t("analytics.achievements", localeId())} {achN()}</Badge>
+          <Badge>
+            {t("analytics.studioTime", localeId())} {formatPlaytime(playMs())}
+          </Badge>
+          <Badge>
+            {t("analytics.missionsCleared", localeId())} {clears()}
+          </Badge>
+          <Badge>
+            {t("analytics.achievements", localeId())} {achN()}
+          </Badge>
         </div>
 
         <Show
@@ -145,7 +157,11 @@ export function AnalyticsPage() {
                   <ul class="mt-2 space-y-1">
                     <For
                       each={s.topComponents}
-                      fallback={<li class="text-[12px] text-muted-foreground">{t("analytics.placeHint", localeId())}</li>}
+                      fallback={
+                        <li class="text-[12px] text-muted-foreground">
+                          {t("analytics.placeHint", localeId())}
+                        </li>
+                      }
                     >
                       {(row) => (
                         <li class="flex items-center justify-between rounded-md px-1 py-1 font-mono text-[12px]">
@@ -165,7 +181,9 @@ export function AnalyticsPage() {
                     </li>
                     <li class="flex justify-between px-1 py-1">
                       <span>{t("analytics.avgDeltas", localeId())}</span>
-                      <span class="font-mono tabular-nums text-muted-foreground">{s.avgDeltas}</span>
+                      <span class="font-mono tabular-nums text-muted-foreground">
+                        {s.avgDeltas}
+                      </span>
                     </li>
                     <li class="flex justify-between px-1 py-1">
                       <span>{t("analytics.comments", localeId())}</span>
@@ -173,12 +191,19 @@ export function AnalyticsPage() {
                     </li>
                   </ul>
                 </section>
-                <section class="rounded-xl border border-border bg-card p-3 md:col-span-2" data-analytics-recent>
+                <section
+                  class="rounded-xl border border-border bg-card p-3 md:col-span-2"
+                  data-analytics-recent
+                >
                   <SectionLabel>{t("analytics.activity", localeId())}</SectionLabel>
                   <ul class="mt-2 max-h-64 space-y-1 overflow-auto">
                     <For
                       each={s.recent}
-                      fallback={<li class="text-[12px] text-muted-foreground">{t("analytics.noActivity", localeId())}</li>}
+                      fallback={
+                        <li class="text-[12px] text-muted-foreground">
+                          {t("analytics.noActivity", localeId())}
+                        </li>
+                      }
                     >
                       {(ev) => (
                         <li class="rounded-md border border-border/70 px-2 py-1.5 font-mono text-[12px] text-muted-foreground">

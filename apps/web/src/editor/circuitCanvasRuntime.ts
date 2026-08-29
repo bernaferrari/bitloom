@@ -56,7 +56,9 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
   const [simRunning, setSimRunning] = createSignal(false);
   const [inputDrives, setInputDrives] = createSignal<Record<string, Logic>>({});
   const [simNote, setSimNote] = createSignal(t(defaults.simIdleKey, configuredLocale()));
-  const [peers, setPeers] = createSignal<{ clientID: number; name: string; color: string; x: number; y: number }[]>([]);
+  const [peers, setPeers] = createSignal<
+    { clientID: number; name: string; color: string; x: number; y: number }[]
+  >([]);
   const [versions, setVersions] = createSignal<NamedVersion[]>([]);
   const [canUndo, setCanUndo] = createSignal(false);
   const [canRedo, setCanRedo] = createSignal(false);
@@ -119,12 +121,21 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
         setStatus(t(canvasRedoStatusKey(), configuredLocale()));
       },
       onRunSim: runSim,
-      onSaveVersion: () => saveCircuitVersionAction({
-        binding, circuitId: props.circuitId, versions: versions(), setVersions, setStatus,
-      }),
-      onExportGit: () => exportCircuitGitAction({
-        projectId: props.projectId, binding, circuitName: props.circuitName, setStatus,
-      }),
+      onSaveVersion: () =>
+        saveCircuitVersionAction({
+          binding,
+          circuitId: props.circuitId,
+          versions: versions(),
+          setVersions,
+          setStatus,
+        }),
+      onExportGit: () =>
+        exportCircuitGitAction({
+          projectId: props.projectId,
+          binding,
+          circuitName: props.circuitName,
+          setStatus,
+        }),
       onPickPalette: (typeId, name) => {
         setPlaceType(typeId);
         setTool("place");
@@ -173,7 +184,8 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
         canvasRef: (el: HTMLCanvasElement) => {
           canvasEl = el;
         },
-        onPointerMove: (e: PointerEvent) => applyCircuitPointerMove({ renderer, awareness, event: e, setCursorWorld }),
+        onPointerMove: (e: PointerEvent) =>
+          applyCircuitPointerMove({ renderer, awareness, event: e, setCursorWorld }),
         onPointerDown: (e: PointerEvent) => {
           if (!renderer || !binding) return;
           applyCircuitPointerDown({
@@ -190,19 +202,26 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
             setWireDraft,
             setStatus,
             refresh,
-            toggleInputDrive: (id: string) => toggleCircuitInputDrive({
-              compId: id,
-              drives: inputDrives(),
-              simRunning: simRunning(),
-              setInputDrives,
-              setStatus,
-              runSim,
-            }),
+            toggleInputDrive: (id: string) =>
+              toggleCircuitInputDrive({
+                compId: id,
+                drives: inputDrives(),
+                simRunning: simRunning(),
+                setInputDrives,
+                setStatus,
+                runSim,
+              }),
           });
         },
-        onKeyDown: (e: KeyboardEvent) => applyCircuitKeyDown({
-          event: e, undo, setWireDraft, setTool, setStatus, refresh,
-        }),
+        onKeyDown: (e: KeyboardEvent) =>
+          applyCircuitKeyDown({
+            event: e,
+            undo,
+            setWireDraft,
+            setTool,
+            setStatus,
+            refresh,
+          }),
       };
     },
   };

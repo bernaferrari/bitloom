@@ -1,6 +1,13 @@
 // @ts-nocheck — App closure is not a declared interface; builders stay structural maps.
 
-import { listComponents, listJunctions, listPeers, listRemoteCursors, listWires, ungroup } from "@signal-foundry/collab";
+import {
+  listComponents,
+  listJunctions,
+  listPeers,
+  listRemoteCursors,
+  listWires,
+  ungroup,
+} from "@signal-foundry/collab";
 import { formatZoom, screenToWorld, snapToGrid } from "@signal-foundry/renderer";
 import { t } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
@@ -236,7 +243,12 @@ export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
     cachedWires: s.readWires,
     cachedJunctions: s.junctions,
     cachedGroups: s.readGroups,
-    applyDocumentSnapshot: ({ components: nextComponents, wires: nextWires, junctions: nextJunctions, groups: nextGroups }) => {
+    applyDocumentSnapshot: ({
+      components: nextComponents,
+      wires: nextWires,
+      junctions: nextJunctions,
+      groups: nextGroups,
+    }) => {
       s.setComponents([...nextComponents]);
       s.setComponentCount(nextComponents.length);
       s.setWires([...nextWires]);
@@ -249,7 +261,9 @@ export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
     syncPresence: () => {
       const awareness = s.getAwareness();
       if (!awareness) return;
-      s.setPeers(listRemoteCursors(awareness).map((peer) => ({ ...peer, tool: null, selection: [] })));
+      s.setPeers(
+        listRemoteCursors(awareness).map((peer) => ({ ...peer, tool: null, selection: [] })),
+      );
       s.setPeerList(
         listPeers(awareness).map((peer, index) => ({
           clientID: Number(peer.id) || index,
@@ -383,7 +397,9 @@ export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPor
     components: s.components,
     lastPlaceType: s.lastPlaceType,
     getComponentDef: s.getComponentDef,
-    dispatchBatch: (commands) => { if (commands.length) s.dispatchDocumentCommand({ type: "batch", commands: [...commands] }); },
+    dispatchBatch: (commands) => {
+      if (commands.length) s.dispatchDocumentCommand({ type: "batch", commands: [...commands] });
+    },
     dispatchGestureBatch: s.dispatchGestureDocumentCommand,
     dispatchClear: s.dispatchDocumentCommand,
     refresh: s.refresh,
@@ -406,7 +422,11 @@ export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPor
     },
     pinPointsFor: (id) => {
       const component = s.components().find((candidate: { id: string }) => candidate.id === id);
-      return component ? s.pinWorld(component).map((point: { x: number; y: number }) => ({ x: point.x, y: point.y })) : [];
+      return component
+        ? s
+            .pinWorld(component)
+            .map((point: { x: number; y: number }) => ({ x: point.x, y: point.y }))
+        : [];
     },
     clipboardForSelection: s.clipboardForSelection,
     setSelectionClipboard: s.setSelectionClipboard,
@@ -419,14 +439,26 @@ export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPor
     canvasCenter: () => {
       const renderer = s.getRenderer();
       const rect = s.canvasEl()?.getBoundingClientRect();
-      const centerScreen = renderer && rect
-        ? renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2)
-        : { x: 0, y: 0 };
+      const centerScreen =
+        renderer && rect
+          ? renderer.clientToScreen(rect.left + rect.width / 2, rect.top + rect.height / 2)
+          : { x: 0, y: 0 };
       return renderer ? screenToWorld(renderer.getCamera(), centerScreen) : { x: 0, y: 0 };
     },
-    componentSize: (part) => s.componentSize(s.components().find((component: { id: string }) => component.id === part.id) ?? { id: part.id, typeId: part.typeId, x: part.x, y: part.y }),
+    componentSize: (part) =>
+      s.componentSize(
+        s.components().find((component: { id: string }) => component.id === part.id) ?? {
+          id: part.id,
+          typeId: part.typeId,
+          x: part.x,
+          y: part.y,
+        },
+      ),
     groups: s.groups,
-    ungroup: (groupId) => { const binding = s.getBinding(); if (binding) ungroup(binding, groupId); },
+    ungroup: (groupId) => {
+      const binding = s.getBinding();
+      if (binding) ungroup(binding, groupId);
+    },
     selectionPinOwners: s.selectionPinOwners,
     junctions: s.junctions,
     cursorWorld: s.cursorWorld,
@@ -470,8 +502,18 @@ export function studioSelectionPorts(bag: SessionBag): StudioSelectionActionPort
       }));
     },
     selectionPinOwners: s.selectionPinOwners,
-    componentSize: (part) => s.componentSize(s.components().find((component: { id: string }) => component.id === part.id) ?? { id: part.id, typeId: part.typeId, x: part.x, y: part.y }),
-    dispatchBatch: (commands) => { if (commands.length) s.dispatchDocumentCommand({ type: "batch", commands: [...commands] }); },
+    componentSize: (part) =>
+      s.componentSize(
+        s.components().find((component: { id: string }) => component.id === part.id) ?? {
+          id: part.id,
+          typeId: part.typeId,
+          x: part.x,
+          y: part.y,
+        },
+      ),
+    dispatchBatch: (commands) => {
+      if (commands.length) s.dispatchDocumentCommand({ type: "batch", commands: [...commands] });
+    },
     refresh: s.refresh,
     trackGroup: (count) => s.track({ type: "group_create", count }),
     setDupCascade: s.setDupCascade,
@@ -548,7 +590,8 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     groups: s.groups,
     activeLayerId: s.activeLayerId,
     armedModule: s.armedFoundryMod,
-    otherCircuit: () => s.projectLive().circuits.find((c: { id: string }) => c.id !== s.circuitId) ?? null,
+    otherCircuit: () =>
+      s.projectLive().circuits.find((c: { id: string }) => c.id !== s.circuitId) ?? null,
     activeMission: s.activeMission,
     selectedComponentIds: s.selectedIds,
     selectedWireIds: s.selectedWireIds,
@@ -590,12 +633,17 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     finishWire: s.finishWireTo,
     onToggleInput: s.toggleInputDrive,
     onOpenCode: (component) => {
-      const selected = s.components().find((candidate: { id: string }) => String(candidate.id) === component.id);
+      const selected = s
+        .components()
+        .find((candidate: { id: string }) => String(candidate.id) === component.id);
       if (!selected) return;
       s.setInspectorTab("code");
       s.setRightPanelOpen(true);
-      if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) s.setMobileCodeOpen(true);
-      s.setStatus(t("status.codeComponent", s.localeId()).replace("{name}", componentDisplayName(selected)));
+      if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches)
+        s.setMobileCodeOpen(true);
+      s.setStatus(
+        t("status.codeComponent", s.localeId()).replace("{name}", componentDisplayName(selected)),
+      );
     },
     onSimulationRequested: () => queueMicrotask(() => s.runSim()),
     simulationRunning: s.simRunning,
@@ -609,7 +657,8 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     beginWireSegmentGesture: s.beginWireSegmentGesture,
     beginMarqueeGesture: s.beginMarqueeGesture,
     duplicateSelection: s.duplicateSelection,
-    setInputDrive: (componentId, value) => s.setInputDrives({ ...s.inputDrives(), [componentId]: value }),
+    setInputDrive: (componentId, value) =>
+      s.setInputDrives({ ...s.inputDrives(), [componentId]: value }),
     updatePointerMessage: (key, value) => {
       const locale = String(s.localeId());
       const plan = s.pointerDownMessagePlan(key, value) as
@@ -617,8 +666,10 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
         | { kind: "groupMove"; name: string }
         | { kind: "wiresN"; n: string }
         | { kind: string; i18nKey: Parameters<typeof t>[0] };
-      if (plan.kind === "fromPickTarget") return t("status.fromPickTarget", locale).replace("{src}", plan.src);
-      if (plan.kind === "groupMove") return t("status.groupMove", locale).replace("{name}", plan.name);
+      if (plan.kind === "fromPickTarget")
+        return t("status.fromPickTarget", locale).replace("{src}", plan.src);
+      if (plan.kind === "groupMove")
+        return t("status.groupMove", locale).replace("{name}", plan.name);
       if (plan.kind === "wiresN") return t("status.wiresN", locale).replace("{n}", plan.n);
       return t(plan.i18nKey, locale);
     },
@@ -656,7 +707,13 @@ export function studioMissionCheckPorts(bag: SessionBag): StudioMissionCheckRunn
       return next;
     },
     stuckThreshold: s.stuckThreshold,
-    formatPredMismatch: (result) => s.formatPredMismatchStatusLine(s.getPredictionLocked(), s.getPredictionDraft(), result, s.localeId()),
+    formatPredMismatch: (result) =>
+      s.formatPredMismatchStatusLine(
+        s.getPredictionLocked(),
+        s.getPredictionDraft(),
+        result,
+        s.localeId(),
+      ),
     selectFailOutputs: s.selectFailOutputs,
     applyFailVector: s.applyFailVectorDrives,
     simRunning: s.simRunning,
@@ -664,7 +721,10 @@ export function studioMissionCheckPorts(bag: SessionBag): StudioMissionCheckRunn
       s.setOnboard(s.markOnboardStep("test_structure"));
       s.setOnboard(s.markOnboardStep("place_or_seed"));
     },
-    clearSelection: () => { s.setSelectedIds([]); s.setCtxPos(null); },
+    clearSelection: () => {
+      s.setSelectedIds([]);
+      s.setCtxPos(null);
+    },
     setCheck: (result) => {
       const current = s.activeMission();
       s.setMissionCheck(result);
@@ -679,12 +739,19 @@ export function studioMissionCheckPorts(bag: SessionBag): StudioMissionCheckRunn
     setFailKind: s.setFailKind,
     setCollapse: s.setCollapse,
     setStatus: s.setStatus,
-    openMissionInspector: () => { s.setInspectorTab("mission"); s.setRightPanelOpen(true); },
+    openMissionInspector: () => {
+      s.setInspectorTab("mission");
+      s.setRightPanelOpen(true);
+    },
     enterBossStaticFinale: s.enterBossStaticFinale,
     setMissionCheck: s.setMissionCheck,
     bumpCheckEpoch: () => s.setCheckEpoch((n: number) => n + 1),
     completeMissionFoundry: s.completeMissionFoundry,
-    clearStuck: () => { s.setStuckState(s.emptyStuck()); s.setStuckOpen(false); s.setCollapse(false); },
+    clearStuck: () => {
+      s.setStuckState(s.emptyStuck());
+      s.setStuckOpen(false);
+      s.setCollapse(false);
+    },
     setSimRunning: s.setSimRunning,
     runSim: s.runSim,
     schedule: (task, delayMs) => window.setTimeout(task, delayMs),

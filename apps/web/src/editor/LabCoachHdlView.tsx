@@ -14,7 +14,10 @@ export function LabCoachHdlView(p: LabCoachPathRunPanelsProps) {
           {p.faceLiving(snap().pinLine)}
         </span>
       </div>
-      <pre class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug" data-hdl-source>
+      <pre
+        class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug"
+        data-hdl-source
+      >
         {snap().source}
       </pre>
       <div class="mb-1 flex flex-wrap gap-1" data-hdl-port-list>
@@ -48,7 +51,9 @@ export function LabCoachHdlView(p: LabCoachPathRunPanelsProps) {
           p.setHdlCase(n);
           p.status(buildHdlSnap(n).takeaway);
         }}
-      >{t("coach.nextCase", localeId())}</button>
+      >
+        {t("coach.nextCase", localeId())}
+      </button>
     </div>
   );
 }

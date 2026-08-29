@@ -43,9 +43,30 @@ export function LabCoachMuxView(p: LabCoachAluIoPanelsProps): JSX.Element {
         <p class="mb-1 opacity-80" data-mux-blurb>
           {p.faceLiving(muxSnap()!.blurb)}
         </p>
-        <button type="button" class="cs-btn cs-btn--xs" data-mux-a onClick={() => p.setMuxA((v) => labCoachToggleBit(v))}>{t("coach.toggleA", localeId())}</button>
-        <button type="button" class="cs-btn cs-btn--xs ml-1" data-mux-b onClick={() => p.setMuxB((v) => labCoachToggleBit(v))}>{t("coach.toggleB", localeId())}</button>
-        <button type="button" class="cs-btn cs-btn--xs ml-1" data-mux-s onClick={() => p.setMuxS((v) => labCoachToggleBit(v))}>{t("coach.toggleS", localeId())}</button>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs"
+          data-mux-a
+          onClick={() => p.setMuxA((v) => labCoachToggleBit(v))}
+        >
+          {t("coach.toggleA", localeId())}
+        </button>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs ml-1"
+          data-mux-b
+          onClick={() => p.setMuxB((v) => labCoachToggleBit(v))}
+        >
+          {t("coach.toggleB", localeId())}
+        </button>
+        <button
+          type="button"
+          class="cs-btn cs-btn--xs ml-1"
+          data-mux-s
+          onClick={() => p.setMuxS((v) => labCoachToggleBit(v))}
+        >
+          {t("coach.toggleS", localeId())}
+        </button>
         <button
           type="button"
           class="cs-btn cs-btn--xs ml-1"
@@ -57,7 +78,9 @@ export function LabCoachMuxView(p: LabCoachAluIoPanelsProps): JSX.Element {
             p.setMuxS(pins.s);
             p.status(muxProveNote());
           }}
-        >{t("coach.proveS0", localeId())}</button>
+        >
+          {t("coach.proveS0", localeId())}
+        </button>
       </div>
     </Show>
   );

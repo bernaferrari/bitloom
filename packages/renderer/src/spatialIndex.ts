@@ -15,14 +15,13 @@ const DEFAULT_CELL_SIZE = 256;
 const MAX_CELLS_PER_ENTRY = 256;
 
 function intersects(a: WorldBounds, b: WorldBounds): boolean {
-  return a.x <= b.x + b.width
-    && a.x + a.width >= b.x
-    && a.y <= b.y + b.height
-    && a.y + a.height >= b.y;
+  return (
+    a.x <= b.x + b.width && a.x + a.width >= b.x && a.y <= b.y + b.height && a.y + a.height >= b.y
+  );
 }
 
 function componentBounds(component: RenderComponent): WorldBounds {
-  const normalized = ((component.rotation ?? 0) % 360 + 360) % 360;
+  const normalized = (((component.rotation ?? 0) % 360) + 360) % 360;
   if (normalized !== 90 && normalized !== 270) {
     return { x: component.x, y: component.y, width: component.width, height: component.height };
   }
@@ -75,13 +74,19 @@ export class SceneSpatialIndex {
     private readonly scene: Scene,
     private readonly cellSize = DEFAULT_CELL_SIZE,
   ) {
-    scene.components.forEach((component, index) => this.insert({ kind: "component", index, bounds: componentBounds(component) }));
-    scene.wires.forEach((wire, index) => this.insert({ kind: "wire", index, bounds: wireBounds(wire) }));
-    (scene.groups ?? []).forEach((group, index) => this.insert({
-      kind: "group",
-      index,
-      bounds: { x: group.x, y: group.y, width: group.w, height: group.h },
-    }));
+    scene.components.forEach((component, index) =>
+      this.insert({ kind: "component", index, bounds: componentBounds(component) }),
+    );
+    scene.wires.forEach((wire, index) =>
+      this.insert({ kind: "wire", index, bounds: wireBounds(wire) }),
+    );
+    (scene.groups ?? []).forEach((group, index) =>
+      this.insert({
+        kind: "group",
+        index,
+        bounds: { x: group.x, y: group.y, width: group.w, height: group.h },
+      }),
+    );
   }
 
   private insert(entry: Entry): void {

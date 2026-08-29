@@ -6,7 +6,13 @@ import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 describe("primary assemble coach covers living MIT spine (stranger softlock)", () => {
   it("covers every living labPath capsule including boolean beat gaps", () => {
-    for (const id of ["sf.or-cover", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt"] as const) {
+    for (const id of [
+      "sf.or-cover",
+      "sf.pri-enc",
+      "sf.dec24",
+      "sf.rom-lut",
+      "sf.cmp-gt",
+    ] as const) {
       expect(hasPrimaryAssembleCoach(id), id).toBe(true);
       expect(missionById(id)?.scaffold).toBe("living");
     }

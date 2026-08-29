@@ -4,7 +4,9 @@ import {
   type StudioBlueprintModulePorts,
 } from "./studioBlueprintModuleActions";
 
-const stubBinding = {} as NonNullable<StudioBlueprintModulePorts["binding"] extends () => infer B ? B : never>;
+const stubBinding = {} as NonNullable<
+  StudioBlueprintModulePorts["binding"] extends () => infer B ? B : never
+>;
 
 function basePorts(over: Partial<StudioBlueprintModulePorts> = {}): StudioBlueprintModulePorts {
   return {
@@ -31,7 +33,11 @@ describe("studioBlueprintModuleActions", () => {
   it("does not save without a binding", () => {
     let savedStatus = "";
     const actions = createStudioBlueprintModuleActions(
-      basePorts({ setStatus: (s) => { savedStatus = s; } }),
+      basePorts({
+        setStatus: (s) => {
+          savedStatus = s;
+        },
+      }),
     );
     actions.saveBlueprint();
     expect(savedStatus).toBe("");
@@ -61,7 +67,9 @@ describe("studioBlueprintModuleActions", () => {
         dispatchDocumentCommand: () => {
           dispatched = true;
         },
-        setTool: (t) => { tool = t; },
+        setTool: (t) => {
+          tool = t;
+        },
       }),
     );
     actions.placeBlueprint(
@@ -89,8 +97,12 @@ describe("studioBlueprintModuleActions", () => {
         dispatchDocumentCommand: () => {
           dispatched = true;
         },
-        setTool: (t) => { tool = t; },
-        runSim: () => { simRan = true; },
+        setTool: (t) => {
+          tool = t;
+        },
+        runSim: () => {
+          simRan = true;
+        },
       }),
     );
     actions.placeBlueprint(

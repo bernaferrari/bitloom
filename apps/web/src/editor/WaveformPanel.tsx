@@ -7,7 +7,10 @@ export type WaveformSignal = Readonly<{ node: string; name: string }>;
 
 function compactValue(value: string): string {
   if (value.length <= 4 || /[XZ]/i.test(value) || value.length % 4 !== 0) return value;
-  return `0x${BigInt(`0b${value}`).toString(16).toUpperCase().padStart(value.length / 4, "0")}`;
+  return `0x${BigInt(`0b${value}`)
+    .toString(16)
+    .toUpperCase()
+    .padStart(value.length / 4, "0")}`;
 }
 
 function valueClass(value: string): string {
@@ -39,7 +42,12 @@ export function WaveformPanel(props: {
       <div class="mb-1.5 flex items-center justify-between gap-2">
         <SectionLabel>{t("debug.waveform", props.locale)}</SectionLabel>
         <div class="flex items-center gap-1">
-          <Button variant="ghost" size="xs" disabled={!props.wave.length} onClick={props.onExportVcd}>
+          <Button
+            variant="ghost"
+            size="xs"
+            disabled={!props.wave.length}
+            onClick={props.onExportVcd}
+          >
             {t("debug.exportVcd", props.locale)}
           </Button>
           <Button variant="ghost" size="xs" disabled={!props.wave.length} onClick={props.onClear}>
@@ -49,30 +57,65 @@ export function WaveformPanel(props: {
       </div>
       <Show
         when={samples().length > 0 && rows().length > 0}
-        fallback={<p class="rounded-md border border-dashed border-border/80 px-2.5 py-2 text-[12px] text-muted-foreground">{t("debug.waveEmpty", props.locale)}</p>}
+        fallback={
+          <p class="rounded-md border border-dashed border-border/80 px-2.5 py-2 text-[12px] text-muted-foreground">
+            {t("debug.waveEmpty", props.locale)}
+          </p>
+        }
       >
-        <div class="cs-scroll overflow-x-auto rounded-md border border-border/80 bg-background/35" tabindex="0">
-          <table class="w-max min-w-full border-collapse font-mono text-[12px]" aria-label={t("debug.waveform", props.locale)}>
+        <div
+          class="cs-scroll overflow-x-auto rounded-md border border-border/80 bg-background/35"
+          tabindex="0"
+        >
+          <table
+            class="w-max min-w-full border-collapse font-mono text-[12px]"
+            aria-label={t("debug.waveform", props.locale)}
+          >
             <thead>
               <tr class="text-muted-foreground">
-                <th class="sticky left-0 z-10 min-w-24 border-b border-r border-border bg-popover px-2 py-1 text-left font-medium">{t("debug.signal", props.locale)}</th>
-                <For each={samples()}>{(sample) => <th class="min-w-8 border-b border-border px-1 py-1 text-center font-normal tabular-nums">{sample.t}</th>}</For>
+                <th class="sticky left-0 z-10 min-w-24 border-b border-r border-border bg-popover px-2 py-1 text-left font-medium">
+                  {t("debug.signal", props.locale)}
+                </th>
+                <For each={samples()}>
+                  {(sample) => (
+                    <th class="min-w-8 border-b border-border px-1 py-1 text-center font-normal tabular-nums">
+                      {sample.t}
+                    </th>
+                  )}
+                </For>
               </tr>
             </thead>
             <tbody>
-              <For each={rows()}>{(row) => (
-                <tr>
-                  <th class="sticky left-0 z-10 max-w-32 truncate border-r border-t border-border bg-popover px-2 py-1 text-left font-medium text-foreground" title={row.name}>{row.name}</th>
-                  <For each={samples()}>{(sample) => {
-                    const value = () => sample.values[row.node] ?? "X";
-                    return <td class="border-t border-border/70 p-0.5 text-center" data-wave-value={value()}>
-                      <span class={`inline-flex h-6 min-w-7 items-center justify-center rounded-[3px] border px-1 tabular-nums ${valueClass(value())}`} title={`${row.name} @ ${sample.t} = ${value()}`}>
-                        {compactValue(value())}
-                      </span>
-                    </td>;
-                  }}</For>
-                </tr>
-              )}</For>
+              <For each={rows()}>
+                {(row) => (
+                  <tr>
+                    <th
+                      class="sticky left-0 z-10 max-w-32 truncate border-r border-t border-border bg-popover px-2 py-1 text-left font-medium text-foreground"
+                      title={row.name}
+                    >
+                      {row.name}
+                    </th>
+                    <For each={samples()}>
+                      {(sample) => {
+                        const value = () => sample.values[row.node] ?? "X";
+                        return (
+                          <td
+                            class="border-t border-border/70 p-0.5 text-center"
+                            data-wave-value={value()}
+                          >
+                            <span
+                              class={`inline-flex h-6 min-w-7 items-center justify-center rounded-[3px] border px-1 tabular-nums ${valueClass(value())}`}
+                              title={`${row.name} @ ${sample.t} = ${value()}`}
+                            >
+                              {compactValue(value())}
+                            </span>
+                          </td>
+                        );
+                      }}
+                    </For>
+                  </tr>
+                )}
+              </For>
             </tbody>
           </table>
         </div>

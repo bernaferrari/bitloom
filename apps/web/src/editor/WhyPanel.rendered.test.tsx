@@ -16,7 +16,9 @@ describe("WhyPanel", () => {
       summary: "AND output is unknown",
       value: "X",
       node: "Y",
-      drivers: [{ gateId: "gate-1", kind: "AND", contribution: "X", inputs: [{ node: "A", value: "1" }] }],
+      drivers: [
+        { gateId: "gate-1", kind: "AND", contribution: "X", inputs: [{ node: "A", value: "1" }] },
+      ],
     };
     const onRunExplain = vi.fn();
     const onOpenSupport = vi.fn();
@@ -42,7 +44,9 @@ describe("WhyPanel", () => {
     (rendered.container.querySelector("[data-why-run-ask]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-sim-stat-x]") as HTMLButtonElement).click();
     (rendered.container.querySelector('[data-why-probe="Output Y"]') as HTMLButtonElement).click();
-    (rendered.container.querySelector('[data-why-driver-select="gate-1"]') as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector('[data-why-driver-select="gate-1"]') as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector('[data-why-driver-input="A"]') as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-why-support-faq]") as HTMLButtonElement).click();
 

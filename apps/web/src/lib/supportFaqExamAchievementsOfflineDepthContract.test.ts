@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("exam/achievements FAQ offline honesty depth", () => {
   it("names closed-book offline board and offline mastery counts", () => {

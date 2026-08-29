@@ -26,12 +26,14 @@ export function viewportPlacementPoint(
 ): EditorPoint {
   const snap = (value: number) => Math.round(value / grid) * grid;
   const origin = { x: snap(center.x - size.width / 2), y: snap(center.y - size.height / 2) };
-  const clear = (point: EditorPoint) => occupied.every((other) =>
-    point.x + size.width + grid <= other.x
-    || point.x >= other.x + other.width + grid
-    || point.y + size.height + grid <= other.y
-    || point.y >= other.y + other.height + grid,
-  );
+  const clear = (point: EditorPoint) =>
+    occupied.every(
+      (other) =>
+        point.x + size.width + grid <= other.x ||
+        point.x >= other.x + other.width + grid ||
+        point.y + size.height + grid <= other.y ||
+        point.y >= other.y + other.height + grid,
+    );
   if (clear(origin)) return origin;
   for (let ring = 1; ring <= 16; ring += 1) {
     const radiusX = ring * (Math.max(size.width, ...occupied.map(({ width }) => width)) + grid);

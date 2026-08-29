@@ -7,7 +7,9 @@ export function LabCoachSeqView(p: LabCoachFpCpiSeqPanelsProps) {
   const localeId = () => p.locale;
   return (
     <div class="text-[12px]" data-seq-coach data-seq-d={p.seqD()} data-seq-q={p.seqQ()}>
-      <div class="mb-0.5 font-650">{t("coach.dFfEdge", localeId())}<span class="cs-chip cs-chip--xs ml-1" data-seq-d-chip>
+      <div class="mb-0.5 font-650">
+        {t("coach.dFfEdge", localeId())}
+        <span class="cs-chip cs-chip--xs ml-1" data-seq-d-chip>
           {fpChip("D", String(p.seqD()))}
         </span>
         <span class="cs-chip cs-chip--xs ml-1" data-seq-q-chip>
@@ -25,7 +27,9 @@ export function LabCoachSeqView(p: LabCoachFpCpiSeqPanelsProps) {
         class="cs-btn cs-btn--xs"
         data-seq-toggle-d
         onClick={() => p.setSeqD((v) => labCoachSeqToggle(v))}
-      >{t("coach.toggleD", localeId())}</button>
+      >
+        {t("coach.toggleD", localeId())}
+      </button>
       <button
         type="button"
         class="cs-btn cs-btn--xs ml-1"
@@ -34,7 +38,9 @@ export function LabCoachSeqView(p: LabCoachFpCpiSeqPanelsProps) {
           p.setSeqQ(p.seqD());
           p.status(seqCaptureStatus(t("coach.capturedQ", localeId()), p.seqD()));
         }}
-      >{t("coach.posedgeCapture", localeId())}</button>
+      >
+        {t("coach.posedgeCapture", localeId())}
+      </button>
     </div>
   );
 }

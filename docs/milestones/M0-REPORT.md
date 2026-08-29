@@ -5,25 +5,25 @@
 
 ## Implemented IDs
 
-| ID | Title | Evidence |
-|---|---|---|
-| E-001 | Repository bootstrap | pnpm workspace, apps/*, packages/* |
-| E-002 | Docs + manifest validation | `pnpm validate:manifest` OK |
-| E-003 | Core identity/schema | `@signal-foundry/core` tests 6/6 |
-| E-004 | Project codec | `@signal-foundry/project-model` tests 7/7 |
-| E-005 | Web smoke shell | Browser: home + project shell |
-| E-006 | Electron smoke shell | preload/main contract tests 2/2; typecheck |
+| ID    | Title                      | Evidence                                   |
+| ----- | -------------------------- | ------------------------------------------ |
+| E-001 | Repository bootstrap       | pnpm workspace, apps/_, packages/_         |
+| E-002 | Docs + manifest validation | `pnpm validate:manifest` OK                |
+| E-003 | Core identity/schema       | `@signal-foundry/core` tests 6/6           |
+| E-004 | Project codec              | `@signal-foundry/project-model` tests 7/7  |
+| E-005 | Web smoke shell            | Browser: home + project shell              |
+| E-006 | Electron smoke shell       | preload/main contract tests 2/2; typecheck |
 
 FR-001 … FR-024: done (see `docs/traceability.md`).
 
 ## Quality gates
 
-| Gate | Result |
-|---|---|
-| QG-MANIFEST | PASS — schema + referential integrity |
-| QG-CI | PASS — `pnpm check` |
-| QG-CODEC | PASS — zero-diff round-trip tests |
-| no_gpl_contamination | PASS — MIT LICENSE + SOURCE_NOTES |
+| Gate                 | Result                                |
+| -------------------- | ------------------------------------- |
+| QG-MANIFEST          | PASS — schema + referential integrity |
+| QG-CI                | PASS — `pnpm check`                   |
+| QG-CODEC             | PASS — zero-diff round-trip tests     |
+| no_gpl_contamination | PASS — MIT LICENSE + SOURCE_NOTES     |
 
 ## Commands
 

@@ -35,4 +35,3 @@ console.log("12) PT store/FAQ: STORE_PAGE.pt-BR.md + SUPPORT_FAQ.pt-BR.md");
 console.log("13) Ship one-pager: apps/desktop/steam/SHIP_CHECKLIST.md");
 console.log("14) Capsules: apps/desktop/steam/STORE_CAPSULE_CHECKLIST.md");
 console.log("Next: pnpm steam:ship-check");
-

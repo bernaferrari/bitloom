@@ -1,14 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { cameraForCircuitBounds, emptyCircuitBounds, expandCircuitBounds, fitCircuitMotion, fitFallbackCamera } from "./studioFitCircuit";
+import {
+  cameraForCircuitBounds,
+  emptyCircuitBounds,
+  expandCircuitBounds,
+  fitCircuitMotion,
+  fitFallbackCamera,
+} from "./studioFitCircuit";
 
 describe("studio fit circuit", () => {
   it("uses the empty-board fallback when nothing is placed", () => {
-    expect(expandCircuitBounds(
-      { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
-      [],
-      [],
-      () => ({ width: 40, height: 28 }),
-    )).toEqual(emptyCircuitBounds());
+    expect(
+      expandCircuitBounds(
+        { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
+        [],
+        [],
+        () => ({ width: 40, height: 28 }),
+      ),
+    ).toEqual(emptyCircuitBounds());
   });
 
   it("expands bounds around components and wires", () => {

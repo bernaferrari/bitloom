@@ -12,16 +12,16 @@ Until that study runs, the product ships the **software** readiness spine below 
 
 ## In-repo product spine (automated)
 
-| Surface | Evidence |
-|--------|----------|
-| Gate 1 skill graph + six mastery dims | `foundryCurriculum.ts`, `foundryCopy` i18n |
-| 61 Signal Foundry missions + stuck tips | `notTipCopy` / steam-readiness tip coverage |
-| 38 lab coaches locale-complete (EN + pt-BR) | `coachLocaleCompleteContract` |
-| Predict → build → test hardline | `effectivePredHardlineContract` |
-| Quiz / exam + delayed retrieval | quiz banks + i18n contracts |
-| Scale ladder Device→Cluster | `scaleLadder` + `scaleCopy` |
-| Steam ship honesty | `apps/desktop/steam/SHIP_CHECKLIST.md` |
-| Support FAQ (in-app) | Home + Settings **collapsed** (Show answers); depot `SUPPORT_FAQ.md` |
+| Surface                                     | Evidence                                                             |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| Gate 1 skill graph + six mastery dims       | `foundryCurriculum.ts`, `foundryCopy` i18n                           |
+| 61 Signal Foundry missions + stuck tips     | `notTipCopy` / steam-readiness tip coverage                          |
+| 38 lab coaches locale-complete (EN + pt-BR) | `coachLocaleCompleteContract`                                        |
+| Predict → build → test hardline             | `effectivePredHardlineContract`                                      |
+| Quiz / exam + delayed retrieval             | quiz banks + i18n contracts                                          |
+| Scale ladder Device→Cluster                 | `scaleLadder` + `scaleCopy`                                          |
+| Steam ship honesty                          | `apps/desktop/steam/SHIP_CHECKLIST.md`                               |
+| Support FAQ (in-app)                        | Home + Settings **collapsed** (Show answers); depot `SUPPORT_FAQ.md` |
 
 ```bash
 pnpm steam:ship-check   # gate1 + spine + deck stamp + readiness
@@ -49,14 +49,14 @@ Software can be Steam-ready while AppID/signing/human soaks remain open:
 
 ## Build order
 
-1. **Phase A** — blueprint (this doc + skill graph) — done  
-2. **Phase B** — Quiz 1 + full Gate-1/lab spine — **done in-repo** (`pnpm gate1:smoke`)  
-3. **Phase C** — external proctored transfer study (not started)  
+1. **Phase A** — blueprint (this doc + skill graph) — done
+2. **Phase B** — Quiz 1 + full Gate-1/lab spine — **done in-repo** (`pnpm gate1:smoke`)
+3. **Phase C** — external proctored transfer study (not started)
 4. **Steam humans** — AppID, signing, Deck/stranger soaks (not automatable)
 
 ## Disclaimer
 
-Internal alignment with public 6.1910 topics and quiz *structure*.  
+Internal alignment with public 6.1910 topics and quiz _structure_.  
 Not MIT credit, approval, or branding partnership.
 
 | Board Foundry (optional PCB endgame) | `docs/BOARD_FOUNDRY_ENDGAME.md` — not a Steam gate |

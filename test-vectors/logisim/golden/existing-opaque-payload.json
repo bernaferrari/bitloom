@@ -23,21 +23,15 @@
       "visibleItems": [
         {
           "name": "Future Magic",
-          "classifications": [
-            "unsupported"
-          ]
+          "classifications": ["unsupported"]
         },
         {
           "name": "wire",
-          "classifications": [
-            "opaque_preserved"
-          ]
+          "classifications": ["opaque_preserved"]
         },
         {
           "name": "custom-widget",
-          "classifications": [
-            "opaque_preserved"
-          ]
+          "classifications": ["opaque_preserved"]
         }
       ],
       "opaqueXmlPreserved": true

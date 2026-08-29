@@ -38,7 +38,10 @@ export class CollaborationControlClient {
       : this.options.identityCredential;
   }
 
-  private async post(path: string, body?: Record<string, unknown>): Promise<Record<string, unknown>> {
+  private async post(
+    path: string,
+    body?: Record<string, unknown>,
+  ): Promise<Record<string, unknown>> {
     const response = await this.fetch(new URL(path, this.options.baseUrl), {
       method: "POST",
       headers: {
@@ -111,9 +114,14 @@ export class CollaborationControlClient {
       throw new CollaborationControlError(502);
     }
     const candidate = value as Record<string, unknown>;
-    if (typeof candidate.credential !== "string" || typeof candidate.displayName !== "string"
-      || !Number.isSafeInteger(candidate.expiresAt) || typeof candidate.refreshCredential !== "string"
-      || !Number.isSafeInteger(candidate.refreshExpiresAt)) throw new CollaborationControlError(502);
+    if (
+      typeof candidate.credential !== "string" ||
+      typeof candidate.displayName !== "string" ||
+      !Number.isSafeInteger(candidate.expiresAt) ||
+      typeof candidate.refreshCredential !== "string" ||
+      !Number.isSafeInteger(candidate.refreshExpiresAt)
+    )
+      throw new CollaborationControlError(502);
     return candidate as GuestIdentity;
   }
 
@@ -127,7 +135,11 @@ export class CollaborationControlClient {
 
   async createRoom(): Promise<{ roomId: string; token: string; role: "owner" }> {
     const value = await this.post("/v1/rooms");
-    if (typeof value.roomId !== "string" || typeof value.token !== "string" || value.role !== "owner") {
+    if (
+      typeof value.roomId !== "string" ||
+      typeof value.token !== "string" ||
+      value.role !== "owner"
+    ) {
       throw new CollaborationControlError(502);
     }
     return { roomId: value.roomId, token: value.token, role: "owner" };
@@ -154,7 +166,11 @@ export class CollaborationControlClient {
     token: string;
   }> {
     const value = await this.post("/v1/invites/accept", { inviteToken });
-    if (typeof value.roomId !== "string" || typeof value.token !== "string" || !isRole(value.role)) {
+    if (
+      typeof value.roomId !== "string" ||
+      typeof value.token !== "string" ||
+      !isRole(value.role)
+    ) {
       throw new CollaborationControlError(502);
     }
     return { roomId: value.roomId, role: value.role, token: value.token };
@@ -165,7 +181,6 @@ export class CollaborationControlClient {
       `/v1/rooms/${encodeURIComponent(roomId)}/invites/${encodeURIComponent(inviteId)}/revoke`,
     );
   }
-
 
   async leaveRoom(roomId: string): Promise<void> {
     await this.post(`/v1/rooms/${encodeURIComponent(roomId)}/leave`);

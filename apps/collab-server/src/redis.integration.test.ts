@@ -156,17 +156,20 @@ describe.skipIf(!redisUrl)("Redis multi-instance consistency", () => {
     // Durable path: instance B's shared Redis checkpoint eventually carries the update.
     // Real time is required: the server flushes checkpoints on a live debounce while
     // real WebSockets and Redis I/O run, so fake timers cannot drive this condition.
-    const durable = await vi.waitFor(async () => {
-      const stored = await runtimeB.documents.read(room.roomId);
-      if (!stored) throw new Error("checkpoint not yet visible through instance B");
-      const restored = new Y.Doc();
-      Y.applyUpdate(restored, stored);
-      if (restored.getMap("circuit").get("from-instance-a") !== true) {
-        restored.destroy();
-        throw new Error("checkpoint does not yet contain the update from instance A");
-      }
-      return restored;
-    }, { timeout: 10_000, interval: 100 });
+    const durable = await vi.waitFor(
+      async () => {
+        const stored = await runtimeB.documents.read(room.roomId);
+        if (!stored) throw new Error("checkpoint not yet visible through instance B");
+        const restored = new Y.Doc();
+        Y.applyUpdate(restored, stored);
+        if (restored.getMap("circuit").get("from-instance-a") !== true) {
+          restored.destroy();
+          throw new Error("checkpoint does not yet contain the update from instance A");
+        }
+        return restored;
+      },
+      { timeout: 10_000, interval: 100 },
+    );
     expect(durable.getMap("circuit").toJSON()).toEqual({ "from-instance-a": true });
     durable.destroy();
   }, 15_000);

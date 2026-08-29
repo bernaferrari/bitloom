@@ -11,7 +11,12 @@ describe("BUILD/RUN/EXPLAIN track locale", () => {
     expect(t("spine.labPathTip", "pt-BR")).not.toMatch(/BUILD → RUN → EXPLAIN/);
     expect(t("arch.tipBlurb", "pt-BR")).toMatch(/Monte|Rode|Explique|MONTE|RODE|EXPLIQUE/i);
     expect(t("core.runTip", "pt-BR")).toMatch(/RODAR|Monte|Rode|MONTE|RODE/i);
-    for (const key of ["track.build", "spine.labPathTip", "arch.tipBlurb", "core.runTip"] as const) {
+    for (const key of [
+      "track.build",
+      "spine.labPathTip",
+      "arch.tipBlurb",
+      "core.runTip",
+    ] as const) {
       expect(t(key, "en"), key).toMatch(/BUILD|RUN|EXPLAIN|Support FAQ|build|run|explain/i);
     }
   });

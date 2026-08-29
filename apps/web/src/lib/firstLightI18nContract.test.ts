@@ -10,8 +10,12 @@ describe("First light locale copy", () => {
     ] as const) {
       const pt = t(key, "pt-BR");
       expect(pt, key).not.toMatch(/First light/);
-      expect(pt.toLowerCase(), key).toMatch(/primeira luz|gate-1|certifica|softlock|suporte|prever|f[ií]sica/);
+      expect(pt.toLowerCase(), key).toMatch(
+        /primeira luz|gate-1|certifica|softlock|suporte|prever|f[ií]sica/,
+      );
     }
-    expect(t("home.certSpineBlurb", "pt-BR")).toMatch(/meio-somador|half-adder|AND|NOT|habilidades/i);
+    expect(t("home.certSpineBlurb", "pt-BR")).toMatch(
+      /meio-somador|half-adder|AND|NOT|habilidades/i,
+    );
   });
 });

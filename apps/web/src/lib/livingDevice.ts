@@ -68,7 +68,7 @@ export function isLivingEmitterType(typeId: string): boolean {
 }
 
 export function sortEmitters(emitters: LivingEmitter[]): LivingEmitter[] {
-  return emitters.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x) || a.id.localeCompare(b.id));
+  return emitters.slice().sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id));
 }
 
 /**
@@ -107,7 +107,6 @@ export function gridEdgeForDemand(profile: DemandProfile): number {
   // Visual matrix follows demand resolution (capped). Coverage uses the soft ladder.
   return Math.max(1, Math.min(LIVING_GRID_CAP, profile.resolution));
 }
-
 
 export function sampleLivingDevice(args: {
   profile: DemandProfile;
@@ -162,15 +161,15 @@ export function sampleLivingDevice(args: {
   const targetPixelHz = Math.max(1, socketsNeeded * profile.refreshHz);
   const pixelsPerCycle = Math.max(1, coverage);
   const throughputVerified = Boolean(
-    args.simRunning
-      && args.throughput?.demandEligible
-      && Number.isFinite(args.throughput.cps)
-      && args.throughput.cps > 0,
+    args.simRunning &&
+    args.throughput?.demandEligible &&
+    Number.isFinite(args.throughput.cps) &&
+    args.throughput.cps > 0,
   );
   const modeledCps = throughputVerified ? Math.max(0, args.throughput?.cps ?? 0) : 0;
   const measuredPixelHz = estimatePixelHz(modeledCps, pixelsPerCycle);
-  const pixelsOk = throughputVerified
-    && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
+  const pixelsOk =
+    throughputVerified && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
 
   // Coverage/capacity remain useful while paused, but only an executed,
   // time-based trace can put the device in Flowing state.

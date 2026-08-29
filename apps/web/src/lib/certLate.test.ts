@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, scoreBlueprintAnswer } from "./missions";
 import { nextCertificationId } from "./campaignPaths";
@@ -45,9 +44,18 @@ describe("cert late blueprints and seq", () => {
       { id: "q", typeId: "C-LED", x: 560, y: 208, label: "Q" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 208, y: 214 }, { x: 360, y: 214 }]),
-      W("w2", [{ x: 208, y: 294 }, { x: 360, y: 230 }]),
-      W("w3", [{ x: 416, y: 222 }, { x: 560, y: 222 }]),
+      W("w1", [
+        { x: 208, y: 214 },
+        { x: 360, y: 214 },
+      ]),
+      W("w2", [
+        { x: 208, y: 294 },
+        { x: 360, y: 230 },
+      ]),
+      W("w3", [
+        { x: 416, y: 222 },
+        { x: 560, y: 222 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.missingInputs?.length ?? 0).toBe(0);
@@ -65,11 +73,26 @@ describe("cert late blueprints and seq", () => {
       { id: "q", typeId: "C-LED", x: 640, y: 198, label: "Q" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 168, y: 204 }, { x: 320, y: 200 }]),
-      W("w2", [{ x: 168, y: 304 }, { x: 480, y: 220 }]),
-      W("w3", [{ x: 368, y: 208 }, { x: 480, y: 204 }]),
-      W("w4", [{ x: 536, y: 212 }, { x: 640, y: 212 }]),
-      W("w5", [{ x: 536, y: 212 }, { x: 320, y: 216 }]),
+      W("w1", [
+        { x: 168, y: 204 },
+        { x: 320, y: 200 },
+      ]),
+      W("w2", [
+        { x: 168, y: 304 },
+        { x: 480, y: 220 },
+      ]),
+      W("w3", [
+        { x: 368, y: 208 },
+        { x: 480, y: 204 },
+      ]),
+      W("w4", [
+        { x: 536, y: 212 },
+        { x: 640, y: 212 },
+      ]),
+      W("w5", [
+        { x: 536, y: 212 },
+        { x: 320, y: 216 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.missingInputs?.length ?? 0).toBe(0);
@@ -78,7 +101,14 @@ describe("cert late blueprints and seq", () => {
 
   it("cert order after cmos is or-static then voltage", () => {
     const base = [
-      "sf.blink","sf.and","sf.mux21","sf.half-add","sf.full-add","sf.cmp-eq","sf.code-and","sf.cmos-inv",
+      "sf.blink",
+      "sf.and",
+      "sf.mux21",
+      "sf.half-add",
+      "sf.full-add",
+      "sf.cmp-eq",
+      "sf.code-and",
+      "sf.cmos-inv",
     ];
     expect(nextCertificationId(base)).toBe("sf.or-static");
     expect(nextCertificationId([...base, "sf.or-static"])).toBe("sf.voltage");

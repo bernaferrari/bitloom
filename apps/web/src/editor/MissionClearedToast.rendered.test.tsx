@@ -39,7 +39,11 @@ describe("MissionClearedToast", () => {
       />
     ));
 
-    expect(rendered.container.querySelector("[data-next-mission]")?.getAttribute("data-next-mission-track")).toBe("build");
+    expect(
+      rendered.container
+        .querySelector("[data-next-mission]")
+        ?.getAttribute("data-next-mission-track"),
+    ).toBe("build");
     (rendered.container.querySelector("[data-clear-fold-module]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-next-mission]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-clear-tip-support-faq]") as HTMLButtonElement).click();

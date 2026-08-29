@@ -13,8 +13,6 @@ describe("explain summary phrase-level PT safety", () => {
     expect(pt).not.toMatch(/\bde AND needs\b/);
 
     expect(explainSummaryCopy("this net holds", "pt-BR")).toMatch(/^this net/);
-    expect(
-      explainSummaryCopy("XOR is 1 when inputs differ.", "pt-BR"),
-    ).toMatch(/XOR é 1 quando/);
+    expect(explainSummaryCopy("XOR is 1 when inputs differ.", "pt-BR")).toMatch(/XOR é 1 quando/);
   });
 });

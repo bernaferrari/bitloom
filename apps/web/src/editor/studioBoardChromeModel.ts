@@ -38,7 +38,10 @@ export type StudioBoardChromeModelPorts = Readonly<{
   handles: readonly BoardWireHandleView[];
   structure: CanvasWorkspaceSurfaceProps["viewport"]["structure"];
   debugOpen: boolean;
-  debug: Omit<BoardInteractionOverlaysProps["debug"], "onToggleBreakpoint" | "onClose" | "onClearWave" | "onExportVcd">;
+  debug: Omit<
+    BoardInteractionOverlaysProps["debug"],
+    "onToggleBreakpoint" | "onClose" | "onClearWave" | "onExportVcd"
+  >;
   collaboration: BoardInteractionOverlaysProps["collaboration"];
   ctxPos: BoardInteractionOverlaysProps["selectionToolbar"]["position"];
   empty: boolean;
@@ -93,7 +96,12 @@ export type StudioBoardChromeModelPorts = Readonly<{
   onDoubleClick: CanvasWorkspaceSurfaceProps["viewport"]["onDoubleClick"];
   beginWireHandleDrag: CanvasWorkspaceSurfaceProps["viewport"]["onHandlePointerDown"];
   isWireSegmentDrag: () => boolean;
-  updateWireHandle: (wireId: string, points: readonly { x: number; y: number }[], segmentIndex: number, target: { x: number; y: number }) => void;
+  updateWireHandle: (
+    wireId: string,
+    points: readonly { x: number; y: number }[],
+    segmentIndex: number,
+    target: { x: number; y: number },
+  ) => void;
   setBreakpoints: (next: readonly string[]) => void;
   setPreviousBreakValues: (next: Readonly<Record<string, string>>) => void;
   setBreakArmed: (armed: boolean) => void;
@@ -127,7 +135,9 @@ export type StudioBoardChromeModelPorts = Readonly<{
   coachWireIdle: string;
 }>;
 
-export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): StudioBoardChromeProps {
+export function createStudioBoardChromeProps(
+  p: StudioBoardChromeModelPorts,
+): StudioBoardChromeProps {
   const locale = p.locale;
   return {
     stampBanner: p.stampName
@@ -159,7 +169,9 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
         },
         onShowValuesChange: (enabled) => {
           p.setShowValues(enabled);
-          p.setStatus(p.translate(enabled ? "status.pinValuesOn" : "status.pinValuesHidden", locale));
+          p.setStatus(
+            p.translate(enabled ? "status.pinValuesOn" : "status.pinValuesHidden", locale),
+          );
           queueMicrotask(() => p.refresh());
         },
         onOpenDebugger: () => {
@@ -184,12 +196,16 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
         circuitName: p.circuitName,
         cursor: p.commentMode ? "comment" : p.spaceDown || p.tool === "pan" ? "pan" : p.tool,
         ariaDescription: canvasAriaDescription({
-          partsWires: p.translate("status.partsWires", locale)
+          partsWires: p
+            .translate("status.partsWires", locale)
             .replace("{p}", String(p.partCount))
             .replace("{w}", String(p.wireCount)),
-          selected: p.selectedIds.length > 0
-            ? p.translate("a11y.selectedCount", locale).replace("{n}", String(p.selectedIds.length))
-            : null,
+          selected:
+            p.selectedIds.length > 0
+              ? p
+                  .translate("a11y.selectedCount", locale)
+                  .replace("{n}", String(p.selectedIds.length))
+              : null,
           simulation: p.simRunning ? p.simNote : null,
         }),
         ...(p.structure ? { structure: p.structure } : {}),
@@ -211,10 +227,18 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
         },
         onHandlePointerUp: p.onPointerUp,
         onHandleClick: (handle) => {
-          p.setStatus(p.translate("wire.rerouteSegment", locale).replace("{n}", String(handle.segmentIndex + 1)));
+          p.setStatus(
+            p
+              .translate("wire.rerouteSegment", locale)
+              .replace("{n}", String(handle.segmentIndex + 1)),
+          );
         },
         onHandleKeyDown: (handle, event) => {
-          const target = wireHandleNudgeTarget(handle, event.key, event.shiftKey ? p.grid * 5 : p.grid);
+          const target = wireHandleNudgeTarget(
+            handle,
+            event.key,
+            event.shiftKey ? p.grid * 5 : p.grid,
+          );
           if (!target) return;
           event.preventDefault();
           p.updateWireHandle(handle.wireId, handle.points, handle.segmentIndex, target);
@@ -225,7 +249,12 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
       debug: {
         ...p.debug,
         onToggleBreakpoint: (node) => {
-          const next = nextBreakpointState(p.breakpoints, p.previousBreakValues, node, p.currentBreakValue(node));
+          const next = nextBreakpointState(
+            p.breakpoints,
+            p.previousBreakValues,
+            node,
+            p.currentBreakValue(node),
+          );
           p.setPreviousBreakValues(next.previousBreakValues);
           p.setBreakpoints(next.breakpoints);
           p.setBreakArmed(false);
@@ -239,7 +268,8 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
       },
       collaboration: p.collaboration,
       selectionToolbar: {
-        visible: !p.debugOpen && !!p.ctxPos && p.selectedIds.length > 0 && !p.empty && p.tool === "select",
+        visible:
+          !p.debugOpen && !!p.ctxPos && p.selectedIds.length > 0 && !p.empty && p.tool === "select",
         locale,
         position: p.ctxPos,
         selectedCount: p.selectedIds.length,
@@ -305,7 +335,8 @@ export function createStudioBoardChromeProps(p: StudioBoardChromeModelPorts): St
         onVizLensChange: (lens) => {
           p.setVizLens(lens);
           p.setStatus(
-            p.translate("status.lensLine", locale)
+            p
+              .translate("status.lensLine", locale)
               .replace("{title}", p.lensTitle(lens))
               .replace("{legend}", p.lensLegend(lens)),
           );

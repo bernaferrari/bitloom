@@ -29,14 +29,62 @@ export type DemandProfile = {
 
 const TABLE: DemandProfile[] = [
   // Act I: one lamp is enough. Tier 1 still reachable with a small board.
-  { level: 0, resolution: 1, refreshHz: 1, colorBits: 1, pixelHz: 1, tier: "lamp", capacityNeed: 1 },
-  { level: 1, resolution: 8, refreshHz: 15, colorBits: 1, pixelHz: 8 * 8 * 15, tier: "matrix", capacityNeed: 3 },
+  {
+    level: 0,
+    resolution: 1,
+    refreshHz: 1,
+    colorBits: 1,
+    pixelHz: 1,
+    tier: "lamp",
+    capacityNeed: 1,
+  },
+  {
+    level: 1,
+    resolution: 8,
+    refreshHz: 15,
+    colorBits: 1,
+    pixelHz: 8 * 8 * 15,
+    tier: "matrix",
+    capacityNeed: 3,
+  },
   // Tier 2: first real redesign pressure — a few lamps OR one sealed chip.
-  { level: 2, resolution: 16, refreshHz: 30, colorBits: 4, pixelHz: 16 * 16 * 30, tier: "color", capacityNeed: 8 },
+  {
+    level: 2,
+    resolution: 16,
+    refreshHz: 30,
+    colorBits: 4,
+    pixelHz: 16 * 16 * 30,
+    tier: "color",
+    capacityNeed: 8,
+  },
   // Tier 3+: Make Chip / stamp becomes the honest path (not gate spam).
-  { level: 3, resolution: 32, refreshHz: 30, colorBits: 8, pixelHz: 32 * 32 * 30, tier: "panel", capacityNeed: 16 },
-  { level: 4, resolution: 64, refreshHz: 60, colorBits: 8, pixelHz: 64 * 64 * 60, tier: "console", capacityNeed: 28 },
-  { level: 5, resolution: 128, refreshHz: 60, colorBits: 16, pixelHz: 128 * 128 * 60, tier: "computer", capacityNeed: 48 },
+  {
+    level: 3,
+    resolution: 32,
+    refreshHz: 30,
+    colorBits: 8,
+    pixelHz: 32 * 32 * 30,
+    tier: "panel",
+    capacityNeed: 16,
+  },
+  {
+    level: 4,
+    resolution: 64,
+    refreshHz: 60,
+    colorBits: 8,
+    pixelHz: 64 * 64 * 60,
+    tier: "console",
+    capacityNeed: 28,
+  },
+  {
+    level: 5,
+    resolution: 128,
+    refreshHz: 60,
+    colorBits: 16,
+    pixelHz: 128 * 128 * 60,
+    tier: "computer",
+    capacityNeed: 48,
+  },
 ];
 
 export function demandProfile(level: number): DemandProfile {
@@ -106,12 +154,7 @@ export function capacityMet(profile: DemandProfile, capacity: number): boolean {
 /**
  * Bottleneck kind for coach copy — never blocks mission clear, only Flowing/Starved.
  */
-export type DemandBottleneck =
-  | "none"
-  | "emitters"
-  | "chips"
-  | "depth"
-  | "throughput";
+export type DemandBottleneck = "none" | "emitters" | "chips" | "depth" | "throughput";
 
 export function classifyDemandBottleneck(args: {
   profile: DemandProfile;
@@ -121,7 +164,10 @@ export function classifyDemandBottleneck(args: {
 }): DemandBottleneck {
   if (capacityMet(args.profile, args.capacity) && args.flowingPixels) return "none";
   if (!capacityMet(args.profile, args.capacity)) {
-    if ((args.facts.sealedChips | 0) + (args.facts.moduleDefs ?? 0) < Math.ceil(args.profile.level / 2)) {
+    if (
+      (args.facts.sealedChips | 0) + (args.facts.moduleDefs ?? 0) <
+      Math.ceil(args.profile.level / 2)
+    ) {
       return args.profile.level >= 2 ? "chips" : "emitters";
     }
     if ((args.facts.hierarchyDepth ?? 0) < 1 && args.profile.level >= 3) return "depth";

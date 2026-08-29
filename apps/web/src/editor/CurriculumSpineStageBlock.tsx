@@ -1,9 +1,6 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
-import {
-  type CurriculumSpineView,
-  coachAttrSpread,
-} from "./curriculumSpineModel";
+import { type CurriculumSpineView, coachAttrSpread } from "./curriculumSpineModel";
 import { CurriculumSpineDelayedPath } from "./CurriculumSpineDelayedPath";
 
 export function CurriculumSpineStageBlock(props: {
@@ -21,11 +18,12 @@ export function CurriculumSpineStageBlock(props: {
           {view().beatLabel}
         </p>
       </Show>
-      <p class="mt-0.5 text-[12px] text-muted-foreground leading-snug">
-        {view().currentBlurb}
-      </p>
+      <p class="mt-0.5 text-[12px] text-muted-foreground leading-snug">{view().currentBlurb}</p>
       <Show when={view().showNarrative}>
-        <p class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-[12px] leading-snug text-foreground/90" data-stage-narrative>
+        <p
+          class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-[12px] leading-snug text-foreground/90"
+          data-stage-narrative
+        >
           {view().narrative}
         </p>
       </Show>

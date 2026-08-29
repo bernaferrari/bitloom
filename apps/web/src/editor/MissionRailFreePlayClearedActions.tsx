@@ -1,10 +1,7 @@
 import { Show } from "solid-js";
 import { t, type LocaleId } from "../lib/i18n";
 import { MISSIONS } from "../lib/missions";
-import {
-  hasFreePlayArch,
-  pickElectiveMission,
-} from "./missionRailFreePlayModel";
+import { hasFreePlayArch, pickElectiveMission } from "./missionRailFreePlayModel";
 
 export function MissionRailFreePlayClearedActions(props: {
   locale: LocaleId;

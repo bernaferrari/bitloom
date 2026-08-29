@@ -9,7 +9,11 @@ import {
 
 describe("board coach overlay leftovers", () => {
   it("keeps mode classes/flags, support topic, and armed chip attrs", () => {
-    expect(boardModeClassList("place")).toEqual({ "is-place": true, "is-stamp": false, "is-wire": false });
+    expect(boardModeClassList("place")).toEqual({
+      "is-place": true,
+      "is-stamp": false,
+      "is-wire": false,
+    });
     expect(boardModeFlag("stamp", "stamp")).toBe("");
     expect(boardModeFlag("stamp", "wire")).toBeUndefined();
     expect(boardModeSupportTopic("stamp")).toBe("factory");

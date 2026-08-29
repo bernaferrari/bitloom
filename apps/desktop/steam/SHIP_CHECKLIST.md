@@ -49,11 +49,11 @@ Ops narrative: [`README.md`](./README.md) in this folder.
 
 ## Never auto-green
 
-| Claim | Requires |
-|-------|----------|
-| Public depot | AppID>0 + signing |
-| 90%+ positive | Depot + Deck 2h + stranger panel + live reviews |
-| “MIT official” | **Do not claim** |
+| Claim          | Requires                                        |
+| -------------- | ----------------------------------------------- |
+| Public depot   | AppID>0 + signing                               |
+| 90%+ positive  | Depot + Deck 2h + stranger panel + live reviews |
+| “MIT official” | **Do not claim**                                |
 
 `scripts/steam-readiness.mjs` keeps `readyForNinetyPlusClaim: false` forever in automation.
 

@@ -1,4 +1,3 @@
-
 import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { checkMission, missionById, scoreBlueprintAnswer } from "./missions";
 import { markCoreLabPass, resetCoreLabPass, coreLabPassed } from "./coreLabGate";
@@ -48,7 +47,11 @@ const prior = [
   "sf.datapath1",
   "sf.branch-pc",
   "sf.mem-bit",
-  "sf.regfile2", "sf.tag-hit", "sf.cache-hit", "sf.ready-valid", "sf.handshake",
+  "sf.regfile2",
+  "sf.tag-hit",
+  "sf.cache-hit",
+  "sf.ready-valid",
+  "sf.handshake",
 ];
 
 function W(id: string, pts: number[]) {
@@ -158,7 +161,13 @@ describe("RV32I lab path", () => {
     expect(ev.next?.id).toBe("pipeline");
     expect(firstLabPathStep(ev.next!)).toBe("sf.forward-mux");
     const st = CURRICULUM_STAGES.find((s) => s.id === "rv32i_build")!;
-    expect(st.requiredIds).toEqual(["sf.rv-decode", "sf.rv32i-build", "sf.rv-explain", "sf.x86-micro", "sf.rv32i-sum"]);
+    expect(st.requiredIds).toEqual([
+      "sf.rv-decode",
+      "sf.rv32i-build",
+      "sf.rv-explain",
+      "sf.x86-micro",
+      "sf.rv32i-sum",
+    ]);
     expect(CERTIFICATION_CAPSULE_IDS).toContain("sf.rv32i-sum");
   });
 });

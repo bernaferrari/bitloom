@@ -9,7 +9,10 @@ import {
 
 const SECRET = "test-secret-with-at-least-thirty-two-characters";
 
-async function expectCode(promise: Promise<unknown>, code: CollaborationAuthError["code"]): Promise<void> {
+async function expectCode(
+  promise: Promise<unknown>,
+  code: CollaborationAuthError["code"],
+): Promise<void> {
   await expect(promise).rejects.toMatchObject({ code });
 }
 
@@ -25,8 +28,9 @@ describe("RoomAccessService", () => {
       initializationId: room.initializationId,
       initialized: false,
     });
-    expect(await access.pendingInitializationForOwner(room.roomId, "owner-a"))
-      .toBe(room.initializationId);
+    expect(await access.pendingInitializationForOwner(room.roomId, "owner-a")).toBe(
+      room.initializationId,
+    );
     await directory.markRoomInitialized(room.roomId, room.initializationId);
     expect(await access.pendingInitializationForOwner(room.roomId, "owner-a")).toBeUndefined();
   });

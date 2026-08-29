@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createErcDiagnosticsHost } from "./studioErcDiagnosticsHost";
 
-function baseInput(over: Record<string, unknown> = {}): Parameters<
-  ReturnType<typeof createErcDiagnosticsHost>["update"]
->[0] {
+function baseInput(
+  over: Record<string, unknown> = {},
+): Parameters<ReturnType<typeof createErcDiagnosticsHost>["update"]>[0] {
   return {
     components: [],
     wires: [],

@@ -42,7 +42,10 @@ function localizeChipLabel(label: string, locale: LocaleId): string {
   return label;
 }
 
-export function localizeTimingCoach<T extends TimingCoachLike>(coach: T, locale: LocaleId = "en"): T {
+export function localizeTimingCoach<T extends TimingCoachLike>(
+  coach: T,
+  locale: LocaleId = "en",
+): T {
   if (locale === "en") return coach;
   return {
     ...coach,

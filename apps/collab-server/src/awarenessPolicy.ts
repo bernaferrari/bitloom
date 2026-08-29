@@ -47,17 +47,27 @@ export function sanitizeAwarenessStates(
     const cursor = state.cursor as Record<string, unknown> | null | undefined;
     const viewport = state.viewport as Record<string, unknown> | null | undefined;
     const selection = Array.isArray(state.selection)
-      ? state.selection.slice(0, MAX_SELECTION_IDS).map((value) => shortString(value)).filter((value) => value !== null)
+      ? state.selection
+          .slice(0, MAX_SELECTION_IDS)
+          .map((value) => shortString(value))
+          .filter((value) => value !== null)
       : [];
     states.set(clientId, {
-      user: { id: session.userId, name: session.displayName, role, color: peerColor(session.userId) },
+      user: {
+        id: session.userId,
+        name: session.displayName,
+        role,
+        color: peerColor(session.userId),
+      },
       cursor: cursor ? { x: finiteNumber(cursor.x) ?? 0, y: finiteNumber(cursor.y) ?? 0 } : null,
       selection,
-      viewport: viewport ? {
-        x: finiteNumber(viewport.x) ?? 0,
-        y: finiteNumber(viewport.y) ?? 0,
-        zoom: Math.min(8, Math.max(0.05, finiteNumber(viewport.zoom) ?? 1)),
-      } : null,
+      viewport: viewport
+        ? {
+            x: finiteNumber(viewport.x) ?? 0,
+            y: finiteNumber(viewport.y) ?? 0,
+            zoom: Math.min(8, Math.max(0.05, finiteNumber(viewport.zoom) ?? 1)),
+          }
+        : null,
       softLock: shortString(state.softLock),
       tool: shortString(state.tool, 64),
     });

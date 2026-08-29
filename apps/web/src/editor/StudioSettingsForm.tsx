@@ -12,7 +12,10 @@ import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsForm(props: StudioSettingsFormProps) {
   return (
-    <div class="max-h-[85vh] w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl" role="document">
+    <div
+      class="max-h-[85vh] w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl"
+      role="document"
+    >
       <StudioSettingsFormHeader {...props} />
       <StudioSettingsFormKeymap {...props} />
       <StudioSettingsFormPlaytime {...props} />

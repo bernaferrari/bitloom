@@ -22,10 +22,14 @@ export type DesignRailTabItem = Readonly<{
  * Keeping the key list here gives the tab bar and keyboard tests one source
  * of truth while leaving panel state and commands in the editor owner.
  */
-export function buildDesignRailTabs(locale: LocaleId, whyEnabled: boolean): readonly DesignRailTabItem[] {
-  return DESIGN_RAIL_TAB_KEYS
-    .filter(([id]) => id !== "debug" || whyEnabled)
-    .map(([id, key]) => ({ id, label: t(key, locale) }));
+export function buildDesignRailTabs(
+  locale: LocaleId,
+  whyEnabled: boolean,
+): readonly DesignRailTabItem[] {
+  return DESIGN_RAIL_TAB_KEYS.filter(([id]) => id !== "debug" || whyEnabled).map(([id, key]) => ({
+    id,
+    label: t(key, locale),
+  }));
 }
 
 export function clampDesignRailTab(active: DesignRailTab, whyEnabled: boolean): DesignRailTab {

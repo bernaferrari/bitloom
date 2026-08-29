@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { applyFreePlayWorkspace, applyProgressReset, applyQuestHint, questHintStatus } from "./studioRecoveryActions";
+import {
+  applyFreePlayWorkspace,
+  applyProgressReset,
+  applyQuestHint,
+  questHintStatus,
+} from "./studioRecoveryActions";
 import {
   controllerTipVisible,
   gamepadHintVisible,
@@ -67,22 +72,26 @@ describe("studio recovery actions", () => {
     expect(stuckWhyAvailable("oscillation", 0, false)).toBe(true);
     expect(stuckWhyAvailable("mismatch", 0, false)).toBe(false);
     expect(stuckWhyAvailable("mismatch", 1, false)).toBe(true);
-    expect(keyboardTipVisible({
-      keyboardTip: true,
-      gamepadConnected: false,
-      pausedStudio: false,
-      celebrate: false,
-      clearedToast: false,
-      primaryAssembleCoach: false,
-    })).toBe(true);
-    expect(keyboardTipVisible({
-      keyboardTip: true,
-      gamepadConnected: true,
-      pausedStudio: false,
-      celebrate: false,
-      clearedToast: false,
-      primaryAssembleCoach: false,
-    })).toBe(false);
+    expect(
+      keyboardTipVisible({
+        keyboardTip: true,
+        gamepadConnected: false,
+        pausedStudio: false,
+        celebrate: false,
+        clearedToast: false,
+        primaryAssembleCoach: false,
+      }),
+    ).toBe(true);
+    expect(
+      keyboardTipVisible({
+        keyboardTip: true,
+        gamepadConnected: true,
+        pausedStudio: false,
+        celebrate: false,
+        clearedToast: false,
+        primaryAssembleCoach: false,
+      }),
+    ).toBe(false);
     expect(controllerTipVisible(true, true, false)).toBe(true);
     expect(gamepadHintVisible(false, true, false)).toBe(true);
     expect(postBossKickerForStage("core", "en")).toBe("Core lab");

@@ -122,11 +122,25 @@ describe("raw Hocuspocus authorization", () => {
     });
     servers.push(serverA, serverB);
     await Promise.all([serverA.listen(), serverB.listen()]);
-    const token = await new RoomAccessService(directory, SECRET).issueSessionCredential("room-multi", "user-a", 60_000);
+    const token = await new RoomAccessService(directory, SECRET).issueSessionCredential(
+      "room-multi",
+      "user-a",
+      60_000,
+    );
     const docA = new Y.Doc();
     const docB = new Y.Doc();
-    const providerA = createProvider(`ws://127.0.0.1:${serverA.address.port}`, "room-multi", token, docA);
-    const providerB = createProvider(`ws://127.0.0.1:${serverB.address.port}`, "room-multi", token, docB);
+    const providerA = createProvider(
+      `ws://127.0.0.1:${serverA.address.port}`,
+      "room-multi",
+      token,
+      docA,
+    );
+    const providerB = createProvider(
+      `ws://127.0.0.1:${serverB.address.port}`,
+      "room-multi",
+      token,
+      docB,
+    );
     await Promise.all([waitForSynced(providerA), waitForSynced(providerB)]);
     docA.getMap("circuit").set("from-instance-a", true);
     await waitForMapValue(serverB.hocuspocus.documents.get("room-multi")!, "from-instance-a", true);
@@ -139,7 +153,9 @@ describe("raw Hocuspocus authorization", () => {
     await directory.setMembership("room-a", "user-a", "editor");
     const access = new RoomAccessService(directory, SECRET);
     let rejected!: () => void;
-    const rejectedMessage = new Promise<void>((resolve) => { rejected = resolve; });
+    const rejectedMessage = new Promise<void>((resolve) => {
+      rejected = resolve;
+    });
     const server = createCollaborationServer({
       access,
       documents: { read: async () => null, write: async () => undefined },
@@ -152,7 +168,12 @@ describe("raw Hocuspocus authorization", () => {
     await server.listen();
     const token = await access.issueSessionCredential("room-a", "user-a", 60_000);
     const editorDocument = new Y.Doc();
-    const provider = createProvider(`ws://127.0.0.1:${server.address.port}`, "room-a", token, editorDocument);
+    const provider = createProvider(
+      `ws://127.0.0.1:${server.address.port}`,
+      "room-a",
+      token,
+      editorDocument,
+    );
     await waitForSynced(provider);
 
     await directory.setMembership("room-a", "user-a", "viewer");
@@ -217,7 +238,9 @@ describe("raw Hocuspocus authorization", () => {
     await server.listen();
     let demotionStarted = false;
     let rolledBack!: () => void;
-    const rollback = new Promise<void>((resolve) => { rolledBack = resolve; });
+    const rollback = new Promise<void>((resolve) => {
+      rolledBack = resolve;
+    });
     const remote = createRemoteCollaborationProvider({
       roomId: "room-a",
       url: `ws://127.0.0.1:${server.address.port}`,
@@ -243,7 +266,9 @@ describe("raw Hocuspocus authorization", () => {
     await rollback;
     expect(remote.getSnapshot()).toMatchObject({ writable: false, remoteSynchronized: true });
     expect(remote.document.getMap("circuit").has("forbidden")).toBe(false);
-    expect(server.hocuspocus.documents.get("room-a")?.getMap("circuit").has("forbidden")).toBe(false);
+    expect(server.hocuspocus.documents.get("room-a")?.getMap("circuit").has("forbidden")).toBe(
+      false,
+    );
   }, 15_000);
 
   it("stamps awareness with authenticated identity and current role", async () => {
@@ -451,16 +476,18 @@ describe("remote convergence and durability", () => {
   });
 
   it("rejects resume without a matching room cache marker", async () => {
-    expect(() => createRemoteCollaborationProvider({
-      roomId: "room-a",
-      url: "ws://127.0.0.1:1",
-      token: "unused",
-      document: new Y.Doc(),
-      awareness: new LocalAwareness(),
-      writable: true,
-      hydrationIntent: { kind: "resume-room", cacheRoomId: "room-a" },
-      WebSocketPolyfill: WebSocket,
-    })).toThrow("collaboration_room_cache_mismatch");
+    expect(() =>
+      createRemoteCollaborationProvider({
+        roomId: "room-a",
+        url: "ws://127.0.0.1:1",
+        token: "unused",
+        document: new Y.Doc(),
+        awareness: new LocalAwareness(),
+        writable: true,
+        hydrationIntent: { kind: "resume-room", cacheRoomId: "room-a" },
+        WebSocketPolyfill: WebSocket,
+      }),
+    ).toThrow("collaboration_room_cache_mismatch");
   });
 
   it("converges independent providers and concurrent offline edits without loss", async () => {
@@ -518,7 +545,9 @@ describe("remote convergence and durability", () => {
     const access = new RoomAccessService(membership, SECRET);
     const store = new FileDocumentStore(dataDirectory);
     let stored!: () => void;
-    const storedState = new Promise<void>((resolve) => { stored = resolve; });
+    const storedState = new Promise<void>((resolve) => {
+      stored = resolve;
+    });
     const firstServer = createCollaborationServer({
       access,
       documents: {

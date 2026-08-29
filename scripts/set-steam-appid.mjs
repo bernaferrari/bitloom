@@ -32,7 +32,9 @@ if (clear) {
 } else {
   const raw = positional[0] || fromEnv;
   if (!raw) {
-    die("pass a Steamworks AppID, or STEAM_APP_ID env, or --clear\nSee apps/desktop/steam/SETUP_APPID.md");
+    die(
+      "pass a Steamworks AppID, or STEAM_APP_ID env, or --clear\nSee apps/desktop/steam/SETUP_APPID.md",
+    );
   }
   if (!/^\d{1,10}$/.test(raw) || raw === "0") {
     die(`refusing AppID "${raw}" — must be a positive integer from Steamworks (not invented)`);
@@ -57,7 +59,8 @@ try {
   copyFileSync(vdfPath, join(bakDir, `app_build.${stamp}.vdf`));
   copyFileSync(mapPath, join(bakDir, `achievements.map.${stamp}.json`));
   const displayPathBak = join(root, "apps/desktop/steam/achievements.display.pt-BR.json");
-  if (existsSync(displayPathBak)) copyFileSync(displayPathBak, join(bakDir, `achievements.display.pt-BR.${stamp}.json`));
+  if (existsSync(displayPathBak))
+    copyFileSync(displayPathBak, join(bakDir, `achievements.display.pt-BR.${stamp}.json`));
 } catch (e) {
   console.warn("backup skipped:", e.message);
 }
@@ -73,7 +76,6 @@ if (!Array.isArray(map.achievements) || map.achievements.length < 5) {
   die("achievements map too thin — aborting");
 }
 writeFileSync(mapPath, JSON.stringify(map, null, 2) + "\n");
-
 
 const displayPath = join(root, "apps/desktop/steam/achievements.display.pt-BR.json");
 if (existsSync(displayPath)) {

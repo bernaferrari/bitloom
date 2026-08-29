@@ -68,7 +68,13 @@ export function studioVersionLookupPart(
   }
   const part = next ?? prev;
   return part
-    ? { id, typeId: part.typeId, label: part.label ?? "", x: Number(part.x) || 0, y: Number(part.y) || 0 }
+    ? {
+        id,
+        typeId: part.typeId,
+        label: part.label ?? "",
+        x: Number(part.x) || 0,
+        y: Number(part.y) || 0,
+      }
     : undefined;
 }
 

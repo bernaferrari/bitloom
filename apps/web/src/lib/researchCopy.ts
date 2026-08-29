@@ -8,7 +8,11 @@ const RESEARCH_PT: Record<string, NodeCopy> = {
   gates: { title: "Portas", blurb: "Tecido booleano" },
   arith: { title: "Aritmética", blurb: "Somadores e sum/carry" },
   fsm: { title: "FSM", blurb: "Estado e tempo" },
-  "riscv-base": { title: "RISC-V", blurb: "Caminho RV32I de ciclo único", unlocks: "Factory RV32I" },
+  "riscv-base": {
+    title: "RISC-V",
+    blurb: "Caminho RV32I de ciclo único",
+    unlocks: "Factory RV32I",
+  },
   "riscv-pipe": { title: "Pipeline", blurb: "RV32I de 5 estágios" },
   pipeline: { title: "Pipelining", blurb: "Hazards e CPI" },
   "arm-base": { title: "ARM", blurb: "Caminho estilo ARM" },

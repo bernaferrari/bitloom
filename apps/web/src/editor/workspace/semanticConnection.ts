@@ -44,19 +44,26 @@ export function planSemanticConnection<T extends { id: string }>(
     { x: to.x, y: to.y },
   ];
   const verdict = validateConnection(
-    { componentId: String(fromComponent.id), pinId: from.id, direction: from.dir, width: from.width },
+    {
+      componentId: String(fromComponent.id),
+      pinId: from.id,
+      direction: from.dir,
+      width: from.width,
+    },
     { componentId: String(toComponent.id), pinId: to.id, direction: to.dir, width: to.width },
   );
   if (!verdict.valid) return { verdict, points };
 
   const role = (direction: "in" | "out" | "inout", source: boolean) =>
-    direction === "inout" ? "inout" as const : source ? "source" as const : "target" as const;
-  const driverPoint = verdict.driver.componentId === String(fromComponent.id) && verdict.driver.pinId === from.id
-    ? points[0]
-    : points[1];
-  const receiverPoint = verdict.receiver.componentId === String(fromComponent.id) && verdict.receiver.pinId === from.id
-    ? points[0]
-    : points[1];
+    direction === "inout" ? ("inout" as const) : source ? ("source" as const) : ("target" as const);
+  const driverPoint =
+    verdict.driver.componentId === String(fromComponent.id) && verdict.driver.pinId === from.id
+      ? points[0]
+      : points[1];
+  const receiverPoint =
+    verdict.receiver.componentId === String(fromComponent.id) && verdict.receiver.pinId === from.id
+      ? points[0]
+      : points[1];
   return {
     verdict,
     points,

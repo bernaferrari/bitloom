@@ -57,10 +57,18 @@ describe("MissionReadinessCard", () => {
 
     expect(rendered.container.querySelector("[data-exam-readiness]")?.textContent).toContain("63%");
     expect(rendered.container.querySelector("[data-fail-wave]")?.textContent).toContain("Y");
-    expect(rendered.container.querySelector("[data-mission-track]")?.getAttribute("data-mission-track-kind")).toBe("build");
+    expect(
+      rendered.container
+        .querySelector("[data-mission-track]")
+        ?.getAttribute("data-mission-track-kind"),
+    ).toBe("build");
     (rendered.container.querySelector("[data-related-chip]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-studio-difficulty-cycle]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-exam-readiness-support-faq]") as HTMLButtonElement).click();
+    (
+      rendered.container.querySelector("[data-studio-difficulty-cycle]") as HTMLButtonElement
+    ).click();
+    (
+      rendered.container.querySelector("[data-exam-readiness-support-faq]") as HTMLButtonElement
+    ).click();
     expect(onOpenRelated).toHaveBeenCalledWith("sf.and");
     expect(onCycleDifficulty).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledWith("exam");

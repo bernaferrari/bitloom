@@ -5,9 +5,7 @@ import { foldSelectionToModule, type FoldModuleResult } from "../lib/foldModule"
 import { promoteFoldPorts, childHasIoPorts } from "../lib/promoteFoldPorts";
 import { runStudioFoldModule, foldSealToast } from "./studioFoldModule";
 import { registerFoldedModule, type FoundryFloorState } from "../lib/foundryFloor";
-import {
-  runPostBossCoachAction,
-} from "./features/PostBossCoachController";
+import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { PostBossCoachController } from "./features/PostBossCoachTypes";
 import type { Mission } from "../lib/missions";
 import type { SessionBag } from "./studioAppSession";
@@ -16,9 +14,7 @@ import type { SessionBag } from "./studioAppSession";
 interface FoldCoachHostView {
   localeId: () => LocaleId;
   getBinding: () => CircuitBinding | undefined;
-  getCollaborationController:
-    | (() => { canMutate(): boolean } | undefined)
-    | undefined;
+  getCollaborationController: (() => { canMutate(): boolean } | undefined) | undefined;
   role: () => "owner" | "editor" | "viewer";
   projectId: string;
   circuitId: string;
@@ -96,9 +92,7 @@ export async function applyStudioFoldModule(bag: SessionBag): Promise<void> {
       for (const circuit of result.project.circuits) {
         if (circuit.id === result.childCircuitId) continue;
         const snap = (await s.loadCircuitSnapshot(String(circuit.id))) as
-          | { components: unknown; wires: unknown }
-          | null
-          | undefined;
+          { components: unknown; wires: unknown } | null | undefined;
         if (snap) lib[String(circuit.id)] = snap;
       }
       s.setCircuitLibrary(lib);

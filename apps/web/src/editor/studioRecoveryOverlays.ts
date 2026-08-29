@@ -7,7 +7,9 @@ import {
   stuckWhyAvailable,
 } from "./studioRecoveryView";
 
-export function buildRecoveryOverlays(props: StudioRecoverySurfaceProps): BoardRecoveryOverlaysProps {
+export function buildRecoveryOverlays(
+  props: StudioRecoverySurfaceProps,
+): BoardRecoveryOverlaysProps {
   const stageNextId = props.stageToastNextId();
   return {
     locale: props.locale,

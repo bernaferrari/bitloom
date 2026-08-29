@@ -3,6 +3,7 @@
 Public Mac/Windows Steam builds need real certs. Do **not** commit secrets.
 
 ## macOS
+
 1. Apple Developer ID Application certificate in the build keychain.
 2. Set in `apps/desktop/electron-builder.yml`:
    ```yaml
@@ -23,6 +24,7 @@ Public Mac/Windows Steam builds need real certs. Do **not** commit secrets.
    release policy records this as `unsigned-local` and the strict verifier fails.
 
 ## Windows
+
 1. Authenticode certificate (`.pfx`).
 2. At pack time:
    ```bash
@@ -33,6 +35,7 @@ Public Mac/Windows Steam builds need real certs. Do **not** commit secrets.
 3. electron-builder signs `win` targets when `CSC_LINK` is set.
 
 ## Honesty
+
 - Do **not** invent or commit certificates, passwords, or AppIDs.
 - Local `pack:desktop` with `identity: null` is fine for **internal** Deck QA.
 - `pnpm desktop:release:verify:strict` is the public-release gate. It must pass

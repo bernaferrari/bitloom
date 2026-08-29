@@ -14,7 +14,11 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "gray" && p.graySnap()}>
-      <div class="text-[12px]" data-gray-coach data-gray-single={labCoachFlagAttr(p.graySnap()!.singleBit)}>
+      <div
+        class="text-[12px]"
+        data-gray-coach
+        data-gray-single={labCoachFlagAttr(p.graySnap()!.singleBit)}
+      >
         <div class="mb-0.5 font-650">
           {p.faceLiving(labCoachGrayTitle(p.graySnap()!.title))}
           <span class="cs-chip cs-chip--xs ml-1" data-gray-index>
@@ -43,10 +47,7 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
         <div class="mb-1 flex flex-wrap gap-0.5 font-mono text-[12px]" data-gray-seq>
           <For each={p.graySnap()!.sequence}>
             {(row) => (
-              <span
-                class={labCoachChipOn(row.i === p.graySnap()!.index)}
-                data-gray-seq-i={row.i}
-              >
+              <span class={labCoachChipOn(row.i === p.graySnap()!.index)} data-gray-seq-i={row.i}>
                 {row.bits}
               </span>
             )}
@@ -60,7 +61,9 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
           class="cs-btn cs-btn--xs"
           data-gray-step-btn
           onClick={() => p.setGrayIndex((n) => n + 1)}
-        >{t("coach.step", localeId())}</button>
+        >
+          {t("coach.step", localeId())}
+        </button>
       </div>
     </Show>
   );

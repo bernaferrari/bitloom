@@ -7,9 +7,9 @@ import { LabCoachMuxView } from "./LabCoachMuxView";
 export function LabCoachAluIoViews(p: LabCoachAluIoPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachMuxView {...p} />
-          <LabCoachAddView {...p} />
-          <LabCoachIsaView {...p} />
+      <LabCoachMuxView {...p} />
+      <LabCoachAddView {...p} />
+      <LabCoachIsaView {...p} />
     </>
   );
 }

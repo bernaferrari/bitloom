@@ -18,12 +18,7 @@ export function muxY(a: 0 | 1, b: 0 | 1, s: 0 | 1): 0 | 1 {
   return (s ? b : a) as 0 | 1;
 }
 
-export function buildMuxSnap(
-  a: 0 | 1,
-  b: 0 | 1,
-  s: 0 | 1,
-  locale: LocaleId = "en",
-): MuxSnap {
+export function buildMuxSnap(a: 0 | 1, b: 0 | 1, s: 0 | 1, locale: LocaleId = "en"): MuxSnap {
   const pt = locale === "pt-BR";
   const y = muxY(a, b, s);
   return {

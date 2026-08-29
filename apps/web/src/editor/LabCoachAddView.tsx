@@ -33,11 +33,23 @@ export function LabCoachAddView(p: LabCoachAluIoPanelsProps): JSX.Element {
             <p class="mb-0.5 font-mono" data-add-formula>
               {p.faceLiving(addSnap()!.formula)}
             </p>
-            <p class="mb-1 opacity-80" data-add-blurb>{p.faceLiving(addSnap()!.blurb)}</p>
-            <button type="button" class="cs-btn cs-btn--xs" data-add-a onClick={() => p.setAddA((v) => labCoachToggleBit(v))}>
+            <p class="mb-1 opacity-80" data-add-blurb>
+              {p.faceLiving(addSnap()!.blurb)}
+            </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs"
+              data-add-a
+              onClick={() => p.setAddA((v) => labCoachToggleBit(v))}
+            >
               {labCoachPinLabel("A", p.addA())}
             </button>
-            <button type="button" class="cs-btn cs-btn--xs ml-1" data-add-b onClick={() => p.setAddB((v) => labCoachToggleBit(v))}>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs ml-1"
+              data-add-b
+              onClick={() => p.setAddB((v) => labCoachToggleBit(v))}
+            >
               {labCoachPinLabel("B", p.addB())}
             </button>
             <button
@@ -49,7 +61,9 @@ export function LabCoachAddView(p: LabCoachAluIoPanelsProps): JSX.Element {
                 p.setAddA(pins.a);
                 p.setAddB(pins.b);
               }}
-            >{t("coach.abEq1", localeId())}</button>
+            >
+              {t("coach.abEq1", localeId())}
+            </button>
           </div>
         </Show>
         <Show when={isAddArithMode(addSnap()!.mode)}>
@@ -60,11 +74,23 @@ export function LabCoachAddView(p: LabCoachAluIoPanelsProps): JSX.Element {
             <p class="mb-0.5 font-mono" data-add-formula>
               {p.faceLiving(addSnap()!.formula)}
             </p>
-            <p class="mb-1 opacity-80" data-add-blurb>{p.faceLiving(addSnap()!.blurb)}</p>
-            <button type="button" class="cs-btn cs-btn--xs" data-add-a onClick={() => p.setAddA((v) => labCoachToggleBit(v))}>
+            <p class="mb-1 opacity-80" data-add-blurb>
+              {p.faceLiving(addSnap()!.blurb)}
+            </p>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs"
+              data-add-a
+              onClick={() => p.setAddA((v) => labCoachToggleBit(v))}
+            >
               {labCoachPinLabel("A", p.addA())}
             </button>
-            <button type="button" class="cs-btn cs-btn--xs ml-1" data-add-b onClick={() => p.setAddB((v) => labCoachToggleBit(v))}>
+            <button
+              type="button"
+              class="cs-btn cs-btn--xs ml-1"
+              data-add-b
+              onClick={() => p.setAddB((v) => labCoachToggleBit(v))}
+            >
               {labCoachPinLabel("B", p.addB())}
             </button>
             <Show when={isFullAddMode(addSnap()!.mode)}>

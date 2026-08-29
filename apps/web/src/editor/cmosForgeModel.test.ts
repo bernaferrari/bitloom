@@ -37,8 +37,12 @@ describe("cmosForgeModel", () => {
   });
 
   it("elaborates expr kinds and CODE lines", () => {
-    expect(resolveElaboratedNet({ typeId: "C-NAND", exprKind: "nand" })?.expr.toLowerCase()).toMatch(/nand|not|and/);
-    expect(resolveElaboratedNet({ typeId: "C-CODE", code: "y = a and b", exprKind: "not" })).toBeTruthy();
+    expect(
+      resolveElaboratedNet({ typeId: "C-NAND", exprKind: "nand" })?.expr.toLowerCase(),
+    ).toMatch(/nand|not|and/);
+    expect(
+      resolveElaboratedNet({ typeId: "C-CODE", code: "y = a and b", exprKind: "not" }),
+    ).toBeTruthy();
     expect(firstAssignableCodeLine("foo\ny = a xor b\n")).toBe("y = a xor b");
   });
 
@@ -52,9 +56,7 @@ describe("cmosForgeModel", () => {
     expect(codeToCircuitSource("y = a or b", "not")).toBe("y = a or b");
     expect(CMOS_EXPR_KINDS).toContain("xnor");
     expect(CMOS_STATIC_FNS).toContain("XOR");
-    const fets = [
-      { id: "p1", kind: "pmos" as const, gate: "A", a: "VDD", b: "Y" },
-    ];
+    const fets = [{ id: "p1", kind: "pmos" as const, gate: "A", a: "VDD", b: "Y" }];
     expect(toggleFetField(fets, 0, "kind", "nmos")[0]?.kind).toBe("nmos");
     expect(toggleFetField(fets, 0, "gate", "B")[0]?.gate).toBe("B");
     expect(cmosForgeSupportTopic()).toBe("hierarchy");

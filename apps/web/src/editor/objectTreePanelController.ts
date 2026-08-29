@@ -43,7 +43,9 @@ export function createObjectTreeController(props: ObjectTreePanelProps) {
   let consumedFocusRequest = 0;
   let treeOwnsFocus = false;
 
-  const rows = createMemo(() => flattenObjectTreeRows(model().components, model().nets, expanded()));
+  const rows = createMemo(() =>
+    flattenObjectTreeRows(model().components, model().nets, expanded()),
+  );
   const visibleRows = createMemo(() => visibleObjectTreeRows(rows(), scrollTop()));
 
   const rowForKey = (key: string) => {
@@ -70,7 +72,9 @@ export function createObjectTreeController(props: ObjectTreePanelProps) {
     const request = props.focusRequest ?? 0;
     const firstComponent = model().components[0];
     if (!firstComponent || request <= consumedFocusRequest) return;
-    const index = rows().findIndex((row) => row.kind === "component" && row.component.id === firstComponent.id);
+    const index = rows().findIndex(
+      (row) => row.kind === "component" && row.component.id === firstComponent.id,
+    );
     if (index < 0) return;
     focusLogicalRow(index);
     consumedFocusRequest = request;
@@ -84,7 +88,9 @@ export function createObjectTreeController(props: ObjectTreePanelProps) {
   });
 
   createEffect(() => {
-    const component = model().components.find((candidate) => props.selectedIds.includes(candidate.id));
+    const component = model().components.find((candidate) =>
+      props.selectedIds.includes(candidate.id),
+    );
     if (component) {
       if (!treeOwnsFocus) setActiveRow(`component:${component.id}`);
       if (props.selectedIds.length > 1) return;
@@ -136,9 +142,15 @@ export function createObjectTreeController(props: ObjectTreePanelProps) {
     toggle,
     moveFocus,
     rowTabIndex: (key: string) => objectTreeRowTabIndex(activeRow(), key),
-    setSection: (el: HTMLElement) => { section = el; },
-    setViewport: (el: HTMLDivElement) => { viewport = el; },
-    markTreeOwnsFocus: (owns: boolean) => { treeOwnsFocus = owns; },
+    setSection: (el: HTMLElement) => {
+      section = el;
+    },
+    setViewport: (el: HTMLDivElement) => {
+      viewport = el;
+    },
+    markTreeOwnsFocus: (owns: boolean) => {
+      treeOwnsFocus = owns;
+    },
     treeOwnsFocus: () => treeOwnsFocus,
     restoreActiveFocus: () => rowForKey(activeRow())?.focus({ preventScroll: true }),
     props,

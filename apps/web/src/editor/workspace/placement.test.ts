@@ -3,8 +3,20 @@ import { createPlacementPlan } from "./placement";
 
 describe("pointer placement plan", () => {
   it("assigns stable labels and executable code defaults", () => {
-    expect(createPlacementPlan({ typeId: "C-INPUT", components: [{ typeId: "C-INPUT" }], layerId: "L0", noteLabel: "Note" }).options.label).toBe("B");
-    const code = createPlacementPlan({ typeId: "C-CODE", components: [], layerId: "L0", noteLabel: "Note" });
+    expect(
+      createPlacementPlan({
+        typeId: "C-INPUT",
+        components: [{ typeId: "C-INPUT" }],
+        layerId: "L0",
+        noteLabel: "Note",
+      }).options.label,
+    ).toBe("B");
+    const code = createPlacementPlan({
+      typeId: "C-CODE",
+      components: [],
+      layerId: "L0",
+      noteLabel: "Note",
+    });
     expect(code.options.label).toBe("block");
     expect(code.options.code).toContain("def block");
   });
@@ -30,6 +42,13 @@ describe("pointer placement plan", () => {
   });
 
   it("fails closed when a subcircuit has no target", () => {
-    expect(createPlacementPlan({ typeId: "C-SUBCIRCUIT", components: [], layerId: "L0", noteLabel: "Note" }).error).toBe("create-circuit-first");
+    expect(
+      createPlacementPlan({
+        typeId: "C-SUBCIRCUIT",
+        components: [],
+        layerId: "L0",
+        noteLabel: "Note",
+      }).error,
+    ).toBe("create-circuit-first");
   });
 });

@@ -3,13 +3,18 @@ import { expect, test } from "@playwright/test";
 import { openBlankProject } from "./helpers";
 
 test("keeps the canvas and controls usable at effective 200% zoom", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-1440x900", "zoom is covered once on the stable desktop viewport");
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "zoom is covered once on the stable desktop viewport",
+  );
 
   const { studio, canvas } = await openBlankProject(page, { reducedMotion: true });
   await page.locator("html").evaluate((element) => {
     element.style.zoom = "2";
   });
-  await expect.poll(() => page.locator("html").evaluate((element) => getComputedStyle(element).zoom)).toBe("2");
+  await expect
+    .poll(() => page.locator("html").evaluate((element) => getComputedStyle(element).zoom))
+    .toBe("2");
 
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("Playwright viewport is unavailable");
@@ -21,15 +26,21 @@ test("keeps the canvas and controls usable at effective 200% zoom", async ({ pag
   expect(boardBounds.height).toBeGreaterThan(0);
   expect(canvasBounds.x).toBeGreaterThanOrEqual(boardBounds.x - 1);
   expect(canvasBounds.y).toBeGreaterThanOrEqual(boardBounds.y - 1);
-  expect(canvasBounds.x + canvasBounds.width).toBeLessThanOrEqual(boardBounds.x + boardBounds.width + 1);
-  expect(canvasBounds.y + canvasBounds.height).toBeLessThanOrEqual(boardBounds.y + boardBounds.height + 1);
-
-  const chromeBounds = await page.locator("[data-canvas-tool-dock], .cs-studio-top header").evaluateAll((elements) =>
-    elements.map((element) => {
-      const rect = element.getBoundingClientRect();
-      return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-    }),
+  expect(canvasBounds.x + canvasBounds.width).toBeLessThanOrEqual(
+    boardBounds.x + boardBounds.width + 1,
   );
+  expect(canvasBounds.y + canvasBounds.height).toBeLessThanOrEqual(
+    boardBounds.y + boardBounds.height + 1,
+  );
+
+  const chromeBounds = await page
+    .locator("[data-canvas-tool-dock], .cs-studio-top header")
+    .evaluateAll((elements) =>
+      elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
+      }),
+    );
   for (const bounds of chromeBounds) {
     expect(bounds.left).toBeGreaterThanOrEqual(-1);
     expect(bounds.right).toBeLessThanOrEqual(viewport.width + 1);

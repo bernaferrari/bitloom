@@ -52,7 +52,11 @@ export function voltFamilyStatus(f: FamilyId): string {
   return f === "ttl" ? "TTL-like thresholds" : "CMOS 5V thresholds";
 }
 
-export function voltageProbeStatus(v: number, note: string, faceLiving: (s: string) => string): string {
+export function voltageProbeStatus(
+  v: number,
+  note: string,
+  faceLiving: (s: string) => string,
+): string {
   return `Vin=${v}V · ${faceLiving(note)}`;
 }
 

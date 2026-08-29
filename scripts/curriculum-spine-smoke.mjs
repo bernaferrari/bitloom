@@ -45,11 +45,11 @@ const files = [
   "src/lib/steamStore.test.ts",
 ];
 
-const r = spawnSync(
-  "npx",
-  ["vitest", "run", "--reporter=dot", ...files],
-  { cwd: web, stdio: "inherit", shell: process.platform === "win32" },
-);
+const r = spawnSync("npx", ["vitest", "run", "--reporter=dot", ...files], {
+  cwd: web,
+  stdio: "inherit",
+  shell: process.platform === "win32",
+});
 if (r.status !== 0) {
   console.error("\nCurriculum spine smoke FAILED");
   process.exit(r.status || 1);

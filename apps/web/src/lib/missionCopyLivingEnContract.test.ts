@@ -26,7 +26,9 @@ describe("EN mission copy names Living Device on full foundry spine", () => {
       // PT overlay may keep short goals; desire or blurb should name fabric when living
       if ((m as { scaffold?: string } | null)?.scaffold === "blueprint") {
         // closed desks may say apagado
-        expect(pt.desire + pt.blurb + en.desire, id).toMatch(/Dispositivo Vivo|Living Device|apagado|dark/i);
+        expect(pt.desire + pt.blurb + en.desire, id).toMatch(
+          /Dispositivo Vivo|Living Device|apagado|dark/i,
+        );
       } else {
         expect(pt.desire + " " + pt.blurb, id).toMatch(/Dispositivo Vivo/i);
       }

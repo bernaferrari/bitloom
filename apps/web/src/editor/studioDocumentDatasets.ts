@@ -60,7 +60,10 @@ export function clearStudioProgressKeys(storage: Pick<Storage, "removeItem">): v
   }
 }
 
-export function toggleComponentSelection(current: readonly string[], componentId: string): string[] {
+export function toggleComponentSelection(
+  current: readonly string[],
+  componentId: string,
+): string[] {
   return current.includes(componentId)
     ? current.filter((id) => id !== componentId)
     : [...current, componentId];

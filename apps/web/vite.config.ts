@@ -62,7 +62,6 @@ export default defineConfig({
         find: "@signal-foundry/starlark-wasm",
         replacement: resolve(rootDir, "../../packages/starlark-wasm/src/index.ts"),
       },
-
     ],
   },
   server: {
@@ -81,8 +80,7 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4173,
     headers: {
-      "Content-Security-Policy":
-        "frame-ancestors 'none'",
+      "Content-Security-Policy": "frame-ancestors 'none'",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
     },

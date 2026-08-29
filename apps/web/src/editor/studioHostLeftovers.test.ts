@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { t } from "../lib/i18n";
-import { applyPlaceMinispecExample, applyResetAllProgress, installStudioDebugHooks } from "./studioHostLeftovers";
+import {
+  applyPlaceMinispecExample,
+  applyResetAllProgress,
+  installStudioDebugHooks,
+} from "./studioHostLeftovers";
 
 function leftoverPorts(overrides: Partial<Parameters<typeof applyPlaceMinispecExample>[0]> = {}) {
   const events: string[] = [];
@@ -52,19 +56,24 @@ describe("studio host leftovers", () => {
     expect(events).toContain("dispatch");
     expect(events).toContain("refresh");
     expect(events).toContain("openProps");
-    expect(events.some((entry) =>
-      entry.includes("inv")
-      && entry.includes("1")
-      && entry.includes("2")
-      && entry.includes("7")
-      && entry.includes("5"),
-    )).toBe(true);
-    expect(events).toContain(t("status.minispecPlaced", "en")
-      .replace("{name}", "inv")
-      .replace("{w}", "1")
-      .replace("{parts}", "2")
-      .replace("{area}", "7")
-      .replace("{delay}", "5"));
+    expect(
+      events.some(
+        (entry) =>
+          entry.includes("inv") &&
+          entry.includes("1") &&
+          entry.includes("2") &&
+          entry.includes("7") &&
+          entry.includes("5"),
+      ),
+    ).toBe(true);
+    expect(events).toContain(
+      t("status.minispecPlaced", "en")
+        .replace("{name}", "inv")
+        .replace("{w}", "1")
+        .replace("{parts}", "2")
+        .replace("{area}", "7")
+        .replace("{delay}", "5"),
+    );
     await Promise.resolve();
     expect(events).toContain("sim");
   });

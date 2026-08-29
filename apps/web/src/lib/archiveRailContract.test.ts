@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  CERTIFICATION_CAPSULE_IDS,
-  defaultCampaign,
-  unlockedCapsuleIds,
-} from "./campaignPaths";
+import { CERTIFICATION_CAPSULE_IDS, defaultCampaign, unlockedCapsuleIds } from "./campaignPaths";
 import {
   defaultUnlockedCapsuleIds,
   isArchiveLab,

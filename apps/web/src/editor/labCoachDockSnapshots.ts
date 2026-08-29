@@ -148,7 +148,9 @@ export function createLabCoachDockSnapshots(
   const seqD = s.seqD;
 
   const pipeSnap = createMemo(() => snapPipe(mid(), pipeScenario(), pipeForward(), loc()));
-  const fsmSnap = createMemo(() => snapFsm(mid(), fsmState(), fsmInput(), fsmY(), fsmTrace(), loc()));
+  const fsmSnap = createMemo(() =>
+    snapFsm(mid(), fsmState(), fsmInput(), fsmY(), fsmTrace(), loc()),
+  );
   const cacheSnap = createMemo(() =>
     snapCache(mid(), cacheLines(), cacheHits(), cacheMisses(), cacheLast(), loc()),
   );
@@ -200,12 +202,51 @@ export function createLabCoachDockSnapshots(
   const seqSnap = createMemo(() => snapSeq(mid(), seqQ(), seqD()));
 
   return {
-    pipeSnap, fsmSnap, cacheSnap, bitsSnap, kmapSnap, cmosSnap, rvSnap, rvDecodeLane,
-    hsSnap, graySnap, metaSnap, majSnap, delaySnap, voltSnap, claSnap, isTrafficMutex,
-    trafficSnap, mutexSnap, priSnap, srIsJk, srLatchSnap, jkSnap, srSnap, romSnap,
-    ringSnap, fpSnap, cpiSnap, microSnap, muxSnap, addSnap, rfSnap, aluSnap, memSnap,
-    shiftSnap, npcSnap, hdlSnap, ripSnap, edgeSnap, cntSnap, dpSnap, suSnap, runSnap,
-    synSnap, nandSnap, seqSnap,
+    pipeSnap,
+    fsmSnap,
+    cacheSnap,
+    bitsSnap,
+    kmapSnap,
+    cmosSnap,
+    rvSnap,
+    rvDecodeLane,
+    hsSnap,
+    graySnap,
+    metaSnap,
+    majSnap,
+    delaySnap,
+    voltSnap,
+    claSnap,
+    isTrafficMutex,
+    trafficSnap,
+    mutexSnap,
+    priSnap,
+    srIsJk,
+    srLatchSnap,
+    jkSnap,
+    srSnap,
+    romSnap,
+    ringSnap,
+    fpSnap,
+    cpiSnap,
+    microSnap,
+    muxSnap,
+    addSnap,
+    rfSnap,
+    aluSnap,
+    memSnap,
+    shiftSnap,
+    npcSnap,
+    hdlSnap,
+    ripSnap,
+    edgeSnap,
+    cntSnap,
+    dpSnap,
+    suSnap,
+    runSnap,
+    synSnap,
+    nandSnap,
+    seqSnap,
   };
 }
 

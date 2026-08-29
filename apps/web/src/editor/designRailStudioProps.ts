@@ -16,7 +16,10 @@ import {
   type DesignRailSharePorts,
 } from "./designRailSurfaceModel";
 import { createComponentCodePanelProps, createWhyPanelProps } from "./studioPanelModels";
-import { createInspectorPropertiesProps, type InspectorPropertiesController } from "./inspectorPropertiesModel";
+import {
+  createInspectorPropertiesProps,
+  type InspectorPropertiesController,
+} from "./inspectorPropertiesModel";
 
 export type DesignRailInspectPorts = Readonly<{
   locale: LocaleId;
@@ -148,7 +151,11 @@ export type StudioDesignRailOwner = Readonly<{
     DesignRailCodeActionPorts;
   properties: Omit<
     InspectorPropertiesController,
-    "onSelectComponent" | "onOpenQuest" | "onOpenCode" | "onOpenSubcircuit" | "onImplementationLevelChange"
+    | "onSelectComponent"
+    | "onOpenQuest"
+    | "onOpenCode"
+    | "onOpenSubcircuit"
+    | "onImplementationLevelChange"
   > &
     DesignRailPropertyActionPorts &
     Readonly<{

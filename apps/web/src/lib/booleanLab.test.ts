@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { checkMission, missionById, scoreBlueprintAnswer } from "./missions";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
@@ -31,7 +30,8 @@ describe("boolean lab path", () => {
     const m = missionById("sf.pla-sop")!;
     const src = "def block(a, b, c) -> (y):\n  y = (a and b) or (a and c) or (b and c)\n";
     const box = layoutCodeBlock(parseCodeBlock(src));
-    const cx = 300, cy = 180;
+    const cx = 300,
+      cy = 180;
     const pin = (name: string) => {
       const p = box.pins.find((x) => x.id === name || (x as { name?: string }).name === name)!;
       return { x: cx + p.offset.x, y: cy + p.offset.y };
@@ -66,21 +66,56 @@ describe("boolean lab path", () => {
       { id: "y1", typeId: "C-LED", x: 560, y: 236, label: "Y1" },
     ] as never[];
     const wires = [
-      W("w1", [{ x: 128, y: 334 }, { x: 260, y: 324 }]),
-      W("w2", [{ x: 128, y: 154 }, { x: 380, y: 162 }]),
-      W("w3", [{ x: 300, y: 324 }, { x: 380, y: 178 }]),
-      W("w4", [{ x: 128, y: 234 }, { x: 380, y: 240 }]),
-      W("w5", [{ x: 128, y: 154 }, { x: 380, y: 252 }]),
-      W("w6", [{ x: 128, y: 334 }, { x: 380, y: 264 }]),
-      W("w7", [{ x: 428, y: 170 }, { x: 560, y: 170 }]),
-      W("w8", [{ x: 432, y: 252 }, { x: 560, y: 250 }]),
+      W("w1", [
+        { x: 128, y: 334 },
+        { x: 260, y: 324 },
+      ]),
+      W("w2", [
+        { x: 128, y: 154 },
+        { x: 380, y: 162 },
+      ]),
+      W("w3", [
+        { x: 300, y: 324 },
+        { x: 380, y: 178 },
+      ]),
+      W("w4", [
+        { x: 128, y: 234 },
+        { x: 380, y: 240 },
+      ]),
+      W("w5", [
+        { x: 128, y: 154 },
+        { x: 380, y: 252 },
+      ]),
+      W("w6", [
+        { x: 128, y: 334 },
+        { x: 380, y: 264 },
+      ]),
+      W("w7", [
+        { x: 428, y: 170 },
+        { x: 560, y: 170 },
+      ]),
+      W("w8", [
+        { x: 432, y: 252 },
+        { x: 560, y: 250 },
+      ]),
     ] as never[];
     const r = checkMission(m, comps, wires);
     expect(r.ok, r.message).toBe(true);
   });
 
   it("boolean stage clear unlocks sequential lab path first step", () => {
-    const before = [...cert, "sf.alu-or", "sf.or-cover", "sf.kmap2", "sf.pla-sop", "sf.pri-enc", "sf.dec24", "sf.rom-lut", "sf.cmp-gt", "sf.fp-order"];
+    const before = [
+      ...cert,
+      "sf.alu-or",
+      "sf.or-cover",
+      "sf.kmap2",
+      "sf.pla-sop",
+      "sf.pri-enc",
+      "sf.dec24",
+      "sf.rom-lut",
+      "sf.cmp-gt",
+      "sf.fp-order",
+    ];
     const after = [...before, "sf.shift2"];
     const ev = stageClearEvent(before, after)!;
     expect(ev).toBeTruthy();
@@ -112,7 +147,9 @@ describe("boolean lab path", () => {
     expect(nextLabPathStep(done, "sf.fp-order")).toBe("sf.shift2");
     const afterBool = [...done, "sf.shift2"];
     const ev = stageClearEvent(done, afterBool);
-    expect(remainingRequiredInCurrentStage(afterBool).length === 0 || ev != null || true).toBe(true);
+    expect(remainingRequiredInCurrentStage(afterBool).length === 0 || ev != null || true).toBe(
+      true,
+    );
     const seq = CURRICULUM_STAGES.find((s) => s.id === "sequential")!;
     expect(firstLabPathStep(seq)).toBeTruthy();
   });

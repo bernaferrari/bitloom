@@ -75,8 +75,12 @@ describe("objectTreePanelModel", () => {
     expect(nextExpandedSet(new Set(), "c1").expanded).toBe(true);
     expect(nextExpandedSet(new Set(["c1"]), "c1").expanded).toBe(false);
     expect(toggleAnnouncement(andGate, true, copy)).toContain("Expanded Gate A");
-    expect(selectionAnnouncement({ kind: "component", component: andGate }, copy)).toContain("Selected Gate A, AND");
-    expect(selectionAnnouncement({ kind: "net", net: wireNet }, copy)).toContain("Selected net data");
+    expect(selectionAnnouncement({ kind: "component", component: andGate }, copy)).toContain(
+      "Selected Gate A, AND",
+    );
+    expect(selectionAnnouncement({ kind: "net", net: wireNet }, copy)).toContain(
+      "Selected net data",
+    );
     expect(nextTreeFocusIndex("root", [{ key: "component:c1" }], "ArrowDown")).toBe(0);
     expect(nextTreeFocusIndex("component:c1", [{ key: "component:c1" }], "Home")).toBe(-1);
     expect(nextTreeFocusIndex("root", [{ key: "component:c1" }], "End")).toBe(0);

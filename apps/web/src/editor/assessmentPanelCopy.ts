@@ -1,11 +1,7 @@
 import { formatDelayedCountdown } from "../lib/delayedRetrieval";
 import { READINESS } from "../lib/foundryCurriculum";
 import { t, type LocaleId } from "../lib/i18n";
-import {
-  humanizeDomain,
-  type AssessmentMode,
-  type VoltageClass,
-} from "./assessmentPanelModel";
+import { humanizeDomain, type AssessmentMode, type VoltageClass } from "./assessmentPanelModel";
 
 export function assessmentTitle(mode: AssessmentMode, locale: LocaleId): string {
   if (mode === "exam") return t("quiz.examTitle", locale);
@@ -57,7 +53,9 @@ export function rebuildScaffoldKindLabel(scaffold: string, locale: LocaleId): st
 }
 
 export function livingLabsBlurb(mode: AssessmentMode, locale: LocaleId): string {
-  return mode === "path" ? t("exam.pathLivingLabsBlurb", locale) : t("exam.rebuildLabsBlurb", locale);
+  return mode === "path"
+    ? t("exam.pathLivingLabsBlurb", locale)
+    : t("exam.rebuildLabsBlurb", locale);
 }
 
 export function rebuildLabCtaLabel(
@@ -97,7 +95,12 @@ export function weakDomainsLabel(domainFail: string[], locale: LocaleId): string
   );
 }
 
-export function itemProgressLabel(n: number, total: number, domain: string, locale: LocaleId): string {
+export function itemProgressLabel(
+  n: number,
+  total: number,
+  domain: string,
+  locale: LocaleId,
+): string {
   return t("quiz.itemProgress", locale)
     .replace("{n}", String(n))
     .replace("{total}", String(total))

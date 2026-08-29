@@ -6,12 +6,7 @@
 import type { LocaleId } from "./i18n";
 
 export type MetaPhase =
-  | "idle"
-  | "async_arrive"
-  | "sample_meta"
-  | "resolved0"
-  | "resolved1"
-  | "synced";
+  "idle" | "async_arrive" | "sample_meta" | "resolved0" | "resolved1" | "synced";
 
 export type MetaSnap = {
   phase: MetaPhase;
@@ -173,7 +168,6 @@ export function forceMetaSample(state: MetaState): MetaState {
     beats: state.beats + 1,
   };
 }
-
 
 /** Short chip label for meta phase (dock). */
 export function metaPhaseLabel(phase: MetaPhase, locale: LocaleId = "en"): string {

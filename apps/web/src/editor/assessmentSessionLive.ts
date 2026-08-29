@@ -57,16 +57,25 @@ export function createAssessmentSessionLive(props: {
   const [seconds, setSeconds] = createSignal(initialExamSeconds(mode(), bootDraft));
   const [closedTool, setClosedTool] = createSignal(closedToolDefault(mode()));
   const [answers, setAnswers] = createSignal(bootField(bootDraft?.answers, emptyAnswers()));
-  const [pathAchToast, setPathAchToast] = createSignal<{ title: string; blurb: string } | null>(null);
+  const [pathAchToast, setPathAchToast] = createSignal<{ title: string; blurb: string } | null>(
+    null,
+  );
   const [examSummary, setExamSummary] = createSignal<ReturnType<typeof scoreExamForm> | null>(null);
 
   function finalizeClosedTool(ans: Record<string, string>) {
     const applied = applyClosedFinalize({
-      hasSummary: !!examSummary(), mode: mode(), items: items(), answers: ans, locale: localeId(),
+      hasSummary: !!examSummary(),
+      mode: mode(),
+      items: items(),
+      answers: ans,
+      locale: localeId(),
     });
     if (!applied) return;
     setExamSummary(applied.form);
-    if (applied.toast) { setPathAchToast(applied.toast); window.setTimeout(() => setPathAchToast(null), pathToastMs()); }
+    if (applied.toast) {
+      setPathAchToast(applied.toast);
+      window.setTimeout(() => setPathAchToast(null), pathToastMs());
+    }
     props.onDone?.(applied.form.overall, applied.form.pass);
   }
   onMount(() => {
@@ -77,8 +86,17 @@ export function createAssessmentSessionLive(props: {
         if (isTimeUpTick(s)) {
           queueMicrotask(() => {
             if (shouldRunTimeUp(!!examSummary(), delayedLocked())) {
-              const payload = timeUpPayload(items(), idx(), answer(), answers(), results(), scoreQuizAnswer);
-              setResults(payload.results); setIdx(items().length); finalizeClosedTool(payload.answers);
+              const payload = timeUpPayload(
+                items(),
+                idx(),
+                answer(),
+                answers(),
+                results(),
+                scoreQuizAnswer,
+              );
+              setResults(payload.results);
+              setIdx(items().length);
+              finalizeClosedTool(payload.answers);
             }
           });
         }
@@ -91,13 +109,26 @@ export function createAssessmentSessionLive(props: {
   let lastDraftSig = "";
   createEffect(() => {
     const m = mode();
-    if (!shouldRunAutosave({ restore: shouldRestoreExamDraft(m), hasSummary: !!examSummary(), delayedLocked: delayedLocked() })) return;
+    if (
+      !shouldRunAutosave({
+        restore: shouldRestoreExamDraft(m),
+        hasSummary: !!examSummary(),
+        delayedLocked: delayedLocked(),
+      })
+    )
+      return;
     const wrote = applyAutosaveWrite({
       lastSig: lastDraftSig,
       lastWriteAt: lastDraftWrite,
       now: Date.now(),
       draft: buildAutosaveDraft({
-        mode: m, seed: sessionSeed(), idx: idx(), seconds: seconds(), answers: answers(), results: results(), answer: answer(),
+        mode: m,
+        seed: sessionSeed(),
+        idx: idx(),
+        seconds: seconds(),
+        answers: answers(),
+        results: results(),
+        answer: answer(),
       }),
     });
     if (!wrote) return;
@@ -107,10 +138,18 @@ export function createAssessmentSessionLive(props: {
 
   function submit() {
     const step = applySubmitStep({
-      item: items()[idx()], answer: answer(), answers: answers(), results: results(), idx: idx(), total: items().length,
+      item: items()[idx()],
+      answer: answer(),
+      answers: answers(),
+      results: results(),
+      idx: idx(),
+      total: items().length,
     });
     if (!step) return;
-    setAnswers(step.answers); setResults(step.results); setAnswer(""); setIdx(step.next);
+    setAnswers(step.answers);
+    setResults(step.results);
+    setAnswer("");
+    setIdx(step.next);
     if (!step.last) return;
     if (isGradedClosedMode(mode())) finalizeClosedTool(step.answers);
     else {
@@ -120,8 +159,12 @@ export function createAssessmentSessionLive(props: {
   }
   function retrySession() {
     const reset = applyRetryReset(mode());
-    setIdx(reset.idx); setAnswer(reset.answer); setResults(reset.results);
-    setAnswers(reset.answers); setExamSummary(reset.examSummary); setSeconds(reset.seconds);
+    setIdx(reset.idx);
+    setAnswer(reset.answer);
+    setResults(reset.results);
+    setAnswers(reset.answers);
+    setExamSummary(reset.examSummary);
+    setSeconds(reset.seconds);
   }
 
   return {
@@ -143,6 +186,9 @@ export function createAssessmentSessionLive(props: {
     onAnswer: setAnswer,
     onSubmit: submit,
     onRetry: retrySession,
-    onNewForm: () => { setSessionSeed(nextExamSessionSeed(sessionSeed())); retrySession(); },
+    onNewForm: () => {
+      setSessionSeed(nextExamSessionSeed(sessionSeed()));
+      retrySession();
+    },
   };
 }

@@ -5,11 +5,7 @@ import { LocalAwareness } from "./awareness";
  * Multi-tab sync via BroadcastChannel (no server).
  * WebSocket provider will replace/extend this in production collab.
  */
-export function bindBroadcastSync(
-  room: string,
-  doc: Y.Doc,
-  awareness: LocalAwareness,
-): () => void {
+export function bindBroadcastSync(room: string, doc: Y.Doc, awareness: LocalAwareness): () => void {
   if (typeof BroadcastChannel === "undefined") {
     return () => {};
   }

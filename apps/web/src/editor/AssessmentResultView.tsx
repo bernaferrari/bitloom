@@ -30,8 +30,7 @@ export function AssessmentResultView(props: AssessmentResultViewProps) {
       <AssessmentResultRows {...props} />
       <AssessmentResultNext {...props} />
       <p class="text-[12px] text-muted-foreground">
-        {t("quiz.readinessDisclaimer", locale())}{" "}
-        {t("quiz.heldoutNote", locale())}{" "}
+        {t("quiz.readinessDisclaimer", locale())} {t("quiz.heldoutNote", locale())}{" "}
         {t("quiz.pathUnlockNote", locale())}
       </p>
     </div>

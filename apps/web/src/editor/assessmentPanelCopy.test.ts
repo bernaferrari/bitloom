@@ -90,7 +90,9 @@ describe("assessment panel copy — chrome and tips", () => {
         .replace("{total}", "8")
         .replace("{domain}", "CMOS logic"),
     );
-    expect(timeRemainingAria("12:00", "en")).toBe(t("quiz.timeRemaining", "en").replace("{t}", "12:00"));
+    expect(timeRemainingAria("12:00", "en")).toBe(
+      t("quiz.timeRemaining", "en").replace("{t}", "12:00"),
+    );
     expect(delayedLockCountdown("locked_no_cert", "en")).toBe(t("quiz.finishCertFirst", "en"));
     expect(weakDomainsLabel(["cmos"], "en")).toMatch(/CMOS/i);
     expect(voltageClassLabel("valid0", "en")).toBe(t("volt.valid0", "en"));

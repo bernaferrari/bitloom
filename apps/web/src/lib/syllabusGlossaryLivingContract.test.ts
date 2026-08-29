@@ -17,7 +17,14 @@ describe("syllabus leftovers + glossary lookup name Living Device", () => {
     }
 
     expect(Object.keys(GLOSSARY).length).toBeGreaterThan(20);
-    for (const term of ["mux", "setup time", "hold time", "hazard", "forwarding", "critical path"]) {
+    for (const term of [
+      "mux",
+      "setup time",
+      "hold time",
+      "hazard",
+      "forwarding",
+      "critical path",
+    ]) {
       const en = glossaryEntryCopy(term, "en");
       expect(en, term).toBeTruthy();
       expect(en!.def + " " + (en!.example || ""), term).toMatch(/Living Device/i);

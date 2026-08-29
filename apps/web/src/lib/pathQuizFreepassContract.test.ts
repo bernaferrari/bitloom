@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  generatePathQuiz, pathQuizItemByBankId,
+  generatePathQuiz,
+  pathQuizItemByBankId,
   pathQuizBankIds,
   scorePathQuiz,
   scorePathQuizAnswer,

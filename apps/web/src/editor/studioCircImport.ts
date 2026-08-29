@@ -15,11 +15,26 @@ export type GeneratedPlacement = {
 export function placeablesToGenerated(placeables: readonly Placeable[]): GeneratedPlacement {
   const generated: GeneratedPlacement = { components: [], wires: [] };
   for (const it of placeables) {
-    if (it.kind === "component" && it.typeId && typeof it.x === "number" && typeof it.y === "number") {
-      generated.components.push({ typeId: it.typeId, x: it.x, y: it.y, ...(it.label ? { label: it.label } : {}) });
+    if (
+      it.kind === "component" &&
+      it.typeId &&
+      typeof it.x === "number" &&
+      typeof it.y === "number"
+    ) {
+      generated.components.push({
+        typeId: it.typeId,
+        x: it.x,
+        y: it.y,
+        ...(it.label ? { label: it.label } : {}),
+      });
     } else if (it.kind === "wire" && it.points && it.points.length >= 4) {
       const pts = it.points;
-      generated.wires.push({ points: [{ x: pts[0]!, y: pts[1]! }, { x: pts[2]!, y: pts[3]! }] });
+      generated.wires.push({
+        points: [
+          { x: pts[0]!, y: pts[1]! },
+          { x: pts[2]!, y: pts[3]! },
+        ],
+      });
     }
   }
   return generated;
@@ -40,7 +55,8 @@ export function importClassificationSummary(items: readonly { classification: st
 
 export function scaledPlaceablesToGenerated(placeables: readonly Placeable[]): GeneratedPlacement {
   // Scale Logisim coords (often grid-10) into our board with a mild fit
-  let minX = Infinity, minY = Infinity;
+  let minX = Infinity,
+    minY = Infinity;
   for (const p of placeables) {
     if (typeof p.x === "number") minX = Math.min(minX, p.x);
     if (typeof p.y === "number") minY = Math.min(minY, p.y);
@@ -57,10 +73,18 @@ export function scaledPlaceablesToGenerated(placeables: readonly Placeable[]): G
         ...(p.label ? { label: p.label } : {}),
       });
     } else if (p.kind === "wire" && p.points && p.points.length >= 4) {
-      generated.wires.push({ points: [
-        { x: Math.round((p.points[0]! + ox) / 10) * 10, y: Math.round((p.points[1]! + oy) / 10) * 10 },
-        { x: Math.round((p.points[2]! + ox) / 10) * 10, y: Math.round((p.points[3]! + oy) / 10) * 10 },
-      ] });
+      generated.wires.push({
+        points: [
+          {
+            x: Math.round((p.points[0]! + ox) / 10) * 10,
+            y: Math.round((p.points[1]! + oy) / 10) * 10,
+          },
+          {
+            x: Math.round((p.points[2]! + ox) / 10) * 10,
+            y: Math.round((p.points[3]! + oy) / 10) * 10,
+          },
+        ],
+      });
     }
   }
   return generated;
@@ -69,12 +93,25 @@ export function scaledPlaceablesToGenerated(placeables: readonly Placeable[]): G
 export function gitCircuitDoc(
   circuitId: string,
   circuitName: string,
-  comps: readonly { id: string; typeId: string; x: number; y: number; rotation?: number; label?: string }[],
+  comps: readonly {
+    id: string;
+    typeId: string;
+    x: number;
+    y: number;
+    rotation?: number;
+    label?: string;
+  }[],
   wires: readonly { id: string; points: number[] }[],
 ): {
   id: string;
   name: string;
-  components: { id: string; typeId: string; position: { x: number; y: number }; rotation?: number; properties: { label?: string } }[];
+  components: {
+    id: string;
+    typeId: string;
+    position: { x: number; y: number };
+    rotation?: number;
+    properties: { label?: string };
+  }[];
   wires: { id: string; points: { x: number; y: number }[] }[];
 } {
   return {

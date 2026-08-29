@@ -38,13 +38,19 @@ export function dispatchMissionBatch(
   if (commands.length > 0) ports.dispatch({ type: "batch", commands, origin });
 }
 
-export function placeMissionComponents(ports: MissionActionPorts, placements: readonly MissionPlacement[]): void {
-  dispatchMissionBatch(ports, placements.map((placement) => ({
-    type: "component.place",
-    typeId: placement.typeId,
-    position: { x: placement.x, y: placement.y },
-    ...(placement.options ? { options: placement.options } : {}),
-  })));
+export function placeMissionComponents(
+  ports: MissionActionPorts,
+  placements: readonly MissionPlacement[],
+): void {
+  dispatchMissionBatch(
+    ports,
+    placements.map((placement) => ({
+      type: "component.place",
+      typeId: placement.typeId,
+      position: { x: placement.x, y: placement.y },
+      ...(placement.options ? { options: placement.options } : {}),
+    })),
+  );
 }
 
 export function addMissionWires(
@@ -64,7 +70,12 @@ export function placeMissionComponent(
   position: EditorPoint,
   options?: PlaceComponentOptions,
 ): ComponentId | null {
-  return ports.dispatch({ type: "component.place", typeId, position, ...(options ? { options } : {}) });
+  return ports.dispatch({
+    type: "component.place",
+    typeId,
+    position,
+    ...(options ? { options } : {}),
+  });
 }
 
 export function addMissionWire(
@@ -76,13 +87,15 @@ export function addMissionWire(
   return ports.dispatch({ type: "wire.add", points: normalized, ...(options ? { options } : {}) });
 }
 
-function normalizeWirePoints(points: readonly EditorPoint[] | readonly number[]): readonly EditorPoint[] {
+function normalizeWirePoints(
+  points: readonly EditorPoint[] | readonly number[],
+): readonly EditorPoint[] {
   return typeof points[0] === "number"
     ? (points as readonly number[]).reduce<EditorPoint[]>((result, coordinate, index, flat) => {
         if (index % 2 === 0) result.push({ x: coordinate, y: flat[index + 1] ?? 0 });
         return result;
       }, [])
-    : points as readonly EditorPoint[];
+    : (points as readonly EditorPoint[]);
 }
 
 export function updateMissionComponent(

@@ -1,4 +1,6 @@
-export function wireJunctionMidpoint(points: readonly number[]): { readonly x: number; readonly y: number } | null {
+export function wireJunctionMidpoint(
+  points: readonly number[],
+): { readonly x: number; readonly y: number } | null {
   if (points.length < 4) return null;
   return {
     x: (points[0]! + points[points.length - 2]!) / 2,
@@ -20,7 +22,10 @@ export function cycleLayerId(
   activeId: string,
   direction: number,
 ): string | null {
-  const index = Math.max(0, layers.findIndex((layer) => layer.id === activeId));
+  const index = Math.max(
+    0,
+    layers.findIndex((layer) => layer.id === activeId),
+  );
   const next = layers[Math.max(0, Math.min(layers.length - 1, index + direction))];
   return next?.id ?? null;
 }
@@ -85,13 +90,15 @@ export type MarqueeStatusPlan =
   | { kind: "partsWires"; parts: number; wires: number }
   | { kind: "cleared" };
 
-export function marqueeStatusPlan(input: Readonly<{
-  additive: boolean;
-  componentCount: number;
-  wireCount: number;
-  hitComponentCount: number;
-  hitWireCount: number;
-}>): MarqueeStatusPlan {
+export function marqueeStatusPlan(
+  input: Readonly<{
+    additive: boolean;
+    componentCount: number;
+    wireCount: number;
+    hitComponentCount: number;
+    hitWireCount: number;
+  }>,
+): MarqueeStatusPlan {
   if (input.additive) {
     return input.componentCount || input.wireCount
       ? { kind: "partsWiresPlus", parts: input.componentCount, wires: input.wireCount }

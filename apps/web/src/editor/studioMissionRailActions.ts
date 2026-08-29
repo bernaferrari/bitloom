@@ -92,9 +92,9 @@ export function applyArchitecturePathChoice(
       pathId === "logic_only"
         ? t("status.pathLogicCraft", input.locale)
         : t("status.pathLab", input.locale)
-          .replace("{path}", path ? pathCopy(path.id, input.locale, path).title : pathId)
-          .replace("{n}", String(stage?.index ?? 1))
-          .replace("{lab}", capsuleTitle(first, input.locale)),
+            .replace("{path}", path ? pathCopy(path.id, input.locale, path).title : pathId)
+            .replace("{n}", String(stage?.index ?? 1))
+            .replace("{lab}", capsuleTitle(first, input.locale)),
     );
   } catch {
     input.setStatus(t("status.pathChosen", input.locale));
@@ -134,12 +134,14 @@ export function studioMissionGlossary(
   focused: unknown,
 ): StudioMissionRailSurfaceProps["glossary"] {
   return {
-    terms: mission ? terms as StudioMissionRailSurfaceProps["glossary"]["terms"] : [],
+    terms: mission ? (terms as StudioMissionRailSurfaceProps["glossary"]["terms"]) : [],
     focused: focused as StudioMissionRailSurfaceProps["glossary"]["focused"],
   };
 }
 
-export function createMissionRailActions(p: MissionRailActionPorts): StudioMissionRailSurfaceProps["actions"] {
+export function createMissionRailActions(
+  p: MissionRailActionPorts,
+): StudioMissionRailSurfaceProps["actions"] {
   return {
     onRunSimulation: p.runSim,
     onEaseDemand: p.easeDemand,

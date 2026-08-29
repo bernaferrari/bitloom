@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { missionById, scoreBlueprintAnswer, buildScaffoldHint } from "./missions";
-import {
-  nextLabPathStep,
-  highestClearedStageIndex,
-  CURRICULUM_STAGES,
-} from "./curriculumStages";
+import { nextLabPathStep, highestClearedStageIndex, CURRICULUM_STAGES } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 import { blueprintMisses } from "./steamBridge";
 
@@ -85,7 +81,9 @@ describe("sf.path-synth spine encore", () => {
     expect(good.ok).toBe(true);
     const bad = scoreBlueprintAnswer("everything is fine", m.blueprint!);
     expect(bad.ok).toBe(false);
-    expect(blueprintMisses("everything is fine", m.blueprint!.keyPhrases).length).toBeGreaterThan(0);
+    expect(blueprintMisses("everything is fine", m.blueprint!.keyPhrases).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("full required spine includes path-synth before stage clear", () => {

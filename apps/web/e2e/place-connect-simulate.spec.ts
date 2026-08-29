@@ -23,5 +23,4 @@ test("creates a project, places and connects an inverter, then simulates", async
   await expect(studio).toHaveAttribute("data-simulation-backend", "wasm");
   await expect(studio).not.toHaveAttribute("data-simulation-reason", "wasm-initializing");
   await expect(page.locator("[data-studio-crash]")).toHaveCount(0);
-
 });

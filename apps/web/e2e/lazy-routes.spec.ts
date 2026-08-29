@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { dismissWelcome } from "./helpers";
 
-test("boots each lazy route without preloading the Studio editor on Home", async ({ page }, testInfo) => {
+test("boots each lazy route without preloading the Studio editor on Home", async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-1440x900", "route loading is viewport independent");
 
   await page.goto("/");
   await expect(page.locator("[data-home-page]")).toBeVisible();
-  const homeResources = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name));
+  const homeResources = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map(({ name }) => name),
+  );
   expect(homeResources.some((name) => /ProjectPage-[^/]+\.js/.test(name))).toBe(false);
 
   await page.goto("/quiz");
@@ -18,7 +22,12 @@ test("boots each lazy route without preloading the Studio editor on Home", async
   await page.goto("/");
   await dismissWelcome(page);
   await page.locator("[data-home-blank]").click();
-  await expect(page.locator("[data-component-count]")).toHaveAttribute("data-hydration-state", "ready");
-  const studioResources = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name));
+  await expect(page.locator("[data-component-count]")).toHaveAttribute(
+    "data-hydration-state",
+    "ready",
+  );
+  const studioResources = await page.evaluate(() =>
+    performance.getEntriesByType("resource").map(({ name }) => name),
+  );
   expect(studioResources.some((name) => /ProjectPage-[^/]+\.js/.test(name))).toBe(true);
 });

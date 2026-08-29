@@ -11,19 +11,27 @@ import {
 
 describe("studio sim run leftover", () => {
   it("pauses blueprint and closed-tool scaffolds, otherwise runs", () => {
-    expect(scaffoldSimDecision({ blueprintMode: true, scaffold: "living", allowSim: true })).toEqual({
+    expect(
+      scaffoldSimDecision({ blueprintMode: true, scaffold: "living", allowSim: true }),
+    ).toEqual({
       kind: "pause",
       announce: false,
     });
-    expect(scaffoldSimDecision({ blueprintMode: false, scaffold: "blueprint", allowSim: true })).toEqual({
+    expect(
+      scaffoldSimDecision({ blueprintMode: false, scaffold: "blueprint", allowSim: true }),
+    ).toEqual({
       kind: "pause",
       announce: false,
     });
-    expect(scaffoldSimDecision({ blueprintMode: false, scaffold: "limited", allowSim: false })).toEqual({
+    expect(
+      scaffoldSimDecision({ blueprintMode: false, scaffold: "limited", allowSim: false }),
+    ).toEqual({
       kind: "pause",
       announce: true,
     });
-    expect(scaffoldSimDecision({ blueprintMode: false, scaffold: "living", allowSim: true })).toEqual({
+    expect(
+      scaffoldSimDecision({ blueprintMode: false, scaffold: "living", allowSim: true }),
+    ).toEqual({
       kind: "run",
     });
   });

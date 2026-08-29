@@ -39,7 +39,12 @@ export function LabCoachDockChrome(props: LabCoachDockChromeProps): JSX.Element 
       />
       <Show when={props.showApply}>
         <div class="mb-1">
-          <button type="button" class="cs-btn cs-btn--xs w-full" data-coach-apply onClick={() => props.onApply?.()}>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs w-full"
+            data-coach-apply
+            onClick={() => props.onApply?.()}
+          >
             {t("coach.applyLabSeed", props.locale)}
           </button>
         </div>

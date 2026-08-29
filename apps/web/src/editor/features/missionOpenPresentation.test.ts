@@ -29,7 +29,13 @@ describe("missionOpenPresentation", () => {
 
   it("routes cache path labs to the cache coach", () => {
     const view = missionOpenPresentation(
-      { isBlueprint: false, sequential: false, width: false, pipeline: false, pathOpenKey: "status.cacheOpen" },
+      {
+        isBlueprint: false,
+        sequential: false,
+        width: false,
+        pipeline: false,
+        pathOpenKey: "status.cacheOpen",
+      },
       "Cache",
       "en",
       (tab) => tab,

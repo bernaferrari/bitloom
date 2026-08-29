@@ -1,7 +1,16 @@
-import type { Logic, Netlist, SimulationWorkerResponse, StepResult } from "@signal-foundry/simulator-js";
+import type {
+  Logic,
+  Netlist,
+  SimulationWorkerResponse,
+  StepResult,
+} from "@signal-foundry/simulator-js";
 import { isSimulationWorkerResponse } from "@signal-foundry/simulator-js";
 
-type Pending = { revision: number; resolve: (result: StepResult) => void; reject: (error: Error) => void };
+type Pending = {
+  revision: number;
+  resolve: (result: StepResult) => void;
+  reject: (error: Error) => void;
+};
 
 /** Revision-tagged worker bridge. A stale result can never resolve a newer run. */
 export class SimulationWorkerClient {
@@ -20,12 +29,26 @@ export class SimulationWorkerClient {
     };
   }
 
-  public run(netlist: Netlist, inputs: Readonly<Record<string, Logic>>, timed: boolean, revision: number, defaultDelayPs = 100): Promise<StepResult> {
+  public run(
+    netlist: Netlist,
+    inputs: Readonly<Record<string, Logic>>,
+    timed: boolean,
+    revision: number,
+    defaultDelayPs = 100,
+  ): Promise<StepResult> {
     if (this.disposed) return Promise.reject(new Error("Simulation worker disposed"));
     const requestId = this.nextRequestId++;
     return new Promise<StepResult>((resolve, reject) => {
       this.pending.set(requestId, { revision, resolve, reject });
-      this.worker.postMessage({ type: "run", requestId, revision, netlist, inputs, timed, defaultDelayPs });
+      this.worker.postMessage({
+        type: "run",
+        requestId,
+        revision,
+        netlist,
+        inputs,
+        timed,
+        defaultDelayPs,
+      });
     });
   }
 
@@ -44,7 +67,8 @@ export class SimulationWorkerClient {
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    for (const pending of this.pending.values()) pending.reject(new Error("Simulation worker disposed"));
+    for (const pending of this.pending.values())
+      pending.reject(new Error("Simulation worker disposed"));
     this.pending.clear();
     this.worker.terminate();
   }
@@ -65,5 +89,7 @@ export class SimulationWorkerClient {
 
 export function createSimulationWorkerClient(): SimulationWorkerClient | null {
   if (typeof Worker === "undefined") return null;
-  return new SimulationWorkerClient(new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" }));
+  return new SimulationWorkerClient(
+    new Worker(new URL("./simulation.worker.ts", import.meta.url), { type: "module" }),
+  );
 }

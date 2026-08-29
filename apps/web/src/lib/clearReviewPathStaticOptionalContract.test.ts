@@ -10,9 +10,15 @@ describe("clear review + path static tip Mission/optional demand", () => {
 
   it("path.staticTip demand is optional invitation", () => {
     expect(t("path.staticTip", "en")).toMatch(/Living Device|optional|Support FAQ/i);
-    expect(t("path.staticTip", "en").toLowerCase()).not.toMatch(/then raise living device demand(?! when)/);
-    expect(t("path.staticTip", "en")).toMatch(/optional Living Device demand|when you want pressure/i);
+    expect(t("path.staticTip", "en").toLowerCase()).not.toMatch(
+      /then raise living device demand(?! when)/,
+    );
+    expect(t("path.staticTip", "en")).toMatch(
+      /optional Living Device demand|when you want pressure/i,
+    );
     expect(t("path.staticTip", "pt-BR")).toMatch(/Dispositivo Vivo|opcional|Suporte/i);
-    expect(t("path.staticTip", "pt-BR").toLowerCase()).not.toMatch(/depois suba a demanda do dispositivo vivo\./);
+    expect(t("path.staticTip", "pt-BR").toLowerCase()).not.toMatch(
+      /depois suba a demanda do dispositivo vivo\./,
+    );
   });
 });

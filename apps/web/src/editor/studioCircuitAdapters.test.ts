@@ -9,16 +9,18 @@ describe("studio circuit adapters", () => {
       x: 1,
       y: 2,
     });
-    expect(toLibComp({
-      id: "b",
-      typeId: "C-CODE",
-      x: 0,
-      y: 0,
-      label: "block",
-      variant: "compact",
-      refCircuitId: "sub",
-      code: "fn",
-    })).toMatchObject({
+    expect(
+      toLibComp({
+        id: "b",
+        typeId: "C-CODE",
+        x: 0,
+        y: 0,
+        label: "block",
+        variant: "compact",
+        refCircuitId: "sub",
+        code: "fn",
+      }),
+    ).toMatchObject({
       label: "block",
       variant: "compact",
       refCircuitId: "sub",

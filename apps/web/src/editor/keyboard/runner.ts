@@ -65,8 +65,11 @@ export type KeyboardRunnerOptions = Readonly<{
 function keyboardTarget(event: KeyboardEvent): KeyboardTarget {
   const target = event.target;
   if (typeof HTMLInputElement !== "undefined" && target instanceof HTMLInputElement) return "input";
-  if (typeof HTMLTextAreaElement !== "undefined" && target instanceof HTMLTextAreaElement) return "textarea";
-  return typeof HTMLElement !== "undefined" && target instanceof HTMLElement && target.isContentEditable
+  if (typeof HTMLTextAreaElement !== "undefined" && target instanceof HTMLTextAreaElement)
+    return "textarea";
+  return typeof HTMLElement !== "undefined" &&
+    target instanceof HTMLElement &&
+    target.isContentEditable
     ? "contenteditable"
     : "other";
 }
@@ -88,7 +91,9 @@ function strokeFromEvent(event: KeyboardEvent) {
  * The app supplies state reads and semantic actions; this runner owns the
  * browser-target policy, default prevention, and exhaustive intent dispatch.
  */
-export function createKeyboardHandler(options: KeyboardRunnerOptions): (event: KeyboardEvent) => void {
+export function createKeyboardHandler(
+  options: KeyboardRunnerOptions,
+): (event: KeyboardEvent) => void {
   return (event) => {
     const intent = resolveKeyboardIntent(strokeFromEvent(event), {
       ...options.getState(),
@@ -101,56 +106,108 @@ export function createKeyboardHandler(options: KeyboardRunnerOptions): (event: K
   };
 }
 
-function executeKeyboardIntent(intent: Exclude<KeyboardIntent, { type: "none" | "block" }>, actions: KeyboardRunnerActions): void {
+function executeKeyboardIntent(
+  intent: Exclude<KeyboardIntent, { type: "none" | "block" }>,
+  actions: KeyboardRunnerActions,
+): void {
   switch (intent.type) {
-    case "pause.resume": return actions.pauseResume();
-    case "pause.open": return actions.pauseOpen();
-    case "settings.close": return actions.closeSettings();
-    case "menu.close": return actions.closeMenu();
-    case "comment.close": return actions.closeComment();
-    case "workspace.clear": return actions.clearWorkspace();
-    case "keyboard.help": return actions.keyboardHelp();
-    case "selection.invert": return actions.invertSelection();
-    case "selection.lock-toggle": return actions.toggleLock();
-    case "selection.group": return actions.groupSelection(intent.ungroup);
-    case "wire.rename": return actions.renameWire();
-    case "junction.add": return actions.addJunction();
-    case "wire.keyboard": return actions.createWire();
-    case "place.last": return actions.placeLast();
-    case "palette.search": return actions.focusPaletteSearch();
-    case "simulation.freeze": return actions.freezeSimulation();
-    case "pan.space": return actions.beginSpacePan();
-    case "history": return actions.history(intent.redo);
-    case "zorder": return actions.zOrder(intent.action);
-    case "layer.cycle": return actions.cycleLayer(intent.direction);
-    case "style.copy": return actions.copyStyle();
-    case "style.paste": return actions.pasteStyle();
-    case "selection.copy-text": return actions.copySelectionText();
-    case "selection.copy": return actions.copySelection();
-    case "selection.cut": return actions.cutSelection();
-    case "selection.rotate": return actions.rotateSelection(intent.degrees);
-    case "selection.align": return actions.alignSelection(intent.edge);
-    case "flow.toggle": return actions.toggleFlow();
-    case "selection.fit": return actions.fitSelection(intent.all);
-    case "guides.toggle": return actions.toggleGuides();
-    case "magnet.toggle": return actions.toggleMagnet();
-    case "grid.toggle": return actions.toggleGrid();
-    case "selection.snap": return actions.snapSelection();
-    case "selection.flip": return actions.flipSelection(intent.axis);
-    case "selection.paste": return actions.pasteSelection(intent.inPlace);
-    case "selection.duplicate": return actions.duplicateSelection(intent.mirror, intent.offset);
-    case "selection.all": return actions.selectAll(intent.wires);
-    case "selection.same-type": return actions.selectSameType();
-    case "selection.replace-type": return actions.replaceSelectionType();
-    case "selection.center": return actions.centerSelection();
-    case "zoom.reset": return actions.resetZoom();
-    case "selection.cycle": return actions.cycleSelection(intent.reverse);
-    case "selection.delete": return actions.deleteSelection();
-    case "selection.nudge": return actions.nudgeSelection(intent.direction, intent.multiplier);
-    case "tool.select": return actions.selectTool("select");
-    case "tool.wire": return actions.selectTool("wire");
-    case "tool.pan": return actions.selectTool("pan");
-    case "mission.test": return actions.testMission();
-    case "comment.open": return actions.openComment();
+    case "pause.resume":
+      return actions.pauseResume();
+    case "pause.open":
+      return actions.pauseOpen();
+    case "settings.close":
+      return actions.closeSettings();
+    case "menu.close":
+      return actions.closeMenu();
+    case "comment.close":
+      return actions.closeComment();
+    case "workspace.clear":
+      return actions.clearWorkspace();
+    case "keyboard.help":
+      return actions.keyboardHelp();
+    case "selection.invert":
+      return actions.invertSelection();
+    case "selection.lock-toggle":
+      return actions.toggleLock();
+    case "selection.group":
+      return actions.groupSelection(intent.ungroup);
+    case "wire.rename":
+      return actions.renameWire();
+    case "junction.add":
+      return actions.addJunction();
+    case "wire.keyboard":
+      return actions.createWire();
+    case "place.last":
+      return actions.placeLast();
+    case "palette.search":
+      return actions.focusPaletteSearch();
+    case "simulation.freeze":
+      return actions.freezeSimulation();
+    case "pan.space":
+      return actions.beginSpacePan();
+    case "history":
+      return actions.history(intent.redo);
+    case "zorder":
+      return actions.zOrder(intent.action);
+    case "layer.cycle":
+      return actions.cycleLayer(intent.direction);
+    case "style.copy":
+      return actions.copyStyle();
+    case "style.paste":
+      return actions.pasteStyle();
+    case "selection.copy-text":
+      return actions.copySelectionText();
+    case "selection.copy":
+      return actions.copySelection();
+    case "selection.cut":
+      return actions.cutSelection();
+    case "selection.rotate":
+      return actions.rotateSelection(intent.degrees);
+    case "selection.align":
+      return actions.alignSelection(intent.edge);
+    case "flow.toggle":
+      return actions.toggleFlow();
+    case "selection.fit":
+      return actions.fitSelection(intent.all);
+    case "guides.toggle":
+      return actions.toggleGuides();
+    case "magnet.toggle":
+      return actions.toggleMagnet();
+    case "grid.toggle":
+      return actions.toggleGrid();
+    case "selection.snap":
+      return actions.snapSelection();
+    case "selection.flip":
+      return actions.flipSelection(intent.axis);
+    case "selection.paste":
+      return actions.pasteSelection(intent.inPlace);
+    case "selection.duplicate":
+      return actions.duplicateSelection(intent.mirror, intent.offset);
+    case "selection.all":
+      return actions.selectAll(intent.wires);
+    case "selection.same-type":
+      return actions.selectSameType();
+    case "selection.replace-type":
+      return actions.replaceSelectionType();
+    case "selection.center":
+      return actions.centerSelection();
+    case "zoom.reset":
+      return actions.resetZoom();
+    case "selection.cycle":
+      return actions.cycleSelection(intent.reverse);
+    case "selection.delete":
+      return actions.deleteSelection();
+    case "selection.nudge":
+      return actions.nudgeSelection(intent.direction, intent.multiplier);
+    case "tool.select":
+      return actions.selectTool("select");
+    case "tool.wire":
+      return actions.selectTool("wire");
+    case "tool.pan":
+      return actions.selectTool("pan");
+    case "mission.test":
+      return actions.testMission();
+    case "comment.open":
+      return actions.openComment();
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq"
+import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("MIT + testStructure FAQ hazard/glitch depth", () => {
   it("names static-1/glitch, pipeline CPI hazards, and Not MIT boards", () => {

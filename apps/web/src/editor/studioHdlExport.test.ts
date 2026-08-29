@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hdlCircuitName, hdlLanguageLabel, logisimImportStatus, packedHdlStatusKey } from "./studioHdlExport";
+import {
+  hdlCircuitName,
+  hdlLanguageLabel,
+  logisimImportStatus,
+  packedHdlStatusKey,
+} from "./studioHdlExport";
 import { buildWireAddCommand } from "./studioFinishWire";
 
 describe("studio HDL / wire-add helpers", () => {
@@ -11,14 +16,26 @@ describe("studio HDL / wire-add helpers", () => {
   });
 
   it("builds a wire.add command with source→target receiver mapping", () => {
-    expect(buildWireAddCommand({
-      valid: true,
-      driver: { componentId: "a", pinId: "y", direction: "out" },
-      receiver: { componentId: "b", pinId: "a", direction: "in" },
-      width: 1,
-    }, [{ x: 0, y: 0 }, { x: 10, y: 0 }], "L0")).toEqual({
+    expect(
+      buildWireAddCommand(
+        {
+          valid: true,
+          driver: { componentId: "a", pinId: "y", direction: "out" },
+          receiver: { componentId: "b", pinId: "a", direction: "in" },
+          width: 1,
+        },
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+        "L0",
+      ),
+    ).toEqual({
       type: "wire.add",
-      points: [{ x: 0, y: 0 }, { x: 10, y: 0 }],
+      points: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+      ],
       options: {
         layerId: "L0",
         start: { componentId: "a", pinId: "y", role: "source" },
@@ -28,7 +45,29 @@ describe("studio HDL / wire-add helpers", () => {
   });
 
   it("formats logisim import status", () => {
-    expect(logisimImportStatus(false, "p", 0, "bad", "see", (e) => `fail:${e}`, (p) => `ok:${p}`, (n) => ` w${n}`)).toBe("fail:bad");
-    expect(logisimImportStatus(true, "p", 2, undefined, "see", (e) => `fail:${e}`, (p) => `ok:${p}`, (n) => ` w${n}`)).toBe("ok:p w2");
+    expect(
+      logisimImportStatus(
+        false,
+        "p",
+        0,
+        "bad",
+        "see",
+        (e) => `fail:${e}`,
+        (p) => `ok:${p}`,
+        (n) => ` w${n}`,
+      ),
+    ).toBe("fail:bad");
+    expect(
+      logisimImportStatus(
+        true,
+        "p",
+        2,
+        undefined,
+        "see",
+        (e) => `fail:${e}`,
+        (p) => `ok:${p}`,
+        (n) => ` w${n}`,
+      ),
+    ).toBe("ok:p w2");
   });
 });

@@ -42,9 +42,9 @@ export type LabCoachPipeBitsPanelsProps = {
 export function LabCoachPipeBitsPanels(p: LabCoachPipeBitsPanelsProps): JSX.Element {
   return (
     <>
-          <LabCoachPipeView {...p} />
-          <LabCoachFsmCachePanels {...p} />
-          <LabCoachBitsView {...p} />
+      <LabCoachPipeView {...p} />
+      <LabCoachFsmCachePanels {...p} />
+      <LabCoachBitsView {...p} />
     </>
   );
 }

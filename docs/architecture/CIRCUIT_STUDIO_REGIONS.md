@@ -10,33 +10,33 @@ The script parses TSX with Babel and ranks named functions plus identifiable JSX
 
 ## CircuitStudioApp.tsx
 
-| Rank | Kind | Region | Lines | Source range |
-| ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudio` | 3397 | `apps/web/src/editor/CircuitStudioApp.tsx:497-3893` |
-| 2 | jsx | `CircuitStudioView` | 365 | `apps/web/src/editor/CircuitStudioApp.tsx:3527-3891` |
-| 3 | function | `anonymous` | 47 | `apps/web/src/editor/CircuitStudioApp.tsx:1400-1446` |
-| 4 | function | `anonymous` | 45 | `apps/web/src/editor/CircuitStudioApp.tsx:1756-1800` |
-| 5 | function | `anonymous` | 42 | `apps/web/src/editor/CircuitStudioApp.tsx:1160-1201` |
-| 6 | function | `anonymous` | 39 | `apps/web/src/editor/CircuitStudioApp.tsx:1162-1200` |
-| 7 | function | `anonymous` | 39 | `apps/web/src/editor/CircuitStudioApp.tsx:1407-1445` |
-| 8 | function | `anonymous` | 38 | `apps/web/src/editor/CircuitStudioApp.tsx:1097-1134` |
-| 9 | function | `fitCircuitToView` | 38 | `apps/web/src/editor/CircuitStudioApp.tsx:2863-2900` |
-| 10 | function | `nearestPin` | 35 | `apps/web/src/editor/CircuitStudioApp.tsx:1854-1888` |
+| Rank | Kind     | Region              | Lines | Source range                                         |
+| ---: | -------- | ------------------- | ----: | ---------------------------------------------------- |
+|    1 | function | `CircuitStudio`     |  3397 | `apps/web/src/editor/CircuitStudioApp.tsx:497-3893`  |
+|    2 | jsx      | `CircuitStudioView` |   365 | `apps/web/src/editor/CircuitStudioApp.tsx:3527-3891` |
+|    3 | function | `anonymous`         |    47 | `apps/web/src/editor/CircuitStudioApp.tsx:1400-1446` |
+|    4 | function | `anonymous`         |    45 | `apps/web/src/editor/CircuitStudioApp.tsx:1756-1800` |
+|    5 | function | `anonymous`         |    42 | `apps/web/src/editor/CircuitStudioApp.tsx:1160-1201` |
+|    6 | function | `anonymous`         |    39 | `apps/web/src/editor/CircuitStudioApp.tsx:1162-1200` |
+|    7 | function | `anonymous`         |    39 | `apps/web/src/editor/CircuitStudioApp.tsx:1407-1445` |
+|    8 | function | `anonymous`         |    38 | `apps/web/src/editor/CircuitStudioApp.tsx:1097-1134` |
+|    9 | function | `fitCircuitToView`  |    38 | `apps/web/src/editor/CircuitStudioApp.tsx:2863-2900` |
+|   10 | function | `nearestPin`        |    35 | `apps/web/src/editor/CircuitStudioApp.tsx:1854-1888` |
 
 ## CircuitStudioView.tsx
 
-| Rank | Kind | Region | Lines | Source range |
-| ---: | --- | --- | ---: | --- |
-| 1 | function | `CircuitStudioView` | 781 | `apps/web/src/editor/CircuitStudioView.tsx:45-825` |
-| 2 | jsx | `ErrorBoundary` | 411 | `apps/web/src/editor/CircuitStudioView.tsx:413-823` |
-| 3 | jsx | `div[data-hydration-state]` | 374 | `apps/web/src/editor/CircuitStudioView.tsx:448-821` |
-| 4 | jsx | `StudioBoardSurface` | 113 | `apps/web/src/editor/CircuitStudioView.tsx:544-656` |
-| 5 | jsx | `StudioRightRail` | 109 | `apps/web/src/editor/CircuitStudioView.tsx:661-769` |
-| 6 | jsx | `StudioBoardChrome` | 104 | `apps/web/src/editor/CircuitStudioView.tsx:551-654` |
-| 7 | jsx | `StudioDesignRailSurface` | 103 | `apps/web/src/editor/CircuitStudioView.tsx:665-767` |
-| 8 | jsx | `StudioAppDialogs` | 50 | `apps/web/src/editor/CircuitStudioView.tsx:771-820` |
-| 9 | jsx | `Show` | 29 | `apps/web/src/editor/CircuitStudioView.tsx:507-535` |
-| 10 | jsx | `div[data-scaffold-banner]` | 27 | `apps/web/src/editor/CircuitStudioView.tsx:508-534` |
+| Rank | Kind     | Region                      | Lines | Source range                                        |
+| ---: | -------- | --------------------------- | ----: | --------------------------------------------------- |
+|    1 | function | `CircuitStudioView`         |   781 | `apps/web/src/editor/CircuitStudioView.tsx:45-825`  |
+|    2 | jsx      | `ErrorBoundary`             |   411 | `apps/web/src/editor/CircuitStudioView.tsx:413-823` |
+|    3 | jsx      | `div[data-hydration-state]` |   374 | `apps/web/src/editor/CircuitStudioView.tsx:448-821` |
+|    4 | jsx      | `StudioBoardSurface`        |   113 | `apps/web/src/editor/CircuitStudioView.tsx:544-656` |
+|    5 | jsx      | `StudioRightRail`           |   109 | `apps/web/src/editor/CircuitStudioView.tsx:661-769` |
+|    6 | jsx      | `StudioBoardChrome`         |   104 | `apps/web/src/editor/CircuitStudioView.tsx:551-654` |
+|    7 | jsx      | `StudioDesignRailSurface`   |   103 | `apps/web/src/editor/CircuitStudioView.tsx:665-767` |
+|    8 | jsx      | `StudioAppDialogs`          |    50 | `apps/web/src/editor/CircuitStudioView.tsx:771-820` |
+|    9 | jsx      | `Show`                      |    29 | `apps/web/src/editor/CircuitStudioView.tsx:507-535` |
+|   10 | jsx      | `div[data-scaffold-banner]` |    27 | `apps/web/src/editor/CircuitStudioView.tsx:508-534` |
 
 ## Extraction order
 
