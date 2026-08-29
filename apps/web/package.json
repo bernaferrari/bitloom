@@ -14,7 +14,7 @@
     "test:rendered": "vitest run --config vitest.rendered.config.ts",
     "test:e2e": "playwright test",
     "test:e2e:critical": "playwright test --project=chromium-1440x900 --workers=1",
-    "lint": "node scripts/check-editor-command-boundary.mjs && node scripts/check-ui-source-contracts.mjs && node scripts/check-test-quality.mjs && node scripts/check-editor-ui-quality.mjs && node scripts/check-shared-ui-styles.mjs && node scripts/check-content-data.mjs && node scripts/check-file-budgets.mjs && node scripts/check-bundle-budget.mjs && node scripts/check-import-direction.mjs && tsc -p tsconfig.json --noEmit"
+    "lint": "node scripts/check-editor-command-boundary.mjs && node scripts/check-ui-source-contracts.mjs && node scripts/check-test-quality.mjs && node scripts/check-editor-ui-quality.mjs && node scripts/check-shared-ui-styles.mjs && node scripts/check-content-data.mjs && node scripts/check-file-budgets.mjs && node scripts/check-bundle-budget.mjs && node scripts/check-import-direction.mjs && node scripts/check-import-fanout.mjs && tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@signal-foundry/agent-runtime": "workspace:*",
