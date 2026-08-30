@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { importClassLabel } from "./shareCardCopy";
 import { importClassSummary, importReportHeadline } from "./shareCardModel";
 

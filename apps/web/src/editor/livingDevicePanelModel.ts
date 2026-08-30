@@ -1,5 +1,5 @@
 import type { LocaleId } from "../lib/i18n";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 
 export type DemandTier = "lamp" | "matrix" | "color" | "panel" | "console" | "computer";
 

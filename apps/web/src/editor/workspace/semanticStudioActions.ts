@@ -1,7 +1,7 @@
 import type { ComponentDef } from "@signal-foundry/components";
 import type { Point } from "@signal-foundry/core";
 import type { YComponent } from "@signal-foundry/collab";
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import type { SemanticEventActions } from "./semanticEvents";
 import type { SemanticConnectRequest, SemanticPlaceRequest } from "./semanticCommands";
 import { planSemanticConnection, type SemanticConnectionPin } from "./semanticConnection";

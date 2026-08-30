@@ -18,18 +18,35 @@ const IDS = [
   "sf.frac-pll",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /Ethernet|MAC/i,
+  /DRAM/i,
+  /SerDes|CDR/i,
+  /TPM|PUF/i,
+  /NVMe/i,
+  /linker|ELF/i,
+  /hypervisor|VM/i,
+  /PLL/i,
+] as const;
+
 describe("infra platform blueprint living labs + achievement mapping", () => {
   it("desks grade; electives reach them; Steam achievement map stays non-empty", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
+      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/^Explique /);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.ethernet-mac");

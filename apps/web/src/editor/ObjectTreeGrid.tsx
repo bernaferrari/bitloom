@@ -1,4 +1,4 @@
-import { LucideGitBranch } from "lucide-solid";
+import LucideGitBranch from "lucide-solid/icons/git-branch";
 import { ObjectTreeRows } from "./ObjectTreeRows";
 import {
   TREE_VIEWPORT_HEIGHT,

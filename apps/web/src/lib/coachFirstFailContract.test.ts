@@ -23,7 +23,7 @@ describe("first-fail coach (Steam review soft language)", () => {
       { ok: false, budgetFail: true, message: "over", rows: [], passed: 0, total: 1 } as never,
       missionById("sf.and"),
     );
-    expect(line.toLowerCase()).toMatch(/budget/);
+    expect(line.toLowerCase()).toMatch(/remove unused gates|area|delay|wall/);
   });
 
   it("missing labels coach before truth table trust", () => {

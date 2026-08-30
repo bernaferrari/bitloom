@@ -47,7 +47,6 @@ function ports(
     activeMission: () => mission(),
     setInspectorTab: vi.fn(),
     setOnboard: vi.fn<(state: OnboardState) => void>(),
-    resetStarterSeedGuard: vi.fn(),
     applyStarterSeed: vi.fn(),
     resolveMissionSeed: (active) => active.seed,
     recommendedPlaceType: () => null,
@@ -90,7 +89,6 @@ describe("restoreStudioWorkspace", () => {
   it("applies a seed, clears its launch markers, and settles the camera twice", () => {
     const p = ports({ mission: { loadedMission: mission(), seed: "seed-a" } });
     restoreStudioWorkspace(p);
-    expect(p.resetStarterSeedGuard).toHaveBeenCalledOnce();
     expect(p.applyStarterSeed).toHaveBeenCalledWith("seed-a");
     expect(p.sessionStorage?.getItem("cs:seed:p1")).toBeNull();
     const queue = (p as unknown as { __queue: Array<() => void> }).__queue;
@@ -114,5 +112,19 @@ describe("restoreStudioWorkspace", () => {
     expect(p.setSeededEmpty).toHaveBeenCalledWith(true);
     expect(p.runSimulation).toHaveBeenCalledOnce();
     expect(p.setVersions).toHaveBeenCalledWith([version]);
+  });
+
+  it("does not run queued camera or framing work after the mount is stale", () => {
+    let active = true;
+    const p = ports({ isActive: () => active });
+    restoreStudioWorkspace(p);
+    active = false;
+    const queue = (p as unknown as { __queue: Array<() => void> }).__queue;
+    const delayed = (p as unknown as { __delayed: Array<() => void> }).__delayed;
+    queue.shift()?.();
+    delayed.shift()?.();
+    expect(p.fitCircuitToView).not.toHaveBeenCalled();
+    expect(p.ensureContractFrame).not.toHaveBeenCalled();
+    expect(p.refresh).toHaveBeenCalledOnce();
   });
 });

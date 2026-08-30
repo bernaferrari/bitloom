@@ -11,6 +11,7 @@ import type { ProjectDocument } from "@signal-foundry/project-model";
 import type { CircuitId } from "@signal-foundry/core";
 import { createBlueprintFromSelection } from "./blueprints";
 import { toProjectCircuit } from "../editor/workspace/projectSnapshot";
+import { componentWorldPins } from "../editor/document/componentGeometry";
 
 export type FoldModuleResult = {
   project: ProjectDocument;
@@ -19,6 +20,8 @@ export type FoldModuleResult = {
   /** World origin of the selection (min x/y) — place the subcircuit box here. */
   origin: { x: number; y: number };
   selectedIds: string[];
+  /** Parent wires touching the folded region; removed before promoted ports are added. */
+  selectedWireIds?: string[];
   componentCount: number;
   /** In-memory child body (also persisted to IDB). */
   childComponents: {
@@ -77,6 +80,25 @@ export async function foldSelectionToModule(
   );
   const bp = createBlueprintFromSelection(name, components, wires, selectedIds, geometryLibrary);
   if (!bp) return null;
+
+  // Folding replaces the selected region with one subcircuit box. Remove every
+  // parent wire that terminates on a selected pin; keeping those old segments
+  // leaves dangling drivers behind (and turns an otherwise valid chip into X).
+  const selectedPins = selected.flatMap((component) =>
+    componentWorldPins(component, geometryLibrary),
+  );
+  const isSelectedPin = (x: number, y: number) =>
+    selectedPins.some((pin) => Math.hypot(pin.x - x, pin.y - y) <= 1);
+  const selectedWireIds = wires
+    .filter((wire) => {
+      const points = wire.points;
+      if (points.length < 4) return false;
+      return (
+        isSelectedPin(points[0]!, points[1]!) ||
+        isSelectedPin(points[points.length - 2]!, points[points.length - 1]!)
+      );
+    })
+    .map((wire) => String(wire.id));
 
   const childName = (name.trim() || "Module").slice(0, 48);
   const added = addCircuitToProject(projectId, childName);
@@ -177,6 +199,7 @@ export async function foldSelectionToModule(
     childName,
     origin: { x: minX, y: minY },
     selectedIds: selected.map((c) => c.id as string),
+    selectedWireIds,
     componentCount: bp.components.length,
     childComponents,
     childWires,

@@ -1,4 +1,4 @@
-import type { SessionBag } from "./studioAppSession";
+import type { OpaqueStudioSession } from "./studioAppSession";
 import type { StudioKeyboardOwnerPorts } from "./studioKeyboardOwner";
 import {
   bringForward,
@@ -107,6 +107,7 @@ export type StudioKeyboardWiringLate = Readonly<{
   history: (redo: boolean) => void;
   centerSelection: () => void;
   resetZoom: () => void;
+  editSelection: () => void;
   selection: StudioKeyboardSelectionDeps;
   leftover: StudioKeyboardLeftoverDeps;
 }>;
@@ -117,7 +118,7 @@ export type StudioKeyboardWiringLate = Readonly<{
  * the App builds after the session bag.
  */
 export function studioKeyboardWiring(
-  bag: SessionBag,
+  bag: OpaqueStudioSession,
   late: StudioKeyboardWiringLate,
 ): StudioKeyboardOwnerPorts {
   const s = bag as unknown as StudioKeyboardWiringBag;
@@ -227,6 +228,7 @@ export function studioKeyboardWiring(
     replaceSelectionType: late.leftover.replaceSelectionType,
     centerSelection: late.centerSelection,
     resetZoom: late.resetZoom,
+    editSelection: late.editSelection,
     cycleSelection: late.leftover.cycleSelectionAtCursor,
     deleteSelection: late.leftover.deleteSelection,
     components: s.components,

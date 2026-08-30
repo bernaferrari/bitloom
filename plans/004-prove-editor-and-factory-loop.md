@@ -6,6 +6,7 @@
 
 ## Status
 
+- **Evidence state**: editor protocol and factory measurement helpers are implemented; complete player-loop runtime reachability is not evidenced; deterministic helper tests are not a player behavior gate; no human validation.
 - **Priority**: P1
 - **Effort**: L
 - **Risk**: MED
@@ -97,7 +98,7 @@ outcomes.
 - [ ] 20 total external participants across baseline and rerun. Protocol is filed; no sessions run.
 - [ ] Raw anonymized task evidence and analysis are filed.
 - [ ] The editor meets or honestly reports misses against task targets. Misses: no human data.
-- [x] The factory slice exposes real simulated bottlenecks and two strategies (`factoryThroughput.ts`).
+- [ ] The factory completion loop is runtime-reachable end to end. The `factoryLiveBridge` and throughput helpers are tested, but the bridge is orphaned from a validated player completion path; do not check this claim until an integration playthrough is filed.
 - [x] No engagement dark patterns were added.
 
 ## STOP conditions

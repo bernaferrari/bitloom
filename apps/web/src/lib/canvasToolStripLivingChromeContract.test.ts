@@ -12,7 +12,7 @@ const TOOLS = [
 ] as const;
 
 describe("canvas tool strip anchors Living Device (Steam stranger chrome)", () => {
-  it("Select/Place/Wire/Undo/Redo/Run sim name the board EN+pt-BR", () => {
+  it("Select/Place/Wire/Undo/Redo/Run sim name the Living Device EN+pt-BR", () => {
     for (const key of TOOLS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

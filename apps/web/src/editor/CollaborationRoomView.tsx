@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 import { collaborationIdentityLabel, collaborationRoleLabel } from "./collaborationPanelModel";
 import { CollaborationRoomControls } from "./CollaborationRoomControls";

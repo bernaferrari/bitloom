@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import type { CircuitBinding } from "@signal-foundry/collab";
 import { snapshotCircuit } from "@signal-foundry/collab";

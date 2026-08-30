@@ -17,9 +17,9 @@ describe("privacy + crash tips stay calm in pt-BR", () => {
     expect(crash).toMatch(/Suporte/i);
 
     const home = t("home.crashTip", "pt-BR");
-    expect(home).toMatch(/Reinício de trava/);
+    expect(home).toMatch(/reinicie a certificação/i);
     expect(home).not.toMatch(/\bReset\b/);
-    expect(home).toMatch(/Suporte/i);
+    expect(home).toMatch(/ajuda de recuperação/i);
 
     expect(t("home.eyebrow", "pt-BR")).toMatch(/local primeiro/i);
     expect(t("home.eyebrow", "pt-BR")).not.toMatch(/local-first/i);

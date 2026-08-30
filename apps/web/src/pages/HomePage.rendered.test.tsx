@@ -1,0 +1,224 @@
+import { Route, Router } from "@solidjs/router";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { setLocale } from "../lib/i18n";
+import { createAndSaveProject } from "../lib/projectStore";
+import { markWelcomeSeen } from "../lib/telemetry";
+import { renderSolid, type RenderedSolid } from "../test/renderSolid";
+import { HomePage } from "./HomePage";
+
+let rendered: RenderedSolid | undefined;
+
+function renderHome() {
+  rendered = renderSolid(() => (
+    <Router>
+      <Route path="/" component={HomePage} />
+    </Router>
+  ));
+  return rendered.container;
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  history.replaceState(null, "", "/");
+  setLocale("en");
+  markWelcomeSeen();
+  HTMLElement.prototype.scrollIntoView = () => undefined;
+});
+
+afterEach(() => {
+  rendered?.dispose();
+  rendered = undefined;
+  setLocale("en");
+});
+
+describe("HomePage destinations", () => {
+  it("contains first-run focus, closes on Escape, inerts the app, and restores a useful focus target", async () => {
+    localStorage.clear();
+    const container = renderHome();
+    await Promise.resolve();
+
+    const dialog = document.querySelector<HTMLElement>("[data-accessible-modal]");
+    const home = container.querySelector<HTMLElement>(".cs-home");
+    expect(dialog?.getAttribute("role")).toBe("dialog");
+    expect(dialog?.getAttribute("aria-modal")).toBe("true");
+    expect(dialog?.querySelector("[data-first-run]")).not.toBeNull();
+    expect(home?.inert).toBe(true);
+    expect(document.activeElement).toBe(dialog?.querySelector("button"));
+
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(document.querySelector("[data-accessible-modal]")).toBeNull();
+    expect(home?.inert).toBe(false);
+    expect(document.activeElement).toBe(
+      container.querySelector<HTMLElement>("[data-home-new-project]"),
+    );
+  });
+
+  it("gives a new user one primary project action and a separate Learn path", () => {
+    const container = renderHome();
+
+    expect(container.querySelector("[data-home-new-project]")?.textContent?.trim()).toBe(
+      "New project",
+    );
+    expect(container.textContent).toContain("Start learning");
+    expect(container.querySelector("[data-home-hero]")?.textContent?.trim()).toBe(
+      "Your circuit projects",
+    );
+    expect(container.querySelector("[data-home-about]")?.hasAttribute("open")).toBe(false);
+  });
+
+  it("opens as a calm project launcher with Continue, New, and Open before secondary content", () => {
+    createAndSaveProject("Recent CPU");
+    const container = renderHome();
+    const nav = container.querySelector("[data-home-destination-nav]");
+    const destinations = [...(nav?.querySelectorAll("button") ?? [])];
+
+    expect(destinations.map((button) => button.textContent?.trim())).toEqual([
+      "Projects",
+      "Learn",
+      "Support",
+      "Recovery",
+      "Store & status",
+    ]);
+    expect(destinations[0]?.getAttribute("aria-current")).toBe("page");
+    expect(
+      destinations.every((button) => button.tagName === "BUTTON" && button.tabIndex === 0),
+    ).toBe(true);
+    expect(container.querySelector("[data-home-destination-panel='projects']")?.hidden).toBe(false);
+    expect(
+      [...container.querySelectorAll<HTMLElement>("[data-home-destination-panel='learn']")].every(
+        (panel) => panel.hidden,
+      ),
+    ).toBe(true);
+    expect(
+      [...container.querySelectorAll<HTMLElement>("[data-home-destination-panel='store']")].every(
+        (panel) => panel.hidden,
+      ),
+    ).toBe(true);
+    expect(container.querySelector("[data-home-operations]")?.hidden).toBe(true);
+    expect(container.textContent).toContain("Continue project");
+    expect(container.textContent).toContain("New project");
+    expect(container.textContent).toContain("Open");
+    expect(container.querySelector("[data-home-about]")?.hasAttribute("open")).toBe(false);
+  });
+
+  it("switches named destinations without leaving inactive controls in the tab order", async () => {
+    const container = renderHome();
+    const projectsPanel = container.querySelector<HTMLElement>(
+      "[data-home-destination-panel='projects']",
+    );
+    const learnButton = container.querySelector<HTMLButtonElement>(
+      "[data-home-destination='learn']",
+    );
+    learnButton?.click();
+    await Promise.resolve();
+
+    expect(location.hash).toBe("#learn");
+    expect(learnButton?.getAttribute("aria-current")).toBe("page");
+    expect(projectsPanel?.hidden).toBe(true);
+    expect(
+      [...container.querySelectorAll<HTMLElement>("[data-home-destination-panel='learn']")].every(
+        (panel) => !panel.hidden,
+      ),
+    ).toBe(true);
+
+    const supportButton = container.querySelector<HTMLButtonElement>(
+      "[data-home-destination='support']",
+    );
+    supportButton?.click();
+    await Promise.resolve();
+
+    const support = container.querySelector<HTMLElement>("[data-home-support]");
+    expect(location.hash).toBe("#support");
+    expect(support?.hidden).toBe(false);
+    expect(container.querySelector<HTMLElement>("[data-home-operations]")?.hidden).toBe(false);
+    expect(
+      [
+        ...container.querySelectorAll<HTMLElement>("[data-home-destination-panel='recovery']"),
+      ].every((panel) => panel.hidden),
+    ).toBe(true);
+    const faqItems = [...container.querySelectorAll<HTMLDetailsElement>(".cs-home-faq-item")];
+    expect(faqItems.length).toBeGreaterThan(5);
+    expect(faqItems.every((item) => !item.open)).toBe(true);
+    faqItems[0]?.querySelector("summary")?.click();
+    expect(faqItems[0]?.open).toBe(true);
+  });
+
+  it("groups support by task and filters concise answers without expanding technical detail", async () => {
+    const container = renderHome();
+    container.querySelector<HTMLButtonElement>("[data-home-destination='support']")?.click();
+    await Promise.resolve();
+
+    const support = container.querySelector<HTMLElement>("[data-home-support]");
+    expect(support?.hidden).toBe(false);
+    expect(support?.querySelectorAll(":scope > .cs-support-groups > section")).toHaveLength(4);
+    expect(
+      [...(support?.querySelectorAll(".cs-support-answer-summary") ?? [])].every(
+        (answer) => !/\bLaw:|board/i.test(answer.textContent ?? ""),
+      ),
+    ).toBe(true);
+    expect(
+      [...(support?.querySelectorAll<HTMLDetailsElement>(".cs-support-technical") ?? [])].every(
+        (detail) => !detail.open,
+      ),
+    ).toBe(true);
+
+    const search = support?.querySelector<HTMLInputElement>("input[type='search']");
+    if (!search) throw new Error("Support search did not render");
+    search.value = "Logisim";
+    search.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    await Promise.resolve();
+
+    expect(support?.querySelectorAll("[data-home-support-faq]")).toHaveLength(1);
+    expect(support?.querySelector("[data-home-support-faq='logisim']")).not.toBeNull();
+  });
+
+  it("keeps recovery safe actions prominent and destructive resets collapsed", async () => {
+    const container = renderHome();
+    container.querySelector<HTMLButtonElement>("[data-home-destination='recovery']")?.click();
+    await Promise.resolve();
+
+    const recovery = container.querySelector<HTMLElement>(
+      "[data-home-destination-panel='recovery']",
+    );
+    expect(recovery?.hidden).toBe(false);
+    expect(recovery?.querySelector("[data-home-backup-export]")).not.toBeNull();
+    expect(recovery?.querySelector("[data-home-backup-import]")).not.toBeNull();
+    expect(recovery?.querySelector<HTMLDetailsElement>(".cs-recovery-danger")?.open).toBe(false);
+    expect(recovery?.textContent).toContain(
+      "Choose a Signal Foundry backup to bring your saved work back.",
+    );
+    expect(recovery?.textContent).not.toMatch(/JSON file|validates projects|destructive/i);
+  });
+
+  it("reports actionable local, release, and analytics status", async () => {
+    const container = renderHome();
+    container.querySelector<HTMLButtonElement>("[data-home-destination='store']")?.click();
+    await Promise.resolve();
+
+    const status = container.querySelector<HTMLElement>("[data-store-features]");
+    expect(status?.hidden).toBe(false);
+    expect(status?.querySelectorAll(".cs-status-grid > article")).toHaveLength(3);
+    expect(status?.querySelector("a[href='/#recovery']")).not.toBeNull();
+    expect(status?.querySelector("a[href='/analytics']")).not.toBeNull();
+    expect(status?.querySelector("[data-steam-cta='pending']")).not.toBeNull();
+  });
+
+  it("keeps destination labels and project actions localized in pt-BR", () => {
+    setLocale("pt-BR");
+    createAndSaveProject("CPU recente");
+    const container = renderHome();
+
+    expect(
+      [...container.querySelectorAll("[data-home-destination-nav] button")].map((button) =>
+        button.textContent?.trim(),
+      ),
+    ).toEqual(["Projetos", "Aprender", "Suporte", "Recuperação", "Loja e status"]);
+    expect(container.textContent).toContain("Continuar projeto");
+    expect(container.textContent).toContain("Novo projeto");
+    expect(container.textContent).toContain("Abrir");
+  });
+});

@@ -1,46 +1,56 @@
 import { Show, type JSX } from "solid-js";
+import LucideCopyPlus from "lucide-solid/icons/copy-plus";
+import LucideMicrochip from "lucide-solid/icons/microchip";
+import LucidePencil from "lucide-solid/icons/pencil";
+import LucideRotateCw from "lucide-solid/icons/rotate-cw";
+import LucideTrash2 from "lucide-solid/icons/trash-2";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
-  LucideAlignStartVertical,
-  LucideBringToFront,
-  LucideCopyPlus,
-  LucideGroup,
-  LucideRotateCw,
-  LucideTrash2,
-} from "lucide-solid";
-import { t, type LocaleId } from "../lib/i18n";
-import { commandButtonClass, showGroupAlign, toolbarVisible } from "./editorCommandMenusModel";
+  commandButtonClass,
+  toolbarVisible,
+  type SelectionCommandVariant,
+  type SelectionToolbarAnchor,
+} from "./editorCommandMenusModel";
 
 export type SelectionToolbarProps = {
   visible: boolean;
   locale: LocaleId;
-  position: { left: string; top: string } | null;
+  position: SelectionToolbarAnchor | null;
   selectedCount: number;
   inputSelected: boolean;
+  canMutate: boolean;
+  onEdit: () => void;
   onDuplicate: () => void;
   onFlipInput: () => void;
   onDelete: () => void;
   onRotate: () => void;
-  onGroup: () => void;
-  onAlignLeft: () => void;
-  onBringFront: () => void;
+  onMakeChip: () => void;
 };
 
 function Command(props: {
+  action: "edit" | "duplicate" | "flip-input" | "rotate" | "make-chip" | "delete";
   title: string;
   label: string;
-  danger?: boolean;
+  variant?: SelectionCommandVariant;
+  visibleLabel?: string;
   onClick: () => void;
   children: JSX.Element;
 }) {
   return (
     <button
       type="button"
-      class={commandButtonClass(props.danger)}
+      class={commandButtonClass(props.variant)}
       title={props.title}
       aria-label={props.label}
+      data-selection-action={props.action}
       onClick={props.onClick}
     >
-      {props.children}
+      <span class="cs-sel-action__icon" aria-hidden="true">
+        {props.children}
+      </span>
+      <Show when={props.visibleLabel}>
+        <span class="cs-sel-action__label">{props.visibleLabel}</span>
+      </Show>
     </button>
   );
 }
@@ -49,24 +59,41 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
   return (
     <Show when={toolbarVisible(props.visible, props.position)}>
       <div
-        class="cs-sel-toolbar absolute z-20 flex w-max items-center gap-0.5 rounded-md border border-border bg-panel p-1 shadow-lg"
+        class="cs-sel-toolbar"
         style={{
           left: props.position!.left,
           top: props.position!.top,
-          transform: "translate(-50%, calc(-100% - 10px))",
         }}
+        data-placement={props.position!.placement}
+        data-selection-count={String(props.selectedCount)}
         role="toolbar"
+        aria-orientation="horizontal"
         aria-label={t("sel.actions", props.locale)}
+        onPointerDown={(event) => event.stopPropagation()}
       >
         <Command
-          title={`${t("sel.duplicate", props.locale)} (⌘D)`}
-          label={t("sel.duplicate", props.locale)}
-          onClick={props.onDuplicate}
+          action="edit"
+          title={`${t("cmd.editProperties", props.locale)} (Enter)`}
+          label={t("cmd.editProperties", props.locale)}
+          visibleLabel={props.locale === "pt-BR" ? "Editar" : "Edit"}
+          variant="primary"
+          onClick={props.onEdit}
         >
-          <LucideCopyPlus size={15} />
+          <LucidePencil size={16} />
         </Command>
-        <Show when={props.inputSelected}>
+        <Show when={props.canMutate}>
           <Command
+            action="duplicate"
+            title={`${t("sel.duplicate", props.locale)} (⌘/Ctrl D)`}
+            label={t("sel.duplicate", props.locale)}
+            onClick={props.onDuplicate}
+          >
+            <LucideCopyPlus size={16} />
+          </Command>
+        </Show>
+        <Show when={props.canMutate && props.inputSelected}>
+          <Command
+            action="flip-input"
             title={t("sel.flipBit", props.locale)}
             label={t("sel.flipBit", props.locale)}
             onClick={props.onFlipInput}
@@ -74,45 +101,36 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
             01
           </Command>
         </Show>
-        <Command
-          title={`${t("dock.delete", props.locale)} (⌫)`}
-          label={t("dock.delete", props.locale)}
-          danger
-          onClick={props.onDelete}
-        >
-          <LucideTrash2 size={15} />
-        </Command>
-        <div class="cs-sel-sep mx-0.5 h-5 w-px bg-border" aria-hidden="true" />
-        <Command
-          title={t("chrome.rotate90", props.locale)}
-          label={t("chrome.rotate", props.locale)}
-          onClick={props.onRotate}
-        >
-          <LucideRotateCw size={15} />
-        </Command>
-        <Show when={showGroupAlign(props.selectedCount)}>
+        <Show when={props.canMutate}>
           <Command
-            title={t("sel.group", props.locale)}
-            label={t("sel.group", props.locale)}
-            onClick={props.onGroup}
+            action="rotate"
+            title={`${t("chrome.rotate90", props.locale)} (R)`}
+            label={t("chrome.rotate", props.locale)}
+            onClick={props.onRotate}
           >
-            <LucideGroup size={15} />
+            <LucideRotateCw size={16} />
           </Command>
           <Command
-            title={t("chrome.alignLeft", props.locale)}
-            label={t("chrome.alignLeft", props.locale)}
-            onClick={props.onAlignLeft}
+            action="make-chip"
+            title={t("cmd.makeChip", props.locale)}
+            label={t("cmd.makeChip", props.locale)}
+            visibleLabel={t("menu.foldModule", props.locale)}
+            variant="chip"
+            onClick={props.onMakeChip}
           >
-            <LucideAlignStartVertical size={15} />
+            <LucideMicrochip size={16} />
+          </Command>
+          <div class="cs-sel-sep" aria-hidden="true" />
+          <Command
+            action="delete"
+            title={`${t("dock.delete", props.locale)} (Delete)`}
+            label={t("dock.delete", props.locale)}
+            variant="danger"
+            onClick={props.onDelete}
+          >
+            <LucideTrash2 size={16} />
           </Command>
         </Show>
-        <Command
-          title={t("sel.bringFront", props.locale)}
-          label={t("chrome.bringFront", props.locale)}
-          onClick={props.onBringFront}
-        >
-          <LucideBringToFront size={15} />
-        </Command>
       </div>
     </Show>
   );

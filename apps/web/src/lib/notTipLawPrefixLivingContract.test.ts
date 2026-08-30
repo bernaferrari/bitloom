@@ -23,10 +23,10 @@ describe("notTip teaching blurbs lead with Law/Lei on Living Device", () => {
       const pt = notTipForMission(id, "pt-BR");
       if (!en || !pt) continue;
       expect(en.blurb.length, id).toBeGreaterThan(20);
-      expect(en.blurb, id).toMatch(/^Law:/);
-      expect(en.blurb, id).toMatch(/Living Device/);
-      expect(pt.blurb, id).toMatch(/^Lei:/);
-      expect(pt.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(en.blurb, id).not.toMatch(/^Law:/);
+      expect(en.blurb, id).toMatch(/board/i);
+      expect(pt.blurb, id).not.toMatch(/^Lei:/);
+      expect(pt.blurb, id).toMatch(/placa/i);
       // goals stay equation-short when they are identities
       if (/^[A-Z0-9 =()·'f]+$/i.test(en.goal.replace(/\s/g, "")) || en.goal.length < 24) {
         expect(en.goal, id).not.toMatch(/^Law:/);
@@ -34,6 +34,6 @@ describe("notTip teaching blurbs lead with Law/Lei on Living Device", () => {
     }
     const blink = notTipForMission("sf.blink", "en")!;
     expect(blink.goal).toMatch(/NOT/i);
-    expect(blink.blurb).not.toMatch(/^One wire in/);
+    expect(blink.blurb).toMatch(/wire|inverted|lamp|board/i);
   });
 });

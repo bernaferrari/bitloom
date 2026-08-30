@@ -20,12 +20,44 @@ export function menuLocaleLabel(locale: LocaleId, en: string, pt: string): strin
   return locale === "pt-BR" ? pt : en;
 }
 
-export function commandButtonClass(danger?: boolean): string {
-  return `cs-sel-ico inline-flex size-8 shrink-0 items-center justify-center rounded-[4px] text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-1 ${
-    danger
-      ? "cs-sel-danger text-destructive hover:bg-destructive/10"
-      : "text-muted-foreground hover:bg-hover hover:text-foreground"
-  }`;
+export type SelectionCommandVariant = "neutral" | "primary" | "chip" | "danger";
+
+export function commandButtonClass(variant: SelectionCommandVariant = "neutral"): string {
+  return `cs-sel-action is-${variant}${variant === "danger" ? " cs-sel-danger" : ""}`;
+}
+
+export type SelectionToolbarAnchor = Readonly<{
+  left: string;
+  top: string;
+  placement: "above" | "below";
+}>;
+
+/**
+ * Keep contextual actions beside the selected geometry without covering its
+ * pins. Above is the stable default; near the top edge the surface moves below
+ * the selection instead of being clamped back over it.
+ */
+export function selectionToolbarAnchor(
+  input: Readonly<{
+    bounds: Readonly<{ left: number; top: number; right: number; bottom: number }>;
+    viewport: Readonly<{ width: number; height: number }>;
+  }>,
+): SelectionToolbarAnchor {
+  const edge = 12;
+  const toolbarHalfWidth = Math.min(178, Math.max(0, input.viewport.width / 2 - edge));
+  const center = (input.bounds.left + input.bounds.right) / 2;
+  const left = Math.max(
+    edge + toolbarHalfWidth,
+    Math.min(input.viewport.width - edge - toolbarHalfWidth, center),
+  );
+  const spaceAbove = input.bounds.top - edge;
+  const spaceBelow = input.viewport.height - input.bounds.bottom - edge;
+  const placement = spaceAbove >= 54 || spaceAbove >= spaceBelow ? "above" : "below";
+  return {
+    left: `${left}px`,
+    top: `${placement === "above" ? input.bounds.top : input.bounds.bottom}px`,
+    placement,
+  };
 }
 
 export function moreMenuItemClass(command: MoreCommand): string {

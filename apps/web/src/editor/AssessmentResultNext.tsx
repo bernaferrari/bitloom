@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
-import { sessionNextReview } from "./assessmentSessionActions";
+import { uiText as t } from "../lib/i18n";
+import { loadRetrievalProgress, nextRetrievalReview } from "../lib/retrievalProgress";
 import { retryCtaLabel } from "./assessmentPanelCopy";
 import {
   loadStoredWeakDomains,
@@ -14,6 +14,11 @@ import type { AssessmentResultViewProps } from "./AssessmentResultView";
 
 export function AssessmentResultNext(props: AssessmentResultViewProps) {
   const locale = () => props.locale;
+  const nextReview = () =>
+    nextRetrievalReview(
+      loadRetrievalProgress(),
+      props.items.map((item) => item.domainId),
+    );
   return (
     <div class="flex flex-col gap-2 pt-1" data-exam-next>
       <button type="button" class="cs-btn w-full" data-exam-retry onClick={props.onRetry}>
@@ -36,11 +41,11 @@ export function AssessmentResultNext(props: AssessmentResultViewProps) {
       >
         {t("quiz.practiceWeak", locale())}
       </a>
-      <Show when={sessionNextReview(props.results, new Date())} keyed>
+      <Show when={nextReview()} keyed>
         {(schedule) => (
           <p class="text-[12px] text-muted-foreground" data-exam-next-review>
             {t("quiz.nextReview", locale())
-              .replace("{date}", schedule.nextReviewAt.toLocaleDateString(locale()))
+              .replace("{date}", new Date(schedule.nextReviewAt).toLocaleDateString(locale()))
               .replace("{days}", String(schedule.intervalDays))}
           </p>
         )}

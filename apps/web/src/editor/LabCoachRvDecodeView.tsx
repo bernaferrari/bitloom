@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { toggleRvS } from "./labCoachMidModel";
 import { labCoachRvLaneOn, labCoachRvNibble } from "./labCoachRvHsView";
 import {

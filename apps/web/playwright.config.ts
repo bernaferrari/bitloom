@@ -16,7 +16,7 @@ export default defineConfig({
       ? "pnpm preview --host 127.0.0.1 --port 4173"
       : "pnpm build && pnpm preview --host 127.0.0.1 --port 4173",
     url: "http://127.0.0.1:4173",
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "1",
     timeout: 240_000,
   },
   projects: [

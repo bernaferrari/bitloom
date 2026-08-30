@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "native-bent-hierarchy",
+  "title": "Bent wire segments and explicit subcircuit reference survive native export",
+  "category": "hierarchy",
+  "fixture": "test-vectors/logisim/fixtures/native-bent-hierarchy.circ",
+  "mode": "classification",
+  "semantics": "A clean-room evolution-profile project joins three explicit wire segments around a bend and instantiates a child circuit through its circuit attribute. Native export must preserve each segment, component geometry, facing, and hierarchy reference without flattening or silently changing the project.",
+  "fourStateRules": [
+    "Wire bends remain explicit segments with their original endpoints.",
+    "The child reference remains visible and resolves by circuit name.",
+    "Hierarchy is preserved structurally; it is never silently flattened."
+  ],
+  "provenance": {
+    "origin": "authored clean-room 2026-08-29 for Signal Foundry native round-trip corpus",
+    "authoredOn": "2026-08-29",
+    "author": "Signal Foundry",
+    "license": "MIT"
+  },
+  "expectation": {
+    "classification": {
+      "status": "supported",
+      "note": "All components and wires are preserved by the strict semantic round-trip suite."
+    }
+  }
+}

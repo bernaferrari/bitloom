@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { type LocaleId } from "../lib/i18n";
 import {
   applyExportPng,
   applyCopyRemixJson,
@@ -14,10 +14,14 @@ import {
   applyDoResearch,
 } from "./studioPlaceHost";
 import type { ResearchProgress } from "../lib/researchTreeMulti";
-import type { CircuitBinding, YComponent } from "@signal-foundry/collab";
+import type { CircuitBinding, YComponent, YWire } from "@signal-foundry/collab";
 
 import type { AchievementId } from "../lib/achievements";
 import type { Netlist } from "@signal-foundry/simulator-js";
+import type { AnalyticsEvent } from "../lib/analytics";
+import type { DesktopBridge } from "../lib/desktop";
+import type { BatchEditorCommand } from "./document/commands";
+import type { StudioImportedCircuitSnapshot } from "./studioExportMedia";
 type PlaceOp = Parameters<typeof applyPlaceCircuitOps>[0]["ops"];
 
 export type StudioExportMediaPorts = Readonly<{
@@ -26,19 +30,19 @@ export type StudioExportMediaPorts = Readonly<{
   circuitName: string;
   binding: () => CircuitBinding | undefined;
   canvas: () => HTMLCanvasElement | null;
-  listComponents: () => readonly unknown[];
-  listWires: () => readonly unknown[];
+  listComponents: () => readonly YComponent[];
+  listWires: () => readonly YWire[];
   writeClipboard: (text: string) => Promise<void>;
   setStatus: (status: string) => void;
-  track: (event: { type: string; kind?: string }) => void;
+  track: (event: AnalyticsEvent) => void;
   downloadUrl: (url: string, filename: string) => void;
   canMutate: () => boolean;
   buildNetlist: () => Netlist | null | undefined;
   grantAchievement: (id: AchievementId) => void;
-  getDesktopBridge: () => unknown;
-  restoreSnapshot: (binding: unknown, snap: unknown) => void;
+  getDesktopBridge: () => DesktopBridge | null;
+  restoreSnapshot: (binding: CircuitBinding, snap: StudioImportedCircuitSnapshot) => void;
   refresh: () => void;
-  dispatch: (command: never) => unknown;
+  dispatch: (command: BatchEditorCommand) => void;
   layerId: () => string;
   simRunning: () => boolean;
   setSimRunning: (on: boolean) => void;
@@ -64,20 +68,6 @@ export interface StudioExportMediaActions {
 export function createStudioExportMediaActions(
   p: StudioExportMediaPorts,
 ): StudioExportMediaActions {
-  const mediaTrack = (event: { type: string; kind?: string }) => {
-    p.track(event as never);
-  };
-  const remixPorts: Record<string, unknown> = {
-    locale: p.locale,
-    projectName: p.projectName,
-    circuitName: p.circuitName,
-    binding: p.binding,
-    listComponents: p.listComponents,
-    listWires: p.listWires,
-    writeClipboard: p.writeClipboard,
-    setStatus: p.setStatus,
-    track: mediaTrack,
-  };
   const exportPng = () =>
     applyExportPng({
       locale: p.locale,
@@ -85,26 +75,48 @@ export function createStudioExportMediaActions(
       setStatus: p.setStatus,
       downloadUrl: p.downloadUrl,
       canvas: p.canvas(),
-      track: mediaTrack as never,
+      track: p.track,
     });
-  const copyRemixJson = () => applyCopyRemixJson(remixPorts as never);
+  const copyRemixJson = () =>
+    applyCopyRemixJson({
+      locale: p.locale,
+      projectName: p.projectName,
+      circuitName: p.circuitName,
+      binding: p.binding,
+      listComponents: p.listComponents,
+      listWires: p.listWires,
+      writeClipboard: p.writeClipboard,
+      setStatus: p.setStatus,
+      track: p.track,
+    });
   const desktopSaveCircuit = () =>
-    applyDesktopSaveCircuit({ ...remixPorts, getDesktopBridge: p.getDesktopBridge } as never);
+    applyDesktopSaveCircuit({
+      locale: p.locale,
+      projectName: p.projectName,
+      circuitName: p.circuitName,
+      binding: p.binding,
+      listComponents: p.listComponents,
+      listWires: p.listWires,
+      writeClipboard: p.writeClipboard,
+      setStatus: p.setStatus,
+      track: p.track,
+      getDesktopBridge: p.getDesktopBridge,
+    });
   const desktopOpenCircuit = () =>
     applyDesktopOpenCircuit({
       locale: p.locale,
-      binding: p.binding as never,
-      getDesktopBridge: p.getDesktopBridge as never,
+      binding: p.binding,
+      getDesktopBridge: p.getDesktopBridge,
       restoreSnapshot: p.restoreSnapshot,
       refresh: p.refresh,
       setStatus: p.setStatus,
-      track: mediaTrack,
+      track: p.track,
     });
   const placeCircuitOps = (ops: PlaceOp) =>
     applyPlaceCircuitOps({
       binding: p.binding(),
       canMutate: p.canMutate,
-      dispatch: p.dispatch as never,
+      dispatch: p.dispatch,
       layerId: p.layerId,
       refresh: p.refresh,
       simRunning: p.simRunning,
@@ -116,7 +128,7 @@ export function createStudioExportMediaActions(
     applyPlaceFsmExample({
       binding: p.binding(),
       canMutate: p.canMutate,
-      dispatch: p.dispatch as never,
+      dispatch: p.dispatch,
       layerId: p.layerId,
       refresh: p.refresh,
       simRunning: p.simRunning,
@@ -125,7 +137,7 @@ export function createStudioExportMediaActions(
       kind,
       locale: p.locale(),
       setStatus: p.setStatus,
-      track: p.track as never,
+      track: p.track,
     });
   const exportFsmBluespec = (kind: "traffic" | "counter" = "traffic") =>
     applyExportFsmBluespec({
@@ -133,7 +145,7 @@ export function createStudioExportMediaActions(
       locale: p.locale(),
       writeClipboard: p.writeClipboard,
       setStatus: p.setStatus,
-      track: p.track as never,
+      track: p.track,
     });
   const exportNetlistBluespec = () =>
     applyExportNetlistBluespec({
@@ -150,11 +162,11 @@ export function createStudioExportMediaActions(
       canMutate: p.canMutate,
       locale: p.locale(),
       researchProg: p.researchProg,
-      dispatch: p.dispatch as never,
+      dispatch: p.dispatch,
       layerId: p.layerId,
       setStatus: p.setStatus,
       grantAchievement: p.grantAchievement,
-      track: p.track as never,
+      track: p.track,
       refresh: p.refresh,
       fitCircuitToView: p.refresh,
     });

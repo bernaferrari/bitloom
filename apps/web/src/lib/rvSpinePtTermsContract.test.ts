@@ -42,7 +42,7 @@ describe("RV spine PT avoids bare datapath/REGFILE/commit-then-verify", () => {
     expect(mux.reward ?? "").not.toMatch(/Select de/i);
     const st = stageCopy("rv32i_build", "pt-BR", {
       title: "Build RV32I slice",
-      blurb: "Build a single-cycle RV datapath on the board.",
+      blurb: "Build a single-cycle RV datapath on the Living Device.",
       narrative: "n",
     });
     expect(st.blurb.toLowerCase()).toMatch(/caminho de dados/);

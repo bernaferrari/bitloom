@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import {
   PATH_QUIZ_HREF,
   beatThemeBit,

@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { Button } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 import { importAcceptAttr, isBackdropClick } from "./transferDialogsModel";
 import { TransferImportReport } from "./TransferImportReport";

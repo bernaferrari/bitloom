@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { checkExpect, runProgram, type RunMode, type RunResult } from "../lib/rv32iMini";
 import { markCoreLabPass } from "../lib/coreLabGate";
 import { coreLabErrorMessage, coreLabMismatchDetail } from "./coreLabPanelModel";

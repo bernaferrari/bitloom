@@ -2,6 +2,7 @@ import { configuredLocale } from "../lib/i18n";
 import { createMemo, createSignal, createEffect, onCleanup, onMount } from "solid-js";
 import { scoreQuizAnswer, scoreExamForm } from "../lib/quiz1Bank";
 import { delayedReadyOrDebug } from "../lib/delayedRetrieval";
+import { recordRetrievalSession } from "../lib/retrievalProgress";
 import { timeUpPayload } from "./assessmentFinalize";
 import {
   type AssessmentMode,
@@ -72,6 +73,7 @@ export function createAssessmentSessionLive(props: {
     });
     if (!applied) return;
     setExamSummary(applied.form);
+    recordRetrievalSession(items(), results(), new Date());
     if (applied.toast) {
       setPathAchToast(applied.toast);
       window.setTimeout(() => setPathAchToast(null), pathToastMs());
@@ -154,6 +156,7 @@ export function createAssessmentSessionLive(props: {
     if (isGradedClosedMode(mode())) finalizeClosedTool(step.answers);
     else {
       const outcome = applyPracticeDone(step.results);
+      recordRetrievalSession(items(), step.results, new Date());
       props.onDone?.(outcome.avg, outcome.pass);
     }
   }
@@ -168,21 +171,49 @@ export function createAssessmentSessionLive(props: {
   }
 
   return {
-    locale: localeId(),
-    mode: mode(),
-    mmss: formatExamMmss(seconds()),
-    showDraft: showDraftBanner(!!bootDraft, !!examSummary()),
-    closedTool: closedTool(),
+    get locale() {
+      return localeId();
+    },
+    get mode() {
+      return mode();
+    },
+    get mmss() {
+      return formatExamMmss(seconds());
+    },
+    get showDraft() {
+      return showDraftBanner(!!bootDraft, !!examSummary());
+    },
+    get closedTool() {
+      return closedTool();
+    },
     onClosedToolChange: setClosedTool,
-    delayedLocked: delayedLocked(),
-    done: isExamDone(idx(), items().length, seconds()),
-    examSummary: examSummary(),
-    pathAchToast: pathAchToast(),
-    results: results(),
-    items: items(),
-    index: idx(),
-    item: items()[idx()],
-    answer: answer(),
+    get delayedLocked() {
+      return delayedLocked();
+    },
+    get done() {
+      return isExamDone(idx(), items().length, seconds());
+    },
+    get examSummary() {
+      return examSummary();
+    },
+    get pathAchToast() {
+      return pathAchToast();
+    },
+    get results() {
+      return results();
+    },
+    get items() {
+      return items();
+    },
+    get index() {
+      return idx();
+    },
+    get item() {
+      return items()[idx()];
+    },
+    get answer() {
+      return answer();
+    },
     onAnswer: setAnswer,
     onSubmit: submit,
     onRetry: retrySession,

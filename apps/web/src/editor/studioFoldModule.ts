@@ -1,5 +1,5 @@
-import type { ComponentId } from "@signal-foundry/core";
-import { t, type LocaleId } from "../lib/i18n";
+import type { ComponentId, WireId } from "@signal-foundry/core";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { FoldModuleResult } from "../lib/foldModule";
 
 export type StudioFoldModulePorts = Readonly<{
@@ -67,6 +67,10 @@ export async function runStudioFoldModule(p: StudioFoldModulePorts): Promise<voi
   // Remove folded parts and place the sealed module in one undoable action.
   const subId = p.createSubcircuitId();
   p.dispatchBatch([
+    ...(result.selectedWireIds ?? []).map((id) => ({
+      type: "wire.delete" as const,
+      id: id as WireId,
+    })),
     ...result.selectedIds.map((id) => ({
       type: "component.delete" as const,
       id: id as ComponentId,

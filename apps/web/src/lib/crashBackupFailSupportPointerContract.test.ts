@@ -5,7 +5,6 @@ describe("crash/backup/fail/offline tips point at Support FAQ", () => {
   it("covers studio/home crash, backup, generic fail, offline, delayed, pass", () => {
     for (const key of [
       "studio.crashBody",
-      "home.crashBody",
       "home.backupBlurb",
       "coach.genericFail",
       "banner.offlineTip",
@@ -21,5 +20,7 @@ describe("crash/backup/fail/offline tips point at Support FAQ", () => {
     }
     expect(t("studio.crashBody", "en")).toMatch(/\{msg\}/);
     expect(t("home.crashBody", "en")).toMatch(/\{msg\}/);
+    expect(t("home.crashBody", "en")).toMatch(/local circuits|saved/i);
+    expect(t("home.crashTipSupport", "en")).toMatch(/^Open /);
   });
 });

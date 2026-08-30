@@ -38,29 +38,70 @@ export function createCollaborationServer(
     options.now,
   );
   const awarenessClientIds = new Map<string, Set<number>>();
-  const roomBusUnsubscribers = new Map<string, () => Promise<void>>();
-  const roomBusSubscriptions = new Map<string, Promise<() => Promise<void>>>();
+  const roomBusSubscriptions = new Map<
+    string,
+    {
+      references: number;
+      pending: Promise<() => Promise<void>> | undefined;
+      unsubscribe: (() => Promise<void>) | undefined;
+      closing: Promise<void> | undefined;
+    }
+  >();
+  const roomBySocket = new Map<string, string>();
   const wrappedDocuments = new WeakSet<object>();
   const instanceId = options.instanceId ?? randomUUID();
   let server: Server<CollaborationSession>;
 
-  const ensureRoomBusSubscription = async (roomId: string) => {
-    if (!options.updateBus || roomBusUnsubscribers.has(roomId)) return;
-    const pending = roomBusSubscriptions.get(roomId);
-    if (pending) {
-      roomBusUnsubscribers.set(roomId, await pending);
-      return;
+  const acquireRoomBusSubscription = async (roomId: string): Promise<void> => {
+    if (!options.updateBus) return;
+    let state = roomBusSubscriptions.get(roomId);
+    if (!state) {
+      state = { references: 0, pending: undefined, unsubscribe: undefined, closing: undefined };
+      roomBusSubscriptions.set(roomId, state);
     }
-    const subscription = options.updateBus.subscribe(roomId, instanceId, (update) => {
-      const document = server.hocuspocus.documents.get(roomId);
-      if (document) Y.applyUpdate(document, update, { source: "redis" });
-    });
-    roomBusSubscriptions.set(roomId, subscription);
-    try {
-      const unsubscribe = await subscription;
-      roomBusUnsubscribers.set(roomId, unsubscribe);
-    } finally {
+    if (state.closing) {
+      await state.closing;
+      return acquireRoomBusSubscription(roomId);
+    }
+    state.references += 1;
+    if (state.unsubscribe) return;
+    if (!state.pending) {
+      const subscription = options.updateBus.subscribe(roomId, instanceId, (update) => {
+        const document = server.hocuspocus.documents.get(roomId);
+        if (document) Y.applyUpdate(document, update, { source: "redis" });
+      });
+      state.pending = subscription;
+      subscription.then(
+        (unsubscribe) => {
+          if (roomBusSubscriptions.get(roomId) !== state) return;
+          state!.unsubscribe = unsubscribe;
+        },
+        () => {
+          if (roomBusSubscriptions.get(roomId) === state) roomBusSubscriptions.delete(roomId);
+        },
+      );
+    }
+    state.unsubscribe = await state.pending;
+    state.pending = undefined;
+  };
+
+  const releaseRoomBusSubscription = async (roomId: string): Promise<void> => {
+    const state = roomBusSubscriptions.get(roomId);
+    if (!state) return;
+    state.references = Math.max(0, state.references - 1);
+    if (state.references > 0) return;
+    state.closing = (async () => {
+      const unsubscribe = state!.unsubscribe ?? (state!.pending ? await state!.pending : undefined);
+      if (roomBusSubscriptions.get(roomId) !== state || state!.references > 0) return;
       roomBusSubscriptions.delete(roomId);
+      state!.pending = undefined;
+      state!.unsubscribe = undefined;
+      await unsubscribe?.();
+    })();
+    try {
+      await state.closing;
+    } finally {
+      state.closing = undefined;
     }
   };
 
@@ -83,7 +124,8 @@ export function createCollaborationServer(
     },
     async onAuthenticate({ token, documentName, connectionConfig, socketId }) {
       const session = await options.access.authenticate(token, documentName);
-      await ensureRoomBusSubscription(session.roomId);
+      await acquireRoomBusSubscription(session.roomId);
+      roomBySocket.set(socketId, session.roomId);
       const initializationPending = await options.access.roomInitializationPending(session.roomId);
       const initializationGranted = await options.access.claimRoomInitialization(session, socketId);
       connectionConfig.readOnly =
@@ -135,6 +177,17 @@ export function createCollaborationServer(
       options.access.releaseInitialization(socketId);
       limiter.release(socketId);
       awarenessClientIds.delete(socketId);
+      const roomId = roomBySocket.get(socketId);
+      roomBySocket.delete(socketId);
+      if (roomId) await releaseRoomBusSubscription(roomId);
+    },
+    async afterUnloadDocument({ documentName }) {
+      // Hocuspocus unloads only after the last active room user disconnects.
+      // The per-socket release above is the source of truth; this hook is kept
+      // as a safety net for direct/document lifecycle churn.
+      if (!options.updateBus) return;
+      const state = roomBusSubscriptions.get(documentName);
+      if (state?.references === 0) await releaseRoomBusSubscription(documentName);
     },
     async onLoadDocument({ documentName }) {
       return (await options.documents.read(documentName)) ?? undefined;
@@ -147,9 +200,14 @@ export function createCollaborationServer(
   const destroy = server.destroy.bind(server);
   server.destroy = async () => {
     await destroy();
-    await Promise.all([...roomBusUnsubscribers.values()].map((unsubscribe) => unsubscribe()));
-    roomBusUnsubscribers.clear();
+    await Promise.all(
+      [...roomBusSubscriptions.values()].map(async (state) => {
+        const unsubscribe = state.unsubscribe ?? (state.pending ? await state.pending : undefined);
+        await unsubscribe?.();
+      }),
+    );
     roomBusSubscriptions.clear();
+    roomBySocket.clear();
     await options.updateBus?.close();
   };
   return server;

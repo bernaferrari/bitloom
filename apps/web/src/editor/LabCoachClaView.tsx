@@ -1,5 +1,5 @@
 import { For, Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { toggleClaBit } from "../lib/claCoach";
 import { labCoachClaBitLabel, labCoachClaDepth, labCoachPinLabel } from "./labCoachTimingView";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";

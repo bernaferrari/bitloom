@@ -1,5 +1,5 @@
 import { createMemo } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   filterLabCoachTabsByDomain,
   LAB_COACH_TAB_CAP,

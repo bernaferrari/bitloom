@@ -11,7 +11,11 @@ export type StudioRightRailProps = Readonly<{
 export function StudioRightRail(props: StudioRightRailProps) {
   return (
     <Show when={props.open}>
-      <aside class="cs-panel cs-studio-right" aria-label={t("aria.designPanel", props.locale)}>
+      <aside
+        class="cs-panel cs-studio-right"
+        aria-label={t("aria.designPanel", props.locale)}
+        data-studio-right-panel
+      >
         {props.children}
       </aside>
     </Show>

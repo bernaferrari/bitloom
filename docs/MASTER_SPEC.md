@@ -1,6 +1,6 @@
-# Circuit Studio — Master Product & Architecture Specification
+# Circuit Studio — legacy architecture specification
 
-**Status:** Authoritative for behavior, architecture, UX, security, compatibility.  
+**Status:** Historical architecture reference; not authoritative for product identity or release claims. `docs/ADR/0003-signal-foundry-product.md` is the accepted authority for Signal Foundry identity, fantasy, loop, pillars, and non-goals. Where this document conflicts with ADR 0003, ADR 0003 wins.
 **Product:** Browser-first collaborative circuit platform (better Logisim for 2026).  
 **License:** MIT. Clean-room relative to GPLv3 Logisim-evolution.
 

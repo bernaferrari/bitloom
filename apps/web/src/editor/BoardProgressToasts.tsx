@@ -50,13 +50,7 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
             )}
           </Show>
           <Show when={props.nextUnlock} keyed>
-            {(unlock) => (
-              <BoardUnlockToast
-                unlock={unlock}
-                tip={props.tip}
-                onOpenSupport={props.onOpenSupport}
-              />
-            )}
+            {(unlock) => <BoardUnlockToast unlock={unlock} tip={props.tip} />}
           </Show>
           <Show when={props.seedRescue} keyed>
             {(rescue) => (

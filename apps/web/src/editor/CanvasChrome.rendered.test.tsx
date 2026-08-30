@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { MISSIONS } from "../lib/missions";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
@@ -20,6 +20,7 @@ describe("canvas chrome", () => {
     const onToolChange = vi.fn();
     const onRun = vi.fn();
     const onTimedSimulationChange = vi.fn();
+    const onPartsOpenChange = vi.fn();
     const onZoom = vi.fn();
     rendered = renderSolid(() => (
       <CanvasToolDock
@@ -28,6 +29,8 @@ describe("canvas chrome", () => {
         commentMode={false}
         timedSimulation={false}
         showValues={false}
+        debugOpen={false}
+        partsOpen={false}
         moreOpen
         zoomLabel="100%"
         onToolChange={onToolChange}
@@ -37,7 +40,7 @@ describe("canvas chrome", () => {
         onShowValuesChange={vi.fn()}
         onOpenDebugger={vi.fn()}
         onMoreOpenChange={vi.fn()}
-        onOpenParts={vi.fn()}
+        onPartsOpenChange={onPartsOpenChange}
         onOpenInspector={vi.fn()}
         onToggleIconParts={vi.fn()}
         onToggleGrid={vi.fn()}
@@ -48,15 +51,26 @@ describe("canvas chrome", () => {
     ));
     (rendered.container.querySelector('[data-dock-tool="wire"]') as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-dock-run]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-dock-timed]") as HTMLButtonElement).click();
+    (rendered.container.querySelector("[data-dock-open-parts]") as HTMLButtonElement).click();
+    (document.querySelector("[data-dock-timed]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-zoom-in]") as HTMLButtonElement).click();
     expect(onToolChange).toHaveBeenCalledWith("wire");
     expect(onRun).toHaveBeenCalledOnce();
+    expect(onPartsOpenChange).toHaveBeenCalledWith(true);
     expect(onTimedSimulationChange).toHaveBeenCalledWith(true);
     expect(onZoom).toHaveBeenCalledWith(1);
+    expect(rendered.container.querySelector("[data-zoom-reset]")?.getAttribute("aria-label")).toBe(
+      t("chrome.resetZoom", "en"),
+    );
+    expect(
+      rendered.container.querySelector("[data-zoom-reset]")?.getAttribute("aria-keyshortcuts"),
+    ).toBe("0");
+    expect(rendered.container.querySelector("[data-canvas-controls]")?.getAttribute("role")).toBe(
+      "group",
+    );
   });
 
-  it("gives every icon-only dock control a localized aria-label", () => {
+  it("keeps a labeled novice path visible and gives every dock control an aria-label", () => {
     rendered = renderSolid(() => (
       <CanvasToolDock
         locale="en"
@@ -64,6 +78,8 @@ describe("canvas chrome", () => {
         commentMode={false}
         timedSimulation={false}
         showValues={false}
+        debugOpen={false}
+        partsOpen={false}
         moreOpen={false}
         zoomLabel="100%"
         onToolChange={vi.fn()}
@@ -73,7 +89,7 @@ describe("canvas chrome", () => {
         onShowValuesChange={vi.fn()}
         onOpenDebugger={vi.fn()}
         onMoreOpenChange={vi.fn()}
-        onOpenParts={vi.fn()}
+        onPartsOpenChange={vi.fn()}
         onOpenInspector={vi.fn()}
         onToggleIconParts={vi.fn()}
         onToggleGrid={vi.fn()}
@@ -82,40 +98,150 @@ describe("canvas chrome", () => {
         onResetZoom={vi.fn()}
       />
     ));
-    const iconOnly = rendered.container.querySelectorAll<HTMLButtonElement>(
-      "[data-canvas-tool-dock] [data-dock-tool], [data-canvas-tool-dock] [data-dock-comment], [data-canvas-tool-dock] [data-dock-run], [data-canvas-tool-dock] [data-dock-timed], [data-canvas-tool-dock] [data-show-values-toggle], [data-canvas-tool-dock] [data-dock-debug], [data-canvas-tool-dock] [data-dock-more]",
+    const controls = rendered.container.querySelectorAll<HTMLButtonElement>(
+      "[data-canvas-tool-dock] button:not(.cs-dock-edge-action)",
     );
-    expect(iconOnly.length).toBeGreaterThanOrEqual(10);
-    expect([...iconOnly].every((button) => button.getAttribute("aria-label")?.trim())).toBe(true);
+    expect(controls).toHaveLength(6);
+    expect([...controls].every((button) => button.getAttribute("aria-label")?.trim())).toBe(true);
+    expect(rendered.container.querySelector("[data-dock-open-parts]")?.textContent).toContain(
+      t("hud.parts", "en"),
+    );
+    expect(rendered.container.querySelector('[data-dock-tool="wire"]')?.textContent).toContain(
+      t("dock.wire", "en"),
+    );
+    expect(rendered.container.querySelector("[data-dock-run]")?.textContent).toContain(
+      t("dock.run", "en"),
+    );
+    expect(rendered.container.querySelector("[data-dock-comment]")).toBeNull();
+    expect(rendered.container.querySelector("[data-dock-timed]")).toBeNull();
+    expect(rendered.container.querySelector("[data-show-values-toggle]")).toBeNull();
+    expect(rendered.container.querySelector("[data-dock-debug]")).toBeNull();
     expect(
       rendered.container.querySelector('[data-dock-tool="wire"]')?.getAttribute("aria-label"),
-    ).toBe(t("dock.wireAria", "en"));
+    ).toBe(t("dock.wire", "en"));
+  });
+
+  it("makes active tools explicit and only surfaces Place while it is in context", async () => {
+    const [tool, setTool] = createSignal("wire");
+    rendered = renderSolid(() => (
+      <CanvasToolDock
+        locale="en"
+        tool={tool()}
+        commentMode={false}
+        timedSimulation={false}
+        showValues={false}
+        debugOpen={false}
+        partsOpen={false}
+        moreOpen={false}
+        zoomLabel="100%"
+        onToolChange={vi.fn()}
+        onCommentModeChange={vi.fn()}
+        onRun={vi.fn()}
+        onTimedSimulationChange={vi.fn()}
+        onShowValuesChange={vi.fn()}
+        onOpenDebugger={vi.fn()}
+        onMoreOpenChange={vi.fn()}
+        onPartsOpenChange={vi.fn()}
+        onOpenInspector={vi.fn()}
+        onToggleIconParts={vi.fn()}
+        onToggleGrid={vi.fn()}
+        onFrameSelection={vi.fn()}
+        onZoom={vi.fn()}
+        onResetZoom={vi.fn()}
+      />
+    ));
+
+    const wire = rendered.container.querySelector('[data-dock-tool="wire"]') as HTMLButtonElement;
+    expect(wire.dataset.active).toBe("true");
+    expect(wire.getAttribute("aria-pressed")).toBe("true");
+    expect(wire.getAttribute("aria-keyshortcuts")).toBe("W");
+    expect(wire.title).toBe("Wire (W)");
+    expect(rendered.container.querySelector('[data-dock-tool="place"]')).toBeNull();
+
+    setTool("place");
+    await Promise.resolve();
+    const place = rendered.container.querySelector('[data-dock-tool="place"]') as HTMLButtonElement;
+    expect(place.dataset.active).toBe("true");
+    expect(place.getAttribute("aria-keyshortcuts")).toBe("Q");
+    expect(place.title).toBe("Place (Q)");
+  });
+
+  it("keeps active advanced modes in reach without crowding the default dock", () => {
+    rendered = renderSolid(() => (
+      <CanvasToolDock
+        locale="en"
+        tool="select"
+        commentMode
+        timedSimulation
+        showValues
+        debugOpen
+        partsOpen
+        moreOpen={false}
+        zoomLabel="100%"
+        onToolChange={vi.fn()}
+        onCommentModeChange={vi.fn()}
+        onRun={vi.fn()}
+        onTimedSimulationChange={vi.fn()}
+        onShowValuesChange={vi.fn()}
+        onOpenDebugger={vi.fn()}
+        onMoreOpenChange={vi.fn()}
+        onPartsOpenChange={vi.fn()}
+        onOpenInspector={vi.fn()}
+        onToggleIconParts={vi.fn()}
+        onToggleGrid={vi.fn()}
+        onFrameSelection={vi.fn()}
+        onZoom={vi.fn()}
+        onResetZoom={vi.fn()}
+      />
+    ));
+
+    for (const selector of [
+      "[data-dock-comment]",
+      "[data-dock-timed]",
+      "[data-show-values-toggle]",
+      "[data-dock-debug]",
+    ]) {
+      expect(rendered.container.querySelector(selector)?.getAttribute("aria-pressed")).toBe("true");
+    }
+    expect(
+      rendered.container.querySelector("[data-dock-open-parts]")?.getAttribute("aria-expanded"),
+    ).toBe("true");
   });
 
   it("routes selection and top command menus", () => {
+    const onEdit = vi.fn();
     const onDelete = vi.fn();
+    const onMakeChip = vi.fn();
     const onCommand = vi.fn();
     rendered = renderSolid(() => (
       <>
         <SelectionToolbar
           visible
           locale="en"
-          position={{ left: "20px", top: "30px" }}
+          position={{ left: "20px", top: "30px", placement: "above" }}
           selectedCount={2}
           inputSelected
+          canMutate
+          onEdit={onEdit}
           onDuplicate={vi.fn()}
           onFlipInput={vi.fn()}
           onDelete={onDelete}
           onRotate={vi.fn()}
-          onGroup={vi.fn()}
-          onAlignLeft={vi.fn()}
-          onBringFront={vi.fn()}
+          onMakeChip={onMakeChip}
         />
         <MoreCommandMenu open locale="en" aiEnabled onOpenChange={vi.fn()} onCommand={onCommand} />
       </>
     ));
+    (
+      rendered.container.querySelector('[data-selection-action="edit"]') as HTMLButtonElement
+    ).click();
+    (
+      rendered.container.querySelector('[data-selection-action="make-chip"]') as HTMLButtonElement
+    ).click();
     (rendered.container.querySelector(".cs-sel-danger") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-menu-settings]") as HTMLButtonElement).click();
+    expect(onEdit).toHaveBeenCalledOnce();
+    expect(onMakeChip).toHaveBeenCalledOnce();
     expect(onDelete).toHaveBeenCalledOnce();
     expect(onCommand).toHaveBeenCalledWith("settings");
   });
@@ -156,6 +282,48 @@ describe("canvas chrome", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("reactively opens selection actions from an initially closed canvas menu", async () => {
+    const [open, setOpen] = createSignal(false);
+    const [position, setPosition] = createSignal<{ x: number; y: number } | null>(null);
+    const onClose = vi.fn(() => {
+      setOpen(false);
+      setPosition(null);
+    });
+    rendered = renderSolid(() => (
+      <SelectionContextMenu
+        open={open()}
+        locale="en"
+        position={position()}
+        selectedCount={4}
+        selectedWireCount={0}
+        isMac={false}
+        canEnterModule={false}
+        onClose={onClose}
+        onCopy={vi.fn()}
+        onCut={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDelete={vi.fn()}
+        onFrame={vi.fn()}
+        onEnterModule={vi.fn()}
+        onAlign={vi.fn()}
+        onDistribute={vi.fn()}
+        onAddJunction={vi.fn()}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-selection-context-menu]")).toBeNull();
+
+    setPosition({ x: 120, y: 180 });
+    setOpen(true);
+    await Promise.resolve();
+
+    const menu = rendered.container.querySelector("[data-selection-context-menu]") as HTMLElement;
+    expect(menu.style.left).toBe("120px");
+    expect(menu.querySelector('[role="menuitem"]')?.textContent).toContain("Copy");
+    expect(menu.textContent).toContain("Align left");
+    expect(menu.textContent).toContain("Distribute horizontally");
+    expect(document.activeElement).toBe(menu.querySelector('[role="menuitem"]'));
+  });
+
   it("uses roving focus and restores both More menu triggers", async () => {
     const [dockOpen, setDockOpen] = createSignal(false);
     const [topOpen, setTopOpen] = createSignal(false);
@@ -167,6 +335,8 @@ describe("canvas chrome", () => {
           commentMode={false}
           timedSimulation={false}
           showValues={false}
+          debugOpen={false}
+          partsOpen={false}
           moreOpen={dockOpen()}
           zoomLabel="100%"
           onToolChange={vi.fn()}
@@ -176,7 +346,7 @@ describe("canvas chrome", () => {
           onShowValuesChange={vi.fn()}
           onOpenDebugger={vi.fn()}
           onMoreOpenChange={setDockOpen}
-          onOpenParts={vi.fn()}
+          onPartsOpenChange={vi.fn()}
           onOpenInspector={vi.fn()}
           onToggleIconParts={vi.fn()}
           onToggleGrid={vi.fn()}
@@ -202,10 +372,12 @@ describe("canvas chrome", () => {
     const dockTrigger = rendered.container.querySelector("[data-dock-more]") as HTMLButtonElement;
     dockTrigger.click();
     await Promise.resolve();
-    const dockMenu = rendered.container.querySelector("#canvas-tool-dock-more-menu") as HTMLElement;
+    const dockMenu = document.querySelector("#canvas-tool-dock-more-menu") as HTMLElement;
     const dockItems = [...dockMenu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     expect(document.activeElement).toBe(dockItems[0]);
-    expect(dockItems.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(dockMenu.textContent).not.toMatch(/Living Device|Law:/i);
+    expect(dockItems).toHaveLength(9);
+    expect(dockItems.map((item) => item.tabIndex)).toEqual([0, -1, -1, -1, -1, -1, -1, -1, -1]);
     dockMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
     expect(document.activeElement).toBe(dockItems.at(-1));
     dockMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
@@ -218,9 +390,10 @@ describe("canvas chrome", () => {
     const topTrigger = rendered.container.querySelector("[data-top-more]") as HTMLButtonElement;
     topTrigger.click();
     await Promise.resolve();
-    const topMenu = rendered.container.querySelector("#studio-more-command-menu") as HTMLElement;
+    const topMenu = document.querySelector("#studio-more-command-menu") as HTMLElement;
     const topItems = [...topMenu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
     expect(document.activeElement).toBe(topItems[0]);
+    expect(topMenu.textContent).not.toMatch(/Living Device|Law:|the board/i);
     topMenu.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     expect(document.activeElement).toBe(topItems[1]);
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
@@ -267,9 +440,11 @@ describe("canvas chrome", () => {
       <CanvasMissionOverlay
         locale="en"
         mission={mission}
-        completed={false}
+        completed
         predictionLocked={false}
         checkPassed={false}
+        testStructureAvailable
+        primaryInstructionVisible={false}
         vizLens="logic"
         activeLayerId="L0"
         layers={[{ id: "L0", name: "Logic", visible: true, z: 0 }]}
@@ -293,7 +468,7 @@ describe("canvas chrome", () => {
       '[data-board-overlay-region="canvas-meta"]',
     ) as HTMLElement;
     expect(missionRegion.querySelector(".cs-mission-pin")).not.toBeNull();
-    expect(missionRegion.querySelector("[data-mission-coach]")).not.toBeNull();
+    expect(missionRegion.querySelector("[data-mission-coach]")).toBeNull();
     expect(missionRegion.querySelector("[style*='top']")).toBeNull();
     expect(metaRegion.querySelector("[data-active-floor]")).not.toBeNull();
   });

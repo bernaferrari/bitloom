@@ -1,6 +1,6 @@
 import type { CircuitBinding, NamedVersion } from "@signal-foundry/collab";
 import type { Doc } from "yjs";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { AnalyticsEvent } from "../lib/analytics";
 import {
   applyStudioVersionCompare,
@@ -8,13 +8,12 @@ import {
   type StudioVersionSnapWire,
 } from "./studioVersionDiff";
 import type { StudioCircuitDiff } from "./VersionHistoryPanel";
+import { autoCheckpointShouldSkip, circuitSignatureFrom } from "./studioLeftoverSelectionModel";
 import {
-  autoCheckpointShouldSkip,
-  circuitSignatureFrom,
-  parseNamedVersions,
-  versionsStorageKey,
-} from "./studioLeftoverSelectionModel";
-import { nextNamedVersions } from "./studioMissionUi";
+  loadProjectVersions,
+  persistProjectVersions,
+  projectVersionsStorageKey,
+} from "./studioVersionStorage";
 
 export type StudioNamedVersion = NamedVersion;
 
@@ -60,27 +59,28 @@ export type StudioVersionActionPorts = Readonly<{
     getItem: (key: string) => string | null;
     setItem: (key: string, value: string) => void;
   };
+  isActive?: () => boolean;
 }>;
 
 export function createStudioVersionActions(p: StudioVersionActionPorts) {
   function versionsKey() {
-    return versionsStorageKey(p.projectId, p.circuitId);
+    return projectVersionsStorageKey(p.projectId);
   }
 
   function loadVersions(): StudioNamedVersion[] {
-    return parseNamedVersions<StudioNamedVersion>(p.storage.getItem(versionsKey()));
+    return loadProjectVersions(p.storage, p.projectId, p.circuitId);
   }
 
   function persistVersions(list: StudioNamedVersion[]) {
-    try {
-      p.storage.setItem(versionsKey(), JSON.stringify(list));
-    } catch {
-      /* quota */
-    }
-    p.setVersions(list);
+    const captured = list[0];
+    const next = captured
+      ? persistProjectVersions(p.storage, p.projectId, p.circuitId, list.slice(1), captured)
+      : [];
+    p.setVersions(next);
   }
 
   function saveNamedVersion() {
+    if (p.isActive && !p.isActive()) return;
     const binding = p.binding();
     if (!binding) return;
     const name =
@@ -101,6 +101,7 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
   }
 
   function restoreNamedVersion(ver: NamedVersion) {
+    if (p.isActive && !p.isActive()) return;
     const binding = p.binding();
     const doc = p.bindingDoc();
     if (!binding || !doc) return;
@@ -115,6 +116,7 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
   }
 
   function compareNamedVersion(ver: NamedVersion) {
+    if (p.isActive && !p.isActive()) return;
     const binding = p.binding();
     if (!binding) return;
     const { rich, summary } = applyStudioVersionCompare({
@@ -141,10 +143,12 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
   let lastAutoSig = "";
 
   function scheduleAutoCheckpoint() {
-    if (!p.binding()) return;
+    const scheduledBinding = p.binding();
+    if (!scheduledBinding) return;
     if (autoCheckpointTimer) clearTimeout(autoCheckpointTimer);
     autoCheckpointTimer = setTimeout(() => {
-      if (!p.binding()) return;
+      if (p.isActive && !p.isActive()) return;
+      if (p.binding() !== scheduledBinding) return;
       const sig = circuitSignature();
       const empty = p.listComponents().length === 0 && p.listWires().length === 0;
       if (autoCheckpointShouldSkip(sig, lastAutoSig, empty)) {
@@ -152,9 +156,7 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
         return;
       }
       lastAutoSig = sig;
-      const active = p.binding();
-      if (!active) return;
-      const ver = p.captureVersion(active, `Auto ${new Date().toLocaleTimeString()}`);
+      const ver = p.captureVersion(scheduledBinding, `Auto ${new Date().toLocaleTimeString()}`);
       persistVersions(
         [ver, ...p.versions()].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 40),
       );
@@ -162,16 +164,12 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
   }
 
   function saveVersion() {
+    if (p.isActive && !p.isActive()) return;
     const binding = p.binding();
     if (!binding) return;
     const v = p.captureVersion(binding, `Checkpoint ${p.versions().length + 1}`);
-    const next = nextNamedVersions(p.versions(), v);
+    const next = persistProjectVersions(p.storage, p.projectId, p.circuitId, p.versions(), v);
     p.setVersions(next);
-    try {
-      p.storage.setItem(`cs.versions.${p.circuitId}`, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
     p.setStatus(t("status.savedFile", p.locale()).replace("{name}", v.name));
   }
 
@@ -186,5 +184,9 @@ export function createStudioVersionActions(p: StudioVersionActionPorts) {
     snapshotNamedVersion,
     scheduleAutoCheckpoint,
     saveVersion,
+    dispose: () => {
+      if (autoCheckpointTimer) clearTimeout(autoCheckpointTimer);
+      autoCheckpointTimer = undefined;
+    },
   };
 }

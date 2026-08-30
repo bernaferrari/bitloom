@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { RunResult } from "../lib/rv32iMini";
 import {
   CORE_LAB_REG_IDS,

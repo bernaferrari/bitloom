@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   dockTimedClass,
   dockToolChipLabel,
+  dockToolLabel,
   dockToolPressed,
   dockToolTitle,
   moreMenuId,
@@ -27,5 +28,10 @@ describe("canvas tool dock leftovers", () => {
       }
     }
     expect(dockToolChipLabel("en", "wire")).not.toBe(dockToolChipLabel("pt-BR", "wire"));
+  });
+
+  it("keeps accessible tool names action-only and leaves shortcuts to the title", () => {
+    expect(dockToolLabel("en", "wire", "dock.wire")).toBe("Wire");
+    expect(dockToolLabel("en", "place", "dock.place")).toBe("Place");
   });
 });

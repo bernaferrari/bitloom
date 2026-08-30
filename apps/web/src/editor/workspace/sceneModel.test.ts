@@ -96,12 +96,13 @@ describe("buildStudioScene", () => {
     expect(result.scene.wireHandles).toHaveLength(1);
   });
 
-  it("keeps wire previews zoom-stable and reports the snapped endpoint", () => {
+  it("keeps direct wire previews zoom-stable while the selection tool remains active", () => {
     const result = buildStudioScene(
       makeInput({
-        tool: "wire",
+        tool: "select",
         cursorWorld: { x: 60, y: 34 },
         wireDraft: [{ x: 20, y: 34 }],
+        wireOriginActive: true,
         wireConnectionPreview: { valid: true, reason: "connected" },
       }),
     );
@@ -117,6 +118,36 @@ describe("buildStudioScene", () => {
         { x: 60, y: 34 },
       ],
     });
+  });
+
+  it("renders a snapped component ghost while click-to-place is armed", () => {
+    const result = buildStudioScene(
+      makeInput({
+        tool: "place",
+        placeType: "C-NOT",
+        cursorWorld: { x: 103, y: 97 },
+      }),
+    );
+
+    expect(result.scene.preview).toMatchObject({
+      kind: "component",
+      typeId: "C-NOT",
+      x: 100,
+      y: 100,
+      label: "NOT",
+    });
+  });
+
+  it("does not paint a placement ghost before the pointer enters the canvas", () => {
+    const result = buildStudioScene(
+      makeInput({
+        tool: "place",
+        placeType: "C-AND",
+        cursorWorld: { x: Number.NaN, y: Number.NaN },
+      }),
+    );
+
+    expect(result.scene.preview).toBeUndefined();
   });
 
   it("keeps alignment and smart-spacing preview guides on the retained scene", () => {

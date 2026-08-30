@@ -19,7 +19,7 @@ const IDS = [
   "path.baud_ui_channel",
 ] as const;
 
-const EMPTY_SUPPORT = ["empty.designSupport", "empty.codeSupport", "empty.boardSupport"] as const;
+const EMPTY_SUPPORT = ["empty.designSupport", "empty.codeSupport"] as const;
 
 describe("empty Support Law-prefix + DFT/link path depth", () => {
   it("empty.*Support is Law-led; new DFT/link items grade; store names them", () => {
@@ -29,6 +29,8 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
       expect(t(k, "pt-BR"), k).toMatch(/^Lei:/);
       expect(t(k, "pt-BR"), k).toMatch(/FAQ de Suporte|Dispositivo Vivo/);
     }
+    expect(t("empty.boardSupport", "en")).toBe("Open empty-board help");
+    expect(t("empty.boardSupport", "pt-BR")).toMatch(/Abrir ajuda|placa vazia/i);
 
     for (const id of IDS) {
       expect(pathQuizItemByBankId(id), id).toBeTruthy();

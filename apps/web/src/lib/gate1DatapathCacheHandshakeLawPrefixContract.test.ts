@@ -21,7 +21,6 @@ const KEYS = [
   "home.gate1Exam",
   "home.timedExam",
   "home.practiceQuiz",
-  "home.startGate1",
   "home.syllabusTitle",
   "mission.centerCoach",
   "mission.blueprintTipBlurb",

@@ -1,4 +1,7 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
+import type { AnalyticsEvent } from "../lib/analytics";
+import type { DesktopBridge } from "../lib/desktop";
+import type { CircuitBinding, YComponent, YWire } from "@signal-foundry/collab";
 import {
   circuitDownloadStem,
   circuitFileDocument,
@@ -6,35 +9,15 @@ import {
   importedCircuitSnapshot,
 } from "./studioCircuitExport";
 
-export type StudioExportMediaPart = {
-  typeId: string;
-  x: number;
-  y: number;
-  label?: string;
-  variant?: string;
-};
+/** The stable component projection consumed by file/export serializers. */
+export type StudioExportMediaPart = Pick<YComponent, "typeId" | "x" | "y" | "label" | "variant">;
 
-export type StudioExportMediaWire = {
-  points: readonly number[];
-};
+/** The stable wire projection consumed by file/export serializers. */
+export type StudioExportMediaWire = Pick<YWire, "points">;
 
-export type StudioImportedCircuitSnapshot = {
-  components: {
-    id: string;
-    typeId: string;
-    x: number;
-    y: number;
-    rotation: 0;
-    label: string;
-    variant: string;
-    zIndex: number;
-  }[];
-  wires: { id: string; points: number[] }[];
-};
-export type StudioDesktopFileBridge = {
-  saveFile?: (opts: { name: string; data: string; mime: string }) => Promise<void> | void;
-  openFile?: (opts: { accept: string }) => Promise<{ data: string; name: string } | null>;
-};
+export type StudioImportedCircuitSnapshot = ReturnType<typeof importedCircuitSnapshot>;
+export type StudioDesktopFileBridge = Pick<DesktopBridge, "saveFile" | "openFile">;
+export type StudioExportTrack = Extract<AnalyticsEvent, { type: "export" }>;
 
 export type StudioExportPngPorts = Readonly<{
   locale: () => LocaleId;
@@ -42,19 +25,19 @@ export type StudioExportPngPorts = Readonly<{
   canvas: { toDataURL(type: string): string } | null | undefined;
   downloadUrl: (url: string, filename: string) => void;
   setStatus: (status: string) => void;
-  track: (event: { type: string; kind: string }) => void;
+  track: (event: StudioExportTrack) => void;
 }>;
 
 export type StudioCopyRemixJsonPorts = Readonly<{
   locale: () => LocaleId;
   projectName: string;
   circuitName: string;
-  binding: () => unknown | null | undefined;
+  binding: () => CircuitBinding | null | undefined;
   listComponents: () => readonly StudioExportMediaPart[];
   listWires: () => readonly StudioExportMediaWire[];
   writeClipboard: (text: string) => Promise<void>;
   setStatus: (status: string) => void;
-  track: (event: { type: string; kind: string }) => void;
+  track: (event: StudioExportTrack) => void;
 }>;
 
 export type StudioDesktopSaveCircuitPorts = StudioCopyRemixJsonPorts &
@@ -64,12 +47,12 @@ export type StudioDesktopSaveCircuitPorts = StudioCopyRemixJsonPorts &
 
 export type StudioDesktopOpenCircuitPorts = Readonly<{
   locale: () => LocaleId;
-  binding: () => unknown | null | undefined;
+  binding: () => CircuitBinding | null | undefined;
   getDesktopBridge: () => StudioDesktopFileBridge | null;
-  restoreSnapshot: (binding: unknown, snap: StudioImportedCircuitSnapshot) => void;
+  restoreSnapshot: (binding: CircuitBinding, snap: StudioImportedCircuitSnapshot) => void;
   refresh: () => void;
   setStatus: (status: string) => void;
-  track: (event: { type: string; kind: string }) => void;
+  track: (event: StudioExportTrack) => void;
 }>;
 
 function circuitFilePayload(p: StudioCopyRemixJsonPorts) {

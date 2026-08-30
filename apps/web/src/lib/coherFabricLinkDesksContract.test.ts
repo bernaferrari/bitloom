@@ -18,6 +18,17 @@ const IDS = [
   "sf.dll-deskew",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /MESI/i,
+  /directory|coherence/i,
+  /NoC|QoS/i,
+  /TileLink/i,
+  /SerDes|equal/i,
+  /link|retry/i,
+  /AXI|stream/i,
+  /DLL|deskew/i,
+] as const;
+
 const BANKS = [
   "path.mesi_protocol",
   "path.directory_coher",
@@ -32,13 +43,19 @@ const BANKS = [
 describe("coherence / fabric / link desks", () => {
   it("labs, electives, path banks, i18n, store chrome grade", () => {
     expect(SIGNAL_FOUNDRY.every((c) => c && c.id)).toBe(true);
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }

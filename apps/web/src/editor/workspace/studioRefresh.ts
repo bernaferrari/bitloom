@@ -34,6 +34,11 @@ export type StudioRefreshProfile = Readonly<{
   sceneComponents: number;
 }>;
 
+function samePoint(left: Point | null, right: Point | null): boolean {
+  if (left === right) return true;
+  return !!left && !!right && left.x === right.x && left.y === right.y;
+}
+
 export type StudioSceneRefreshPorts = Readonly<{
   camera: () => Camera;
   pinMap: () => Readonly<Record<string, string>>;
@@ -245,7 +250,12 @@ export function createStudioRefreshController(ports: StudioRefreshPorts) {
         const stateFinished = performance.now();
         const result = buildStudioScene(buildSceneInput(ports.scene, snapshot));
         const sceneFinished = performance.now();
-        if (result.nextMagnet !== undefined) ports.setMagnet(result.nextMagnet);
+        if (
+          result.nextMagnet !== undefined &&
+          !samePoint(result.nextMagnet, ports.scene.magnet())
+        ) {
+          ports.setMagnet(result.nextMagnet);
+        }
         ports.updateContextToolbar(result.selectionBounds);
         ports.setZoomLabel(ports.formatZoom(renderer.getCamera().zoom));
         renderer.setScene(result.scene);

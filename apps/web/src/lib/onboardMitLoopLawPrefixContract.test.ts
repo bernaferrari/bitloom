@@ -15,8 +15,8 @@ describe("onboard MIT loop blurbs lead with Law/Lei on Living Device", () => {
       expect(step.blurb, step.id).toMatch(/^Law:/);
       expect(step.blurb, step.id).toMatch(/Living Device/);
       const pt = onboardStepCopy(step.id, "pt-BR", step);
-      expect(pt.blurb, step.id).toMatch(/^Lei:/);
-      expect(pt.blurb, step.id).toMatch(/Dispositivo Vivo/);
+      expect(pt.blurb, step.id).not.toMatch(/^Lei:/);
+      expect(pt.blurb, step.id).toMatch(/placa/i);
     }
     expect(ONBOARD_STEPS.find((s) => s.id === "predict")!.blurb).toMatch(
       /commit-then-verify|lock Y/i,

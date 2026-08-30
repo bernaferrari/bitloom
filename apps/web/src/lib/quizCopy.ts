@@ -2630,7 +2630,7 @@ const PT: Record<string, string> = {
     "Como células don't-care podem enlarge prime implicants on a K-map without changing on-set care minterms?",
   "prac.mux_logic": "Como um mux can implement an arbitrary Boolean function of its select lines?",
   "prac.decoder_en":
-    "O que um pino enable de decoder buys you when cascading into larger one-hot spaces?",
+    "Por que usar um pino de habilitação ao combinar decodificadores em um decodificador one-hot maior?",
   "prac.priority_nest":
     "Por que um priority encoder must define which active input wins when several assert together?",
   "prac.adder_cout": "O que carry-out representa when adding two n-bit unsigned numbers?",

@@ -7,8 +7,8 @@ describe("budget coach names Living Device in EN and pt-BR", () => {
   it("free and capped lines stay locale-honest with Living Device free cost", () => {
     const b = { gates: 3, wires: 5, delay: 2 };
     expect(budgetCoachLine(b, null)!).toMatch(/Living Device/i);
-    expect(budgetCoachCopy(b, null, "en")!).toMatch(/Living Device/i);
-    expect(budgetCoachCopy(b, null, "pt-BR")!).toMatch(/Dispositivo Vivo|ponte|Custo/i);
+    expect(budgetCoachCopy(b, null, "en")!).toMatch(/board|Bridge cost/i);
+    expect(budgetCoachCopy(b, null, "pt-BR")!).toMatch(/placa|ponte|Custo/i);
     expect(t("budget.freeCost", "en")).toMatch(/Living Device/i);
     expect(t("budget.freeCost", "pt-BR")).toMatch(/Dispositivo Vivo/i);
     const cappedEn = budgetCoachCopy(b, { maxGates: 2, maxDelay: 10 }, "en")!;

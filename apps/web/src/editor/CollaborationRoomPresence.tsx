@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 import { collaborationPresenceCount, collaborationRoleLabel } from "./collaborationPanelModel";
 import { presenceCountLabel } from "./collaborationRoomViewModel";

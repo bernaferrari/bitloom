@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { createStudioBoardCoachOwner } from "./studioBoardCoachOwner";
 
 function stubCoachPorts(
@@ -57,7 +57,7 @@ function stubCoachPorts(
   };
 }
 
-describe("studio board coach leftover", () => {
+describe("studio Living Device coach leftover", () => {
   it("hints instead of folding when nothing is selected", () => {
     const events: string[] = [];
     const ports = createStudioBoardCoachOwner(

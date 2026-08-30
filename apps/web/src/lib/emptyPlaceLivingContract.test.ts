@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("empty board / place-wire chrome names Living Device", () => {
+describe("empty Living Device / place-wire chrome names Living Device", () => {
   it("first-hour empty, wire, and clear tips point at Living Device lamps", () => {
     expect(t("empty.newBoardWire", "en")).toMatch(/Living Device|pin/i);
     expect(t("empty.newBoardWire", "pt-BR")).toMatch(/Dispositivo Vivo|pino/i);

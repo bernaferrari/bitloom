@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { distinctMasteryProgress, nextDistinctLab } from "../lib/distinctLabs";
 import { distinctMasteryBarPct, distinctMasteryLine } from "./missionPanelModel";
 import type { MissionPanelProgressProps } from "./missionPanelTypes";

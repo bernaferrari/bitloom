@@ -1,5 +1,5 @@
 import type { LocaleId } from "./i18n";
-import { t } from "./i18n";
+import { uiText as t } from "./i18n";
 import { budgetCoachLineParts } from "./firstHour";
 
 /** Localized budget coach line for Mission HUD (EN + pt-BR). */

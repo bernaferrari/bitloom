@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createSignal } from "solid-js";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { Route, Router } from "@solidjs/router";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
@@ -94,6 +95,9 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
     canUndo: () => true,
     canRedo: () => false,
     status: () => "Ready to build",
+    components: () => [{}, {}, {}],
+    wires: () => [{}, {}],
+    simNote: () => "Settled in 2Δ",
     muteSimSound: () => false,
     moreOpen: () => false,
     missionAssist: () => ({ id: "none", aiEnabled: false }),
@@ -186,12 +190,60 @@ describe("StudioTopBarSection", () => {
     ).toBe(true);
   });
 
-  it("renders the live status line from ctx", () => {
+  it("renders one compact learner-facing board status instead of counters and delta jargon", () => {
     rendered = renderSolid(() => (
       <Router>
         <Route path="/" component={() => <StudioTopBarSection ctx={topBarCtx() as never} />} />
       </Router>
     ));
-    expect(rendered.container.textContent).toContain("Ready to build");
+    const status = rendered.container.querySelector('[role="status"]');
+    expect(status?.textContent).toBe("Ready");
+    expect(status?.classList.contains("sr-only")).toBe(true);
+    expect(rendered.container.textContent).not.toContain("3 parts, 2 wires");
+    expect(rendered.container.textContent).not.toContain("Settled in 2Δ");
+  });
+
+  it("keeps secondary workspace controls in More and leaves Share readable", async () => {
+    const [moreOpen, setMoreOpen] = createSignal(false);
+    const setMuted = vi.fn();
+    const pause = vi.fn();
+    const ctx = topBarCtx({
+      moreOpen,
+      setMoreOpen,
+      setMuteSimSound: setMuted,
+      setPausedStudio: pause,
+    });
+    rendered = renderSolid(() => (
+      <Router>
+        <Route path="/" component={() => <StudioTopBarSection ctx={ctx as never} />} />
+      </Router>
+    ));
+
+    const topBar = rendered.container.querySelector(".cs-studio-top") as HTMLElement;
+    expect(topBar.querySelector("[data-mute]")).toBeNull();
+    expect(topBar.querySelector("[data-studio-pause]")).toBeNull();
+    expect(topBar.querySelector("[data-theme-toggle]")).toBeNull();
+    expect(topBar.querySelector("[data-open-share]")?.textContent).toContain("Share");
+    expect(topBar.querySelector("[data-undo]")?.getAttribute("aria-keyshortcuts")).toContain(
+      "Meta+Z",
+    );
+
+    (topBar.querySelector("[data-more-menu]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    const menu = topBar.querySelector("#studio-more-command-menu") as HTMLElement;
+    expect(menu.getAttribute("aria-label")).toBe("More");
+    expect(menu.querySelector('[data-topbar-utility="pause"]')?.textContent).toContain(
+      "Pause simulation",
+    );
+    expect(document.activeElement).toBe(menu.querySelector('[data-topbar-utility="pause"]'));
+
+    (menu.querySelector('[data-topbar-utility="sound"]') as HTMLButtonElement).click();
+    expect(setMuted).toHaveBeenCalledWith(true);
+    expect(moreOpen()).toBe(false);
+
+    (topBar.querySelector("[data-more-menu]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    (topBar.querySelector('[data-topbar-utility="pause"]') as HTMLButtonElement).click();
+    expect(pause).toHaveBeenCalledWith(true);
   });
 });

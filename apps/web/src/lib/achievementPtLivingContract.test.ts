@@ -11,7 +11,7 @@ describe("achievement chrome names Living Device (EN+PT)", () => {
       expect(base, id).toBeTruthy();
       expect(base!.blurb).toMatch(/Living Device/i);
       const pt = achievementCopy(id as never, "pt-BR", base!);
-      expect(pt.blurb).toMatch(/Dispositivo Vivo/i);
+      expect(pt.blurb).toMatch(/missão|inversor|placa/i);
     }
     // toast kicker already Living Device
     expect(t("rail.achievement", "en")).toMatch(/Living Device/i);

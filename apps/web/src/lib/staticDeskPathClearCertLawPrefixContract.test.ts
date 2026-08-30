@@ -19,7 +19,6 @@ const KEYS = [
   "status.seqCoachTitle",
   "why.walkIn",
   "home.feat3b",
-  "quiz.sessionComplete",
 ] as const;
 
 describe("static-desk/path/clear/cert tips lead with Law/Lei on Living Device", () => {
@@ -38,5 +37,7 @@ describe("static-desk/path/clear/cert tips lead with Law/Lei on Living Device", 
     expect(t("why.walkIn", "pt-BR")).toMatch(/causal|proveniência/i);
     expect(t("living.coachFlowingGoal", "en")).toMatch(/optional Make Chip/i);
     expect(t("home.feat3b", "en")).toMatch(/optional closed-tool|Zen factory/i);
+    expect(t("quiz.sessionComplete", "en")).toBe("Review complete");
+    expect(t("quiz.sessionComplete", "pt-BR")).toBe("Revisão concluída");
   });
 });

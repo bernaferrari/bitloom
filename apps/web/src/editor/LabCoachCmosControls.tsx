@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildCmosSnap, nextVin, vinSteps } from "../lib/cmosCoach";
 import { labCoachChipOn, labCoachVinSelected } from "./labCoachEarlyView";
 import type { LabCoachEarlyPanelsProps } from "./LabCoachEarlyPanels";

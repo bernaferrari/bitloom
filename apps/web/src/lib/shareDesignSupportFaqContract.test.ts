@@ -3,7 +3,7 @@ import { t } from "./i18n";
 import { supportFaqCoverageIds } from "./supportFaq";
 
 describe("Share card + design empty self-serve Support FAQ on Living Device", () => {
-  it("share progress FAQ via cs:open-support; design empty softlock FAQ; board labels name Living Device", () => {
+  it("share progress FAQ via cs:open-support; design empty softlock FAQ; Living Device labels name Living Device", () => {
     expect(supportFaqCoverageIds()).toContain("progress");
     expect(supportFaqCoverageIds()).toContain("softlock");
 

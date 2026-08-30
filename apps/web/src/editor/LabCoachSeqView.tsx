@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { labCoachSeqMatches, labCoachSeqToggle } from "./labCoachSeqMemView";
 import { fpChip, seqBlurbKey, seqCaptureStatus } from "./labCoachFpCpiSeqModel";
 import type { LabCoachFpCpiSeqPanelsProps } from "./LabCoachFpCpiSeqPanels";

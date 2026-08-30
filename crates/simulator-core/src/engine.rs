@@ -659,6 +659,16 @@ impl Engine {
             }
             for index in delayed {
                 let gate = &self.netlist.gates[index];
+                // An editor OUTPUT is an observation point whose output node
+                // aliases its input. Scheduling it as a delayed driver leaves
+                // the previous sampled value on the net during the next run,
+                // turning a legitimate 0/1 transition into contention (X).
+                // Keep synthetic probes with a distinct output node intact.
+                if gate.kind == GateKind::Output
+                    && gate.inputs.first() == Some(&gate.output)
+                {
+                    continue;
+                }
                 let delay = self
                     .gate_delays
                     .get(&gate.id.0)
@@ -678,6 +688,12 @@ impl Engine {
 
     fn eval_gate(&mut self, idx: usize) -> Option<Vec<String>> {
         let gate = self.netlist.gates[idx].clone();
+        // Aliased outputs are monitors, not electrical drivers. This mirrors
+        // the timed scheduler guard above and keeps untimed/timed semantics
+        // aligned without changing synthetic output nodes.
+        if gate.kind == GateKind::Output && gate.inputs.first() == Some(&gate.output) {
+            return None;
+        }
         let out_val = match gate.kind {
             GateKind::Input => gate.drive.unwrap_or(Logic::X),
             GateKind::Output | GateKind::Buf => {
@@ -1357,6 +1373,50 @@ mod tests {
         eng.set_input("in_b", Logic::One).unwrap();
         eng.settle();
         assert_eq!(eng.get("y"), Logic::X);
+    }
+
+    #[test]
+    fn timed_aliased_output_probe_does_not_retain_a_stale_driver() {
+        let mut netlist = Netlist::new();
+        netlist.add_gate(Gate {
+            id: GateId("in".into()),
+            kind: GateKind::Input,
+            inputs: vec![],
+            output: NodeId("a".into()),
+            drive: Some(Logic::Zero),
+            extra_outputs: vec![],
+            contents: None,
+        });
+        netlist.add_gate(Gate {
+            id: GateId("not".into()),
+            kind: GateKind::Not,
+            inputs: vec![NodeId("a".into())],
+            output: NodeId("y".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: None,
+        });
+        // The editor represents an output component as a probe aliasing its
+        // observed net, so it must not become another timed driver.
+        netlist.add_gate(Gate {
+            id: GateId("out".into()),
+            kind: GateKind::Output,
+            inputs: vec![NodeId("y".into())],
+            output: NodeId("y".into()),
+            drive: None,
+            extra_outputs: vec![],
+            contents: None,
+        });
+
+        let mut engine = Engine::new(netlist);
+        let first = engine.settle_timed(100);
+        assert_eq!(first.values.get("y"), Some(&'1'));
+        assert!(first.transitions.iter().all(|transition| transition.value != 'X'));
+
+        engine.set_input("in", Logic::One).unwrap();
+        let second = engine.settle_timed(100);
+        assert_eq!(second.values.get("y"), Some(&'0'));
+        assert!(second.transitions.iter().all(|transition| transition.value != 'X'));
     }
 
     #[test]

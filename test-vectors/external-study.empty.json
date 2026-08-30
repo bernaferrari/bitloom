@@ -1,0 +1,16 @@
+{
+  "schema": "signal-foundry.external-study",
+  "schemaVersion": 1,
+  "protocol": {
+    "id": "external-validation-2026-08-v1",
+    "analysisVersion": 1,
+    "consentVersion": "consent-v1"
+  },
+  "participants": [],
+  "sessions": [],
+  "tasks": [],
+  "sus": [],
+  "transfer": [],
+  "educatorReviews": [],
+  "adverseEvents": []
+}

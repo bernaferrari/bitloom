@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { livingFlag, type LivingDevicePanelProps } from "./livingDevicePanelModel";
 
 export function LivingDeviceActions(props: {

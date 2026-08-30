@@ -1,6 +1,7 @@
 /** Locale overlays for first-hour onboarding checklist. */
 import type { LocaleId } from "./i18n";
 import type { OnboardStepId } from "./onboardingChecklist";
+import { teachingCopy } from "./presentationCopy";
 
 const PT: Record<OnboardStepId, { title: string; blurb: string }> = {
   open_quest: {
@@ -35,8 +36,8 @@ export function onboardStepCopy(
   locale: LocaleId,
   base: { title: string; blurb: string },
 ): { title: string; blurb: string } {
-  if (locale !== "pt-BR") return base;
-  return PT[id] ?? base;
+  const copy = locale === "pt-BR" ? (PT[id] ?? base) : base;
+  return { title: teachingCopy(copy.title), blurb: teachingCopy(copy.blurb) };
 }
 
 export function onboardStepCoverageIds(): string[] {

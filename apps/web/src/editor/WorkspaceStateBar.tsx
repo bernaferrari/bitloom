@@ -1,11 +1,11 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { WorkspaceStateFlags } from "./WorkspaceStateFlags";
 import { WorkspaceStatePersistence } from "./WorkspaceStatePersistence";
 import type { WorkspaceHydrationState } from "./workspaceStateTypes";
 
 export type { WorkspaceHydrationState } from "./workspaceStateTypes";
 
-type WorkspaceStateBarProps = {
+export type WorkspaceStateBarProps = {
   locale: LocaleId;
   hydration: WorkspaceHydrationState;
   persistenceError: boolean;

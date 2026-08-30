@@ -6,7 +6,7 @@ import {
   listWires,
 } from "@signal-foundry/collab";
 import type { CircuitId } from "@signal-foundry/core";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { applyCircuitPointerPlan } from "./circuitCanvasActions";
 import { createCollabCommandPorts } from "./document/collabCommandPorts";
 

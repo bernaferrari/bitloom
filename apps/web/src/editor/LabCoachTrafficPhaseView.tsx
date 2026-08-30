@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { nextTrafficQ } from "../lib/mutexCoach";
 import { labCoachTrafficNextNote } from "./labCoachSeqMemView";
 import { lampChip, trafficPhaseLine } from "./labCoachMutexTrafficModel";

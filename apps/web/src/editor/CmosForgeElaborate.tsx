@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { BooleanNetwork } from "../lib/implementationDepth";
 import { pushGatesTowardCmos } from "../lib/implementationDepth";
 import { CMOS_EXPR_KINDS, type CmosExprKind } from "./cmosForgeModel";

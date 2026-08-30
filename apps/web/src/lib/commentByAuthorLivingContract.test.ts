@@ -9,16 +9,16 @@ describe("comment aria + seed place toast Living Device locale", () => {
     expect(t("comment.newDefault", "en")).toMatch(/Living Device|comment/i);
     expect(t("comment.newDefault", "pt-BR")).toMatch(/Dispositivo Vivo|comentário/i);
     const en = coachToastCopy(
-      "Place parts or use the seed skeleton on the Living Device board.",
+      "Place parts or use the seed skeleton on the Living Device Living Device.",
       "en",
     );
     const pt = coachToastCopy(
-      "Place parts or use the seed skeleton on the Living Device board.",
+      "Place parts or use the seed skeleton on the Living Device Living Device.",
       "pt-BR",
     );
-    expect(en).toMatch(/Living Device|seed skeleton|board/i);
+    expect(en).toMatch(/Living Device|seed skeleton|Living Device/i);
     expect(en).not.toMatch(/\bcanvas\b/i);
-    expect(pt).toMatch(/Dispositivo Vivo|esqueleto|placa/i);
+    expect(pt).toMatch(/Dispositivo Vivo|esqueleto|Dispositivo Vivo/i);
     expect(pt).not.toMatch(/\bcanvas\b/i);
   });
 });

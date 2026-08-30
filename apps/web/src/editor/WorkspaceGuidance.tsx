@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { coachToastCopy } from "../lib/coachToastCopy";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { WorkspaceControllerTip, WorkspaceKeyboardTip } from "./WorkspaceGuidanceTips";
 
 type DesktopInfo = { version?: string; platform?: string; userData?: string };

@@ -1,6 +1,6 @@
 import type { YComponent } from "@signal-foundry/collab";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { CodeView } from "./CodeView";
 import { componentDisplayName } from "./labels";
 import { handleTabKeyDown } from "./tabKeyboard";

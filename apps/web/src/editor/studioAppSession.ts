@@ -1,6 +1,10 @@
-// @ts-nocheck — App closure is not a declared interface; builders stay structural maps.
-
 import {
+  type CircuitBinding,
+  type LocalAwareness,
+  type YComponent,
+  type YGroup,
+  type YJunction,
+  type YWire,
   listComponents,
   listJunctions,
   listPeers,
@@ -8,8 +12,15 @@ import {
   listWires,
   ungroup,
 } from "@signal-foundry/collab";
-import { formatZoom, screenToWorld, snapToGrid } from "@signal-foundry/renderer";
-import { t } from "../lib/i18n";
+import {
+  formatZoom,
+  screenToWorld,
+  snapToGrid,
+  type CanvasRenderer,
+} from "@signal-foundry/renderer";
+import type { Point } from "@signal-foundry/core";
+import type { Logic } from "@signal-foundry/simulator-js";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
 import { componentDisplayName } from "./labels";
 import { packedInputValueFor } from "./inspectorPropertiesModel";
@@ -21,216 +32,291 @@ import type { StudioSelectionActionPorts } from "./studioSelectionActions";
 import type { StudioImportExportPorts } from "./studioImportExportActions";
 import type { PointerDownControllerPorts } from "./workspace/pointerDownController";
 import type { StudioMissionCheckRunnerPorts } from "./simulation/runMissionCheck";
+import type { ProjectDocument } from "@signal-foundry/project-model";
+import type { PointerDownMessagePlan } from "./studioKeyboardEdit";
+import type { PlaceGestureState } from "./workspace/placePointer";
+import type { Mission } from "../lib/missions";
+import type { ConnectionVerdict } from "./wiring/connection";
+import type { StuckState } from "../lib/steamBridge";
+import type { StudioPaletteDropPorts } from "./studioPaletteDropAction";
 
 const GRID = 10;
 const MAGNET = 26;
 
-/** App closure dumped into port builders. One any at this boundary; builders stay checked. */
-export type SessionBag = object;
+/** Opaque app closure accepted by owner adapters; each adapter narrows it. */
+export type OpaqueStudioSession = unknown;
+
+declare global {
+  interface Window {
+    __csSceneN?: number;
+    __csRefreshProfile?: Omit<StudioRefreshProfile, "sceneComponents">;
+    __csRefreshErr?: string;
+  }
+}
 
 // The App `s` object is a live closure, not a declared interface.
-type SessionFn = (...args: any[]) => any;
+type SessionMethod = <T = unknown>(...args: readonly unknown[]) => T;
 
 interface SessionView {
-  activeLayerId: SessionFn;
-  activeMission: SessionFn;
-  applyFailVectorDrives: SessionFn;
-  armedFoundryMod: SessionFn;
-  beginGestureUndoCapture: SessionFn;
-  beginJunctionGesture: SessionFn;
-  beginMarqueeGesture: SessionFn;
-  beginMoveGesture: SessionFn;
-  beginWireSegmentGesture: SessionFn;
-  blueprintMode: SessionFn;
-  blueprintStamp: SessionFn;
-  bossPhase: SessionFn;
-  buildNetlist: SessionFn;
-  canvasEl: SessionFn;
-  checkMission: SessionFn;
-  choosePlaceType: SessionFn;
-  circuitId: SessionFn;
-  circuitLayers: SessionFn;
-  circuitLibrary: SessionFn;
-  circuitName: SessionFn;
-  clipboardForSelection: SessionFn;
-  cmosInvInspectSatisfied: SessionFn;
-  commentDraft: SessionFn;
-  commentMode: SessionFn;
-  completeMissionFoundry: SessionFn;
-  componentSize: SessionFn;
-  components: SessionFn;
-  connectionVerdictCopy: SessionFn;
-  copySelection: SessionFn;
-  cursorWorld: SessionFn;
-  dispatchDocumentCommand: SessionFn;
-  dispatchGestureDocumentCommand: SessionFn;
-  drag: SessionFn;
-  dupCascade: SessionFn;
-  duplicateSelection: SessionFn;
-  effectiveRequirePrediction: SessionFn;
-  emptyStuck: SessionFn;
-  enterBossStaticFinale: SessionFn;
-  finishWireTo: SessionFn;
-  fitCircuitToView: SessionFn;
-  fitSelection: SessionFn;
-  flipSelection: SessionFn;
-  flowAnim: SessionFn;
-  formatPredMismatchStatusLine: SessionFn;
-  geometryForComponent: SessionFn;
-  getAwareness: SessionFn;
-  getBinding: SessionFn;
-  getCollaborationController: SessionFn;
-  getComponentDef: SessionFn;
-  getDocumentRevisionValue: SessionFn;
-  getLastRefreshedDocumentRevision: SessionFn;
-  getPredictionDraft: SessionFn;
-  getPredictionLocked: SessionFn;
-  getRenderer: SessionFn;
-  getWireOrigin: SessionFn;
-  ghostOtherLayers: SessionFn;
-  grantAchievement: SessionFn;
-  groups: SessionFn;
-  guides: SessionFn;
-  guidesEnabled: SessionFn;
-  hasCmosForgeOpened: SessionFn;
-  hitTest: SessionFn;
-  hitTestAll: SessionFn;
-  hitTestJunction: SessionFn;
-  hitTestWire: SessionFn;
-  hoverId: SessionFn;
-  implLevel: SessionFn;
-  inputDrives: SessionFn;
-  junctions: SessionFn;
-  lastPlaceType: SessionFn;
-  lastPointerWorld: SessionFn;
-  localeId: SessionFn;
-  magnet: SessionFn;
-  magnetEnabled: SessionFn;
-  markOnboardStep: SessionFn;
-  meUser: SessionFn;
-  missionCheck: SessionFn;
-  nearestPin: SessionFn;
-  nodeByCompPin: SessionFn;
-  noteMissionCheckFail: SessionFn;
-  orthogonalize: SessionFn;
-  packedSimValues: SessionFn;
-  patchSession: SessionFn;
-  pinWorld: SessionFn;
-  placeBlueprint: SessionFn;
-  placeGestureState: SessionFn;
-  placeType: SessionFn;
-  playFailPulse: SessionFn;
-  pointerDownMessagePlan: SessionFn;
-  project: SessionFn;
-  projectLive: SessionFn;
-  proposalDraft: SessionFn;
-  readGroups: SessionFn;
-  readWires: SessionFn;
-  recordFailTrace: SessionFn;
-  refresh: SessionFn;
-  refreshUndoFlags: SessionFn;
-  runSim: SessionFn;
-  scheduleAutoCheckpoint: SessionFn;
-  scopeHistory: SessionFn;
-  scopedMissionCheck: SessionFn;
-  selectFailOutputs: SessionFn;
-  selectedGroupId: SessionFn;
-  selectedIds: SessionFn;
-  selectedWireIds: SessionFn;
-  selectionClipboard: SessionFn;
-  selectionPinOwners: SessionFn;
-  setActiveThreadId: SessionFn;
-  setButtonHeldId: SessionFn;
-  setCelebrate: SessionFn;
-  setCheckEpoch: SessionFn;
-  setCircImportReport: SessionFn;
-  setCollapse: SessionFn;
-  setCommentDraft: SessionFn;
-  setCommentMode: SessionFn;
-  setComponentCount: SessionFn;
-  setComponents: SessionFn;
-  setCtxPos: SessionFn;
-  setCursorWorld: SessionFn;
-  setDrag: SessionFn;
-  setDupCascade: SessionFn;
-  setFailKind: SessionFn;
-  setGroups: SessionFn;
-  setImportOpen: SessionFn;
-  setImportReport: SessionFn;
-  setInputDrives: SessionFn;
-  setInspectorTab: SessionFn;
-  setJunctions: SessionFn;
-  setLastPlaceType: SessionFn;
-  setLastPointerWorld: SessionFn;
-  setLastRefreshedDocumentRevision: SessionFn;
-  setMagnet: SessionFn;
-  setMissionCheck: SessionFn;
-  setMissionCheckGate: SessionFn;
-  setMobileCodeOpen: SessionFn;
-  setOnboard: SessionFn;
-  setPeerList: SessionFn;
-  setPeers: SessionFn;
-  setPlaceGestureReady: SessionFn;
-  setRightPanelOpen: SessionFn;
-  setSeededEmpty: SessionFn;
-  setSelectedGroupId: SessionFn;
-  setSelectedIds: SessionFn;
-  setSelectedWireIds: SessionFn;
-  setSelectionClipboard: SessionFn;
-  setSelectionMenu: SessionFn;
-  setSimRunning: SessionFn;
-  setStatus: SessionFn;
-  setStuckOpen: SessionFn;
-  setStuckState: SessionFn;
-  setStyleClipboard: SessionFn;
-  setThreads: SessionFn;
-  setTool: SessionFn;
-  setVhdlOpen: SessionFn;
-  setVhdlText: SessionFn;
-  setWireActive: SessionFn;
-  setWireCount: SessionFn;
-  setWireDraft: SessionFn;
-  setWireGestureTime: SessionFn;
-  setWireNameEditor: SessionFn;
-  setWireOrigin: SessionFn;
-  setWirePreviewPts: SessionFn;
-  setWires: SessionFn;
-  setZoomLabel: SessionFn;
-  showGrid: SessionFn;
-  showLabels: SessionFn;
-  showPinNames: SessionFn;
-  showValues: SessionFn;
-  simRunning: SessionFn;
-  simTimePs: SessionFn;
-  simValues: SessionFn;
-  spaceDown: SessionFn;
-  stuckState: SessionFn;
-  stuckThreshold: SessionFn;
-  styleClipboard: SessionFn;
-  syncLayersFromDoc: SessionFn;
-  timedSim: SessionFn;
-  toggleInputDrive: SessionFn;
-  tool: SessionFn;
-  track: SessionFn;
-  updateCtxToolbar: SessionFn;
-  vizLens: SessionFn;
-  wireConnectionPreview: SessionFn;
-  wireDraft: SessionFn;
-  wireFlash: SessionFn;
-  wireFlow: SessionFn;
-  wirePreviewPts: SessionFn;
+  activeLayerId: SessionMethod;
+  activeMission: () => Mission | null;
+  applyFailVectorDrives: SessionMethod;
+  armedFoundryMod: SessionMethod;
+  beginGestureUndoCapture: SessionMethod;
+  beginJunctionGesture: SessionMethod;
+  beginMarqueeGesture: SessionMethod;
+  beginMoveGesture: SessionMethod;
+  beginWireSegmentGesture: SessionMethod;
+  blueprintMode: () => boolean;
+  blueprintStamp: SessionMethod;
+  bossPhase: SessionMethod;
+  buildNetlist: SessionMethod;
+  canvasEl: () => HTMLCanvasElement | undefined;
+  checkMission: SessionMethod;
+  choosePlaceType: SessionMethod;
+  circuitId: string;
+  circuitLayers: SessionMethod;
+  circuitLibrary: SessionMethod;
+  circuitName: string;
+  clipboardForSelection: SessionMethod;
+  cmosInvInspectSatisfied: SessionMethod;
+  commentDraft: SessionMethod;
+  commentMode: SessionMethod;
+  completeMissionFoundry: SessionMethod;
+  componentSize: SessionMethod;
+  components: () => readonly YComponent[];
+  connectionVerdictCopy: (verdict: ConnectionVerdict) => string;
+  copySelection: SessionMethod;
+  cursorWorld: SessionMethod;
+  dispatchDocumentCommand: SessionMethod;
+  dispatchGestureDocumentCommand: SessionMethod;
+  directWireActive: () => boolean;
+  drag: SessionMethod;
+  dupCascade: SessionMethod;
+  duplicateSelection: SessionMethod;
+  effectiveRequirePrediction: SessionMethod;
+  emptyStuck: SessionMethod;
+  enterBossStaticFinale: SessionMethod;
+  finishWireTo: SessionMethod;
+  fitCircuitToView: SessionMethod;
+  fitSelection: SessionMethod;
+  flipSelection: SessionMethod;
+  flowAnim: () => boolean;
+  formatPredMismatchStatusLine: SessionMethod;
+  geometryForComponent: (component: YComponent) => Readonly<{
+    width: number;
+    height: number;
+    pins: readonly Readonly<{ id: string; direction: "in" | "inout" | "out" }>[];
+  }>;
+  getAwareness: () => LocalAwareness | undefined;
+  getBinding: () => CircuitBinding | undefined;
+  getCollaborationController: () => { canMutate: () => boolean } | undefined;
+  getComponentDef: (typeId: string) => { name: string } | undefined;
+  getDocumentRevisionValue: SessionMethod;
+  getLastRefreshedDocumentRevision: SessionMethod;
+  getPredictionDraft: SessionMethod;
+  getPredictionLocked: SessionMethod;
+  getRenderer: () => CanvasRenderer | undefined;
+  getWireOrigin: SessionMethod;
+  ghostOtherLayers: SessionMethod;
+  grantAchievement: SessionMethod;
+  groups: () => readonly YGroup[];
+  guides: SessionMethod;
+  guidesEnabled: SessionMethod;
+  hasCmosForgeOpened: SessionMethod;
+  hitTest: SessionMethod;
+  hitTestAll: SessionMethod;
+  hitTestJunction: SessionMethod;
+  hitTestWire: SessionMethod;
+  hoverId: SessionMethod;
+  implLevel: SessionMethod;
+  inputDrives: () => Readonly<Record<string, Logic>>;
+  junctions: () => readonly YJunction[];
+  lastPlaceType: SessionMethod;
+  lastPointerWorld: SessionMethod;
+  localeId: () => LocaleId;
+  magnet: SessionMethod;
+  magnetEnabled: SessionMethod;
+  markOnboardStep: SessionMethod;
+  meUser: SessionMethod;
+  missionCheck: SessionMethod;
+  nearestPin: SessionMethod;
+  nearestDirectPin: SessionMethod;
+  nodeByCompPin: () => Readonly<Record<string, string>>;
+  noteMissionCheckFail: (prev: StuckState, missionId: string, boardSig: string) => StuckState;
+  orthogonalize: (start: Point, end: Point) => readonly Point[];
+  packedSimValues: SessionMethod;
+  patchSession: SessionMethod;
+  pinWorld: (component: YComponent) => readonly {
+    id: string;
+    name?: string;
+    dir: "in" | "inout" | "out";
+    width: number;
+    x: number;
+    y: number;
+  }[];
+  placeBlueprint: SessionMethod;
+  placeGestureState: PlaceGestureState;
+  placeType: SessionMethod;
+  playFailPulse: SessionMethod;
+  pointerDownMessagePlan: (key: string, value?: string) => PointerDownMessagePlan;
+  project: ProjectDocument;
+  projectLive: () => ProjectDocument;
+  proposalDraft: () => {
+    components: readonly { id?: string; typeId: string; x: number; y: number; label?: string }[];
+  } | null;
+  readGroups: () => readonly YGroup[];
+  readWires: () => readonly YWire[];
+  recordFailTrace: SessionMethod;
+  refresh: SessionMethod;
+  refreshUndoFlags: SessionMethod;
+  runSim: SessionMethod;
+  scheduleAutoCheckpoint: SessionMethod;
+  scopeHistory: Map<string, number[]>;
+  scopedMissionCheck: SessionMethod;
+  selectFailOutputs: SessionMethod;
+  selectedGroupId: SessionMethod;
+  selectedIds: () => readonly string[];
+  selectedWireIds: SessionMethod;
+  selectionClipboard: SessionMethod;
+  selectionPinOwners: SessionMethod;
+  setActiveThreadId: SessionMethod;
+  setButtonHeldId?: SessionMethod;
+  setCelebrate: SessionMethod;
+  setCheckEpoch: SessionMethod;
+  setCircImportReport: SessionMethod;
+  setCollapse: SessionMethod;
+  setCommentDraft: SessionMethod;
+  setCommentMode: SessionMethod;
+  setComponentCount: SessionMethod;
+  setComponents: (components: YComponent[]) => void;
+  setCtxPos: SessionMethod;
+  setCursorWorld: SessionMethod;
+  setDrag: SessionMethod;
+  setDupCascade: SessionMethod;
+  setFailKind: SessionMethod;
+  setGroups: (groups: YGroup[]) => void;
+  setImportOpen: SessionMethod;
+  setImportReport: SessionMethod;
+  setInputDrives: (drives: Readonly<Record<string, Logic>>) => void;
+  setInspectorTab: SessionMethod;
+  setJunctions: (junctions: YJunction[]) => void;
+  setLastPlaceType: SessionMethod;
+  setLastPointerWorld: SessionMethod;
+  setLastRefreshedDocumentRevision: SessionMethod;
+  setMagnet: SessionMethod;
+  setMissionCheck: SessionMethod;
+  setMissionCheckGate: SessionMethod;
+  setMobileCodeOpen: SessionMethod;
+  setOnboard: SessionMethod;
+  setPeerList: SessionMethod;
+  setPeers: (peers: readonly unknown[]) => void;
+  setPlaceGestureReady: SessionMethod;
+  setRightPanelOpen: SessionMethod;
+  setSeededEmpty: SessionMethod;
+  setSelectedGroupId?: SessionMethod;
+  setSelectedIds: SessionMethod;
+  setSelectedWireIds: SessionMethod;
+  setSelectionClipboard: SessionMethod;
+  setSelectionMenu: SessionMethod;
+  setSimRunning: SessionMethod;
+  setStatus: SessionMethod;
+  setStuckOpen: SessionMethod;
+  setStuckState: SessionMethod;
+  setStyleClipboard: SessionMethod;
+  setThreads: SessionMethod;
+  setTool: SessionMethod;
+  setVhdlOpen: SessionMethod;
+  setVhdlText: SessionMethod;
+  setWireActive: SessionMethod;
+  setDirectWireActive: SessionMethod;
+  setWireCount: SessionMethod;
+  setWireDraft: SessionMethod;
+  setWireGestureTimeValue: (time: number) => void;
+  setWireNameEditor: SessionMethod;
+  setWireOriginValue: PointerDownControllerPorts["setWireOrigin"];
+  setWirePreviewPts: SessionMethod;
+  setWires: (wires: YWire[]) => void;
+  setZoomLabel: SessionMethod;
+  showGrid: SessionMethod;
+  showLabels: SessionMethod;
+  showPinNames: SessionMethod;
+  showValues: SessionMethod;
+  simRunning: () => boolean;
+  simTimePs: SessionMethod;
+  simValues: SessionMethod;
+  spaceDown: SessionMethod;
+  stuckState: () => StuckState;
+  stuckThreshold: SessionMethod;
+  styleClipboard: SessionMethod;
+  syncLayersFromDoc: SessionMethod;
+  timedSim: SessionMethod;
+  toggleInputDrive: SessionMethod;
+  tool: SessionMethod;
+  track: SessionMethod;
+  updateCtxToolbar: SessionMethod;
+  vizLens: SessionMethod;
+  wireConnectionPreview: () => ConnectionVerdict | null;
+  wireDraft: SessionMethod;
+  wireFlash: SessionMethod;
+  wireFlow: SessionMethod;
+  wirePreviewPts: SessionMethod;
 }
 
-function session(s: SessionBag): SessionView {
-  return s as SessionView;
+function isSessionView(value: unknown): value is SessionView {
+  return typeof value === "object" && value !== null;
 }
 
-export function studioOnMountEnv(bag: SessionBag, canvasEl: HTMLCanvasElement): StudioOnMountEnv {
-  const ports = bag as unknown as StudioOnMountEnv;
-  return { ...ports, canvasEl };
+function session(value: unknown): SessionView {
+  if (!isSessionView(value)) throw new TypeError("Invalid studio session");
+  return value;
 }
 
-export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
+type StudioOnMountSource = Omit<StudioOnMountEnv, "canvasEl">;
+
+function isStudioOnMountSource(value: unknown): value is StudioOnMountSource {
+  return typeof value === "object" && value !== null;
+}
+
+export function studioOnMountEnv(bag: unknown, canvasEl: HTMLCanvasElement): StudioOnMountEnv {
+  if (!isStudioOnMountSource(bag)) throw new TypeError("Invalid studio mount session");
+  return { ...bag, canvasEl };
+}
+
+export function studioPaletteDropPorts(bag: unknown): StudioPaletteDropPorts {
+  const s = session(bag);
+  return {
+    renderer: () => s.getRenderer() ?? null,
+    canvas: () => s.canvasEl() ?? null,
+    activeLayerId: () => String(s.activeLayerId()),
+    locale: s.localeId,
+    placePart: (typeId, position, layerId) => {
+      const id = s.dispatchDocumentCommand({
+        type: "component.place",
+        typeId,
+        position,
+        options: { layerId },
+      });
+      return id ? String(id) : null;
+    },
+    choosePlaceType: (typeId) => s.choosePlaceType(typeId),
+    selectPart: (id) => {
+      s.setSelectedIds([id]);
+      s.setSelectedWireIds([]);
+    },
+    returnToSelect: () => s.setTool("select"),
+    revealProperties: () => {
+      s.setInspectorTab("props");
+      s.setRightPanelOpen(true);
+    },
+    markBoardPopulated: () => s.setSeededEmpty(true),
+    setStatus: (status) => s.setStatus(status),
+    trackPlace: (typeId) => s.track({ type: "component_place", typeId }),
+    refresh: () => s.refresh(),
+  };
+}
+
+export function studioRefreshPorts(bag: unknown): StudioRefreshPorts {
   const s = session(bag);
   return {
     binding: s.getBinding,
@@ -307,7 +393,7 @@ export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
           s.vizLens() === "teaching_electrons" ||
           s.vizLens() === "power" ||
           (s.vizLens() as string) === "electron_flow"),
-      highlightPorts: () => s.tool() === "wire",
+      highlightPorts: () => s.tool() === "wire" || s.directWireActive(),
       tool: s.tool,
       placeType: s.placeType,
       cursorWorld: s.cursorWorld,
@@ -354,12 +440,8 @@ export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
     refreshUndoFlags: s.refreshUndoFlags,
     commitProfile: (profile: StudioRefreshProfile) => {
       try {
-        const diagnostics = window as unknown as {
-          __csSceneN?: number;
-          __csRefreshProfile?: Omit<StudioRefreshProfile, "sceneComponents">;
-        };
-        diagnostics.__csSceneN = profile.sceneComponents;
-        diagnostics.__csRefreshProfile = {
+        window.__csSceneN = profile.sceneComponents;
+        window.__csRefreshProfile = {
           readMs: profile.readMs,
           stateMs: profile.stateMs,
           sceneMs: profile.sceneMs,
@@ -372,15 +454,15 @@ export function studioRefreshPorts(bag: SessionBag): StudioRefreshPorts {
     reportError: (error) => {
       console.error("refresh failed", error);
       try {
-        (window as unknown as { __csRefreshErr?: string }).__csRefreshErr = String(error);
+        window.__csRefreshErr = String(error);
       } catch {
         /* diagnostics are best effort */
       }
     },
-  } as unknown as StudioRefreshPorts;
+  };
 }
 
-export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPorts {
+export function studioLeftoverPorts(bag: unknown): StudioLeftoverSelectionPorts {
   const s = session(bag);
   return {
     locale: s.localeId,
@@ -392,7 +474,9 @@ export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPor
     selectedWireIds: s.selectedWireIds,
     setSelectedWireIds: s.setSelectedWireIds,
     selectedGroupId: s.selectedGroupId,
-    setSelectedGroupId: s.setSelectedGroupId,
+    setSelectedGroupId: (id) => {
+      s.setSelectedGroupId?.(id);
+    },
     setStatus: s.setStatus,
     components: s.components,
     lastPlaceType: s.lastPlaceType,
@@ -474,10 +558,10 @@ export function studioLeftoverPorts(bag: SessionBag): StudioLeftoverSelectionPor
       return screenToWorld(renderer.getCamera(), renderer.clientToScreen(clientX, clientY));
     },
     viewport: () => ({ width: window.innerWidth, height: window.innerHeight }),
-  } as unknown as StudioLeftoverSelectionPorts;
+  };
 }
 
-export function studioSelectionPorts(bag: SessionBag): StudioSelectionActionPorts {
+export function studioSelectionPorts(bag: unknown): StudioSelectionActionPorts {
   const s = session(bag);
   return {
     binding: s.getBinding,
@@ -489,7 +573,9 @@ export function studioSelectionPorts(bag: SessionBag): StudioSelectionActionPort
     selectedWireIds: s.selectedWireIds,
     setSelectedWireIds: s.setSelectedWireIds,
     selectedGroupId: s.selectedGroupId,
-    setSelectedGroupId: s.setSelectedGroupId,
+    setSelectedGroupId: (id) => {
+      s.setSelectedGroupId?.(id);
+    },
     setStatus: s.setStatus,
     groupsCount: () => s.groups().length,
     components: s.components,
@@ -520,10 +606,10 @@ export function studioSelectionPorts(bag: SessionBag): StudioSelectionActionPort
     setSelectionClipboard: s.setSelectionClipboard,
     setWireNameEditor: s.setWireNameEditor,
     activeElement: () => document.activeElement as HTMLElement | null,
-  } as unknown as StudioSelectionActionPorts;
+  };
 }
 
-export function studioImportExportPorts(bag: SessionBag): StudioImportExportPorts {
+export function studioImportExportPorts(bag: unknown): StudioImportExportPorts {
   const s = session(bag);
   return {
     locale: s.localeId,
@@ -553,7 +639,9 @@ export function studioImportExportPorts(bag: SessionBag): StudioImportExportPort
     setRightPanelOpen: s.setRightPanelOpen,
     setSelectedIds: s.setSelectedIds,
     setSelectedWireIds: s.setSelectedWireIds,
-    setSelectedGroupId: s.setSelectedGroupId,
+    setSelectedGroupId: (id) => {
+      s.setSelectedGroupId?.(id);
+    },
     fitSelection: s.fitSelection,
     setVhdlText: s.setVhdlText,
     setVhdlOpen: s.setVhdlOpen,
@@ -564,10 +652,17 @@ export function studioImportExportPorts(bag: SessionBag): StudioImportExportPort
     buildNetlist: s.buildNetlist,
     track: s.track,
     writeClipboard: (text) => navigator.clipboard.writeText(text),
-  } as unknown as StudioImportExportPorts;
+    downloadUrl: (url, filename) => {
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    },
+  };
 }
 
-export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPorts {
+export function studioPointerDownPorts(bag: unknown): PointerDownControllerPorts {
   const s = session(bag);
   return {
     grid: GRID,
@@ -596,9 +691,15 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     selectedComponentIds: s.selectedIds,
     selectedWireIds: s.selectedWireIds,
     wireOrigin: s.getWireOrigin,
-    setWireOrigin: s.setWireOrigin,
-    setWireGestureTime: s.setWireGestureTime,
-    setButtonHeldId: s.setButtonHeldId,
+    setWireOrigin: (origin) => {
+      s.setWireOriginValue(origin);
+    },
+    setWireGestureTime: (time) => {
+      s.setWireGestureTimeValue(time);
+    },
+    setButtonHeldId: (id) => {
+      s.setButtonHeldId?.(id);
+    },
     placeGesture: s.placeGestureState,
     meUser: s.meUser,
     commentDraft: s.commentDraft,
@@ -611,7 +712,9 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     setPlaceGestureReady: s.setPlaceGestureReady,
     setSelectedIds: (ids) => s.setSelectedIds([...ids]),
     setSelectedWireIds: (ids) => s.setSelectedWireIds([...ids]),
-    setSelectedGroupId: s.setSelectedGroupId,
+    setSelectedGroupId: (id) => {
+      s.setSelectedGroupId?.(id);
+    },
     setTool: s.setTool,
     setSeededEmpty: s.setSeededEmpty,
     setLastPlaceType: s.setLastPlaceType,
@@ -623,6 +726,7 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     setWireActive: s.setWireActive,
     setWireDraft: s.setWireDraft,
     setWirePreview: s.setWirePreviewPts,
+    setDirectWireActive: s.setDirectWireActive,
     setActiveThreadId: s.setActiveThreadId,
     setCommentDraft: s.setCommentDraft,
     setCommentMode: s.setCommentMode,
@@ -645,9 +749,14 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
         t("status.codeComponent", s.localeId()).replace("{name}", componentDisplayName(selected)),
       );
     },
+    onSelectionProperties: () => {
+      s.setInspectorTab("props");
+      s.setRightPanelOpen(true);
+    },
     onSimulationRequested: () => queueMicrotask(() => s.runSim()),
     simulationRunning: s.simRunning,
     nearestPin: s.nearestPin,
+    nearestDirectPin: s.nearestDirectPin,
     hitTest: s.hitTest,
     hitTestWire: s.hitTestWire,
     hitTestJunction: s.hitTestJunction,
@@ -658,25 +767,21 @@ export function studioPointerDownPorts(bag: SessionBag): PointerDownControllerPo
     beginMarqueeGesture: s.beginMarqueeGesture,
     duplicateSelection: s.duplicateSelection,
     setInputDrive: (componentId, value) =>
-      s.setInputDrives({ ...s.inputDrives(), [componentId]: value }),
+      s.setInputDrives({ ...s.inputDrives(), [componentId]: value === "1" ? "1" : "0" }),
     updatePointerMessage: (key, value) => {
-      const locale = String(s.localeId());
-      const plan = s.pointerDownMessagePlan(key, value) as
-        | { kind: "fromPickTarget"; src: string }
-        | { kind: "groupMove"; name: string }
-        | { kind: "wiresN"; n: string }
-        | { kind: string; i18nKey: Parameters<typeof t>[0] };
+      const locale = s.localeId();
+      const plan = s.pointerDownMessagePlan(key, value);
       if (plan.kind === "fromPickTarget")
         return t("status.fromPickTarget", locale).replace("{src}", plan.src);
       if (plan.kind === "groupMove")
         return t("status.groupMove", locale).replace("{name}", plan.name);
       if (plan.kind === "wiresN") return t("status.wiresN", locale).replace("{n}", plan.n);
-      return t(plan.i18nKey, locale);
+      return t(plan.i18nKey as Parameters<typeof t>[0], locale);
     },
-  } as unknown as PointerDownControllerPorts;
+  };
 }
 
-export function studioMissionCheckPorts(bag: SessionBag): StudioMissionCheckRunnerPorts {
+export function studioMissionCheckPorts(bag: unknown): StudioMissionCheckRunnerPorts {
   const s = session(bag);
   return {
     hasBinding: () => !!s.getBinding(),
@@ -755,5 +860,5 @@ export function studioMissionCheckPorts(bag: SessionBag): StudioMissionCheckRunn
     setSimRunning: s.setSimRunning,
     runSim: s.runSim,
     schedule: (task, delayMs) => window.setTimeout(task, delayMs),
-  } as unknown as StudioMissionCheckRunnerPorts;
+  };
 }

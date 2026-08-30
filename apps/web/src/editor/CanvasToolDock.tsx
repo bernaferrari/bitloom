@@ -10,7 +10,8 @@ export type CanvasToolDockProps = {
   commentMode: boolean;
   timedSimulation: boolean;
   showValues: boolean;
-  showLabels: boolean | undefined;
+  debugOpen: boolean;
+  partsOpen: boolean;
   moreOpen: boolean;
   zoomLabel: string;
   onToolChange: (tool: StudioTool) => void;
@@ -20,7 +21,7 @@ export type CanvasToolDockProps = {
   onShowValuesChange: (enabled: boolean) => void;
   onOpenDebugger: () => void;
   onMoreOpenChange: (open: boolean) => void;
-  onOpenParts: () => void;
+  onPartsOpenChange: (open: boolean) => void;
   onOpenInspector: () => void;
   onToggleIconParts: () => void;
   onToggleGrid: () => void;
@@ -38,7 +39,8 @@ export function CanvasToolDock(props: CanvasToolDockProps) {
         commentMode={props.commentMode}
         timedSimulation={props.timedSimulation}
         showValues={props.showValues}
-        showLabels={props.showLabels}
+        debugOpen={props.debugOpen}
+        partsOpen={props.partsOpen}
         moreOpen={props.moreOpen}
         onToolChange={props.onToolChange}
         onCommentModeChange={props.onCommentModeChange}
@@ -47,7 +49,7 @@ export function CanvasToolDock(props: CanvasToolDockProps) {
         onShowValuesChange={props.onShowValuesChange}
         onOpenDebugger={props.onOpenDebugger}
         onMoreOpenChange={props.onMoreOpenChange}
-        onOpenParts={props.onOpenParts}
+        onPartsOpenChange={props.onPartsOpenChange}
         onOpenInspector={props.onOpenInspector}
         onToggleIconParts={props.onToggleIconParts}
         onToggleGrid={props.onToggleGrid}

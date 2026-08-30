@@ -8,11 +8,6 @@ const KEYS = [
   "status.whySelect",
   "status.whyDriver",
   "toast.truthGreen",
-  "home.how1",
-  "home.how3",
-  "home.lede",
-  "home.loopTipBlurb",
-  "home.loopFactory",
   "quiz.modePracticeBlurb",
   "quiz.modeExamBlurb",
   "quiz.supportTipGoal",
@@ -34,8 +29,6 @@ describe("stamp/why/home/quiz tips lead with Law/Lei on Living Device", () => {
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
     }
     expect(t("status.stampNeedFold", "en")).toMatch(/Make Chip|stamp/i);
-    expect(t("home.loopFactory", "en")).toMatch(/Make Chip|stamp/i);
     expect(t("quiz.modePracticeBlurb", "en")).toMatch(/repair|Living Device|MIT/i);
-    expect(t("home.loopTipBlurb", "pt-BR")).toMatch(/FAQ de Suporte|Dispositivo Vivo/i);
   });
 });

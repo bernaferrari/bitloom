@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { CircuitBinding } from "@signal-foundry/collab";
 import type { Mission, MissionCheck } from "../lib/missions";
 import { validateConnection } from "./wiring/connection";
@@ -11,7 +11,7 @@ import {
 } from "./studioFinishWire";
 import { postWireActionStatus } from "./studioMissionUi";
 import { componentDisplayName } from "./labels";
-import type { SessionBag } from "./studioAppSession";
+import type { OpaqueStudioSession } from "./studioAppSession";
 
 // The app `s` object is a live closure; builders stay structural (same as studioAppSession).
 interface WireFinishHostView {
@@ -58,12 +58,14 @@ interface WireFinishHostView {
   refresh: () => void;
 }
 
-function session(s: SessionBag): WireFinishHostView {
+function session(s: OpaqueStudioSession): WireFinishHostView {
   return s as unknown as WireFinishHostView;
 }
 
 /** App-closure ports for the finish-wire wrapper (mirrors studioAppSession builders). */
-export function createStudioWireFinishAction(bag: SessionBag): (snap: WireFinishSnap) => boolean {
+export function createStudioWireFinishAction(
+  bag: OpaqueStudioSession,
+): (snap: WireFinishSnap) => boolean {
   const s = session(bag);
   return (snap) =>
     applyStudioFinishWire({

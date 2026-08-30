@@ -1,0 +1,1651 @@
+/*
+ * Circuit Studio chrome
+ *
+ * Keep the board as the workspace plane and treat every surrounding surface as
+ * either stable command geometry or a temporary, closeable tool surface.
+ * Component colors continue to come from the application theme tokens.
+ */
+
+.cs-studio-shell {
+  --cs-canvas-chrome-radius: 10px;
+  --cs-canvas-chrome-inner-radius: 7px;
+  --cs-canvas-chrome-surface: color-mix(in oklch, var(--popover) 94%, transparent);
+  --cs-canvas-chrome-ring: color-mix(in oklch, var(--border) 62%, transparent);
+  --cs-canvas-chrome-shadow:
+    0 0 0 1px var(--cs-canvas-chrome-ring), 0 3px 10px -5px oklch(0 0 0 / 22%),
+    0 12px 28px -22px oklch(0 0 0 / 34%);
+  --cs-canvas-chrome-shadow-raised:
+    0 0 0 1px var(--cs-canvas-chrome-ring), 0 5px 14px -7px oklch(0 0 0 / 24%),
+    0 18px 38px -26px oklch(0 0 0 / 40%);
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+  background: var(--canvas);
+}
+
+.dark .cs-studio-shell {
+  --cs-canvas-chrome-ring: color-mix(in oklch, var(--border) 78%, transparent);
+  --cs-canvas-chrome-shadow: 0 0 0 1px var(--cs-canvas-chrome-ring);
+  --cs-canvas-chrome-shadow-raised: 0 0 0 1px
+    color-mix(in oklch, var(--foreground) 12%, transparent);
+}
+
+.cs-workspace-statebar {
+  position: absolute;
+  inset-block-start: 60px;
+  inset-inline-start: 12px;
+  z-index: 80;
+  display: flex;
+  width: min(28rem, calc(33.333% - 16px));
+  min-height: 0;
+  height: auto;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow: visible;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+
+.cs-workspace-statebar > .cs-workspace-state:not([data-workspace-persisted]) {
+  position: relative;
+  min-height: 40px;
+  max-width: 100%;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--cs-canvas-chrome-radius);
+  padding: 4px 6px 4px 10px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.cs-workspace-statebar > .cs-workspace-state.is-warning:not([data-workspace-persisted]) {
+  box-shadow:
+    var(--cs-canvas-chrome-shadow-raised),
+    inset 2px 0 color-mix(in oklch, var(--warning) 72%, transparent);
+}
+
+.cs-workspace-statebar > .cs-workspace-state.is-error:not([data-workspace-persisted]) {
+  box-shadow:
+    var(--cs-canvas-chrome-shadow-raised),
+    inset 2px 0 color-mix(in oklch, var(--destructive) 72%, transparent);
+}
+
+/* A healthy save state remains available to assistive technology without
+   consuming an entire persistent status row. Warnings and actions stay visible. */
+.cs-workspace-state[data-workspace-persisted] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cs-studio {
+  --cs-left-w: 248px;
+  --cs-right-w: 304px;
+  --cs-command-h: 52px;
+  grid-template-rows: var(--cs-command-h) minmax(0, 1fr);
+  isolation: isolate;
+  background: var(--canvas);
+}
+
+.cs-studio-top,
+.cs-studio:has(.cs-studio-left):has(.cs-studio-right) .cs-studio-top,
+.cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)) .cs-studio-top,
+.cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) .cs-studio-top {
+  position: relative;
+  z-index: 90;
+  inset: auto;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  max-width: none;
+  height: var(--cs-command-h);
+  transform: none;
+  gap: 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  padding: 6px 8px;
+  background: color-mix(in oklch, var(--card) 97%, var(--background));
+  box-shadow: 0 1px 0 oklch(1 0 0 / 3%) inset;
+}
+
+.cs-studio-top > div,
+.cs-studio-top header {
+  height: 100%;
+}
+
+.cs-studio-top header.cs-float {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.cs-studio-top [role="status"] {
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-studio-top .cs-topbar-icon,
+.cs-studio-top .cs-topbar-identity,
+.cs-studio-top .cs-topbar-share {
+  height: 40px;
+  min-height: 40px;
+}
+
+.cs-studio-top .cs-topbar-icon {
+  width: 40px;
+  min-width: 40px;
+}
+
+.cs-studio-top .cs-topbar-share {
+  gap: 6px;
+  border-radius: 7px;
+  padding: 0 12px 0 10px;
+  font-size: 13px;
+}
+
+.cs-topbar-menu {
+  max-height: calc(100dvh - var(--cs-command-h) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.cs-topbar-menu__item {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 7px;
+  padding: 7px 10px;
+  color: var(--foreground);
+  font-size: 12px;
+  text-align: left;
+}
+
+.cs-topbar-menu > [role="menuitem"] {
+  min-height: 40px;
+  align-items: center;
+}
+
+.cs-topbar-menu__shortcut {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-topbar-menu__separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: color-mix(in oklch, var(--border) 72%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-topbar-menu__item:hover {
+    background: var(--accent);
+  }
+}
+
+.cs-studio-left,
+.cs-studio-right,
+.cs-studio-canvas {
+  grid-row: 2;
+}
+
+.cs-studio-left,
+.cs-studio-right {
+  border-color: color-mix(in oklch, var(--border) 64%, transparent);
+  background: color-mix(in oklch, var(--card) 92%, var(--canvas));
+  box-shadow: none;
+}
+
+.cs-studio-left__header {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  padding: 4px 6px;
+}
+
+.cs-studio-left__tabs {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.cs-studio-left__tabs .cs-tab {
+  min-width: 0;
+  flex: 1 1 0;
+  padding-inline: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-studio-left__close {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+
+.cs-inspector-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.cs-studio-right > :first-child {
+  height: auto;
+  min-height: 76px;
+  align-items: flex-start;
+  padding-block: 5px;
+}
+
+.cs-inspector-tabs .cs-tab {
+  min-width: 0;
+  padding-inline: 4px;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.cs-studio-right .cs-scroll {
+  overflow-x: hidden;
+}
+
+.cs-studio-right .cs-btn {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  text-wrap: pretty;
+}
+
+.cs-studio-left .cs-search {
+  border-color: color-mix(in oklch, var(--border) 82%, transparent);
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--background) 76%, transparent);
+}
+
+.cs-studio-left .cs-lib-head {
+  min-height: 36px;
+}
+
+.cs-studio-left .cs-asset {
+  min-width: 0;
+  border-color: color-mix(in oklch, var(--border) 64%, transparent);
+  border-radius: 7px;
+  background: color-mix(in oklch, var(--background) 48%, transparent);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 3%) inset;
+}
+
+.cs-studio-left .cs-asset-label {
+  color: color-mix(in oklch, var(--foreground) 72%, var(--muted-foreground));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-studio-left .cs-asset:hover {
+    border-color: color-mix(in oklch, var(--primary) 34%, var(--border));
+    background: color-mix(in oklch, var(--accent) 70%, transparent);
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 3%),
+      0 3px 10px -5px oklch(0 0 0 / 24%);
+  }
+}
+
+.cs-studio-canvas {
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--border) 36%, transparent) inset;
+}
+
+/* Selection actions belong to the object, not a distant inspector. The 14px
+   pin-clearance gap remains on either side when the anchor flips at an edge. */
+.cs-sel-toolbar {
+  position: absolute;
+  z-index: 36;
+  display: flex;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  min-height: 48px;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  padding: 4px;
+  background: color-mix(in oklch, var(--popover) 97%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 5%),
+    0 5px 16px oklch(0 0 0 / 18%),
+    0 20px 42px -22px oklch(0 0 0 / 54%);
+  scrollbar-width: none;
+  transform-origin: 50% 100%;
+}
+
+.cs-sel-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-sel-toolbar[data-placement="above"] {
+  transform: translate(-50%, calc(-100% - 14px));
+}
+
+.cs-sel-toolbar[data-placement="below"] {
+  transform: translate(-50%, 14px);
+  transform-origin: 50% 0;
+}
+
+.cs-sel-action {
+  display: inline-flex;
+  min-width: 40px;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+  padding-inline: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  touch-action: manipulation;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    transform 100ms ease-out;
+}
+
+.cs-sel-action:not(:has(.cs-sel-action__label)) {
+  width: 40px;
+  padding-inline: 0;
+}
+
+.cs-sel-action__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.cs-sel-action.is-primary {
+  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  color: color-mix(in oklch, var(--primary) 78%, var(--foreground));
+}
+
+.cs-sel-action.is-chip {
+  color: var(--foreground);
+}
+
+.cs-sel-action.is-danger {
+  color: var(--destructive);
+}
+
+.cs-sel-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.cs-sel-action:active {
+  transform: scale(0.96);
+}
+
+.cs-sel-sep {
+  width: 1px;
+  height: 24px;
+  flex: 0 0 1px;
+  margin-inline: 2px;
+  background: color-mix(in oklch, var(--border) 82%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-sel-action:hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+
+  .cs-sel-action.is-danger:hover {
+    background: color-mix(in oklch, var(--destructive) 12%, transparent);
+    color: var(--destructive);
+  }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .cs-sel-action {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .cs-sel-action:not(:has(.cs-sel-action__label)) {
+    width: 44px;
+  }
+}
+
+/* The tool dock is the one persistent canvas control cluster. It stays a
+   single horizontal rail and scrolls internally on phone widths. */
+.cs-dock {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 48px;
+  max-width: calc(100% - 24px);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 2px;
+  border: 0;
+  border-radius: var(--cs-canvas-chrome-radius);
+  padding: 4px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(12px);
+  scrollbar-width: none;
+}
+
+.cs-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.cs-dock .cs-rail-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: var(--cs-canvas-chrome-inner-radius);
+}
+
+.cs-dock .cs-rail-btn:active,
+.cs-studio-top .cs-rail-btn:active,
+.cs-studio-left__close:active {
+  transform: scale(0.96);
+}
+
+.cs-dock-edge-action {
+  display: none;
+}
+
+.cs-dock-more-menu {
+  position: fixed;
+  right: 50%;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 72px));
+  z-index: 90;
+  transform: translateX(50%);
+}
+
+/* The default dock teaches one short path: Parts → Wire → Run. Navigation
+   and expert context stay quieter, while every action remains one gesture away. */
+.cs-dock .cs-rail-btn.cs-dock-primary-action {
+  width: auto;
+  flex-basis: auto;
+  grid-auto-flow: column;
+  gap: 6px;
+  padding-inline: 10px;
+  color: var(--foreground);
+}
+
+.cs-dock-action-label {
+  overflow: hidden;
+  max-width: 7.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-dock-run-action svg {
+  color: var(--primary);
+}
+
+.cs-dock .cs-dock-run-action {
+  background: color-mix(in oklch, var(--primary) 9%, transparent);
+  color: color-mix(in oklch, var(--primary) 82%, var(--foreground));
+}
+
+.cs-dock .cs-dock-tool-btn[data-active="true"] {
+  background: color-mix(in oklch, var(--primary) 11%, transparent);
+  color: var(--primary);
+}
+
+.cs-dock-context-action {
+  color: var(--foreground);
+}
+
+.cs-dock-more-wrap,
+.cs-dock-more-wrap > .relative,
+.cs-dock-menu-group {
+  display: flex;
+  align-items: center;
+}
+
+.cs-dock-menu-group {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.cs-dock-more-menu {
+  width: min(15rem, calc(100vw - 24px));
+  max-height: min(29rem, calc(100dvh - 96px));
+  overflow-y: auto;
+}
+
+.cs-dock-menu-action {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 7px;
+  padding-inline: 10px 8px;
+  color: var(--foreground);
+  cursor: pointer;
+  font-size: 12px;
+  text-align: left;
+  transition-property: color, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.cs-dock-menu-action[data-active="true"] {
+  background: color-mix(in oklch, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+.cs-dock-menu-action kbd {
+  min-width: 22px;
+  border: 1px solid color-mix(in oklch, var(--border) 76%, transparent);
+  border-radius: 5px;
+  padding: 2px 5px;
+  color: var(--muted-foreground);
+  background: color-mix(in oklch, var(--muted) 72%, transparent);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cs-dock-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: color-mix(in oklch, var(--border) 70%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-dock-menu-action:hover {
+    background: var(--accent);
+  }
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .cs-dock .cs-rail-btn.cs-dock-primary-action {
+    width: auto;
+    flex-basis: auto;
+  }
+
+  .cs-dock-menu-action {
+    min-height: 44px;
+  }
+}
+
+[data-canvas-controls] {
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--cs-canvas-chrome-radius);
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow);
+  backdrop-filter: blur(12px);
+}
+
+[data-canvas-controls] :where(.cs-btn, .cs-canvas-zoom__reset) {
+  height: 40px;
+  min-height: 40px;
+  border-radius: var(--cs-canvas-chrome-inner-radius);
+}
+
+[data-canvas-controls] .cs-btn {
+  width: 40px;
+  min-width: 40px;
+}
+
+.cs-canvas-zoom__reset {
+  border-inline: 1px solid color-mix(in oklch, var(--border) 62%, transparent);
+  color: var(--muted-foreground);
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-canvas-zoom__reset:hover {
+    background: color-mix(in oklch, var(--accent) 74%, transparent);
+    color: var(--foreground);
+  }
+}
+
+/* Progressive disclosures keep expert instrumentation one gesture away. */
+.cs-lens-disclosure,
+.cs-board-metrics-disclosure {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  color: var(--muted-foreground);
+}
+
+.cs-lens-disclosure > summary,
+.cs-board-metrics-disclosure > summary {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  border-radius: 9px;
+  padding-inline: 10px;
+  background: color-mix(in oklch, var(--popover) 94%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 4%),
+    0 5px 16px oklch(0 0 0 / 14%);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+
+.cs-lens-disclosure > summary::-webkit-details-marker,
+.cs-board-metrics-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-lens-disclosure > summary:focus-visible,
+.cs-board-metrics-disclosure > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.cs-studio .cs-studio-canvas .cs-lens-disclosure > summary span,
+.cs-studio .cs-studio-canvas .cs-board-metrics-disclosure > summary span,
+.cs-studio .cs-studio-canvas .cs-mission-coach {
+  display: none;
+}
+
+.cs-lens-disclosure[open] > summary,
+.cs-board-metrics-disclosure[open] > summary {
+  color: var(--foreground);
+}
+
+.cs-lens-disclosure .cs-lens-bar,
+.cs-board-metrics-disclosure > .cs-board-overlay-stack {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  z-index: 2;
+  width: max-content;
+  max-width: min(32rem, calc(100vw - 32px));
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  padding: 6px;
+  background: color-mix(in oklch, var(--popover) 98%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 5%),
+    0 8px 24px oklch(0 0 0 / 18%),
+    0 28px 56px -28px oklch(0 0 0 / 52%);
+}
+
+.cs-lens-disclosure .cs-lens-bar {
+  inset-inline-start: 0;
+  display: flex;
+  min-height: 44px;
+  overflow-x: auto;
+}
+
+.cs-board-metrics-disclosure > .cs-board-overlay-stack {
+  inset-inline-end: 0;
+  min-width: min(30rem, calc(100vw - 32px));
+}
+
+.cs-board-metrics-disclosure .cs-budget-strip,
+.cs-board-metrics-disclosure .cs-metrics-hud,
+.cs-board-metrics-disclosure .cs-cpi-hud {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  transform: none;
+}
+
+.cs-board-metrics-disclosure .cs-budget-strip {
+  justify-content: space-between;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Actual mission chrome uses the center lane. Acceptance fixtures retain the
+   generic lane geometry used by the collision regression test. */
+.cs-board-overlay-region--mission:has(.cs-mission-pin) {
+  top: 12px;
+  width: min(32rem, calc(100% - 28px));
+  max-height: 108px;
+}
+
+.cs-board-overlay-region--canvas-meta:has(.cs-lens-disclosure) {
+  top: 12px;
+  width: min(15rem, calc(33.333% - 16px));
+  max-height: none;
+  overflow: visible;
+}
+
+.cs-board-overlay-region--metrics:has(.cs-board-metrics-disclosure) {
+  top: 12px;
+  display: flex;
+  width: min(15rem, calc(33.333% - 16px));
+  max-height: none;
+  justify-content: flex-end;
+  overflow: visible;
+}
+
+.cs-mission-pin {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--cs-canvas-chrome-radius);
+  padding: 5px 6px 5px 11px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.cs-mission-pin__marker {
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 16%, transparent);
+}
+
+.cs-mission-pin .cs-btn {
+  min-height: 40px;
+  border-radius: var(--cs-canvas-chrome-inner-radius);
+}
+
+.cs-mission-pin__summary {
+  display: flex;
+  min-height: 40px;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cs-mission-pin__title {
+  line-height: 1.25;
+}
+
+.cs-mission-goal {
+  line-height: 1.35;
+}
+
+.cs-mission-coach {
+  max-width: min(30rem, calc(100vw - 32px));
+  overflow: hidden;
+  border: 0;
+  padding-block: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  text-overflow: ellipsis;
+}
+
+.cs-mission-demand {
+  border: 0;
+  padding-block: 2px;
+  background: transparent;
+}
+
+.cs-board-coach-panel__copy,
+.cs-board-coach-panel__hint,
+.cs-board-inventory__hint,
+.cs-board-mode-banner__copy {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: pretty;
+}
+
+/* One next action replaces the stack of simultaneous coach, mode, and hint
+   cards. The same actions remain available after the compact prompt is used. */
+.cs-next-action-wrap {
+  pointer-events: none;
+  position: absolute;
+  right: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 42;
+  width: min(28rem, calc(100% - 24px));
+  transform: none;
+}
+
+.cs-next-action {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: var(--cs-canvas-chrome-radius);
+  padding: 6px;
+  padding-inline-start: 12px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(12px);
+}
+
+.cs-next-action__copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.cs-next-action .cs-toast-kicker,
+.cs-next-action .cs-toast-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-next-action .cs-toast-kicker {
+  letter-spacing: 0.08em;
+}
+
+.cs-next-action .cs-toast-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-next-action__button {
+  min-height: 40px;
+  max-width: 17rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--cs-canvas-chrome-inner-radius);
+}
+
+[data-board-surface]:has([data-postboss-coach])
+  :where(
+    .cs-board-overlay-region--mission,
+    .cs-board-overlay-region--coach-nav,
+    .cs-board-overlay-region--coach-mode,
+    .cs-board-overlay-region--coach-right,
+    .cs-board-overlay-region--tool-status
+  ) {
+  display: none;
+}
+
+.cs-lab-coach-disclosure {
+  position: absolute;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+  left: 12px;
+  z-index: 38;
+  max-width: min(22rem, calc(100% - 24px));
+  max-height: min(52vh, 32rem);
+  overflow: visible;
+}
+
+.cs-lab-coach-disclosure > summary {
+  display: flex;
+  width: max-content;
+  min-width: 44px;
+  min-height: 40px;
+  align-items: center;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  border-radius: 9px;
+  padding-inline: 12px;
+  background: color-mix(in oklch, var(--popover) 94%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 4%),
+    0 5px 16px oklch(0 0 0 / 14%);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+
+.cs-lab-coach-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-lab-coach-disclosure > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.cs-lab-coach-surface {
+  margin-top: 6px;
+  max-height: min(46vh, 28rem);
+  overflow: auto;
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  padding: 8px;
+  background: color-mix(in oklch, var(--popover) 98%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 5%),
+    0 8px 24px oklch(0 0 0 / 18%),
+    0 28px 56px -28px oklch(0 0 0 / 52%);
+}
+
+.cs-board-coach-panel,
+.cs-board-inventory,
+.cs-board-mode-banner,
+.cs-board-ack {
+  border-color: color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--popover) 97%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 4%),
+    0 7px 20px oklch(0 0 0 / 16%);
+}
+
+/* Secondary surfaces keep one outcome visible; supporting controls use native
+   disclosure so the canvas remains the editor's dominant surface. */
+.cs-secondary-disclosure,
+.cs-settings-group,
+.cs-mission-context,
+.cs-share-tip,
+[data-settings-support] {
+  overflow: clip;
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--card) 72%, transparent);
+}
+
+:where(
+    .cs-secondary-disclosure,
+    .cs-settings-group,
+    .cs-mission-context,
+    .cs-share-tip,
+    [data-settings-support]
+  )
+  > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  list-style: none;
+}
+
+:where(
+    .cs-secondary-disclosure,
+    .cs-settings-group,
+    .cs-mission-context,
+    .cs-share-tip,
+    [data-settings-support]
+  )
+  > summary::after {
+  content: "+";
+  color: var(--muted-foreground);
+  font-size: 15px;
+}
+
+:where(
+    .cs-secondary-disclosure,
+    .cs-settings-group,
+    .cs-mission-context,
+    .cs-share-tip,
+    [data-settings-support]
+  )[open]
+  > summary::after {
+  content: "−";
+}
+
+:where(
+    .cs-secondary-disclosure,
+    .cs-settings-group,
+    .cs-mission-context,
+    .cs-share-tip,
+    [data-settings-support]
+  )
+  > summary::-webkit-details-marker {
+  display: none;
+}
+
+:where(
+    .cs-secondary-disclosure,
+    .cs-settings-group,
+    .cs-mission-context,
+    .cs-share-tip,
+    [data-settings-support]
+  )
+  > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+
+:where(
+  .cs-secondary-disclosure__body,
+  .cs-settings-group__body,
+  .cs-mission-context__body,
+  .cs-share-tip__body
+) {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding: 10px;
+}
+
+.cs-settings-backdrop {
+  background: oklch(0.08 0.01 255 / 72%);
+}
+
+.cs-settings-card {
+  width: min(36rem, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  border-radius: 14px;
+  scrollbar-gutter: stable;
+}
+
+.cs-settings-card > :where(.cs-settings-primary, details) {
+  margin-top: 10px;
+}
+
+.cs-settings-primary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 12px 10px;
+}
+
+.cs-settings-primary legend {
+  grid-column: 1 / -1;
+  padding: 0 4px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cs-settings-primary label {
+  min-height: 44px;
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cs-settings-primary input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.cs-settings-version {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.cs-settings-group
+  :where(
+    [data-keymap-card],
+    [data-studio-playtime],
+    [data-settings-locale],
+    [data-settings-softlock],
+    [data-settings-reset-progress]
+  ) {
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.cs-settings-group
+  :where(
+    [data-keymap-card],
+    [data-studio-playtime],
+    [data-settings-locale],
+    [data-settings-softlock]
+  )
+  > div:first-child,
+[data-settings-support] > summary > p {
+  display: none;
+}
+
+[data-settings-support] {
+  padding: 0;
+}
+
+[data-settings-support-list] {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  border-top: 1px solid var(--border);
+  padding: 10px;
+}
+
+.cs-mission-surface,
+.cs-share-surface {
+  gap: 10px;
+  padding: 10px;
+}
+
+.cs-share-card-header {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--elevation-1);
+}
+
+.cs-share-project-name {
+  font-size: 16px;
+  font-weight: 680;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.cs-share-circuit-name,
+.cs-share-counts,
+.cs-share-offline-hint {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.cs-share-circuit-name {
+  margin-top: 2px;
+}
+
+.cs-share-counts {
+  margin: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-share-offline-hint {
+  margin: 8px 0 0;
+}
+
+.cs-share-quick :where(button) {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.cs-mission-primary [data-mission-rail],
+.cs-mission-primary [data-mission-panel] {
+  height: auto;
+}
+
+.cs-mission-primary [data-mission-panel] {
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.cs-mission-context {
+  margin-top: 10px;
+}
+
+:where(.cs-mission-context__body, .cs-secondary-disclosure__body) > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.cs-share-surface > :where(div, details, section) {
+  margin: 0;
+}
+
+.cs-collaboration-surface {
+  border: 0;
+  padding: 10px;
+}
+
+.cs-collaboration-surface :where(.cs-input, textarea) {
+  min-height: 44px;
+}
+
+.cs-assessment-surface [data-assessment-prompt] {
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.cs-assessment-surface .cs-code-editor {
+  min-height: 9rem;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.cs-empty-card {
+  width: min(20rem, calc(100vw - 32px));
+  max-width: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--popover);
+}
+
+/* First-run input guidance stays adjacent to the dock without becoming a
+   second modal. Help remains available while the essential keys and dismiss
+   action fit in one compact surface. */
+.cs-guidance-tip {
+  position: absolute;
+  right: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: min(22rem, calc(100% - 24px));
+  align-items: center;
+  gap: 4px 12px;
+  border: 1px solid color-mix(in oklch, var(--border) 56%, transparent);
+  border-radius: 10px;
+  padding: 9px 10px 9px 12px;
+  background: color-mix(in oklch, var(--popover) 92%, transparent);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 4%),
+    0 6px 16px oklch(0 0 0 / 13%),
+    0 22px 44px -30px oklch(0 0 0 / 42%);
+  backdrop-filter: blur(14px);
+  transform: none;
+}
+
+.cs-guidance-tip__eyebrow {
+  min-width: 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.cs-guidance-tip__copy {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  font-size: 12px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.cs-guidance-tip__blurb {
+  display: none;
+}
+
+.cs-guidance-tip__actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: 4px;
+}
+
+.cs-guidance-tip__actions .cs-btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+[data-studio-crash] {
+  min-height: 100%;
+  background: var(--canvas);
+}
+
+[data-studio-crash] > div {
+  border-color: var(--destructive);
+  border-radius: 12px;
+  background: var(--popover);
+}
+
+[data-design-rail-loading] {
+  opacity: 0.64;
+}
+
+.cs-workspace-state__action {
+  min-height: 40px;
+  border-radius: var(--cs-canvas-chrome-inner-radius);
+  padding-inline: 9px;
+}
+
+.cs-floor-chip {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-lens-disclosure > summary:hover,
+  .cs-board-metrics-disclosure > summary:hover {
+    border-color: color-mix(in oklch, var(--primary) 28%, var(--border));
+    color: var(--foreground);
+  }
+}
+
+@media (max-width: 1100px) {
+  .cs-studio-top [role="status"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1024px) {
+  .cs-studio {
+    --cs-command-h: 56px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cs-workspace-statebar {
+    inset-block-start: 160px;
+    width: calc(100% - 24px);
+  }
+
+  .cs-studio-top .cs-topbar-icon,
+  .cs-studio-top .cs-topbar-identity,
+  .cs-studio-top .cs-topbar-share,
+  .cs-topbar-menu__item {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .cs-studio-top .cs-topbar-icon {
+    width: 44px;
+    min-width: 44px;
+  }
+
+  .cs-studio-left,
+  .cs-studio-right {
+    position: absolute;
+    inset-block: 0;
+    z-index: 70;
+    width: min(360px, calc(100vw - 24px));
+    max-width: none;
+    border: 1px solid color-mix(in oklch, var(--border) 74%, transparent);
+    background: color-mix(in oklch, var(--card) 99%, var(--background));
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 5%),
+      0 12px 36px oklch(0 0 0 / 22%),
+      0 36px 80px -36px oklch(0 0 0 / 60%);
+  }
+
+  .cs-studio-left {
+    inset-inline-start: 0;
+    border-radius: 0 12px 12px 0;
+    padding-inline-start: env(safe-area-inset-left);
+  }
+
+  .cs-studio-right {
+    inset-inline-end: 0;
+    border-radius: 12px 0 0 12px;
+    padding-inline-end: env(safe-area-inset-right);
+  }
+
+  .cs-dock-edge-action {
+    display: grid;
+  }
+
+  .cs-studio-left .cs-search {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .cs-studio-left .cs-lib-head {
+    min-height: 44px;
+  }
+
+  [data-deck-mode="false"] .cs-dock-tool-btn {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  [data-deck-mode="false"] .cs-dock-tool-btn .cs-dock-tool-chip {
+    display: none;
+  }
+
+  .cs-dock .cs-rail-btn {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  [data-canvas-controls] :where(.cs-btn, .cs-canvas-zoom__reset) {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  [data-canvas-controls] .cs-btn {
+    width: 44px;
+    min-width: 44px;
+  }
+
+  .cs-workspace-state__action {
+    min-height: 44px;
+  }
+
+  .cs-mission-pin .cs-btn,
+  .cs-mission-pin__summary,
+  .cs-next-action__button {
+    min-height: 44px;
+  }
+
+  [data-canvas-controls] {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
+  }
+
+  .cs-board-overlay-region--mission:has(.cs-mission-pin) {
+    top: 10px;
+    width: calc(100% - 24px);
+    max-height: 86px;
+  }
+
+  .cs-board-overlay-region--canvas-meta:has(.cs-lens-disclosure),
+  .cs-board-overlay-region--metrics:has(.cs-board-metrics-disclosure) {
+    top: 66px;
+    width: max-content;
+    max-width: calc(50% - 18px);
+  }
+
+  .cs-board-overlay-region--canvas-meta:has(.cs-lens-disclosure) {
+    left: 12px;
+  }
+
+  .cs-board-overlay-region--metrics:has(.cs-board-metrics-disclosure) {
+    right: 12px;
+  }
+
+  .cs-next-action-wrap {
+    right: 50%;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+    left: auto;
+    width: min(26rem, calc(100% - 24px));
+    transform: translateX(50%);
+  }
+
+  .cs-guidance-tip {
+    right: 50%;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+    left: auto;
+    width: min(28rem, calc(100% - 24px));
+    transform: translateX(50%);
+  }
+
+  .cs-next-action {
+    min-height: 56px;
+  }
+
+  .cs-next-action .cs-toast-kicker {
+    display: none;
+  }
+
+  .cs-lab-coach-disclosure {
+    display: none;
+  }
+
+  .cs-mission-goal {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .cs-board-overlay-region--coach-left,
+  .cs-board-overlay-region--coach-right,
+  .cs-board-overlay-region--progress,
+  .cs-board-overlay-region--decision,
+  .cs-studio-canvas > .cs-toast-wrap:not([data-overlay-item]) {
+    width: min(18rem, calc(50% - 18px));
+  }
+
+  .cs-board-overlay-region--decision {
+    right: auto;
+    left: 12px;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cs-topbar-share__label {
+    display: none;
+  }
+
+  .cs-studio-top .cs-topbar-share {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+  }
+
+  .cs-studio-top,
+  .cs-studio:has(.cs-studio-left):has(.cs-studio-right) .cs-studio-top,
+  .cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)) .cs-studio-top,
+  .cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) .cs-studio-top {
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+  }
+
+  .cs-studio-left,
+  .cs-studio-right {
+    inset-block: auto 0;
+    inset-inline: 0;
+    width: 100%;
+    height: min(54dvh, 560px);
+    max-height: calc(100dvh - var(--cs-command-h) - 12px);
+    border-radius: 14px 14px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .cs-studio-left__header,
+  .cs-studio-right > :first-child {
+    min-height: 76px;
+  }
+
+  .cs-studio-right .cs-btn {
+    min-height: 44px;
+  }
+
+  .cs-mission-pin {
+    align-items: flex-start;
+  }
+
+  .cs-guidance-tip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cs-guidance-tip__actions {
+    grid-column: 1;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cs-guidance-tip__actions .cs-btn {
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .cs-next-action {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 7px;
+  }
+
+  .cs-next-action .cs-toast-title {
+    text-align: center;
+  }
+
+  .cs-next-action__button {
+    width: 100%;
+    max-width: none;
+  }
+
+  .cs-mission-pin__summary {
+    padding-block: 3px;
+  }
+
+  .cs-board-overlay-region--coach-left,
+  .cs-board-overlay-region--coach-right,
+  .cs-board-overlay-region--progress,
+  .cs-board-overlay-region--decision,
+  .cs-studio-canvas > .cs-toast-wrap:not([data-overlay-item]) {
+    width: calc(100% - 24px);
+  }
+
+  .cs-board-overlay-region--coach-left,
+  .cs-board-overlay-region--coach-right {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-sel-action {
+    transition: none;
+  }
+
+  .cs-sel-action:active {
+    transform: none;
+  }
+
+  .cs-dock .cs-rail-btn:active,
+  .cs-studio-top .cs-rail-btn:active,
+  .cs-studio-left__close:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cs-studio-top,
+  .cs-studio-left,
+  .cs-studio-right,
+  .cs-dock,
+  .cs-lens-disclosure > summary,
+  .cs-board-metrics-disclosure > summary,
+  .cs-mission-pin {
+    border: 1px solid CanvasText;
+  }
+}

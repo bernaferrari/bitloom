@@ -1,0 +1,251 @@
+.cs-quiz-page {
+  min-height: 100%;
+}
+
+.cs-quiz-workspace {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.72fr) minmax(30rem, 1.28fr);
+  width: min(72rem, 100%);
+  min-height: calc(100dvh - 3rem);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.cs-quiz-header {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-2);
+}
+
+.cs-quiz-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cs-route-back {
+  display: inline-flex;
+  min-height: var(--control-desktop);
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.cs-route-back:hover {
+  color: var(--foreground);
+}
+
+.cs-quiz-mode {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in oklch, var(--primary) 32%, var(--border));
+  border-radius: var(--radius-round);
+  background: color-mix(in oklch, var(--primary) 10%, var(--card));
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.cs-quiz-heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 680;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.cs-quiz-heading > p {
+  margin: var(--space-3) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.cs-quiz-heading > span {
+  display: block;
+  margin-top: var(--space-3);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.cs-quiz-domains {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.cs-quiz-domains strong {
+  font-size: 0.8125rem;
+}
+
+.cs-quiz-domains ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-quiz-domains li {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-round);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.cs-quiz-guidance {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--card) 76%, transparent);
+}
+
+.cs-quiz-guidance > summary {
+  position: relative;
+  display: grid;
+  min-height: 3rem;
+  align-content: center;
+  padding-right: 2rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cs-quiz-guidance > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-quiz-guidance > summary::after {
+  content: "›";
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: 1.25rem;
+  transform: translateY(-50%);
+  transition: transform 120ms ease-out;
+}
+
+.cs-quiz-guidance[open] > summary::after {
+  transform: translateY(-50%) rotate(90deg);
+}
+
+.cs-quiz-guidance > summary span {
+  font-size: 0.875rem;
+  font-weight: 680;
+}
+
+.cs-quiz-guidance > summary small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.cs-quiz-guidance > summary:focus-visible {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.cs-quiz-guidance > div,
+.cs-quiz-guidance > p {
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.cs-quiz-guidance > div {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.cs-quiz-guidance .cs-btn {
+  margin-top: var(--space-3);
+}
+
+.cs-quiz-assessment {
+  min-width: 0;
+  min-height: min(36rem, calc(100dvh - 6rem));
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--primary) 20%, var(--border));
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  box-shadow: var(--elevation-2);
+}
+
+.cs-quiz-assessment > .cs-assessment-surface {
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.cs-quiz-assessment :where([data-assessment-mode-description], [data-assessment-closed-tool]) {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.cs-quiz-assessment [data-assessment-closed-tool] {
+  min-height: var(--control-desktop);
+}
+
+.cs-quiz-assessment [data-assessment-prompt] {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.cs-quiz-assessment .cs-code-editor {
+  min-height: 12rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.cs-quiz-assessment [data-assessment-submit] {
+  min-height: 3rem;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .cs-quiz-workspace {
+    grid-template-columns: 1fr;
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+
+  .cs-quiz-header {
+    max-width: 46rem;
+  }
+
+  .cs-quiz-assessment {
+    min-height: 34rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .cs-route-back,
+  .cs-quiz-guidance > summary {
+    min-height: var(--control-touch);
+  }
+
+  .cs-quiz-assessment label:has(input[type="checkbox"], input[type="radio"]) {
+    min-height: var(--control-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-quiz-guidance > summary::after {
+    transition: none;
+  }
+}

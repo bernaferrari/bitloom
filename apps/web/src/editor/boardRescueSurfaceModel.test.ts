@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import {
   boardCelebration,
   boardGhostToast,
@@ -8,8 +8,8 @@ import {
   createBoardRescueSurfaceProps,
 } from "./boardRescueSurfaceModel";
 
-describe("board rescue surface model", () => {
-  it("hides celebration until the board is celebrating", () => {
+describe("Living Device rescue surface model", () => {
+  it("hides celebration until the Living Device is celebrating", () => {
     expect(
       boardCelebration({
         locale: "en",
@@ -46,7 +46,7 @@ describe("board rescue surface model", () => {
     expect(boardGhostToast("ghost", false, "en")?.text).toBe("ghost");
   });
 
-  it("hides seed rescue when a primary coach already owns the board", () => {
+  it("hides seed rescue when a primary coach already owns the Living Device", () => {
     expect(
       boardSeedRescue({
         locale: "en",

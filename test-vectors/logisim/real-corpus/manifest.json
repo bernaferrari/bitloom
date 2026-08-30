@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "title": "Redistributable real-project Logisim corpus",
+  "source": {
+    "repository": "https://github.com/nishatrhythm/Digital-Logic-Design-Lab",
+    "commit": "b13b94f71f922d12e3ca52d90732e8846f88c56d",
+    "license": "MIT",
+    "licenseFile": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/LICENSE",
+    "retrievedAt": "2026-08-29",
+    "selection": "Representative original .circ projects spanning combinational, mux, comparator, and sequential workflows. Files are retained verbatim; decorative Text components are intentionally measured as unsupported rather than removed."
+  },
+  "files": [
+    {
+      "id": "real-half-adder",
+      "path": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/half-adder.circ",
+      "sourcePath": "Half Adder.circ",
+      "sha256": "8c2de4dd7ec75b3e1d15f7ab2ab7178fef535a77ce517abd3c170c05191eb81a",
+      "expectedImportClass": "mixed",
+      "expectedRoundTrip": "reject",
+      "blockingConstructs": ["Text"]
+    },
+    {
+      "id": "real-full-adder",
+      "path": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/full-adder.circ",
+      "sourcePath": "Full Adder.circ",
+      "sha256": "e156318807dc9578ef7888f34e597377e7a0cee17d98d7a8f076caf219172826",
+      "expectedImportClass": "mixed",
+      "expectedRoundTrip": "reject",
+      "blockingConstructs": ["Text"]
+    },
+    {
+      "id": "real-comparator-2bit",
+      "path": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/comparator-2bit.circ",
+      "sourcePath": "Comperator (2 bit).circ",
+      "sha256": "22ddab68e104ffcc4816351893913395073f8067209ac3e8ef4a8c9c5fe7dda2",
+      "expectedImportClass": "mixed",
+      "expectedRoundTrip": "reject",
+      "blockingConstructs": ["Text"]
+    },
+    {
+      "id": "real-multiplexer-8to1",
+      "path": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/multiplexer-8to1.circ",
+      "sourcePath": "Multiplexer (8 to 1).circ",
+      "sha256": "2fb403f0690b279052794951235d2c3cb36506bb6e374e1779735d8d9ea9b60d",
+      "expectedImportClass": "mixed",
+      "expectedRoundTrip": "reject",
+      "blockingConstructs": ["Text"]
+    },
+    {
+      "id": "real-shift-register-incomplete",
+      "path": "test-vectors/logisim/real-corpus/nishatrhythm-Digital-Logic-Design-Lab/shift-register-incomplete.circ",
+      "sourcePath": "Shift Register (Incomplete).circ",
+      "sha256": "c67071475999179db88ee7ec828c3efeba59cb0bdefeee693607cf11e73c54f1",
+      "expectedImportClass": "mixed",
+      "expectedRoundTrip": "reject",
+      "blockingConstructs": ["Text", "D Flip-Flop", "Shift Register"]
+    }
+  ]
+}

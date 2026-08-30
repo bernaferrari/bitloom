@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("place/arm toasts use Living Device board not canvas calque", () => {
+describe("place/arm toasts use Living Device Living Device not canvas calque", () => {
   it("clickPlace + gateArmed EN/pt-BR drop bare canvas", () => {
     expect(t("status.clickPlace", "en")).toMatch(/Living Device|place|\{name\}/i);
     expect(t("status.clickPlace", "en").toLowerCase()).not.toMatch(/\bcanvas\b/);

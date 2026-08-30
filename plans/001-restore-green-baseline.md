@@ -9,7 +9,7 @@
 - **Risk**: MED
 - **Depends on**: none
 - **Category**: correctness, tests, DX
-- **Status**: IN PROGRESS — canvas mutations now go through typed commands; local e2e still unverified
+- **Status**: PARTIAL — typed command boundary and automated gates pass; critical local e2e remains unverified
 - **Planned at**: commit `16f42a19`, 2026-08-21; the worktree also contained
   extensive uncommitted user changes when this plan was written
 

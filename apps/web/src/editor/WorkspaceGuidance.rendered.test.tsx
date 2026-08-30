@@ -34,6 +34,13 @@ describe("WorkspaceGuidance", () => {
       />
     ));
 
+    expect(
+      rendered.container
+        .querySelector("[data-keyboard-tip]")
+        ?.classList.contains("cs-guidance-tip"),
+    ).toBe(true);
+    expect(rendered.container.querySelector(".cs-guidance-tip__actions")).not.toBeNull();
+
     (
       rendered.container.querySelector("[data-keyboard-tip-support-faq]") as HTMLButtonElement
     ).click();

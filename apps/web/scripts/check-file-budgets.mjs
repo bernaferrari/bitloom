@@ -2,8 +2,11 @@ import { readFile } from "node:fs/promises";
 
 const webRoot = new URL("../", import.meta.url);
 const budgets = [
-  ["src/editor/CircuitStudioApp.tsx", 4151],
-  ["src/editor/CircuitStudioView.tsx", 2000],
+  ["src/editor/CircuitStudioApp.tsx", 3900],
+  ["src/editor/CircuitStudioView.tsx", 700],
+  ["src/editor/StudioBoardOverlaysSection.tsx", 600],
+  ["src/editor/StudioMissionPanelSection.tsx", 300],
+  ["src/editor/StudioDesignRailSection.tsx", 300],
   ["src/lib/foundryCurriculum.ts", 1000],
   ["src/lib/quiz1Bank.ts", 1000],
   ["src/lib/quiz2Bank.ts", 1000],

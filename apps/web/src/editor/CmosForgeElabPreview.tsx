@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t, configuredLocale } from "../lib/i18n";
+import { uiText as t, configuredLocale } from "../lib/i18n";
 import { estimateAreaDelay } from "../lib/minispec";
 import type { BooleanNetwork } from "../lib/implementationDepth";
 import { pushGatesTowardCmos } from "../lib/implementationDepth";

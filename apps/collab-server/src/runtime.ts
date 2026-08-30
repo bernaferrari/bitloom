@@ -25,23 +25,38 @@ import { RedisCollaborationUpdateBus } from "./updateBus.js";
 import { RedisMembershipDirectory } from "./redisMembership.js";
 import { OidcIdentityVerifier } from "./oidc.js";
 import type { IdentityVerifier } from "./identity.js";
+import { RedisHealth, observeRedisMethods, type RedisHealthEvent } from "./redisHealth.js";
 
 export type ServerRuntimeOptions = {
   now?: () => number;
   sessionTtlMs?: number;
   rateLimitPerSecond?: number;
+  onRedisEvent?: (event: RedisHealthEvent) => void;
 };
 
 export async function createServerRuntime(
   config: CollaborationServerEnvironment,
   options: ServerRuntimeOptions = {},
 ) {
-  const memberships: MembershipDirectory = config.redisUrl
-    ? await RedisMembershipDirectory.connect({ url: config.redisUrl })
+  const redisHealth = new RedisHealth(Boolean(config.redisUrl), options.onRedisEvent);
+  const rawMemberships: MembershipDirectory = config.redisUrl
+    ? await RedisMembershipDirectory.connect({
+        url: config.redisUrl,
+        onError: (error) => redisHealth.recordFailure(error, "memberships.client"),
+      })
     : new FileMembershipDirectory(join(config.dataDirectory, "memberships.json"));
-  const documents: DurableDocumentStore = config.redisUrl
-    ? await RedisDocumentStore.connect({ url: config.redisUrl })
+  const memberships: MembershipDirectory = config.redisUrl
+    ? observeRedisMethods(rawMemberships, redisHealth, "memberships")
+    : rawMemberships;
+  const rawDocuments: DurableDocumentStore = config.redisUrl
+    ? await RedisDocumentStore.connect({
+        url: config.redisUrl,
+        onError: (error) => redisHealth.recordFailure(error, "documents.client"),
+      })
     : new FileDocumentStore(join(config.dataDirectory, "documents"));
+  const documents: DurableDocumentStore = config.redisUrl
+    ? observeRedisMethods(rawDocuments, redisHealth, "documents")
+    : rawDocuments;
   if (
     config.bootstrapRoomId &&
     config.bootstrapOwnerUserId &&
@@ -59,17 +74,27 @@ export async function createServerRuntime(
           jwksUrl: config.oidcJwksUrl,
         })
       : signedIdentities;
-  const guestStore: (GuestRefreshStore & { close?: () => Promise<void> }) | undefined =
+  const rawGuestStore: (GuestRefreshStore & { close?: () => Promise<void> }) | undefined =
     config.allowGuestIdentity
       ? config.redisUrl
-        ? await RedisGuestRefreshStore.connect({ url: config.redisUrl })
+        ? await RedisGuestRefreshStore.connect({
+            url: config.redisUrl,
+            onError: (error) => redisHealth.recordFailure(error, "guest.client"),
+          })
         : new FileGuestRefreshStore(join(config.dataDirectory, "guest-identities.json"))
       : undefined;
+  const guestStore =
+    rawGuestStore && config.redisUrl
+      ? observeRedisMethods(rawGuestStore, redisHealth, "guest")
+      : rawGuestStore;
   const guestIdentities = guestStore
     ? new DurableGuestIdentityIssuer(signedIdentities, guestStore, options.now)
     : undefined;
   const updateBus = config.redisUrl
-    ? await RedisCollaborationUpdateBus.connect({ url: config.redisUrl })
+    ? await RedisCollaborationUpdateBus.connect({
+        url: config.redisUrl,
+        onError: (error, operation) => redisHealth.recordFailure(error, `updateBus.${operation}`),
+      })
     : undefined;
   let ready = true;
   const server = createCollaborationServer({
@@ -83,11 +108,19 @@ export async function createServerRuntime(
         ...(guestIdentities ? { guestIdentities } : {}),
         allowedOrigins: config.allowedOrigins,
         readiness: () => ({
-          ready,
+          ready: ready && redisHealth.snapshot().ready,
           storage: config.redisUrl ? "redis" : "file",
           oidc: config.authMode === "oidc",
           authMode: config.authMode,
+          redis: redisHealth.snapshot(),
         }),
+        verifiedPrincipalLimiter: new SlidingWindowRateLimiter(
+          options.rateLimitPerSecond ??
+            parseRateLimitPerSecond(process.env.COLLAB_RATE_LIMIT_PER_SECOND),
+          1_000,
+          options.now,
+        ),
+        trustProxy: config.trustProxy ?? false,
         ...(options.sessionTtlMs ? { sessionTtlMs: options.sessionTtlMs } : {}),
       }),
       new SlidingWindowRateLimiter(
@@ -96,6 +129,7 @@ export async function createServerRuntime(
         1_000,
         options.now,
       ),
+      { trustProxy: config.trustProxy ?? false },
     ),
     ...(updateBus ? { updateBus } : {}),
   });
@@ -109,5 +143,13 @@ export async function createServerRuntime(
       guestStore?.close?.(),
     ]);
   };
-  return { server, memberships, documents, access, identities, signedIdentities };
+  return {
+    server,
+    memberships,
+    documents,
+    access,
+    identities,
+    signedIdentities,
+    redisHealth,
+  };
 }

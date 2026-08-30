@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { GeometryCircuitLibrary } from "./document/componentGeometry";
 import type { BatchEditorCommand } from "./document/commands";
 import {

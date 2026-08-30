@@ -1,13 +1,15 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   packedIssueStatusKey,
   runEditorSimulationSync,
   scalarFeedbackStatus,
 } from "./simulation/runSync";
+import type { PresentedSimulationExecution } from "./simulation/run";
 import { studioSimRequiresExplanation } from "./studioSimRun";
 import { stuckThreshold } from "../lib/steamBridge";
 
 export type StudioSimSyncPorts = Readonly<{
+  onExecution?: (execution: PresentedSimulationExecution) => void;
   bindingReady: boolean;
   documentRevision: () => number;
   listComponents: () => readonly { typeId: string }[];
@@ -102,6 +104,7 @@ export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
     translate: t,
     onOscillation: p.onOscillation,
     onMissionFeedback: p.onMissionFeedback,
+    onExecution: p.onExecution,
     refresh: p.refresh,
     throughput: p.throughput,
     setThroughput: p.setThroughput,

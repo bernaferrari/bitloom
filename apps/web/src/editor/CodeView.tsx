@@ -1,5 +1,5 @@
 import { createMemo } from "solid-js";
-import { t, configuredLocale } from "../lib/i18n";
+import { uiText as t, configuredLocale } from "../lib/i18n";
 
 export type CodeLang = "vhdl" | "verilog" | "starlark" | "text" | "blif" | "bluespec";
 

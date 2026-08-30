@@ -1,6 +1,6 @@
-import { LucideUsers } from "lucide-solid";
+import LucideUsers from "lucide-solid/icons/users";
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { CollaborationJoinForm } from "./CollaborationJoinForm";
 import { CollaborationRoomView } from "./CollaborationRoomView";
 import {
@@ -18,7 +18,7 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
   const effectiveDisplayName = () => props.externalDisplayName ?? s.displayName();
   return (
     <section
-      class="space-y-3 border-b border-border p-3"
+      class="cs-collaboration-surface space-y-3 border-b border-border p-3"
       aria-labelledby="collaboration-heading"
       data-collaboration-panel
     >

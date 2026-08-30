@@ -1,0 +1,81 @@
+# Logisim real-project corpus report
+
+Measured 2026-08-29 from the versioned manifest at
+`test-vectors/logisim/real-corpus/manifest.json`.
+
+## Corpus provenance
+
+The corpus contains five original `.circ` projects from
+[Digital-Logic-Design-Lab](https://github.com/nishatrhythm/Digital-Logic-Design-Lab),
+commit `b13b94f71f922d12e3ca52d90732e8846f88c56d`, distributed under its included
+MIT license. Each file is retained verbatim and SHA-256 pinned in the manifest.
+The package test verifies both the hashes and the license before measuring behavior.
+
+## Results
+
+| Project                   | Import         | Native export | Observed blocking data                                            |
+| ------------------------- | -------------- | ------------- | ----------------------------------------------------------------- |
+| Half Adder                | mixed, visible | rejected      | decorative `Text` components                                      |
+| Full Adder                | mixed, visible | rejected      | decorative `Text` components                                      |
+| 2-bit Comparator          | mixed, visible | rejected      | decorative `Text` components                                      |
+| 8:1 Multiplexer           | mixed, visible | rejected      | decorative `Text` and `ROM` components                            |
+| Incomplete Shift Register | mixed, visible | rejected      | decorative `Text`, `D Flip-Flop`, and `Shift Register` components |
+
+These are real-world files, not silently sanitized fixtures. The measured result is
+deliberately mixed/rejected: supported gates remain inspectable, while unsupported
+components are reported and block `.circ` export. This demonstrates fail-closed
+behavior rather than claiming semantic preservation that the current subset cannot
+prove.
+
+## Application-level evidence
+
+The desktop Chromium workflow in
+`apps/web/e2e/logisim-roundtrip.spec.ts` proves open/import, inspectable import
+classification, simulation, edit, native `.circ` download, reopen, and re-simulation
+for the supported native circuit path. Its unsupported fixture proves visible
+classification and zero placement when an unknown component or invalid wire cannot
+be represented safely. The native primitive case exercises every emitted primitive
+classification through native export and reopen.
+
+The package-level `nativeRoundtrip.test.ts` applies semantic IR export/reopen to
+every exact row in `useful-subset.matrix.json`, while `realCorpus.test.ts` runs the
+versioned real-project corpus above. Together these are the reproducible gates; no
+application-level behavior is claimed for a real project row whose import is mixed.
+
+## Reference engine attempt
+
+The authoritative reference is Logisim-evolution v4.1.0 from the official
+`logisim-evolution/logisim-evolution` GPL-3 repository. The downloaded all-in-one
+JAR is pinned by SHA-256:
+
+`fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577`
+
+The documented `--test-vector` command was attempted with Homebrew OpenJDK 21
+(required class-file version) and with the committed `.circ` fixtures. `--version`
+works, but test execution cannot start on this headless macOS host: the application
+constructs a Swing dialog and exits with `java.awt.HeadlessException` when
+`DISPLAY` is unset. Reproduction:
+
+```sh
+java -Djava.awt.headless=true -jar logisim-evolution-4.1.0-all.jar --version
+java -Djava.awt.headless=true -jar logisim-evolution-4.1.0-all.jar \
+  --test-vector main vectors.txt test-vectors/logisim/fixtures/comb-not.circ
+# java.awt.HeadlessException in com.cburch.logisim.Main.main(Main.java:81)
+```
+
+The same check is reproducible without relying on an unpinned local invocation:
+
+```sh
+pnpm exec node scripts/check-logisim-reference.mjs \
+  --java /opt/homebrew/opt/openjdk@21/bin/java \
+  --jar /path/to/logisim-evolution-4.1.0-all.jar
+```
+
+It verifies the JAR hash before probing `--version` and `--test-vector`, and emits
+`reference_status=blocked` for the headless Swing failure (or
+`reference_status=pass` if a display-backed host is supplied).
+
+Therefore this report claims no reference-engine truth comparison. The official
+CLI syntax and test-vector behavior are documented in
+[Logisim-evolution's test-vector guide](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/test_vector.md),
+and the GPL-3 licensing is documented by the [official repository](https://github.com/logisim-evolution/logisim-evolution).

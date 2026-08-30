@@ -16,7 +16,7 @@ const TOGGLES = [
 ] as const;
 
 describe("coach pin toggles name Living Device (Steam stranger chrome)", () => {
-  it("every probe toggle CTA anchors the board, EN + pt-BR", () => {
+  it("every probe toggle CTA anchors the Living Device, EN + pt-BR", () => {
     for (const key of TOGGLES) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "en"), key).toMatch(/Toggle/i);

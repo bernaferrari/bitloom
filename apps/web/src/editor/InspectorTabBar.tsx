@@ -17,8 +17,8 @@ export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>
   const idPrefix = () => props.idPrefix ?? "design-rail";
 
   return (
-    <div class="flex h-11 items-center gap-1 px-2 pt-1">
-      <div class="contents" role="tablist">
+    <div class="flex h-11 min-w-0 items-center gap-1 px-2 pt-1">
+      <div class="cs-inspector-tabs" role="tablist">
         <For each={props.tabs}>
           {(tab) => (
             <button
@@ -26,7 +26,6 @@ export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>
               class="cs-tab"
               role="tab"
               id={`${idPrefix()}-tab-${tab.id}`}
-              aria-controls={`${idPrefix()}-panel-${tab.id}`}
               aria-selected={props.active === tab.id}
               tabIndex={props.active === tab.id ? 0 : -1}
               data-inspector

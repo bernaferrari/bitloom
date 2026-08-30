@@ -11,7 +11,7 @@ describe("Support FAQ softlock + Test structure name Living Device rescue", () =
     const tsPt = pt.find((x) => x.id === "testStructure")!;
 
     expect(softEn.a).toMatch(/Living Device|sim off|wires|Mission|backup/i);
-    expect(softPt.a).toMatch(/Dispositivo Vivo|sim|fios|Missão|backup|placa inicial/i);
+    expect(softPt.a).toMatch(/Dispositivo Vivo|sim|fios|Missão|backup|Dispositivo Vivo inicial/i);
     expect(softPt.a).not.toMatch(/\bQuest\b/);
     expect(softPt.a).not.toMatch(/\bBoard\b/);
 

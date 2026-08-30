@@ -52,15 +52,32 @@ describe("SlidingWindowRateLimiter", () => {
     expect(() => limiter.consume("a")).toThrow("rate_limited");
     expect(() => limiter.consume("b")).not.toThrow();
   });
+
+  it("bounds high-cardinality identities and never stores bearer material", () => {
+    const limiter = new SlidingWindowRateLimiter(1, 1_000, () => 0, 2);
+    limiter.consume("ip:10.0.0.1");
+    limiter.consume("ip:10.0.0.2");
+    limiter.consume("ip:10.0.0.3");
+    expect(limiter.size).toBe(2);
+  });
 });
 
 describe("rateLimitIdentity", () => {
-  it("prefers the bearer credential over the client address", () => {
+  it("uses the client address and never retains bearer credentials", () => {
     const request = {
       headers: { authorization: "Bearer token-1" },
       socket: { remoteAddress: "10.0.0.1" },
     } as unknown as IncomingMessage;
-    expect(rateLimitIdentity(request)).toBe("identity:token-1");
+    expect(rateLimitIdentity(request)).toBe("ip:10.0.0.1");
+  });
+
+  it("uses forwarded address only when proxy trust is explicit", () => {
+    const request = {
+      headers: { "x-forwarded-for": "198.51.100.9, 10.0.0.1" },
+      socket: { remoteAddress: "10.0.0.1" },
+    } as unknown as IncomingMessage;
+    expect(rateLimitIdentity(request)).toBe("ip:10.0.0.1");
+    expect(rateLimitIdentity(request, { trustProxy: true })).toBe("ip:198.51.100.9");
   });
 
   it("falls back to the client address without credentials", () => {
@@ -116,6 +133,20 @@ describe("createRateLimitMiddleware", () => {
     const response = stubResponse();
     await middleware(stubRequest("Bearer same-identity"), response);
     expect(response.status).toBe(0);
+  });
+
+  it("throttles changing invalid bearer values by IP", async () => {
+    const limiter = new SlidingWindowRateLimiter(2, 1_000, () => 0);
+    const middleware = createRateLimitMiddleware(async () => true, limiter);
+    for (let index = 0; index < 2; index += 1) {
+      const response = stubResponse();
+      await middleware(stubRequest(`Bearer invalid-${index}`), response);
+      expect(response.status).toBe(0);
+    }
+    const response = stubResponse();
+    await middleware(stubRequest("Bearer invalid-final"), response);
+    expect(response.status).toBe(429);
+    expect(limiter.size).toBe(1);
   });
 });
 

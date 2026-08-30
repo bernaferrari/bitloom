@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("exam endgame + Living Device LED arm-length chrome", () => {
-  it("exam fail/pass CTAs name Living Device labs; LED cells keep arm-length glow", () => {
-    expect(t("exam.resultFailGoal", "en")).toMatch(/Living Device|Fail is a map|labs/i);
-    expect(t("exam.resultFailBlurb", "en")).toMatch(/Living Device|weak domains|Support FAQ/i);
-    expect(t("exam.resultPassGoal", "en")).toMatch(/Living Device|Badge|honesty|Support FAQ/i);
-    expect(t("exam.resultPassBlurb", "en")).toMatch(/Living Device|Spaced|cert|Support FAQ/i);
-    expect(t("quiz.retry", "en")).toMatch(/Living Device|Retry|labs/i);
-    expect(t("quiz.practiceWeak", "en")).toMatch(/Living Device|Practice|weak/i);
-    expect(t("quiz.passBadge", "en")).toMatch(/Living Device|PASS|labs/i);
-    expect(t("quiz.notYetBadge", "en")).toMatch(/Living Device|NOT YET|rebuild/i);
-    expect(t("quiz.weakDomains", "en")).toMatch(/Living Device|Weak domains|rebuild/i);
-    expect(t("quiz.pathUnlockNote", "en")).toMatch(/Living Device|17\/17|readiness|Support FAQ/i);
-    expect(t("quiz.readinessDisclaimer", "en")).toMatch(/Living Device|MIT credit|honesty/i);
-    expect(t("exam.resultFailGoal", "pt-BR")).toMatch(/Dispositivo Vivo|mapa|labs/i);
-    expect(t("quiz.retry", "pt-BR")).toMatch(/Dispositivo Vivo|prova|labs/i);
-    expect(t("quiz.home", "pt-BR")).toMatch(/Início|Dispositivo Vivo/i);
+describe("exam endgame + board LED arm-length chrome", () => {
+  it("exam fail/pass CTAs name board labs; LED cells keep arm-length glow", () => {
+    expect(t("exam.resultFailGoal", "en")).toMatch(/board|Fail is a map|labs/i);
+    expect(t("exam.resultFailBlurb", "en")).toMatch(/board|weak domains|Support FAQ/i);
+    expect(t("exam.resultPassGoal", "en")).toMatch(/board|Badge|honesty|Support FAQ/i);
+    expect(t("exam.resultPassBlurb", "en")).toMatch(/board|Spaced|cert|Support FAQ/i);
+    expect(t("quiz.retry", "en")).toBe("Retry exam");
+    expect(t("quiz.practiceWeak", "en")).toBe("Practice weak areas");
+    expect(t("quiz.passBadge", "en")).toBe("PASS");
+    expect(t("quiz.notYetBadge", "en")).toBe("NOT YET");
+    expect(t("quiz.weakDomains", "en")).toMatch(/board|Weak domains|rebuild/i);
+    expect(t("quiz.pathUnlockNote", "en")).toMatch(/board|17\/17|readiness|Support FAQ/i);
+    expect(t("quiz.readinessDisclaimer", "en")).toMatch(/board|MIT credit|honesty/i);
+    expect(t("exam.resultFailGoal", "pt-BR")).toMatch(/placa|mapa|labs/i);
+    expect(t("quiz.retry", "pt-BR")).toBe("Refazer exame");
+    expect(t("quiz.home", "pt-BR")).toMatch(/Início|placa/i);
   });
 });

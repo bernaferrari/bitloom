@@ -35,8 +35,8 @@ const LAW_IDS = [
   "sf.rv32i-sum",
 ] as const;
 
-describe("spine scaffold hints lead with the boolean/timing/arch law", () => {
-  it("EN Law: and PT Lei: before placement steps on core + arch spine", () => {
+describe("spine scaffold hints preserve the boolean/timing/arch teaching task", () => {
+  it("keeps localized circuit substance without exposing evidence markers", () => {
     for (const id of LAW_IDS) {
       const m = missionById(id);
       expect(m, id).toBeTruthy();
@@ -44,8 +44,11 @@ describe("spine scaffold hints lead with the boolean/timing/arch law", () => {
       expect(en.length, id).toBeGreaterThan(12);
       expect(en, id).toMatch(/^Law:/);
       const pt = scaffoldHintCopy(id, "pt-BR", en);
-      expect(pt, id).toMatch(/^Lei:/);
-      expect(scaffoldHintCopy(id, "en", en), id).toMatch(/Living Device/);
+      expect(pt, id).not.toMatch(/^(?:Law|Lei):|Living Device|Dispositivo Vivo/i);
+      expect(pt.length, id).toBeGreaterThan(12);
+      const presentedEn = scaffoldHintCopy(id, "en", en);
+      expect(presentedEn, id).not.toMatch(/^(?:Law|Lei):|Living Device|Dispositivo Vivo/i);
+      expect(presentedEn.length, id).toBeGreaterThan(12);
       // no English Next-PC leak in PT
       if ((id as string) === "sf.branch-pc") {
         expect(pt).not.toMatch(/Next-PC/i);

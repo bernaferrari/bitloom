@@ -1,5 +1,5 @@
 import type { ComponentId } from "@signal-foundry/core";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createKeyboardHandler } from "./keyboard/runner";
 import {
   cycleLayerId,
@@ -97,6 +97,7 @@ export type StudioKeyboardOwnerPorts = Readonly<{
   resetZoom: () => void;
   cycleSelection: (reverse: boolean) => void;
   deleteSelection: () => void;
+  editSelection: () => void;
   components: () => readonly { id: string; locked?: boolean; x?: number; y?: number }[];
   dispatchNudge: (
     commands: readonly {
@@ -162,6 +163,7 @@ export function createStudioKeyboardOwner(p: StudioKeyboardOwnerPorts) {
           p.clearArmedFoundry();
           p.setStatus(t(keyboardClearStatusKey(true), p.locale()));
         } else p.setStatus(t(keyboardClearStatusKey(false), p.locale()));
+        requestAnimationFrame(() => p.focusCanvas());
       },
       keyboardHelp: () => {
         p.setSettingsSupportOpen(true);
@@ -294,6 +296,7 @@ export function createStudioKeyboardOwner(p: StudioKeyboardOwnerPorts) {
       },
       cycleSelection: p.cycleSelection,
       deleteSelection: p.deleteSelection,
+      editSelection: p.editSelection,
       nudgeSelection: (direction, multiplier) => {
         if (!p.binding() || p.selectedIds().length === 0) return;
         const { dx, dy } = nudgeSelectionDelta(direction, multiplier, p.grid);

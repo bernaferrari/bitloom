@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { formatPlaytime } from "../lib/playtime";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 

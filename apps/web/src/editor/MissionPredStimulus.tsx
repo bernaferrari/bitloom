@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { firstStimulusPairs } from "./missionPanelModel";
 import type { MissionPredCoachProps } from "./missionPanelTypes";
 

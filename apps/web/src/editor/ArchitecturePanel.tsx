@@ -2,7 +2,7 @@ import { Button } from "@signal-foundry/ui";
 import { For } from "solid-js";
 import { CPU_FACTORIES, type IsaFamily } from "../lib/cpuFactoriesMulti";
 import { cpuFactoryCopy } from "../lib/cpuFactoryCopy";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { isaFamilyCopy } from "../lib/isaCopy";
 import { ISA_FAMILIES, type IsaFamilyId } from "../lib/isaLab";
 import { CoreLabPanel } from "./CoreLabPanel";

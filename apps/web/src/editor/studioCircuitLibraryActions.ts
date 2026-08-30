@@ -1,0 +1,83 @@
+import type { CircuitBinding } from "@signal-foundry/collab";
+import {
+  createCircuitDoc,
+  listComponents,
+  listWires,
+  loadDocFromIdb,
+} from "@signal-foundry/collab";
+import type { CircuitId } from "@signal-foundry/core";
+import type { ProjectDocument } from "@signal-foundry/project-model";
+import { toLibComp, type LibComp } from "./studioCircuitAdapters";
+import { loadCircuitLibrary, retainReferencedCircuitEntries } from "./workspace/circuitLibrary";
+
+export type StudioCircuitLibraryEntry = {
+  components: LibComp[];
+  wires: Array<{ id: string; points: number[] }>;
+};
+
+type StudioCircuitLibraryPorts = {
+  project: () => ProjectDocument;
+  activeCircuitId: string;
+  binding: () => CircuitBinding | undefined;
+  library: () => Record<string, StudioCircuitLibraryEntry>;
+  setCircuitLibrary: (
+    library:
+      | Record<string, StudioCircuitLibraryEntry>
+      | ((
+          current: Record<string, StudioCircuitLibraryEntry>,
+        ) => Record<string, StudioCircuitLibraryEntry>),
+  ) => void;
+};
+
+/** Loads sibling circuits without coupling the editor shell to storage details. */
+export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPorts) {
+  async function loadCircuitSnapshot(circuitId: string): Promise<StudioCircuitLibraryEntry | null> {
+    try {
+      const doc = createCircuitDoc(circuitId as CircuitId, "tmp");
+      (await loadDocFromIdb(circuitId, doc.doc)) ||
+        (await loadDocFromIdb(`circuit:${circuitId}`, doc.doc));
+      const components = listComponents(doc).map((component) => toLibComp(component));
+      const wires = listWires(doc).map((wire) => ({ id: String(wire.id), points: wire.points }));
+      return { components, wires };
+    } catch {
+      return null;
+    }
+  }
+
+  async function refreshCircuitLibrary(): Promise<void> {
+    const binding = ports.binding();
+    const project = ports.project();
+    const referencedCircuitIds = binding
+      ? listComponents(binding).flatMap((component) =>
+          component.refCircuitId ? [String(component.refCircuitId)] : [],
+        )
+      : [];
+    const library = await loadCircuitLibrary<LibComp>({
+      circuits: project.circuits,
+      activeCircuitId: ports.activeCircuitId,
+      referencedCircuitIds,
+      retained: ports.library(),
+      active: binding
+        ? {
+            components: listComponents(binding).map((component) => toLibComp(component)),
+            wires: listWires(binding).map((wire) => ({
+              id: String(wire.id),
+              points: wire.points,
+            })),
+          }
+        : null,
+      load: loadCircuitSnapshot,
+    });
+    ports.setCircuitLibrary((current) => {
+      const liveBinding = ports.binding();
+      const liveReferencedCircuitIds = liveBinding
+        ? listComponents(liveBinding).flatMap((component) =>
+            component.refCircuitId ? [String(component.refCircuitId)] : [],
+          )
+        : referencedCircuitIds;
+      return retainReferencedCircuitEntries(library, current, liveReferencedCircuitIds);
+    });
+  }
+
+  return { loadCircuitSnapshot, refreshCircuitLibrary };
+}

@@ -1,7 +1,8 @@
-import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { Show, createEffect, createSignal } from "solid-js";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "../lib/firstHour";
+import { BoardOverlayRegion } from "./BoardOverlayRegion";
 
 export type BuildRescueToastProps = {
   locale: LocaleId;
@@ -88,76 +89,29 @@ function wireCopy(missionId: string | null, bossStatic: boolean, locale: LocaleI
 
 export function BuildRescueToast(props: BuildRescueToastProps) {
   const copy = () => wireCopy(props.missionId, props.bossStatic, props.locale);
+  const [dismissed, setDismissed] = createSignal(false);
+  let previousKey = "";
+  createEffect(() => {
+    const key = props.visible ? (props.missionId ?? "free-play") : "";
+    if (key !== previousKey) setDismissed(false);
+    previousKey = key;
+  });
   return (
-    <Show when={props.visible}>
-      <div
-        class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center"
-        data-build-rescue
-      >
-        <div
-          class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2"
-          role="status"
-        >
-          <div
-            class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
-            data-build-rescue-softlock-tip
-            data-first-hour-softlock-tip
-          >
-            {FIRST_HOUR_SOFTLOCK_TIP}
-          </div>
-          <div>
+    <Show when={props.visible && !dismissed()}>
+      <BoardOverlayRegion slot="decision">
+        <div class="cs-board-ack" data-build-rescue role="status" data-overlay-item="build-rescue">
+          <div class="cs-board-ack__header">
             <span class="cs-toast-kicker">{t("toast.buildNext", props.locale)}</span>
-            <Show
-              when={props.codeMode}
-              fallback={
-                <Show
-                  when={props.wireReady}
-                  fallback={
-                    <>
-                      <span class="cs-toast-title">{t("toast.ioReady", props.locale)}</span>
-                      <span class="cs-toast-next">
-                        {t("toast.gateArmed", props.locale).replace(
-                          "{gate}",
-                          props.recommendedType?.replace(/^C-/, "") ??
-                            t("toast.gateFallback", props.locale),
-                        )}
-                      </span>
-                    </>
-                  }
-                >
-                  <span class="cs-toast-title">
-                    {props.staticReview
-                      ? coachToastCopy("Static design review", props.locale)
-                      : copy()[0]}
-                  </span>
-                  <span class="cs-toast-next">
-                    {props.staticReview
-                      ? coachToastCopy(
-                          "No live board — write the transfer answer in Mission (teaching notes available).",
-                          props.locale,
-                        )
-                      : copy()[1]}
-                  </span>
-                </Show>
-              }
-            >
-              <span class="cs-toast-title">{t("toast.editCodeStub", props.locale)}</span>
-              <span class="cs-toast-next">
-                Select the Code block → Properties. Replace the stub body with the mission equation,
-                then lock prediction and Test.
-              </span>
-            </Show>
-          </div>
-          <Show when={props.predictionRequired}>
             <button
               type="button"
-              class="cs-btn cs-btn--sm w-full"
-              data-toast-lock-pred
-              onClick={props.onOpenPrediction}
+              class="cs-board-ack__dismiss"
+              aria-label={t("common.close", props.locale)}
+              data-build-rescue-dismiss
+              onClick={() => setDismissed(true)}
             >
-              {t("cta.openQuestLock", props.locale)}
+              ×
             </button>
-          </Show>
+          </div>
           <button
             type="button"
             class="cs-btn cs-btn--sm w-full"
@@ -171,32 +125,94 @@ export function BuildRescueToast(props: BuildRescueToastProps) {
                 )
               : coachToastCopy("Focus Code block", props.locale)}
           </button>
-          <button
-            type="button"
-            class="cs-btn cs-btn--sm w-full"
-            data-build-rescue-support-faq
-            onClick={props.onOpenSupport}
-          >
-            {t("coach.buildRescueSupport", props.locale)}
-          </button>
-          <Show when={props.tip}>
-            {(tip) => (
+          <details class="cs-board-ack__details">
+            <summary>{t("coach.details", props.locale)}</summary>
+            <div class="cs-board-ack__body">
               <div
-                class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
-                data-build-rescue-tip
-                data-build-rescue-tip-mission={tip().missionId}
+                class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
+                data-build-rescue-softlock-tip
+                data-first-hour-softlock-tip
               >
-                <div class="font-650 opacity-90" data-build-rescue-tip-goal>
-                  {tip().goal}
-                </div>
-                <div class="opacity-85" data-build-rescue-tip-place>
-                  {tip().place}
-                </div>
+                {FIRST_HOUR_SOFTLOCK_TIP}
               </div>
-            )}
-          </Show>
+              <Show
+                when={props.codeMode}
+                fallback={
+                  <Show
+                    when={props.wireReady}
+                    fallback={
+                      <>
+                        <span class="cs-toast-title">{t("toast.ioReady", props.locale)}</span>
+                        <span class="cs-toast-next">
+                          {t("toast.gateArmed", props.locale).replace(
+                            "{gate}",
+                            props.recommendedType?.replace(/^C-/, "") ??
+                              t("toast.gateFallback", props.locale),
+                          )}
+                        </span>
+                      </>
+                    }
+                  >
+                    <span class="cs-toast-title">
+                      {props.staticReview
+                        ? coachToastCopy("Static design review", props.locale)
+                        : copy()[0]}
+                    </span>
+                    <span class="cs-toast-next">
+                      {props.staticReview
+                        ? coachToastCopy(
+                            "No live board — write the transfer answer in Mission (teaching notes available).",
+                            props.locale,
+                          )
+                        : copy()[1]}
+                    </span>
+                  </Show>
+                }
+              >
+                <span class="cs-toast-title">{t("toast.editCodeStub", props.locale)}</span>
+                <span class="cs-toast-next">
+                  Select the Code block → Properties. Replace the stub body with the mission
+                  equation, then lock prediction and Test.
+                </span>
+              </Show>
+              <Show when={props.predictionRequired}>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--sm w-full"
+                  data-toast-lock-pred
+                  onClick={props.onOpenPrediction}
+                >
+                  {t("cta.openQuestLock", props.locale)}
+                </button>
+              </Show>
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm w-full"
+                data-build-rescue-support-faq
+                onClick={props.onOpenSupport}
+              >
+                {t("coach.buildRescueSupport", props.locale)}
+              </button>
+              <Show when={props.tip}>
+                {(tip) => (
+                  <div
+                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+                    data-build-rescue-tip
+                    data-build-rescue-tip-mission={tip().missionId}
+                  >
+                    <div class="font-650 opacity-90" data-build-rescue-tip-goal>
+                      {tip().goal}
+                    </div>
+                    <div class="opacity-85" data-build-rescue-tip-place>
+                      {tip().place}
+                    </div>
+                  </div>
+                )}
+              </Show>
+            </div>
+          </details>
         </div>
-      </div>
+      </BoardOverlayRegion>
     </Show>
   );
 }

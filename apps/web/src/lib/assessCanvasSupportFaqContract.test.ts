@@ -7,17 +7,13 @@ describe("assessment, voltage, empty canvas self-serve Support FAQ", () => {
     expect(supportFaqCoverageIds()).toContain("exam");
     expect(supportFaqCoverageIds()).toContain("hierarchy");
     expect(supportFaqCoverageIds()).toContain("softlock");
-    expect(t("exam.panelSupport", "en")).toMatch(/Support FAQ|exam|Living Device/i);
-    expect(t("exam.panelSupport", "pt-BR")).toMatch(/FAQ de Suporte|exame|Dispositivo Vivo/i);
-    expect(t("exam.delayedSupport", "en")).toMatch(/Support FAQ|delayed|Living Device/i);
-    expect(t("exam.delayedSupport", "pt-BR")).toMatch(
-      /FAQ de Suporte|recuperação|Dispositivo Vivo/i,
-    );
-    expect(t("volt.panelSupport", "en")).toMatch(/Support FAQ|voltage|Living Device/i);
-    expect(t("volt.panelSupport", "pt-BR")).toMatch(/FAQ de Suporte|tensão|Dispositivo Vivo/i);
-    expect(t("canvas.emptySupport", "en")).toMatch(/Support FAQ|empty|Living Device/i);
-    expect(t("canvas.emptySupport", "pt-BR")).toMatch(
-      /FAQ de Suporte|placa vazia|Dispositivo Vivo/i,
-    );
+    expect(t("exam.panelSupport", "en")).toBe("Open exam help");
+    expect(t("exam.panelSupport", "pt-BR")).toBe("Abrir ajuda do exame");
+    expect(t("exam.delayedSupport", "en")).toBe("Open delayed-review help");
+    expect(t("exam.delayedSupport", "pt-BR")).toBe("Abrir ajuda da revisão adiada");
+    expect(t("volt.panelSupport", "en")).toBe("Open voltage help");
+    expect(t("volt.panelSupport", "pt-BR")).toBe("Abrir ajuda de tensão");
+    expect(t("canvas.emptySupport", "en")).toMatch(/Support FAQ|empty|board/i);
+    expect(t("canvas.emptySupport", "pt-BR")).toMatch(/FAQ de Suporte|placa vazia|placa/i);
   });
 });

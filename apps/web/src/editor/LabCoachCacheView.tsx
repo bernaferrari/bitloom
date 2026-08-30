@@ -1,5 +1,5 @@
 import { Show, type Accessor, type JSX, type Setter } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { accessCache, nextDemoAddr, type CacheLine } from "../lib/cacheCoach";
 import type { LabCoachTabId } from "../lib/labCoachPolicy";
 import { snapCache } from "./labCoachSnaps";

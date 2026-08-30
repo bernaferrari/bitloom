@@ -4,11 +4,11 @@ import { localizeCoachFace } from "./coachFaceCopy";
 describe("coach face Living Device teaching leads with Law/Lei", () => {
   it("prefixes Law/Lei on long MIT teaching faces and keeps Living Device tag", () => {
     const en = localizeCoachFace(
-      "Bypass before writeback — the data-hazard fix you can wire on the board.",
+      "Bypass before writeback — the data-hazard fix you can wire on the Living Device.",
       "en",
     );
     const pt = localizeCoachFace(
-      "Bypass before writeback — the data-hazard fix you can wire on the board.",
+      "Bypass before writeback — the data-hazard fix you can wire on the Living Device.",
       "pt-BR",
     );
     expect(en).toMatch(/^Law:/);

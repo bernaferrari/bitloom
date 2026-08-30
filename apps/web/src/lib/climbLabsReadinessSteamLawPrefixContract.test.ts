@@ -9,10 +9,6 @@ const KEYS = [
   "status.needLabelsSeed",
   "status.pocket",
   "quiz.readinessDisclaimer",
-  "quiz.readinessBadgeSaved",
-  "quiz.timeRemaining",
-  "quiz.retry",
-  "quiz.retakeMastery",
   "settings.achievementsTip",
   "rail.cpuFactories",
   "mission.skillsLine",
@@ -41,7 +37,7 @@ describe("climb-labs/readiness/steam tips lead with Law/Lei on Living Device", (
     expect(t("quiz.readinessDisclaimer", "en")).toMatch(/not MIT credit|honesty path/i);
     expect(t("home.steamPending", "en")).toMatch(/AppID|Support FAQ|locally/i);
     expect(t("settings.achievementsTip", "en")).toMatch(/mastery, not loot|Support FAQ/i);
-    expect(t("quiz.readinessBadgeSaved", "en")).toMatch(/17\/17/i);
+    expect(t("quiz.readinessBadgeSaved", "en")).toBe("Readiness badge saved");
     expect(t("home.climbLabs", "pt-BR")).toMatch(/boolean|sequencial|eixo/i);
     expect(t("home.steamPending", "pt-BR")).toMatch(/AppID|FAQ de Suporte|localmente/i);
     expect(t("home.steamPending", "pt-BR")).not.toMatch(/build web\/desktop/);

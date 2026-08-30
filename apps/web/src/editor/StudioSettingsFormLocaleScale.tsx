@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { availableLocales, t } from "../lib/i18n";
+import { availableLocales, uiText as t } from "../lib/i18n";
 import { parseLocaleId, parseUiScale, STUDIO_UI_SCALES } from "./studioSettingsModel";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 

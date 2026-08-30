@@ -1,7 +1,7 @@
 import type { NamedVersion } from "@signal-foundry/collab";
 import { Button } from "@signal-foundry/ui";
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function VersionHistoryList(props: {
   locale: LocaleId;

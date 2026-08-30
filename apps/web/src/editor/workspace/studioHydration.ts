@@ -10,16 +10,20 @@ export type StudioHydrationPorts = Readonly<{
   onPersistedRevision: (revision: number) => void;
   onReconnectFailure: () => void;
   retryPersistence: () => Promise<boolean>;
+  isActive?: () => boolean;
 }>;
 
 /** Hydrate durable document state before installing realtime collaboration. */
 export async function hydrateStudioDocument(ports: StudioHydrationPorts): Promise<boolean> {
+  const isCurrent = () => ports.isActive?.() ?? true;
   const loaded = await ports.documentSession.hydrate();
+  if (!isCurrent()) return loaded;
   ports.documentSession.installPersistence();
   ports.installLocalCollaboration();
   if (ports.hasStoredCollaborationSession()) {
     try {
       await ports.reconnectCollaboration();
+      if (!isCurrent()) return loaded;
     } catch {
       ports.onReconnectFailure();
     }

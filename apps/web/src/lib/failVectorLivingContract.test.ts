@@ -16,6 +16,6 @@ describe("fail vector chips name Living Device and localize bad/in", () => {
     expect(t("toast.spineComplete", "en")).toMatch(/Living Device|spine|Support FAQ/i);
     expect(t("studio.freePlayHint", "en")).toMatch(/Living Device|physics|Support FAQ/i);
     expect(t("coach.rfWrote", "en")).toMatch(/Living Device|RF|slot/i);
-    expect(t("coach.applyLabSeed", "en")).toMatch(/Living Device|seed|scaffold|board/i);
+    expect(t("coach.applyLabSeed", "en")).toMatch(/Living Device|seed|scaffold|Living Device/i);
   });
 });

@@ -22,7 +22,7 @@ describe("specialty elective achievements + exam rebuild multi-lab copy", () => 
       const row = ACHIEVEMENTS.find((a) => a.id === id)!;
       expect(row.blurb).toMatch(/Living Device/);
       const pt = achievementCopy(id, "pt-BR", row);
-      expect(pt.blurb).toMatch(/Dispositivo Vivo/);
+      expect(pt.blurb).toMatch(/eletiva|placa/i);
       expect(pt.title.length).toBeGreaterThan(3);
     }
 
@@ -31,7 +31,6 @@ describe("specialty elective achievements + exam rebuild multi-lab copy", () => 
     );
 
     for (const key of [
-      "exam.rebuildLabsGoal",
       "exam.rebuildLabsBlurb",
       "exam.resultFailBlurb",
       "home.syllabusTeaser",
@@ -43,5 +42,7 @@ describe("specialty elective achievements + exam rebuild multi-lab copy", () => 
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
       expect(en, key).toMatch(/hazard|tri-state|Mealy|predict|elective/i);
     }
+    expect(t("exam.rebuildLabsGoal", "en")).toBe("Rebuild weak domains");
+    expect(t("exam.rebuildLabsGoal", "pt-BR")).toBe("Reconstruir domínios fracos");
   });
 });

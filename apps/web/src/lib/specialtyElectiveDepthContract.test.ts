@@ -25,8 +25,8 @@ describe("specialty elective MIT depth", () => {
       const pt = notTipForMission(id, "pt-BR");
       expect(en, id).toBeTruthy();
       expect(pt, id).toBeTruthy();
-      expect(en!.blurb + en!.goal, id).toMatch(/Living Device/);
-      expect(pt!.blurb + pt!.goal + pt!.truth, id).toMatch(/Dispositivo Vivo/);
+      expect(en!.blurb + en!.goal, id).toMatch(/board/i);
+      expect(pt!.blurb + pt!.goal + pt!.truth, id).toMatch(/placa/i);
       expect(pt!.title, id).not.toMatch(/^sf\./);
 
       const enPrompt = cap?.blueprint?.prompt ?? cap?.goal ?? "";

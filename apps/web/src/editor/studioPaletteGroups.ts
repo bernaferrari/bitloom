@@ -1,5 +1,5 @@
 import type { ComponentDef } from "@signal-foundry/components";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export const PALETTE_FAMILY_ORDER = [
   "io",
@@ -103,6 +103,7 @@ export function buildPaletteGroups(input: {
   filtered: readonly ComponentDef[];
   recentTypeIds: readonly string[];
   query: string;
+  recommendedTypeId?: string | null;
 }): { id: string; label: string; items: ComponentDef[] }[] {
   const labels = paletteFamilyLabels(input.locale);
   const byId = new Map(input.catalog.map((item) => [item.typeId, item]));
@@ -118,13 +119,28 @@ export function buildPaletteGroups(input: {
   }
   const groups: { id: string; label: string; items: ComponentDef[] }[] = [];
   const q = input.query.trim().toLowerCase();
+  const recommendedIds = new Set<string>();
+  if (!q && input.recommendedTypeId) {
+    const recommended = byId.get(input.recommendedTypeId);
+    if (recommended && input.filtered.some((item) => item.typeId === recommended.typeId)) {
+      recommendedIds.add(recommended.typeId);
+      groups.push({
+        id: "recommended",
+        label: t("palette.neededNow", input.locale),
+        items: [recommended],
+      });
+    }
+  }
+  const recentIds = new Set<string>();
   if (!q) {
     const recents = input.recentTypeIds
       .map((id) => byId.get(id))
-      .filter((item): item is ComponentDef => !!item)
+      .filter((item): item is ComponentDef => !!item && !recommendedIds.has(item.typeId))
       .slice(0, 8);
-    if (recents.length)
+    if (recents.length) {
+      recents.forEach((item) => recentIds.add(item.typeId));
       groups.push({ id: "recents", label: t("palette.recents", input.locale), items: recents });
+    }
   }
   // Default browse = short core lists (FigJam "Basic"). Search unlocks the long tail.
   const browsing = !q;
@@ -142,6 +158,10 @@ export function buildPaletteGroups(input: {
     // Defensive: one tile per typeId (catalog should already be unique).
     const seen = new Set<string>();
     items = items.filter((item) => {
+      // Recents is a shortcut, not another copy of the catalog. Keep each
+      // browse tile in exactly one visible group.
+      if (browsing && recentIds.has(item.typeId)) return false;
+      if (browsing && recommendedIds.has(item.typeId)) return false;
       if (seen.has(item.typeId)) return false;
       seen.add(item.typeId);
       return true;

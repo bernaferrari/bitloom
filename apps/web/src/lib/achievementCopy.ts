@@ -1,6 +1,7 @@
 /** Locale overlays for Steam-like achievement chrome. */
 import type { LocaleId } from "./i18n";
 import type { AchievementId } from "./achievements";
+import { teachingCopy } from "./presentationCopy";
 
 const PT: Record<string, { title: string; blurb: string }> = {
   first_light: {
@@ -149,7 +150,7 @@ function withAchievementLiving(
   } else if (!/Living Device/i.test(blurb)) {
     blurb = `${blurb.replace(/[.\s]+$/, "")} · Living Device`;
   }
-  return { title: copy.title, blurb };
+  return { title: teachingCopy(copy.title), blurb: teachingCopy(blurb) };
 }
 
 export function achievementCopy(

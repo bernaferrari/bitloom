@@ -1,6 +1,6 @@
 import { formatDelayedCountdown } from "../lib/delayedRetrieval";
 import { READINESS } from "../lib/foundryCurriculum";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { humanizeDomain, type AssessmentMode, type VoltageClass } from "./assessmentPanelModel";
 
 export function assessmentTitle(mode: AssessmentMode, locale: LocaleId): string {

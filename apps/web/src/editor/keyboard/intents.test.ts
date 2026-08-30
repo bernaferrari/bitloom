@@ -159,5 +159,22 @@ describe("resolveKeyboardIntent", () => {
     expect(resolveKeyboardIntent(stroke("Enter"), { ...state, tool: "wire" })).toEqual({
       type: "wire.keyboard",
     });
+    expect(
+      resolveKeyboardIntent(stroke("Enter"), { ...state, tool: "select", selectionCount: 1 }),
+    ).toEqual({ type: "selection.edit" });
+    expect(
+      resolveKeyboardIntent(stroke("Enter"), {
+        ...state,
+        target: "control",
+        selectionCount: 1,
+      }),
+    ).toEqual({ type: "none" });
+    expect(
+      resolveKeyboardIntent(stroke("z", { metaKey: true }), {
+        ...state,
+        target: "control",
+        selectionCount: 1,
+      }),
+    ).toEqual({ type: "history", redo: false });
   });
 });

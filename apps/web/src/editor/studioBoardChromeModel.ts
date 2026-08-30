@@ -1,4 +1,5 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
+import type { CrossroadsSavedState } from "../lib/factoryCrossroads";
 import type { Mission } from "../lib/missions";
 import type { VizLens } from "../lib/productLenses";
 import type { BoardInteractionOverlaysProps } from "./BoardInteractionOverlays";
@@ -27,6 +28,7 @@ export type StudioBoardChromeModelPorts = Readonly<{
   commentMode: boolean;
   timedSimulation: boolean;
   showValues: boolean;
+  partsOpen: boolean;
   moreOpen: boolean;
   zoomLabel: string;
   spaceDown: boolean;
@@ -58,11 +60,14 @@ export type StudioBoardChromeModelPorts = Readonly<{
   completedMissionIds: readonly string[];
   predictionLocked: boolean;
   checkPassed: boolean;
+  testStructureAvailable: boolean;
+  primaryInstructionVisible: boolean;
   vizLens: VizLens;
   activeLayerId: string;
   layers: BoardInteractionOverlaysProps["mission"]["layers"];
   metrics: Omit<BoardInteractionOverlaysProps["metrics"], "locale">;
   throughput: BoardInteractionOverlaysProps["throughput"]["throughput"];
+  crossroadsResult: CrossroadsSavedState | null;
   wireActive: boolean;
   stampName: string | null;
   grid: number;
@@ -87,7 +92,7 @@ export type StudioBoardChromeModelPorts = Readonly<{
   nudgeZoom: (direction: -1 | 1) => void;
   resetZoom: () => void;
   setCanvasEl: (element: HTMLCanvasElement) => void;
-  onPointerMove: CanvasWorkspaceSurfaceProps["viewport"]["onPointerMove"];
+  onPointerMove: (event: PointerEvent) => void;
   onPointerDown: CanvasWorkspaceSurfaceProps["viewport"]["onPointerDown"];
   onPointerUp: CanvasWorkspaceSurfaceProps["viewport"]["onPointerUp"];
   clearPlacePreview?: () => void;
@@ -110,13 +115,13 @@ export type StudioBoardChromeModelPorts = Readonly<{
   waveText: () => string;
   setSelectionMenu: (value: BoardInteractionOverlaysProps["selectionMenu"]["position"]) => void;
   focusCanvas: () => void;
+  canMutate: boolean;
+  editSelection: () => void;
   duplicateSelection: () => void;
   flipSelectedInput: () => void;
   deleteSelection: () => void;
   rotateSelection: () => void;
-  groupSelection: () => void;
-  alignLeft: () => void;
-  bringFront: () => void;
+  makeChip: () => void;
   copySelection: () => void;
   cutSelection: () => void;
   enterSelectedModule: () => void;
@@ -150,7 +155,8 @@ export function createStudioBoardChromeProps(
         commentMode: p.commentMode,
         timedSimulation: p.timedSimulation,
         showValues: p.showValues,
-        showLabels: p.deckMode,
+        debugOpen: p.debugOpen,
+        partsOpen: p.partsOpen,
         moreOpen: p.moreOpen,
         zoomLabel: p.zoomLabel,
         onToolChange: (nextTool) => {
@@ -180,7 +186,7 @@ export function createStudioBoardChromeProps(
           window.dispatchEvent(new CustomEvent("cs:open-debug"));
         },
         onMoreOpenChange: p.setDockMoreOpen,
-        onOpenParts: () => p.setLeftPanelOpen(true),
+        onPartsOpenChange: (open) => p.setLeftPanelOpen(open),
         onOpenInspector: () => {
           p.setRightPanelOpen(true);
           p.setInspectorTab("props");
@@ -211,7 +217,6 @@ export function createStudioBoardChromeProps(
         ...(p.structure ? { structure: p.structure } : {}),
         handles: p.handles,
         onCanvasRef: p.setCanvasEl,
-        onPointerMove: p.onPointerMove,
         onPointerDown: p.onPointerDown,
         onPointerUp: p.onPointerUp,
         onPointerLeave: () => {
@@ -274,13 +279,16 @@ export function createStudioBoardChromeProps(
         position: p.ctxPos,
         selectedCount: p.selectedIds.length,
         inputSelected: isSelectableInputType(p.selectedTypeId),
+        canMutate: p.canMutate,
+        onEdit: p.editSelection,
         onDuplicate: p.duplicateSelection,
         onFlipInput: p.flipSelectedInput,
-        onDelete: p.deleteSelection,
+        onDelete: () => {
+          p.deleteSelection();
+          requestAnimationFrame(() => p.focusCanvas());
+        },
         onRotate: p.rotateSelection,
-        onGroup: p.groupSelection,
-        onAlignLeft: p.alignLeft,
-        onBringFront: p.bringFront,
+        onMakeChip: p.makeChip,
       },
       selectionMenu: {
         open: !!p.selectionMenu,
@@ -326,6 +334,8 @@ export function createStudioBoardChromeProps(
         completed: !!p.mission && p.completedMissionIds.includes(p.mission.id),
         predictionLocked: p.predictionLocked,
         checkPassed: p.checkPassed,
+        testStructureAvailable: p.testStructureAvailable,
+        primaryInstructionVisible: p.primaryInstructionVisible,
         vizLens: p.vizLens,
         activeLayerId: p.activeLayerId,
         layers: p.layers,
@@ -344,7 +354,12 @@ export function createStudioBoardChromeProps(
         onAskWhy: p.askWhy,
       },
       metrics: { locale, ...p.metrics },
-      throughput: { locale, visible: p.simRunning, throughput: p.throughput },
+      throughput: {
+        locale,
+        visible: p.simRunning,
+        throughput: p.throughput,
+        crossroadsResult: p.crossroadsResult,
+      },
       toolHints: boardToolHints({
         tool: p.tool,
         empty: p.empty,

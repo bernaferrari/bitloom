@@ -4,14 +4,21 @@ import { join } from "node:path";
 
 const KIB = 1024;
 // Budgets are gzip bytes at 110% of the measured current build (10% headroom).
-// Any feature addition growing the bundle by more than 10% fails the gate.
+// These are user-experience budgets: the core editor is the first large
+// capability users request, while the aggregate lazy budget limits the total
+// download a session can accumulate as optional routes are opened.
 const INITIAL_JS_BUDGET = 178_318; // current: 162,107 gzip bytes
-// Target per-lazy-chunk budget: 300 KiB (307,200 bytes), enforced per chunk to
-// keep code-splitting discipline. The value below is ratcheted at 110% of the
-// measured largest lazy chunk; tighten it toward the target only as chunks are
-// actually split down (never straight past a measurement that still exists).
-const MAX_LAZY_CHUNK_BUDGET = 1_068_490; // current largest lazy chunk: CircuitStudioApp, 971,354 gzip bytes
-const CSS_BUDGET = 30_982; // current: 28,165 gzip bytes
+const CORE_EDITOR_LAZY_BUDGET = 307_200; // 300 KiB; current: ~228 KiB gzip
+const TOTAL_LAZY_BUDGET = 2_380_800; // 2,325 KiB; current: 2,163,078 gzip bytes
+// Keep a broad per-chunk safety ceiling in addition to the core-editor
+// threshold. This catches a newly introduced monolith even when aggregate
+// headroom happens to hide it.
+const MAX_LAZY_CHUNK_BUDGET = 650_000; // 634.8 KiB; current largest: 590,316 gzip bytes
+// Responsive visual-system baseline across the Home, editor, assessment,
+// analytics, and recovery routes. The route CSS remains demand-loaded; keep
+// the same 10% headroom discipline rather than granting an open-ended UI
+// exemption.
+const CSS_BUDGET = 44_700; // current: 40,636 gzip bytes
 
 const dist = new URL("../dist/", import.meta.url);
 
@@ -86,6 +93,7 @@ const totals = { initial: 0, lazy: 0 };
 for (const row of rows) totals[row.category] += row.bytes;
 const lazyRows = rows.filter((row) => row.category === "lazy");
 const largestLazy = lazyRows.reduce((max, row) => (row.bytes > max.bytes ? row : max), lazyRows[0]);
+const coreEditor = lazyRows.find((row) => /^CircuitStudioApp-[^/]+\.js$/.test(row.name));
 const cssBytes = cssAssets.reduce((sum, asset) => sum + asset.bytes, 0);
 
 console.log("bundle budget (gzip) summary:", {
@@ -93,6 +101,8 @@ console.log("bundle budget (gzip) summary:", {
   initialKiB: Math.round(totals.initial / KIB),
   lazyChunks: lazyRows.length,
   lazyTotalKiB: Math.round(totals.lazy / KIB),
+  coreEditorKiB: coreEditor ? Math.round(coreEditor.bytes / KIB) : "missing",
+  coreEditorBudgetKiB: CORE_EDITOR_LAZY_BUDGET / KIB,
   largestLazyChunk: largestLazy
     ? `${largestLazy.name} (${(largestLazy.bytes / KIB).toFixed(1)} KiB)`
     : "none",
@@ -102,6 +112,11 @@ console.log("bundle budget (gzip) summary:", {
 const failures = [];
 if (totals.initial > INITIAL_JS_BUDGET)
   failures.push(`initial JS gzip ${totals.initial} > ${INITIAL_JS_BUDGET}`);
+if (!coreEditor) failures.push("core editor lazy chunk CircuitStudioApp was not emitted");
+else if (coreEditor.bytes > CORE_EDITOR_LAZY_BUDGET)
+  failures.push(`core editor lazy gzip ${coreEditor.bytes} > ${CORE_EDITOR_LAZY_BUDGET}`);
+if (totals.lazy > TOTAL_LAZY_BUDGET)
+  failures.push(`total lazy JS gzip ${totals.lazy} > ${TOTAL_LAZY_BUDGET}`);
 for (const row of lazyRows)
   if (row.bytes > MAX_LAZY_CHUNK_BUDGET)
     failures.push(`lazy chunk gzip ${row.name} ${row.bytes} > ${MAX_LAZY_CHUNK_BUDGET}`);

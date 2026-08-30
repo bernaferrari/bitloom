@@ -6,6 +6,7 @@ const FOCUSABLE_SELECTOR = [
   "input:not([disabled]):not([type='hidden'])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "details > summary",
   "[contenteditable='true']",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
@@ -15,6 +16,9 @@ let pendingDialogRestoreTarget: HTMLElement | null = null;
 let pendingDialogRestoreToken = 0;
 
 function canReceiveFocus(element: HTMLElement) {
+  const closedDetails = element.closest("details:not([open])");
+  if (closedDetails && element !== closedDetails.querySelector<HTMLElement>(":scope > summary"))
+    return false;
   return (
     !element.classList.contains("hidden") &&
     !element.closest("[hidden], [inert], [aria-hidden='true']")

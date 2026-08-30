@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { expectPassLabel, runModeLabel } from "./labCoachPathRunModel";
 import { cpiLabel, runArmedAttr } from "./labCoachPathFrontModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

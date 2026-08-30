@@ -17,6 +17,7 @@ import {
   buildExportCircuitDoc,
 } from "./circuitCanvasModel";
 import type { CircuitCanvasChromeProps } from "./CircuitCanvasChrome";
+import { persistProjectVersions } from "./studioVersionStorage";
 
 export type CanvasKeyPatch = {
   preventDefault: boolean;
@@ -60,6 +61,16 @@ export function persistNamedVersions(
     /* ignore quota / private mode */
   }
   return next;
+}
+
+export function persistProjectNamedVersions(
+  storage: { getItem: (key: string) => string | null; setItem(key: string, value: string): void },
+  projectId: string,
+  circuitId: string,
+  existing: readonly NamedVersion[],
+  captured: NamedVersion,
+): NamedVersion[] {
+  return persistProjectVersions(storage, projectId, circuitId, existing, captured);
 }
 
 export function settleCircuitSim(opts: {

@@ -68,6 +68,8 @@ describe("BoardInteractionOverlays", () => {
           completed: false,
           predictionLocked: false,
           checkPassed: false,
+          testStructureAvailable: false,
+          primaryInstructionVisible: false,
           vizLens: "logic_propagation",
           activeLayerId: "logic",
           layers: [],
@@ -89,6 +91,7 @@ describe("BoardInteractionOverlays", () => {
           simulationTimePs: 0,
         }}
         throughput={{ locale: "en", visible: false, throughput: null }}
+        stampBanner="Stamp ALU"
         toolHints={{
           placementVisible: true,
           wireVisible: true,
@@ -105,5 +108,15 @@ describe("BoardInteractionOverlays", () => {
     );
     expect(rendered.container.textContent).toContain("Place a part");
     expect(rendered.container.textContent).toContain("Select end pin");
+    expect(
+      rendered.container.querySelectorAll('[data-board-overlay-region="metrics"]'),
+    ).toHaveLength(1);
+    expect(rendered.container.querySelector(".cs-board-metrics-disclosure")).toBeNull();
+    expect(
+      rendered.container.querySelectorAll('[data-board-overlay-region="tool-status"]'),
+    ).toHaveLength(1);
+    expect(rendered.container.querySelector("[data-blueprint-stamp-banner]")?.textContent).toBe(
+      "Stamp ALU",
+    );
   });
 });

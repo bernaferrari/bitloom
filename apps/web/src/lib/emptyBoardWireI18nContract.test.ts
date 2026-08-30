@@ -3,7 +3,7 @@ import { t } from "./i18n";
 
 describe("empty board wire tip i18n", () => {
   it("does not hardcode English after the W kbd and localizes starter CTAs", () => {
-    expect(t("empty.newBoardWire", "en")).toMatch(/connect pin/i);
+    expect(t("empty.newBoardWire", "en")).toMatch(/output pin.+input pin/i);
     expect(t("empty.newBoardWire", "pt-BR")).toMatch(/pino/);
     expect(t("empty.newBoardWire", "pt-BR")).not.toMatch(/connect pin/i);
     for (const key of ["cta.placeStarter", "coach.placeStarter", "coach.boardEmpty"] as const) {

@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { labCoachFlagAttr } from "./labCoachAluIoView";
 import { bumpNpcPc, bumpNpcTgt, npcForceTakenStatus, npcModeLabel } from "./labCoachNpcRfModel";
 import { hexWord, npcSeqAddr, takenBit } from "./labCoachNpcShlModel";

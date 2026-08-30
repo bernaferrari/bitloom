@@ -1548,6 +1548,21 @@
       ],
       "roundTrip": "exact",
       "unsupportedConstructs": []
+    },
+    {
+      "id": "native-bent-hierarchy",
+      "category": "hierarchy",
+      "fixture": "test-vectors/logisim/fixtures/native-bent-hierarchy.circ",
+      "provenance": {
+        "origin": "authored-clean-room 2026-08-29 for Signal Foundry; native export corpus coverage for bent wires and explicit subcircuit references",
+        "authoredOn": "2026-08-29",
+        "author": "Signal Foundry",
+        "license": "MIT"
+      },
+      "expectedImportClass": "supported",
+      "expectedTruth": [],
+      "roundTrip": "exact",
+      "unsupportedConstructs": []
     }
   ]
 }

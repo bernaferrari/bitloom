@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { SectionLabel } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { type ProbeRow, probeValueClass } from "./debugPanelModel";
 
 export function DebugWatchList(props: {

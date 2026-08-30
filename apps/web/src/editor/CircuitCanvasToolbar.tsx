@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { Button } from "@signal-foundry/ui";
 import { canvasToolTipKey } from "./circuitCanvasModel";
 import type { CircuitCanvasChromeProps } from "./circuitCanvasChromeTypes";

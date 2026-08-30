@@ -1,13 +1,11 @@
-import {
-  LucideCopy,
-  LucideDownload,
-  LucideLogOut,
-  LucideRefreshCw,
-  LucideTrash2,
-  LucideUnplug,
-} from "lucide-solid";
+import LucideCopy from "lucide-solid/icons/copy";
+import LucideDownload from "lucide-solid/icons/download";
+import LucideLogOut from "lucide-solid/icons/log-out";
+import LucideRefreshCw from "lucide-solid/icons/refresh-cw";
+import LucideTrash2 from "lucide-solid/icons/trash-2";
+import LucideUnplug from "lucide-solid/icons/unplug";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 import {
   canCreateInvites,

@@ -1,6 +1,6 @@
-import { LucideLink } from "lucide-solid";
+import LucideLink from "lucide-solid/icons/link";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function CollaborationJoinForm(props: {
   locale: LocaleId;

@@ -1,7 +1,12 @@
 /** Locale overlays for coach/toast teaching strings embedded in the studio. */
 import type { LocaleId } from "./i18n";
+import { teachingCopy } from "./presentationCopy";
 
 const PT: Record<string, string> = {
+  "Blank Living Device": "Placa em branco",
+  "Blank Living Device · Living Device": "Placa em branco",
+  "Place parts or use the seed skeleton on the Living Device Living Device.":
+    "Coloque peças ou use o esqueleto inicial na placa.",
   "Stall tax — place OR: EXTRA = LU ∨ BR · Living Device":
     "Imposto de stall — coloque OR: EXTRA = LU ∨ BR · Dispositivo Vivo",
   "Writeback mux — place MUX2: WD = MEMTOREG ? MEM : ALU · Living Device":
@@ -2875,7 +2880,7 @@ export function coachToastCopy(message: string | null | undefined, locale: Local
       out = `${out.replace(/[.\s]+$/, "")} · Living Device dark on purpose`;
     }
   }
-  return out;
+  return teachingCopy(out);
 }
 
 export function coachToastCoverage(): string[] {

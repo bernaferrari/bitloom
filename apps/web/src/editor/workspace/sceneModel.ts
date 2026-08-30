@@ -437,7 +437,7 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       })),
     };
     if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) delete scene.preview;
-  } else if (input.tool === "wire" && input.wireDraft) {
+  } else if (input.wireOriginActive && input.wireDraft) {
     const snap = input.getNearestPin(input.cursorWorld, input.getWirePreviewRadius());
     const end = snap ? { x: snap.x, y: snap.y } : input.cursorWorld;
     nextMagnet = snap ? { x: snap.x, y: snap.y } : null;
@@ -470,11 +470,7 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
   }
   const magnet = input.magnetEnabled ? input.magnet : null;
   if (magnet) scene.magnet = magnet;
-  if (
-    input.wireFlash &&
-    input.wireFlash.length >= 2 &&
-    !(input.tool === "wire" && input.wireOriginActive)
-  ) {
+  if (input.wireFlash && input.wireFlash.length >= 2 && !input.wireOriginActive) {
     scene.preview = { kind: "wire", points: [...input.wireFlash] };
   }
   if (input.guidesEnabled && input.guides.length) scene.guides = [...input.guides];

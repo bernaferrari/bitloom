@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText } from "../lib/i18n";
 import {
   IMPORT_CLASS_ORDER,
   clipboardShareText,
@@ -40,13 +40,15 @@ describe("share card model — export and import ports", () => {
         ],
         "en",
       ),
-    ).toBe(`${t("share.classExact", "en")} 2 · ${t("share.classUnsupported", "en")} 1 · custom 1`);
+    ).toBe(
+      `${uiText("share.classExact", "en")} 2 · ${uiText("share.classUnsupported", "en")} 1 · custom 1`,
+    );
   });
 
   it("builds the card line, clipboard payload, and report headline", () => {
     const line = shareCardLine("Proj", "Top", 3, 7, "en");
     expect(line).toBe(
-      t("share.cardLine", "en")
+      uiText("share.cardLine", "en")
         .replace("{project}", "Proj")
         .replace("{circuit}", "Top")
         .replace("{parts}", "3")
@@ -61,11 +63,11 @@ describe("share card model — export and import ports", () => {
         "en",
       ),
     ).toBe(
-      `${t("share.importReport", "en")} · subset · ${t("share.ok", "en")} · ${t("share.placeCount", "en").replace("{n}", "2")}`,
+      `${uiText("share.importReport", "en")} · subset · ${uiText("share.ok", "en")} · ${uiText("share.placeCount", "en").replace("{n}", "2")}`,
     );
     expect(
       importReportHeadline({ ok: false, profile: "full", items: [], placeables: [] }, "en"),
-    ).toBe(`${t("share.importReport", "en")} · full · ${t("share.errors", "en")}`);
+    ).toBe(`${uiText("share.importReport", "en")} · full · ${uiText("share.errors", "en")}`);
   });
 
   it("maps export visibility, system-share, and import errors", () => {
@@ -90,17 +92,19 @@ describe("share card model — export and import ports", () => {
 
 describe("share card copy", () => {
   it("keeps class labels, copy status, import CTA, and offline fallback", () => {
-    expect(importClassLabel("exact", "en")).toBe(t("share.classExact", "en"));
-    expect(importClassLabel("equivalent", "en")).toBe(t("share.classEquivalent", "en"));
-    expect(importClassLabel("approximated", "en")).toBe(t("share.classApproximated", "en"));
-    expect(importClassLabel("opaque_preserved", "en")).toBe(t("share.classOpaque", "en"));
-    expect(importClassLabel("unsupported", "pt-BR")).toBe(t("share.classUnsupported", "pt-BR"));
+    expect(importClassLabel("exact", "en")).toBe(uiText("share.classExact", "en"));
+    expect(importClassLabel("equivalent", "en")).toBe(uiText("share.classEquivalent", "en"));
+    expect(importClassLabel("approximated", "en")).toBe(uiText("share.classApproximated", "en"));
+    expect(importClassLabel("opaque_preserved", "en")).toBe(uiText("share.classOpaque", "en"));
+    expect(importClassLabel("unsupported", "pt-BR")).toBe(
+      uiText("share.classUnsupported", "pt-BR"),
+    );
     expect(importClassLabel("other", "en")).toBe("other");
-    expect(copyActionStatus(true, "share.fmtTxt", "en")).toBe(t("share.copied", "en"));
-    expect(copyActionStatus(false, "share.fmtJson", "en")).toBe(t("share.fmtJson", "en"));
-    expect(importCircLabel(true, "en")).toBe(t("share.scanning", "en"));
-    expect(importCircLabel(false, "en")).toBe(t("share.importCirc", "en"));
-    expect(shareOfflineHint(undefined, "en")).toBe(t("share.localFirst", "en"));
+    expect(copyActionStatus(true, "share.fmtTxt", "en")).toBe(uiText("share.copied", "en"));
+    expect(copyActionStatus(false, "share.fmtJson", "en")).toBe(uiText("share.fmtJson", "en"));
+    expect(importCircLabel(true, "en")).toBe(uiText("share.scanning", "en"));
+    expect(importCircLabel(false, "en")).toBe(uiText("share.importCirc", "en"));
+    expect(shareOfflineHint(undefined, "en")).toBe(uiText("share.localFirst", "en"));
     expect(shareOfflineHint("Steam later", "en")).toBe("Steam later");
   });
 });

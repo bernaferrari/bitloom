@@ -4,7 +4,7 @@ import type { Point } from "@signal-foundry/core";
 import type { Mission } from "../../lib/missions";
 import { missionById } from "../../lib/missions";
 import { componentCopy } from "../../lib/componentCopy";
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import { resolvePlacementFollowup } from "./placementFollowup";
 import { createPlacementPlan, type PlacementOptions } from "./placement";
 import { shouldAcceptPlaceGesture } from "../../lib/firstHour";
@@ -116,7 +116,8 @@ export function handlePlacePointerDown(context: PlacePointerContext): boolean {
         );
         return;
       }
-      context.setStatus(t("status.placeArmed", locale).replace("{name}", placedName));
+      context.setTool("select");
+      context.setStatus(t("status.placeOnce", locale).replace("{name}", placedName));
     });
   }
   context.setSeededEmpty(true);

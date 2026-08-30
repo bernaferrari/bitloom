@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { handshakeAfterToggle } from "./labCoachMidModel";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";
 import { labCoachHsBit, labCoachHsPhaseTitle } from "./labCoachRvHsView";

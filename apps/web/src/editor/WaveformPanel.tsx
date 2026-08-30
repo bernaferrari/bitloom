@@ -1,7 +1,7 @@
 import { createMemo, For, Show } from "solid-js";
 import { Button, SectionLabel } from "@signal-foundry/ui";
 import type { WaveSample } from "./simulation/session";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export type WaveformSignal = Readonly<{ node: string; name: string }>;
 

@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import { markOnboardStep, type OnboardState } from "../../lib/onboardingChecklist";
 import { applyCapsuleToOwnership, type OwnershipState } from "../../lib/ownership";
 import { markCapsuleComplete, recordEvidence, type MasteryState } from "../../lib/mastery";

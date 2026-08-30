@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { type ArchitecturePathId, type PathDifficulty } from "../lib/campaignPaths";
 import { loadIsaFamily } from "../lib/isaLab";
 import { PathPickerChoices } from "./PathPickerChoices";

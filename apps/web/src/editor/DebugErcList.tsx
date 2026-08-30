@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
-import { LucideCircleDot } from "lucide-solid";
-import { t, type LocaleId } from "../lib/i18n";
+import LucideCircleDot from "lucide-solid/icons/circle-dot";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { ErcIssue } from "./diagnostics/erc";
 import { ercCountLabel, ercWaiverLabel, formatErcIssueLine } from "./debugPanelModel";
 

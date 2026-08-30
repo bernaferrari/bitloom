@@ -69,6 +69,7 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   onExportPng: () => void;
   onExportSvg: () => void;
   onExportGit: () => void;
+  onExportCirc?: () => void;
   onExportVhdl: () => void;
   onExportVerilog: () => void;
   onCopyRemix: () => Promise<void> | void;
@@ -111,18 +112,14 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   binding: CircuitBinding | null;
   selectedIds: () => readonly string[];
   refresh: () => void;
-  dispatchDocumentCommand: (command: {
-    type: "component.update" | "component.move";
-    id: ComponentId;
-    fields?: {
-      label?: string;
-      variant?: string;
-      locked?: boolean;
-      inputValue?: string;
-      code?: string;
-    };
-    position?: { x: number; y: number };
-  }) => void;
+  dispatchDocumentCommand: {
+    (
+      command: Extract<
+        import("./document/commands").EditorCommand,
+        { type: "component.update" | "component.move" }
+      >,
+    ): unknown;
+  };
   onElaboratePlace: InspectorPropertiesPanelProps["onElaboratePlace"];
   onMinispecPlace: InspectorPropertiesPanelProps["onMinispecPlace"];
   onCodeToCircuit: InspectorPropertiesPanelProps["onCodeToCircuit"];
@@ -194,6 +191,7 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onExportPng: p.onExportPng,
       onExportSvg: p.onExportSvg,
       onExportGit: p.onExportGit,
+      ...(p.onExportCirc ? { onExportCirc: p.onExportCirc } : {}),
       onExportVhdl: p.onExportVhdl,
       onExportVerilog: p.onExportVerilog,
       onCopyRemix: p.onCopyRemix,

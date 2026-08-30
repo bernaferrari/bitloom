@@ -68,6 +68,12 @@ export function portsForComponent(
       { id: "y", direction: "out", point: origin },
     ];
   }
+  if (typeId === "C-BUF") {
+    return [
+      { id: "a", direction: "in", point: at(origin, { x: -UNIT, y: 0 }, facing) },
+      { id: "y", direction: "out", point: origin },
+    ];
+  }
   if (
     typeId === "C-AND" ||
     typeId === "C-OR" ||

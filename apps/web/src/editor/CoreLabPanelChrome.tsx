@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { coreLabSupportDetail } from "./coreLabPanelModel";
 
 export function CoreLabPanelChrome(props: { locale: LocaleId }) {

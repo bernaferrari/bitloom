@@ -160,6 +160,29 @@ describe("studio refresh controller", () => {
     expect(ports.commitProfile).toHaveBeenCalledOnce();
   });
 
+  it("does not rewrite an unchanged magnetic target during scene refresh", () => {
+    const target = { x: 60, y: 34 };
+    const ports = refreshPorts({
+      scene: scenePorts({
+        cursorWorld: () => target,
+        wireOriginActive: () => true,
+        wireDraft: () => [{ x: 20, y: 34 }],
+        getNearestPin: () => ({
+          compId: "c1",
+          pinId: "out",
+          dir: "out",
+          width: 1,
+          ...target,
+        }),
+        magnet: () => target,
+      }),
+    });
+
+    createStudioRefreshController(ports).refresh();
+
+    expect(ports.setMagnet).not.toHaveBeenCalled();
+  });
+
   it("reports renderer failures without escaping the refresh loop", () => {
     const ports = refreshPorts({
       renderer: () =>

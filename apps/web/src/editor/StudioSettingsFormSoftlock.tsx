@@ -1,5 +1,6 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { SOFTLOCK_STRANGER_LAW, SOFTLOCK_STRANGER_TIP } from "../lib/softlockRecovery";
+import { teachingCopy } from "../lib/presentationCopy";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsFormSoftlock(props: StudioSettingsFormProps) {
@@ -23,10 +24,10 @@ export function StudioSettingsFormSoftlock(props: StudioSettingsFormProps) {
         <div class="font-650 opacity-90">{t("settings.softlockTipGoal", locale())}</div>
         <div class="opacity-85">{t("settings.softlockTipBlurb", locale())}</div>
         <div class="opacity-80" data-softlock-stranger-tip>
-          {SOFTLOCK_STRANGER_TIP}
+          {teachingCopy(SOFTLOCK_STRANGER_TIP)}
         </div>
         <div class="opacity-75" data-softlock-stranger-law>
-          {SOFTLOCK_STRANGER_LAW}
+          {teachingCopy(SOFTLOCK_STRANGER_LAW)}
         </div>
         <button
           type="button"

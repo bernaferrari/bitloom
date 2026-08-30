@@ -33,7 +33,7 @@ describe("Deck stranger digital path aggregate (code-level)", () => {
     expect(soft).toMatch(/Living Device|Predict → Test|Transfer complete/i);
     const factory = supportFaqItems("en").find((x) => x.id === "factory")!.a;
     expect(factory).toMatch(/optional|lamps still decide/i);
-    expect(t("home.support", "pt-BR")).toMatch(/^Suporte\b/);
+    expect(t("home.support", "pt-BR")).toBe("FAQ de Suporte");
     let g2 = 0;
     for (let s = 1; s <= 12; s++) {
       g2 += timedGate2PathExam(20, s).filter((x) => x.id.startsWith("hold.path.gate2.")).length;

@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { seedForMissionId } from "../lib/missionSeed";
 import type { Mission } from "../lib/missions";
 import type { BatchEditorCommand } from "./document/commands";
@@ -106,7 +106,7 @@ export function applyFocusCmosForge(p: StudioFocusCmosForgePorts): void {
 export function applyFocusPredictCoach(p: StudioFocusPredictCoachPorts): void {
   p.setInspectorTab("mission");
   p.setRightPanelOpen(true);
-  const schedule = p.queueMicrotask ?? queueMicrotask;
+  const schedule = p.queueMicrotask ?? queueMicrotask.bind(globalThis);
   const root = p.document ?? (typeof document === "undefined" ? undefined : document);
   schedule(() => {
     try {

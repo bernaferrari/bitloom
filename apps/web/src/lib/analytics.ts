@@ -6,7 +6,10 @@ export type AnalyticsEvent =
   | { type: "wire_add" }
   | { type: "group_create"; count: number }
   | { type: "comment_add" }
-  | { type: "export"; kind: "git" | "vhdl" | "verilog" | "logisim-import" | "png" | "remix" }
+  | {
+      type: "export";
+      kind: "git" | "vhdl" | "verilog" | "logisim-import" | "png" | "remix" | "circ";
+    }
   | { type: "debug_inspect"; node: string }
   | { type: "session_start" }
   | { type: "mission_complete"; missionId: string }

@@ -18,20 +18,38 @@ const IDS = [
   "sf.microcode-stack",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /debounce|sync|metastab/i,
+  /UART|PWM/i,
+  /SPI|I2C/i,
+  /LFSR|CRC/i,
+  /one-hot|encoding/i,
+  /barrel|shift/i,
+  /MMIO|trap/i,
+  /cache|TLB/i,
+  /microcode|stack/i,
+] as const;
+
 describe("I/O + CPU-glue blueprint living labs", () => {
   it("desks, electives, coach chrome, and catalog name the glue spine", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blurb, id).toMatch(/Living Device/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
       expect(cap!.blueprint?.keyPhrases.length ?? 0, id).toBeGreaterThanOrEqual(3);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "en"), id).toMatch(/Living Device/);
+      expect(coachCtaLabel(id, "en"), id).toMatch(/^Explain /);
     }
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.spi-i2c");
     expect(specialtyElectiveIdsForDomain("digital_abstraction")).toContain("sf.debounce-sync");

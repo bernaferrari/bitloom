@@ -13,6 +13,7 @@ export type CollaborationServerEnvironment = {
   bootstrapRoomId: string | null;
   bootstrapOwnerUserId: string | null;
   redisUrl: string | null;
+  trustProxy?: boolean;
   oidcIssuer: string | null;
   oidcAudience: string | null;
   oidcJwksUrl: string | null;
@@ -70,6 +71,8 @@ export function readServerEnvironment(
     bootstrapRoomId,
     bootstrapOwnerUserId,
     redisUrl: environment.COLLAB_REDIS_URL?.trim() || null,
+    // Forwarded client addresses are accepted only with an explicit opt-in.
+    trustProxy: environment.COLLAB_TRUST_PROXY === "true",
     oidcIssuer,
     oidcAudience,
     oidcJwksUrl,

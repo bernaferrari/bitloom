@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import { capsuleTitle } from "../../lib/curriculumStages";
 import { missionCopy } from "../../lib/missionCopy";
 import type { CampaignProgress } from "../../lib/campaignPaths";

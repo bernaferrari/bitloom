@@ -5,11 +5,18 @@ import {
   screenPixelsToWorldDistance,
 } from "./selection/hitTesting";
 
-export function studioHitComponents<T extends { id: unknown; x: number; y: number }>(
+/** Structural canvas guides are selected through document structure, not blank canvas space. */
+export function componentParticipatesInCanvasHit(component: { typeId?: string }): boolean {
+  return component.typeId !== "C-CONTRACT";
+}
+
+export function studioHitComponents<
+  T extends { id: unknown; x: number; y: number; typeId?: string },
+>(
   components: readonly T[],
   sizeOf: (component: T) => { w: number; h: number },
 ): { id: string; x: number; y: number; width: number; height: number }[] {
-  return components.map((component) => {
+  return components.filter(componentParticipatesInCanvasHit).map((component) => {
     const size = sizeOf(component);
     return {
       id: String(component.id),

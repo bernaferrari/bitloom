@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { AssessmentMode, ExamResultRow } from "./assessmentPanelModel";
 import { AssessmentResultNext } from "./AssessmentResultNext";
 import { AssessmentResultRows } from "./AssessmentResultRows";

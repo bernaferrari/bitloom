@@ -1,5 +1,10 @@
 import { createCamera, screenToWorld } from "@signal-foundry/renderer";
-import type { ComponentId } from "@signal-foundry/core";
+import type { Camera, CanvasRenderer } from "@signal-foundry/renderer";
+import type { CircuitId, Point } from "@signal-foundry/core";
+import type { CircuitBinding, YComponent } from "@signal-foundry/collab";
+import type { DocumentSessionState, EditorDocumentSession } from "./document/session";
+import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
+import type { CollaborationRole } from "@signal-foundry/collab";
 import { t, type LocaleId } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
 import { recommendedPlaceType } from "../lib/firstHour";
@@ -43,12 +48,27 @@ import { patchSession } from "../lib/studioSession";
 import { setActiveMissionId } from "../lib/predGate";
 import { listBlueprints } from "../lib/blueprints";
 import { seedForMissionId } from "../lib/missionSeed";
-import { resetStarterSeedGuard } from "./starterSeeds";
+import { loadProjectVersions } from "./studioVersionStorage";
+import type { Mission } from "../lib/missions";
+import type { ProjectDocument } from "@signal-foundry/project-model";
+import type { ResearchProgress } from "../lib/researchTree";
+import type { UnlockProgress } from "../lib/unlocks";
+import type { OnboardState } from "../lib/onboardingChecklist";
+import type { SemanticConnectionPin } from "./workspace/semanticConnection";
+import type { PlacementOptions } from "./workspace/placement";
+import type { Blueprint } from "../lib/blueprints";
+import type { NamedVersion } from "@signal-foundry/collab";
+
+declare global {
+  interface Window {
+    signalFoundryCollaborationIdentity?: InjectedCollaborationIdentity;
+  }
+}
 
 export type StudioOnMountEnv = {
   canvasEl: HTMLCanvasElement;
   locale: () => LocaleId;
-  circuitId: string;
+  circuitId: CircuitId;
   circuitName: string;
   projectId: string;
   roomId: string;
@@ -63,9 +83,9 @@ export type StudioOnMountEnv = {
   setDesktopInfo: (info: unknown) => void;
   desktopOpenCircuit: () => void | Promise<void>;
   desktopSaveCircuit: () => void | Promise<void>;
-  setBinding: (binding: unknown) => void;
-  getBinding: () => unknown;
-  setStudioRuntime: (runtime: unknown) => void;
+  setBinding: (binding: CircuitBinding) => void;
+  getBinding: () => CircuitBinding | undefined;
+  setStudioRuntime: (runtime: object | undefined) => void;
   getStudioRuntime: () =>
     | {
         binding: unknown;
@@ -74,10 +94,11 @@ export type StudioOnMountEnv = {
         collaborationController: unknown;
       }
     | undefined;
-  setDocumentSession: (session: unknown) => void;
-  getDocumentSession: () => { retryPersistence: () => Promise<boolean> } | undefined;
-  setAwareness: (awareness: unknown) => void;
-  setCollaborationController: (c: unknown) => void;
+  setDocumentSession: (session: EditorDocumentSession | undefined) => void;
+  getDocumentSession: () =>
+    (EditorDocumentSession & { retryPersistence: () => Promise<boolean> }) | undefined;
+  setAwareness: (awareness: object | undefined) => void;
+  setCollaborationController: (c: object | undefined) => void;
   getCollaborationController: () =>
     | {
         installLocal: () => void;
@@ -86,7 +107,7 @@ export type StudioOnMountEnv = {
         handleOnline: () => void;
       }
     | undefined;
-  setRenderer: (renderer: unknown) => void;
+  setRenderer: (renderer: CanvasRenderer) => void;
   getRenderer: () =>
     | {
         clientToScreen: (x: number, y: number) => { x: number; y: number };
@@ -94,6 +115,7 @@ export type StudioOnMountEnv = {
       }
     | undefined;
   setDisposeCanvas: (fn: (() => void) | undefined) => void;
+  onCanvasPointerMove: (event: PointerEvent) => void;
   getDisposeCanvas: () => (() => void) | undefined;
   resetUndoForActiveBinding: () => void;
   setDocumentRevisionValue: (n: number) => void;
@@ -103,55 +125,63 @@ export type StudioOnMountEnv = {
   setComponentCount: (n: number) => void;
   scheduleDocumentRefresh: () => void;
   setPersistedRevision: (n: number) => void;
-  setHydrationState: (s: unknown) => void;
-  hydrationState: () => unknown;
-  activeMission: () => unknown;
-  setOnboard: (v: unknown) => void;
+  setHydrationState: (s: DocumentSessionState) => void;
+  hydrationState: () => DocumentSessionState;
+  activeMission: () => Mission | null;
+  setOnboard: (v: OnboardState) => void;
   setPersistenceError: (s: string | null) => void;
   setSelectedIds: (ids: string[] | ((ids: string[]) => string[])) => void;
   setSelectedWireIds: (ids: string[] | ((ids: string[]) => string[])) => void;
-  setMeUser: (user: unknown) => void;
-  setCollaborationState: (s: unknown | ((prev: { mode: string }) => unknown)) => void;
-  setRole: (role: unknown) => void;
+  setMeUser: (user: object) => void;
+  setCollaborationState: (
+    s: StudioCollaborationState | ((prev: StudioCollaborationState) => StudioCollaborationState),
+  ) => void;
+  setRole: (role: CollaborationRole) => void;
   updatePeerPresence: () => void;
-  setProjectLive: (project: unknown) => void;
-  role: () => string;
-  components: () => unknown;
-  componentSize: (c: unknown) => unknown;
+  setProjectLive: (project: ProjectDocument) => void;
+  role: () => CollaborationRole;
+  components: () => readonly YComponent[];
+  componentSize: (c: YComponent) => Readonly<{ w: number; h: number }>;
   activeLayerId: () => string;
-  dispatchPlace: (typeId: string, position: unknown, layerId?: string) => string | undefined;
-  dispatchAddWire: (points: unknown, options: unknown) => void;
-  pinWorld: (c: unknown) => unknown;
-  orthogonalize: (a: unknown, b: unknown) => unknown;
+  dispatchPlace: (typeId: string, position: Point, layerId?: string) => string | undefined;
+  dispatchAddWire: (
+    points: readonly Point[],
+    options: Readonly<{
+      start: { componentId: string; pinId?: string };
+      end: { componentId: string; pinId?: string };
+    }>,
+  ) => void;
+  pinWorld: (c: YComponent) => readonly SemanticConnectionPin[];
+  orthogonalize: (a: Point, b: Point) => readonly Point[];
   setSeededEmpty: (v: boolean) => void;
   setStatus: (s: string) => void;
   setRecentTypeIds: (fn: (prev: string[]) => string[]) => void;
   setPlaceType: (id: string) => void;
   setLastPlaceType: (id: string) => void;
   setTool: (tool: string) => void;
-  connectionVerdictCopy: (v: unknown) => string;
+  connectionVerdictCopy: (v: import("./wiring/connection").ConnectionVerdict) => string;
   trackPlace: (typeId: string) => void;
   refresh: () => void;
   onCleanup: (fn: () => void) => void;
-  projectLive: () => { metadata: unknown };
-  researchProg: () => unknown;
-  setResearchProg: (v: unknown) => void;
-  unlockProg: () => unknown;
-  setUnlockProg: (v: unknown) => void;
-  setCompletedMissions: (v: unknown) => void;
+  projectLive: () => ProjectDocument;
+  researchProg: () => ResearchProgress;
+  setResearchProg: (v: ResearchProgress) => void;
+  unlockProg: () => UnlockProgress;
+  setUnlockProg: (v: UnlockProgress) => void;
+  setCompletedMissions: (v: string[]) => void;
   bumpCampaign: () => void;
-  setActiveMission: (m: unknown) => void;
+  setActiveMission: (m: Mission | null) => void;
   setInspectorTab: (tab: string) => void;
   setRightPanelOpen: (open: boolean) => void;
-  syncMissionUi: (m: unknown) => void;
+  syncMissionUi: (m: Mission) => void;
   applyStarterSeed: (kind: string) => void;
   choosePlaceType: (typeId: string) => void;
   tool: () => string;
-  ensureContractFrame: (m: unknown) => void;
+  ensureContractFrame: (m: Mission) => void;
   requiresPrediction: () => boolean;
   fitCircuitToView: () => void;
-  setVersions: (v: unknown) => void;
-  setBlueprints: (v: unknown) => void;
+  setVersions: (v: NamedVersion[]) => void;
+  setBlueprints: (v: ReturnType<typeof listBlueprints>) => void;
   setCameraRevision: (fn: (n: number) => number) => void;
   exportVhdl: () => void;
   exportVerilog: () => void;
@@ -166,7 +196,7 @@ export type StudioOnMountEnv = {
   fitSelection: () => void;
   setShowGrid: (fn: (v: boolean) => boolean) => void;
   setTreeFocusRequest: (fn: (n: number) => number) => void;
-  selectedOne: () => { id: unknown } | null;
+  selectedOne: () => YComponent | null;
   toggleInputDrive: (id: string) => void;
   stepClockEdge: () => void;
   foldModule: () => Promise<unknown> | unknown;
@@ -184,17 +214,21 @@ export type StudioOnMountEnv = {
 };
 
 export function runStudioOnMount(p: StudioOnMountEnv): void {
-  const injected = readInjectedCollaborationIdentity(
-    window as unknown as Readonly<{
-      signalFoundryCollaborationIdentity?: InjectedCollaborationIdentity;
-    }>,
-  );
+  let mountActive = true;
+  const scheduleIfActive = (task: () => void) =>
+    queueMicrotask(() => {
+      if (mountActive) task();
+    });
+  p.onCleanup(() => {
+    mountActive = false;
+  });
+  const injected = readInjectedCollaborationIdentity(window);
   const bootstrap = bootstrapStudioRuntime({
     platform: {
       onWasmReady: (backend) => {
         if (backend.available) {
           p.simulationController.reset();
-          queueMicrotask(() => p.runSim());
+          scheduleIfActive(() => p.runSim());
         } else {
           p.setSimulationDiagnostic(wasmUnavailableDiagnostic(backend.reason));
         }
@@ -204,7 +238,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       onSaveCircuit: () => void p.desktopSaveCircuit(),
     },
     runtime: {
-      circuitId: p.circuitId as never,
+      circuitId: p.circuitId,
       circuitName: p.circuitName,
       roomId: p.roomId,
       storageKey: p.storageKey,
@@ -234,7 +268,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
         p.scheduleDocumentRefresh();
       },
       onPersisted: (revision) => p.setPersistedRevision(revision),
-      onHydrationState: p.setHydrationState as never,
+      onHydrationState: p.setHydrationState,
       onPersistenceError: (error) => p.setPersistenceError(error?.message ?? null),
       onBindingReplaced: (activeBinding) => {
         p.setBinding(activeBinding);
@@ -248,8 +282,8 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       },
       onRefresh: p.refresh,
       onUser: p.setMeUser,
-      onCollaborationState: p.setCollaborationState as never,
-      onRole: p.setRole as never,
+      onCollaborationState: p.setCollaborationState,
+      onRole: p.setRole,
       onAwarenessChange: p.updatePeerPresence,
       ...(injected ? { getExternalIdentityCredential: () => injected.getCredential() } : {}),
     },
@@ -273,16 +307,16 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
         rect.left + rect.width / 2,
         rect.top + rect.height / 2,
       );
-      return screenToWorld(renderer.getCamera() as never, screen);
+      return screenToWorld(renderer.getCamera() as Camera, screen);
     },
     palette: listPaletteAll,
-    components: p.components as never,
-    componentSize: p.componentSize as never,
+    components: p.components,
+    componentSize: p.componentSize,
     activeLayerId: p.activeLayerId,
     placeComponent: (typeId, position, layerId) => p.dispatchPlace(typeId, position, layerId),
     addWire: (points, options) => p.dispatchAddWire(points, options),
-    pinWorld: p.pinWorld as never,
-    route: p.orthogonalize as never,
+    pinWorld: p.pinWorld,
+    route: p.orthogonalize,
     onPlaced: () => p.setSeededEmpty(true),
     onInsertDenied: () => p.setStatus(t("banner.viewerStatus", p.locale())),
     onInserted: ({ typeId, id }) => {
@@ -306,7 +340,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       );
       p.trackPlace(typeId);
       p.refresh();
-      queueMicrotask(() => p.canvasEl.focus({ preventScroll: true }));
+      scheduleIfActive(() => p.canvasEl.focus({ preventScroll: true }));
     },
     onConnectionRejected: (verdict) => p.setStatus(p.connectionVerdictCopy(verdict)),
     onConnected: p.scheduleDocumentRefresh,
@@ -317,18 +351,19 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
   );
   p.onCleanup(() => disposeSemanticEvents());
 
-  void hydrateAndRestoreStudio({
+  const hydration = hydrateAndRestoreStudio({
+    isActive: () => mountActive,
     document: {
-      documentSession: p.getDocumentSession() as never,
+      documentSession: p.getDocumentSession()!,
       installLocalCollaboration: () => p.getCollaborationController()?.installLocal(),
       reconnectCollaboration: () =>
         p.getCollaborationController()?.reconnect() ?? Promise.resolve(),
       hasStoredCollaborationSession: () => !!localStorage.getItem(p.storageKey),
       currentRevision: () => p.getDocumentRevisionValue(),
-      hydrationState: p.hydrationState as never,
+      hydrationState: p.hydrationState,
       onPersistedRevision: p.setPersistedRevision,
       onReconnectFailure: () =>
-        p.setCollaborationState((state: { mode: string }) => ({
+        p.setCollaborationState((state) => ({
           ...state,
           mode: "error",
           reason: "reconnect-failed",
@@ -337,31 +372,29 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     },
     mission: {
       projectId: p.projectId,
-      projectMetadata: p.projectLive().metadata as never,
+      projectMetadata: p.projectLive().metadata,
       sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
       loadProgress: loadMissionProgress,
       loadCampaign,
       saveProgress: saveMissionProgress,
       patchSession,
-      research: p.researchProg as never,
-      setResearch: p.setResearchProg as never,
-      syncResearch: syncMissionsToResearch as never,
-      unlocks: p.unlockProg as never,
-      setUnlocks: p.setUnlockProg as never,
-      syncUnlocks: syncMissionsToUnlocks as never,
-      setCompleted: p.setCompletedMissions as never,
+      research: p.researchProg,
+      setResearch: p.setResearchProg,
+      syncResearch: syncMissionsToResearch,
+      unlocks: p.unlockProg,
+      setUnlocks: p.setUnlockProg,
+      syncUnlocks: syncMissionsToUnlocks,
+      setCompleted: p.setCompletedMissions,
       bumpCampaign: p.bumpCampaign,
-      setActiveMission: p.setActiveMission as never,
+      setActiveMission: p.setActiveMission,
       setActiveMissionId,
       openMissionPanel: () => {
         p.setInspectorTab("mission");
-        p.setRightPanelOpen(true);
       },
       openArchitecturePanel: () => {
         p.setInspectorTab("arch");
-        p.setRightPanelOpen(true);
       },
-      syncMissionUi: p.syncMissionUi as never,
+      syncMissionUi: p.syncMissionUi,
       setStatus: p.setStatus,
       statusText: (key) =>
         blankOrFreePlayStatus(
@@ -375,31 +408,40 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       projectId: p.projectId,
       circuitId: p.circuitId,
       sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
-      listComponents: () => listComponents(p.getBinding() as never),
-      activeMission: p.activeMission as never,
-      setInspectorTab: p.setInspectorTab as never,
-      setOnboard: p.setOnboard as never,
-      resetStarterSeedGuard,
+      listComponents: () => {
+        const binding = p.getBinding();
+        return binding ? listComponents(binding) : [];
+      },
+      activeMission: p.activeMission,
+      setInspectorTab: (tab) => p.setInspectorTab(tab),
+      setOnboard: p.setOnboard,
       applyStarterSeed: p.applyStarterSeed,
       resolveMissionSeed: (mission) => resolveMissionSeed(mission, seedForMissionId),
       recommendedPlaceType: (mission, components) => recommendedPlaceType(mission, [...components]),
       choosePlaceType: p.choosePlaceType,
       tool: p.tool,
       setTool: p.setTool,
-      ensureContractFrame: p.ensureContractFrame as never,
+      ensureContractFrame: p.ensureContractFrame,
       requiresPrediction: p.requiresPrediction,
       setSeededEmpty: p.setSeededEmpty,
       refresh: p.refresh,
       fitCircuitToView: p.fitCircuitToView,
       runSimulation: p.runSim,
-      readVersions: () => localStorage.getItem(`cs.versions.${p.circuitId}`),
-      setVersions: p.setVersions as never,
-      queueMicrotask,
+      readVersions: () =>
+        JSON.stringify(loadProjectVersions(localStorage, p.projectId, p.circuitId)),
+      setVersions: p.setVersions,
+      queueMicrotask: queueMicrotask.bind(globalThis),
       schedule: (task, delayMs) => setTimeout(task, delayMs),
     },
     listBlueprints,
-    setBlueprints: p.setBlueprints as never,
+    setBlueprints: p.setBlueprints,
   });
+  void hydration.then(() =>
+    scheduleIfActive(() => {
+      p.refresh();
+      p.fitCircuitToView();
+    }),
+  );
 
   const onResize = () => {
     p.setCameraRevision((revision) => revision + 1);
@@ -453,16 +495,16 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
         p.setLeftPanelOpen(true);
         p.setTreeFocusRequest((request) => request + 1);
       },
-      selectedComponent: () => selectedEventComponent(p.selectedOne() as never),
+      selectedComponent: () => selectedEventComponent(p.selectedOne()),
       toggleSelectedInput: p.toggleInputDrive,
       stepClock: p.stepClockEdge,
       openEditProperties: () => {
         p.setInspectorTab("props");
         p.setRightPanelOpen(true);
         p.setStatus(t("status.editProperties", p.locale()));
-        queueMicrotask(focusPropsLabel);
+        scheduleIfActive(focusPropsLabel);
       },
-      role: p.role as never,
+      role: p.role,
       makeChip: () => {
         void p.foldModule();
       },
@@ -476,7 +518,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
         p.setSettingsSupportOpen(true);
         p.setSettingsOpen(true);
         p.setStatus(t("status.openSupportFaq", p.locale()));
-        queueMicrotask(() => p.scrollSupportFaq(topic));
+        scheduleIfActive(() => p.scrollSupportFaq(topic));
       },
       setStatus: p.setStatus,
     }),
@@ -485,11 +527,12 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     canvas: p.canvasEl,
     focusOnMount: false,
     platform,
-    runtime: runtime as never,
+    runtime,
     camera: createCamera({ x: -20, y: -10, zoom: 0.95 }),
     gridSize: p.showGrid() ? p.grid : 0,
     theme: themeResolved,
     events: studioEventHandlers,
+    onPointerMove: p.onCanvasPointerMove,
     onResize,
     onThemeChanged: p.refresh,
     ownerDispose: bootstrap.dispose,
@@ -497,7 +540,6 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
   p.setRenderer(editorMount.renderer);
   p.setDisposeCanvas(editorMount.dispose);
   p.refresh();
-  queueMicrotask(() => p.fitCircuitToView());
 
   p.onCleanup(() => {
     p.getDisposeCanvas()?.();

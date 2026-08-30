@@ -10,11 +10,11 @@ describe("Support FAQ depot + home tips stay linked", () => {
     const pt = supportFaqItems("pt-BR")
       .map((x) => `${x.q} ${x.a}`)
       .join("\n");
-    expect(en).toMatch(/Support FAQ|Settings|Home|Living Device/i);
-    expect(pt).toMatch(/Suporte|Ajustes|Início|Dispositivo Vivo/i);
-    expect(t("home.crashTip", "en")).toMatch(/Support FAQ/i);
-    expect(t("home.loopTipBlurb", "en")).toMatch(/Support FAQ/i);
-    expect(t("home.crashTip", "pt-BR")).toMatch(/Suporte/i);
-    expect(t("home.loopTipBlurb", "pt-BR")).toMatch(/Suporte/i);
+    expect(en).toMatch(/Support FAQ|Settings|Home|board/i);
+    expect(pt).toMatch(/Suporte|Ajustes|Início|placa/i);
+    expect(t("home.crashTipSupport", "en")).toMatch(/^Open recovery help$/i);
+    expect(t("home.loopTipSupport", "en")).toMatch(/^Open MIT loop help$/i);
+    expect(t("home.crashTipSupport", "pt-BR")).toMatch(/^Abrir ajuda de recuperação$/i);
+    expect(t("home.loopTipSupport", "pt-BR")).toMatch(/^Abrir ajuda do loop MIT$/i);
   });
 });

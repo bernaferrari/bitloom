@@ -15,10 +15,10 @@ describe("blueprint desk names missing concepts on Living Device", () => {
     expect(result.misses.length).toBeGreaterThan(0);
     expect(result.misses.join(" ")).toMatch(/complement|not a|inverter/i);
     const en = blueprintFailStatus(result, "en", "notes");
-    expect(en).toMatch(/Living Device/i);
+    expect(en).toMatch(/board/i);
     expect(en.toLowerCase()).toMatch(/complement|not a|inverter/);
     const pt = blueprintFailStatus(result, "pt-BR", "notes");
-    expect(pt).toMatch(/Dispositivo Vivo/i);
+    expect(pt).toMatch(/placa/i);
     expect(t("status.blueprintNeedConcepts", "en")).toMatch(/Living Device/i);
   });
 });

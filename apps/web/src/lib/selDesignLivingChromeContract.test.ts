@@ -25,7 +25,7 @@ const DESIGN = [
 ] as const;
 
 describe("selection + design chrome anchors Living Device", () => {
-  it("selection toolbar and part inspector fields name the board", () => {
+  it("selection toolbar and part inspector fields name the Living Device", () => {
     for (const key of [...SEL, ...DESIGN]) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

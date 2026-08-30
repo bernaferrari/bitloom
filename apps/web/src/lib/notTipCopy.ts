@@ -1,6 +1,7 @@
 /** pt-BR overlays for notTip pedagogy cards. EN lives in notTip.ts. */
 import type { LocaleId } from "./i18n";
 import type { NotTip } from "./notTip";
+import { teachingCopy } from "./presentationCopy";
 
 type TipFields = Pick<NotTip, "title" | "goal" | "place" | "truth" | "blurb">;
 
@@ -9761,8 +9762,16 @@ function withNotTipLiving(tip: NotTip, locale: LocaleId): NotTip {
   };
 }
 export function localizeNotTip(tip: NotTip, locale: LocaleId = "en"): NotTip {
-  if (locale === "en") return withNotTipLiving(tip, locale);
+  const present = (copy: NotTip): NotTip => ({
+    ...copy,
+    title: teachingCopy(copy.title),
+    goal: teachingCopy(copy.goal),
+    place: teachingCopy(copy.place),
+    truth: teachingCopy(copy.truth),
+    blurb: teachingCopy(copy.blurb),
+  });
+  if (locale === "en") return present(withNotTipLiving(tip, locale));
   const o = PT[tip.missionId];
-  if (!o) return withNotTipLiving(tip, locale);
-  return withNotTipLiving({ ...tip, ...o, missionId: tip.missionId }, locale);
+  if (!o) return present(withNotTipLiving(tip, locale));
+  return present(withNotTipLiving({ ...tip, ...o, missionId: tip.missionId }, locale));
 }

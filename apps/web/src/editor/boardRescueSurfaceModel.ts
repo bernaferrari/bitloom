@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { Mission } from "../lib/missions";
 import { clearProgressNote } from "../lib/clearFanfare";
 import type { BoardRescueSurfaceProps } from "./BoardRescueSurface";
@@ -122,10 +122,10 @@ export function boardGhostToast(
 export function boardCelebrationBudget(
   locale: LocaleId,
   budget: { gates: number; wires: number; delay: number },
-  missionBudget: unknown,
+  missionBudget: Mission["budget"],
   copy: (
     budget: { gates: number; wires: number; delay: number },
-    missionBudget: unknown,
+    missionBudget: Mission["budget"],
     locale: LocaleId,
   ) => string | null,
 ): string {
@@ -191,9 +191,9 @@ export function createBoardRescueSurfaceProps(p: BoardRescueSurfacePorts): Board
       nextUnlock:
         p.nextUnlockTitle && !p.clearedToast
           ? {
-              title: p.nextUnlockTitle,
-              kicker: t("toast.unlockedPath", locale),
-              support: t("toast.nextUnlockSupport", locale),
+              title: t("toast.raiseDemandChallenge", locale),
+              kicker: t("toast.factoryPathUnlocked", locale),
+              support: t("common.help", locale),
             }
           : null,
       seedRescue: boardSeedRescue({ locale, ...p.seed }),

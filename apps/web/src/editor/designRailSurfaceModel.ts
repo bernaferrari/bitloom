@@ -1,5 +1,5 @@
 import type { Netlist } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { isaFamilyCopy } from "../lib/isaCopy";
 import { ISA_FAMILIES, type IsaFamilyId } from "../lib/isaLab";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
@@ -130,6 +130,7 @@ export type DesignRailSharePorts = Readonly<{
   onExportPng: () => void;
   onExportSvg: () => void;
   onExportGit: () => void;
+  onExportCirc?: () => void;
   onExportVhdl: () => void;
   onExportVerilog: () => void;
   onCopyRemix: () => Promise<void> | void;
@@ -157,6 +158,7 @@ export function createDesignRailShareProps(
     onExportPng: ports.onExportPng,
     onExportSvg: ports.onExportSvg,
     onExportGit: ports.onExportGit,
+    ...(ports.onExportCirc ? { onExportCirc: ports.onExportCirc } : {}),
     onExportVhdl: ports.onExportVhdl,
     onExportVerilog: ports.onExportVerilog,
     onCopyRemix: ports.onCopyRemix,

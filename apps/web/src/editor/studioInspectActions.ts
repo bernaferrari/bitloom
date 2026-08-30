@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { MissionCheck } from "../lib/missions";
 import { explainSummaryCopy } from "../lib/explainSummaryCopy";
 import { humanizeExplainText, humanizeNode } from "./labels";
@@ -16,13 +16,24 @@ import {
 import { applySelectFailOutputs, applyAskWhyOnFail } from "./studioInspectHost";
 import type { YComponent, YWire } from "@signal-foundry/collab";
 import { listComponents } from "@signal-foundry/collab";
+import type { CircuitBinding } from "@signal-foundry/collab";
+import type { AnalyticsEvent } from "../lib/analytics";
+import type { SimulationDiagnostic } from "./simulation/SimulationSession";
+import type { ProbeRow } from "./debugPanelModel";
+import type { Logic, NodeExplanation } from "@signal-foundry/simulator-js";
+
+declare global {
+  interface Window {
+    __csErcLocateTrace?: Record<string, number>;
+  }
+}
 
 export type StudioInspectPorts = Readonly<{
   locale: () => LocaleId;
-  binding: () => unknown;
+  binding: () => CircuitBinding | undefined;
   selectedOne: () => { id: string } | null;
   nodeByCompPin: () => Record<string, string>;
-  probeRows: () => readonly { name?: string; val?: unknown; node?: string }[];
+  probeRows: () => ProbeRow[];
   missionCheck: () => MissionCheck | null;
   lastFailTrace: () => {
     row: number;
@@ -35,19 +46,19 @@ export type StudioInspectPorts = Readonly<{
   runSim: () => void;
   components: () => YComponent[];
   wires: () => YWire[];
-  inputDrives: () => Record<string, string>;
-  setInputDrives: (drives: Record<string, string>) => void;
+  inputDrives: () => Record<string, Logic>;
+  setInputDrives: (drives: Record<string, Logic>) => void;
   setSelectedIds: (ids: string[]) => void;
   setSelectedWireIds: (ids: string[]) => void;
   signalNames: () => Record<string, string>;
   lastEngine: () => unknown;
-  setSimulationDiagnostic: (diag: unknown) => void;
-  setExplanation: (explanation: unknown) => void;
+  setSimulationDiagnostic: (diag: SimulationDiagnostic) => void;
+  setExplanation: (explanation: NodeExplanation | null) => void;
   setDebugOpen: (open: boolean) => void;
   setInspectorTab: (tab: string) => void;
   setRightPanelOpen: (open: boolean) => void;
   setStatus: (status: string) => void;
-  track: (event: { type: string; node?: string }) => void;
+  track: (event: Extract<AnalyticsEvent, { type: "debug_inspect" }>) => void;
   fitSelection: () => void;
 }>;
 
@@ -63,11 +74,7 @@ export interface StudioInspectActions {
 /** Inspect / explain / fail-trace actions + ERC locate (verbatim move). */
 export function createStudioInspectActions(p: StudioInspectPorts): StudioInspectActions {
   function askWhy() {
-    const node = resolveWhyNode(
-      p.selectedOne()?.id ?? null,
-      p.nodeByCompPin(),
-      p.probeRows() as never,
-    );
+    const node = resolveWhyNode(p.selectedOne()?.id ?? null, p.nodeByCompPin(), p.probeRows());
     if (!node) {
       p.setExplanation(null);
       p.setInspectorTab("debug");
@@ -83,7 +90,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
 
   function componentIdForLabel(label: string, kinds: ReadonlySet<string>): string | null {
     if (!p.binding()) return null;
-    return labeledComponentId(listComponents(p.binding() as never), label, kinds);
+    return labeledComponentId(listComponents(p.binding()!), label, kinds);
   }
 
   function resolveEmitterNode(label: string): string | null {
@@ -100,11 +107,11 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
     if (!p.binding()) return false;
     const plan = applyFailVectorDrives(
       failIn,
-      listComponents(p.binding() as never),
+      listComponents(p.binding()!),
       p.inputDrives(),
       WHY_INPUT_TYPES,
     );
-    if (plan.applied) p.setInputDrives(plan.next);
+    if (plan.applied) p.setInputDrives(plan.next as Record<string, Logic>);
     return plan.applied;
   }
 
@@ -113,7 +120,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
       !!p.binding() &&
       applySelectFailOutputs(
         outs,
-        listComponents(p.binding() as never),
+        listComponents(p.binding()!),
         p.setSelectedIds,
         p.setSelectedWireIds,
       )
@@ -160,7 +167,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
       },
       explanation: engine ? ((engine as EngineRef).explain(node) ?? null) : null,
       pretty,
-      probeRows: p.probeRows() as never,
+      probeRows: p.probeRows(),
       humanizeSummary: (summary) =>
         explainSummaryCopy(
           humanizeExplainText(summary, { ...names, [node]: pretty }, p.locale()),
@@ -171,7 +178,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
       fallback: t("why.fallbackSummary", p.locale()),
       explainEq: t("status.explainEq", p.locale()),
       noExplanation: t("status.noExplanation", p.locale()),
-      setExplanation: p.setExplanation as never,
+      setExplanation: p.setExplanation,
       setStatus: p.setStatus,
       openDebug: () => {
         p.setDebugOpen(true);
@@ -193,7 +200,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
     p.setInspectorTab("debug");
     p.setStatus(t("status.ercLocated", p.locale()).replace("{code}", issue.code));
     try {
-      const trace = window as unknown as { __csErcLocateTrace?: Record<string, number> };
+      const trace = window;
       trace.__csErcLocateTrace = { handlerMs: performance.now() - traceStart };
       queueMicrotask(() => {
         trace.__csErcLocateTrace = {
@@ -228,6 +235,6 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
 
 type EngineRef = {
   enableExplanation(): boolean;
-  diagnostic(): unknown;
-  explain(node: string): { summary: string; value: unknown } | null | undefined;
+  diagnostic(): SimulationDiagnostic;
+  explain(node: string): NodeExplanation | null | undefined;
 };

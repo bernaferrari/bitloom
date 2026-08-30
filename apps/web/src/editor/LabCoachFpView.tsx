@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildFpSnap, nextFpCase } from "../lib/fpCoach";
 import { fpChip, fpFieldBits } from "./labCoachFpCpiSeqModel";
 import type { LabCoachFpCpiSeqPanelsProps } from "./LabCoachFpCpiSeqPanels";

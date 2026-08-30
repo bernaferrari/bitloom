@@ -1,5 +1,6 @@
 /** Display-time locale for checkMission structure messages (keep EN in checker for contracts). */
 import type { LocaleId } from "./i18n";
+import { teachingCopy } from "./presentationCopy";
 
 const PT: Record<string, string> = {
   "Stall tax needs OR (EXTRA = LU ∨ BR) · Living Device":
@@ -301,11 +302,11 @@ export function missionCheckMessageCopy(
   locale: LocaleId,
 ): string {
   if (!message) return "";
-  if (locale !== "pt-BR") return withLivingDeviceCheck(message, locale);
-  if (PT[message]) return withLivingDeviceCheck(PT[message]!, locale);
+  if (locale !== "pt-BR") return teachingCopy(withLivingDeviceCheck(message, locale));
+  if (PT[message]) return teachingCopy(withLivingDeviceCheck(PT[message]!, locale));
   for (const p of PT_PREFIX) {
     const m = message.match(p.re);
-    if (m) return withLivingDeviceCheck(p.to(m), locale);
+    if (m) return teachingCopy(withLivingDeviceCheck(p.to(m), locale));
   }
   // Unmapped EN checker strings must not leak into pt-BR chrome — callers supply a calm fallback.
   return "";

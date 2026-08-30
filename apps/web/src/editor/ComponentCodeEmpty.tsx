@@ -1,5 +1,5 @@
 import type { YComponent } from "@signal-foundry/collab";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function ComponentCodeEmpty(props: {
   locale: LocaleId;

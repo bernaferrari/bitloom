@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { CanvasToolDockMore } from "./CanvasToolDockMore";
 import { CanvasToolDockTools } from "./CanvasToolDockTools";
 
@@ -8,7 +8,8 @@ export function CanvasToolDockRail(props: {
   commentMode: boolean;
   timedSimulation: boolean;
   showValues: boolean;
-  showLabels: boolean | undefined;
+  debugOpen: boolean;
+  partsOpen: boolean;
   moreOpen: boolean;
   onToolChange: (tool: "select" | "place" | "wire" | "pan") => void;
   onCommentModeChange: (enabled: boolean) => void;
@@ -17,7 +18,7 @@ export function CanvasToolDockRail(props: {
   onShowValuesChange: (enabled: boolean) => void;
   onOpenDebugger: () => void;
   onMoreOpenChange: (open: boolean) => void;
-  onOpenParts: () => void;
+  onPartsOpenChange: (open: boolean) => void;
   onOpenInspector: () => void;
   onToggleIconParts: () => void;
   onToggleGrid: () => void;
@@ -36,19 +37,30 @@ export function CanvasToolDockRail(props: {
         commentMode={props.commentMode}
         timedSimulation={props.timedSimulation}
         showValues={props.showValues}
-        showLabels={props.showLabels}
+        debugOpen={props.debugOpen}
+        partsOpen={props.partsOpen}
         onToolChange={props.onToolChange}
         onCommentModeChange={props.onCommentModeChange}
         onRun={props.onRun}
         onTimedSimulationChange={props.onTimedSimulationChange}
         onShowValuesChange={props.onShowValuesChange}
         onOpenDebugger={props.onOpenDebugger}
+        onPartsOpenChange={props.onPartsOpenChange}
       />
       <CanvasToolDockMore
         locale={props.locale}
+        tool={props.tool}
+        commentMode={props.commentMode}
+        timedSimulation={props.timedSimulation}
+        showValues={props.showValues}
+        debugOpen={props.debugOpen}
         moreOpen={props.moreOpen}
         onMoreOpenChange={props.onMoreOpenChange}
-        onOpenParts={props.onOpenParts}
+        onToolChange={props.onToolChange}
+        onCommentModeChange={props.onCommentModeChange}
+        onTimedSimulationChange={props.onTimedSimulationChange}
+        onShowValuesChange={props.onShowValuesChange}
+        onOpenDebugger={props.onOpenDebugger}
         onOpenInspector={props.onOpenInspector}
         onToggleIconParts={props.onToggleIconParts}
         onToggleGrid={props.onToggleGrid}

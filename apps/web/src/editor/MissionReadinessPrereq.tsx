@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { MissionReadinessCardProps } from "./missionReadinessCardTypes";
 
 export function MissionReadinessPrereq(props: MissionReadinessCardProps) {

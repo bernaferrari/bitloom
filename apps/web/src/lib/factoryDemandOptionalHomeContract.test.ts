@@ -18,7 +18,7 @@ describe("home/factory demand chrome is optional invitation not FOMO", () => {
       const en = t(k, "en");
       const pt = t(k, "pt-BR");
       expect(en, k).toMatch(
-        /Living Device|Make Chip|Mission|optional|demand|stamp|fabric|Wire|Logic craft/i,
+        /board|Make Chip|Mission|optional|demand|stamp|fabric|Wire|Logic craft/i,
       );
       expect(en.toLowerCase(), k).toMatch(
         /optional|when you want|only when|if you want|if starved/,
@@ -27,15 +27,13 @@ describe("home/factory demand chrome is optional invitation not FOMO", () => {
         /keep raising|must raise|raise demand —|raise demand until/,
       );
       expect(en, k).not.toMatch(/open Quest for/i);
-      expect(pt, k).toMatch(
-        /Dispositivo Vivo|Make Chip|Missão|opcional|demanda|carimb|Ofício|Fio/i,
-      );
+      expect(pt, k).toMatch(/placa|Make Chip|Missão|opcional|demanda|carimb|Ofício|Fio/i);
       expect(pt.toLowerCase(), k).toMatch(
         /opcional|quando quiser|só quando|se quiser|se faltar|dá para/,
       );
       expect(pt.toLowerCase(), k).not.toMatch(/continue subindo a demanda|suba a demanda —/);
     }
-    expect(t("home.how2", "en")).toMatch(/Living Device/i);
+    expect(t("home.how2", "en")).toMatch(/optional demand.+when you want/i);
     expect(t("dock.clearedPathTip", "en")).toMatch(/Mission|Logic craft/i);
   });
 });

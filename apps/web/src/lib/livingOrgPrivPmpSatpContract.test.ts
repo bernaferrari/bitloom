@@ -39,8 +39,8 @@ describe("living computer_org priv/PMP/SATP densify", () => {
       expect(cap.domainId, id).toBe("computer_org");
       expect(cap.goal, id).toMatch(/^Law:/);
       expect(cap.rows.length, id).toBeGreaterThanOrEqual(3);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/board/i);
+      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/placa/i);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(3);
       expect(achievementsForMission(id)).toEqual(
         expect.arrayContaining(["core_runner", "datapath_cartographer"]),

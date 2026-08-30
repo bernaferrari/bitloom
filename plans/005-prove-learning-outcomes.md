@@ -6,6 +6,7 @@
 
 ## Status
 
+- **Evidence state**: instruments and grading are implemented and automated; runtime delivery is partial; no behavioral learning outcome is validated; educator review, pilot, and main study are not run.
 - **Priority**: P1
 - **Effort**: L
 - **Risk**: MED

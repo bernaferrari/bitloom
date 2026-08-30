@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { MoreCommand } from "./EditorCommandMenus";
 import type { StudioSettingsPanelProps } from "./StudioSettingsPanel";
 
@@ -88,16 +88,68 @@ export function studioRedoTitle(locale: LocaleId): string {
   return `${t("chrome.redo", locale)} (⌘⇧Z)`;
 }
 
-export function studioPauseTitle(locale: LocaleId): string {
-  return `${t("chrome.pause", locale)} (Esc)`;
-}
-
-export function studioMuteTitle(locale: LocaleId, muted: boolean): string {
-  return muted ? t("settings.unmuteChime", locale) : t("settings.muteChime", locale);
-}
-
 export function studioMuteLabel(locale: LocaleId, muted: boolean): string {
-  return muted ? t("settings.unmuteSounds", locale) : t("settings.muteSounds", locale);
+  if (locale === "pt-BR") return muted ? "Reativar sons" : "Silenciar sons";
+  return muted ? "Unmute sounds" : "Mute sounds";
+}
+
+export type StudioTopBarUtilityCommand = "pause" | "sound" | "theme";
+
+export type StudioTopBarUtilityItem = Readonly<{
+  command: StudioTopBarUtilityCommand;
+  label: string;
+  shortcut?: string;
+}>;
+
+function studioThemeActionLabel(locale: LocaleId, theme: "light" | "dark"): string {
+  const useLight = theme === "dark";
+  if (locale === "pt-BR") return useLight ? "Usar tema claro" : "Usar tema escuro";
+  return useLight ? "Use light theme" : "Use dark theme";
+}
+
+export function studioTopBarUtilityItems(
+  locale: LocaleId,
+  muted: boolean,
+  theme: "light" | "dark",
+): readonly StudioTopBarUtilityItem[] {
+  return [
+    {
+      command: "pause",
+      label: t("chrome.pauseStudio", locale),
+      shortcut: "Esc",
+    },
+    {
+      command: "sound",
+      label: studioMuteLabel(locale, muted),
+    },
+    {
+      command: "theme",
+      label: studioThemeActionLabel(locale, theme),
+    },
+  ];
+}
+
+export function createStudioTopBarUtilityHandler(
+  p: Readonly<{
+    closeMore: () => void;
+    pause: () => void;
+    toggleSound: () => void;
+    toggleTheme: () => void;
+  }>,
+): (command: StudioTopBarUtilityCommand) => void {
+  const actions: Record<StudioTopBarUtilityCommand, () => void> = {
+    pause: p.pause,
+    sound: p.toggleSound,
+    theme: p.toggleTheme,
+  };
+  return (command) => {
+    p.closeMore();
+    actions[command]();
+  };
+}
+
+export function studioMoreLabel(locale: LocaleId): string {
+  return locale === "pt-BR" ? "Mais" : "More";
 }
 
 export function studioMoreMenuId(): "studio-more-command-menu" {

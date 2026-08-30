@@ -1,5 +1,5 @@
 import { sceneToSvg, type Scene } from "@signal-foundry/renderer";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { statusToolFailed } from "../lib/statusErrorCopy";
 import {
   circuitDownloadStem,

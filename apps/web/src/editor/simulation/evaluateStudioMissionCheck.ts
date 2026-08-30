@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import { coachToastCopy } from "../../lib/coachToastCopy";
 import { missionCheckMessageCopy } from "../../lib/missionCheckCopy";
 import type { Mission, MissionCheck } from "../../lib/missions";

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="logisim-evolution" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp lib="0" loc="(20,20)" name="Pin"><a name="label" val="A"/><a name="facing" val="east"/></comp>
+    <comp loc="(140,80)" name="child"><a name="circuit" val="child"/><a name="facing" val="south"/></comp>
+    <wire from="(20,20)" to="(60,20)"/>
+    <wire from="(60,20)" to="(60,80)"/>
+    <wire from="(60,80)" to="(140,80)"/>
+  </circuit>
+  <circuit name="child">
+    <comp lib="1" loc="(20,20)" name="NOT Gate"/>
+    <comp lib="0" loc="(80,20)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(20,20)" to="(80,20)"/>
+  </circuit>
+</project>

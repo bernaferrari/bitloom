@@ -38,37 +38,38 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
     action();
     props.onClose();
   };
-  const position = props.position;
   return (
-    <Show when={props.open && position}>
-      <div
-        ref={menu}
-        class="cs-selection-menu"
-        style={position ? { left: `${position.x}px`, top: `${position.y}px` } : undefined}
-        role="menu"
-        aria-label={label("Selection actions", "Ações da seleção")}
-        data-selection-context-menu
-        onPointerDown={(event) => event.stopPropagation()}
-        onKeyDown={menuFocusOwner.onKeyDown}
-      >
-        <SelectionContextMenuItems
-          label={label}
-          isMac={props.isMac}
-          selectedCount={props.selectedCount}
-          selectedWireCount={props.selectedWireCount}
-          canEnterModule={props.canEnterModule}
-          run={run}
-          onCopy={props.onCopy}
-          onCut={props.onCut}
-          onDuplicate={props.onDuplicate}
-          onDelete={props.onDelete}
-          onFrame={props.onFrame}
-          onEnterModule={props.onEnterModule}
-          onAlign={props.onAlign}
-          onDistribute={props.onDistribute}
-          onAddJunction={props.onAddJunction}
-        />
-      </div>
+    <Show when={props.open ? props.position : null} keyed>
+      {(position) => (
+        <div
+          ref={menu}
+          class="cs-selection-menu"
+          style={{ left: `${position.x}px`, top: `${position.y}px` }}
+          role="menu"
+          aria-label={label("Selection actions", "Ações da seleção")}
+          data-selection-context-menu
+          onPointerDown={(event) => event.stopPropagation()}
+          onKeyDown={menuFocusOwner.onKeyDown}
+        >
+          <SelectionContextMenuItems
+            label={label}
+            isMac={props.isMac}
+            selectedCount={props.selectedCount}
+            selectedWireCount={props.selectedWireCount}
+            canEnterModule={props.canEnterModule}
+            run={run}
+            onCopy={props.onCopy}
+            onCut={props.onCut}
+            onDuplicate={props.onDuplicate}
+            onDelete={props.onDelete}
+            onFrame={props.onFrame}
+            onEnterModule={props.onEnterModule}
+            onAlign={props.onAlign}
+            onDistribute={props.onDistribute}
+            onAddJunction={props.onAddJunction}
+          />
+        </div>
+      )}
     </Show>
   );
 }

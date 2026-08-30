@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
-import { StudioBoardOverlaysSection, StudioMissionPanelSection } from "./viewPanelSections";
+import {
+  StudioBoardOverlaysSection,
+  StudioDesignRailSection,
+  StudioMissionPanelSection,
+} from "./viewPanelSections";
 import { emptyMastery } from "../lib/mastery";
 import { MISSIONS } from "../lib/missions";
 import { loadOwnership } from "../lib/ownership";
@@ -179,7 +183,6 @@ function missionCtx(overrides: Record<string, unknown> = {}) {
     tourStep: () => 0,
     onboard: () => ({ dismissed: true, done: [] }),
     showFullRailChrome: () => false,
-    pathDelayedReady: () => false,
     pathChoiceNeeded: () => false,
     labHint: () => null,
     campaignForUnlocks: () => ({ completed: [], certificationComplete: false }),
@@ -211,6 +214,7 @@ function missionCtx(overrides: Record<string, unknown> = {}) {
     getPredictionLocked: () => false,
     setPredictionDraft: vi.fn(),
     missionHostActions: {},
+    missionAssist: () => ({ whyEnabled: false }),
     setInspectorTab: vi.fn(),
     setRightOpen: vi.fn(),
     setRightPanelOpen: vi.fn(),
@@ -220,6 +224,83 @@ function missionCtx(overrides: Record<string, unknown> = {}) {
     grantAchievement: vi.fn(),
     setCheckEpoch: vi.fn(),
     props: { project: { id: "p1", name: "Project" }, circuitId: "c1", circuitName: "C" },
+    ...overrides,
+  };
+}
+
+function designRailCtx(overrides: Record<string, unknown> = {}) {
+  return {
+    ...missionCtx(),
+    askWhy: vi.fn(),
+    askWhyOnFail: vi.fn(),
+    binding: null,
+    buildNetlist: () => null,
+    circImportReport: () => null,
+    codeLang: () => "verilog",
+    collaborationController: null,
+    collaborationState: () => ({ mode: "local" }),
+    components: () => [],
+    copyRemixJson: vi.fn(),
+    crystallizeUnlock: vi.fn(),
+    dispatchDocumentCommand: vi.fn(),
+    doResearch: vi.fn(),
+    explanation: () => null,
+    exportFsmBluespec: vi.fn(),
+    exportNetlistBluespec: vi.fn(),
+    exportPng: vi.fn(),
+    exportStarlark: vi.fn(),
+    exportSvg: vi.fn(),
+    grantAchievement: vi.fn(),
+    implLevel: () => "gate",
+    importExport: {
+      exportGit: vi.fn(),
+      exportVhdl: vi.fn(),
+      exportVerilog: vi.fn(),
+      importCircFile: vi.fn(),
+      scalarHdlCodeOrReport: vi.fn(),
+    },
+    inputDrives: () => ({}),
+    inspectNode: vi.fn(),
+    isaFamily: () => "riscv",
+    leftoverSelection: {
+      alignSelection: vi.fn(),
+      distributeSelection: vi.fn(),
+    },
+    placeAluBitNest: vi.fn(),
+    placeCodeToCircuit: vi.fn(),
+    placeCpuFactory: vi.fn(),
+    placeElaboratedNet: vi.fn(),
+    placeFsmExample: vi.fn(),
+    placeMinispecExample: vi.fn(),
+    probeRows: () => [],
+    repMode: () => "structural",
+    researchProg: () => ({ unlocked: [], researched: [] }),
+    rightPanelOpen: () => true,
+    runMissionCheck: vi.fn(),
+    runStarlarkSource: vi.fn(),
+    selectedComponentCode: () => "",
+    selectedIds: () => [],
+    selectedOne: () => null,
+    signalNames: () => [],
+    selectionActions: {
+      flipSelection: vi.fn(),
+      groupSelection: vi.fn(),
+      rotateSelection: vi.fn(),
+      snapSelectionToGrid: vi.fn(),
+      ungroupSelection: vi.fn(),
+    },
+    setCodeLang: vi.fn(),
+    setCoreCpiLive: vi.fn(),
+    setImplLevel: vi.fn(),
+    setIsaFamily: vi.fn(),
+    setModuleStack: vi.fn(),
+    setRepMode: vi.fn(),
+    setSimRunning: vi.fn(),
+    simRunning: () => false,
+    simStats: () => null,
+    toggleInputDrive: vi.fn(),
+    unlockProg: () => ({ crystallized: ["palette-basics"] }),
+    wireCount: () => 0,
     ...overrides,
   };
 }
@@ -246,5 +327,28 @@ describe("StudioMissionPanelSection", () => {
       <StudioMissionPanelSection ctx={missionCtx({ inspectorTab: () => "props" }) as never} />
     ));
     expect(rendered.container.querySelector("[data-mission-panel]")).toBeNull();
+  });
+});
+
+describe("StudioDesignRailSection", () => {
+  it("mounts the first-run mission and complete right rail without runtime errors", () => {
+    rendered = renderSolid(() => (
+      <StudioDesignRailSection ctx={designRailCtx({ inspectorTab: () => "mission" }) as never} />
+    ));
+
+    expect(rendered.container.querySelector("[data-mission-panel]")).not.toBeNull();
+    expect(rendered.container.querySelector(".cs-studio-right")).not.toBeNull();
+    expect(rendered.container.querySelector("[data-inspector]")).not.toBeNull();
+  });
+
+  it("mounts while the active mission is still hydrating", () => {
+    rendered = renderSolid(() => (
+      <StudioDesignRailSection
+        ctx={designRailCtx({ inspectorTab: () => "mission", activeMission: () => null }) as never}
+      />
+    ));
+
+    expect(rendered.container.querySelector(".cs-studio-right")).not.toBeNull();
+    expect(rendered.container.querySelector("[data-inspector]")).not.toBeNull();
   });
 });

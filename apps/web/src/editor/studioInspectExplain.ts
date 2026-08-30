@@ -198,12 +198,7 @@ export function applyStudioInspectNode(
     fallback: string;
     explainEq: string;
     noExplanation: string;
-    setExplanation: (explanation: {
-      summary: string;
-      value: "0" | "1" | "X" | "Z";
-      node: string;
-      drivers: readonly never[];
-    }) => void;
+    setExplanation: (explanation: import("@signal-foundry/simulator-js").NodeExplanation) => void;
     setStatus: (status: string) => void;
     openDebug: () => void;
     track: (node: string) => void;

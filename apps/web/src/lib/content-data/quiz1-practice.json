@@ -9610,7 +9610,7 @@
   {
     "domainId": "combinational_hdl",
     "bankId": "prac.decoder_en",
-    "prompt": "What does a decoder enable pin buy you when cascading into larger one-hot spaces?",
+    "prompt": "Why use an enable pin when combining decoders into a larger one-hot decoder?",
     "keyPhrases": ["decoder", "enable", "cascade", "one-hot", "chip"],
     "minPhrases": 2,
     "difficulty": 2

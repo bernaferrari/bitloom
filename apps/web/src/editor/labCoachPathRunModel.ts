@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function toggleBit01(v: 0 | 1): 0 | 1 {
   return v ? 0 : 1;

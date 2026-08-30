@@ -1,6 +1,6 @@
 import { Button } from "@signal-foundry/ui";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { halfAdderStarName, isStarlarkLang, type CodeLanguage } from "./componentCodeSelectedModel";
 
 export function ComponentCodeStarlarkActions(props: {

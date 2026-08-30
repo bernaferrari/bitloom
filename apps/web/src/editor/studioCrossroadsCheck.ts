@@ -9,7 +9,11 @@
  * either choice.
  */
 import type { Mission, MissionCheck } from "../lib/missions";
-import { CROSSROADS_ARCHITECTURE_ID, probeFactoryCrossroadsLive } from "../lib/factoryCrossroads";
+import {
+  CROSSROADS_ARCHITECTURE_ID,
+  probeFactoryCrossroadsLive,
+  type CrossroadsProbeResult,
+} from "../lib/factoryCrossroads";
 import type { LiveTraceTransition } from "../lib/factoryLiveBridge";
 
 export type CrossroadsCheckPorts = Readonly<{
@@ -18,6 +22,8 @@ export type CrossroadsCheckPorts = Readonly<{
   /** Executed timed trace transitions observed on sink net nodes. */
   executedTransitions: () => readonly LiveTraceTransition[];
 }>;
+
+export type CrossroadsMissionCheck = MissionCheck & Readonly<{ crossroads: CrossroadsProbeResult }>;
 
 export function isCrossroadsMission(mission: Mission | null | undefined): boolean {
   return mission?.id === CROSSROADS_ARCHITECTURE_ID;
@@ -31,7 +37,7 @@ export function isCrossroadsMission(mission: Mission | null | undefined): boolea
 export function runCrossroadsProbeCheck(
   mission: Mission,
   ports: CrossroadsCheckPorts,
-): MissionCheck | null {
+): CrossroadsMissionCheck | null {
   if (!isCrossroadsMission(mission)) return null;
   let netlist: unknown = null;
   try {
@@ -39,7 +45,11 @@ export function runCrossroadsProbeCheck(
   } catch {
     netlist = null;
   }
-  const probe = probeFactoryCrossroadsLive((netlist ?? null) as never, ports.executedTransitions());
+  const probe = probeFactoryCrossroadsLive(
+    (netlist ?? null) as never,
+    ports.executedTransitions(),
+    mission.throughputGoal === undefined ? undefined : { targetDelivered: mission.throughputGoal },
+  );
   const strategyLabel =
     probe.strategy === "wide-stamp"
       ? "wide stamping"
@@ -54,5 +64,6 @@ export function runCrossroadsProbeCheck(
     passed: probe.passed ? mission.rows.length : 0,
     total: mission.rows.length,
     message: `${strategyLabel}: ${probe.message}`,
+    crossroads: probe,
   };
 }

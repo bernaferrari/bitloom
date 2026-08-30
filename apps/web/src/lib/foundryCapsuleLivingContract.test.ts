@@ -21,9 +21,9 @@ describe("foundry capsule desire/blurb name Living Device", () => {
       const hay = `${c!.desire} ${c!.blurb}`;
       expect(hay, id).toMatch(/Living Device/i);
       const en = missionCopy(id, "en", c!);
-      expect(`${en.desire} ${en.blurb}`, id).toMatch(/Living Device/i);
+      expect(`${en.desire} ${en.blurb}`, id).toMatch(/board/i);
       const pt = missionCopy(id, "pt-BR", c!);
-      expect(`${pt.desire} ${pt.blurb}`, id).toMatch(/Dispositivo Vivo/i);
+      expect(`${pt.desire} ${pt.blurb}`, id).toMatch(/placa/i);
     }
     // no double suffix on already-tagged
     const blink = SIGNAL_FOUNDRY.find((x) => x.id === "sf.blink")!;

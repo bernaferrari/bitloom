@@ -8,7 +8,7 @@ describe("Make Chip → stamp factory loop", () => {
     expect(t("status.makeChipArmedStamp", "en")).toMatch(/armed|stamp/i);
     expect(t("status.stampNeedFold", "en")).toMatch(/Make Chip/i);
     expect(t("status.stampNeedFold", "pt-BR")).toMatch(/Make Chip|carimb|chip/i);
-    expect(t("status.armedModule", "en")).toMatch(/Stamp armed|board/i);
+    expect(t("status.armedModule", "en")).toMatch(/Stamp armed|Living Device/i);
     expect(t("menu.foldModule", "en")).toBe("Make Chip");
     expect(t("clear.foldHint", "en")).toMatch(/stamp/i);
   });

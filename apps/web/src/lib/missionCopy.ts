@@ -1,5 +1,6 @@
 /** Locale overlays for mission teaching copy (full foundry spine). */
 import type { LocaleId } from "./i18n";
+import { teachingCopy } from "./presentationCopy";
 
 export type MissionCopy = {
   title: string;
@@ -8,6 +9,16 @@ export type MissionCopy = {
   blurb: string;
   reward?: string;
 };
+
+function presentMissionCopy(copy: MissionCopy): MissionCopy {
+  return {
+    title: teachingCopy(copy.title),
+    desire: teachingCopy(copy.desire),
+    goal: teachingCopy(copy.goal),
+    blurb: teachingCopy(copy.blurb),
+    ...(copy.reward === undefined ? {} : { reward: teachingCopy(copy.reward) }),
+  };
+}
 
 const PT: Record<string, MissionCopy> = {
   "sf.stall-tax": {
@@ -10483,10 +10494,10 @@ export function missionCopy(
     blurb: base.blurb ?? "",
     reward: base.reward ?? "",
   };
-  if (!id) return b;
+  if (!id) return presentMissionCopy(b);
   if (locale === "pt-BR") {
     const o = PT[id];
-    if (!o) return b;
+    if (!o) return presentMissionCopy(b);
     let desire = o.desire || b.desire;
     let blurb = o.blurb || b.blurb;
     const text = `${desire} ${blurb}`;
@@ -10514,10 +10525,10 @@ export function missionCopy(
     };
     const reward = (o as MissionCopy).reward || REWARD_PT[id] || b.reward;
     if (reward !== undefined) ptCopy.reward = reward;
-    return ptCopy;
+    return presentMissionCopy(ptCopy);
   }
   const en = EN[id];
-  if (!en) return b;
+  if (!en) return presentMissionCopy(b);
   const enCopy: MissionCopy = {
     title: b.title,
     desire: en.desire || b.desire,
@@ -10525,7 +10536,7 @@ export function missionCopy(
     blurb: en.blurb || b.blurb,
   };
   if (b.reward !== undefined) enCopy.reward = b.reward;
-  return enCopy;
+  return presentMissionCopy(enCopy);
 }
 
 const HINT_PT: Record<string, string> = {
@@ -10649,8 +10660,11 @@ export function scaffoldHintCopy(
   locale: LocaleId,
   fallback: string,
 ): string {
-  if (locale === "pt-BR" && id && HINT_PT[id]) return withLivingDeviceHint(HINT_PT[id]!, locale);
-  return withLivingDeviceHint(fallback, locale);
+  const authored =
+    locale === "pt-BR" && id && HINT_PT[id]
+      ? withLivingDeviceHint(HINT_PT[id]!, locale)
+      : withLivingDeviceHint(fallback, locale);
+  return teachingCopy(authored);
 }
 
 /** Test helper — covered mission ids in PT overlay. */

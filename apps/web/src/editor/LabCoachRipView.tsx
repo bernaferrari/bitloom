@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { hexNibble, rippleNextA, rippleNextB } from "./labCoachPathRunModel";
 import { bitChip, rippleMaxNote } from "./labCoachPathBackModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

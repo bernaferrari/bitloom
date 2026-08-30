@@ -62,19 +62,19 @@ export function budgetCoachLine(
 }
 
 /** Palette type to arm for I/O-only predict scaffolds. */
-function hasAndFamily(components: { typeId: string }[]): boolean {
+function hasAndFamily(components: readonly { typeId: string }[]): boolean {
   return (
     components.some((c) => c.typeId === "C-AND") ||
     (components.some((c) => c.typeId === "C-NAND") && components.some((c) => c.typeId === "C-NOT"))
   );
 }
 
-function countType(components: { typeId: string }[], typeId: string): number {
+function countType(components: readonly { typeId: string }[], typeId: string): number {
   return components.filter((c) => c.typeId === typeId).length;
 }
 
 /** Full-adder taught net: ≥2 XOR, ≥2 AND, ≥1 OR (standard two-half-adder shape). */
-export function fullAddScaffoldReady(components: { typeId: string }[]): boolean {
+export function fullAddScaffoldReady(components: readonly { typeId: string }[]): boolean {
   return (
     countType(components, "C-XOR") >= 2 &&
     countType(components, "C-AND") >= 2 &&
@@ -84,7 +84,7 @@ export function fullAddScaffoldReady(components: { typeId: string }[]): boolean 
 
 export function recommendedPlaceType(
   mission: Mission | null | undefined,
-  components: { typeId: string }[] = [],
+  components: readonly { typeId: string }[] = [],
 ): string | null {
   if (!mission) return null;
   switch (mission.id) {
@@ -1263,9 +1263,7 @@ export function needsAndWireBridge(
 }
 
 /** A→AND.a, B→AND.b, AND.y→Y */
-export function andBridgeSegments(
-  components: WireBridgeComp[],
-): {
+export function andBridgeSegments(components: WireBridgeComp[]): {
   aToAnd: { x: number; y: number }[];
   bToAnd: { x: number; y: number }[];
   andToY: { x: number; y: number }[];
@@ -1878,9 +1876,7 @@ export function needsOrCoverWireBridge(
 }
 
 /** A→OR.a, B→OR.b, OR.y→Y */
-export function orCoverBridgeSegments(
-  components: WireBridgeComp[],
-): {
+export function orCoverBridgeSegments(components: WireBridgeComp[]): {
   aToOr: { x: number; y: number }[];
   bToOr: { x: number; y: number }[];
   orToY: { x: number; y: number }[];

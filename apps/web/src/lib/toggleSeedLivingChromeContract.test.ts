@@ -10,7 +10,7 @@ describe("toggle step, desire, seed, and palette name Living Device", () => {
     expect(t("mission.desireLabel", "pt-BR")).toMatch(/Dispositivo Vivo|Desejo/i);
     expect(t("status.seedRestored", "en")).toMatch(/Living Device|seed|wire/i);
     expect(t("status.seedApplied", "en")).toMatch(/Living Device|lamp|seed/i);
-    expect(t("status.seedRestored", "pt-BR")).toMatch(/Dispositivo Vivo|placa|fio/i);
+    expect(t("status.seedRestored", "pt-BR")).toMatch(/Dispositivo Vivo|Dispositivo Vivo|fio/i);
     expect(t("status.connectedMsg", "en")).toMatch(/Living Device|Connected/i);
     expect(t("home.continue", "en")).toMatch(/Living Device|Continue/i);
     expect(t("mission.fillFirstRow", "en")).toMatch(/Living Device|bits|fail/i);

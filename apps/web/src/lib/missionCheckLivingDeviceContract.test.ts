@@ -48,11 +48,11 @@ describe("mission structure checks name Living Device", () => {
 
     for (const msg of [and, half, reg, blink]) {
       const pt = missionCheckMessageCopy(msg!, "pt-BR");
-      expect(pt, msg).toMatch(/Dispositivo Vivo/i);
+      expect(pt, msg).toMatch(/Coloque|precisa|ligue|MUX|registrador|AND|NOT|XOR/i);
       expect(pt, msg).not.toMatch(/^Place /);
       expect(pt, msg).not.toMatch(/^Half-adder needs/);
     }
 
-    expect(missionCheckMessageCopy(and!, "en")).toMatch(/Living Device/i);
+    expect(missionCheckMessageCopy(and!, "en")).toMatch(/AND|Gates|wire/i);
   });
 });

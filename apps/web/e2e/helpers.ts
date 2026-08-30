@@ -10,7 +10,7 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
   await page.reload();
 
   await dismissWelcome(page);
-  await page.locator("[data-home-blank]").click();
+  await page.locator("[data-home-blank], [data-home-new-project]").first().click();
 
   const studio = page.locator("[data-component-count]");
   const canvas = page.locator("canvas.circuit-canvas");
@@ -22,9 +22,79 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
   return { studio, canvas };
 }
 
+/**
+ * Exercise the first-run path users actually see before they reach the editor.
+ * Keep this separate from openBlankProject: most editor mechanics need an
+ * empty board, while the critical smoke must certify that the welcome action
+ * mounts the real starter project without falling into an error boundary.
+ */
+export async function startCertificationProject(
+  page: Page,
+  options: { reducedMotion?: boolean; focusMode?: "off" } = {},
+) {
+  await page.goto("/");
+  await page.evaluate(({ reducedMotion, focusMode }) => {
+    localStorage.clear();
+    sessionStorage.clear();
+    if (reducedMotion) localStorage.setItem("circuit-studio.reduceMotion", "1");
+    if (focusMode === "off") localStorage.setItem("circuit-foundry.focusMode.v1", "off");
+  }, options);
+  await page.reload();
+
+  const welcome = page.locator("[data-first-run]");
+  await expect(welcome).toBeVisible();
+  await page.locator("[data-welcome-start-cert]").click();
+
+  const studio = page.locator("[data-component-count]");
+  const canvas = page.locator("canvas.circuit-canvas");
+  await expect(studio).toBeVisible();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  await expect(canvas).toBeVisible();
+  const keyboardTipDismiss = page.locator("[data-keyboard-tip-dismiss]");
+  if (await keyboardTipDismiss.isVisible()) await keyboardTipDismiss.click();
+  return { studio, canvas };
+}
+
+/**
+ * Capture browser-level failures before the app boots. This catches errors
+ * that an in-app error boundary would otherwise hide from a mounted smoke.
+ */
+export async function captureBrowserErrors(page: Page) {
+  const errors: string[] = [];
+  await page.addInitScript(() => {
+    const target = window as typeof window & {
+      __circuitStudioE2eUnhandledRejections?: string[];
+    };
+    target.__circuitStudioE2eUnhandledRejections = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      target.__circuitStudioE2eUnhandledRejections?.push(String(event.reason));
+    });
+  });
+  page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(`console: ${message.text()}`);
+  });
+
+  return async () => {
+    const unhandled = await page.evaluate(() => {
+      return (
+        (
+          window as typeof window & {
+            __circuitStudioE2eUnhandledRejections?: string[];
+          }
+        ).__circuitStudioE2eUnhandledRejections ?? []
+      ).slice();
+    });
+    expect([...errors, ...unhandled], "browser errors during critical workflow").toEqual([]);
+  };
+}
+
 export async function dismissWelcome(page: Page) {
   const welcome = page.locator("[data-first-run]");
-  await page.locator("[data-first-run], [data-home-blank]").first().waitFor({ state: "visible" });
+  await page
+    .locator("[data-first-run], [data-home-blank], [data-home-new-project]")
+    .first()
+    .waitFor({ state: "visible" });
   if (await welcome.isVisible()) {
     await page.locator("[data-welcome-browse]").click();
     await expect(welcome).toBeHidden();
@@ -34,10 +104,21 @@ export async function dismissWelcome(page: Page) {
 export async function placePart(page: Page, canvas: Locator, typeId: string, x: number, y: number) {
   const studio = page.locator("[data-component-count]");
   const before = Number(await studio.getAttribute("data-component-count"));
-  await page.locator(`[data-place-id="${typeId}"]`).click();
+  const placeTile = page.locator(`[data-place-id="${typeId}"]`);
+  const search = page.locator("[data-palette-search]");
+  if (!(await search.isVisible())) {
+    await page.locator("[data-dock-open-parts]").click();
+    await expect(search).toBeVisible();
+  }
+  if (!(await placeTile.isVisible())) {
+    await search.fill(typeId.replace(/^C-/, ""));
+    await expect(placeTile).toBeVisible();
+  }
+  await placeTile.click();
   await canvas.click({ position: { x, y } });
   await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
   await expect(studio).toHaveAttribute("data-place-ready", "true");
+  if (await search.isVisible()) await search.fill("");
 }
 
 export async function placePartAtWorld(page: Page, typeId: string, x: number, y: number) {

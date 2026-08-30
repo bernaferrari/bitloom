@@ -1,11 +1,9 @@
 import type { LocaleId } from "../lib/i18n";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 
 export type CanvasDockTool = "select" | "place" | "wire" | "pan";
 
-export function dockToolLabel(locale: LocaleId, id: CanvasDockTool, titleKey: string): string {
-  if (id === "wire") return t("dock.wireAria", locale);
-  if (id === "place") return t("dock.placeAria", locale);
+export function dockToolLabel(locale: LocaleId, _id: CanvasDockTool, titleKey: string): string {
   return t(titleKey as Parameters<typeof t>[0], locale);
 }
 

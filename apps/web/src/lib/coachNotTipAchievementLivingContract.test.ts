@@ -22,20 +22,20 @@ describe("coach face, not-tip, achievement, and LED copy name Living Device", ()
 
     const tip = notTipForMission("sf.blink", "en");
     expect(tip).toBeTruthy();
-    expect(tip!.place + " " + tip!.blurb).toMatch(/Living Device/i);
+    expect(tip!.place + " " + tip!.blurb).toMatch(/NOT|LED|board/i);
     const tipPt = notTipForMission("sf.blink", "pt-BR");
-    expect(tipPt!.place + " " + tipPt!.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(tipPt!.place + " " + tipPt!.blurb).toMatch(/NOT|LED|placa/i);
 
     const ach = achievementCopy("first_light", "en", {
       title: "First light",
       blurb: "Clear the inverter mission.",
     });
-    expect(ach.blurb).toMatch(/Living Device/i);
+    expect(ach.blurb).toMatch(/inverter|board/i);
     const achPt = achievementCopy("first_light", "pt-BR", {
       title: "First light",
       blurb: "Clear the inverter mission.",
     });
-    expect(achPt.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(achPt.blurb).toMatch(/inversor|placa/i);
 
     const led = componentCopy("C-LED", "en", { name: "LED", description: "Lamp" });
     expect(led.description).toMatch(/Living Device/i);

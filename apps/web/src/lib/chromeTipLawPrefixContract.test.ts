@@ -2,13 +2,10 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 const KEYS = [
-  "quiz.heldoutTitle",
-  "quiz.itemProgress",
   "settings.softlockTipSupport",
   "exam.readinessSupport",
   "settings.backupTipSupport",
   "mission.blueprintSupport",
-  "home.crashTipSupport",
   "mission.relatedSupport",
   "settings.studioTipGoal",
   "settings.uiScaleTip",
@@ -31,7 +28,10 @@ describe("residual stranger chrome tips lead with Law/Lei", () => {
       expect(pt, key).toMatch(/^Lei:/);
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
     }
-    expect(t("quiz.heldoutTitle", "en")).toMatch(/offline on purpose/i);
+    expect(t("quiz.heldoutTitle", "en")).toBe("Independent review");
+    expect(t("quiz.heldoutTitle", "pt-BR")).toBe("Revisão independente");
+    expect(t("quiz.itemProgress", "en")).toMatch(/^Item \{n\} \/ \{total\}/);
+    expect(t("quiz.itemProgress", "pt-BR")).toMatch(/^Item \{n\} \/ \{total\}/);
     expect(t("dock.centerToastNext", "pt-BR")).toMatch(/Avançar|ritmo|Prever|Testar/i);
     expect(t("status.codeMissingSeed", "pt-BR")).toMatch(/esqueleto|semente/i);
     expect(t("status.codeMissingSeed", "pt-BR")).not.toMatch(/\bblueprint\b/i);

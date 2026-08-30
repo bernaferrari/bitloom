@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { ARCHITECTURE_PATHS, type ArchitecturePathId } from "../lib/campaignPaths";
 import { glossaryEntryCopy } from "../lib/glossary";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { pathCopy } from "../lib/pathCopy";
 
 export type PathHandoffProps = {

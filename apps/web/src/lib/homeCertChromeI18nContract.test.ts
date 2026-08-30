@@ -26,7 +26,7 @@ describe("home cert chrome i18n", () => {
   });
 
   it("lab-continue project name uses t not raw key", () => {
-    expect(t("home.labContinue", "pt-BR")).toMatch(/Continuar/i);
+    expect(t("home.labContinue", "pt-BR")).toBe("Circuito do lab");
   });
 
   it("path difficulty picker is localized and wired", () => {

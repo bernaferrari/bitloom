@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { AccessibleCircuitStructure } from "./workspace/accessibleStructure";
 import { BoardCanvasHandles } from "./BoardCanvasHandles";
 import { BoardCanvasStructure } from "./BoardCanvasStructure";
@@ -22,7 +22,6 @@ export type BoardCanvasViewportProps = Readonly<{
   structure?: AccessibleCircuitStructure;
   handles: readonly BoardWireHandleView[];
   onCanvasRef: (element: HTMLCanvasElement) => void;
-  onPointerMove: (event: PointerEvent) => void;
   onPointerDown: (event: PointerEvent) => void;
   onPointerUp: () => void;
   onPointerLeave: () => void;
@@ -48,7 +47,9 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
         structure={props.structure}
       />
       <canvas
-        ref={props.onCanvasRef}
+        ref={(element) => {
+          props.onCanvasRef(element);
+        }}
         class="circuit-canvas absolute inset-0 size-full"
         data-cursor={props.cursor}
         tabindex={0}
@@ -56,7 +57,6 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
         aria-label={t("status.circuitAria", props.locale).replace("{name}", props.circuitName)}
         aria-describedby="circuit-canvas-description"
         aria-controls="circuit-canvas-structure"
-        onPointerMove={props.onPointerMove}
         onPointerDown={props.onPointerDown}
         onPointerUp={props.onPointerUp}
         onPointerLeave={props.onPointerLeave}

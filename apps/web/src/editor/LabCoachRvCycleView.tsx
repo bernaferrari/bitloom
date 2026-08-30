@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { cycleFunct } from "../lib/rvCoach";
 import {
   labCoachBranchLabel,

@@ -7,7 +7,6 @@ const KEYS = [
   "status.openSupportFaq",
   "rail.pathDelayedSupport",
   "status.openSupportBeforeReset",
-  "exam.delayedSupport",
   "ach.toastSupport",
   "ach.savedLocal",
 ] as const;

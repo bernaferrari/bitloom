@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { livingLabsForWeakDomains } from "../lib/domainLivingLabs";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { livingLabsBlurb, rebuildLabCtaLabel } from "./assessmentPanelCopy";
 import { rebuildMissionHref } from "./assessmentPanelModel";
 import { hasWeakDomains } from "./assessmentResultViewModel";

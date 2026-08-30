@@ -1,5 +1,5 @@
 import { For, Show, type Accessor, type Setter } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { labCoachDomain, type LabCoachDomain, type LabCoachTabId } from "../lib/labCoachPolicy";
 import { labCoachMoreLabel } from "./labCoachChromeModel";
 import { domainLabel as livingDomain, tabLabel as livingTab } from "./labCoachCopy";

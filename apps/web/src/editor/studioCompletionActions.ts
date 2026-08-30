@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import { missionCopy } from "../lib/missionCopy";
@@ -39,6 +39,7 @@ import {
   isPredictionLocked,
 } from "./simulation/missionFeedbackApply";
 import { runStudioSimSync, studioOscillationStuck } from "./studioSimSync";
+import { runCrossroadsProbeCheck } from "./studioCrossroadsCheck";
 import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
 import type { SimulationDiagnostic, SimulationSession } from "./simulation/SimulationSession";
 import { netlistFromCircuit, type Logic, type Netlist } from "@signal-foundry/simulator-js";
@@ -70,6 +71,11 @@ import type { MissionClearedToastPlan } from "./features/missionCompletionPlan";
 import type { ThroughputSnapshot } from "../lib/throughput";
 import type { ThroughputTrace } from "./simulation/runSync";
 import { toLibComp, type LibComp } from "./studioCircuitAdapters";
+import { saveCrossroadsState } from "../lib/factoryCrossroads";
+import type { LiveTraceTransition } from "../lib/factoryLiveBridge";
+import type { PresentedSimulationExecution } from "./simulation/run";
+import type { EditorCommand } from "./document/commands";
+import type { AnalyticsEvent } from "../lib/analytics";
 
 /** Mirrors the app-local circuit library entry shape (kept structural). */
 export type CircuitLibEntry = {
@@ -102,7 +108,7 @@ export type StudioCompletionPorts = Readonly<{
   recordRetry: (missionId: string) => void;
   setStatus: (status: string) => void;
   refresh: () => void;
-  dispatchDocumentCommand: (command: never) => unknown;
+  dispatchDocumentCommand: (command: EditorCommand) => unknown;
   activeMission: () => Mission | null;
   celebrate: () => boolean;
   setClearedToast: (toast: MissionClearedToastPlan) => void;
@@ -119,6 +125,7 @@ export type StudioCompletionPorts = Readonly<{
   completedMissions: () => readonly string[];
   setCompletedMissions: (ids: string[]) => void;
   setMissionCheck: (check: MissionCheck | null) => void;
+  setCrossroadsResult?: (result: import("../lib/factoryCrossroads").CrossroadsProbeResult) => void;
   setCheckEpoch: (updater: (n: number) => number) => void;
   clearTakeaway: (m: Mission) => string;
   shouldOfferFold: () => boolean;
@@ -152,7 +159,7 @@ export type StudioCompletionPorts = Readonly<{
   setFailKind: (kind: "budget") => void;
   markStudioOnboardAfterClear: () => void;
   completeStudy: (taskId: string) => void;
-  track: (event: { type: string; typeId?: string; missionId?: string }) => void;
+  track: (event: Extract<AnalyticsEvent, { type: "mission_complete" }>) => void;
   // runSimSync
   documentRevision: () => number;
   listComponents: () => YComponent[];
@@ -224,6 +231,32 @@ export interface StudioCompletionActions {
  * via closure ports, mirroring the studioSimClockActions split.
  */
 export function createStudioCompletionActions(p: StudioCompletionPorts): StudioCompletionActions {
+  let lastExecutedTransitions: readonly LiveTraceTransition[] = [];
+  let lastExecutionRevision = -1;
+
+  function captureExecution(execution: PresentedSimulationExecution): void {
+    if (execution.kind !== "scalar") {
+      lastExecutedTransitions = [];
+      lastExecutionRevision = p.documentRevision();
+      return;
+    }
+    // A settled run may legitimately emit no new edge (for example, the
+    // learner probes the same input twice). Preserve the already measured
+    // trace so an idle probe cannot erase valid demand evidence.
+    if (!execution.result.transitions?.length) return;
+    const transitions: LiveTraceTransition[] = execution.result.transitions.map((transition) => ({
+      atPs: transition.timePs,
+      node: transition.node,
+      value: transition.value,
+    }));
+    const revision = p.documentRevision();
+    lastExecutedTransitions =
+      lastExecutionRevision === revision
+        ? [...lastExecutedTransitions, ...transitions]
+        : transitions;
+    lastExecutionRevision = revision;
+  }
+
   function recordFailTrace(result: StudioFailCheckResult, missionId: string) {
     if (result?.ok) {
       p.setLastFailTrace(null);
@@ -246,6 +279,16 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
   }
 
   function scopedMissionCheck(m: Mission) {
+    const crossroads = runCrossroadsProbeCheck(m, {
+      buildNetlist,
+      executedTransitions: () =>
+        lastExecutionRevision === p.documentRevision() ? lastExecutedTransitions : [],
+    });
+    if (crossroads) {
+      saveCrossroadsState(p.projectId, crossroads.crossroads);
+      p.setCrossroadsResult?.(crossroads.crossroads);
+      return crossroads;
+    }
     return applyScopedMissionCheck({
       bindingReady: !!p.binding(),
       mission: m,
@@ -261,7 +304,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
             return { w: def?.width ?? 40, h: def?.height ?? 40 };
           },
         ),
-      check: (mission, comps, wires) => checkMission(mission, comps as never, wires as never),
+      check: checkMission,
       framedMessage: scopedFramedMessage,
       baseMessage: (result) => {
         const base = result.message
@@ -300,14 +343,14 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
           type: "component.move",
           id: id as ComponentId,
           position: { x, y },
-        } as never),
+        }),
       place: (x, y) =>
         p.dispatchDocumentCommand({
           type: "component.place",
           typeId: CONTRACT_TYPE,
           position: { x, y },
           options: makeContractFramePlaceOpts(m.id, m.title),
-        } as never),
+        }),
       announce: () => {
         p.setStatus(
           t("status.contractFrame", p.locale()).replace(
@@ -324,8 +367,15 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
     const binding = p.binding();
     if (!binding) return null;
     const comps = listComponents(binding);
+    const library = p.circuitLibrary();
     const unsupported = comps.find(
-      (component) => componentSimulationCapability(component.typeId) === "unsupported",
+      (component) =>
+        componentSimulationCapability(component.typeId) === "unsupported" &&
+        !(
+          component.typeId === "C-SUBCIRCUIT" &&
+          !!component.refCircuitId &&
+          !!library[String(component.refCircuitId)]
+        ),
     );
     if (unsupported) {
       p.setStatus(t("status.simUnsupported", p.locale()).replace("{type}", unsupported.typeId));
@@ -338,7 +388,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
     }
     const wires = listWires(binding);
     // always include live current circuit in lib for nested self-refs guard
-    const lib: Record<string, CircuitLibEntry> = { ...p.circuitLibrary() };
+    const lib: Record<string, CircuitLibEntry> = { ...library };
     lib[p.circuitId] = {
       components: comps.map((c) => toLibComp(c)),
       wires: wires.map((w) => ({ id: w.id as string, points: w.points })),
@@ -523,6 +573,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
         if (!p.missionOpen()) return;
         queueMicrotask(() => applyMissionSimulationFeedbackFromStudio());
       },
+      onExecution: captureExecution,
       refresh: p.refresh,
       throughput: p.throughput(),
       setThroughput: p.setThroughput,

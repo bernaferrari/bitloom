@@ -22,7 +22,6 @@ const KEYS = [
   "coach.handshake",
   "coach.cmosNand",
   "coach.rv32iBuild",
-  "coach.genericFail",
   "coach.failVectorTip",
   "coach.placeSeed",
   "coach.gate1Boss",
@@ -47,7 +46,7 @@ describe("first-fail coaches lead with Law/Lei on Living Device", () => {
       expect(pt, key).not.toMatch(/\bI\/O\b/);
       expect(pt, key).not.toMatch(/\bem Gates\b/);
     }
-    expect(t("coach.andBuild", "pt-BR")).toMatch(/placa|pino a pino|atalho W/i);
+    expect(t("coach.andBuild", "pt-BR")).toMatch(/Dispositivo Vivo|pino a pino|atalho W/i);
     expect(t("coach.halfAdd", "pt-BR")).toMatch(/vai-um|Carry/i);
     expect(t("coach.rv32iBuild", "pt-BR")).toMatch(/banco de regs|lab central/i);
   });

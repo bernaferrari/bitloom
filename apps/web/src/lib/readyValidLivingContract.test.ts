@@ -27,8 +27,8 @@ describe("living ready/valid fire lab (handshake pedagogy)", () => {
     expect(iLive).toBeGreaterThanOrEqual(0);
     expect(iBoss).toBeGreaterThan(iLive);
 
-    expect(notTipForMission("sf.ready-valid", "en")?.blurb).toMatch(/Living Device/i);
-    expect(notTipForMission("sf.ready-valid", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(notTipForMission("sf.ready-valid", "en")?.blurb).toMatch(/handshake|board/i);
+    expect(notTipForMission("sf.ready-valid", "pt-BR")?.blurb).toMatch(/handshake|placa/i);
     expect(seedForMissionId("sf.ready-valid")).toBe("ready-valid");
   });
 });

@@ -41,6 +41,14 @@ describe("BuildRescueToast", () => {
     expect(onOpenPrediction).toHaveBeenCalledOnce();
     expect(onArmBuild).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledOnce();
+    expect(rendered.container.querySelector("[data-build-rescue]")?.classList).toContain(
+      "cs-board-ack",
+    );
+    expect(
+      rendered.container.querySelector("[data-build-rescue] details")?.hasAttribute("open"),
+    ).toBe(false);
+    (rendered.container.querySelector("[data-build-rescue-dismiss]") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-build-rescue]")).toBeNull();
   });
 
   it("stays absent when no recovery is needed", () => {

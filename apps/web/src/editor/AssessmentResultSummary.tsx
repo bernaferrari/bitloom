@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { loadExamRecord } from "../lib/examGate";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { assessmentResultTip, overallNeedLabel, weakDomainsLabel } from "./assessmentPanelCopy";
 import { examPassAttr, examPassClassList } from "./assessmentResultViewModel";
 import type { AssessmentResultViewProps } from "./AssessmentResultView";

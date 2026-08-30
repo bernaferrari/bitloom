@@ -1,6 +1,6 @@
 import type { YComponent } from "@signal-foundry/collab";
 import type { NodeExplanation } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { componentDisplayName } from "./labels";
 import type { DesignRailTab } from "./designRailModel";
 import type { StudioDesignRailSurfaceProps } from "./StudioDesignRailSurface";

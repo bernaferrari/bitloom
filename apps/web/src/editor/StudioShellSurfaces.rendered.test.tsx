@@ -95,7 +95,7 @@ describe("studio shell surfaces", () => {
 
     const tabs = [...rendered.container.querySelectorAll<HTMLButtonElement>("[role=tab]")];
     expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
-    expect(tabs[0]?.getAttribute("aria-controls")).toBe("design-rail-panel-mission");
+    expect(tabs[0]?.hasAttribute("aria-controls")).toBe(false);
 
     tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     expect(active()).toBe("code");
@@ -138,7 +138,9 @@ describe("studio shell surfaces", () => {
         onAction={onAction}
       />
     ));
-    (rendered.container.querySelector("[data-postboss-cta]") as HTMLButtonElement).click();
+    const action = rendered.container.querySelector("[data-postboss-cta]") as HTMLButtonElement;
+    expect(action.classList.contains("cs-btn--primary")).toBe(true);
+    action.click();
     expect(onAction).toHaveBeenCalledOnce();
   });
 });

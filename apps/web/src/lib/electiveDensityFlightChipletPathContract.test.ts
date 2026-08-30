@@ -63,7 +63,7 @@ describe("elective density + flight/CDR/chiplet path depth", () => {
     expect(
       scorePathQuizAnswer(
         sample!,
-        "board flight time sets DQS-DQ skew budget; write-leveling compensates",
+        "Living Device flight time sets DQS-DQ skew budget; write-leveling compensates",
       ).ok,
     ).toBe(true);
   });

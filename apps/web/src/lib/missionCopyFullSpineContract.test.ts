@@ -36,7 +36,7 @@ describe("mission copy full spine i18n", () => {
     expect(blink.title).toMatch(/Primeira luz/);
   });
 
-  it("scaffold hints localize for living build missions", () => {
+  it("scaffold hints localize into clean, actionable teaching copy", () => {
     const hints = new Set(scaffoldHintCoverageIds());
     expect(hints.has("sf.and")).toBe(true);
     expect(hints.has("sf.rv32i-build")).toBe(true);
@@ -44,7 +44,8 @@ describe("mission copy full spine i18n", () => {
     const pt = scaffoldHintCopy("sf.and", "pt-BR", en);
     expect(pt).not.toBe(en);
     expect(pt.toLowerCase()).toMatch(/and/);
-    expect(scaffoldHintCopy("sf.and", "en", en)).toMatch(/Living Device/i);
-    expect(scaffoldHintCopy("sf.and", "en", en)).toMatch(/AND|Wire|prediction/i);
+    const presentedEn = scaffoldHintCopy("sf.and", "en", en);
+    expect(presentedEn).not.toMatch(/^(?:Law|Lei):|board|placa/i);
+    expect(presentedEn).toMatch(/AND|Wire|prediction/i);
   });
 });

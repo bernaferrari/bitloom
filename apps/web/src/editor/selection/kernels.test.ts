@@ -127,6 +127,30 @@ describe("selection kernels", () => {
     ).toEqual({ x: 80, y: 50 });
   });
 
+  it("preserves a reusable chip reference through copy and paste", () => {
+    const clipboard = createSelectionClipboard(
+      [
+        {
+          id: "chip",
+          typeId: "C-SUBCIRCUIT",
+          x: 40,
+          y: 60,
+          label: "Inverter",
+          refCircuitId: "child-inverter",
+        },
+      ],
+      [],
+      [],
+      1,
+    )!;
+
+    expect(clipboard.comps[0]).toMatchObject({ refCircuitId: "child-inverter" });
+    expect(pasteSelectionCommands(clipboard, { x: 80, y: 100 }).commands[0]).toMatchObject({
+      type: "component.place",
+      options: { refCircuitId: "child-inverter" },
+    });
+  });
+
   it("generates deterministic transform commands", () => {
     const components = [
       { id: "a", x: 0, y: 0, rotation: 0 },

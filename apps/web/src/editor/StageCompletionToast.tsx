@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 type StageBeat = { beat: number; beats: number; theme?: string | null };
 

@@ -8,7 +8,7 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { seedForMissionId } from "./missionSeed";
 import { t } from "./i18n";
 
-describe("exam weak domains hand off to Living Device labs", () => {
+describe("exam weak domains hand off to board labs", () => {
   it("maps domains to labs, resolves seeds, and deep-links through Home", () => {
     const labs = livingLabsForWeakDomains([
       "microarchitecture",
@@ -41,8 +41,9 @@ describe("exam weak domains hand off to Living Device labs", () => {
     expect(seed).not.toBe("blank");
 
     expect(domainLabPreferenceIds()).toContain("microarchitecture");
-    expect(t("exam.rebuildLabsGoal", "en")).toMatch(/Living Device/i);
-    expect(t("home.rebuildLabProject", "en")).toMatch(/Living Device/i);
-    expect(t("home.rebuildLabProject", "pt-BR")).toMatch(/Dispositivo Vivo/i);
+    expect(t("exam.rebuildLabsGoal", "en")).toBe("Rebuild weak domains");
+    expect(t("exam.rebuildLabsGoal", "pt-BR")).toBe("Reconstruir domínios fracos");
+    expect(t("home.rebuildLabProject", "en")).toMatch(/board/i);
+    expect(t("home.rebuildLabProject", "pt-BR")).toMatch(/placa/i);
   });
 });

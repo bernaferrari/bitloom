@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { lockedPredValue } from "./missionPanelModel";
 import type { MissionPredCoachProps } from "./missionPanelTypes";
 

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { LivingDeviceActions } from "./LivingDeviceActions";
 import { LivingDeviceMatrix } from "./LivingDeviceMatrix";
 import { LivingDeviceMetrics } from "./LivingDeviceMetrics";

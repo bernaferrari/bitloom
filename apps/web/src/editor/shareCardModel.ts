@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { importClassLabel } from "./shareCardCopy";
 
 export const IMPORT_CLASS_ORDER = [
@@ -9,7 +9,7 @@ export const IMPORT_CLASS_ORDER = [
   "unsupported",
 ] as const;
 
-export type ShareExportKind = "png" | "svg" | "git" | "vhdl" | "verilog";
+export type ShareExportKind = "png" | "svg" | "git" | "vhdl" | "verilog" | "circ";
 
 export type ShareExportAction = {
   kind: ShareExportKind;
@@ -23,7 +23,11 @@ const ALWAYS_EXPORTS: readonly ShareExportAction[] = [
   { kind: "vhdl", attr: "data-share-export-vhdl", labelKey: "share.vhdl" },
 ];
 
-export function visibleShareExports(opts: { svg: boolean; verilog: boolean }): ShareExportAction[] {
+export function visibleShareExports(opts: {
+  svg: boolean;
+  verilog: boolean;
+  circ?: boolean;
+}): ShareExportAction[] {
   const out: ShareExportAction[] = [
     ALWAYS_EXPORTS[0]!,
     ...(opts.svg
@@ -33,6 +37,9 @@ export function visibleShareExports(opts: { svg: boolean; verilog: boolean }): S
     ALWAYS_EXPORTS[2]!,
     ...(opts.verilog
       ? [{ kind: "verilog" as const, attr: "data-share-export-verilog", labelKey: "share.verilog" }]
+      : []),
+    ...(opts.circ
+      ? [{ kind: "circ" as const, attr: "data-share-export-circ", labelKey: "share.circ" }]
       : []),
   ];
   return out;
@@ -124,11 +131,13 @@ export function runShareExport(
     onExportGit: () => void;
     onExportVhdl: () => void;
     onExportVerilog?: () => void;
+    onExportCirc?: () => void;
   },
 ): void {
   if (kind === "png") handlers.onExportPng();
   else if (kind === "svg") handlers.onExportSvg?.();
   else if (kind === "git") handlers.onExportGit();
   else if (kind === "vhdl") handlers.onExportVhdl();
-  else handlers.onExportVerilog?.();
+  else if (kind === "verilog") handlers.onExportVerilog?.();
+  else handlers.onExportCirc?.();
 }

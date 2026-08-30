@@ -9,7 +9,7 @@
 - **Risk**: HIGH
 - **Depends on**: `plans/001-restore-green-baseline.md`
 - **Category**: tech debt, architecture, performance
-- **Status**: IN PROGRESS — View under 2000; content arrays in JSON; App still 4150
+- **Status**: PARTIAL — View/content extraction landed; coordinator ceiling and Plan 001 e2e gate remain open
 - **Planned at**: commit `16f42a19`, 2026-08-21
 
 ## Why this matters

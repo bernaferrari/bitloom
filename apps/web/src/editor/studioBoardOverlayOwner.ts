@@ -14,7 +14,7 @@ import { clearAdvanceLabel } from "../lib/clearAdvance";
 import { primaryNextAction, type PrimaryNextAction } from "../lib/labCoachPolicy";
 import { missionTrackOf } from "../lib/missionTrack";
 import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
-import { hasPrimaryAssembleCoach } from "../lib/firstHour";
+import { hasPrimaryAssembleCoach, recommendedPlaceType } from "../lib/firstHour";
 import type { CollapseFailureModel } from "./CollapseFailureToast";
 import {
   checkHierarchyWall,
@@ -23,7 +23,7 @@ import {
   type FoundryFloorState,
   type HierarchyGateResult,
 } from "../lib/foundryFloor";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { YComponent } from "@signal-foundry/collab";
 import {
   buildBuildRescueModel,
@@ -71,6 +71,34 @@ export interface StudioBoardOverlayOwner {
   primaryNext(): PrimaryNextAction | null;
   boardRescueModel(): BuildRescueModel;
   boardWireBridgeModel(): WireBridgeModel;
+}
+
+/**
+ * First light is not testable until the taught gate and both bridge nets exist.
+ * Other missions retain their existing test policy until their structural
+ * contracts are modeled here explicitly.
+ */
+export function missionStructureReadyForTest(
+  mission: Mission | null | undefined,
+  components: readonly Pick<YComponent, "typeId" | "label">[],
+  wireCount: number,
+): boolean {
+  if (!mission) return false;
+  if (mission.id !== "sf.first-light") return true;
+  const hasInput = components.some(
+    (component) => component.typeId === "C-INPUT" && (!component.label || component.label === "A"),
+  );
+  const hasOutput = components.some(
+    (component) =>
+      ["C-OUTPUT", "C-LED", "C-PIXEL"].includes(component.typeId) &&
+      (!component.label || component.label === "Y"),
+  );
+  return (
+    hasInput &&
+    hasOutput &&
+    components.some((component) => component.typeId === "C-NOT") &&
+    wireCount >= 2
+  );
 }
 
 /** Board overlay memos + hierarchy foreshadow effect (verbatim move). */
@@ -130,12 +158,15 @@ export function createStudioBoardOverlayOwner(p: StudioBoardOverlayPorts): Studi
 
   const primaryNext = createMemo(() => {
     const m = p.activeMission();
+    const components = p.components();
     return primaryNextAction({
       onboardDone: [...(p.onboard().done ?? [])],
       onboardDismissed: !!p.onboard().dismissed,
       needsPredict: !!m?.requirePrediction,
       predictionLocked: p.predLockedUi(),
-      hasComponents: p.components().length > 0,
+      hasComponents: components.length > 0,
+      structureReady: missionStructureReadyForTest(m, components, p.wireCount()),
+      recommendedType: recommendedPlaceType(m, components),
       ...(m?.id != null ? { missionId: m.id } : {}),
       ...(m ? { missionTitle: missionCopy(m.id, p.locale(), m).title || m.title } : {}),
     });

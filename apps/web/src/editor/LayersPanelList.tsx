@@ -1,6 +1,6 @@
 import type { CircuitLayer, YComponent } from "@signal-foundry/collab";
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   layerColor,
   layerDefaultId,

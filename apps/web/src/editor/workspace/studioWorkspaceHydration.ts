@@ -19,7 +19,6 @@ export type StudioWorkspaceHydrationPorts = Readonly<{
   activeMission: () => Mission | null;
   setInspectorTab: (tab: "mission") => void;
   setOnboard: (state: OnboardState) => void;
-  resetStarterSeedGuard: () => void;
   applyStarterSeed: (seed: string) => void;
   resolveMissionSeed: (mission: Mission) => string | undefined;
   recommendedPlaceType: (
@@ -39,6 +38,7 @@ export type StudioWorkspaceHydrationPorts = Readonly<{
   setVersions: (versions: NamedVersion[]) => void;
   queueMicrotask: (task: () => void) => void;
   schedule: (task: () => void, delayMs: number) => void;
+  isActive?: () => boolean;
 }>;
 
 function clearLaunchSession(ports: StudioWorkspaceHydrationPorts): void {
@@ -67,6 +67,11 @@ function restoreVersions(ports: StudioWorkspaceHydrationPorts): void {
  * camera-settle behavior deterministic in characterization tests.
  */
 export function restoreStudioWorkspace(ports: StudioWorkspaceHydrationPorts): void {
+  const isCurrent = () => ports.isActive?.() ?? true;
+  if (!isCurrent()) return;
+  const queue = (task: () => void) => ports.queueMicrotask(() => isCurrent() && task());
+  const schedule = (task: () => void, delayMs: number) =>
+    ports.schedule(() => isCurrent() && task(), delayMs);
   const active = ports.mission.loadedMission;
   const seed = ports.mission.seed;
   const boardComponentCount = ports.listComponents().length;
@@ -81,10 +86,9 @@ export function restoreStudioWorkspace(ports: StudioWorkspaceHydrationPorts): vo
         : undefined;
     const seedToApply = seed && seed !== "blank" ? seed : missionSeed || undefined;
     if (seedToApply) {
-      ports.resetStarterSeedGuard();
       ports.applyStarterSeed(seedToApply);
       clearLaunchSession(ports);
-      ports.queueMicrotask(() => {
+      queue(() => {
         try {
           const mission = ports.activeMission();
           const components = ports.listComponents();
@@ -111,7 +115,7 @@ export function restoreStudioWorkspace(ports: StudioWorkspaceHydrationPorts): vo
         }
         ports.refresh();
         ports.fitCircuitToView(72);
-        ports.schedule(() => {
+        schedule(() => {
           try {
             const mission = ports.activeMission();
             if (mission && (mission.scaffold === "living" || ports.requiresPrediction())) {
@@ -128,14 +132,14 @@ export function restoreStudioWorkspace(ports: StudioWorkspaceHydrationPorts): vo
       ports.setSeededEmpty(false);
     } else {
       ports.setSeededEmpty(true);
-      ports.queueMicrotask(() => {
+      queue(() => {
         ports.fitCircuitToView();
         ports.runSimulation();
       });
     }
   } else {
     ports.setSeededEmpty(true);
-    ports.queueMicrotask(() => {
+    queue(() => {
       ports.fitCircuitToView();
       ports.runSimulation();
     });

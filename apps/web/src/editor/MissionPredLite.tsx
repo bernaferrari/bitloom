@@ -1,7 +1,9 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { dispatchMissionSupport } from "./missionPanelModel";
 import type { MissionPredCoachProps } from "./missionPanelTypes";
+import { MissionPredActions } from "./MissionPredActions";
+import { MissionPredOutputs } from "./MissionPredOutputs";
 
 export function MissionPredLite(props: MissionPredCoachProps) {
   const locale = () => props.locale;
@@ -23,6 +25,8 @@ export function MissionPredLite(props: MissionPredCoachProps) {
         >
           {t("mission.predSupport", locale())}
         </button>
+        <MissionPredOutputs {...props} />
+        <MissionPredActions {...props} />
       </div>
     </Show>
   );

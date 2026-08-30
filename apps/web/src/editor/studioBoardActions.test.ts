@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import {
   applyMissionBoardSeed,
   armRecommendedOrEditCode,
@@ -7,7 +7,7 @@ import {
   missionGlossarySource,
 } from "./studioBoardActions";
 
-describe("studio board actions", () => {
+describe("studio Living Device actions", () => {
   it("arms a recommended part before falling back to code", () => {
     const events: string[] = [];
     expect(

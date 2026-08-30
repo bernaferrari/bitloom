@@ -115,6 +115,27 @@ describe("capability-negotiated WASM simulator", () => {
     engine.dispose();
   });
 
+  it("keeps an aliased output probe from creating X on a timed rerun", () => {
+    const netlist = {
+      nodes: ["a", "y"],
+      gates: [
+        { id: "in", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const },
+        { id: "not", kind: "NOT" as const, inputs: ["a"], output: "y" },
+        // The editor's C-OUTPUT uses the observed net as its own output node.
+        { id: "out", kind: "OUTPUT" as const, inputs: ["y"], output: "y" },
+      ],
+    };
+    const engine = createWasmEngine(netlist)!;
+    const first = engine.settleTimed();
+    expect(first.values.y).toBe("1");
+    expect(first.transitions?.some((transition) => transition.value === "X")).toBe(false);
+    engine.setInput("in", "1");
+    const second = engine.settleTimed();
+    expect(second.values.y).toBe("0");
+    expect(second.transitions?.some((transition) => transition.value === "X")).toBe(false);
+    engine.dispose();
+  });
+
   it("refuses gates outside the proven contract instead of falling back to BUF", () => {
     const netlist = {
       nodes: ["y"],

@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { acceptDraftPlacement, acceptSnapshotPlacement } from "./studioPlaceOps";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import type { AgentProposalDraft } from "./studioAgentBuilder";

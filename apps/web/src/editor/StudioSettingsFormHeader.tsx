@@ -1,5 +1,4 @@
-import { t } from "../lib/i18n";
-import { studioVersionLine } from "./studioSettingsModel";
+import { uiText as t } from "../lib/i18n";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsFormHeader(props: StudioSettingsFormProps) {
@@ -11,9 +10,6 @@ export function StudioSettingsFormHeader(props: StudioSettingsFormProps) {
           {t("settings.studio", locale())}
         </div>
         <h2 class="text-lg font-650 tracking-normal">{t("settings.title", locale())}</h2>
-        <div class="mt-0.5 font-mono text-[12px] text-muted-foreground" data-app-version>
-          {studioVersionLine(props.desktopInfo, t("settings.web", locale()))}
-        </div>
       </div>
       <button
         ref={props.closeButtonRef}

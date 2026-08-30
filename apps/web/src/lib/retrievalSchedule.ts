@@ -5,10 +5,8 @@
  * passes the next review sits `RETRIEVAL_INTERVAL_DAYS[min(n - 1, 3)]` days
  * out; a fresh or failed item (`n = 0`) reviews in 1 day.
  *
- * Wired into the assessment flow: `sessionNextReview(results, now)` in
- * editor/assessmentSessionActions.ts folds a session's graded rows into the
- * streak and calls `scheduleNextReview` from here; AssessmentResultNext
- * renders the resulting next-review line.
+ * Durable per-skill state lives in `retrievalProgress.ts`, which applies this
+ * pure ladder once per represented skill and persists the resulting due date.
  */
 
 export const RETRIEVAL_INTERVAL_DAYS = [1, 3, 7, 16] as const;

@@ -7,7 +7,7 @@ import {
   netlistToBluespec,
 } from "@signal-foundry/hdl";
 import type { Netlist } from "@signal-foundry/simulator-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { elaborateExpr } from "../lib/implementationDepth";
 import { placementFromNetwork } from "../lib/elaboratePlace";
 import { scoreCpi } from "../lib/cpiModel";

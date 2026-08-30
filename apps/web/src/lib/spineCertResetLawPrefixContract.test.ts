@@ -13,9 +13,7 @@ const KEYS = [
   "home.unlocksAfterCert",
   "home.resetProgressAndPrefs",
   "home.resetProgress",
-  "home.crashReset",
   "home.certifyFirst",
-  "home.certificationProject",
   "home.certification",
   "home.certProgress",
   "cta.nestRv32i",
@@ -39,5 +37,7 @@ describe("spine/cert reset tips lead with Law/Lei on Living Device", () => {
     expect(t("home.certification", "pt-BR")).toMatch(/eixo|Certifica/i);
     expect(t("settings.softlockBtn", "pt-BR")).toMatch(/certifica/i);
     expect(t("rail.spineComplete", "en")).toMatch(/free build|fabric grows free/i);
+    expect(t("home.certificationProject", "en")).toBe("Certification");
+    expect(t("home.certificationProject", "pt-BR")).toBe("Certificação");
   });
 });

@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { Button } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function BoardEmptyDefault(props: {
   locale: LocaleId;

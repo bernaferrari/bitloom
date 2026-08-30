@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import type { StudioEventActions, StudioEventStatusKey } from "./studioEvents";
 
 export type StudioEventActionPorts = Readonly<{

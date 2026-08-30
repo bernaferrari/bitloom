@@ -1,4 +1,4 @@
-import { t, type LocaleId, type MessageKey } from "./i18n";
+import { uiText as t, type LocaleId, type MessageKey } from "./i18n";
 import type { VizLens } from "./productLenses";
 
 const TITLE: Partial<Record<VizLens, MessageKey>> = {

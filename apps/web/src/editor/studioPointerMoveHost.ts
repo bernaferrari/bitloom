@@ -1,12 +1,12 @@
 import { screenToWorld, snapToGrid } from "@signal-foundry/renderer";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { wireMagnetPx } from "../lib/firstHour";
 import { snapMoveToAlignment } from "./selection/alignment";
 import { rerouteOrthogonalSegment, validateConnection } from "./wiring/connection";
 import { componentDisplayName } from "./labels";
 import { applyStudioPointerMove, type StudioPointerMovePorts } from "./studioPointerMoveHandler";
 import type { PointerGesture } from "./gestures/state";
-import type { SessionBag } from "./studioAppSession";
+import type { OpaqueStudioSession } from "./studioAppSession";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -35,11 +35,16 @@ interface PointerMoveHostView {
   dispatchDocumentCommand: (command: unknown) => unknown;
   dispatchGestureDocumentCommand: (command: unknown) => void;
   tool: () => string;
+  directWireActive: () => boolean;
   magnetEnabled: () => boolean;
   nearestPin: (
     world: { x: number; y: number },
     maxDistPx?: number,
     prefer?: "in" | "out",
+  ) => StudioPointerMovePorts["nearestPin"] extends (...args: never[]) => infer R ? R : never;
+  nearestDirectPin: (
+    world: { x: number; y: number },
+    maxDistPx: number,
   ) => StudioPointerMovePorts["nearestPin"] extends (...args: never[]) => infer R ? R : never;
   getWireOrigin: () => StudioPointerMovePorts["wireOrigin"] extends () => infer R ? R : never;
   validateConnection: StudioPointerMovePorts["validateConnection"];
@@ -56,17 +61,20 @@ interface PointerMoveHostView {
   refresh: () => void;
 }
 
-function session(s: SessionBag): PointerMoveHostView {
+function session(s: OpaqueStudioSession): PointerMoveHostView {
   return s as unknown as PointerMoveHostView;
 }
 
 /** App-closure ports for the pointer-move wrapper (verbatim move of onPointerMove). */
-export function createStudioPointerMoveAction(bag: SessionBag): (e: PointerEvent) => void {
+export function createStudioPointerMoveAction(bag: OpaqueStudioSession): (e: PointerEvent) => void {
   const s = session(bag);
   return (e) =>
     applyStudioPointerMove(
       {
-        ready: !!s.getRenderer() && !!s.getBinding(),
+        // Pointer feedback belongs to the mounted canvas, not to persistence.
+        // A transient document rebind must not freeze cursor, drag, or magnetic
+        // target feedback while the renderer is still interactive.
+        ready: !!s.getRenderer(),
         clientToScreen: (x, y) =>
           s.getRenderer() ? s.getRenderer()!.clientToScreen(x, y) : { x: 0, y: 0 },
         screenToWorld: (screen) =>
@@ -89,7 +97,7 @@ export function createStudioPointerMoveAction(bag: SessionBag): (e: PointerEvent
         grid: GRID,
         dispatchMove: (commands) => {
           if (commands.length) {
-            s.dispatchDocumentCommand({
+            s.dispatchGestureDocumentCommand({
               type: "batch",
               commands: commands.map((command) => ({
                 type: "component.move" as const,
@@ -116,9 +124,12 @@ export function createStudioPointerMoveAction(bag: SessionBag): (e: PointerEvent
         },
         rerouteSegment: rerouteOrthogonalSegment,
         tool: s.tool,
+        directWireActive: s.directWireActive,
         magnetEnabled: s.magnetEnabled,
         nearestPin: (world, prefer) =>
           s.nearestPin(world, wireMagnetPx(s.activeMission()?.id, MAGNET), prefer),
+        nearestDirectPin: (world) =>
+          s.nearestDirectPin(world, wireMagnetPx(s.activeMission()?.id, MAGNET)),
         wireOrigin: () => s.getWireOrigin(),
         pinLabel: (compId, pinId) => {
           const part = s.components().find((component) => component.id === compId);

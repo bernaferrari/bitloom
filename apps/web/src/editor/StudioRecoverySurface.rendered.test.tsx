@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { emptyStuck } from "../lib/steamBridge";
 import { StudioRecoverySurface, type StudioRecoverySurfaceProps } from "./StudioRecoverySurface";
+import { missionById } from "../lib/missions";
 
 let rendered: RenderedSolid | undefined;
 
@@ -117,5 +118,23 @@ describe("StudioRecoverySurface", () => {
     (rendered.container.querySelector("[data-stage-toast-go]") as HTMLButtonElement).click();
     expect(onOpenProgressSupport).toHaveBeenCalledOnce();
     expect(onStartNext).toHaveBeenCalledOnce();
+  });
+
+  it("loads and routes the post-boss coach only when its policy makes it visible", async () => {
+    const onAction = vi.fn();
+    rendered = renderSolid(() => (
+      <StudioRecoverySurface
+        {...props({
+          mission: () => missionById("sf.blink") ?? null,
+          actions: { ...props().actions, onAction },
+        })}
+      />
+    ));
+
+    await vi.waitFor(() => {
+      expect(rendered?.container.querySelector("[data-postboss-coach]")).not.toBeNull();
+    });
+    rendered?.container.querySelector<HTMLButtonElement>("[data-postboss-cta]")?.click();
+    expect(onAction).toHaveBeenCalledOnce();
   });
 });

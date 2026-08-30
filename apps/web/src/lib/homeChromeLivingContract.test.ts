@@ -1,26 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("home chrome names Living Device", () => {
-  it("support/recent/spine/lab continue are not bare stubs", () => {
-    expect(t("home.support", "en")).toMatch(/Living Device/i);
-    expect(t("home.support", "en")).not.toBe("Support");
-    expect(t("home.recent", "en")).toMatch(/Living Device/i);
-    expect(t("home.welcomeAria", "en")).toMatch(/Living Device/i);
-    expect(t("home.untitledProject", "en")).toMatch(/Living Device/i);
-    expect(t("home.campaign", "en")).toMatch(/Living Device/i);
-    expect(t("home.recovery", "en")).toMatch(/Living Device/i);
-    expect(t("home.labContinue", "en")).toMatch(/Living Device/i);
-    expect(t("home.tryAgain", "en")).toMatch(/Living Device/i);
-    expect(t("home.refresh", "en")).toMatch(/Living Device/i);
-    expect(t("home.supportOpen", "en")).toMatch(/Living Device/i);
-    expect(t("home.teachingSpine", "en")).toMatch(/Living Device/i);
-    expect(t("home.spineLabel", "en")).toMatch(/Living Device/i);
-    expect(t("home.pathLabName", "en")).toMatch(/Living Device/i);
-    expect(t("home.studioTime", "en")).toMatch(/Living Device/i);
-    expect(t("home.support", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    expect(t("home.recent", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    expect(t("home.teachingSpine", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    expect(t("home.labContinue", "pt-BR")).toMatch(/Dispositivo Vivo/i);
+describe("home chrome stays concise around repeated product context", () => {
+  it("uses task-shaped labels while preserving contextual names where needed", () => {
+    expect(t("home.support", "en")).toBe("Support FAQ");
+    expect(t("home.recent", "en")).toBe("Recent projects");
+    expect(t("home.welcomeAria", "en")).toMatch(/Signal Foundry/i);
+    expect(t("home.untitledProject", "en")).toBe("Untitled project");
+    expect(t("home.campaign", "en")).toBe("Certification paths");
+    expect(t("home.recovery", "en")).toBe("Recovery tools");
+    expect(t("home.labContinue", "en")).toBe("Lab circuit");
+    expect(t("home.tryAgain", "en")).toBe("Try again");
+    expect(t("home.refresh", "en")).toBe("Refresh projects");
+    expect(t("home.supportOpen", "en")).toBe("Show answers");
+    expect(t("home.teachingSpine", "en")).toBe("Teaching path");
+    expect(t("home.spineLabel", "en")).toBe("Your progress · ");
+    expect(t("home.pathLabName", "en")).toBe("Lab {short}");
+    expect(t("home.studioTime", "en")).toBe("Studio time ·");
+    expect(t("home.support", "pt-BR")).toBe("FAQ de Suporte");
+    expect(t("home.recent", "pt-BR")).toBe("Projetos recentes");
+    expect(t("home.teachingSpine", "pt-BR")).toBe("Caminho de ensino");
+    expect(t("home.labContinue", "pt-BR")).toBe("Circuito do lab");
   });
 });

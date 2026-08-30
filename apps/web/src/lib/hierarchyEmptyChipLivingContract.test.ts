@@ -3,10 +3,12 @@ import { t } from "./i18n";
 
 describe("hierarchy empty-chip and Up chrome name Living Device", () => {
   it("inside-chip empty copy differs from root; open guts + Up keep Living Device fabric", () => {
-    expect(t("canvas.tipEmpty", "en")).toMatch(/root board|Empty root|Living Device/i);
+    expect(t("canvas.tipEmpty", "en")).toMatch(/root Living Device|Empty root|Living Device/i);
     expect(t("canvas.tipEmptyInside", "en")).toMatch(/Inside a chip|black-box|Up|Living Device/i);
     expect(t("canvas.tipEmpty", "en")).not.toMatch(/Inside a chip/i);
-    expect(t("canvas.tipEmptyInside", "en")).not.toMatch(/root board|Empty root board/i);
+    expect(t("canvas.tipEmptyInside", "en")).not.toMatch(
+      /root Living Device|Empty root Living Device/i,
+    );
     expect(t("module.up", "en")).toMatch(/Living Device|Up|parent/i);
     expect(t("module.tip", "en")).toMatch(/Living Device|Make Chip|Up|black-box/i);
     expect(t("status.openModule", "en")).toMatch(/Living Device|chip|Up|parent|\{name\}/i);

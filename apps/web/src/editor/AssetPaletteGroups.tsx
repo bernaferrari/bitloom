@@ -1,9 +1,9 @@
 import type { ComponentDef } from "@signal-foundry/components";
-import { For, Show } from "solid-js";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 import { SymbolIcon } from "../components/SymbolIcon";
 import { componentCopy } from "../lib/componentCopy";
 import { recommendedPlaceType } from "../lib/firstHour";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { Mission } from "../lib/missions";
 
 export type PaletteGroup = {
@@ -21,11 +21,96 @@ export function AssetPaletteGroups(props: {
   placeType: string;
   tool: string;
   activeMission: Mission | null;
-  components: { typeId: string }[];
+  components: readonly { typeId: string }[];
   query: string;
   onGroupCollapsedChange: (groupId: string, collapsed: boolean) => void;
   onChoose: (item: ComponentDef) => void;
+  onDrop?: (
+    item: ComponentDef,
+    point: { clientX: number; clientY: number; pointerType: string },
+  ) => boolean;
 }) {
+  type DragGesture = {
+    item: ComponentDef;
+    pointerId: number;
+    pointerType: string;
+    startX: number;
+    startY: number;
+    dragging: boolean;
+  };
+  const [dragPreview, setDragPreview] = createSignal<{
+    item: ComponentDef;
+    clientX: number;
+    clientY: number;
+  } | null>(null);
+  let dragGesture: DragGesture | null = null;
+  let suppressClickType: string | null = null;
+  let suppressTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function clearDrag() {
+    dragGesture = null;
+    setDragPreview(null);
+  }
+
+  function onItemPointerDown(item: ComponentDef, event: PointerEvent) {
+    if (event.button !== 0 || !props.onDrop) return;
+    dragGesture = {
+      item,
+      pointerId: event.pointerId,
+      pointerType: event.pointerType || "mouse",
+      startX: event.clientX,
+      startY: event.clientY,
+      dragging: false,
+    };
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  }
+
+  function onItemPointerMove(event: PointerEvent) {
+    const gesture = dragGesture;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (!gesture.dragging) {
+      const deltaX = event.clientX - gesture.startX;
+      const deltaY = event.clientY - gesture.startY;
+      if (Math.hypot(deltaX, deltaY) < 8) return;
+      if (gesture.pointerType === "touch" && Math.abs(deltaY) > Math.abs(deltaX)) {
+        clearDrag();
+        return;
+      }
+    }
+    gesture.dragging = true;
+    event.preventDefault();
+    setDragPreview({ item: gesture.item, clientX: event.clientX, clientY: event.clientY });
+  }
+
+  function onItemPointerUp(event: PointerEvent) {
+    const gesture = dragGesture;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (gesture.dragging) {
+      event.preventDefault();
+      suppressClickType = gesture.item.typeId;
+      if (suppressTimer) clearTimeout(suppressTimer);
+      suppressTimer = setTimeout(() => (suppressClickType = null), 0);
+      props.onDrop?.(gesture.item, {
+        clientX: event.clientX,
+        clientY: event.clientY,
+        pointerType: gesture.pointerType,
+      });
+    }
+    clearDrag();
+  }
+
+  function onItemClick(item: ComponentDef, event: MouseEvent) {
+    if (suppressClickType === item.typeId) {
+      event.preventDefault();
+      suppressClickType = null;
+      return;
+    }
+    props.onChoose(item);
+  }
+
+  onCleanup(() => {
+    if (suppressTimer) clearTimeout(suppressTimer);
+  });
   const recommended = (typeId: string) =>
     recommendedPlaceType(props.activeMission, props.components) === typeId;
   const copyFor = (item: ComponentDef) => componentCopy(item.typeId, props.locale, item);
@@ -53,14 +138,25 @@ export function AssetPaletteGroups(props: {
     >
       <div class="flex flex-col px-0.5 pb-2">
         <For each={props.groups}>
-          {(group) => {
-            const open = () => props.collapsedGroups[group.id] !== true;
+          {(group, groupIndex) => {
+            const open = () => {
+              if (props.query.trim()) return true;
+              const explicit = props.collapsedGroups[group.id];
+              if (explicit !== undefined) return !explicit;
+              return groupIndex() === 0;
+            };
+            const regionId = `palette-group-${group.id.replace(/[^a-z0-9_-]/gi, "-")}`;
             return (
-              <div class="cs-lib-section">
+              <div
+                class="cs-lib-section"
+                data-palette-group={group.id}
+                data-palette-group-open={open() ? "true" : "false"}
+              >
                 <button
                   type="button"
                   class="cs-lib-head"
                   aria-expanded={open()}
+                  aria-controls={regionId}
                   onClick={() => props.onGroupCollapsedChange(group.id, open())}
                 >
                   <span>{group.label}</span>
@@ -75,7 +171,7 @@ export function AssetPaletteGroups(props: {
                   </svg>
                 </button>
                 <Show when={open()}>
-                  <ul class="cs-lib-grid">
+                  <ul id={regionId} class="cs-lib-grid">
                     <For each={group.items}>
                       {(item) => {
                         const flatIndex = () =>
@@ -89,11 +185,24 @@ export function AssetPaletteGroups(props: {
                               aria-pressed={
                                 props.placeType === item.typeId && props.tool === "place"
                               }
+                              data-active={
+                                props.placeType === item.typeId && props.tool === "place"
+                                  ? "true"
+                                  : undefined
+                              }
                               data-focused={props.focusIndex === flatIndex() ? "true" : undefined}
                               data-place-id={item.typeId}
                               data-recommended={recommended(item.typeId) ? "true" : undefined}
-                              class="cs-asset data-[focused=true]:ring-2 data-[focused=true]:ring-primary data-[recommended=true]:ring-2 data-[recommended=true]:ring-[var(--ring)] data-[recommended=true]:bg-primary/10"
-                              onClick={() => props.onChoose(item)}
+                              data-palette-dragging={
+                                dragPreview()?.item.typeId === item.typeId ? "true" : undefined
+                              }
+                              aria-describedby="palette-action"
+                              class="cs-asset min-h-11 data-[active=true]:bg-primary/15 data-[active=true]:ring-2 data-[active=true]:ring-primary data-[focused=true]:ring-2 data-[focused=true]:ring-primary data-[recommended=true]:ring-2 data-[recommended=true]:ring-[var(--ring)] data-[recommended=true]:bg-primary/10"
+                              onClick={(event) => onItemClick(item, event)}
+                              onPointerDown={(event) => onItemPointerDown(item, event)}
+                              onPointerMove={onItemPointerMove}
+                              onPointerUp={onItemPointerUp}
+                              onPointerCancel={clearDrag}
                             >
                               <SymbolIcon
                                 typeId={item.typeId}
@@ -113,6 +222,19 @@ export function AssetPaletteGroups(props: {
             );
           }}
         </For>
+        <Show when={dragPreview()}>
+          {(preview) => (
+            <div
+              class="pointer-events-none fixed z-[100] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-xl border border-primary/45 bg-card/95 px-3 py-2 text-[12px] font-650 shadow-2xl"
+              style={{ left: `${preview().clientX}px`, top: `${preview().clientY}px` }}
+              data-palette-drag-preview
+              aria-hidden="true"
+            >
+              <SymbolIcon typeId={preview().item.typeId} />
+              <span>{copyFor(preview().item).name}</span>
+            </div>
+          )}
+        </Show>
       </div>
     </Show>
   );

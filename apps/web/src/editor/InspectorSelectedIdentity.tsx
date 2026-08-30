@@ -2,7 +2,7 @@ import type { YComponent } from "@signal-foundry/collab";
 import { getComponentDef } from "@signal-foundry/components";
 import { For, Show } from "solid-js";
 import { SymbolIcon } from "../components/SymbolIcon";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { CmosForgePanel } from "./CmosForgePanel";
 import { componentDisplayName } from "./labels";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";

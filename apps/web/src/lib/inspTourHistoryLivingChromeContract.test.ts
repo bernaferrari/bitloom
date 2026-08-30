@@ -19,7 +19,7 @@ const KEYS = [
 ] as const;
 
 describe("inspector/tour/history chrome anchors Living Device", () => {
-  it("studio inspector sections, tour CTAs, and history empty state name the board", () => {
+  it("studio inspector sections, tour CTAs, and history empty state name the Living Device", () => {
     for (const key of KEYS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

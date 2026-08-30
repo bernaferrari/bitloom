@@ -30,7 +30,6 @@ const KEYS = [
   "chrome.wireModeBlurb",
   "settings.mute",
   "settings.cleanMode",
-  "empty.newBoardWire",
 ] as const;
 
 describe("mission/path/rail/static-finale tips lead with Law/Lei on Living Device", () => {

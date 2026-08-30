@@ -10,7 +10,7 @@ describe("SUPPORT_FAQ.pt-BR uses Lab central / Missão / área de desenho", () =
       .map((x) => `${x.q} ${x.a}`)
       .join("\n");
     expect(pt).toMatch(
-      /Lab central|Teste a estrutura|Preveja|trava\/softlock|placa inicial|Dispositivo Vivo/i,
+      /Lab central|Teste a estrutura|Preveja|trava\/softlock|Dispositivo Vivo inicial|Dispositivo Vivo/i,
     );
     expect(pt).not.toMatch(/\bCore lab\b/);
     expect(pt).not.toMatch(/\bQuest\b/);

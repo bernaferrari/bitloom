@@ -17,6 +17,7 @@ import { certificationProgress, loadCampaign, unlockedCapsuleIds } from "../lib/
 import { defaultUnlockedCapsuleIds } from "../lib/distinctLabs";
 import {
   getPredictionLocked,
+  getPredictionDraft,
   getMissionCheck,
   setPredLocked,
   setPredDraft,
@@ -92,8 +93,10 @@ export function createMissionPanelState(props: MissionPanelProps) {
     hits: string[];
     score: number;
   } | null>(null);
-  const [predLocal, setPredLocal] = createSignal<Record<string, "0" | "1">>({});
-  let predMissionId = "";
+  const [predLocal, setPredLocal] = createSignal<Record<string, "0" | "1">>({
+    ...getPredictionDraft(),
+  });
+  let predMissionId = liveMission().id;
   createEffect(() => {
     const id = liveMission().id;
     if (!shouldResetPredDesk(predMissionId, id)) return;

@@ -6,6 +6,6 @@ describe("electron-builder identity honesty", () => {
   it("keeps mac identity null until partner certs and points at SIGNING.md", () => {
     expect(configuredSteamAppId()).toBe(0);
     expect(steamStoreReady()).toBe(false);
-    expect(t("welcome.title", "en")).toMatch(/Signal Foundry|chip|demand/i);
+    expect(t("welcome.title", "en")).toMatch(/Build.+working circuit/i);
   });
 });

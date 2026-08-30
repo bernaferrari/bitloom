@@ -28,6 +28,7 @@ describe("BoardEmptyState", () => {
     expect(onPlaceStarter).toHaveBeenCalledOnce();
     expect(onOpenSupport).not.toHaveBeenCalled();
     expect(rendered.container.querySelectorAll("[data-board-empty] button")).toHaveLength(1);
+    expect(rendered.container.querySelector(".cs-empty-card")).not.toBeNull();
     expect(rendered.container.querySelector("[data-empty-board-body]")?.textContent).toMatch(
       /place|wire|predict|test/i,
     );

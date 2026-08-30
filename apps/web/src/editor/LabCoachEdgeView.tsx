@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { edgeY } from "../lib/edgeCoach";
 import { edgeClockStatus, edgeLastOp, edgeResetNote, edgeRiseNote } from "./labCoachPathBackModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

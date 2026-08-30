@@ -54,7 +54,7 @@ describe("Living Device guide + demand chrome Law-prefix", () => {
       missionId: "sf.blink",
     });
     expect(tip?.kind).toBe("first_glow");
-    expect(tip?.goal).toMatch(/^Law:/);
-    expect(tip?.blurb).toMatch(/^Law:/);
+    expect(tip?.goal).toMatch(/board|lamps/i);
+    expect(tip?.blurb).toMatch(/board|lamps/i);
   });
 });

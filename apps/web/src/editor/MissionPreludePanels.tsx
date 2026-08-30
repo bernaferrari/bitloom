@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { coachToastCopy } from "../lib/coachToastCopy";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { ONBOARD_STEPS, type OnboardState } from "../lib/onboardingChecklist";
 import { onboardStepCopy } from "../lib/onboardCopy";
 
@@ -164,9 +164,9 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
   const tourCopy = () =>
     [
       "Mission rail holds your brief — predict Y before you test.",
-      "Place parts or use the seed skeleton on the Living Device board.",
+      "Place parts or use the seed skeleton on the board.",
       "Hit Test structure — green rows mean the bridge holds.",
-      "Clear a Living Device beat, then Advance to the next capsule.",
+      "Clear a lesson, then advance to the next capsule.",
     ][props.tourStep] ?? "";
   return (
     <Show when={props.visible}>

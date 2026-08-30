@@ -122,7 +122,7 @@ function dLatchBoard(): { comps: YComponent[]; wires: YWire[] } {
 }
 
 describe("stateful two-ff checker", () => {
-  it("empty board fails with structure coach", () => {
+  it("empty Living Device fails with structure coach", () => {
     const m = missionById("sf.two-ff")!;
     const r = checkMission(m, [], []);
     expect(r.ok).toBe(false);

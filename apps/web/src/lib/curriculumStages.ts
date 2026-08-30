@@ -1,4 +1,4 @@
-import { t, type LocaleId, configuredLocale } from "./i18n";
+import { uiText as t, type LocaleId, configuredLocale } from "./i18n";
 import { stageCopy } from "./stageCopy";
 import { missionCopy } from "./missionCopy";
 /**

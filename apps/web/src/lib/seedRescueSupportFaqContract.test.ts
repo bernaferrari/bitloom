@@ -8,7 +8,7 @@ describe("first-hour seed rescue opens Support FAQ softlock topic", () => {
 
     expect(t("coach.seedRescueSupport", "en")).toMatch(/Support FAQ|Living Device|empty|rescue/i);
     expect(t("coach.seedRescueSupport", "pt-BR")).toMatch(
-      /FAQ de Suporte|Dispositivo Vivo|placa|resgate/i,
+      /FAQ de Suporte|Dispositivo Vivo|Dispositivo Vivo|resgate/i,
     );
   });
 });

@@ -18,13 +18,13 @@ describe("vector-aware first-fail coach (MIT backward trace)", () => {
   it("unknown mission with fail vector routes to coach.vectorBackward", () => {
     expect(coachFirstFailKey(base, { id: "sf.unknown-lab" } as any)).toBe("coach.vectorBackward");
     const en = coachFirstFail(base, { id: "sf.unknown-lab" } as any, "en");
-    expect(en).toMatch(/Living Device/i);
+    expect(en).toMatch(/board/i);
     expect(en).toMatch(/Y/);
     expect(en).toMatch(/A=0/);
     expect(en).toMatch(/B=1/);
     expect(en).not.toMatch(/coach\.vectorBackward|coach\.failVectorTip/);
     const pt = coachFirstFail(base, { id: "sf.unknown-lab" } as any, "pt-BR");
-    expect(pt).toMatch(/Dispositivo Vivo/i);
+    expect(pt).toMatch(/placa/i);
     expect(pt).toMatch(/Y/);
     expect(pt).toMatch(/A=0/);
   });
@@ -34,7 +34,7 @@ describe("vector-aware first-fail coach (MIT backward trace)", () => {
     const en = coachFirstFail(base, { id: "sf.full-add" } as any, "en");
     expect(en.toLowerCase()).toMatch(/full|carry|sum|add/);
     expect(en).toMatch(/A=0/);
-    expect(en).toMatch(/Living Device/i);
+    expect(en).toMatch(/board/i);
     expect(en).not.toMatch(/coach\.failVectorTip/);
   });
 

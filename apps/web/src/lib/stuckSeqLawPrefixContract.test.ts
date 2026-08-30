@@ -23,7 +23,7 @@ describe("stuck/seq status tips lead with Law/Lei on Living Device", () => {
       expect(pt, key).toMatch(/^Lei:/);
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
     }
-    expect(t("stuck.kicker", "pt-BR")).toMatch(/placa inicial|Missão/i);
+    expect(t("stuck.kicker", "pt-BR")).toMatch(/Dispositivo Vivo inicial|Missão/i);
     expect(t("stuck.kicker", "pt-BR")).not.toMatch(/\bseed\b/i);
     expect(t("stuck.labPathBeat", "en")).toMatch(/MIT lab beat|coach|Restore seed/i);
     expect(t("status.seqEdgeOpen", "en")).toMatch(/setup|hold|Edge/i);

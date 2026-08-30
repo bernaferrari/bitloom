@@ -1,7 +1,10 @@
 # Release scorecard
 
-Last software review: automated gates via `pnpm steam:ship-check` / `pnpm gate1:smoke`.  
+Last software review: automated gates via `pnpm steam:ship-check` / `pnpm gate1:smoke`. Evidence states are kept separate: implemented, runtime-reachable, behaviorally validated, and human-validated.
 Steam **90%+ is never auto-claimed**.
+
+There is no overall numeric product score. Source, test, and content counts
+are inventory, not evidence, and cannot increase release confidence.
 
 ## Milestone status (product)
 

@@ -1,7 +1,7 @@
 import { For } from "solid-js";
 import { ACHIEVEMENTS } from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsFormAchievements(props: StudioSettingsFormProps) {

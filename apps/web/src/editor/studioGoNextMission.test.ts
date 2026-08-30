@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { goStudioNextMission, type StudioGoNextMissionPorts } from "./studioGoNextMission";
 import type { Mission } from "../lib/missions";
 
@@ -73,7 +73,7 @@ describe("studio go next mission", () => {
     expect(events).toEqual(["sf.or:true", "open:true", "persist:sf.or"]);
   });
 
-  it("keeps the current board when stay-on-clear is set", () => {
+  it("keeps the current Living Device when stay-on-clear is set", () => {
     const events: string[] = [];
     goStudioNextMission(
       stubPorts({

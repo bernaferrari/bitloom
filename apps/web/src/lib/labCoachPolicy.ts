@@ -101,6 +101,16 @@ export type PrimaryNextAction = {
   verb: "open_quest" | "focus_predict" | "arm_build" | "run_check" | "advance";
 };
 
+function primaryBuildAction(recommendedType?: string | null): PrimaryNextAction {
+  const part = recommendedType?.replace(/^C-/, "");
+  return {
+    id: "place_or_seed",
+    label: part ? `Place ${part}` : "Wire the bridge",
+    detail: part ? `Place ${part} between A and Y.` : "Connect A through the taught gate to Y.",
+    verb: "arm_build",
+  };
+}
+
 export function primaryNextVerb(id: string): PrimaryNextAction["verb"] {
   if (id === "open_quest") return "open_quest";
   if (id === "predict") return "focus_predict";
@@ -120,6 +130,10 @@ export function primaryNextAction(opts: {
   needsPredict?: boolean;
   predictionLocked?: boolean;
   hasComponents?: boolean;
+  /** False while a mission-specific structural prerequisite is still missing. */
+  structureReady?: boolean;
+  /** Mission-recommended part, used to keep the build step concrete. */
+  recommendedType?: string | null;
 }): PrimaryNextAction | null {
   if (opts.onboardDismissed) {
     // still guide predict if needed
@@ -131,6 +145,7 @@ export function primaryNextAction(opts: {
         verb: "focus_predict",
       };
     }
+    if (opts.structureReady === false) return primaryBuildAction(opts.recommendedType);
     return null;
   }
   const done = new Set(opts.onboardDone || []);
@@ -142,6 +157,11 @@ export function primaryNextAction(opts: {
     "next_mission",
   ] as const;
   for (const id of order) {
+    // First-light structure owns this step until the gate and both nets exist,
+    // even if an older onboarding checklist already marked placement complete.
+    if (id === "place_or_seed" && opts.structureReady === false) {
+      return primaryBuildAction(opts.recommendedType);
+    }
     if (done.has(id)) continue;
     if (id === "open_quest") {
       return {
@@ -170,6 +190,7 @@ export function primaryNextAction(opts: {
       };
     }
     if (id === "test_structure") {
+      if (opts.structureReady === false) continue;
       return {
         id,
         label: "Test structure",

@@ -1,7 +1,7 @@
 import type { YComponent } from "@signal-foundry/collab";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import { For, Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { defaultCodeBlockSource, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { PackedInputControl } from "./PackedInputControl";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";

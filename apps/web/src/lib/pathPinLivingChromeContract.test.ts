@@ -4,7 +4,7 @@ import { t } from "./i18n";
 describe("path lock, pin wire, and post-cert chrome name Living Device", () => {
   it("path lock/chosen, pin connect, and dock next CTAs point at Living Device", () => {
     expect(t("status.pathLocked", "en")).toMatch(/Living Device|Path locked|capsules/i);
-    expect(t("status.pathLockedLab", "en")).toMatch(/Living Device|lab board|lamp/i);
+    expect(t("status.pathLockedLab", "en")).toMatch(/Living Device|lab Living Device|lamp/i);
     expect(t("status.pathCapsules", "en")).toMatch(/Living Device|capsules|pressure/i);
     expect(t("status.pathChosen", "en")).toMatch(/Living Device|Stage 1|spine/i);
     expect(t("status.pathLogicCraft", "en")).toMatch(/Living Device|Make Chip|Logic craft/i);
@@ -29,6 +29,8 @@ describe("path lock, pin wire, and post-cert chrome name Living Device", () => {
       /Dispositivo Vivo|Ofício lógico|Make Chip/i,
     );
     expect(t("status.hoverPinConnect", "pt-BR")).toMatch(/Dispositivo Vivo|pino/i);
-    expect(t("canvas.selectToolHint", "pt-BR")).toMatch(/Dispositivo Vivo|placa|Colocar|Fio/i);
+    expect(t("canvas.selectToolHint", "pt-BR")).toMatch(
+      /Dispositivo Vivo|Dispositivo Vivo|Colocar|Fio/i,
+    );
   });
 });

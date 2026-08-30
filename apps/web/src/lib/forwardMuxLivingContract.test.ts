@@ -20,7 +20,7 @@ describe("living forward-mux lab (data-hazard pedagogy)", () => {
     expect(pipe.requiredIds).toContain("sf.forward-mux");
     expect(pipe.capsuleIds).toContain("sf.forward-mux");
     const tip = notTipForMission("sf.forward-mux", "en");
-    expect(tip?.blurb).toMatch(/Living Device/i);
-    expect(notTipForMission("sf.forward-mux", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(tip?.blurb).toMatch(/bypass|writeback|board/i);
+    expect(notTipForMission("sf.forward-mux", "pt-BR")?.blurb).toMatch(/bypass|writeback|placa/i);
   });
 });

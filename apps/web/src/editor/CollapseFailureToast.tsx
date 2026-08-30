@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { CollapseFailureActions } from "./CollapseFailureActions";
 import { CollapseFailureHeader } from "./CollapseFailureHeader";
 import { CollapseFailureTips } from "./CollapseFailureTips";

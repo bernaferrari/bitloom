@@ -20,6 +20,10 @@ function channelFor(prefix: string, roomId: string): string {
 export class MemoryCollaborationUpdateBus implements CollaborationUpdateBus {
   private readonly rooms = new Map<string, Map<RoomUpdateHandler, string>>();
 
+  get activeSubscriptionCount(): number {
+    return [...this.rooms.values()].reduce((total, handlers) => total + handlers.size, 0);
+  }
+
   async subscribe(
     roomId: string,
     instanceId: string,
@@ -52,12 +56,14 @@ export type RedisCollaborationUpdateBusOptions = Readonly<{
   url: string;
   channelPrefix?: string;
   maxUpdateBytes?: number;
+  onError?: (error: unknown, operation: string) => void;
 }>;
 
 /** Redis pub/sub adapter for room-affine multi-instance collaboration. */
 export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
   private readonly prefix: string;
   private readonly maxUpdateBytes: number;
+  private readonly onError: ((error: unknown, operation: string) => void) | undefined;
   private readonly publisher: RedisClientType;
   private readonly subscriber: RedisClientType;
   private readonly subscriptions = new Map<string, Set<RoomUpdateHandler>>();
@@ -70,6 +76,7 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
   ) {
     this.prefix = options.channelPrefix ?? "signal-foundry:room";
     this.maxUpdateBytes = options.maxUpdateBytes ?? 512 * 1024;
+    this.onError = options.onError;
     this.publisher = publisher;
     this.subscriber = subscriber;
   }
@@ -80,6 +87,8 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
     if (!options.url) throw new Error("COLLAB_REDIS_URL is required for Redis collaboration mode");
     const publisher = createClient({ url: options.url });
     const subscriber = publisher.duplicate();
+    publisher.on("error", (error) => options.onError?.(error, "publisher"));
+    subscriber.on("error", (error) => options.onError?.(error, "subscriber"));
     await Promise.all([publisher.connect(), subscriber.connect()]);
     const bus = new RedisCollaborationUpdateBus(options, publisher, subscriber);
     bus.connected = true;
@@ -97,30 +106,36 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
     if (!handlers) {
       handlers = new Set<RoomUpdateHandler>();
       this.subscriptions.set(channel, handlers);
-      await this.subscriber.subscribe(channel, (encoded) => {
-        let envelope: { instanceId?: unknown; update?: unknown };
-        try {
-          envelope = JSON.parse(encoded) as { instanceId?: unknown; update?: unknown };
-        } catch {
-          return;
-        }
-        if (
-          envelope.instanceId === instanceId ||
-          typeof envelope.instanceId !== "string" ||
-          typeof envelope.update !== "string"
-        )
-          return;
-        let bytes: Uint8Array;
-        try {
-          bytes = Uint8Array.from(Buffer.from(envelope.update, "base64"));
-        } catch {
-          return;
-        }
-        if (bytes.byteLength > this.maxUpdateBytes) return;
-        void Promise.all(
-          [...(this.subscriptions.get(channel) ?? [])].map((listener) => listener(bytes)),
-        );
-      });
+      try {
+        await this.subscriber.subscribe(channel, (encoded) => {
+          let envelope: { instanceId?: unknown; update?: unknown };
+          try {
+            envelope = JSON.parse(encoded) as { instanceId?: unknown; update?: unknown };
+          } catch {
+            return;
+          }
+          if (
+            envelope.instanceId === instanceId ||
+            typeof envelope.instanceId !== "string" ||
+            typeof envelope.update !== "string"
+          )
+            return;
+          let bytes: Uint8Array;
+          try {
+            bytes = Uint8Array.from(Buffer.from(envelope.update, "base64"));
+          } catch {
+            return;
+          }
+          if (bytes.byteLength > this.maxUpdateBytes) return;
+          void Promise.all(
+            [...(this.subscriptions.get(channel) ?? [])].map((listener) => listener(bytes)),
+          ).catch((error) => this.onError?.(error, "fanout"));
+        });
+      } catch (error) {
+        this.subscriptions.delete(channel);
+        this.onError?.(error, "subscribe");
+        throw error;
+      }
     }
     handlers.add(handler);
     return async () => {
@@ -128,7 +143,12 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
       current?.delete(handler);
       if (current && current.size === 0) {
         this.subscriptions.delete(channel);
-        await this.subscriber.unsubscribe(channel);
+        try {
+          await this.subscriber.unsubscribe(channel);
+        } catch (error) {
+          this.onError?.(error, "unsubscribe");
+          throw error;
+        }
       }
     };
   }
@@ -137,10 +157,15 @@ export class RedisCollaborationUpdateBus implements CollaborationUpdateBus {
     if (!this.connected) throw new Error("Redis collaboration bus is not connected");
     if (update.byteLength > this.maxUpdateBytes)
       throw new Error("collaboration update exceeds bus limit");
-    await this.publisher.publish(
-      channelFor(this.prefix, roomId),
-      JSON.stringify({ instanceId, update: Buffer.from(update).toString("base64") }),
-    );
+    try {
+      await this.publisher.publish(
+        channelFor(this.prefix, roomId),
+        JSON.stringify({ instanceId, update: Buffer.from(update).toString("base64") }),
+      );
+    } catch (error) {
+      this.onError?.(error, "publish");
+      throw error;
+    }
   }
 
   async close(): Promise<void> {

@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import {
   confirmAndReset,
   createStudioTopBarCommandHandler,
+  createStudioTopBarUtilityHandler,
   languageStatus,
   muteStatus,
   persistStudioFlag,
+  studioMoreLabel,
   studioMuteAttr,
   studioMuteLabel,
   studioMoreMenuId,
-  studioPauseTitle,
   studioRedoTitle,
+  studioTopBarUtilityItems,
   studioUndoTitle,
 } from "./studioTopBarModel";
 
@@ -46,9 +48,34 @@ describe("studio top bar model", () => {
     expect(studioMuteAttr(false)).toBe("0");
     expect(studioUndoTitle("en")).toMatch(/⌘Z/);
     expect(studioRedoTitle("en")).toMatch(/⌘⇧Z/);
-    expect(studioPauseTitle("en")).toMatch(/Esc/);
-    expect(studioMuteLabel("en", true)).toBe(t("settings.unmuteSounds", "en"));
+    expect(studioMuteLabel("en", true)).toBe("Unmute sounds");
+    expect(studioMuteLabel("pt-BR", false)).toBe("Silenciar sons");
     expect(studioMoreMenuId()).toBe("studio-more-command-menu");
+    expect(studioMoreLabel("pt-BR")).toBe("Mais");
+  });
+
+  it("describes and routes secondary top-bar actions without duplicating their state", () => {
+    expect(studioTopBarUtilityItems("en", false, "dark")).toEqual([
+      { command: "pause", label: "Pause simulation", shortcut: "Esc" },
+      { command: "sound", label: "Mute sounds" },
+      { command: "theme", label: "Use light theme" },
+    ]);
+    expect(studioTopBarUtilityItems("pt-BR", true, "light")).toEqual([
+      { command: "pause", label: "Pausar simulação", shortcut: "Esc" },
+      { command: "sound", label: "Reativar sons" },
+      { command: "theme", label: "Usar tema escuro" },
+    ]);
+
+    const events: string[] = [];
+    const handle = createStudioTopBarUtilityHandler({
+      closeMore: () => events.push("close"),
+      pause: () => events.push("pause"),
+      toggleSound: () => events.push("sound"),
+      toggleTheme: () => events.push("theme"),
+    });
+    handle("sound");
+    handle("theme");
+    expect(events).toEqual(["close", "sound", "close", "theme"]);
   });
 
   it("persists a studio flag without throwing when storage is missing", () => {

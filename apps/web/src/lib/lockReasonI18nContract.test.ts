@@ -14,7 +14,7 @@ describe("curriculum lock reason i18n", () => {
 
     const en = capsuleLockedReason("sf.pipe-hazard", [], false, "en");
     expect(en).toMatch(/Finish Gate-?1 certification/i);
-    expect(en).toMatch(/Living Device/i);
+    expect(en).toMatch(/pipeline|certification/i);
     const pt = capsuleLockedReason("sf.pipe-hazard", [], false, "pt-BR");
     expect(pt).toMatch(/certifica/i);
     expect(pt).not.toBe(en);

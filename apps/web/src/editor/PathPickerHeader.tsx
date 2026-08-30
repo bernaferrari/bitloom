@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { loadCampaign, readyForArchitecturePath } from "../lib/campaignPaths";
 import { pathPickerSupportTopic } from "./pathPickerModel";
 

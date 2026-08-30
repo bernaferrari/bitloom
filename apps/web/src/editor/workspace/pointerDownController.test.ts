@@ -56,6 +56,7 @@ function makeController(overrides: Partial<PointerDownControllerPorts> = {}) {
     setWireActive: vi.fn(),
     setWireDraft: vi.fn(),
     setWirePreview: vi.fn(),
+    setDirectWireActive: vi.fn(),
     setActiveThreadId: vi.fn(),
     setCommentDraft: vi.fn(),
     setCommentMode: vi.fn(),
@@ -69,6 +70,7 @@ function makeController(overrides: Partial<PointerDownControllerPorts> = {}) {
     onSimulationRequested: vi.fn(),
     simulationRunning: () => false,
     nearestPin: vi.fn(),
+    nearestDirectPin: vi.fn(),
     hitTest: vi.fn(() => null),
     hitTestWire: vi.fn(() => null),
     hitTestJunction: vi.fn(() => null),
@@ -124,5 +126,49 @@ describe("pointer-down controller", () => {
     controller.handle(click);
     expect(fitBlueprint).toHaveBeenCalledWith(blueprint, { x: 10, y: 20 });
     expect(click.preventDefault).toHaveBeenCalledOnce();
+  });
+
+  it("reveals the properties path when a single component is selected", () => {
+    const onSelectionProperties = vi.fn();
+    const component = { id: "c1", typeId: "C-AND", x: 10, y: 20 } as never;
+    const { controller, ports } = makeController({
+      components: () => [component],
+      hitTest: () => "c1",
+      onSelectionProperties,
+      beginMoveGesture: vi.fn(() => ({ kind: "move", ids: ["c1"] }) as never),
+    });
+
+    controller.handle(event(0));
+
+    expect(ports.setSelectedIds).toHaveBeenCalledWith(["c1"]);
+    expect(onSelectionProperties).toHaveBeenCalledOnce();
+  });
+
+  it("starts direct wiring from a nearby pin while select remains active", () => {
+    const pin = { x: 12, y: 18, compId: "a", pinId: "y", dir: "out" as const, width: 1 };
+    const setPointerCapture = vi.fn();
+    const { controller, ports } = makeController({
+      canvas: () => ({ focus: vi.fn(), setPointerCapture }) as unknown as HTMLCanvasElement,
+      nearestDirectPin: vi.fn(() => pin),
+    });
+    const drag = event(0, { pointerType: "mouse", pointerId: 7 });
+
+    controller.handle(drag);
+
+    expect(ports.nearestDirectPin).toHaveBeenCalledWith({ x: 12, y: 18 }, 12);
+    expect(ports.setWireOrigin).toHaveBeenCalledWith(pin);
+    expect(ports.setDirectWireActive).toHaveBeenCalledWith(true);
+    expect(ports.setTool).not.toHaveBeenCalled();
+    expect(setPointerCapture).not.toHaveBeenCalled();
+    expect(drag.preventDefault).toHaveBeenCalledOnce();
+  });
+
+  it("uses the 44px touch target without stealing empty-canvas selection", () => {
+    const nearestDirectPin = vi.fn(() => null);
+    const { controller, ports } = makeController({ nearestDirectPin });
+    controller.handle(event(0, { pointerType: "touch", pointerId: 3 }));
+    expect(nearestDirectPin).toHaveBeenCalledWith({ x: 12, y: 18 }, 22);
+    expect(ports.setDirectWireActive).not.toHaveBeenCalled();
+    expect(ports.beginMarqueeGesture).toHaveBeenCalled();
   });
 });

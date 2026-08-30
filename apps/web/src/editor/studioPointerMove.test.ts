@@ -31,6 +31,7 @@ describe("studio pointer move", () => {
     expect(
       studioIdleHoverPreview({
         tool: "wire",
+        wiring: true,
         origin: { x: 0, y: 0 },
         snap: null,
         world: { x: 24, y: 0 },
@@ -42,6 +43,7 @@ describe("studio pointer move", () => {
     expect(
       studioIdleHoverPreview({
         tool: "wire",
+        wiring: true,
         origin: { x: 0, y: 0 },
         snap: { x: 16, y: 0, valid: true, label: "AND.B" },
         world: { x: 12, y: 0 },
@@ -55,6 +57,7 @@ describe("studio pointer move", () => {
         hover: { kind: "snap", at: { x: 16, y: 0 }, valid: true, label: "AND.B" },
         snap: { x: 16, y: 0 },
         tool: "wire",
+        wiring: true,
         hasOrigin: true,
       }),
     ).toEqual({
@@ -70,6 +73,7 @@ describe("studio pointer move", () => {
         hover: { kind: "preview", to: { x: 24, y: 0 } },
         snap: null,
         tool: "wire",
+        wiring: true,
         hasOrigin: true,
       }),
     ).toEqual({
@@ -85,6 +89,7 @@ describe("studio pointer move", () => {
         hover: { kind: "clear" },
         snap: null,
         tool: "place",
+        wiring: false,
         hasOrigin: false,
       }),
     ).toEqual({
@@ -100,6 +105,7 @@ describe("studio pointer move", () => {
         hover: { kind: "clear" },
         snap: null,
         tool: "select",
+        wiring: false,
         hasOrigin: false,
       }),
     ).toEqual({
@@ -110,5 +116,24 @@ describe("studio pointer move", () => {
       snapLabel: null,
       validateWire: false,
     });
+  });
+
+  it("routes a direct gesture while the selection tool stays active", () => {
+    const hover = studioIdleHoverPreview({
+      tool: "select",
+      wiring: true,
+      origin: { x: 0, y: 0 },
+      snap: { x: 24, y: 0, valid: true, label: "LED.A" },
+      world: { x: 20, y: 0 },
+    });
+    expect(
+      planIdleHoverPaint({
+        hover,
+        snap: { x: 24, y: 0 },
+        tool: "select",
+        wiring: true,
+        hasOrigin: true,
+      }),
+    ).toMatchObject({ validateWire: true, routeTo: { x: 24, y: 0 } });
   });
 });

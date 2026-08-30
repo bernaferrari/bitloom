@@ -51,6 +51,7 @@ export function studioMoveCommands(input: {
 
 export function studioIdleHoverPreview(input: {
   tool: string;
+  wiring: boolean;
   origin: { x: number; y: number } | null;
   snap: { x: number; y: number; valid: boolean; label: string } | null;
   world: { x: number; y: number };
@@ -58,7 +59,7 @@ export function studioIdleHoverPreview(input: {
   | { kind: "clear" }
   | { kind: "preview"; to: { x: number; y: number } }
   | { kind: "snap"; at: { x: number; y: number }; valid: boolean; label: string } {
-  if (input.tool !== "wire" && input.tool !== "place") return { kind: "clear" };
+  if (!input.wiring && input.tool !== "place") return { kind: "clear" };
   if (input.snap) {
     return {
       kind: "snap",
@@ -67,7 +68,7 @@ export function studioIdleHoverPreview(input: {
       label: input.snap.label,
     };
   }
-  if (input.tool === "wire" && input.origin) return { kind: "preview", to: input.world };
+  if (input.wiring && input.origin) return { kind: "preview", to: input.world };
   return { kind: "clear" };
 }
 
@@ -88,12 +89,13 @@ export function planIdleHoverPaint(
       | { kind: "snap"; at: { x: number; y: number }; valid: boolean; label: string };
     snap: { readonly x: number; readonly y: number } | null;
     tool: string;
+    wiring: boolean;
     hasOrigin: boolean;
   }>,
 ): IdleHoverPaint {
   // Idle hover — magnet + rubber-band + hover (refresh paints)
   if (input.hover.kind === "snap" && input.snap) {
-    const wireRoute = input.tool === "wire" && input.hasOrigin;
+    const wireRoute = input.wiring && input.hasOrigin;
     return {
       magnet: { x: input.snap.x, y: input.snap.y },
       clearPreview: false,

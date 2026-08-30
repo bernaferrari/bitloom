@@ -1,6 +1,6 @@
 import type { NodeExplanation } from "@signal-foundry/simulator-js";
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { humanizeNode } from "./labels";
 
 export function WhyPanelExplanation(props: {

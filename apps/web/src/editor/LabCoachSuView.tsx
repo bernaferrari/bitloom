@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildSetupHoldSnap, nextSetupHoldPhase } from "../lib/setupHoldCoach";
 import { suFlagsLine } from "./labCoachPathRunModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { labCoachToggleBit } from "./labCoachAluIoView";
 import { shiftDemo, shiftModeLabel } from "./labCoachNpcRfModel";
 import { wirePair } from "./labCoachNpcShlModel";

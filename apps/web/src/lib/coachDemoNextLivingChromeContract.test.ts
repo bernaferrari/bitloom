@@ -22,7 +22,7 @@ const KEYS = [
 ] as const;
 
 describe("coach demo/next CTAs anchor Living Device (Steam stranger chrome)", () => {
-  it("next/demo/seed/force dock buttons name the board EN+pt-BR", () => {
+  it("next/demo/seed/force dock buttons name the Living Device EN+pt-BR", () => {
     for (const key of KEYS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

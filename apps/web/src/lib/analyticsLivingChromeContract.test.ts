@@ -27,7 +27,7 @@ const KEYS = [
 ] as const;
 
 describe("analytics page chrome anchors Living Device", () => {
-  it("KPI labels and empty states name the board EN+pt-BR", () => {
+  it("KPI labels and empty states name the Living Device EN+pt-BR", () => {
     for (const key of KEYS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

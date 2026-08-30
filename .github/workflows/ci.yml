@@ -42,6 +42,8 @@ jobs:
       - run: pnpm check
         env:
           HDL_TOOLS_REQUIRED: "1"
+      - name: Enforce user-centered web loading budgets
+        run: pnpm check:bundle-budget
       - name: Enforce structural and UI quality ratchets
         run: pnpm lint
       - name: gate1-smoke

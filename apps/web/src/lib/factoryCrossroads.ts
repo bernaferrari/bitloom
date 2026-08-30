@@ -55,6 +55,13 @@ export type CrossroadsProbeResult = Readonly<{
   message: string;
 }>;
 
+export type CrossroadsProbeOptions = Readonly<{
+  /** Mission demand override; defaults to the authored Crossroads floor. */
+  targetDelivered?: number;
+  /** Mission timing budget override; defaults to the authored Crossroads window. */
+  windowPs?: number;
+}>;
+
 /**
  * Grade an executed output trace against crossroads demand. Both
  * architectures pass when delivered reaches the target within the window;
@@ -63,23 +70,29 @@ export type CrossroadsProbeResult = Readonly<{
 export function probeFactoryCrossroads(
   architecture: FactoryArchitecture | null | undefined,
   events: readonly FactorySimEvent[],
+  options?: CrossroadsProbeOptions,
 ): CrossroadsProbeResult {
+  const targetDelivered = Math.max(
+    1,
+    Math.floor(options?.targetDelivered ?? CROSSROADS_TARGET_DELIVERED),
+  );
+  const windowPs = Math.max(1, Math.floor(options?.windowPs ?? CROSSROADS_WINDOW_PS));
   const strategy = classifyCrossroadsArchitecture(architecture);
   if (strategy === "incomplete") {
     return {
       strategy,
       measurement: null,
-      targetDelivered: CROSSROADS_TARGET_DELIVERED,
-      windowPs: CROSSROADS_WINDOW_PS,
+      targetDelivered,
+      windowPs,
       passed: false,
       message:
         "Stamp at least two NOT chips and wire them to Y before running the probe · Living Device",
     };
   }
   const measurement = measureFactoryThroughput(architecture!, events);
-  const withinWindow = measurement.windowPs <= CROSSROADS_WINDOW_PS;
+  const withinWindow = measurement.windowPs <= windowPs;
   const passed =
-    measurement.delivered >= CROSSROADS_TARGET_DELIVERED &&
+    measurement.delivered >= targetDelivered &&
     withinWindow &&
     measurement.bottleneckReason !== "contention";
   let message: string;
@@ -91,16 +104,16 @@ export function probeFactoryCrossroads(
   } else if (passed && strategy === "deep-reuse") {
     message =
       "Deep reuse cleared the job — fewer parts, longer critical path. Wide stamping clears it too with shorter paths · Living Device";
-  } else if (measurement.delivered < CROSSROADS_TARGET_DELIVERED) {
-    message = `Probe delivered ${measurement.delivered}/${CROSSROADS_TARGET_DELIVERED} items — widen the stamps or run the chain again · Living Device`;
+  } else if (measurement.delivered < targetDelivered) {
+    message = `Probe delivered ${measurement.delivered}/${targetDelivered} items — widen the stamps or run the chain again · Living Device`;
   } else {
-    message = `Probe window stretched to ${measurement.windowPs} ps (> ${CROSSROADS_WINDOW_PS}) — the critical path ate the margin · Living Device`;
+    message = `Probe window stretched to ${measurement.windowPs} ps (> ${windowPs}) — the critical path ate the margin · Living Device`;
   }
   return {
     strategy,
     measurement,
-    targetDelivered: CROSSROADS_TARGET_DELIVERED,
-    windowPs: CROSSROADS_WINDOW_PS,
+    targetDelivered,
+    windowPs,
     passed,
     message,
   };
@@ -114,17 +127,33 @@ export function probeFactoryCrossroads(
 export function probeFactoryCrossroadsLive(
   netlist: Netlist | null | undefined,
   transitions: readonly LiveTraceTransition[],
+  options?: CrossroadsProbeOptions,
 ): CrossroadsProbeResult {
   if (!netlist) {
-    return probeFactoryCrossroads(undefined, []);
+    return probeFactoryCrossroads(undefined, [], options);
   }
   const architecture = architectureFromNetlist(netlist, CROSSROADS_ARCHITECTURE_ID);
-  const events: FactorySimEvent[] = transitions.map((transition) => ({
-    atPs: transition.atPs,
-    outputId: transition.node,
-    value: transition.value,
-  }));
-  return probeFactoryCrossroads(architecture, events);
+  // Scalar traces are keyed by the observed net, while throughput events are
+  // keyed by sink gate id. Keep the bridge tolerant of either representation
+  // so a real OUTPUT/LED transition counts as a delivered item.
+  const sinkIdsByObservedNode = new Map<string, string[]>();
+  for (const gate of netlist.gates) {
+    if (!["OUTPUT", "LED", "PROBE", "ASSERT", "SCOPE"].includes(gate.kind)) continue;
+    const observed = gate.inputs[0] ?? gate.output;
+    if (!observed) continue;
+    const sinkIds = sinkIdsByObservedNode.get(observed) ?? [];
+    sinkIds.push(gate.id);
+    sinkIdsByObservedNode.set(observed, sinkIds);
+  }
+  const events: FactorySimEvent[] = transitions.flatMap((transition) => {
+    const sinkIds = sinkIdsByObservedNode.get(transition.node);
+    return (sinkIds?.length ? sinkIds : [transition.node]).map((outputId) => ({
+      atPs: transition.atPs,
+      outputId,
+      value: transition.value,
+    }));
+  });
+  return probeFactoryCrossroads(architecture, events, options);
 }
 
 /** Persisted probe state — versioned so future migrations can detect old saves. */
@@ -186,4 +215,36 @@ export function deserializeCrossroadsState(input: string): CrossroadsSavedState 
     message: state.message,
     measurement: state.measurement ?? null,
   };
+}
+
+const CROSSROADS_STORAGE_PREFIX = "circuit-studio.crossroads.v1:";
+
+function crossroadsStorageKey(projectId: string): string {
+  return `${CROSSROADS_STORAGE_PREFIX}${encodeURIComponent(projectId)}`;
+}
+
+/** Persist a probe per project, keeping one circuit's demand evidence isolated. */
+export function saveCrossroadsState(
+  projectId: string,
+  result: CrossroadsProbeResult,
+  storage: Pick<Storage, "setItem"> = globalThis.localStorage,
+): void {
+  try {
+    storage.setItem(crossroadsStorageKey(projectId), serializeCrossroadsState(result));
+  } catch {
+    // Storage can be unavailable (private mode/quota); the live verdict remains valid.
+  }
+}
+
+/** Restore the latest probe for a project without allowing malformed data to win. */
+export function loadCrossroadsState(
+  projectId: string,
+  storage: Pick<Storage, "getItem"> = globalThis.localStorage,
+): CrossroadsSavedState | null {
+  try {
+    const saved = storage.getItem(crossroadsStorageKey(projectId));
+    return saved ? deserializeCrossroadsState(saved) : null;
+  } catch {
+    return null;
+  }
 }

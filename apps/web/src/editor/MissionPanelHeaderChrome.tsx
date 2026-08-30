@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { scaffoldHintCopy } from "../lib/missionCopy";
 import { dispatchMissionSupport } from "./missionPanelModel";
 import type { MissionPanelHeaderProps } from "./missionPanelTypes";
@@ -19,17 +19,22 @@ export function MissionPanelHeaderChrome(props: MissionPanelHeaderProps) {
       </Show>
       <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground">{props.copy.blurb}</p>
       <Show when={!!props.scaffoldHint}>
-        <p class="mt-2 text-[12px] leading-snug text-sky-100/90" data-scaffold-hint>
-          {scaffoldHintCopy(mission().id, locale(), props.scaffoldHint)}
-        </p>
-        <button
-          type="button"
-          class="cs-btn cs-btn--xs mt-1.5 w-full"
-          data-scaffold-support-faq
-          onClick={() => dispatchMissionSupport("testStructure")}
-        >
-          {t("mission.scaffoldSupport", locale())}
-        </button>
+        <details class="mt-2 text-[12px] leading-snug text-sky-100/90" data-scaffold-help>
+          <summary class="cursor-pointer font-600">
+            {t("mission.scaffoldSupport", locale())}
+          </summary>
+          <p class="mt-1.5" data-scaffold-hint>
+            {scaffoldHintCopy(mission().id, locale(), props.scaffoldHint)}
+          </p>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs mt-1.5 w-full"
+            data-scaffold-support-faq
+            onClick={() => dispatchMissionSupport("testStructure")}
+          >
+            {t("common.help", locale())}
+          </button>
+        </details>
       </Show>
     </div>
   );

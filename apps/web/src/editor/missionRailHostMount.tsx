@@ -1,5 +1,5 @@
 import { render } from "solid-js/web";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { MissionDock } from "./MissionDock";
 import { MISSIONS, loadMissionProgress } from "../lib/missions";
 import { getStudioSession } from "../lib/studioSession";

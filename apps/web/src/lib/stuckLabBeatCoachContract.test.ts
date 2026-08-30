@@ -10,7 +10,7 @@ describe("stuck helper names MIT lab beat + coach", () => {
     expect(t("stuck.labPathBeat", "pt-BR")).toMatch(/batida|coach|Dispositivo Vivo/i);
     expect(t("stuck.kicker", "en")).toMatch(/Coach|seed|Quest|beat/i);
     expect(t("stuck.kicker", "pt-BR")).toMatch(/Travado/i);
-    expect(t("stuck.kicker", "pt-BR")).toMatch(/Coach|placa inicial|Missão|batida/i);
+    expect(t("stuck.kicker", "pt-BR")).toMatch(/Coach|Dispositivo Vivo inicial|Missão|batida/i);
     expect(t("stuck.kicker", "pt-BR")).not.toMatch(/\bseed\b/i);
   });
 

@@ -5,10 +5,7 @@ const KEYS = [
   "status.couldNotFold",
   "status.createCircuitFirst",
   "status.breakpoint",
-  "home.welcomeTipGoal",
-  "home.welcomeTipBlurb",
   "home.delayedTip",
-  "home.crashBody",
   "rail.freePlayTip",
   "rail.placeCounterFsm",
   "rail.placeTrafficFsm",
@@ -27,7 +24,6 @@ describe("home/rail/fold tips lead with Law/Lei on Living Device", () => {
       expect(pt, key).toMatch(/^Lei:/);
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
     }
-    expect(t("home.welcomeTipGoal", "en")).toMatch(/place|wire|predict|test|Support FAQ/i);
     expect(t("home.delayedTip", "en")).toMatch(/MIT|Support FAQ|Living Device/i);
     expect(t("status.couldNotFold", "en")).toMatch(/Make Chip|slice/i);
     expect(t("rail.freePlayTip", "pt-BR")).toMatch(/FAQ de Suporte|Dispositivo Vivo|MIT/i);

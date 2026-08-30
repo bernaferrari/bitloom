@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { ensureFoundryFloorCircuit } from "../lib/foundryFloor";
 
 export type StudioFoundryFloorNavPorts = Readonly<{

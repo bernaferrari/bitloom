@@ -14,6 +14,7 @@ export type RedisMembershipDirectoryOptions = Readonly<{
   key?: string;
   maxStateBytes?: number;
   maxAttempts?: number;
+  onError?: (error: unknown) => void;
 }>;
 
 const DEFAULT_MAX_STATE_BYTES = 1 * 1024 * 1024;
@@ -50,6 +51,7 @@ export class RedisMembershipDirectory implements MembershipDirectory {
       throw new Error("invalid Redis membership state limit");
     }
     const client = createClient({ url: options.url }) as RedisClient;
+    client.on("error", (error) => options.onError?.(error));
     await client.connect();
     return new RedisMembershipDirectory(options, client);
   }

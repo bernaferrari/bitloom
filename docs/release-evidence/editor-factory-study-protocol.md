@@ -3,6 +3,11 @@
 Status: protocol locked for recruitment. No sessions have been run.
 This file is not evidence.
 
+For the complete preregistered editor, factory, educator, pilot, main-study,
+ethics, anonymization, schema, and analysis kit, use
+`external-validation-kit.md`. This legacy summary remains as a quick task
+index; it does not authorize recruitment by itself.
+
 ## Consent
 
 - Local-only telemetry (`studyTelemetry.ts`) records task ids, retries, hints, undo counts, and error codes.

@@ -24,10 +24,8 @@ const KEYS = [
   "path.enterPath",
   "dock.certTrackDone",
   "rail.openPathQuiz",
-  "quiz.pathTitle",
   "path.shapez",
   "home.pathDelayed",
-  "home.teachingSpine",
   "clear.keepReviewing",
 ] as const;
 

@@ -50,7 +50,7 @@ for (const root of roots) {
   }
 }
 
-for (const relative of ["index.css"]) {
+for (const relative of ["index.css", "editor/editorStudio.css"]) {
   const css = await readFile(new URL(relative, sourceRoot), "utf8");
   const lines = css.split("\n");
   lines.forEach((line, index) => {

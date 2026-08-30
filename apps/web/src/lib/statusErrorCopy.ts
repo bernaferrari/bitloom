@@ -1,6 +1,6 @@
 /** Calm status-bar errors for Steam strangers (no raw stack / exception dumps). */
 import type { LocaleId } from "./i18n";
-import { t } from "./i18n";
+import { uiText as t } from "./i18n";
 
 /** Collapse tool exceptions into a short, locale-safe detail (or empty). */
 export function statusErrorDetail(err: unknown, max = 120): string {

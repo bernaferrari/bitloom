@@ -20,18 +20,35 @@ const IDS = [
   "sf.scoreboard-csr",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /VGA|PS\/2|I\/O/i,
+  /reset|CDC/i,
+  /FIFO|arbiter/i,
+  /ECC|Hamming/i,
+  /hazard|forward/i,
+  /DMA|bus/i,
+  /PLL|ADC/i,
+  /scoreboard|CSR/i,
+] as const;
+
 describe("platform/systems blueprint living labs", () => {
   it("desks + electives + chrome cover VGA/CDC/ECC/hazard/DMA glue", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
+      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/^Explique /);
     }
     expect(specialtyElectiveIdsForDomain("sequential_timing")).toEqual(
       expect.arrayContaining(["sf.reset-cdc"]),

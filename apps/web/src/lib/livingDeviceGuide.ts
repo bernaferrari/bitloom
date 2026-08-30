@@ -2,7 +2,7 @@
  * Display Foundry guide — calm, once-per-beat hints that connect the board
  * to Demand Dial → Make Chip → Stamp without turning first hour into a wall.
  */
-import { t, type LocaleId } from "./i18n";
+import { uiText as t, type LocaleId } from "./i18n";
 import type { LivingDeviceSnapshot } from "./livingDevice";
 
 export type LivingGuideKind =

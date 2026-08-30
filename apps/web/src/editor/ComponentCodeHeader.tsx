@@ -1,6 +1,6 @@
 import type { YComponent } from "@signal-foundry/collab";
 import { Button } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { componentDisplayName } from "./labels";
 
 export function ComponentCodeHeader(props: {

@@ -32,7 +32,7 @@ describe("exam autograde honesty + specialty distinct handoff", () => {
     for (const key of ["quiz.autogradeNote", "quiz.autogradeNoteHeldout"] as const) {
       expect(t(key, "en")).toMatch(/^Law:/);
       expect(t(key, "pt-BR")).toMatch(/^Lei:/);
-      expect(t(key, "en") + t(key, "pt-BR")).toMatch(/Living Device|Dispositivo Vivo/);
+      expect(t(key, "pt-BR"), key).toMatch(/revisão|feedback|rubrica|frases/i);
     }
     expect(t("quiz.autogradeNote", "en")).toMatch(/keyword|practice/i);
     expect(t("quiz.autogradeNoteHeldout", "en")).toMatch(/phrase|stem/i);

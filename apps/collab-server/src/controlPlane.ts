@@ -4,7 +4,10 @@ import type { CollaborationAuthMode } from "./config.js";
 import type { IdentityVerifier } from "./identity.js";
 import type { GuestCredentialPair, GuestIdentityIssuer } from "./guestIdentity.js";
 import type { RoomAccessService } from "./membership.js";
-import { FixedWindowRateLimiter } from "./rateLimit.js";
+import { FixedWindowRateLimiter, rateLimitIdentity } from "./rateLimit.js";
+import type { SlidingWindowRateLimiter } from "./rateLimit.js";
+import { CollaborationAuthError } from "./errors.js";
+import type { RedisHealthSnapshot } from "./redisHealth.js";
 
 export type ControlPlaneHandler = (
   request: IncomingMessage,
@@ -18,12 +21,15 @@ export type ControlPlaneOptions = {
   allowedOrigins: readonly string[];
   maxBodyBytes?: number;
   maxGuestIdentitiesPerMinute?: number;
+  trustProxy?: boolean;
+  verifiedPrincipalLimiter?: SlidingWindowRateLimiter;
   sessionTtlMs?: number;
   readiness?: () => Readonly<{
     ready: boolean;
     storage: "file" | "redis";
     oidc: boolean;
     authMode: CollaborationAuthMode;
+    redis?: RedisHealthSnapshot;
   }>;
 };
 
@@ -122,6 +128,7 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         storage: "file" as const,
         oidc: false,
         authMode: "noop" as const,
+        redis: { configured: false, ready: true, consecutiveFailures: 0, consecutiveSuccesses: 0 },
       };
       const ready = url.pathname === "/healthz" || status.ready;
       sendJson(response, ready ? 200 : 503, {
@@ -162,7 +169,13 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
     try {
       if (url.pathname === "/v1/identity/guest") {
         if (!options.guestIdentities || !acceptedOrigin) throw new Error("guest_identity_disabled");
-        guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
+        try {
+          guestLimiter.consume(
+            rateLimitIdentity(request, { trustProxy: options.trustProxy ?? false }),
+          );
+        } catch {
+          throw new Error("guest_rate_limited");
+        }
         const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
         if (typeof body.displayName !== "string") throw new Error("invalid_identity");
         const guest = await options.guestIdentities.issueGuest(body.displayName, acceptedOrigin);
@@ -171,7 +184,13 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
       }
       if (url.pathname === "/v1/identity/guest/refresh") {
         if (!options.guestIdentities || !acceptedOrigin) throw new Error("guest_identity_disabled");
-        guestLimiter.consume(request.socket.remoteAddress ?? "unknown");
+        try {
+          guestLimiter.consume(
+            rateLimitIdentity(request, { trustProxy: options.trustProxy ?? false }),
+          );
+        } catch {
+          throw new Error("guest_rate_limited");
+        }
         const body = await readJsonBody(request, Math.min(maxBodyBytes, 1_024));
         if (typeof body.refreshCredential !== "string") throw new Error("invalid_identity");
         const guest = await options.guestIdentities.refreshGuest(
@@ -192,6 +211,9 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
       const credential = bearerCredential(request);
       if (!credential) throw new Error("authentication_failed");
       const identity = await options.identities.verify(credential);
+      // A valid principal gets its own budget, while invalid credentials remain
+      // subject to the pre-auth IP limiter. No bearer value is retained as a key.
+      options.verifiedPrincipalLimiter?.consume(`principal:${identity.userId}`);
       if (url.pathname === "/v1/rooms") {
         const room = await options.access.createRoom(identity.userId);
         const token = await options.access.issueSessionCredential(
@@ -284,7 +306,11 @@ export function createControlPlaneHandler(options: ControlPlaneOptions): Control
         );
         return true;
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof CollaborationAuthError && error.code === "rate_limited") {
+        sendJson(response, 429, { error: "rate_limited" }, acceptedOrigin);
+        return true;
+      }
       rejectRequest(response, 401, acceptedOrigin);
       return true;
     }

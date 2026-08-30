@@ -18,7 +18,6 @@ const KEYS = [
   "share.importLogisim",
   "mission.fillFirstRow",
   "home.examTip",
-  "quiz.closedTool",
   "quiz.practiceBlurb",
   "home.failedCreate",
   "home.backupFailed",
@@ -36,7 +35,8 @@ describe("clock/path/exam/quiz tips lead with Law/Lei on Living Device", () => {
     }
     expect(t("status.clockRunning", "en")).toMatch(/edges tick/i);
     expect(t("home.examTip", "en")).toMatch(/retrieval|Support FAQ/i);
-    expect(t("quiz.closedTool", "en")).toMatch(/paper-style|offline on purpose/i);
+    expect(t("quiz.closedTool", "en")).toMatch(/^Closed-tool:.*no sim.*AI/i);
+    expect(t("quiz.closedTool", "pt-BR")).toMatch(/^Ferramenta fechada:.*sem simulação.*IA/i);
     expect(t("share.vhdl", "en")).toMatch(/not a full sim substitute/i);
     expect(t("status.firstLightWired", "pt-BR")).toMatch(/Primeira luz|Dispositivo Vivo/i);
     expect(t("home.examTip", "pt-BR")).toMatch(/FAQ de Suporte/i);

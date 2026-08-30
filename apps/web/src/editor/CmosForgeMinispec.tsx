@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { elaborateMinispec, MINISPEC_EXAMPLES } from "../lib/minispec";
 import { type CmosExprKind, cmosMinispecFirstLine, codeToCircuitSource } from "./cmosForgeModel";
 

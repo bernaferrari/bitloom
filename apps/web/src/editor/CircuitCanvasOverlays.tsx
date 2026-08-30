@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { Logic } from "@signal-foundry/simulator-js";
 import { dispatchCanvasSupport, peerCursorStyle, probeEntries } from "./circuitCanvasModel";
 

@@ -21,8 +21,8 @@ describe("canvas + fan-out chrome localized in pt-BR", () => {
       expect(pt, k).not.toMatch(/\bcanvas\b/i);
       expect(pt, k).not.toMatch(/\bfan-out\b/i);
     }
-    expect(t("status.blankCanvas", "pt-BR")).toMatch(/placa|Dispositivo Vivo|branco/i);
-    expect(t("toast.gateArmed", "pt-BR")).toMatch(/placa|Dispositivo Vivo|Portas/i);
+    expect(t("status.blankCanvas", "pt-BR")).toMatch(/Dispositivo Vivo|Dispositivo Vivo|branco/i);
+    expect(t("toast.gateArmed", "pt-BR")).toMatch(/Dispositivo Vivo|Dispositivo Vivo|Portas/i);
     expect(t("debug.fanout", "pt-BR")).toMatch(/distribui/i);
     expect(t("status.blankCanvas", "en")).toMatch(/[Bb]oard|blank|Living Device/i);
   });

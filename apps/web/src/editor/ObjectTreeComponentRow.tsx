@@ -1,4 +1,6 @@
-import { LucideBox, LucideChevronDown, LucideChevronRight } from "lucide-solid";
+import LucideBox from "lucide-solid/icons/box";
+import LucideChevronDown from "lucide-solid/icons/chevron-down";
+import LucideChevronRight from "lucide-solid/icons/chevron-right";
 import { Show } from "solid-js";
 import type { ComponentId } from "@signal-foundry/core";
 import {

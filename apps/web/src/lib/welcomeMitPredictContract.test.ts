@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 describe("welcome first-five MIT predict loop", () => {
-  it("welcome body names Predict + Living Device + optional Demand Dial", () => {
+  it("welcome body names Predict + board + optional Demand Dial", () => {
     const en = t("welcome.body", "en");
     const pt = t("welcome.body", "pt-BR");
     expect(en).toMatch(/Living Device/i);
@@ -20,7 +20,7 @@ describe("welcome first-five MIT predict loop", () => {
 
   it("welcome tip goal still teaches place-wire-predict-test", () => {
     expect(t("home.welcomeTipGoal", "en")).toMatch(/predict/i);
-    expect(t("home.welcomeTipGoal", "pt-BR")).toMatch(/prever/i);
+    expect(t("home.welcomeTipGoal", "pt-BR")).toMatch(/preveja/i);
     expect(t("home.loopTipBlurb", "en")).toMatch(/predict/i);
   });
 });

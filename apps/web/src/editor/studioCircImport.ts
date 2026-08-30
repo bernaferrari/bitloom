@@ -7,6 +7,13 @@ type Placeable = {
   points?: number[];
 };
 
+/** A partial placement would silently discard the unsupported part of a file. */
+export function canSafelyPlaceImport(items: readonly { classification: string }[]): boolean {
+  return !items.some((item) =>
+    ["unsupported", "opaque_preserved", "approximated"].includes(item.classification),
+  );
+}
+
 export type GeneratedPlacement = {
   components: { typeId: string; x: number; y: number; label?: string }[];
   wires: { points: { x: number; y: number }[] }[];

@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   MISSIONS,
   loadMissionProgress,
@@ -22,7 +22,7 @@ import { resetPredGate, setActiveMissionId, setMissionCheckGate } from "../lib/p
 import { seedForMissionId } from "../lib/missionSeed";
 import { raiseDemand, type DemandLevel } from "../lib/demandDial";
 import { persistStudioLabHint } from "./studioCompleteMission";
-import { resetStarterSeedGuard } from "./starterSeeds";
+import { resetStarterSeedGuard } from "./starterSeedRuntime";
 import { openStudioMission } from "./studioOpenMission";
 import { goStudioNextMission } from "./studioGoNextMission";
 import {
@@ -355,7 +355,7 @@ export function createStudioMissionFlowActions(
           ?.scrollIntoView({ block: "nearest" });
       },
       bumpCheck: p.bumpCheck,
-      queueMicrotask,
+      queueMicrotask: queueMicrotask.bind(globalThis),
     });
   }
 

@@ -124,13 +124,15 @@ export function applyEnsureContractFrame<
 export function applyScopedMissionCheck<
   M extends { id: string; scaffold?: string },
   R extends { ok: boolean; message?: string },
+  C,
+  W,
 >(p: {
   bindingReady: boolean;
   mission: M;
   wantsFrame: boolean;
   ensureFrame: (mission: M) => void;
-  scope: (missionId: string) => { components: unknown[]; wires: unknown[]; framed: boolean };
-  check: (mission: M, components: unknown[], wires: unknown[]) => R;
+  scope: (missionId: string) => { components: C[]; wires: W[]; framed: boolean };
+  check: (mission: M, components: C[], wires: W[]) => R;
   framedMessage: (input: {
     framed: boolean;
     ok: boolean;

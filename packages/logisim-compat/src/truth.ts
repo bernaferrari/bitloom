@@ -46,6 +46,7 @@ function xor2(a: LogicLevel, b: LogicLevel): LogicLevel {
 function gateOutput(typeId: string, inputs: readonly LogicLevel[]): LogicLevel {
   const a = inputs[0] ?? "X";
   const b = inputs[1] ?? "X";
+  if (typeId === "C-BUF") return a;
   if (typeId === "C-NOT") return not1(a);
   if (typeId === "C-AND") return and2(a, b);
   if (typeId === "C-OR") return or2(a, b);

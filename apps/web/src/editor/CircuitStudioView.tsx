@@ -1,19 +1,18 @@
-// @ts-nocheck
-
-import type { StudioViewActionSlices } from "./studioViewActionSlices";
-import type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
-import { ErrorBoundary, Show } from "solid-js";
+import type { StudioViewModel } from "./studioViewModel";
+import "./editorStudio.css";
+import { ErrorBoundary, Show, Suspense, lazy } from "solid-js";
 const GRID = 10;
 import { StudioDialogsSection } from "./viewDialogSections";
 import { StudioBoardChrome } from "./StudioBoardChrome";
 import { createStudioBoardChromeProps } from "./studioBoardChromeModel";
+import { missionStructureReadyForTest } from "./studioBoardOverlayOwner";
 import {
   chromeMetricsCpi,
   chromeSelectedWire,
   chromeWireHintLabel,
 } from "./studioBoardChromeOwner";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
-import { StudioBoardOverlaysSection, StudioDesignRailSection } from "./viewPanelSections";
+import { StudioBoardOverlaysSection } from "./StudioBoardOverlaysSection";
 import { scaffoldBannerBody, scaffoldBannerTone } from "./studioMissionUi";
 import {
   ercSeverityCounts,
@@ -22,12 +21,13 @@ import {
   studioQaIds,
   studioQaPositions,
   studioQaScreenPositions,
+  studioQaPinScreenPositions,
 } from "./studioShellDataset";
 import { StudioBoardSurface } from "./StudioBoardSurface";
 import { beginWireSegmentGesture } from "./gestures/state";
 import { rerouteOrthogonalSegment } from "./wiring/connection";
 import { waveSamplesToVcd } from "./simulation/session";
-import { listWires, bringToFront } from "@signal-foundry/collab";
+import { listWires } from "@signal-foundry/collab";
 import { worldToScreen } from "@signal-foundry/renderer";
 import { type WireId } from "@signal-foundry/core";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
@@ -38,126 +38,73 @@ import { lensTitle, lensLegend } from "../lib/lensCopy";
 import { componentDisplayName } from "./labels";
 import { WorkspaceStateBar } from "./WorkspaceStateBar";
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 
-export type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
+const DeferredStudioDesignRailSection = lazy(() =>
+  import("./StudioDesignRailSection").then((module) => ({
+    default: module.StudioDesignRailSection,
+  })),
+);
 
-export function CircuitStudioView(viewProps: {
-  ctx: CircuitStudioViewCtx & StudioViewActionSlices;
-}) {
+export type { StudioViewModel } from "./studioViewModel";
+
+export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
   const {
-    achToast,
-    achievements,
     activeLayerId,
     activeMission,
-    armFoundryModule,
     armedFoundryMod,
     askWhy,
-    assetQuery,
     assistLabelLocalized,
     beginGestureUndoCapture,
     binding,
     blueprintMode,
     blueprintStamp,
     boardBudget,
-    boardRescueModel,
-    boardWireBridgeModel,
-    bossPhase,
     breakArmed,
     breakpoints,
-    campaignEpoch,
-    campaignForUnlocks,
-    canRedo,
-    canUndo,
-    canvasEl,
-    celebrate,
-    chainWidthModules,
-    checkEpoch,
-    choosePlaceType,
+    focusCanvas,
     circuitLayers,
     circuitLibrary,
     cleanMode,
-    clearFanfareKind,
-    clearNextLabId,
-    clearedToast,
-    clockPhase,
     collaborationState,
-    collapse,
-    collapseFailureModel,
     commentMode,
     compactShell,
-    compareVersionId,
-    completedCountChrome,
     completedMissions,
     componentCount,
     components,
+    directWireActive,
     connectionVerdictCopy,
-    controllerTip,
     coreCpiLive,
+    crossroadsResult,
+    cursorWorld,
     ctxPos,
-    currentWorkspaceProject,
     debugOpen,
     deckMode,
-    demand,
-    demandLevel,
-    demandSatisfied,
-    desktopInfo,
     dispatchDocumentCommand,
-    distributeClockTree,
     dockMoreOpen,
     documentRevision,
     downloadCurrentWorkspaceBackup,
     drag,
-    edgeWaveStrip,
-    effectiveRequirePrediction,
+    editSelectedProperties,
     enterModule,
     ercIssues,
     explanation,
-    exportBlif,
-    exportStudyData,
     fitSelection,
-    flatPalette,
-    focusCmosForge,
-    focusPredictCoach,
-    focusPref,
-    foldModule,
     forceReduceMotion,
-    foundryFloor,
-    gamepadConnected,
-    gate1ReadinessPct,
-    ghostOtherLayers,
-    ghostToast,
-    glossaryFocus,
-    goFoundryFloorNav,
     goNextMission,
-    hierarchyBlock,
     hydrationState,
-    iconOnlyAssets,
     inspectNode,
     isEmpty,
     junctions,
-    keyboardTip,
-    labDockOpenChrome,
-    labHint,
-    leaveParentModule,
-    leftPanel,
+    learningAssessment,
+    magnet,
     leftPanelOpen,
-    libCollapsed,
-    livingDevice,
-    livingGuideTip,
     localeId,
     locateErcIssue,
-    masteryState,
     missionAssist,
     missionCheck,
-    missionClearedModel,
-    missionHostActions,
-    moduleStack,
+    makeChip,
     moreOpen,
-    muteSimSound,
-    nextUnlockToast,
-    nodeByCompPin,
-    notTipSnap,
     nudgeZoom,
     observedComponentValues,
     onCanvasDblClick,
@@ -165,141 +112,59 @@ export function CircuitStudioView(viewProps: {
     onKeyUp,
     onPointerDown,
     onPointerMove,
+    pinWorld,
     onPointerLeave,
     onPointerUp,
     clearPlacePreview,
     onWheel,
-    onboard,
     online,
-    openMissionById,
-    ownershipFrontierSnap,
-    ownershipState,
     packedSimValues,
-    paletteFocus,
-    paletteGroups,
-    pathChoiceNeeded,
-    pausedStudio,
     peerScreen,
     peers,
     perfMode,
-    performHistory,
-    persistWorkspaceMode,
     persistedRevision,
     persistenceError,
     placeGestureReady,
-    placePocketModule,
-    placeType,
-    playMs,
-    predLockedUi,
-    predictionDraft,
     prevBreakValues,
-    primaryNext,
     probeRows,
-    projectLive,
     props,
-    quitConfirm,
     refresh,
-    refreshCircuitLibrary,
     renderer,
-    resetAllProgress,
     resetZoom,
-    restoreActiveMissionSeed,
     retryCurrentDocumentPersistence,
     retryingPersistence,
     role,
-    runCoachAction,
     runMissionCheck,
-    runPrimaryNext,
     runSim,
-    sampleSeqLabeledValues,
-    saveBlueprint,
-    seedDemo,
-    seedMissionBoard,
-    selectLayer,
     selectedIds,
     selectedOne,
     selectedWireHandleViews,
     selectedWireIds,
     selectionMenu,
-    seqCoachSnap,
-    setActiveMission,
     setActiveThreadId,
-    setAssetQuery,
-    setBlueprintMode,
     setBreakArmed,
     setBreakpoints,
-    setCampaignEpoch,
-    setCampaignTick,
     setCanvasEl,
-    setCelebrate,
-    setCheckEpoch,
-    setCleanMode,
-    setClearNextLabId,
-    setClearedToast,
     setCommentMode,
-    setCompareVersionId,
-    setCompletedMissions,
-    setControllerTip,
     setDebugOpen,
-    setDeckMode,
-    setDemandLevel,
     setDockMoreOpen,
     setDrag,
-    setEdgeWave,
-    setFocusPref,
-    setForceReduceMotion,
-    setGhostOtherLayers,
-    setGlossaryFocus,
     setIconOnlyAssets,
     setInspectorTab,
-    setKeyboardTip,
-    setLabHint,
-    setLeftPanel,
     setLeftPanelOpen,
-    setLibCollapsed,
-    setLocaleId,
-    setMissionCheck,
-    setMissionOpen,
     setMoreOpen,
-    setMuteSimSound,
-    setOnboard,
-    setPaletteFocus,
-    setPausedStudio,
     setPerfMode,
-    setPredictionDraft,
-    setPredictionLockedSig,
     setPrevBreakValues,
-    setProjectLive,
-    setQuitConfirm,
-    setRailChromeMode,
-    setRightOpen,
     setRightPanelOpen,
-    setSelectedWireIds,
     setSelectionMenu,
-    setSettingsOpen,
-    setSettingsSupportOpen,
     setShowGrid,
     setShowValues,
-    setStageToast,
-    setStageToastNextId,
-    setStageToastUnlocks,
     setStatus,
-    setStayOnClear,
-    setStudyConsent,
-    setStuckOpen,
-    setStuckState,
     setTimedSim,
     setTool,
-    setTourStep,
-    setUiScale,
-    setVersionDiff,
-    setVersionName,
     setVizLens,
     setWaveHistory,
     setWaveT,
-    settingsOpen,
-    settingsSupportOpen,
-    showFullRailChrome,
     showValues,
     signalNames,
     simNote,
@@ -309,47 +174,28 @@ export function CircuitStudioView(viewProps: {
     simValues,
     simulationDiagnostic,
     spaceDown,
-    stageToast,
-    stageToastNextId,
-    stageToastUnlocks,
-    stampWidthModules,
-    status,
-    stayOnClear,
-    studyConsent,
-    stepClockEdge,
-    stuckOpen,
-    stuckState,
-    studyEvents,
-    syncLayersFromDoc,
     threads,
     throughput,
     timedSim,
-    timingCoachSnap,
     toggleInputDrive,
     toggleWatch,
     tool,
-    tourStep,
-    treeFocusRequest,
     uiScale,
     undo,
-    versionDiff,
-    versionName,
-    versions,
     vizLens,
-    wallMeterSnap,
     watches,
     waveHistory,
     waveT,
     wireActive,
     wireConnectionPreview,
     wireCount,
+    wireOrigin,
     wireHintPosition,
     wires,
     zoomLabel,
-    versionActions,
     selectionActions,
     leftoverSelection,
-  } = viewProps.ctx;
+  } = viewProps.model.shell;
   const {
     onCanvasContextMenu,
     duplicateSelection,
@@ -358,7 +204,7 @@ export function CircuitStudioView(viewProps: {
     alignSelection,
     distributeSelection,
   } = leftoverSelection;
-  const { rotateSelection, groupSelection, copySelection } = selectionActions;
+  const { rotateSelection, copySelection } = selectionActions;
   return (
     <ErrorBoundary
       fallback={(err, reset) => (
@@ -427,6 +273,11 @@ export function CircuitStudioView(viewProps: {
           data-panning={drag()?.kind === "pan" ? "true" : "false"}
           data-stamp-mode={flag01(!!armedFoundryMod())}
           data-wire-mode={flag01(tool() === "wire")}
+          data-wire-gesture={directWireActive() ? "direct" : tool() === "wire" ? "tool" : "idle"}
+          data-wire-active={flagTrueFalse(wireActive())}
+          data-wire-origin={wireOrigin() ? `${wireOrigin()!.compId}.${wireOrigin()!.pinId}` : ""}
+          data-cursor-world={JSON.stringify(cursorWorld())}
+          data-magnet-world={JSON.stringify(magnet())}
           data-component-count={String(componentCount())}
           data-wire-count={String(wireCount())}
           data-junction-count={String(junctions().length)}
@@ -436,6 +287,13 @@ export function CircuitStudioView(viewProps: {
           data-junction-positions={studioQaPositions(junctions())}
           data-junction-screen-positions={studioQaScreenPositions(
             junctions(),
+            worldToScreen,
+            renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
+          )}
+          data-pin-screen-positions={studioQaPinScreenPositions(
+            components(),
+            pinWorld,
+            (component) => component.id,
             worldToScreen,
             renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
           )}
@@ -493,11 +351,11 @@ export function CircuitStudioView(viewProps: {
               data-scaffold-banner={missionAssist().id}
               classList={{
                 "border-violet-500/30 bg-violet-500/10 text-violet-100":
-                  scaffoldBannerTone(missionAssist().id, missionAssist().probesOnly) === "violet",
+                  scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "violet",
                 "border-amber-500/30 bg-amber-500/10 text-amber-50":
-                  scaffoldBannerTone(missionAssist().id, missionAssist().probesOnly) === "amber",
+                  scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "amber",
                 "border-sky-500/30 bg-sky-500/10 text-sky-50":
-                  scaffoldBannerTone(missionAssist().id, missionAssist().probesOnly) === "sky",
+                  scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "sky",
               }}
             >
               <span class="font-700">
@@ -523,9 +381,12 @@ export function CircuitStudioView(viewProps: {
             </div>
           </Show>
 
-          <StudioLeftRailSection ctx={viewProps.ctx} />
+          <StudioLeftRailSection
+            ctx={viewProps.model.rail}
+            onClose={() => setLeftPanelOpen(false)}
+          />
 
-          <StudioTopBarSection ctx={viewProps.ctx} />
+          <StudioTopBarSection ctx={viewProps.model.rail} />
 
           {/* Canvas — full-bleed board; chrome floats above */}
           <div class="cs-studio-canvas">
@@ -534,7 +395,9 @@ export function CircuitStudioView(viewProps: {
               wireMode={tool() === "wire"}
               onPointerDown={() => moreOpen() && setMoreOpen(false)}
             >
-              <StudioBoardOverlaysSection ctx={viewProps.ctx} />
+              <Show when={!learningAssessment()}>
+                <StudioBoardOverlaysSection ctx={viewProps.model.overlays} />
+              </Show>
 
               <StudioBoardChrome
                 {...createStudioBoardChromeProps({
@@ -545,6 +408,7 @@ export function CircuitStudioView(viewProps: {
                   commentMode: commentMode(),
                   timedSimulation: timedSim(),
                   showValues: showValues(),
+                  partsOpen: leftPanelOpen(),
                   moreOpen: dockMoreOpen(),
                   zoomLabel: zoomLabel(),
                   deckMode: deckMode(),
@@ -568,7 +432,7 @@ export function CircuitStudioView(viewProps: {
                     stats: simStats(),
                     probes: probeRows(),
                     watches: watches(),
-                    breakpoints: breakpoints(),
+                    breakpoints: [...breakpoints()],
                     breakArmed: breakArmed(),
                     explanation: explanation(),
                     simulationDiagnostic: simulationDiagnostic(),
@@ -576,7 +440,7 @@ export function CircuitStudioView(viewProps: {
                     wave: waveHistory(),
                     onToggleWatch: toggleWatch,
                     onInspect: inspectNode,
-                    onLocateIssue: locateErcIssue,
+                    ...(locateErcIssue ? { onLocateIssue: locateErcIssue } : {}),
                   },
                   collaboration: {
                     peers: peers().map((peer) => ({
@@ -584,7 +448,7 @@ export function CircuitStudioView(viewProps: {
                       name: peer.name,
                       color: peer.color,
                       tool: peer.tool,
-                      ...peerScreen(peer),
+                      ...peerScreen({ x: peer.x ?? 0, y: peer.y ?? 0 }),
                     })),
                     threads: threads()
                       .filter((thread) => !thread.resolved)
@@ -618,14 +482,21 @@ export function CircuitStudioView(viewProps: {
                   ),
                   wirePreview: wireConnectionPreview(),
                   wireHintPosition: wireHintPosition(),
-                  wireHintLabel: chromeWireHintLabel(
-                    wireConnectionPreview(),
-                    connectionVerdictCopy,
-                  ),
-                  mission: activeMission(),
+                  wireHintLabel: wireConnectionPreview()
+                    ? connectionVerdictCopy(wireConnectionPreview()!)
+                    : "",
+                  // Held-out assessments expose only the objective and the learner's board.
+                  // The standard mission chrome includes truth-row coaching and repair hints.
+                  mission: learningAssessment() ? null : activeMission(),
                   completedMissionIds: completedMissions(),
                   predictionLocked: getPredictionLocked(),
                   checkPassed: !!missionCheck()?.ok,
+                  testStructureAvailable: missionStructureReadyForTest(
+                    learningAssessment() ? null : activeMission(),
+                    components(),
+                    wireCount(),
+                  ),
+                  primaryInstructionVisible: !!viewProps.model.overlays.primaryNext(),
                   vizLens: vizLens(),
                   activeLayerId: activeLayerId(),
                   layers: circuitLayers(),
@@ -634,7 +505,7 @@ export function CircuitStudioView(viewProps: {
                       coreCpiLive(),
                       components().map((component) => String(component.label ?? "")),
                       {
-                        detect: detectFactoryOnBoard,
+                        detect: (labels) => detectFactoryOnBoard([...labels]),
                         score: (factoryId) => {
                           const scored = scoreCpi(factoryId);
                           return scored
@@ -658,6 +529,8 @@ export function CircuitStudioView(viewProps: {
                     simulationTimePs: simTimePs(),
                   },
                   throughput: throughput(),
+                  crossroadsResult:
+                    activeMission()?.id === "sf.factory-crossroads" ? crossroadsResult() : null,
                   wireActive: wireActive(),
                   stampName: blueprintStamp()?.name ?? null,
                   grid: GRID,
@@ -721,7 +594,9 @@ export function CircuitStudioView(viewProps: {
                   },
                   waveText: () => waveSamplesToVcd(waveHistory(), signalNames()),
                   setSelectionMenu,
-                  focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
+                  focusCanvas,
+                  canMutate: role() !== "viewer",
+                  editSelection: editSelectedProperties,
                   duplicateSelection: () => duplicateSelection(),
                   flipSelectedInput: () => {
                     const one = selectedOne();
@@ -729,13 +604,7 @@ export function CircuitStudioView(viewProps: {
                   },
                   deleteSelection,
                   rotateSelection: () => rotateSelection(90),
-                  groupSelection,
-                  alignLeft: () => alignSelection("left"),
-                  bringFront: () => {
-                    if (!binding) return;
-                    bringToFront(binding, selectedIds());
-                    refresh();
-                  },
+                  makeChip: () => void makeChip(),
                   copySelection,
                   cutSelection,
                   enterSelectedModule: () => {
@@ -775,10 +644,24 @@ export function CircuitStudioView(viewProps: {
             </StudioBoardSurface>
           </div>
 
-          {/* Design panel */}
-          <StudioDesignRailSection ctx={viewProps.ctx} />
+          {/* The curriculum-heavy design rail is not part of canvas readiness. Load it only
+              when the user opens the rail and reserve its full width while the chunk arrives. */}
+          <Show when={viewProps.model.designRail.rightPanelOpen()}>
+            <Suspense
+              fallback={
+                <aside
+                  class="cs-panel cs-studio-right"
+                  aria-label={t("aria.designPanel", localeId())}
+                  aria-busy="true"
+                  data-design-rail-loading
+                />
+              }
+            >
+              <DeferredStudioDesignRailSection ctx={viewProps.model.designRail} />
+            </Suspense>
+          </Show>
 
-          <StudioDialogsSection ctx={viewProps.ctx} />
+          <StudioDialogsSection ctx={viewProps.model.dialogs} />
         </div>
       </div>
     </ErrorBoundary>

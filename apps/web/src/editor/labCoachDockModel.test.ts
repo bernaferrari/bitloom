@@ -102,14 +102,14 @@ import { initialMetaState } from "../lib/metaCoach";
 import { labCoachDomain, preferredLabCoachTab } from "../lib/labCoachPolicy";
 
 describe("lab coach copy", () => {
-  it("appends Living Device when the face lacks it", () => {
-    expect(faceLiving("Seq", "en")).toMatch(/Living Device/);
-    expect(faceLiving("Seq", "pt-BR")).toMatch(/Dispositivo Vivo/);
+  it("keeps a short face label free of product suffixes", () => {
+    expect(faceLiving("Seq", "en")).toBe("Seq");
+    expect(faceLiving("Seq", "pt-BR")).toBe("Seq");
   });
 
-  it("does not double-stamp Living Device", () => {
-    expect(faceLiving("Hazard · Living Device", "en")).toBe("Hazard · Living Device");
-    expect(faceLiving("Risco · Dispositivo Vivo", "pt-BR")).toBe("Risco · Dispositivo Vivo");
+  it("removes a product-only suffix from authored face labels", () => {
+    expect(faceLiving("Hazard · Living Device", "en")).toBe("Hazard");
+    expect(faceLiving("Risco · Dispositivo Vivo", "pt-BR")).toBe("Risco");
   });
 
   it("falls back to catalog domain labels", () => {

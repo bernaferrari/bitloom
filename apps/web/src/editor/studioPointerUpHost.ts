@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { listWires } from "@signal-foundry/collab";
 import { wireMagnetPx } from "../lib/firstHour";
 import { screenPixelsToWorldDistance } from "./selection/hitTesting";
@@ -6,7 +6,8 @@ import { coachToastCopy } from "../lib/coachToastCopy";
 import { marqueeStatusPlan } from "./studioKeyboardEdit";
 import { resolvePointerRelease, type PointerReleasePlan } from "./workspace/pointerRelease";
 import type { PointerGesture } from "./gestures/state";
-import type { SessionBag } from "./studioAppSession";
+import type { OpaqueStudioSession } from "./studioAppSession";
+import { activeWireGesture } from "./workspace/magneticWiring";
 
 const MAGNET = 26;
 
@@ -14,6 +15,7 @@ const MAGNET = 26;
 interface PointerUpHostView {
   localeId: () => LocaleId;
   tool: () => string;
+  directWireActive: () => boolean;
   getWireOrigin: () => Parameters<typeof resolvePointerRelease>[0]["wireOrigin"];
   cursorWorld: () => { x: number; y: number };
   getRenderer: () => { getCamera(): { zoom: number } } | undefined;
@@ -22,6 +24,10 @@ interface PointerUpHostView {
     world: { x: number; y: number },
     maxDistPx?: number,
     prefer?: "in" | "out",
+  ) => NonNullable<PointerReleasePlan["wireTarget"]> | null;
+  nearestDirectPin: (
+    world: { x: number; y: number },
+    maxDistPx: number,
   ) => NonNullable<PointerReleasePlan["wireTarget"]> | null;
   getButtonHeldId: () => string | null;
   clearButtonHeldId: () => void;
@@ -33,6 +39,13 @@ interface PointerUpHostView {
   selectedIds: () => readonly string[];
   selectedWireIds: () => readonly string[];
   finishWireTo: (target: NonNullable<PointerReleasePlan["wireTarget"]>) => boolean;
+  clearWireOriginAndGesture: () => void;
+  setWireActive: (active: boolean) => void;
+  setWireDraft: (points: null) => void;
+  setWirePreviewPts: (points: null) => void;
+  setWireConnectionPreview: (preview: null) => void;
+  setMagnet: (point: null) => void;
+  refresh: () => void;
   setDrag: (drag: null) => void;
   inputDrives: () => Record<string, unknown>;
   setInputDrives: (drives: Record<string, unknown>) => void;
@@ -45,21 +58,23 @@ interface PointerUpHostView {
   setGuides: (guides: never[]) => void;
 }
 
-function session(s: SessionBag): PointerUpHostView {
+function session(s: OpaqueStudioSession): PointerUpHostView {
   return s as unknown as PointerUpHostView;
 }
 
 /** Pointer-up release handling (verbatim move of the app's onPointerUp body). */
-export function applyStudioPointerUp(bag: SessionBag): void {
+export function applyStudioPointerUp(bag: OpaqueStudioSession): void {
   const s = session(bag);
   s.placeGestureState.lockedUntilUp = false;
   const release = resolvePointerRelease({
     tool: s.tool(),
+    wireGesture: activeWireGesture(s.tool(), s.directWireActive()),
     wireOrigin: s.getWireOrigin(),
     cursorWorld: s.cursorWorld(),
     wireThreshold: screenPixelsToWorldDistance(12, s.getRenderer()?.getCamera().zoom ?? 1),
     findWireTarget: (point) => {
       const magnet = wireMagnetPx(s.activeMission()?.id, MAGNET);
+      if (s.directWireActive()) return s.nearestDirectPin(point, magnet);
       return s.nearestPin(point, magnet, "in") ?? s.nearestPin(point, magnet);
     },
     buttonHeldId: s.getButtonHeldId(),
@@ -70,7 +85,10 @@ export function applyStudioPointerUp(bag: SessionBag): void {
     componentSize: s.componentSize,
   });
   if (release.isWiring) {
-    if (release.wireTarget) s.finishWireTo(release.wireTarget);
+    const committed = release.wireTarget ? s.finishWireTo(release.wireTarget) : false;
+    if (s.directWireActive() && !committed) {
+      cancelDirectWire(s, release.cancelWire);
+    }
     s.setDrag(null);
     return;
   }
@@ -95,6 +113,19 @@ export function applyStudioPointerUp(bag: SessionBag): void {
   if (release.endGestureUndo) s.endGestureUndoCapture();
   s.setGuides([]);
   s.setDrag(null);
+}
+
+function cancelDirectWire(s: PointerUpHostView, announce: boolean): void {
+  s.clearWireOriginAndGesture();
+  s.setWireActive(false);
+  s.setWireDraft(null);
+  s.setWirePreviewPts(null);
+  // Keep an invalid verdict visible after release so the learner can read why
+  // the connection was rejected. Empty-space cancellation has no verdict.
+  if (announce) s.setWireConnectionPreview(null);
+  s.setMagnet(null);
+  if (announce) s.setStatus(t("status.wireDragCancelled", s.localeId()));
+  s.refresh();
 }
 
 function applyButtonRelease(s: PointerUpHostView, id: string): void {

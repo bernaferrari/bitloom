@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import type { LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { LabCoachDockChrome } from "./LabCoachDockChrome";
 import { LabCoachDockEarlyMid } from "./LabCoachDockEarlyMid";
 import { LabCoachDockSeqPathAlu } from "./LabCoachDockSeqPathAlu";
@@ -23,11 +23,9 @@ export function LabCoachDockBody(p: {
   const tabs = p.tabs;
   return (
     <Show when={labCoachDockVisible(p.allowed(), tabs.labCoachTabs().length)}>
-      <div
-        class="pointer-events-auto absolute bottom-3 left-3 z-30 max-w-[min(22rem,92vw)]"
-        data-lab-coach-dock
-      >
-        <div class="rounded-lg border border-border/60 bg-background/90 p-1.5 shadow-lg backdrop-blur">
+      <details class="cs-lab-coach-disclosure" data-lab-coach-dock>
+        <summary data-lab-coach-summary>{t("coach.dockTitle", p.locale())}</summary>
+        <div class="cs-lab-coach-surface">
           <LabCoachDockChrome
             locale={p.locale()}
             status={p.status}
@@ -60,7 +58,7 @@ export function LabCoachDockBody(p: {
             missionId={p.missionId}
           />
         </div>
-      </div>
+      </details>
     </Show>
   );
 }

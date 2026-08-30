@@ -1,4 +1,4 @@
-import { t, configuredLocale, type LocaleId } from "./i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "./i18n";
 
 /**
  * Steam storefront honesty — never deep-link a missing AppID to the generic store.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "../lib/firstHour";
 import { createStudioBoardRescueOwner } from "./studioBoardRescueOwner";
 
@@ -57,7 +57,7 @@ function stubRescuePorts(
   };
 }
 
-describe("studio board rescue leftover", () => {
+describe("studio Living Device rescue leftover", () => {
   it("uses the cleared-toast title when no mission is active", () => {
     const ports = createStudioBoardRescueOwner(stubRescuePorts());
     expect(ports.celebrationTitle).toBe(t("toast.levelCleared", "en"));

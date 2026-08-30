@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { canBeSingleStaticCmosCopy } from "../lib/implementationDepth";
 import { CMOS_STATIC_FNS } from "./cmosForgeModel";
 

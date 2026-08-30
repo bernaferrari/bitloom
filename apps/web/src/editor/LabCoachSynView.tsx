@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildPathSynthSnap, nextPathSynth } from "../lib/pathSynthCoach";
 import { synRevealLabel, synRevealStatus } from "./labCoachPathRunModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

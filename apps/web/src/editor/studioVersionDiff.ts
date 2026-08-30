@@ -1,5 +1,6 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { StudioCircuitDiff } from "./VersionHistoryPanel";
+import type { YComponent, YWire } from "@signal-foundry/collab";
 
 export type StudioDiffLookupPart = {
   id: string;
@@ -82,11 +83,11 @@ export function applyStudioVersionCompare(input: {
   locale: LocaleId;
   left: { components: readonly StudioVersionSnapPart[]; wires: readonly StudioVersionSnapWire[] };
   right: { components: readonly StudioVersionSnapPart[]; wires: readonly StudioVersionSnapWire[] };
-  toYComponents: (parts: ReturnType<typeof studioVersionPartFields>[]) => unknown;
-  toYWires: (wires: ReturnType<typeof studioVersionWireFields>[]) => unknown;
+  toYComponents: (parts: ReturnType<typeof studioVersionPartFields>[]) => YComponent[];
+  toYWires: (wires: ReturnType<typeof studioVersionWireFields>[]) => YWire[];
   diffCircuits: (
-    left: { components: unknown; wires: unknown },
-    right: { components: unknown; wires: unknown },
+    left: { components: YComponent[]; wires: YWire[] },
+    right: { components: YComponent[]; wires: YWire[] },
   ) => {
     added: readonly string[];
     removed: readonly string[];

@@ -38,7 +38,7 @@ describe("stranger/exam law path depth + thin-domain store tokens", () => {
 
     expect(t("stuck.resetProgress", "en")).toMatch(/^Law:/);
     expect(t("studio.freePlayHint", "en")).toMatch(/Support FAQ|softlock/i);
-    expect(t("empty.boardSupport", "en")).toMatch(/^Law:/);
+    expect(t("empty.boardSupport", "en")).toMatch(/^Open /);
 
     const sample = pathQuizItemByBankId("path.stranger_softlock_law");
     expect(sample).toBeTruthy();

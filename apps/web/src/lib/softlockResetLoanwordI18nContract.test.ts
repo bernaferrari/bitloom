@@ -13,7 +13,7 @@ describe("softlock tips avoid bare EN Reset in pt-BR", () => {
     for (const k of KEYS) {
       const pt = t(k, "pt-BR");
       expect(pt, k).not.toMatch(/\bReset\b/);
-      expect(pt.toLowerCase(), k).toMatch(/rein[ií]cio|reiniciar|trava/);
+      expect(pt.toLowerCase(), k).toMatch(/rein[ií]cio|reiniciar|reinicie|trava/);
     }
     expect(t("status.focusAuto", "pt-BR")).toMatch(/Auto|Automático|Ajuste/i);
     expect(t("status.focusAuto", "en")).toMatch(/Auto/i);

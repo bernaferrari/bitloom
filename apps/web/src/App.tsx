@@ -1,4 +1,4 @@
-import { t, configuredLocale, type LocaleId } from "./lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "./lib/i18n";
 import type { RouteSectionProps } from "@solidjs/router";
 import { A, useNavigate, useLocation } from "@solidjs/router";
 import { createSignal, onCleanup, onMount, Show, ErrorBoundary } from "solid-js";
@@ -52,6 +52,17 @@ export function App(props: RouteSectionProps) {
   let commandReturnFocus: HTMLElement | null = null;
 
   const inStudio = () => location.pathname.startsWith("/project/");
+  const hasRouteChrome = () => !inStudio() && location.pathname !== "/";
+  const routeContextLink = () => {
+    const pt = localeId() === "pt-BR";
+    if (location.pathname === "/quiz") {
+      return { href: "/#learn", label: pt ? "Aprendizado" : "Learning" } as const;
+    }
+    if (location.pathname === "/analytics") {
+      return { href: "/", label: pt ? "Projetos" : "Projects" } as const;
+    }
+    return { href: "/analytics", label: t("shell.analytics", localeId()) } as const;
+  };
 
   const insertComponent = (typeId: string) =>
     window.dispatchEvent(new CustomEvent(INSERT_COMPONENT_EVENT, { detail: { typeId } }));
@@ -311,8 +322,11 @@ export function App(props: RouteSectionProps) {
       <a href="#main" class="cs-skip-link" data-skip-link>
         {t("a11y.skipMain", configuredLocale())}
       </a>
-      <Show when={!inStudio()}>
-        <header class="z-20 flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/90 px-4 backdrop-blur-xl">
+      <Show when={hasRouteChrome()}>
+        <header
+          class="z-20 flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/90 px-4 backdrop-blur-xl"
+          data-route-chrome
+        >
           <A
             href="/"
             class="flex items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -346,14 +360,15 @@ export function App(props: RouteSectionProps) {
           </A>
 
           <div class="flex items-center gap-1">
-            <A href="/analytics">
+            <A href={routeContextLink().href} data-route-context-link>
               <Button variant="ghost" size="sm">
-                {t("shell.analytics", localeId())}
+                {routeContextLink().label}
               </Button>
             </A>
             <Button
               variant="ghost"
               size="sm"
+              class="cs-route-command-trigger"
               onClick={openCommandPalette}
               aria-keyshortcuts="Meta+K Control+K"
               aria-label={t("shell.commandPaletteAria", localeId())}

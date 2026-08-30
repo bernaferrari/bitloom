@@ -1,7 +1,8 @@
 import { For } from "solid-js";
 import { Button, SectionLabel } from "@signal-foundry/ui";
-import { LucideCircleDot, LucideStar } from "lucide-solid";
-import { t, type LocaleId } from "../lib/i18n";
+import LucideCircleDot from "lucide-solid/icons/circle-dot";
+import LucideStar from "lucide-solid/icons/star";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { type ProbeRow, isProbeWatched, probeValueClass } from "./debugPanelModel";
 
 export function DebugSignalList(props: {

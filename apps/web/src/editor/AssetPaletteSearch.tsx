@@ -1,5 +1,5 @@
 import type { ComponentDef } from "@signal-foundry/components";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function AssetPaletteSearch(props: {
   locale: LocaleId;
@@ -10,12 +10,27 @@ export function AssetPaletteSearch(props: {
   onFocusChange: (index: number) => void;
   onChooseFocused: () => void;
 }) {
+  const searchId = "asset-palette-search";
+  const hintId = "asset-palette-search-hint";
   return (
     <div class="px-2 py-2">
+      <div class="mb-1 flex items-center justify-between gap-2">
+        <label for={searchId} class="text-[12px] font-650 text-foreground">
+          {t("palette.searchLabel", props.locale)}
+        </label>
+        <span id={hintId} class="text-[12px] text-muted-foreground">
+          {t("palette.searchHint", props.locale)}
+        </span>
+      </div>
       <input
-        class="cs-search"
+        id={searchId}
+        type="search"
+        class="cs-search text-[16px]"
         placeholder={t("palette.search", props.locale)}
-        aria-label={t("palette.search", props.locale)}
+        aria-describedby={hintId}
+        aria-keyshortcuts="/ P"
+        autocomplete="off"
+        spellcheck={false}
         data-palette-search
         value={props.query}
         onInput={(event) => props.onQueryChange(event.currentTarget.value)}

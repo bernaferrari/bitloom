@@ -50,6 +50,7 @@ describe("foldSelectionToModule e2e", () => {
     expect(result).not.toBeNull();
     expect(result!.childName).toBe("Inverter");
     expect(result!.componentCount).toBe(3);
+    expect(result!.selectedWireIds).toHaveLength(2);
     expect(result!.project.activeCircuitId).toBe(parentId);
     expect(result!.project.circuits.some((c) => c.id === result!.childCircuitId)).toBe(true);
     expect(result!.project.circuitDocuments[result!.childCircuitId]?.components).toHaveLength(3);

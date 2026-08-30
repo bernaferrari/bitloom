@@ -1,9 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import {
-  exportLogisimProject,
-  parseLogisimProject,
-  type LogisimProject,
-} from "@signal-foundry/logisim-compat";
+import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { connectPins, openBlankProject } from "./helpers";
 
 /**
@@ -17,11 +15,9 @@ import { connectPins, openBlankProject } from "./helpers";
  * output a=+0,+14) so the imported wires join pins geometrically, exactly as
  * the app's proximity-based net builder requires.
  *
- * Known gap (noted in plan evidence): the app has no native .circ export yet,
- * so the export leg drives the package-level pipeline (parseLogisimProject ->
- * typed IR edit -> exportLogisimProject) in the test process, mirroring the
- * wire-add edit performed in the UI. When the app grows a .circ export, this
- * spec should capture the exported XML from the UI instead.
+ * The export leg captures the browser download from the app's native `.circ`
+ * action. The package-level round-trip suite separately proves the typed IR
+ * serializer against the broader corpus.
  */
 
 const ORIGINAL_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
@@ -38,46 +34,62 @@ const ORIGINAL_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
   </circuit>
 </project>`;
 
-/** The supported edit mirrored into the project IR: A.y is also wired to XOR.b. */
-const EDIT_WIRE = { from: { x: 228, y: 108 }, to: { x: 256, y: 124 } };
+const UNSUPPORTED_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <circuit name="unsupported">
+    <comp lib="9" loc="(200,100)" name="Future Magic"><a name="secret" val="preserve-me"/></comp>
+    <wire from="bad-endpoint" to="(300,100)"/>
+  </circuit>
+</project>`;
 
-function withEditedWire(project: LogisimProject): LogisimProject {
-  return {
-    ...project,
-    circuits: project.circuits.map((circuit) =>
-      circuit.name === project.mainCircuit
-        ? {
-            ...circuit,
-            wires: [
-              ...circuit.wires,
-              {
-                id: `${circuit.id}:wire:${circuit.wires.length}`,
-                from: EDIT_WIRE.from,
-                to: EDIT_WIRE.to,
-                xmlAttributes: {},
-                source: {
-                  tag: "wire",
-                  ordinal: circuit.wires.length,
-                  attributes: {},
-                  rawXml: `<wire from="(${EDIT_WIRE.from.x},${EDIT_WIRE.from.y})" to="(${EDIT_WIRE.to.x},${EDIT_WIRE.to.y})"/>`,
-                },
-              },
-            ],
-          }
-        : circuit,
+// One disconnected representative per primitive emitted by the native Studio
+// exporter. This intentionally exercises export/import classification rather
+// than simulation topology; the package corpus owns semantic truth vectors.
+const NATIVE_PRIMITIVE_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
+<project source="2.7.1" version="1.0">
+  <main name="main"/>
+  <circuit name="main">
+    <comp loc="(20,20)" name="Pin"><a name="label" val="IN"/></comp>
+    <comp loc="(40,20)" name="Pin"><a name="output" val="true"/><a name="label" val="OUT"/></comp>
+    <comp loc="(60,20)" name="AND Gate"/>
+    <comp loc="(80,20)" name="OR Gate"/>
+    <comp loc="(100,20)" name="NOT Gate"/>
+    <comp loc="(120,20)" name="XOR Gate"/>
+    <comp loc="(140,20)" name="NAND Gate"/>
+    <comp loc="(160,20)" name="NOR Gate"/>
+    <comp loc="(180,20)" name="XNOR Gate"/>
+    <comp loc="(200,20)" name="Buffer"/>
+    <comp loc="(220,20)" name="Multiplexer"/>
+    <comp loc="(240,20)" name="Clock"/>
+    <comp loc="(260,20)" name="LED"/>
+    <comp loc="(280,20)" name="Probe"/>
+    <comp loc="(300,20)" name="Register"/>
+    <comp loc="(320,20)" name="JK Flip-Flop"/>
+    <comp loc="(340,20)" name="SR Flip-Flop"/>
+    <comp loc="(360,20)" name="Controlled Buffer"/>
+    <comp loc="(380,20)" name="Demultiplexer"/>
+    <comp loc="(400,20)" name="Comparator"/>
+    <comp loc="(420,20)" name="Adder"/>
+    <comp loc="(440,20)" name="Odd Parity Gate"/>
+    <comp loc="(460,20)" name="Tunnel"><a name="label" val="BUS"/></comp>
+    <comp loc="(480,20)" name="Counter"><a name="width" val="2"/></comp>
+    <comp loc="(500,20)" name="Shift Register"><a name="width" val="4"/><a name="length" val="4"/></comp>
+    <comp loc="(520,20)" name="ROM"><a name="addrWidth" val="2"/><a name="dataWidth" val="1"/><a name="contents" val="1010"/></comp>
+    <comp loc="(540,20)" name="RAM"><a name="addrWidth" val="3"/><a name="dataWidth" val="1"/></comp>
+    <comp loc="(560,20)" name="Splitter"><a name="fanout" val="4"/><a name="bitwidth" val="4"/></comp>
+    <comp loc="(580,20)" name="Bit Extender"><a name="in_width" val="4"/><a name="out_width" val="8"/></comp>
+    <comp loc="(600,20)" name="PLA"><a name="inputs" val="2"/><a name="contents" val="1010"/></comp>
+  </circuit>
+</project>`;
+
+const REAL_CORPUS = (
+  JSON.parse(
+    readFileSync(
+      resolve(process.cwd(), "../../test-vectors/logisim/real-corpus/manifest.json"),
+      "utf8",
     ),
-  };
-}
-
-/** Fail-closed export must accept the fully supported subset. */
-function exportEditedXml(): string {
-  const parsed = parseLogisimProject(ORIGINAL_CIRC);
-  if (!parsed.ok) throw new Error(`fixture failed to parse: ${parsed.errors[0]}`);
-  const exported = exportLogisimProject(withEditedWire(parsed.project));
-  if (!exported.ok)
-    throw new Error(`supported subset failed export: ${exported.issues[0]?.message}`);
-  return exported.xml;
-}
+  ) as { files: readonly { id: string; path: string }[] }
+).files.map((fixture) => ({ ...fixture, path: resolve(process.cwd(), "../..", fixture.path) }));
 
 type Observed = { id: string; typeId: string; label: string; value: string };
 
@@ -151,7 +163,7 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   await toggleInput(page, inputA);
   await expect.poll(() => outputValue(page)).toBe("0"); // back to A=0
 
-  // --- Supported edit: add a wire A.y -> XOR.b (turns XOR into a constant) --
+  // --- Supported edit: add a redundant A.y -> XOR.a wire --------------------
   const parts = await observed(page);
   const inputIndex = parts.findIndex(({ label }) => label === "A");
   const xorIndex = parts.findIndex(({ typeId }) => typeId === "C-XOR");
@@ -160,23 +172,29 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   await connectPins(
     page,
     { componentIndex: inputIndex, pinId: "y" },
-    { componentIndex: xorIndex, pinId: "b" },
+    { componentIndex: xorIndex, pinId: "a" },
   );
   await expect(studio).toHaveAttribute("data-wire-count", "4");
 
-  // Edited behavior: Y = A XOR A = 0 regardless of B.
+  // Edited behavior remains deterministic: the redundant same-driver wire
+  // does not create a second driver or alter the XOR truth table.
   await toggleInput(page, inputA);
-  await expect.poll(() => outputValue(page)).toBe("0"); // A=1, B=0 -> edited circuit reads 0
+  await expect.poll(() => outputValue(page)).toBe("1"); // A=1, B=0
 
-  // --- Export (package pipeline; see header note) and re-import -------------
+  // --- Native app export and re-import --------------------------------------
 
-  // Export is fail-closed: the supported subset exports and the edit survives
-  // serialization (4 wires, including the added A.y -> XOR.b segment).
-  const exportedXml = exportEditedXml();
+  // Editing through Layers can move focus away from the Share rail; select
+  // the rail explicitly so the native export action is part of this workflow.
+  await page.locator("#design-rail-tab-share").click();
+  await expect(page.locator("[data-share-card]")).toBeVisible();
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("[data-share-export-circ]").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("Main.circ");
+  const exportedXml = await readFile((await download.path()) ?? "", "utf8");
   expect(exportedXml.match(/<wire\b/g)).toHaveLength(4);
-  expect(exportedXml).toContain('from="(228,108)" to="(256,124)"');
 
-  const reopened = await openBlankProject(page);
+  const { studio: reopened } = await openBlankProject(page);
   const reReport = await importCirc(page, "xor-roundtrip-exported.circ", exportedXml);
   await expect(
     reReport.locator('[data-logisim-item][data-logisim-class="equivalent"]'),
@@ -193,7 +211,82 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   const reInputA = await componentIdByLabel(page, "A");
   const reInputB = await componentIdByLabel(page, "B");
   await toggleInput(page, reInputA);
-  await expect.poll(() => outputValue(page)).toBe("0"); // A=1, B=0 -> still 0 (edited truth preserved)
+  await expect.poll(() => outputValue(page)).toBe("1"); // A=1, B=0
   await toggleInput(page, reInputB);
-  await expect.poll(() => outputValue(page)).toBe("0"); // A=1, B=1 -> still 0
+  await expect.poll(() => outputValue(page)).toBe("0"); // A=1, B=1
+});
+
+test("shows unsupported constructs and places nothing when an import cannot be proven safe", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workflow is covered at the desktop canvas size",
+  );
+  const { studio } = await openBlankProject(page);
+
+  const report = await importCirc(page, "unsupported.circ", UNSUPPORTED_CIRC);
+  await expect(report.locator('[data-logisim-item][data-logisim-class="unsupported"]')).toHaveCount(
+    1,
+  );
+  await expect(report.locator("[data-logisim-error]")).toHaveCount(0);
+  // Valid XML is classified and shown, but an unmapped component/invalid wire
+  // cannot silently become a different Signal Foundry circuit.
+  await expect(studio).toHaveAttribute("data-component-count", "0");
+  await expect(studio).toHaveAttribute("data-wire-count", "0");
+});
+
+test("native export round-trips every supported primitive classification", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workflow is covered at the desktop canvas size",
+  );
+  const { studio } = await openBlankProject(page);
+  const report = await importCirc(page, "native-primitives.circ", NATIVE_PRIMITIVE_CIRC);
+  await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(
+    30,
+  );
+  await expect(studio).toHaveAttribute("data-component-count", "30");
+
+  await page.locator("#design-rail-tab-share").click();
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("[data-share-export-circ]").click();
+  const download = await downloadPromise;
+  const exportedXml = await readFile((await download.path()) ?? "", "utf8");
+  expect(exportedXml.match(/<comp\b/g)).toHaveLength(30);
+
+  const { studio: reopened } = await openBlankProject(page);
+  const reReport = await importCirc(page, "native-primitives-exported.circ", exportedXml);
+  await expect(
+    reReport.locator('[data-logisim-item][data-logisim-class="equivalent"]'),
+  ).toHaveCount(30);
+  await expect(reopened).toHaveAttribute("data-component-count", "30");
+});
+
+test("opens every real corpus project and fails closed on mixed semantics", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-1440x900",
+    "workflow is covered at the desktop canvas size",
+  );
+
+  for (const fixture of REAL_CORPUS) {
+    const { studio } = await openBlankProject(page);
+    const xml = await readFile(fixture.path, "utf8");
+    const report = await importCirc(page, `${fixture.id}.circ`, xml);
+    expect(
+      await report
+        .locator(
+          '[data-logisim-item][data-logisim-class="unsupported"], [data-logisim-item][data-logisim-class="approximated"], [data-logisim-item][data-logisim-class="opaque_preserved"]',
+        )
+        .count(),
+    ).toBeGreaterThan(0);
+    // Mixed projects must not place only the mapped pieces: that would make a
+    // subsequent native export silently drop the unsupported components.
+    await expect(studio).toHaveAttribute("data-component-count", "0");
+    await expect(studio).toHaveAttribute("data-wire-count", "0");
+  }
 });

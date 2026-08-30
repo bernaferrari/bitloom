@@ -8,9 +8,11 @@ import type { EditorSelection } from "../selection/model";
 import type { PointerGesture } from "../gestures/state";
 import { completeMarqueeGesture, type MarqueeCompletion } from "./pointerCompletion";
 import type { WirePointerPin } from "./wirePointer";
+import type { WireGestureKind } from "./magneticWiring";
 
 export type PointerReleasePorts<TComponent extends SelectableComponent> = Readonly<{
   tool: string;
+  wireGesture: WireGestureKind;
   wireOrigin: WirePointerPin | null;
   cursorWorld: EditorPoint;
   wireThreshold: number;
@@ -25,6 +27,7 @@ export type PointerReleasePorts<TComponent extends SelectableComponent> = Readon
 
 export type PointerReleasePlan = Readonly<{
   isWiring: boolean;
+  cancelWire: boolean;
   wireTarget: WirePointerPin | null;
   releaseButtonId: string | null;
   marquee: MarqueeCompletion | null;
@@ -35,7 +38,7 @@ export type PointerReleasePlan = Readonly<{
 export function resolvePointerRelease<TComponent extends SelectableComponent>(
   ports: PointerReleasePorts<TComponent>,
 ): PointerReleasePlan {
-  if (ports.tool === "wire") {
+  if (ports.wireGesture) {
     let wireTarget: WirePointerPin | null = null;
     if (ports.wireOrigin) {
       const moved = Math.hypot(
@@ -54,6 +57,7 @@ export function resolvePointerRelease<TComponent extends SelectableComponent>(
     }
     return {
       isWiring: true,
+      cancelWire: ports.wireGesture === "direct" && !wireTarget,
       wireTarget,
       releaseButtonId: null,
       marquee: null,
@@ -63,6 +67,7 @@ export function resolvePointerRelease<TComponent extends SelectableComponent>(
 
   return {
     isWiring: false,
+    cancelWire: false,
     wireTarget: null,
     releaseButtonId: ports.buttonHeldId,
     marquee: ports.drag

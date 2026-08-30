@@ -1,53 +1,10 @@
-// @ts-nocheck — View ctx fields are loosely typed at the render boundary
-// (see circuitStudioViewCtx.ts); sections stay verbatim JSX moves from
-// CircuitStudioView with props threaded through the existing ctx types.
-
-import type { StudioViewActionSlices } from "./studioViewActionSlices";
-import type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
+import type { StudioDialogsPort } from "./studioDialogsPort";
 import { StudioAppDialogs, focusAfterWireName, wireNameSavedStatus } from "./StudioAppDialogs";
 import { type WireId } from "@signal-foundry/core";
-import { t } from "../lib/i18n";
-
-type StudioViewCtx = CircuitStudioViewCtx & StudioViewActionSlices;
+import { uiText as t } from "../lib/i18n";
 
 /** Studio dialogs: mobile code sheet, wire naming, VHDL/import support, agent proposals. */
-export function StudioDialogsSection(props: {
-  ctx: Pick<
-    StudioViewCtx,
-    | "acceptProposal"
-    | "agentLog"
-    | "agentOpen"
-    | "canvasEl"
-    | "codeLang"
-    | "dispatchDocumentCommand"
-    | "importExport"
-    | "importOpen"
-    | "importReport"
-    | "localeId"
-    | "missionAssist"
-    | "mobileCodeOpen"
-    | "openSettingsSupport"
-    | "proposalDiff"
-    | "proposalDraft"
-    | "proposalStatus"
-    | "refresh"
-    | "rejectProposal"
-    | "runAgentBuilder"
-    | "selectedComponentCode"
-    | "selectedOne"
-    | "setAgentOpen"
-    | "setCodeLang"
-    | "setImportOpen"
-    | "setInspectorTab"
-    | "setMobileCodeOpen"
-    | "setStatus"
-    | "setVhdlOpen"
-    | "setWireNameEditor"
-    | "vhdlOpen"
-    | "vhdlText"
-    | "wireNameEditor"
-  >;
-}) {
+export function StudioDialogsSection(props: { ctx: StudioDialogsPort }) {
   const {
     acceptProposal,
     agentLog,
@@ -83,6 +40,7 @@ export function StudioDialogsSection(props: {
     wireNameEditor,
   } = props.ctx;
   const { onImportFile } = importExport;
+  const dialogCanvas = () => canvasEl ?? null;
   return (
     <StudioAppDialogs
       locale={localeId()}
@@ -101,11 +59,11 @@ export function StudioDialogsSection(props: {
         setMobileCodeOpen(true);
       }}
       wireNameEditor={wireNameEditor()}
-      canvasEl={canvasEl}
+      canvasEl={dialogCanvas()}
       onCancelWireName={() => {
         const returnFocus = wireNameEditor()?.returnFocus;
         setWireNameEditor(null);
-        focusAfterWireName(returnFocus, canvasEl);
+        focusAfterWireName(returnFocus, dialogCanvas());
       }}
       onSaveWireName={(name) => {
         const editor = wireNameEditor();
@@ -118,7 +76,7 @@ export function StudioDialogsSection(props: {
         setWireNameEditor(null);
         setStatus(wireNameSavedStatus(name, localeId()));
         refresh();
-        focusAfterWireName(editor.returnFocus, canvasEl);
+        focusAfterWireName(editor.returnFocus, dialogCanvas());
       }}
       vhdlOpen={vhdlOpen()}
       vhdlText={vhdlText()}

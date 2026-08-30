@@ -1,6 +1,9 @@
-import { LucideDownload, LucideHardDrive, LucideLoaderCircle, LucideRefreshCw } from "lucide-solid";
+import LucideDownload from "lucide-solid/icons/download";
+import LucideHardDrive from "lucide-solid/icons/hard-drive";
+import LucideLoaderCircle from "lucide-solid/icons/loader-circle";
+import LucideRefreshCw from "lucide-solid/icons/refresh-cw";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { WorkspaceHydrationState } from "./workspaceStateTypes";
 
 export function WorkspaceStatePersistence(props: {

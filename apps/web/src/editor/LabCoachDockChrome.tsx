@@ -1,5 +1,5 @@
 import { Show, type Accessor, type JSX, type Setter } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { LabCoachDomain, LabCoachTabId } from "../lib/labCoachPolicy";
 import type { LabCoachTab } from "./labCoachTabsModel";
 import { LabCoachDockHeader } from "./LabCoachDockHeader";

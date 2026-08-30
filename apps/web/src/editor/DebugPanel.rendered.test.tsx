@@ -38,6 +38,7 @@ describe("DebugPanel simulation diagnostic", () => {
     expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
       "no explain",
     );
+    expect(rendered.container.querySelector("[data-waveform-panel]")).not.toBeNull();
   });
 
   it("shows structural ERC diagnostics", () => {

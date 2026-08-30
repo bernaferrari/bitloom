@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 import { StudioPauseActions } from "./StudioPauseActions";
 import { StudioPauseQuit } from "./StudioPauseQuit";

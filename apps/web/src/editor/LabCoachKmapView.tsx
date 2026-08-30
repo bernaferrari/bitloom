@@ -1,5 +1,5 @@
 import { For, Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { emptyKMap, KMAP_LABELS, paintAorB, toggleKCell } from "../lib/kmapCoach";
 import {
   labCoachChipOn,

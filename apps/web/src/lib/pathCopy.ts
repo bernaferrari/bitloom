@@ -1,8 +1,17 @@
 /** Locale overlays for architecture path + difficulty chrome. */
 import type { LocaleId } from "./i18n";
 import type { ArchitecturePathId, PathDifficulty } from "./campaignPaths";
+import { teachingCopy } from "./presentationCopy";
 
 type PathCopy = { title: string; short?: string; blurb: string };
+
+function presentPathCopy(copy: PathCopy): PathCopy {
+  return {
+    title: teachingCopy(copy.title),
+    blurb: teachingCopy(copy.blurb),
+    ...(copy.short === undefined ? {} : { short: teachingCopy(copy.short) }),
+  };
+}
 
 const PATH_PT: Record<string, PathCopy> = {
   logic_only: {
@@ -85,16 +94,16 @@ export function pathCopy(
     blurb: withPathLivingBlurb(base.blurb ?? "", locale),
   };
   if (base.short !== undefined) b.short = base.short;
-  if (locale !== "pt-BR" || !id) return b;
+  if (locale !== "pt-BR" || !id) return presentPathCopy(b);
   const o = PATH_PT[id];
-  if (!o) return b;
+  if (!o) return presentPathCopy(b);
   const next: PathCopy = {
     title: o.title || b.title,
     blurb: withPathLivingBlurb(o.blurb || base.blurb || "", locale),
   };
   const short = o.short || b.short;
   if (short !== undefined) next.short = short;
-  return next;
+  return presentPathCopy(next);
 }
 
 /** Topic chip labels on path cards. */
@@ -139,13 +148,13 @@ export function difficultyCopy(
     title: base.title ?? id ?? "",
     blurb: withPathLivingBlurb(base.blurb ?? "", locale),
   };
-  if (locale !== "pt-BR" || !id) return b;
+  if (locale !== "pt-BR" || !id) return presentPathCopy(b);
   const o = DIFF_PT[id];
-  if (!o) return b;
-  return {
+  if (!o) return presentPathCopy(b);
+  return presentPathCopy({
     title: o.title || b.title,
     blurb: withPathLivingBlurb(o.blurb || base.blurb || "", locale),
-  };
+  });
 }
 
 export function pathCopyCoverageIds(): string[] {

@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { nandMatchLabel, toggleBit01 } from "./labCoachPathRunModel";
 import { matchAttr, nandBoth1Note, nandDeMorganLine, nandGateLine } from "./labCoachPathFrontModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

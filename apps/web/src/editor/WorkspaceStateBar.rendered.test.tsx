@@ -55,6 +55,8 @@ describe("WorkspaceStateBar", () => {
     expect(
       rendered.container.querySelector("[data-workspace-persistence-error]")?.getAttribute("role"),
     ).toBe("alert");
+    expect(rendered.container.textContent).toContain("Could not save this circuit");
+    expect(rendered.container.textContent).not.toMatch(/storage|persistence|hydration/i);
   });
 
   it("exposes offline backup, read-only, and policy-based large-document actions", () => {
@@ -79,6 +81,9 @@ describe("WorkspaceStateBar", () => {
     expect(rendered.container.querySelector("[data-workspace-offline]")).not.toBeNull();
     expect(rendered.container.querySelector("[data-workspace-readonly]")).not.toBeNull();
     expect(rendered.container.querySelector("[data-workspace-large-document]")).not.toBeNull();
+    expect(rendered.container.textContent).toContain("Este circuito pode ficar mais lento");
+    expect(rendered.container.textContent).toContain("Manter a edição fluida");
+    expect(rendered.container.textContent).not.toMatch(/documento grande|modo de desempenho/i);
     (rendered.container.querySelector("[data-workspace-backup]") as HTMLButtonElement).click();
     (
       rendered.container.querySelector("[data-workspace-enable-performance]") as HTMLButtonElement

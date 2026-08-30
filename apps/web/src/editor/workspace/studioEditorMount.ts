@@ -21,6 +21,7 @@ export type StudioEditorMountOptions = Readonly<{
   gridSize: number;
   theme: CanvasLifecycleOptions["theme"];
   events: StudioEventHandlers;
+  onPointerMove: CanvasLifecycleOptions["onPointerMove"];
   onResize: () => void;
   onThemeChanged: () => void;
   ownerDispose?: () => void;
@@ -48,6 +49,7 @@ export function mountStudioEditor(options: StudioEditorMountOptions): StudioEdit
       gridSize: options.gridSize,
       theme: options.theme,
       events: options.events,
+      onPointerMove: options.onPointerMove,
       onResize: options.onResize,
       onThemeChanged: options.onThemeChanged,
     });

@@ -5,7 +5,7 @@ import { livingLabsForWeakDomains } from "./domainLivingLabs";
 describe("exam rebuild CTAs label living vs closed-tool specialty desks", () => {
   it("i18n kind labels + AssessmentPanel wires scaffold into CTA and data attrs", () => {
     expect(t("exam.rebuildLabCta", "en")).toMatch(/\{kind\}/);
-    expect(t("exam.rebuildLabCta", "en")).toMatch(/^Law:/);
+    expect(t("exam.rebuildLabCta", "en")).toMatch(/^Open /);
     expect(t("exam.rebuildKindLiving", "en")).toMatch(/living/i);
     expect(t("exam.rebuildKindBlueprint", "en")).toMatch(/closed-tool|blueprint|desk/i);
     expect(t("exam.rebuildKindBlueprint", "pt-BR")).toMatch(/mesa fechada|fechada/i);

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openBlankProject, placePart, placePartAtWorld, primaryShortcut } from "./helpers";
+import { openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
 
 test("duplicates by Alt-drag as one undo unit and exposes precise context actions", async ({
   page,
@@ -9,7 +9,7 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
     "pointer mechanics are covered once at a deterministic desktop canvas size",
   );
   const { studio, canvas } = await openBlankProject(page);
-  await placePart(page, canvas, "C-NOT", 420, 300);
+  await placePartAtWorld(page, "C-NOT", 420, 300);
   await page.locator('[data-dock-tool="select"]').click();
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator("[data-object-component]").first().click();
@@ -47,8 +47,14 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await studio.focus();
   await primaryShortcut(page, "a");
   await expect(studio).toHaveAttribute("data-selection-count", "4");
-  await canvas.click({ button: "right", position: { x: 640, y: 420 } });
+  const contextPoint = {
+    x: Math.max(320, bounds.width - 440),
+    y: Math.max(240, bounds.height - 160),
+  };
+  await canvas.click({ button: "right", position: contextPoint });
 
+  const contextMenuSurface = page.locator("[data-selection-context-menu]");
+  await expect(contextMenuSurface).toBeVisible();
   const menu = page.getByRole("menu", { name: "Selection actions" });
   await expect(menu.getByRole("menuitem", { name: "Align left" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Distribute horizontally" })).toBeVisible();
@@ -66,7 +72,7 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await expect(studio).not.toHaveAttribute("data-document-revision", revision!);
   await expect(canvas).toBeFocused();
 
-  await canvas.click({ button: "right", position: { x: 640, y: 420 } });
+  await canvas.click({ button: "right", position: contextPoint });
   await menu.getByRole("menuitem", { name: "Zoom to selection" }).click();
   await expect(canvas).toBeFocused();
 });

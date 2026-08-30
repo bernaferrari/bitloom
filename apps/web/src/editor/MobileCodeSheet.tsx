@@ -2,7 +2,7 @@ import type { YComponent } from "@signal-foundry/collab";
 import type { ComponentCodeLang } from "@signal-foundry/hdl";
 import { Button } from "@signal-foundry/ui";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { MobileCodeSelected } from "./MobileCodeSelected";
 
 type MobileCodeSheetProps = {

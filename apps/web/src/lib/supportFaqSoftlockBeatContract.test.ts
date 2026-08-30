@@ -19,7 +19,7 @@ describe("Support FAQ softlock names MIT lab beat + coach", () => {
     expect(enTest!.a).toMatch(/Predict|coach|CODE/i);
     expect(ptSoftlock!.a).toMatch(/Dispositivo Vivo/i);
     expect(ptSoftlock!.a).toMatch(/batida|MIT|trava/i);
-    expect(ptSoftlock!.a).toMatch(/placa inicial|backup/i);
+    expect(ptSoftlock!.a).toMatch(/Dispositivo Vivo inicial|backup/i);
     expect(ptSoftlock!.a).not.toMatch(/\bseed\b/i);
     expect(ptSoftlock!.a).not.toMatch(/\bRun\b/);
     expect(ptTest!.a).toMatch(/Previs|teste|coach|CODE/i);

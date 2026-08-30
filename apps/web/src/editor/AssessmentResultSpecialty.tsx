@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { specialtyElectivesForWeakDomains } from "../lib/domainLivingLabs";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { specialtyElectiveCta } from "./assessmentPanelCopy";
 import { rebuildMissionHref } from "./assessmentPanelModel";
 import { examPathAttr, hasSpecialtyElectives, isPathMode } from "./assessmentResultViewModel";

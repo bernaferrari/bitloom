@@ -1,5 +1,5 @@
-import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { Show, type JSX } from "solid-js";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createMenuFocusOwner } from "./accessibility/focusOwnership";
 import {
   MORE_MENU_ITEMS,
@@ -12,6 +12,8 @@ export type MoreCommandMenuProps = {
   open: boolean;
   locale: LocaleId;
   aiEnabled: boolean;
+  ariaLabel?: string;
+  leadingItems?: JSX.Element;
   onOpenChange: (open: boolean) => void;
   onCommand: (command: MoreCommand) => void;
 };
@@ -32,11 +34,15 @@ export function MoreCommandMenu(props: MoreCommandMenuProps) {
       <div
         ref={menu}
         id="studio-more-command-menu"
-        class="cs-float absolute right-0 top-[calc(100%+6px)] z-40 min-w-[12.5rem] p-1"
+        class="cs-float cs-topbar-menu absolute right-0 top-[calc(100%+6px)] z-40 min-w-[13.5rem] p-1"
         role="menu"
-        aria-label={t("menu.more", props.locale)}
+        aria-label={props.ariaLabel ?? t("menu.more", props.locale)}
         onKeyDown={menuFocusOwner.onKeyDown}
       >
+        <Show when={props.leadingItems}>
+          {props.leadingItems}
+          <div class="cs-topbar-menu__separator" role="separator" />
+        </Show>
         {MORE_MENU_ITEMS.map(([command, key]) => (
           <button
             type="button"

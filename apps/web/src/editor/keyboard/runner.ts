@@ -51,6 +51,7 @@ export type KeyboardRunnerActions = Readonly<{
   resetZoom: () => void;
   cycleSelection: (reverse: boolean) => void;
   deleteSelection: () => void;
+  editSelection: () => void;
   nudgeSelection: (direction: "left" | "right" | "up" | "down", multiplier: 1 | 4 | 10) => void;
   selectTool: (tool: "select" | "wire" | "pan") => void;
   testMission: () => void;
@@ -67,6 +68,12 @@ function keyboardTarget(event: KeyboardEvent): KeyboardTarget {
   if (typeof HTMLInputElement !== "undefined" && target instanceof HTMLInputElement) return "input";
   if (typeof HTMLTextAreaElement !== "undefined" && target instanceof HTMLTextAreaElement)
     return "textarea";
+  if (
+    typeof HTMLElement !== "undefined" &&
+    target instanceof HTMLElement &&
+    target.closest("button, a[href], select, [role='button'], [role='menuitem']")
+  )
+    return "control";
   return typeof HTMLElement !== "undefined" &&
     target instanceof HTMLElement &&
     target.isContentEditable
@@ -197,6 +204,8 @@ function executeKeyboardIntent(
       return actions.cycleSelection(intent.reverse);
     case "selection.delete":
       return actions.deleteSelection();
+    case "selection.edit":
+      return actions.editSelection();
     case "selection.nudge":
       return actions.nudgeSelection(intent.direction, intent.multiplier);
     case "tool.select":

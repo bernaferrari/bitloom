@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { representationCopy } from "../lib/productModelCopy";
 import { REPRESENTATION_MODES, type RepresentationMode } from "../lib/productLenses";
 

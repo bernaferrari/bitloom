@@ -75,20 +75,41 @@ describe("StudioSettingsPanel", () => {
     const close = document.querySelector("[data-settings-close]") as HTMLButtonElement;
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(document.activeElement).toBe(close);
-    const dialogButtons = [...dialog.querySelectorAll<HTMLButtonElement>("button")];
-    const lastButton = dialogButtons.at(-1)!;
-    lastButton.focus();
-    lastButton.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    const groups = [...dialog.querySelectorAll<HTMLDetailsElement>(".cs-settings-group")];
+    expect(groups).toHaveLength(7);
+    expect(groups.every((group) => !group.open)).toBe(true);
+    expect(dialog.querySelector("[data-settings-support] > summary")?.textContent?.trim()).toMatch(
+      /help/i,
+    );
+    expect(dialog.querySelector(".cs-settings-primary")?.tagName).toBe("FIELDSET");
+    expect(dialog.querySelector(".cs-settings-primary legend")?.textContent).toBe(
+      "Studio preferences",
+    );
+    expect(dialog.querySelector("[data-settings-clean]")?.parentElement?.textContent).toContain(
+      "Hide side panels for screenshots",
+    );
+    const version = dialog.querySelector("[data-app-version]");
+    expect(version?.closest(".cs-settings-group")).not.toBeNull();
+    const lastFocusable = groups.at(-1)!.querySelector("summary") as HTMLElement;
+    lastFocusable.focus();
+    lastFocusable.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
     expect(document.activeElement).toBe(close);
     close.focus();
     close.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }),
     );
-    expect(document.activeElement).toBe(lastButton);
+    expect(document.activeElement).toBe(lastFocusable);
     (document.querySelector("[data-settings-perf]") as HTMLInputElement).click();
-    (document.querySelector("[data-study-export]") as HTMLButtonElement).click();
-    (document.querySelector("[data-settings-deck-tip-support-faq]") as HTMLButtonElement).click();
+    const studyExport = document.querySelector("[data-study-export]") as HTMLButtonElement;
+    (studyExport.closest("details") as HTMLDetailsElement).open = true;
+    studyExport.click();
+    const deckSupport = document.querySelector(
+      "[data-settings-deck-tip-support-faq]",
+    ) as HTMLButtonElement;
+    (deckSupport.closest("details") as HTMLDetailsElement).open = true;
+    deckSupport.click();
     const locale = document.querySelector("[data-locale-select]") as HTMLSelectElement;
+    (locale.closest("details") as HTMLDetailsElement).open = true;
     locale.value = "pt-BR";
     locale.dispatchEvent(new Event("change", { bubbles: true }));
     close.click();
@@ -148,7 +169,9 @@ describe("StudioSettingsPanel", () => {
       />
     ));
     project = current;
-    (document.querySelector("[data-backup-export]") as HTMLButtonElement).click();
+    const exportButton = document.querySelector("[data-backup-export]") as HTMLButtonElement;
+    (exportButton.closest("details") as HTMLDetailsElement).open = true;
+    exportButton.click();
     expect(getBackupProject).toHaveBeenCalledOnce();
     expect(createObjectURL).toHaveBeenCalledOnce();
     const blob = createObjectURL.mock.calls[0]?.[0] as Blob;

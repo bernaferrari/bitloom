@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { AnalyticsEvent } from "../lib/analytics";
 import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
 import {
@@ -10,6 +10,7 @@ import { exportProjectFolder, type ProjectDocument } from "@signal-foundry/proje
 import {
   gitCircuitDoc,
   gitFolderFilename,
+  canSafelyPlaceImport,
   importClassificationSummary,
   placeablesToGenerated,
   scaledPlaceablesToGenerated,
@@ -27,6 +28,7 @@ import {
   type PackedStudioIssueCode,
 } from "./simulation/packedStudioNetlist";
 import type { Netlist } from "@signal-foundry/simulator-js";
+import { exportStudioCircuitAsLogisim } from "./studioLogisimExport";
 
 export type StudioImportExportPorts = Readonly<{
   locale: () => LocaleId;
@@ -64,6 +66,7 @@ export type StudioImportExportPorts = Readonly<{
   buildNetlist: () => Netlist | null;
   track: (event: Extract<AnalyticsEvent, { type: "export" }>) => void;
   writeClipboard: (text: string) => Promise<void>;
+  downloadUrl: (url: string, filename: string) => void;
 }>;
 
 export function createStudioImportExportActions(p: StudioImportExportPorts) {
@@ -118,7 +121,13 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
     const text = await file.text();
     const report = parseCircXml(text);
     p.setCircImportReport(report);
-    if (report.ok && p.binding() && p.canMutate() && report.placeables?.length) {
+    if (
+      report.ok &&
+      canSafelyPlaceImport(report.items) &&
+      p.binding() &&
+      p.canMutate() &&
+      report.placeables?.length
+    ) {
       try {
         const generated = placeablesToGenerated(report.placeables);
         p.dispatchGenerated(generatedPlacementCommand(generated, { origin: "logisim-import" }));
@@ -169,6 +178,25 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
     p.track({ type: "export", kind: "git" });
   }
 
+  function exportCirc() {
+    const result = exportStudioCircuitAsLogisim(
+      p.project.name,
+      p.circuitName || "main",
+      p.listComponents(),
+      p.listWires(),
+    );
+    if (!result.ok) {
+      const detail = result.issues[0]?.message ?? "unsupported component or wire";
+      p.setStatus(t("status.logisimExportBlocked", p.locale()).replace("{detail}", detail));
+      return;
+    }
+    const stem = p.circuitName.replace(/\W+/g, "_") || "circuit";
+    const url = URL.createObjectURL(new Blob([result.xml], { type: "application/xml" }));
+    p.downloadUrl(url, `${stem}.circ`);
+    p.setStatus(t("status.logisimExported", p.locale()).replace("{name}", `${stem}.circ`));
+    p.track({ type: "export", kind: "circ" });
+  }
+
   function exportVhdl() {
     const name = hdlCircuitName(p.circuitName);
     const packed = buildPackedHdlDesign(name);
@@ -205,7 +233,13 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
       const report = parseCircXml(String(reader.result ?? ""));
       p.setImportReport(report);
       p.setImportOpen(true);
-      if (report.ok && p.binding() && p.canMutate() && report.placeables.length) {
+      if (
+        report.ok &&
+        canSafelyPlaceImport(report.items) &&
+        p.binding() &&
+        p.canMutate() &&
+        report.placeables.length
+      ) {
         const generated = scaledPlaceablesToGenerated(report.placeables);
         p.dispatchGenerated(generatedPlacementCommand(generated));
         p.setSeededEmpty(true);
@@ -234,6 +268,7 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
   return {
     importCircFile,
     exportGit,
+    exportCirc,
     exportVhdl,
     exportVerilog,
     scalarHdlCodeOrReport,

@@ -8,11 +8,8 @@ const KEYS = [
   "status.placeBetween",
   "status.bluespecFsm",
   "status.backupRestored",
-  "home.crashTip",
   "home.backupBlurb",
   "home.feat2b",
-  "home.hero2",
-  "quiz.draftRestored",
   "status.edgeStepAria",
 ] as const;
 
@@ -30,5 +27,9 @@ describe("first-light/place/status tips lead with Law/Lei on Living Device", () 
     expect(t("status.firstLightHint", "pt-BR")).not.toMatch(/First light/);
     expect(t("home.backupBlurb", "en")).toMatch(/Support FAQ|local-first/i);
     expect(t("status.couldNotPlaceAnd", "pt-BR")).toMatch(/Portas/i);
+    expect(t("quiz.draftRestored", "en")).toMatch(/draft restored.*answers.*remaining time/i);
+    expect(t("quiz.draftRestored", "pt-BR")).toMatch(
+      /rascunho restaurado.*respostas.*tempo restante/i,
+    );
   });
 });

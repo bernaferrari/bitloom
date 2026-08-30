@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsFormBackup(props: StudioSettingsFormProps) {

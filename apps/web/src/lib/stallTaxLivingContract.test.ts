@@ -88,7 +88,7 @@ describe("living stall-tax before CPI desk (MIT performance pedagogy)", () => {
     expect(desk.scaffold).toBe("blueprint");
     expect(desk.relatedIds ?? []).toEqual(expect.arrayContaining(["sf.stall-tax"]));
 
-    expect(notTipForMission("sf.stall-tax", "en")?.blurb).toMatch(/Living Device|CPI/i);
-    expect(notTipForMission("sf.stall-tax", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/);
+    expect(notTipForMission("sf.stall-tax", "en")?.blurb).toMatch(/stall|CPI|board/i);
+    expect(notTipForMission("sf.stall-tax", "pt-BR")?.blurb).toMatch(/stall|CPI|placa/i);
   });
 });

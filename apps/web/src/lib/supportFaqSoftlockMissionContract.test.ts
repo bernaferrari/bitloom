@@ -8,7 +8,7 @@ describe("Support FAQ softlock uses Mission panel language", () => {
     expect(en.a).toMatch(/Living Device|mission coach|Mission/i);
     expect(en.a).toMatch(/Restore seed from Mission/i);
     expect(en.a).not.toMatch(/from Quest/i);
-    expect(pt.a).toMatch(/Dispositivo Vivo|Missão|placa inicial/i);
+    expect(pt.a).toMatch(/Dispositivo Vivo|Missão|Dispositivo Vivo inicial/i);
   });
 
   it("depot SUPPORT_FAQ softlock/stuck points Open Mission not Open Quest", () => {

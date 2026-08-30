@@ -1,9 +1,7 @@
-// @ts-nocheck — View ctx fields are loosely typed at the render boundary
-// (see circuitStudioViewCtx.ts); sections stay verbatim JSX moves from
-// CircuitStudioView with props threaded through the existing ctx types.
+// Sections stay verbatim JSX moves from CircuitStudioView while the rail port
+// keeps their session values and actions compiler-checked.
 
-import type { StudioViewActionSlices } from "./studioViewActionSlices";
-import type { CircuitStudioViewCtx } from "./circuitStudioViewCtx";
+import type { StudioRailPort } from "./studioRailPort";
 import { StudioLeftRail } from "./StudioLeftRail";
 import { StudioTopBar } from "./StudioTopBar";
 import { toggleComponentSelection, nextCircuitName } from "./studioDocumentDatasets";
@@ -17,22 +15,20 @@ import {
   muteStatus,
   persistStudioFlag,
 } from "./studioTopBarModel";
-import { addLayer } from "@signal-foundry/collab";
+import { addLayer, setLayers } from "@signal-foundry/collab";
 import { addCircuitToProject } from "../lib/projectStore";
 import { navigateModuleStack } from "../lib/modulePath";
-import { t, setLocale } from "../lib/i18n";
+import { uiText as t, setLocale } from "../lib/i18n";
 import { resetLocalProgress } from "../lib/softlockRecovery";
 import { resetCoreLabPass } from "../lib/coreLabGate";
 import { persistReduceMotion } from "../lib/reduceMotion";
 import { persistDeckMode } from "../lib/deckDetect";
 import { persistUiScale } from "../lib/uiScale";
 
-type StudioViewCtx = CircuitStudioViewCtx & StudioViewActionSlices;
-
 /** Left rail: asset palette, layers/object tree, and version history panels. */
 export function StudioLeftRailSection(props: {
   ctx: Pick<
-    StudioViewCtx,
+    StudioRailPort,
     | "activeLayerId"
     | "activeMission"
     | "achievements"
@@ -40,8 +36,9 @@ export function StudioLeftRailSection(props: {
     | "binding"
     | "choosePlaceType"
     | "circuitLayers"
-    | "compareVersionId"
     | "components"
+    | "compareVersionId"
+    | "dropPalettePart"
     | "fitSelection"
     | "flatPalette"
     | "ghostOtherLayers"
@@ -69,7 +66,6 @@ export function StudioLeftRailSection(props: {
     | "setCompareVersionId"
     | "setGhostOtherLayers"
     | "setInspectorTab"
-    | "setLayers"
     | "setLibCollapsed"
     | "setLeftPanel"
     | "setPaletteFocus"
@@ -89,6 +85,7 @@ export function StudioLeftRailSection(props: {
     | "versions"
     | "wires"
   >;
+  onClose: () => void;
 }) {
   const {
     activeLayerId,
@@ -98,8 +95,9 @@ export function StudioLeftRailSection(props: {
     binding,
     choosePlaceType,
     circuitLayers,
-    compareVersionId,
     components,
+    compareVersionId,
+    dropPalettePart,
     fitSelection,
     flatPalette,
     ghostOtherLayers,
@@ -127,7 +125,6 @@ export function StudioLeftRailSection(props: {
     setCompareVersionId,
     setGhostOtherLayers,
     setInspectorTab,
-    setLayers,
     setLibCollapsed,
     setLeftPanel,
     setPaletteFocus,
@@ -154,6 +151,7 @@ export function StudioLeftRailSection(props: {
       locale={localeId()}
       panel={leftPanel()}
       onPanelChange={setLeftPanel}
+      onClose={props.onClose}
       assets={{
         query: assetQuery(),
         focusIndex: paletteFocus(),
@@ -173,6 +171,7 @@ export function StudioLeftRailSection(props: {
         onGroupCollapsedChange: (groupId, collapsed) =>
           setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed })),
         onChoose: (item) => choosePlaceType(item.typeId),
+        onDrop: (item, point) => dropPalettePart(item.typeId, point),
       }}
       layers={{
         objectTreeFocusRequest: treeFocusRequest(),
@@ -266,7 +265,7 @@ export function StudioLeftRailSection(props: {
 /** Top bar: circuit switcher, history, mute/pause, command palette, settings sheet. */
 export function StudioTopBarSection(props: {
   ctx: Pick<
-    StudioViewCtx,
+    StudioRailPort,
     | "achievements"
     | "canRedo"
     | "canUndo"
@@ -506,6 +505,7 @@ export function StudioTopBarSection(props: {
           setLocaleId(id);
           setStatus(languageStatus(id));
         },
+        onStatus: setStatus,
         onExportStudyData: exportStudyData,
         studyConsent: studyConsent(),
         onStudyConsentChange: (granted) => {

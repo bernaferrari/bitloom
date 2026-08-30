@@ -1,6 +1,6 @@
 import { Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { downloadLocalBackup } from "../lib/localBackup";
 import { createDialogFocusOwner } from "./accessibility/focusOwnership";
 import { StudioSettingsForm } from "./StudioSettingsForm";
@@ -48,7 +48,7 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
       <Portal>
         <div
           ref={panel}
-          class="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4"
+          class="cs-settings-backdrop fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4"
           data-settings-panel
           role="dialog"
           aria-modal="true"

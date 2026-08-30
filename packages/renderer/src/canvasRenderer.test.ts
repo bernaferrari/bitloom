@@ -38,6 +38,7 @@ function recorderCtx() {
     setLineDash: rec("setLineDash"),
     fillText: rec("fillText"),
     createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
   };
   // Structurally-complete 2D context stub; DOM lib type is unavailable in node env.
   const ctxAsDom = ctx as unknown as CanvasRenderingContext2D;
@@ -56,7 +57,11 @@ function makeCanvas(ctx: CanvasRenderingContext2D): HTMLCanvasElement {
 }
 
 /** Draws one component through the real drawComponent path and returns the ops. */
-function renderOne(typeId: string, size = { w: 48, h: 40 }): Call[] {
+function renderOne(
+  typeId: string,
+  size = { w: 48, h: 40 },
+  patch: Partial<RenderComponent> = {},
+): Call[] {
   const { ctxAsDom, calls } = recorderCtx();
   const comp: RenderComponent = {
     id: "c1",
@@ -71,6 +76,7 @@ function renderOne(typeId: string, size = { w: 48, h: 40 }): Call[] {
       { id: "b", x: 100, y: 108, dir: "in", name: "B" },
       { id: "y", x: 100 + size.w, y: 100, dir: "out", name: "Y" },
     ],
+    ...patch,
   };
   // drawComponent only reads scene paint flags; empty scene disables them all.
   const scene = { components: [comp], wires: [] } as unknown as Scene;
@@ -86,13 +92,31 @@ function renderOne(typeId: string, size = { w: 48, h: 40 }): Call[] {
 
 const lineTos = (calls: Call[]) => calls.filter((c) => c.op === "lineTo");
 const texts = (calls: Call[]) => calls.filter((c) => c.op === "fillText").map((c) => c.args[0]);
-/** Negation bubble: r=3.2 arc centered on the gate output pin (145, 100). */
+/** Negation bubble: a screen-stable arc centered just inside the gate output. */
 const hasBubble = (calls: Call[]) =>
   calls
     .filter((c) => c.op === "arc")
-    .some((c) => c.args[0] === 145 && c.args[1] === 100 && c.args[2] === 3.2);
+    .some((c) => c.args[0] === 145 && c.args[1] === 100 && c.args[2] === 3.4);
 
 describe("canvasRenderer symbol differentiation", () => {
+  it("does not paint inactive structural contract guides", () => {
+    const frame = renderOne("C-CONTRACT", { w: 640, h: 400 });
+
+    expect(texts(frame)).toEqual([]);
+    expect(frame.filter((call) => call.op === "fill")).toHaveLength(0);
+    expect(lineTos(frame)).toHaveLength(0);
+  });
+
+  it("reveals the contract guide only as contextual selection", () => {
+    const frame = renderOne("C-CONTRACT", { w: 640, h: 400 }, { selected: true });
+
+    expect(texts(frame)).toEqual(["Contract"]);
+    expect(frame.filter((call) => call.op === "fill")).toHaveLength(1);
+    expect(
+      frame.filter((call) => call.op === "setLineDash").map((call) => call.args[0]),
+    ).toContainEqual([6, 4]);
+  });
+
   it("draws an output bubble on NAND/NOR that AND/OR lack", () => {
     for (const base of ["C-AND", "C-OR"]) {
       expect(hasBubble(renderOne(base))).toBe(false);
@@ -103,7 +127,10 @@ describe("canvasRenderer symbol differentiation", () => {
       expect(texts(calls)).toContain(comp.replace("C-", ""));
     }
     // XNOR keeps its pre-existing bubble via the same helper
-    expect(hasBubble(renderOne("C-XNOR"))).toBe(true);
+    const xnor = renderOne("C-XNOR");
+    expect(hasBubble(xnor)).toBe(true);
+    expect(texts(xnor)).not.toContain("XOR");
+    expect(texts(xnor)).toContain("XNOR");
   });
 
   it("marks flip-flop clock inputs with an edge wedge and D/T/JK labels", () => {
@@ -130,16 +157,57 @@ describe("canvasRenderer symbol differentiation", () => {
     expect(texts(latch)).toContain("D");
   });
 
-  it("shapes INPUT as a rounded-left pad and OUTPUT as a right-pointing probe", () => {
+  it("renders source and sink as friendly state cards instead of CAD arrowheads", () => {
     const input = renderOne("C-INPUT", { w: 28, h: 28 });
     const output = renderOne("C-OUTPUT", { w: 28, h: 28 });
     const inputArcTos = input.filter((c) => c.op === "arcTo");
     const outputArcTos = output.filter((c) => c.op === "arcTo");
-    // INPUT rounds only its two left corners; OUTPUT is a plain arrow-head polygon
-    expect(inputArcTos.length).toBe(2);
-    expect(outputArcTos.length).toBe(0);
-    // arrow tip on the right edge midpoint (x+w-2, y+h/2)
-    expect(lineTos(output).some((c) => c.args[0] === 126 && c.args[1] === 94)).toBe(true);
-    expect(lineTos(input).some((c) => c.args[0] === 126)).toBe(false);
+    // Four rounded card corners plus four for the explicit 0/1 state control.
+    expect(inputArcTos.length).toBe(8);
+    expect(outputArcTos.length).toBe(8);
+    expect(lineTos(output).some((c) => c.args[0] === 126 && c.args[1] === 94)).toBe(false);
+    expect(texts(input)).toContain("0");
+    expect(texts(output)).toContain("·");
+    expect(input.filter((call) => call.op === "arc").some((call) => call.args[2] === 7.5)).toBe(
+      false,
+    );
+  });
+
+  it("integrates inverted output bubbles without painting a duplicate connector", () => {
+    const and = renderOne("C-AND");
+    const nand = renderOne("C-NAND");
+    const hasOutputPort = (calls: Call[]) =>
+      calls
+        .filter((call) => call.op === "arc")
+        .some((call) => call.args[0] === 148 && call.args[1] === 100);
+
+    expect(hasOutputPort(and)).toBe(true);
+    expect(hasOutputPort(nand)).toBe(false);
+    expect(hasBubble(nand)).toBe(true);
+  });
+
+  it("uses a quiet object outline for hover and a confident outline for selection", () => {
+    const idle = renderOne("C-AND");
+    const hovered = renderOne("C-AND", undefined, { hovered: true });
+    const selected = renderOne("C-AND", undefined, { selected: true });
+
+    expect(idle.filter((call) => call.op === "arcTo")).toHaveLength(0);
+    expect(hovered.filter((call) => call.op === "arcTo")).toHaveLength(4);
+    expect(selected.filter((call) => call.op === "arcTo")).toHaveLength(4);
+  });
+
+  it("renders LED output as a housed signal lamp instead of a floating status dot", () => {
+    const off = renderOne("C-LED", { w: 28, h: 28 });
+    const on = renderOne("C-LED", { w: 28, h: 28 }, { value: "1" });
+
+    expect(off.filter((call) => call.op === "arcTo")).toHaveLength(4);
+    expect(
+      off
+        .filter((call) => call.op === "arc")
+        .some((call) => Math.abs(Number(call.args[2]) - 5.6) < 0.001),
+    ).toBe(true);
+    expect(on.filter((call) => call.op === "fill").length).toBeGreaterThan(
+      off.filter((call) => call.op === "fill").length,
+    );
   });
 });

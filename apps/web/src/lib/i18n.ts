@@ -2,6 +2,7 @@
  * Minimal localization foundation for Steam multi-language readiness.
  * English + pt-BR ship; additional locales drop in without UI rewrites.
  */
+import { taskCopy } from "./presentationCopy";
 
 export type LocaleId = "en" | "pt-BR";
 
@@ -13,6 +14,7 @@ const en = {
   "common.close": "Close",
   "common.save": "Save",
   "common.next": "Next",
+  "common.help": "Help",
   "chrome.mobileCode": "Code · Living Device",
   "insp.code": "Code · Living Device",
   "insp.function": "Function · Living Device",
@@ -120,13 +122,64 @@ const en = {
   "share.ok": "OK",
   "share.fmtJson": "JSON",
 
-  "home.crashTitle":
-    "Law: crash recovery may still have local progress. Recovered from a previous crash · Living Device progress may still be local.",
-  "home.support": "Support · Living Device FAQ",
-  "home.crashDismiss":
-    "Law: dismiss returns to Living Device home spine. Dismiss · back to Living Device home.",
-  "home.crashReset":
-    "Law: crash reset restarts certification spine — export backup first. Reset certification progress · Living Device spine restarts.",
+  "home.crashTitle": "Recover your local work",
+  "home.support": "Support FAQ",
+  "home.destinationNav": "Home destinations",
+  "home.productSubtitle": "Interactive circuit studio",
+  "home.projectsDestination": "Projects",
+  "home.learnDestination": "Learn",
+  "home.supportDestination": "Support",
+  "home.recoveryDestination": "Recovery",
+  "home.storeDestination": "Store & status",
+  "home.learnDestinationBlurb":
+    "Follow the teaching path, practice, and choose what to learn next.",
+  "learn.startHere": "Start here",
+  "learn.currentStage": "Current stage",
+  "learn.progress": "Path progress",
+  "learn.completed": "Lessons complete",
+  "learn.studioTime": "Studio time",
+  "learn.learningPath": "Learning path",
+  "learn.fromGatesToCpu": "From first gate to working processor",
+  "learn.pathPace": "Six stages · four-week guided pace",
+  "learn.unlockHint": "Finish the current stage to open the next; electives never block progress.",
+  "learn.startCertification": "Start certification",
+  "learn.status.complete": "Complete",
+  "learn.status.current": "Current",
+  "learn.status.upNext": "Up next",
+  "learn.status.locked": "Locked",
+  "learn.afterStage": "After stage {n}",
+  "learn.labCount": "{n} guided labs",
+  "learn.optionalPractice": "Optional practice",
+  "learn.electives": "Explore a new circuit idea",
+  "learn.distinctProgress": "{done} of {total} distinct mechanics explored.",
+  "learn.openElective": "Open elective",
+  "learn.retention": "Retention",
+  "learn.spacedCheck": "Spaced knowledge check",
+  "learn.availableLater": "Available after a study break",
+  "learn.beginCheck": "Begin check",
+  "learn.certTitle": "Certification · First light",
+  "learn.certSummary":
+    "Build an inverter, predict its output, then prove it against every input. Guidance stays beside the canvas.",
+  "learn.certMeta": "5–8 minutes · no prior experience needed",
+  "learn.continueMeta": "Resume exactly where you stopped",
+  "learn.detailsSummary": "Full curriculum, assessments, and advanced controls",
+  "learn.stage.boolean": "Shape reliable combinational logic from truth tables and reusable gates.",
+  "learn.stage.sequential": "Add memory, clocks, and timing without losing control of state.",
+  "learn.stage.width": "Scale one-bit ideas into buses, arithmetic, and practical datapaths.",
+  "learn.stage.structure": "Compose modules into clear systems with explicit interfaces.",
+  "learn.stage.rv32i_build": "Assemble a small RISC-V processor and follow each instruction.",
+  "learn.stage.pipeline": "Improve throughput, then solve hazards with measurable evidence.",
+  "home.supportDestinationBlurb": "Find answers for setup, exams, projects, and troubleshooting.",
+  "home.recoveryDestinationBlurb": "Back up, restore, or reset local progress.",
+  "home.storeDestinationBlurb": "Check the Steam release and product status.",
+  "home.openProject": "Open",
+  "home.projectsTitle": "Your circuit projects",
+  "home.projectsBlurb": "Continue recent work or start a new circuit stored on this device.",
+  "home.newProject": "New project",
+  "home.creatingProject": "Creating project…",
+  "home.startLearning": "Start learning",
+  "home.crashDismiss": "Dismiss notice",
+  "home.crashReset": "Reset certification…",
   "studio.resetProgress": "Reset progress…",
   "studio.restoreLocalBackup":
     "Law: restore is local-first Living Device progress. Restore local backup… · Living Device progress.",
@@ -167,31 +220,30 @@ const en = {
   "wire.nameSave": "Save",
   "wire.rerouteSegment": "Reroute segment {n}",
 
-  "welcome.title":
-    "Law: shape signals on lamps; seal chips; demand optional. Shape signals on Living Device. Seal chips. Optional demand.",
+  "welcome.title": "Build your first working circuit",
   "welcome.body":
-    "Law: Build → watch → Predict → test on lamps; demand optional. Build → watch → Predict → test on Living Device. Demand Dial is optional pressure; Make Chip → stamp when hierarchy helps.",
+    "Place parts, wire them, Predict the result, and Test it on the Living Device; use Make Chip or optional Demand Dial when you want to scale.",
+  "welcome.bodyShort":
+    "Learn the core loop by building a real inverter. You will place, connect, predict, and test each step.",
+  "welcome.firstLesson": "First lesson · Inverter",
+  "welcome.stepBuild": "Build the circuit",
+  "welcome.stepPredict": "Predict the output",
+  "welcome.stepTest": "Test every input",
+  "welcome.tipShort": "Guidance stays beside the canvas while you work.",
   "welcome.enter": "Enter Signal Foundry · Living Device",
-  "welcome.startCert": "Start certification · Living Device",
-  "home.welcomeAria": "Welcome · Living Device home",
-  "home.hero1": "Shape live signals on Living Device",
-  "home.hero2":
-    "Law: optional demand, required seal for width. Make Chip · optional demand · stamp Living Device fabric",
-  "home.hero3":
-    "Law: grow lamps into computers on one fabric. Grow lamps into real computers · one Living Device fabric.",
+  "welcome.startCert": "Start certification",
+  "home.welcomeAria": "Welcome to Signal Foundry",
+  "home.hero1": "Shape live signals",
+  "home.hero2": "Build, test, then Make Chip when you want to scale.",
+  "home.hero3": "Grow lamps into real computers.",
   "home.lede":
-    "Law: place → watch → Predict → test → optional demand → Make Chip → stamp. Build → watch → Predict → test → optional Demand Dial → Make Chip → stamp at scale on Living Device.",
-  "home.how1":
-    "Law: build & watch first. 1 · Build & watch — place parts; the Living Device responds immediately.",
-  "home.how2":
-    "Law: demand is optional pressure, not a fail timer. 2 · Optional demand — turn up resolution, refresh, or workload when you want Living Device stress. Support FAQ · factory.",
-  "home.how3":
-    "Law: seal, then stamp at scale. 3 · Make Chip — seal a working region on Living Device, stamp it, and scale the factory when you want width.",
-  "home.loopTipGoal": "Law: MIT loop on every lab. MIT loop · Living Device on every lab.",
-  "home.loopTipBlurb":
-    "Law: place · wire · predict · test · explain. Living Device mirrors board lamps. Progress is local — Support FAQ if a lab sticks.",
-  "home.loopTipSupport":
-    "Law: MIT loop is Predict → Test → Why on Living Device. Support FAQ · MIT loop on Living Device.",
+    "Place parts, watch the Living Device, Predict the result, and Test it before you stamp at scale.",
+  "home.how1": "1 · Place parts and watch the Living Device respond.",
+  "home.how2": "2 · Add optional demand when you want to stress a working circuit.",
+  "home.how3": "3 · Make Chip, then stamp copies when you want to scale.",
+  "home.loopTipGoal": "Run the MIT loop",
+  "home.loopTipBlurb": "Place, wire, Predict, Test, and Explain against the Living Device lamps.",
+  "home.loopTipSupport": "Open MIT loop help",
   "home.examTip":
     "Law: pass is retrieval, not a coach speedrun. Closed-book Gate-1 exam. Practice weak domains first — pass is retrieval, not a coach speedrun. Living Device labs stay open for rebuilds · Support FAQ.",
   "home.examTipSupport": "Support FAQ · exam on Living Device",
@@ -251,7 +303,7 @@ const en = {
     "Law: valid levels are rails, not ideal symbols. Valid levels ≠ ideal 0/1 · Living Device rails.",
   "volt.tipBlurb":
     "Law: sweep Vin; noise margins name the valid window. Sweep Vin on Living Device depth. Watch Vout, noise margins, and which FET path is on. Read the static CMOS stack before you trust a digital 0/1.",
-  "volt.panelSupport": "Support FAQ · voltage levels on Living Device",
+  "volt.panelSupport": "Open voltage help",
   "quiz.modeExamGoal":
     "Law: closed-book exam — Living Device offline on purpose. Closed-book Gate-1 exam · Living Device offline on purpose.",
   "quiz.modeExamBlurb":
@@ -265,8 +317,7 @@ const en = {
   "exam.tipPracticeGoal": "Practice = diagnose weak domains · rebuild on Living Device",
   "exam.tipExamGoal":
     "Law: closed-book exam is commit under time — fabric offline on purpose. Closed-book exam = commit under time · Living Device offline on purpose.",
-  "exam.panelSupport":
-    "Law: exam modes are readiness paths on Living Device. Support FAQ · exam modes on Living Device.",
+  "exam.panelSupport": "Open exam help",
   "exam.tipExamBlurb":
     "Law: no board peek — reason from truth tables, timing, encoding. No board peek. Reason from first principles — truth tables, timing, and encoding — then submit. Living Device stays offline on purpose.",
   "exam.resultFailGoal":
@@ -329,29 +380,23 @@ const en = {
   "home.feat3t": "Studio + Academy + Steam · one Living Device",
   "home.feat3b":
     "Law: zen factory by default; closed-tool readiness is optional. Zen factory play by default; optional closed-tool MIT-aligned readiness; offline desktop saves on Living Device.",
-  "home.stageCaption": "Same nets · World + Studio · Living Device",
+  "home.stageCaption": "Same circuit · Design + test",
   "home.syllabusTitle":
     "Law: four-week plan rides the Living Device spine. Four-week Gate 1 plan · Living Device spine.",
   "home.pathsTitle":
     "Law: architecture paths are factory depth choices. Architecture paths · Living Device factory.",
-  "home.studioTime": "Studio time · Living Device play",
-  "home.backupTitle":
-    "Law: backup & recovery keep local progress. Backup & recovery · Living Device progress.",
-  "home.backupExport":
-    "Law: download backup before wipe or switch. Download local backup… · Living Device progress.",
-  "home.backupImport":
-    "Law: restore reloads local progress. Restore local backup… · Living Device progress.",
-  "home.startGate1":
-    "Law: start Gate-1 on the Living Device spine. Start with Gate-1 certification · Living Device.",
+  "home.studioTime": "Studio time ·",
+  "home.backupTitle": "Back up or restore progress",
+  "home.backupExport": "Download backup…",
+  "home.backupImport": "Restore backup…",
+  "home.startGate1": "Start Gate-1 certification",
   "home.certProgress":
     "Law: cert progress counts spine capsules on Living Device. Progress {done}/{total} · Living Device spine.",
-  "home.pathLabName":
-    "Law: path lab name is the current honesty check. Lab {short} · Living Device.",
+  "home.pathLabName": "Lab {short}",
   "home.pathDifficultyLabel":
     "Law: path difficulty is depth; Living Device demand stays the honesty check. Path difficulty · Living Device demand stays the honesty check.",
-  "home.certificationProject":
-    "Law: certification project is the Living Device spine. Certification · Living Device spine.",
-  "home.untitledProject": "Untitled · Living Device project",
+  "home.certificationProject": "Certification",
+  "home.untitledProject": "Untitled project",
   "home.pathGatesSuffix": "Law: gates suffix is path pressure on fabric. · gates on Living Device",
   "home.gate1Exam":
     "Law: timed exam keeps Living Device offline during closed book. Gate 1 timed exam · Living Device offline during closed book.",
@@ -385,12 +430,9 @@ const en = {
   "analytics.missionsCleared":
     "Law: clears are laws that held on lamps. Missions cleared · Living Device.",
   "analytics.achievements": "achievements · Living Device",
-  "quiz.examTitle":
-    "Law: timed exam keeps the board offline on purpose. Gate 1 timed exam · Living Device offline on purpose.",
-  "quiz.delayedTitle":
-    "Law: delayed retrieval checks memory, not cram. Delayed retrieval · Living Device memory.",
-  "quiz.practiceTitle":
-    "Law: practice battery maps fails to rebuild. Practice battery · Living Device checks.",
+  "quiz.examTitle": "Gate 1 timed exam",
+  "quiz.delayedTitle": "Delayed review",
+  "quiz.practiceTitle": "Practice",
   "quiz.focusing":
     "Law: focus domains, then rebuild on lamps. Focusing: {domains} · then Living Device labs.",
   "quiz.practiceWeakTitle":
@@ -398,39 +440,30 @@ const en = {
   "quiz.disclaimer":
     "Law: not official MIT questions — keyword/phrase auto-grade is practice feedback, not a human-proctored score. Not official MIT exam questions — mastery practice aligned with public 6.1910-style topics. Living Device labs stay the honesty path. Support FAQ · MIT.",
   "quiz.foundry": "Signal Foundry · Living Device",
-  "quiz.closedTool":
-    "Law: closed-tool is paper-style on purpose. Closed-tool: no sim, no forge, no AI. Paper-style reasoning. Living Device is offline on purpose.",
-  "quiz.itemProgress":
-    "Law: closed-tool item progress stays offline on purpose. Item {n} / {total} · {domain} · Living Device offline on purpose.",
-  "quiz.newForm":
-    "Law: new form; labs stay open. New form (different questions) · Living Device labs stay open.",
-  "quiz.timeRemaining":
-    "Law: timer ends; labs stay open after. Time remaining: {t} · Living Device labs stay open after.",
-  "quiz.draftRestored":
-    "Law: draft restore keeps time; labs stay open. Draft restored — your answers and remaining time are back. Living Device labs stay open.",
-  "quiz.submit": "Submit · Living Device check",
-  "quiz.retry": "Law: retry exam; labs stay open. Retry exam · Living Device labs stay open.",
-  "quiz.practiceWeak":
-    "Law: practice weak areas, then rebuild on lamps. Practice weak areas · then rebuild on Living Device.",
-  "quiz.passBadge":
-    "Law: PASS badge — labs stay open for rebuild. PASS · Living Device labs still open.",
-  "quiz.notYetBadge": "NOT YET · rebuild on Living Device",
+  "quiz.closedTool": "Closed-tool: no sim, forge, or AI.",
+  "quiz.itemProgress": "Item {n} / {total} · {domain}",
+  "quiz.newForm": "Start a new form",
+  "quiz.timeRemaining": "Time remaining: {t}",
+  "quiz.draftRestored": "Draft restored with your answers and remaining time.",
+  "quiz.submit": "Submit answers",
+  "quiz.answerRequired": "Write an answer to continue.",
+  "quiz.retry": "Retry exam",
+  "quiz.practiceWeak": "Practice weak areas",
+  "quiz.passBadge": "PASS",
+  "quiz.notYetBadge": "NOT YET",
   "quiz.overallNeed":
     "Law: score floors still leave lab cert as path unlock. Overall {pct}% (need {need}%, domain floor {floor}%) · Living Device lab cert still unlocks paths.",
   "quiz.weakDomains": "Weak domains: {list} · rebuild on Living Device",
   "exam.rebuildLabsBlurb":
     "Law: quiz names the gap; lamps prove the rebuild — multi-lab handoff per domain. Quiz practice names the gap; Living Device lamps prove the rebuild. Open the living primary, then specialty electives (static/dynamic hazards, tri-state/open-drain, Mealy/Moore, branch-predict) when listed. Predict, Test structure, then Why.",
-  "exam.rebuildLabCta":
-    "Law: weak domain handoff rebuilds on honest lamps. {domain} → {lab} · {kind} · Living Device.",
+  "exam.rebuildLabCta": "Open {lab} · {kind}",
   "exam.rebuildKindPredict": "predict desk",
   "exam.rebuildKindBlueprint": "closed-tool desk",
   "exam.rebuildKindLiving": "living board",
-  "exam.rebuildLabsGoal":
-    "Law: weak domains hand off living primary + specialty electives on Living Device. Rebuild weak domains on Living Device — hazards, buses, Mealy/Moore, predict desks included.",
+  "exam.rebuildLabsGoal": "Rebuild weak domains",
   "home.rebuildLabProject":
     "Law: rebuild named lab on lamps — living board or closed-tool specialty desk. Rebuild · {lab} · Living Device.",
-  "quiz.readinessBadgeSaved":
-    "Law: badge saved; 17/17 still unlocks paths. Readiness badge saved. Lab cert (17/17) still unlocks architecture paths · Living Device factory stays open.",
+  "quiz.readinessBadgeSaved": "Readiness badge saved",
   "quiz.rowOk": "ok · Living Device",
   "quiz.rowWeak": "weak · re-light Living Device",
   "quiz.home": "Home · Living Device spine",
@@ -438,20 +471,16 @@ const en = {
     "Law: Why on the board, then FAQ. Stuck after a fail? · Why on Living Device, then Support FAQ",
   "quiz.modeSupport":
     "Law: Support FAQ names quiz modes on Living Device. Support FAQ · quiz modes on Living Device.",
-  "quiz.sessionComplete":
-    "Law: quiz session complete is spaced retrieval — rebuild on lamps. Session complete · Living Device path.",
-  "quiz.nextReview":
-    "Law: spaced retrieval walks a ladder — 1d, 3d, 7d, 16d; a fail returns to 1d. Next review: {date} ({days}d) · Living Device spaced retrieval.",
+  "quiz.sessionComplete": "Review complete",
+  "quiz.nextReview": "Next review: {date} ({days}d)",
   "quiz.delayedRemaining":
     "Law: timer until delayed battery unlocks. {time} remaining · Living Device.",
-  "quiz.notYet": "Not yet — spaced retrieval · rebuild on Living Device",
-  "quiz.priorPass":
-    "Law: prior exam pass still leaves labs open. Prior exam pass on file · Living Device lab cert still unlocks paths.",
+  "quiz.notYet": "Not yet — review weak domains first.",
+  "quiz.priorPass": "Previous pass saved",
   "quiz.finishCertFirst":
     "Law: finish certification spine before exam badge chase. Finish certification first · Living Device spine before exam.",
-  "quiz.retakeMastery":
-    "Law: retake for mastery; labs stay open. Retake for mastery · Living Device labs stay open.",
-  "quiz.reasoning": "Law: reasoning is Why on lamp provenance. Reasoning… · Living Device why.",
+  "quiz.retakeMastery": "Retake for mastery",
+  "quiz.reasoning": "Explain your reasoning…",
   "quiz.readinessDisclaimer":
     "Law: internal readiness only — not MIT credit; lab cert is honesty. Internal readiness only — not MIT credit. Living Device lab cert is the honesty path.",
   "clear.nextMission":
@@ -550,6 +579,11 @@ const en = {
   "rail.oneCapsuleShort": "One capsule at a time — finish the center coach.",
   "tab.share": "Share",
   "palette.search": "Search components…",
+  "palette.searchLabel": "Find a part",
+  "palette.searchHint": "/ or P · Enter",
+  "palette.chooseAction": "Choose a part, or drag it directly onto the board.",
+  "palette.placeAction": "Click the board to place {name} once. Shift-click to keep placing.",
+  "palette.dragHelp": "Click to arm, press Enter to choose, or drag this part onto the board.",
   "cmd.editProperties": "Edit selected properties",
   "cmd.makeChip": "Make Chip from selection",
   "cmd.enterModule": "Enter selected module",
@@ -566,6 +600,8 @@ const en = {
   "palette.noMatches": "No components match “{query}”",
   "palette.noMatchesBody": "Try a shorter term or clear the search (Esc).",
   "palette.recommended": "Recommended next · mission",
+  "palette.neededNow": "Needed now",
+  "status.paletteDropPlaced": "Placed {name}. Properties are open.",
   "arrange.rotateCw": "Rotate 90° clockwise",
   "arrange.rotateCcw": "Rotate 90° counter-clockwise",
   "arrange.flipH": "Flip horizontally",
@@ -801,8 +837,8 @@ const en = {
     "Law: place a gate or LED to light fabric. Try AND, LED, or a TTL — light the Living Device.",
   "empty.noPart": "No part selected on Living Device",
   "empty.noPartBody": "Select one Living Device part to view structural HDL.",
-  "empty.boardEmpty": "Living Device board is empty",
-  "empty.selectFirst": "Select first Living Device part",
+  "empty.boardEmpty": "Start your circuit",
+  "empty.selectFirst": "Select first part",
   "empty.newBoard": "Untitled circuit",
   "empty.insideChip": "Inside chip",
   "empty.insideChipBlurb":
@@ -901,6 +937,8 @@ const en = {
     "Law: export is structural, not a full sim substitute. Export VHDL · structural netlist from Living Device (not a full sim substitute).",
   "share.verilog":
     "Law: export is structural, not a full sim substitute. Export Verilog · structural netlist from Living Device (not a full sim substitute).",
+  "share.circ":
+    "Export native Logisim .circ · exact supported subset only (unsupported parts block export).",
   "share.logisim":
     "Law: Logisim import lands on fabric for Test. Logisim import · Living Device fabric.",
   "share.logisimHelp":
@@ -932,14 +970,14 @@ const en = {
   "workspace.loading": "Loading circuit",
   "workspace.saved": "Saved locally",
   "workspace.saving": "Saving locally",
-  "workspace.persistenceError": "Local save unavailable",
+  "workspace.persistenceError": "Could not save this circuit",
   "workspace.retry": "Retry",
-  "workspace.retrying": "Saving current circuit",
+  "workspace.retrying": "Trying to save",
   "workspace.offline": "Offline",
   "workspace.backup": "Export backup",
   "workspace.readOnly": "Read only",
-  "workspace.largeDocument": "Large document advisory",
-  "workspace.enablePerformance": "Enable performance mode",
+  "workspace.largeDocument": "This circuit may feel slower",
+  "workspace.enablePerformance": "Keep editing smoothly",
   "collab.title": "Collaboration",
   "collab.state.local": "Local only",
   "collab.state.connecting": "Connecting",
@@ -1001,7 +1039,7 @@ const en = {
   "home.steamBrand": "Steam",
   "home.certifyFirst":
     "Law: certify first on the Living Device spine. Certify first → · Living Device spine.",
-  "home.recent": "Recent · Living Device projects",
+  "home.recent": "Recent projects",
   "home.enterPath":
     "Law: enter path deepens factory labs — lamps still decide. Enter path → · Living Device factory.",
   "dock.tools": "Tools",
@@ -1555,6 +1593,7 @@ const en = {
   "status.placeArmedNext":
     "Law: place stays armed for the next part on the path. + {name} · next: {next} (still armed) · Living Device path.",
   "status.placeArmed": "+ {name} · Living Device",
+  "status.placeOnce": "Placed {name}. Select is active.",
   "status.placeArmedShift":
     "Law: shift keeps place armed for repeated stamps. + {name} · shift keeps placing · Living Device path.",
   "status.connectedPin":
@@ -1618,6 +1657,8 @@ const en = {
   "status.distributed": "Distributed {n} ({axis}) · Living Device layout",
   "status.logisimImportFailed":
     "Law: failed import leaves fabric unchanged. Logisim import failed — {err} · Living Device fabric unchanged.",
+  "status.logisimExported": "Native Logisim circuit exported as {name} · supported subset only.",
+  "status.logisimExportBlocked": "Native Logisim export blocked to preserve semantics — {detail}.",
   "status.exportedFiles":
     "Law: Git export leaves this device; lamps stay local. Exported {n} Git files · circuit-project.json + circuits/ left this device (Living Device local-first).",
   "status.vhdlReady":
@@ -1806,11 +1847,11 @@ const en = {
     "Law: honesty is lamp proof, not a lecture. Why Signal Foundry · Living Device honesty.",
   "home.fourWeek":
     "Law: four-week syllabus rides the Living Device spine. Four-week syllabus · Living Device spine.",
-  "home.campaign": "Law: campaign is the Living Device path spine. Campaign · Living Device path.",
-  "home.recovery": "Law: recovery is local backup restore. Recovery · Living Device backup.",
+  "home.campaign": "Certification paths",
+  "home.recovery": "Recovery tools",
   "home.certification":
     "Law: certification is the Living Device spine track. Certification · Living Device spine.",
-  "home.labContinue": "Law: continue lab on honest lamps. Continue lab · Living Device.",
+  "home.labContinue": "Lab circuit",
   "home.unlocksAfterCert":
     "Law: paths unlock after certification spine first. Unlocks after certification · Living Device spine first.",
   "home.couldNotCreate": "Could not create project · Living Device fabric not opened",
@@ -1987,7 +2028,7 @@ const en = {
   "rail.coreEfficiency":
     "Law: core efficiency is CPI honesty on lamps. Core efficiency · Living Device.",
   "shell.homeAria": "Signal Foundry home · Living Device lobby",
-  "shell.analytics": "Analytics · Living Device",
+  "shell.analytics": "Analytics",
   "shell.commandPaletteAria": "Command palette",
   "shell.searchActions": "Search actions… · Living Device",
   "project.notFound": "Project not found · Living Device offline here",
@@ -2018,6 +2059,10 @@ const en = {
   "throughput.reason.contention": "drivers fighting on one net",
   "throughput.reason.starved": "nothing reaching output",
   "throughput.reason.none": "flowing freely",
+  "throughput.crossroadsResult": "Crossroads result",
+  "throughput.crossroadsMet": "Demand met",
+  "throughput.crossroadsNotMet": "Demand not met",
+  "throughput.crossroadsItems": "{delivered}/{target} items · {window} ps",
   "rail.freePlay": "Free play · Living Device",
   "rail.startFirstLight": "Start First light · Living Device",
   "rail.continueBothAgree": "Continue · Both must agree on Living Device",
@@ -2046,7 +2091,7 @@ const en = {
   "rail.restore": "Restore · Living Device version",
   "rail.achievement":
     "Law: achievement rail tracks path mastery. Achievement · Living Device path.",
-  "home.tryAgain": "Try again · Living Device",
+  "home.tryAgain": "Try again",
   "home.scaleLadder": "Scale ladder · Living Device growth",
   "home.boardFoundryTeaserTitle":
     "Law: Board Foundry is optional endgame after core. Hardware Bridge · Board Foundry (optional endgame) · after Living Device core.",
@@ -2059,7 +2104,7 @@ const en = {
   "home.delayedRetrieval": "Delayed retrieval · Living Device memory",
   "home.architecturePaths":
     "Law: architecture paths deepen factory labs after cert. Architecture paths · Living Device factory.",
-  "home.refresh": "Refresh · Living Device home",
+  "home.refresh": "Refresh projects",
   "rail.stateMachines":
     "Law: FSM rail is state machines on lamps. State machines · Living Device FSM.",
   "rail.placeCounterFsm":
@@ -2168,8 +2213,7 @@ const en = {
     "Law: run sim so Living Device proves refresh under this demand tier.",
   "living.bottleneckEmitters":
     "Law: wire more lamps/pixels or ease Demand Dial — empty sockets are optional pressure.",
-  "home.loopFactory":
-    "Law: factory is seal then stamp. Build → Living Device → demand → Make Chip → stamp → scale",
+  "home.loopFactory": "Build → Test → Make Chip → stamp → scale",
   "share.localOnlySteam":
     "Law: local data; Steam maps achievements when AppID is live. Local-only data · Living Device progress. Steam maps achievements via steam/achievements.map.json when AppID is live.",
   "share.structuralVhdl":
@@ -2292,6 +2336,7 @@ const en = {
     "Law: wire needs two pin endpoints on fabric. Hover a pin to connect · Living Device path needs endpoints.",
   "status.clickPinStart":
     "Law: wire starts on a pin endpoint. Click a pin to start · Living Device waits for the wire.",
+  "status.wireDragCancelled": "Wire cancelled. Drag from a pin to connect.",
   "status.selectedConnectedWires":
     "Law: connected multi-select follows net topology. Selected {n} connected wire(s) · Living Device nets.",
   "mission.skillsLine":
@@ -2409,8 +2454,8 @@ const en = {
   "cmos.gnd": "GND · Living Device rail",
   "rail.freePlayPlain": "Free play · Living Device sandbox",
   "home.startCert": "Start certification · Living Device",
-  "home.newCert": "New certification · Living Device",
-  "home.continue": "Continue · Living Device",
+  "home.newCert": "New certification",
+  "home.continue": "Continue project",
   "home.continueBeat":
     "Law: resume beat when ready — lamps still decide. Resume beat {beat}/{beats}{theme} · Living Device.",
   "home.blank":
@@ -2460,10 +2505,9 @@ const en = {
     "Law: wrong answers name repair labs. Wrong answers name domains to re-lab on Living Device. MIT mastery is repair, not a perfect first try. Support FAQ on Home if softlock or backup help is needed.",
   "studio.crashBody":
     "Law: crash keeps project local — retry before wipe. Error: {msg}. Retry keeps you in this project. Living Device circuits should still be on disk. Softlock? Support FAQ · crash.",
-  "home.crashBody":
-    "Law: circuits often survive the crash. Last error: {msg}. Your Living Device circuits should still be on this device. If a lab is stuck, Support FAQ → softlock before reset.",
+  "home.crashBody": "Your local circuits should still be saved after this error: {msg}.",
   "coach.genericFail":
-    "Law: one failing row is enough. Structure still disagrees — read the first failing row, fix that pin on Living Device lamps, re-test. Don’t rewire everything. Support FAQ → Test structure if the pin law is unclear.",
+    "Fix the first failing row: trace the wrong output backward, correct its first bad driver, and test again; open Support FAQ only if the pin rule is unclear.",
   "coach.throughputBottleneck":
     "Throughput says the limit is {node} ({reason}). Check that part's delay or reroute around it before re-testing.",
   "coach.vectorBackward":
@@ -2520,9 +2564,8 @@ const en = {
     "Law: view-only share — edits disabled; open your own project to build. View-only — edits disabled on this Living Device share. Open your own project to build. Softlock? Support FAQ.",
   "banner.viewerSupport":
     "Law: viewer mode is read-only on Living Device fabric. Support FAQ · viewer mode on Living Device.",
-  "home.welcomeTipGoal":
-    "Law: first hour is place → wire → predict → test. First hour = place → wire → predict → test · Living Device lamps (Support FAQ if stuck later)",
-  "home.supportOpen": "Show answers · Living Device FAQ",
+  "home.welcomeTipGoal": "Place → wire → Predict → Test",
+  "home.supportOpen": "Show answers",
   "support.gate2CatalogOpen":
     "Law: full Gate-2 depth list is optional transfer on Living Device. Show full Gate-2 transfer catalog",
   "support.gate2CatalogBlurb":
@@ -2546,9 +2589,8 @@ const en = {
     "Law: open a Living Device lab for each weak domain; CMOS/hazard/bus electives stay valid closed-tool depth before the next Gate-2 path form.",
   "exam.pathLivingLabsBlurb":
     "Law: Gate-2 weak domains hand off Living Device labs — Predict → Test before another timed path form.",
-  "exam.specialtyElectivesGoal":
-    "Law: specialty electives stay closed-tool depth on Living Device — hazards, buses, Mealy, branch-predict — not a fail wall.",
-  "exam.specialtyElectiveCta": "Law: open {lab} specialty · {domain} on Living Device.",
+  "exam.specialtyElectivesGoal": "Try specialty electives",
+  "exam.specialtyElectiveCta": "Open {lab}",
   "exam.pathSpecialtyBlurb":
     "Law: Gate-2 weak domains also unlock specialty electives on Living Device before the next timed path form.",
   "project.backHome": "Back home · Living Device lobby",
@@ -2575,9 +2617,8 @@ const en = {
   "status.freePlay":
     "Law: free play still enforces physics on lamps. Free play — build without a quest · Living Device still enforces physics.",
   "home.welcomeTipBlurb":
-    "Law: clear First light before every panel. Start Certification. Clear First light (LED Y) on Living Device before opening every panel. Demand Dial is optional pressure; Make Chip comes after a proven law. Support FAQ if stuck later.",
-  "home.welcomeTipSupport":
-    "Law: first hour stays calm on Living Device lamps. Support FAQ · first hour on Living Device.",
+    "Start Certification and clear First light before trying optional Demand Dial or Make Chip.",
+  "home.welcomeTipSupport": "Open first-hour help",
   "onboard.tipSupport": "Support FAQ · first hour on Living Device",
   "toast.stageGateBlurb":
     "Law: BUILD → RUN → EXPLAIN in order. New labs unlock in order. Prefer BUILD → RUN → EXPLAIN on path chips; finish each MIT lab beat on Living Device. Support FAQ → path choice if the rail feels empty.",
@@ -2599,8 +2640,7 @@ const en = {
     "Law: FAQ covers exam retries and MIT honesty. Home → Support FAQ (#support) covers exam retries, softlocks, and MIT honesty — Living Device labs stay open after a fail.",
   "exam.delayedTipBlurb":
     "Law: mastery waits on purpose — not FOMO; keep building labs. MIT-style mastery waits on purpose — not FOMO. Keep building Living Device labs; the delayed check returns later. Support FAQ · exam.",
-  "exam.delayedSupport":
-    "Law: delayed retrieval is spaced mastery on Living Device. Support FAQ · delayed retrieval on Living Device.",
+  "exam.delayedSupport": "Open delayed-review help",
   "coach.placeSeed":
     "Law: fair Predict needs the seed. Place the lab seed so Predict → Test is fair on Living Device. You can still rebuild from scratch after.",
   "status.seedApplyFailed":
@@ -2615,21 +2655,20 @@ const en = {
   "status.plaMissingSeed":
     "Law: missing PLA CODE needs seed restore on Living Device. PLA CODE block missing — restore seed · Living Device needs the scaffold.",
   "empty.newBoardBody":
-    "Law: place → wire → predict → test. Drag parts from the left, wire pin-to-pin, and watch Living Device lamps move — the MIT loop on the fabric.",
-  "empty.boardSupport":
-    "Law: Support FAQ covers empty board on Living Device. Support FAQ · empty board on Living Device",
-  "empty.newBoardWire": "Law: connect pin to pin — Living Device mirrors the lamps.",
-  "coach.placeStarter":
-    "Law: fair Predict needs the scaffold. Place starter for Living Device scaffold.",
+    "Choose a part, click the board to place it, wire its pins, Predict, then Test.",
+  "empty.boardSupport": "Open empty-board help",
+  "empty.newBoardWire": "Connect one output pin to one input pin.",
+  "coach.placeStarter": "Place the starter circuit to begin this mission.",
   "coach.seedRescueSupport":
     "Law: empty-board rescue points at Support FAQ on Living Device. Support FAQ · Living Device empty-board rescue.",
   "coach.buildRescueSupport":
     "Law: build rescue points at Support FAQ on Living Device. Support FAQ · Living Device build rescue.",
+  "coach.details": "Show details",
   "coach.wireBridgeSupport":
     "Law: wire-bridge rescue points at Support FAQ on Living Device. Support FAQ · Living Device wire-bridge rescue.",
   "cta.placeStarter": "Place starter circuit",
   "coach.boardEmpty":
-    "Law: empty board is not a softlock. Mission has a starter — use coach / Restore seed, or Support FAQ → softlock. Living Device waits for a path.",
+    "Restore the starter circuit, then use the coach to wire and test it on the Living Device.",
   "project.missingLocalBody":
     "This project is not in local storage. Progress is device-local — restore a JSON backup if you switched profiles. Living Device spine lives in the backup.",
   "spine.tipBlurb":
@@ -2673,6 +2712,8 @@ const en = {
     "Law: path hours after cert are estimate, not a fail timer. {id} path ~{h}h internal after cert · Living Device.",
   "toast.unlockedPath":
     "Law: unlocked path continues factory depth — lamps still decide. Unlocked path · Living Device factory continues (Support FAQ → path choice).",
+  "toast.factoryPathUnlocked": "Factory path unlocked",
+  "toast.raiseDemandChallenge": "Raise demand when you want a throughput challenge",
   "rail.pathDelayedReady":
     "Law: delayed retrieval is closed-tool after spacing. Path transfer ready — closed-tool battery after stage spacing (MIT delayed retrieval). Living Device labs stay open for rebuild.",
   "rail.labPath": "Law: lab path is the spine track on fabric. Lab path · Living Device.",
@@ -2714,20 +2755,18 @@ const en = {
   "settings.deckTipSupport":
     "Law: Deck comfort is chrome — same digital laws on Living Device. Support FAQ · Deck comfort on Living Device.",
   "quiz.modeHeldoutGoal":
-    "Law: held-out items — Living Device offline on purpose. Held-out items · Living Device offline on purpose.",
-  "quiz.heldoutTitle":
-    "Law: held-out review is offline on purpose on Living Device. Held-out review · Living Device offline on purpose.",
-  "quiz.pathTitle":
-    "Law: held-out path transfer is offline on purpose. Path transfer (held-out) · Living Device offline.",
+    "Law: independent review separates transfer from guided practice. Answer new questions without the board, then use the final feedback to repair gaps.",
+  "quiz.heldoutTitle": "Independent review",
+  "quiz.pathTitle": "Path transfer",
   "quiz.heldoutNote":
-    "Law: held-out never appears in missions; board offline here. Held-out items never appear in missions · Living Device offline on purpose here.",
+    "Law: independent questions stay separate from missions. These questions appear only in this review, with the board hidden until you finish.",
   "quiz.autogradeNote":
     "Law: auto-grade is keyword practice — not a proctored exam score. Auto-grade matches key phrases for practice feedback · Living Device labs remain the honesty path.",
   "quiz.autogradeNoteHeldout":
-    "Law: held-out auto-grade is a phrase rubric, not human grading. Phrase-rubric check only — write full clauses; stems alone do not clear transfer · Living Device offline on purpose.",
-  "home.heldOutForm": "Held-out form · Living Device check",
+    "Law: independent review uses a phrase rubric, not human grading. Write complete explanations; automated feedback appears only after submission.",
+  "home.heldOutForm": "Independent review · new questions",
   "quiz.delayedSpacing":
-    "Law: ~12h after cert before held-out battery. MIT-style spacing: this held-out battery unlocks about 12 hours after Gate-1 certification, then stays available. Living Device labs stay open for rebuild. Support FAQ · exam.",
+    "Law: spaced review starts after a study break. This review becomes available about 12 hours after certification and remains open; labs stay available for practice.",
   "status.timedPathOn":
     "Law: timed path waits gate delayPs before settle. Timed path on — Living Device waits gate delayPs.",
   "settings.studioTipBlurb":
@@ -2765,9 +2804,8 @@ const en = {
   "share.tipGoal":
     "Law: share is local-first Living Device proof. Share is local-first · Living Device proof.",
   "home.crashTip":
-    "Law: progress is local; softlock last. Living Device progress is local. Dismiss if the board reloads fine. Softlock reset only if a mission is stuck — Support FAQ first.",
-  "home.crashTipSupport":
-    "Law: crash recover is local board first on Living Device. Support FAQ · crash recover on Living Device.",
+    "Dismiss this notice if the board reloads; reset certification only after recovery help fails.",
+  "home.crashTipSupport": "Open recovery help",
   "project.crashTip":
     "Local crash — board state may still be in storage. Retry first on Living Device. Softlock reset is last resort; Home Support FAQ (#support), then export backup when Studio opens.",
   "project.crashSupport": "Support FAQ · studio crash on Living Device",
@@ -2780,8 +2818,7 @@ const en = {
   "app.crashBody":
     "Error: {msg}. Try again, or return home. Your local Living Device circuits should still be saved. Softlock loop? Support FAQ on Home.",
   "app.crashHome": "Go home · Living Device hub",
-  "welcome.browse":
-    "Law: see Home first for Living Device paths. See Home first · Living Device paths.",
+  "welcome.browse": "Explore home",
   "status.resetProgressSoft":
     "Law: softlock escape restarts spine after export backup. Reset progress (softlock escape) · Living Device spine restarts · Support FAQ has more rescue paths.",
   "hud.nets": "Nets",
@@ -3074,9 +3111,8 @@ const en = {
     "Law: one Boolean spine unlocks multi-ISA paths after cert. RV32I, LC-3, ARM, and friends unlock after Gate-1 cert on Living Device — one shared Boolean spine first. Support FAQ · path choice.",
   "home.scaleUnlockBlurb":
     "Law: scale ladder opens after Boolean spine cert. Device → gate → block → core → machine — opens after you certify the Boolean spine on Living Device. Support FAQ · path choice.",
-  "home.spineLabel": "Law: your Living Device teaching spine. Your Living Device spine · ",
-  "home.teachingSpine":
-    "Law: teaching spine is the MIT-aligned Living Device path. Teaching spine · Living Device MIT path.",
+  "home.spineLabel": "Your progress · ",
+  "home.teachingSpine": "Teaching path",
   "rail.curriculumSpine":
     "Law: curriculum spine is the MIT-aligned Living Device path. Curriculum spine · Living Device MIT path.",
   "rail.curriculumSpinePlain":
@@ -3182,6 +3218,7 @@ const ptBR: Record<MessageKey, string> = {
   "common.close": "Fechar",
   "common.save": "Salvar",
   "common.next": "Próximo",
+  "common.help": "Ajuda",
   "chrome.mobileCode": "Código · Dispositivo Vivo",
   "insp.code": "Código · Dispositivo Vivo",
   "insp.function": "Função · Dispositivo Vivo",
@@ -3291,13 +3328,69 @@ const ptBR: Record<MessageKey, string> = {
   "share.ok": "OK",
   "share.fmtJson": "JSON",
 
-  "home.crashTitle":
-    "Lei: recuperação de crash ainda pode ter progresso local. Recuperado de um crash anterior · progresso do Dispositivo Vivo ainda pode estar local.",
-  "home.support": "Suporte · FAQ do Dispositivo Vivo",
-  "home.crashDismiss":
-    "Lei: dispensar volta ao eixo do Dispositivo Vivo no início. Dispensar · de volta ao início do Dispositivo Vivo.",
-  "home.crashReset":
-    "Lei: reset após crash reinicia o eixo de certificação — exporte backup antes. Resetar progresso de certificação · o eixo do Dispositivo Vivo reinicia.",
+  "home.crashTitle": "Recupere seu trabalho local",
+  "home.support": "FAQ de Suporte",
+  "home.destinationNav": "Destinos do início",
+  "home.productSubtitle": "Estúdio interativo de circuitos",
+  "home.projectsDestination": "Projetos",
+  "home.learnDestination": "Aprender",
+  "home.supportDestination": "Suporte",
+  "home.recoveryDestination": "Recuperação",
+  "home.storeDestination": "Loja e status",
+  "home.learnDestinationBlurb":
+    "Siga o caminho de ensino, pratique e escolha o que aprender depois.",
+  "learn.startHere": "Comece aqui",
+  "learn.currentStage": "Etapa atual",
+  "learn.progress": "Progresso da trilha",
+  "learn.completed": "Lições concluídas",
+  "learn.studioTime": "Tempo no estúdio",
+  "learn.learningPath": "Trilha de aprendizado",
+  "learn.fromGatesToCpu": "Da primeira porta ao processador funcional",
+  "learn.pathPace": "Seis etapas · ritmo guiado de quatro semanas",
+  "learn.unlockHint":
+    "Conclua a etapa atual para abrir a próxima; eletivas nunca bloqueiam o progresso.",
+  "learn.startCertification": "Começar certificação",
+  "learn.status.complete": "Concluída",
+  "learn.status.current": "Atual",
+  "learn.status.upNext": "Próxima",
+  "learn.status.locked": "Bloqueada",
+  "learn.afterStage": "Após a etapa {n}",
+  "learn.labCount": "{n} labs guiados",
+  "learn.optionalPractice": "Prática opcional",
+  "learn.electives": "Explore uma nova ideia de circuito",
+  "learn.distinctProgress": "{done} de {total} mecanismos distintos explorados.",
+  "learn.openElective": "Abrir eletiva",
+  "learn.retention": "Retenção",
+  "learn.spacedCheck": "Revisão espaçada",
+  "learn.availableLater": "Disponível após um intervalo de estudo",
+  "learn.beginCheck": "Começar revisão",
+  "learn.certTitle": "Certificação · Primeira luz",
+  "learn.certSummary":
+    "Monte um inversor, preveja a saída e comprove o resultado em cada entrada. A orientação fica ao lado da tela.",
+  "learn.certMeta": "5–8 minutos · nenhuma experiência necessária",
+  "learn.continueMeta": "Continue exatamente de onde parou",
+  "learn.detailsSummary": "Currículo completo, avaliações e controles avançados",
+  "learn.stage.boolean":
+    "Modele lógica combinacional confiável com tabelas-verdade e portas reutilizáveis.",
+  "learn.stage.sequential":
+    "Adicione memória, clocks e temporização sem perder o controle do estado.",
+  "learn.stage.width": "Escale ideias de um bit para barramentos, aritmética e datapaths práticos.",
+  "learn.stage.structure": "Componha módulos em sistemas claros, com interfaces explícitas.",
+  "learn.stage.rv32i_build": "Monte um pequeno processador RISC-V e acompanhe cada instrução.",
+  "learn.stage.pipeline": "Aumente o throughput e resolva hazards com evidências mensuráveis.",
+  "home.supportDestinationBlurb":
+    "Encontre respostas sobre configuração, exames, projetos e solução de problemas.",
+  "home.recoveryDestinationBlurb": "Faça backup, restaure ou reinicie o progresso local.",
+  "home.storeDestinationBlurb": "Confira o lançamento na Steam e o status do produto.",
+  "home.openProject": "Abrir",
+  "home.projectsTitle": "Seus projetos de circuitos",
+  "home.projectsBlurb":
+    "Continue um trabalho recente ou comece um novo circuito salvo neste dispositivo.",
+  "home.newProject": "Novo projeto",
+  "home.creatingProject": "Criando projeto…",
+  "home.startLearning": "Começar a aprender",
+  "home.crashDismiss": "Dispensar aviso",
+  "home.crashReset": "Reiniciar certificação…",
   "studio.resetProgress": "Zerar progresso…",
   "studio.restoreLocalBackup":
     "Lei: restaurar é progresso local-primeiro do Dispositivo Vivo. Restaurar backup local… · progresso do Dispositivo Vivo.",
@@ -3338,31 +3431,31 @@ const ptBR: Record<MessageKey, string> = {
   "wire.nameSave": "Salvar",
   "wire.rerouteSegment": "Redirecionar segmento {n}",
 
-  "welcome.title":
-    "Lei: forme sinais nas lâmpadas; sele chips; demanda opcional. Forme sinais no Dispositivo Vivo. Sele chips. Demanda opcional.",
+  "welcome.title": "Monte seu primeiro circuito funcional",
   "welcome.body":
-    "Lei: Construir → observar → Prever → testar nas lâmpadas; demanda opcional. Construir → observar → Prever → testar no Dispositivo Vivo. Seletor de demanda é pressão opcional; Make Chip → carimbe quando hierarquia ajudar.",
+    "Coloque peças, ligue-as, Preveja o resultado e Teste no Dispositivo Vivo; use Make Chip ou o Seletor de demanda opcional quando quiser escalar.",
+  "welcome.bodyShort":
+    "Aprenda o ciclo principal montando um inversor real. Você vai colocar, conectar, prever e testar cada etapa.",
+  "welcome.firstLesson": "Primeira lição · Inversor",
+  "welcome.stepBuild": "Monte o circuito",
+  "welcome.stepPredict": "Preveja a saída",
+  "welcome.stepTest": "Teste cada entrada",
+  "welcome.tipShort": "A orientação permanece ao lado da tela enquanto você trabalha.",
   "welcome.enter": "Entrar na fundição Signal Foundry · Dispositivo Vivo",
-  "welcome.startCert": "Começar certificação · Dispositivo Vivo",
-  "home.welcomeAria": "Bem-vindo · início do Dispositivo Vivo",
-  "home.hero1": "Modele sinais ao vivo no Dispositivo Vivo",
-  "home.hero2":
-    "Lei: demanda opcional, selo necessário para largura. Make Chip · demanda opcional · carimbe o tecido do Dispositivo Vivo",
-  "home.hero3":
-    "Lei: faça lâmpadas virarem computadores num só tecido. Faça lâmpadas virarem computadores de verdade · um tecido do Dispositivo Vivo.",
+  "welcome.startCert": "Começar certificação",
+  "home.welcomeAria": "Boas-vindas à Signal Foundry",
+  "home.hero1": "Modele sinais ao vivo",
+  "home.hero2": "Monte, teste e use Make Chip quando quiser escalar.",
+  "home.hero3": "Faça lâmpadas virarem computadores de verdade.",
   "home.lede":
-    "Lei: colocar → observar → Prever → testar → demanda opcional → Make Chip → carimbar. Monte → observe → Preveja → teste → seletor de demanda opcional → Make Chip → carimbe em escala no Dispositivo Vivo.",
-  "home.how1":
-    "Lei: monte e observe primeiro. 1 · Monte e observe — coloque partes; o Dispositivo Vivo responde na hora.",
-  "home.how2":
-    "Lei: demanda é pressão opcional, não timer de falha. 2 · Demanda opcional — suba resolução, refresh ou carga quando quiser estresse no Dispositivo Vivo. FAQ de Suporte · fábrica.",
-  "home.how3":
-    "Lei: sele, depois carimbe em escala. 3 · Make Chip — sele uma região que funciona no Dispositivo Vivo, carimbe e escale a fábrica quando quiser largura.",
-  "home.loopTipGoal": "Lei: loop MIT em cada lab. Loop MIT · Dispositivo Vivo em cada lab.",
+    "Coloque peças, observe o Dispositivo Vivo, Preveja o resultado e Teste antes de carimbar em escala.",
+  "home.how1": "1 · Coloque peças e observe o Dispositivo Vivo responder.",
+  "home.how2": "2 · Adicione demanda opcional quando quiser estressar um circuito funcional.",
+  "home.how3": "3 · Use Make Chip e carimbe cópias quando quiser escalar.",
+  "home.loopTipGoal": "Execute o loop MIT",
   "home.loopTipBlurb":
-    "Lei: colocar · ligar · prever · testar · explicar. O Dispositivo Vivo espelha as lâmpadas da placa. Progresso é local — FAQ de Suporte se um lab travar.",
-  "home.loopTipSupport":
-    "Lei: loop MIT é Prever → Testar → Por quê no Dispositivo Vivo. FAQ de Suporte · loop MIT no Dispositivo Vivo.",
+    "Coloque, ligue, Preveja, Teste e Explique usando as lâmpadas do Dispositivo Vivo.",
+  "home.loopTipSupport": "Abrir ajuda do loop MIT",
   "home.examTip":
     "Lei: passar é recuperação, não speedrun de coach. Exame Gate-1 fechado. Pratique domínios fracos antes — passar é recuperação, não speedrun de coach. Labs do Dispositivo Vivo ficam abertos para reconstruir · FAQ de Suporte.",
   "home.examTipSupport": "FAQ de Suporte · exame no Dispositivo Vivo",
@@ -3422,7 +3515,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: níveis válidos são trilhos, não símbolos ideais. Níveis válidos ≠ símbolos ideais 0/1 · trilhos do Dispositivo Vivo.",
   "volt.tipBlurb":
     "Lei: varra Vin; margens de ruído nomeiam a janela válida. Varra Vin na profundidade do Dispositivo Vivo. Olhe Vout, margens de ruído e qual caminho FET está on. Leia a pilha CMOS estática antes de confiar num 0/1 digital.",
-  "volt.panelSupport": "FAQ de Suporte · níveis de tensão no Dispositivo Vivo",
+  "volt.panelSupport": "Abrir ajuda de tensão",
   "quiz.modeExamGoal":
     "Lei: exame fechado — Dispositivo Vivo offline de propósito. Exame Gate-1 fechado · Dispositivo Vivo offline de propósito.",
   "quiz.modeExamBlurb":
@@ -3436,8 +3529,7 @@ const ptBR: Record<MessageKey, string> = {
   "exam.tipPracticeGoal": "Prática = diagnosticar domínios fracos · reconstrua no Dispositivo Vivo",
   "exam.tipExamGoal":
     "Lei: exame closed-book é commit sob tempo — tecido offline de propósito. Exame closed-book = commit sob tempo · Dispositivo Vivo offline de propósito.",
-  "exam.panelSupport":
-    "Lei: modos de exame são caminhos de prontidão no Dispositivo Vivo. FAQ de Suporte · modos de exame no Dispositivo Vivo.",
+  "exam.panelSupport": "Abrir ajuda do exame",
   "exam.tipExamBlurb":
     "Lei: sem espiar a placa — raciocine com tabelas-verdade, timing e codificação. Sem espiar a placa. Raciocine por primeiros princípios — tabelas-verdade, timing e codificação — depois envie. O Dispositivo Vivo fica offline de propósito.",
   "exam.resultFailGoal":
@@ -3498,29 +3590,23 @@ const ptBR: Record<MessageKey, string> = {
   "home.feat3t": "Studio + Academy + Steam · um Dispositivo Vivo",
   "home.feat3b":
     "Lei: fábrica zen por padrão; prontidão de ferramenta fechada é opcional. Jogo de fábrica zen por padrão; prontidão opcional de ferramenta fechada alinhada ao MIT; saves offline no desktop no Dispositivo Vivo.",
-  "home.stageCaption": "Mesmos nets · Mundo + Studio · Dispositivo Vivo",
+  "home.stageCaption": "Mesmo circuito · Projete + teste",
   "home.syllabusTitle":
     "Lei: plano de quatro semanas anda no eixo do Dispositivo Vivo. Plano Gate 1 de quatro semanas · eixo do Dispositivo Vivo.",
   "home.pathsTitle":
     "Lei: caminhos de arquitetura são escolhas de profundidade da fábrica. Caminhos de arquitetura · fábrica do Dispositivo Vivo.",
-  "home.studioTime": "Tempo de estúdio · jogo no Dispositivo Vivo",
-  "home.backupTitle":
-    "Lei: backup e recuperação guardam progresso local. Backup e recuperação · progresso do Dispositivo Vivo.",
-  "home.backupExport":
-    "Lei: baixe backup antes de limpar ou trocar. Baixar backup local… · progresso do Dispositivo Vivo.",
-  "home.backupImport":
-    "Lei: restaurar recarrega progresso local. Restaurar backup local… · progresso do Dispositivo Vivo.",
-  "home.startGate1":
-    "Lei: comece Gate-1 no eixo do Dispositivo Vivo. Começar pela certificação Gate-1 · Dispositivo Vivo.",
+  "home.studioTime": "Tempo de estúdio ·",
+  "home.backupTitle": "Fazer backup ou restaurar progresso",
+  "home.backupExport": "Baixar backup…",
+  "home.backupImport": "Restaurar backup…",
+  "home.startGate1": "Começar certificação Gate-1",
   "home.certProgress":
     "Lei: progresso de cert conta cápsulas do eixo no Dispositivo Vivo. Progresso {done}/{total} · eixo do Dispositivo Vivo.",
-  "home.pathLabName":
-    "Lei: nome do lab do caminho é a checagem honesta atual. Lab {short} · Dispositivo Vivo.",
+  "home.pathLabName": "Lab {short}",
   "home.pathDifficultyLabel":
     "Lei: dificuldade de caminho é profundidade; demanda do Dispositivo Vivo continua a checagem honesta. Dificuldade de caminho · a demanda do Dispositivo Vivo continua a checagem honesta.",
-  "home.certificationProject":
-    "Lei: projeto de certificação é o eixo do Dispositivo Vivo. Certificação · eixo do Dispositivo Vivo.",
-  "home.untitledProject": "Sem título · projeto do Dispositivo Vivo",
+  "home.certificationProject": "Certificação",
+  "home.untitledProject": "Projeto sem título",
   "home.pathGatesSuffix":
     "Lei: sufixo de portas é pressão de caminho no tecido. · portas no Dispositivo Vivo",
   "home.gate1Exam":
@@ -3556,12 +3642,9 @@ const ptBR: Record<MessageKey, string> = {
   "analytics.missionsCleared":
     "Lei: clears são leis que seguraram nas lâmpadas. Missões limpas · Dispositivo Vivo.",
   "analytics.achievements": "conquistas · Dispositivo Vivo",
-  "quiz.examTitle":
-    "Lei: exame cronometrado mantém a placa offline de propósito. Exame Gate 1 cronometrado · Dispositivo Vivo offline de propósito.",
-  "quiz.delayedTitle":
-    "Lei: recuperação atrasada checa memória, não decoreba. Recuperação atrasada · memória do Dispositivo Vivo.",
-  "quiz.practiceTitle":
-    "Lei: bateria de prática mapeia falhas para reconstruir. Bateria de prática · checagens do Dispositivo Vivo.",
+  "quiz.examTitle": "Exame Gate 1 cronometrado",
+  "quiz.delayedTitle": "Revisão adiada",
+  "quiz.practiceTitle": "Prática",
   "quiz.focusing":
     "Lei: foque domínios, depois reconstrua nas lâmpadas. Foco: {domains} · depois labs do Dispositivo Vivo.",
   "quiz.practiceWeakTitle":
@@ -3569,40 +3652,30 @@ const ptBR: Record<MessageKey, string> = {
   "quiz.disclaimer":
     "Lei: não são questões oficiais MIT — auto-nota por palavras/frases é feedback de prática, não nota de exame com fiscal humano. Não são questões oficiais de exame MIT — prática de maestria alinhada a tópicos públicos estilo 6.1910. Labs do Dispositivo Vivo continuam o caminho honesto. FAQ de Suporte · MIT.",
   "quiz.foundry": "Signal Foundry · Dispositivo Vivo",
-  "quiz.closedTool":
-    "Lei: ferramenta fechada é papel de propósito. Ferramenta fechada: sem simulação, sem forge, sem IA. Raciocínio estilo papel. O Dispositivo Vivo fica offline de propósito.",
-  "quiz.itemProgress":
-    "Lei: progresso de item de ferramenta fechada fica offline de propósito. Item {n} / {total} · {domain} · Dispositivo Vivo offline de propósito.",
-  "quiz.newForm":
-    "Lei: formulário novo; labs ficam abertos. Formulário novo (perguntas diferentes) · labs do Dispositivo Vivo ficam abertos.",
-  "quiz.timeRemaining":
-    "Lei: o timer acaba; labs ficam abertos depois. Tempo restante: {t} · labs do Dispositivo Vivo ficam abertos depois.",
-  "quiz.draftRestored":
-    "Lei: restaurar rascunho mantém o tempo; labs ficam abertos. Rascunho restaurado — respostas e tempo restante voltaram. Labs do Dispositivo Vivo ficam abertos.",
-  "quiz.submit": "Enviar · checagem do Dispositivo Vivo",
-  "quiz.retry":
-    "Lei: refazer exame; labs ficam abertos. Refazer exame · labs do Dispositivo Vivo ficam abertos.",
-  "quiz.practiceWeak":
-    "Lei: pratique áreas fracas, depois reconstrua nas lâmpadas. Praticar áreas fracas · depois reconstruir no Dispositivo Vivo.",
-  "quiz.passBadge":
-    "Lei: selo OK — labs ficam abertos para reconstruir. OK · labs do Dispositivo Vivo ainda abertos.",
-  "quiz.notYetBadge": "AINDA NÃO · reconstrua no Dispositivo Vivo",
+  "quiz.closedTool": "Ferramenta fechada: sem simulação, forge ou IA.",
+  "quiz.itemProgress": "Item {n} / {total} · {domain}",
+  "quiz.newForm": "Começar novo formulário",
+  "quiz.timeRemaining": "Tempo restante: {t}",
+  "quiz.draftRestored": "Rascunho restaurado com respostas e tempo restante.",
+  "quiz.submit": "Enviar respostas",
+  "quiz.answerRequired": "Escreva uma resposta para continuar.",
+  "quiz.retry": "Refazer exame",
+  "quiz.practiceWeak": "Praticar áreas fracas",
+  "quiz.passBadge": "APROVADO",
+  "quiz.notYetBadge": "AINDA NÃO",
   "quiz.overallNeed":
     "Lei: pisos de nota ainda deixam cert de lab como destravar caminho. Geral {pct}% (precisa {need}%, piso de domínio {floor}%) · cert de lab do Dispositivo Vivo ainda destrava caminhos.",
   "quiz.weakDomains": "Domínios fracos: {list} · reconstrua no Dispositivo Vivo",
   "exam.rebuildLabsBlurb":
     "Lei: o quiz nomeia a lacuna; lâmpadas provam a reconstrução — handoff multi-lab por domínio. A prática do quiz nomeia a lacuna; as lâmpadas do Dispositivo Vivo provam a reconstrução. Abra o living primário, depois eletivas de especialidade (hazards static/dinâmico, tri-state/open-drain, Mealy/Moore, preditor) quando listadas. Prever, Testar estrutura, depois Por quê.",
-  "exam.rebuildLabCta":
-    "Lei: handoff de domínio fraco reconstrói em lâmpadas honestas. {domain} → {lab} · {kind} · Dispositivo Vivo.",
+  "exam.rebuildLabCta": "Abrir {lab} · {kind}",
   "exam.rebuildKindPredict": "mesa de prever",
   "exam.rebuildKindBlueprint": "mesa fechada",
   "exam.rebuildKindLiving": "placa viva",
-  "exam.rebuildLabsGoal":
-    "Lei: domínios fracos entregam living primário + eletivas de especialidade no Dispositivo Vivo. Reconstrua domínios fracos no Dispositivo Vivo — hazards, barramentos, Mealy/Moore e preditor inclusos.",
+  "exam.rebuildLabsGoal": "Reconstruir domínios fracos",
   "home.rebuildLabProject":
     "Lei: reconstrua lab nomeado nas lâmpadas — placa viva ou mesa fechada de especialidade. Reconstruir · {lab} · Dispositivo Vivo.",
-  "quiz.readinessBadgeSaved":
-    "Lei: selo salvo; 17/17 ainda destrava caminhos. Selo de prontidão salvo. Cert de lab (17/17) ainda destrava caminhos de arquitetura · a fábrica do Dispositivo Vivo fica aberta.",
+  "quiz.readinessBadgeSaved": "Selo de prontidão salvo",
   "quiz.rowOk": "ok · Living Device",
   "quiz.rowWeak": "fraco · reacenda o Dispositivo Vivo",
   "quiz.home": "Início · eixo do Dispositivo Vivo",
@@ -3610,21 +3683,16 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: Por quê? na placa, depois FAQ. Travou após falha? · Por quê? no Dispositivo Vivo, depois FAQ de Suporte",
   "quiz.modeSupport":
     "Lei: FAQ de Suporte nomeia modos de quiz no Dispositivo Vivo. FAQ de Suporte · modos de quiz no Dispositivo Vivo.",
-  "quiz.sessionComplete":
-    "Lei: sessão de quiz completa é recuperação espaçada — reconstrua nas lâmpadas. Sessão completa · caminho do Dispositivo Vivo.",
+  "quiz.sessionComplete": "Revisão concluída",
   "quiz.delayedRemaining":
     "Lei: timer até a bateria atrasada destravar. {time} restantes · Dispositivo Vivo.",
-  "quiz.nextReview":
-    "Lei: recuperação espaçada sobe uma escada — 1d, 3d, 7d, 16d; uma falha volta para 1d. Próxima revisão: {date} ({days}d) · recuperação espaçada do Dispositivo Vivo.",
-  "quiz.notYet": "Ainda não — recuperação espaçada · reconstrua no Dispositivo Vivo",
-  "quiz.priorPass":
-    "Lei: passe de exame anterior ainda deixa labs abertos. Passe de exame anterior em arquivo · cert de lab do Dispositivo Vivo ainda destrava caminhos.",
+  "quiz.nextReview": "Próxima revisão: {date} ({days}d)",
+  "quiz.notYet": "Ainda não — revise os domínios fracos primeiro.",
+  "quiz.priorPass": "Aprovação anterior salva",
   "quiz.finishCertFirst":
     "Lei: termine o eixo de certificação antes de caçar selo de exame. Termine a certificação primeiro · eixo do Dispositivo Vivo antes do exame.",
-  "quiz.retakeMastery":
-    "Lei: refazer por maestria; labs ficam abertos. Refazer por maestria · labs do Dispositivo Vivo ficam abertos.",
-  "quiz.reasoning":
-    "Lei: raciocínio é Por quê? na proveniência da lâmpada. Raciocinando… · por quê do Dispositivo Vivo.",
+  "quiz.retakeMastery": "Refazer para dominar",
+  "quiz.reasoning": "Explique seu raciocínio…",
   "quiz.readinessDisclaimer":
     "Lei: prontidão interna só — não é crédito MIT; cert de lab é honestidade. Prontidão interna só — não é crédito MIT. Cert de lab do Dispositivo Vivo é o caminho honesto.",
   "clear.nextMission":
@@ -3731,6 +3799,13 @@ const ptBR: Record<MessageKey, string> = {
   "tab.tree": "Árvore",
   "tab.share": "Compartilhar",
   "palette.search": "Buscar componentes…",
+  "palette.searchLabel": "Buscar uma peça",
+  "palette.searchHint": "/ ou P · Enter",
+  "palette.chooseAction": "Escolha uma peça ou arraste-a direto para a placa.",
+  "palette.placeAction":
+    "Clique na placa para colocar {name} uma vez. Shift-clique para continuar colocando.",
+  "palette.dragHelp":
+    "Clique para armar, pressione Enter para escolher ou arraste esta peça até a placa.",
   "cmd.editProperties": "Editar propriedades selecionadas",
   "cmd.makeChip": "Criar chip da seleção",
   "cmd.enterModule": "Entrar no módulo selecionado",
@@ -3747,6 +3822,8 @@ const ptBR: Record<MessageKey, string> = {
   "palette.noMatches": "Nenhum componente corresponde a “{query}”",
   "palette.noMatchesBody": "Tente um termo mais curto ou limpe a busca (Esc).",
   "palette.recommended": "Próximo recomendado · missão",
+  "palette.neededNow": "Necessário agora",
+  "status.paletteDropPlaced": "{name} colocada. As propriedades estão abertas.",
   "arrange.rotateCw": "Rotacionar 90° horário",
   "arrange.rotateCcw": "Rotacionar 90° anti-horário",
   "arrange.flipH": "Espelhar horizontalmente",
@@ -3989,8 +4066,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: coloque uma porta ou LED para acender o tecido. Tente AND, LED ou um TTL — acenda o Dispositivo Vivo.",
   "empty.noPart": "Nenhuma peça selecionada no Dispositivo Vivo",
   "empty.noPartBody": "Selecione uma peça do Dispositivo Vivo para ver HDL estrutural.",
-  "empty.boardEmpty": "Placa do Dispositivo Vivo vazia",
-  "empty.selectFirst": "Selecionar primeira peça do Dispositivo Vivo",
+  "empty.boardEmpty": "Comece seu circuito",
+  "empty.selectFirst": "Selecionar primeira peça",
   "empty.newBoard": "Circuito sem título",
   "empty.insideChip": "Dentro do chip",
   "empty.insideChipBlurb":
@@ -4096,6 +4173,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: exportação é estrutural, não substituto de sim completa. Exportar VHDL · netlist estrutural do Dispositivo Vivo (não substitui sim completa).",
   "share.verilog":
     "Lei: exportação é estrutural, não substituto de sim completa. Exportar Verilog · netlist estrutural do Dispositivo Vivo (não substitui sim completa).",
+  "share.circ":
+    "Exportar .circ Logisim nativo · apenas subconjunto suportado (peças sem suporte bloqueiam a exportação).",
   "share.logisim":
     "Lei: importação Logisim cai no tecido para Teste. Importação Logisim · tecido do Dispositivo Vivo.",
   "share.logisimHelp":
@@ -4129,14 +4208,14 @@ const ptBR: Record<MessageKey, string> = {
   "workspace.loading": "Carregando circuito",
   "workspace.saved": "Salvo localmente",
   "workspace.saving": "Salvando localmente",
-  "workspace.persistenceError": "Armazenamento local indisponível",
+  "workspace.persistenceError": "Não foi possível salvar este circuito",
   "workspace.retry": "Tentar novamente",
-  "workspace.retrying": "Salvando circuito atual",
+  "workspace.retrying": "Tentando salvar",
   "workspace.offline": "Offline",
   "workspace.backup": "Exportar backup",
   "workspace.readOnly": "Somente leitura",
-  "workspace.largeDocument": "Aviso de documento grande",
-  "workspace.enablePerformance": "Ativar modo de desempenho",
+  "workspace.largeDocument": "Este circuito pode ficar mais lento",
+  "workspace.enablePerformance": "Manter a edição fluida",
   "collab.title": "Colaboração",
   "collab.state.local": "Somente local",
   "collab.state.connecting": "Conectando",
@@ -4198,7 +4277,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.steamBrand": "Steam",
   "home.certifyFirst":
     "Lei: certifique primeiro no eixo do Dispositivo Vivo. Certificar primeiro → · eixo do Dispositivo Vivo.",
-  "home.recent": "Recentes · projetos do Dispositivo Vivo",
+  "home.recent": "Projetos recentes",
   "home.enterPath":
     "Lei: entrar no caminho aprofunda labs da fábrica — lâmpadas ainda decidem. Entrar no caminho → · fábrica do Dispositivo Vivo.",
   "dock.tools": "Ferramentas",
@@ -4770,6 +4849,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.placeArmedNext":
     "Lei: colocar fica armado para a próxima peça no caminho. + {name} · próxima: {next} (ainda armado) · caminho do Dispositivo Vivo.",
   "status.placeArmed": "+ {name} · Dispositivo Vivo",
+  "status.placeOnce": "{name} colocada. Seleção ativa.",
   "status.placeArmedShift":
     "Lei: shift mantém colocar armado para carimbos repetidos. + {name} · shift continua colocando · caminho do Dispositivo Vivo.",
   "status.connectedPin":
@@ -4834,6 +4914,10 @@ const ptBR: Record<MessageKey, string> = {
   "status.distributed": "Distribuiu {n} ({axis}) · layout do Dispositivo Vivo",
   "status.logisimImportFailed":
     "Lei: importação falha deixa o tecido igual. Importação Logisim falhou — {err} · tecido do Dispositivo Vivo inalterado.",
+  "status.logisimExported":
+    "Circuito Logisim nativo exportado como {name} · apenas subconjunto suportado.",
+  "status.logisimExportBlocked":
+    "Exportação Logisim nativa bloqueada para preservar semântica — {detail}.",
   "status.exportedFiles":
     "Lei: exportação Git sai deste aparelho; lâmpadas ficam locais. Exportou {n} arquivos Git · circuit-project.json + circuits/ saíram deste aparelho (Dispositivo Vivo local primeiro).",
   "status.vhdlReady":
@@ -5025,11 +5109,9 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: honestidade é prova nas lâmpadas, não aula. Por que Signal Foundry · honestidade do Dispositivo Vivo.",
   "home.fourWeek":
     "Lei: sílabo de quatro semanas anda no eixo do Dispositivo Vivo. Sílabo de quatro semanas · eixo do Dispositivo Vivo.",
-  "home.campaign":
-    "Lei: campanha é o eixo de caminho do Dispositivo Vivo. Campanha · caminho do Dispositivo Vivo.",
-  "home.recovery":
-    "Lei: recuperação é restaurar backup local. Recuperação · backup do Dispositivo Vivo.",
-  "home.labContinue": "Lei: continue o lab em lâmpadas honestas. Continuar lab · Dispositivo Vivo.",
+  "home.campaign": "Caminhos de certificação",
+  "home.recovery": "Ferramentas de recuperação",
+  "home.labContinue": "Circuito do lab",
   "home.unlocksAfterCert":
     "Lei: caminhos liberam depois do eixo de certificação primeiro. Desbloqueia após certificação · eixo do Dispositivo Vivo primeiro.",
   "home.couldNotCreate": "Não deu para criar o projeto · tecido do Dispositivo Vivo não abriu",
@@ -5207,7 +5289,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.coreEfficiency":
     "Lei: eficiência do core é honestidade de CPI nas lâmpadas. Eficiência do core · Dispositivo Vivo.",
   "shell.homeAria": "Início da Signal Foundry · lobby do Dispositivo Vivo",
-  "shell.analytics": "Análises · Dispositivo Vivo",
+  "shell.analytics": "Análises",
   "shell.commandPaletteAria": "Paleta de comandos",
   "shell.searchActions": "Buscar ações… · Dispositivo Vivo",
   "project.notFound": "Projeto não encontrado · Dispositivo Vivo offline aqui",
@@ -5238,6 +5320,10 @@ const ptBR: Record<MessageKey, string> = {
   "throughput.reason.contention": "drivers brigando na mesma rede",
   "throughput.reason.starved": "nada chegando à saída",
   "throughput.reason.none": "fluindo livre",
+  "throughput.crossroadsResult": "Resultado da Encruzilhada",
+  "throughput.crossroadsMet": "Demanda atendida",
+  "throughput.crossroadsNotMet": "Demanda não atendida",
+  "throughput.crossroadsItems": "{delivered}/{target} itens · {window} ps",
   "rail.freePlay": "Jogo livre · Dispositivo Vivo",
   "rail.startFirstLight": "Começar Primeira luz · Dispositivo Vivo",
   "rail.continueBothAgree": "Continuar · Ambos devem bater no Dispositivo Vivo",
@@ -5381,8 +5467,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: rode a sim para o Dispositivo Vivo provar refresh neste nível de demanda.",
   "living.bottleneckEmitters":
     "Lei: ligue mais lâmpadas/pixels ou baixe a Demanda — soquetes vazios são pressão opcional.",
-  "home.loopFactory":
-    "Lei: fábrica é selar depois carimbar. Monte → Dispositivo Vivo → demanda → Make Chip → carimbe → escale",
+  "home.loopFactory": "Monte → Teste → Make Chip → carimbe → escale",
   "share.localOnlySteam":
     "Lei: dados locais; Steam mapeia conquistas quando o AppID estiver ao vivo. Dados só locais · progresso do Dispositivo Vivo. Steam mapeia conquistas via steam/achievements.map.json quando o AppID estiver ao vivo.",
   "share.structuralVhdl":
@@ -5507,6 +5592,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: fio precisa de dois pinos no tecido. Passe o mouse num pino para ligar · o caminho do Dispositivo Vivo precisa de extremos.",
   "status.clickPinStart":
     "Lei: o fio começa num extremo de pino. Clique num pino para começar · o Dispositivo Vivo espera o fio.",
+  "status.wireDragCancelled": "Fio cancelado. Arraste de um pino para conectar.",
   "status.selectedConnectedWires":
     "Lei: multi-seleção conectada segue a topologia da rede. {n} fio(s) conectado(s) selecionado(s) · nets do Dispositivo Vivo.",
   "mission.skillsLine":
@@ -5629,8 +5715,8 @@ const ptBR: Record<MessageKey, string> = {
   "cmos.gnd": "GND · Living Device rail",
   "rail.freePlayPlain": "Jogo livre · sandbox do Dispositivo Vivo",
   "home.startCert": "Começar certificação · Dispositivo Vivo",
-  "home.newCert": "Nova certificação · Dispositivo Vivo",
-  "home.continue": "Continuar · Dispositivo Vivo",
+  "home.newCert": "Nova certificação",
+  "home.continue": "Continuar projeto",
   "home.continueBeat":
     "Lei: retome a batida quando pronto — lâmpadas ainda decidem. Retomar batida {beat}/{beats}{theme} · Dispositivo Vivo.",
   "home.blank":
@@ -5678,7 +5764,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: exame limpo — cert de lab ainda destrava caminhos. Exame limpo · cert de lab do Dispositivo Vivo ainda destrava caminhos.",
   "home.practiceQuiz":
     "Lei: quiz de prática; labs continuam a checagem honesta. Abrir quiz de prática · labs do Dispositivo Vivo continuam a checagem honesta.",
-  "home.refresh": "Atualizar · início do Dispositivo Vivo",
+  "home.refresh": "Atualizar projetos",
   "home.scaleLadder": "Escada de escala · crescimento do Dispositivo Vivo",
   "home.boardFoundryTeaserTitle":
     "Lei: Board Foundry é endgame opcional após o core. Ponte de hardware · Board Foundry (endgame opcional) · após o core do Dispositivo Vivo.",
@@ -5686,7 +5772,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: Board Foundry é fim de jogo opcional depois do núcleo do Dispositivo Vivo — não grind obrigatório. Depois que seu sistema RISC-V vive no Dispositivo Vivo: pinos FPGA → placa carrier → produto físico. Não é a próxima missão obrigatória.",
   "home.boardFoundryTeaserLock":
     "Lei: tenha um core programável antes da ponte FPGA. Especialização travada — caminho de desbloqueio: tenha um core programável no Dispositivo Vivo, depois ponte FPGA. FAQ de Suporte · escolha de caminho.",
-  "home.tryAgain": "Tentar de novo · Dispositivo Vivo",
+  "home.tryAgain": "Tentar de novo",
   "banner.offline":
     "Lei: edições offline ficam locais no Dispositivo Vivo — progresso é local-primeiro. Offline — edições ficam neste Dispositivo Vivo (Steam Deck / modo avião OK). Progresso é local; FAQ de Suporte → backup.",
   "settings.historyTip":
@@ -5698,10 +5784,9 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: erros nomeiam labs de reparo. Respostas erradas nomeiam domínios para re-lab no Dispositivo Vivo. Maestria MIT é reparo, não primeira tentativa perfeita. FAQ de Suporte no Início se precisar de trava/softlock ou backup.",
   "studio.crashBody":
     "Lei: crash mantém o projeto local — tente de novo antes de wipe. Erro: {msg}. Tentar de novo mantém você neste projeto. Circuitos do Dispositivo Vivo devem continuar no disco. Trava? FAQ de Suporte · crash.",
-  "home.crashBody":
-    "Lei: circuitos costumam sobreviver ao crash. Último erro: {msg}. Seus circuitos do Dispositivo Vivo devem continuar neste aparelho. Se um lab travar, FAQ de Suporte → trava antes de resetar.",
+  "home.crashBody": "Seus circuitos locais ainda devem estar salvos após este erro: {msg}.",
   "coach.genericFail":
-    "Lei: uma linha que falha basta. A estrutura ainda discorda — leia a primeira linha, corrija esse pino nas lâmpadas do Dispositivo Vivo, re-teste. Não refaça tudo. FAQ de Suporte → Estrutura de teste se a lei do pino estiver obscura.",
+    "Corrija a primeira linha com falha: siga a saída errada para trás, corrija o primeiro driver ruim e teste de novo; abra FAQ de Suporte só se a regra do pino não estiver clara.",
   "coach.throughputBottleneck":
     "A vazão diz que o limite é {node} ({reason}). Verifique o atraso dessa peça ou contorne-a antes de re-testar.",
   "coach.vectorBackward":
@@ -5758,9 +5843,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: compartilhamento só leitura — edições desligadas; abra seu projeto para construir. Só leitura — edições desligadas neste compartilhamento do Dispositivo Vivo. Abra seu próprio projeto para construir. Trava? FAQ de Suporte.",
   "banner.viewerSupport":
     "Lei: modo visualizador é somente leitura no tecido do Dispositivo Vivo. FAQ de Suporte · modo visualizador no Dispositivo Vivo.",
-  "home.welcomeTipGoal":
-    "Lei: a primeira hora é colocar → ligar → prever → testar. Primeira hora = colocar → ligar → prever → testar · lâmpadas do Dispositivo Vivo (FAQ de Suporte se travar depois)",
-  "home.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
+  "home.welcomeTipGoal": "Coloque → ligue → Preveja → Teste",
+  "home.supportOpen": "Mostrar respostas",
   "support.gate2CatalogOpen":
     "Lei: lista completa Gate-2 é transferência opcional no Dispositivo Vivo. Mostrar catálogo completo de transferência Gate-2",
   "support.gate2CatalogBlurb":
@@ -5784,9 +5868,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: abra um lab no Dispositivo Vivo por domínio fraco; eletivas CMOS/hazard/barramento ficam profundidade válida de ferramenta fechada antes do próximo formulário Gate-2 de caminho.",
   "exam.pathLivingLabsBlurb":
     "Lei: domínios fracos Gate-2 entregam labs no Dispositivo Vivo — Prever → Testar antes de outro formulário cronometrado de caminho.",
-  "exam.specialtyElectivesGoal":
-    "Lei: eletivas de especialidade ficam profundidade de ferramenta fechada no Dispositivo Vivo — hazards, barramentos, Mealy, branch-predict — não muro de falha.",
-  "exam.specialtyElectiveCta": "Lei: abra especialidade {lab} · {domain} no Dispositivo Vivo.",
+  "exam.specialtyElectivesGoal": "Tentar eletivas de especialidade",
+  "exam.specialtyElectiveCta": "Abrir {lab}",
   "exam.pathSpecialtyBlurb":
     "Lei: domínios fracos Gate-2 também abrem eletivas de especialidade no Dispositivo Vivo antes do próximo formulário de caminho cronometrado.",
   "project.backHome": "Voltar ao início · lobby do Dispositivo Vivo",
@@ -5813,9 +5896,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.freePlay":
     "Lei: jogo livre ainda aplica física nas lâmpadas. Jogo livre — construa sem quest · o Dispositivo Vivo ainda aplica física.",
   "home.welcomeTipBlurb":
-    "Lei: limpe Primeira luz antes de cada painel. Comece a Certificação. Limpe Primeira luz (LED Y) no Dispositivo Vivo antes de abrir cada painel. O seletor de demanda é pressão opcional; Make Chip vem depois de uma lei comprovada. FAQ de Suporte se travar depois.",
-  "home.welcomeTipSupport":
-    "Lei: a primeira hora fica calma nas lâmpadas do Dispositivo Vivo. FAQ de Suporte · primeira hora no Dispositivo Vivo.",
+    "Comece a Certificação e conclua Primeira luz antes do Seletor de demanda opcional ou Make Chip.",
+  "home.welcomeTipSupport": "Abrir ajuda da primeira hora",
   "onboard.tipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "toast.stageGateBlurb":
     "Lei: MONTAR → RODAR → EXPLICAR em ordem. Novos labs desbloqueiam em ordem. Prefira MONTAR → RODAR → EXPLICAR nos chips do caminho; termine cada batida de lab MIT no Dispositivo Vivo. FAQ de Suporte → escolha de trilha se o trilho parecer vazio.",
@@ -5837,8 +5919,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: o FAQ cobre retentativas de exame e honestidade MIT. Início → FAQ de Suporte (#support) cobre retentativas de exame, travas e honestidade MIT — labs do Dispositivo Vivo ficam abertos após falha.",
   "exam.delayedTipBlurb":
     "Lei: maestria espera de propósito — não FOMO; continue construindo labs. Maestria estilo MIT espera de propósito — não FOMO. Continue construindo labs do Dispositivo Vivo; a checagem atrasada volta depois. FAQ de Suporte · exam.",
-  "exam.delayedSupport":
-    "Lei: recuperação espaçada é maestria com intervalo no Dispositivo Vivo. FAQ de Suporte · recuperação espaçada no Dispositivo Vivo.",
+  "exam.delayedSupport": "Abrir ajuda da revisão adiada",
   "coach.placeSeed":
     "Lei: Prever justo precisa da semente. Coloque a semente do lab para Prever → Testar ser justo no Dispositivo Vivo. Depois ainda dá para remontar do zero.",
   "status.seedApplyFailed":
@@ -5853,21 +5934,20 @@ const ptBR: Record<MessageKey, string> = {
   "status.plaMissingSeed":
     "Lei: PLA CODE ausente precisa restaurar semente no Dispositivo Vivo. Bloco PLA CODE ausente — restaure a semente · o Dispositivo Vivo precisa do esqueleto.",
   "empty.newBoardBody":
-    "Lei: colocar → ligar → prever → testar. Arraste partes da esquerda, ligue pino a pino e veja as lâmpadas do Dispositivo Vivo se moverem — o loop MIT no tecido.",
-  "empty.boardSupport":
-    "Lei: FAQ de Suporte cobre placa vazia no Dispositivo Vivo. FAQ de Suporte · placa vazia no Dispositivo Vivo",
-  "empty.newBoardWire": "Lei: ligue pino a pino — o Dispositivo Vivo espelha as lâmpadas.",
-  "coach.placeStarter":
-    "Lei: Prever justo precisa do andaime. Coloque a placa inicial do Dispositivo Vivo.",
+    "Escolha uma peça, clique na placa para colocar, ligue os pinos, Preveja e Teste.",
+  "empty.boardSupport": "Abrir ajuda para placa vazia",
+  "empty.newBoardWire": "Ligue um pino de saída a um pino de entrada.",
+  "coach.placeStarter": "Coloque a placa inicial para começar esta missão.",
   "coach.seedRescueSupport":
     "Lei: resgate de placa vazia aponta o FAQ de Suporte no Dispositivo Vivo. FAQ de Suporte · resgate de placa vazia no Dispositivo Vivo.",
   "coach.buildRescueSupport":
     "Lei: resgate de construção aponta o FAQ de Suporte no Dispositivo Vivo. FAQ de Suporte · resgate de construção no Dispositivo Vivo.",
+  "coach.details": "Mostrar detalhes",
   "coach.wireBridgeSupport":
     "Lei: resgate de ponte de fio aponta o FAQ de Suporte no Dispositivo Vivo. FAQ de Suporte · resgate de ponte de fio no Dispositivo Vivo.",
   "cta.placeStarter": "Inserir circuito inicial",
   "coach.boardEmpty":
-    "Lei: placa vazia não é trava. A missão tem placa inicial — use o coach / Restaurar placa inicial, ou FAQ de Suporte → trava. O Dispositivo Vivo espera um caminho.",
+    "Restaure a placa inicial, depois use o coach para ligar e testar no Dispositivo Vivo.",
   "project.missingLocalBody":
     "Este projeto não está no armazenamento local. Progresso é local no aparelho — restaure um backup JSON se trocou de perfil. O eixo do Dispositivo Vivo vive no backup.",
   "spine.tipBlurb":
@@ -5911,6 +5991,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: horas do caminho após o cert são estimativa, não timer de falha. Caminho {id} ~{h}h interno após o cert · Dispositivo Vivo.",
   "toast.unlockedPath":
     "Lei: caminho desbloqueado continua profundidade da fábrica — lâmpadas ainda decidem. Caminho desbloqueado · a fábrica do Dispositivo Vivo continua (FAQ de Suporte → escolha de caminho).",
+  "toast.factoryPathUnlocked": "Caminho de fábrica desbloqueado",
+  "toast.raiseDemandChallenge": "Aumente a demanda quando quiser um desafio de throughput",
   "rail.pathDelayedReady":
     "Lei: recuperação atrasada é ferramenta fechada após o espaçamento. Transferência de caminho pronta — bateria de ferramenta fechada após espaçamento de estágio (recuperação atrasada MIT). Labs do Dispositivo Vivo ficam abertos para reconstruir.",
   "rail.labPath": "Lei: caminho do lab é o eixo no tecido. Caminho do lab · Dispositivo Vivo.",
@@ -5954,20 +6036,18 @@ const ptBR: Record<MessageKey, string> = {
   "settings.deckTipSupport":
     "Lei: conforto Deck é chrome — mesmas leis digitais no Dispositivo Vivo. FAQ de Suporte · conforto Deck no Dispositivo Vivo.",
   "quiz.modeHeldoutGoal":
-    "Lei: itens reservados — Dispositivo Vivo offline de propósito. Itens reservados · Dispositivo Vivo offline de propósito.",
-  "quiz.heldoutTitle":
-    "Lei: revisão de retenção (itens reservados) é offline de propósito no Dispositivo Vivo. Revisão de retenção · Dispositivo Vivo offline de propósito.",
-  "quiz.pathTitle":
-    "Lei: transferência de caminho held-out é offline de propósito. Transferência de caminho (held-out) · Dispositivo Vivo offline.",
+    "Lei: a revisão independente separa transferência da prática guiada. Responda a perguntas novas sem a placa e use o feedback final para corrigir lacunas.",
+  "quiz.heldoutTitle": "Revisão independente",
+  "quiz.pathTitle": "Transferência de caminho",
   "quiz.heldoutNote":
-    "Lei: reservados nunca aparecem em missões; placa offline aqui. Itens reservados nunca aparecem em missões · Dispositivo Vivo offline de propósito aqui.",
+    "Lei: perguntas independentes ficam separadas das missões. Estas perguntas aparecem apenas nesta revisão, com a placa oculta até o final.",
   "quiz.autogradeNote":
     "Lei: auto-nota é prática por palavras-chave — não é nota de exame proctorado. A auto-nota casa frases-chave para feedback de prática · labs do Dispositivo Vivo continuam o caminho honesto.",
   "quiz.autogradeNoteHeldout":
-    "Lei: auto-nota de retenção é rubrica de frases, não correção humana. Só rubrica de frases — escreva cláusulas completas; radicais sozinhos não limpam transferência · Dispositivo Vivo offline de propósito.",
-  "home.heldOutForm": "Formulário de retenção · checagem do Dispositivo Vivo",
+    "Lei: a revisão independente usa uma rubrica de frases, não correção humana. Escreva explicações completas; o feedback automático aparece somente depois do envio.",
+  "home.heldOutForm": "Revisão independente · perguntas novas",
   "quiz.delayedSpacing":
-    "Lei: ~12h após a cert antes da bateria reservada. Espaçamento estilo MIT: esta bateria reservada destrava cerca de 12 horas após a certificação Gate-1 e depois fica disponível. Labs do Dispositivo Vivo ficam abertos para reconstruir. FAQ de Suporte · exame.",
+    "Lei: a revisão espaçada começa depois de um intervalo de estudo. Esta revisão fica disponível cerca de 12 horas após a certificação e continua aberta; os labs ficam disponíveis para praticar.",
   "status.timedPathOn":
     "Lei: caminho temporizado espera delayPs da porta antes de assentar. Caminho temporizado on — o Dispositivo Vivo espera delayPs da porta.",
   "settings.studioTipBlurb":
@@ -6006,9 +6086,8 @@ const ptBR: Record<MessageKey, string> = {
   "share.tipGoal":
     "Lei: compartilhar é prova local primeiro do Dispositivo Vivo. Compartilhar é local primeiro · prova do Dispositivo Vivo.",
   "home.crashTip":
-    "Lei: progresso é local; trava por último. Progresso do Dispositivo Vivo é local. Dispense se a placa recarregar bem. Reinício de trava só se uma missão travar — FAQ de Suporte primeiro.",
-  "home.crashTipSupport":
-    "Lei: recuperação de crash é placa local primeiro no Dispositivo Vivo. FAQ de Suporte · recuperação de crash no Dispositivo Vivo.",
+    "Dispense o aviso se a placa recarregar; reinicie a certificação só se a ajuda de recuperação falhar.",
+  "home.crashTipSupport": "Abrir ajuda de recuperação",
   "project.crashTip":
     "Falha local — o estado da placa ainda pode estar no armazenamento. Tente de novo no Dispositivo Vivo primeiro. Reinício por softlock é último recurso; FAQ de Suporte no Início (#support), depois exporte backup quando o Studio abrir.",
   "project.crashSupport": "FAQ de Suporte · crash do studio no Dispositivo Vivo",
@@ -6021,8 +6100,7 @@ const ptBR: Record<MessageKey, string> = {
   "app.crashBody":
     "Erro: {msg}. Tente de novo, ou volte ao início. Seus circuitos locais do Dispositivo Vivo devem continuar salvos. Loop de trava? FAQ de Suporte no Início.",
   "app.crashHome": "Ir para o Início · hub do Dispositivo Vivo",
-  "welcome.browse":
-    "Lei: veja o Início primeiro para caminhos do Dispositivo Vivo. Ver Início primeiro · caminhos do Dispositivo Vivo.",
+  "welcome.browse": "Explorar o Início",
   "status.resetProgressSoft":
     "Lei: escape de trava/softlock reinicia o eixo depois de exportar backup. Reiniciar progresso (escape de trava/softlock) · o eixo do Dispositivo Vivo reinicia · o FAQ de Suporte tem mais resgates.",
   "hud.nets": "Redes",
@@ -6323,9 +6401,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: um eixo booleano destrava caminhos multi-ISA após a cert. RV32I, LC-3, ARM e amigos destravam após cert Gate-1 no Dispositivo Vivo — um eixo booleano compartilhado primeiro. FAQ de Suporte · escolha de caminho.",
   "home.scaleUnlockBlurb":
     "Lei: a escada de escala abre após a cert do eixo booleano. Dispositivo → porta → bloco → core → máquina — abre depois de certificar o eixo booleano no Dispositivo Vivo. FAQ de Suporte · escolha de caminho.",
-  "home.spineLabel": "Lei: seu eixo de ensino do Dispositivo Vivo. Seu eixo do Dispositivo Vivo · ",
-  "home.teachingSpine":
-    "Lei: eixo de ensino é o caminho MIT do Dispositivo Vivo. Eixo de ensino · caminho MIT do Dispositivo Vivo.",
+  "home.spineLabel": "Seu progresso · ",
+  "home.teachingSpine": "Caminho de ensino",
   "rail.curriculumSpine":
     "Lei: eixo do currículo é o caminho MIT do Dispositivo Vivo. Eixo do currículo · caminho MIT do Dispositivo Vivo.",
   "rail.curriculumSpinePlain":
@@ -6426,6 +6503,219 @@ const catalogs: Record<LocaleId, Record<MessageKey, string>> = {
   "pt-BR": ptBR,
 };
 
+/** Source-aware action/outcome labels for high-frequency product controls. */
+const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>> = {
+  en: {
+    "status.ready": "Ready",
+    "chrome.home": "Home",
+    "settings.muteSounds": "Mute sounds",
+    "chrome.pauseStudio": "Pause simulation",
+    "chrome.share": "Share",
+    "rail.inspector": "Inspector",
+    "chrome.canvasControls": "Board controls",
+    "chrome.partsLibrary": "Parts library",
+    "chrome.moreTools": "More tools",
+    "dock.comment": "Comment",
+    "dock.runAria": "Run simulation",
+    "chrome.timedPath": "Use timed simulation",
+    "chrome.showValues": "Show signal values",
+    "chrome.debugger": "Open debugger",
+    "rail.toggleIconParts": "Toggle part labels",
+    "rail.toggleGrid": "Show or hide grid",
+    "rail.frameSelection": "Zoom to selection",
+    "menu.runSim": "Run simulation",
+    "menu.mission": "Mission",
+    "menu.debugger": "Debugger",
+    "menu.exportVhdl": "Export VHDL…",
+    "menu.copyVerilog": "Copy Verilog",
+    "menu.copyBlif": "Copy BLIF",
+    "menu.aiAssist": "AI assist",
+    "menu.saveBlueprint": "Save blueprint",
+    "menu.achievements": "Achievements",
+    "menu.settings": "Studio settings…",
+    "menu.supportFaq": "Help",
+    "menu.resetProgress": "Reset learning progress…",
+    "menu.checkpoint": "Checkpoint",
+    "menu.more": "More",
+    "settings.studio": "Studio",
+    "settings.title": "Settings",
+    "settings.close": "Close",
+    "settings.closeAria": "Close settings",
+    "settings.web": " · web",
+    "settings.cleanMode": "Hide side panels for screenshots",
+    "settings.perfMode": "Reduce visual effects",
+    "settings.stayOnClear": "Stay on the board after a lesson",
+    "settings.reduceMotion": "Use reduced motion",
+    "settings.mute": "Mute lesson sounds",
+    "settings.deck": "Use a thumb-friendly layout",
+    "settings.support": "Help and troubleshooting",
+    "settings.supportBlurb": "Find help for the board, assessments, controls, and recovery.",
+    "settings.supportOpen": "Browse help topics",
+    "settings.language": "Language and display",
+    "settings.keyboard": "Keyboard shortcuts",
+    "settings.playtime": "Studio time",
+    "settings.achievements": "Achievements",
+    "settings.downloadBackup": "Backup and restore",
+    "settings.softlock": "Reset learning progress",
+    "share.badge": "Local",
+    "share.panelAria": "Share and export",
+    "share.cardLine": "{parts} parts · {wires} wires",
+    "share.quick": "Quick share",
+    "share.copyCard": "Copy project summary",
+    "share.copyRemix": "Copy editable snapshot",
+    "share.copied": "Copied",
+    "share.export": "More export formats",
+    "share.localFirst": "Files download to this device. Nothing is uploaded automatically.",
+    "share.tipGoal": "Where do exports go?",
+    "share.tipBlurb": "Exports stay on this device until you choose where to send them.",
+    "share.supportFaq": "Open sharing help",
+    "share.png": "Download PNG",
+    "share.svg": "Download SVG",
+    "share.git": "Export Git project",
+    "share.vhdl": "Export VHDL",
+    "share.verilog": "Export Verilog",
+    "share.circ": "Export Logisim .circ",
+    "share.classExact": "Exact match",
+    "share.classEquivalent": "Equivalent",
+    "share.classApproximated": "Approximated",
+    "share.classOpaque": "Preserved for round-trip",
+    "share.classUnsupported": "Unsupported",
+    "share.importReport": "Import report",
+    "share.placeCount": "{n} parts",
+    "share.errors": "Some parts need attention",
+    "share.scanning": "Checking file…",
+    "share.importCirc": "Import Logisim .circ…",
+    "quiz.practiceBlurb": "Practice at your own pace. Feedback highlights what to review next.",
+    "exam.tipPracticeGoal": "How practice feedback works",
+    "exam.tipPracticeBlurb":
+      "Answer from memory when you can, then compare the explanation with your reasoning.",
+    "quiz.autogradeNote":
+      "Feedback checks for key ideas. It is practice guidance, not a course grade.",
+    "assess.simulateClosed": "Hide the board while answering",
+    "toolbar.testStructure": "Test structure",
+    "mission.signalFoundry": "Signal Foundry · Circuit lab",
+    "mission.scaffoldLiving": "Live circuit",
+    "mission.desireLabel": "Goal",
+    "mission.lockPredict": "Lock prediction",
+    "mission.predLocked": "Prediction locked",
+    "mission.predictBefore": "Predict before test",
+    "mission.predSupport": "Prediction help",
+    "mission.centerCoach": "Lock Y, then build the gate. Test the lamps to verify your prediction.",
+    "mission.scaffoldSupport": "Circuit help",
+    "mission.capsules": "Labs",
+    "mission.yourOutputs": "Your outputs",
+    "track.run": "Core lab",
+    "status.partsWires": "{p} parts, {w} wires",
+    "status.partsWiresPlus": "{p} parts, {w} wires (+)",
+    "status.settledDeltas": "Settled in {n}Δ",
+  },
+  "pt-BR": {
+    "status.ready": "Pronto",
+    "chrome.home": "Início",
+    "settings.muteSounds": "Silenciar sons",
+    "chrome.pauseStudio": "Pausar simulação",
+    "chrome.share": "Compartilhar",
+    "rail.inspector": "Inspetor",
+    "chrome.canvasControls": "Controles da placa",
+    "chrome.partsLibrary": "Biblioteca de peças",
+    "chrome.moreTools": "Mais ferramentas",
+    "dock.comment": "Comentário",
+    "dock.runAria": "Executar simulação",
+    "chrome.timedPath": "Usar simulação temporizada",
+    "chrome.showValues": "Mostrar valores dos sinais",
+    "chrome.debugger": "Abrir depurador",
+    "rail.toggleIconParts": "Alternar rótulos das peças",
+    "rail.toggleGrid": "Mostrar ou ocultar grade",
+    "rail.frameSelection": "Enquadrar seleção",
+    "menu.runSim": "Executar simulação",
+    "menu.mission": "Missão",
+    "menu.debugger": "Depurador",
+    "menu.exportVhdl": "Exportar VHDL…",
+    "menu.copyVerilog": "Copiar Verilog",
+    "menu.copyBlif": "Copiar BLIF",
+    "menu.aiAssist": "Assistente de IA",
+    "menu.saveBlueprint": "Salvar blueprint",
+    "menu.achievements": "Conquistas",
+    "menu.settings": "Ajustes do estúdio…",
+    "menu.supportFaq": "Ajuda",
+    "menu.resetProgress": "Reiniciar progresso…",
+    "menu.checkpoint": "Ponto de verificação",
+    "menu.more": "Mais",
+    "settings.studio": "Estúdio",
+    "settings.title": "Ajustes",
+    "settings.close": "Fechar",
+    "settings.closeAria": "Fechar ajustes",
+    "settings.web": " · web",
+    "settings.cleanMode": "Ocultar painéis laterais nas capturas",
+    "settings.perfMode": "Reduzir efeitos visuais",
+    "settings.stayOnClear": "Continuar na placa após uma lição",
+    "settings.reduceMotion": "Usar movimento reduzido",
+    "settings.mute": "Silenciar sons das lições",
+    "settings.deck": "Usar layout confortável para os polegares",
+    "settings.support": "Ajuda e solução de problemas",
+    "settings.supportBlurb": "Encontre ajuda para a placa, avaliações, controles e recuperação.",
+    "settings.supportOpen": "Ver tópicos de ajuda",
+    "settings.language": "Idioma e visual",
+    "settings.keyboard": "Atalhos de teclado",
+    "settings.playtime": "Tempo no estúdio",
+    "settings.achievements": "Conquistas",
+    "settings.downloadBackup": "Backup e restauração",
+    "settings.softlock": "Reiniciar progresso de aprendizado",
+    "share.badge": "Local",
+    "share.panelAria": "Compartilhar e exportar",
+    "share.cardLine": "{parts} peças · {wires} fios",
+    "share.quick": "Compartilhamento rápido",
+    "share.copyCard": "Copiar resumo do projeto",
+    "share.copyRemix": "Copiar snapshot editável",
+    "share.copied": "Copiado",
+    "share.export": "Mais formatos de exportação",
+    "share.localFirst": "Os arquivos baixam neste dispositivo. Nada é enviado automaticamente.",
+    "share.tipGoal": "Para onde vão as exportações?",
+    "share.tipBlurb": "As exportações ficam neste dispositivo até você escolher onde enviá-las.",
+    "share.supportFaq": "Abrir ajuda de compartilhamento",
+    "share.png": "Baixar PNG",
+    "share.svg": "Baixar SVG",
+    "share.git": "Exportar projeto Git",
+    "share.vhdl": "Exportar VHDL",
+    "share.verilog": "Exportar Verilog",
+    "share.circ": "Exportar .circ do Logisim",
+    "share.classExact": "Correspondência exata",
+    "share.classEquivalent": "Equivalente",
+    "share.classApproximated": "Aproximado",
+    "share.classOpaque": "Preservado para reexportação",
+    "share.classUnsupported": "Sem suporte",
+    "share.importReport": "Relatório de importação",
+    "share.placeCount": "{n} peças",
+    "share.errors": "Algumas peças precisam de atenção",
+    "share.scanning": "Verificando arquivo…",
+    "share.importCirc": "Importar .circ do Logisim…",
+    "quiz.practiceBlurb": "Pratique no seu ritmo. O feedback mostra o que revisar em seguida.",
+    "exam.tipPracticeGoal": "Como funciona o feedback da prática",
+    "exam.tipPracticeBlurb":
+      "Responda de memória quando puder e compare a explicação com seu raciocínio.",
+    "quiz.autogradeNote":
+      "O feedback verifica ideias-chave. É uma orientação de prática, não uma nota de curso.",
+    "assess.simulateClosed": "Ocultar a placa enquanto responde",
+    "toolbar.testStructure": "Testar estrutura",
+    "mission.signalFoundry": "Signal Foundry · Laboratório de circuitos",
+    "mission.scaffoldLiving": "Circuito ativo",
+    "mission.desireLabel": "Objetivo",
+    "mission.lockPredict": "Travar previsão",
+    "mission.predLocked": "Previsão travada",
+    "mission.predictBefore": "Preveja antes de testar",
+    "mission.predSupport": "Ajuda com a previsão",
+    "mission.centerCoach":
+      "Trave Y e monte a porta. Teste as lâmpadas para verificar sua previsão.",
+    "mission.scaffoldSupport": "Ajuda com o circuito",
+    "mission.capsules": "Labs",
+    "mission.yourOutputs": "Suas saídas",
+    "track.run": "Lab central",
+    "status.partsWires": "{p} peças, {w} fios",
+    "status.partsWiresPlus": "{p} peças, {w} fios (+)",
+    "status.settledDeltas": "Estável em {n}Δ",
+  },
+};
+
 const LS_KEY = "circuit-studio.locale";
 
 function normalizeLocale(raw: string | null | undefined): LocaleId | null {
@@ -6465,8 +6755,21 @@ export function setLocale(id: LocaleId): void {
 }
 
 export function t(key: MessageKey, locale: LocaleId = configuredLocale()): string {
+  return evidenceMessage(key, locale);
+}
+
+/** Raw authored copy retained for evidence checks and deliberate teaching detail. */
+export function evidenceMessage(key: MessageKey, locale: LocaleId = configuredLocale()): string {
   const cat = catalogs[locale] ?? catalogs.en;
   return cat[key] ?? catalogs.en[key] ?? key;
+}
+
+/** Concise visible/accessible copy for product chrome and status surfaces. */
+export function uiText(key: MessageKey, locale: LocaleId = configuredLocale()): string {
+  const override = taskMessageOverrides[locale]?.[key];
+  if (override) return override;
+  const authored = evidenceMessage(key, locale);
+  return authored === key ? key : taskCopy(authored);
 }
 
 export function availableLocales(): { id: LocaleId; label: string }[] {

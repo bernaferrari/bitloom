@@ -1,4 +1,4 @@
-export type KeyboardTarget = "input" | "textarea" | "contenteditable" | "other";
+export type KeyboardTarget = "input" | "textarea" | "contenteditable" | "control" | "other";
 
 export type KeyboardState = Readonly<{
   target: KeyboardTarget;
@@ -59,6 +59,7 @@ export type KeyboardIntent =
   | { type: "zoom.reset" }
   | { type: "selection.cycle"; reverse: boolean }
   | { type: "selection.delete" }
+  | { type: "selection.edit" }
   | { type: "selection.nudge"; direction: "left" | "right" | "up" | "down"; multiplier: 1 | 4 | 10 }
   | { type: "tool.select" | "tool.wire" | "tool.pan" }
   | { type: "mission.test" }
@@ -96,7 +97,8 @@ export function resolveKeyboardIntent(
   const key = stroke.key;
   const lower = key.toLowerCase();
   const command = stroke.metaKey || stroke.ctrlKey;
-  const editable = state.target !== "other";
+  const editable = ["input", "textarea", "contenteditable"].includes(state.target);
+  const control = state.target === "control";
 
   if (key === "Escape") {
     if (editable) return NONE;
@@ -108,6 +110,9 @@ export function resolveKeyboardIntent(
   }
   if (state.paused) return editable ? NONE : { type: "block" };
   if (editable) return NONE;
+  // Let native controls own their activation keys. Command-modified editor
+  // shortcuts remain global, so Undo/Duplicate still work after a toolbar click.
+  if (control && !command && (key === "Enter" || key === " " || key === "Spacebar")) return NONE;
 
   // Held shortcuts must not repeatedly mutate the document. Nudge and temporary pan are intentional repeats.
   if (stroke.repeat && stroke.code !== "Space" && !key.startsWith("Arrow")) return NONE;
@@ -121,6 +126,14 @@ export function resolveKeyboardIntent(
   if (!command && !stroke.altKey && lower === "j") return { type: "junction.add" };
   if (!command && !stroke.altKey && key === "Enter" && state.tool === "wire")
     return { type: "wire.keyboard" };
+  if (
+    !command &&
+    !stroke.altKey &&
+    key === "Enter" &&
+    state.tool === "select" &&
+    state.selectionCount > 0
+  )
+    return { type: "selection.edit" };
   if (!command && !stroke.altKey && lower === "q") return { type: "place.last" };
   if (!command && !stroke.altKey && (key === "/" || lower === "p"))
     return { type: "palette.search" };

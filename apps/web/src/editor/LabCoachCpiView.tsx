@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildCpiSnap, nextCpiScenario } from "../lib/cpiCoach";
 import type { LabCoachFpCpiSeqPanelsProps } from "./LabCoachFpCpiSeqPanels";
 

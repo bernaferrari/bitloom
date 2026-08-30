@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { CERTIFICATION_CAPSULE_IDS } from "../lib/campaignPaths";
 import { currentStage, labBeatForCapsule } from "../lib/curriculumStages";
 import { missionTrackI18nKey, missionTrackOf } from "../lib/missionTrack";

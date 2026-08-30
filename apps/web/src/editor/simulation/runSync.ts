@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../../lib/i18n";
+import { uiText as t, type LocaleId } from "../../lib/i18n";
 import {
   computeExecutedTraceThroughput,
   type ThroughputBottleneck,
@@ -180,6 +180,8 @@ export function simulationTransitionCount(execution: PresentedSimulationExecutio
 }
 
 export type PresentedSimulationApplyPorts = Readonly<{
+  /** Receives the canonical execution before mission feedback evaluates it. */
+  onExecution?: (execution: PresentedSimulationExecution) => void;
   pulseSpeaker: (values: Readonly<Record<string, string>>) => void;
   track: (
     event: Readonly<{ type: "sim_run"; deltas: number; nodes: number; oscillation: boolean }>,
@@ -257,6 +259,7 @@ export async function runEditorSimulationSync(
 ): Promise<PresentedSimulationExecution | null> {
   const execution = await runStudioSimulation(ports);
   if (!execution) return null;
+  ports.onExecution?.(execution);
   applyPresentedSimulation(execution, ports);
   return execution;
 }

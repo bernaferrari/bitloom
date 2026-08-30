@@ -29,7 +29,7 @@ const VERSION_KEYS = [
 ] as const;
 
 describe("layers/versions chrome anchors Living Device", () => {
-  it("floor tools and version labels name the board EN+pt-BR", () => {
+  it("floor tools and version labels name the Living Device EN+pt-BR", () => {
     for (const key of [...LAYER_KEYS, ...VERSION_KEYS]) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

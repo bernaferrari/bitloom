@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cameraForCircuitBounds,
+  componentParticipatesInFit,
   emptyCircuitBounds,
   expandCircuitBounds,
   fitCircuitMotion,
@@ -30,6 +31,26 @@ describe("studio fit circuit", () => {
     expect(bounds.minY).toBe(-12);
     expect(bounds.maxX).toBe(164);
     expect(bounds.maxY).toBe(132);
+  });
+
+  it("frames circuit content without letting structural contract guides shrink it", () => {
+    expect(componentParticipatesInFit({ typeId: "C-AND" })).toBe(true);
+    expect(componentParticipatesInFit({ typeId: "C-CONTRACT" })).toBe(false);
+
+    const bounds = expandCircuitBounds(
+      { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity },
+      [
+        { x: 100, y: 80, typeId: "C-INPUT" },
+        { x: 40, y: 20, typeId: "C-CONTRACT" },
+        { x: 420, y: 80, typeId: "C-LED" },
+      ],
+      [],
+      ({ typeId }) =>
+        typeId === "C-CONTRACT" ? { width: 640, height: 400 } : { width: 28, height: 28 },
+    );
+
+    expect(bounds).toEqual({ minX: 76, minY: 56, maxX: 472, maxY: 132 });
+    expect(cameraForCircuitBounds(bounds, { w: 1_200, h: 800 }, 56).zoom).toBe(2);
   });
 
   it("builds a camera target from the fitted bounds", () => {

@@ -1,5 +1,5 @@
 import { Button, SectionLabel } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { copyActionStatus } from "./shareCardCopy";
 import { clipboardShareText, pageHref } from "./shareCardModel";
 import type { ShareCardProps } from "./ShareCard";
@@ -13,7 +13,7 @@ export function ShareCardQuick(
   },
 ) {
   return (
-    <div>
+    <div class="cs-share-quick">
       <SectionLabel class="mb-1.5">{t("share.quick", props.locale)}</SectionLabel>
       <div class="flex flex-col gap-1.5">
         <Button

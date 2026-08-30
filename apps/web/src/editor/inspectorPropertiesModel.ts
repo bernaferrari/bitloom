@@ -7,7 +7,7 @@ import {
 import { parseCodeBlock } from "@signal-foundry/simulator-js";
 import { parsePackedInputValue } from "./simulation/packedInputValue";
 import type { LocaleId } from "../lib/i18n";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { ImplementationLevel } from "../lib/implementationDepth";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";
 

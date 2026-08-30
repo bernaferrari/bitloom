@@ -1,6 +1,6 @@
 import type { PackedLogicValue } from "@signal-foundry/core";
 import { createEffect, createSignal, untrack } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { formatPackedInputValue, parsePackedInputValue } from "./simulation/packedInputValue";
 
 type PackedInputControlProps = Readonly<{

@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { configuredLocale, t, type LocaleId } from "../lib/i18n";
+import { configuredLocale, uiText as t, type LocaleId } from "../lib/i18n";
 import { voltageClassLabel, voltageVinLabel } from "./assessmentPanelCopy";
 import {
   voltageClass,

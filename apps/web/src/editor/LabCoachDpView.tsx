@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildDatapathSnap, nextDpInst } from "../lib/datapathCoach";
 import { DP_BLOCKS, dpBlockOn } from "./labCoachPathRunModel";
 import { dpActiveAttr } from "./labCoachPathBackModel";

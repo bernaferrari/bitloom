@@ -24,6 +24,16 @@ describe("imported circuit truth and timing vectors", () => {
     expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
   });
 
+  it("matches the non-inverting buffer truth table after import", () => {
+    const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "buffer-truth");
+    expect(fixture?.truth?.length).toBe(3);
+    if (!fixture?.truth) return;
+    const parsed = parseLogisimProject(fixture.xml);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(runImportedTruth(parsed.project, fixture.truth)).toEqual({ ok: true });
+  });
+
   it("samples a register on the rising clock edge", () => {
     const fixture = LOGISIM_CORPUS.find((entry) => entry.id === "register-timing");
     expect(fixture?.timing?.length).toBe(5);

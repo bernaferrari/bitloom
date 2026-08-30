@@ -41,6 +41,7 @@ export type RedisDocumentStoreOptions = Readonly<{
   url: string;
   keyPrefix?: string;
   maxStateBytes?: number;
+  onError?: (error: unknown) => void;
 }>;
 
 const DEFAULT_MAX_REDIS_DOCUMENT_BYTES = 4 * 1024 * 1024;
@@ -68,6 +69,7 @@ export class RedisDocumentStore implements DurableDocumentStore {
       throw new Error("invalid Redis document state limit");
     }
     const client = createClient({ url: options.url }) as RedisClient;
+    client.on("error", (error) => options.onError?.(error));
     await client.connect();
     return new RedisDocumentStore(options, client);
   }

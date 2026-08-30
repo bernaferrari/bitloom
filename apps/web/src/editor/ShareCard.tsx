@@ -1,6 +1,6 @@
 import { createSignal, Show } from "solid-js";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
-import { t, configuredLocale } from "../lib/i18n";
+import { uiText as t, configuredLocale } from "../lib/i18n";
 import { CollaborationPanel, type CollaborationPanelProps } from "./CollaborationPanel";
 import {
   importErrorMessage,
@@ -25,6 +25,7 @@ export type ShareCardProps = {
   onExportGit: () => void;
   onExportVhdl: () => void;
   onExportVerilog?: () => void;
+  onExportCirc?: () => void;
   onCopyRemix: () => Promise<void> | void;
   onClose?: () => void;
   /** Web vs desktop — share stays local-first until Steam Cloud exists. */
@@ -65,14 +66,11 @@ export function ShareCard(props: ShareCardProps) {
   return (
     <Show when={shareCardVisible(props.visible)}>
       <div
-        class="cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3"
+        class="cs-secondary-surface cs-share-surface cs-scroll min-h-0 flex-1 space-y-3 overflow-auto p-3"
         data-share-card
         role="region"
         aria-label={t("share.panelAria", locale())}
       >
-        <Show when={props.collaboration}>
-          {(collaboration) => <CollaborationPanel locale={locale()} {...collaboration()} />}
-        </Show>
         <ShareCardHeader {...props} locale={locale()} shareText={shareText()} />
         <ShareCardQuick
           {...props}
@@ -81,17 +79,30 @@ export function ShareCard(props: ShareCardProps) {
           copied={copied()}
           onCopy={copy}
         />
-        <ShareCardExports {...props} locale={locale()} />
-        <Show when={!!props.onImportCirc}>
-          <ShareLogisimImport
-            locale={locale()}
-            importing={importing()}
-            importErr={importErr()}
-            importReport={props.importReport}
-            onCircPicked={(file) => void onCircPicked(file)}
-          />
+        <Show when={props.collaboration}>
+          {(collaboration) => (
+            <details class="cs-secondary-disclosure" data-share-collaboration>
+              <summary>{t("collab.title", locale())}</summary>
+              <CollaborationPanel locale={locale()} {...collaboration()} />
+            </details>
+          )}
         </Show>
-        <ShareCardSystem {...props} locale={locale()} shareText={shareText()} />
+        <details class="cs-secondary-disclosure" data-share-advanced>
+          <summary>{t("share.export", locale())}</summary>
+          <div class="cs-secondary-disclosure__body">
+            <ShareCardExports {...props} locale={locale()} />
+            <Show when={!!props.onImportCirc}>
+              <ShareLogisimImport
+                locale={locale()}
+                importing={importing()}
+                importErr={importErr()}
+                importReport={props.importReport}
+                onCircPicked={(file) => void onCircPicked(file)}
+              />
+            </Show>
+            <ShareCardSystem {...props} locale={locale()} shareText={shareText()} />
+          </div>
+        </details>
       </div>
     </Show>
   );

@@ -29,7 +29,7 @@ const COACH = [
 ] as const;
 
 describe("menu + remaining coach CTAs anchor Living Device", () => {
-  it("More-menu items and leftover coach verbs name the board", () => {
+  it("More-menu items and leftover coach verbs name the Living Device", () => {
     for (const key of MENU) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

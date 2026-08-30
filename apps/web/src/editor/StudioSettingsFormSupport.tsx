@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { gate2TransferCatalog, supportFaqItems } from "../lib/supportFaq";
+import { teachingCopy } from "../lib/presentationCopy";
 import type { StudioSettingsFormProps } from "./studioSettingsFormModel";
 
 export function StudioSettingsFormSupport(props: StudioSettingsFormProps) {
@@ -31,10 +32,10 @@ export function StudioSettingsFormSupport(props: StudioSettingsFormProps) {
               data-support-faq={item.id}
             >
               <div class="text-[12px] font-650 leading-snug" data-support-q>
-                {item.q}
+                {teachingCopy(item.q)}
               </div>
               <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-support-a>
-                {item.a}
+                {teachingCopy(item.a)}
               </div>
               <Show when={item.id === "mit"}>
                 <details
@@ -45,7 +46,7 @@ export function StudioSettingsFormSupport(props: StudioSettingsFormProps) {
                     {t("support.gate2CatalogOpen", locale())}
                   </summary>
                   <p class="mt-1.5 whitespace-pre-wrap text-[12px] leading-snug text-sky-100/85">
-                    {gate2TransferCatalog(locale())}
+                    {teachingCopy(gate2TransferCatalog(locale()))}
                   </p>
                 </details>
               </Show>

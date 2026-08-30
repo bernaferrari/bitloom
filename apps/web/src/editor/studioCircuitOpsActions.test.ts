@@ -19,13 +19,13 @@ function basePorts(over: Partial<StudioExportMediaPorts> = {}): StudioExportMedi
     getDesktopBridge: () => null,
     restoreSnapshot: () => {},
     refresh: () => {},
-    dispatch: (() => null) as never,
+    dispatch: () => {},
     layerId: () => "L0",
     simRunning: () => false,
     setSimRunning: () => {},
     runSim: () => {},
     buildNetlist: () => null,
-    researchProg: () => ({ unlocked: [], researched: [] }) as never,
+    researchProg: () => ({ unlocked: [], researched: [] }),
     setResearchProg: () => {},
     grantAchievement: () => {},
     ...over,
@@ -50,13 +50,13 @@ describe("studioExportMediaActions", () => {
     let dispatched = false;
     const actions = createStudioExportMediaActions(
       basePorts({
-        dispatch: (() => {
+        dispatch: () => {
           dispatched = true;
           return null;
-        }) as never,
+        },
       }),
     );
-    actions.placeCircuitOps([] as never);
+    actions.placeCircuitOps([]);
     expect(dispatched).toBe(false);
   });
 

@@ -1,7 +1,7 @@
 import { Show } from "solid-js";
 import { SectionLabel } from "@signal-foundry/ui";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { dispatchShareSupport, importCircLabel } from "./shareCardCopy";
 import { ShareLogisimReport } from "./ShareLogisimReport";
 

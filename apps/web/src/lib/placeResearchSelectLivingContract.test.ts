@@ -25,7 +25,9 @@ describe("place mode, research tree, and select/layout chrome name Living Device
     expect(t("rail.structuralPinStub", "en")).toMatch(/Living Device|Structural|lamp/i);
     expect(t("share.png", "en")).toMatch(/Living Device|PNG|lamps/i);
     expect(t("home.architecturePaths", "en")).toMatch(/Living Device|Architecture|factory/i);
-    expect(t("chrome.placeModeBlurb", "pt-BR")).toMatch(/Dispositivo Vivo|lâmpadas|pino|placa/i);
+    expect(t("chrome.placeModeBlurb", "pt-BR")).toMatch(
+      /Dispositivo Vivo|lâmpadas|pino|Dispositivo Vivo/i,
+    );
     expect(t("research.foldHint", "pt-BR")).toMatch(/Dispositivo Vivo|Make Chip|teste/i);
     expect(t("mission.staticPass", "pt-BR")).toMatch(/Dispositivo Vivo|estático|demanda/i);
     expect(t("status.namedWire", "pt-BR")).toMatch(/Dispositivo Vivo|Fio|net/i);

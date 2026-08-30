@@ -10,7 +10,7 @@ import {
   stageProgressSummary,
   type CurriculumStage,
 } from "../lib/curriculumStages";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { MISSIONS } from "../lib/missions";
 import { missionTrackOf } from "../lib/missionTrack";
 import { stageCopy } from "../lib/stageCopy";

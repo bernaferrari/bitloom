@@ -1,6 +1,6 @@
 import { Show, type JSX } from "solid-js";
 import type { Mission } from "../lib/missions";
-import type { LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   FirstSessionGuidance,
   FreePlayRail,
@@ -39,19 +39,27 @@ export type MissionPreludeRailProps = {
 
 export function MissionPreludeRail(props: MissionPreludeRailProps) {
   return (
-    <>
-      <LivingDevicePanel locale={props.locale} {...props.living} />
-      <Show
-        when={props.activeMission}
-        fallback={<FreePlayRail locale={props.locale} {...props.freePlay} />}
-      >
-        <FirstSessionGuidance locale={props.locale} {...props.firstSession} />
-        <CurriculumSpine locale={props.locale} {...props.curriculum} />
-        <MissionReadinessCard locale={props.locale} {...props.readiness} />
-        <PathHandoff locale={props.locale} {...props.pathHandoff} />
-        <MissionGlossary locale={props.locale} {...props.glossary} />
-        {props.children}
-      </Show>
-    </>
+    <Show
+      when={props.activeMission}
+      fallback={
+        <>
+          <LivingDevicePanel locale={props.locale} {...props.living} />
+          <FreePlayRail locale={props.locale} {...props.freePlay} />
+        </>
+      }
+    >
+      <div class="cs-mission-primary">{props.children}</div>
+      <details class="cs-mission-context">
+        <summary>{t("rail.details", props.locale)}</summary>
+        <div class="cs-mission-context__body">
+          <LivingDevicePanel locale={props.locale} {...props.living} />
+          <FirstSessionGuidance locale={props.locale} {...props.firstSession} />
+          <CurriculumSpine locale={props.locale} {...props.curriculum} />
+          <MissionReadinessCard locale={props.locale} {...props.readiness} />
+          <PathHandoff locale={props.locale} {...props.pathHandoff} />
+          <MissionGlossary locale={props.locale} {...props.glossary} />
+        </div>
+      </details>
+    </Show>
   );
 }

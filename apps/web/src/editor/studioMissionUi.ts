@@ -7,6 +7,7 @@ export function missionWantsTimedPath(id: string | null | undefined): boolean {
     id === "sf.reg-hold" ||
     id === "sf.edge-rise" ||
     id === "sf.pipe-hazard" ||
+    id === "sf.factory-crossroads" ||
     /timing|setup|hold|edge-rise|pipe-hazard/i.test(id)
   );
 }

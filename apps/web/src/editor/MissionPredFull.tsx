@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { dispatchMissionSupport } from "./missionPanelModel";
 import type { MissionPredCoachProps } from "./missionPanelTypes";
 import { MissionPredActions } from "./MissionPredActions";

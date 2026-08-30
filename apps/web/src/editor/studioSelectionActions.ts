@@ -1,6 +1,6 @@
 import { bringToFront, groupComponents, sendToBack } from "@signal-foundry/collab";
 import type { ComponentId } from "@signal-foundry/core";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createSelectionClipboard, type SelectionClipboard } from "./selection/clipboard";
 import { mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import {
@@ -27,6 +27,7 @@ type Part = Readonly<{
   locked?: boolean;
   groupId?: string;
   rotation?: number;
+  refCircuitId?: string;
 }>;
 
 type Binding = Parameters<typeof groupComponents>[0];

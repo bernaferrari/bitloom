@@ -31,7 +31,7 @@ export function AssessmentPanelBody(props: {
 }) {
   return (
     <section
-      class="flex h-full min-h-0 flex-col px-3 py-3"
+      class="cs-secondary-surface cs-assessment-surface flex h-full min-h-0 flex-col px-3 py-3"
       data-assessment={props.mode}
       role="region"
       aria-labelledby="assessment-panel-title"

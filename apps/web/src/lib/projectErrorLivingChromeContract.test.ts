@@ -13,7 +13,7 @@ const KEYS = [
 ] as const;
 
 describe("project error chrome anchors Living Device (Steam stranger rescue)", () => {
-  it("not-found / empty / retry CTAs name the board EN+pt-BR", () => {
+  it("not-found / empty / retry CTAs name the Living Device EN+pt-BR", () => {
     for (const key of KEYS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       expect(t(key, "pt-BR"), key).toMatch(/Dispositivo Vivo/i);

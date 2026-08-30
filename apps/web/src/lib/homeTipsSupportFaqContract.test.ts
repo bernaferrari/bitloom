@@ -8,13 +8,11 @@ describe("Home welcome/loop/crash/exam/delayed tips self-serve Support FAQ", () 
       expect(supportFaqCoverageIds()).toContain(id);
     }
 
-    expect(t("home.welcomeTipSupport", "en")).toMatch(/Support FAQ|first hour|Living Device/i);
-    expect(t("home.loopTipSupport", "en")).toMatch(/Support FAQ|MIT loop|Living Device/i);
-    expect(t("home.crashTipSupport", "pt-BR")).toMatch(/FAQ de Suporte|crash|Dispositivo Vivo/i);
-    expect(t("home.examTipSupport", "en")).toMatch(/Support FAQ|exam|Living Device/i);
-    expect(t("home.delayedTipSupport", "en")).toMatch(/Support FAQ|delayed|Living Device/i);
-    expect(t("home.pathDelayedTipSupport", "pt-BR")).toMatch(
-      /FAQ de Suporte|path delayed|Dispositivo Vivo/i,
-    );
+    expect(t("home.welcomeTipSupport", "en")).toMatch(/^Open first-hour help$/i);
+    expect(t("home.loopTipSupport", "en")).toMatch(/^Open MIT loop help$/i);
+    expect(t("home.crashTipSupport", "pt-BR")).toMatch(/^Abrir ajuda de recuperação$/i);
+    expect(t("home.examTipSupport", "en")).toMatch(/Support FAQ|exam|board/i);
+    expect(t("home.delayedTipSupport", "en")).toMatch(/Support FAQ|delayed|board/i);
+    expect(t("home.pathDelayedTipSupport", "pt-BR")).toMatch(/FAQ de Suporte|path delayed|placa/i);
   });
 });

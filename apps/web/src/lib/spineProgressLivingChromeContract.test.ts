@@ -3,7 +3,7 @@ import { spineProgressLine } from "./curriculumStages";
 import { CERTIFICATION_CAPSULE_IDS } from "./campaignPaths";
 
 describe("spine progress line anchors Living Device", () => {
-  it("Gate-1 and stage progress strings name the board EN+pt-BR", () => {
+  it("Gate-1 and stage progress strings name the Living Device EN+pt-BR", () => {
     const certN = CERTIFICATION_CAPSULE_IDS.length;
     const preEn = spineProgressLine([], 3, certN, { locale: "en" });
     const prePt = spineProgressLine([], 3, certN, { locale: "pt-BR" });

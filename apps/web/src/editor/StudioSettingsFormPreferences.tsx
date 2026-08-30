@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { STUDIO_PREFERENCE_PORTS } from "./studioSettingsModel";
 import {
   preferenceChange,
@@ -14,7 +14,7 @@ function Preference(props: {
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label class="mt-2 flex items-center gap-2 text-[12px]">
+    <label class="flex items-center gap-3">
       <input
         type="checkbox"
         checked={props.checked}
@@ -29,15 +29,18 @@ function Preference(props: {
 export function StudioSettingsFormPreferences(props: StudioSettingsFormProps) {
   const locale = () => props.locale;
   return (
-    <For each={STUDIO_PREFERENCE_PORTS}>
-      {(port) => (
-        <Preference
-          label={t(port.labelKey, locale())}
-          checked={preferenceChecked(props, port.id)}
-          dataAttribute={port.dataAttribute}
-          onChange={preferenceChange(props, port.id)}
-        />
-      )}
-    </For>
+    <fieldset class="cs-settings-primary">
+      <legend>{locale() === "pt-BR" ? "Preferências do estúdio" : "Studio preferences"}</legend>
+      <For each={STUDIO_PREFERENCE_PORTS}>
+        {(port) => (
+          <Preference
+            label={t(port.labelKey, locale())}
+            checked={preferenceChecked(props, port.id)}
+            dataAttribute={port.dataAttribute}
+            onChange={preferenceChange(props, port.id)}
+          />
+        )}
+      </For>
+    </fieldset>
   );
 }

@@ -1,5 +1,5 @@
 import type { YComponent } from "@signal-foundry/collab";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { InspectorArrangeControls } from "./InspectorArrangeControls";
 import { InspectorCoordinate } from "./InspectorCoordinate";
 import { InspectorSelectedIdentity } from "./InspectorSelectedIdentity";

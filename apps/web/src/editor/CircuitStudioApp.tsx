@@ -11,7 +11,8 @@ import {
 import { type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { peerScreenCss } from "./studioBoardChromeOwner";
 import { packedInputValueFor } from "./inspectorPropertiesModel";
-import { toLibComp, toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
+import { createStudioPaletteDropAction } from "./studioPaletteDropAction";
+import { toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
 
 import { runStudioAgentBuilder } from "./studioAgentBuilder";
 import { acceptStudioProposal, rejectStudioProposal } from "./studioProposalActions";
@@ -121,6 +122,7 @@ import {
   studioLeftoverPorts,
   studioMissionCheckPorts,
   studioOnMountEnv,
+  studioPaletteDropPorts,
   studioPointerDownPorts,
   studioRefreshPorts,
   studioSelectionPorts,
@@ -157,6 +159,7 @@ import {
 import { clampDesignRailTab, type DesignRailTab } from "./designRailModel";
 import { toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
+import { selectionToolbarAnchor, type SelectionToolbarAnchor } from "./editorCommandMenusModel";
 
 import { type SelectionClipboard } from "./selection/clipboard";
 import { nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
@@ -198,7 +201,6 @@ import {
 import { type PlaceGestureState } from "./workspace/placePointer";
 import { createPointerDownController } from "./workspace/pointerDownController";
 import { scrollSupportFaq } from "./workspace/studioEventActions";
-import { loadCircuitLibrary } from "./workspace/circuitLibrary";
 import {
   applyMissionSimulationFeedback,
   isPredictionLocked,
@@ -206,7 +208,6 @@ import {
 import { executeStudioMissionCheck, exposeStudioMissionCheck } from "./simulation/runMissionCheck";
 
 import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
-import { applyStarterSeed as applyStarterSeedImpl, resetStarterSeedGuard } from "./starterSeeds";
 import {
   bringForward,
   bringToFront,
@@ -245,7 +246,6 @@ import {
 import type { EditorDocumentSession } from "./document/session";
 import {
   getComponentDef,
-  getVariant,
   isInstrumentType,
   listPalette,
   listPaletteAll,
@@ -270,7 +270,6 @@ import {
 } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
-  netlistFromCircuit,
   defaultCodeBlockSource,
   layoutCodeBlock,
   parseCodeBlock,
@@ -319,7 +318,6 @@ import {
   type Mission,
   type MissionCheck,
 } from "../lib/missions";
-import { createStudyEventRecorder } from "../lib/telemetry";
 import { readStudyConsent, setStudyConsent as setStudyConsentStorage } from "../lib/studyTelemetry";
 import { getDesktopBridge } from "../lib/desktop";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
@@ -387,7 +385,7 @@ import {
   type AchievementId,
   type AchievementState,
 } from "../lib/achievements";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
 import { componentSimulationCapability } from "@signal-foundry/components";
@@ -411,6 +409,7 @@ import {
 import { scoreCpi } from "../lib/cpiModel";
 import { subscribeCoreLab, coreLabPassed } from "../lib/coreLabGate";
 import { patchSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
+import { loadCrossroadsState, type CrossroadsSavedState } from "../lib/factoryCrossroads";
 
 import {
   setPredLocked,
@@ -441,16 +440,11 @@ import { localizeWallMeter } from "../lib/wallMeterCopy";
 import { localizeFactoryScore } from "../lib/factoryScoreCopy";
 import { localizeTimingCoach } from "../lib/timingCoachCopy";
 import { loadFocusPref, shouldFocusChrome, type FocusPref } from "../lib/focusMode";
+import { assessmentById } from "../lib/learningEvidence";
+import { loadCircuitAssessmentResult } from "../lib/learningAssessmentRoute";
 
 import type { ProjectDocument } from "@signal-foundry/project-model";
-import {
-  bindComponentNets,
-  componentToCode,
-  evaluateStarlarkSource,
-  netlistToBlif,
-  type ComponentCodeLang,
-  type ComponentHdlInput,
-} from "@signal-foundry/hdl";
+import { evaluateStarlarkSource, netlistToBlif, type ComponentCodeLang } from "@signal-foundry/hdl";
 import {
   loadResearchProgress,
   syncMissionsToResearch,
@@ -468,12 +462,16 @@ import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, pinSignalName } from "./labels";
 import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
-import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { createMissionHostActions } from "./workspace/missionHostActions";
+import { createStudioLearningSession } from "./studioLearningSession";
+import { createStudioCircuitLibraryActions } from "./studioCircuitLibraryActions";
+import { loadInitialStudioMission } from "./studioMissionLaunch";
+import { installStudioShellLayout } from "./studioShellLayout";
+import { selectedComponentCodeFor } from "./studioComponentCode";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -484,20 +482,10 @@ export type CircuitStudioProps = {
   circuitName: string;
   onSelectCircuit: (id: string) => void;
   focusOnMount?: boolean;
+  learningAssessmentId?: string;
 };
 
 export function CircuitStudio(props: CircuitStudioProps) {
-  // Eager dev/QA hooks — onMount can lag behind first Test structure click in HMR
-  try {
-    const w = window as unknown as {
-      __csPing?: string;
-      __csRunMissionCheck?: () => unknown;
-      __csDebugBoard?: () => unknown;
-    };
-    w.__csPing = "studio-alive";
-  } catch {
-    /* ignore */
-  }
   const [projectLive, setProjectLive] = createSignal(props.project);
   const [moduleStack, setModuleStack] = createSignal<string[]>(loadModuleStack(props.project.id));
   /** Armed Foundry inventory module for C-SUBCIRCUIT place (stamp by hand). */
@@ -688,10 +676,15 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [junctions, setJunctions] = createSignal<YJunction[]>([]);
   const readWires = wires;
   const [wireCount, setWireCount] = createSignal(0);
-  const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
+  const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: Number.NaN, y: Number.NaN });
   const [lastPointerWorld, setLastPointerWorld] = createSignal<Point | null>(null);
   const [wireDraft, setWireDraft] = createSignal<Point[] | null>(null);
-  const [wireActive, setWireActive] = createSignal(false);
+  const [directWireActive, setDirectWireActive] = createSignal(false);
+  const [wireActive, setWireActiveValue] = createSignal(false);
+  const setWireActive = (active: boolean) => {
+    setWireActiveValue(active);
+    if (!active) setDirectWireActive(false);
+  };
   const [wireFlash, setWireFlash] = createSignal<Point[] | null>(null);
   let wireFlashTimer = 0;
   /** Wire gesture — plain fields (not signals) so pointerdown is re-entrant safe */
@@ -797,7 +790,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [ghostOtherLayers, setGhostOtherLayers] = createSignal(true);
   const [dupCascade, setDupCascade] = createSignal(0);
   const [guides, setGuides] = createSignal<Guide[]>([]);
-  const [ctxPos, setCtxPos] = createSignal<{ left: string; top: string } | null>(null);
+  const [ctxPos, setCtxPos] = createSignal<SelectionToolbarAnchor | null>(null);
   const [groups, setGroups] = createSignal<YGroup[]>([]);
   const readGroups = groups;
   const [threads, setThreads] = createSignal<YThread[]>([]);
@@ -828,8 +821,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   /** Narrow screens hide the Design rail — open Code in a sheet instead. */
   const [mobileCodeOpen, setMobileCodeOpen] = createSignal(false);
   const [compactShell, setCompactShell] = createSignal(false);
-  const [leftPanelOpen, setLeftPanelOpenSignal] = createSignal(true);
-  const [rightPanelOpen, setRightPanelOpenSignal] = createSignal(false);
+  const [leftPanelOpen, setLeftPanelOpenSignal] = createSignal<boolean>(false);
+  const [rightPanelOpen, setRightPanelOpenSignal] = createSignal<boolean>(false);
   const setLeftPanelOpen = (open: boolean) => {
     setLeftPanelOpenSignal(open);
     if (open && compactShell()) setRightPanelOpenSignal(false);
@@ -839,18 +832,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (open && compactShell()) setLeftPanelOpenSignal(false);
   };
   onMount(() => {
-    const query = window.matchMedia("(max-width: 1024px)");
-    const syncShell = () => {
-      const compact = query.matches;
-      setCompactShell(compact);
-      if (compact) {
-        setLeftPanelOpenSignal(false);
-        setRightPanelOpenSignal(false);
-      }
-    };
-    syncShell();
-    query.addEventListener("change", syncShell);
-    onCleanup(() => query.removeEventListener("change", syncShell));
+    onCleanup(
+      installStudioShellLayout({
+        setCompactShell,
+        setLeftPanelOpen: setLeftPanelOpenSignal,
+        setRightPanelOpen: setRightPanelOpenSignal,
+      }),
+    );
   });
   const [iconOnlyAssets, setIconOnlyAssets] = createSignal(
     (() => {
@@ -955,26 +943,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     missionId: string;
   } | null>(null);
 
-  function performHistory(redo: boolean) {
-    if (redo) {
-      undo?.redo();
-      return;
-    }
-    undo?.undo();
-    const missionId = activeMission()?.id;
-    if (missionId) studyEvents.recordUndo(missionId);
-  }
-
-  function exportStudyData() {
-    const blob = new Blob([studyEvents.exportJson()], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `signal-foundry-study-${props.project.id}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
-    setStatus(t("status.studyDataDownloaded", localeId()));
-  }
   const [blueprints, setBlueprints] = createSignal<Blueprint[]>([]);
   const [blueprintStamp, setBlueprintStamp] = createSignal<Blueprint | null>(null);
   // Shell chrome install: tips / playtime / tour / desktop info / perf persist / window
@@ -1028,68 +996,57 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [assetQuery, setAssetQuery] = createSignal("");
   const [rightOpen, setRightOpen] = createSignal(true);
   const [activeMission, setActiveMissionSignal] = createSignal<Mission | null>(null);
-  const studyEvents = createStudyEventRecorder({
-    sessionId: `studio-${props.project.id}-${Date.now()}`,
+  const learningAssessment = createMemo(() => assessmentById(props.learningAssessmentId ?? ""));
+  const [learningAssessmentResult, setLearningAssessmentResult] = createSignal(
+    props.learningAssessmentId
+      ? loadCircuitAssessmentResult(props.project.id, props.learningAssessmentId)
+      : null,
+  );
+  createEffect(() => {
+    const assessment = learningAssessment();
+    setLearningAssessmentResult(
+      assessment ? loadCircuitAssessmentResult(props.project.id, assessment.id) : null,
+    );
   });
-  let activeStudyTask: string | null = null;
-  function setActiveMission(next: Mission | null) {
-    const nextTask = next?.id ?? null;
-    if (nextTask === activeStudyTask) {
-      setActiveMissionSignal(next);
-      return;
-    }
-    if (activeStudyTask) studyEvents.abandonTask(activeStudyTask);
-    activeStudyTask = nextTask;
-    if (nextTask) studyEvents.startTask(nextTask);
-    setActiveMissionSignal(next);
-  }
-  function completeStudyTask(taskId: string) {
-    studyEvents.completeTask(taskId);
-    if (activeStudyTask === taskId) activeStudyTask = null;
-  }
-  onCleanup(() => {
-    if (activeStudyTask) studyEvents.abandonTask(activeStudyTask);
+  const learningSession = createStudioLearningSession({
+    projectId: props.project.id,
+    learningAssessment,
+    setActiveMissionSignal,
+    listComponents: () => (binding ? listComponents(binding) : []),
+    listWires: () => (binding ? listWires(binding) : []),
+    setLearningAssessmentResult,
+    setStatus,
+    studyExportedStatus: () => t("status.studyDataDownloaded", localeId()),
+    getUndo: () => undo,
+    getActiveMission: activeMission,
   });
+  const {
+    studyEvents,
+    setActiveMission,
+    completeStudyTask,
+    performHistory,
+    exportStudyData,
+    submitLearningAssessment,
+    retryLearningAssessment,
+  } = learningSession;
+  onCleanup(learningSession.dispose);
   createEffect(() => {
     if (activeMission()) return;
-    void import("../lib/missions").then((mod) => {
-      if (activeMission()) return;
-      try {
-        let mid = sessionStorage.getItem(`cs:mission:${props.project.id}`);
-        let sid = sessionStorage.getItem(`cs:seed:${props.project.id}`);
-        const launch = resolveWorkspaceLaunch({
-          metadata: projectLive().metadata,
-          sessionFreePlay: sessionStorage.getItem(`cs:freePlay:${props.project.id}`) === "1",
-          sessionMissionId: mid,
-          sessionSeed: sid,
-        });
-        mid = launch.missionId;
-        const m =
-          mod.missionById(mid) ??
-          mod.missionBySeed(sid || undefined) ??
-          (launch.freePlay ? null : mod.MISSIONS[0]);
-        if (m) {
-          setActiveMission(m);
-          setStatus(
-            t("status.mission", localeId()).replace(
-              "{title}",
-              missionCopy(m.id, localeId(), m).title || m.title,
-            ),
-          );
-        } else if (launch.freePlay || launch.blank) {
-          setActiveMission(null);
-          setStatus(
-            launch.blank ? t("status.blankCanvas", localeId()) : t("status.freePlay", localeId()),
-          );
-          try {
-            setActiveMissionId("");
-          } catch {
-            /* optional */
-          }
-        }
-      } catch {
-        /* keep free-play if bootstrap fails on blank */
-      }
+    void loadInitialStudioMission({
+      projectId: props.project.id,
+      metadata: () => projectLive().metadata,
+      learningAssessment,
+      activeMission,
+      setActiveMission,
+      setActiveMissionId,
+      setStatus,
+      missionStatus: (mission) =>
+        t("status.mission", localeId()).replace(
+          "{title}",
+          missionCopy(mission.id, localeId(), mission).title || mission.title,
+        ),
+      blankStatus: () => t("status.blankCanvas", localeId()),
+      freePlayStatus: () => t("status.freePlay", localeId()),
     });
   });
 
@@ -1100,6 +1057,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [simMode, setSimMode] = createSignal<SimMode>("four_state");
   const [repMode, setRepMode] = createSignal<RepresentationMode>("structured_native");
   const [throughput, setThroughput] = createSignal<ThroughputSnapshot | null>(null);
+  const [crossroadsResult, setCrossroadsResult] = createSignal<CrossroadsSavedState | null>(null);
+  onMount(() => setCrossroadsResult(loadCrossroadsState(props.project.id)));
   const [foundryFloor, setFoundryFloor] = createSignal<FoundryFloorState>(loadFoundryFloor());
   /** Living Device demand dial — display-first factory pressure. */
   const [demandLevel, setDemandLevel] = createSignal<DemandLevel>(0);
@@ -1273,11 +1232,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
         }
       }),
     );
-    try {
-      (window as unknown as { __csPing?: string }).__csPing = "studio-alive";
-    } catch {
-      /* ignore */
-    }
   });
   // RV core lab may complete before/without prediction lock
   createEffect(() => {
@@ -1589,11 +1543,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     toYComponents: (parts) => toYComponents(parts),
     toYWires: (wires) =>
       toYWires(wires.map((wire) => ({ ...wire, points: wire.points as number[] }))),
-    diffCircuits: (left, right) =>
-      diffCircuits(
-        { components: left.components as never, wires: left.wires as never },
-        { components: right.components as never, wires: right.wires as never },
-      ),
+    diffCircuits,
     track,
     listComponents: () =>
       binding
@@ -1620,8 +1570,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     scheduleAutoCheckpoint,
     saveVersion,
   } = versionActions;
-
-  const flatPalette = createMemo(() => filteredPalette());
+  onCleanup(() => versionActions.dispose());
 
   const paletteGroups = createMemo(() =>
     buildPaletteGroups({
@@ -1630,8 +1579,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
       filtered: filteredPalette(),
       recentTypeIds: recentTypeIds(),
       query: assetQuery(),
+      recommendedTypeId: recommendedPlaceType(activeMission(), components()),
     }),
   );
+  const flatPalette = createMemo(() => paletteGroups().flatMap((group) => group.items));
   // Keep Why/mission tab sticky while learning — don't kick out on selection.
 
   const selectedOne = createMemo(() => {
@@ -1644,51 +1595,25 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (c) setImplLevel(defaultLevelForType(c.typeId));
   });
 
-  const selectedComponentCode = createMemo(() => {
-    const c = selectedOne();
-    if (!c) return "";
-    const def = getComponentDef(c.typeId);
-    const v = getVariant(c.typeId, c.variant);
-    const pins = (v?.pins ?? def?.pins ?? []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      direction: (p.direction === "out" ? "out" : p.direction === "inout" ? "inout" : "in") as
-        "in" | "out" | "inout",
-    }));
-    const baseView: ComponentHdlInput = {
-      typeId: c.typeId,
-      name: def?.name ?? c.typeId.replace(/^C-/, ""),
-      instanceId: c.id,
-      ...(c.label ? { label: c.label } : {}),
-      pins,
-    };
-    let view: ComponentHdlInput = baseView;
-    try {
-      if (binding) {
-        const parts = components().map((x) => toLibComp(x));
-        const ws = listWires(binding).map((w) => ({
-          id: String(w.id),
-          points: w.points as number[],
-        }));
-        const nl = netlistFromCircuit(parts, ws, circuitLibrary());
-        const asParts = parts.map((p) => ({
-          id: p.id,
-          typeId: p.typeId,
-          x: p.x,
-          y: p.y,
-          ...(p.label ? { label: p.label } : {}),
-        }));
-        const nets = bindComponentNets(asParts, nl);
-        const bound = nets.filter((n) => n.compId === String(c.id));
-        if (bound.length) {
-          view = { ...baseView, nets: bound };
-        }
-      }
-    } catch {
-      /* catalog-only fallback */
-    }
-    return componentToCode(view, codeLang());
-  });
+  function editSelectedProperties() {
+    if (selectedIds().length === 0) return;
+    setInspectorTab("props");
+    setRightPanelOpen(true);
+    setStatus(t("cmd.editProperties", localeId()));
+    queueMicrotask(() =>
+      requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>(
+            "[data-properties-panel] input:not([disabled]), [data-properties-panel] select:not([disabled]), [data-properties-panel] button:not([disabled])",
+          )
+          ?.focus({ preventScroll: true });
+      }),
+    );
+  }
+
+  const selectedComponentCode = createMemo(() =>
+    selectedComponentCodeFor(selectedOne(), components(), binding, circuitLibrary(), codeLang()),
+  );
 
   const isEmpty = createMemo(() => {
     if (components().length > 0) return false;
@@ -1725,14 +1650,34 @@ export function CircuitStudio(props: CircuitStudioProps) {
       setCtxPos(null);
       return;
     }
-    const topCenter = worldToScreen(renderer.getCamera(), {
-      x: bounds.x + bounds.w / 2,
-      y: bounds.y,
-    });
-    const canvasWidth = canvasEl?.clientWidth || 800;
-    const safeX = Math.max(132, Math.min(canvasWidth - 132, topCenter.x));
-    setCtxPos({ left: `${safeX}px`, top: `${Math.max(54, topCenter.y)}px` });
+    const camera = renderer.getCamera();
+    const start = worldToScreen(camera, { x: bounds.x, y: bounds.y });
+    const end = worldToScreen(camera, { x: bounds.x + bounds.w, y: bounds.y + bounds.h });
+    setCtxPos(
+      selectionToolbarAnchor({
+        bounds: {
+          left: Math.min(start.x, end.x),
+          top: Math.min(start.y, end.y),
+          right: Math.max(start.x, end.x),
+          bottom: Math.max(start.y, end.y),
+        },
+        viewport: {
+          width: canvasEl?.clientWidth || 800,
+          height: canvasEl?.clientHeight || 600,
+        },
+      }),
+    );
   }
+
+  // Selection may change outside a document refresh (seed restore, object tree,
+  // keyboard cycling). Project the anchor reactively so selected objects never
+  // exist without their contextual actions.
+  createEffect(() => {
+    cameraRevision();
+    const ids = selectedIds();
+    const all = components();
+    updateCtxToolbar(ids.length ? selectionBoundsOf(ids, all, componentSize) : null);
+  });
 
   function geometryForComponent(component: YComponent) {
     return resolveComponentGeometry(component, circuitLibrary());
@@ -1776,6 +1721,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
       : null;
     if (!fallback) return null;
     return { ...fallback, width: fallback.width ?? 1 };
+  }
+
+  function nearestDirectPin(world: Point, maxDistPx: number) {
+    const maximumDistance = screenPixelsToWorldDistance(maxDistPx, renderer?.getCamera().zoom ?? 1);
+    const owners = components()
+      .filter(
+        (component) =>
+          component.typeId === "C-VIA" || (component.layerId ?? "L0") === activeLayerId(),
+      )
+      .map((component) => ({ id: component.id, pins: pinWorld(component) }));
+    const pin = nearestPinAtPoint(world, owners, maximumDistance);
+    return pin ? { ...pin, width: pin.width ?? 1 } : null;
   }
 
   function connectionVerdictCopy(verdict: ConnectionVerdict): string {
@@ -1872,36 +1829,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
     studioRefreshController?.refresh();
   }
 
-  async function loadCircuitSnapshot(circuitId: string): Promise<CircuitLibEntry | null> {
-    try {
-      const doc = createCircuitDoc(circuitId as CircuitId, "tmp");
-      const loaded =
-        (await loadDocFromIdb(circuitId, doc.doc)) ||
-        (await loadDocFromIdb(`circuit:${circuitId}`, doc.doc));
-      void loaded;
-      const comps = listComponents(doc).map((c) => toLibComp(c));
-      const wires = listWires(doc).map((w) => ({ id: w.id as string, points: w.points }));
-      return { components: comps, wires };
-    } catch {
-      return null;
-    }
-  }
-
-  async function refreshCircuitLibrary() {
-    const p = projectLive();
-    const lib = await loadCircuitLibrary<LibComp>({
-      circuits: p.circuits,
-      activeCircuitId: props.circuitId,
-      active: binding
-        ? {
-            components: listComponents(binding).map((component) => toLibComp(component)),
-            wires: listWires(binding).map((wire) => ({ id: String(wire.id), points: wire.points })),
-          }
-        : null,
-      load: loadCircuitSnapshot,
-    });
-    setCircuitLibrary(lib);
-  }
+  const circuitLibraryActions = createStudioCircuitLibraryActions({
+    project: projectLive,
+    activeCircuitId: props.circuitId,
+    binding: () => binding,
+    library: circuitLibrary,
+    setCircuitLibrary,
+  });
+  const { loadCircuitSnapshot, refreshCircuitLibrary } = circuitLibraryActions;
 
   function scopedMissionCheck(m: Mission) {
     return completionActions.scopedMissionCheck(m);
@@ -1939,13 +1874,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     simRunning,
     components,
     packedInputValueFor,
-    inputDrives: inputDrives as never,
-    setInputDrives: setInputDrives as never,
+    inputDrives,
+    setInputDrives,
     componentDisplayName,
     binding: () => binding,
     canMutate: () => !!collaborationController?.canMutate(),
     dispatchDocumentCommand,
-    track: track as never,
+    track,
     setSeededEmpty,
     setSelectedIds,
     setTool,
@@ -1993,6 +1928,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     hoverId();
     cursorWorld();
     wireDraft();
+    directWireActive();
     magnet();
     magnetEnabled();
     guidesEnabled();
@@ -2024,8 +1960,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     refresh: () => refresh(),
     setSimulationDiagnostic,
     setDesktopInfo,
-    desktopOpenCircuit: (...args: never[]) => desktopOpenCircuit(...(args as [])),
-    desktopSaveCircuit: (...args: never[]) => desktopSaveCircuit(...(args as [])),
+    desktopOpenCircuit,
+    desktopSaveCircuit,
     setBinding: (next: typeof binding) => {
       binding = next;
     },
@@ -2226,6 +2162,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     scopeHistory,
     geometryForComponent,
     nearestPin,
+    nearestDirectPin,
     updateCtxToolbar,
     setZoomLabel,
     refreshUndoFlags,
@@ -2236,7 +2173,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     getComponentDef,
     styleClipboard,
     setStyleClipboard,
-    clipboardForSelection: (...args: never[]) => clipboardForSelection(...args),
+    clipboardForSelection: (ids?: readonly string[]) => clipboardForSelection(ids),
     setSelectionClipboard,
     selectionClipboard,
     dupCascade,
@@ -2270,6 +2207,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setPlaceGestureReady,
     setDrag,
     setWireActive,
+    directWireActive,
+    setDirectWireActive,
     setWireDraft,
     setWirePreviewPts,
     setActiveThreadId,
@@ -2356,10 +2295,15 @@ export function CircuitStudio(props: CircuitStudioProps) {
     clearWireOriginAndGesture: () => {
       wireOrigin = null;
       wireGesture = 0;
+      setDirectWireActive(false);
     },
     setWireOriginValue: (origin: typeof wireOrigin) => {
       wireOrigin = origin;
     },
+    setWireGestureTimeValue: (time: number) => {
+      wireGesture = time;
+    },
+    onCanvasPointerMove: (event: PointerEvent) => studioPointerMoveAction(event),
     screenPixelsToWorldDistance,
     canAwardMissionClear,
     coachToastCopy,
@@ -2371,6 +2315,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setPredictionLocked,
     runCoachMissionCheck: () => (runMissionCheckRef.current ?? runMissionCheck)(),
   };
+
+  const dropPalettePart = createStudioPaletteDropAction(studioPaletteDropPorts(s));
 
   // Finish-wire wrapper — extracted verbatim into studioWireFinishHost.ts; the
   // snap is the only per-call input, everything else rides on the s closure.
@@ -2528,6 +2474,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       history: performHistory,
       centerSelection: centerOnSelection,
       resetZoom,
+      editSelection: editSelectedProperties,
       selection: selectionActions,
       leftover: leftoverSelection,
     }),
@@ -2630,19 +2577,19 @@ export function CircuitStudio(props: CircuitStudioProps) {
     runSim,
     components,
     wires,
-    inputDrives: inputDrives as never,
-    setInputDrives: setInputDrives as never,
+    inputDrives,
+    setInputDrives,
     setSelectedIds,
     setSelectedWireIds,
     signalNames,
     lastEngine: () => lastEngine,
-    setSimulationDiagnostic: setSimulationDiagnostic as never,
-    setExplanation: setExplanation as never,
+    setSimulationDiagnostic,
+    setExplanation,
     setDebugOpen,
-    setInspectorTab: setInspectorTab as never,
+    setInspectorTab,
     setRightPanelOpen,
     setStatus,
-    track: track as never,
+    track,
     fitSelection,
   });
   const { askWhy, askWhyOnFail, inspectNode, locateErcIssue } = inspectActions;
@@ -2667,14 +2614,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
     listWires: () => (binding ? listWires(binding) : []),
     writeClipboard: (text: string) => navigator.clipboard.writeText(text),
     setStatus,
-    track: track as never,
+    track,
     canvas: () => canvasEl ?? null,
     downloadUrl,
     getDesktopBridge,
-    restoreSnapshot: (next: unknown, snap: unknown) =>
-      restoreSnapshot(next as CircuitBinding, snap as never),
+    restoreSnapshot: (nextBinding, snapshot) =>
+      restoreSnapshot(nextBinding, {
+        components: snapshot.components.map(({ id: _id, ...component }) => component),
+        wires: snapshot.wires.map(({ id: _id, ...wire }) => wire),
+      }),
     refresh,
-    dispatch: dispatchDocumentCommand as never,
+    dispatch: (command) => dispatchDocumentCommand(command),
     layerId: activeLayerId,
     simRunning,
     setSimRunning,
@@ -2710,7 +2660,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     role,
     canMutate: () => !!collaborationController?.canMutate(),
     setStatus,
-    track: track as never,
+    track,
     listComponents: () => (binding ? listComponents(binding) : []),
     listWires: () => (binding ? listWires(binding) : []),
     dispatchGenerated: (command: BatchEditorCommand) => dispatchDocumentCommand(command),
@@ -2722,10 +2672,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
     writeClipboard: (text) => navigator.clipboard.writeText(text),
     setSeededEmpty,
     choosePlaceType,
-    setInputDrives: setInputDrives as never,
-    inputDrives: inputDrives as never,
-    setInspectorTab: setInspectorTab as never,
-    setSelectedIds: setSelectedIds as never,
+    setInputDrives,
+    inputDrives,
+    setInspectorTab,
+    setSelectedIds,
     setRightPanelOpen,
     seedDemo,
   });
@@ -2779,7 +2729,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
       },
       refresh,
       now: () => performance.now(),
-      frame: requestAnimationFrame,
+      // Browser animation frames require their window receiver in production preview builds.
+      frame: (callback) => window.requestAnimationFrame(callback),
       fallback: () => {
         try {
           renderer!.setCamera(createCamera(fitFallbackCamera()));
@@ -2797,6 +2748,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   function runMissionCheck() {
     runMissionCheckRef.current = runMissionCheck;
+    if (learningAssessment()) return submitLearningAssessment();
     return executeStudioMissionCheck(studioMissionCheckPorts(s));
   }
 
@@ -2901,19 +2853,27 @@ export function CircuitStudio(props: CircuitStudioProps) {
     celebrate,
     setStatus,
     refresh,
-    dispatchDocumentCommand: dispatchDocumentCommand as never,
+    dispatchDocumentCommand: (command) =>
+      command.type === "component.place"
+        ? dispatchDocumentCommand(command)
+        : command.type === "wire.add"
+          ? dispatchDocumentCommand(command)
+          : command.type === "batch"
+            ? dispatchDocumentCommand(command)
+            : dispatchDocumentCommand(command),
     recordRetry: (missionId) => studyEvents.recordRetry(missionId),
     setLastFailTrace,
     circuitLibrary,
-    setSimulationDiagnostic: setSimulationDiagnostic as never,
+    setSimulationDiagnostic: (diagnostic) => setSimulationDiagnostic(diagnostic),
     boardCostSnap: () => boardCostSnap(),
     foundryFloor,
     patchFoundry,
     hasCmosForgeOpened,
-    implLevel: implLevel as never,
+    implLevel,
     completedMissions,
     setCompletedMissions,
     setMissionCheck,
+    setCrossroadsResult: (result) => setCrossroadsResult({ version: 1, ...result }),
     setCheckEpoch,
     clearTakeaway,
     shouldOfferFold,
@@ -2934,7 +2894,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     playClearChime,
     playFailPulse,
     focusCmosForge,
-    setInspectorTab: setInspectorTab as never,
+    setInspectorTab: (tab) => setInspectorTab(tab),
     setRightPanelOpen,
     setGhostToast,
     setStageToast,
@@ -2945,17 +2905,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setClearNextLabId,
     setClearedToast,
     setCelebrate,
-    setFailKind: setFailKind as never,
+    setFailKind: (kind) => setFailKind(kind),
     markStudioOnboardAfterClear: () =>
       markStudioOnboardAfterClear((step) => setOnboard(markOnboardStep(step))),
     completeStudy: completeStudyTask,
-    track: track as never,
+    track,
     documentRevision,
     listComponents: () => (binding ? listComponents(binding) : []),
     listWires: () => (binding ? listWires(binding) : []),
     listJunctions: () => (binding ? listJunctions(binding) : []),
     packedInputValueFor,
-    inputDrives: inputDrives as never,
+    inputDrives,
     clockPhase,
     timedSim,
     simRunning,
@@ -3418,370 +3378,521 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   return (
     <CircuitStudioView
-      ctx={{
-        acceptProposal,
-        achToast,
-        achievements,
-        activeLayerId,
-        activeMission,
-        agentLog,
-        agentOpen,
-        armFoundryModule,
-        armedFoundryMod,
-        askWhy,
-        askWhyOnFail,
-        assetQuery,
-        assistLabelLocalized,
-        beginGestureUndoCapture,
-        binding,
-        blueprintMode,
-        blueprintStamp,
-        boardBudget,
-        boardRescueModel,
-        boardWireBridgeModel,
-        bossPhase,
-        breakArmed,
-        breakpoints,
-        buildNetlist: () => completionActions.buildNetlist(),
-        campaignEpoch,
-        campaignForUnlocks,
-        canRedo,
-        canUndo,
-        canvasEl,
-        setCanvasEl,
-        celebrate,
-        chainWidthModules,
-        checkEpoch,
-        choosePlaceType,
-        circImportReport,
-        circuitLayers,
-        circuitLibrary,
-        cleanMode,
-        clearFanfareKind,
-        clearNextLabId,
-        clearedToast,
-        clockPhase,
-        codeLang,
-        collaborationController,
-        collaborationState,
-        collapse,
-        collapseFailureModel,
-        commentMode,
-        compactShell,
-        compareVersionId,
-        completedCountChrome,
-        completedMissions,
-        componentCount,
-        components,
-        connectionVerdictCopy,
-        controllerTip,
-        copyRemixJson,
-        coreCpiLive,
-        crystallizeUnlock,
-        ctxPos,
-        currentWorkspaceProject,
-        debugOpen,
-        deckMode,
-        demand,
-        demandLevel,
-        demandSatisfied,
-        desktopInfo,
-        dispatchDocumentCommand,
-        distributeClockTree,
-        doResearch,
-        dockMoreOpen,
-        documentRevision,
-        downloadCurrentWorkspaceBackup,
-        drag,
-        edgeWaveStrip,
-        effectiveRequirePrediction,
-        enterModule,
-        ercIssues,
-        explanation,
-        exportBlif,
-        exportFsmBluespec,
-        exportNetlistBluespec,
-        exportPng,
-        exportStarlark,
-        exportStudyData,
-        exportSvg,
-        fitSelection,
-        flatPalette,
-        focusCmosForge,
-        focusPredictCoach,
-        focusPref,
-        foldModule,
-        forceReduceMotion,
-        foundryFloor,
-        gamepadConnected,
-        gate1ReadinessPct,
-        ghostOtherLayers,
-        ghostToast,
-        glossaryFocus,
-        goFoundryFloorNav,
-        goNextMission,
-        grantAchievement,
-        hierarchyBlock,
-        hydrationState,
-        iconOnlyAssets,
-        implLevel,
-        importOpen,
-        importReport,
-        inputDrives,
-        inspectNode,
-        inspectorTab,
-        isEmpty,
-        isaFamily,
-        junctions,
-        keyboardTip,
-        labDockOpenChrome,
-        labHint,
-        lastFailTrace,
-        leaveParentModule,
-        leftPanel,
-        leftPanelOpen,
-        libCollapsed,
-        livingDevice,
-        livingGuideTip,
-        localeId,
-        locateErcIssue,
-        masteryState,
-        missionAssist,
-        missionCheck,
-        missionClearedModel,
-        missionHostActions,
-        mobileCodeOpen,
-        moduleStack,
-        moreOpen,
-        muteSimSound,
-        nextUnlockToast,
-        nodeByCompPin,
-        notTipSnap,
-        nudgeZoom,
-        observedComponentValues,
-        onCanvasDblClick,
-        onKeyDown,
-        onKeyUp,
-        onPointerDown,
-        onPointerMove,
-        onPointerLeave,
-        onPointerUp,
-        clearPlacePreview,
-        onWheel,
-        onboard,
-        online,
-        openMissionById,
-        openSettingsSupport,
-        ownershipFrontierSnap,
-        ownershipState,
-        packedSimValues,
-        paletteFocus,
-        paletteGroups,
-        pathChoiceNeeded,
-        pausedStudio,
-        peerScreen,
-        peers,
-        perfMode,
-        performHistory,
-        persistWorkspaceMode,
-        persistedRevision,
-        persistenceError,
-        placeAluBitNest,
-        placeCodeToCircuit,
-        placeCpuFactory,
-        placeElaboratedNet,
-        placeFsmExample,
-        placeGestureReady,
-        placeMinispecExample,
-        placePocketModule,
-        placeType,
-        playMs,
-        predLockedUi,
-        predictionDraft,
-        prevBreakValues,
-        setPrevBreakValues,
-        primaryNext,
-        probeRows,
-        projectLive,
-        proposalDiff,
-        proposalDraft,
-        proposalStatus,
-        props,
-        quitConfirm,
-        refresh,
-        refreshCircuitLibrary,
-        rejectProposal,
-        renderer,
-        repMode,
-        researchProg,
-        resetAllProgress,
-        resetZoom,
-        restoreActiveMissionSeed,
-        retryCurrentDocumentPersistence,
-        retryingPersistence,
-        rightPanelOpen,
-        role,
-        runAgentBuilder,
-        runCoachAction,
-        runMissionCheck,
-        runPrimaryNext,
-        runSim,
-        runStarlarkSource,
-        sampleSeqLabeledValues,
-        saveBlueprint,
-        seedDemo,
-        seedMissionBoard,
-        selectLayer,
-        selectedComponentCode,
-        selectedIds,
-        selectedOne,
-        selectedWireHandleViews,
-        selectedWireIds,
-        selectionMenu,
-        seqCoachSnap,
-        setActiveMission,
-        setActiveThreadId,
-        setAgentOpen,
-        setAssetQuery,
-        setBlueprintMode,
-        setBreakArmed,
-        setBreakpoints,
-        setCampaignEpoch,
-        setCampaignTick,
-        setCelebrate,
-        setCheckEpoch,
-        setCleanMode,
-        setClearNextLabId,
-        setClearedToast,
-        setCodeLang,
-        setCommentMode,
-        setCompareVersionId,
-        setCompletedMissions,
-        setControllerTip,
-        setCoreCpiLive,
-        setDebugOpen,
-        setDeckMode,
-        setDemandLevel,
-        setDockMoreOpen,
-        setDrag,
-        setEdgeWave,
-        setFocusPref,
-        setForceReduceMotion,
-        setGhostOtherLayers,
-        setGlossaryFocus,
-        setIconOnlyAssets,
-        setImplLevel,
-        setImportOpen,
-        setInspectorTab,
-        setIsaFamily,
-        setKeyboardTip,
-        setLabHint,
-        setLeftPanel,
-        setLeftPanelOpen,
-        setLibCollapsed,
-        setLocaleId,
-        setMissionCheck,
-        setMissionOpen,
-        setMobileCodeOpen,
-        setModuleStack,
-        setMoreOpen,
-        setMuteSimSound,
-        setOnboard,
-        setPaletteFocus,
-        setPausedStudio,
-        setPerfMode,
-        setPredictionDraft,
-        setPredictionLockedSig,
-        setProjectLive,
-        setQuitConfirm,
-        setRailChromeMode,
-        setRepMode,
-        setRightOpen,
-        setRightPanelOpen,
-        setSelectedIds,
-        setSelectedWireIds,
-        setSelectionMenu,
-        setSettingsOpen,
-        setSettingsSupportOpen,
-        setShowGrid,
-        setShowValues,
-        setSimRunning,
-        setStageToast,
-        setStageToastNextId,
-        setStageToastUnlocks,
-        setStatus,
-        setStayOnClear,
-        setStudyConsent,
-        setStuckOpen,
-        setStuckState,
-        setTimedSim,
-        setTool,
-        setTourStep,
-        setUiScale,
-        setVersionDiff,
-        setVersionName,
-        setVhdlOpen,
-        setVizLens,
-        setWaveHistory,
-        setWireNameEditor,
-        settingsOpen,
-        settingsSupportOpen,
-        showFullRailChrome,
-        showValues,
-        signalNames,
-        simNote,
-        simRunning,
-        simStats,
-        simTimePs,
-        simValues,
-        simulationDiagnostic,
-        spaceDown,
-        stageToast,
-        stageToastNextId,
-        stageToastUnlocks,
-        stampWidthModules,
-        status,
-        stayOnClear,
-        studyConsent,
-        stepClockEdge,
-        stuckOpen,
-        stuckState,
-        studyEvents,
-        syncLayersFromDoc,
-        threads,
-        throughput,
-        timedSim,
-        timingCoachSnap,
-        toggleInputDrive,
-        toggleWatch,
-        tool,
-        tourStep,
-        treeFocusRequest,
-        uiScale,
-        undo,
-        unlockProg,
-        versionDiff,
-        versionName,
-        versions,
-        vhdlOpen,
-        vhdlText,
-        vizLens,
-        wallMeterSnap,
-        watches,
-        waveHistory,
-        waveT,
-        setWaveT,
-        wireActive,
-        wireConnectionPreview,
-        wireCount,
-        wireHintPosition,
-        wireNameEditor,
-        wires,
-        zoomLabel,
-        versionActions,
-        selectionActions,
-        leftoverSelection,
-        importExport,
+      model={{
+        shell: {
+          activeLayerId,
+          activeMission,
+          armedFoundryMod,
+          askWhy,
+          assistLabelLocalized,
+          beginGestureUndoCapture,
+          binding,
+          blueprintMode,
+          blueprintStamp,
+          boardBudget,
+          breakArmed,
+          breakpoints,
+          focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
+          circuitLayers,
+          circuitLibrary,
+          cleanMode,
+          collaborationState,
+          commentMode,
+          compactShell,
+          completedMissions,
+          componentCount,
+          components,
+          directWireActive,
+          connectionVerdictCopy,
+          coreCpiLive,
+          crossroadsResult,
+          cursorWorld,
+          ctxPos,
+          debugOpen,
+          deckMode,
+          dispatchDocumentCommand,
+          dockMoreOpen,
+          documentRevision,
+          downloadCurrentWorkspaceBackup,
+          drag,
+          ercIssues,
+          explanation,
+          enterModule,
+          editSelectedProperties,
+          fitSelection,
+          forceReduceMotion,
+          goNextMission,
+          hydrationState,
+          inspectNode,
+          isEmpty,
+          junctions,
+          learningAssessment,
+          magnet,
+          leftPanelOpen,
+          localeId,
+          locateErcIssue,
+          missionAssist,
+          missionCheck,
+          makeChip: foldModule,
+          moreOpen,
+          nudgeZoom,
+          observedComponentValues,
+          onCanvasDblClick,
+          onKeyDown,
+          onKeyUp,
+          onPointerDown,
+          onPointerMove,
+          pinWorld,
+          onPointerLeave,
+          onPointerUp,
+          clearPlacePreview,
+          onWheel,
+          online,
+          packedSimValues,
+          peerScreen,
+          peers,
+          perfMode,
+          persistedRevision,
+          persistenceError,
+          placeGestureReady,
+          prevBreakValues,
+          probeRows,
+          props,
+          refresh,
+          renderer,
+          resetZoom,
+          retryCurrentDocumentPersistence,
+          retryingPersistence,
+          role,
+          runMissionCheck,
+          runSim,
+          selectedIds,
+          selectedOne,
+          selectedWireHandleViews,
+          selectedWireIds,
+          selectionMenu,
+          setActiveThreadId,
+          setBreakArmed,
+          setBreakpoints,
+          setCanvasEl,
+          setCommentMode,
+          setDebugOpen,
+          setDockMoreOpen,
+          setDrag,
+          setIconOnlyAssets,
+          setInspectorTab,
+          setLeftPanelOpen,
+          setMoreOpen,
+          setPerfMode,
+          setPrevBreakValues,
+          setRightPanelOpen,
+          setSelectionMenu,
+          setShowGrid,
+          setShowValues,
+          setStatus,
+          setTimedSim,
+          setTool,
+          setVizLens,
+          setWaveHistory,
+          setWaveT,
+          waveT,
+          showValues,
+          signalNames,
+          simNote,
+          simRunning,
+          simStats,
+          simTimePs,
+          simValues,
+          simulationDiagnostic,
+          spaceDown,
+          timedSim,
+          threads,
+          throughput,
+          toggleInputDrive,
+          toggleWatch,
+          tool,
+          uiScale,
+          undo,
+          vizLens,
+          watches,
+          waveHistory,
+          wireActive,
+          wireConnectionPreview,
+          wireCount,
+          wireOrigin: () => wireOrigin,
+          wireHintPosition,
+          wires,
+          zoomLabel,
+          leftoverSelection,
+          selectionActions,
+        },
+        rail: {
+          achievements,
+          activeLayerId,
+          activeMission,
+          assetQuery,
+          binding,
+          canRedo,
+          canUndo,
+          choosePlaceType,
+          circuitLayers,
+          cleanMode,
+          compareVersionId,
+          components,
+          currentWorkspaceProject,
+          deckMode,
+          desktopInfo,
+          dropPalettePart,
+          exportBlif,
+          exportStudyData,
+          fitSelection,
+          flatPalette,
+          foldModule,
+          forceReduceMotion,
+          ghostOtherLayers,
+          iconOnlyAssets,
+          importExport,
+          leftPanel,
+          leftPanelOpen,
+          libCollapsed,
+          localeId,
+          missionAssist,
+          moduleStack,
+          moreOpen,
+          muteSimSound,
+          nodeByCompPin,
+          openSettingsSupport,
+          ownershipFrontierSnap,
+          ownershipState,
+          paletteFocus,
+          paletteGroups,
+          performHistory,
+          perfMode,
+          placeCpuFactory,
+          placePocketModule,
+          placeType,
+          playMs,
+          projectLive,
+          props,
+          refresh,
+          refreshCircuitLibrary,
+          resetAllProgress,
+          runAgentBuilder,
+          runSim,
+          saveBlueprint,
+          selectLayer,
+          selectedIds,
+          selectedWireIds,
+          setAssetQuery,
+          setCampaignTick,
+          setCleanMode,
+          setCompareVersionId,
+          setCompletedMissions,
+          setDeckMode,
+          setForceReduceMotion,
+          setGhostOtherLayers,
+          setInspectorTab,
+          setLeftPanel,
+          setLibCollapsed,
+          setLocaleId,
+          setMissionOpen,
+          setModuleStack,
+          setMoreOpen,
+          setMuteSimSound,
+          setPaletteFocus,
+          setPausedStudio,
+          setPerfMode,
+          setProjectLive,
+          setRightPanelOpen,
+          setSelectedIds,
+          setSelectedWireIds,
+          setSettingsOpen,
+          setSettingsSupportOpen,
+          setStatus,
+          setStayOnClear,
+          setStudyConsent,
+          setTool,
+          setUiScale,
+          setVersionDiff,
+          setVersionName,
+          settingsOpen,
+          settingsSupportOpen,
+          simNote,
+          simValues,
+          status,
+          stayOnClear,
+          studyConsent,
+          syncLayersFromDoc,
+          tool,
+          treeFocusRequest,
+          uiScale,
+          undo,
+          versionActions,
+          versionDiff,
+          versionName,
+          versions,
+          wires,
+        },
+        overlays: {
+          achToast,
+          activeMission,
+          armFoundryModule,
+          armedFoundryMod,
+          askWhyOnFail,
+          binding,
+          blueprintMode,
+          boardBudget,
+          boardRescueModel,
+          boardWireBridgeModel,
+          bossPhase,
+          celebrate,
+          chainWidthModules,
+          choosePlaceType,
+          clearFanfareKind,
+          clearNextLabId,
+          clearedToast,
+          components,
+          clockPhase,
+          collapse,
+          collapseFailureModel,
+          completedCountChrome,
+          completedMissions,
+          controllerTip,
+          deckMode,
+          desktopInfo,
+          distributeClockTree,
+          edgeWaveStrip,
+          focusCmosForge,
+          focusPref,
+          foldModule,
+          foundryFloor,
+          gamepadConnected,
+          ghostToast,
+          goFoundryFloorNav,
+          goNextMission,
+          grantAchievement,
+          hierarchyBlock,
+          implLevel,
+          isEmpty,
+          keyboardTip,
+          labDockOpenChrome,
+          labHint,
+          lastFailTrace,
+          leaveParentModule,
+          localeId,
+          missionCheck,
+          missionClearedModel,
+          moduleStack,
+          nextUnlockToast,
+          notTipSnap,
+          openMissionById,
+          openSettingsSupport,
+          pathChoiceNeeded,
+          pausedStudio,
+          persistWorkspaceMode,
+          primaryNext,
+          props,
+          quitConfirm,
+          refresh,
+          restoreActiveMissionSeed,
+          seedMissionBoard,
+          selectedIds,
+          runCoachAction,
+          runPrimaryNext,
+          runSim,
+          sampleSeqLabeledValues,
+          seedDemo,
+          seqCoachSnap,
+          setActiveMission,
+          setBlueprintMode,
+          setCampaignTick,
+          setCelebrate,
+          setClearNextLabId,
+          setClearedToast,
+          setControllerTip,
+          setEdgeWave,
+          setFocusPref,
+          setInspectorTab,
+          setKeyboardTip,
+          setLabHint,
+          setMissionCheck,
+          setPausedStudio,
+          setQuitConfirm,
+          setRightOpen,
+          setRightPanelOpen,
+          setSelectedIds,
+          setSettingsOpen,
+          setSettingsSupportOpen,
+          setSimRunning,
+          setStageToast,
+          setStageToastNextId,
+          setStageToastUnlocks,
+          setStatus,
+          setStuckOpen,
+          setStuckState,
+          setTool,
+          simRunning,
+          stageToast,
+          stageToastNextId,
+          stageToastUnlocks,
+          stampWidthModules,
+          stepClockEdge,
+          stuckOpen,
+          stuckState,
+          studyEvents,
+          timingCoachSnap,
+          tool,
+          wallMeterSnap,
+        },
+        designRail: {
+          activeMission,
+          blueprintMode,
+          campaignEpoch,
+          campaignForUnlocks,
+          checkEpoch,
+          clearedToast,
+          completedMissions,
+          demand,
+          demandLevel,
+          demandSatisfied,
+          effectiveRequirePrediction,
+          gate1ReadinessPct,
+          grantAchievement,
+          glossaryFocus,
+          inspectorTab,
+          labHint,
+          lastFailTrace,
+          livingDevice,
+          livingGuideTip,
+          localeId,
+          masteryState,
+          missionCheck,
+          missionHostActions,
+          onboard,
+          openMissionById,
+          openSettingsSupport,
+          ownershipState,
+          pathChoiceNeeded,
+          predLockedUi,
+          predictionDraft,
+          props,
+          runSim,
+          setCampaignEpoch,
+          setCampaignTick,
+          setCheckEpoch,
+          setDemandLevel,
+          setGlossaryFocus,
+          setInspectorTab,
+          setLabHint,
+          setOnboard,
+          setPredictionDraft,
+          setPredictionLockedSig,
+          setRailChromeMode,
+          setRightOpen,
+          setRightPanelOpen,
+          setSettingsOpen,
+          setSettingsSupportOpen,
+          setStatus,
+          setTourStep,
+          showFullRailChrome,
+          simRunning,
+          tourStep,
+          askWhy,
+          askWhyOnFail,
+          binding,
+          buildNetlist: () => completionActions.buildNetlist(),
+          circImportReport,
+          codeLang,
+          collaborationController,
+          collaborationState,
+          components,
+          copyRemixJson,
+          crystallizeUnlock,
+          dispatchDocumentCommand,
+          doResearch,
+          explanation,
+          focusPredictCoach,
+          exportFsmBluespec,
+          exportNetlistBluespec,
+          exportPng,
+          exportStarlark,
+          exportSvg,
+          implLevel,
+          importExport,
+          inputDrives,
+          inspectNode,
+          isaFamily,
+          learningAssessment,
+          learningAssessmentResult,
+          leftoverSelection,
+          missionAssist,
+          placeAluBitNest,
+          placeCodeToCircuit,
+          placeCpuFactory,
+          placeElaboratedNet,
+          placeFsmExample,
+          placeMinispecExample,
+          probeRows,
+          refresh,
+          repMode,
+          researchProg,
+          rightPanelOpen,
+          runMissionCheck,
+          runStarlarkSource,
+          retryLearningAssessment,
+          selectedComponentCode,
+          selectedIds,
+          selectedOne,
+          selectionActions,
+          setCodeLang,
+          setCoreCpiLive,
+          setImplLevel,
+          setIsaFamily,
+          setModuleStack,
+          setRepMode,
+          setSelectedIds,
+          setSimRunning,
+          signalNames,
+          simStats,
+          submitLearningAssessment,
+          toggleInputDrive,
+          unlockProg,
+          wireCount,
+        },
+        dialogs: {
+          acceptProposal,
+          agentLog,
+          agentOpen,
+          canvasEl,
+          codeLang,
+          dispatchDocumentCommand,
+          importExport,
+          importOpen,
+          importReport,
+          localeId,
+          missionAssist,
+          mobileCodeOpen,
+          openSettingsSupport,
+          proposalDiff,
+          proposalDraft,
+          proposalStatus,
+          refresh,
+          rejectProposal,
+          runAgentBuilder,
+          selectedComponentCode,
+          selectedOne,
+          setAgentOpen,
+          setCodeLang,
+          setImportOpen,
+          setInspectorTab,
+          setMobileCodeOpen,
+          setStatus,
+          setVhdlOpen,
+          setWireNameEditor,
+          vhdlOpen,
+          vhdlText,
+          wireNameEditor,
+        },
       }}
     />
   );

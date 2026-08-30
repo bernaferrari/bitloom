@@ -15,6 +15,8 @@ const baseProps: CanvasMissionOverlayProps = {
   completed: false,
   predictionLocked: false,
   checkPassed: false,
+  testStructureAvailable: true,
+  primaryInstructionVisible: false,
   vizLens: "logic",
   activeLayerId: "L0",
   layers: [{ id: "L0", name: "Logic", visible: true, z: 0 }],
@@ -34,6 +36,12 @@ describe("CanvasMissionOverlay demand goal", () => {
     expect(line?.textContent).toContain("Deliver ≥ 4 items within 0.4 ns");
     // no sample yet → no delivered count
     expect(rendered.container.querySelector("[data-mission-demand-delivered]")).toBeNull();
+    expect(
+      rendered.container.querySelectorAll('[data-board-overlay-region="mission"]'),
+    ).toHaveLength(1);
+    expect(
+      rendered.container.querySelectorAll('[data-board-overlay-region="canvas-meta"]'),
+    ).toHaveLength(1);
   });
 
   it("shows the delivered count next to the goal when the sample carries it", () => {
@@ -57,5 +65,37 @@ describe("CanvasMissionOverlay demand goal", () => {
       />
     ));
     expect(rendered.container.querySelector("[data-mission-demand]")).toBeNull();
+  });
+
+  it("keeps advanced visualization controls out of an active lesson", () => {
+    rendered = renderSolid(() => <CanvasMissionOverlay {...baseProps} />);
+    expect(rendered.container.querySelector(".cs-lens-disclosure")).toBeNull();
+  });
+
+  it("offers Test only when structure is ready and no other primary instruction is visible", () => {
+    rendered = renderSolid(() => (
+      <CanvasMissionOverlay
+        {...baseProps}
+        testStructureAvailable={false}
+        primaryInstructionVisible={false}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-test-structure]")).toBeNull();
+    rendered.dispose();
+
+    rendered = renderSolid(() => (
+      <CanvasMissionOverlay {...baseProps} testStructureAvailable primaryInstructionVisible />
+    ));
+    expect(rendered.container.querySelector("[data-test-structure]")).toBeNull();
+    rendered.dispose();
+
+    rendered = renderSolid(() => (
+      <CanvasMissionOverlay
+        {...baseProps}
+        testStructureAvailable
+        primaryInstructionVisible={false}
+      />
+    ));
+    expect(rendered.container.querySelectorAll("[data-test-structure]")).toHaveLength(1);
   });
 });

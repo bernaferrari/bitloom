@@ -1,6 +1,6 @@
 import { For } from "solid-js";
 import { Button, SectionLabel } from "@signal-foundry/ui";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   runShareExport,
   shareExportAttr,
@@ -9,11 +9,16 @@ import {
 } from "./shareCardModel";
 import type { ShareCardProps } from "./ShareCard";
 
-type ShareExportLabelKey = "share.png" | "share.svg" | "share.git" | "share.vhdl" | "share.verilog";
+type ShareExportLabelKey =
+  "share.png" | "share.svg" | "share.git" | "share.vhdl" | "share.verilog" | "share.circ";
 
 export function ShareCardExports(props: ShareCardProps & { locale: LocaleId }) {
   const exports = () =>
-    visibleShareExports({ svg: !!props.onExportSvg, verilog: !!props.onExportVerilog });
+    visibleShareExports({
+      svg: !!props.onExportSvg,
+      verilog: !!props.onExportVerilog,
+      circ: !!props.onExportCirc,
+    });
   return (
     <div>
       <SectionLabel class="mb-1.5">{t("share.export", props.locale)}</SectionLabel>

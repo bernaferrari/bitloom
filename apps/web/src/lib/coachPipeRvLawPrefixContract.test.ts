@@ -15,7 +15,6 @@ const KEYS = [
   "coach.datapath1",
   "coach.aluBit",
   "coach.liveFaceTip",
-  "coach.boardEmpty",
   "coach.runModePipe5",
 ] as const;
 
@@ -30,6 +29,5 @@ describe("pipeline/RV/structure coaches lead with Law/Lei", () => {
     }
     expect(t("coach.datapath1", "pt-BR")).toMatch(/banco de regs|lab central/i);
     expect(t("coach.rv32iSum", "pt-BR")).toMatch(/lab central|x5/i);
-    expect(t("coach.boardEmpty", "pt-BR")).toMatch(/trava|semente|FAQ/i);
   });
 });

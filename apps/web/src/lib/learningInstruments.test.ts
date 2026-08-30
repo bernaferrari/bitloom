@@ -8,7 +8,7 @@ import {
 } from "./learningInstruments";
 
 describe("independent learning instruments", () => {
-  it("covers inverter, conjunction, and sequential spine items", () => {
+  it("measures every bounded objective with near and far items at every phase", () => {
     expect(instrumentAssessmentCoverage()).toEqual([
       "logic-inverter-v1",
       "logic-and-v1",
@@ -16,6 +16,18 @@ describe("independent learning instruments", () => {
     ]);
     expect(LEARNING_INSTRUMENTS.map((form) => form.phase)).toEqual(["pre", "post", "delayed"]);
     expect(knownAssessmentIds()).toContain("logic-inverter-v1");
+
+    for (const form of LEARNING_INSTRUMENTS) {
+      expect(form.items).toHaveLength(6);
+      for (const assessmentId of instrumentAssessmentCoverage()) {
+        const items = form.items.filter((item) => item.assessmentId === assessmentId);
+        expect(items.map((item) => item.kind).sort()).toEqual(["far", "near"]);
+        expect(items.every((item) => item.phase === form.phase)).toBe(true);
+        expect(items.every((item) => item.misconception.length > 0 && item.rubric.length > 0)).toBe(
+          true,
+        );
+      }
+    }
   });
 
   it("has no verbatim overlap with practice-bank prompts", () => {

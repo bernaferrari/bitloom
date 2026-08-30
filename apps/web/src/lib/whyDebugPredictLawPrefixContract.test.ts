@@ -16,7 +16,6 @@ const KEYS = [
   "mission.predBeforeTest",
   "status.placeClockRegister",
   "toast.gateFallback",
-  "empty.newBoardBody",
 ] as const;
 
 describe("Why/debug/predict tips lead with Law/Lei on Living Device", () => {
@@ -31,6 +30,5 @@ describe("Why/debug/predict tips lead with Law/Lei on Living Device", () => {
     expect(t("why.xzSplitTip", "en")).toMatch(/X ≠ Z|fight|silence/i);
     expect(t("mission.predCommitVerify", "en")).toMatch(/commit-then-verify|MIT/i);
     expect(t("mission.predictBefore", "pt-BR")).toMatch(/Prever|Testar|Missão|Dispositivo Vivo/i);
-    expect(t("empty.newBoardBody", "en")).toMatch(/place|wire|predict|test/i);
   });
 });

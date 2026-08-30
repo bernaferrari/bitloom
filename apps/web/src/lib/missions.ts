@@ -1,5 +1,5 @@
 import { JsEngine, netlistFromCircuit, type Logic } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "./i18n";
+import { uiText as t, type LocaleId } from "./i18n";
 import type { YComponent, YWire } from "@signal-foundry/collab";
 import { SIGNAL_FOUNDRY, type ChallengeCapsule, type ScaffoldLevel } from "./foundryCurriculum";
 import { loadCampaign, syncCampaignFromMissions } from "./campaignPaths";

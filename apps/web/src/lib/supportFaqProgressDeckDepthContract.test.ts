@@ -17,7 +17,7 @@ describe("progress + Deck FAQ depth", () => {
       /Steam Input|A=Test|controller hint/i,
     );
     expect(supportFaqItems("pt-BR").find((x) => x.id === "progress")!.a).toMatch(
-      /placa inicial|anônima|backup/i,
+      /Dispositivo Vivo inicial|anônima|backup/i,
     );
     expect(supportFaqItems("pt-BR").find((x) => x.id === "deck")!.a).toMatch(
       /Steam Input|Testar|trava/i,

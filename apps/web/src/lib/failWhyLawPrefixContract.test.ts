@@ -11,7 +11,6 @@ const KEYS = [
   "why.fallbackNoProbe",
   "toast.ioReady",
   "toast.stageStartBeat",
-  "coach.placeStarter",
   "coach.applyLabSeed",
 ] as const;
 

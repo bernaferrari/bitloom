@@ -12,6 +12,7 @@ export type SelectionClipboard = {
     variant?: string;
     rotation?: 0 | 90 | 180 | 270;
     inputValue?: string;
+    refCircuitId?: string;
   }[];
   wires: { points: { dx: number; dy: number }[] }[];
   originX: number;
@@ -26,6 +27,7 @@ export type ClipboardComponent = Readonly<{
   variant?: string;
   rotation?: number;
   inputValue?: string;
+  refCircuitId?: string;
 }>;
 
 export function pasteBaseForLocation(
@@ -79,6 +81,7 @@ export function createSelectionClipboard(
         : {}),
       ...(component.rotation ? { rotation: component.rotation as 0 | 90 | 180 | 270 } : {}),
       ...(component.inputValue ? { inputValue: component.inputValue } : {}),
+      ...(component.refCircuitId ? { refCircuitId: component.refCircuitId } : {}),
     })),
     wires: clippedWires,
     originX,
@@ -104,6 +107,7 @@ export function pasteSelectionCommands(
         ...(item.variant ? { variant: item.variant } : {}),
         ...(item.rotation ? { rotation: item.rotation } : {}),
         ...(item.inputValue ? { inputValue: item.inputValue } : {}),
+        ...(item.refCircuitId ? { refCircuitId: item.refCircuitId } : {}),
       },
     };
   });

@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildCounterSnap } from "../lib/counterCoach";
 import { counterMask, counterNext } from "./labCoachPathRunModel";
 import { bitChip, counterResetNote, counterWrapNote } from "./labCoachPathBackModel";

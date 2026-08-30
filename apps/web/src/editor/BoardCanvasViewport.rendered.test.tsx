@@ -33,7 +33,6 @@ describe("BoardCanvasViewport", () => {
         ariaDescription="2 parts · 1 wire"
         handles={[handle]}
         onCanvasRef={onCanvasRef}
-        onPointerMove={vi.fn()}
         onPointerDown={vi.fn()}
         onPointerUp={vi.fn()}
         onPointerLeave={vi.fn()}
@@ -47,9 +46,8 @@ describe("BoardCanvasViewport", () => {
         onHandleKeyDown={onHandleKeyDown}
       />
     ));
-    expect(rendered.container.querySelector("canvas")?.getAttribute("aria-label")).toContain(
-      "Demo",
-    );
+    const canvas = rendered.container.querySelector<HTMLCanvasElement>("canvas");
+    expect(canvas?.getAttribute("aria-label")).toContain("Demo");
     const reroute = rendered.container.querySelector<HTMLButtonElement>(
       "[data-wire-reroute-handle]",
     );

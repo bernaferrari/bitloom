@@ -4,9 +4,9 @@ import {
   coachPathDecision,
   createBoardCoachSurfaceProps,
 } from "./boardCoachModel";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 
-describe("board coach overlays", () => {
+describe("Living Device coach overlays", () => {
   it("prefers stamp mode when a foundry module is armed", () => {
     const mode = coachModeOverlay("ALU", false, "wire", "en");
     expect(mode?.kind).toBe("stamp");
@@ -17,7 +17,7 @@ describe("board coach overlays", () => {
     expect(coachPathDecision(true, "en")?.continueLabel).toBeTruthy();
   });
 
-  it("localizes foundry-floor chrome and hides primary when the board is empty", () => {
+  it("localizes foundry-floor chrome and hides primary when the Living Device is empty", () => {
     const props = createBoardCoachSurfaceProps({
       locale: "en",
       missionId: "sf.and",

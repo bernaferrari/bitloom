@@ -1,5 +1,6 @@
 /** Coach center CTA labels — en + pt-BR for Steam locales. */
 import type { LocaleId } from "./i18n";
+import { taskCopy } from "./presentationCopy";
 
 const EN: Record<string, string> = {
   "sf.stall-tax": "Build stall tax lamp · Living Device",
@@ -2734,11 +2735,11 @@ export function coachCtaLabel(
   missionId: string | null | undefined,
   locale: LocaleId = "en",
 ): string {
-  if (!missionId) return locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN;
+  if (!missionId) return taskCopy(locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN);
   // aliases
   const id = missionId === "sf.first-light" || missionId === "sf.inverter" ? "sf.blink" : missionId;
   const table = locale === "pt-BR" ? PT : EN;
-  return table[id] ?? table[missionId] ?? (locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN);
+  return taskCopy(table[id] ?? table[missionId] ?? (locale === "pt-BR" ? DEFAULT_PT : DEFAULT_EN));
 }
 
 /** Boss phase: living NAND vs static finale. */

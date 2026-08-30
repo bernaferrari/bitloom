@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { listComponents, type CircuitBinding, type YComponent } from "@signal-foundry/collab";
 import { screenToWorld } from "@signal-foundry/renderer";
 import { orthogonalizePoints, type StudioPoint } from "./studioOrthogonalize";

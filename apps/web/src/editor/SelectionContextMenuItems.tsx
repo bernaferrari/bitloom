@@ -1,17 +1,15 @@
 import { Show } from "solid-js";
-import {
-  LucideAlignHorizontalSpaceBetween,
-  LucideAlignStartHorizontal,
-  LucideAlignStartVertical,
-  LucideAlignVerticalSpaceBetween,
-  LucideCopy,
-  LucideCopyPlus,
-  LucideGitBranch,
-  LucideLogIn,
-  LucideScan,
-  LucideScissors,
-  LucideTrash2,
-} from "lucide-solid";
+import LucideAlignHorizontalSpaceBetween from "lucide-solid/icons/align-horizontal-space-between";
+import LucideAlignStartHorizontal from "lucide-solid/icons/align-start-horizontal";
+import LucideAlignStartVertical from "lucide-solid/icons/align-start-vertical";
+import LucideAlignVerticalSpaceBetween from "lucide-solid/icons/align-vertical-space-between";
+import LucideCopy from "lucide-solid/icons/copy";
+import LucideCopyPlus from "lucide-solid/icons/copy-plus";
+import LucideGitBranch from "lucide-solid/icons/git-branch";
+import LucideLogIn from "lucide-solid/icons/log-in";
+import LucideScan from "lucide-solid/icons/scan";
+import LucideScissors from "lucide-solid/icons/scissors";
+import LucideTrash2 from "lucide-solid/icons/trash-2";
 import { formatCommandShortcut } from "../lib/commandPalette";
 import { showAddJunction, showDistribute, showGroupAlign } from "./editorCommandMenusModel";
 import { SelectionContextMenuItem } from "./SelectionContextMenuItem";

@@ -1,4 +1,5 @@
 import type { Mission } from "../../lib/missions";
+import type { Blueprint } from "../../lib/blueprints";
 import { hydrateStudioDocument, type StudioHydrationPorts } from "./studioHydration";
 import {
   hydrateMissionWorkspace,
@@ -14,16 +15,24 @@ export type StudioMountHydrationPorts = Readonly<{
   document: StudioHydrationPorts;
   mission: MissionHydrationPorts;
   restore: Omit<StudioWorkspaceHydrationPorts, "loaded" | "mission">;
-  listBlueprints: () => unknown;
-  setBlueprints: (blueprints: unknown) => void;
+  listBlueprints: () => Blueprint[];
+  setBlueprints: (blueprints: Blueprint[]) => void;
+  isActive?: () => boolean;
 }>;
 
 export async function hydrateAndRestoreStudio(p: StudioMountHydrationPorts): Promise<{
   loaded: boolean;
   mission: MissionHydrationResult;
 }> {
-  const loaded = await hydrateStudioDocument(p.document);
-  const mission = await hydrateMissionWorkspace(p.mission);
+  const isCurrent = () => p.isActive?.() ?? true;
+  const loaded = await hydrateStudioDocument({ ...p.document, isActive: isCurrent });
+  if (!isCurrent())
+    return {
+      loaded,
+      mission: { loadedMission: null, seed: null, missionHint: null, completedIds: [] },
+    };
+  const mission = await hydrateMissionWorkspace({ ...p.mission, isActive: isCurrent });
+  if (!isCurrent()) return { loaded, mission };
   try {
     p.setBlueprints(p.listBlueprints());
   } catch {
@@ -33,6 +42,7 @@ export async function hydrateAndRestoreStudio(p: StudioMountHydrationPorts): Pro
     ...p.restore,
     loaded,
     mission: { loadedMission: mission.loadedMission, seed: mission.seed },
+    isActive: isCurrent,
   });
   return { loaded, mission };
 }

@@ -4,7 +4,7 @@ import { t } from "./i18n";
 const KEYS = ["stuck.restoreSeed", "stuck.failNext", "coach.boardEmpty"] as const;
 
 describe("seed loanword pt-BR framing", () => {
-  it("uses placa inicial instead of bare seed on stuck/empty/coach paths", () => {
+  it("uses Dispositivo Vivo inicial instead of bare seed on stuck/empty/coach paths", () => {
     for (const key of KEYS) {
       const pt = t(key, "pt-BR");
       expect(pt.toLowerCase(), key).not.toMatch(/\bseed\b/);

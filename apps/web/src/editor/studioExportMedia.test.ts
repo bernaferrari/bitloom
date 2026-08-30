@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { createCircuitDoc, type CircuitBinding } from "@signal-foundry/collab";
+import { uiText as t } from "../lib/i18n";
 import {
   circuitFileDocument,
   circuitPartsSnapshot,
@@ -10,10 +11,15 @@ import {
   applyDesktopOpenCircuit,
   applyDesktopSaveCircuit,
   applyExportPng,
+  type StudioExportMediaPart,
+  type StudioImportedCircuitSnapshot,
 } from "./studioExportMedia";
 
-const parts = [{ typeId: "C-AND", x: 8, y: 16, label: "A", variant: "default" }];
+const parts: StudioExportMediaPart[] = [
+  { typeId: "C-AND", x: 8, y: 16, label: "A", variant: "default" },
+];
 const wires = [{ points: [0, 0, 10, 0] }];
+const testBinding = createCircuitDoc("export-test");
 
 function remixPorts(overrides: Partial<Parameters<typeof applyCopyRemixJson>[0]> = {}) {
   const clips: string[] = [];
@@ -27,7 +33,7 @@ function remixPorts(overrides: Partial<Parameters<typeof applyCopyRemixJson>[0]>
       locale: () => "en" as const,
       projectName: "My Circuit",
       circuitName: "main",
-      binding: () => ({}),
+      binding: () => testBinding,
       listComponents: () => parts,
       listWires: () => wires,
       writeClipboard: async (text: string) => {
@@ -156,7 +162,7 @@ describe("studio export media", () => {
     const events: string[] = [];
     await applyDesktopOpenCircuit({
       locale: () => "en",
-      binding: () => ({}),
+      binding: () => testBinding,
       getDesktopBridge: () => null,
       restoreSnapshot: () => events.push("restore"),
       refresh: () => events.push("refresh"),
@@ -181,7 +187,7 @@ describe("studio export media", () => {
     const statuses: string[] = [];
     await applyDesktopOpenCircuit({
       locale: () => "en",
-      binding: () => ({}),
+      binding: () => testBinding,
       getDesktopBridge: () => ({
         openFile: async () => null,
       }),
@@ -194,7 +200,7 @@ describe("studio export media", () => {
   });
 
   it("restores an imported circuit snapshot from a desktop file", async () => {
-    const snaps: unknown[] = [];
+    const snaps: Array<{ binding: CircuitBinding; snap: StudioImportedCircuitSnapshot }> = [];
     const events: string[] = [];
     const tracks: Array<{ type: string; kind: string }> = [];
     const fileData = {
@@ -203,7 +209,7 @@ describe("studio export media", () => {
     };
     await applyDesktopOpenCircuit({
       locale: () => "en",
-      binding: () => ({ id: "active" }),
+      binding: () => testBinding,
       getDesktopBridge: () => ({
         openFile: async (opts) => {
           events.push(opts.accept);
@@ -220,7 +226,7 @@ describe("studio export media", () => {
     const imported = importedCircuitSnapshot(fileData);
     expect(snaps).toEqual([
       {
-        binding: { id: "active" },
+        binding: testBinding,
         snap: {
           components: imported.components.map((component) => ({ ...component, id: component.id })),
           wires: imported.wires,
@@ -239,7 +245,7 @@ describe("studio export media", () => {
     const statuses: string[] = [];
     await applyDesktopOpenCircuit({
       locale: () => "en",
-      binding: () => ({}),
+      binding: () => testBinding,
       getDesktopBridge: () => ({
         openFile: async () => ({ name: "bad.json", data: "not-json" }),
       }),

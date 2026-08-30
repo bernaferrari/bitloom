@@ -1,5 +1,5 @@
 import type { NodeExplanation } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { ErcIssue } from "./diagnostics/erc";
 import type { SimulationDiagnostic } from "./simulation/SimulationSession";
 

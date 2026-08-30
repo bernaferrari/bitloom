@@ -10,7 +10,9 @@ describe("Deck comfort tip includes MIT Predict→Test loop", () => {
       expect(goal + blurb).toMatch(/Predict|Prever|Test/i);
       expect(goal + blurb).toMatch(/Support FAQ|Suporte/i);
       expect(t("coach.boardEmpty", loc)).toMatch(/Living Device|Dispositivo Vivo/i);
-      expect(t("coach.boardEmpty", loc)).toMatch(/Support FAQ|Suporte|coach|seed|placa inicial/i);
+      expect(t("coach.boardEmpty", loc)).toMatch(
+        /Support FAQ|Suporte|coach|seed|Dispositivo Vivo inicial/i,
+      );
     }
     expect(t("settings.deckTipGoal", "en")).not.toBe(t("settings.deckTipGoal", "pt-BR"));
   });

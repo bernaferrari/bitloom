@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { isaFamilyCopy } from "../lib/isaCopy";
 import { ISA_FAMILIES } from "../lib/isaLab";
 import {

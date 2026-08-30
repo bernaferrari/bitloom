@@ -16,6 +16,6 @@ describe("depot Support FAQ MIT loop product terms", () => {
     expect(en).toMatch(/not MIT-affiliated|not MIT/i);
     expect(pt).toMatch(/Preveja|previsão|Prever/i);
     expect(pt).toMatch(/Testar estrutura|Teste a estrutura|Preveja/i);
-    expect(pt).toMatch(/trava\/softlock|placa inicial|FAQ de Suporte|Dispositivo Vivo/i);
+    expect(pt).toMatch(/trava\/softlock|Dispositivo Vivo inicial|FAQ de Suporte|Dispositivo Vivo/i);
   });
 });

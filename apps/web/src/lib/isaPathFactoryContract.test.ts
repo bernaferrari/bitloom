@@ -13,9 +13,7 @@ describe("ISA path blurbs keep factory continuity", () => {
       const path = ARCHITECTURE_PATHS.find((p) => p.id === id);
       if (path) {
         const pt = pathCopy(id, "pt-BR", path);
-        expect(pt.blurb, id + " pt").toMatch(
-          /Dispositivo Vivo|Make Chip|demanda|fábrica|tecido|selos/i,
-        );
+        expect(pt.blurb, id + " pt").toMatch(/placa|Make Chip|demanda|fábrica|tecido|selos/i);
       }
     }
   });

@@ -21,6 +21,7 @@ import { planPointerDownSelection, type PointerDownComponent } from "./pointerDo
 import { resolvePointerDownMode } from "./pointerRouting";
 import { handlePlacePointerDown, type PlaceGestureState } from "./placePointer";
 import { handleWirePointerDown, type WirePointerPin } from "./wirePointer";
+import { directPinHitRadiusPx } from "./magneticWiring";
 
 type WireOrigin = WirePointerPin | null;
 type WirePreviewPoint = Readonly<{ x: number; y: number }>;
@@ -72,6 +73,7 @@ export type PointerDownControllerPorts = Readonly<{
   setWireActive: (active: boolean) => void;
   setWireDraft: (points: readonly WirePreviewPoint[] | null) => void;
   setWirePreview: (points: readonly WirePreviewPoint[] | null) => void;
+  setDirectWireActive: (active: boolean) => void;
   setActiveThreadId: (id: string | null) => void;
   setCommentDraft: (value: string) => void;
   setCommentMode: (enabled: boolean) => void;
@@ -82,9 +84,11 @@ export type PointerDownControllerPorts = Readonly<{
   finishWire: (pin: WirePointerPin) => void;
   onToggleInput: (componentId: string) => void;
   onOpenCode: (component: PointerDownComponent) => void;
+  onSelectionProperties?: () => void;
   onSimulationRequested: () => void;
   simulationRunning: () => boolean;
   nearestPin: (point: Point, maxDistance: number, prefer?: "in" | "out") => WirePointerPin | null;
+  nearestDirectPin: (point: Point, maxDistance: number) => WirePointerPin | null;
   hitTest: (point: Point) => string | null;
   hitTestWire: (point: Point) => string | null;
   hitTestJunction: (point: Point) => string | null;
@@ -137,10 +141,16 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         commentMode: ports.commentMode(),
       });
       if (mode === "context") return;
-      // Capture the pointer so drags survive crossing overlays (tool dock,
-      // toasts): with capture, pointerleave cannot interrupt and release is
-      // always delivered to the canvas.
-      if (mode === "pan" || mode === "select") ports.canvas()?.setPointerCapture(event.pointerId);
+      const directPin =
+        mode === "select" && event.button === 0 && !ports.wireOrigin()
+          ? ports.nearestDirectPin(worldRaw, directPinHitRadiusPx(event.pointerType))
+          : null;
+      // Capture pan and selection drags so they survive crossing overlays.
+      // Direct wiring stays on the board's native pointer path: every valid
+      // destination is on the canvas, and capture can suppress the movement
+      // events that drive magnetic target feedback in some browsers.
+      if (mode === "pan" || (mode === "select" && !directPin))
+        ports.canvas()?.setPointerCapture(event.pointerId);
 
       const stamp = ports.blueprintStamp();
       if (mode === "stamp" && stamp) {
@@ -192,13 +202,15 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         return;
       }
 
-      if (mode === "wire") {
+      if (mode === "wire" || directPin) {
+        if (directPin) ports.setDirectWireActive(true);
         const prefer = ports.wireOrigin() ? "in" : "out";
-        const snap =
-          ports.nearestPin(worldRaw, ports.magnet, prefer) ??
-          ports.nearestPin(world, ports.magnet, prefer) ??
-          ports.nearestPin(worldRaw, ports.magnet) ??
-          ports.nearestPin(world, ports.magnet);
+        const snap = directPin
+          ? directPin
+          : (ports.nearestPin(worldRaw, ports.magnet, prefer) ??
+            ports.nearestPin(world, ports.magnet, prefer) ??
+            ports.nearestPin(worldRaw, ports.magnet) ??
+            ports.nearestPin(world, ports.magnet));
         const pin = snap
           ? {
               x: snap.x,
@@ -237,6 +249,7 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
             pickDifferentPort: ports.updatePointerMessage("pickDifferentPort"),
           },
         });
+        event.preventDefault();
         return;
       }
 
@@ -314,6 +327,7 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
         onToggleInput: ports.onToggleInput,
         onOpenCode: ports.onOpenCode,
         onComponentSelected: (component, selectedCount) => {
+          if (selectedCount === 1) ports.onSelectionProperties?.();
           if (selectedCount === 1 && component?.typeId === "C-SUBCIRCUIT") {
             ports.setStatus(ports.updatePointerMessage("chipSelected"));
           }

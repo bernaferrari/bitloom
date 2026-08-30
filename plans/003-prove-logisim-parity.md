@@ -10,6 +10,7 @@
 - **Risk**: HIGH
 - **Depends on**: Plans 001 and 002
 - **Category**: correctness, interoperability, simulation
+- **Evidence state**: implemented matrix, fail-closed handling, SHA-pinned MIT real-project corpus, and browser coverage for supported and mixed/unsupported workflows; official reference JAR is pinned and its headless Swing blocker is reproducible; no reference truth comparison or human validation.
 - **Planned at**: commit `16f42a19`, 2026-08-21
 
 ## Why this matters
@@ -95,7 +96,7 @@ equivalent; 100% is explicitly classified; no silent loss.
 
 - [x] >=30 provenance-recorded fixtures across the required categories (36 rows).
 - [ ] Exact cross-engine evidence for every supported fixture. JS smoke exists; Rust/WASM agreement is not claimed.
-- [ ] Import-edit-export-import browser evidence for the supported subset. Package-level parse/export/reparse exists.
+- [x] Import-edit-export-import browser evidence for the supported native path, primitive classifications, and visible fail-closed mixed/unsupported projects. Package-level parse/export/reparse covers every exact matrix row.
 - [x] Unsupported constructs are visible and fail closed at import/export.
 - [x] Documentation says “measured supported subset,” not “full parity.”
 

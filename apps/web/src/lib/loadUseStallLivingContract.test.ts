@@ -26,7 +26,11 @@ describe("living load-use stall lab (interlock pedagogy)", () => {
     ]);
     expect(pipe.requiredIds).toContain("sf.load-use-stall");
 
-    expect(notTipForMission("sf.load-use-stall", "en")?.blurb).toMatch(/Living Device/i);
-    expect(notTipForMission("sf.load-use-stall", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(notTipForMission("sf.load-use-stall", "en")?.blurb).toMatch(
+      /MEM-stage|forward|bubble|board/i,
+    );
+    expect(notTipForMission("sf.load-use-stall", "pt-BR")?.blurb).toMatch(
+      /MEM|forward|bolha|placa/i,
+    );
   });
 });

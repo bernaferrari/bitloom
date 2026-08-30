@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
-import { LucidePlus } from "lucide-solid";
-import { t, type LocaleId } from "../lib/i18n";
+import LucidePlus from "lucide-solid/icons/plus";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { StudioCircuitBreadcrumb } from "./StudioCircuitBreadcrumb";
 
 export type StudioCircuitSwitcherProps = Readonly<{
@@ -19,7 +19,7 @@ export function StudioCircuitSwitcher(props: StudioCircuitSwitcherProps) {
   return (
     <div class="flex min-w-0 shrink items-center gap-1">
       <select
-        class="h-8 min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-normal outline-none hover:bg-accent"
+        class="cs-topbar-identity min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-normal outline-none hover:bg-accent"
         value={props.circuitId}
         onChange={(event) => props.onSelectCircuit(event.currentTarget.value)}
         title={t("chrome.switchCircuit", props.locale)}
@@ -35,7 +35,7 @@ export function StudioCircuitSwitcher(props: StudioCircuitSwitcherProps) {
       </Show>
       <button
         type="button"
-        class="cs-rail-btn size-7"
+        class="cs-rail-btn cs-topbar-icon"
         data-new-circuit
         title={t("chrome.newCircuit", props.locale)}
         aria-label={t("chrome.newCircuit", props.locale)}

@@ -56,7 +56,7 @@ import {
   uartShiftTextbookPlan,
   widthCodeSolution,
 } from "../../lib/firstHour";
-import { t } from "../../lib/i18n";
+import { uiText as t } from "../../lib/i18n";
 import {
   blueprintFailStatus,
   loadMissionProgress,

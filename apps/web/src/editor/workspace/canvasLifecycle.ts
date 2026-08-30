@@ -7,6 +7,7 @@ export type CanvasLifecycleOptions = Readonly<{
   gridSize: number;
   theme: () => string;
   events: StudioEventHandlers;
+  onPointerMove: (event: PointerEvent) => void;
   onResize: () => void;
   onThemeChanged: () => void;
 }>;
@@ -39,6 +40,7 @@ export function mountCanvasLifecycle(options: CanvasLifecycleOptions): CanvasLif
   const resizeObserver = new ResizeObserver(onResize);
   resizeObserver.observe(options.canvas);
   const disposeEvents = bindStudioEvents(window, options.events);
+  options.canvas.addEventListener("pointermove", options.onPointerMove);
   let disposed = false;
   return {
     renderer,
@@ -46,6 +48,7 @@ export function mountCanvasLifecycle(options: CanvasLifecycleOptions): CanvasLif
       if (disposed) return;
       disposed = true;
       disposeEvents();
+      options.canvas.removeEventListener("pointermove", options.onPointerMove);
       resizeObserver.disconnect();
       window.removeEventListener("cs:theme-changed", onTheme);
       renderer.stop();

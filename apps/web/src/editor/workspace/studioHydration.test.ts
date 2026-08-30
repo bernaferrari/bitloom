@@ -62,4 +62,23 @@ describe("studio document hydration", () => {
     expect(actionPorts.reconnectCollaboration).not.toHaveBeenCalled();
     expect(actionPorts.retryPersistence).not.toHaveBeenCalled();
   });
+
+  it("stops installing persistence and realtime after the mount is superseded", async () => {
+    let release!: () => void;
+    let active = true;
+    const actionPorts = ports({
+      isActive: () => active,
+      documentSession: {
+        hydrate: vi.fn(() => new Promise<boolean>((resolve) => (release = () => resolve(true)))),
+        installPersistence: vi.fn(),
+      } as unknown as Parameters<typeof hydrateStudioDocument>[0]["documentSession"],
+    });
+    const pending = hydrateStudioDocument(actionPorts);
+    active = false;
+    release();
+    await expect(pending).resolves.toBe(true);
+    expect(actionPorts.documentSession.installPersistence).not.toHaveBeenCalled();
+    expect(actionPorts.installLocalCollaboration).not.toHaveBeenCalled();
+    expect(actionPorts.reconnectCollaboration).not.toHaveBeenCalled();
+  });
 });

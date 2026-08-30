@@ -1,5 +1,5 @@
 import type { ComponentId, WireId } from "@signal-foundry/core";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   pasteBaseForLocation,
   pasteSelectionCommands,

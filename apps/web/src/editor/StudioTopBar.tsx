@@ -11,6 +11,7 @@ export type StudioTopBarProps = Readonly<{
   canUndo: boolean;
   canRedo: boolean;
   status: string;
+  summaryStatus?: string;
   muted: boolean;
   moreOpen: boolean;
   aiEnabled: boolean;

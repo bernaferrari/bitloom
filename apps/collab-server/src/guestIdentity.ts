@@ -161,6 +161,7 @@ export type RedisGuestRefreshStoreOptions = Readonly<{
   key?: string;
   maxStateBytes?: number;
   maxAttempts?: number;
+  onError?: (error: unknown) => void;
 }>;
 
 const DEFAULT_REDIS_GUEST_STATE_BYTES = 1 * 1024 * 1024;
@@ -190,6 +191,7 @@ export class RedisGuestRefreshStore implements GuestRefreshStore {
       throw new Error("invalid Redis guest state limit");
     }
     const client = createClient({ url: options.url });
+    client.on("error", (error) => options.onError?.(error));
     await client.connect();
     return new RedisGuestRefreshStore(options, client);
   }

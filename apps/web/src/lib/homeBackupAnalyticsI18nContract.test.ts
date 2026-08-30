@@ -8,6 +8,6 @@ describe("backup + analytics i18n", () => {
     setLocale("pt-BR");
     expect(t("home.backupTitle")).toMatch(/Backup/i);
     expect(t("analytics.noCrashes")).toMatch(/Nenhum|crash/i);
-    expect(t("home.spineLabel")).toMatch(/eixo|espinha|spine/i);
+    expect(t("home.spineLabel")).toMatch(/progresso/i);
   });
 });

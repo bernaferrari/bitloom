@@ -76,6 +76,27 @@ describe("BoardProgressToasts", () => {
     expect(onSeedMission).toHaveBeenCalledOnce();
   });
 
+  it("keeps unlock teaching depth behind a deliberate Help disclosure", () => {
+    rendered = renderSolid(() => (
+      <BoardProgressToasts
+        {...base}
+        nextUnlock={{
+          kicker: "Factory path unlocked",
+          title: "Raise demand when you want a throughput challenge",
+          support: "Help",
+        }}
+      />
+    ));
+
+    const unlock = rendered.container.querySelector("[data-next-unlock]") as HTMLElement;
+    expect(unlock.textContent).toContain("Factory path unlocked");
+    expect(unlock.textContent).toContain("Raise demand when you want a throughput challenge");
+    const detail = unlock.querySelector("details") as HTMLDetailsElement;
+    expect(detail.open).toBe(false);
+    expect(detail.querySelector("summary")?.textContent).toBe("Help");
+    expect(detail.querySelector("[data-next-unlock-tip-goal]")?.textContent).toBe("Build AND");
+  });
+
   it("orders simultaneous progress states in one bounded region", () => {
     rendered = renderSolid(() => (
       <BoardProgressToasts

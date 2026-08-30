@@ -11,7 +11,6 @@ const KEYS = [
   "debug.unwatch",
   "status.needLabels",
   "status.labBoardColon",
-  "home.hero3",
   "share.panelAria",
   "share.classSummary",
   "status.assignValue",

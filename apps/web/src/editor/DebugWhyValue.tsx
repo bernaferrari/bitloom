@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { SectionLabel } from "@signal-foundry/ui";
 import type { NodeExplanation } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { driverInputValues, explanationFanouts, fanoutLabel } from "./debugPanelModel";
 
 export function DebugWhyValue(props: { locale: LocaleId; explanation: NodeExplanation }) {

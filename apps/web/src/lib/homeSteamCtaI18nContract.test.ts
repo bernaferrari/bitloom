@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "./i18n";
+import { t, uiText } from "./i18n";
 import { steamHomeCta } from "./steamStore";
 
 describe("home Steam CTA i18n + AppID 0 honesty", () => {
@@ -7,7 +7,7 @@ describe("home Steam CTA i18n + AppID 0 honesty", () => {
     const pending = steamHomeCta(0, "en");
     expect(pending.ready).toBe(false);
     expect(pending.href).toBeNull();
-    expect(pending.label).toBe(t("home.steamSoon", "en"));
+    expect(pending.label).toBe(uiText("home.steamSoon", "en"));
     expect(pending.blurb).toMatch(/AppID|Depot|live/i);
 
     const pt = steamHomeCta(0, "pt-BR");

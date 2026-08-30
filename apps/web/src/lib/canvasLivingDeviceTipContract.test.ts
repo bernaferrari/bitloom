@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 describe("canvas + first-light Living Device orientation", () => {
-  it("empty board and blink coach name Living Device without crowding Support", () => {
+  it("empty Living Device and blink coach name Living Device without crowding Support", () => {
     expect(t("canvas.tipEmpty", "en")).toMatch(/Living Device|lamps|Predict/i);
     expect(t("canvas.tipEmpty", "pt-BR")).toMatch(/Dispositivo Vivo|lâmpadas|Preveja/i);
     expect(t("canvas.tipPalette", "en")).toMatch(/Living Device|ports|gates/i);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { Mission } from "../lib/missions";
 import type { BatchEditorCommand } from "./document/commands";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
@@ -172,5 +172,26 @@ describe("studio seed restore", () => {
       "focus",
       t("fail.openQuestLock", "en"),
     ]);
+  });
+
+  it("binds the default microtask scheduler to its host receiver", () => {
+    const events: string[] = [];
+    const previous = globalThis.queueMicrotask;
+    globalThis.queueMicrotask = function (this: typeof globalThis, task: () => void) {
+      if (this !== globalThis) throw new TypeError("Illegal invocation");
+      task();
+    };
+    try {
+      applyFocusPredictCoach({
+        setInspectorTab: (tab) => events.push(`tab:${tab}`),
+        setRightPanelOpen: (open) => events.push(`panel:${open}`),
+        setStatus: (status) => events.push(status),
+        locale: "en",
+        document: { querySelector: () => null },
+      });
+    } finally {
+      globalThis.queueMicrotask = previous;
+    }
+    expect(events).toEqual(["tab:mission", "panel:true", t("fail.openQuestLock", "en")]);
   });
 });

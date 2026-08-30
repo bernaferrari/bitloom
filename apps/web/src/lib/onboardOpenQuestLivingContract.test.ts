@@ -13,7 +13,7 @@ describe("onboard open_quest teaches MIT beat + Living Device", () => {
     const pt = onboardStepCopy("open_quest", "pt-BR", step);
     expect(pt.title).toMatch(/Abrir Missão/i);
     expect(pt.blurb).toMatch(/Missão|MIT|Prever|Testar/i);
-    expect(pt.blurb).toMatch(/Dispositivo Vivo/i);
+    expect(pt.blurb).toMatch(/placa/i);
   });
 
   it("store trailer frames Demand Dial as optional", () => {

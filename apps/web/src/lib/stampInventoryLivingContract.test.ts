@@ -11,7 +11,7 @@ describe("stamp inventory chrome names Living Device fabric", () => {
     expect(t("toast.makeChipGoal", "pt-BR")).toMatch(/Dispositivo Vivo|selado|carimb/i);
     expect(t("status.armModule", "en")).toMatch(/Living Device|stamp/i);
     expect(t("status.armModule", "pt-BR")).toMatch(/Dispositivo Vivo|carimb/i);
-    expect(t("status.stampNoBoard", "en")).toMatch(/Living Device|board/i);
+    expect(t("status.stampNoBoard", "en")).toMatch(/Living Device|Living Device/i);
     expect(t("status.selectStamp", "en")).toMatch(/Living Device|stamp|blueprint|esboço|parts/i);
     expect(t("fail.overBudget", "en")).toMatch(/Make Chip|budget/i);
     expect(t("fail.overBudget", "pt-BR")).toMatch(/Make Chip|orçamento/i);

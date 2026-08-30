@@ -15,13 +15,14 @@ describe("cert-complete and settings goals point at Support FAQ", () => {
       "settings.supportBlurb",
       "home.supportBlurb",
       "banner.viewerTip",
-      "home.welcomeTipGoal",
     ] as const) {
       expect(t(key, "en")).toMatch(
         /Support FAQ|softlock|path choice|Test structure|achievements|Deck/i,
       );
       expect(t(key, "pt-BR")).toMatch(/Suporte|softlock|path|estrutura|conquistas|Deck/i);
     }
+    expect(t("home.welcomeTipGoal", "en")).toMatch(/Place.+wire.+Predict.+Test/i);
+    expect(t("home.welcomeTipGoal", "pt-BR")).toMatch(/Coloque.+ligue.+Preveja.+Teste/i);
     expect(t("toast.stageClearedSpine", "en")).toMatch(/\{index\}/);
     expect(t("toast.stageClearedSpine", "en")).toMatch(/\{cleared\}/);
     expect(t("exam.tipExamBlurb", "en")).not.toMatch(/Support FAQ/i);

@@ -1,5 +1,5 @@
 import type { CollaborationRole } from "@signal-foundry/collab";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 
 export type CollaborationPanelProps = {

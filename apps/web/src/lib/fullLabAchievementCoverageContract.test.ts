@@ -71,8 +71,8 @@ describe("full lab Steam achievement coverage + signoff desks", () => {
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/board/i);
+      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/placa/i);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }

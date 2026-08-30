@@ -42,6 +42,7 @@ export type MissionHydrationPorts = Readonly<{
   setStatus: (message: string) => void;
   statusText: (key: "blank" | "freePlay") => string;
   loadMissions: () => Promise<MissionCatalog>;
+  isActive?: () => boolean;
 }>;
 
 function readSession(storage: Storage | undefined, key: string): string | null {
@@ -56,10 +57,20 @@ function readSession(storage: Storage | undefined, key: string): string | null {
 export async function hydrateMissionWorkspace(
   ports: MissionHydrationPorts,
 ): Promise<MissionHydrationResult> {
+  const isCurrent = () => ports.isActive?.() ?? true;
+  const emptyResult = {
+    loadedMission: null,
+    seed: null,
+    missionHint: null,
+    completedIds: [],
+  } as const;
+  if (!isCurrent()) return emptyResult;
   const seed = readSession(ports.sessionStorage, `cs:seed:${ports.projectId}`);
   const missionHintFromSession = readSession(ports.sessionStorage, `cs:mission:${ports.projectId}`);
   if (readSession(ports.sessionStorage, `cs:openArch:${ports.projectId}`) === "1") {
-    queueMicrotask(ports.openArchitecturePanel ?? ports.openMissionPanel);
+    queueMicrotask(() => {
+      if (isCurrent()) (ports.openArchitecturePanel ?? ports.openMissionPanel)();
+    });
   }
 
   const progress = ports.loadProgress();
@@ -91,6 +102,7 @@ export async function hydrateMissionWorkspace(
   }
 
   const catalog = await ports.loadMissions();
+  if (!isCurrent()) return { loadedMission: null, seed, missionHint: null, completedIds };
   const launch = resolveWorkspaceLaunch({
     metadata: ports.projectMetadata,
     sessionFreePlay: readSession(ports.sessionStorage, `cs:freePlay:${ports.projectId}`) === "1",

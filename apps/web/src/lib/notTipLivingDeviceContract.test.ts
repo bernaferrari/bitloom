@@ -7,9 +7,9 @@ describe("notTip + free-play rail name Living Device", () => {
     for (const id of ["sf.blink", "sf.and", "sf.half-add", "sf.mux21", "sf.dff", "sf.alu-or"]) {
       const tip = notTipForMission(id, "en");
       if (!tip) continue;
-      expect(tip.place + " " + tip.blurb, id).toMatch(/Living Device/i);
+      expect(tip.place + " " + tip.blurb, id).toMatch(/board/i);
       const pt = notTipForMission(id, "pt-BR");
-      expect(pt!.place + " " + pt!.blurb, id).toMatch(/Dispositivo Vivo/i);
+      expect(pt!.place + " " + pt!.blurb, id).toMatch(/placa/i);
     }
 
     const blink = notTipForMission("sf.blink", "en")!;

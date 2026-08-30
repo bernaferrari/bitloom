@@ -15,6 +15,11 @@ describe("collaboration server configuration", () => {
     ).toBe("redis://redis.internal:6379");
   });
 
+  it("does not trust forwarded client addresses unless explicitly enabled", () => {
+    expect(readServerEnvironment(BASE).trustProxy).toBe(false);
+    expect(readServerEnvironment({ ...BASE, COLLAB_TRUST_PROXY: "true" }).trustProxy).toBe(true);
+  });
+
   it("rejects incomplete bootstrap room configuration", () => {
     expect(() => readServerEnvironment({ ...BASE, COLLAB_BOOTSTRAP_ROOM_ID: "room-a" })).toThrow(
       "bootstrap room and owner must be configured together",

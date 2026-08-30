@@ -20,7 +20,6 @@ const KEYS = [
   "menu.copyVerilog",
   "living.tier.matrix",
   "home.pathGatesSuffix",
-  "home.campaign",
   "dock.nextMission",
   "dock.choosePath",
   "coach.sec.pathSynth",

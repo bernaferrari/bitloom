@@ -5,12 +5,21 @@ import {
   applyExportBlif,
   applyExportSvg,
 } from "./studioExportPlaceHost";
-import { applyStarterSeed } from "./starterSeeds";
+import { applyStarterSeed } from "./starterSeedRuntime";
 import { evaluateStarlarkSource, netlistToBlif } from "@signal-foundry/hdl";
-import type { CircuitBinding } from "@signal-foundry/collab";
+import type { CircuitBinding, YComponent, YWire } from "@signal-foundry/collab";
 import type { Netlist } from "@signal-foundry/simulator-js";
 import type { Scene } from "@signal-foundry/renderer";
 import type { BatchEditorCommand } from "./document/commands";
+import type { Logic } from "@signal-foundry/simulator-js";
+import type { AnalyticsEvent } from "../lib/analytics";
+import type { DesignRailTab } from "./designRailModel";
+
+function isNetlist(value: unknown): value is Netlist {
+  return (
+    typeof value === "object" && value !== null && "gates" in value && Array.isArray(value.gates)
+  );
+}
 
 export type StudioExportWrapperPorts = Readonly<{
   locale: () => LocaleId;
@@ -20,9 +29,9 @@ export type StudioExportWrapperPorts = Readonly<{
   role: () => "owner" | "editor" | "viewer";
   canMutate: () => boolean;
   setStatus: (status: string) => void;
-  track: (event: never) => void;
-  listComponents: () => readonly unknown[];
-  listWires: () => readonly unknown[];
+  track: (event: AnalyticsEvent) => void;
+  listComponents: () => readonly YComponent[];
+  listWires: () => readonly YWire[];
   dispatchGenerated: (command: BatchEditorCommand) => void;
   refresh: () => void;
   fitCircuitToView: () => void;
@@ -35,10 +44,10 @@ export type StudioExportWrapperPorts = Readonly<{
   setSeededEmpty: (v: boolean) => void;
   choosePlaceType: (typeId: string) => void;
   setInputDrives: (
-    next: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
+    next: Record<string, Logic> | ((prev: Record<string, Logic>) => Record<string, Logic>),
   ) => void;
-  inputDrives: () => Record<string, string>;
-  setInspectorTab: (tab: string) => void;
+  inputDrives: () => Record<string, Logic>;
+  setInspectorTab: (tab: DesignRailTab) => void;
   setSelectedIds: (ids: string[]) => void;
   setRightPanelOpen: (open: boolean) => void;
   seedDemo: () => void;
@@ -49,7 +58,7 @@ export interface StudioExportWrappers {
   exportStarlark(): Promise<void>;
   exportBlif(): Promise<void>;
   exportSvg(): void;
-  applyStarterSeed(kind: string): void;
+  applyStarterSeed(kind: string): Promise<void>;
 }
 
 /** Inline export/seed wrapper bodies lifted verbatim out of the app closure. */
@@ -77,7 +86,7 @@ export function createStudioExportWrappers(p: StudioExportWrapperPorts): StudioE
       locale: p.locale,
       binding: p.binding,
       setStatus: p.setStatus,
-      track: p.track as never,
+      track: p.track,
       writeClipboard: (text) => navigator.clipboard.writeText(text),
       listComponents: p.listComponents,
       listWires: p.listWires,
@@ -87,11 +96,11 @@ export function createStudioExportWrappers(p: StudioExportWrapperPorts): StudioE
     await applyExportBlif({
       locale: p.locale,
       setStatus: p.setStatus,
-      track: p.track as never,
+      track: p.track,
       writeClipboard: (text: string) => navigator.clipboard.writeText(text),
       circuitName: p.circuitName,
       buildNetlist: p.buildNetlist,
-      netlistToBlif: (name, nl) => netlistToBlif(name, nl as Parameters<typeof netlistToBlif>[1]),
+      netlistToBlif: (name, value) => (isNetlist(value) ? netlistToBlif(name, value) : ""),
     });
   }
   function exportSvg() {
@@ -101,14 +110,14 @@ export function createStudioExportWrappers(p: StudioExportWrapperPorts): StudioE
       rendererScene: p.rendererScene,
       downloadBlob: p.downloadBlob,
       setStatus: p.setStatus,
-      track: p.track as never,
+      track: p.track,
     });
   }
 
-  function applyStarterSeedToBinding(kind: string) {
+  async function applyStarterSeedToBinding(kind: string): Promise<void> {
     const bound = p.binding();
     if (!bound) return;
-    applyStarterSeed(
+    await applyStarterSeed(
       {
         binding: bound,
         setStatus: p.setStatus,
@@ -117,11 +126,11 @@ export function createStudioExportWrappers(p: StudioExportWrapperPorts): StudioE
         refresh: p.refresh,
         runSim: p.runSim,
         armPlaceType: (typeId: string) => p.choosePlaceType(typeId),
-        setInputDrives: p.setInputDrives as never,
-        inputDrives: p.inputDrives as never,
-        track: p.track as never,
-        setInspectorTab: p.setInspectorTab as never,
-        setSelectedIds: p.setSelectedIds as never,
+        setInputDrives: p.setInputDrives,
+        inputDrives: p.inputDrives,
+        track: p.track,
+        setInspectorTab: p.setInspectorTab,
+        setSelectedIds: p.setSelectedIds,
         setRightPanelOpen: p.setRightPanelOpen,
         seedDemo: p.seedDemo,
       },

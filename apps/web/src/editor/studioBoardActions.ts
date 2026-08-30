@@ -1,5 +1,6 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { Mission } from "../lib/missions";
+import type { EdgeWaveSample } from "../lib/foundryFloor";
 
 export function focusBlueprintAnswer(): void {
   document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
@@ -118,12 +119,9 @@ export function tickSequentialWave(input: {
   setSimRunning: (running: boolean) => void;
   runSim: () => void;
   sample: () => Record<string, string>;
-  clockPhase: () => number;
-  setEdgeWave: (update: (wave: unknown[]) => unknown[]) => void;
-  pushSample: (
-    wave: unknown[],
-    sample: { t: number; edge: "tick"; values: Record<string, string> },
-  ) => unknown[];
+  clockPhase: () => string;
+  setEdgeWave: (update: (wave: EdgeWaveSample[]) => EdgeWaveSample[]) => void;
+  pushSample: (wave: EdgeWaveSample[], sample: EdgeWaveSample) => EdgeWaveSample[];
 }): void {
   if (!input.simRunning) input.setSimRunning(true);
   try {

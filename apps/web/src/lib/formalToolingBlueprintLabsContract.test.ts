@@ -17,6 +17,17 @@ const IDS = [
   "sf.gpio-irq",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /formal|BMC|verification/i,
+  /OpenROAD|ASIC/i,
+  /DVFS|voltage/i,
+  /SAR|ADC|DAC/i,
+  /RTOS|task/i,
+  /Yosys|FPGA/i,
+  /CAN-FD|LIN/i,
+  /GPIO|IRQ/i,
+] as const;
+
 const SPINE = [
   "sf.forward-mux",
   "sf.two-ff",
@@ -28,16 +39,22 @@ const SPINE = [
 
 describe("formal/open-tooling blueprint labs + spine achievement coverage", () => {
   it("desks grade; electives list them; spine labs unlock Steam achievements", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
+      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/^Explique /);
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
     expect(specialtyElectiveIdsForDomain("combinational_hdl")).toEqual(

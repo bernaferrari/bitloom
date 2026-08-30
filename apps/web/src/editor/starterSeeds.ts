@@ -7,6 +7,9 @@ import { addWire, listComponents, placeComponent } from "@signal-foundry/collab"
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { configuredLocale } from "../lib/i18n";
+import type { Logic } from "@signal-foundry/simulator-js";
+import type { AnalyticsEvent } from "../lib/analytics";
+import type { DesignRailTab } from "./designRailModel";
 
 export type StarterSeedHost = {
   binding: CircuitBinding;
@@ -19,20 +22,20 @@ export type StarterSeedHost = {
   armPlaceType?: (typeId: string) => void;
   /** optional SR init drives */
   setInputDrives?: (
-    next: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
+    next: Record<string, Logic> | ((prev: Record<string, Logic>) => Record<string, Logic>),
   ) => void;
-  inputDrives?: () => Record<string, string>;
-  track?: (ev: { type: string; typeId?: string }) => void;
-  setInspectorTab?: (tab: string) => void;
+  inputDrives?: () => Record<string, Logic>;
+  track?: (event: Extract<AnalyticsEvent, { type: "wire_add" | "component_place" }>) => void;
+  setInspectorTab?: (tab: DesignRailTab) => void;
   setSelectedIds?: (ids: string[]) => void;
   setRightPanelOpen?: (open: boolean) => void;
   seedDemo?: () => void;
 };
 
-let starterSeedAppliedKind: string | null = null;
+let starterSeedAppliedKindByCircuit = new Map<string, string>();
 
 export function resetStarterSeedGuard(): void {
-  starterSeedAppliedKind = null;
+  starterSeedAppliedKindByCircuit = new Map<string, string>();
 }
 
 export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
@@ -43,8 +46,8 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const fitCircuitToView = host.fitCircuitToView;
   const refresh = host.refresh;
   const runSim = host.runSim;
-  const track = host.track ?? ((_e: { type: string; typeId?: string }) => {});
-  const setInspectorTab = host.setInspectorTab ?? ((_t: string) => {});
+  const track = host.track ?? (() => {});
+  const setInspectorTab = host.setInspectorTab ?? (() => {});
   const setSelectedIds = host.setSelectedIds ?? ((_ids: string[]) => {});
   const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
   const seedDemo =
@@ -56,7 +59,19 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
           configuredLocale(),
         ).replace("{kind}", String(kind)),
       ));
-  // Prevent StrictMode double-seed of the same kind on an empty board only
+  // A project can request its starter from more than one mount/hydration path.
+  // Claim the seed before branching so every starter (including early-return
+  // starters) is idempotent. Hydration can recreate the CircuitBinding wrapper,
+  // so key by the stable circuit id rather than by object identity.
+  const seedScope = String(binding.circuitId);
+  const seedKey = kind === "inverter" || kind === "not" || kind === "blink" ? "first-light" : kind;
+  if (
+    starterSeedAppliedKindByCircuit.get(seedScope) === seedKey &&
+    listComponents(binding).length > 0
+  ) {
+    return;
+  }
+  starterSeedAppliedKindByCircuit.set(seedScope, seedKey);
 
   if (kind === "store-fwd") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 140 }, { label: "ST_V" });
@@ -18711,9 +18726,6 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     refresh();
     return;
   }
-
-  if (starterSeedAppliedKind === kind && listComponents(binding).length > 0) return;
-  starterSeedAppliedKind = kind;
 
   if (kind === "blank") {
     setStatus(coachToastCopy("Blank board · Living Device", configuredLocale()));

@@ -5,6 +5,7 @@ import {
   flagTrueFalse,
   studioQaIds,
   studioQaPositions,
+  studioQaPinScreenPositions,
 } from "./studioShellDataset";
 
 describe("studio shell dataset helpers", () => {
@@ -21,5 +22,29 @@ describe("studio shell dataset helpers", () => {
     });
     expect(flag01(true)).toBe("1");
     expect(flagTrueFalse(false)).toBe("false");
+  });
+
+  it("serializes stable pin screen positions for real pointer gesture gates", () => {
+    expect(
+      JSON.parse(
+        studioQaPinScreenPositions(
+          [{ id: "gate", x: 10, y: 20 }],
+          () => [{ id: "y", x: 30, y: 20, dir: "out" as const }],
+          (component) => component.id,
+          (_camera, point) => point,
+          { x: 0, y: 0, zoom: 1 },
+        ),
+      ),
+    ).toEqual([
+      {
+        componentId: "gate",
+        pinId: "y",
+        dir: "out",
+        worldX: 30,
+        worldY: 20,
+        x: 30,
+        y: 20,
+      },
+    ]);
   });
 });

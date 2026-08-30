@@ -1,28 +1,59 @@
-import { LucideMoreHorizontal } from "lucide-solid";
-import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import LucideMoreHorizontal from "lucide-solid/icons/more-horizontal";
+import LucidePanelRightOpen from "lucide-solid/icons/panel-right-open";
+import { Show, type JSX } from "solid-js";
+import { Portal } from "solid-js/web";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { createMenuFocusOwner } from "./accessibility/focusOwnership";
 import { moreMenuId } from "./canvasToolDockRailModel";
 
-function MenuButton(props: { onClick: () => void; children: string }) {
+type DockMoreAction = "place" | "comment" | "timed" | "values" | "debug" | "inspector";
+
+function MenuButton(props: {
+  onClick: () => void;
+  children: JSX.Element;
+  action?: DockMoreAction;
+  active?: boolean;
+  shortcut?: string;
+}) {
   return (
     <button
       type="button"
       role="menuitem"
       tabIndex={-1}
-      class="flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent"
+      aria-pressed={props.active}
+      aria-keyshortcuts={props.shortcut}
+      data-active={props.active ? "true" : "false"}
+      data-dock-tool={props.action === "place" ? "place" : undefined}
+      data-dock-comment={props.action === "comment" ? "" : undefined}
+      data-dock-timed={props.action === "timed" ? "" : undefined}
+      data-show-values-toggle={props.action === "values" ? "" : undefined}
+      data-dock-debug={props.action === "debug" ? "" : undefined}
+      data-dock-open-inspector={props.action === "inspector" ? "" : undefined}
+      class="cs-dock-menu-action"
       onClick={props.onClick}
     >
-      {props.children}
+      <span>{props.children}</span>
+      <Show when={props.shortcut}>
+        <kbd>{props.shortcut}</kbd>
+      </Show>
     </button>
   );
 }
 
 export function CanvasToolDockMore(props: {
   locale: LocaleId;
+  tool: string;
+  commentMode: boolean;
+  timedSimulation: boolean;
+  showValues: boolean;
+  debugOpen: boolean;
   moreOpen: boolean;
   onMoreOpenChange: (open: boolean) => void;
-  onOpenParts: () => void;
+  onToolChange: (tool: "select" | "place" | "wire" | "pan") => void;
+  onCommentModeChange: (enabled: boolean) => void;
+  onTimedSimulationChange: (enabled: boolean) => void;
+  onShowValuesChange: (enabled: boolean) => void;
+  onOpenDebugger: () => void;
   onOpenInspector: () => void;
   onToggleIconParts: () => void;
   onToggleGrid: () => void;
@@ -41,47 +72,102 @@ export function CanvasToolDockMore(props: {
     action();
   };
   return (
-    <div class="relative">
+    <div class="cs-dock-more-wrap">
       <button
-        ref={moreTrigger}
         type="button"
-        title={t("chrome.moreTools", props.locale)}
-        aria-label={t("chrome.moreTools", props.locale)}
-        aria-haspopup="menu"
-        aria-controls={moreMenuId()}
-        aria-expanded={props.moreOpen}
-        class="cs-rail-btn"
-        data-dock-more
-        onClick={() => props.onMoreOpenChange(!props.moreOpen)}
+        class="cs-rail-btn cs-dock-edge-action"
+        aria-label={t("rail.inspector", props.locale)}
+        title={t("rail.inspector", props.locale)}
+        data-dock-open-inspector
+        onClick={props.onOpenInspector}
       >
-        <LucideMoreHorizontal size={18} stroke-width={1.8} aria-hidden="true" />
+        <LucidePanelRightOpen size={18} stroke-width={1.8} aria-hidden="true" />
       </button>
-      <Show when={props.moreOpen}>
-        <div
-          ref={moreMenu}
-          id={moreMenuId()}
-          class="cs-float absolute bottom-[calc(100%+8px)] left-1/2 z-30 min-w-[11rem] -translate-x-1/2 p-1"
-          role="menu"
+      <div class="relative">
+        <button
+          ref={moreTrigger}
+          type="button"
+          title={t("chrome.moreTools", props.locale)}
           aria-label={t("chrome.moreTools", props.locale)}
-          onKeyDown={menuFocusOwner.onKeyDown}
+          aria-haspopup="menu"
+          aria-controls={moreMenuId()}
+          aria-expanded={props.moreOpen}
+          class="cs-rail-btn"
+          data-dock-more
+          onClick={() => props.onMoreOpenChange(!props.moreOpen)}
         >
-          <MenuButton onClick={() => closeAnd(props.onOpenParts)}>
-            {t("chrome.partsLibrary", props.locale)}
-          </MenuButton>
-          <MenuButton onClick={() => closeAnd(props.onOpenInspector)}>
-            {t("rail.inspector", props.locale)}
-          </MenuButton>
-          <MenuButton onClick={() => closeAnd(props.onToggleIconParts)}>
-            {t("rail.toggleIconParts", props.locale)}
-          </MenuButton>
-          <MenuButton onClick={() => closeAnd(props.onToggleGrid)}>
-            {t("rail.toggleGrid", props.locale)}
-          </MenuButton>
-          <MenuButton onClick={() => closeAnd(props.onFrameSelection)}>
-            {t("rail.frameSelection", props.locale)}
-          </MenuButton>
-        </div>
-      </Show>
+          <LucideMoreHorizontal size={18} stroke-width={1.8} aria-hidden="true" />
+        </button>
+        <Show when={props.moreOpen}>
+          <Portal>
+            <div
+              ref={moreMenu}
+              id={moreMenuId()}
+              class="cs-float cs-dock-more-menu min-w-[11rem] p-1"
+              role="menu"
+              aria-label={t("chrome.moreTools", props.locale)}
+              onKeyDown={menuFocusOwner.onKeyDown}
+            >
+              <div class="cs-dock-menu-group" role="group">
+                <MenuButton
+                  action="place"
+                  active={props.tool === "place" && !props.commentMode}
+                  shortcut="Q"
+                  onClick={() => closeAnd(() => props.onToolChange("place"))}
+                >
+                  {t("dock.place", props.locale)}
+                </MenuButton>
+                <MenuButton
+                  action="comment"
+                  active={props.commentMode}
+                  shortcut="C"
+                  onClick={() => closeAnd(() => props.onCommentModeChange(!props.commentMode))}
+                >
+                  {t("dock.comment", props.locale)}
+                </MenuButton>
+                <MenuButton
+                  action="timed"
+                  active={props.timedSimulation}
+                  onClick={() =>
+                    closeAnd(() => props.onTimedSimulationChange(!props.timedSimulation))
+                  }
+                >
+                  {t("chrome.timedPath", props.locale)}
+                </MenuButton>
+                <MenuButton
+                  action="values"
+                  active={props.showValues}
+                  onClick={() => closeAnd(() => props.onShowValuesChange(!props.showValues))}
+                >
+                  {t("chrome.showValues", props.locale)}
+                </MenuButton>
+                <MenuButton
+                  action="debug"
+                  active={props.debugOpen}
+                  onClick={() => closeAnd(props.onOpenDebugger)}
+                >
+                  {t("chrome.debugger", props.locale)}
+                </MenuButton>
+              </div>
+              <div class="cs-dock-menu-separator" role="separator" />
+              <div class="cs-dock-menu-group" role="group">
+                <MenuButton action="inspector" onClick={() => closeAnd(props.onOpenInspector)}>
+                  {t("rail.inspector", props.locale)}
+                </MenuButton>
+                <MenuButton onClick={() => closeAnd(props.onToggleIconParts)}>
+                  {t("rail.toggleIconParts", props.locale)}
+                </MenuButton>
+                <MenuButton onClick={() => closeAnd(props.onToggleGrid)}>
+                  {t("rail.toggleGrid", props.locale)}
+                </MenuButton>
+                <MenuButton onClick={() => closeAnd(props.onFrameSelection)}>
+                  {t("rail.frameSelection", props.locale)}
+                </MenuButton>
+              </div>
+            </div>
+          </Portal>
+        </Show>
+      </div>
     </div>
   );
 }

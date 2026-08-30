@@ -22,7 +22,7 @@ describe("quit, stuck rescue, and path residual chrome name Living Device", () =
     expect(t("share.localFirst", "en")).toMatch(/Living Device|Local-first|Deck/i);
     expect(t("coach.clickToPlace", "en")).toMatch(/Living Device|place|fabric/i);
     expect(t("ghost.bestLine", "en")).toMatch(/Living Device|Best|bill/i);
-    expect(t("project.emptyCircuitBody", "en")).toMatch(/Living Device|circuit|board/i);
+    expect(t("project.emptyCircuitBody", "en")).toMatch(/Living Device|circuit|Living Device/i);
     expect(t("quit.tipGoal", "pt-BR")).toMatch(/Dispositivo Vivo|Chips|local/i);
     expect(t("stuck.failNext", "pt-BR")).toMatch(/Dispositivo Vivo|Por quê|Suporte/i);
     expect(t("cta.quitHomeConfirm", "pt-BR")).toMatch(/Dispositivo Vivo|Início|progresso/i);

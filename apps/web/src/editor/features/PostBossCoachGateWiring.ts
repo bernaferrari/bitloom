@@ -13,7 +13,7 @@ import {
   muxSpineTextbookPlan,
   orCoverTextbookPlan,
 } from "../../lib/firstHour";
-import { t } from "../../lib/i18n";
+import { uiText as t } from "../../lib/i18n";
 import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
 import { getPredictionLocked, setPredDraft } from "../../lib/predGate";
 import { patchSession } from "../../lib/studioSession";

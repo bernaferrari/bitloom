@@ -17,18 +17,35 @@ const IDS = [
   "sf.mipi-csi",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /I2S|audio/i,
+  /AXI|handshake/i,
+  /QSPI|flash/i,
+  /CAN/i,
+  /branch|delay/i,
+  /cache/i,
+  /watchdog|POR|reset/i,
+  /MIPI|CSI|camera/i,
+] as const;
+
 describe("embedded/SoC blueprint living labs", () => {
   it("desks + electives + chrome cover I2S/AXI/QSPI/CAN/CSI glue", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
+      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/^Explique /);
     }
     const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.axi-lite");

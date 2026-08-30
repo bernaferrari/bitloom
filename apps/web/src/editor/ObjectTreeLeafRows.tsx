@@ -1,4 +1,4 @@
-import { LucideNetwork } from "lucide-solid";
+import LucideNetwork from "lucide-solid/icons/network";
 import { pinDirectionLabel, type ObjectTreeCopy, type ObjectTreeRow } from "./objectTreePanelModel";
 import {
   treeAriaRowIndex,

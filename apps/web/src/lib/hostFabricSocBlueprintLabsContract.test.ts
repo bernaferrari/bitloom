@@ -17,18 +17,35 @@ const IDS = [
   "sf.hdmi-link",
 ] as const;
 
+const TIP_CONCEPTS = [
+  /USB/i,
+  /PCIe/i,
+  /secure|boot/i,
+  /AES|crypto/i,
+  /IOMMU/i,
+  /FPU/i,
+  /SD|eMMC/i,
+  /HDMI|display/i,
+] as const;
+
 describe("host-fabric/SoC blueprint living labs", () => {
   it("desks + electives + chrome cover USB/PCIe/secure-boot/IOMMU glue", () => {
-    for (const id of IDS) {
+    for (const [index, id] of IDS.entries()) {
       const cap = SIGNAL_FOUNDRY.find((c) => c.id === id);
+      const tipEn = notTipForMission(id, "en");
+      const tipPt = notTipForMission(id, "pt-BR");
       expect(cap, id).toBeTruthy();
       expect(cap!.scaffold, id).toBe("blueprint");
       expect(cap!.goal, id).toMatch(/^Law:/);
       expect(cap!.blueprint?.prompt, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(`${tipEn?.title} ${tipEn?.goal} ${tipEn?.truth} ${tipEn?.blurb}`, id).toMatch(
+        TIP_CONCEPTS[index]!,
+      );
+      expect(tipEn?.blurb, id).toMatch(/board/i);
+      expect(tipPt?.blurb, id).toMatch(/placa/i);
+      expect(tipPt?.blurb, id).not.toBe(tipEn?.blurb);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(4);
-      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/Dispositivo Vivo/);
+      expect(coachCtaLabel(id, "pt-BR"), id).toMatch(/^Explique /);
     }
     const ic = specialtyElectiveIdsForDomain("interconnect");
     expect(ic).toContain("sf.usb-device");
@@ -50,7 +67,7 @@ describe("host-fabric/SoC blueprint living labs", () => {
     expect(cat).toMatch(
       /USB device|PCIe link|secure boot|AES crypto|IOMMU map|FPU pipe|SD\/eMMC|HDMI link/i,
     );
-    expect(t("welcome.title", "en")).toMatch(/Signal Foundry|Living Device|chip/i);
+    expect(t("welcome.title", "en")).toMatch(/Build.+working circuit/i);
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
   });
 });

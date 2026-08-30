@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import {
   applyStudioInputDriveToggle,
   freezeStudioSim,
@@ -80,7 +80,7 @@ describe("studio sim control leftover", () => {
     expect(events).toContain("select");
   });
 
-  it("does not seed when the board cannot mutate", () => {
+  it("does not seed when the Living Device cannot mutate", () => {
     const events: string[] = [];
     seedStudioFirstLight({
       canMutate: false,

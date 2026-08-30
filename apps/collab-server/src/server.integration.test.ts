@@ -78,13 +78,30 @@ function waitForSynced(provider: HocuspocusProvider): Promise<void> {
 function waitForRemoteSynced(
   provider: ReturnType<typeof createRemoteCollaborationProvider>,
 ): Promise<void> {
-  if (provider.getSnapshot().remoteSynchronized) return Promise.resolve();
   return new Promise((resolve) => {
-    const unsubscribe = provider.subscribe((snapshot) => {
+    let unsubscribe: (() => void) | undefined;
+    const check = (snapshot: ReturnType<typeof provider.getSnapshot>) => {
       if (!snapshot.remoteSynchronized) return;
-      unsubscribe();
+      unsubscribe?.();
       resolve();
-    });
+    };
+    unsubscribe = provider.subscribe(check);
+    check(provider.getSnapshot());
+  });
+}
+
+function waitForRemoteWritable(
+  provider: ReturnType<typeof createRemoteCollaborationProvider>,
+): Promise<void> {
+  return new Promise((resolve) => {
+    let unsubscribe: (() => void) | undefined;
+    const check = (snapshot: ReturnType<typeof provider.getSnapshot>) => {
+      if (!snapshot.remoteSynchronized || !snapshot.writable) return;
+      unsubscribe?.();
+      resolve();
+    };
+    unsubscribe = provider.subscribe(check);
+    check(provider.getSnapshot());
   });
 }
 
@@ -255,11 +272,7 @@ describe("raw Hocuspocus authorization", () => {
       },
     });
     remoteProviders.push(remote);
-    await new Promise<void>((resolve) => {
-      remote.subscribe((snapshot) => {
-        if (snapshot.remoteSynchronized && snapshot.writable) resolve();
-      });
-    });
+    await waitForRemoteWritable(remote);
     await directory.setMembership("room-a", "user-a", "viewer");
     demotionStarted = true;
     remote.document.getMap("circuit").set("forbidden", true);

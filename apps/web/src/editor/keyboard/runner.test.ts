@@ -47,6 +47,7 @@ function actions(): KeyboardRunnerActions {
     resetZoom: noop,
     cycleSelection: noop,
     deleteSelection: noop,
+    editSelection: noop,
     nudgeSelection: noop,
     selectTool: noop,
     testMission: noop,
@@ -98,5 +99,24 @@ describe("createKeyboardHandler", () => {
     handler(blocked);
     expect(blocked.preventDefault).toHaveBeenCalledOnce();
     expect(ports.selectTool).not.toHaveBeenCalled();
+  });
+
+  it("does not steal Enter from a focused contextual action", () => {
+    const ports = actions();
+    const handler = createKeyboardHandler({ getState: () => state, actions: ports });
+    class MockControl {
+      isContentEditable = false;
+      closest() {
+        return this;
+      }
+    }
+    vi.stubGlobal("HTMLElement", MockControl);
+    const button = new MockControl();
+    const stroke = event("Enter");
+    Object.defineProperty(stroke, "target", { value: button });
+    handler(stroke);
+    expect(stroke.preventDefault).not.toHaveBeenCalled();
+    expect(ports.editSelection).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

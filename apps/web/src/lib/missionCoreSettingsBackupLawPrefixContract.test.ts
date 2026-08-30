@@ -24,8 +24,6 @@ const KEYS = [
   "share.svg",
   "debug.fanout",
   "toast.stageClearedNext",
-  "home.how2",
-  "home.crashTitle",
 ] as const;
 
 describe("mission/core/settings backup tips lead with Law/Lei on Living Device", () => {
@@ -46,7 +44,6 @@ describe("mission/core/settings backup tips lead with Law/Lei on Living Device",
     expect(t("core.sumPass", "pt-BR")).toMatch(/OK|segurou/i);
     expect(t("core.sumPass", "pt-BR")).not.toMatch(/\bPASS\b/);
     expect(t("core.title", "pt-BR")).toMatch(/Lab central/i);
-    expect(t("home.how2", "en")).toMatch(/Optional demand|Support FAQ/i);
     expect(t("mission.blueprintTipGoal", "pt-BR")).toMatch(/apagado|Enviar/i);
     expect(t("settings.cloud", "pt-BR")).toMatch(/local primeiro|FAQ de Suporte/i);
   });

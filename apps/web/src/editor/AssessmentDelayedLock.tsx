@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { delayedStatus } from "../lib/delayedRetrieval";
 import { delayedLockCountdown } from "./assessmentPanelCopy";
 import { dispatchOpenSupport } from "./assessmentPanelModel";

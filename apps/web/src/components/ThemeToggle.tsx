@@ -1,6 +1,6 @@
 import { themeResolved, setThemePreference } from "../lib/theme";
-import { t, configuredLocale } from "../lib/i18n";
-import { LucideSunMoon } from "lucide-solid";
+import { uiText as t, configuredLocale } from "../lib/i18n";
+import LucideSunMoon from "lucide-solid/icons/sun-moon";
 
 export function ThemeToggle(props: { compact?: boolean }) {
   const label = () => t("chrome.theme", configuredLocale());

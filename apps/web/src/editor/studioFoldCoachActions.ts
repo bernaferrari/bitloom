@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { listComponents, listWires, type CircuitBinding } from "@signal-foundry/collab";
 import { createComponentId } from "@signal-foundry/core";
 import { foldSelectionToModule, type FoldModuleResult } from "../lib/foldModule";
@@ -8,7 +8,7 @@ import { registerFoldedModule, type FoundryFloorState } from "../lib/foundryFloo
 import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { PostBossCoachController } from "./features/PostBossCoachTypes";
 import type { Mission } from "../lib/missions";
-import type { SessionBag } from "./studioAppSession";
+import type { OpaqueStudioSession } from "./studioAppSession";
 
 // The app `s` object is a live closure; builders stay structural (same as studioAppSession).
 interface FoldCoachHostView {
@@ -49,7 +49,7 @@ interface FoldCoachHostView {
   grantAchievement: (id: string) => void;
 }
 
-function session(s: SessionBag): FoldCoachHostView {
+function session(s: OpaqueStudioSession): FoldCoachHostView {
   return s as unknown as FoldCoachHostView;
 }
 
@@ -62,7 +62,7 @@ function listBindingWires(s: FoldCoachHostView, binding: CircuitBinding) {
 }
 
 /** Selection → subcircuit fold flow (verbatim move of the app's foldModule body). */
-export async function applyStudioFoldModule(bag: SessionBag): Promise<void> {
+export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<void> {
   const s = session(bag);
   await runStudioFoldModule({
     locale: s.localeId(),
@@ -129,7 +129,7 @@ export async function applyStudioFoldModule(bag: SessionBag): Promise<void> {
 }
 
 /** Post-boss coach action runner (verbatim move of the app's runCoachAction body). */
-export function applyStudioCoachAction(bag: SessionBag): void {
+export function applyStudioCoachAction(bag: OpaqueStudioSession): void {
   const s = session(bag);
   const activeBinding = s.getBinding();
   if (!activeBinding) return;
@@ -158,7 +158,7 @@ export function applyStudioCoachAction(bag: SessionBag): void {
   runPostBossCoachAction(controller);
 }
 
-function bagRunMissionCheck(bag: SessionBag): unknown {
+function bagRunMissionCheck(bag: OpaqueStudioSession): unknown {
   const view = bag as { runCoachMissionCheck?: () => unknown };
   return view.runCoachMissionCheck?.();
 }

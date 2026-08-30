@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("empty board chrome", () => {
+describe("empty Living Device chrome", () => {
   it("uses concise localized first-paint labels", () => {
     expect(t("empty.newBoard", "en")).toBe("Untitled circuit");
     expect(t("empty.newBoard", "pt-BR")).toBe("Circuito sem título");

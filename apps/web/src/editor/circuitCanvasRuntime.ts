@@ -1,5 +1,5 @@
 import { createMemo, createSignal } from "solid-js";
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import {
   LocalAwareness,
   type CircuitBinding,
@@ -49,7 +49,7 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
   const [selectedId, setSelectedId] = createSignal<string | null>(null);
   const [components, setComponents] = createSignal<YComponent[]>([]);
   const [wireCount, setWireCount] = createSignal(0);
-  const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: 0, y: 0 });
+  const [cursorWorld, setCursorWorld] = createSignal<Point>({ x: Number.NaN, y: Number.NaN });
   const [wireDraft, setWireDraft] = createSignal<Point[] | null>(null);
   const [status, setStatus] = createSignal(t(defaults.selectHintKey, configuredLocale()));
   const [simValues, setSimValues] = createSignal<Record<string, Logic>>({});
@@ -124,6 +124,7 @@ export function createCircuitCanvasRuntime(props: CircuitCanvasProps) {
       onSaveVersion: () =>
         saveCircuitVersionAction({
           binding,
+          ...(props.projectId ? { projectId: props.projectId } : {}),
           circuitId: props.circuitId,
           versions: versions(),
           setVersions,

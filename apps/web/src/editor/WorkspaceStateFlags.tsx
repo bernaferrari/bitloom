@@ -1,6 +1,10 @@
-import { LucideDownload, LucideEye, LucideGauge, LucideUsers, LucideWifiOff } from "lucide-solid";
+import LucideDownload from "lucide-solid/icons/download";
+import LucideEye from "lucide-solid/icons/eye";
+import LucideGauge from "lucide-solid/icons/gauge";
+import LucideUsers from "lucide-solid/icons/users";
+import LucideWifiOff from "lucide-solid/icons/wifi-off";
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export function WorkspaceStateFlags(props: {
   locale: LocaleId;

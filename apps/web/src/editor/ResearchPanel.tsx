@@ -1,6 +1,6 @@
 import { Button } from "@signal-foundry/ui";
 import { For, Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { researchNodeCopy, researchTrackCopy, unlockCopy } from "../lib/researchCopy";
 import { RESEARCH_NODES, isNodeResearched, type ResearchProgress } from "../lib/researchTreeMulti";
 import { UNLOCKS, isUnlocked, type UnlockProgress } from "../lib/unlocks";

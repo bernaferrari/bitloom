@@ -8,7 +8,6 @@ describe("offline/practice/history tips point at Support FAQ", () => {
       "settings.historyTip",
       "exam.tipPracticeBlurb",
       "quiz.modePracticeBlurb",
-      "coach.boardEmpty",
     ] as const) {
       const en = t(key, "en");
       const pt = t(key, "pt-BR");

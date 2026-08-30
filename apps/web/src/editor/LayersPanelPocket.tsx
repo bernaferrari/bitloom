@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { ACHIEVEMENTS, type AchievementState } from "../lib/achievements";
 import { achievementCopy } from "../lib/achievementCopy";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { POCKET_MODULES, type OwnershipState } from "../lib/ownership";
 import { moduleStateCopy, pocketModuleCopy } from "../lib/ownershipCopy";
 import { layersModulesSummary } from "./layersPanelModel";

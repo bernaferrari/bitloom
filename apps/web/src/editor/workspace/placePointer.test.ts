@@ -41,7 +41,7 @@ function context(overrides: Partial<PlacePointerContext> = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe("place pointer controller", () => {
-  it("places once, selects the new component, and records the gesture", () => {
+  it("places once, returns to Select, and records the gesture", async () => {
     vi.useFakeTimers();
     const state = context();
 
@@ -59,13 +59,29 @@ describe("place pointer controller", () => {
     expect(state.gesture.lockedUntilUp).toBe(true);
     expect(handlePlacePointerDown(state.value)).toBe(true);
     expect(state.calls.filter((entry) => entry === "place")).toHaveLength(1);
+    await Promise.resolve();
+    expect(state.calls).toContain("tool:select");
+    expect(state.calls.some((entry) => entry.includes("Select is active"))).toBe(true);
+    vi.clearAllTimers();
+  });
+
+  it("keeps Place armed only when Shift makes repeat placement explicit", async () => {
+    vi.useFakeTimers();
+    const state = context({ event: { shiftKey: true } as PointerEvent });
+
+    handlePlacePointerDown(state.value);
+    await Promise.resolve();
+
+    expect(state.calls).toContain("selected:");
+    expect(state.calls).not.toContain("tool:select");
+    expect(state.calls.some((entry) => entry.toLowerCase().includes("shift"))).toBe(true);
     vi.clearAllTimers();
   });
 
   it("fails closed for a subcircuit when no target circuit exists", () => {
     const state = context({ placeType: "C-SUBCIRCUIT" });
     handlePlacePointerDown(state.value);
-    expect(state.calls[0]).toContain("status:Law: hierarchy needs a child circuit.");
+    expect(state.calls[0]).toMatch(/status:.*circuit.*child/i);
     expect(state.calls).not.toContain("place");
   });
 });

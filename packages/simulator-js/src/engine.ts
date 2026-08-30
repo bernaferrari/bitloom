@@ -544,6 +544,15 @@ export class JsEngine {
 
   private evalGate(idx: number): string[] | null {
     const gate = this.netlist.gates[idx]!;
+    // OUTPUT is an observation point, not a second electrical driver. The
+    // editor's output component aliases its input/output node; recording its
+    // sampled value as a drive leaves the old sample behind across timed
+    // reruns and resolves a legitimate 0/1 transition as contention (X).
+    // Keep synthetic netlists with a distinct output node compatible by only
+    // suppressing the aliased form.
+    if (gate.kind === "OUTPUT" && gate.inputs.length > 0 && gate.output === gate.inputs[0]) {
+      return null;
+    }
     let out: Logic = "X";
     switch (gate.kind) {
       case "INPUT":

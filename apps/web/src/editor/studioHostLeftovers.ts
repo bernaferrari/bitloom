@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { BooleanNetwork, ElaborateInput } from "../lib/implementationDepth";
 import type { ElaboratePlacement } from "../lib/elaboratePlace";
 import { resolveMinispecPlacement } from "./studioOrthogonalize";

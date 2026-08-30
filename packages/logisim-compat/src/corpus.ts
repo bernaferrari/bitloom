@@ -64,6 +64,18 @@ export const LOGISIM_CORPUS: readonly LogisimCorpusFixture[] = [
     ],
   },
   {
+    id: "buffer-truth",
+    profile: "classic",
+    purpose: "mapped non-inverting buffer preserves 0, 1, and unknown levels",
+    expectedKinds: ["circuit", "component", "wire"],
+    xml: `<project source="2.7.1" version="1.0"><circuit name="main"><comp lib="0" loc="(10,10)" name="Pin"><a name="label" val="A"/></comp><comp lib="1" loc="(80,10)" name="Buffer"/><comp lib="0" loc="(120,10)" name="Output Pin"><a name="label" val="Y"/></comp><wire from="(10,10)" to="(40,10)"/><wire from="(80,10)" to="(120,10)"/></circuit></project>`,
+    truth: [
+      { inputs: { A: "0" }, outputs: { Y: "0" } },
+      { inputs: { A: "1" }, outputs: { Y: "1" } },
+      { inputs: { A: "X" }, outputs: { Y: "X" } },
+    ],
+  },
+  {
     id: "and-truth",
     profile: "classic",
     purpose: "mapped AND matches the 2-input truth table after import",

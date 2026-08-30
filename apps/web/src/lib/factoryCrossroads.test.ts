@@ -4,7 +4,9 @@ import {
   CROSSROADS_WINDOW_PS,
   classifyCrossroadsArchitecture,
   deserializeCrossroadsState,
+  loadCrossroadsState,
   probeFactoryCrossroads,
+  saveCrossroadsState,
   serializeCrossroadsState,
 } from "./factoryCrossroads";
 import {
@@ -216,5 +218,21 @@ describe("factory crossroads — serialized save state", () => {
     expect(
       deserializeCrossroadsState(JSON.stringify({ version: 1, strategy: "cheat", passed: true })),
     ).toBeNull();
+  });
+
+  it("isolates persisted demand evidence by project across reloads", () => {
+    localStorage.clear();
+    const [wide] = inverterFactoryArchitectures();
+    const won = probeFactoryCrossroads(wide, WIDE_EVENTS);
+    saveCrossroadsState("project/a", won);
+
+    expect(loadCrossroadsState("project/a")).toMatchObject({
+      passed: true,
+      strategy: "wide-stamp",
+      measurement: won.measurement,
+    });
+    expect(loadCrossroadsState("project/b")).toBeNull();
+    localStorage.setItem("circuit-studio.crossroads.v1:project%2Fa", "{bad");
+    expect(loadCrossroadsState("project/a")).toBeNull();
   });
 });

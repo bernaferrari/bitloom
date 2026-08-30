@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("exam/achievements FAQ offline honesty depth", () => {
-  it("names closed-book offline board and offline mastery counts", () => {
+  it("names closed-book offline Living Device and offline mastery counts", () => {
     for (const locale of ["en", "pt-BR"] as const) {
       for (const id of ["exam", "achievements"] as const) {
         const row = supportFaqItems(locale).find((x) => x.id === id)!;

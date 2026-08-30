@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { componentCopy } from "../lib/componentCopy";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 
 type ProposalPart = { typeId: string; x?: number; y?: number; label?: string };
 

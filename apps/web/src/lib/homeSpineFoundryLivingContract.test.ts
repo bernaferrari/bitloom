@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("home cert spine + board foundry + clear-next name Living Device", () => {
+describe("home cert spine + Living Device foundry + clear-next name Living Device", () => {
   it("home teasers and clear-next status are not bare stubs", () => {
     expect(t("home.boardFoundryTeaserTitle", "en")).toMatch(/Living Device/i);
     expect(t("home.boardFoundryTeaserLock", "en")).toMatch(/Living Device/i);

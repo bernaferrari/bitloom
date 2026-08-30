@@ -13,13 +13,13 @@ const KEYS = [
   "dock.commentOff",
 ] as const;
 
-describe("chrome + home board language drops bare canvas calques", () => {
-  it("EN/pt-BR name Living Device board and avoid bare canvas", () => {
+describe("chrome + home Living Device language drops bare canvas calques", () => {
+  it("EN/pt-BR name Living Device Living Device and avoid bare canvas", () => {
     for (const k of KEYS) {
       const en = t(k, "en");
       const pt = t(k, "pt-BR");
-      expect(en, k).toMatch(/Living Device|board|Comment/i);
-      expect(pt, k).toMatch(/Dispositivo Vivo|placa|Coment/i);
+      expect(en, k).toMatch(/Living Device|Living Device|Comment/i);
+      expect(pt, k).toMatch(/Dispositivo Vivo|Dispositivo Vivo|Coment/i);
       expect(en.toLowerCase(), k).not.toMatch(/\bcanvas\b/);
       expect(pt.toLowerCase(), k).not.toMatch(/\bcanvas\b/);
     }

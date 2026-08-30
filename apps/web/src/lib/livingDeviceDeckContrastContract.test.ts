@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { livingDeviceGuide } from "./livingDeviceGuide";
 import { demandProfile } from "./demandDial";
 import { sampleLivingDevice } from "./livingDevice";
-import { t } from "./i18n";
+import { t, uiText } from "./i18n";
 import { computeExecutedTraceThroughput } from "./throughput";
 
 describe("Living Device Deck contrast + i18n guide", () => {
@@ -26,8 +26,8 @@ describe("Living Device Deck contrast + i18n guide", () => {
       seen: new Set(),
     });
     expect(tip?.kind).toBe("first_glow");
-    expect(tip?.goal).toBe(t("living.coachFirstGlowGoal", "en"));
-    expect(tip?.blurb).toBe(t("living.coachFirstGlowBlurb", "en"));
+    expect(tip?.goal).toBe(uiText("living.coachFirstGlowGoal", "en"));
+    expect(tip?.blurb).toBe(uiText("living.coachFirstGlowBlurb", "en"));
     expect(t("living.stampGuideBlurb", "en")).toMatch(/Living Device|stamp/i);
     expect(t("living.raiseDemandGuideBlurb", "pt-BR")).toMatch(/Dispositivo Vivo|demanda/i);
   });

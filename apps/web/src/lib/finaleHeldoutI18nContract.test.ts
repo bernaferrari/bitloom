@@ -26,7 +26,7 @@ describe("finale/held-out/chrome pt-BR framing", () => {
     expect(t("status.staticFinaleSubmit", "pt-BR")).toMatch(
       /Final estático|Finale estático|finale estático/i,
     );
-    expect(t("quiz.heldoutTitle", "pt-BR")).toMatch(/retenção/i);
+    expect(t("quiz.heldoutTitle", "pt-BR")).toBe("Revisão independente");
     expect(t("settings.studioTipBlurb", "pt-BR")).toMatch(/interface|Limpo/i);
     expect(t("status.bossStaticNotes", "pt-BR")).toMatch(/Enviar/);
   });

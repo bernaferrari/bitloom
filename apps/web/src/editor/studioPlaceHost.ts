@@ -6,7 +6,7 @@ import {
   netlistToBluespec,
 } from "@signal-foundry/hdl";
 import type { Netlist } from "@signal-foundry/simulator-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { codeToCircuit, placeAluBitBlock } from "../lib/codeToCircuit";
 import type { ElaboratePlacement } from "../lib/elaboratePlace";
 import type { BooleanNetwork, ElaborateInput } from "../lib/implementationDepth";

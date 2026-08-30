@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   assessmentExamTip,
   assessmentModeBlurb,
@@ -36,32 +36,37 @@ export function AssessmentExamChrome(props: {
           {props.mmss}
         </div>
       </div>
-      <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
+      <p
+        class="mt-1 text-[12px] leading-snug text-muted-foreground"
+        data-assessment-mode-description
+      >
         {assessmentModeBlurb(props.mode, props.locale)}
       </p>
-      <div
-        class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[12px] leading-snug"
+      <details
+        class="cs-secondary-disclosure mt-2 text-[12px] leading-snug"
         data-exam-tip
         data-exam-tip-mode={props.mode}
       >
-        <div class="font-650 opacity-90" data-exam-tip-goal>
+        <summary class="font-650" data-exam-tip-goal>
           {tip().goal}
+        </summary>
+        <div class="cs-secondary-disclosure__body">
+          <div class="opacity-85" data-exam-tip-blurb>
+            {tip().blurb}
+          </div>
+          <div class="opacity-80" data-exam-autograde-note>
+            {tip().autograde}
+          </div>
+          <button
+            type="button"
+            class="cs-btn cs-btn--xs w-full"
+            data-exam-tip-support-faq
+            onClick={() => dispatchOpenSupport("exam")}
+          >
+            {t("exam.panelSupport", props.locale)}
+          </button>
         </div>
-        <div class="opacity-85" data-exam-tip-blurb>
-          {tip().blurb}
-        </div>
-        <div class="mt-1 opacity-80" data-exam-autograde-note>
-          {tip().autograde}
-        </div>
-        <button
-          type="button"
-          class="cs-btn cs-btn--xs mt-1.5 w-full"
-          data-exam-tip-support-faq
-          onClick={() => dispatchOpenSupport("exam")}
-        >
-          {t("exam.panelSupport", props.locale)}
-        </button>
-      </div>
+      </details>
       <Show when={props.showDraft}>
         <div
           class="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[12px] text-sky-100/95"
@@ -71,7 +76,10 @@ export function AssessmentExamChrome(props: {
         </div>
       </Show>
       <Show when={props.mode === "practice"}>
-        <label class="mt-2 flex items-center gap-2 text-[12px] text-muted-foreground">
+        <label
+          class="mt-2 flex items-center gap-2 text-[12px] text-muted-foreground"
+          data-assessment-closed-tool
+        >
           <input
             type="checkbox"
             checked={props.closedTool}

@@ -19,15 +19,12 @@ describe("path-fail specialty elective handoff + softlock/progress Transfer comp
     const living = livingLabsForWeakDomains(weak, 2);
     expect(living.length).toBeGreaterThanOrEqual(4);
 
-    for (const k of [
-      "exam.specialtyElectivesGoal",
-      "exam.specialtyElectiveCta",
-      "exam.pathSpecialtyBlurb",
-    ] as const) {
-      expect(t(k, "en")).toMatch(/^Law:/);
-      expect(t(k, "pt-BR")).toMatch(/^Lei:/);
-      expect(t(k, "en")).toMatch(/Living Device/);
-    }
+    expect(t("exam.specialtyElectivesGoal", "en")).toBe("Try specialty electives");
+    expect(t("exam.specialtyElectivesGoal", "pt-BR")).toBe("Tentar eletivas de especialidade");
+    expect(t("exam.specialtyElectiveCta", "en")).toBe("Open {lab}");
+    expect(t("exam.specialtyElectiveCta", "pt-BR")).toBe("Abrir {lab}");
+    expect(t("exam.pathSpecialtyBlurb", "en")).toMatch(/^Law:.*Living Device/);
+    expect(t("exam.pathSpecialtyBlurb", "pt-BR")).toMatch(/^Lei:/);
 
     for (const id of ["softlock", "progress"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;

@@ -21,7 +21,7 @@ const DOCK_CTAS = [
 ] as const;
 
 describe("lab coach dock CTAs anchor Living Device (Steam stranger chrome)", () => {
-  it("primary dock verbs name the board in EN; pt-BR keeps loanwords honest", () => {
+  it("primary dock verbs name the Living Device in EN; pt-BR keeps loanwords honest", () => {
     for (const key of DOCK_CTAS) {
       expect(t(key, "en"), key).toMatch(/Living Device/i);
       const pt = t(key, "pt-BR");

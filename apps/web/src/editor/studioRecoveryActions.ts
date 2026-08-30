@@ -1,7 +1,8 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { FocusPref } from "../lib/focusMode";
 import { loadMissionProgress, saveMissionProgress } from "../lib/missions";
 import type { StudioRecoverySurfaceProps } from "./studioRecoverySurfaceTypes";
+import type { Mission } from "../lib/missions";
 
 export function persistFreePlaySession(projectId: string): void {
   try {
@@ -38,7 +39,7 @@ export function questHintStatus(
 }
 
 export function applyQuestHint(p: {
-  mission: { id: string; hint?: string } | null;
+  mission: Mission | null;
   locale: LocaleId;
   failRowMissing: boolean;
   recordHint: (id: string, kind: "quest-hint") => void;

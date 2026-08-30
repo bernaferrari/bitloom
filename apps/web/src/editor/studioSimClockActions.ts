@@ -1,4 +1,4 @@
-import { t, type LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { clockNextPhase, isPackedBusInput, scaffoldSimDecision } from "./studioSimRun";
 import type { ComponentId } from "@signal-foundry/core";
 import type { Mission } from "../lib/missions";
@@ -11,7 +11,8 @@ import {
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { listComponents, type CircuitBinding, type YComponent } from "@signal-foundry/collab";
 import type { Logic } from "@signal-foundry/simulator-js";
-import type { BatchEditorCommand } from "./document/commands";
+import type { BatchEditorCommand, UpdateComponentCommand } from "./document/commands";
+import type { AnalyticsEvent } from "../lib/analytics";
 
 export type StudioSimClockPorts = Readonly<{
   activeMission: () => Mission | null;
@@ -38,8 +39,8 @@ export type StudioSimClockPorts = Readonly<{
   componentDisplayName: (component: YComponent) => string;
   binding: () => CircuitBinding | undefined;
   canMutate: () => boolean;
-  dispatchDocumentCommand: (command: never) => unknown;
-  track: (event: { type: string; typeId?: string }) => void;
+  dispatchDocumentCommand: (command: UpdateComponentCommand | BatchEditorCommand) => unknown;
+  track: (event: Extract<AnalyticsEvent, { type: "wire_add" | "component_place" }>) => void;
   setSeededEmpty: (empty: boolean) => void;
   setSelectedIds: (ids: string[]) => void;
   setTool: (tool: string) => void;
@@ -135,7 +136,7 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
           type: "component.update",
           id: id as ComponentId,
           fields: { inputValue: value },
-        } as never);
+        });
       },
       setDrives: (next) => p.setInputDrives({ ...p.inputDrives(), ...next }),
       setStatus: p.setStatus,
@@ -152,7 +153,7 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
       canMutate: true,
       locale: p.locale(),
       listPlaced: () => listComponents(bound!),
-      dispatchSeed: () => p.dispatchDocumentCommand(firstLightSeedCommand() as never),
+      dispatchSeed: () => p.dispatchDocumentCommand(firstLightSeedCommand()),
       track: (typeId) =>
         p.track(typeId === "wire" ? { type: "wire_add" } : { type: "component_place", typeId }),
       setSeededEmpty: () => p.setSeededEmpty(true),

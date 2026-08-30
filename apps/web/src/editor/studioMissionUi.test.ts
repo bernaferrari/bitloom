@@ -19,6 +19,7 @@ describe("studio mission / place leftovers", () => {
   it("flags timing-spine missions and blueprint desks", () => {
     expect(missionWantsTimedPath("sf.setup-hold")).toBe(true);
     expect(missionWantsTimedPath("sf.timing-delay")).toBe(true);
+    expect(missionWantsTimedPath("sf.factory-crossroads")).toBe(true);
     expect(missionWantsTimedPath("sf.and")).toBe(false);
     expect(isBlueprintDeskMission({ scaffold: "blueprint", kind: "lab", track: "lab" })).toBe(true);
     expect(isBlueprintDeskMission({ scaffold: "living", kind: "static_cert", track: "lab" })).toBe(

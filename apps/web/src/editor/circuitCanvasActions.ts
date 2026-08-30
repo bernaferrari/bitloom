@@ -11,7 +11,7 @@ import {
 import { getComponentDef } from "@signal-foundry/components";
 import { CanvasRenderer, screenToWorld, snapToGrid } from "@signal-foundry/renderer";
 import type { Point } from "@signal-foundry/core";
-import { t, configuredLocale } from "../lib/i18n";
+import { uiText as t, configuredLocale } from "../lib/i18n";
 import { loadProject } from "../lib/projectStore";
 import type { EditorTool } from "./tools";
 import type { Logic } from "@signal-foundry/simulator-js";
@@ -33,7 +33,7 @@ import {
   canvasKeyPatch,
   canvasSelectStatus,
   exportCircuitProject,
-  persistNamedVersions,
+  persistProjectNamedVersions,
   settleCircuitSim,
 } from "./circuitCanvasSession";
 import type { CircuitCanvasChromeProps } from "./CircuitCanvasChrome";
@@ -266,10 +266,12 @@ export function saveCircuitVersionAction(opts: {
   versions: NamedVersion[];
   setVersions: (v: NamedVersion[]) => void;
   setStatus: (s: string) => void;
+  projectId?: string;
 }): void {
   if (!opts.binding) return;
-  const next = persistNamedVersions(
+  const next = persistProjectNamedVersions(
     localStorage,
+    opts.projectId ?? "standalone",
     opts.circuitId,
     opts.versions,
     captureVersion(opts.binding, nextVersionName(opts.versions.length)),

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { inferScaleRung } from "../lib/scaleLadder";
 import { scaleProgressLabelCopy } from "../lib/scaleCopy";
 import { dispatchMissionSupport, skillsLine } from "./missionPanelModel";

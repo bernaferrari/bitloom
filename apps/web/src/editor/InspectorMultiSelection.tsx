@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";
 
 const ALIGN_LABEL: Record<"left" | "right" | "top" | "bottom", Parameters<typeof t>[0]> = {

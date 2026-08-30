@@ -1,5 +1,5 @@
 import { For, Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildDelaySnap, stepDelayTime } from "../lib/delayCoach";
 import { delayFlipA } from "./labCoachMidModel";
 import { labCoachDelayMark, labCoachPinLabel } from "./labCoachTimingView";

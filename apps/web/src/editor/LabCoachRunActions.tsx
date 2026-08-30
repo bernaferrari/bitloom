@@ -1,4 +1,4 @@
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildCoreRunSnap, nextCoreDemo } from "../lib/coreRunCoach";
 import { runModeToggleNote, toggleRunMode } from "./labCoachPathFrontModel";
 import type { LabCoachPathRunPanelsProps } from "./LabCoachPathRunPanels";

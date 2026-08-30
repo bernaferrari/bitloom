@@ -49,8 +49,8 @@ describe("living memory VIPT/TLB/fault densify", () => {
       expect(cap.domainId, id).toBe("memory_systems");
       expect(cap.goal, id).toMatch(/^Law:/);
       expect(cap.rows.length, id).toBeGreaterThanOrEqual(3);
-      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/Living Device/);
-      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/Dispositivo Vivo/);
+      expect(notTipForMission(id, "en")?.blurb, id).toMatch(/board/i);
+      expect(notTipForMission(id, "pt-BR")?.blurb, id).toMatch(/placa/i);
       expect(coachTitleLabel(id, "en").length, id).toBeGreaterThan(3);
       expect(achievementsForMission(id)).toEqual(
         expect.arrayContaining(["layer_walker", "both_agree"]),

@@ -69,7 +69,7 @@ describe("living writeback mux before single-cycle map (MIT datapath pedagogy)",
     expect(weak).toBeDefined();
     expect(weak!.missionId).toMatch(/wb-mux|branch|regfile|alu|forward|ready/);
 
-    expect(notTipForMission("sf.wb-mux", "en")?.blurb).toMatch(/Living Device|WB|mux/i);
-    expect(notTipForMission("sf.wb-mux", "pt-BR")?.blurb).toMatch(/Dispositivo Vivo/);
+    expect(notTipForMission("sf.wb-mux", "en")?.blurb).toMatch(/writeback|WB|mux|board/i);
+    expect(notTipForMission("sf.wb-mux", "pt-BR")?.blurb).toMatch(/writeback|mux|placa/i);
   });
 });

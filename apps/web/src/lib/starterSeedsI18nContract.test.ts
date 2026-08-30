@@ -33,6 +33,6 @@ describe("starter seed status i18n", () => {
       expect(pt.length, m).toBeGreaterThan(3);
       expect(pt, m).not.toBe(m);
     }
-    expect(coachToastCopy("Blank board", "pt-BR")).toMatch(/branco|Placa|Dispositivo/i);
+    expect(coachToastCopy("Blank Living Device", "pt-BR")).toMatch(/branco|Placa|Dispositivo/i);
   });
 });

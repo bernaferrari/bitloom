@@ -1,4 +1,4 @@
-import { t, configuredLocale, type LocaleId } from "../lib/i18n";
+import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
 import { componentCopy } from "../lib/componentCopy";
 import { getComponentDef } from "@signal-foundry/components";
 import type { YComponent } from "@signal-foundry/collab";

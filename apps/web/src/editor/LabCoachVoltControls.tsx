@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { buildVoltageSnap, clsLabel, stepVoltage } from "../lib/voltageCoach";
 import { nextVoltFamily, voltFamilyStatus } from "./labCoachMidModel";
 import { labCoachVoltProbeLabel, labCoachVoltProbeNote } from "./labCoachTimingView";

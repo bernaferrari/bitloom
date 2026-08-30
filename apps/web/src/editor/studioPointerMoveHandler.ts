@@ -39,6 +39,7 @@ export type StudioPointerMovePorts = Readonly<{
     target: { x: number; y: number },
   ) => readonly { x: number; y: number }[];
   tool: () => string;
+  directWireActive: () => boolean;
   magnetEnabled: () => boolean;
   nearestPin: (
     world: { x: number; y: number },
@@ -51,6 +52,10 @@ export type StudioPointerMovePorts = Readonly<{
     dir: "in" | "out" | "inout";
     width: number;
   } | null;
+  nearestDirectPin: (world: {
+    x: number;
+    y: number;
+  }) => ReturnType<StudioPointerMovePorts["nearestPin"]>;
   wireOrigin: () => {
     x: number;
     y: number;
@@ -135,11 +140,17 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
   }
 
   const tool = p.tool();
+  const wiring = tool === "wire" || p.directWireActive();
   const origin = p.wireOrigin();
   const snap =
-    tool === "wire" && p.magnetEnabled() ? p.nearestPin(world, origin ? "in" : "out") : null;
+    wiring && (p.directWireActive() || p.magnetEnabled())
+      ? p.directWireActive()
+        ? p.nearestDirectPin(world)
+        : p.nearestPin(world, origin ? "in" : "out")
+      : null;
   const hover = studioIdleHoverPreview({
     tool,
+    wiring,
     origin: origin ? { x: origin.x, y: origin.y } : null,
     snap: snap
       ? {
@@ -155,9 +166,10 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
     hover,
     snap: snap ? { x: snap.x, y: snap.y } : null,
     tool,
+    wiring,
     hasOrigin: !!origin,
   });
-  p.setMagnet(paint.magnet);
+  if (!paint.validateWire) p.setMagnet(paint.magnet);
   if (paint.clearConnection) p.setWireConnectionPreview(null);
   if (paint.clearPreview) p.setWirePreviewPts(null);
   if (paint.validateWire && snap && origin) {
@@ -171,6 +183,7 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
       { componentId: snap.compId, pinId: snap.pinId, direction: snap.dir, width: snap.width },
     );
     p.setWireConnectionPreview(verdict);
+    p.setMagnet(verdict.valid ? paint.magnet : null);
     p.setStatus(verdict.valid ? p.snapPinStatus(paint.snapLabel ?? "") : p.verdictCopy(verdict));
     p.setWirePreviewPts(p.orthogonalize({ x: origin.x, y: origin.y }, paint.routeTo ?? snap));
   } else if (paint.routeTo && origin) {

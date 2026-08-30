@@ -6,8 +6,11 @@ export type BoardOverlaySlot =
   | "coach-mode"
   | "coach-nav"
   | "coach-right"
+  | "decision"
+  | "metrics"
   | "mission"
-  | "progress";
+  | "progress"
+  | "tool-status";
 
 const SLOT_CLASS: Record<BoardOverlaySlot, string> = {
   "canvas-meta": "cs-board-overlay-region--canvas-meta",
@@ -15,8 +18,11 @@ const SLOT_CLASS: Record<BoardOverlaySlot, string> = {
   "coach-mode": "cs-board-overlay-region--coach-mode",
   "coach-nav": "cs-board-overlay-region--coach-nav",
   "coach-right": "cs-board-overlay-region--coach-right",
+  decision: "cs-board-overlay-region--decision",
+  metrics: "cs-board-overlay-region--metrics",
   mission: "cs-board-overlay-region--mission",
   progress: "cs-board-overlay-region--progress",
+  "tool-status": "cs-board-overlay-region--tool-status",
 };
 
 export type BoardOverlayRegionProps = Readonly<{

@@ -17,7 +17,7 @@ describe("softlock/exam/path/endgame FAQ depth", () => {
       /optional scale|fail wall|Make Chip/i,
     );
     expect(supportFaqItems("pt-BR").find((x) => x.id === "softlock")!.a).toMatch(
-      /trava|placa inicial|lab beat/i,
+      /trava|Dispositivo Vivo inicial|lab beat/i,
     );
   });
 });

@@ -2,6 +2,13 @@ import { cameraForBounds, type Camera } from "@signal-foundry/renderer";
 
 export type CircuitFitBounds = { minX: number; minY: number; maxX: number; maxY: number };
 
+const NON_FOCAL_FIT_COMPONENTS = new Set(["C-CONTRACT"]);
+
+/** Structural guides affect mission scope, not the camera's content hierarchy. */
+export function componentParticipatesInFit(component: { typeId: string }): boolean {
+  return !NON_FOCAL_FIT_COMPONENTS.has(component.typeId);
+}
+
 export function emptyCircuitBounds(): CircuitFitBounds {
   return { minX: 0, minY: 0, maxX: 480, maxY: 320 };
 }
@@ -25,6 +32,7 @@ export function expandCircuitBounds(
 ): CircuitFitBounds {
   let { minX, minY, maxX, maxY } = bounds;
   for (const component of components) {
+    if (!componentParticipatesInFit(component)) continue;
     const size = componentFitSize(component, measure);
     minX = Math.min(minX, component.x - 24);
     minY = Math.min(minY, component.y - 24);
@@ -57,7 +65,7 @@ export function cameraForCircuitBounds(
     viewport,
     pad,
     0.28,
-    1.35,
+    2,
   );
 }
 
@@ -88,7 +96,7 @@ export function applyFitCircuitToView(p: {
   refresh: () => void;
   now: () => number;
   frame: (cb: (now: number) => void) => void;
-  fallback: () => void;
+  fallback: (error: unknown) => void;
 }): void {
   if (!p.ready) return;
   try {
@@ -116,7 +124,7 @@ export function applyFitCircuitToView(p: {
       if (t < 1) p.frame(step);
     };
     p.frame(step);
-  } catch {
-    p.fallback();
+  } catch (error) {
+    p.fallback(error);
   }
 }

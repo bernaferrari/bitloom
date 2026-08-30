@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { createStudioBoardOverlayOwner } from "./studioBoardOverlayOwner";
+import {
+  createStudioBoardOverlayOwner,
+  missionStructureReadyForTest,
+} from "./studioBoardOverlayOwner";
 import type { StudioBoardOverlayPorts } from "./studioBoardOverlayOwner";
 import type { Mission } from "../lib/missions";
 
@@ -73,5 +76,34 @@ describe("studioBoardOverlayOwner", () => {
     );
     const action = owner.primaryNext();
     expect(action).not.toBeNull();
+  });
+
+  it("keeps First light on build guidance until NOT and both bridge nets exist", () => {
+    const mission = { id: "sf.first-light", title: "First light" } as Mission;
+    const input = { id: "a", typeId: "C-INPUT", label: "A" } as never;
+    const output = { id: "y", typeId: "C-OUTPUT", label: "Y" } as never;
+    const not = { id: "not", typeId: "C-NOT" } as never;
+    const onboard = () => ({ done: ["open_quest", "predict", "place_or_seed"] });
+
+    const building = createStudioBoardOverlayOwner(
+      basePorts({
+        activeMission: () => mission,
+        onboard,
+        components: () => [input, output],
+      }),
+    );
+    expect(building.primaryNext()).toMatchObject({ id: "place_or_seed", verb: "arm_build" });
+    expect(missionStructureReadyForTest(mission, [input, output], 0)).toBe(false);
+
+    const ready = createStudioBoardOverlayOwner(
+      basePorts({
+        activeMission: () => mission,
+        onboard,
+        components: () => [input, not, output],
+        wireCount: () => 2,
+      }),
+    );
+    expect(missionStructureReadyForTest(mission, [input, not, output], 2)).toBe(true);
+    expect(ready.primaryNext()).toMatchObject({ id: "test_structure", verb: "run_check" });
   });
 });

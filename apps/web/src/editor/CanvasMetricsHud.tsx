@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { t, type LocaleId, type MessageKey } from "../lib/i18n";
+import { uiText as t, type LocaleId, type MessageKey } from "../lib/i18n";
 
 type Budget = { parts: number; gates: number; wires: number; area: number; delay: number };
 type Limits = { maxGates?: number; maxArea?: number; maxDelay?: number };
@@ -29,7 +29,7 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
       <Show when={props.cpi}>
         {(cpi) => (
           <div
-            class="pointer-events-none absolute right-3 top-3 z-[19] rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-[12px] shadow-sm backdrop-blur"
+            class="cs-cpi-hud rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-[12px] shadow-sm backdrop-blur"
             data-cpi-hud
           >
             <div class="text-[12px] font-700 uppercase tracking-wide text-violet-200/90">

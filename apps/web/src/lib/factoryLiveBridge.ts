@@ -39,7 +39,54 @@ const SINK_KINDS = new Set(["OUTPUT", "LED", "PROBE", "ASSERT", "SCOPE"]);
  */
 export function architectureFromNetlist(netlist: Netlist, id = "live"): FactoryArchitecture {
   const nodes: FactoryNode[] = [];
+  const nestedPrefixes = new Set(
+    netlist.gates
+      .map((gate) => gate.id.match(/^([^/]+)\//)?.[1])
+      .filter((prefix): prefix is string => prefix !== undefined),
+  );
+  const nestedGates = netlist.gates.filter((gate) => gate.id.includes("/"));
+  const chipIdFor = (gateId: string) => {
+    const prefix = gateId.match(/^([^/]+)\//)?.[1];
+    return prefix && nestedPrefixes.has(prefix) ? `chip:${prefix}` : null;
+  };
+  const nestedIncoming = new Map<string, string[]>();
+  for (const gate of nestedGates) nestedIncoming.set(gate.id, []);
+  const nestedOutputByNode = new Map<string, string>();
+  for (const gate of nestedGates) {
+    if (!SINK_KINDS.has(gate.kind)) {
+      const output = gate.outputs?.[0] ?? gate.output;
+      if (output) nestedOutputByNode.set(output, gate.id);
+    }
+  }
+  for (const gate of nestedGates) {
+    for (const input of gate.inputs) {
+      const parent = nestedOutputByNode.get(input);
+      if (parent && parent !== gate.id) nestedIncoming.get(gate.id)?.push(parent);
+    }
+  }
+  const nestedDelay = new Map<string, number>();
+  const delayForNestedGate = (gateId: string): number => {
+    const cached = nestedDelay.get(gateId);
+    if (cached !== undefined) return cached;
+    const gate = nestedGates.find((candidate) => candidate.id === gateId);
+    const parentDelay = (nestedIncoming.get(gateId) ?? []).reduce(
+      (max, parent) => Math.max(max, delayForNestedGate(parent)),
+      0,
+    );
+    const delay = parentDelay + (gate ? gateDelayPs(gate) : 0);
+    nestedDelay.set(gateId, delay);
+    return delay;
+  };
+  for (const prefix of nestedPrefixes) {
+    const members = nestedGates.filter((gate) => chipIdFor(gate.id) === `chip:${prefix}`);
+    nodes.push({
+      id: `chip:${prefix}`,
+      kind: "chip",
+      delayPs: Math.max(0, ...members.map((gate) => delayForNestedGate(gate.id))),
+    });
+  }
   for (const gate of netlist.gates) {
+    if (chipIdFor(gate.id)) continue;
     if (gate.kind === "INPUT" || gate.kind === "CLOCK") {
       nodes.push({ id: gate.id, kind: "source", delayPs: 0 });
     } else if (SINK_KINDS.has(gate.kind)) {
@@ -59,7 +106,12 @@ export function architectureFromNetlist(netlist: Netlist, id = "live"): FactoryA
   for (const gate of netlist.gates) {
     for (const input of gate.inputs) {
       const driver = outputByNode.get(input);
-      if (driver && driver !== gate.id) wiredEdges.push({ from: driver, to: gate.id });
+      if (!driver || driver === gate.id) continue;
+      const from = chipIdFor(driver) ?? driver;
+      const to = chipIdFor(gate.id) ?? gate.id;
+      if (from !== to && !wiredEdges.some((edge) => edge.from === from && edge.to === to)) {
+        wiredEdges.push({ from, to });
+      }
     }
   }
   return { id, nodes, edges: wiredEdges };

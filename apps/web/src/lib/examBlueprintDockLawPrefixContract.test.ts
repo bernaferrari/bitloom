@@ -5,7 +5,6 @@ const KEYS = [
   "exam.tipExamBlurb",
   "blueprint.emptyTip",
   "exam.resultFailBlurb",
-  "exam.rebuildLabCta",
   "exam.delayedTipGoal",
   "exam.delayedTipBlurb",
   "dock.wireAria",
@@ -36,7 +35,7 @@ describe("exam, blueprint, and dock localization", () => {
     expect(t("exam.resultFailBlurb", "en")).toMatch(/Support FAQ|weak domains/i);
     expect(t("exam.delayedTipBlurb", "en")).toMatch(/not FOMO|Support FAQ/i);
     expect(t("banner.controllerHint", "en")).toMatch(/Support FAQ|A Test/i);
-    expect(t("blueprint.emptyTip", "pt-BR")).toMatch(/EXPLICAR|Dispositivo Vivo/i);
+    expect(t("blueprint.emptyTip", "pt-BR")).toMatch(/EXPLICAR|placa/i);
     expect(t("dock.wireAria", "en")).toMatch(/\(W\)/);
   });
 });

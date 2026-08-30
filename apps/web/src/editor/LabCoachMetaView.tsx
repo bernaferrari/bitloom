@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { t } from "../lib/i18n";
+import { uiText as t } from "../lib/i18n";
 import { forceMetaSample, metaPhaseLabel, stepMetaClock, toggleAsync } from "../lib/metaCoach";
 import { labCoachBoolBit, labCoachPinLabel } from "./labCoachLogicView";
 import type { LabCoachMidPanelsProps } from "./LabCoachMidPanels";

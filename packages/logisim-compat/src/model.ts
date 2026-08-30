@@ -167,6 +167,7 @@ export const COMPONENT_MAPPINGS: Readonly<Record<string, LogisimComponentMapping
   "not gate": { typeId: "C-NOT", classification: "equivalent" },
   not: { typeId: "C-NOT", classification: "equivalent" },
   inverter: { typeId: "C-NOT", classification: "equivalent" },
+  buffer: { typeId: "C-BUF", classification: "equivalent" },
   "xor gate": { typeId: "C-XOR", classification: "equivalent" },
   xor: { typeId: "C-XOR", classification: "equivalent" },
   "nand gate": { typeId: "C-NAND", classification: "equivalent" },
