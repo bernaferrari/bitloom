@@ -701,8 +701,8 @@ export class CanvasRenderer {
 
     roundRect(ctx, c.x, c.y, c.width, c.height, 6);
     ctx.fillStyle = on ? colors.ioActiveFill : colors.ioFill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1 / zoom;
+    ctx.strokeStyle = on ? colors.wire1 : stroke;
+    ctx.lineWidth = (on ? 1.2 : 1) / zoom;
     ctx.fill();
     ctx.stroke();
 
@@ -717,19 +717,6 @@ export class CanvasRenderer {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(value, c.x + c.width / 2, c.y + c.height * 0.66);
-
-    if (on) {
-      ctx.fillStyle = colors.wire1;
-      roundRect(
-        ctx,
-        c.x + 5 / zoom,
-        c.y + c.height - 3 / zoom,
-        c.width - 10 / zoom,
-        1.5 / zoom,
-        0.75 / zoom,
-      );
-      ctx.fill();
-    }
   }
 
   private drawWireLabel(

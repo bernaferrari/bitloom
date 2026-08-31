@@ -64,15 +64,11 @@
 }
 
 .cs-workspace-statebar > .cs-workspace-state.is-warning:not([data-workspace-persisted]) {
-  box-shadow:
-    var(--cs-canvas-chrome-shadow-raised),
-    inset 2px 0 color-mix(in oklch, var(--warning) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--warning) 46%, var(--border));
 }
 
 .cs-workspace-statebar > .cs-workspace-state.is-error:not([data-workspace-persisted]) {
-  box-shadow:
-    var(--cs-canvas-chrome-shadow-raised),
-    inset 2px 0 color-mix(in oklch, var(--destructive) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--destructive) 46%, var(--border));
 }
 
 /* A healthy save state remains available to assistive technology without

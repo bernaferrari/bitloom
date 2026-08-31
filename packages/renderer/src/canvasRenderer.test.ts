@@ -209,7 +209,7 @@ describe("canvasRenderer symbol differentiation", () => {
     ).toBe(true);
     expect(texts(off)).toEqual(expect.arrayContaining(["Y", "0"]));
     expect(texts(on)).toEqual(expect.arrayContaining(["Y", "1"]));
-    expect(on.filter((call) => call.op === "fill").length).toBeGreaterThan(
+    expect(on.filter((call) => call.op === "fill")).toHaveLength(
       off.filter((call) => call.op === "fill").length,
     );
   });
