@@ -220,6 +220,7 @@ describe("StudioTopBarSection", () => {
     ));
 
     const topBar = rendered.container.querySelector(".cs-studio-top") as HTMLElement;
+    expect(topBar.querySelectorAll(".cs-topbar-cluster")).toHaveLength(2);
     expect(topBar.querySelector("[data-mute]")).toBeNull();
     expect(topBar.querySelector("[data-studio-pause]")).toBeNull();
     expect(topBar.querySelector("[data-theme-toggle]")).toBeNull();

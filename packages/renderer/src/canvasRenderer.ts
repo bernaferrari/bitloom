@@ -392,12 +392,6 @@ export class CanvasRenderer {
     ctx.lineWidth = width;
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    if (animate) {
-      const zoom = this.graph.camera.zoom;
-      ctx.setLineDash([6 / zoom, 6 / zoom]);
-      const phase = flowT != null && flowT >= 0 ? -(flowT * 24) : -this.flowPhase;
-      ctx.lineDashOffset = phase / zoom;
-    }
     // orthogonal rounded elbows
     ctx.beginPath();
     ctx.moveTo(pts[0]!.x, pts[0]!.y);
@@ -427,6 +421,50 @@ export class CanvasRenderer {
         ctx.lineTo(cur.x, cur.y);
       }
     }
+    ctx.stroke();
+    if (animate) this.drawWireFlowPulse(pts, color, width, flowT);
+    ctx.restore();
+  }
+
+  private drawWireFlowPulse(
+    points: readonly Point[],
+    color: string,
+    wireWidth: number,
+    flowT?: number,
+  ): void {
+    const segments = points.slice(1).map((point, index) => {
+      const start = points[index]!;
+      return { start, end: point, length: Math.hypot(point.x - start.x, point.y - start.y) };
+    });
+    const totalLength = segments.reduce((sum, segment) => sum + segment.length, 0);
+    if (totalLength <= 0) return;
+
+    const progress = flowT != null && flowT >= 0 ? flowT % 1 : this.flowPhase / 24;
+    let remaining = totalLength * progress;
+    const segment =
+      segments.find((candidate) => {
+        if (remaining <= candidate.length) return true;
+        remaining -= candidate.length;
+        return false;
+      }) ?? segments[segments.length - 1]!;
+    if (segment.length <= 0) return;
+
+    const zoom = this.graph.camera.zoom;
+    const ratio = Math.min(1, remaining / segment.length);
+    const x = segment.start.x + (segment.end.x - segment.start.x) * ratio;
+    const y = segment.start.y + (segment.end.y - segment.start.y) * ratio;
+    const tangentX = (segment.end.x - segment.start.x) / segment.length;
+    const tangentY = (segment.end.y - segment.start.y) / segment.length;
+    const halfLength = 4 / zoom;
+    const { ctx } = this;
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = wireWidth + 1.6 / zoom;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - tangentX * halfLength, y - tangentY * halfLength);
+    ctx.lineTo(x + tangentX * halfLength, y + tangentY * halfLength);
     ctx.stroke();
     ctx.restore();
   }
@@ -947,10 +985,10 @@ export class CanvasRenderer {
     const h = c.height;
     // triangle + bubble
     const bubbleX = x + w;
-    const bubR = 3.6;
+    const bubR = 2.6;
     ctx.beginPath();
     ctx.moveTo(x + 2, y + 2);
-    ctx.lineTo(bubbleX - bubR * 2, y + h / 2);
+    ctx.lineTo(bubbleX - bubR, y + h / 2);
     ctx.lineTo(x + 2, y + h - 2);
     ctx.closePath();
     ctx.fill();

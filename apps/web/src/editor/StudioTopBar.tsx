@@ -31,8 +31,12 @@ export function StudioTopBar(props: StudioTopBarProps) {
     <div class="cs-studio-top pointer-events-none max-[700px]:left-3 max-[700px]:right-3 max-[700px]:translate-x-0 max-[700px]:max-w-none">
       <div class="pointer-events-auto min-w-0 flex-1">
         <header class="cs-float flex h-11 w-full min-w-0 items-center gap-1 px-1.5">
-          <StudioTopBarNav {...props} />
-          <StudioTopBarTools {...props} />
+          <div class="cs-topbar-cluster cs-topbar-cluster--nav">
+            <StudioTopBarNav {...props} />
+          </div>
+          <div class="cs-topbar-cluster cs-topbar-cluster--tools">
+            <StudioTopBarTools {...props} />
+          </div>
         </header>
       </div>
     </div>

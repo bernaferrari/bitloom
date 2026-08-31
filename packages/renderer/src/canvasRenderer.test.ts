@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CanvasRenderer } from "./canvasRenderer";
-import type { Camera, RenderComponent, Scene } from "./types";
+import type { Camera, Point, RenderComponent, Scene } from "./types";
 
 // Node test env: the renderer constructor reads window.devicePixelRatio.
 const globalScope = globalThis as Record<string, unknown>;
@@ -99,6 +99,39 @@ const hasBubble = (calls: Call[]) =>
     .some((c) => c.args[0] === 145 && c.args[1] === 100 && c.args[2] === 3.4);
 
 describe("canvasRenderer symbol differentiation", () => {
+  it("keeps an active connection solid and adds one restrained flow highlight", () => {
+    const { ctxAsDom, calls } = recorderCtx();
+    const renderer = new CanvasRenderer(makeCanvas(ctxAsDom), { x: 0, y: 0, zoom: 2 }, {
+      components: [],
+      wires: [],
+    } as unknown as Scene);
+    const seam = renderer as unknown as {
+      drawWire: (
+        points: Point[],
+        color: string,
+        width: number,
+        animate: boolean,
+        flowT?: number,
+      ) => void;
+    };
+    calls.length = 0;
+
+    seam.drawWire(
+      [
+        { x: 0, y: 0 },
+        { x: 100, y: 0 },
+      ],
+      "#42d392",
+      1,
+      true,
+      0.5,
+    );
+
+    expect(calls.filter((call) => call.op === "setLineDash")).toEqual([]);
+    expect(calls.filter((call) => call.op === "stroke")).toHaveLength(2);
+    expect(lineTos(calls)).toContainEqual({ op: "lineTo", args: [52, 0] });
+  });
+
   it("does not paint inactive structural contract guides", () => {
     const frame = renderOne("C-CONTRACT", { w: 640, h: 400 });
 
@@ -185,6 +218,16 @@ describe("canvasRenderer symbol differentiation", () => {
     expect(hasOutputPort(and)).toBe(true);
     expect(hasOutputPort(nand)).toBe(false);
     expect(hasBubble(nand)).toBe(true);
+  });
+
+  it("joins the NOT inversion bubble to the gate body", () => {
+    const not = renderOne("C-NOT");
+    const bubble = not
+      .filter((call) => call.op === "arc")
+      .find((call) => call.args[0] === 148 && call.args[1] === 100);
+
+    expect(bubble?.args[2]).toBe(2.6);
+    expect(lineTos(not).some((call) => call.args[0] === 145.4 && call.args[1] === 100)).toBe(true);
   });
 
   it("uses a quiet object outline for hover and a confident outline for selection", () => {

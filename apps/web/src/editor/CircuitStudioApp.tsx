@@ -12,6 +12,7 @@ import { type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { peerScreenCss } from "./studioBoardChromeOwner";
 import { packedInputValueFor } from "./inspectorPropertiesModel";
 import { createStudioPaletteDropAction } from "./studioPaletteDropAction";
+import { installPlacementRecommendation } from "./studioPlacementRecommendation";
 import { toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
 
 import { runStudioAgentBuilder } from "./studioAgentBuilder";
@@ -3269,21 +3270,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setImplLevel("gate");
   });
 
-  // Arm palette when entering I/O-only predict labs (and/mux/half-add).
-  let lastArmedMission = "";
-  createEffect(() => {
-    const m = activeMission();
-    const id = m?.id ?? "";
-    const comps = components();
-    const rec = recommendedPlaceType(m, comps);
-    if (!id) return;
-    // Re-arm when mission changes or when next gate becomes recommended (half-add XOR→AND)
-    const armKey = `${id}:${rec ?? "done"}`;
-    if (!rec) return;
-    if (armKey === lastArmedMission && placeType() === rec) return;
-    lastArmedMission = armKey;
-    choosePlaceType(rec);
-    setStatus(t("status.clickPlaceWire", localeId()).replace("{name}", rec.replace(/^C-/, "")));
+  installPlacementRecommendation({
+    mission: activeMission,
+    components,
+    recommend: recommendedPlaceType,
+    currentPlaceType: placeType,
+    currentTool: tool,
+    arm: choosePlaceType,
+    cancel: () => setTool("select"),
   });
 
   function goNextMission() {

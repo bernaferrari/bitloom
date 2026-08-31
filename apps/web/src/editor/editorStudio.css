@@ -7,6 +7,7 @@
  */
 
 .cs-studio-shell {
+  --cs-board-ground: oklch(0.977 0.005 260);
   --cs-canvas-chrome-radius: 10px;
   --cs-canvas-chrome-inner-radius: 7px;
   --cs-canvas-chrome-surface: color-mix(in oklch, var(--popover) 94%, transparent);
@@ -19,10 +20,11 @@
     0 18px 38px -26px oklch(0 0 0 / 40%);
   grid-template-rows: minmax(0, 1fr);
   position: relative;
-  background: var(--canvas);
+  background: var(--cs-board-ground);
 }
 
 .dark .cs-studio-shell {
+  --cs-board-ground: oklch(0.205 0.014 260);
   --cs-canvas-chrome-ring: color-mix(in oklch, var(--border) 78%, transparent);
   --cs-canvas-chrome-shadow: 0 0 0 1px var(--cs-canvas-chrome-ring);
   --cs-canvas-chrome-shadow-raised: 0 0 0 1px
@@ -88,7 +90,7 @@
   --cs-command-h: 52px;
   grid-template-rows: var(--cs-command-h) minmax(0, 1fr);
   isolation: isolate;
-  background: var(--canvas);
+  background: var(--cs-board-ground);
 }
 
 .cs-studio-top,
@@ -105,10 +107,10 @@
   height: var(--cs-command-h);
   transform: none;
   gap: 0;
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
-  padding: 6px 8px;
-  background: color-mix(in oklch, var(--card) 97%, var(--background));
-  box-shadow: 0 1px 0 oklch(1 0 0 / 3%) inset;
+  border: 0;
+  padding: 6px 12px;
+  background: var(--cs-board-ground);
+  box-shadow: none;
 }
 
 .cs-studio-top > div,
@@ -117,11 +119,34 @@
 }
 
 .cs-studio-top header.cs-float {
+  justify-content: space-between;
+  gap: 10px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
+}
+
+.cs-topbar-cluster {
+  display: flex;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--cs-canvas-chrome-radius);
+  padding: 0 4px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(12px);
+}
+
+.cs-topbar-cluster--nav {
+  max-width: min(34rem, calc(100% - 7rem));
+}
+
+.cs-topbar-cluster--tools {
+  flex: 0 0 auto;
 }
 
 .cs-studio-top [role="status"] {
@@ -303,7 +328,7 @@
 }
 
 .cs-studio-canvas {
-  background: var(--canvas);
+  background: var(--cs-board-ground);
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--border) 36%, transparent) inset;
 }
 
@@ -1621,6 +1646,15 @@
 }
 
 @media (max-width: 640px) {
+  .cs-topbar-cluster--nav {
+    max-width: calc(100% - 56px);
+    overflow: hidden;
+  }
+
+  .cs-studio-top .cs-topbar-identity {
+    max-width: min(7rem, 28vw);
+  }
+
   .cs-topbar-share__label {
     display: none;
   }
