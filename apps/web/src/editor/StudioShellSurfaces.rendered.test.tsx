@@ -139,7 +139,7 @@ describe("studio shell surfaces", () => {
       />
     ));
     const action = rendered.container.querySelector("[data-postboss-cta]") as HTMLButtonElement;
-    expect(action.classList.contains("cs-btn--primary")).toBe(true);
+    expect(action.classList.contains("cs-btn--secondary")).toBe(true);
     action.click();
     expect(onAction).toHaveBeenCalledOnce();
   });

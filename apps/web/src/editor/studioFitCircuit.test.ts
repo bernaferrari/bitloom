@@ -50,7 +50,7 @@ describe("studio fit circuit", () => {
     );
 
     expect(bounds).toEqual({ minX: 76, minY: 56, maxX: 472, maxY: 132 });
-    expect(cameraForCircuitBounds(bounds, { w: 1_200, h: 800 }, 56).zoom).toBe(2);
+    expect(cameraForCircuitBounds(bounds, { w: 1_200, h: 800 }, 56).zoom).toBe(2.5);
   });
 
   it("builds a camera target from the fitted bounds", () => {

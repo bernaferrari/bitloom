@@ -1,6 +1,22 @@
 import { Show } from "solid-js";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 
+export function completionTakeaway(source: string): string {
+  return source
+    .split(/\s*·\s*/, 1)[0]!
+    .replace(/\s*[—-]\s*(?:watch\s+)?(?:(?:the\s+){1,2}board|a placa)\.?$/i, ".")
+    .replace(/\s+(?:on (?:the\s+){1,2}board|na placa)\.?$/i, ".")
+    .replace(/\.\.$/, ".")
+    .trim();
+}
+
+export function completionTruth(source: string): string {
+  return source
+    .replace(/\s*·\s*(?:the board|a placa)\.?$/i, "")
+    .replaceAll("->", "→")
+    .trim();
+}
+
 export type MissionClearedModel = {
   title: string;
   nextTitle: string | null;
@@ -29,144 +45,92 @@ export function MissionClearedToast(props: MissionClearedToastProps) {
     <Show when={props.model}>
       {(model) => (
         <div
-          class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-16 z-50 flex justify-center"
+          class="cs-completion-wrap pointer-events-none absolute inset-x-0 top-16 z-50 flex justify-center"
           data-mission-cleared-toast
         >
-          <div
-            class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2"
-            role="status"
-          >
-            <div>
-              <span class="cs-toast-kicker">{t("clear.kicker", props.locale)}</span>
-              <span class="cs-toast-title">{model().title}</span>
-              <span class="cs-toast-next">
-                {model().nextTitle
-                  ? `${t("clear.nextUp", props.locale)} ${model().nextTitle}`
-                  : model().pathChoiceNeeded
-                    ? t("clear.certPickPath", props.locale)
-                    : t("clear.reviewBoard", props.locale)}
+          <div class="cs-completion-card pointer-events-auto" role="status">
+            <div class="cs-completion-card__heading">
+              <span class="cs-completion-card__check" aria-hidden="true">
+                ✓
               </span>
-              <Show when={model().takeaway}>
-                <span
-                  class="mt-1 block text-[12px] leading-snug text-sky-100/90"
-                  data-clear-takeaway
-                >
-                  <span class="font-700 text-sky-200/95">{t("clear.whyHolds", props.locale)}</span>
-                  {model().takeaway}
+              <div>
+                <span class="cs-toast-kicker">
+                  {props.locale === "pt-BR" ? "Concluída" : "Complete"}
                 </span>
+                <span class="cs-toast-title">{model().title}</span>
+              </div>
+            </div>
+            <Show when={model().takeaway}>
+              <p class="cs-completion-card__takeaway" data-clear-takeaway>
+                {completionTakeaway(model().takeaway!)}
+              </p>
+            </Show>
+            <Show when={model().tip}>
+              {(tip) => (
+                <div
+                  class="cs-completion-card__truth"
+                  data-clear-tip
+                  data-clear-tip-mission={tip().missionId}
+                  data-clear-tip-truth
+                >
+                  {completionTruth(tip().truth)}
+                </div>
+              )}
+            </Show>
+            <div class="cs-completion-card__actions">
+              <Show when={model().nextId}>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--primary cs-btn--sm"
+                  data-next-mission
+                  data-next-mission-track={model().nextTrack}
+                  onClick={props.onNextMission}
+                >
+                  {props.locale === "pt-BR" ? "Próxima:" : "Next:"} {model().nextTitle}
+                </button>
               </Show>
-              <Show when={model().tip}>
-                {(tip) => (
-                  <div
-                    class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
-                    data-clear-tip
-                    data-clear-tip-mission={tip().missionId}
-                  >
-                    <div class="font-mono opacity-90" data-clear-tip-truth>
-                      {tip().truth}
-                    </div>
-                    <div class="opacity-80" data-clear-tip-blurb>
-                      {tip().blurb}
-                    </div>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1 w-full"
-                      data-clear-tip-support-faq
-                      onClick={() => props.onOpenSupport("progress")}
-                    >
-                      {t("clear.tipSupport", props.locale)}
-                    </button>
-                  </div>
-                )}
+              <Show when={!model().nextId && model().spineDone}>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--primary cs-btn--sm"
+                  data-spine-complete
+                  onClick={props.onEnterFreePlay}
+                >
+                  {t("rail.spineFree", props.locale)}
+                </button>
+              </Show>
+              <Show when={model().offerFold}>
+                <button
+                  type="button"
+                  class="cs-btn cs-btn--secondary cs-btn--sm"
+                  data-clear-fold-module
+                  data-make-chip
+                  data-fold-module-clear
+                  onClick={props.onFoldModule}
+                >
+                  {t("clear.foldModule", props.locale)}
+                </button>
               </Show>
             </div>
-            <Show when={model().offerFold}>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm w-full"
-                data-clear-fold-module
-                data-make-chip
-                data-fold-module-clear
-                onClick={props.onFoldModule}
-              >
-                {t("clear.foldModule", props.locale)}
-                <span class="mt-0.5 block text-[12px] font-400 opacity-80">
-                  {t("clear.foldHint", props.locale)}
-                </span>
-              </button>
-            </Show>
-            <Show when={!model().offerFold}>
-              <div
-                class="mt-1 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
-                data-clear-factory-tip
-              >
-                <div class="font-650 opacity-90" data-clear-factory-tip-goal>
-                  {t("living.makeChipTip", props.locale)}
-                </div>
-                <div class="opacity-80" data-clear-factory-tip-blurb>
-                  {t("clear.foldHint", props.locale)}
-                </div>
+            <div class="cs-completion-card__links">
+              <Show when={model().tip}>
                 <button
                   type="button"
-                  class="cs-btn cs-btn--xs mt-1 w-full"
-                  data-clear-factory-tip-support-faq
-                  onClick={() => props.onOpenSupport("factory")}
-                >
-                  {t("clear.factoryTipSupport", props.locale)}
-                </button>
-              </div>
-            </Show>
-            <Show when={model().nextId && model().nextTrack === "explain"}>
-              <div
-                class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
-                data-clear-explain-tip
-              >
-                <div class="font-650 opacity-90" data-clear-explain-tip-goal>
-                  {t("spine.nextExplainTip", props.locale)}
-                </div>
-                <div class="opacity-80" data-clear-explain-tip-blurb>
-                  {t("clear.explainDeskBlurb", props.locale)}
-                </div>
-                <button
-                  type="button"
-                  class="cs-btn cs-btn--xs mt-1 w-full"
-                  data-clear-explain-tip-support-faq
+                  data-clear-tip-support-faq
                   onClick={() => props.onOpenSupport("progress")}
                 >
-                  {t("clear.explainTipSupport", props.locale)}
+                  {props.locale === "pt-BR" ? "Como funciona" : "How it works"}
                 </button>
-              </div>
-            </Show>
-            <Show when={model().nextId}>
+              </Show>
               <button
                 type="button"
-                class="cs-btn cs-btn--sm w-full"
-                data-next-mission
-                data-next-mission-track={model().nextTrack}
-                onClick={props.onNextMission}
+                data-keep-reviewing
+                data-review-circuit
+                onClick={props.onKeepReviewing}
               >
-                {model().nextLabel}
+                {props.locale === "pt-BR" ? "Continuar explorando" : "Keep exploring"}
               </button>
-            </Show>
-            <Show when={!model().nextId && model().spineDone}>
-              <button
-                type="button"
-                class="cs-btn cs-btn--sm w-full"
-                data-spine-complete
-                onClick={props.onEnterFreePlay}
-              >
-                {t("rail.spineFree", props.locale)}
-              </button>
-            </Show>
-            <button
-              type="button"
-              class="w-full py-1 text-center text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-              data-keep-reviewing
-              data-review-circuit
-              onClick={props.onKeepReviewing}
-            >
-              {t("clear.keepReviewing", props.locale)}
-            </button>
+            </div>
           </div>
         </div>
       )}

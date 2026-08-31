@@ -21,7 +21,7 @@ export function PostBossCoachCard(props: PostBossCoachCardProps) {
           </div>
           <button
             type="button"
-            class="cs-btn cs-btn--primary cs-btn--sm cs-next-action__button"
+            class="cs-btn cs-btn--secondary cs-btn--sm cs-next-action__button"
             data-wire-bridge
             data-postboss-cta
             onClick={props.onAction}

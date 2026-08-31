@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRoot } from "solid-js";
 import { CLEAR_AUTO_ADVANCE_MS } from "../lib/clearAdvance";
-import { createStudioClearAdvanceActions } from "./studioClearAdvance";
+import { createStudioClearAdvanceActions, defaultStayOnClear } from "./studioClearAdvance";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -12,6 +12,13 @@ afterEach(() => {
 });
 
 describe("createStudioClearAdvanceActions", () => {
+  it("keeps the completion visible by default and respects an explicit auto-advance choice", () => {
+    expect(defaultStayOnClear(null)).toBe(true);
+    expect(defaultStayOnClear({ getItem: () => null })).toBe(true);
+    expect(defaultStayOnClear({ getItem: () => "1" })).toBe(true);
+    expect(defaultStayOnClear({ getItem: () => "0" })).toBe(false);
+  });
+
   it("runs the deferred open and clears the toast", () => {
     const setClearedToast = vi.fn();
     const openDeferred = vi.fn();

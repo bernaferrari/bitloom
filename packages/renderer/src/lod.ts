@@ -21,8 +21,8 @@ export function renderPinNamesAt(detail: RenderDetail, showPinNames = true): boo
 
 export const MIN_SCREEN_LABEL_PX = 11;
 export const MAX_SCREEN_LABEL_PX = 16;
-export const MIN_SCREEN_PORT_PX = 3;
-export const MAX_SCREEN_PORT_PX = 4.25;
+export const MIN_SCREEN_PORT_PX = 2.75;
+export const MAX_SCREEN_PORT_PX = 4;
 
 function finiteZoom(zoom: number): number {
   return Number.isFinite(zoom) && zoom > 0 ? zoom : 1;

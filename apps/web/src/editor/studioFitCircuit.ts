@@ -55,6 +55,11 @@ export function cameraForCircuitBounds(
   viewport: { w: number; h: number },
   pad: number,
 ): Camera {
+  // Small teaching circuits should read as the subject of the screen, not as
+  // tiny objects lost inside it. Scale the fit ceiling with the viewport so a
+  // desktop gets a generous learning-stage composition without crowding a
+  // compact window.
+  const maximumZoom = Math.min(3, Math.max(2, viewport.w / 480));
   return cameraForBounds(
     {
       x: bounds.minX,
@@ -65,7 +70,7 @@ export function cameraForCircuitBounds(
     viewport,
     pad,
     0.28,
-    2,
+    maximumZoom,
   );
 }
 

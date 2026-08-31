@@ -157,17 +157,18 @@ describe("canvasRenderer symbol differentiation", () => {
     expect(texts(latch)).toContain("D");
   });
 
-  it("renders source and sink as friendly state cards instead of CAD arrowheads", () => {
-    const input = renderOne("C-INPUT", { w: 28, h: 28 });
-    const output = renderOne("C-OUTPUT", { w: 28, h: 28 });
+  it("renders source and sink as one-layer labeled signal cards", () => {
+    const input = renderOne("C-INPUT", { w: 28, h: 28 }, { label: "A" });
+    const output = renderOne("C-OUTPUT", { w: 28, h: 28 }, { label: "Y" });
     const inputArcTos = input.filter((c) => c.op === "arcTo");
     const outputArcTos = output.filter((c) => c.op === "arcTo");
-    // Four rounded card corners plus four for the explicit 0/1 state control.
-    expect(inputArcTos.length).toBe(8);
-    expect(outputArcTos.length).toBe(8);
+    expect(inputArcTos.length).toBe(4);
+    expect(outputArcTos.length).toBe(4);
     expect(lineTos(output).some((c) => c.args[0] === 126 && c.args[1] === 94)).toBe(false);
+    expect(texts(input)).toContain("A");
     expect(texts(input)).toContain("0");
-    expect(texts(output)).toContain("·");
+    expect(texts(output)).toContain("Y");
+    expect(texts(output)).toContain("–");
     expect(input.filter((call) => call.op === "arc").some((call) => call.args[2] === 7.5)).toBe(
       false,
     );
@@ -196,16 +197,18 @@ describe("canvasRenderer symbol differentiation", () => {
     expect(selected.filter((call) => call.op === "arcTo")).toHaveLength(4);
   });
 
-  it("renders LED output as a housed signal lamp instead of a floating status dot", () => {
-    const off = renderOne("C-LED", { w: 28, h: 28 });
-    const on = renderOne("C-LED", { w: 28, h: 28 }, { value: "1" });
+  it("renders LED output as an explicit labeled value instead of a floating status dot", () => {
+    const off = renderOne("C-LED", { w: 28, h: 28 }, { label: "Y" });
+    const on = renderOne("C-LED", { w: 28, h: 28 }, { label: "Y", value: "1" });
 
     expect(off.filter((call) => call.op === "arcTo")).toHaveLength(4);
     expect(
       off
         .filter((call) => call.op === "arc")
-        .some((call) => Math.abs(Number(call.args[2]) - 5.6) < 0.001),
+        .every((call) => typeof call.args[2] === "number" && call.args[2] <= 4),
     ).toBe(true);
+    expect(texts(off)).toEqual(expect.arrayContaining(["Y", "0"]));
+    expect(texts(on)).toEqual(expect.arrayContaining(["Y", "1"]));
     expect(on.filter((call) => call.op === "fill").length).toBeGreaterThan(
       off.filter((call) => call.op === "fill").length,
     );

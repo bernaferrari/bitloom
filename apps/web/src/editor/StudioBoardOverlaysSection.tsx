@@ -428,7 +428,10 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             }
           },
           clearedNextId: () => clearedToast()?.nextId,
-          clearClearedToast: () => setClearedToast(null),
+          clearClearedToast: () => {
+            setClearedToast(null);
+            setCelebrate(false);
+          },
           setFreePlay: () =>
             applyFreePlayWorkspace({
               setActiveMission,

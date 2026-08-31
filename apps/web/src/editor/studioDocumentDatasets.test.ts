@@ -31,28 +31,24 @@ describe("studio document datasets", () => {
     expect(el.dataset.simLive).toBe("1");
   });
 
-  it("promotes pin values and clears job datasets when idle", () => {
+  it("marks missions that support pin values without forcing the visual layer on", () => {
     const el = fakeEl();
-    const events: string[] = [];
     applyJobTitleDataset({
       el,
       mission: { id: "sf.add", title: "Add" },
       jobTitle: (id, title) => `${id}:${title}`,
       wantsSeqLabels: true,
       wantsPinValues: true,
-      setShowValues: (show) => events.push(`values:${show}`),
     });
     expect(el.dataset.jobTitle).toBe("sf.add:Add");
     expect(el.dataset.seqLabels).toBe("1");
     expect(el.dataset.pinValues).toBe("1");
-    expect(events).toEqual(["values:true"]);
     applyJobTitleDataset({
       el,
       mission: null,
       jobTitle: () => "",
       wantsSeqLabels: false,
       wantsPinValues: false,
-      setShowValues: () => undefined,
     });
     expect(el.dataset.jobTitle).toBeUndefined();
   });

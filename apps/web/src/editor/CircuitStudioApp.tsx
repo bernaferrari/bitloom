@@ -292,7 +292,7 @@ import { createStudioSelectionActions } from "./studioSelectionActions";
 import { createStudioLeftoverSelectionActions } from "./studioLeftoverSelectionActions";
 import { createStudioVersionActions } from "./studioVersionActions";
 import { createStudioImportExportActions } from "./studioImportExportActions";
-import { createStudioClearAdvanceActions } from "./studioClearAdvance";
+import { createStudioClearAdvanceActions, defaultStayOnClear } from "./studioClearAdvance";
 import { studioKeyboardWiring } from "./studioKeyboardWiring";
 import {
   createStudioAchievementActions,
@@ -783,7 +783,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   } | null>(null);
   const [showLabels, setShowLabels] = createSignal(true);
   const [showPinNames, setShowPinNames] = createSignal(false);
-  const [showValues, setShowValues] = createSignal(true);
+  const [showValues, setShowValues] = createSignal(false);
   const [circuitLayers, setCircuitLayers] = createSignal<CircuitLayer[]>([]);
   const [activeLayerId, setActiveLayerIdUi] = createSignal("L0");
   /** Ghost other floors instead of hard-hide (3D-friendly: other z still exist). */
@@ -920,8 +920,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const [perfMode, setPerfMode] = createSignal(defaultPerfMode());
   const [stayOnClear, setStayOnClear] = createSignal(
-    typeof localStorage !== "undefined" &&
-      localStorage.getItem("circuit-studio.stayOnClear") === "1",
+    defaultStayOnClear(typeof localStorage !== "undefined" ? localStorage : null),
   );
   const [studyConsent, setStudyConsentSignal] = createSignal(
     typeof localStorage !== "undefined" && readStudyConsent(localStorage),
@@ -1414,7 +1413,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
       jobTitle: jobTitleForMission,
       wantsSeqLabels: !!m && missionWantsSeqLabels(m),
       wantsPinValues: !!m && missionWantsPinValues(m),
-      setShowValues,
     });
   });
   const [collapse, setCollapse] = createSignal(false);

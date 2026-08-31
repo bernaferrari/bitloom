@@ -892,6 +892,98 @@
   display: none;
 }
 
+/* A completed mission has one owner: the compact completion card. Keep the
+   circuit visible and remove every competing instruction or celebration HUD. */
+[data-board-surface]:has([data-mission-cleared-toast])
+  :where(
+    .cs-board-overlay-region--mission,
+    .cs-board-overlay-region--coach-nav,
+    .cs-board-overlay-region--coach-mode,
+    .cs-board-overlay-region--coach-right,
+    .cs-board-overlay-region--progress,
+    .cs-board-overlay-region--decision,
+    .cs-board-overlay-region--tool-status
+  ) {
+  display: none;
+}
+
+.cs-completion-card {
+  display: grid;
+  width: min(24rem, calc(100vw - 32px));
+  gap: 12px;
+  border: 1px solid color-mix(in oklch, var(--border) 74%, transparent);
+  border-radius: 14px;
+  padding: 16px;
+  background: color-mix(in oklch, var(--popover) 97%, transparent);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(16px);
+}
+
+.cs-completion-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-completion-card__check {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--success) 16%, transparent);
+  color: var(--success);
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.cs-completion-card__heading .cs-toast-kicker,
+.cs-completion-card__heading .cs-toast-title {
+  display: block;
+}
+
+.cs-completion-card__takeaway {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.cs-completion-card__truth {
+  border-radius: 8px;
+  padding: 9px 10px;
+  background: color-mix(in oklch, var(--success) 10%, transparent);
+  color: color-mix(in oklch, var(--foreground) 88%, var(--success));
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  text-align: center;
+}
+
+.cs-completion-card__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.cs-completion-card__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-completion-card__links button {
+  min-height: 28px;
+  padding-inline: 2px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.cs-completion-card__links button:hover {
+  color: var(--foreground);
+}
+
 .cs-lab-coach-disclosure {
   position: absolute;
   bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));

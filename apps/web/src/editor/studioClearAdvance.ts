@@ -2,6 +2,13 @@ import { createEffect, createSignal, onCleanup, onMount } from "solid-js";
 import { CLEAR_AUTO_ADVANCE_MS, shouldAutoAdvanceClear } from "../lib/clearAdvance";
 import type { MissionClearedState } from "./boardOverlayModels";
 
+export function defaultStayOnClear(storage: Pick<Storage, "getItem"> | null): boolean {
+  // Reading a result is part of the lesson. Auto-advance remains available as
+  // an explicit preference, but a new learner should never lose a completion
+  // card before choosing what happens next.
+  return storage?.getItem("circuit-studio.stayOnClear") !== "0";
+}
+
 export type StudioClearAdvancePorts = Readonly<{
   clearedToast: () => MissionClearedState | null;
   setClearedToast: (next: MissionClearedState | null) => void;

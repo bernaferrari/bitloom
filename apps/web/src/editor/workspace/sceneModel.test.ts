@@ -138,7 +138,7 @@ describe("buildStudioScene", () => {
     });
   });
 
-  it("does not paint a placement ghost before the pointer enters the canvas", () => {
+  it("centers the armed placement ghost before the pointer enters the canvas", () => {
     const result = buildStudioScene(
       makeInput({
         tool: "place",
@@ -147,7 +147,12 @@ describe("buildStudioScene", () => {
       }),
     );
 
-    expect(result.scene.preview).toBeUndefined();
+    expect(result.scene.preview).toMatchObject({
+      kind: "component",
+      typeId: "C-AND",
+      x: 380,
+      y: 280,
+    });
   });
 
   it("keeps alignment and smart-spacing preview guides on the retained scene", () => {

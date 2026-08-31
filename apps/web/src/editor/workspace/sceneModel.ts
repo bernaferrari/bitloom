@@ -420,7 +420,19 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
   let nextMagnet: Point | null | undefined;
   if (input.tool === "place") {
     const definition = getComponentDef(input.placeType);
-    const point = input.snapPoint(input.cursorWorld);
+    const cursorIsOnCanvas =
+      Number.isFinite(input.cursorWorld.x) && Number.isFinite(input.cursorWorld.y);
+    const centeredFallback = {
+      x:
+        input.camera.x +
+        (input.viewport.width || 1_440) / Math.max(input.camera.zoom, 0.0001) / 2 -
+        (definition?.width ?? 40) / 2,
+      y:
+        input.camera.y +
+        (input.viewport.height || 900) / Math.max(input.camera.zoom, 0.0001) / 2 -
+        (definition?.height ?? 28) / 2,
+    };
+    const point = input.snapPoint(cursorIsOnCanvas ? input.cursorWorld : centeredFallback);
     scene.preview = {
       kind: "component",
       typeId: input.placeType,
@@ -436,7 +448,6 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
         name: pin.name,
       })),
     };
-    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) delete scene.preview;
   } else if (input.wireOriginActive && input.wireDraft) {
     const snap = input.getNearestPin(input.cursorWorld, input.getWirePreviewRadius());
     const end = snap ? { x: snap.x, y: snap.y } : input.cursorWorld;

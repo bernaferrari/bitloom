@@ -672,115 +672,63 @@ export class CanvasRenderer {
   }
 
   private drawInput(c: RenderComponent, stroke: string) {
-    const { ctx, colors } = this;
-    const on = c.value === "1";
-    // A source is a friendly state card; direction comes from its output connector.
-    roundRect(ctx, c.x, c.y, c.width, c.height, 7);
-    ctx.fillStyle = this.componentFill(c.typeId);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.2 / this.graph.camera.zoom;
-    ctx.fill();
-    ctx.stroke();
-    // A compact explicit state control reads as a toggle, not an unexplained lamp.
-    const cx = c.x + c.width * 0.42;
-    const cy = c.y + c.height / 2;
-    roundRect(ctx, cx - 8, cy - 9, 16, 18, 5);
-    ctx.fillStyle = on ? "oklch(0.73 0.13 155 / 0.16)" : colors.valueChip;
-    ctx.fill();
-    ctx.strokeStyle = on ? colors.wire1 : colors.pin0;
-    ctx.lineWidth = 1 / this.graph.camera.zoom;
-    ctx.stroke();
-    ctx.fillStyle = on ? colors.wire1 : colors.text;
-    ctx.font = "750 10px IBM Plex Mono, ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(on ? "1" : c.value === "X" ? "X" : "0", cx, cy + 0.5);
-    if (c.label) {
-      ctx.fillStyle = colors.textMuted;
-      ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
-      ctx.fillText(c.label, c.x + c.width / 2, c.y - 8);
-    }
+    this.drawSignalCard(c, stroke, "input");
   }
 
   private drawOutput(c: RenderComponent, stroke: string) {
-    const { ctx, colors } = this;
-    const on = c.value === "1";
-    // Sink card mirrors the source without using a CAD-like arrowhead silhouette.
-    roundRect(ctx, c.x, c.y, c.width, c.height, 7);
-    ctx.fillStyle = this.componentFill(c.typeId);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.2 / this.graph.camera.zoom;
-    ctx.fill();
-    ctx.stroke();
-    const cx = c.x + c.width / 2;
-    const cy = c.y + c.height / 2;
-    roundRect(ctx, cx - 8, cy - 9, 16, 18, 5);
-    ctx.fillStyle = on ? "oklch(0.73 0.13 155 / 0.16)" : colors.valueChip;
-    ctx.fill();
-    ctx.strokeStyle = on ? colors.wire1 : colors.pin0;
-    ctx.lineWidth = 1 / this.graph.camera.zoom;
-    ctx.stroke();
-    ctx.fillStyle = on ? colors.wire1 : colors.text;
-    ctx.font = "750 11px IBM Plex Mono, ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(
-      c.value === "1" ? "1" : c.value === "0" ? "0" : c.value === "X" ? "X" : "·",
-      cx,
-      cy,
-    );
-    if (c.label) {
-      ctx.fillStyle = colors.textMuted;
-      ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
-      ctx.fillText(c.label, c.x + c.width / 2, c.y - 8);
-    }
+    this.drawSignalCard(c, stroke, "output");
   }
 
   private drawLed(c: RenderComponent, stroke: string) {
+    this.drawSignalCard(c, stroke, "lamp");
+  }
+
+  /** Source, sink, and lamp share one quiet card grammar; signal state supplies the color. */
+  private drawSignalCard(c: RenderComponent, stroke: string, kind: "input" | "output" | "lamp") {
     const { ctx, colors } = this;
     const on = c.value === "1";
-    const cx = c.x + c.width / 2;
-    const cy = c.y + c.height / 2;
-    const r = Math.min(c.width, c.height) * 0.2;
-    // A neutral housing gives the signal lamp an object identity even while off.
-    roundRect(ctx, c.x, c.y, c.width, c.height, 7);
-    ctx.fillStyle = this.componentFill(c.typeId);
+    const zoom = this.graph.camera.zoom;
+    const label = c.label || (kind === "input" ? "IN" : kind === "lamp" ? "OUT" : "OUT");
+    const value = on
+      ? "1"
+      : c.value === "X"
+        ? "X"
+        : c.value === "Z"
+          ? "Z"
+          : kind === "output" && c.value == null
+            ? "–"
+            : "0";
+
+    roundRect(ctx, c.x, c.y, c.width, c.height, 6);
+    ctx.fillStyle = on ? colors.ioActiveFill : colors.ioFill;
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.2 / this.graph.camera.zoom;
+    ctx.lineWidth = 1 / zoom;
     ctx.fill();
     ctx.stroke();
+
+    ctx.fillStyle = on ? colors.wire1 : colors.textMuted;
+    ctx.font = `650 ${labelFontWorldPx(zoom, 7)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(label, c.x + 5 / zoom, c.y + 4 / zoom);
+
+    ctx.fillStyle = on ? colors.wire1 : colors.text;
+    ctx.font = `750 ${labelFontWorldPx(zoom, 13)}px IBM Plex Mono, ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(value, c.x + c.width / 2, c.y + c.height * 0.66);
+
     if (on) {
-      const g = ctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, r * 2.35);
-      g.addColorStop(0, "oklch(0.97 0.04 175 / 0.98)");
-      g.addColorStop(0.4, colors.ledOn);
-      g.addColorStop(0.75, "oklch(0.76 0.13 175 / 0.3)");
-      g.addColorStop(1, "oklch(0.5 0.08 175 / 0.06)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2);
+      ctx.fillStyle = colors.wire1;
+      roundRect(
+        ctx,
+        c.x + 5 / zoom,
+        c.y + c.height - 3 / zoom,
+        c.width - 10 / zoom,
+        1.5 / zoom,
+        0.75 / zoom,
+      );
       ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.fillStyle = on ? colors.ledOn : colors.ledOff;
-    ctx.strokeStyle = on ? colors.wire1 : colors.pin0;
-    ctx.lineWidth = 1.15 / this.graph.camera.zoom;
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.fillStyle = on
-      ? "oklch(0.98 0.02 175 / 0.9)"
-      : this.theme === "dark"
-        ? "oklch(1 0 0 / 0.22)"
-        : "oklch(1 0 0 / 0.6)";
-    ctx.arc(cx - r * 0.32, cy - r * 0.32, Math.max(1, r * 0.2), 0, Math.PI * 2);
-    ctx.fill();
-    if (c.label) {
-      ctx.fillStyle = colors.textMuted;
-      ctx.font = "650 9px IBM Plex Sans, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(c.label, cx, c.y - 2);
     }
   }
 

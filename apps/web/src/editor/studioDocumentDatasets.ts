@@ -21,7 +21,6 @@ export function applyJobTitleDataset(input: {
   jobTitle: (id: string, title: string) => string;
   wantsSeqLabels: boolean;
   wantsPinValues: boolean;
-  setShowValues: (show: boolean) => void;
 }): void {
   try {
     if (!input.mission) {
@@ -34,9 +33,9 @@ export function applyJobTitleDataset(input: {
     if (input.wantsSeqLabels) input.el.dataset.seqLabels = "1";
     else delete input.el.dataset.seqLabels;
     if (input.wantsPinValues) {
+      // Advertise the diagnostic capability without forcing visual badges on;
+      // the user controls that layer from the canvas menu.
       input.el.dataset.pinValues = "1";
-      // MIT arithmetic + capture: S/Cout/D/Q nets readable without hunting Values.
-      input.setShowValues(true);
     } else {
       delete input.el.dataset.pinValues;
     }

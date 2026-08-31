@@ -23,7 +23,9 @@ describe("canvas theme semantics", () => {
 
     expect(componentFillColor(colors, "C-AND")).toBe(colors.logicFill);
     expect(componentFillColor(colors, "C-DFF")).toBe(colors.memoryFill);
-    expect(componentFillColor(colors, "C-LED")).toBe(colors.instrumentFill);
+    expect(componentFillColor(colors, "C-LED")).toBe(colors.ioFill);
+    expect(componentFillColor(colors, "C-INPUT")).toBe(colors.ioFill);
+    expect(colors.ioActiveFill).not.toBe(colors.ioFill);
   });
 
   it("keeps signal and port color meanings consistent", () => {

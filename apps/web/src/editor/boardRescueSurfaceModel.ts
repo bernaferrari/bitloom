@@ -175,17 +175,22 @@ export function createBoardRescueSurfaceProps(p: BoardRescueSurfacePorts): Board
       achievementSaved: t("ach.savedLocal", locale),
       achievementSupport: t("ach.toastSupport", locale),
       ghost: boardGhostToast(p.ghostText, p.celebrating, locale),
-      celebration: boardCelebration({
-        locale,
-        celebrating: p.celebrating,
-        fanfare: p.fanfare,
-        fanfareKicker: p.fanfareKicker,
-        totalCleared: p.totalCleared,
-        title: p.celebrationTitle,
-        budget: p.celebrationBudget,
-        ghostBest: p.ghostBest,
-        nextLabLabel: p.nextLabLabel,
-      }),
+      // The completion card owns this moment. Rendering the older celebration
+      // HUD at the same time duplicates the result and creates competing next
+      // actions over the circuit.
+      celebration: p.clearedToast
+        ? null
+        : boardCelebration({
+            locale,
+            celebrating: p.celebrating,
+            fanfare: p.fanfare,
+            fanfareKicker: p.fanfareKicker,
+            totalCleared: p.totalCleared,
+            title: p.celebrationTitle,
+            budget: p.celebrationBudget,
+            ghostBest: p.ghostBest,
+            nextLabLabel: p.nextLabLabel,
+          }),
       celebrationTruthGreen: t("toast.truthGreen", locale),
       celebrationSupport: t("toast.celebrateSupport", locale),
       nextUnlock:

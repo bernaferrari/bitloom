@@ -20,6 +20,8 @@ export type CanvasThemeColors = Readonly<{
   logicFill: string;
   memoryFill: string;
   instrumentFill: string;
+  ioFill: string;
+  ioActiveFill: string;
   text: string;
   textMuted: string;
   pin: string;
@@ -58,6 +60,8 @@ const DARK: CanvasThemeColors = {
   logicFill: "oklch(0.29 0.035 255)",
   memoryFill: "oklch(0.29 0.035 305)",
   instrumentFill: "oklch(0.29 0.03 190)",
+  ioFill: "oklch(0.27 0.014 260)",
+  ioActiveFill: "oklch(0.31 0.045 175)",
   text: "oklch(0.94 0.01 260)",
   textMuted: "oklch(0.69 0.025 260)",
   pin: "oklch(0.55 0.025 260)",
@@ -96,6 +100,8 @@ const LIGHT: CanvasThemeColors = {
   logicFill: "oklch(0.94 0.035 255)",
   memoryFill: "oklch(0.945 0.03 305)",
   instrumentFill: "oklch(0.945 0.03 190)",
+  ioFill: "oklch(0.985 0.004 260)",
+  ioActiveFill: "oklch(0.94 0.045 175)",
   text: "oklch(0.24 0.018 260)",
   textMuted: "oklch(0.49 0.025 260)",
   pin: "oklch(0.62 0.02 260)",
@@ -128,6 +134,7 @@ const LOGIC_COMPONENT_IDS = new Set([
   "C-NOR",
 ]);
 const MEMORY_COMPONENT_IDS = new Set(["C-REGISTER", "C-DFF", "C-TFF", "C-JKFF", "C-LATCH"]);
+const IO_CARD_IDS = new Set(["C-INPUT", "C-OUTPUT", "C-LED"]);
 
 export function canvasThemeColors(theme: CanvasThemeName): CanvasThemeColors {
   return { ...(theme === "light" ? LIGHT : DARK) };
@@ -162,6 +169,7 @@ export function portColor(colors: CanvasThemeColors, value?: LogicValue): string
 export function componentFillColor(colors: CanvasThemeColors, typeId?: string): string {
   if (typeId && LOGIC_COMPONENT_IDS.has(typeId)) return colors.logicFill;
   if (typeId && MEMORY_COMPONENT_IDS.has(typeId)) return colors.memoryFill;
+  if (typeId && IO_CARD_IDS.has(typeId)) return colors.ioFill;
   if (typeId?.startsWith("C-")) return colors.instrumentFill;
   return colors.bodyFill;
 }

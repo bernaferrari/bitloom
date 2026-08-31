@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
-import { MissionClearedToast, type MissionClearedModel } from "./MissionClearedToast";
+import {
+  completionTakeaway,
+  completionTruth,
+  MissionClearedToast,
+  type MissionClearedModel,
+} from "./MissionClearedToast";
 
 let rendered: RenderedSolid | undefined;
 
@@ -23,6 +28,15 @@ const model: MissionClearedModel = {
 };
 
 describe("MissionClearedToast", () => {
+  it("presents concise learning copy without internal board jargon", () => {
+    expect(
+      completionTakeaway(
+        "A button should make a lamp do the opposite — watch the the board. · Y = NOT A on the board.",
+      ),
+    ).toBe("A button should make a lamp do the opposite.");
+    expect(completionTruth("A=0 -> Y=1 · A=1 -> Y=0 · the board")).toBe("A=0 → Y=1 · A=1 → Y=0");
+  });
+
   it("routes folding, progression, and support actions", () => {
     const onFoldModule = vi.fn();
     const onNextMission = vi.fn();

@@ -18733,8 +18733,8 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   }
   if (kind === "cmos-inv") {
     // I/O only — place NOT, then open CMOS forge (inspect is the lesson)
-    placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
+    placeComponent(binding, "C-INPUT", { x: 230, y: 260 }, { label: "A" });
+    placeComponent(binding, "C-LED", { x: 450, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(
       coachToastCopy(
@@ -18750,8 +18750,8 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
 
   if (kind === "inverter" || kind === "not" || kind === "blink") {
     // I/O only — first light is place-the-NOT; Y is an LED so Living Device glows.
-    placeComponent(binding, "C-INPUT", { x: 200, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-LED", { x: 520, y: 260 }, { label: "Y" });
+    placeComponent(binding, "C-INPUT", { x: 230, y: 260 }, { label: "A" });
+    placeComponent(binding, "C-LED", { x: 450, y: 260 }, { label: "Y" });
     setSeededEmpty(true);
     setStatus(
       coachToastCopy(
