@@ -1,15 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
-import { connectPins, primaryShortcut } from "./helpers";
+import { connectPins, placePartAtWorld, primaryShortcut } from "./helpers";
 
 type CampaignSnapshot = Readonly<{
   current: string;
   completed: readonly string[];
+  ownershipChoice?: string | null;
 }>;
 
 async function campaignSnapshot(page: Page): Promise<CampaignSnapshot | null> {
   return page.evaluate(() => {
     const key = Object.keys(localStorage).find((entry) =>
-      entry.startsWith("circuit-studio.first-hour.v2:"),
+      entry.startsWith("circuit-studio.first-hour.v"),
     );
     const raw = key ? localStorage.getItem(key) : null;
     if (!raw) return null;
@@ -201,9 +202,9 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "display-workload",
   ]);
 
-  // Demand pressure is a deliberate UI action, separate from workload
-  // acceptance. Ownership review is intentionally left to the architecture
-  // path handoff, which is only reachable after the full certification spine.
+  // Raising Demand exposes a sixteen-pixel frame order. The click itself cannot
+  // advance the campaign: the existing three output lanes must visibly fail,
+  // then a real board redesign must fill the finite order.
   await page.locator("#design-rail-tab-mission").click();
   await page.locator(".cs-mission-context > summary").click();
   const demand = page.locator("[data-demand-raise]");
@@ -215,6 +216,42 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "data-demand-level",
     beforeDemand!,
   );
+  await expectCampaign(page, "display-pressure", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+    "display-workload",
+  ]);
+  await page.locator("[data-dock-run]").click();
+  await expect(page.locator("[data-demand-order]")).toHaveAttribute(
+    "data-demand-order-state",
+    "backpressured",
+  );
+
+  // Add sixteen independently driven pixel lanes. This is a real board
+  // redesign: each lane is an input/output path that settles to a binary value,
+  // so the frame succeeds because the machine grew—not because the dial moved.
+  for (let lane = 0; lane < 16; lane += 1) {
+    await placePartAtWorld(page, "C-INPUT", 800, 80 + lane * 48);
+    await placePartAtWorld(page, "C-OUTPUT", 960, 80 + lane * 48);
+    const parts = JSON.parse(
+      (await studio.getAttribute("data-observed-values")) ?? "[]",
+    ) as Array<{ typeId?: string }>;
+    const inputIndex = parts.findLastIndex(({ typeId }) => typeId === "C-INPUT");
+    const outputIndex = parts.findLastIndex(({ typeId }) => typeId === "C-OUTPUT");
+    await connectPins(
+      page,
+      { componentIndex: inputIndex, pinId: "y" },
+      { componentIndex: outputIndex, pinId: "a" },
+    );
+  }
+  await page.locator("[data-dock-run]").click();
+  await expect(page.locator("[data-demand-order]")).toHaveAttribute(
+    "data-demand-order-state",
+    "flowing",
+  );
   await expectCampaign(page, "ownership", [
     "first-light",
     "inversion",
@@ -224,4 +261,22 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "display-workload",
     "display-pressure",
   ]);
+
+  // Ownership is a real player decision, not a terminal label. Choosing a
+  // visual machine completes the first-hour record and launches its concrete
+  // counter/timing path over the same project and simulator.
+  await page.locator("[data-play-direction-trigger]").click();
+  await page.locator('[data-play-direction="visual"]').click();
+  await expectCampaign(page, "ownership", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+    "display-workload",
+    "display-pressure",
+    "ownership",
+  ]);
+  await expect.poll(() => campaignSnapshot(page)).toMatchObject({ ownershipChoice: "visual" });
+  await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
 });

@@ -1,22 +1,28 @@
-# Signal Foundry
+# Signal Foundry *(working title — rename pending)*
 
-Zen factory game **and** serious digital-systems studio: shape live information flows, **Make Chip**, raise demand, and grow from one lamp to RISC‑V computers — on one exact circuit model.
+One circuit artifact and one simulator truth, presented through three focused experiences:
 
-MIT 6.1910–**aligned** Academy route is optional (Gate 1 readiness). See `docs/CIRCUIT_FOUNDRY_READINESS.md` and `docs/ADR/0003-signal-foundry-product.md`. Not MIT credit or endorsement.
+- **Play** — make a machine work, then make it scale under real workload.
+- **Studio** — design, inspect, simulate, import, and share digital systems.
+- **Classroom** — assign, test, and submit the same circuit with honest evidence.
 
-> **Build → watch → raise demand → redesign → Make Chip → stamp at scale.**
+The current title collides with another Steam game and is not locked. The screened working-name recommendation is **Relay Garden — Build machines. Grow reliable systems.** See [`docs/product-name-availability-research.md`](./docs/product-name-availability-research.md). **Make Chip** remains product vocabulary.
 
-## Locked product decisions
+> **Build → observe → predict → test → Make Chip → run workload → raise demand → redesign.**
 
-| Pillar     | Choice                                           |
-| ---------- | ------------------------------------------------ |
-| Name       | **Signal Foundry**                               |
-| World      | One recursive workbench (hierarchy), not planets |
-| Demand     | Living Device + Demand Dial (display-first)      |
-| Automation | Make Chip (seal → stamp → revise definition)     |
-| ISA        | RISC‑V canonical                                 |
-| Mastery    | Academy optional, closed-tool rigorous           |
-| Truth      | One simulator for play, HDL, exams, FPGA         |
+## Product architecture
+
+| Pillar | Decision |
+| --- | --- |
+| Artifact | One versioned circuit project across every experience |
+| Truth | One simulator contract for Play, Studio, Classroom, HDL, and FPGA paths |
+| Experiences | Play, Studio, and Classroom use distinct presentation and permissions |
+| World | One recursive workbench; hierarchy is the world |
+| Workload | Living Device + a finite, transaction-backed Demand order |
+| Automation | Make Chip: seal → stamp → revise definition |
+| ISA | RISC‑V is the canonical programmable path |
+
+The complete decision is recorded in [`docs/ADR/0004-one-core-three-experiences.md`](./docs/ADR/0004-one-core-three-experiences.md).
 
 ## Status (vertical slices)
 
@@ -31,7 +37,7 @@ MIT 6.1910–**aligned** Academy route is optional (Gate 1 readiness). See `docs
 | M6 HDL                            | done (Starlark IR + VHDL structural)                            |
 | M7 AI agents                      | done (typed tools + proposal doc + permissions)                 |
 | M8 Logisim compat                 | done (secure XML shell + classification; **parity incomplete**) |
-| M9 Display Foundry / Steam polish | in progress                                                     |
+| M9 Product experience redesign   | Play/Studio/Classroom vertical loop implemented; brand pending  |
 
 ## Locked stack
 
@@ -60,8 +66,8 @@ pnpm build:wasm     # optional WASM package
 ## Monorepo
 
 ```text
-apps/web                 SolidJS product (Signal Foundry)
-apps/desktop             Electron + Steam shell
+apps/web                 SolidJS product: Play, Studio, Classroom
+apps/desktop             Electron + Steam shell (brand rename pending)
 packages/*               shared libraries (@signal-foundry/* scopes — rename deferred)
 crates/*                 Rust simulator + Starlark
 docs/                    Specs, ADRs, milestones, tickets
@@ -71,15 +77,15 @@ docs/                    Specs, ADRs, milestones, tickets
 
 - Vertical slices with real states — not empty screens
 - Tests ship with behavior (`pnpm check`)
-- Play and engineering share one exact truth
-- Make Chip is the automation fantasy; demand creates bottlenecks
+- Play, Studio, and Classroom share one exact project and simulator contract
+- Make Chip is the automation fantasy; finite demand exposes causal bottlenecks
 - AI never edits raw project JSON / `.circ` under normal operation
 - Nothing disappears silently on Logisim import (classified shell — **not** full Logisim-evolution parity)
 - No dark-pattern engagement systems
 
-## Steam + MIT quality bar (honest)
+## Release quality bar (honest)
 
-Teaching spine is **in-repo product-complete** (Gate-1 → pipeline). Steam **90%+ is not claimable** from automation.
+Automated correctness is strong, but public-launch quality is not claimable from automation alone. The colliding product name, real Steam AppID, signing/notarization, hardware runs, and novice/educator studies remain external gates.
 
 | Gate                       | Status                                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------------- |

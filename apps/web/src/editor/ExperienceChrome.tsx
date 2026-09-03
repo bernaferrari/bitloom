@@ -2,9 +2,10 @@ import { A } from "@solidjs/router";
 import { Show } from "solid-js";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { experienceById, workspacePolicyFor, type ExperienceId } from "../lib/experience";
+import type { FirstHourDirection } from "../lib/firstHourCampaign";
 import { PlayCampaignProgress } from "./PlayCampaignProgress";
 
-export function ExperienceChrome(props: { experience: ExperienceId; locale: LocaleId; projectId?: string; assignmentId?: string }) {
+export function ExperienceChrome(props: { experience: ExperienceId; locale: LocaleId; projectId?: string; assignmentId?: string; onChoosePlayDirection?: (direction: FirstHourDirection) => void }) {
   const definition = () => experienceById(props.experience);
   const policy = () => workspacePolicyFor(definition());
   return (
@@ -13,7 +14,15 @@ export function ExperienceChrome(props: { experience: ExperienceId; locale: Loca
       <span class="cs-experience-chrome__promise">{t(definition().promiseKey, props.locale)}</span>
       <Show when={policy().foreground === "goal-workload"}>
         <Show when={props.projectId} fallback={<span data-experience-goal>{t("play.goal", props.locale)}</span>}>
-          {(projectId) => <PlayCampaignProgress projectId={projectId()} locale={props.locale} />}
+          {(projectId) => (
+            <PlayCampaignProgress
+              projectId={projectId()}
+              locale={props.locale}
+              {...(props.onChoosePlayDirection
+                ? { onChooseDirection: props.onChoosePlayDirection }
+                : {})}
+            />
+          )}
         </Show>
       </Show>
       <Show when={policy().foreground === "tests-evidence"}>

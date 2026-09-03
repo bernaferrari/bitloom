@@ -213,6 +213,8 @@ export type StudioCompletionPorts = Readonly<{
   /** Live factory diagnosis from the last executed run; null when unknown. Optional keeps ports narrow. */
   lastBottleneck?: () => ThroughputBottleneck | null;
   workloadSlice?: () => WorkloadSlice;
+  demandLevel?: () => number;
+  workloadTransactionTarget?: () => number;
   onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
   components: () => YComponent[];
   wireCount: () => number;
@@ -595,9 +597,22 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
       wireCount: p.wireCount(),
       liveBottleneck: { netlist: buildNetlist(), packedFlat: null },
       ...(p.workloadSlice ? { workloadSlice: p.workloadSlice() } : {}),
+      ...(p.workloadTransactionTarget
+        ? { workloadTransactionTarget: p.workloadTransactionTarget() }
+        : {}),
       onWorkloadTransactions: (metrics) => {
-        if (consumeFirstHourUserWorkloadRun(p.projectId) && metrics.accepted > 0) {
+        const explicitRun = consumeFirstHourUserWorkloadRun(p.projectId);
+        if (explicitRun && metrics.accepted > 0) {
           p.onPlayCampaignEvent?.("workload-run");
+        }
+        const target = p.workloadTransactionTarget?.() ?? 1;
+        if (
+          explicitRun &&
+          (p.demandLevel?.() ?? 0) > 0 &&
+          metrics.accepted >= target &&
+          metrics.backpressured === 0
+        ) {
+          p.onPlayCampaignEvent?.("display-pressure");
         }
       },
     });

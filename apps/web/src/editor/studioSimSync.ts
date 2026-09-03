@@ -56,9 +56,11 @@ export type StudioSimSyncPorts = Readonly<{
   wireCount: number;
   liveBottleneck?: { netlist: unknown; packedFlat: unknown };
   workloadSlice?: WorkloadSlice;
+  workloadTransactionTarget?: number;
   onWorkloadTransactions?: (
     metrics: Readonly<{
       accepted: number;
+      backpressured: number;
       acceptedTransactions: readonly Readonly<{ causalId: string }>[];
     }>,
   ) => void;
@@ -122,6 +124,9 @@ export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
     timed: p.timedSim(),
     ...(p.liveBottleneck ? { liveBottleneck: p.liveBottleneck } : {}),
     ...(p.workloadSlice ? { workloadSlice: p.workloadSlice } : {}),
+    ...(p.workloadTransactionTarget
+      ? { workloadTransactionTarget: p.workloadTransactionTarget }
+      : {}),
     onWorkloadTransactions: p.onWorkloadTransactions,
   } as Parameters<typeof runEditorSimulationSync>[0]).catch(() => {
     const missionId = p.activeMissionId();

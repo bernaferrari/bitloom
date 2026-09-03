@@ -5,6 +5,7 @@ import type { AssignmentArtifact, AssignmentTest } from "./classroomAssignment";
 export const CLASSROOM_SUBMISSION_VERSION = 1 as const;
 export const CLASSROOM_SUBMISSION_META_KEY = "classroomSubmission.v1";
 const STORAGE_PREFIX = "classroom.submission.v1";
+const CLASSROOM_SIMULATOR_PROFILE = { engine: "simulator-js", version: "2" } as const;
 
 type EvidenceKind = "project" | "test-results" | "explanation";
 
@@ -222,6 +223,21 @@ export function runAssignmentTests(
   now = new Date(),
 ): AssignmentTestRun {
   const at = now.toISOString();
+  const simulator = artifact.simulator;
+  if (
+    !simulator ||
+    simulator.engine !== CLASSROOM_SIMULATOR_PROFILE.engine ||
+    simulator.version !== CLASSROOM_SIMULATOR_PROFILE.version
+  ) {
+    const received = simulator && typeof simulator === "object"
+      ? `${String(simulator.engine)}@${String(simulator.version)}`
+      : "missing";
+    return invalidRun(
+      project,
+      at,
+      `Unsupported classroom simulator profile: expected ${CLASSROOM_SIMULATOR_PROFILE.engine}@${CLASSROOM_SIMULATOR_PROFILE.version}, received ${received}`,
+    );
+  }
   const projectCheck = validateProject(project);
   const snapshot = componentSnapshot(project);
   if (!projectCheck.ok || !snapshot) return invalidRun(project, at, "Project has no valid circuit");

@@ -67,7 +67,7 @@ export function shouldForceMissionSeed(
 
 export function openStudioMission(
   id: string,
-  opts: { forceSeed?: boolean } | undefined,
+  opts: { forceSeed?: boolean; bypassUnlock?: boolean } | undefined,
   p: StudioOpenMissionPorts,
 ): boolean {
   const mission = p.missions.find((entry) => entry.id === id);
@@ -87,7 +87,7 @@ export function openStudioMission(
   }
   const campaign = p.campaignForUnlocks();
   const unlocked = p.unlockedCapsuleIds(campaign);
-  if (!unlocked.has(id) && !p.completedMissions().includes(id)) {
+  if (!opts?.bypassUnlock && !unlocked.has(id) && !p.completedMissions().includes(id)) {
     p.setStatus(
       p.capsuleLockedReason(id, campaign.completed, !!campaign.certificationComplete, p.locale) ||
         coachToastCopy("Locked by curriculum stage", p.locale),

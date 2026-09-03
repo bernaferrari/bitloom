@@ -213,7 +213,9 @@ describe("applyPresentedSimulation liveBottleneck", () => {
   it("emits transactions only for the explicitly enabled Display workload", () => {
     const [snapshot] = ports({ netlist, packedFlat: null }, "display-foundry");
     expect(snapshot?.transactions).toMatchObject({ accepted: 1, offered: 1 });
-    expect(snapshot?.transactions?.acceptedTransactions[0]?.causalId).toBe("in:legacy:0");
+    expect(snapshot?.transactions?.acceptedTransactions[0]?.causalId).toContain(
+      "in:frame:1:pixel:0:y",
+    );
   });
 
   it("counts changed sink values when the default untimed engine has no transition trace", () => {
@@ -236,5 +238,24 @@ describe("applyPresentedSimulation liveBottleneck", () => {
 
   it("omits the bottleneck without topology context or an untimed trace", () => {
     expect(ports()[0]?.bottleneck).toBeUndefined();
+  });
+
+  it("reports a finite display-frame shortfall when output lanes cannot fill demand", () => {
+    const snapshots: ThroughputSnapshot[] = [];
+    applyPresentedSimulation(scalarExecution([]), {
+      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
+      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
+      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
+      gateCount: 3, wireCount: 0, timed: false,
+      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+      workloadTransactionTarget: 8,
+    });
+    expect(snapshots[0]?.transactions).toMatchObject({
+      offered: 8,
+      accepted: 1,
+      backpressured: 7,
+    });
   });
 });

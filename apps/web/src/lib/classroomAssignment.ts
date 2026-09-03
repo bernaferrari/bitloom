@@ -72,7 +72,7 @@ function introStarterProject(): ProjectDocument {
     { id: input, typeId: "C-INPUT", position: { x: 120, y: 180 }, rotation: 0 as const, properties: { label: "IN" } },
     { id: not, typeId: "C-NOT", position: { x: 360, y: 180 }, rotation: 0 as const, properties: {} },
     { id: output, typeId: "C-OUTPUT", position: { x: 600, y: 180 }, rotation: 0 as const, properties: { label: "LAMP" } },
-  ], wires: [{ id: wire, points: [{ x: 168, y: 180 }, { x: 360, y: 180 }], start: { componentId: input, pinId: "out", role: "source" as const }, end: { componentId: not, pinId: "in", role: "target" as const } }] };
+  ], wires: [{ id: wire, points: [{ x: 148, y: 194 }, { x: 360, y: 194 }], start: { componentId: input, pinId: "y", role: "source" as const }, end: { componentId: not, pinId: "a", role: "target" as const } }] };
   return { ...project, circuits: [{ id: circuitId, name: "First light" }], circuitDocuments: { [circuitId]: circuit } };
 }
 

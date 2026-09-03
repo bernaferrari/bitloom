@@ -6,8 +6,10 @@
  * prediction UI, Demand Dial, and Make Chip actions report events into it.
  */
 
-export const FIRST_HOUR_CAMPAIGN_VERSION = 2 as const;
+export const FIRST_HOUR_CAMPAIGN_VERSION = 3 as const;
 export const FIRST_HOUR_CAMPAIGN_ID = "first-hour-v1";
+
+export type FirstHourDirection = "visual" | "sound" | "programmable";
 
 export type FirstHourBeatId =
   | "first-light"
@@ -23,6 +25,7 @@ export type FirstHourCampaignState = Readonly<{
   version: typeof FIRST_HOUR_CAMPAIGN_VERSION;
   current: FirstHourBeatId;
   completed: readonly FirstHourBeatId[];
+  ownershipChoice: FirstHourDirection | null;
 }>;
 
 export type FirstHourCampaignEvent =
@@ -101,7 +104,18 @@ export function repetitionEventFromTypeIds(
 }
 
 export function initialFirstHourCampaign(): FirstHourCampaignState {
-  return { version: FIRST_HOUR_CAMPAIGN_VERSION, current: "first-light", completed: [] };
+  return {
+    version: FIRST_HOUR_CAMPAIGN_VERSION,
+    current: "first-light",
+    completed: [],
+    ownershipChoice: null,
+  };
+}
+
+export function firstHourDirectionMissionId(direction: FirstHourDirection): string {
+  if (direction === "visual") return "sf.counter4";
+  if (direction === "sound") return "sf.pwm2";
+  return "sf.rv32i-sum";
 }
 
 export function firstHourBeatIndex(beat: FirstHourBeatId): number {
@@ -117,8 +131,17 @@ export function advanceFirstHourCampaign(
   const completed = [...state.completed, state.current];
   const next = ORDER[firstHourBeatIndex(state.current) + 1];
   return next
-    ? { version: FIRST_HOUR_CAMPAIGN_VERSION, current: next, completed }
-    : { version: FIRST_HOUR_CAMPAIGN_VERSION, current: "ownership", completed };
+    ? { ...state, version: FIRST_HOUR_CAMPAIGN_VERSION, current: next, completed }
+    : { ...state, version: FIRST_HOUR_CAMPAIGN_VERSION, current: "ownership", completed };
+}
+
+export function chooseFirstHourDirection(
+  state: FirstHourCampaignState,
+  direction: FirstHourDirection,
+): FirstHourCampaignState {
+  if (state.current !== "ownership" || state.completed.includes("ownership")) return state;
+  const advanced = advanceFirstHourCampaign(state, "ownership-review");
+  return { ...advanced, ownershipChoice: direction };
 }
 
 export function serializeFirstHourCampaign(state: FirstHourCampaignState): string {
@@ -126,6 +149,7 @@ export function serializeFirstHourCampaign(state: FirstHourCampaignState): strin
     version: FIRST_HOUR_CAMPAIGN_VERSION,
     current: state.current,
     completed: [...state.completed],
+    ownershipChoice: state.ownershipChoice,
   });
 }
 
@@ -140,10 +164,16 @@ export function parseFirstHourCampaign(raw: string | null | undefined): FirstHou
           ORDER.includes(beat as FirstHourBeatId),
         )
       : [];
+    const ownershipChoice = ["visual", "sound", "programmable"].includes(
+      value.ownershipChoice as FirstHourDirection,
+    )
+      ? (value.ownershipChoice as FirstHourDirection)
+      : null;
     return {
       version: FIRST_HOUR_CAMPAIGN_VERSION,
       current: value.current as FirstHourBeatId,
       completed: [...new Set(completed)],
+      ownershipChoice,
     };
   } catch {
     return initialFirstHourCampaign();

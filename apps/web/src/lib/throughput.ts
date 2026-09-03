@@ -40,7 +40,7 @@ export type ThroughputSnapshot = {
   /** Present only when an executed trace + topology yield a diagnosis. */
   bottleneck?: ThroughputBottleneck;
   /** Optional canonical workload evidence for transaction-backed factory slices. */
-  transactions?: import("./factoryTransactions").FactoryTransactionMetrics<string>;
+  transactions?: import("./factoryTransactions").FactoryTransactionMetrics<unknown>;
 };
 
 export type ExecutedTraceThroughputArgs = {

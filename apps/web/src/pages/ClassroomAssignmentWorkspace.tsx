@@ -26,6 +26,33 @@ type Props = Readonly<{
 
 type Feedback = Readonly<{ tone: "success" | "error"; title: string; body: string }>;
 
+function failedRunFeedback(run: AssignmentTestRun, locale: LocaleId): Feedback {
+  const test = run.tests.find((item) => !item.ok);
+  const vector = test?.vectors.find((item) => !item.ok);
+  const mismatch = vector
+    ? Object.entries(vector.expected).find(([key, expected]) =>
+        vector.actual[key] !== (expected ? "1" : "0"),
+      )
+    : null;
+  if (!test || !vector || !mismatch) {
+    return {
+      tone: "error",
+      title: t("classroom.testFailedTitle", locale),
+      body: run.error ?? t("classroom.testRunFailed", locale),
+    };
+  }
+  const [output, expected] = mismatch;
+  return {
+    tone: "error",
+    title: t("classroom.testFailedTitle", locale),
+    body: t("classroom.testFailureDetail", locale)
+      .replace("{test}", testLabel(test.testId, locale))
+      .replace("{output}", output)
+      .replace("{expected}", String(expected))
+      .replace("{actual}", vector.actual[output] ?? "X"),
+  };
+}
+
 function testLabel(testId: string, locale: LocaleId): string {
   if (testId === "on") return locale === "pt-BR" ? "Entrada ligada" : "Input on";
   return testId;
@@ -96,11 +123,13 @@ export function ClassroomAssignmentWorkspace(props: Props) {
       const nextState = stateAfterTestRun(props.artifact, current, currentState, result);
       persist(nextState, current);
       setRun(result);
-      setFeedback({
-        tone: result.ok ? "success" : "error",
-        title: t(result.ok ? "classroom.testsPassedTitle" : "classroom.testFailedTitle", props.locale),
-        body: t(result.ok ? "classroom.testRunPassed" : "classroom.testRunFailed", props.locale),
-      });
+      setFeedback(result.ok
+        ? {
+            tone: "success",
+            title: t("classroom.testsPassedTitle", props.locale),
+            body: t("classroom.testRunPassed", props.locale),
+          }
+        : failedRunFeedback(result, props.locale));
     } finally {
       setBusy(false);
     }

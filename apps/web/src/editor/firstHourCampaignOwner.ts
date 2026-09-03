@@ -1,8 +1,10 @@
 import {
   advanceFirstHourCampaign,
+  chooseFirstHourDirection,
   loadFirstHourCampaign,
   saveFirstHourCampaign,
   workloadEventFromMetrics,
+  type FirstHourDirection,
   type FirstHourCampaignEvent,
   type FirstHourCampaignState,
 } from "../lib/firstHourCampaign";
@@ -22,10 +24,20 @@ export type FirstHourCampaignChange = Readonly<{
 
 const userWorkloadRuns = new Set<string>();
 
+function publishFirstHourCampaign(projectId: string, state: FirstHourCampaignState): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<FirstHourCampaignChange>(FIRST_HOUR_CAMPAIGN_CHANGED, {
+      detail: { projectId, state },
+    }),
+  );
+}
+
 /** Arm transaction evidence only for an explicit Run click on the workload beat. */
 export function markFirstHourUserWorkloadRun(projectId: string, storage?: Storage): void {
   const target = storage ?? (typeof localStorage === "undefined" ? undefined : localStorage);
-  if (loadFirstHourCampaign(projectId, target).current === "display-workload") {
+  const current = loadFirstHourCampaign(projectId, target).current;
+  if (current === "display-workload" || current === "display-pressure") {
     userWorkloadRuns.add(projectId);
   }
 }
@@ -46,11 +58,21 @@ export function recordFirstHourEvent(
   const next = advanceFirstHourCampaign(current, event);
   if (next !== current) {
     saveFirstHourCampaign(ports.projectId, next, ports.storage);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent<FirstHourCampaignChange>(FIRST_HOUR_CAMPAIGN_CHANGED, {
-        detail: { projectId: ports.projectId, state: next },
-      }));
-    }
+    publishFirstHourCampaign(ports.projectId, next);
+  }
+  return next;
+}
+
+export function recordFirstHourOwnershipChoice(
+  ports: FirstHourCampaignOwnerPorts,
+  direction: FirstHourDirection,
+): FirstHourCampaignState {
+  const current = loadFirstHourCampaign(ports.projectId, ports.storage);
+  if (ports.experience !== "play") return current;
+  const next = chooseFirstHourDirection(current, direction);
+  if (next !== current) {
+    saveFirstHourCampaign(ports.projectId, next, ports.storage);
+    publishFirstHourCampaign(ports.projectId, next);
   }
   return next;
 }

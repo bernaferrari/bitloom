@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   advanceFirstHourCampaign,
+  chooseFirstHourDirection,
+  firstHourDirectionMissionId,
   firstHourCampaignStorageKey,
   initialFirstHourCampaign,
   loadFirstHourCampaign,
@@ -52,7 +54,7 @@ describe("first-hour Play campaign", () => {
 
   it("deduplicates malformed completion history without changing the current beat", () => {
     const state = parseFirstHourCampaign(
-      '{"version":2,"current":"prediction","completed":["first-light","first-light","nope"]}',
+      '{"version":3,"current":"prediction","completed":["first-light","first-light","nope"]}',
     );
     expect(state.completed).toEqual(["first-light"]);
     expect(state.current).toBe("prediction");
@@ -70,5 +72,26 @@ describe("first-hour Play campaign", () => {
     expect(repetitionEventFromTypeIds(["C-NOT", "C-NOT", "C-NOT"], ["C-NOT"])).toBe(
       "pattern-repeated",
     );
+  });
+
+  it("persists a final ownership direction and maps it to a real next machine", () => {
+    let state = initialFirstHourCampaign();
+    for (const event of [
+      "direct-wire",
+      "inversion-wired",
+      "prediction-made",
+      "pattern-repeated",
+      "chip-made",
+      "workload-run",
+      "display-pressure",
+    ] as const) {
+      state = advanceFirstHourCampaign(state, event);
+    }
+    state = chooseFirstHourDirection(state, "sound");
+    expect(state.completed).toHaveLength(8);
+    expect(state.ownershipChoice).toBe("sound");
+    expect(firstHourDirectionMissionId("visual")).toBe("sf.counter4");
+    expect(firstHourDirectionMissionId("sound")).toBe("sf.pwm2");
+    expect(firstHourDirectionMissionId("programmable")).toBe("sf.rv32i-sum");
   });
 });

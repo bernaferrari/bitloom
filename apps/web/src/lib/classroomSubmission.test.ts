@@ -48,6 +48,20 @@ describe("classroom assignment submission", () => {
     expect(run.tests[0]?.vectors[0]?.actual).toEqual({ output: "0" });
   });
 
+  it.each([
+    ["simulator-wasm", "2"],
+    ["simulator-js", "1"],
+  ] as const)("rejects unsupported simulator profile %s@%s instead of silently using JsEngine", (engine, version) => {
+    const project = completedProject();
+    const artifact = { ...INTRO_ASSIGNMENT, simulator: { engine, version } };
+
+    const run = runAssignmentTests(artifact, project);
+
+    expect(run).toMatchObject({ ok: false, passed: 0, total: 0 });
+    expect(run.error).toContain(`received ${engine}@${version}`);
+    expect(run.error).toContain("expected simulator-js@2");
+  });
+
   it("persists the run in project metadata and submits only fresh passing evidence", () => {
     const project = completedProject();
     const initial = classroomSubmissionState(project, INTRO_ASSIGNMENT.id, null);

@@ -105,6 +105,10 @@ export type StudioShellPort = {
   clearPlacePreview: () => void;
   onWheel: Chrome["onWheel"];
   online: Accessor<boolean>;
+  openMissionById: (
+    id: string,
+    opts?: { forceSeed?: boolean; bypassUnlock?: boolean },
+  ) => void;
   packedSimValues: Accessor<Record<string, { bits: readonly string[] } | undefined>>;
   peerScreen: (peer: { x: number; y: number }) => { left: string; top: string };
   peers: Accessor<

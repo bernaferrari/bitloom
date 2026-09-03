@@ -198,7 +198,10 @@ export interface StudioMissionFlowActions extends StudioUnlockHelpers {
   focusCmosForge(): void;
   focusPredictCoach(): void;
   resetAllProgress(): void;
-  openMissionById(id: string, opts?: { forceSeed?: boolean }): boolean;
+  openMissionById(
+    id: string,
+    opts?: { forceSeed?: boolean; bypassUnlock?: boolean },
+  ): boolean;
   goNextMission(): void;
 }
 
@@ -302,7 +305,10 @@ export function createStudioMissionFlowActions(
       bumpCheck: p.bumpCheck,
     });
 
-  function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
+  function openMissionById(
+    id: string,
+    opts?: { forceSeed?: boolean; bypassUnlock?: boolean },
+  ) {
     p.clearAdvanceApi.open = openMissionById;
     return openStudioMission(id, opts, {
       locale: p.locale(),

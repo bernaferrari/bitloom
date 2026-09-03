@@ -4,6 +4,7 @@ import {
   consumeFirstHourUserWorkloadRun,
   markFirstHourUserWorkloadRun,
   recordFirstHourEvent,
+  recordFirstHourOwnershipChoice,
   recordFirstHourWorkload,
 } from "./firstHourCampaignOwner";
 
@@ -62,10 +63,13 @@ describe("first-hour campaign runtime owner", () => {
       recordFirstHourEvent(ports, event);
     }
     expect(recordFirstHourEvent(ports, "display-pressure").current).toBe("ownership");
-    expect(recordFirstHourEvent(ports, "ownership-review").current).toBe("ownership");
+    const chosen = recordFirstHourOwnershipChoice(ports, "visual");
+    expect(chosen.current).toBe("ownership");
+    expect(chosen.completed).toHaveLength(8);
+    expect(chosen.ownershipChoice).toBe("visual");
   });
 
-  it("arms workload evidence only while the workload beat is current", () => {
+  it("arms explicit run evidence through the workload and pressure beats", () => {
     const s = storage();
     const projectId = "explicit-workload-run";
     const ports = { projectId, experience: "play", storage: s.api };
@@ -86,13 +90,18 @@ describe("first-hour campaign runtime owner", () => {
     markFirstHourUserWorkloadRun(projectId, s.api);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(true);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(false);
+
+    recordFirstHourEvent(ports, "workload-run");
+    markFirstHourUserWorkloadRun(projectId, s.api);
+    expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(true);
   });
 
   it("does not mutate the caller's initial state object", () => {
     expect(initialFirstHourCampaign()).toEqual({
-      version: 2,
+      version: 3,
       current: "first-light",
       completed: [],
+      ownershipChoice: null,
     });
   });
 });

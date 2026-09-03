@@ -40,7 +40,9 @@ describe("ClassroomAssignmentWorkspace", () => {
     surface.querySelector<HTMLButtonElement>("[data-run-assignment-tests]")?.click();
     await Promise.resolve();
     expect(surface.querySelector("[data-classroom-test-run]")).toBeTruthy();
-    expect(surface.querySelector("[data-classroom-status]")?.textContent).toMatch(/visible tests/i);
+    expect(surface.querySelector("[data-classroom-status]")?.textContent).toMatch(
+      /circuit needs a fix.*project has no valid circuit/i,
+    );
     expect(surface.textContent).not.toContain("hidden:intro-inverter:1");
   });
 });

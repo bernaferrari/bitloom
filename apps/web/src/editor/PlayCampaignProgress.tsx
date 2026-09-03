@@ -1,7 +1,17 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
-import { FIRST_HOUR_BEATS, loadFirstHourCampaign, type FirstHourBeatId, type FirstHourCampaignState } from "../lib/firstHourCampaign";
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import {
+  FIRST_HOUR_BEATS,
+  loadFirstHourCampaign,
+  type FirstHourBeatId,
+  type FirstHourCampaignState,
+  type FirstHourDirection,
+} from "../lib/firstHourCampaign";
 import { uiText as t, type LocaleId, type MessageKey } from "../lib/i18n";
-import { FIRST_HOUR_CAMPAIGN_CHANGED, type FirstHourCampaignChange } from "./firstHourCampaignOwner";
+import {
+  FIRST_HOUR_CAMPAIGN_CHANGED,
+  recordFirstHourOwnershipChoice,
+  type FirstHourCampaignChange,
+} from "./firstHourCampaignOwner";
 
 const GOAL_KEY: Readonly<Record<FirstHourBeatId, MessageKey>> = {
   "first-light": "play.beat.firstLight",
@@ -14,7 +24,25 @@ const GOAL_KEY: Readonly<Record<FirstHourBeatId, MessageKey>> = {
   ownership: "play.beat.ownership",
 };
 
-export function PlayCampaignProgress(props: { projectId: string; locale: LocaleId }) {
+const DIRECTIONS: readonly Readonly<{
+  id: FirstHourDirection;
+  label: MessageKey;
+  description: MessageKey;
+}>[] = [
+  { id: "visual", label: "play.direction.visual", description: "play.direction.visualHint" },
+  { id: "sound", label: "play.direction.sound", description: "play.direction.soundHint" },
+  {
+    id: "programmable",
+    label: "play.direction.programmable",
+    description: "play.direction.programmableHint",
+  },
+];
+
+export function PlayCampaignProgress(props: {
+  projectId: string;
+  locale: LocaleId;
+  onChooseDirection?: (direction: FirstHourDirection) => void;
+}) {
   const [campaign, setCampaign] = createSignal(loadFirstHourCampaign(props.projectId, localStorage));
   onMount(() => {
     const update = (event: Event) => {
@@ -24,10 +52,59 @@ export function PlayCampaignProgress(props: { projectId: string; locale: LocaleI
     window.addEventListener(FIRST_HOUR_CAMPAIGN_CHANGED, update);
     onCleanup(() => window.removeEventListener(FIRST_HOUR_CAMPAIGN_CHANGED, update));
   });
-  const copy = (state: FirstHourCampaignState) =>
-    t("play.campaignProgress", props.locale)
+  const copy = (state: FirstHourCampaignState) => {
+    if (state.ownershipChoice) {
+      const direction = DIRECTIONS.find((item) => item.id === state.ownershipChoice)!;
+      return t("play.campaignComplete", props.locale).replace(
+        "{direction}",
+        t(direction.label, props.locale),
+      );
+    }
+    return t("play.campaignProgress", props.locale)
       .replace("{done}", String(state.completed.length))
       .replace("{total}", String(FIRST_HOUR_BEATS.length))
       .replace("{goal}", t(GOAL_KEY[state.current], props.locale));
-  return <span class="cs-experience-chrome__progress" data-play-campaign-progress>{copy(campaign())}</span>;
+  };
+  const ownershipPending = () =>
+    campaign().current === "ownership" && !campaign().ownershipChoice;
+  const choose = (direction: FirstHourDirection) => {
+    recordFirstHourOwnershipChoice(
+      { projectId: props.projectId, experience: "play", storage: localStorage },
+      direction,
+    );
+    props.onChooseDirection?.(direction);
+  };
+  return (
+    <div class="cs-play-campaign" data-play-campaign>
+      <span class="cs-experience-chrome__progress" data-play-campaign-progress>
+        {copy(campaign())}
+      </span>
+      <Show when={ownershipPending()}>
+        <details class="cs-play-direction" data-play-direction-chooser>
+          <summary class="cs-experience-chrome__action" data-play-direction-trigger>
+            {t("play.direction.choose", props.locale)}
+          </summary>
+          <div class="cs-play-direction__panel" role="group" aria-label={t("play.direction.title", props.locale)}>
+            <strong>{t("play.direction.title", props.locale)}</strong>
+            <p>{t("play.direction.blurb", props.locale)}</p>
+            <div class="cs-play-direction__options">
+              <For each={DIRECTIONS}>
+                {(direction) => (
+                  <button
+                    type="button"
+                    class="cs-play-direction__option"
+                    data-play-direction={direction.id}
+                    onClick={() => choose(direction.id)}
+                  >
+                    <strong>{t(direction.label, props.locale)}</strong>
+                    <span>{t(direction.description, props.locale)}</span>
+                  </button>
+                )}
+              </For>
+            </div>
+          </div>
+        </details>
+      </Show>
+    </div>
+  );
 }

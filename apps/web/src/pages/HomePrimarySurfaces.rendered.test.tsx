@@ -12,29 +12,32 @@ afterEach(() => {
 
 describe("Home primary surfaces", () => {
   it.each([
-    ["en" as const, "Creating project…"],
-    ["pt-BR" as const, "Criando projeto…"],
-  ])("names the %s project-loading action", (locale, loadingLabel) => {
+    ["en" as const, ["Start a machine", "Open the studio", "Enter classroom"]],
+    ["pt-BR" as const, ["Iniciar uma máquina", "Abrir o estúdio", "Entrar na sala de aula"]],
+  ])("presents the three %s experience actions", (locale, actionLabels) => {
+    const onEnterExperience = vi.fn();
     rendered = renderSolid(() => (
       <HomeProjectLauncher
         locale={locale}
         hidden={false}
-        loading
+        loading={false}
         recentProject={undefined}
-        onNewProject={vi.fn()}
         onContinueProject={vi.fn()}
-        onStartLearning={vi.fn()}
         onOpenSupport={vi.fn()}
+        onEnterExperience={onEnterExperience}
       />
     ));
 
-    const loadingAction = rendered.container.querySelector<HTMLButtonElement>(
-      "[data-home-project-loading='true']",
-    );
-    expect(loadingAction?.disabled).toBe(true);
-    expect(loadingAction?.getAttribute("aria-busy")).toBe("true");
-    expect(loadingAction?.getAttribute("aria-label")).toBe(loadingLabel);
-    expect(loadingAction?.textContent?.trim()).toBe(loadingLabel);
+    const actions = [...rendered.container.querySelectorAll<HTMLButtonElement>(
+      "[data-experience-boundary] button",
+    )];
+    expect(actions.map((button) => button.textContent?.trim())).toEqual(actionLabels);
+    actions.forEach((button) => button.click());
+    expect(onEnterExperience.mock.calls.map(([experience]) => experience)).toEqual([
+      "play",
+      "studio",
+      "classroom",
+    ]);
   });
 
   it("formats recent-project dates for the selected locale and preserves the full name", () => {

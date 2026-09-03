@@ -7,6 +7,7 @@ import { domainCopy } from "../lib/foundryCopy";
 import { CircuitAssessmentLauncher } from "../editor/CircuitAssessmentLauncher";
 import { createCircuitAssessmentProject } from "../lib/learningAssessmentRoute";
 import { QuizWorkspaceHeader, type QuizMode } from "./QuizWorkspaceHeader";
+import "./SecondaryRoutes.css";
 import "./QuizRoute.css";
 import { INTRO_ASSIGNMENT, INTRO_ASSIGNMENT_ID } from "../lib/classroomAssignment";
 import { listProjects, saveProject } from "../lib/projectStore";

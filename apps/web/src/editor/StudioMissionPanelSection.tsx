@@ -157,7 +157,6 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
             raiseDemand: () => {
               const next = raiseDemand(demandLevel()).level as DemandLevel;
               setDemandLevel(next);
-              recordPlayCampaignEvent("display-pressure");
             },
             openSupport: openSettingsSupport,
             openMission: (id) => openMissionById(id, { forceSeed: true }),

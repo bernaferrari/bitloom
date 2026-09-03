@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-07-21)
+Superseded in part by [ADR 0004](./0004-one-core-three-experiences.md) (2026-09-03). The one-workbench, Living Device, Demand Dial, Make Chip, RISC-V, and one-simulator principles remain; the Signal Foundry name lock and certification-first presentation do not.
 
 ## Context
 

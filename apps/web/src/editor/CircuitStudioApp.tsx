@@ -2845,13 +2845,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const restoreActiveMissionSeed = () => missionFlow.restoreActiveMissionSeed();
   const focusCmosForge = () => missionFlow.focusCmosForge();
   const focusPredictCoach = () => missionFlow.focusPredictCoach();
-
   // Mission completion / contract frame / netlist / sim-sync actions — extracted
   // verbatim into studioCompletionActions.ts; clockTimer/lastEngine/waveT/
   // prevBreakValues stay app-owned via closure ports.
   const completionActions = createStudioCompletionActions({
     ...s,
     workloadSlice: () => workloadSliceFromMetadata(projectLive().metadata),
+    demandLevel: () => demandLevel(), workloadTransactionTarget: () => demand().transactionTarget ?? 1,
     binding: () => binding,
     canMutate: () => !!collaborationController?.canMutate(),
     effectiveRequirePrediction,
@@ -3254,7 +3254,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
   });
 
-  function openMissionById(id: string, opts?: { forceSeed?: boolean }) {
+  function openMissionById(id: string, opts?: { forceSeed?: boolean; bypassUnlock?: boolean }) {
     missionFlow.openMissionById(id, opts);
   }
 
@@ -3447,7 +3447,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           onPointerUp,
           clearPlacePreview,
           onWheel,
-          online,
+          online, openMissionById,
           packedSimValues,
           peerScreen,
           peers,

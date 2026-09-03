@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ExperienceChrome } from "./ExperienceChrome";
 import { recordFirstHourEvent } from "./firstHourCampaignOwner";
@@ -26,6 +26,42 @@ describe("ExperienceChrome", () => {
     recordFirstHourEvent({ projectId: "p1", experience: "play", storage: localStorage }, "direct-wire");
     expect(rendered.container.querySelector("[data-play-campaign-progress]")?.textContent).toContain(
       "1/8 · Add NOT and prove inversion",
+    );
+    rendered.dispose();
+  });
+
+  it("completes ownership through an explicit next-machine choice", () => {
+    localStorage.clear();
+    const onChoose = vi.fn();
+    rendered = renderSolid(() => (
+      <ExperienceChrome
+        experience="play"
+        locale="en"
+        projectId="owned"
+        onChoosePlayDirection={onChoose}
+      />
+    ));
+    for (const event of [
+      "direct-wire",
+      "inversion-wired",
+      "prediction-made",
+      "pattern-repeated",
+      "chip-made",
+      "workload-run",
+      "display-pressure",
+    ] as const) {
+      recordFirstHourEvent(
+        { projectId: "owned", experience: "play", storage: localStorage },
+        event,
+      );
+    }
+    expect(rendered.container.querySelector("[data-play-direction-trigger]")).toBeTruthy();
+    rendered.container
+      .querySelector<HTMLButtonElement>('[data-play-direction="sound"]')
+      ?.click();
+    expect(onChoose).toHaveBeenCalledWith("sound");
+    expect(rendered.container.querySelector("[data-play-campaign-progress]")?.textContent).toContain(
+      "8/8 · Next: Sound machine",
     );
     rendered.dispose();
   });
