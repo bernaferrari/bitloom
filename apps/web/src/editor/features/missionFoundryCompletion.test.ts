@@ -99,4 +99,20 @@ describe("runMissionFoundryCompletion", () => {
     expect(bag.saved.count).toBe(1);
     expect(bag.celebrated.count).toBe(1);
   });
+
+  it("invokes the product hook only after a successful clear", () => {
+    const mission = missionById("sf.blink");
+    if (!mission) throw new Error("fixture mission missing");
+    const cleared: string[] = [];
+    const bag = ports({ onSuccess: (clearedMission) => cleared.push(clearedMission.id) });
+    runMissionFoundryCompletion(mission, bag.value);
+    expect(cleared).toEqual(["sf.blink"]);
+
+    const blocked = ports({
+      hierarchyOk: false,
+      onSuccess: (clearedMission) => cleared.push(clearedMission.id),
+    });
+    runMissionFoundryCompletion(mission, blocked.value);
+    expect(cleared).toEqual(["sf.blink"]);
+  });
 });

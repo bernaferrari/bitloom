@@ -9,6 +9,7 @@ import { runPostBossCoachAction } from "./features/PostBossCoachController";
 import type { PostBossCoachController } from "./features/PostBossCoachTypes";
 import type { Mission } from "../lib/missions";
 import type { OpaqueStudioSession } from "./studioAppSession";
+import type { FirstHourCampaignEvent } from "./firstHourCampaignOwner";
 
 // The app `s` object is a live closure; builders stay structural (same as studioAppSession).
 interface FoldCoachHostView {
@@ -47,6 +48,7 @@ interface FoldCoachHostView {
   setRightPanelOpen: (open: boolean) => void;
   completeMissionFoundry: (m: Mission) => void;
   grantAchievement: (id: string) => void;
+  onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
 }
 
 function session(s: OpaqueStudioSession): FoldCoachHostView {
@@ -111,6 +113,7 @@ export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<v
     },
     trackFold: (count) => s.track({ type: "group_create", count }),
     registerFold: (result) => {
+      s.onPlayCampaignEvent?.("chip-made");
       s.patchFoundry(
         registerFoldedModule(s.foundryFloor(), {
           name: result.childName,

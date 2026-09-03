@@ -15,6 +15,7 @@ export type StudioTopBarProps = Readonly<{
   muted: boolean;
   moreOpen: boolean;
   aiEnabled: boolean;
+  showShare?: boolean;
   settings: StudioSettingsPanelProps;
   onUndo: () => void;
   onRedo: () => void;

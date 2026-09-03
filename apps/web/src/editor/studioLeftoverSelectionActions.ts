@@ -31,6 +31,7 @@ import {
 import type { AtomicEditorCommand } from "./document/commands";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { resolveContextMenu } from "./workspace/contextMenu";
+import { repetitionEventFromTypeIds, type FirstHourCampaignEvent } from "../lib/firstHourCampaign";
 
 type Part = Readonly<{
   id: string;
@@ -93,6 +94,7 @@ export type StudioLeftoverSelectionPorts = Readonly<{
   setSelectionMenu: (menu: { x: number; y: number } | null) => void;
   clientToWorld: (clientX: number, clientY: number) => { x: number; y: number } | null;
   viewport: () => { width: number; height: number };
+  onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
 }>;
 
 export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionPorts) {
@@ -244,6 +246,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     if (continuous) p.dispatchGestureBatch(command);
     else p.dispatchBatch(paste.commands);
     const created = paste.componentIds.map(String);
+    const repetition = repetitionEventFromTypeIds(
+      p.components().map((component) => component.typeId),
+      clip.comps.map((component) => component.typeId),
+    );
+    if (repetition) p.onPlayCampaignEvent?.(repetition);
     p.setSelectedIds(created);
     p.refresh();
     p.setStatus(t("status.duplicatedInPlace", p.locale()).replace("{n}", String(created.length)));

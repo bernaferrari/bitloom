@@ -91,3 +91,74 @@ describe("BoardThroughputHud restored Crossroads result", () => {
     expect(result?.textContent).toContain("240 ps");
   });
 });
+
+describe("BoardThroughputHud causal workload explanation", () => {
+  const base = {
+    cps: 0,
+    activity: 0,
+    gateCount: 4,
+    executedCycles: 1,
+    basis: "simulated-time" as const,
+    demandEligible: true,
+    bottleneck: { nodeId: "mux-1", label: "MUX 1", reason: "contention" as const, itemsPerNs: 0 },
+  };
+
+  it("reveals the ordered chain and navigates to the existing node inspection path", () => {
+    const inspected: string[] = [];
+    rendered = renderSolid(() => (
+      <BoardThroughputHud
+        locale="en"
+        visible
+        workloadSlice="display-foundry"
+        transactionTarget={2}
+        onInspectNode={(node) => inspected.push(node)}
+        throughput={{
+          ...base,
+          transactions: {
+            acceptedTransactions: [{ causalId: "req-0", channelId: "lane", data: 1, acceptedAtPs: 10 }],
+            accepted: 1,
+            completed: 0,
+            throughputPerNs: 0,
+            meanLatencyPs: null,
+            offered: 2,
+            backpressured: 1,
+            backpressureRatio: 0.5,
+            backpressuredOffers: [{ causalId: "req-1", channelId: "lane", data: 0, offeredAtPs: 20 }],
+          },
+        }}
+      />
+    ));
+    (rendered.container.querySelector("[data-throughput-causal] button") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-causal-chain]")?.textContent).toContain("Backpressured offer on lane");
+    (rendered.container.querySelector("[data-causal-chain] button") as HTMLButtonElement).click();
+    expect(inspected).toEqual(["mux-1"]);
+  });
+
+  it("shows localized no-data explanation for an enabled workload", () => {
+    rendered = renderSolid(() => (
+      <BoardThroughputHud
+        locale="pt-BR"
+        visible
+        workloadSlice="display-foundry"
+        transactionTarget={2}
+        throughput={{ ...base }}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-throughput-causal]")).not.toBeNull();
+    (rendered.container.querySelector("[data-throughput-causal] button") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-causal-chain]")?.textContent).toContain("A meta não tem dados");
+  });
+
+  it("does not expose a failure explanation when the target is met", () => {
+    rendered = renderSolid(() => (
+      <BoardThroughputHud
+        locale="en"
+        visible
+        workloadSlice="display-foundry"
+        transactionTarget={1}
+        throughput={{ ...base, transactions: { acceptedTransactions: [], accepted: 1, completed: 1, throughputPerNs: 1, meanLatencyPs: 0, offered: 1, backpressured: 0, backpressureRatio: 0, backpressuredOffers: [] } }}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-throughput-causal]")).toBeNull();
+  });
+});

@@ -25,7 +25,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
       </div>
       <div class="text-[15px] font-650 tracking-normal" data-free-play-title>
         {coachToastCopy(
-          props.spineComplete ? "Spine cleared — sandbox open" : "Blank board",
+          props.spineComplete ? "Spine cleared — sandbox open" : "First light · connect A to Y",
           props.locale,
         )}
       </div>
@@ -33,7 +33,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
         {coachToastCopy(
           props.spineComplete
             ? "Build machines freely, open electives, or re-run any lab. Mission rail is optional now."
-            : "Build anything. When you want the MIT-style loop, start Gate-1 with First light.",
+            : "First light is ready: connect A directly to Y, then run the machine.",
           props.locale,
         )}
       </p>
@@ -74,7 +74,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
             <button
               type="button"
               class="cs-btn mt-4 w-full"
-              data-free-play-start-cert
+              data-free-play-start-light
               onClick={props.onStartFirstLight}
             >
               {t("rail.startFirstLight", props.locale)}
@@ -83,7 +83,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
               when={props.firstLightComplete}
               fallback={
                 <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
-                  {t("studio.sandboxFirstLightHint", props.locale)} before free-building machines.
+                  {t("play.railHint", props.locale)}
                 </p>
               }
             >

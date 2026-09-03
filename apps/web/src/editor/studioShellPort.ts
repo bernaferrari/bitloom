@@ -18,6 +18,7 @@ export type StudioShellPort = {
   activeLayerId: Accessor<Chrome["activeLayerId"]>;
   activeMission: Accessor<Chrome["mission"]>;
   armedFoundryMod: Accessor<{ id: string; ref: string; name: string } | null>;
+  clearArmedFoundry: () => void;
   askWhy: Chrome["askWhy"];
   assistLabelLocalized: Accessor<string>;
   beginGestureUndoCapture: () => void;

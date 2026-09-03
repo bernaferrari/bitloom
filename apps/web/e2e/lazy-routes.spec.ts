@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openBlankProject, startCertificationProject } from "./helpers";
+import { openBlankProject, startPlayProject } from "./helpers";
 
 test("boots each lazy route without preloading the Studio editor on Home", async ({
   page,
@@ -27,7 +27,7 @@ test("boots each lazy route without preloading the Studio editor on Home", async
   await expect(page.locator("[data-analytics-page]")).toBeVisible();
 
   await page.goto("/");
-  await startCertificationProject(page);
+  await startPlayProject(page);
   await expect
     .poll(async () =>
       Number(

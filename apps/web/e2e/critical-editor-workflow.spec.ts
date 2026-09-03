@@ -4,7 +4,7 @@ import {
   connectPins,
   placePartAtWorld,
   primaryShortcut,
-  startCertificationProject,
+  startPlayProject,
 } from "./helpers";
 
 type ObservedComponent = { id: string; typeId: string; label?: string };
@@ -40,7 +40,7 @@ test("first-run certification reaches a reliable interactive editor workflow", a
   const assertNoBrowserErrors = await captureBrowserErrors(page);
   // Keep the full editor rails visible for the selection/edit leg. Focus mode
   // remains separately covered by the startup mount gate above.
-  const { studio } = await startCertificationProject(page, { focusMode: "off" });
+  const { studio } = await startPlayProject(page, { focusMode: "off" });
   const initial = await observed(page);
   const initialCounts = new Map<string, number>();
   for (const component of initial) {

@@ -11,6 +11,8 @@ import {
   estimatePixelHz,
 } from "./demandDial";
 import type { ThroughputSnapshot } from "./throughput";
+import type { FactoryTransactionMetrics } from "./factoryTransactions";
+import { evaluateDemandEconomy, type DemandEconomySnapshot } from "./demandEconomy";
 export type LivingLogic = "0" | "1" | "X" | "Z" | string;
 
 export type LivingEmitter = {
@@ -54,6 +56,12 @@ export type LivingDeviceSnapshot = {
   capacityNeed: number;
   /** True when capacity covers the tier. */
   capacityOk: boolean;
+  /** Canonical workload evidence when the transaction-backed slice is active. */
+  acceptedTransactions: number;
+  backpressuredTransactions: number;
+  transactionCausalIds: readonly string[];
+  /** Finite order/fulfilment ledger for the selected Demand Dial tier. */
+  economy: DemandEconomySnapshot;
   /** Coach bottleneck — never blocks mission clear. */
   bottleneck: DemandBottleneck;
 };
@@ -122,6 +130,8 @@ export function sampleLivingDevice(args: {
   simRunning?: boolean;
   /** Optional factory facts for Demand Dial teeth (chips / depth). */
   board?: DemandBoardFacts | null;
+  /** Optional canonical transaction evidence for the bounded Display Foundry slice. */
+  transactions?: Pick<FactoryTransactionMetrics, "acceptedTransactions" | "accepted" | "throughputPerNs" | "backpressured"> | null;
 }): LivingDeviceSnapshot {
   const profile = args.profile;
   const sorted = sortEmitters(args.emitters.filter((e) => isLivingEmitterType(e.typeId)));
@@ -166,15 +176,28 @@ export function sampleLivingDevice(args: {
     Number.isFinite(args.throughput.cps) &&
     args.throughput.cps > 0,
   );
-  const modeledCps = throughputVerified ? Math.max(0, args.throughput?.cps ?? 0) : 0;
+  const transactionBacked = args.transactions != null;
+  const economy = evaluateDemandEconomy(profile, args.transactions);
+  const modeledCps = transactionBacked
+    ? Math.max(0, args.transactions?.throughputPerNs ?? 0) * 1_000_000_000
+    : throughputVerified
+      ? Math.max(0, args.throughput?.cps ?? 0)
+      : 0;
   const measuredPixelHz = estimatePixelHz(modeledCps, pixelsPerCycle);
-  const pixelsOk =
-    throughputVerified && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
+  const pixelsOk = transactionBacked
+    ? demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz)
+    : throughputVerified && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
 
   // Coverage/capacity remain useful while paused, but only an executed,
   // time-based trace can put the device in Flowing state.
   const glowing = Boolean(args.simRunning && (litCount > 0 || modeledCps > 0));
-  const flowing = coverageMet && capacityOk && glowing && pixelsOk;
+  // The transaction-backed Display Foundry slice proves success from actual
+  // accepted workload, not board-point capacity. Untouched missions retain
+  // the legacy capacity path because they do not provide transaction evidence.
+  const flowing = coverageMet &&
+    (transactionBacked
+      ? economy.state === "flowing" && glowing && pixelsOk
+      : capacityOk && glowing && pixelsOk);
 
   const bottleneck = classifyDemandBottleneck({
     profile,
@@ -198,6 +221,10 @@ export function sampleLivingDevice(args: {
     capacity,
     capacityNeed: profile.capacityNeed,
     capacityOk,
+    acceptedTransactions: economy.acceptedTransactions,
+    backpressuredTransactions: economy.backpressuredTransactions,
+    transactionCausalIds: economy.causalIds,
+    economy,
     bottleneck,
   };
 }

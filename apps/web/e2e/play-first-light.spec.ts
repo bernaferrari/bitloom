@@ -1,0 +1,227 @@
+import { expect, test, type Page } from "@playwright/test";
+import { connectPins, primaryShortcut } from "./helpers";
+
+type CampaignSnapshot = Readonly<{
+  current: string;
+  completed: readonly string[];
+}>;
+
+async function campaignSnapshot(page: Page): Promise<CampaignSnapshot | null> {
+  return page.evaluate(() => {
+    const key = Object.keys(localStorage).find((entry) =>
+      entry.startsWith("circuit-studio.first-hour.v2:"),
+    );
+    const raw = key ? localStorage.getItem(key) : null;
+    if (!raw) return null;
+    return JSON.parse(raw) as CampaignSnapshot;
+  });
+}
+
+async function expectCampaign(
+  page: Page,
+  current: string,
+  completed: readonly string[],
+): Promise<void> {
+  await expect
+    .poll(() => campaignSnapshot(page), { message: `first-hour campaign should reach ${current}` })
+    .toMatchObject({ current, completed });
+}
+
+async function runCommand(page: Page, query: string, name: string): Promise<void> {
+  await primaryShortcut(page, "k");
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  await search.fill(query);
+  await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await search.press("Enter");
+  await expect(dialog).toBeHidden();
+}
+
+test("Play first light teaches the inverter in two beats", async ({ page }) => {
+  test.skip(test.info().project.name !== "chromium-1440x900", "Critical Play smoke uses the desktop target");
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("circuit-foundry.focusMode.v1", "off");
+  });
+  await page.reload();
+
+  await expect(page.locator("[data-first-run]")).toBeVisible();
+  await page.locator("[data-welcome-start-play]").click();
+  await expect(page).toHaveURL(/\/project\//);
+  const board = page.locator("[data-component-count]");
+  await expect(board).toHaveAttribute("data-hydration-state", "ready");
+  await expect(board).toHaveAttribute("data-component-count", "2");
+  const firstAction = page.getByRole("button", { name: /wire A to Y/i });
+  await expect(firstAction).toBeVisible();
+  await expect(firstAction).toContainText("Connect A directly to Y, then run the machine.");
+  await expect(page.locator("body")).not.toContainText(/make the light turn off|place NOT/i);
+
+  await connectPins(page, { componentIndex: 0, pinId: "y" }, { componentIndex: 1, pinId: "a" });
+  await page.evaluate(() => {
+    const run = (window as typeof window & { __csRunMissionCheck?: () => unknown }).__csRunMissionCheck;
+    if (!run) throw new Error("Play mission check hook was not installed");
+    run();
+  });
+
+  await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "3");
+  await expect(page.locator("body")).toContainText("Now make the light turn off when the switch is on.");
+  await expect(page.locator("body")).toContainText(/NOT|inversion/i);
+});
+
+test("Play first hour records each campaign beat in order", async ({ page }) => {
+  test.skip(test.info().project.name !== "chromium-1440x900", "Campaign proof uses the desktop target");
+  test.setTimeout(45_000);
+
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    localStorage.setItem("circuit-foundry.focusMode.v1", "off");
+  });
+  await page.reload();
+  await expect(page.locator("[data-first-run]")).toBeVisible();
+  await page.locator("[data-welcome-start-play]").click();
+  await expect(page).toHaveURL(/\/project\//);
+  const studio = page.locator("[data-component-count]");
+  const canvas = page.locator("canvas.circuit-canvas");
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  await expect(studio).toHaveAttribute("data-component-count", "2");
+  await expect(studio).toHaveAttribute("data-wire-count", "0");
+
+  // Beat 1 is a real board action. The campaign only advances after the
+  // production mission-check hook recognizes the direct A→Y connection.
+  await connectPins(
+    page,
+    { componentIndex: 0, pinId: "y" },
+    { componentIndex: 1, pinId: "a" },
+  );
+  await page.evaluate(() => {
+    const run = (window as typeof window & { __csRunMissionCheck?: () => unknown })
+      .__csRunMissionCheck;
+    if (!run) throw new Error("Play mission check hook was not installed");
+    run();
+  });
+  await expectCampaign(page, "inversion", ["first-light"]);
+  await expect(studio).toHaveAttribute("data-component-count", "3");
+  await expect(studio).toHaveAttribute("data-wire-count", "0");
+
+  // Beat 2 uses the seeded inverter board and the real prediction/check path.
+  await connectPins(
+    page,
+    { componentIndex: 0, pinId: "y" },
+    { componentIndex: 1, pinId: "a" },
+  );
+  await connectPins(
+    page,
+    { componentIndex: 1, pinId: "y" },
+    { componentIndex: 2, pinId: "a" },
+  );
+  await expect(page.locator("[data-mission-panel]")).toHaveAttribute(
+    "data-mission-id",
+    "sf.blink",
+  );
+  await expect(page.locator("[data-pred-coach-lite]")).toBeVisible();
+  await page.locator("[data-pred-suggest-y1]").click();
+  await expect(page.locator("[data-pred-lock]")).toBeEnabled();
+  await page.locator("[data-pred-lock]").click();
+
+  // A successful inversion completion records both the causal inversion and
+  // its prediction evidence; no campaign event can skip either beat.
+  await expectCampaign(page, "repetition", ["first-light", "inversion", "prediction"]);
+  await expect(page.locator("[data-mission-cleared-toast]")).toBeVisible();
+  await expect(studio).toHaveAttribute("data-component-count", "3");
+
+  // Repetition is visible, intentional duplication—not a workload side
+  // effect. Each duplicate is made through the same keyboard action users can
+  // use on a real board; the event is emitted only once a type reaches four.
+  await canvas.focus();
+  await primaryShortcut(page, "a");
+  await expect(studio).toHaveAttribute("data-selection-count", "3");
+  for (const expectedCount of [6, 9, 12]) {
+    await primaryShortcut(page, "d");
+    await expect(studio).toHaveAttribute("data-component-count", String(expectedCount));
+  }
+  await expectCampaign(page, "make-chip", ["first-light", "inversion", "prediction", "repetition"]);
+  await expect(studio).toHaveAttribute("data-selection-count", "3");
+
+  // Make Chip is the same artifact transformation used by Studio. The latest
+  // duplicated pattern remains selected, so sealing it leaves the other
+  // repeated copies on the parent board for the next workload beat.
+  await runCommand(page, "make chip", "Make Chip from selection");
+  await expect(studio).toHaveAttribute("data-stamp-mode", "1");
+  await expectCampaign(page, "display-workload", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+  ]);
+  await expect(page.locator("[data-circuit-switch] option")).toHaveCount(2);
+  // Make Chip arms stamping for the next placement. Choose the explicit
+  // select tool before editing an input for the workload run. Dismiss the
+  // completion card so the board receives the next pointer gesture.
+  const keepReviewing = page.locator("[data-keep-reviewing]");
+  if (await keepReviewing.isVisible()) await keepReviewing.click();
+  await page.locator('[data-dock-tool="select"]').click();
+  await expect(studio).toHaveAttribute("data-stamp-mode", "0");
+
+  // The queued simulation is the real transaction-backed workload adapter:
+  // it only advances once a canonical sink transition is accepted with a
+  // causal id. Run through the user-facing dock action and observe the
+  // persisted campaign transition rather than toggling storage in the test.
+  const observed = JSON.parse(
+    (await studio.getAttribute("data-observed-values")) ?? "[]",
+  ) as Array<{ id?: string; typeId?: string; value?: string }>;
+  const inputId = observed.find((entry) => entry.typeId === "C-INPUT")?.id;
+  if (!inputId) throw new Error("Play workload board did not expose an input");
+  await page.locator("[data-dock-open-parts]").click();
+  await page.locator('[data-left-panel="layers"]').click();
+  await page.locator(`[data-object-component="${inputId}"]`).click();
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
+  );
+  await page.locator("[data-dock-run]").click();
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
+  );
+  await page.locator("[data-dock-run]").click();
+  const hud = page.locator("[data-throughput-hud]");
+  await expect(hud).toBeAttached();
+  await expectCampaign(page, "display-pressure", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+    "display-workload",
+  ]);
+
+  // Demand pressure is a deliberate UI action, separate from workload
+  // acceptance. Ownership review is intentionally left to the architecture
+  // path handoff, which is only reachable after the full certification spine.
+  await page.locator("#design-rail-tab-mission").click();
+  await page.locator(".cs-mission-context > summary").click();
+  const demand = page.locator("[data-demand-raise]");
+  await expect(demand).toBeVisible();
+  const demandPanel = page.locator("[data-living-device][data-demand-level]");
+  const beforeDemand = await demandPanel.getAttribute("data-demand-level");
+  await demand.click();
+  await expect(demandPanel).not.toHaveAttribute(
+    "data-demand-level",
+    beforeDemand!,
+  );
+  await expectCampaign(page, "ownership", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+    "display-workload",
+    "display-pressure",
+  ]);
+});

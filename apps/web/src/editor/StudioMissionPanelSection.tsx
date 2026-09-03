@@ -21,6 +21,7 @@ import { firstOpenElective, missionGlossarySource, persistTourStep } from "./stu
 import { easeDemand, raiseDemand, type DemandLevel } from "../lib/demandDial";
 import { dismissOnboard, onboardComplete } from "../lib/onboardingChecklist";
 import type { StudioMissionPanelPort } from "./studioPanelPorts";
+import { createFirstHourCampaignRecorder } from "./firstHourCampaignOwner";
 
 /** Mission progress, guidance, and learning actions in the right rail. */
 export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }) {
@@ -78,6 +79,10 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
     simRunning,
     tourStep,
   } = props.ctx;
+  const recordPlayCampaignEvent = createFirstHourCampaignRecorder(
+    viewProps.project.id,
+    () => viewProps.project.metadata.experience,
+  );
   const missionRailSnapshot = createMemo(() =>
     createStudioMissionRailSnapshot({
       locale: localeId(),
@@ -149,7 +154,11 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
             locale: localeId(),
             runSim,
             easeDemand: () => setDemandLevel(easeDemand(demandLevel()).level as DemandLevel),
-            raiseDemand: () => setDemandLevel(raiseDemand(demandLevel()).level as DemandLevel),
+            raiseDemand: () => {
+              const next = raiseDemand(demandLevel()).level as DemandLevel;
+              setDemandLevel(next);
+              recordPlayCampaignEvent("display-pressure");
+            },
             openSupport: openSettingsSupport,
             openMission: (id) => openMissionById(id, { forceSeed: true }),
             firstBasicsId:

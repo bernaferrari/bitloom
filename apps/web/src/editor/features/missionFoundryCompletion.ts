@@ -56,6 +56,8 @@ export type MissionFoundryPorts = Readonly<{
   stopCelebrate: () => void;
   trackComplete: (id: string) => void;
   completeStudy: (id: string) => void;
+  /** Optional product-specific hook after all success side effects are committed. */
+  onSuccess?: (mission: Mission) => void;
 }>;
 
 /**
@@ -123,6 +125,7 @@ export function runMissionFoundryCompletion(mission: Mission, ports: MissionFoun
 
   ports.celebrate();
   ports.schedule(ports.stopCelebrate, 5000);
+  ports.onSuccess?.(mission);
   ports.setStatus(
     t("status.bridgeHolds", ports.locale)
       .replace("{title}", title)

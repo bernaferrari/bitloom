@@ -48,6 +48,7 @@ import { coreLabPassed } from "../lib/coreLabGate";
 import { saveFocusPref } from "../lib/focusMode";
 import { listComponents } from "@signal-foundry/collab";
 import { uiText as t } from "../lib/i18n";
+import { experienceFromMetadata } from "../lib/experience";
 import type { StudioBoardOverlaysPort } from "./studioPanelPorts";
 
 /** Board overlays: rescue surface, coach surface, and recovery surface over the canvas. */
@@ -285,7 +286,10 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             onRunWireBridge: runCoachAction,
             onOpenSupport: openSettingsSupport,
             empty: isEmpty(),
-            primaryNext: primaryNext(),
+            primaryNext:
+              experienceFromMetadata(viewProps.project.metadata).id === "classroom"
+                ? null
+                : primaryNext(),
             hierarchyBlock: hierarchyBlock(),
             armedName: armedFoundryMod()?.name ?? null,
             paused: pausedStudio(),
@@ -368,7 +372,11 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
       />
       <StudioRecoverySurface
         locale={localeId()}
-        mission={activeMission}
+        mission={() =>
+          experienceFromMetadata(viewProps.project.metadata).id === "classroom"
+            ? null
+            : activeMission()
+        }
         completedMissions={completedMissions}
         storedCompletedMissions={() => loadMissionProgress().completed.map(String)}
         stuckOpen={stuckOpen}

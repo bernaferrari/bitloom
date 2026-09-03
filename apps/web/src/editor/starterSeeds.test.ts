@@ -1,4 +1,4 @@
-import { createCircuitDoc, listComponents } from "@signal-foundry/collab";
+import { createCircuitDoc, listComponents, listWires } from "@signal-foundry/collab";
 import { createCircuitId } from "@signal-foundry/core";
 import { describe, expect, it, vi } from "vitest";
 import { MISSIONS } from "../lib/missions";
@@ -59,6 +59,24 @@ describe("starterSeeds runtime contract", () => {
     expect(result.components.map(({ typeId }) => typeId)).toEqual(["C-INPUT", "C-LED"]);
     expect(result.host.armPlaceType).toHaveBeenCalledWith("C-NOT");
     expect(result.host.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("seeds Play beat one as exactly A and Y with no solved topology", () => {
+    const result = executeSeed("play-first-light");
+    expect(result.components.map(({ typeId }) => typeId)).toEqual(["C-INPUT", "C-OUTPUT"]);
+    expect(listWires(result.host.binding)).toHaveLength(0);
+    expect(result.host.armPlaceType).not.toHaveBeenCalled();
+  });
+
+  it("seeds Play beat two with an available, unwired NOT", () => {
+    const result = executeSeed("play-first-light-beat2");
+    expect(result.components.map(({ typeId }) => typeId)).toEqual([
+      "C-INPUT",
+      "C-NOT",
+      "C-OUTPUT",
+    ]);
+    expect(listWires(result.host.binding)).toHaveLength(0);
+    expect(result.host.armPlaceType).toHaveBeenCalledWith("C-NOT");
   });
 
   it("applies the same first-light seed only once when hydration recreates the binding", () => {

@@ -7,6 +7,7 @@ import {
 import type { PresentedSimulationExecution } from "./simulation/run";
 import { studioSimRequiresExplanation } from "./studioSimRun";
 import { stuckThreshold } from "../lib/steamBridge";
+import type { WorkloadSlice } from "../lib/experience";
 
 export type StudioSimSyncPorts = Readonly<{
   onExecution?: (execution: PresentedSimulationExecution) => void;
@@ -54,6 +55,13 @@ export type StudioSimSyncPorts = Readonly<{
   gateCount: number;
   wireCount: number;
   liveBottleneck?: { netlist: unknown; packedFlat: unknown };
+  workloadSlice?: WorkloadSlice;
+  onWorkloadTransactions?: (
+    metrics: Readonly<{
+      accepted: number;
+      acceptedTransactions: readonly Readonly<{ causalId: string }>[];
+    }>,
+  ) => void;
 }>;
 
 export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
@@ -113,6 +121,8 @@ export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
     wireCount: p.wireCount,
     timed: p.timedSim(),
     ...(p.liveBottleneck ? { liveBottleneck: p.liveBottleneck } : {}),
+    ...(p.workloadSlice ? { workloadSlice: p.workloadSlice } : {}),
+    onWorkloadTransactions: p.onWorkloadTransactions,
   } as Parameters<typeof runEditorSimulationSync>[0]).catch(() => {
     const missionId = p.activeMissionId();
     if (missionId) p.recordError(missionId, "simulation.run-failed");

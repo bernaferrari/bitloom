@@ -23,10 +23,10 @@ const PT: Record<string, string> = {
     "Stall load-use — coloque AND: BUBBLE = LOAD ∧ USE · Dispositivo Vivo",
   "Forward mux — place MUX2: Y = FWD ? EX : RF · Living Device":
     "Mux de forward — coloque MUX2: Y = FWD ? EX : RF · Dispositivo Vivo",
-  "Sandbox is open on Living Device. First light teaches predict → build → test — start there before free-building machines.":
-    "área livre aberta no Dispositivo Vivo. First light ensina prever → montar → testar — comece ali antes de montar máquinas livres.",
-  "Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.":
-    "Monte o que quiser no Dispositivo Vivo. Quando quiser o loop estilo MIT, comece Gate-1 com First light.",
+  "Your board is ready. Start with First light: connect A to Y, predict the light, then run the machine.":
+    "Sua placa está pronta. Comece pela Primeira luz: ligue A a Y, preveja a luz e execute a máquina.",
+  "First light is ready: connect A directly to Y, then run the machine.":
+    "A Primeira luz está pronta: ligue A diretamente a Y e execute a máquina.",
   "Build machines freely, open electives, or re-run any lab on Living Device. Mission rail is optional now.":
     "Monte máquinas livremente, abra eletivas ou refaça labs no Dispositivo Vivo. O trilho da Missão agora é opcional.",
   "Spine cleared — sandbox open · Living Device free build":
@@ -112,6 +112,7 @@ const PT: Record<string, string> = {
   "Blank board · Living Device": "Placa em branco · Dispositivo Vivo",
   "Blank canvas · Living Device": "Placa em branco · Dispositivo Vivo",
   "Blank board": "Placa em branco · Dispositivo Vivo",
+  "First light · connect A to Y": "Primeira luz · ligue A a Y",
   "Blank canvas": "Placa em branco · Dispositivo Vivo",
   "Unknown starter seed: {kind} — blank board · Living Device":
     "Placa inicial desconhecida: {kind} — área em branco · Dispositivo Vivo",

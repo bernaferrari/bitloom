@@ -25,6 +25,11 @@ export type DemandProfile = {
    * 1 ≈ one lit emitter or sealed chip contribution.
    */
   capacityNeed: number;
+  /**
+   * Finite display order for the transaction-backed workload slice.
+   * This is a per-run target, never a timer or an accumulating currency.
+   */
+  transactionTarget?: number;
 };
 
 const TABLE: DemandProfile[] = [
@@ -37,6 +42,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 1,
     tier: "lamp",
     capacityNeed: 1,
+    transactionTarget: 1,
   },
   {
     level: 1,
@@ -46,6 +52,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 8 * 8 * 15,
     tier: "matrix",
     capacityNeed: 3,
+    transactionTarget: 8,
   },
   // Tier 2: first real redesign pressure — a few lamps OR one sealed chip.
   {
@@ -56,6 +63,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 16 * 16 * 30,
     tier: "color",
     capacityNeed: 8,
+    transactionTarget: 16,
   },
   // Tier 3+: Make Chip / stamp becomes the honest path (not gate spam).
   {
@@ -66,6 +74,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 32 * 32 * 30,
     tier: "panel",
     capacityNeed: 16,
+    transactionTarget: 32,
   },
   {
     level: 4,
@@ -75,6 +84,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 64 * 64 * 60,
     tier: "console",
     capacityNeed: 28,
+    transactionTarget: 64,
   },
   {
     level: 5,
@@ -84,6 +94,7 @@ const TABLE: DemandProfile[] = [
     pixelHz: 128 * 128 * 60,
     tier: "computer",
     capacityNeed: 48,
+    transactionTarget: 64,
   },
 ];
 

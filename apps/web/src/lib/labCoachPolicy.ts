@@ -1,3 +1,5 @@
+import { PLAY_FIRST_LIGHT_MISSION_ID } from "./playOnboarding";
+
 /**
  * When the Lab Coach dock may appear — keep first-hour canvas calm (Steam 90% hygiene).
  */
@@ -101,7 +103,18 @@ export type PrimaryNextAction = {
   verb: "open_quest" | "focus_predict" | "arm_build" | "run_check" | "advance";
 };
 
-function primaryBuildAction(recommendedType?: string | null): PrimaryNextAction {
+function primaryBuildAction(
+  recommendedType?: string | null,
+  missionId?: string | null,
+): PrimaryNextAction {
+  if (missionId === PLAY_FIRST_LIGHT_MISSION_ID) {
+    return {
+      id: "place_or_seed",
+      label: "Wire A to Y",
+      detail: "Connect A directly to Y, then run the machine.",
+      verb: "arm_build",
+    };
+  }
   const part = recommendedType?.replace(/^C-/, "");
   return {
     id: "place_or_seed",
@@ -145,7 +158,8 @@ export function primaryNextAction(opts: {
         verb: "focus_predict",
       };
     }
-    if (opts.structureReady === false) return primaryBuildAction(opts.recommendedType);
+    if (opts.structureReady === false)
+      return primaryBuildAction(opts.recommendedType, opts.missionId);
     return null;
   }
   const done = new Set(opts.onboardDone || []);
@@ -160,7 +174,7 @@ export function primaryNextAction(opts: {
     // First-light structure owns this step until the gate and both nets exist,
     // even if an older onboarding checklist already marked placement complete.
     if (id === "place_or_seed" && opts.structureReady === false) {
-      return primaryBuildAction(opts.recommendedType);
+      return primaryBuildAction(opts.recommendedType, opts.missionId);
     }
     if (done.has(id)) continue;
     if (id === "open_quest") {

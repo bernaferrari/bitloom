@@ -3,6 +3,8 @@ import { Button } from "@signal-foundry/ui";
 import type { LocaleId } from "../lib/i18n";
 import { t } from "../lib/i18n";
 import { HomeProjectStage } from "./HomeProjectStage";
+import { HomeExperienceBoundary } from "./HomeExperienceBoundary";
+import type { ExperienceId } from "../lib/experience";
 
 type HomeProjectLauncherProps = Readonly<{
   locale: LocaleId;
@@ -11,10 +13,9 @@ type HomeProjectLauncherProps = Readonly<{
   recentProject: Readonly<{ id: string }> | undefined;
   notices?: JSX.Element;
   errorState?: JSX.Element;
-  onNewProject: () => void;
   onContinueProject: (projectId: string) => void;
-  onStartLearning: () => void;
   onOpenSupport: () => void;
+  onEnterExperience: (experience: ExperienceId) => void;
 }>;
 
 /** Project decision surface. Storage, navigation, and recovery remain orchestration concerns. */
@@ -39,54 +40,21 @@ export function HomeProjectLauncher(props: HomeProjectLauncherProps) {
         <p class="cs-home-lede" data-home-lede>
           {t("home.projectsBlurb", props.locale)}
         </p>
+        <HomeExperienceBoundary locale={props.locale} onEnter={props.onEnterExperience} />
 
-        <div class="cs-home-actions">
-          <Show
-            when={props.recentProject}
-            fallback={
-              <>
-                <Button
-                  class="cs-home-primary"
-                  disabled={props.loading}
-                  aria-busy={props.loading}
-                  aria-label={t(
-                    props.loading ? "home.creatingProject" : "home.newProject",
-                    props.locale,
-                  )}
-                  data-home-new-project
-                  data-home-project-loading={props.loading ? "true" : undefined}
-                  onClick={props.onNewProject}
-                >
-                  {t(props.loading ? "home.creatingProject" : "home.newProject", props.locale)}
-                </Button>
-                <button type="button" class="cs-home-secondary" onClick={props.onStartLearning}>
-                  {t("home.startLearning", props.locale)}
-                </button>
-              </>
-            }
-          >
-            {(project) => (
-              <>
-                <Button
-                  class="cs-home-primary"
-                  data-home-continue-project
-                  onClick={() => props.onContinueProject(project().id)}
-                >
-                  {t("home.continue", props.locale)}
-                </Button>
-                <button
-                  type="button"
-                  class="cs-home-secondary"
-                  aria-label={t("home.newProject", props.locale)}
-                  data-home-new-project
-                  onClick={props.onNewProject}
-                >
-                  {t("home.newProject", props.locale)}
-                </button>
-              </>
-            )}
-          </Show>
-        </div>
+        <Show when={props.recentProject}>
+          {(project) => (
+            <div class="cs-home-actions">
+              <Button
+                class="cs-home-primary"
+                data-home-continue-project
+                onClick={() => props.onContinueProject(project().id)}
+              >
+                {t("home.continue", props.locale)}
+              </Button>
+            </div>
+          )}
+        </Show>
 
         <details class="cs-home-about" data-home-about>
           <summary>{t("home.loopFactory", props.locale)}</summary>

@@ -6,7 +6,7 @@ import type { CircuitBinding } from "@signal-foundry/collab";
 import { addWire, listComponents, placeComponent } from "@signal-foundry/collab";
 import { layoutCodeBlock, parseCodeBlock } from "@signal-foundry/simulator-js";
 import { coachToastCopy } from "../lib/coachToastCopy";
-import { configuredLocale } from "../lib/i18n";
+import { configuredLocale, uiText as t } from "../lib/i18n";
 import type { Logic } from "@signal-foundry/simulator-js";
 import type { AnalyticsEvent } from "../lib/analytics";
 import type { DesignRailTab } from "./designRailModel";
@@ -50,6 +50,11 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
   const setInspectorTab = host.setInspectorTab ?? (() => {});
   const setSelectedIds = host.setSelectedIds ?? ((_ids: string[]) => {});
   const setRightPanelOpen = host.setRightPanelOpen ?? ((_o: boolean) => {});
+  const seedInverterIo = () => {
+    for (const [typeId, x, label] of [["C-INPUT", 230, "A"], ["C-LED", 450, "Y"]] as const) {
+      placeComponent(binding, typeId, { x, y: 260 }, { label });
+    }
+  };
   const seedDemo =
     host.seedDemo ??
     (() =>
@@ -18731,10 +18736,30 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
     setStatus(coachToastCopy("Blank board · Living Device", configuredLocale()));
     return;
   }
+  if (kind === "play-first-light" || kind === "play-first-light-beat2") {
+    const parts: readonly [string, number, string][] = [
+      ["C-INPUT", 200, "A"],
+      ...(kind === "play-first-light-beat2" ? [["C-NOT", 360, ""] as [string, number, string]] : []),
+      ["C-OUTPUT", 520, "Y"],
+    ];
+    for (const [typeId, x, label] of parts) {
+      placeComponent(binding, typeId, { x, y: 260 }, label ? { label } : undefined);
+    }
+    setSeededEmpty(true);
+    setStatus(
+      t(
+        kind === "play-first-light" ? "play.onboarding.beat1" : "play.onboarding.beat2",
+        configuredLocale(),
+      ),
+    );
+    if (kind === "play-first-light-beat2") host.armPlaceType?.("C-NOT");
+    queueMicrotask(() => fitCircuitToView());
+    refresh();
+    return;
+  }
   if (kind === "cmos-inv") {
     // I/O only — place NOT, then open CMOS forge (inspect is the lesson)
-    placeComponent(binding, "C-INPUT", { x: 230, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-LED", { x: 450, y: 260 }, { label: "Y" });
+    seedInverterIo();
     setSeededEmpty(true);
     setStatus(
       coachToastCopy(
@@ -18750,8 +18775,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
 
   if (kind === "inverter" || kind === "not" || kind === "blink") {
     // I/O only — first light is place-the-NOT; Y is an LED so Living Device glows.
-    placeComponent(binding, "C-INPUT", { x: 230, y: 260 }, { label: "A" });
-    placeComponent(binding, "C-LED", { x: 450, y: 260 }, { label: "Y" });
+    seedInverterIo();
     setSeededEmpty(true);
     setStatus(
       coachToastCopy(

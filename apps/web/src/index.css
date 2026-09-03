@@ -1354,6 +1354,72 @@ body,
 }
 
 /* First-run launcher */
+.cs-experience-boundary {
+  display: grid;
+  gap: var(--space-3);
+  width: min(56rem, 100%);
+  margin: var(--space-6) auto var(--space-4);
+  text-align: left;
+}
+.cs-experience-boundary h2 {
+  margin: 0.25rem 0 0;
+  color: var(--foreground);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.cs-experience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.cs-experience-card {
+  display: flex;
+  min-height: 9rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--card) 88%, var(--primary));
+}
+.cs-experience-card[data-experience="play"] {
+  grid-column: 1 / -1;
+  min-height: 7rem;
+  flex-direction: row;
+  align-items: center;
+  background: color-mix(in oklch, var(--card) 82%, var(--primary));
+}
+.cs-experience-card h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+}
+.cs-experience-card p {
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.45;
+}
+.cs-experience-card .cs-btn {
+  min-height: 2.75rem;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .cs-experience-grid { grid-template-columns: 1fr; }
+  .cs-experience-card { min-height: auto; }
+  .cs-experience-card[data-experience="play"] {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-experience-card, .cs-experience-card * { transition: none !important; }
+}
+
 .cs-welcome-overlay {
   position: fixed;
   inset: 0;
@@ -1450,6 +1516,9 @@ body,
   align-items: center;
   min-height: 6.5rem;
   margin: var(--space-4) 0;
+}
+.cs-welcome-circuit[data-direct="true"] {
+  grid-template-columns: auto 1fr auto;
 }
 .cs-welcome-circuit i {
   height: 2px;
@@ -3634,4 +3703,59 @@ details[data-settings-support] > summary {
     flex-wrap: wrap;
     justify-content: center;
   }
+}
+[data-experience-chrome] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklch, var(--card) 92%, var(--primary));
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+[data-experience-chrome] .cs-experience-chrome__label {
+  color: var(--foreground);
+  font-weight: 700;
+}
+[data-experience-chrome] .cs-experience-chrome__promise {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-experience="play"] [data-experience-goal],
+[data-experience="play"] [data-play-campaign-progress],
+[data-experience="classroom"] [data-experience-evidence] {
+  color: var(--foreground);
+  font-weight: 650;
+  white-space: nowrap;
+}
+[data-play-campaign-progress] {
+  max-width: min(48vw, 32rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cs-experience-chrome__action {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.65rem;
+  border: 1px solid color-mix(in oklch, var(--primary) 42%, transparent);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-weight: 700;
+  text-decoration: none;
+}
+.cs-experience-chrome__action:hover {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+.cs-experience-chrome__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  [data-experience-chrome] .cs-experience-chrome__promise { display: none; }
 }

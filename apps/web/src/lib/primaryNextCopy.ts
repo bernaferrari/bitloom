@@ -3,6 +3,7 @@ import type { LocaleId } from "./i18n";
 import { taskCopy } from "./presentationCopy";
 
 const PT_LABEL: Record<string, string> = {
+  "Wire A to Y": "Ligue A a Y",
   "Predict Y": "Prever Y",
   "Open Quest": "Abrir Missão",
   "Open Mission": "Abrir Missão",
@@ -14,6 +15,8 @@ const PT_LABEL: Record<string, string> = {
 };
 
 const PT_DETAIL: Record<string, string> = {
+  "Connect A directly to Y, then run the machine.":
+    "Ligue A diretamente a Y e execute a máquina.",
   "Lock your guess before Test structure.": "Trave seu palpite antes de Testar estrutura.",
   "Mission brief is in the right rail.": "O briefing da missão está no trilho direito.",
   "Commit Y, then verify — MIT style.": "Trave Y, depois verifique — estilo MIT.",

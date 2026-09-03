@@ -16,7 +16,9 @@ test("first run is a focused, accessible lesson launch", async ({ page }) => {
   await page.reload();
   const dialog = page.locator("[data-accessible-modal]");
   await expect(dialog).toBeVisible();
-  await expect(page.locator("[data-welcome-start-cert]")).toBeFocused();
+  await expect(dialog).toContainText("Make the light turn on");
+  await expect(page.locator("[data-welcome-start-play]")).toBeFocused();
+  await expect(page.locator("[data-welcome-start-play]")).toContainText("Play first light");
   await expect(dialog.locator(".cs-btn--primary")).toHaveCount(1);
   const stablePaint = await dialog.evaluate((element) => {
     const style = getComputedStyle(element);

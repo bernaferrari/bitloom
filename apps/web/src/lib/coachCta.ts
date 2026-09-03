@@ -17,7 +17,10 @@ const EN: Record<string, string> = {
   "sf.alu-w4": "Write 4-bit ALU in CODE · Living Device",
   "sf.alu-w8": "Write 8-bit ALU in CODE · Living Device",
   "sf.and": "Build AND · lock Y=0 · Living Device",
-  "sf.blink": "Build it for me",
+  // The first certification capsule has deliberately concrete language. Keep
+  // this distinct from the generic Play CTA so the legacy first-light coach
+  // still teaches the NOT → LED action.
+  "sf.blink": "First light · place NOT · wire LED",
   "sf.branch-pc": "Assemble Next-PC mux · Living Device",
   "sf.forward-mux": "Assemble forward mux · Living Device",
   "sf.cache-hit": "Fill cache hit/miss notes · submit · Living Device",
@@ -1381,7 +1384,7 @@ const PT: Record<string, string> = {
   "sf.alu-w4": "Escreva ALU de 4 bits no CODE · Dispositivo Vivo",
   "sf.alu-w8": "Escreva ALU de 8 bits no CODE · Dispositivo Vivo",
   "sf.and": "Monte AND · trave Y=0 · Dispositivo Vivo",
-  "sf.blink": "Monte para mim",
+  "sf.blink": "Primeira luz · coloque NOT · ligue LED",
   "sf.branch-pc": "Monte o mux de Next-PC · Dispositivo Vivo",
   "sf.cache-hit": "Preencha notas de cache hit/miss · enviar · Dispositivo Vivo",
   "sf.cla-idea": "Preencha notas de CLA · enviar · Dispositivo Vivo",

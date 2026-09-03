@@ -18,6 +18,7 @@ import {
 } from "./boardInteractionOverlayModel";
 import { wireHandleNudgeTarget } from "./workspace/wireHandleNudge";
 import type { StudioBoardChromeProps } from "./StudioBoardChrome";
+import type { WorkloadSlice } from "../lib/experience";
 
 export type StudioBoardChromeModelPorts = Readonly<{
   locale: LocaleId;
@@ -68,6 +69,9 @@ export type StudioBoardChromeModelPorts = Readonly<{
   metrics: Omit<BoardInteractionOverlaysProps["metrics"], "locale">;
   throughput: BoardInteractionOverlaysProps["throughput"]["throughput"];
   crossroadsResult: CrossroadsSavedState | null;
+  workloadSlice?: WorkloadSlice;
+  onInspectNode: (node: string) => void;
+  transactionTarget?: number;
   wireActive: boolean;
   stampName: string | null;
   grid: number;
@@ -78,6 +82,7 @@ export type StudioBoardChromeModelPorts = Readonly<{
   runSim: () => void;
   refresh: () => void;
   setCommentMode: (enabled: boolean) => void;
+  clearStamp: () => void;
   setTool: (tool: StudioTool) => void;
   setStatus: (status: string) => void;
   setTimedSim: (enabled: boolean) => void;
@@ -161,6 +166,7 @@ export function createStudioBoardChromeProps(
         zoomLabel: p.zoomLabel,
         onToolChange: (nextTool) => {
           p.setCommentMode(false);
+          p.clearStamp();
           p.setTool(nextTool);
         },
         onCommentModeChange: (enabled) => {
@@ -359,6 +365,9 @@ export function createStudioBoardChromeProps(
         visible: p.simRunning,
         throughput: p.throughput,
         crossroadsResult: p.crossroadsResult,
+        ...(p.workloadSlice ? { workloadSlice: p.workloadSlice } : {}),
+        onInspectNode: p.onInspectNode,
+        ...(p.transactionTarget != null ? { transactionTarget: p.transactionTarget } : {}),
       },
       toolHints: boardToolHints({
         tool: p.tool,

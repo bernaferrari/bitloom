@@ -7,7 +7,7 @@ export function freePlayTitleKey(cleared: boolean): string {
 export function freePlayBlurbKey(cleared: boolean): string {
   return cleared
     ? "Build machines freely, open electives, or re-run any lab on Living Device. Mission rail is optional now."
-    : "Build anything on Living Device. When you want the MIT-style loop, start Gate-1 with First light.";
+    : "First light is ready: connect A directly to Y, then run the machine.";
 }
 
 export function freePlayFirstLightId(): "sf.blink" {
@@ -46,7 +46,7 @@ export function pickElectiveMission<T extends { id: string }>(
 }
 
 export function freePlaySandboxHint(): string {
-  return "Sandbox is open on Living Device. First light teaches predict → build → test — start there before free-building machines.";
+  return "Your board is ready. Start with First light: connect A to Y, predict the light, then run the machine.";
 }
 
 export function hasFreePlayArch(onOpenArch: unknown): boolean {

@@ -85,7 +85,10 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
       project: { id: "p1", name: "Project" },
       onSelectCircuit: vi.fn(),
     },
-    projectLive: () => ({ circuits: [{ id: "c1", name: "Test circuit" }] }),
+    projectLive: () => ({
+      circuits: [{ id: "c1", name: "Test circuit" }],
+      metadata: { experience: "studio" },
+    }),
     moduleStack: () => [],
     setModuleStack: vi.fn(),
     setStatus: vi.fn(),
@@ -246,5 +249,20 @@ describe("StudioTopBarSection", () => {
     await Promise.resolve();
     (topBar.querySelector('[data-topbar-utility="pause"]') as HTMLButtonElement).click();
     expect(pause).toHaveBeenCalledWith(true);
+  });
+
+  it("removes collaboration entry points from Play chrome", () => {
+    const ctx = topBarCtx({
+      projectLive: () => ({
+        circuits: [{ id: "c1", name: "Test circuit" }],
+        metadata: { experience: "play" },
+      }),
+    });
+    rendered = renderSolid(() => (
+      <Router>
+        <Route path="/" component={() => <StudioTopBarSection ctx={ctx as never} />} />
+      </Router>
+    ));
+    expect(rendered.container.querySelector("[data-open-share]")).toBeNull();
   });
 });

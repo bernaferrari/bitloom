@@ -14,7 +14,7 @@ describe("coach toasts + CTAs name Living Device", () => {
         "en",
       ),
     ).toMatch(/AND|LED|predict/i);
-    expect(coachCtaLabel("sf.blink", "en")).toMatch(/Build it for me/i);
+    expect(coachCtaLabel("sf.blink", "en")).toMatch(/First light|place NOT|wire LED/i);
     expect(coachCtaLabel("sf.and", "en")).toMatch(/Build AND|lock Y/i);
     expect(coachCtaLabel("sf.alu-or", "pt-BR")).toMatch(/Trave Y|monte a ALU/i);
   });

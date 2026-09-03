@@ -136,10 +136,34 @@ describe("capability-negotiated WASM simulator", () => {
     engine.dispose();
   });
 
+  it("executes the proven TFF scalar capability through the real WASM artifact", () => {
+    const netlist = {
+      nodes: ["t", "clk", "q"],
+      gates: [
+        { id: "t", kind: "INPUT" as const, inputs: [], output: "t", drive: "1" as const },
+        { id: "clk", kind: "INPUT" as const, inputs: [], output: "clk", drive: "0" as const },
+        { id: "tff", kind: "TFF" as const, inputs: ["t", "clk"], output: "q" },
+      ],
+    };
+    expect(supportsWasmNetlist(netlist)).toBe(true);
+    const engine = createWasmEngine(netlist)!;
+    expect(engine.settle().values.q).toBe("0");
+    engine.setInput("clk", "1");
+    expect(engine.settle().values.q).toBe("1");
+    engine.setInput("clk", "0");
+    engine.settle();
+    engine.setInput("clk", "1");
+    expect(engine.settle().values.q).toBe("0");
+    engine.dispose();
+  });
+
   it("refuses gates outside the proven contract instead of falling back to BUF", () => {
     const netlist = {
-      nodes: ["y"],
-      gates: [{ id: "tff", kind: "TFF" as const, inputs: [], output: "y" }],
+      nodes: ["a", "y"],
+      gates: [
+        { id: "a", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const },
+        { id: "unknown", kind: "NOT_A_REAL_GATE" as never, inputs: ["a"], output: "y" },
+      ],
     };
     expect(supportsWasmNetlist(netlist)).toBe(false);
     expect(createWasmEngine(netlist)).toBeNull();

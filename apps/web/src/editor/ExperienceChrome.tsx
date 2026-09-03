@@ -1,0 +1,33 @@
+import { A } from "@solidjs/router";
+import { Show } from "solid-js";
+import { uiText as t, type LocaleId } from "../lib/i18n";
+import { experienceById, workspacePolicyFor, type ExperienceId } from "../lib/experience";
+import { PlayCampaignProgress } from "./PlayCampaignProgress";
+
+export function ExperienceChrome(props: { experience: ExperienceId; locale: LocaleId; projectId?: string; assignmentId?: string }) {
+  const definition = () => experienceById(props.experience);
+  const policy = () => workspacePolicyFor(definition());
+  return (
+    <div class="cs-experience-chrome" data-experience-chrome>
+      <span class="cs-experience-chrome__label">{t(definition().labelKey, props.locale)}</span>
+      <span class="cs-experience-chrome__promise">{t(definition().promiseKey, props.locale)}</span>
+      <Show when={policy().foreground === "goal-workload"}>
+        <Show when={props.projectId} fallback={<span data-experience-goal>{t("play.goal", props.locale)}</span>}>
+          {(projectId) => <PlayCampaignProgress projectId={projectId()} locale={props.locale} />}
+        </Show>
+      </Show>
+      <Show when={policy().foreground === "tests-evidence"}>
+        <span data-experience-evidence>{t("classroom.evidence", props.locale)}</span>
+        <Show when={props.assignmentId}>
+          <A
+            class="cs-experience-chrome__action"
+            href={`/quiz?mode=practice&experience=classroom&assignment=${encodeURIComponent(props.assignmentId!)}`}
+            data-classroom-test-submit
+          >
+            {t("classroom.testAndSubmit", props.locale)}
+          </A>
+        </Show>
+      </Show>
+    </div>
+  );
+}

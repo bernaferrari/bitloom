@@ -37,6 +37,24 @@ export function LivingDeviceMetrics(props: {
             .replace("{need}", String(props.device.capacityNeed))}
         </span>
       </div>
+      <Show when={props.device.economy?.state !== "unmeasured" ? props.device.economy : undefined}>
+        {(economy) => (
+          <div
+            class="cs-metrics-row"
+            data-demand-order
+            data-demand-order-state={economy().state}
+            data-demand-pressure={String(economy().pressure)}
+          >
+            <span>{t("living.orderLabel", props.locale)}</span>
+            <span>
+              {t("living.orderDetail", props.locale)
+                .replace("{accepted}", String(economy().acceptedTransactions))
+                .replace("{target}", String(economy().targetTransactions))
+                .replace("{shortfall}", String(economy().shortfallTransactions))}
+            </span>
+          </div>
+        )}
+      </Show>
       <Show when={!props.device.flowing && bottleneckKey()}>
         {(key) => (
           <p class="cs-living-device__blurb" data-living-bottleneck={props.device.bottleneck}>

@@ -39,6 +39,9 @@ import { componentDisplayName } from "./labels";
 import { WorkspaceStateBar } from "./WorkspaceStateBar";
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { uiText as t } from "../lib/i18n";
+import { experienceFromMetadata, workspacePolicyFor } from "../lib/experience";
+import { ExperienceChrome } from "./ExperienceChrome";
+import { markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
 
 const DeferredStudioDesignRailSection = lazy(() =>
   import("./StudioDesignRailSection").then((module) => ({
@@ -53,6 +56,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     activeLayerId,
     activeMission,
     armedFoundryMod,
+    clearArmedFoundry,
     askWhy,
     assistLabelLocalized,
     beginGestureUndoCapture,
@@ -196,6 +200,8 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     selectionActions,
     leftoverSelection,
   } = viewProps.model.shell;
+  const experience = () => experienceFromMetadata(props.project.metadata);
+  const workspacePolicy = () => workspacePolicyFor(experience());
   const {
     onCanvasContextMenu,
     duplicateSelection,
@@ -233,8 +239,16 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
         </div>
       )}
     >
-      <div class="cs-studio-shell">
+      <div class="cs-studio-shell" data-experience={experience().id}>
         <h1 class="sr-only">{t("chrome.circuitStudio", localeId())}</h1>
+        <ExperienceChrome
+          experience={experience().id}
+          locale={localeId()}
+          projectId={props.project.id}
+          {...(props.project.metadata.assignmentId
+            ? { assignmentId: props.project.metadata.assignmentId }
+            : {})}
+        />
         <WorkspaceStateBar
           locale={localeId()}
           hydration={hydrationState()}
@@ -529,6 +543,13 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                     simulationTimePs: simTimePs(),
                   },
                   throughput: throughput(),
+                  workloadSlice: experience().capabilities.transactionWorkload
+                    ? "display-foundry"
+                    : "legacy",
+                  onInspectNode: inspectNode,
+                  transactionTarget:
+                    viewProps.model.designRail.livingDevice().economy?.targetTransactions ??
+                    viewProps.model.designRail.livingDevice().socketsNeeded,
                   crossroadsResult:
                     activeMission()?.id === "sf.factory-crossroads" ? crossroadsResult() : null,
                   wireActive: wireActive(),
@@ -539,9 +560,13 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                   previousBreakValues: prevBreakValues,
                   currentBreakValue: (node) =>
                     packedSimValues()[node]?.bits.join("") ?? simValues()[node],
-                  runSim,
+                  runSim: () => {
+                    if (experience().id === "play") markFirstHourUserWorkloadRun(props.project.id);
+                    runSim();
+                  },
                   refresh,
                   setCommentMode,
+                  clearStamp: clearArmedFoundry,
                   setTool,
                   setStatus,
                   setTimedSim,

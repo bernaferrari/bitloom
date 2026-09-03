@@ -464,7 +464,8 @@ import { componentDisplayName, pinSignalName } from "./labels";
 import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
-
+import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
+import { createFirstHourCampaignRecorder, markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { createMissionHostActions } from "./workspace/missionHostActions";
@@ -473,6 +474,7 @@ import { createStudioCircuitLibraryActions } from "./studioCircuitLibraryActions
 import { loadInitialStudioMission } from "./studioMissionLaunch";
 import { installStudioShellLayout } from "./studioShellLayout";
 import { selectedComponentCodeFor } from "./studioComponentCode";
+import { filterPaletteGroupsForExperience, workloadSliceFromMetadata, experienceFromMetadata } from "../lib/experience";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -1034,6 +1036,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (activeMission()) return;
     void loadInitialStudioMission({
       projectId: props.project.id,
+      locale: localeId(),
       metadata: () => projectLive().metadata,
       learningAssessment,
       activeMission,
@@ -1080,6 +1083,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       emitters: livingEmitters(),
       values,
       throughput: throughput(),
+      ...(throughput()?.transactions ? { transactions: throughput()!.transactions } : {}),
       simRunning: simRunning(),
       board: {
         emitters: livingEmitters().length,
@@ -1572,14 +1576,15 @@ export function CircuitStudio(props: CircuitStudioProps) {
   onCleanup(() => versionActions.dispose());
 
   const paletteGroups = createMemo(() =>
-    buildPaletteGroups({
-      locale: localeId(),
-      catalog: listPaletteAll(),
-      filtered: filteredPalette(),
-      recentTypeIds: recentTypeIds(),
-      query: assetQuery(),
-      recommendedTypeId: recommendedPlaceType(activeMission(), components()),
-    }),
+    filterPaletteGroupsForExperience(
+      buildPaletteGroups({
+        locale: localeId(),
+        catalog: listPaletteAll(),
+        filtered: filteredPalette(),
+        recentTypeIds: recentTypeIds(),
+        query: assetQuery(),
+        recommendedTypeId: recommendedPlaceType(activeMission(), components()),
+      }), experienceFromMetadata(projectLive().metadata)),
   );
   const flatPalette = createMemo(() => paletteGroups().flatMap((group) => group.items));
   // Keep Why/mission tab sticky while learning — don't kick out on selection.
@@ -1886,14 +1891,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     refresh,
     fitCircuitToView: () => fitCircuitToView(),
   });
+
   function runSim() {
     simClockActions.runSim();
   }
-
   async function runSimSync() {
     await completionActions.runSimSync();
   }
-
   function updateErcDiagnostics(input: SimulationErcInput): void {
     ercDiagnosticsHost.update(input);
   }
@@ -1906,6 +1910,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function toggleInputDrive(compId: string) {
+    if (projectLive().metadata.experience === "play") markFirstHourUserWorkloadRun(props.project.id);
     simClockActions.toggleInputDrive(compId);
   }
 
@@ -1943,6 +1948,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     awareness?.setLocalStateField("selection", selectedIds());
   });
 
+  const recordPlayCampaignEvent = createFirstHourCampaignRecorder(props.project.id, () => projectLive().metadata.experience);
   const s = {
     localeId,
     locale: localeId,
@@ -1956,6 +1962,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     focusOnMount: !!props.focusOnMount,
     simulationController,
     runSim: () => runSim(),
+    onPlayCampaignEvent: recordPlayCampaignEvent,
     refresh: () => refresh(),
     setSimulationDiagnostic,
     setDesktopInfo,
@@ -2748,9 +2755,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function runMissionCheck() {
     runMissionCheckRef.current = runMissionCheck;
     if (learningAssessment()) return submitLearningAssessment();
+    const playCheck = checkStudioPlayOnboarding(s);
+    if (playCheck.handled) return playCheck;
     return executeStudioMissionCheck(studioMissionCheckPorts(s));
   }
-
   // Always expose latest check for browser QA / Steam smoke
   exposeStudioMissionCheck(runMissionCheck);
 
@@ -2842,9 +2850,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   // verbatim into studioCompletionActions.ts; clockTimer/lastEngine/waveT/
   // prevBreakValues stay app-owned via closure ports.
   const completionActions = createStudioCompletionActions({
-    locale: localeId,
-    projectId: props.project.id,
-    circuitId: props.circuitId,
+    ...s,
+    workloadSlice: () => workloadSliceFromMetadata(projectLive().metadata),
     binding: () => binding,
     canMutate: () => !!collaborationController?.canMutate(),
     effectiveRequirePrediction,
@@ -3349,6 +3356,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       void (runMissionCheckRef.current ?? runMissionCheck)();
     },
     missionTitle: (mission) => missionCopy(mission.id, localeId(), mission).title || mission.title,
+    onPlayCampaignEvent: recordPlayCampaignEvent,
     onPathChosen: () => {
       setCheckEpoch((n) => n + 1);
       try {
@@ -3374,7 +3382,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         shell: {
           activeLayerId,
           activeMission,
-          armedFoundryMod,
+          armedFoundryMod, clearArmedFoundry: () => setArmedFoundryMod(null),
           askWhy,
           assistLabelLocalized,
           beginGestureUndoCapture,

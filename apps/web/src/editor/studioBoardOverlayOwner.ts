@@ -25,6 +25,7 @@ import {
 } from "../lib/foundryFloor";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { YComponent } from "@signal-foundry/collab";
+import { PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
 import {
   buildBuildRescueModel,
   buildCollapseFailureModel,
@@ -84,6 +85,21 @@ export function missionStructureReadyForTest(
   wireCount: number,
 ): boolean {
   if (!mission) return false;
+  if (mission.id === PLAY_FIRST_LIGHT_MISSION_ID) {
+    const hasInput = components.some(
+      (component) => component.typeId === "C-INPUT" && component.label === "A",
+    );
+    const hasOutput = components.some(
+      (component) =>
+        ["C-OUTPUT", "C-LED"].includes(component.typeId) && component.label === "Y",
+    );
+    return (
+      hasInput &&
+      hasOutput &&
+      !components.some((component) => component.typeId === "C-NOT") &&
+      wireCount === 1
+    );
+  }
   if (mission.id !== "sf.first-light") return true;
   const hasInput = components.some(
     (component) => component.typeId === "C-INPUT" && (!component.label || component.label === "A"),

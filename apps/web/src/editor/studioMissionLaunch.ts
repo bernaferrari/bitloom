@@ -1,9 +1,13 @@
 import type { Mission } from "../lib/missions";
+import { uiText as t, type LocaleId } from "../lib/i18n";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import type { LearningAssessment } from "../lib/learningEvidence";
+import { PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
+import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 
 type StudioMissionLaunchPorts = {
   projectId: string;
+  locale: LocaleId;
   metadata: () => Readonly<Record<string, string>>;
   learningAssessment: () => LearningAssessment | null;
   activeMission: () => Mission | null;
@@ -40,18 +44,30 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
       sessionMissionId: missionId,
       sessionSeed: seed,
     });
+    const playFirstLight =
+      ports.metadata().experience === "play" &&
+      ports.metadata().playCampaign === FIRST_HOUR_CAMPAIGN_ID;
     const mission =
+      (playFirstLight ? mod.missionById("sf.blink") : undefined) ??
       mod.missionById(launch.missionId) ??
       mod.missionBySeed(seed || undefined) ??
       (launch.freePlay ? null : mod.MISSIONS[0]);
     if (mission) {
       const assessment = ports.learningAssessment();
+      const playMission = playFirstLight
+        ? {
+            ...mission,
+            id: PLAY_FIRST_LIGHT_MISSION_ID,
+            requirePrediction: false,
+            goal: t("play.onboarding.beat1", ports.locale),
+          }
+        : mission;
       ports.setActiveMission(
-        assessment?.missionId === mission.id
-          ? heldOutMissionView(mission, assessment.objective)
-          : mission,
+        assessment?.missionId === playMission.id
+          ? heldOutMissionView(playMission, assessment.objective)
+          : playMission,
       );
-      ports.setStatus(ports.missionStatus(mission));
+      ports.setStatus(playFirstLight ? t("play.onboarding.beat1", ports.locale) : ports.missionStatus(mission));
       return;
     }
     if (launch.freePlay || launch.blank) {

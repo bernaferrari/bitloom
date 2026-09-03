@@ -4,7 +4,7 @@ import {
   dismissWelcome,
   openBlankProject,
   placePartAtWorld,
-  startCertificationProject,
+  startPlayProject,
 } from "./helpers";
 
 async function computedFloors(root: Locator) {
@@ -292,7 +292,7 @@ test("certification editor keeps the canvas primary and compact sheets exclusive
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const { studio } = await startCertificationProject(page, {
+  const { studio } = await startPlayProject(page, {
     reducedMotion: true,
     focusMode: "off",
   });

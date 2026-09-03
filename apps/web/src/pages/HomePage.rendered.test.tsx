@@ -45,6 +45,10 @@ describe("HomePage destinations", () => {
     expect(dialog?.querySelector("[data-first-run]")).not.toBeNull();
     expect(home?.inert).toBe(true);
     expect(document.activeElement).toBe(dialog?.querySelector("button"));
+    expect(dialog?.textContent).toContain("Make the light turn on");
+    expect(dialog?.querySelector("[data-welcome-start-play]")?.textContent).toMatch(
+      /Play first light/,
+    );
 
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await Promise.resolve();
@@ -57,20 +61,20 @@ describe("HomePage destinations", () => {
     );
   });
 
-  it("gives a new user one primary project action and a separate Learn path", () => {
+  it("gives a new user three explicit experience entries without duplicate launch actions", () => {
     const container = renderHome();
 
     expect(container.querySelector("[data-home-new-project]")?.textContent?.trim()).toBe(
-      "New project",
+      "Open the studio",
     );
-    expect(container.textContent).toContain("Start learning");
+    expect(container.textContent).not.toContain("Start learning");
     expect(container.querySelector("[data-home-hero]")?.textContent?.trim()).toBe(
       "Your circuit projects",
     );
     expect(container.querySelector("[data-home-about]")?.hasAttribute("open")).toBe(false);
   });
 
-  it("opens as a calm project launcher with Continue, New, and Open before secondary content", () => {
+  it("opens as a calm project launcher with Continue and the three experience entries", () => {
     createAndSaveProject("Recent CPU");
     const container = renderHome();
     const nav = container.querySelector("[data-home-destination-nav]");
@@ -100,8 +104,8 @@ describe("HomePage destinations", () => {
     ).toBe(true);
     expect(container.querySelector("[data-home-operations]")?.hidden).toBe(true);
     expect(container.textContent).toContain("Continue project");
-    expect(container.textContent).toContain("New project");
-    expect(container.textContent).toContain("Open");
+    expect(container.textContent).toContain("Start a machine");
+    expect(container.textContent).toContain("Open the studio");
     expect(container.querySelector("[data-home-about]")?.hasAttribute("open")).toBe(false);
   });
 
@@ -218,7 +222,7 @@ describe("HomePage destinations", () => {
       ),
     ).toEqual(["Projetos", "Aprender", "Suporte", "Recuperação", "Loja e status"]);
     expect(container.textContent).toContain("Continuar projeto");
-    expect(container.textContent).toContain("Novo projeto");
-    expect(container.textContent).toContain("Abrir");
+    expect(container.textContent).toContain("Iniciar uma máquina");
+    expect(container.textContent).toContain("Abrir o estúdio");
   });
 });

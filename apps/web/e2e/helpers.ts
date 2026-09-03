@@ -25,10 +25,10 @@ export async function openBlankProject(page: Page, options: { reducedMotion?: bo
 /**
  * Exercise the first-run path users actually see before they reach the editor.
  * Keep this separate from openBlankProject: most editor mechanics need an
- * empty board, while the critical smoke must certify that the welcome action
+ * empty board, while the critical smoke must confirm that the welcome action
  * mounts the real starter project without falling into an error boundary.
  */
-export async function startCertificationProject(
+export async function startPlayProject(
   page: Page,
   options: { reducedMotion?: boolean; focusMode?: "off" } = {},
 ) {
@@ -43,7 +43,7 @@ export async function startCertificationProject(
 
   const welcome = page.locator("[data-first-run]");
   await expect(welcome).toBeVisible();
-  await page.locator("[data-welcome-start-cert]").click();
+  await page.locator("[data-welcome-start-play]").click();
 
   const studio = page.locator("[data-component-count]");
   const canvas = page.locator("canvas.circuit-canvas");

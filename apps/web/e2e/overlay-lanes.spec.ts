@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { captureBrowserErrors, startCertificationProject } from "./helpers";
+import { captureBrowserErrors, startPlayProject } from "./helpers";
 
 const OVERLAY_SLOTS = [
   "canvas-meta",
@@ -95,7 +95,7 @@ test("active overlay lanes preserve the circuit work corridor and dismiss coachi
 }) => {
   const assertNoBrowserErrors = await captureBrowserErrors(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await startCertificationProject(page, { reducedMotion: true, focusMode: "off" });
+  await startPlayProject(page, { reducedMotion: true, focusMode: "off" });
 
   const board = page.locator("[data-board-surface]");
   await expect(board).toBeVisible();

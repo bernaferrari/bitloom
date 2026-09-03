@@ -62,6 +62,8 @@ import { HomeProjectLauncher } from "./HomeProjectLauncher";
 import { HomeSupportCenter } from "./HomeSupportCenter";
 import { HomeRecoveryCenter } from "./HomeRecoveryCenter";
 import { HomeStatusCenter } from "./HomeStatusCenter";
+import type { ExperienceId } from "../lib/experience";
+import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import "./HomeSecondarySurfaces.css";
 
 function weekCopy(
@@ -342,12 +344,18 @@ export function HomePage() {
       /* ignore */
     }
   }
-  function openLab(name: string, seed: StarterSpec["seed"] | string, missionId?: string) {
+  function openLab(
+    name: string,
+    seed: StarterSpec["seed"] | string,
+    missionId?: string,
+    playFirstRun = false,
+    experience: ExperienceId = "play",
+  ) {
     setState("loading");
     setErrorMessage(undefined);
     try {
       const project = createAndSaveProject(name);
-      const isFreePlay = (seed === "blank" || seed === "or") && !missionId;
+      const isFreePlay = playFirstRun || ((seed === "blank" || seed === "or") && !missionId);
       const durableMissionId =
         missionId ??
         (
@@ -363,8 +371,10 @@ export function HomePage() {
         ...project,
         metadata: {
           ...project.metadata,
+          experience,
+          ...(playFirstRun ? { playCampaign: FIRST_HOUR_CAMPAIGN_ID } : {}),
           workspaceMode: isFreePlay ? "freeplay" : "mission",
-          ...(durableMissionId ? { missionId: durableMissionId } : {}),
+          ...(!playFirstRun && durableMissionId ? { missionId: durableMissionId } : {}),
         },
       });
       try {
@@ -380,7 +390,8 @@ export function HomePage() {
           sessionStorage.setItem(`cs:openArch:${project.id}`, "1");
         }
         // Seed → default mission (cert / lab). Explicit missionId wins after.
-        if (seed === "inverter") sessionStorage.setItem(`cs:mission:${project.id}`, "sf.blink");
+        if (seed === "inverter" && !playFirstRun)
+          sessionStorage.setItem(`cs:mission:${project.id}`, "sf.blink");
         else if (seed === "and") sessionStorage.setItem(`cs:mission:${project.id}`, "sf.and");
         else if (seed === "half-add")
           sessionStorage.setItem(`cs:mission:${project.id}`, "sf.half-add");
@@ -494,6 +505,21 @@ export function HomePage() {
     }
   }
 
+  function enterExperience(experience: ExperienceId) {
+    if (experience === "classroom") {
+      navigate("/quiz?mode=practice&experience=classroom&assignment=intro-inverter-v1");
+      return;
+    }
+    // Both Play and Studio intentionally enter the same canonical project route.
+    openLab(
+      experience === "play" ? "Play machine" : "Studio project",
+      experience === "play" ? "play-first-light" : "blank",
+      undefined,
+      experience === "play",
+      experience,
+    );
+  }
+
   onMount(() => {
     const handler = () => openLab(t("home.lightReact", localeId()), "inverter");
     window.addEventListener("cs:new-project", handler);
@@ -517,9 +543,9 @@ export function HomePage() {
           document.querySelector<HTMLElement>("[data-home-destination='projects']")
         }
         onDismiss={dismissWelcome}
-        onStartCertification={() => {
+        onStartPlay={() => {
           dismissWelcome();
-          openLab(t("home.certificationProject", localeId()), "inverter");
+          openLab(t("welcome.playProject", localeId()), "play-first-light", undefined, true);
         }}
         onOpenSupport={() => {
           dismissWelcome();
@@ -666,10 +692,9 @@ export function HomePage() {
                 </div>
               </Show>
             }
-            onNewProject={() => openLab(t("home.untitledProject", localeId()), "blank")}
             onContinueProject={(projectId) => navigate(`/project/${projectId}`)}
-            onStartLearning={() => openHomeDestination("learn")}
             onOpenSupport={() => openHomeDestination("support")}
+            onEnterExperience={enterExperience}
           />
 
           <HomeStatusCenter locale={localeId()} hidden={homeDestination() !== "store"} />

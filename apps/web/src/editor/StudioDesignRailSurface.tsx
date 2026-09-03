@@ -5,6 +5,8 @@ import { DesignRailPanels } from "./DesignRailPanels";
 import type { ShareCardProps } from "./ShareCard";
 import type { WhyPanelProps } from "./WhyPanel";
 import type { DesignRailTab } from "./designRailModel";
+import { resolveVisibleRailTab } from "./studioDesignRailPolicy";
+export { resolveVisibleRailTab } from "./studioDesignRailPolicy";
 
 type VisiblePanel<T> = { visible: boolean; props: T };
 
@@ -22,6 +24,7 @@ export type StudioDesignRailSurfaceProps = Readonly<{
   debug: WhyPanelProps;
   code: ComponentCodePanelProps;
   properties: InspectorPropertiesPanelProps;
+  hiddenTabs?: readonly DesignRailTab[];
 }>;
 
 function visiblePanel<T>(value: T, active: DesignRailTab, id: DesignRailTab): VisiblePanel<T> {
@@ -33,21 +36,23 @@ function visiblePanel<T>(value: T, active: DesignRailTab, id: DesignRailTab): Vi
  * snapshots and typed action ports; this surface never reaches into Yjs.
  */
 export function StudioDesignRailSurface(props: StudioDesignRailSurfaceProps) {
+  const visibleTabs = props.tabs.filter((tab) => !props.hiddenTabs?.includes(tab.id));
+  const active = resolveVisibleRailTab(props.active, props.tabs, props.hiddenTabs);
   return (
     <DesignRailPanels
-      tabs={props.tabs}
-      active={props.active}
+      tabs={visibleTabs}
+      active={active}
       focusClamped={props.focusClamped}
       collapseTitle={props.collapseTitle}
       collapseLabel={props.collapseLabel}
       onSelect={props.onSelect}
       onCollapse={props.onCollapse}
-      research={visiblePanel(props.research, props.active, "research")}
-      architecture={visiblePanel(props.architecture, props.active, "arch")}
-      share={visiblePanel(props.share, props.active, "share")}
-      debug={visiblePanel(props.debug, props.active, "debug")}
-      code={visiblePanel(props.code, props.active, "code")}
-      properties={visiblePanel(props.properties, props.active, "props")}
+      research={visiblePanel(props.research, active, "research")}
+      architecture={visiblePanel(props.architecture, active, "arch")}
+      share={visiblePanel(props.share, active, "share")}
+      debug={visiblePanel(props.debug, active, "debug")}
+      code={visiblePanel(props.code, active, "code")}
+      properties={visiblePanel(props.properties, active, "props")}
     />
   );
 }

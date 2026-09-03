@@ -3,6 +3,10 @@ import type { StarterSpec } from "./starters";
 
 /** Seeds implemented in editor/starterSeeds.ts (source of truth). */
 const KNOWN = [
+  // Play-only first-light onboarding states. These deliberately stay separate
+  // from the established inverter starter used by existing projects.
+  "play-first-light",
+  "play-first-light-beat2",
   "add-w4",
   "add2",
   "alu-bit",

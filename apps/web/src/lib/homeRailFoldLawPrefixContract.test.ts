@@ -6,7 +6,6 @@ const KEYS = [
   "status.createCircuitFirst",
   "status.breakpoint",
   "home.delayedTip",
-  "rail.freePlayTip",
   "rail.placeCounterFsm",
   "rail.placeTrafficFsm",
   "quiz.modeDelayedBlurb",
@@ -26,6 +25,7 @@ describe("home/rail/fold tips lead with Law/Lei on Living Device", () => {
     }
     expect(t("home.delayedTip", "en")).toMatch(/MIT|Support FAQ|Living Device/i);
     expect(t("status.couldNotFold", "en")).toMatch(/Make Chip|slice/i);
-    expect(t("rail.freePlayTip", "pt-BR")).toMatch(/FAQ de Suporte|Dispositivo Vivo|MIT/i);
+    expect(t("rail.freePlayTip", "en")).toMatch(/connect A to Y|predict|test/i);
+    expect(t("rail.freePlayTip", "pt-BR")).toMatch(/ligue A a Y|preveja|teste/i);
   });
 });

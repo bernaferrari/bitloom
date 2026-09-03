@@ -173,7 +173,7 @@ describe("applyPresentedSimulation liveBottleneck", () => {
     } as unknown as ScalarSimulationExecution;
   }
 
-  function ports(liveBottleneck?: unknown) {
+  function ports(liveBottleneck?: unknown, workloadSlice?: "legacy" | "display-foundry") {
     const snapshots: ThroughputSnapshot[] = [];
     applyPresentedSimulation(
       scalarExecution([
@@ -198,6 +198,7 @@ describe("applyPresentedSimulation liveBottleneck", () => {
         wireCount: 0,
         timed: true,
         ...(liveBottleneck ? { liveBottleneck } : {}),
+        ...(workloadSlice ? { workloadSlice } : {}),
       },
     );
     return snapshots;
@@ -206,6 +207,31 @@ describe("applyPresentedSimulation liveBottleneck", () => {
   it("attaches a topology-derived diagnosis when the netlist is supplied", () => {
     const [snapshot] = ports({ netlist, packedFlat: null });
     expect(snapshot?.bottleneck).toMatchObject({ reason: "critical-path", nodeId: "not1" });
+    expect(snapshot?.transactions).toBeUndefined();
+  });
+
+  it("emits transactions only for the explicitly enabled Display workload", () => {
+    const [snapshot] = ports({ netlist, packedFlat: null }, "display-foundry");
+    expect(snapshot?.transactions).toMatchObject({ accepted: 1, offered: 1 });
+    expect(snapshot?.transactions?.acceptedTransactions[0]?.causalId).toBe("in:legacy:0");
+  });
+
+  it("counts changed sink values when the default untimed engine has no transition trace", () => {
+    const execution = scalarExecution([]) as unknown as {
+      result: { changed: string[]; values: Record<string, "0" | "1">; transitions?: undefined };
+    };
+    execution.result = { changed: ["y"], values: { y: "0" } };
+    const snapshots: ThroughputSnapshot[] = [];
+    applyPresentedSimulation(execution as never, {
+      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
+      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
+      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
+      gateCount: 3, wireCount: 0, timed: false,
+      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+    });
+    expect(snapshots[0]?.transactions).toMatchObject({ accepted: 1, offered: 1 });
   });
 
   it("omits the bottleneck without topology context or an untimed trace", () => {

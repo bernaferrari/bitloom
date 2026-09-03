@@ -31,7 +31,7 @@ describe("Mission prelude panels", () => {
     (
       rendered.container.querySelector("[data-free-play-tip-support-faq]") as HTMLButtonElement
     ).click();
-    (rendered.container.querySelector("[data-free-play-start-cert]") as HTMLButtonElement).click();
+    (rendered.container.querySelector("[data-free-play-start-light]") as HTMLButtonElement).click();
     expect(onOpenSupport).toHaveBeenCalledOnce();
     expect(onStartFirstLight).toHaveBeenCalledOnce();
   });

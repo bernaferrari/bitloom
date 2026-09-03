@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureBrowserErrors, startCertificationProject } from "./helpers";
+import { captureBrowserErrors, startPlayProject } from "./helpers";
 
 // Startup time gate: the app root must reach an interactive studio mount
 // navigation start. Generous for dev server module transform overhead;
@@ -20,7 +20,7 @@ test("mounts the studio from app root within the startup budget", async ({ page 
   // The first-run CTA is part of the interactive mount path. This intentionally
   // does not use the old blank-project selector, which bypassed certification.
   const projectStart = Date.now();
-  const { studio } = await startCertificationProject(page);
+  const { studio } = await startPlayProject(page);
   const projectToInteractiveMs = Date.now() - projectStart;
 
   await testInfo.attach("project-to-interactive.json", {

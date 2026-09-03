@@ -1,5 +1,6 @@
 import type { LocaleId } from "../lib/i18n";
 import { uiText as t } from "../lib/i18n";
+import type { DemandEconomySnapshot } from "../lib/demandEconomy";
 
 export type DemandTier = "lamp" | "matrix" | "color" | "panel" | "console" | "computer";
 
@@ -14,6 +15,7 @@ export type LivingDeviceModel = {
   readonly capacityNeed: number;
   readonly flowing: boolean;
   readonly measuredPixelHz: number;
+  readonly economy?: DemandEconomySnapshot;
 };
 
 export type DeviceDemandModel = {

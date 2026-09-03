@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
-import { startCertificationProject } from "./helpers";
+import { startPlayProject } from "./helpers";
 
 test.use({ baseURL: process.env.EDITOR_SECONDARY_BASE_URL ?? "http://127.0.0.1:4173" });
 
@@ -47,7 +47,7 @@ test("editor secondary surfaces keep the next action visible and advanced contro
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await startCertificationProject(page, { reducedMotion: true, focusMode: "off" });
+  await startPlayProject(page, { reducedMotion: true, focusMode: "off" });
 
   await page.locator("[data-more-menu]").click();
   await page.locator("[data-menu-settings]").click();

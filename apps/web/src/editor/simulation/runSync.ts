@@ -9,8 +9,13 @@ import {
   measureLiveBottleneck,
   sinkOutputNodes,
 } from "../../lib/factoryLiveBridge";
+import {
+  legacyFactoryEventsToTransactions,
+  measureFactoryTransactions,
+} from "../../lib/factoryTransactions";
 import type { FlatPackedNetlistV2, Netlist } from "@signal-foundry/simulator-js";
 import type { PackedStudioIssueCode } from "./packedStudioNetlist";
+import type { WorkloadSlice } from "../../lib/experience";
 import type { PackedSimulationExecution, ScalarSimulationExecution } from "./controller";
 import {
   runStudioSimulation,
@@ -202,6 +207,14 @@ export type PresentedSimulationApplyPorts = Readonly<{
   timed: boolean;
   /** Optional topology context; when present, the snapshot carries a diagnosis. */
   liveBottleneck?: LiveBottleneckPorts | null;
+  /** Explicit opt-in for the transaction-backed Play/Display workload. */
+  workloadSlice?: WorkloadSlice;
+  onWorkloadTransactions?: (
+    metrics: Readonly<{
+      accepted: number;
+      acceptedTransactions: readonly Readonly<{ causalId: string }>[];
+    }>,
+  ) => void;
 }>;
 
 export function applyPresentedSimulation(
@@ -248,6 +261,40 @@ export function applyPresentedSimulation(
     toggles: next.toggles,
     ...(next.simulatedTimePs > 0 ? { simulatedTimePs: next.simulatedTimePs } : {}),
   });
+  // Display Foundry's bounded workload path consumes canonical sink events.
+  // Keep the adapter deliberately narrow: internal transitions do not count,
+  // and legacy missions continue to use their existing completion checks.
+  if (
+    ports.workloadSlice === "display-foundry" &&
+    execution.kind === "scalar" &&
+    ports.liveBottleneck?.netlist
+  ) {
+    const sinkNodes = new Set(sinkOutputNodes(ports.liveBottleneck.netlist));
+    const timedEvents =
+      execution.result.transitions
+        ?.filter((transition) => sinkNodes.has(transition.node))
+        .map((transition) => ({
+          atPs: transition.timePs,
+          outputId: transition.node,
+          value: transition.value,
+        })) ?? [];
+    const events = timedEvents.length
+      ? timedEvents
+      : execution.result.changed
+          .filter((node) => sinkNodes.has(node))
+          .map((node) => ({
+            atPs: execution.presentation.timePs,
+            outputId: node,
+            value: execution.result.values[node] ?? "X",
+          }));
+    snapshot.transactions = measureFactoryTransactions(
+      legacyFactoryEventsToTransactions(
+        events,
+        ports.liveBottleneck.netlist.gates[0]?.id ?? "live",
+      ),
+    );
+    ports.onWorkloadTransactions?.(snapshot.transactions);
+  }
   const bottleneck = liveBottleneckFromExecution(execution, ports.liveBottleneck ?? null);
   if (bottleneck) snapshot.bottleneck = bottleneck;
   ports.setThroughput(snapshot);

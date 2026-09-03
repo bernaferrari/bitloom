@@ -76,6 +76,9 @@ import type { LiveTraceTransition } from "../lib/factoryLiveBridge";
 import type { PresentedSimulationExecution } from "./simulation/run";
 import type { EditorCommand } from "./document/commands";
 import type { AnalyticsEvent } from "../lib/analytics";
+import type { WorkloadSlice } from "../lib/experience";
+import { consumeFirstHourUserWorkloadRun, type FirstHourCampaignEvent } from "./firstHourCampaignOwner";
+import { PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
 
 /** Mirrors the app-local circuit library entry shape (kept structural). */
 export type CircuitLibEntry = {
@@ -209,6 +212,8 @@ export type StudioCompletionPorts = Readonly<{
   commitThroughput: (next: ThroughputTrace) => void;
   /** Live factory diagnosis from the last executed run; null when unknown. Optional keeps ports narrow. */
   lastBottleneck?: () => ThroughputBottleneck | null;
+  workloadSlice?: () => WorkloadSlice;
+  onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
   components: () => YComponent[];
   wireCount: () => number;
   // applyMissionSimulationFeedback
@@ -327,6 +332,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
   }
 
   function ensureContractFrame(m: Mission) {
+    if (m.id === PLAY_FIRST_LIGHT_MISSION_ID || p.workloadSlice?.() === "display-foundry") return;
     const bound = p.binding();
     applyEnsureContractFrame({
       ready: !!bound && p.canMutate(),
@@ -505,6 +511,13 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
       stopCelebrate: () => p.setCelebrate(false),
       trackComplete: (id) => p.track({ type: "mission_complete", missionId: id }),
       completeStudy: p.completeStudy,
+      onSuccess: (mission) => {
+        if (mission.id !== "sf.blink") return;
+        p.onPlayCampaignEvent?.("inversion-wired");
+        if (isPredictionLocked(getPredictionLocked)) {
+          p.onPlayCampaignEvent?.("prediction-made");
+        }
+      },
     });
   }
 
@@ -581,6 +594,12 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
       gateCount: p.components().length,
       wireCount: p.wireCount(),
       liveBottleneck: { netlist: buildNetlist(), packedFlat: null },
+      ...(p.workloadSlice ? { workloadSlice: p.workloadSlice() } : {}),
+      onWorkloadTransactions: (metrics) => {
+        if (consumeFirstHourUserWorkloadRun(p.projectId) && metrics.accepted > 0) {
+          p.onPlayCampaignEvent?.("workload-run");
+        }
+      },
     });
   }
 

@@ -7,6 +7,7 @@ import type { Mission } from "../../lib/missions";
 import type { MissionCheck } from "../../lib/missions";
 import { patchSession } from "../../lib/studioSession";
 import type { Logic } from "@signal-foundry/simulator-js";
+import type { FirstHourCampaignEvent } from "../firstHourCampaignOwner";
 
 export type MissionBlueprintResult = Readonly<{ ok: boolean; score: number }>;
 
@@ -50,6 +51,7 @@ export type MissionHostActionPorts = Readonly<{
   runMissionCheck: () => void | Promise<unknown>;
   onPathChosen: () => void;
   missionTitle: (mission: Mission) => string;
+  onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
 }>;
 
 export type MissionHostActions = Readonly<{
@@ -98,6 +100,7 @@ export function createMissionHostActions(ports: MissionHostActionPorts): Mission
           ? t("status.predLockedOk", ports.locale())
           : t("status.predLockedCompare", ports.locale()),
       );
+      ports.onPlayCampaignEvent?.("prediction-made");
       queueMicrotask(() => ports.runSim());
     },
     onToggleBlueprint: (enabled) => {
@@ -197,6 +200,7 @@ export function createMissionHostActions(ports: MissionHostActionPorts): Mission
       ports.setCheckEpoch((value) => value + 1);
     },
     onPathChosen: () => {
+      ports.onPlayCampaignEvent?.("ownership-review");
       ports.onPathChosen();
     },
     onOpenArch: () => {

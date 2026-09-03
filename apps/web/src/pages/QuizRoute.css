@@ -217,6 +217,300 @@
   margin-top: var(--space-4);
 }
 
+.cs-classroom-assignment {
+  display: grid;
+  gap: var(--space-5);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.cs-classroom-assignment__header,
+.cs-classroom-project__topline,
+.cs-classroom-evidence__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.cs-classroom-assignment__header h2 {
+  margin: var(--space-1) 0 0;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.cs-classroom-assignment__header p:not(.cs-classroom-assignment__eyebrow) {
+  max-width: 42ch;
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.cs-classroom-assignment__eyebrow {
+  margin: 0;
+  color: var(--primary);
+  font-size: 0.6875rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cs-classroom-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.cs-classroom-steps article {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 7rem;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--muted) 36%, transparent);
+}
+
+.cs-classroom-steps article > span {
+  color: var(--primary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.cs-classroom-steps strong,
+.cs-classroom-project__topline strong {
+  font-size: 0.8125rem;
+}
+
+.cs-classroom-steps p,
+.cs-classroom-empty p,
+.cs-classroom-assignment__brief p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.cs-classroom-assignment__brief,
+.cs-classroom-project,
+.cs-classroom-empty {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--card) 84%, var(--muted));
+}
+
+.cs-classroom-assignment__brief {
+  grid-template-columns: 1fr;
+}
+
+.cs-classroom-assignment__brief h3,
+.cs-classroom-evidence h3,
+.cs-classroom-test-run h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.cs-classroom-assignment__brief dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.cs-classroom-assignment__brief dl div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklch, var(--background) 68%, transparent);
+}
+
+.cs-classroom-assignment__brief dt {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+}
+
+.cs-classroom-assignment__brief dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.cs-classroom-empty {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background: color-mix(in oklch, var(--primary) 6%, var(--card));
+}
+
+.cs-classroom-empty strong {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.cs-classroom-project {
+  gap: var(--space-4);
+  background: color-mix(in oklch, var(--primary) 4%, var(--card));
+}
+
+.cs-classroom-project__topline {
+  align-items: center;
+}
+
+.cs-classroom-project__topline > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.cs-classroom-evidence,
+.cs-classroom-test-run {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.cs-classroom-evidence__heading {
+  align-items: center;
+}
+
+.cs-classroom-evidence__heading > span,
+.cs-classroom-evidence__heading > strong {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-classroom-evidence__list,
+.cs-classroom-test-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cs-classroom-evidence__list > div,
+.cs-classroom-test-list > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.cs-classroom-evidence__list > div[data-evidence-ready="true"],
+.cs-classroom-test-list > div[data-test-ok="true"] {
+  border-color: color-mix(in oklch, var(--primary) 35%, var(--border));
+  color: var(--foreground);
+}
+
+.cs-classroom-evidence__list > div > span:first-child,
+.cs-classroom-test-list > div > span:first-child {
+  width: 1rem;
+  color: var(--primary);
+  font-weight: 800;
+  text-align: center;
+}
+
+.cs-classroom-test-list small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-classroom-explanation {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cs-classroom-explanation > span {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.cs-classroom-explanation small {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
+.cs-classroom-explanation textarea {
+  min-height: 5rem;
+  padding: var(--space-3);
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.cs-classroom-explanation textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.cs-classroom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.cs-classroom-actions .cs-btn {
+  min-height: var(--control-desktop);
+}
+
+.cs-classroom-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: color-mix(in oklch, var(--muted) 35%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.cs-classroom-status[data-tone="error"] {
+  border-color: color-mix(in oklch, var(--destructive) 48%, var(--border));
+  background: color-mix(in oklch, var(--destructive) 8%, transparent);
+}
+
+.cs-classroom-status[data-tone="success"] {
+  border-color: color-mix(in oklch, var(--primary) 42%, var(--border));
+  background: color-mix(in oklch, var(--primary) 7%, transparent);
+}
+
+.cs-classroom-status > span {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.cs-classroom-status[data-tone="error"] > span {
+  color: var(--destructive);
+}
+
+.cs-classroom-status strong {
+  display: block;
+  color: var(--foreground);
+}
+
+.cs-classroom-status p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted-foreground);
+}
+
 @media (max-width: 900px) {
   .cs-quiz-workspace {
     grid-template-columns: 1fr;
@@ -230,6 +524,32 @@
 
   .cs-quiz-assessment {
     min-height: 34rem;
+  }
+
+  .cs-classroom-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cs-classroom-assignment__header,
+  .cs-classroom-assignment__brief,
+  .cs-classroom-empty {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cs-classroom-assignment__brief dl {
+    justify-content: space-between;
+  }
+
+  .cs-classroom-actions {
+    justify-content: stretch;
+  }
+
+  .cs-classroom-actions .cs-btn {
+    flex: 1;
   }
 }
 

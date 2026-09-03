@@ -39,6 +39,7 @@ import type { Mission } from "../lib/missions";
 import type { ConnectionVerdict } from "./wiring/connection";
 import type { StuckState } from "../lib/steamBridge";
 import type { StudioPaletteDropPorts } from "./studioPaletteDropAction";
+import type { FirstHourCampaignEvent } from "../lib/firstHourCampaign";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -143,6 +144,7 @@ interface SessionView {
   nearestPin: SessionMethod;
   nearestDirectPin: SessionMethod;
   nodeByCompPin: () => Readonly<Record<string, string>>;
+  onPlayCampaignEvent?: (event: FirstHourCampaignEvent) => void;
   noteMissionCheckFail: (prev: StuckState, missionId: string, boardSig: string) => StuckState;
   orthogonalize: (start: Point, end: Point) => readonly Point[];
   packedSimValues: SessionMethod;
@@ -558,6 +560,7 @@ export function studioLeftoverPorts(bag: unknown): StudioLeftoverSelectionPorts 
       return screenToWorld(renderer.getCamera(), renderer.clientToScreen(clientX, clientY));
     },
     viewport: () => ({ width: window.innerWidth, height: window.innerHeight }),
+    ...(s.onPlayCampaignEvent ? { onPlayCampaignEvent: s.onPlayCampaignEvent } : {}),
   };
 }
 

@@ -21,7 +21,7 @@ export function MissionRailFreePlayStartActions(props: {
       <button
         type="button"
         class="cs-btn mt-4 w-full"
-        data-free-play-start-cert
+        data-free-play-start-light
         onClick={props.onFirstLight}
       >
         {t("rail.startFirstLight", props.locale)}

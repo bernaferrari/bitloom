@@ -103,4 +103,54 @@ describe("livingDevice", () => {
       bottleneck: "throughput",
     });
   });
+
+  it("uses accepted transaction throughput for the bounded display workload", () => {
+    const profile = demandProfile(0);
+    const snap = sampleLivingDevice({
+      profile,
+      emitters: [{ id: "led0", typeId: "C-LED", x: 0, y: 0, nodeKey: "led0.a" }],
+      values: { "led0.a": "1" },
+      simRunning: true,
+      // Deliberately no board capacity: accepted workload, not capacity points,
+      // is the success signal for this transaction-backed slice.
+      board: { emitters: 1, sealedChips: 0 },
+      transactions: {
+        accepted: 1,
+        backpressured: 0,
+        throughputPerNs: 0.001,
+        acceptedTransactions: [{ causalId: "display:r0", channelId: "led0", data: "1", acceptedAtPs: 10 }],
+      },
+    });
+    expect(snap.flowing).toBe(true);
+    expect(snap.acceptedTransactions).toBe(1);
+    expect(snap.transactionCausalIds).toEqual(["display:r0"]);
+    expect(snap.economy).toMatchObject({
+      targetTransactions: 1,
+      acceptedTransactions: 1,
+      state: "flowing",
+      pressure: 0,
+    });
+  });
+
+  it("exposes transaction starvation as throughput bottleneck with causal evidence", () => {
+    const profile = demandProfile(1);
+    const snap = sampleLivingDevice({
+      profile,
+      emitters: Array.from({ length: 8 }, (_, i) => ({ id: `led${i}`, typeId: "C-LED", x: i, y: 0 })),
+      values: Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`led${i}`, "1"])),
+      simRunning: true,
+      board: { emitters: 8, sealedChips: 0 },
+      transactions: {
+        accepted: 0,
+        backpressured: 3,
+        throughputPerNs: 0,
+        acceptedTransactions: [],
+      },
+    });
+    expect(snap.flowing).toBe(false);
+    expect(snap.bottleneck).toBe("throughput");
+    expect(snap.backpressuredTransactions).toBe(3);
+    expect(snap.economy.state).toBe("backpressured");
+    expect(snap.economy.pressure).toBe(1);
+  });
 });

@@ -8,7 +8,7 @@ type HomeWelcomeProps = Readonly<{
   inertTarget: () => HTMLElement | null | undefined;
   restoreFocus: () => HTMLElement | null | undefined;
   onDismiss: () => void;
-  onStartCertification: () => void;
+  onStartPlay: () => void;
   onOpenSupport: () => void;
 }>;
 
@@ -27,16 +27,16 @@ export function HomeWelcome(props: HomeWelcomeProps) {
       <div class="cs-welcome" data-first-run>
         <div class="cs-welcome-copy">
           <div class="cs-welcome-brand">Signal Foundry</div>
-          <h2>{t("welcome.title", props.locale)}</h2>
-          <p>{t("welcome.bodyShort", props.locale)}</p>
+          <h2>{t("welcome.playTitle", props.locale)}</h2>
+          <p>{t("welcome.playBody", props.locale)}</p>
 
           <button
             type="button"
             class="cs-btn cs-btn--primary cs-btn--lg cs-welcome-primary"
-            data-welcome-start-cert
-            onClick={props.onStartCertification}
+            data-welcome-start-play
+            onClick={props.onStartPlay}
           >
-            {t("welcome.startCert", props.locale)}
+            {t("welcome.startPlay", props.locale)}
             <span aria-hidden="true">→</span>
           </button>
 
@@ -62,32 +62,30 @@ export function HomeWelcome(props: HomeWelcomeProps) {
 
         <div class="cs-welcome-preview" data-welcome-tip aria-hidden="true">
           <div class="cs-welcome-preview-head">
-            <span>{t("welcome.firstLesson", props.locale)}</span>
+            <span>{t("welcome.firstLight", props.locale)}</span>
             <span>5–8 min</span>
           </div>
-          <div class="cs-welcome-circuit">
+          <div class="cs-welcome-circuit" data-direct="true">
             <span class="cs-welcome-pin">A</span>
-            <i />
-            <span class="cs-welcome-gate">NOT</span>
             <i data-live="true" />
             <span class="cs-welcome-lamp">Y</span>
           </div>
           <ol>
             <li>
               <span>1</span>
-              {t("welcome.stepBuild", props.locale)}
+              {t("play.stepConnect", props.locale)}
             </li>
             <li>
               <span>2</span>
-              {t("welcome.stepPredict", props.locale)}
+              {t("play.stepPredict", props.locale)}
             </li>
             <li>
               <span>3</span>
-              {t("welcome.stepTest", props.locale)}
+              {t("play.stepRun", props.locale)}
             </li>
           </ol>
-          <p data-welcome-tip-goal>{t("home.welcomeTipGoal", props.locale)}</p>
-          <p data-welcome-tip-blurb>{t("welcome.tipShort", props.locale)}</p>
+          <p data-welcome-tip-goal>{t("play.goal", props.locale)}</p>
+          <p data-welcome-tip-blurb>{t("play.evidence", props.locale)}</p>
         </div>
       </div>
     </AccessibleModal>
