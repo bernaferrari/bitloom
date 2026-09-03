@@ -35,7 +35,10 @@ test("boots each lazy route without preloading the Studio editor on Home", async
       ),
     )
     .toBeGreaterThan(0);
-  await expect(page.locator("[data-postboss-coach]")).toBeVisible();
+  // First-hour Play owns the initial guidance in its campaign chrome. The
+  // post-boss coach is reserved for completed mission handoffs.
+  await expect(page.locator("[data-play-campaign]")).toBeVisible();
+  await expect(page.locator("[data-play-campaign-progress]")).toHaveText(/First hour/);
   const studioResources = await page.evaluate(() =>
     performance
       .getEntriesByType("resource")
@@ -56,8 +59,12 @@ test("boots each lazy route without preloading the Studio editor on Home", async
   ).toBeLessThan(coreEditor!.responseEnd);
   expect(studioResources.some(({ name }) => /LabCoachDock-[^/]+\.js/.test(name))).toBe(false);
   expect(studioResources.some(({ name }) => /StudioRecoveryPostBoss-[^/]+\.js/.test(name))).toBe(
-    true,
+    false,
   );
+
+  // Play intentionally hides collaboration controls. Verify the shared
+  // design rail's deferred chunk on the Studio presentation of a blank desk.
+  await openBlankProject(page);
   await page.locator("[data-open-share]").click();
   await expect(page.locator("[data-share-card]")).toBeVisible();
   const designRailResources = await page.evaluate(() =>

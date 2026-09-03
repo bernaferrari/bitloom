@@ -43,6 +43,7 @@ test.describe("screen-reader announcements (desktop)", () => {
     expect(await liveRegions.count()).toBeGreaterThanOrEqual(2);
     await expect(page.locator("#circuit-canvas-description")).toHaveCount(1);
     await expect(page.locator("[data-canvas-wire-summary]")).toHaveCount(1);
+    await page.locator("[data-dock-open-parts]").click();
     await page.locator('[data-left-panel="layers"]').click();
     await expect(page.locator("[data-object-tree-announcement]")).toHaveCount(1);
 
@@ -71,8 +72,8 @@ test.describe("screen-reader announcements (desktop)", () => {
     const wireSummary = page.locator("[data-canvas-wire-summary]");
     await expect(wireSummary).toHaveText("1 wires · 2 components");
     // The canvas-description live region reflects the same growth.
-    await expect(page.locator("#circuit-canvas-description")).toContainText("2 part(s)");
-    await expect(page.locator("#circuit-canvas-description")).toContainText("1 wire(s)");
+    await expect(page.locator("#circuit-canvas-description")).toContainText("2 parts");
+    await expect(page.locator("#circuit-canvas-description")).toContainText("1 wires");
 
     // (d) No duplicate announcements: identical non-empty text must never
     // appear in two different live regions for the same event.

@@ -126,6 +126,7 @@ test("runs a large stateless packed graph in the revision-tagged worker", async 
     })
     .toBe("0000");
 
+  await page.locator("[data-dock-more]").click();
   await page.locator("[data-dock-debug]").click();
   await expect(page.locator("[data-simulation-diagnostic]")).toContainText("worker");
 });

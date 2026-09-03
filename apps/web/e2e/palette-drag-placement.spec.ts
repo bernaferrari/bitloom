@@ -24,10 +24,15 @@ async function dragPartToCanvas(
   const canvasBox = await canvas.boundingBox();
   expect(sourceBox).not.toBeNull();
   expect(canvasBox).not.toBeNull();
-  await page.mouse.move(sourceBox!.x + sourceBox!.width / 2, sourceBox!.y + sourceBox!.height / 2);
+  const sourceX = sourceBox!.x + sourceBox!.width / 2;
+  const sourceY = sourceBox!.y + sourceBox!.height / 2;
+  await page.mouse.move(sourceX, sourceY);
   await page.mouse.down();
+  await page.mouse.move(sourceX + 16, sourceY, { steps: 4 });
+  await expect(page.locator("[data-palette-drag-preview]")).toBeVisible();
   await page.mouse.move(canvasBox!.x + x, canvasBox!.y + y, { steps: 12 });
   await page.mouse.up();
+  await expect(page.locator("[data-palette-drag-preview]")).toBeHidden();
 }
 
 test("palette drag places at the released board point and opens Properties", async ({ page }) => {

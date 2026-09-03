@@ -1,5 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { openBlankProject, placePartAtWorld, primaryShortcut } from "./helpers";
+
+async function waitForCameraToSettle(studio: Locator) {
+  let previous = "";
+  let stableSamples = 0;
+  await expect
+    .poll(
+      async () => {
+        const camera = (await studio.getAttribute("data-camera")) ?? "";
+        if (camera && camera === previous) stableSamples += 1;
+        else {
+          previous = camera;
+          stableSamples = 0;
+        }
+        return stableSamples;
+      },
+      { interval: 50, timeout: 5_000 },
+    )
+    .toBeGreaterThanOrEqual(3);
+}
 
 test("duplicates by Alt-drag as one undo unit and exposes precise context actions", async ({
   page,
@@ -10,7 +29,11 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   );
   const { studio, canvas } = await openBlankProject(page);
   await placePartAtWorld(page, "C-NOT", 420, 300);
+  // Hydration fits the board with an animated camera. Wait for its observable
+  // state to stop changing before projecting the toolbar into native input.
+  await waitForCameraToSettle(studio);
   await page.locator('[data-dock-tool="select"]').click();
+  await page.locator("[data-dock-open-parts]").click();
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator("[data-object-component]").first().click();
   await expect(studio).toHaveAttribute("data-selection-count", "1");
@@ -24,6 +47,7 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await page.keyboard.down("Alt");
   await page.mouse.move(bounds.x + toolbarPosition.x, bounds.y + toolbarPosition.y);
   await page.mouse.down();
+  await expect(studio).toHaveAttribute("data-drag-kind", "move");
   await page.mouse.move(bounds.x + toolbarPosition.x + 120, bounds.y + toolbarPosition.y + 60, {
     steps: 4,
   });

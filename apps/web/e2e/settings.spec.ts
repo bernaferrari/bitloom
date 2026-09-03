@@ -15,6 +15,11 @@ test("persists preferences and opens support from settings", async ({ page }, te
     .poll(() => page.evaluate(() => localStorage.getItem("circuit-studio.perf")))
     .toBe("1");
 
+  const aboutGroup = page
+    .locator(".cs-settings-group")
+    .filter({ has: page.locator("[data-settings-deck-tip-support-faq]") });
+  await aboutGroup.locator(":scope > summary").click();
+  await expect(aboutGroup).toHaveAttribute("open", "");
   await page.locator("[data-settings-deck-tip-support-faq]").click();
   await expect(page.locator("[data-settings-support]")).toHaveJSProperty("open", true);
   await expect(page.locator('[data-support-faq="deck"]')).toBeVisible();

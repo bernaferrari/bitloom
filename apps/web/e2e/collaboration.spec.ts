@@ -59,6 +59,10 @@ async function injectIdentity(page: Page, credential: string, displayName: strin
 
 async function openCollaborationPanel(page: Page) {
   await page.locator("[data-open-share]").click();
+  const disclosure = page.locator("[data-share-collaboration]");
+  if (!(await disclosure.evaluate((element) => (element as HTMLDetailsElement).open))) {
+    await disclosure.locator(":scope > summary").click();
+  }
   await expect(page.locator("[data-collaboration-panel]")).toBeVisible();
 }
 

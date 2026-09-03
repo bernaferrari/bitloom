@@ -66,13 +66,14 @@ for (const locale of ["en", "pt-BR"] as const) {
       );
     expect(visibleAria.filter((label) => INTERNAL_COPY.test(label))).toEqual([]);
 
-    const actionLabels =
-      locale === "pt-BR"
-        ? ["Início", "Compartilhar", "Controles da placa"]
-        : ["Home", "Share", "Board controls"];
+  const actionLabels =
+    locale === "pt-BR"
+        ? ["Início", "Controles da placa"]
+        : ["Home", "Board controls"];
     for (const label of actionLabels) {
       await expect(page.locator(`[aria-label="${label}"]`).first()).toBeAttached();
     }
+    await expect(page.locator("[data-open-share]")).toHaveCount(0);
 
     const rightRail = page.locator("[data-studio-right-panel]");
     if (await rightRail.isVisible()) {

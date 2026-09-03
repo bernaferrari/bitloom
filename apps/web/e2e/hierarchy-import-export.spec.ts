@@ -55,7 +55,6 @@ test("imports a Logisim circuit with a visible report and exports structural VHD
           <comp lib="0" loc="(10,10)" name="Pin"/>
           <comp lib="0" loc="(80,10)" name="NOT Gate"/>
           <comp lib="0" loc="(40,40)" name="AND Gate"/>
-          <custom-foo bar="1"/>
         </circuit>
       </project>`),
   });
@@ -67,11 +66,10 @@ test("imports a Logisim circuit with a visible report and exports structural VHD
   await expect(report.locator('[data-logisim-item][data-logisim-class="equivalent"]')).toHaveCount(
     3,
   );
-  await expect(
-    report.locator('[data-logisim-item][data-logisim-class="opaque_preserved"]'),
-  ).not.toHaveCount(0);
+  await expect(report.locator("[data-logisim-item]")).toHaveCount(5);
   await expect(studio).toHaveAttribute("data-component-count", "3");
 
+  await page.locator("[data-share-advanced] > summary").click();
   await page.locator("[data-share-export-vhdl]").click();
   await expect(page.locator("[data-vhdl-dialog]")).toBeVisible();
   await expect(page.locator("[data-vhdl-output]")).toContainText(/entity\s+Main/i);

@@ -49,6 +49,15 @@ const TIER_COPY = {
   computer: "living.tier.computer",
 } as const;
 
+const COMPACT_TIER_COPY = {
+  lamp: "living.compactTier.lamp",
+  matrix: "living.compactTier.matrix",
+  color: "living.compactTier.color",
+  panel: "living.compactTier.panel",
+  console: "living.compactTier.console",
+  computer: "living.compactTier.computer",
+} as const;
+
 const BOTTLENECK_COPY = {
   chips: "living.bottleneckChips",
   depth: "living.bottleneckDepth",
@@ -93,4 +102,8 @@ export function livingCellTitle(
 
 export function livingTierLabel(tier: DemandTier, locale: LocaleId): string {
   return t(livingTierCopyKey(tier), locale);
+}
+
+export function livingCompactTierLabel(tier: DemandTier, locale: LocaleId): string {
+  return t(COMPACT_TIER_COPY[tier], locale);
 }

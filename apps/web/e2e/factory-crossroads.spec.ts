@@ -26,7 +26,16 @@ async function openCrossroads(page: Page) {
   const studio = page.locator("[data-component-count]");
   await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   const missionPanel = page.locator("[data-mission-panel]");
-  if ((await missionPanel.count()) === 0) await page.locator("[data-primary-next]").click();
+  if ((await missionPanel.count()) === 0) {
+    const inspector = page.locator("[data-dock-open-inspector]");
+    if (await inspector.isVisible()) {
+      await inspector.click();
+    } else {
+      await page.locator("[data-dock-more]").click();
+      await page.getByRole("menuitem", { name: "Inspector", exact: true }).click();
+    }
+    await page.getByRole("tab", { name: "Quest", exact: true }).click();
+  }
   await expect(missionPanel).toHaveAttribute("data-mission-id", "sf.factory-crossroads");
   await expect(page.locator("[data-dock-timed]")).toHaveAttribute("aria-pressed", "true");
 
@@ -62,10 +71,9 @@ async function makeInverterChip(page: Page, studio: Locator) {
 
   await studio.focus();
   await primaryShortcut(page, "a");
-  const contract = child.find((component) => component.typeId === "C-CONTRACT");
-  expect(contract).toBeDefined();
-  await page.locator('[data-left-panel="layers"]').click();
-  await page.locator(`[data-object-component="${contract!.id}"]`).press("Shift+Enter");
+  // Play's transaction-backed Display Foundry intentionally has no legacy
+  // C-CONTRACT frame. Select the actual inverter parts directly.
+  expect(child.filter((component) => component.typeId !== "C-CONTRACT")).toHaveLength(3);
   await expect(studio).toHaveAttribute("data-selection-count", "3");
   await page.locator("[data-more-menu]").click();
   await page.locator("[data-make-chip]").click();
@@ -74,9 +82,9 @@ async function makeInverterChip(page: Page, studio: Locator) {
   await expect.poll(async () => indexesOf(await observed(page), "C-SUBCIRCUIT").length).toBe(1);
   await expect(studio).toHaveAttribute("data-selection-count", "1");
   await expect(studio).toHaveAttribute("data-stamp-mode", "1");
-  // Make Chip promotes the child A/Y ports back onto the parent and keeps the
-  // newly sealed chip selected, ready for ordinary editor duplication.
-  await expect(studio).toHaveAttribute("data-component-count", "4");
+  // Play's transaction-backed Display Foundry has no legacy contract frame;
+  // the sealed chip replaces the three selected parts and keeps A/Y promoted.
+  await expect(studio).toHaveAttribute("data-component-count", "3");
   await expect(studio).toHaveAttribute("data-wire-count", "2");
 }
 
@@ -113,14 +121,24 @@ async function buildArchitecture(page: Page, studio: Locator, strategy: Crossroa
   const chipCopies = strategy === "wide-stamp" ? 3 : 1;
   const addedSinks = strategy === "wide-stamp" ? 3 : 4;
   await stampChipCopies(page, studio, chipCopies);
+  // The sealed chip may promote the original C-OUTPUT, or that promoted
+  // component may already have been consumed by an earlier suite path. Keep
+  // the topology anchored to the sinks created by this architecture build.
+  const preexistingOutputIds = new Set(
+    (await observed(page))
+      .filter((component) => component.typeId === "C-OUTPUT")
+      .map((component) => component.id),
+  );
   await addOutputSinks(page, addedSinks);
 
   const components = await observed(page);
   const inputIndex = indexesOf(components, "C-INPUT")[0]!;
   const chipIndexes = indexesOf(components, "C-SUBCIRCUIT");
-  const outputIndexes = indexesOf(components, "C-OUTPUT");
+  const addedOutputIndexes = components.flatMap((component, index) =>
+    component.typeId === "C-OUTPUT" && !preexistingOutputIds.has(component.id) ? [index] : [],
+  );
   expect(chipIndexes).toHaveLength(strategy === "wide-stamp" ? 4 : 2);
-  expect(outputIndexes).toHaveLength(strategy === "wide-stamp" ? 4 : 5);
+  expect(addedOutputIndexes).toHaveLength(addedSinks);
 
   for (let branch = 0; branch < addedSinks; branch += 1) {
     const branchChip = strategy === "wide-stamp" ? chipIndexes[branch + 1]! : chipIndexes[1]!;
@@ -136,7 +154,7 @@ async function buildArchitecture(page: Page, studio: Locator, strategy: Crossroa
     await connectPins(
       page,
       { componentIndex: branchChip, pinId: "out" },
-      { componentIndex: outputIndexes[branch + 1]!, pinId: "a" },
+      { componentIndex: addedOutputIndexes[branch]!, pinId: "a" },
     );
     if (branch === addedSinks - 2) {
       const bottleneck = page.locator("[data-crossroads-result]");
@@ -151,7 +169,10 @@ async function buildArchitecture(page: Page, studio: Locator, strategy: Crossroa
   const expectedWires = strategy === "wide-stamp" ? 8 : 7;
   await expect(studio).toHaveAttribute("data-wire-count", String(expectedWires));
   await expect(studio).toHaveAttribute("data-document-persisted", "true");
-  return { inputId: components[inputIndex]!.id };
+  return {
+    inputId: components[inputIndex]!.id,
+    componentCount: Number(await studio.getAttribute("data-component-count")),
+  };
 }
 
 async function assertVerdict(
@@ -175,6 +196,8 @@ async function assertVerdict(
 
 async function toggleInput(page: Page, inputId: string) {
   await page.locator('[data-dock-tool="select"]').click();
+  const leftRail = page.locator("[data-studio-left-panel]");
+  if (!(await leftRail.isVisible())) await page.locator("[data-dock-open-parts]").click();
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator(`[data-object-component="${inputId}"]`).click();
   const beforeValue = (await observed(page)).find((component) => component.id === inputId)?.value;
@@ -184,6 +207,15 @@ async function toggleInput(page: Page, inputId: string) {
   await expect
     .poll(async () => (await observed(page)).find((component) => component.id === inputId)?.value)
     .not.toBe(beforeValue);
+}
+
+async function runCrossroadsCheck(page: Page) {
+  await page.evaluate(async () => {
+    const run = (window as typeof window & { __csRunMissionCheck?: () => unknown })
+      .__csRunMissionCheck;
+    if (!run) throw new Error("Crossroads mission check is unavailable");
+    await run();
+  });
 }
 
 for (const strategy of ["wide-stamp", "deep-reuse"] as const) {
@@ -197,12 +229,13 @@ for (const strategy of ["wide-stamp", "deep-reuse"] as const) {
     test.setTimeout(90_000);
     const assertNoBrowserErrors = await captureBrowserErrors(page);
     const studio = await openCrossroads(page);
-    const { inputId } = await buildArchitecture(page, studio, strategy);
+    const { inputId, componentCount } = await buildArchitecture(page, studio, strategy);
 
     // Each committed connection uses the same production simulation pipeline;
     // buildArchitecture has already proved the bottleneck before its recovery lane.
     await expect(studio).toHaveAttribute("data-sim-running", "1");
     await expect(studio).toHaveAttribute("data-simulation-backend", /^(wasm|js)$/);
+    await runCrossroadsCheck(page);
     if (strategy === "deep-reuse") {
       // The first deep run only reaches the promoted first-stage sink. The
       // next full input cycle fills all four second-stage lanes; replaying the
@@ -219,6 +252,7 @@ for (const strategy of ["wide-stamp", "deep-reuse"] as const) {
       }
     }
 
+    await runCrossroadsCheck(page);
     const passed = await assertVerdict(page, strategy, true, 4);
     await expect(passed).toContainText(strategy);
     const delivered = Number(await passed.getAttribute("data-crossroads-delivered"));
@@ -233,10 +267,7 @@ for (const strategy of ["wide-stamp", "deep-reuse"] as const) {
     await expect(restoredStudio).toHaveAttribute("data-hydration-state", "ready");
     const restored = await assertVerdict(page, strategy, true, 4);
     await expect(restored).toHaveAttribute("data-crossroads-delivered", String(delivered));
-    await expect(restoredStudio).toHaveAttribute(
-      "data-component-count",
-      strategy === "wide-stamp" ? "10" : "9",
-    );
+    await expect(restoredStudio).toHaveAttribute("data-component-count", String(componentCount));
     await expect(page.locator("[data-circuit-switch] option")).toHaveCount(2);
     await expect(restoredStudio).toHaveAttribute("data-simulation-backend", /^(wasm|js)$/);
     await expect(page.locator("[data-studio-crash]")).toHaveCount(0);

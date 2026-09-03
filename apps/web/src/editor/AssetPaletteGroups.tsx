@@ -47,7 +47,14 @@ export function AssetPaletteGroups(props: {
   let suppressClickType: string | null = null;
   let suppressTimer: ReturnType<typeof setTimeout> | undefined;
 
+  function stopListeningForDrag() {
+    window.removeEventListener("pointermove", onItemPointerMove);
+    window.removeEventListener("pointerup", onItemPointerUp);
+    window.removeEventListener("pointercancel", clearDrag);
+  }
+
   function clearDrag() {
+    stopListeningForDrag();
     dragGesture = null;
     setDragPreview(null);
   }
@@ -63,6 +70,9 @@ export function AssetPaletteGroups(props: {
       dragging: false,
     };
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+    window.addEventListener("pointermove", onItemPointerMove);
+    window.addEventListener("pointerup", onItemPointerUp);
+    window.addEventListener("pointercancel", clearDrag);
   }
 
   function onItemPointerMove(event: PointerEvent) {
@@ -109,6 +119,7 @@ export function AssetPaletteGroups(props: {
   }
 
   onCleanup(() => {
+    stopListeningForDrag();
     if (suppressTimer) clearTimeout(suppressTimer);
   });
   const recommended = (typeId: string) =>

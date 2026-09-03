@@ -150,6 +150,7 @@ export type StudioOnMountEnv = {
     options: Readonly<{
       start: { componentId: string; pinId?: string };
       end: { componentId: string; pinId?: string };
+      bitWidth?: number;
     }>,
   ) => void;
   pinWorld: (c: YComponent) => readonly SemanticConnectionPin[];

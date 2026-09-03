@@ -107,32 +107,33 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
   return (
     <StudioRightRail open={rightPanelOpen()} locale={localeId()}>
       <>
-        <Show
-          when={learningAssessment?.() ?? null}
-          keyed
-          fallback={
-            <Show when={policy.showCampaign}>
-              <StudioMissionPanelSection ctx={props.ctx} />
-            </Show>
-          }
-        >
-          {(assessment) => (
-            <CircuitAssessmentPanel
-              locale={localeId()}
-              assessment={assessment}
-              result={learningAssessmentResult?.() ?? null}
-              onSubmit={() => submitLearningAssessment()}
-              onRetry={() => retryLearningAssessment()}
-            />
-          )}
-        </Show>
-
         <StudioDesignRailSurface
           hiddenTabs={[
             ...(!policy.showCampaign ? (["mission"] as const) : []),
             ...(!policy.showCollaborationAdmin ? (["share"] as const) : []),
             ...(!policy.showHdlTools ? (["code"] as const) : []),
           ]}
+          beforePanels={
+            <Show
+              when={learningAssessment?.() ?? null}
+              keyed
+              fallback={
+                <Show when={policy.showCampaign}>
+                  <StudioMissionPanelSection ctx={props.ctx} />
+                </Show>
+              }
+            >
+              {(assessment) => (
+                <CircuitAssessmentPanel
+                  locale={localeId()}
+                  assessment={assessment}
+                  result={learningAssessmentResult?.() ?? null}
+                  onSubmit={() => submitLearningAssessment()}
+                  onRetry={() => retryLearningAssessment()}
+                />
+              )}
+            </Show>
+          }
           {...buildStudioDesignRailSurface(
             createStudioDesignRailOwner({
               locale: localeId(),
@@ -183,7 +184,7 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
               onExportVerilog: exportVerilog,
               onCopyRemix: copyRemixJson,
               onImportCirc: importCircFile,
-              collaboration: collaborationController ?? null,
+              collaboration: collaborationController() ?? null,
               selected: selectedOne(),
               selectedCount: selectedIds().length,
               components: components(),
@@ -224,7 +225,7 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
               onRotate: rotateSelection,
               onFlip: flipSelection,
               onSnapToGrid: snapSelectionToGrid,
-              binding: binding ?? null,
+              binding,
               selectedIds,
               refresh,
               dispatchDocumentCommand,
@@ -242,6 +243,7 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
               markCmosOpened: markCmosForgeOpened,
             }),
           )}
+          active={inspectorTab()}
         />
       </>
     </StudioRightRail>

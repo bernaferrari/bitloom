@@ -12,6 +12,7 @@ test("keeps object-tree keyboard selection synchronized with the canvas", async 
   await placePartAtWorld(page, "C-INPUT", 260, 300);
   await placePartAtWorld(page, "C-NOT", 460, 300);
 
+  await page.locator("[data-dock-open-parts]").click();
   await page.locator('[data-left-panel="layers"]').click();
   const rows = page.locator("[data-object-component]");
   await expect(rows).toHaveCount(2);

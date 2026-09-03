@@ -100,13 +100,13 @@ test("active overlay lanes preserve the circuit work corridor and dismiss coachi
   const board = page.locator("[data-board-surface]");
   await expect(board).toBeVisible();
   await expect(
-    page.locator("[data-postboss-coach]"),
-    "one local next action is visible",
+    page.locator("[data-play-campaign]"),
+    "the first-hour campaign action is visible",
   ).toBeVisible();
   await expect(
     page.locator(".cs-mission-pin"),
-    "the mission summary does not duplicate the local next action",
-  ).toBeHidden();
+    "the first-hour campaign keeps the mission summary available",
+  ).toBeVisible();
   await installDeterministicOverlayFixture(board);
 
   const geometry = await board.evaluate((root) => {
@@ -166,7 +166,7 @@ test("active overlay lanes preserve the circuit work corridor and dismiss coachi
       .map(({ slot }) => slot)
       .sort(),
     "redundant coach/status lanes stay suppressed while the next-action coach is present",
-  ).toEqual(["coach-mode", "coach-nav", "coach-right", "mission", "tool-status"]);
+  ).toEqual([]);
   for (const region of visibleRegions) {
     expect(region.rect.left, `${region.slot} starts outside the board`).toBeGreaterThanOrEqual(
       geometry.board.left - 1,

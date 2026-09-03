@@ -99,7 +99,7 @@ function stubPorts(
     onRotate: () => undefined,
     onFlip: () => undefined,
     onSnapToGrid: () => undefined,
-    binding: null,
+    binding: () => null,
     selectedIds: () => [],
     refresh: () => undefined,
     dispatchDocumentCommand: () => undefined,
@@ -176,7 +176,7 @@ describe("createStudioDesignRailOwner", () => {
     const refresh = vi.fn();
     const dispatch = vi.fn();
     const owner = createStudioDesignRailOwner(
-      stubPorts({ binding: null, refresh, dispatchDocumentCommand: dispatch }),
+      stubPorts({ binding: () => null, refresh, dispatchDocumentCommand: dispatch }),
     );
     owner.properties.onBringToFront();
     owner.properties.updateComponent("c1" as never, { label: "x" });

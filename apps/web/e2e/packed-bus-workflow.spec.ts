@@ -62,6 +62,7 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
     .toContain("input wire [7:0] port_input");
 
   const inputId = (await observed(page)).find(({ typeId }) => typeId === "C-BUS8-INPUT")!.id;
+  await page.locator("[data-dock-open-parts]").click();
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator(`[data-object-component="${inputId}"]`).click();
   await page.getByRole("tab", { name: "Design" }).click();
@@ -77,6 +78,7 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
     )
     .toBe("01011010");
 
+  await page.locator("[data-dock-more]").click();
   await page.locator("[data-dock-debug]").click();
   await expect(page.locator("[data-waveform-panel]")).toContainText("0xA5");
   const breakpoint = page.locator("[data-debug-breakpoint]").first();
@@ -112,7 +114,7 @@ test("builds, simulates, edits, undoes, and reloads an exact-width packed bus", 
     "aria-pressed",
     "true",
   );
-  await page.getByRole("button", { name: /Close.*Living Device/ }).click();
+  await debugPanel.getByRole("button", { name: "Close", exact: true }).click();
   const accessibility = await new AxeBuilder({ page })
     .include(".cs-studio")
     .exclude("#design-rail-tab-debug")

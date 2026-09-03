@@ -167,7 +167,7 @@ test("hydration is a real mutation boundary", async ({ page }, testInfo) => {
   });
   await page.reload();
   await dismissWelcome(page);
-  await page.locator("[data-home-blank]").click();
+  await page.locator("[data-home-blank], [data-home-new-project]").first().click();
   const studio = page.locator("[data-component-count]");
   await expect(studio).toHaveAttribute("data-hydration-state", "loading");
   await expect(studio).toHaveAttribute("inert", "");
@@ -204,7 +204,7 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   });
   await page.reload();
   await dismissWelcome(page);
-  await page.locator("[data-home-blank]").click();
+  await page.locator("[data-home-blank], [data-home-new-project]").first().click();
   const studio = page.locator("[data-component-count]");
   await expect(studio).toHaveAttribute("data-hydration-state", "error");
   await expect(page.locator("[data-workspace-persistence-error]")).toHaveAttribute("role", "alert");
@@ -285,6 +285,8 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
     sessionStorage.setItem("cs:seed:other-project", "and");
   });
   await dismissWelcome(recoveryPage);
+  await recoveryPage.locator("[data-home-destination='recovery']").click();
+  await expect(recoveryPage.locator("[data-home-destination-panel='recovery']")).toBeVisible();
   const importChooser = recoveryPage.waitForEvent("filechooser");
   await recoveryPage.locator("[data-home-backup-import]").click();
   const chooser = await importChooser;

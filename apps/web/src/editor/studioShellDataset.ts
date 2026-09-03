@@ -1,11 +1,37 @@
+/**
+ * DOM data attributes are a convenient black-box QA seam, but mirroring an
+ * entire large circuit into strings creates a second, short-lived document
+ * during hydration. Keep the seam representative without making it a scale
+ * cost paid by the product.
+ */
+export const STUDIO_QA_COLLECTION_LIMIT = 512;
+
+function qaItems<T>(items: readonly T[]): readonly T[] {
+  return items.length > STUDIO_QA_COLLECTION_LIMIT
+    ? items.slice(0, STUDIO_QA_COLLECTION_LIMIT)
+    : items;
+}
+
+export function studioQaCollectionTruncated(items: readonly unknown[]): "true" | "false" {
+  return items.length > STUDIO_QA_COLLECTION_LIMIT ? "true" : "false";
+}
+
+export function studioQaCamera(
+  renderer: () => { getCamera(): { x: number; y: number; zoom: number } } | undefined,
+  revision?: () => unknown,
+): { x: number; y: number; zoom: number } {
+  revision?.();
+  return renderer()?.getCamera() ?? { x: 0, y: 0, zoom: 1 };
+}
+
 export function studioQaIds(ids: readonly { id: string | number }[]): string {
-  return JSON.stringify(ids.map(({ id }) => String(id)));
+  return JSON.stringify(qaItems(ids).map(({ id }) => String(id)));
 }
 
 export function studioQaPositions(
   items: readonly { id: string | number; x: number; y: number }[],
 ): string {
-  return JSON.stringify(items.map(({ id, x, y }) => ({ id: String(id), x, y })));
+  return JSON.stringify(qaItems(items).map(({ id, x, y }) => ({ id: String(id), x, y })));
 }
 
 export function studioQaScreenPositions(
@@ -17,7 +43,10 @@ export function studioQaScreenPositions(
   camera: { x: number; y: number; zoom: number },
 ): string {
   return JSON.stringify(
-    items.map(({ id, x, y }) => ({ id: String(id), ...worldToScreen(camera, { x, y }) })),
+    qaItems(items).map(({ id, x, y }) => ({
+      id: String(id),
+      ...worldToScreen(camera, { x, y }),
+    })),
   );
 }
 
@@ -37,7 +66,7 @@ export function studioQaPinScreenPositions<T>(
   camera: { x: number; y: number; zoom: number },
 ): string {
   return JSON.stringify(
-    items.flatMap((item) =>
+    qaItems(items).flatMap((item) =>
       pinsFor(item).map((pin) => {
         const screen = worldToScreen(camera, pin);
         return {

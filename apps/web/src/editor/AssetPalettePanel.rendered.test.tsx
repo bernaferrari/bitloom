@@ -108,7 +108,7 @@ describe("AssetPalettePanel", () => {
         clientY: 160,
       }),
     );
-    item.dispatchEvent(
+    window.dispatchEvent(
       new PointerEvent("pointerup", {
         bubbles: true,
         pointerId: 7,

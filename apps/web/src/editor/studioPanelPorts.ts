@@ -233,7 +233,8 @@ export type StudioDesignRailPort = StudioMissionPanelPort &
     activeMission: Accessor<Mission | null>;
     askWhy: StudioDesignRailOwnerPorts["askWhy"];
     askWhyOnFail: StudioDesignRailOwnerPorts["askWhyOnFail"];
-    binding: CircuitBinding | undefined;
+    /** Live document binding; hydration can replace the initial binding. */
+    binding: () => CircuitBinding | null;
     blueprintMode: Accessor<boolean>;
     buildNetlist: StudioDesignRailOwnerPorts["buildNetlist"];
     campaignEpoch: Accessor<number>;
@@ -241,7 +242,7 @@ export type StudioDesignRailPort = StudioMissionPanelPort &
     checkEpoch: Accessor<number>;
     circImportReport: Accessor<ImportReport | null>;
     codeLang: Accessor<StudioDesignRailOwnerPorts["language"]>;
-    collaborationController: StudioCollaborationController | null | undefined;
+    collaborationController: Accessor<StudioCollaborationController | null | undefined>;
     collaborationState: Accessor<StudioCollaborationState>;
     components: Accessor<readonly YComponent[]>;
     completedMissions: Accessor<readonly string[]>;

@@ -43,6 +43,9 @@ test("direct pin drag magnetizes, commits, cancels, explains invalid targets, an
   const { studio, canvas } = await openBlankProject(page);
   await placePartAtWorld(page, "C-INPUT", 280, 320);
   await placePartAtWorld(page, "C-OUTPUT", 600, 320);
+  await expect(page.locator("[data-zoom-reset]")).toHaveText("218%");
+  await page.locator("[data-zoom-reset]").click();
+  await expect(page.locator("[data-zoom-reset]")).toHaveText("100%");
   const [inputId, outputId] = await componentIds(studio);
   expect(inputId).toBeDefined();
   expect(outputId).toBeDefined();

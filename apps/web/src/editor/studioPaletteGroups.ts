@@ -173,5 +173,14 @@ export function buildPaletteGroups(input: {
       groups.push({ id, label: labels[id] ?? t("palette.other", input.locale), items });
     }
   }
+  if (q) {
+    const exactGroupIndex = groups.findIndex((group) =>
+      group.items.some((item) => item.typeId.toLowerCase() === q),
+    );
+    if (exactGroupIndex > 0) {
+      const [exactGroup] = groups.splice(exactGroupIndex, 1);
+      if (exactGroup) groups.unshift(exactGroup);
+    }
+  }
   return groups;
 }

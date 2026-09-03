@@ -295,6 +295,85 @@
   text-wrap: pretty;
 }
 
+.cs-living-device {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  padding: 12px;
+  background: color-mix(in oklch, var(--card) 76%, transparent);
+}
+
+.cs-living-device__head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cs-living-device__head .cs-badge {
+  flex: 0 0 auto;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cs-living-device__blurb,
+.cs-living-device__tip {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.cs-living-device__summary {
+  display: grid;
+  gap: 5px;
+  border-block: 1px solid color-mix(in oklch, var(--border) 68%, transparent);
+  padding-block: 8px;
+  font-size: 12px;
+}
+
+.cs-living-device .cs-metrics-row {
+  min-width: 0;
+  align-items: baseline;
+}
+
+.cs-living-device .cs-metrics-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cs-living-device .cs-metrics-row > span:last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-living-device__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cs-living-device__actions > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.cs-living-device[data-living-device-variant="mission"] {
+  gap: 7px;
+  border: 1px solid color-mix(in oklch, var(--primary) 24%, var(--border));
+  border-radius: 10px;
+  padding: 11px;
+  background: color-mix(in oklch, var(--primary) 5%, var(--card));
+}
+
+.cs-living-device[data-living-device-variant="mission"] + .cs-mission-primary {
+  margin-top: 10px;
+}
+
 .cs-studio-left .cs-search {
   border-color: color-mix(in oklch, var(--border) 82%, transparent);
   border-radius: 7px;

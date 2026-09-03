@@ -50,7 +50,7 @@ export function MissionPreludeRail(props: MissionPreludeRailProps) {
       }
     >
       <Show when={props.foregroundLiving}>
-        <LivingDevicePanel locale={props.locale} {...props.living} />
+        <LivingDevicePanel locale={props.locale} {...props.living} variant="mission" />
       </Show>
       <div class="cs-mission-primary">{props.children}</div>
       <details class="cs-mission-context">

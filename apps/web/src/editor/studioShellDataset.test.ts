@@ -3,7 +3,9 @@ import {
   ercSeverityCounts,
   flag01,
   flagTrueFalse,
+  studioQaCamera,
   studioQaIds,
+  studioQaCollectionTruncated,
   studioQaPositions,
   studioQaPinScreenPositions,
 } from "./studioShellDataset";
@@ -46,5 +48,22 @@ describe("studio shell dataset helpers", () => {
         y: 20,
       },
     ]);
+  });
+
+  it("bounds diagnostic collections without hiding their truncation", () => {
+    const many = Array.from({ length: 600 }, (_, index) => ({ id: index }));
+    expect(JSON.parse(studioQaIds(many))).toHaveLength(512);
+    expect(studioQaCollectionTruncated(many)).toBe("true");
+    expect(studioQaCollectionTruncated(many.slice(0, 512))).toBe("false");
+  });
+
+  it("reads the live renderer camera after tracking its revision", () => {
+    let revisionRead = false;
+    const camera = { x: 12, y: 34, zoom: 2 };
+    expect(studioQaCamera(() => ({ getCamera: () => camera }), () => (revisionRead = true))).toBe(
+      camera,
+    );
+    expect(revisionRead).toBe(true);
+    expect(studioQaCamera(() => undefined)).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 });

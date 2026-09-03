@@ -238,6 +238,94 @@ describe("factoryLiveBridge", () => {
     expect(probe.strategy).toBe("wide-stamp");
   });
 
+  it("recognizes a generated folded module chain as deep reuse", () => {
+    const moduleId = "crossroads-inverter-deep";
+    const outputs = ["lamp-a", "lamp-b", "lamp-c", "lamp-d"];
+    const netlist = netlistFromCircuit(
+      [
+        { id: "input", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
+        {
+          id: "stamp-a",
+          typeId: "C-SUBCIRCUIT",
+          x: 100,
+          y: 0,
+          refCircuitId: moduleId,
+        },
+        {
+          id: "stamp-b",
+          typeId: "C-SUBCIRCUIT",
+          x: 260,
+          y: 0,
+          refCircuitId: moduleId,
+        },
+        ...outputs.map((id, index) => ({
+          id,
+          typeId: "C-OUTPUT" as const,
+          x: 440,
+          y: index * 40,
+          label: "Y",
+        })),
+      ],
+      [
+        {
+          id: "input-a",
+          points: [],
+          start: { componentId: "input", pinId: "y" },
+          end: { componentId: "stamp-a", pinId: "a" },
+        },
+        {
+          id: "a-b",
+          points: [],
+          start: { componentId: "stamp-a", pinId: "y" },
+          end: { componentId: "stamp-b", pinId: "a" },
+        },
+        ...outputs.map((id) => ({
+          id: `b-${id}`,
+          points: [],
+          start: { componentId: "stamp-b", pinId: "y" },
+          end: { componentId: id, pinId: "a" },
+        })),
+      ],
+      {
+        [moduleId]: {
+          components: [
+            { id: "in", typeId: "C-INPUT", x: 0, y: 0, label: "A" },
+            { id: "not", typeId: "C-NOT", x: 80, y: 0 },
+            { id: "out", typeId: "C-OUTPUT", x: 160, y: 0, label: "Y" },
+          ],
+          wires: [
+            {
+              id: "in-not",
+              points: [],
+              start: { componentId: "in", pinId: "y" },
+              end: { componentId: "not", pinId: "a" },
+            },
+            {
+              id: "not-out",
+              points: [],
+              start: { componentId: "not", pinId: "y" },
+              end: { componentId: "out", pinId: "a" },
+            },
+          ],
+        },
+      },
+    );
+    const architecture = architectureFromNetlist(netlist);
+    expect(architecture.nodes.filter((node) => node.kind === "chip")).toHaveLength(2);
+    expect(architecture.edges.filter((edge) => edge.from === "input")).toEqual([
+      { from: "input", to: "chip:stamp-a" },
+    ]);
+    expect(architecture.edges).toContainEqual({ from: "chip:stamp-a", to: "chip:stamp-b" });
+    const observed = netlist.gates.find((gate) => gate.id === "lamp-a")?.inputs[0];
+    const probe = probeFactoryCrossroadsLive(
+      netlist,
+      [40, 80, 120, 160].map((atPs) => ({ atPs, node: observed!, value: "1" as const })),
+    );
+    expect(probe.strategy).toBe("deep-reuse");
+    expect(probe.passed).toBe(true);
+    expect(probe.measurement?.delivered).toBe(16);
+  });
+
   it("builds an architecture from a flat packed netlist with op-class delays", () => {
     const flat = {
       version: "flat-packed-netlist-v2",

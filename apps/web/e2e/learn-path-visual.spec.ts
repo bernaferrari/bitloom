@@ -38,13 +38,21 @@ test.beforeEach(async ({ page }, testInfo) => {
   await openLearn(page);
 });
 
-test("first-time learner sees one next action and an ordered path", async ({ page }) => {
+test("learner sees one optional Classroom action and two alternate ways to work", async ({
+  page,
+}) => {
   const overview = page.locator("[data-learn-overview]");
-  await expect(overview.locator("[data-learn-next-action]")).toHaveText(/Start certification/);
+  await expect(overview.locator("[data-learn-classroom-action]")).toHaveText(
+    /Start intro assignment/,
+  );
   await expect(overview.locator(".cs-btn--primary")).toHaveCount(1);
-  await expect(overview.locator("[data-learn-stage]")).toHaveCount(6);
-  await expect(overview.locator("[data-learn-stage][data-status='up-next']")).toHaveCount(1);
-  await expect(overview.locator("[data-learn-stage][data-status='locked']")).toHaveCount(5);
+  await expect(overview.locator("[data-learn-play-action]")).toHaveText(/Open Play practice/);
+  await expect(overview.locator("[data-learn-studio-action]")).toHaveText(/Open Studio/);
+  await expect(
+    overview.locator(
+      "[data-learn-classroom-action], [data-learn-play-action], [data-learn-studio-action]",
+    ),
+  ).toHaveCount(3);
 
   const visibleCopy = await overview.innerText();
   expect(visibleCopy).not.toMatch(/\bLaw:/i);
@@ -69,16 +77,9 @@ test("first-time learner sees one next action and an ordered path", async ({ pag
   expect(touchFloors).toEqual([]);
 
   await expect(page).toHaveScreenshot("learn-first-time.png", { animations: "disabled" });
-
-  const detail = page.locator(".cs-learn-depth");
-  await detail.locator(":scope > summary").focus();
-  await page.keyboard.press("Enter");
-  await expect(detail).toHaveAttribute("open", "");
-  await page.keyboard.press("Enter");
-  await expect(detail).not.toHaveAttribute("open", "");
 });
 
-test("returning learner resumes the current stage without losing the map", async ({ page }) => {
+test("returning learner keeps the shared artifact handoff visible", async ({ page }) => {
   await page.evaluate((completed) => {
     localStorage.setItem(
       "circuit-studio.campaign.v1",
@@ -93,8 +94,15 @@ test("returning learner resumes the current stage without losing the map", async
 
   const overview = page.locator("[data-learn-overview]");
   await expect(overview).toBeVisible();
-  await expect(overview.locator("[data-learn-next-action]")).toHaveText(/Continue project/);
-  await expect(overview.locator("[data-learn-stage][data-status='current']")).toHaveCount(1);
-  await expect(overview.locator("[role='progressbar']")).not.toHaveAttribute("aria-valuenow", "0");
+  await expect(overview.locator("[data-learn-classroom-action]")).toHaveText(
+    /Start intro assignment/,
+  );
+  await expect(overview.locator("[data-learn-play-action]")).toHaveText(/Open Play practice/);
+  await expect(overview.locator("[data-learn-studio-action]")).toHaveText(/Open Studio/);
+  await expect(
+    overview.locator(
+      "[data-learn-classroom-action], [data-learn-play-action], [data-learn-studio-action]",
+    ),
+  ).toHaveCount(3);
   await expect(page).toHaveScreenshot("learn-returning.png", { animations: "disabled" });
 });

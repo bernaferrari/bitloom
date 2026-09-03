@@ -309,7 +309,10 @@ test("certification editor keeps the canvas primary and compact sheets exclusive
     viewport.width,
   );
 
-  const nextAction = page.locator("[data-postboss-coach]");
+  const playCampaign = page.locator("[data-play-campaign]");
+  await expect(playCampaign).toBeVisible();
+  await expect(playCampaign.locator("[data-play-campaign-progress]")).toContainText("First hour");
+  const nextAction = page.locator("[data-primary-next]");
   await expect(nextAction).toBeVisible();
   const nextActionBounds = await nextAction.boundingBox();
   if (!nextActionBounds) throw new Error("Next action has no layout bounds");

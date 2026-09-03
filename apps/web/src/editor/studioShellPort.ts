@@ -26,6 +26,7 @@ export type StudioShellPort = {
   blueprintMode: Accessor<boolean>;
   blueprintStamp: Accessor<{ name?: string } | null>;
   boardBudget: Accessor<Chrome["metrics"]["budget"]>;
+  cameraRevision?: Accessor<number>;
   breakArmed: Accessor<boolean>;
   breakpoints: Accessor<readonly string[]>;
   focusCanvas: Chrome["focusCanvas"];
@@ -134,7 +135,7 @@ export type StudioShellPort = {
     onSelectCircuit: (id: string) => void;
   };
   refresh: Chrome["refresh"];
-  renderer: CanvasRenderer | undefined;
+  renderer: Accessor<CanvasRenderer | undefined>;
   resetZoom: Chrome["resetZoom"];
   retryCurrentDocumentPersistence: () => Promise<void>;
   retryingPersistence: Accessor<boolean>;

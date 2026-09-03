@@ -93,6 +93,10 @@ test("editor secondary surfaces keep the next action visible and advanced contro
     maxDiffPixelRatio: 0.01,
   });
 
+  await page.goto("/");
+  await page.locator('[data-home-open-project-as="studio"]').click();
+  await expect(page.locator("[data-experience-chrome]")).toContainText("Studio");
+  await openInspector(page);
   await page.getByRole("tab", { name: "Share", exact: true }).click();
   const share = page.locator("[data-share-card]");
   await expect(share).toBeVisible();

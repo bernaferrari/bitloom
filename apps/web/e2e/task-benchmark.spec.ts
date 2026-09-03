@@ -97,6 +97,7 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
         { componentIndex: indexOfPart(parts, "C-OUTPUT"), pinId: "a" },
       );
 
+      await page.locator("[data-dock-open-parts]").click();
       await page.locator('[data-left-panel="layers"]').click();
       const net = page.locator('[data-object-net-source="wire"]').first();
       await expect(net).toBeVisible();
@@ -159,6 +160,7 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
     await timed("make-subcircuit", async () => {
       await placePartAtWorld(page, "C-NOT", 420, 300);
       await page.locator('[data-dock-tool="select"]').click();
+      await page.locator("[data-dock-open-parts]").click();
       await page.locator('[data-left-panel="layers"]').click();
       await page.locator("[data-object-component]").first().click();
       await expect(studio).toHaveAttribute("data-selection-count", "1");
@@ -201,30 +203,34 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
     const { studio } = await openBlankProject(page);
     await timed("waveform-inspect", async () => {
       await buildAndRunInverter(page, studio);
+      await page.locator("[data-dock-more]").click();
       await page.locator("[data-dock-debug]").click();
       await expect(page.locator("[data-waveform-panel]")).toBeVisible();
     });
   }
 
-  // 8. Diagnose contention: two drivers fight on one net, the debugger names it.
+  // 8. Diagnose a combinational loop. The editor prevents a second source from
+  // being attached to a single-input pin, so use a real user-creatable ERC
+  // fault instead of fabricating persisted contention.
   {
     const { studio } = await openBlankProject(page);
-    await timed("contention-diagnose", async () => {
-      await placePartAtWorld(page, "C-NOT", 460, 300);
-      await placePartAtWorld(page, "C-INPUT", 260, 240);
-      await placePartAtWorld(page, "C-INPUT", 260, 360);
+    await timed("combinational-loop-diagnose", async () => {
+      await placePartAtWorld(page, "C-NOT", 360, 300);
+      await placePartAtWorld(page, "C-NOT", 560, 300);
       const parts = await observed(page);
-      const gate = indexOfPart(parts, "C-NOT");
+      const first = indexOfPart(parts, "C-NOT", 0);
+      const second = indexOfPart(parts, "C-NOT", 1);
       await connectPins(
         page,
-        { componentIndex: indexOfPart(parts, "C-INPUT", 0), pinId: "y" },
-        { componentIndex: gate, pinId: "a" },
+        { componentIndex: first, pinId: "y" },
+        { componentIndex: second, pinId: "a" },
       );
       await connectPins(
         page,
-        { componentIndex: indexOfPart(parts, "C-INPUT", 1), pinId: "y" },
-        { componentIndex: gate, pinId: "a" },
+        { componentIndex: second, pinId: "y" },
+        { componentIndex: first, pinId: "a" },
       );
+      await page.locator("[data-dock-run]").click();
       await page.evaluate(() => window.dispatchEvent(new CustomEvent("cs:open-debug")));
       await expect(page.locator("[data-simulation-diagnostic]")).toBeVisible();
       await expect
@@ -266,6 +272,7 @@ test("records the ten plan-004 editor tasks end to end", async ({ page }, testIn
     await timed("hdl-export", async () => {
       await buildAndRunInverter(page, studio);
       await page.locator("[data-open-share]").click();
+      await page.locator("[data-share-advanced] > summary").click();
       await page.locator("[data-share-export-vhdl]").click();
       await expect(page.locator("[data-vhdl-dialog]")).toBeVisible();
       await expect(page.locator("[data-vhdl-output]")).toContainText(/entity\s+Main/i);

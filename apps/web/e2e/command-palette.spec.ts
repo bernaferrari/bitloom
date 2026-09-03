@@ -115,7 +115,7 @@ test("viewer mode rejects keyboard insertion without mutating the document", asy
   await search.fill("insert input");
   await search.press("Enter");
   await expect(studio).toHaveAttribute("data-component-count", "0");
-  await expect(page.locator(".cs-studio-top [role=status]")).toContainText(/View only/);
+  await expect(page.locator("[data-viewer-banner]")).toContainText(/read.?only|view only/i);
 });
 
 test("component commands are scoped out of non-studio routes", async ({ page }, testInfo) => {

@@ -54,7 +54,10 @@ export function viewportWorldBounds(
   camera: Camera,
   viewportWidth: number,
   viewportHeight: number,
-  overscanPx = 96,
+  // Rendering is synchronous with camera updates, so one component-width of
+  // overscan is enough to protect labels and rotated bodies without drawing a
+  // second off-screen band at the minimum zoom.
+  overscanPx = 64,
 ): WorldBounds {
   const zoom = Math.max(camera.zoom, 0.0001);
   const overscan = overscanPx / zoom;

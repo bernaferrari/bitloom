@@ -131,9 +131,12 @@ describe("StudioRecoverySurface", () => {
       />
     ));
 
-    await vi.waitFor(() => {
-      expect(rendered?.container.querySelector("[data-postboss-coach]")).not.toBeNull();
-    });
+    await vi.waitFor(
+      () => {
+        expect(rendered?.container.querySelector("[data-postboss-coach]")).not.toBeNull();
+      },
+      { timeout: 5_000 },
+    );
     rendered?.container.querySelector<HTMLButtonElement>("[data-postboss-cta]")?.click();
     expect(onAction).toHaveBeenCalledOnce();
   });

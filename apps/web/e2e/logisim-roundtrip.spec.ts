@@ -120,6 +120,10 @@ async function importCirc(page: Page, name: string, xml: string) {
 /** Selects the component by observed id in the layers tree, then toggles its drive. */
 async function toggleInput(page: Page, componentId: string) {
   await page.locator('[data-dock-tool="select"]').click();
+  const partsButton = page.locator("[data-dock-open-parts]");
+  if ((await partsButton.getAttribute("aria-expanded")) !== "true") {
+    await partsButton.click();
+  }
   await page.locator('[data-left-panel="layers"]').click();
   await page.locator(`[data-object-component="${componentId}"]`).click();
   await expect(page.locator("[data-component-count]")).toHaveAttribute("data-selection-count", "1");
@@ -188,6 +192,7 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   await page.locator("#design-rail-tab-share").click();
   await expect(page.locator("[data-share-card]")).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
+  await page.locator("[data-share-advanced] > summary").click();
   await page.locator("[data-share-export-circ]").click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("Main.circ");
@@ -252,6 +257,7 @@ test("native export round-trips every supported primitive classification", async
 
   await page.locator("#design-rail-tab-share").click();
   const downloadPromise = page.waitForEvent("download");
+  await page.locator("[data-share-advanced] > summary").click();
   await page.locator("[data-share-export-circ]").click();
   const download = await downloadPromise;
   const exportedXml = await readFile((await download.path()) ?? "", "utf8");

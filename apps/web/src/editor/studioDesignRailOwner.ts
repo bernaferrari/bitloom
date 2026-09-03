@@ -109,7 +109,8 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   onRotate: InspectorPropertiesPanelProps["onRotate"];
   onFlip: InspectorPropertiesPanelProps["onFlip"];
   onSnapToGrid: () => void;
-  binding: CircuitBinding | null;
+  /** Live binding accessor; hydration may replace the initial document. */
+  binding: () => CircuitBinding | null;
   selectedIds: () => readonly string[];
   refresh: () => void;
   dispatchDocumentCommand: {
@@ -288,22 +289,24 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onFlip: p.onFlip,
       onSnapToGrid: p.onSnapToGrid,
       onBringToFront: () => {
-        if (!p.binding) return;
-        bringToFront(p.binding, [...p.selectedIds()]);
+        const binding = p.binding();
+        if (!binding) return;
+        bringToFront(binding, [...p.selectedIds()]);
         p.refresh();
       },
       onSendToBack: () => {
-        if (!p.binding) return;
-        sendToBack(p.binding, [...p.selectedIds()]);
+        const binding = p.binding();
+        if (!binding) return;
+        sendToBack(binding, [...p.selectedIds()]);
         p.refresh();
       },
       updateComponent: (id, fields) => {
-        if (!p.binding) return;
+        if (!p.binding()) return;
         p.dispatchDocumentCommand({ type: "component.update", id, fields });
         p.refresh();
       },
       moveComponent: (id, position) => {
-        if (!p.binding) return;
+        if (!p.binding()) return;
         p.dispatchDocumentCommand({ type: "component.move", id, position });
         p.refresh();
       },

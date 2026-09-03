@@ -214,7 +214,8 @@ const en = {
 
   "welcome.title": "Build your first working circuit",
   "welcome.playTitle": "Make the light turn on",
-  "welcome.playBody": "Start with a dark light and a switch. Connect the signal, watch what changes, then predict what happens when you flip it.",
+  "welcome.playBody":
+    "Start with a dark light and a switch. Connect the signal, watch what changes, then predict what happens when you flip it.",
   "welcome.startPlay": "Play first light",
   "welcome.firstLight": "First light · Play",
   "welcome.playProject": "First light",
@@ -233,7 +234,8 @@ const en = {
   "play.stepRun": "Run the machine",
   "play.goal": "Goal · make the machine work",
   "play.evidence": "Watch the signal move from A to Y.",
-  "play.railHint": "Connect A directly to Y, then run the machine. The light shows what your circuit does.",
+  "play.railHint":
+    "Connect A directly to Y, then run the machine. The light shows what your circuit does.",
   "play.campaignProgress": "First hour · {done}/{total} · {goal}",
   "play.campaignComplete": "First hour · 8/8 · Next: {direction}",
   "play.beat.firstLight": "Connect A to Y",
@@ -246,7 +248,8 @@ const en = {
   "play.beat.ownership": "Review the machine boundary",
   "play.direction.choose": "Choose what comes next",
   "play.direction.title": "Make this machine yours",
-  "play.direction.blurb": "Choose a direction. The same circuit becomes the starting point for a new machine.",
+  "play.direction.blurb":
+    "Choose a direction. The same circuit becomes the starting point for a new machine.",
   "play.direction.visual": "Visual machine",
   "play.direction.visualHint": "Animate light patterns with counters and timing.",
   "play.direction.sound": "Sound machine",
@@ -277,7 +280,8 @@ const en = {
   "classroom.stepSubmit": "Submit",
   "classroom.stepSubmitHint": "Send the project and passing test results as local evidence.",
   "classroom.noProject": "Start with the assignment project",
-  "classroom.noProjectHint": "The starter is saved locally so your build and evidence stay together.",
+  "classroom.noProjectHint":
+    "The starter is saved locally so your build and evidence stay together.",
   "classroom.projectLabel": "Your project",
   "classroom.openProject": "Open project",
   "classroom.evidenceTitle": "Evidence checklist",
@@ -292,16 +296,22 @@ const en = {
   "classroom.submitted": "Assignment submitted",
   "classroom.working": "Checking…",
   "classroom.testRunPassed": "All visible tests pass. Your evidence is ready to submit.",
-  "classroom.testRunFailed": "The circuit did not produce the expected output. Open the project, fix it, then run the test again.",
-  "classroom.testFailureDetail": "For “{test}”, {output} should be {expected}, but the circuit produced {actual}. Open the project, fix it, then run the test again.",
+  "classroom.testRunFailed":
+    "The circuit did not produce the expected output. Open the project, fix it, then run the test again.",
+  "classroom.testFailureDetail":
+    "For “{test}”, {output} should be {expected}, but the circuit produced {actual}. Open the project, fix it, then run the test again.",
   "classroom.testsPassedTitle": "Tests passed",
   "classroom.testFailedTitle": "Circuit needs a fix",
   "classroom.submittedTitle": "Assignment submitted",
   "classroom.submissionBlockedTitle": "Submission blocked",
-  "classroom.submissionSaved": "Assignment submitted locally. Your evidence is saved with this project.",
-  "classroom.guidanceGoal": "Build the assigned behavior in the starter project, then prove it with the visible vectors.",
-  "classroom.guidanceBlurb": "The assignment never draws from the practice bank. Tests read the project you opened and saved.",
-  "classroom.integrityNote": "Local evidence includes the project snapshot and its deterministic test run.",
+  "classroom.submissionSaved":
+    "Assignment submitted locally. Your evidence is saved with this project.",
+  "classroom.guidanceGoal":
+    "Build the assigned behavior in the starter project, then prove it with the visible vectors.",
+  "classroom.guidanceBlurb":
+    "The assignment never draws from the practice bank. Tests read the project you opened and saved.",
+  "classroom.integrityNote":
+    "Local evidence includes the project snapshot and its deterministic test run.",
   "welcome.tipShort": "Guidance stays beside the canvas while you work.",
   "welcome.enter": `Enter ${playerBrand("en").name} · Living Device`,
   "welcome.startCert": "Start your first build",
@@ -315,7 +325,8 @@ const en = {
   "home.how2": "2 · Add demand when you want to stress a working circuit.",
   "home.how3": "3 · Redesign, then Make Chip and stamp copies to scale.",
   "home.loopTipGoal": "Build → observe → demand → redesign → Make Chip → scale",
-  "home.loopTipBlurb": "Build and observe the Living Device, Predict and Test, add demand, redesign, then Make Chip to scale.",
+  "home.loopTipBlurb":
+    "Build and observe the Living Device, Predict and Test, add demand, redesign, then Make Chip to scale.",
   "home.loopTipSupport": "Open Play help",
   "home.examTip":
     "Law: pass is retrieval, not a coach speedrun. Closed-book Gate-1 exam. Practice weak domains first — pass is retrieval, not a coach speedrun. Living Device labs stay open for rebuilds · Support FAQ.",
@@ -475,8 +486,7 @@ const en = {
     "Law: timed exam keeps Living Device offline during closed book. Gate 1 timed exam · Living Device offline during closed book.",
   "home.gate1ExamPassed":
     "Law: exam pass still uses labs as honesty check. Gate 1 timed exam · passed · Living Device lab paths still the honesty check.",
-  "home.foundryBasics":
-    `Law: ${playerBrand("en").name} basics start on Living Device factory lamps. ${playerBrand("en").name} basics · Living Device factory.`,
+  "home.foundryBasics": `Law: ${playerBrand("en").name} basics start on Living Device factory lamps. ${playerBrand("en").name} basics · Living Device factory.`,
   "analytics.title": "Analytics · Living Device",
   "analytics.crashes": "Local crash log · Living Device",
   "analytics.noCrashes": "No crashes recorded on Living Device.",
@@ -632,8 +642,7 @@ const en = {
   "rail.details": "Details · Living Device",
   "coach.firstHour":
     "Law: first hour is place → wire → predict → test. First hour · Living Device.",
-  "mission.signalFoundry":
-    `Law: ${playerBrand("en").name} is the Living Device lab brand. ${playerBrand("en").name} · Living Device lab.`,
+  "mission.signalFoundry": `Law: ${playerBrand("en").name} is the Living Device lab brand. ${playerBrand("en").name} · Living Device lab.`,
   "mission.searchLabs": "Search labs · Living Device",
   "mission.searchLabsPh": "Search labs (archive)… · Living Device",
   "mission.labBeat":
@@ -2207,6 +2216,20 @@ const en = {
   "home.brand": `${playerBrand("en").name} · Living Device`,
 
   "living.deviceTitle": "Living Device",
+  "living.compactBlurb": "Optional workload. Raise it when you want to stress-test this circuit.",
+  "living.compactDemand": "Demand",
+  "living.compactCapacity": "Capacity",
+  "living.compactOrder": "Order",
+  "living.compactMet": "On target",
+  "living.compactStarved": "Needs capacity",
+  "living.compactEase": "Ease",
+  "living.compactRaise": "Raise demand",
+  "living.compactTier.lamp": "Lamp",
+  "living.compactTier.matrix": "Matrix",
+  "living.compactTier.color": "Color panel",
+  "living.compactTier.panel": "Display panel",
+  "living.compactTier.console": "Console",
+  "living.compactTier.computer": "Computer · max",
   "living.deviceBlurb":
     "Law: Living Device is the honesty display for lamp truth. Living Device is the honesty display — optional Demand Dial pressure invites Make Chip when you want width on Living Device.",
   "living.headerSupport": "Support FAQ · Living Device fabric",
@@ -3504,7 +3527,8 @@ const ptBR: Record<MessageKey, string> = {
 
   "welcome.title": "Monte seu primeiro circuito funcional",
   "welcome.playTitle": "Acenda a luz",
-  "welcome.playBody": "Comece com uma luz apagada e um interruptor. Ligue o sinal, veja o que muda e preveja o que acontece ao virar o interruptor.",
+  "welcome.playBody":
+    "Comece com uma luz apagada e um interruptor. Ligue o sinal, veja o que muda e preveja o que acontece ao virar o interruptor.",
   "welcome.startPlay": "Jogar primeira luz",
   "welcome.firstLight": "Primeira luz · Jogar",
   "welcome.playProject": "Primeira luz",
@@ -3523,7 +3547,8 @@ const ptBR: Record<MessageKey, string> = {
   "play.stepRun": "Execute a máquina",
   "play.goal": "Objetivo · faça a máquina funcionar",
   "play.evidence": "Observe o sinal viajar de A até Y.",
-  "play.railHint": "Ligue A diretamente a Y e execute a máquina. A luz mostra o que seu circuito faz.",
+  "play.railHint":
+    "Ligue A diretamente a Y e execute a máquina. A luz mostra o que seu circuito faz.",
   "play.campaignProgress": "Primeira hora · {done}/{total} · {goal}",
   "play.campaignComplete": "Primeira hora · 8/8 · Próximo: {direction}",
   "play.beat.firstLight": "Ligue A a Y",
@@ -3536,13 +3561,15 @@ const ptBR: Record<MessageKey, string> = {
   "play.beat.ownership": "Revise a fronteira da máquina",
   "play.direction.choose": "Escolher o próximo passo",
   "play.direction.title": "Faça esta máquina ser sua",
-  "play.direction.blurb": "Escolha uma direção. O mesmo circuito vira o ponto de partida de uma nova máquina.",
+  "play.direction.blurb":
+    "Escolha uma direção. O mesmo circuito vira o ponto de partida de uma nova máquina.",
   "play.direction.visual": "Máquina visual",
   "play.direction.visualHint": "Anime padrões de luz com contadores e timing.",
   "play.direction.sound": "Máquina sonora",
   "play.direction.soundHint": "Transforme um sinal em ritmo e tom com PWM.",
   "play.direction.programmable": "Máquina programável",
-  "play.direction.programmableHint": "Passe de portas para um núcleo RISC-V controlado por programa.",
+  "play.direction.programmableHint":
+    "Passe de portas para um núcleo RISC-V controlado por programa.",
   "classroom.evidence": "Evidência · execute os testes e envie seu resultado",
   "classroom.testAndSubmit": "Testar e enviar",
   "classroom.assignmentTitle": "Primeira luz",
@@ -3567,7 +3594,8 @@ const ptBR: Record<MessageKey, string> = {
   "classroom.stepSubmit": "Enviar",
   "classroom.stepSubmitHint": "Envie o projeto e os testes aprovados como evidência local.",
   "classroom.noProject": "Comece pelo projeto da tarefa",
-  "classroom.noProjectHint": "O início fica salvo localmente para manter montagem e evidências juntas.",
+  "classroom.noProjectHint":
+    "O início fica salvo localmente para manter montagem e evidências juntas.",
   "classroom.projectLabel": "Seu projeto",
   "classroom.openProject": "Abrir projeto",
   "classroom.evidenceTitle": "Lista de evidências",
@@ -3582,16 +3610,22 @@ const ptBR: Record<MessageKey, string> = {
   "classroom.submitted": "Tarefa enviada",
   "classroom.working": "Verificando…",
   "classroom.testRunPassed": "Todos os testes visíveis passaram. Suas evidências estão prontas.",
-  "classroom.testRunFailed": "O circuito não produziu a saída esperada. Abra o projeto, corrija-o e execute o teste novamente.",
-  "classroom.testFailureDetail": "Em “{test}”, {output} deveria ser {expected}, mas o circuito produziu {actual}. Abra o projeto, corrija-o e execute o teste novamente.",
+  "classroom.testRunFailed":
+    "O circuito não produziu a saída esperada. Abra o projeto, corrija-o e execute o teste novamente.",
+  "classroom.testFailureDetail":
+    "Em “{test}”, {output} deveria ser {expected}, mas o circuito produziu {actual}. Abra o projeto, corrija-o e execute o teste novamente.",
   "classroom.testsPassedTitle": "Testes aprovados",
   "classroom.testFailedTitle": "O circuito precisa de correção",
   "classroom.submittedTitle": "Tarefa enviada",
   "classroom.submissionBlockedTitle": "Envio bloqueado",
-  "classroom.submissionSaved": "Tarefa enviada localmente. Suas evidências estão salvas neste projeto.",
-  "classroom.guidanceGoal": "Monte o comportamento pedido no projeto inicial e prove-o com os vetores visíveis.",
-  "classroom.guidanceBlurb": "A tarefa nunca usa o banco de prática. Os testes leem o projeto que você abriu e salvou.",
-  "classroom.integrityNote": "A evidência local inclui o instantâneo do projeto e sua execução determinística.",
+  "classroom.submissionSaved":
+    "Tarefa enviada localmente. Suas evidências estão salvas neste projeto.",
+  "classroom.guidanceGoal":
+    "Monte o comportamento pedido no projeto inicial e prove-o com os vetores visíveis.",
+  "classroom.guidanceBlurb":
+    "A tarefa nunca usa o banco de prática. Os testes leem o projeto que você abriu e salvou.",
+  "classroom.integrityNote":
+    "A evidência local inclui o instantâneo do projeto e sua execução determinística.",
   "welcome.tipShort": "A orientação permanece ao lado da tela enquanto você trabalha.",
   "welcome.enter": `Entrar na fundição ${playerBrand("pt-BR").name} · Dispositivo Vivo`,
   "welcome.startCert": "Começar sua primeira montagem",
@@ -3765,8 +3799,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: exame cronometrado mantém o Dispositivo Vivo offline no livro fechado. Exame Gate 1 cronometrado · Dispositivo Vivo offline no livro fechado.",
   "home.gate1ExamPassed":
     "Lei: passar no exame ainda usa labs como checagem honesta. Exame Gate 1 cronometrado · passou · caminhos de lab do Dispositivo Vivo ainda são a checagem honesta.",
-  "home.foundryBasics":
-    `Lei: bases do ${playerBrand("pt-BR").name} começam nas lâmpadas da fábrica do Dispositivo Vivo. Bases do ${playerBrand("pt-BR").name} · fábrica do Dispositivo Vivo.`,
+  "home.foundryBasics": `Lei: bases do ${playerBrand("pt-BR").name} começam nas lâmpadas da fábrica do Dispositivo Vivo. Bases do ${playerBrand("pt-BR").name} · fábrica do Dispositivo Vivo.`,
   "analytics.title": "Analytics · Dispositivo Vivo",
   "analytics.crashes": "Log local de crashes · Dispositivo Vivo",
   "analytics.noCrashes": "Sem crashes registrados no Dispositivo Vivo.",
@@ -3930,8 +3963,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.oneCapsuleShort": "Uma cápsula por vez — termine o coach central.",
   "coach.firstHour":
     "Lei: a primeira hora é colocar → ligar → prever → testar. Primeira hora · Dispositivo Vivo.",
-  "mission.signalFoundry":
-    `Lei: ${playerBrand("pt-BR").name} é a marca de lab do Dispositivo Vivo. ${playerBrand("pt-BR").name} · lab do Dispositivo Vivo.`,
+  "mission.signalFoundry": `Lei: ${playerBrand("pt-BR").name} é a marca de lab do Dispositivo Vivo. ${playerBrand("pt-BR").name} · lab do Dispositivo Vivo.`,
   "mission.searchLabs": "Buscar labs · Dispositivo Vivo",
   "mission.searchLabsPh": "Buscar labs (arquivo)… · Dispositivo Vivo",
   "mission.labBeat":
@@ -5534,6 +5566,20 @@ const ptBR: Record<MessageKey, string> = {
   "home.brand": `${playerBrand("pt-BR").name} · Dispositivo Vivo`,
 
   "living.deviceTitle": "Dispositivo Vivo",
+  "living.compactBlurb": "Carga opcional. Aumente quando quiser testar este circuito sob pressão.",
+  "living.compactDemand": "Demanda",
+  "living.compactCapacity": "Capacidade",
+  "living.compactOrder": "Pedido",
+  "living.compactMet": "Dentro da meta",
+  "living.compactStarved": "Precisa de capacidade",
+  "living.compactEase": "Reduzir",
+  "living.compactRaise": "Aumentar demanda",
+  "living.compactTier.lamp": "Lâmpada",
+  "living.compactTier.matrix": "Matriz",
+  "living.compactTier.color": "Painel colorido",
+  "living.compactTier.panel": "Painel de display",
+  "living.compactTier.console": "Console",
+  "living.compactTier.computer": "Computador · máx.",
   "living.deviceBlurb":
     "Lei: Dispositivo Vivo é o display de honestidade da verdade das lâmpadas. O Dispositivo Vivo é o display de honestidade — pressão opcional do Seletor de demanda convida Make Chip quando você quiser largura no Dispositivo Vivo.",
   "living.headerSupport": "FAQ de Suporte · tecido do Dispositivo Vivo",

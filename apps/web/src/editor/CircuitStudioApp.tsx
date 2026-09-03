@@ -118,6 +118,7 @@ import { createStudioWorkspacePersistActions } from "./studioWorkspacePersistAct
 import { createStudioWireFinishAction } from "./studioWireFinishHost";
 import { createStudioCanvasNavActions } from "./studioCanvasNavActions";
 import { createStudioExportWrappers } from "./studioExportWrappers";
+import { focusPropsLabel } from "./studioBoardActions";
 import {
   studioImportExportPorts,
   studioLeftoverPorts,
@@ -308,6 +309,7 @@ import {
   installStudioDebugHooksFromBag,
   studioObservedValues,
 } from "./studioSimDiagnostics";
+import { STUDIO_QA_COLLECTION_LIMIT } from "./studioShellDataset";
 import { analyzeErc, type ErcIssue } from "./diagnostics/erc";
 import { createErcDiagnosticsHost } from "./studioErcDiagnosticsHost";
 import { createStudioPointerMoveAction } from "./studioPointerMoveHost";
@@ -1607,15 +1609,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setInspectorTab("props");
     setRightPanelOpen(true);
     setStatus(t("cmd.editProperties", localeId()));
-    queueMicrotask(() =>
-      requestAnimationFrame(() => {
-        document
-          .querySelector<HTMLElement>(
-            "[data-properties-panel] input:not([disabled]), [data-properties-panel] select:not([disabled]), [data-properties-panel] button:not([disabled])",
-          )
-          ?.focus({ preventScroll: true });
-      }),
-    );
+    queueMicrotask(() => requestAnimationFrame(focusPropsLabel));
   }
 
   const selectedComponentCode = createMemo(() =>
@@ -1643,7 +1637,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const observedComponentValues = () =>
     studioObservedValues({
-      components,
+      // This collection is exposed only through a DOM QA attribute. Mirroring
+      // every item of a very large document into that string causes a large
+      // transient allocation during hydration.
+      components: () => components().slice(0, STUDIO_QA_COLLECTION_LIMIT),
       nodeByCompPin,
       simValues,
       packedSimValues,
@@ -2038,6 +2035,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
       const opts = options as {
         start: { componentId: string; pinId?: string };
         end: { componentId: string; pinId?: string };
+        bitWidth?: number;
       };
       dispatchDocumentCommand({
         type: "wire.add",
@@ -2053,6 +2051,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
             pinId: opts.end.pinId ?? "a",
             role: "target",
           },
+          ...(opts.bitWidth === undefined ? {} : { bitWidth: opts.bitWidth }),
         },
       } satisfies AddWireCommand);
     },
@@ -3389,6 +3388,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           blueprintMode,
           blueprintStamp,
           boardBudget,
+          cameraRevision,
           breakArmed,
           breakpoints,
           focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
@@ -3458,7 +3458,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           probeRows,
           props,
           refresh,
-          renderer,
+          renderer: () => renderer,
           resetZoom,
           retryCurrentDocumentPersistence,
           retryingPersistence,
@@ -3798,11 +3798,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
           tourStep,
           askWhy,
           askWhyOnFail,
-          binding,
+          binding: () => binding ?? null,
           buildNetlist: () => completionActions.buildNetlist(),
           circImportReport,
           codeLang,
-          collaborationController,
+          collaborationController: () => collaborationController,
           collaborationState,
           components,
           copyRemixJson,

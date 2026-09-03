@@ -14,6 +14,8 @@ import {
   ercSeverityCounts,
   flag01,
   flagTrueFalse,
+  studioQaCamera,
+  studioQaCollectionTruncated,
   studioQaIds,
   studioQaPositions,
   studioQaScreenPositions,
@@ -23,7 +25,6 @@ import { StudioBoardSurface } from "./StudioBoardSurface";
 import { beginWireSegmentGesture } from "./gestures/state";
 import { rerouteOrthogonalSegment } from "./wiring/connection";
 import { waveSamplesToVcd } from "./simulation/session";
-import { listWires } from "@signal-foundry/collab";
 import { worldToScreen } from "@signal-foundry/renderer";
 import { type WireId } from "@signal-foundry/core";
 import { buildAccessibleCircuitStructure } from "./workspace/accessibleStructure";
@@ -39,13 +40,11 @@ import { experienceFromMetadata, workspacePolicyFromMetadata } from "../lib/expe
 import { ExperienceChrome } from "./ExperienceChrome";
 import { markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
 import { firstHourDirectionMissionId } from "../lib/firstHourCampaign";
-
 const DeferredStudioDesignRailSection = lazy(() =>
   import("./StudioDesignRailSection").then((module) => ({
     default: module.StudioDesignRailSection,
   })),
 );
-
 export type { StudioViewModel } from "./studioViewModel";
 
 export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
@@ -61,6 +60,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     blueprintMode,
     blueprintStamp,
     boardBudget,
+    cameraRevision,
     breakArmed,
     breakpoints,
     focusCanvas,
@@ -198,6 +198,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     selectionActions,
     leftoverSelection,
   } = viewProps.model.shell;
+  const qaCamera = () => studioQaCamera(renderer, cameraRevision);
   const experience = () => experienceFromMetadata(props.project.metadata);
   const workspacePolicy = () => workspacePolicyFromMetadata(props.project.metadata);
   const {
@@ -282,6 +283,8 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
           data-deck-mode={deckMode() ? "true" : "false"}
           data-reduce-motion={forceReduceMotion() ? "true" : "false"}
           data-compact-shell={compactShell() ? "true" : "false"}
+          data-camera={JSON.stringify(qaCamera())}
+          data-drag-kind={drag()?.kind ?? ""}
           data-scaffold={missionAssist().id}
           aria-label={t("chrome.circuitStudio", localeId())}
           role="application"
@@ -297,24 +300,27 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
           data-component-count={String(componentCount())}
           data-wire-count={String(wireCount())}
           data-junction-count={String(junctions().length)}
+          data-qa-components-truncated={studioQaCollectionTruncated(components())}
+          data-qa-wires-truncated={studioQaCollectionTruncated(wires())}
+          data-qa-junctions-truncated={studioQaCollectionTruncated(junctions())}
           data-component-ids={studioQaIds(components())}
-          data-wire-ids={studioQaIds(binding ? listWires(binding) : [])}
+          data-wire-ids={studioQaIds(wires())}
           data-junction-ids={studioQaIds(junctions())}
           data-junction-positions={studioQaPositions(junctions())}
           data-junction-screen-positions={studioQaScreenPositions(
             junctions(),
             worldToScreen,
-            renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
+            qaCamera(),
           )}
           data-pin-screen-positions={studioQaPinScreenPositions(
             components(),
             pinWorld,
             (component) => component.id,
             worldToScreen,
-            renderer?.getCamera() ?? { x: 0, y: 0, zoom: 1 },
+            qaCamera(),
           )}
           data-selected-wire-points={JSON.stringify(
-            (binding ? listWires(binding) : []).find((wire) =>
+            wires().find((wire) =>
               selectedWireIds().includes(String(wire.id)),
             )?.points ?? [],
           )}
@@ -490,10 +496,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                     selectedWireId: wire.id,
                   }))(
                     chromeSelectedWire(selectedWireIds(), (id) =>
-                      binding
-                        ? (listWires(binding).find((entry) => String(entry.id) === id)?.points ??
-                          null)
-                        : null,
+                      wires().find((entry) => String(entry.id) === id)?.points ?? null,
                     ),
                   ),
                   wirePreview: wireConnectionPreview(),

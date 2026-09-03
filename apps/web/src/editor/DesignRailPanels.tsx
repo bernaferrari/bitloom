@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { Show, type JSX } from "solid-js";
 import {
   ArchitecturePanel,
   ResearchPanel,
@@ -30,6 +30,7 @@ export type DesignRailPanelsProps = {
   collapseLabel: string;
   onSelect: (tab: DesignRailTab) => void;
   onCollapse: () => void;
+  beforePanels?: JSX.Element;
   research: VisiblePanel<ResearchPanelProps>;
   architecture: VisiblePanel<ArchitecturePanelProps>;
   share: VisiblePanel<Omit<ShareCardProps, "visible">>;
@@ -50,6 +51,7 @@ export function DesignRailPanels(props: DesignRailPanelsProps) {
         onSelect={props.onSelect}
         onCollapse={props.onCollapse}
       />
+      {props.beforePanels}
       <Show when={props.research.visible}>
         <ResearchPanel {...props.research.props} />
       </Show>

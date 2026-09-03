@@ -6,8 +6,15 @@ export function focusBlueprintAnswer(): void {
   document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
 }
 
-export function focusPropsLabel(): void {
-  document.querySelector<HTMLInputElement>("[data-props-label]")?.focus({ preventScroll: true });
+export function focusPropsLabel(attempts = 24): void {
+  const label = document.querySelector<HTMLInputElement>("[data-props-label]");
+  if (label) {
+    label.focus({ preventScroll: true });
+    return;
+  }
+  // The design rail is lazy-loaded. Keep the command's focus contract intact
+  // while its input is being mounted, but stop retrying if the rail never opens.
+  if (attempts > 0) requestAnimationFrame(() => focusPropsLabel(attempts - 1));
 }
 
 export function focusPredictionCoach(): void {
