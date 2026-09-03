@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -30,13 +29,6 @@ describe("thin-domain foundation path depth + store/FAQ foundation tokens", () =
     }
 
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(
-      /setup\/hold race|Mealy\/Moore I\/O|sign-extend|De Morgan|byte-enable|virt→phys|ready\/valid|noise margin|ratioed|forwarding vs stall|CLA/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const sample = pathQuizItemByBankId("path.kmap_prime_essential");
     expect(sample).toBeTruthy();

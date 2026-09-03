@@ -1,5 +1,6 @@
 import type { LocaleId } from "../lib/i18n";
 import { t } from "../lib/i18n";
+import { playerBrand } from "../lib/brand";
 import { ThemeToggle } from "../components/ThemeToggle";
 
 export type HomeDestination = "projects" | "learn" | "support" | "recovery" | "store";
@@ -28,15 +29,17 @@ type HomeHeaderProps = Readonly<{
 
 /** Route-local product identity and destination switcher. */
 export function HomeHeader(props: HomeHeaderProps) {
+  const brand = playerBrand(props.locale);
+
   return (
     <header class="cs-home-header">
-      <a class="cs-home-brand" href="/" aria-label="Signal Foundry">
+      <a class="cs-home-brand" href="/" aria-label={brand.name}>
         <span class="cs-home-brand-mark" aria-hidden="true">
-          SF
+          {brand.monogram}
         </span>
         <span>
-          <strong>Signal Foundry</strong>
-          <small>{t("home.productSubtitle", props.locale)}</small>
+          <strong>{brand.name}</strong>
+          <small>{brand.tagline}</small>
         </span>
       </a>
       <nav

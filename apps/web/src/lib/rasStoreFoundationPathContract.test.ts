@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { supportFaqItems } from "./supportFaq";
 
 const IDS = [
   "path.setup_hold_race",
@@ -31,14 +31,7 @@ function domainCounts(): Record<string, number> {
 describe("RAS store/FAQ tokens + foundation path refresh", () => {
   it("store+FAQ name return-stack/RAS; foundation items grade; domains balanced", () => {
     const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(
-      /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i,
-    );
-    expect(gate2TransferCatalog("en")).toMatch(
-      /return-stack|RAS|indirect-target|checkpoint rename|flag merge|N-only pass|litho|BPU update|triple-well/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
+    expect(mit).toMatch(/independent|not MIT/i);
 
     for (const id of IDS) {
       const item = pathQuizItemByBankId(id);

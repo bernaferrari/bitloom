@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -34,12 +33,6 @@ describe("systems/reliability path depth + FAQ SRT/Amdahl tokens", () => {
     }
 
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(
-      /SRT division|unate recursive|SNM|subthreshold|BTI|electromigration|power gating|clock gating|DVFS|dark silicon|roofline|Amdahl|Gustafson|Little|iron-law/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const sample = pathQuizItemByBankId("path.amdahl_speedup");
     expect(sample).toBeTruthy();

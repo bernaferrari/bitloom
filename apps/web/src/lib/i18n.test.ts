@@ -9,11 +9,11 @@ describe("i18n Steam multi-language foundation", () => {
   it("ships en + pt-BR with complete keys", () => {
     const locales = availableLocales().map((l) => l.id);
     expect(locales).toEqual(expect.arrayContaining(["en", "pt-BR"]));
-    expect(t("home.startCert", "en")).toMatch(/certif/i);
-    expect(t("home.startCert", "pt-BR")).toMatch(/certifica/i);
+    expect(t("home.startCert", "en")).toMatch(/first build/i);
+    expect(t("home.startCert", "pt-BR")).toMatch(/primeira montagem/i);
     expect(t("welcome.enter", "pt-BR")).toMatch(/fundi/i);
-    expect(t("welcome.startCert", "en")).toMatch(/certif/i);
-    expect(t("welcome.startCert", "pt-BR")).toMatch(/certifica/i);
+    expect(t("welcome.startCert", "en")).toMatch(/first build/i);
+    expect(t("welcome.startCert", "pt-BR")).toMatch(/primeira montagem/i);
     expect(t("settings.softlockBtn", "pt-BR").length).toBeGreaterThan(5);
   });
 

@@ -1,5 +1,6 @@
 import type { LocaleId } from "../lib/i18n";
 import { t } from "../lib/i18n";
+import { playerBrand } from "../lib/brand";
 import { AccessibleModal } from "../components/AccessibleModal";
 
 type HomeWelcomeProps = Readonly<{
@@ -26,7 +27,7 @@ export function HomeWelcome(props: HomeWelcomeProps) {
     >
       <div class="cs-welcome" data-first-run>
         <div class="cs-welcome-copy">
-          <div class="cs-welcome-brand">Signal Foundry</div>
+          <div class="cs-welcome-brand">{playerBrand(props.locale).name}</div>
           <h2>{t("welcome.playTitle", props.locale)}</h2>
           <p>{t("welcome.playBody", props.locale)}</p>
 

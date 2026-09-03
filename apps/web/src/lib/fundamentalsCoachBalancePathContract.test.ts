@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -39,10 +38,6 @@ describe("fundamentals path depth + coach Gate-2 balance tip", () => {
         /Dispositivo Vivo/,
       );
     }
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /decoder\/demux|SR\/D latch|master-slave|setup\/hold|sync FIFO|ripple\/CLA|Hamming SEC|VGA|6T SRAM|inverter VTC|single vs multi-cycle|Harvard|domain-balanced practice/i,
-    );
     const sample = pathQuizItemByBankId("path.setup_hold_meta");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

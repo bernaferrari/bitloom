@@ -3,6 +3,7 @@
  * English + pt-BR ship; additional locales drop in without UI rewrites.
  */
 import { taskCopy } from "./presentationCopy";
+import { playerBrand } from "./brand";
 
 export type LocaleId = "en" | "pt-BR";
 
@@ -125,7 +126,7 @@ const en = {
   "home.crashTitle": "Recover your local work",
   "home.support": "Support FAQ",
   "home.destinationNav": "Home destinations",
-  "home.productSubtitle": "Interactive circuit studio",
+  "home.productSubtitle": playerBrand("en").tagline,
   "home.experienceEyebrow": "Choose your way in",
   "home.experienceTitle": "One circuit. Three ways to use it.",
   "home.experience.playLabel": "Play",
@@ -180,7 +181,8 @@ const en = {
   "learn.stage.structure": "Compose modules into clear systems with explicit interfaces.",
   "learn.stage.rv32i_build": "Assemble a small RISC-V processor and follow each instruction.",
   "learn.stage.pipeline": "Improve throughput, then solve hazards with measurable evidence.",
-  "home.supportDestinationBlurb": "Find answers for setup, exams, projects, and troubleshooting.",
+  "home.supportDestinationBlurb":
+    "Find answers for assignments, projects, setup, and troubleshooting.",
   "home.recoveryDestinationBlurb": "Back up, restore, or reset local progress.",
   "home.storeDestinationBlurb": "Check the Steam release and product status.",
   "home.openProject": "Open",
@@ -298,6 +300,8 @@ const en = {
   "classroom.projectLabel": "Your project",
   "classroom.openProject": "Open project",
   "classroom.evidenceTitle": "Evidence checklist",
+  "classroom.evidenceReady": "Ready",
+  "classroom.evidencePending": "Pending",
   "classroom.attempts": "attempts",
   "classroom.testResults": "Visible test results",
   "classroom.explanationLabel": "Explain your design",
@@ -318,20 +322,20 @@ const en = {
   "classroom.guidanceBlurb": "The assignment never draws from the practice bank. Tests read the project you opened and saved.",
   "classroom.integrityNote": "Local evidence includes the project snapshot and its deterministic test run.",
   "welcome.tipShort": "Guidance stays beside the canvas while you work.",
-  "welcome.enter": "Enter Signal Foundry · Living Device",
-  "welcome.startCert": "Start certification",
-  "home.welcomeAria": "Welcome to Signal Foundry",
+  "welcome.enter": `Enter ${playerBrand("en").name} · Living Device`,
+  "welcome.startCert": "Start your first build",
+  "home.welcomeAria": `Welcome to ${playerBrand("en").name}`,
   "home.hero1": "Shape live signals",
-  "home.hero2": "Build, test, then Make Chip when you want to scale.",
+  "home.hero2": "Build, observe, add demand, redesign, then Make Chip to scale.",
   "home.hero3": "Grow lamps into real computers.",
   "home.lede":
-    "Place parts, watch the Living Device, Predict the result, and Test it before you stamp at scale.",
-  "home.how1": "1 · Place parts and watch the Living Device respond.",
-  "home.how2": "2 · Add optional demand when you want to stress a working circuit.",
-  "home.how3": "3 · Make Chip, then stamp copies when you want to scale.",
-  "home.loopTipGoal": "Run the MIT loop",
-  "home.loopTipBlurb": "Place, wire, Predict, Test, and Explain against the Living Device lamps.",
-  "home.loopTipSupport": "Open MIT loop help",
+    "Build a working circuit, observe it on the Living Device, add demand, redesign, then Make Chip to scale.",
+  "home.how1": "1 · Build a circuit and observe the Living Device respond.",
+  "home.how2": "2 · Add demand when you want to stress a working circuit.",
+  "home.how3": "3 · Redesign, then Make Chip and stamp copies to scale.",
+  "home.loopTipGoal": "Build → observe → demand → redesign → Make Chip → scale",
+  "home.loopTipBlurb": "Build and observe the Living Device, Predict and Test, add demand, redesign, then Make Chip to scale.",
+  "home.loopTipSupport": "Open Play help",
   "home.examTip":
     "Law: pass is retrieval, not a coach speedrun. Closed-book Gate-1 exam. Practice weak domains first — pass is retrieval, not a coach speedrun. Living Device labs stay open for rebuilds · Support FAQ.",
   "home.examTipSupport": "Support FAQ · exam on Living Device",
@@ -357,7 +361,7 @@ const en = {
     "Law: factory loop is top-right. Map face buttons in Steam Input. Living Device is top-right — Demand Dial + Make Chip seal the factory loop.",
   "chrome.controllerTipSupport":
     "Law: Support FAQ covers controller map on Living Device. Support FAQ · controller on Living Device",
-  "pause.tipGoal": "MIT loop on Living Device · Predict → test → Make Chip",
+  "pause.tipGoal": "Play loop · build → observe → demand → redesign → Make Chip → scale",
   "quit.tipGoal": "Chips and progress stay on this device · Living Device local-first",
   "quit.tipBlurb":
     "Local autosave keeps the project and sealed chips. Download a backup in Settings before you wipe a profile. Living Device spine travels with the file — Support FAQ if progress vanishes.",
@@ -491,7 +495,7 @@ const en = {
   "home.gate1ExamPassed":
     "Law: exam pass still uses labs as honesty check. Gate 1 timed exam · passed · Living Device lab paths still the honesty check.",
   "home.foundryBasics":
-    "Law: Signal Foundry basics start on Living Device factory lamps. Signal Foundry basics · Living Device factory.",
+    `Law: ${playerBrand("en").name} basics start on Living Device factory lamps. ${playerBrand("en").name} basics · Living Device factory.`,
   "analytics.title": "Analytics · Living Device",
   "analytics.crashes": "Local crash log · Living Device",
   "analytics.noCrashes": "No crashes recorded on Living Device.",
@@ -527,7 +531,7 @@ const en = {
     "Law: weak-domain practice, then Living Device rebuild. Practice · weak domains · Living Device rebuild next.",
   "quiz.disclaimer":
     "Law: not official MIT questions — keyword/phrase auto-grade is practice feedback, not a human-proctored score. Not official MIT exam questions — mastery practice aligned with public 6.1910-style topics. Living Device labs stay the honesty path. Support FAQ · MIT.",
-  "quiz.foundry": "Signal Foundry · Living Device",
+  "quiz.foundry": `${playerBrand("en").name} · Living Device`,
   "quiz.closedTool": "Closed-tool: no sim, forge, or AI.",
   "quiz.itemProgress": "Item {n} / {total} · {domain}",
   "quiz.newForm": "Start a new form",
@@ -648,7 +652,7 @@ const en = {
   "coach.firstHour":
     "Law: first hour is place → wire → predict → test. First hour · Living Device.",
   "mission.signalFoundry":
-    "Law: Signal Foundry is the Living Device lab brand. Signal Foundry · Living Device lab.",
+    `Law: ${playerBrand("en").name} is the Living Device lab brand. ${playerBrand("en").name} · Living Device lab.`,
   "mission.searchLabs": "Search labs · Living Device",
   "mission.searchLabsPh": "Search labs (archive)… · Living Device",
   "mission.labBeat":
@@ -1045,7 +1049,7 @@ const en = {
     "Hotkeys locked. Resume to Predict → wire → Test on Living Device. Open keymap or Support FAQ from pause if stuck.",
   "pause.deck": " Deck: Start toggles pause · Living Device loop stays the same.",
   "pause.resume": "Resume · Living Device",
-  "pause.supportFaq": "Support FAQ · Living Device softlock / Test / hierarchy / MIT honesty",
+  "pause.supportFaq": "Support FAQ · Living Device softlock / Test / hierarchy / Play help",
   "pause.settings": "Settings · Living Device",
   "pause.aria": "Paused · Living Device studio",
   "banner.offlineAria": "Offline · Living Device local-only",
@@ -2115,7 +2119,7 @@ const en = {
   "rail.cleared": "Cleared · Living Device check",
   "rail.coreEfficiency":
     "Law: core efficiency is CPI honesty on lamps. Core efficiency · Living Device.",
-  "shell.homeAria": "Signal Foundry home · Living Device lobby",
+  "shell.homeAria": `${playerBrand("en").name} home · Living Device lobby`,
   "shell.analytics": "Analytics",
   "shell.commandPaletteAria": "Command palette",
   "shell.searchActions": "Search actions… · Living Device",
@@ -2219,7 +2223,7 @@ const en = {
   "mission.demandGoal": "Deliver ≥ {n} items within {window} ns · Living Device demand",
   "mission.demandDelivered": "{n} delivered",
   "assess.simulateClosed": "Simulate closed-tool",
-  "home.brand": "Signal Foundry · Living Device",
+  "home.brand": `${playerBrand("en").name} · Living Device`,
 
   "living.deviceTitle": "Living Device",
   "living.deviceBlurb":
@@ -2344,7 +2348,7 @@ const en = {
   "rail.allStagesClear":
     "Law: spine clear opens pipeline electives; machine still runs. All stages cleared — pipeline electives open · Living Device still runs the machine.",
   "a11y.skipMain": "Skip to main content",
-  "app.brand": "Signal Foundry",
+  "app.brand": playerBrand("en").name,
   "project.studioFailed": "Studio failed to open · retry or Support FAQ · Living Device",
   "project.retry": "Retry · Living Device",
   "cmos.implDepth":
@@ -2401,7 +2405,7 @@ const en = {
     "Law: single static CMOS is one complementary stack. Single static CMOS on Living Device?",
   "readiness.disclaimer":
     "Internal MIT 6.1910–aligned readiness standard. Not MIT credit, approval, or endorsement.",
-  "readiness.productName": "Signal Foundry",
+  "readiness.productName": playerBrand("en").name,
   "mission.done": "Done · Living Device clear",
   "status.alreadyOnGrid": "Already on Living Device grid",
   "status.snappedN": "Snapped {n} to grid · Living Device layout",
@@ -2552,7 +2556,7 @@ const en = {
   "cmos.vdd": "VDD · Living Device rail",
   "cmos.gnd": "GND · Living Device rail",
   "rail.freePlayPlain": "Free play · Living Device sandbox",
-  "home.startCert": "Start certification · Living Device",
+  "home.startCert": "Start first build",
   "home.newCert": "New certification",
   "home.continue": "Continue project",
   "home.continueBeat":
@@ -2716,7 +2720,7 @@ const en = {
   "status.freePlay":
     "Law: free play still enforces physics on lamps. Free play — build without a quest · Living Device still enforces physics.",
   "home.welcomeTipBlurb":
-    "Start Certification and clear First light before trying optional Demand Dial or Make Chip.",
+    "Build and observe First light, add demand, redesign, then use Make Chip when you want to scale.",
   "home.welcomeTipSupport": "Open first-hour help",
   "onboard.tipSupport": "Support FAQ · first hour on Living Device",
   "toast.stageGateBlurb":
@@ -2872,7 +2876,7 @@ const en = {
     "Law: clean/perf are chrome, not curriculum. Clean hides chrome. Desempenho/Perf lowers effects on Deck. Stay on clear keeps the board after a win so you can inspect Living Device lamps and Make Chip seals. Support FAQ if chrome confuses.",
   "settings.studioTipSupport":
     "Law: studio modes serve long Living Device sessions. Support FAQ · studio modes on Living Device.",
-  "chrome.circuitStudio": "Signal Foundry · Living Device",
+  "chrome.circuitStudio": `${playerBrand("en").name} · Living Device`,
   "chrome.clearDiff": "Clear diff · Living Device",
   "coach.clickToPlace":
     "Law: click fabric to place the armed part. Click to place on Living Device fabric.",
@@ -3430,7 +3434,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.crashTitle": "Recupere seu trabalho local",
   "home.support": "FAQ de Suporte",
   "home.destinationNav": "Destinos do início",
-  "home.productSubtitle": "Estúdio interativo de circuitos",
+  "home.productSubtitle": playerBrand("pt-BR").tagline,
   "home.experienceEyebrow": "Escolha como entrar",
   "home.experienceTitle": "Um circuito. Três formas de usá-lo.",
   "home.experience.playLabel": "Jogar",
@@ -3489,7 +3493,7 @@ const ptBR: Record<MessageKey, string> = {
   "learn.stage.rv32i_build": "Monte um pequeno processador RISC-V e acompanhe cada instrução.",
   "learn.stage.pipeline": "Aumente o throughput e resolva hazards com evidências mensuráveis.",
   "home.supportDestinationBlurb":
-    "Encontre respostas sobre configuração, exames, projetos e solução de problemas.",
+    "Encontre respostas sobre tarefas, projetos, configuração e solução de problemas.",
   "home.recoveryDestinationBlurb": "Faça backup, restaure ou reinicie o progresso local.",
   "home.storeDestinationBlurb": "Confira o lançamento na Steam e o status do produto.",
   "home.openProject": "Abrir",
@@ -3608,6 +3612,8 @@ const ptBR: Record<MessageKey, string> = {
   "classroom.projectLabel": "Seu projeto",
   "classroom.openProject": "Abrir projeto",
   "classroom.evidenceTitle": "Lista de evidências",
+  "classroom.evidenceReady": "Pronto",
+  "classroom.evidencePending": "Pendente",
   "classroom.attempts": "tentativas",
   "classroom.testResults": "Resultados dos testes visíveis",
   "classroom.explanationLabel": "Explique seu projeto",
@@ -3628,21 +3634,21 @@ const ptBR: Record<MessageKey, string> = {
   "classroom.guidanceBlurb": "A tarefa nunca usa o banco de prática. Os testes leem o projeto que você abriu e salvou.",
   "classroom.integrityNote": "A evidência local inclui o instantâneo do projeto e sua execução determinística.",
   "welcome.tipShort": "A orientação permanece ao lado da tela enquanto você trabalha.",
-  "welcome.enter": "Entrar na fundição Signal Foundry · Dispositivo Vivo",
-  "welcome.startCert": "Começar certificação",
-  "home.welcomeAria": "Boas-vindas à Signal Foundry",
+  "welcome.enter": `Entrar na fundição ${playerBrand("pt-BR").name} · Dispositivo Vivo`,
+  "welcome.startCert": "Começar sua primeira montagem",
+  "home.welcomeAria": `Boas-vindas à ${playerBrand("pt-BR").name}`,
   "home.hero1": "Modele sinais ao vivo",
-  "home.hero2": "Monte, teste e use Make Chip quando quiser escalar.",
+  "home.hero2": "Monte, observe, adicione demanda, redesenhe e use Make Chip para escalar.",
   "home.hero3": "Faça lâmpadas virarem computadores de verdade.",
   "home.lede":
-    "Coloque peças, observe o Dispositivo Vivo, Preveja o resultado e Teste antes de carimbar em escala.",
-  "home.how1": "1 · Coloque peças e observe o Dispositivo Vivo responder.",
-  "home.how2": "2 · Adicione demanda opcional quando quiser estressar um circuito funcional.",
-  "home.how3": "3 · Use Make Chip e carimbe cópias quando quiser escalar.",
-  "home.loopTipGoal": "Execute o loop MIT",
+    "Monte um circuito funcional, observe-o no Dispositivo Vivo, adicione demanda, redesenhe e use Make Chip para escalar.",
+  "home.how1": "1 · Monte um circuito e observe o Dispositivo Vivo responder.",
+  "home.how2": "2 · Adicione demanda quando quiser estressar um circuito funcional.",
+  "home.how3": "3 · Redesenhe, use Make Chip e carimbe cópias para escalar.",
+  "home.loopTipGoal": "Montar → observar → demanda → redesenhar → Make Chip → escalar",
   "home.loopTipBlurb":
-    "Coloque, ligue, Preveja, Teste e Explique usando as lâmpadas do Dispositivo Vivo.",
-  "home.loopTipSupport": "Abrir ajuda do loop MIT",
+    "Monte e observe o Dispositivo Vivo, Preveja e Teste, adicione demanda, redesenhe e use Make Chip para escalar.",
+  "home.loopTipSupport": "Abrir ajuda do Play",
   "home.examTip":
     "Lei: passar é recuperação, não speedrun de coach. Exame Gate-1 fechado. Pratique domínios fracos antes — passar é recuperação, não speedrun de coach. Labs do Dispositivo Vivo ficam abertos para reconstruir · FAQ de Suporte.",
   "home.examTipSupport": "FAQ de Suporte · exame no Dispositivo Vivo",
@@ -3668,7 +3674,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: o loop de fábrica fica no canto superior direito. Mapeie botões no Steam Input. O Dispositivo Vivo fica no canto — demanda + Make Chip selam o loop de fábrica.",
   "chrome.controllerTipSupport":
     "Lei: FAQ de Suporte cobre mapa do controle no Dispositivo Vivo. FAQ de Suporte · controle no Dispositivo Vivo",
-  "pause.tipGoal": "Loop MIT no Dispositivo Vivo · Prever → testar → Make Chip",
+  "pause.tipGoal": "Loop do Play · montar → observar → demanda → redesenhar → Make Chip → escalar",
   "quit.tipGoal": "Chips e progresso permanecem neste aparelho · Dispositivo Vivo local primeiro",
   "quit.tipBlurb":
     "Autosave local mantém o projeto e os chips selados. Baixe um backup em Ajustes antes de apagar um perfil. O eixo do Dispositivo Vivo viaja no arquivo — FAQ de Suporte se o progresso sumir.",
@@ -3801,7 +3807,7 @@ const ptBR: Record<MessageKey, string> = {
   "home.gate1ExamPassed":
     "Lei: passar no exame ainda usa labs como checagem honesta. Exame Gate 1 cronometrado · passou · caminhos de lab do Dispositivo Vivo ainda são a checagem honesta.",
   "home.foundryBasics":
-    "Lei: bases do Signal Foundry começam nas lâmpadas da fábrica do Dispositivo Vivo. Bases do Signal Foundry · fábrica do Dispositivo Vivo.",
+    `Lei: bases do ${playerBrand("pt-BR").name} começam nas lâmpadas da fábrica do Dispositivo Vivo. Bases do ${playerBrand("pt-BR").name} · fábrica do Dispositivo Vivo.`,
   "analytics.title": "Analytics · Dispositivo Vivo",
   "analytics.crashes": "Log local de crashes · Dispositivo Vivo",
   "analytics.noCrashes": "Sem crashes registrados no Dispositivo Vivo.",
@@ -3838,7 +3844,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: prática de domínios fracos, depois reconstruir no Dispositivo Vivo. Prática · domínios fracos · reconstruir no Dispositivo Vivo em seguida.",
   "quiz.disclaimer":
     "Lei: não são questões oficiais MIT — auto-nota por palavras/frases é feedback de prática, não nota de exame com fiscal humano. Não são questões oficiais de exame MIT — prática de maestria alinhada a tópicos públicos estilo 6.1910. Labs do Dispositivo Vivo continuam o caminho honesto. FAQ de Suporte · MIT.",
-  "quiz.foundry": "Signal Foundry · Dispositivo Vivo",
+  "quiz.foundry": `${playerBrand("pt-BR").name} · Dispositivo Vivo`,
   "quiz.closedTool": "Ferramenta fechada: sem simulação, forge ou IA.",
   "quiz.itemProgress": "Item {n} / {total} · {domain}",
   "quiz.newForm": "Começar novo formulário",
@@ -3966,7 +3972,7 @@ const ptBR: Record<MessageKey, string> = {
   "coach.firstHour":
     "Lei: a primeira hora é colocar → ligar → prever → testar. Primeira hora · Dispositivo Vivo.",
   "mission.signalFoundry":
-    "Lei: Signal Foundry é a marca de lab do Dispositivo Vivo. Signal Foundry · lab do Dispositivo Vivo.",
+    `Lei: ${playerBrand("pt-BR").name} é a marca de lab do Dispositivo Vivo. ${playerBrand("pt-BR").name} · lab do Dispositivo Vivo.`,
   "mission.searchLabs": "Buscar labs · Dispositivo Vivo",
   "mission.searchLabsPh": "Buscar labs (arquivo)… · Dispositivo Vivo",
   "mission.labBeat":
@@ -4382,7 +4388,7 @@ const ptBR: Record<MessageKey, string> = {
   "pause.deck": " Deck: Start alterna a pausa · o loop do Dispositivo Vivo é o mesmo.",
   "pause.resume": "Continuar · Dispositivo Vivo",
   "pause.supportFaq":
-    "FAQ de Suporte · trava do Dispositivo Vivo / Teste / hierarquia / honestidade MIT",
+    "FAQ de Suporte · trava do Dispositivo Vivo / Teste / hierarquia / ajuda do Play",
   "pause.settings": "Ajustes · Dispositivo Vivo",
   "pause.aria": "Pausado · studio do Dispositivo Vivo",
   "banner.offlineAria": "Offline · só local no Dispositivo Vivo",
@@ -5475,7 +5481,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.cleared": "Limpo · checagem do Dispositivo Vivo",
   "rail.coreEfficiency":
     "Lei: eficiência do core é honestidade de CPI nas lâmpadas. Eficiência do core · Dispositivo Vivo.",
-  "shell.homeAria": "Início da Signal Foundry · lobby do Dispositivo Vivo",
+  "shell.homeAria": `Início da ${playerBrand("pt-BR").name} · lobby do Dispositivo Vivo`,
   "shell.analytics": "Análises",
   "shell.commandPaletteAria": "Paleta de comandos",
   "shell.searchActions": "Buscar ações… · Dispositivo Vivo",
@@ -5566,7 +5572,7 @@ const ptBR: Record<MessageKey, string> = {
   "mission.demandGoal": "Entregue ≥ {n} itens em {window} ns · demanda do Dispositivo Vivo",
   "mission.demandDelivered": "{n} entregues",
   "assess.simulateClosed": "Simular prova fechada",
-  "home.brand": "Signal Foundry · Dispositivo Vivo",
+  "home.brand": `${playerBrand("pt-BR").name} · Dispositivo Vivo`,
 
   "living.deviceTitle": "Dispositivo Vivo",
   "living.deviceBlurb":
@@ -5697,7 +5703,7 @@ const ptBR: Record<MessageKey, string> = {
   "rail.allStagesClear":
     "Lei: limpar o eixo abre eletivas de pipeline; a máquina ainda roda. Todos os estágios limpos — eletivas de pipeline abertas · o Dispositivo Vivo ainda roda a máquina.",
   "a11y.skipMain": "Ir para o conteúdo principal",
-  "app.brand": "Signal Foundry",
+  "app.brand": playerBrand("pt-BR").name,
   "project.studioFailed":
     "Studio falhou ao abrir · tente de novo ou FAQ de Suporte · Dispositivo Vivo",
   "project.retry": "Tentar de novo · Dispositivo Vivo",
@@ -5756,7 +5762,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: CMOS estático único é uma pilha complementar. CMOS estático único no Dispositivo Vivo?",
   "readiness.disclaimer":
     "Padrão interno de prontidão alinhado a MIT 6.1910. Não é crédito, aprovação ou endosso do MIT.",
-  "readiness.productName": "Signal Foundry",
+  "readiness.productName": playerBrand("pt-BR").name,
   "mission.done": "Feito · clear do Dispositivo Vivo",
   "status.alreadyOnGrid": "Já na grade do Dispositivo Vivo",
   "status.snappedN": "Encaixou {n} na grade · layout do Dispositivo Vivo",
@@ -5912,7 +5918,7 @@ const ptBR: Record<MessageKey, string> = {
   "cmos.vdd": "VDD · Living Device rail",
   "cmos.gnd": "GND · Living Device rail",
   "rail.freePlayPlain": "Jogo livre · sandbox do Dispositivo Vivo",
-  "home.startCert": "Começar certificação · Dispositivo Vivo",
+  "home.startCert": "Começar primeira montagem",
   "home.newCert": "Nova certificação",
   "home.continue": "Continuar projeto",
   "home.continueBeat":
@@ -6094,7 +6100,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.freePlay":
     "Lei: jogo livre ainda aplica física nas lâmpadas. Jogo livre — construa sem quest · o Dispositivo Vivo ainda aplica física.",
   "home.welcomeTipBlurb":
-    "Comece a Certificação e conclua Primeira luz antes do Seletor de demanda opcional ou Make Chip.",
+    "Monte e observe a Primeira luz, adicione demanda, redesenhe e use Make Chip quando quiser escalar.",
   "home.welcomeTipSupport": "Abrir ajuda da primeira hora",
   "onboard.tipSupport": "FAQ de Suporte · primeira hora no Dispositivo Vivo",
   "toast.stageGateBlurb":
@@ -6252,7 +6258,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: limpo/desempenho são cromo, não currículo. Limpo esconde cromo. Desempenho reduz efeitos no Deck. Ficar no clear mantém a placa após uma vitória para inspecionar lâmpadas do Dispositivo Vivo e selos Make Chip. FAQ de Suporte se o cromo confundir.",
   "settings.studioTipSupport":
     "Lei: modos do studio servem sessões longas no Dispositivo Vivo. FAQ de Suporte · modos do studio no Dispositivo Vivo.",
-  "chrome.circuitStudio": "Signal Foundry · Dispositivo Vivo",
+  "chrome.circuitStudio": `${playerBrand("pt-BR").name} · Dispositivo Vivo`,
   "chrome.clearDiff": "Limpar diferença · Dispositivo Vivo",
   "coach.clickToPlace":
     "Lei: clique no tecido para colocar a peça armada. Clique para colocar no tecido do Dispositivo Vivo.",
@@ -6791,7 +6797,7 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
       "Feedback checks for key ideas. It is practice guidance, not a course grade.",
     "assess.simulateClosed": "Hide the board while answering",
     "toolbar.testStructure": "Test structure",
-    "mission.signalFoundry": "Signal Foundry · Circuit lab",
+    "mission.signalFoundry": `${playerBrand("en").name} · Circuit lab`,
     "mission.scaffoldLiving": "Live circuit",
     "mission.desireLabel": "Goal",
     "mission.lockPredict": "Lock prediction",
@@ -6895,7 +6901,7 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
       "O feedback verifica ideias-chave. É uma orientação de prática, não uma nota de curso.",
     "assess.simulateClosed": "Ocultar a placa enquanto responde",
     "toolbar.testStructure": "Testar estrutura",
-    "mission.signalFoundry": "Signal Foundry · Laboratório de circuitos",
+    "mission.signalFoundry": `${playerBrand("pt-BR").name} · Laboratório de circuitos`,
     "mission.scaffoldLiving": "Circuito ativo",
     "mission.desireLabel": "Objetivo",
     "mission.lockPredict": "Travar previsão",

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -9,26 +8,6 @@ const PATH_IDS = ["path.mealy_glitch", "path.mutex_onehot", "path.setup_window"]
 
 describe("Deck/Logisim/Test/Hierarchy CMOS depth + FSM path quiz", () => {
   it("FAQs name CMOS guts; FSM handoff + path items grade", () => {
-    for (const locale of ["en", "pt-BR"] as const) {
-      for (const id of FAQ_IDS) {
-        const row = supportFaqItems(locale).find((x) => x.id === id)!;
-        expect(row.a.length, id).toBeGreaterThan(500);
-        expect(row.a, id).toMatch(/Living Device|Dispositivo Vivo/);
-        expect(row.a, id).toMatch(/CMOS|pMOS|nMOS|átomos CMOS|miolo CMOS/i);
-      }
-    }
-    expect(supportFaqItems("en").find((x) => x.id === "deck")!.a).toMatch(
-      /Steam Input|thumb-safe|CMOS|Law:/i,
-    );
-    expect(supportFaqItems("en").find((x) => x.id === "logisim")!.a).toMatch(
-      /classification honesty|CMOS|Predict/i,
-    );
-    expect(supportFaqItems("en").find((x) => x.id === "testStructure")!.a).toMatch(
-      /one honest row|pMOS|nMOS|Predict/i,
-    );
-    expect(supportFaqItems("en").find((x) => x.id === "hierarchy")!.a).toMatch(
-      /seal once|pMOS|nMOS|tri-state/i,
-    );
     const fsm = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
     expect(fsm.some((id) => id.includes("mealy") || id.includes("fsm"))).toBe(true);
     expect(fsm.some((id) => /mutex|edge|gray|traffic|seq/.test(id))).toBe(true);

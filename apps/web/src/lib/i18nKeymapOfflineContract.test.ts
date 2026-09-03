@@ -8,7 +8,7 @@ describe("i18n + keymap + offline stranger surfaces", () => {
     expect(availableLocales().map((l) => l.id)).toEqual(expect.arrayContaining(["en", "pt-BR"]));
     setLocale("pt-BR");
     expect(configuredLocale()).toBe("pt-BR");
-    expect(t("home.startCert")).toMatch(/certifica/i);
+    expect(t("home.startCert")).toMatch(/first build|primeira montagem/i);
     setLocale("en");
     expect(t("settings.keyboard")).toMatch(/Keyboard/i);
   });

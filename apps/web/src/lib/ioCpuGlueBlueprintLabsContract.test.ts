@@ -3,7 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -62,9 +61,6 @@ describe("I/O + CPU-glue blueprint living labs", () => {
     const fsmLive = livingLabsForWeakDomains(["fsm"], 5).map((l) => l.missionId);
     expect(fsmLive.some((id) => /mutex|edge|gray|traffic|seq|toggle/.test(id))).toBe(true);
 
-    expect(gate2TransferCatalog("en")).toMatch(
-      /debounce\/sync|UART\/PWM|SPI\/I2C|LFSR\/CRC|one-hot|barrel shifter|MMIO\/trap|cache-write\/TLB|microcode\/stack/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
   });
 });

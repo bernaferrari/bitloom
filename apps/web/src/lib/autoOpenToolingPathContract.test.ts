@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -35,11 +34,6 @@ describe("automotive/open-tooling path depth", () => {
     const draw = generatePathQuiz(80, 80);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /ISO 26262|FMEDA|QSPI|OSPI|I3C|CAN-FD|FlexRay|LIN|JESD204|CPRI|TSN|PTP|SyncE|MACsec|IPsec|TLS|DMA|mailbox|k-induction|IC3|ABC|Yosys|OpenROAD|OpenLane|SKY130|GF180|LEF\/DEF|PrimeTime|Tempus|Voltus|RedHawk/i,
-    );
-    expect(cat.toLowerCase()).toMatch(/cover propert/);
 
     const sample = pathQuizItemByBankId("path.openroad_openlane");
     expect(sample).toBeTruthy();

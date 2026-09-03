@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const STAGE_NEEDLE: Record<string, RegExp> = {
   boolean: /static discipline|four-state|Gate-2|Living Device/i,
@@ -22,13 +21,5 @@ describe("stage memory Gate-2 foreshadow + deck/language/ai FAQ graft", () => {
       expect(text, sid).toMatch(re);
     }
 
-    for (const id of ["deck", "language", "ai", "softlock", "logisim"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Law:/);
-      expect(en, id).toMatch(/Gate-2|MESI|3C|TLB|ROB|ready\/valid/i);
-      expect(pt, id).toMatch(/Gate-2|MESI|3C|TLB|ROB|ready\/valid/i);
-      expect(en, id).toMatch(/Living Device|CMOS|hazard|Predict|Predict → Test|lamps/i);
-    }
   });
 });

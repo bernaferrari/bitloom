@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -34,11 +33,6 @@ describe("SerDes/link-test + power-intent path depth", () => {
       );
     }
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /at-speed|LOC\/LOS|stuck-open|N-detect|IJTAG|BERT|eye scan|CTLE\/FFE|SSC|bathtub|PCS\/PMA|CXL\.io|home agent|full-map directory|power-switch|level-shifter|retention|cover propert|cover properties|OCC/i,
-    );
-    expect(cat.toLowerCase()).toMatch(/secure boot|em signoff/);
 
     expect(t("home.hero1", "en")).toMatch(/Signal|Living|signal/i);
 

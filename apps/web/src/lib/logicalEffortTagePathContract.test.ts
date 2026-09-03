@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
-import { supportFaqItems } from "./supportFaq";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { stageCopy } from "./stageCopy";
 
@@ -61,9 +60,6 @@ describe("logical effort / TAGE / fusion path depth (no FAQ wall growth)", () =>
       expect(`${copy.blurb} ${copy.narrative}`, sid).toMatch(/Living Device/);
     }
 
-    const mitA = supportFaqItems("en").find((x) => x.id === "mit")?.a ?? "";
-    expect((mitA.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mitA.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     expect(
       livingLabsForWeakDomains(["digital_abstraction", "fsm", "cmos"], 2).length,

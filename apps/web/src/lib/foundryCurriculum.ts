@@ -3,6 +3,7 @@
  * This is an internal competency model, not MIT credit or endorsement.
  */
 import signalFoundryCapsuleRecords from "./content-data/signal-foundry-capsules.json" with { type: "json" };
+import { PLAYER_BRAND } from "./brand";
 
 export type MasteryDim = "recognize" | "predict" | "construct" | "debug" | "explain" | "transfer";
 
@@ -686,7 +687,7 @@ export const READINESS = {
   internalTimed: 0.8,
   internalDomainFloor: 0.7,
   delayed: 0.75,
-  productName: "Signal Foundry",
+  productName: PLAYER_BRAND.name,
   disclaimer:
     "Internal MIT 6.1910–aligned readiness standard. Not MIT credit, approval, or endorsement.",
 } as const;

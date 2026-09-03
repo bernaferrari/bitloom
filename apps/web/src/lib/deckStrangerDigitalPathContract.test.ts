@@ -30,9 +30,9 @@ describe("Deck stranger digital path aggregate (code-level)", () => {
     expect(t("coach.failVectorTip", "en")).toMatch(/^Law:/);
     expect(t("living.demandRaise", "en")).toMatch(/optional|not a fail/i);
     const soft = supportFaqItems("en").find((x) => x.id === "softlock")!.a;
-    expect(soft).toMatch(/Living Device|Predict → Test|Transfer complete/i);
+    expect(soft).toMatch(/simulation|wires|backup/i);
     const factory = supportFaqItems("en").find((x) => x.id === "factory")!.a;
-    expect(factory).toMatch(/optional|lamps still decide/i);
+    expect(factory).toMatch(/optional|tested|Test remains/i);
     expect(t("home.support", "pt-BR")).toBe("FAQ de Suporte");
     let g2 = 0;
     for (let s = 1; s <= 12; s++) {

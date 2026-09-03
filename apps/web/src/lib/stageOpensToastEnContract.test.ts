@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import { stageClearEvent, CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
 
 describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () => {
   it("toast.stageOpens is English on en locale; stageClearEvent titles non-empty; hierarchy FAQ Transfer complete", () => {
@@ -36,10 +35,5 @@ describe("EN stage opens toast lists unlock titles; spine mentions Gate-2", () =
     expect(hit!.unlockedTitles.length).toBeGreaterThan(0);
     expect(hit!.unlockedTitles.every((title) => title.trim().length > 0)).toBe(true);
 
-    const hier = supportFaqItems("en").find((x) => x.id === "hierarchy")!.a;
-    expect(hier).toMatch(/Transfer complete|Gate-2/i);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "hierarchy")!.a).toMatch(
-      /Transferência completa|Gate-2/i,
-    );
   });
 });

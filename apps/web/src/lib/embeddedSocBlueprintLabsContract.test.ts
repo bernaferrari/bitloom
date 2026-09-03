@@ -3,7 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -58,9 +57,6 @@ describe("embedded/SoC blueprint living labs", () => {
       true,
     );
 
-    expect(gate2TransferCatalog("en")).toMatch(
-      /I2S audio|AXI-lite fabric|QSPI flash|CAN controller|branch delay slot|split I\/D cache|watchdog\/POR|MIPI CSI/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Living Device|Make Chip/i);
   });
 });

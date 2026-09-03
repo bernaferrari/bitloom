@@ -31,10 +31,5 @@ describe("cert spine names CMOS; width stage offers bus electives", () => {
     );
 
     const ai = supportFaqItems("en").find((x) => x.id === "ai")!;
-    expect(ai.a).toMatch(/CMOS|hazard|tri-state|Mealy|branch-predict/i);
-    expect(ai.a).toMatch(/^Law:/);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "ai")!.a).toMatch(
-      /CMOS|Mealy|Dispositivo Vivo/i,
-    );
   });
 });

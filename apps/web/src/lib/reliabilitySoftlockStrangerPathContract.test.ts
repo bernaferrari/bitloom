@@ -7,7 +7,6 @@ import {
   isProgressOnlySoftlockScope,
 } from "./softlockRecovery";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "./firstHour";
-import { supportFaqItems } from "./supportFaq";
 
 const IDS = [
   "path.soft_error_seu",
@@ -67,9 +66,6 @@ describe("reliability path depth + softlock stranger law", () => {
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Living Device/);
     expect(FIRST_HOUR_SOFTLOCK_TIP).toMatch(/Support FAQ/);
 
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const sample = pathQuizItemByBankId("path.soft_error_seu");
     expect(sample).toBeTruthy();

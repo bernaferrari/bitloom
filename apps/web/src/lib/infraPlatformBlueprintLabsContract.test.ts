@@ -4,7 +4,6 @@ import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { achievementsForMission } from "./achievements";
-import { gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -66,9 +65,6 @@ describe("infra platform blueprint living labs + achievement mapping", () => {
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
 
-    expect(gate2TransferCatalog("en")).toMatch(
-      /Ethernet MAC|DRAM controller|SerDes\/CDR|TPM\/PUF|NVMe queues|linker\/ELF|hypervisor VM|fractional PLL/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
   });
 });

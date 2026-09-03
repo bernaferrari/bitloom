@@ -11,14 +11,14 @@ describe("home + welcome copy orients first contact", () => {
       expect(en, k).toMatch(/Living Device|Signal Foundry/i);
       expect(pt, k).toMatch(/Dispositivo Vivo|Signal Foundry/i);
     }
-    expect(t("home.hero2", "en")).toMatch(/Build.+test.+Make Chip.+scale/i);
-    expect(t("home.hero2", "pt-BR")).toMatch(/Monte.+teste.+Make Chip.+escalar/i);
-    expect(t("home.how3", "en")).toMatch(/Make Chip.+stamp.+scale/i);
-    expect(t("home.how3", "pt-BR")).toMatch(/Make Chip.+carimbe.+escalar/i);
+    expect(t("home.hero2", "en")).toMatch(/Build.+observe.+demand.+redesign.+Make Chip.+scale/i);
+    expect(t("home.hero2", "pt-BR")).toMatch(/Monte.+observe.+demanda.+redesenhe.+Make Chip.+escalar/i);
+    expect(t("home.how3", "en")).toMatch(/redesign.+Make Chip.+stamp.+scale/i);
+    expect(t("home.how3", "pt-BR")).toMatch(/Redesenhe.+Make Chip.+carimbe.+escalar/i);
     expect(t("home.lede", "en")).toMatch(/Predict|stamp|Living Device/i);
-    expect(t("home.welcomeTipBlurb", "en")).toMatch(/Start Certification.+First light/i);
-    expect(t("welcome.startCert", "en")).toBe("Start certification");
-    expect(t("welcome.startCert", "pt-BR")).toBe("Começar certificação");
+    expect(t("home.welcomeTipBlurb", "en")).toMatch(/Build.+observe.+demand.+redesign.+Make Chip.+scale/i);
+    expect(t("welcome.startCert", "en")).toBe("Start your first build");
+    expect(t("welcome.startCert", "pt-BR")).toBe("Começar sua primeira montagem");
     expect(t("welcome.browse", "en")).toBe("Explore home");
     expect(t("welcome.browse", "pt-BR")).toBe("Explorar o Início");
   });

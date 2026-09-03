@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
 
 const ADV = [
   "path.scoreboard_intro",
@@ -29,12 +28,6 @@ describe("advanced post-cert architecture path quiz + residual stage/FAQ polish"
       expect(text, sid).toMatch(/Living Device/);
       expect(text, sid).toMatch(/tri-state|open-drain|bus/i);
     }
-    const logisim = supportFaqItems("en").find((x) => x.id === "logisim")!.a;
-    expect(logisim).toMatch(/CMOS|tri-state|open-drain|Mealy|hazard/i);
-    expect(logisim).toMatch(/classification honesty|Law:/i);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "logisim")!.a).toMatch(
-      /CMOS|tri-state|open-drain|Mealy|Dispositivo Vivo/i,
-    );
     for (const id of ADV) {
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

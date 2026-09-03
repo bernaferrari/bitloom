@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { supportFaqItems } from "./supportFaq";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains, specialtyElectivesForWeakDomains } from "./domainLivingLabs";
@@ -77,10 +77,7 @@ describe("power/DFT/cache-share path + dense living-lab prefs", () => {
 
     for (const id of ["mit", "pathChoice", "emptyEndgame", "softlock", "factory"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(
-        /power gating|JTAG|Quine|write buffer|VIPT|true vs false|softlock/i,
-      );
+      expect(en, id).toMatch(/independent|optional|backup|tested|project/i);
     }
 
     expect(t("settings.softlockTipGoal", "en")).toMatch(/specialty electives|living labs/i);

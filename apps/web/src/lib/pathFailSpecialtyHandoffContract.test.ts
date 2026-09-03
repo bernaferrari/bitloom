@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { specialtyElectivesForWeakDomains, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { t } from "./i18n";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 describe("path-fail specialty elective handoff + softlock/progress Transfer complete", () => {
   it("weak domains yield specialty electives; panel wires rebuild; FAQs name Transfer complete", () => {
@@ -26,12 +25,5 @@ describe("path-fail specialty elective handoff + softlock/progress Transfer comp
     expect(t("exam.pathSpecialtyBlurb", "en")).toMatch(/^Law:.*Living Device/);
     expect(t("exam.pathSpecialtyBlurb", "pt-BR")).toMatch(/^Lei:/);
 
-    for (const id of ["softlock", "progress"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Transfer complete|Gate-2/i);
-      expect(pt, id).toMatch(/Transferência completa|Gate-2/i);
-      expect(en, id).toMatch(/Living Device/);
-    }
   });
 });

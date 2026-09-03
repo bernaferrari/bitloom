@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -40,15 +39,6 @@ describe("tournament/VLIW/prefetch/victim coverage + living-lab pref density", (
       );
     }
 
-    for (const id of FAQ_ALL) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(
-        /Gate-2 transfer catalog|Depth themes|Living Device|Transfer complete/i,
-      );
-      expect(gate2TransferCatalog("en"), id).toMatch(/tournament|VLIW|prefetch|victim cache/i);
-      expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
-    }
 
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
     expect(t("welcome.body", "pt-BR")).toMatch(/Signal Foundry|Dispositivo Vivo/i);

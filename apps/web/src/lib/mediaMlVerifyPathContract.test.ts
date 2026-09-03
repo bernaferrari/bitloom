@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -34,11 +33,6 @@ describe("media/ML/verification path depth", () => {
     }
     const draw = generatePathQuiz(80, 80);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
-
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /MIPI CSI\/DSI|HDMI\/DisplayPort|I2S\/TDM|ISP|NPU\/TPU|INT8|Winograd|flash attention|AUTOSAR|SOME-IP|DoIP|J1939|SENT|UVM|cocotb|Verilator|SymbiYosys|mutation|retpoline|IBT|LVI|LVDS\/FPD-Link/i,
-    );
 
     const sample = pathQuizItemByBankId("path.kv_cache_flash_attn");
     expect(sample).toBeTruthy();

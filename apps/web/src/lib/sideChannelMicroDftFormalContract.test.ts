@@ -4,7 +4,6 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 import { pathQuizItemByBankId } from "./quiz2Bank";
 import { t } from "./i18n";
@@ -63,9 +62,6 @@ describe("side-channel / micro / CDC / DFT / formal desks", () => {
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(
-      /Spectre|Rowhammer|BTB\/RAS|CDC reconvergence|MBIST|boundary scan|IC3\/PDR|CXL\.mem/i,
-    );
     expect(t("home.hero1", "en")).toMatch(/Signal|Living|signal/i);
   });
 });

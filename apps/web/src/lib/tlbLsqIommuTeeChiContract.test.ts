@@ -4,7 +4,6 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 import { pathQuizItemByBankId } from "./quiz2Bank";
 import { t } from "./i18n";
@@ -63,9 +62,6 @@ describe("TLB/LSQ/IOMMU/TEE/CHI/microcode/chipkill/retention desks", () => {
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(
-      /TLB shootdown|LSQ|IOMMU|TEE|AMBA CHI|microcode|chipkill|retention/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Living Device|Make Chip/i);
   });
 });

@@ -11,8 +11,8 @@ describe("home hero names Living Device factory loop", () => {
     expect(t("home.hero3", "pt-BR")).toMatch(/lâmpad|computador/i);
     expect(t("home.loopFactory", "en")).toMatch(/Living Device|Make Chip|stamp/i);
     expect(t("home.loopFactory", "pt-BR")).toMatch(/Dispositivo Vivo|Make Chip|carimb/i);
-    expect(t("home.loopTipGoal", "en")).toMatch(/Living Device|MIT/i);
-    expect(t("home.loopTipGoal", "pt-BR")).toMatch(/Dispositivo Vivo|MIT/i);
+    expect(t("home.loopTipGoal", "en")).toMatch(/Build.+observe.+demand.+redesign.+Make Chip.+scale/i);
+    expect(t("home.loopTipGoal", "pt-BR")).toMatch(/Montar.+observar.+demanda.+redesenhar.+Make Chip.+escalar/i);
     expect(t("home.loopTipBlurb", "en")).toMatch(/Living Device|Support FAQ/i);
   });
 });

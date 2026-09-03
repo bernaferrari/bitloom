@@ -46,6 +46,6 @@ describe("path quiz interconnect/memory transfer depth", () => {
 
     expect(t("path.choiceSupport", "en")).toMatch(/^Law:/);
     expect(t("path.handoffSupport", "pt-BR")).toMatch(/^Lei:/);
-    expect(t("home.loopTipSupport", "en")).toMatch(/Predict|MIT loop/i);
+    expect(t("home.loopTipSupport", "en")).toMatch(/Play help/i);
   });
 });

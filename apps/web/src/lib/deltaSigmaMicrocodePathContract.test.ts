@@ -1,4 +1,3 @@
-import { gate2TransferCatalog } from "./supportFaq";
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -25,8 +24,6 @@ describe("delta-sigma / microcode / AOCV path depth (no FAQ wall)", () => {
         /Dispositivo Vivo/,
       );
     }
-    const cat = gate2TransferCatalog("en");
-    expect(cat.toLowerCase()).toMatch(/delta-sigma|bandgap|value prediction|microcode|wakeup|rvv/);
     const sample = pathQuizItemByBankId("path.delta_sigma");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

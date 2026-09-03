@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -50,13 +49,6 @@ describe("security/power/formal path depth + PT stageOpens Lei", () => {
     expect(counts.fsm).toBeGreaterThanOrEqual(49);
     expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /secure boot|PUF|TRNG|SPDM|MTE|PAC|BTI|CET|TEE|SEV|TDX|CHERI|BMC|SVA|LEC|UPF|AON|RAPL|FIVR|Rowhammer|ECN/i,
-    );
-    expect(gate2TransferCatalog("pt-BR")).toMatch(
-      /secure boot|PUF|TRNG|SPDM|MTE|CHERI|UPF|RAPL|Rowhammer/i,
-    );
 
     expect(t("toast.stageOpens", "en")).toMatch(/^Law:/);
     expect(t("toast.stageOpens", "pt-BR")).toMatch(/^Lei:/);

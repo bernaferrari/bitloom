@@ -4,7 +4,6 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId } from "./quiz2Bank";
 
 const IDS = [
@@ -52,7 +51,5 @@ describe("RISC-V systems + wireless/RAID/Chisel/SBOM desks", () => {
     ]) {
       expect(pathQuizItemByBankId(bank), bank).toBeTruthy();
     }
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/RISC-V PMP|Sv39|RVV|debug module|Chisel|RAID|SBOM|Wi-Fi\/BLE/i);
   });
 });

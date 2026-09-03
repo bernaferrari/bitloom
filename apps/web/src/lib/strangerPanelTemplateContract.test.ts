@@ -9,7 +9,7 @@ describe("stranger panel template", () => {
     expect(steamStoreReady()).toBe(false);
     expect(t("home.support", "en")).toMatch(/Support/i);
     expect(supportFaqItems("en").find((x) => x.id === "softlock")!.a).toMatch(
-      /softlock|Living Device/i,
+      /simulation|wires|backup/i,
     );
   });
 

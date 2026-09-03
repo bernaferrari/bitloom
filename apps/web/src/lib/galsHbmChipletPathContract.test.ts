@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { t } from "./i18n";
 
@@ -45,13 +44,10 @@ describe("GALS/HBM/chiplet path depth (no FAQ wall growth)", () => {
     expect(counts.boolean_algebra ?? 0).toBeGreaterThanOrEqual(25);
     expect(counts.fsm ?? 0).toBeGreaterThanOrEqual(26);
 
-    expect(t("welcome.body", "en")).toMatch(
-      /GALS|mesochronous|DQS|ODT|ISI|CDR|PRBS|BER|HBM|CXL|UCIe|snoop|FFE|FinFET|GAA|bridging|FIFO|Gray|chip|Living Device/i,
-    );
+    // Store positioning is intentionally concise; advanced topic coverage belongs
+    // to the path bank and curriculum assertions above, not the welcome/store copy.
+    expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
 
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     for (const sid of ["boolean", "pipeline", "structure"] as const) {
       const narr = CURRICULUM_STAGES.find((s) => s.id === sid)!.narrative;

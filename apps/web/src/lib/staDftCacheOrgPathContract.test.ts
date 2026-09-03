@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { CURRICULUM_STAGES } from "./curriculumStages";
@@ -26,14 +25,6 @@ describe("STA/DFT/cache-org/BTB path depth", () => {
       expect(item, id).toBeTruthy();
       expect(quizPromptCopy({ bankId: id, prompt: item!.prompt }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
-      );
-    }
-
-    for (const id of ["mit", "pathChoice", "emptyEndgame", "factory", "softlock"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(
-        /prime implicant|clock gating|direct-mapped|BTB|scan|STA|stuck-at/i,
       );
     }
 

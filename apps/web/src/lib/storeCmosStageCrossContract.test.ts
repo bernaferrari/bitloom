@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems } from "./supportFaq";
 import { t } from "./i18n";
 
 describe("store CMOS pitch + stage narrative cross-links", () => {
@@ -30,8 +29,5 @@ describe("store CMOS pitch + stage narrative cross-links", () => {
     expect(pipeline!.narrative + pipeline!.blurb).toMatch(/CMOS|predict|bus|Living Device/i);
     expect(rv32i!.capsuleIds).toContain("sf.branch-predict");
 
-    const soft = supportFaqItems("en").find((x) => x.id === "softlock")!;
-    expect(soft.a).toMatch(/CMOS|tri-state|open-drain|hazard|Mealy|predict/i);
-    expect(soft.a).toMatch(/^Law:/);
   });
 });

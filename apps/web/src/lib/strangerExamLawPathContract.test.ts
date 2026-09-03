@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -28,13 +27,6 @@ describe("stranger/exam law path depth + thin-domain store tokens", () => {
         /Dispositivo Vivo/,
       );
     }
-
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(
-      /K-map essential|full_case|Z-state|skid|transmission-gate|multicycle|false-path/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     expect(t("stuck.resetProgress", "en")).toMatch(/^Law:/);
     expect(t("studio.freePlayHint", "en")).toMatch(/Support FAQ|softlock/i);

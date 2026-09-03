@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -25,14 +24,6 @@ describe("extended ILP/SIMD/predictor/cache path depth + store/FAQ coverage", ()
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,
       );
-    }
-
-    for (const id of ["mit", "pathChoice", "emptyEndgame"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(/ILP|SIMD|atomic|false sharing|MSHR/i);
-      expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
     }
 
     const pipe = CURRICULUM_STAGES.find((s) => s.id === "pipeline")!;

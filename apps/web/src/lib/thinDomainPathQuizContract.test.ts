@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -46,13 +45,6 @@ describe("thin-domain path quiz fill + progress/hierarchy/store graft", () => {
       ).ok,
     ).toBe(true);
 
-    for (const id of ["progress", "hierarchy"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Law:/);
-      expect(en, id).toMatch(/3C|ready\/valid|static discipline|fence/i);
-      expect(pt, id).toMatch(/3C|ready\/valid|disciplina|fence/i);
-    }
 
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
     expect(t("welcome.body", "pt-BR")).toMatch(/Signal Foundry|Dispositivo Vivo/i);

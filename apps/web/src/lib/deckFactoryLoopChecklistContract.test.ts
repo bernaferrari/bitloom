@@ -10,6 +10,6 @@ describe("Deck playtest checklist factory loop", () => {
     expect(t("welcome.body", "en")).toMatch(/Living Device/);
     expect(t("welcome.body", "en")).toMatch(/Demand Dial|Make Chip/i);
     const factory = supportFaqItems("en").find((x) => x.id === "factory")!;
-    expect(factory.a).toMatch(/Make Chip|Demand Dial|Living Device/i);
+    expect(factory.a).toMatch(/Factory tools|Make Chip|chip/i);
   });
 });

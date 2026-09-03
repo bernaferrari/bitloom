@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
 
 const IDS = [
   "path.ijtag_p1687",
@@ -38,11 +37,6 @@ describe("empty Support Law-prefix + DFT/link path depth", () => {
         /Dispositivo Vivo/,
       );
     }
-
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes/i);
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
 
     const sample = pathQuizItemByBankId("path.espresso_minimize");
     expect(sample).toBeTruthy();

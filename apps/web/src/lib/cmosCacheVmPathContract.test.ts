@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.satp_sv39_walk",
@@ -42,13 +41,6 @@ describe("CMOS/cache/VM path depth + FAQ read-gate tokens", () => {
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(39);
     // keep balance from exploding forever
     expect((counts.microarchitecture ?? 0) / (counts.combinational_hdl ?? 1)).toBeLessThan(2.0);
-
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    expect(gate2TransferCatalog("en")).toMatch(
-      /read-gate training|refresh steal|satp\/Sv39|sfence\.vma|BTB alias|RAS mispredict|memory-dependence|inclusive vs exclusive|stack sizing|NP-domino|keeper ratio|stack-effect/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const sample = pathQuizItemByBankId("path.logical_effort_path");
     expect(sample).toBeTruthy();

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.jtag_tap_boundary",
@@ -29,24 +28,6 @@ describe("DFT/testability path depth + FAQ JTAG/SECDED tokens", () => {
         /Dispositivo Vivo/,
       );
     }
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    for (const tok of [
-      "JTAG TAP",
-      "scan",
-      "MBIST",
-      "SECDED",
-      "hot-carrier",
-      "MCMM",
-      "glitch power",
-      "async FIFO",
-      "req/ack",
-    ]) {
-      expect(gate2TransferCatalog("en"), tok).toMatch(
-        new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
-      );
-      expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    }
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     const sample = pathQuizItemByBankId("path.scan_chain_atpg");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

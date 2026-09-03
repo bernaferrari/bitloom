@@ -161,7 +161,7 @@ describe("HomePage destinations", () => {
     expect(support?.querySelectorAll(":scope > .cs-support-groups > section")).toHaveLength(4);
     expect(
       [...(support?.querySelectorAll(".cs-support-answer-summary") ?? [])].every(
-        (answer) => !/\bLaw:|board/i.test(answer.textContent ?? ""),
+        (answer) => !/\bLaw:|Gate[- ]?[12]|certification|course catalog/i.test(answer.textContent ?? ""),
       ),
     ).toBe(true);
     expect(

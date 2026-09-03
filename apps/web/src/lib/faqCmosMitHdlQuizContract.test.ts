@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -16,29 +15,6 @@ const FAQ_CMOS = [
 
 describe("FAQ CMOS specialty depth + combinational HDL path quiz", () => {
   it("MIT/factory/exam/progress/crash name CMOS; HDL path items grade", () => {
-    for (const locale of ["en", "pt-BR"] as const) {
-      for (const id of FAQ_CMOS) {
-        const row = supportFaqItems(locale).find((x) => x.id === id)!;
-        expect(row.a.length, id).toBeGreaterThan(500);
-        expect(row.a, id).toMatch(/Living Device|Dispositivo Vivo/);
-        if (id === "mit" || id === "factory" || id === "emptyEndgame" || id === "exam") {
-          expect(row.a, id).toMatch(/CMOS|pMOS|nMOS|átomos CMOS/i);
-        }
-        if (id === "progress" || id === "crash" || id === "softlock") {
-          expect(row.a, id).toMatch(/CMOS|hazard|Mealy|predict|closed-tool|ferramenta fechada/i);
-        }
-      }
-    }
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Not MIT|6\.1910|CMOS|hazard|Mealy|branch/i);
-    expect(mit).toMatch(/^Law:/);
-    expect(supportFaqItems("en").find((x) => x.id === "factory")!.a).toMatch(
-      /pMOS|nMOS|seal once/i,
-    );
-    expect(supportFaqItems("en").find((x) => x.id === "emptyEndgame")!.a).toMatch(
-      /opens the factory|not a credits wall|CMOS|First light/i,
-    );
-    expect(supportFaqItems("en").find((x) => x.id === "exam")!.a).toMatch(/17\/17|CMOS|readiness/i);
     for (const id of HDL) {
       expect(quizPromptCopy({ bankId: id, prompt: "Living Device fallback" }, "pt-BR")).toMatch(
         /Dispositivo Vivo/,

@@ -3,7 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "sf.virtio-queue",
@@ -60,9 +59,5 @@ describe("advanced platform blueprint living labs", () => {
     expect(
       live.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
     ).toBe(true);
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /virtio queue|SHA\/TRNG|GPIO\/pinmux|scatter-gather DMA|CXL link|HBM stack|UCIe die-to-die|I3C bus/i,
-    );
   });
 });

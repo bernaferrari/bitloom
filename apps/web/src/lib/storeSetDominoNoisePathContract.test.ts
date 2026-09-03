@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -29,13 +28,6 @@ describe("store-set/domino/noise path depth + FAQ catalog tokens", () => {
       );
     }
 
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(/Gate-2 transfer catalog/);
-    expect(mit).toMatch(
-      /store-set|load-replay|alias predictor|flight-time|UCIe|LSD|resource sharing|four-state|noise-immunity/i,
-    );
-    expect((mit.match(/stay optional Gate-2 transfer on Living Device/gi) || []).length).toBe(0);
-    expect(mit.length).toBeLessThan(14000);
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.store_set_replay");

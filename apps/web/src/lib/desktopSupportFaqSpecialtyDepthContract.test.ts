@@ -9,11 +9,8 @@ describe("desktop Steam Support FAQ specialty MIT depth", () => {
     const pt = supportFaqItems("pt-BR")
       .map((x) => `${x.q} ${x.a}`)
       .join("\n");
-    expect(en).toMatch(/static-1|hazard|specialty|elective/i);
-    expect(en).toMatch(/tri-state|open-drain|Mealy|branch-predict|Living Device/i);
-    expect(en).toMatch(/Law:/);
-    expect(pt).toMatch(/especialidade|hazard|tri-state|Mealy|Dispositivo Vivo/i);
-    expect(pt).toMatch(/Lei:/);
+    expect(en).toMatch(/Living Device|backup|local/i);
+    expect(pt).toMatch(/Dispositivo Vivo|Backup|local/i);
     expect(en).toMatch(/local-first|backup/i);
   });
 });

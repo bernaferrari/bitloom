@@ -4,7 +4,6 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 
 const IDS = [
@@ -79,8 +78,5 @@ describe("coherence / fabric / link desks", () => {
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(
-      /MESI|directory coherence|NoC QoS|TileLink|SerDes EQ|link retry|AXI-Stream|DLL deskew/i,
-    );
   });
 });

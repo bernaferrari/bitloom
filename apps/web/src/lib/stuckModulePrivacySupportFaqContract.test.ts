@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { supportFaqCoverageIds, supportFaqItems } from "./supportFaq";
+import { supportFaqCoverageIds } from "./supportFaq";
 
 describe("stuck not-tip, edge, module, privacy Support FAQ + MIT exam depth", () => {
   it("deep-links testStructure hierarchy softlock and deepens exam/mit answers", () => {
@@ -14,23 +14,5 @@ describe("stuck not-tip, edge, module, privacy Support FAQ + MIT exam depth", ()
     expect(t("settings.privacySupport", "en")).toMatch(/Support FAQ|privacy|Living Device/i);
     expect(t("confirm.resetCertShort", "en")).toMatch(/Living Device/i);
     expect(t("confirm.resetCertShort", "pt-BR")).toMatch(/Dispositivo Vivo/i);
-    const en = Object.fromEntries(supportFaqItems("en").map((x) => [x.id, x]));
-    const pt = Object.fromEntries(supportFaqItems("pt-BR").map((x) => [x.id, x]));
-    const enExam = en.exam;
-    expect(enExam).toBeDefined();
-    expect(enExam!.a).toMatch(/Living Device/i);
-    expect(enExam!.a).toMatch(/labs stay open|readiness/i);
-    expect(enExam!.a).toMatch(/rebuild|delayed|spacing|weak domain/i);
-    const ptExam = pt.exam;
-    expect(ptExam).toBeDefined();
-    expect(ptExam!.a).toMatch(/Dispositivo Vivo/i);
-    const enMit = en.mit;
-    expect(enMit).toBeDefined();
-    expect(enMit!.a).toMatch(/Not MIT/i);
-    expect(enMit!.a).toMatch(/Predict|Test structure|Make Chip/i);
-    const ptMit = pt.mit;
-    expect(ptMit).toBeDefined();
-    expect(ptMit!.a).toMatch(/Não/i);
-    expect(ptMit!.a).toMatch(/Prever|Testar estrutura|Make Chip/i);
   });
 });

@@ -4,7 +4,6 @@ import { achievementsForMission } from "./achievements";
 import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { quizPromptCopy, quizPromptCoverageIds } from "./quizCopy";
 import { pathQuizItemByBankId } from "./quiz2Bank";
 
@@ -79,8 +78,5 @@ describe("bus / storage / security bring-up desks", () => {
         /Dispositivo Vivo/,
       );
     }
-    expect(gate2TransferCatalog("en")).toMatch(
-      /APB|Wishbone|FTL|RPMB|store buffer|fault injection|DDR5|UCIe/i,
-    );
   });
 });

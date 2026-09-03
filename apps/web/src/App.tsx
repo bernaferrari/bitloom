@@ -24,6 +24,7 @@ import {
 } from "./editor/workspace/semanticCommands";
 import { listPaletteAll } from "@signal-foundry/components";
 import { componentCopy } from "./lib/componentCopy";
+import { playerBrand } from "./lib/brand";
 
 const localeId = () => configuredLocale() as LocaleId;
 
@@ -347,7 +348,7 @@ export function App(props: RouteSectionProps) {
               </svg>
             </span>
             <span class="text-[13px] font-semibold tracking-normal">
-              {t("app.brand", configuredLocale())}
+              {playerBrand(localeId()).name}
             </span>
             <Show when={offline()}>
               <span

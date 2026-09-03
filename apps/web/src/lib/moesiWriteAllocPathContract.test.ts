@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -32,13 +31,6 @@ describe("MOESI/write-allocate/inclusive hierarchy path depth", () => {
     expect(counts.microarchitecture ?? 0).toBeGreaterThanOrEqual(1);
     expect(counts.computer_org ?? 0).toBeGreaterThanOrEqual(1);
 
-    for (const id of ["mit", "pathChoice", "emptyEndgame", "factory"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(
-        /MOESI|write-allocate|inclusive|issue width|NUMA/i,
-      );
-    }
 
     expect(
       livingLabsForWeakDomains(["cmos", "memory_systems", "interconnect"], 2).length,

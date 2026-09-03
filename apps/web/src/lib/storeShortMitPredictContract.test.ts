@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
-import { supportFaqItems } from "./supportFaq";
 
 describe("Steam short description MIT + honesty", () => {
   it("EN short blurb names Predict, optional demand, not MIT official", () => {
@@ -10,8 +9,5 @@ describe("Steam short description MIT + honesty", () => {
     expect(line).toMatch(/Predict/i);
     expect(line).toMatch(/Make Chip|RISC/i);
     expect(line).toMatch(/optional|Demand/i);
-    expect(supportFaqItems("en").find((x) => x.id === "mit")!.a).toMatch(
-      /not MIT official|not MIT-affiliated|No\. Not MIT/i,
-    );
   });
 });

@@ -87,9 +87,5 @@ describe("full lab Steam achievement coverage + signoff desks", () => {
       expect.arrayContaining(["sf.devicetree-zephyr", "sf.rust-embedded-rt"]),
     );
     expect(specialtyElectiveIdsForDomain("interconnect")).toContain("sf.advanced-packaging");
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /equivalence LEC|STA signoff|k-induction|EM\/IR drop|devicetree\/Zephyr|Rust embedded RT|ATPG patterns|advanced packaging/i,
-    );
   });
 });

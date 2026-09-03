@@ -3,7 +3,6 @@ import { CURRICULUM_STAGES } from "./curriculumStages";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems } from "./supportFaq";
 
 const MEM_PATH = [
   "path.regfile_we",
@@ -64,8 +63,5 @@ describe("RV stage specialty electives + memory/FSM path quiz depth", () => {
       ).ok,
     ).toBe(true);
 
-    const soft = supportFaqItems("en").find((x) => x.id === "softlock")!;
-    expect(soft.a).toMatch(/closed-tool|CMOS|hazard|Mealy|predict/i);
-    expect(soft.a).toMatch(/^Law:/);
   });
 });

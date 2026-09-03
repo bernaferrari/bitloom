@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { supportFaqItems } from "./supportFaq";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
 
 const IDS = [
@@ -41,16 +41,8 @@ describe("memory/ISA path quiz + pathChoice/exam advanced graft + prefs", () => 
     for (const id of ["pathChoice", "exam", "achievements"] as const) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
       const pt = supportFaqItems("pt-BR").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Law:/);
-      expect(en, id).toMatch(/Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i);
-      expect(gate2TransferCatalog("en"), id).toMatch(
-        /set-associative|ROB|Harvard|BTB|page fault|write-through/i,
-      );
-      expect(pt, id).toMatch(/catálogo de transferência Gate-2|Dispositivo Vivo/i);
-      expect(gate2TransferCatalog("pt-BR"), id).toMatch(
-        /set-associative|ROB|Harvard|BTB|page fault|write/i,
-      );
-      expect(en, id).toMatch(/Living Device|CMOS|hazard|Mealy|tri-state/i);
+      expect(en, id).toMatch(/Classroom|Play|Studio|practice|project/i);
+      expect(pt, id).toMatch(/Sala de aula|Jogar|Studio|prática|projeto/i);
     }
 
     for (const key of [

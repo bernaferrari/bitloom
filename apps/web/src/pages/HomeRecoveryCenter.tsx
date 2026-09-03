@@ -1,4 +1,5 @@
 import type { LocaleId } from "../lib/i18n";
+import { playerBrand } from "../lib/brand";
 
 export type HomeRecoveryCenterProps = Readonly<{
   locale: LocaleId;
@@ -21,7 +22,7 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
           backup: "Baixar backup",
           backupHint: "Guarda projetos, progresso, preferências e conquistas juntos.",
           restore: "Restaurar backup",
-          restoreHint: "Escolha um backup do Signal Foundry para recuperar seu trabalho.",
+          restoreHint: `Escolha um backup do ${playerBrand("pt-BR").name} para recuperar seu trabalho.`,
           technical: "Recuperar uma placa ou tudo",
           technicalBody:
             "Se apenas a placa atual precisa de um novo começo, restaure o circuito inicial da missão. Use um backup para recuperar todos os projetos e o progresso.",
@@ -38,7 +39,7 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
           backup: "Download backup",
           backupHint: "Keeps projects, progress, preferences, and achievements together.",
           restore: "Restore backup",
-          restoreHint: "Choose a Signal Foundry backup to bring your saved work back.",
+          restoreHint: `Choose a ${playerBrand("en").name} backup to bring your saved work back.`,
           technical: "Recover one board or everything",
           technicalBody:
             "If only the current board needs a fresh start, restore its mission starter. Use a backup to recover every project and your progress.",

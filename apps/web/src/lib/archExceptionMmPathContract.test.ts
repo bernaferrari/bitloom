@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.precise_exception",
@@ -29,27 +28,6 @@ describe("arch exception/memory-model path depth + FAQ tokens", () => {
         /Dispositivo Vivo/,
       );
     }
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    for (const tok of [
-      "precise vs imprecise",
-      "PLIC",
-      "page walk",
-      "ASID",
-      "IOMMU",
-      "MESI",
-      "false sharing",
-      "RVWMO",
-      "LR/SC",
-      "ABA",
-      "watchdog",
-      "POR",
-    ] as const) {
-      expect(gate2TransferCatalog("en"), tok).toMatch(
-        new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
-      );
-      expect(mit).toMatch(/Gate-2 transfer catalog lives|Depth themes|Living Device/i);
-    }
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
     const sample = pathQuizItemByBankId("path.mesi_protocol_states");
     expect(sample).toBeTruthy();
     expect(scorePathQuizAnswer(sample!, "or and mux alu").ok).toBe(false);

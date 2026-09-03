@@ -9,7 +9,7 @@ describe("Home welcome/loop/crash/exam/delayed tips self-serve Support FAQ", () 
     }
 
     expect(t("home.welcomeTipSupport", "en")).toMatch(/^Open first-hour help$/i);
-    expect(t("home.loopTipSupport", "en")).toMatch(/^Open MIT loop help$/i);
+    expect(t("home.loopTipSupport", "en")).toMatch(/^Open Play help$/i);
     expect(t("home.crashTipSupport", "pt-BR")).toMatch(/^Abrir ajuda de recuperação$/i);
     expect(t("home.examTipSupport", "en")).toMatch(/Support FAQ|exam|board/i);
     expect(t("home.delayedTipSupport", "en")).toMatch(/Support FAQ|delayed|board/i);

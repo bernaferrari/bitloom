@@ -7,7 +7,6 @@ import {
 } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "sf.vga-ps2",
@@ -63,9 +62,5 @@ describe("platform/systems blueprint living labs", () => {
       memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
     ).toBe(true);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /VGA\/PS\/2|reset\/CDC|sync FIFO\/arbiter|ECC Hamming|hazard\/forward|DMA\/bus|PLL\/ADC|scoreboard\/CSR/i,
-    );
   });
 });

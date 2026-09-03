@@ -3,8 +3,12 @@ import { render } from "solid-js/web";
 import { Router, Route } from "@solidjs/router";
 import { lazy } from "solid-js";
 import { App } from "./App";
+import { applyPlayerBrandMetadata } from "./lib/brand";
+import { configuredLocale } from "./lib/i18n";
 import "@signal-foundry/ui/styles.css";
 import "./index.css";
+
+applyPlayerBrandMetadata(document, configuredLocale());
 
 const HomePage = lazy(() =>
   import("./pages/HomePage").then((module) => ({ default: module.HomePage })),

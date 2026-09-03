@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -30,10 +29,6 @@ describe("DFT/reliability path depth + exam transfer stranger copy", () => {
         /Dispositivo Vivo/,
       );
     }
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /MARCH C|MISR|EXTEST|IEEE 1500|ADC BIST|DCLS|windowed watchdog|POR\/brownout|lost-clock|AVFS|thermal throttle|hybrid bond|UCIe retimer|MOESI Owned|RCU|SVA|VFIO|ECN/i,
-    );
     expect(t("exam.transferHint", "en")).toMatch(/^Law:/);
     expect(t("exam.transferHint", "en")).toMatch(/weak domain|Living Device|Transfer complete/i);
     expect(t("exam.transferHint", "pt-BR")).toMatch(/^Lei:/);

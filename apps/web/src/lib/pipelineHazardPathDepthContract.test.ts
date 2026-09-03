@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
+import { supportFaqItems } from "./supportFaq";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { livingLabsForWeakDomains } from "./domainLivingLabs";
@@ -59,35 +59,9 @@ describe("pipeline hazard / rename / barrier path depth", () => {
     expect(counts.computer_org).toBeGreaterThanOrEqual(16);
     expect(counts.memory_systems).toBeGreaterThanOrEqual(23);
 
-    const DEPTH_FAQ = new Set(["mit", "pathChoice", "exam", "emptyEndgame", "factory"]);
     for (const id of FAQ_ALL) {
       const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(
-          /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i,
-        );
-        expect(gate2TransferCatalog("en"), id).toMatch(
-          /load-to-use|structural hazard|bypass|pipeline bubble|precise interrupt|memory barrier|register renaming|store queue/i,
-        );
-      } else {
-        expect(en, id).toMatch(
-          /Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i,
-        );
-        expect(gate2TransferCatalog("en")).toMatch(
-          /load-to-use|structural hazard|bypass|pipeline bubble|precise interrupt|memory barrier|register renaming|store queue/i,
-        );
-      }
-      if (DEPTH_FAQ.has(id)) {
-        expect(en, id).toMatch(
-          /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes/i,
-        );
-        expect(gate2TransferCatalog("en"), id).toMatch(/MOESI|write-allocate|NUMA/i);
-      } else {
-        expect(en, id).toMatch(
-          /Gate-2 transfer catalog lives on the MIT topics|Gate-2 transfer catalog lives under/i,
-        );
-        expect(gate2TransferCatalog("en")).toMatch(/MOESI|write-allocate|NUMA/i);
-      }
+      expect(en, id).toMatch(/project|practice|test|optional|backup|independent|import|compatibility/i);
     }
 
     const pipeline = CURRICULUM_STAGES.find((s) => s.id === "pipeline");

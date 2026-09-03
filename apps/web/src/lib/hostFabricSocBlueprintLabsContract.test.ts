@@ -3,7 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -63,10 +62,6 @@ describe("host-fabric/SoC blueprint living labs", () => {
     expect(t("chrome.controllerTipSupport", "en")).toMatch(/^Law:/);
     expect(t("chrome.controllerTipSupport", "pt-BR")).toMatch(/^Lei:/);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /USB device|PCIe link|secure boot|AES crypto|IOMMU map|FPU pipe|SD\/eMMC|HDMI link/i,
-    );
     expect(t("welcome.title", "en")).toMatch(/Build.+working circuit/i);
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
   });

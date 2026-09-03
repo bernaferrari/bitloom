@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -52,13 +51,6 @@ describe("PCIe/SerDes/platform path depth + catalog tokens", () => {
     expect(counts.combinational_hdl).toBeGreaterThanOrEqual(48);
     expect((counts.microarchitecture ?? 0) / (counts.boolean_algebra ?? 1)).toBeLessThan(2.0);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /PCIe TLP|AXIS|VOQ|FFE\/DFE\/CTLE|PAM4|RS-FEC|RDMA\/RoCE|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion|write-combining/i,
-    );
-    expect(gate2TransferCatalog("pt-BR")).toMatch(
-      /PCIe|AXIS|VOQ|FFE|PAM4|RS-FEC|RDMA|NVMe|virtio|SR-IOV|SMMU|GIC|MSI-X|release\/acquire|uop cache|branch fusion/i,
-    );
 
     const sample = pathQuizItemByBankId("path.axis_stream_backpressure");
     expect(sample).toBeTruthy();

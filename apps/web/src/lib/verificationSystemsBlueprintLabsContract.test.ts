@@ -3,7 +3,6 @@ import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
 import { specialtyElectiveIdsForDomain, livingLabsForWeakDomains } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
-import { gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 
 const IDS = [
@@ -58,10 +57,6 @@ describe("verification/systems blueprint living labs", () => {
       memLive.some((id) => /tag-hit|cache-hit|mem-bit|regfile|rom|ready-valid|handshake/.test(id)),
     ).toBe(true);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /JTAG\/scan|clock\/power gate|atomics\/LRSC|MESI coherence|NoC router|timer\/IRQ|page-table walk|mul\/div unit/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device|Make Chip/i);
   });
 });

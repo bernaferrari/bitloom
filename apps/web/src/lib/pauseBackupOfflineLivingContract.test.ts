@@ -3,7 +3,7 @@ import { t } from "./i18n";
 
 describe("pause, backup, offline, and home residual chrome name Living Device", () => {
   it("pause overlay, backup recovery, offline badge, and exam tip keep Living Device vocabulary", () => {
-    expect(t("pause.tipGoal", "en")).toMatch(/Living Device|Factory loop/i);
+    expect(t("pause.tipGoal", "en")).toMatch(/build|observe|demand|redesign|Make Chip|scale/i);
     expect(t("pause.tipBlurb", "en")).toMatch(/Living Device|Support FAQ|Make Chip|Test/i);
     expect(t("pause.title", "en")).toMatch(/Living Device|paused|frozen/i);
     expect(t("pause.body", "en")).toMatch(/Living Device|Resume|signals/i);

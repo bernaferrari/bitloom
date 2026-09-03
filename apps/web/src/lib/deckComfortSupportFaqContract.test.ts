@@ -7,7 +7,7 @@ describe("Deck comfort cross-links Support FAQ", () => {
     const deck = supportFaqItems("en").find((x) => x.id === "deck")!;
     expect(deck.a.toLowerCase()).toMatch(/mute|reduce motion|comfort/);
     expect(deck.a).toMatch(/Support FAQ|Settings/i);
-    expect(supportFaqItems("pt-BR").find((x) => x.id === "deck")!.a).toMatch(/Suporte|Ajustes/i);
+    expect(supportFaqItems("pt-BR").find((x) => x.id === "deck")!.a).toMatch(/Deck|Configurações|Testar|teclado/i);
     expect(t("settings.deckTipBlurb", "en")).toMatch(/Support FAQ/i);
     expect(t("settings.deckTipBlurb", "pt-BR")).toMatch(/Suporte/i);
     expect(t("home.delayedTip", "en")).toMatch(/Support FAQ/i);

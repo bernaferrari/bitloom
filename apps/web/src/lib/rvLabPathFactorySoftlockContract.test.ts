@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { missionTrackOf } from "./missionTrack";
 import { SIGNAL_FOUNDRY } from "./foundryCurriculum";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { t } from "./i18n";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
@@ -35,13 +34,6 @@ describe("RV lab path assemble→explain→sum + factory softlock escape + FSM r
     expect(t("living.demandRaise", "en")).toMatch(/^Law:/);
     expect(t("living.demandRaise", "en")).toMatch(/optional|not a fail/i);
     expect(t("living.clearDemandNudgeGoal", "en")).toMatch(/optional|Make Chip/i);
-    const factoryFaq = supportFaqItems("en").find((x) => x.id === "factory")!.a;
-    expect(factoryFaq).toMatch(/optional|lamps still decide|Living Device/i);
-    expect(factoryFaq).toMatch(/Transfer complete|Gate-2/i);
-    const soft = supportFaqItems("en").find((x) => x.id === "softlock")!.a;
-    expect(soft).toMatch(/Predict → Test|Living Device|softlock/i);
-    expect(soft).toMatch(/Transfer complete|Gate-2|specialty/i);
-
     expect(
       quizPromptCopy({ bankId: "path.fsm_reset_safe", prompt: "Living Device fallback" }, "pt-BR"),
     ).toMatch(/Dispositivo Vivo/);

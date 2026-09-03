@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -37,15 +36,6 @@ describe("MTBF / IO / arith path depth + stuck Law prefix", () => {
     expect(counts.sequential_timing ?? 0).toBeGreaterThanOrEqual(1);
     expect(counts.interconnect ?? 0).toBeGreaterThanOrEqual(1);
     expect(counts.combinational_hdl ?? 0).toBeGreaterThanOrEqual(1);
-
-    for (const id of ["mit", "softlock", "factory", "pathChoice"] as const) {
-      const en = supportFaqItems("en").find((x) => x.id === id)!.a;
-      expect(en, id).toMatch(/Gate-2 transfer catalog/i);
-      expect((en.match(/Gate-2 transfer catalog/gi) || []).length, id).toBe(1);
-      expect(gate2TransferCatalog("en"), id).toMatch(
-        /MTBF|I2C|SPI|PWM|Booth|overflow|BCD|CRC|Schmitt/i,
-      );
-    }
 
     expect(t("stuck.resetProgress", "en")).toMatch(/^Law:/);
     expect(t("stuck.resetProgress", "pt-BR")).toMatch(/^Lei:/);

@@ -18,7 +18,7 @@ describe("mission coach + clear next chrome name Living Device", () => {
     expect(t("status.connectedHolds", "en")).toMatch(/Living Device|Connected/i);
     expect(t("clear.nextMission", "en")).toMatch(/Living Device|Next mission/i);
     expect(t("clear.nextMissionBtn", "en")).toMatch(/Living Device|Next mission/i);
-    expect(t("home.startCert", "en")).toMatch(/Living Device|certification/i);
+    expect(t("home.startCert", "en")).toMatch(/first build/i);
     expect(t("home.startGate1", "en")).toMatch(/Living Device|Gate-1/i);
     // keep parity with toolbar
     expect(t("toolbar.testStructure", "en")).toMatch(/Living Device/i);

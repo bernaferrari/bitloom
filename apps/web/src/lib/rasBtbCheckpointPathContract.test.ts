@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pathQuizBankIds, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
-import { supportFaqItems, gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "path.return_stack_ras",
@@ -47,15 +46,6 @@ describe("RAS/BTB/checkpoint path depth", () => {
     expect(counts.boolean_algebra).toBeGreaterThanOrEqual(32);
     expect(counts.fsm).toBeGreaterThanOrEqual(31);
     expect(counts.digital_abstraction).toBeGreaterThanOrEqual(33);
-
-    const mit = supportFaqItems("en").find((x) => x.id === "mit")!.a;
-    expect(mit).toMatch(
-      /Gate-2 transfer catalog lives|Gate-2 transfer catalog|Depth themes|Living Device/i,
-    );
-    expect(gate2TransferCatalog("en")).toMatch(
-      /return-stack|RAS|indirect|BTB|checkpoint rename|deep n-well|N-only pass|litho/i,
-    );
-    expect((mit.match(/Gate-2 transfer catalog/gi) || []).length).toBe(1);
 
     const sample = pathQuizItemByBankId("path.return_stack_ras");
     expect(sample).toBeTruthy();

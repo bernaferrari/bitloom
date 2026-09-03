@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 
@@ -42,11 +41,6 @@ describe("building-block fundamentals path depth", () => {
     expect(Object.keys(counts).length).toBeGreaterThanOrEqual(6);
     expect(new Set(draw.map((i) => i.domainId)).size).toBeGreaterThanOrEqual(4);
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(/Mealy vs Moore/i);
-    expect(cat).toMatch(/noise margin VIH\/VIL/i);
-    expect(cat).toMatch(/async FIFO Gray pointers/i);
-    expect(cat).toMatch(/IEEE-754 basics/i);
 
     const sample = pathQuizItemByBankId("path.noise_margin_vih_vil");
     expect(sample).toBeTruthy();

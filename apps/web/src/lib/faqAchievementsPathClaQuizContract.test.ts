@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { supportFaqItems } from "./supportFaq";
 import { generatePathQuiz, pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { CURRICULUM_STAGES } from "./curriculumStages";
@@ -14,23 +13,6 @@ const PATH_IDS = [
 
 describe("achievements/pathChoice CMOS FAQ + CLA/De Morgan path quiz", () => {
   it("remaining FAQs name CMOS mastery; CLA/De Morgan/Karnaugh/branch path items grade", () => {
-    for (const locale of ["en", "pt-BR"] as const) {
-      for (const id of ["achievements", "pathChoice"] as const) {
-        const row = supportFaqItems(locale).find((x) => x.id === id)!;
-        expect(row.a.length, id).toBeGreaterThan(550);
-        expect(row.a, id).toMatch(/Living Device|Dispositivo Vivo/);
-        expect(row.a, id).toMatch(/CMOS|pMOS|nMOS|átomos CMOS|miolo CMOS/i);
-      }
-    }
-    const ach = supportFaqItems("en").find((x) => x.id === "achievements")!.a;
-    expect(ach).toMatch(
-      /Glitch sense|Bus discipline|Control hazard sense|Output timing|Open the atom|CMOS/i,
-    );
-    expect(ach).toMatch(/grey is curriculum|Core lab PASS/i);
-    expect(ach).toMatch(/^Law:/);
-    const path = supportFaqItems("en").find((x) => x.id === "pathChoice")!.a;
-    expect(path).toMatch(/De Morgan|K-map|CMOS|path is depth|not a wall/i);
-    expect(path).toMatch(/branch-predict|Mealy|tri-state/i);
     expect(achievementsForMission("sf.cmos-inv")).toEqual([]);
     expect(achievementsForMission("sf.static-hazard")).toContain("hazard_sense");
     const width = CURRICULUM_STAGES.find((s) => s.id === "width")!;

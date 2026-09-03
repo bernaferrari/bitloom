@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { gate2TransferCatalog } from "./supportFaq";
 import { pathQuizItemByBankId, scorePathQuizAnswer } from "./quiz2Bank";
 import { quizPromptCopy } from "./quizCopy";
 import { t } from "./i18n";
@@ -32,13 +31,6 @@ describe("JTAG/DFT/signoff path depth", () => {
       );
     }
 
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /IDCODE|BYPASS|SAMPLE|INTEST|CLAMP|HIGHZ|BISR|PRPG|EDT|transition|cell-aware|IDDQ|SDPD|POCV|delta-delay|via array|double patterning|CDM|SPEF|EM signoff/i,
-    );
-    expect(gate2TransferCatalog("pt-BR")).toMatch(
-      /IDCODE|BYPASS|BISR|PRPG|EDT|IDDQ|POCV|SPEF|signoff EM/i,
-    );
     expect(t("welcome.body", "en")).toMatch(/Signal Foundry|Living Device/i);
 
     const sample = pathQuizItemByBankId("path.jtag_idcode_bypass");

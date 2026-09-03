@@ -1,11 +1,7 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, createMemo, createSignal } from "solid-js";
 import type { LocaleId } from "../lib/i18n";
-import {
-  gate2TransferCatalog,
-  supportFaqItems,
-  type SupportFaqId,
-  type SupportFaqItem,
-} from "../lib/supportFaq";
+import { supportFaqItems, type SupportFaqId, type SupportFaqItem } from "../lib/supportFaq";
+import { playerBrand } from "../lib/brand";
 
 type SupportGroup = Readonly<{
   id: string;
@@ -25,7 +21,7 @@ const GROUPS: Readonly<Record<LocaleId, readonly SupportGroup[]>> = {
     {
       id: "learning",
       title: "Learning and assessment",
-      description: "Understand paths, exams, achievements, and optional depth.",
+      description: "Get help with Classroom assignments, tests, and choosing what to do next.",
       itemIds: ["exam", "pathChoice", "achievements", "mit", "factory", "hierarchy", "ai"],
     },
     {
@@ -51,7 +47,7 @@ const GROUPS: Readonly<Record<LocaleId, readonly SupportGroup[]>> = {
     {
       id: "learning",
       title: "Aprendizado e avaliação",
-      description: "Entenda trilhas, provas, conquistas e conteúdo opcional.",
+      description: "Encontre ajuda para tarefas da Sala de aula, testes e próximos passos.",
       itemIds: ["exam", "pathChoice", "achievements", "mit", "factory", "hierarchy", "ai"],
     },
     {
@@ -77,13 +73,12 @@ const SUMMARIES: Readonly<Record<LocaleId, Record<SupportFaqId, string>>> = {
     progress:
       "Progress lives on this device. Export a backup before changing browsers or machines.",
     crash: "Try again first. If the studio still will not open, download a backup from Recovery.",
-    exam: "A failed exam is a study map: practice the named weak areas and try again when ready.",
+    exam: "Use assignment feedback to review weak areas, then rebuild and submit when ready.",
     deck: "Enable Deck comfort for larger targets and map Test, Undo, and Pause to familiar buttons.",
-    mit: "Signal Foundry follows public digital-design topics; it is not MIT software or copied coursework.",
-    emptyEndgame:
-      "Choose a new learning stage, elective, or blank project when the current path is complete.",
+    mit: `${playerBrand("en").name} is an independent project, not MIT software or coursework.`,
+    emptyEndgame: "Choose another Classroom assignment, a Play board, or a blank Studio project.",
     pathChoice:
-      "After certification, choose a processor path or continue with open-ended logic practice.",
+      "Choose Classroom for focused work, Play for open-ended practice, or Studio to build projects.",
     achievements: "Achievements are earned locally from learning progress; Steam is optional.",
     language: "Change language in Settings; projects and progress stay unchanged.",
     factory:
@@ -100,13 +95,13 @@ const SUMMARIES: Readonly<Record<LocaleId, Record<SupportFaqId, string>>> = {
     progress:
       "O progresso fica neste dispositivo. Exporte um backup antes de trocar de navegador ou máquina.",
     crash: "Tente novamente. Se o estúdio ainda não abrir, baixe um backup em Recuperação.",
-    exam: "Uma prova reprovada vira mapa de estudo: pratique os pontos fracos e tente de novo quando quiser.",
+    exam: "Use o feedback da tarefa para revisar pontos fracos, reconstruir e enviar quando estiver pronto.",
     deck: "Ative o conforto no Deck para alvos maiores e mapeie Testar, Desfazer e Pausar.",
-    mit: "O Signal Foundry segue tópicos públicos de design digital; não é software nem material copiado do MIT.",
+    mit: `O ${playerBrand("pt-BR").name} é um projeto independente, não software nem material de curso do MIT.`,
     emptyEndgame:
-      "Escolha uma nova etapa, eletiva ou projeto em branco quando concluir a trilha atual.",
+      "Escolha outra tarefa da Sala de aula, uma placa em Jogar ou um projeto em branco no Studio.",
     pathChoice:
-      "Depois da certificação, escolha uma trilha de processador ou continue praticando lógica livremente.",
+      "Escolha Sala de aula para foco, Jogar para prática livre ou Studio para criar projetos.",
     achievements: "Conquistas vêm do progresso local; a Steam é opcional.",
     language: "Troque o idioma em Configurações; projetos e progresso não mudam.",
     factory:
@@ -125,11 +120,11 @@ const TASK_LABELS: Readonly<Record<LocaleId, Record<SupportFaqId, string>>> = {
     testStructure: "A structure test will not pass",
     progress: "Progress is missing",
     crash: "Studio crashed or froze",
-    exam: "An assessment did not pass",
+    exam: "A Classroom assignment or test did not pass",
     deck: "Deck controls feel wrong",
-    mit: "Course alignment and attribution",
-    emptyEndgame: "The learning path looks finished",
-    pathChoice: "Choose what to learn after certification",
+    mit: "Project independence",
+    emptyEndgame: "Choose another assignment or project",
+    pathChoice: "Choose Classroom, Play, or Studio",
     achievements: "Achievements and offline progress",
     language: "Change the interface language",
     factory: "Understand Factory tools",
@@ -142,11 +137,11 @@ const TASK_LABELS: Readonly<Record<LocaleId, Record<SupportFaqId, string>>> = {
     testStructure: "Um teste de estrutura não passa",
     progress: "O progresso desapareceu",
     crash: "O estúdio travou ou fechou",
-    exam: "Uma avaliação não foi aprovada",
+    exam: "Uma tarefa ou teste da Sala de aula não passou",
     deck: "Os controles no Deck estão estranhos",
-    mit: "Alinhamento e atribuição do curso",
-    emptyEndgame: "A trilha de aprendizado parece concluída",
-    pathChoice: "Escolher o que aprender após a certificação",
+    mit: "Independência do projeto",
+    emptyEndgame: "Escolher outra tarefa ou projeto",
+    pathChoice: "Escolher Sala de aula, Jogar ou Studio",
     achievements: "Conquistas e progresso offline",
     language: "Trocar o idioma da interface",
     factory: "Entender as ferramentas da fábrica",
@@ -196,7 +191,6 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
           searchPlaceholder: "Ex.: placa travada, backup, Logisim",
           noResults: "Nenhuma resposta encontrada. Tente uma tarefa ou termo mais curto.",
           answer: "Resposta técnica completa",
-          catalog: "Catálogo avançado de tópicos",
         }
       : {
           label: "Help center",
@@ -207,7 +201,6 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
           searchPlaceholder: "Try: stuck board, backup, Logisim",
           noResults: "No answers found. Try a task or a shorter term.",
           answer: "Full technical answer",
-          catalog: "Advanced topic catalog",
         };
 
   return (
@@ -253,15 +246,6 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
                           <summary>{copy().answer}</summary>
                           <strong>{item.q}</strong>
                           <p data-home-support-a>{item.a}</p>
-                          <Show when={item.id === "mit"}>
-                            <details data-home-support-gate2-catalog>
-                              <summary data-home-support-gate2-open>{copy().catalog}</summary>
-                              <p data-home-support-gate2-blurb>{copy().description}</p>
-                              <p data-home-support-gate2-body>
-                                {gate2TransferCatalog(props.locale)}
-                              </p>
-                            </details>
-                          </Show>
                         </details>
                       </details>
                     </li>

@@ -237,7 +237,17 @@ export function ClassroomAssignmentWorkspace(props: Props) {
               <For each={props.artifact.submission.requiredEvidence}>
                 {(kind) => <div data-evidence-kind={kind} data-evidence-ready={evidence()[kind] ? "true" : "false"}>
                   <span aria-hidden="true">{evidence()[kind] ? "✓" : "○"}</span>
-                  <span>{evidenceLabel(kind, props.locale)}</span>
+                  <span>
+                    {evidenceLabel(kind, props.locale)}
+                    <span class="sr-only">
+                      {` — ${t(
+                        evidence()[kind]
+                          ? "classroom.evidenceReady"
+                          : "classroom.evidencePending",
+                        props.locale,
+                      )}`}
+                    </span>
+                  </span>
                 </div>}
               </For>
             </div>

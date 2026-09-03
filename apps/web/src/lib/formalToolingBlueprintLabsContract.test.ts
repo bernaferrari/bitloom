@@ -4,7 +4,6 @@ import { specialtyElectiveIdsForDomain } from "./domainLivingLabs";
 import { notTipForMission } from "./notTip";
 import { coachCtaLabel, coachTitleLabel } from "./coachCta";
 import { achievementsForMission } from "./achievements";
-import { gate2TransferCatalog } from "./supportFaq";
 
 const IDS = [
   "sf.formal-bmc",
@@ -69,9 +68,5 @@ describe("formal/open-tooling blueprint labs + spine achievement coverage", () =
     for (const id of SPINE) {
       expect(achievementsForMission(id).length, id).toBeGreaterThan(0);
     }
-    const cat = gate2TransferCatalog("en");
-    expect(cat).toMatch(
-      /formal BMC|OpenROAD flow|DVFS island|SAR ADC\/DAC|RTOS tasks|Yosys FPGA flow|CAN-FD\/LIN|GPIO IRQ/i,
-    );
   });
 });
