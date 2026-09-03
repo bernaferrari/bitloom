@@ -104,8 +104,16 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
         ? { bitWidth: wire.properties.bitWidth }
         : {}),
       ...(typeof wire.properties?.layerId === "string" ? { layerId: wire.properties.layerId } : {}),
-      ...(typeof wire.properties?.startComponentId === "string" &&
-      typeof wire.properties?.startPinId === "string"
+      ...(wire.start
+        ? {
+            start: {
+              componentId: wire.start.componentId,
+              pinId: wire.start.pinId,
+              role: wire.start.role,
+            },
+          }
+        : typeof wire.properties?.startComponentId === "string" &&
+          typeof wire.properties?.startPinId === "string"
         ? {
             start: {
               componentId: wire.properties.startComponentId as ComponentId,
@@ -119,8 +127,16 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
             },
           }
         : {}),
-      ...(typeof wire.properties?.endComponentId === "string" &&
-      typeof wire.properties?.endPinId === "string"
+      ...(wire.end
+        ? {
+            end: {
+              componentId: wire.end.componentId,
+              pinId: wire.end.pinId,
+              role: wire.end.role,
+            },
+          }
+        : typeof wire.properties?.endComponentId === "string" &&
+          typeof wire.properties?.endPinId === "string"
         ? {
             end: {
               componentId: wire.properties.endComponentId as ComponentId,
@@ -134,7 +150,9 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
             },
           }
         : {}),
-      ...(typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
+      ...(wire.junctionIds?.length
+        ? { junctionIds: [...wire.junctionIds] }
+        : typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
         ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }
         : {}),
       ...(wire.busTap ? { busTap: { ...wire.busTap } } : {}),

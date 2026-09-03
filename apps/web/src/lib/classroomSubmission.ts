@@ -1,5 +1,13 @@
-import { netlistFromCircuit, JsEngine, type Logic } from "@signal-foundry/simulator-js";
+import type { Logic, Netlist } from "@signal-foundry/simulator-js";
+import { tryLoadWasm } from "@signal-foundry/simulator-wasm";
 import { validateProject, type ProjectDocument } from "@signal-foundry/project-model";
+import { StudioSimulationController } from "../editor/simulation/controller";
+import {
+  buildScalarCircuitNetlist,
+  simulationSnapshotFromProject,
+  unsupportedScalarComponent,
+  type ProjectSimulationSnapshot,
+} from "../editor/simulation/projectSimulation";
 import {
   validateAssignmentProjectIdentity,
   type AssignmentArtifact,
@@ -9,7 +17,7 @@ import {
 export const CLASSROOM_SUBMISSION_VERSION = 1 as const;
 export const CLASSROOM_SUBMISSION_META_KEY = "classroomSubmission.v1";
 const STORAGE_PREFIX = "classroom.submission.v1";
-const CLASSROOM_SIMULATOR_PROFILE = { engine: "simulator-js", version: "2" } as const;
+const CLASSROOM_SIMULATOR_VERSION = "2";
 
 type EvidenceKind = "project" | "test-results" | "explanation";
 
@@ -35,6 +43,8 @@ export type AssignmentTestRun = Readonly<{
   total: number;
   ok: boolean;
   error?: string;
+  simulator: AssignmentArtifact["simulator"];
+  backend?: "js" | "wasm";
   tests: readonly AssignmentTestResult[];
 }>;
 
@@ -82,7 +92,11 @@ function blankState(projectId: string, assignmentId: string): ClassroomSubmissio
   };
 }
 
-function parseState(raw: string | null, projectId: string, assignmentId: string): ClassroomSubmissionState | null {
+function parseState(
+  raw: string | null,
+  projectId: string,
+  assignmentId: string,
+): ClassroomSubmissionState | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Partial<ClassroomSubmissionState>;
@@ -97,14 +111,18 @@ function parseState(raw: string | null, projectId: string, assignmentId: string)
       !["draft", "tested", "submitted"].includes(value.status ?? "") ||
       typeof value.explanation !== "string" ||
       (value.submittedAt !== undefined && typeof value.submittedAt !== "string")
-    ) return null;
+    )
+      return null;
     return {
       version: CLASSROOM_SUBMISSION_VERSION,
       projectId,
       assignmentId,
       attempts,
       status: value.status as ClassroomSubmissionState["status"],
-      lastRun: value.lastRun && typeof value.lastRun === "object" ? value.lastRun as AssignmentTestRun : null,
+      lastRun:
+        value.lastRun && typeof value.lastRun === "object"
+          ? (value.lastRun as AssignmentTestRun)
+          : null,
       explanation: value.explanation,
       ...(value.submittedAt ? { submittedAt: value.submittedAt } : {}),
     };
@@ -118,11 +136,19 @@ export function classroomSubmissionState(
   assignmentId: string,
   storage?: StorageLike | null,
 ): ClassroomSubmissionState {
-  const fromProject = parseState(project.metadata[CLASSROOM_SUBMISSION_META_KEY] ?? null, project.id, assignmentId);
+  const fromProject = parseState(
+    project.metadata[CLASSROOM_SUBMISSION_META_KEY] ?? null,
+    project.id,
+    assignmentId,
+  );
   if (fromProject) return fromProject;
   const target = storageOrNull(storage);
   try {
-    const fromStorage = parseState(target?.getItem(storageKey(project.id, assignmentId)) ?? null, project.id, assignmentId);
+    const fromStorage = parseState(
+      target?.getItem(storageKey(project.id, assignmentId)) ?? null,
+      project.id,
+      assignmentId,
+    );
     return fromStorage ?? blankState(project.id, assignmentId);
   } catch {
     return blankState(project.id, assignmentId);
@@ -147,7 +173,10 @@ export function persistClassroomSubmissionState(
 ): ProjectDocument {
   const next = withClassroomSubmissionState(project, state);
   try {
-    storageOrNull(storage)?.setItem(storageKey(project.id, state.assignmentId), JSON.stringify(state));
+    storageOrNull(storage)?.setItem(
+      storageKey(project.id, state.assignmentId),
+      JSON.stringify(state),
+    );
   } catch {
     // The project metadata is the durable source of truth when storage is unavailable.
   }
@@ -166,7 +195,15 @@ function gateAliases(
   const label = component.label ?? "";
   const prefix = kind === "input" ? "input" : "output";
   const short = kind === "input" ? "in" : "out";
-  return [normalized(component.id), normalized(label), prefix, `${prefix}${index + 1}`, short, `${short}${index + 1}`, index === 0 ? (kind === "input" ? "a" : "y") : ""];
+  return [
+    normalized(component.id),
+    normalized(label),
+    prefix,
+    `${prefix}${index + 1}`,
+    short,
+    `${short}${index + 1}`,
+    index === 0 ? (kind === "input" ? "a" : "y") : "",
+  ];
 }
 
 function resolveGate(
@@ -180,105 +217,164 @@ function resolveGate(
   for (let index = 0; index < candidates.length; index++) {
     const gate = candidates[index]!;
     const component = components.find((item) => item.id === gate.id);
-    if (gateAliases(component ?? { id: gate.id, typeId: "" }, index, kind).includes(target)) return gate;
+    if (gateAliases(component ?? { id: gate.id, typeId: "" }, index, kind).includes(target))
+      return gate;
   }
   return candidates.length === 1 ? candidates[0]! : null;
 }
 
-function componentSnapshot(project: ProjectDocument): Readonly<{
-  components: { id: string; typeId: string; x: number; y: number; label?: string }[];
-  wires: { id: string; points: { x: number; y: number }[]; start?: { componentId: string; pinId: string; role?: "source" | "target" | "inout" }; end?: { componentId: string; pinId: string; role?: "source" | "target" | "inout" } }[];
-}> | null {
-  const circuitId = project.activeCircuitId ?? project.circuits[0]?.id;
-  const circuit = circuitId ? project.circuitDocuments[circuitId] : undefined;
-  if (!circuit) return null;
-  const pinIdForSimulator = (componentId: string, pinId: string): string => {
-    const typeId = circuit.components.find((component) => String(component.id) === componentId)?.typeId;
-    if (pinId === "out" && typeId === "C-INPUT") return "y";
-    if (pinId === "in" && typeId === "C-OUTPUT") return "a";
-    if (pinId === "out" && typeId === "C-NOT") return "y";
-    if (pinId === "in" && typeId === "C-NOT") return "a";
-    return pinId;
-  };
+function invalidRun(
+  artifact: AssignmentArtifact,
+  project: ProjectDocument,
+  at: string,
+  message: string,
+): AssignmentTestRun {
   return {
-    components: circuit.components.map((component) => ({
-      id: String(component.id),
-      typeId: component.typeId,
-      x: component.position.x,
-      y: component.position.y,
-      ...(typeof component.properties.label === "string" ? { label: component.properties.label } : {}),
-    })),
-    wires: circuit.wires.map((wire) => ({
-      id: String(wire.id),
-      points: wire.points.map((point) => ({ x: point.x, y: point.y })),
-      ...(wire.start ? { start: { componentId: String(wire.start.componentId), pinId: pinIdForSimulator(String(wire.start.componentId), wire.start.pinId), role: wire.start.role } } : {}),
-      ...(wire.end ? { end: { componentId: String(wire.end.componentId), pinId: pinIdForSimulator(String(wire.end.componentId), wire.end.pinId), role: wire.end.role } } : {}),
-    })),
+    projectUpdatedAt: project.updatedAt,
+    at,
+    passed: 0,
+    total: 0,
+    ok: false,
+    error: message,
+    simulator: artifact.simulator,
+    tests: [{ testId: "project", passed: 0, total: 0, ok: false, vectors: [] }],
   };
 }
 
-function invalidRun(project: ProjectDocument, at: string, message: string): AssignmentTestRun {
-  return { projectUpdatedAt: project.updatedAt, at, passed: 0, total: 0, ok: false, error: message, tests: [{ testId: "project", passed: 0, total: 0, ok: false, vectors: [] }] };
-}
-
-export function runAssignmentTests(
+export async function runAssignmentTests(
   artifact: AssignmentArtifact,
   project: ProjectDocument,
   now = new Date(),
-): AssignmentTestRun {
+): Promise<AssignmentTestRun> {
   const at = now.toISOString();
   if (!validateAssignmentProjectIdentity(project, artifact).ok) {
-    return invalidRun(project, at, "Project does not belong to this assignment");
+    return invalidRun(artifact, project, at, "Project does not belong to this assignment");
   }
   const simulator = artifact.simulator;
   if (
     !simulator ||
-    simulator.engine !== CLASSROOM_SIMULATOR_PROFILE.engine ||
-    simulator.version !== CLASSROOM_SIMULATOR_PROFILE.version
+    !["simulator-js", "simulator-wasm"].includes(simulator.engine) ||
+    simulator.version !== CLASSROOM_SIMULATOR_VERSION
   ) {
-    const received = simulator && typeof simulator === "object"
-      ? `${String(simulator.engine)}@${String(simulator.version)}`
-      : "missing";
+    const received =
+      simulator && typeof simulator === "object"
+        ? `${String(simulator.engine)}@${String(simulator.version)}`
+        : "missing";
     return invalidRun(
+      artifact,
       project,
       at,
-      `Unsupported classroom simulator profile: expected ${CLASSROOM_SIMULATOR_PROFILE.engine}@${CLASSROOM_SIMULATOR_PROFILE.version}, received ${received}`,
+      `Unsupported classroom simulator profile: expected simulator-js@${CLASSROOM_SIMULATOR_VERSION} or simulator-wasm@${CLASSROOM_SIMULATOR_VERSION}, received ${received}`,
     );
   }
+  if (simulator.engine === "simulator-wasm") {
+    const wasm = await tryLoadWasm();
+    if (!wasm.available)
+      return invalidRun(
+        artifact,
+        project,
+        at,
+        `Requested classroom simulator is unavailable: ${wasm.reason ?? "WASM initialization failed"}`,
+      );
+  }
   const projectCheck = validateProject(project);
-  const snapshot = componentSnapshot(project);
-  if (!projectCheck.ok || !snapshot) return invalidRun(project, at, "Project has no valid circuit");
-  const disallowed = snapshot.components.some((component) => !artifact.allowedComponents.includes(component.typeId));
-  if (disallowed) return invalidRun(project, at, "Project contains a part outside the assignment");
-  const netlist = netlistFromCircuit(snapshot.components, snapshot.wires);
-  const results = artifact.visibleTests.map((test) => runTest(test, netlist, snapshot.components));
+  const snapshot = simulationSnapshotFromProject(project);
+  if (!projectCheck.ok || !snapshot)
+    return invalidRun(artifact, project, at, "Project has no valid circuit");
+  const disallowed = snapshot.components.some(
+    (component) => !artifact.allowedComponents.includes(component.typeId),
+  );
+  if (disallowed)
+    return invalidRun(artifact, project, at, "Project contains a part outside the assignment");
+  const unsupported = unsupportedScalarComponent(snapshot.components, snapshot.circuitLibrary);
+  if (unsupported)
+    return invalidRun(artifact, project, at, `Project contains unsupported part ${unsupported}`);
+  const netlist = buildScalarCircuitNetlist(snapshot);
+  let results: AssignmentTestResult[];
+  try {
+    results = [];
+    for (const test of artifact.visibleTests) {
+      results.push(await runTest(test, netlist, snapshot, simulator.engine));
+    }
+  } catch (error) {
+    return invalidRun(
+      artifact,
+      project,
+      at,
+      error instanceof Error ? error.message : "Classroom simulation failed",
+    );
+  }
   const passed = results.reduce((sum, result) => sum + result.passed, 0);
   const total = results.reduce((sum, result) => sum + result.total, 0);
-  return { projectUpdatedAt: project.updatedAt, at, passed, total, ok: total > 0 && passed === total, tests: results };
+  return {
+    projectUpdatedAt: project.updatedAt,
+    at,
+    passed,
+    total,
+    ok: total > 0 && passed === total,
+    simulator,
+    backend: simulator.engine === "simulator-wasm" ? "wasm" : "js",
+    tests: results,
+  };
 }
 
-function runTest(
+async function runTest(
   test: AssignmentTest,
-  netlist: ReturnType<typeof netlistFromCircuit>,
-  components: readonly { id: string; typeId: string; label?: string }[],
-): AssignmentTestResult {
+  netlist: Netlist,
+  snapshot: ProjectSimulationSnapshot,
+  engine: AssignmentArtifact["simulator"]["engine"],
+): Promise<AssignmentTestResult> {
   const inputGates = netlist.gates.filter((gate) => gate.kind === "INPUT");
   const outputGates = netlist.gates.filter((gate) => gate.kind === "OUTPUT");
-  const vectors = test.vectors.map((vector) => {
-    const engine = new JsEngine(netlist);
+  const vectors: AssignmentVectorResult[] = [];
+  for (let index = 0; index < test.vectors.length; index++) {
+    const vector = test.vectors[index]!;
+    const inputDrives: Record<string, Logic> = {};
     for (const [key, value] of Object.entries(vector.inputs)) {
-      const gate = resolveGate(inputGates, components, key, "input");
-      if (gate) engine.setInput(gate.id, value ? "1" : "0");
+      const gate = resolveGate(inputGates, snapshot.components, key, "input");
+      if (gate) inputDrives[gate.id] = value ? "1" : "0";
     }
-    engine.settle();
+    const controller = new StudioSimulationController();
+    let execution: Awaited<ReturnType<StudioSimulationController["run"]>>;
+    try {
+      execution = await controller.run({
+        components: snapshot.components,
+        wires: snapshot.wires,
+        junctions: snapshot.junctions,
+        circuitLibrary: snapshot.circuitLibrary,
+        buildNetlist: () => netlist,
+        packedInputValueFor: () => ({ width: 1, bits: ["0"] }),
+        inputDrives,
+        clockPhase: "0",
+        revision: index,
+        timed: false,
+        backend: engine === "simulator-wasm" ? "wasm" : "js",
+        componentName: (component) => component.label || component.typeId,
+        pinName: (_component, pin) => pin,
+        breakpoints: [],
+        prepareWaveSession: () => ({ previousBreakValues: {}, previousWaveTime: 0 }),
+        isCurrent: () => true,
+      });
+    } finally {
+      controller.dispose();
+    }
+    if (!execution) throw new Error("Classroom simulation produced no result");
+    if (execution.kind !== "scalar")
+      throw new Error("Classroom scalar vectors cannot evaluate a packed circuit");
+    const actualBackend = execution.session.diagnostic().backend;
+    const expectedBackend = engine === "simulator-wasm" ? "wasm" : "js";
+    if (actualBackend !== expectedBackend)
+      throw new Error(`Requested ${expectedBackend} simulator ran on ${actualBackend}`);
     const actual: Record<string, Logic> = {};
     for (const key of Object.keys(vector.outputs)) {
-      const gate = resolveGate(outputGates, components, key, "output");
-      actual[key] = gate ? engine.get(gate.output) : "X";
+      const gate = resolveGate(outputGates, snapshot.components, key, "output");
+      actual[key] = gate ? (execution.result.values[gate.output] ?? "X") : "X";
     }
-    const ok = Object.entries(vector.outputs).every(([key, expected]) => actual[key] === (expected ? "1" : "0"));
-    return { inputs: vector.inputs, expected: vector.outputs, actual, ok };
-  });
+    const ok = Object.entries(vector.outputs).every(
+      ([key, expected]) => actual[key] === (expected ? "1" : "0"),
+    );
+    vectors.push({ inputs: vector.inputs, expected: vector.outputs, actual, ok });
+  }
   const passed = vectors.filter((vector) => vector.ok).length;
   return { testId: test.id, passed, total: vectors.length, ok: passed === vectors.length, vectors };
 }
@@ -299,7 +395,9 @@ function requiredEvidence(
       state.lastRun.projectUpdatedAt === project.updatedAt,
     explanation: state.explanation.trim().length > 0,
   };
-  const issues = artifact.submission.requiredEvidence.filter((kind) => !evidence[kind]).map((kind) => `${kind} evidence is missing`);
+  const issues = artifact.submission.requiredEvidence
+    .filter((kind) => !evidence[kind])
+    .map((kind) => `${kind} evidence is missing`);
   return { evidence, issues };
 }
 
@@ -315,11 +413,17 @@ export function submitClassroomAssignment(
     return { state: next, ok: false, issues: ["Project does not belong to this assignment"] };
   }
   if (state.status === "submitted") return { state, ok: true, issues: [] };
-  if (state.attempts >= artifact.submission.maxAttempts) return { state: next, ok: false, issues: ["No submission attempts remain"] };
+  if (state.attempts >= artifact.submission.maxAttempts)
+    return { state: next, ok: false, issues: ["No submission attempts remain"] };
   const evidence = requiredEvidence(artifact, project, next);
   if (evidence.issues.length) return { state: next, ok: false, issues: evidence.issues };
   return {
-    state: { ...next, attempts: state.attempts + 1, status: "submitted", submittedAt: now.toISOString() },
+    state: {
+      ...next,
+      attempts: state.attempts + 1,
+      status: "submitted",
+      submittedAt: now.toISOString(),
+    },
     ok: true,
     issues: [],
   };

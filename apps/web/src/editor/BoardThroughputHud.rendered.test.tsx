@@ -134,6 +134,33 @@ describe("BoardThroughputHud causal workload explanation", () => {
     expect(inspected).toEqual(["mux-1"]);
   });
 
+  it("explains transaction backpressure even when topology has no single bottleneck", () => {
+    rendered = renderSolid(() => (
+      <BoardThroughputHud
+        locale="en"
+        visible
+        workloadSlice="display-foundry"
+        transactionTarget={2}
+        throughput={{
+          ...base,
+          bottleneck: undefined,
+          transactions: {
+            acceptedTransactions: [],
+            accepted: 0,
+            completed: 0,
+            throughputPerNs: 0,
+            meanLatencyPs: null,
+            offered: 1,
+            backpressured: 1,
+            backpressureRatio: 1,
+            backpressuredOffers: [],
+          },
+        }}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-throughput-causal]")).not.toBeNull();
+  });
+
   it("shows localized no-data explanation for an enabled workload", () => {
     rendered = renderSolid(() => (
       <BoardThroughputHud

@@ -7,6 +7,7 @@ import {
   SimulationSessionManager,
   type PackedSimulationSession,
   type SimulationSession,
+  type SimulationBackendPreference,
 } from "./SimulationSession";
 import {
   runSimulationPipeline,
@@ -34,6 +35,7 @@ export type StudioSimulationRequest = Readonly<{
   clockPhase: Logic;
   revision: number;
   timed: boolean;
+  backend?: SimulationBackendPreference;
   defaultDelayPs?: number;
   requireExplanation?: boolean;
   componentName: (component: Pick<YComponent, "id" | "label" | "typeId">) => string;
@@ -100,6 +102,7 @@ export class StudioSimulationController {
       clockPhase: input.clockPhase,
       revision: input.revision,
       timed: input.timed,
+      ...(input.backend === undefined ? {} : { backend: input.backend }),
       simulationSessions: this.simulationSessions,
       packedSimulationSessions: this.packedSimulationSessions,
       ...(input.defaultDelayPs === undefined ? {} : { defaultDelayPs: input.defaultDelayPs }),

@@ -65,7 +65,12 @@ describe("ExperienceChrome", () => {
       rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
     ).toContain("0/8 · Connect A to Y");
     recordFirstHourEvent(
-      { projectId: "p1", experience: "play", storage: localStorage },
+      {
+        projectId: "p1",
+        experience: "play",
+        campaignId: FIRST_HOUR_CAMPAIGN_ID,
+        storage: localStorage,
+      },
       "direct-wire",
     );
     expect(
@@ -93,10 +98,16 @@ describe("ExperienceChrome", () => {
       "pattern-repeated",
       "chip-made",
       "workload-run",
+      "display-pressure-observed",
       "display-pressure",
     ] as const) {
       recordFirstHourEvent(
-        { projectId: "owned", experience: "play", storage: localStorage },
+        {
+          projectId: "owned",
+          experience: "play",
+          campaignId: FIRST_HOUR_CAMPAIGN_ID,
+          storage: localStorage,
+        },
         event,
       );
     }

@@ -190,6 +190,10 @@ import {
 } from "./document/commands";
 import { createCollabCommandPorts } from "./document/collabCommandPorts";
 import {
+  workspaceAllowsComponentType,
+  workspaceCommandAllowed,
+} from "./classroomCommandPolicy";
+import {
   componentGeometry as resolveComponentGeometry,
   componentSize as resolveComponentSize,
   componentWorldPins,
@@ -465,7 +469,7 @@ import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
-import { createFirstHourCampaignRecorder, markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
+import { createFirstHourCampaignRecorder } from "./firstHourCampaignOwner";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { createMissionHostActions } from "./workspace/missionHostActions";
@@ -602,6 +606,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
     command: EditorCommand,
   ): ComponentId | WireId | import("@signal-foundry/core").JunctionId | null | void {
     if (hydrationState() === "loading" || !collaborationController?.canMutate()) return null;
+    if (!workspaceCommandAllowed(command, projectLive().metadata)) {
+      setStatus(t("classroom.partUnavailable", localeId()));
+      return null;
+    }
     const ports = editorCommandPorts();
     if (!ports) return null;
     return dispatchUndoableEditorCommand(
@@ -612,6 +620,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function dispatchGestureDocumentCommand(command: EditorCommand): void {
+    if (!workspaceCommandAllowed(command, projectLive().metadata)) {
+      setStatus(t("classroom.partUnavailable", localeId()));
+      return;
+    }
     const ports = editorCommandPorts();
     if (ports) dispatchEditorCommand(command, ports);
   }
@@ -947,8 +959,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const [blueprints, setBlueprints] = createSignal<Blueprint[]>([]);
   const [blueprintStamp, setBlueprintStamp] = createSignal<Blueprint | null>(null);
-  // Shell chrome install: tips / playtime / tour / desktop info / perf persist / window
-  // listeners + uiScale / quit / deck / reduce-motion / mute prefs — studioChromeInstall.ts.
   const {
     controllerTip,
     setControllerTip,
@@ -1211,19 +1221,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
     };
   };
 
-  // liveValues assist guard
   createEffect(() => {
     if (!missionAssist().liveValues) setSimValues({});
   });
   const predictionDraft = () => getPredictionDraft();
   const [predLockedUi, setPredictionLockedSig] = createSignal(getPredictionLocked());
-  const runMissionCheckRef: { current: (() => unknown) | null } = { current: null };
+  const runMissionCheckRef: { current: (() => unknown) | null } = { current: () => runMissionCheck() };
   const setPredictionDraft = setPredDraft;
   const setPredictionLocked = (v: boolean) => {
     setPredLocked(v);
     setPredictionLockedSig(v);
   };
-  // Keep Solid in sync with process-wide pred gate (MissionPanel / external locks)
   onMount(() => {
     const sync = () => setPredictionLockedSig(getPredictionLocked());
     sync();
@@ -1299,11 +1307,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [completedMissions, setCompletedMissions] = createSignal<string[]>([]);
   const [campaignTick, setCampaignTick] = createSignal(0);
   const [clearedToast, setClearedToast] = createSignal<MissionClearedState | null>(null);
-  // clear-advance-effect wired after openMissionById exists via deferred refs
   const clearAdvanceApi: {
     open?: (id: string, opts?: { forceSeed?: boolean }) => void;
   } = {};
-  // Post-clear auto-advance countdown — extracted into studioClearAdvance.ts.
   const { clearAdvanceLeft, runClearAdvance } = createStudioClearAdvanceActions({
     clearedToast,
     setClearedToast,
@@ -1468,7 +1474,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
       playFanfare: playClearFanfare,
     });
 
-  // Achievement unlock/toast actions — extracted into studioAchievementActions.ts.
   const achievementPorts = {
     locale: localeId,
     achievements,
@@ -1586,7 +1591,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
       }), projectLive().metadata),
   );
   const flatPalette = createMemo(() => paletteGroups().flatMap((group) => group.items));
-  // Keep Why/mission tab sticky while learning — don't kick out on selection.
 
   const selectedOne = createMemo(() => {
     const ids = selectedIds();
@@ -1637,7 +1641,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return resolveComponentSize(component);
   }
 
-  // Per-component observed values (QA dataset) — extracted into studioSimDiagnostics.ts.
   const observedComponentValues = () =>
     studioObservedValues({
       components,
@@ -1845,8 +1848,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return completionActions.scopedMissionCheck(m);
   }
 
-  // Sim/clock/input-drive/seed actions — extracted verbatim into
-  // studioSimClockActions.ts; clockTimer stays app-owned via clear/start closures.
   const simClockActions = createStudioSimClockActions({
     activeMission,
     getPredictionLocked,
@@ -1909,7 +1910,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function toggleInputDrive(compId: string) {
-    if (projectLive().metadata.experience === "play") markFirstHourUserWorkloadRun(props.project.id);
     simClockActions.toggleInputDrive(compId);
   }
 
@@ -1947,7 +1947,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
     awareness?.setLocalStateField("selection", selectedIds());
   });
 
-  const recordPlayCampaignEvent = createFirstHourCampaignRecorder(props.project.id, () => projectLive().metadata.experience);
+  const recordPlayCampaignEvent = createFirstHourCampaignRecorder(
+    props.project.id,
+    () => projectLive().metadata,
+  );
   const s = {
     localeId,
     locale: localeId,
@@ -2323,8 +2326,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const dropPalettePart = createStudioPaletteDropAction(studioPaletteDropPorts(s));
 
-  // Finish-wire wrapper — extracted verbatim into studioWireFinishHost.ts; the
-  // snap is the only per-call input, everything else rides on the s closure.
   const studioWireFinishAction = createStudioWireFinishAction(s);
   const studioPointerMoveAction = createStudioPointerMoveAction(s);
 
@@ -2455,7 +2456,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     cameraEffects.reset();
   }
 
-  // Keyboard-owner ports — extracted into studioKeyboardWiring.ts (bag + late deps).
   const keyboardHandler = createStudioKeyboardOwner(
     studioKeyboardWiring(s, {
       paused: pausedStudio,
@@ -2567,8 +2567,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     return peerScreenCss(p, view ? (point) => worldToScreen(view.getCamera(), point) : null);
   };
 
-  // Inspect / explain / fail-trace / ERC-locate — extracted verbatim into
-  // studioInspectActions.ts.
   const inspectActions = createStudioInspectActions({
     locale: localeId,
     binding: () => binding,
@@ -2599,8 +2597,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const { askWhy, askWhyOnFail, inspectNode, locateErcIssue } = inspectActions;
 
-  // Export / media / circuit-ops placement actions — extracted verbatim into
-  // studioCircuitOpsActions.ts.
   const downloadUrl = (url: string, filename: string) => {
     const a = document.createElement("a");
     a.href = url;
@@ -2623,11 +2619,21 @@ export function CircuitStudio(props: CircuitStudioProps) {
     canvas: () => canvasEl ?? null,
     downloadUrl,
     getDesktopBridge,
-    restoreSnapshot: (nextBinding, snapshot) =>
+    restoreSnapshot: (nextBinding, snapshot) => {
+      if (
+        snapshot.components.some(
+          (component) =>
+            !workspaceAllowsComponentType(component.typeId, projectLive().metadata),
+        )
+      ) {
+        setStatus(t("classroom.partUnavailable", localeId()));
+        return;
+      }
       restoreSnapshot(nextBinding, {
         components: snapshot.components.map(({ id: _id, ...component }) => component),
         wires: snapshot.wires.map(({ id: _id, ...wire }) => wire),
-      }),
+      });
+    },
     refresh,
     dispatch: (command) => dispatchDocumentCommand(command),
     layerId: activeLayerId,
@@ -2655,7 +2661,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function desktopOpenCircuit() {
     void exportMediaActions.desktopOpenCircuit();
   }
-  // Export / starter-seed wrappers — extracted verbatim into studioExportWrappers.ts.
   const exportWrappers = createStudioExportWrappers({
     refresh,
     locale: localeId,
@@ -2705,7 +2710,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setWatches((w) => (w.includes(node) ? w.filter((x) => x !== node) : [...w, node]));
   }
 
-  // Debug-rail probe rows — extracted into studioSimDiagnostics.ts.
   const probeRows = createStudioProbeRows({ packedSimValues, simValues, signalNames });
 
   function fitCircuitToView(pad = 56) {
@@ -2748,7 +2752,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
   }
 
-  // Window QA hooks (__csFit / __csDebugBoard) — extracted into studioSimDiagnostics.ts.
   installStudioDebugHooksFromBag(s, fitCircuitToView);
 
   function runMissionCheck() {
@@ -2758,10 +2761,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (playCheck.handled) return playCheck;
     return executeStudioMissionCheck(studioMissionCheckPorts(s));
   }
-  // Always expose latest check for browser QA / Steam smoke
   exposeStudioMissionCheck(runMissionCheck);
 
-  // Mission-open UI sync + static finale (extracted; ports capture app signals).
   const missionUi = createStudioMissionUiActions({
     locale: localeId,
     requiresPrediction: effectiveRequirePrediction,
@@ -2789,7 +2790,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setNextUnlockToast,
   });
 
-  // Mission open/advance/seed flow (extracted; re-arms clearAdvanceApi on first open).
   const missionFlow = createStudioMissionFlowActions({
     locale: localeId,
     projectId: props.project.id,
@@ -2844,9 +2844,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const restoreActiveMissionSeed = () => missionFlow.restoreActiveMissionSeed();
   const focusCmosForge = () => missionFlow.focusCmosForge();
   const focusPredictCoach = () => missionFlow.focusPredictCoach();
-  // Mission completion / contract frame / netlist / sim-sync actions — extracted
-  // verbatim into studioCompletionActions.ts; clockTimer/lastEngine/waveT/
-  // prevBreakValues stay app-owned via closure ports.
   const completionActions = createStudioCompletionActions({
     ...s,
     workloadSlice: () => workloadSliceFromMetadata(projectLive().metadata),
@@ -3197,7 +3194,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setInspectorTab,
     setRightPanelOpen,
   });
-  // Blueprint save/place — extracted verbatim into studioBlueprintModuleActions.ts.
   const blueprintModuleActions = createStudioBlueprintModuleActions({
     binding: () => binding,
     canMutate: () => !!collaborationController?.canMutate(),
@@ -3299,6 +3295,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   async function foldModule() {
+    if (!workspaceAllowsComponentType("C-SUBCIRCUIT", projectLive().metadata)) {
+      setStatus(t("classroom.partUnavailable", localeId()));
+      return;
+    }
     await applyStudioFoldModule(s);
   }
 

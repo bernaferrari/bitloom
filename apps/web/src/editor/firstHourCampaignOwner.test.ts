@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { firstHourCampaignStorageKey, initialFirstHourCampaign } from "../lib/firstHourCampaign";
+import {
+  FIRST_HOUR_CAMPAIGN_ID,
+  firstHourCampaignStorageKey,
+  initialFirstHourCampaign,
+} from "../lib/firstHourCampaign";
 import {
   consumeFirstHourUserWorkloadRun,
   markFirstHourUserWorkloadRun,
@@ -7,6 +11,7 @@ import {
   recordFirstHourOwnershipChoice,
   recordFirstHourWorkload,
 } from "./firstHourCampaignOwner";
+import { displayPressureObservationEventFromMetrics } from "../lib/firstHourCampaign";
 
 function storage() {
   const values = new Map<string, string>();
@@ -22,17 +27,30 @@ function storage() {
 describe("first-hour campaign runtime owner", () => {
   it("writes real Play events and ignores Studio events", () => {
     const s = storage();
-    const ports = { projectId: "p", experience: "play", storage: s.api };
+    const ports = {
+      projectId: "p",
+      experience: "play",
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: s.api,
+    };
     expect(recordFirstHourEvent(ports, "direct-wire").current).toBe("inversion");
     expect(
       recordFirstHourEvent({ ...ports, experience: "studio" }, "inversion-wired").current,
+    ).toBe("inversion");
+    expect(
+      recordFirstHourEvent({ ...ports, campaignId: undefined }, "inversion-wired").current,
     ).toBe("inversion");
     expect(s.values.has(firstHourCampaignStorageKey("p"))).toBe(true);
   });
 
   it("records workload only when accepted transactions carry causal ids", () => {
     const s = storage();
-    const ports = { projectId: "p", experience: "play", storage: s.api };
+    const ports = {
+      projectId: "p",
+      experience: "play",
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: s.api,
+    };
     recordFirstHourEvent(ports, "direct-wire");
     recordFirstHourEvent(ports, "inversion-wired");
     recordFirstHourEvent(ports, "prediction-made");
@@ -51,7 +69,12 @@ describe("first-hour campaign runtime owner", () => {
 
   it("accepts the full first-20-minute event sequence", () => {
     const s = storage();
-    const ports = { projectId: "arc", experience: "play", storage: s.api };
+    const ports = {
+      projectId: "arc",
+      experience: "play",
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: s.api,
+    };
     for (const event of [
       "direct-wire",
       "inversion-wired",
@@ -62,6 +85,8 @@ describe("first-hour campaign runtime owner", () => {
     ] as const) {
       recordFirstHourEvent(ports, event);
     }
+    expect(recordFirstHourEvent(ports, "display-pressure").current).toBe("display-pressure");
+    recordFirstHourEvent(ports, "display-pressure-observed");
     expect(recordFirstHourEvent(ports, "display-pressure").current).toBe("ownership");
     const chosen = recordFirstHourOwnershipChoice(ports, "visual");
     expect(chosen.current).toBe("ownership");
@@ -72,7 +97,7 @@ describe("first-hour campaign runtime owner", () => {
   it("arms explicit run evidence through the workload and pressure beats", () => {
     const s = storage();
     const projectId = "explicit-workload-run";
-    const ports = { projectId, experience: "play", storage: s.api };
+    const ports = { projectId, experience: "play", campaignId: FIRST_HOUR_CAMPAIGN_ID, storage: s.api };
 
     markFirstHourUserWorkloadRun(projectId, s.api);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(false);
@@ -96,12 +121,54 @@ describe("first-hour campaign runtime owner", () => {
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(true);
   });
 
+  it("does not let a fully provisioned board skip the pressure lesson", () => {
+    const s = storage();
+    const ports = {
+      projectId: "fully-provisioned",
+      experience: "play",
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: s.api,
+    };
+    for (const event of [
+      "direct-wire",
+      "inversion-wired",
+      "prediction-made",
+      "pattern-repeated",
+      "chip-made",
+      "workload-run",
+    ] as const) {
+      recordFirstHourEvent(ports, event);
+    }
+
+    const fullyProvisionedRun = {
+      acceptedTransactions: Array.from({ length: 8 }, (_, index) => ({
+        causalId: `display:pixel:${index}`,
+      })),
+      backpressured: 0,
+    };
+    expect(displayPressureObservationEventFromMetrics(fullyProvisionedRun, 8, 1)).toBeNull();
+    expect(recordFirstHourEvent(ports, "display-pressure").current).toBe("display-pressure");
+
+    const shortfallRun = {
+      acceptedTransactions: fullyProvisionedRun.acceptedTransactions.slice(0, 7),
+      backpressured: 1,
+    };
+    const observation = displayPressureObservationEventFromMetrics(shortfallRun, 8, 1);
+    expect(observation).toBe("display-pressure-observed");
+    recordFirstHourEvent(ports, observation!);
+    expect(recordFirstHourEvent(ports, "display-pressure").current).toBe("ownership");
+    expect(s.values.get(firstHourCampaignStorageKey(ports.projectId))).toContain(
+      '"displayPressureObserved":true',
+    );
+  });
+
   it("does not mutate the caller's initial state object", () => {
     expect(initialFirstHourCampaign()).toEqual({
       version: 3,
       current: "first-light",
       completed: [],
       ownershipChoice: null,
+      displayPressureObserved: false,
     });
   });
 });

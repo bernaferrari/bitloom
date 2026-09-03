@@ -1,6 +1,7 @@
 import {
   advanceFirstHourCampaign,
   chooseFirstHourDirection,
+  FIRST_HOUR_CAMPAIGN_ID,
   loadFirstHourCampaign,
   saveFirstHourCampaign,
   workloadEventFromMetrics,
@@ -13,6 +14,7 @@ export type { FirstHourCampaignEvent } from "../lib/firstHourCampaign";
 export type FirstHourCampaignOwnerPorts = Readonly<{
   projectId: string;
   experience?: string | undefined;
+  campaignId?: string | undefined;
   storage?: Storage | undefined;
 }>;
 
@@ -54,7 +56,7 @@ export function recordFirstHourEvent(
   event: FirstHourCampaignEvent,
 ): FirstHourCampaignState {
   const current = loadFirstHourCampaign(ports.projectId, ports.storage);
-  if (ports.experience !== "play") return current;
+  if (ports.experience !== "play" || ports.campaignId !== FIRST_HOUR_CAMPAIGN_ID) return current;
   const next = advanceFirstHourCampaign(current, event);
   if (next !== current) {
     saveFirstHourCampaign(ports.projectId, next, ports.storage);
@@ -68,7 +70,7 @@ export function recordFirstHourOwnershipChoice(
   direction: FirstHourDirection,
 ): FirstHourCampaignState {
   const current = loadFirstHourCampaign(ports.projectId, ports.storage);
-  if (ports.experience !== "play") return current;
+  if (ports.experience !== "play" || ports.campaignId !== FIRST_HOUR_CAMPAIGN_ID) return current;
   const next = chooseFirstHourDirection(current, direction);
   if (next !== current) {
     saveFirstHourCampaign(ports.projectId, next, ports.storage);
@@ -79,10 +81,21 @@ export function recordFirstHourOwnershipChoice(
 
 export function createFirstHourCampaignRecorder(
   projectId: string,
-  experience: () => string | undefined,
+  metadata: () => Readonly<Record<string, string>>,
 ): (event: FirstHourCampaignEvent) => FirstHourCampaignState {
   const storage = typeof localStorage === "undefined" ? undefined : localStorage;
-  return (event) => recordFirstHourEvent({ projectId, experience: experience(), storage }, event);
+  return (event) => {
+    const current = metadata();
+    return recordFirstHourEvent(
+      {
+        projectId,
+        experience: current.experience,
+        campaignId: current.playCampaign,
+        storage,
+      },
+      event,
+    );
+  };
 }
 
 export function recordFirstHourWorkload(

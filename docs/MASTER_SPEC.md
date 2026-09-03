@@ -1,6 +1,6 @@
 # Circuit Studio — legacy architecture specification
 
-**Status:** Historical architecture reference; not authoritative for product identity or release claims. `docs/ADR/0003-signal-foundry-product.md` is the accepted authority for Signal Foundry identity, fantasy, loop, pillars, and non-goals. Where this document conflicts with ADR 0003, ADR 0003 wins.
+**Status:** Historical architecture reference; not authoritative for product identity or release claims. ADR 0004 is the accepted authority for the One core / Play / Studio / Classroom experience boundary. ADR 0003 remains evidence for the retained fantasy, loop, pillars, and non-goals, subject to ADR 0004's supersession notes. Where this document conflicts with either accepted ADR, the ADR wins.
 **Product:** Browser-first collaborative circuit platform (better Logisim for 2026).  
 **License:** MIT. Clean-room relative to GPLv3 Logisim-evolution.
 

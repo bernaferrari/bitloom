@@ -4,6 +4,7 @@
  */
 import { uiText as t, type LocaleId } from "./i18n";
 import type { LivingDeviceSnapshot } from "./livingDevice";
+import { PLAY_FIRST_LIGHT_MISSION_ID } from "./playOnboarding";
 
 export type LivingGuideKind =
   | "first_glow"
@@ -34,7 +35,13 @@ export type LivingGuideInput = {
   seen: ReadonlySet<string>;
 };
 
-const FIRST_HOUR = new Set(["sf.blink", "sf.first-light", "sf.and", "sf.or-static"]);
+const FIRST_HOUR = new Set([
+  PLAY_FIRST_LIGHT_MISSION_ID,
+  "sf.blink",
+  "sf.first-light",
+  "sf.and",
+  "sf.or-static",
+]);
 
 const GUIDE_I18N: Record<LivingGuideKind, { goal: string; blurb: string }> = {
   first_glow: { goal: "living.coachFirstGlowGoal", blurb: "living.coachFirstGlowBlurb" },

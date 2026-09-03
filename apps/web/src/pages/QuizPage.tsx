@@ -104,7 +104,7 @@ export function QuizPage() {
           title={title()}
           domains={domainIds().map((domain) => humanizeDomain(domain, localeId()))}
         />
-        <section class="cs-quiz-assessment" aria-label={title()}>
+        <section class="cs-scroll cs-quiz-assessment" aria-label={title()}>
           <Show
             when={assignment()}
             fallback={

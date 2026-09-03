@@ -23,6 +23,7 @@ import { clearAndSeedPlayBeatTwo } from "./playOnboardingBoardActions";
 export type PlayOnboardingOwnerPorts = Readonly<{
   projectId: string;
   experience: string | undefined;
+  campaignId?: string | undefined;
   storage?: Storage;
   components: readonly YComponent[];
   wires: readonly YWire[];
@@ -78,6 +79,7 @@ export function checkStudioPlayOnboarding(p: StudioPlayOnboardingPorts): PlayOnb
   return checkPlayOnboarding({
     projectId: p.projectId,
     experience: p.projectLive().metadata.experience,
+    campaignId: p.projectLive().metadata.playCampaign,
     ...(typeof localStorage === "undefined" ? {} : { storage: localStorage }),
     components: binding ? listComponents(binding) : [],
     wires: binding ? listWires(binding) : [],
@@ -115,6 +117,7 @@ export function maybeAdvancePlayOnboarding(p: PlayOnboardingOwnerPorts): PlayOnb
     {
       projectId: p.projectId,
       experience: p.experience,
+      campaignId: p.campaignId,
       ...(p.storage ? { storage: p.storage } : {}),
     },
     "direct-wire",

@@ -42,10 +42,10 @@ import { runStudioSimSync, studioOscillationStuck } from "./studioSimSync";
 import { runCrossroadsProbeCheck } from "./studioCrossroadsCheck";
 import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
 import type { SimulationDiagnostic, SimulationSession } from "./simulation/SimulationSession";
-import { netlistFromCircuit, type Logic, type Netlist } from "@signal-foundry/simulator-js";
+import { type Logic, type Netlist } from "@signal-foundry/simulator-js";
 import type { ThroughputBottleneck } from "../lib/throughput";
 import type { PackedLogicValue } from "@signal-foundry/core";
-import { componentSimulationCapability, getComponentDef } from "@signal-foundry/components";
+import { getComponentDef } from "@signal-foundry/components";
 import {
   listComponents,
   listWires,
@@ -70,21 +70,26 @@ import type { MissionClearedToastPlan } from "./features/missionCompletionPlan";
 
 import type { ThroughputSnapshot } from "../lib/throughput";
 import type { ThroughputTrace } from "./simulation/runSync";
-import { toLibComp, type LibComp } from "./studioCircuitAdapters";
 import { saveCrossroadsState } from "../lib/factoryCrossroads";
 import type { LiveTraceTransition } from "../lib/factoryLiveBridge";
 import type { PresentedSimulationExecution } from "./simulation/run";
 import type { EditorCommand } from "./document/commands";
 import type { AnalyticsEvent } from "../lib/analytics";
 import type { WorkloadSlice } from "../lib/experience";
-import { consumeFirstHourUserWorkloadRun, type FirstHourCampaignEvent } from "./firstHourCampaignOwner";
+import {
+  consumeFirstHourUserWorkloadRun,
+  type FirstHourCampaignEvent,
+} from "./firstHourCampaignOwner";
 import { PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
+import { displayPressureObservationEventFromMetrics } from "../lib/firstHourCampaign";
+import {
+  buildScalarCircuitNetlist,
+  unsupportedScalarComponent,
+  type ScalarCircuitLibraryEntry,
+} from "./simulation/projectSimulation";
 
 /** Mirrors the app-local circuit library entry shape (kept structural). */
-export type CircuitLibEntry = {
-  components: LibComp[];
-  wires: Array<{ id: string; points: number[] }>;
-};
+export type CircuitLibEntry = ScalarCircuitLibraryEntry;
 
 /** Loose mission-check shape consumed by the fail-trace recorder. */
 export type StudioFailCheckResult = {
@@ -376,36 +381,23 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
     if (!binding) return null;
     const comps = listComponents(binding);
     const library = p.circuitLibrary();
-    const unsupported = comps.find(
-      (component) =>
-        componentSimulationCapability(component.typeId) === "unsupported" &&
-        !(
-          component.typeId === "C-SUBCIRCUIT" &&
-          !!component.refCircuitId &&
-          !!library[String(component.refCircuitId)]
-        ),
-    );
+    const unsupported = unsupportedScalarComponent(comps, library);
     if (unsupported) {
-      p.setStatus(t("status.simUnsupported", p.locale()).replace("{type}", unsupported.typeId));
+      p.setStatus(t("status.simUnsupported", p.locale()).replace("{type}", unsupported));
       p.setSimulationDiagnostic({
         backend: "js",
         limitations: ["unsupported-component"],
-        reason: unsupported.typeId,
+        reason: unsupported,
       });
       return null;
     }
     const wires = listWires(binding);
-    // always include live current circuit in lib for nested self-refs guard
-    const lib: Record<string, CircuitLibEntry> = { ...library };
-    lib[p.circuitId] = {
-      components: comps.map((c) => toLibComp(c)),
-      wires: wires.map((w) => ({ id: w.id as string, points: w.points })),
-    };
-    return netlistFromCircuit(
-      comps.map((c) => toLibComp(c)),
-      wires.map((w) => ({ id: w.id as string, points: w.points })),
-      lib,
-    );
+    return buildScalarCircuitNetlist({
+      circuitId: p.circuitId,
+      components: comps,
+      wires,
+      circuitLibrary: library,
+    });
   }
 
   /** One localized coach sentence naming the live bottleneck. Pure — unit-testable without a binding. */
@@ -613,6 +605,14 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
           p.onPlayCampaignEvent?.("workload-run");
         }
         const target = p.workloadTransactionTarget?.() ?? 1;
+        const pressureObservation = displayPressureObservationEventFromMetrics(
+          metrics,
+          target,
+          p.demandLevel?.() ?? 0,
+        );
+        if (explicitRun && pressureObservation) {
+          p.onPlayCampaignEvent?.(pressureObservation);
+        }
         if (
           explicitRun &&
           (p.demandLevel?.() ?? 0) > 0 &&

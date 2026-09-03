@@ -115,13 +115,13 @@ export function ClassroomAssignmentWorkspace(props: Props) {
     return current;
   }
 
-  function runTests(): void {
+  async function runTests(): Promise<void> {
     const current = refreshProject();
     const currentState = state();
     if (!current || !currentState || busy()) return;
     setBusy(true);
     try {
-      const result = runAssignmentTests(props.artifact, current);
+      const result = await runAssignmentTests(props.artifact, current);
       const nextState = stateAfterTestRun(props.artifact, current, currentState, result);
       persist(nextState, current);
       setRun(result);

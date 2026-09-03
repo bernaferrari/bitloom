@@ -81,12 +81,13 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
   } = props.ctx;
   const recordPlayCampaignEvent = createFirstHourCampaignRecorder(
     viewProps.project.id,
-    () => viewProps.project.metadata.experience,
+    () => viewProps.project.metadata ?? {},
   );
   const missionRailSnapshot = createMemo(() =>
     createStudioMissionRailSnapshot({
       locale: localeId(),
       mission: activeMission(),
+      foregroundLiving: viewProps.project.metadata?.experience === "play",
       demandLevel: demandLevel(),
       demand: demand(),
       device: livingDevice(),
@@ -142,6 +143,7 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
         <StudioMissionRailSurface
           locale={missionRailSnapshot().locale}
           activeMission={missionRailSnapshot().activeMission}
+          foregroundLiving={missionRailSnapshot().foregroundLiving}
           living={missionRailSnapshot().living}
           freePlay={missionRailSnapshot().freePlay}
           firstSession={missionRailSnapshot().firstSession}

@@ -1,6 +1,7 @@
 import type { YComponent, YWire } from "@signal-foundry/collab";
 import { describe, expect, it, vi } from "vitest";
 import { maybeAdvancePlayOnboarding } from "./playOnboardingOwner";
+import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 
 const c = (id: string, typeId: string, label: string): YComponent => ({
   id: id as never, typeId, label, x: 0, y: 0, rotation: 0 as never,
@@ -13,7 +14,7 @@ describe("Play onboarding owner", () => {
     const seedBeatTwo = vi.fn();
     const openPrediction = vi.fn();
     const p = {
-      projectId: "p", experience: "play", storage: s, locale: "en" as const,
+      projectId: "p", experience: "play", campaignId: FIRST_HOUR_CAMPAIGN_ID, storage: s, locale: "en" as const,
       components: [c("a", "C-INPUT", "A"), c("y", "C-OUTPUT", "Y")],
       wires: [{ id: "w" as never, points: [], start: { componentId: "a" as never }, end: { componentId: "y" as never } }] as YWire[],
       seedBeatTwo, openPrediction, setStatus: vi.fn(),

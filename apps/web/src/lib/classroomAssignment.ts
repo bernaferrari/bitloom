@@ -80,15 +80,31 @@ export function validateAssignmentArtifact(
   for (const key of ["id", "title"] as const)
     if (typeof a[key] !== "string" || !a[key]!.trim())
       issues.push(issue(key, "required non-empty string"));
-  if (!a.starterProject || !validateProject(a.starterProject).ok)
+  const starterProjectCheck = a.starterProject ? validateProject(a.starterProject) : null;
+  if (!starterProjectCheck?.ok)
     issues.push(issue("starterProject", "invalid project document"));
-  if (
-    !Array.isArray(a.allowedComponents) ||
-    a.allowedComponents.length === 0 ||
-    a.allowedComponents.some((x) => typeof x !== "string" || !x.trim()) ||
-    new Set(a.allowedComponents).size !== a.allowedComponents.length
-  )
+  const allowedComponentsValid =
+    Array.isArray(a.allowedComponents) &&
+    a.allowedComponents.length > 0 &&
+    a.allowedComponents.every((x) => typeof x === "string" && !!x.trim()) &&
+    new Set(a.allowedComponents).size === a.allowedComponents.length;
+  if (!allowedComponentsValid)
     issues.push(issue("allowedComponents", "must contain unique, non-blank component type ids"));
+  if (starterProjectCheck?.ok && allowedComponentsValid) {
+    const allowed = new Set(a.allowedComponents);
+    const disallowed = new Set(
+      Object.values(starterProjectCheck.value.circuitDocuments)
+        .flatMap((circuit) => circuit.components.map((component) => component.typeId))
+        .filter((typeId) => !allowed.has(typeId)),
+    );
+    if (disallowed.size > 0)
+      issues.push(
+        issue(
+          "starterProject",
+          `component type${disallowed.size === 1 ? "" : "s"} ${[...disallowed].join(", ")} is not allowed`,
+        ),
+      );
+  }
   if (
     !a.simulator ||
     !["simulator-js", "simulator-wasm"].includes(a.simulator.engine) ||

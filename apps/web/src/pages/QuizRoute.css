@@ -188,6 +188,18 @@
   box-shadow: var(--elevation-2);
 }
 
+@media (min-width: 901px) {
+  .cs-quiz-assessment {
+    max-height: calc(
+      100dvh - 3rem - clamp(1.5rem, 4vw, 3rem) - clamp(1.5rem, 4vw, 3rem)
+    );
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+}
+
 .cs-quiz-assessment > .cs-assessment-surface {
   padding: clamp(1.25rem, 3vw, 2rem);
 }

@@ -15,6 +15,7 @@ describe("MissionPreludeRail", () => {
       <MissionPreludeRail
         locale="en"
         activeMission={null}
+        foregroundLiving={false}
         living={{
           demandLevel: 1,
           demand: { level: 1, tier: "lamp", resolution: 8, refreshHz: 30, colorBits: 1 },

@@ -1,6 +1,7 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import {
   FIRST_HOUR_BEATS,
+  FIRST_HOUR_CAMPAIGN_ID,
   loadFirstHourCampaign,
   type FirstHourBeatId,
   type FirstHourCampaignState,
@@ -69,7 +70,12 @@ export function PlayCampaignProgress(props: {
     campaign().current === "ownership" && !campaign().ownershipChoice;
   const choose = (direction: FirstHourDirection) => {
     recordFirstHourOwnershipChoice(
-      { projectId: props.projectId, experience: "play", storage: localStorage },
+      {
+        projectId: props.projectId,
+        experience: "play",
+        campaignId: FIRST_HOUR_CAMPAIGN_ID,
+        storage: localStorage,
+      },
       direction,
     );
     props.onChooseDirection?.(direction);

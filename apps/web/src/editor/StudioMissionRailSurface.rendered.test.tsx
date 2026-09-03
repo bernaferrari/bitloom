@@ -17,6 +17,7 @@ describe("StudioMissionRailSurface", () => {
       <StudioMissionRailSurface
         locale="en"
         activeMission={null}
+        foregroundLiving={false}
         living={{
           demandLevel: 1,
           demand: {

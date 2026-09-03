@@ -27,4 +27,13 @@ these rules:
 6. Static package and documentation contracts remain Node tests; UI composition is covered by rendered
    tests and Playwright workflows instead of regex or keyword checks.
 
-The resulting suite has 1,596 files and 2,496 passing tests. The UI source-reader baseline is zero.
+## Evidence snapshot
+
+The 2026-09-03 product-vision verification run recorded 3,280 unit tests across 1,783 files,
+176 rendered tests across 69 files, and six critical Play/Classroom/handoff browser workflows.
+The 9-case home visual suite also passed at its three active viewports (with three intentionally
+skipped project entries). Lint, typecheck, file/import/bundle budgets, and the production build
+were green.
+
+The UI source-reader baseline remains zero: UI behavior is covered through rendered tests and
+Playwright workflows, while static tests are limited to package/documentation contracts.

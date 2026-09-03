@@ -4,6 +4,7 @@ import type { StudioMissionRailSurfaceProps } from "./studioMissionRailSurfaceTy
 export type StudioMissionRailSnapshotPorts = Readonly<{
   locale: StudioMissionRailSurfaceProps["locale"];
   mission: StudioMissionRailSurfaceProps["activeMission"] | { id: string } | null;
+  foregroundLiving: boolean;
   demandLevel: number;
   demand: StudioMissionRailSurfaceProps["living"]["demand"] | { level: number };
   device: StudioMissionRailSurfaceProps["living"]["device"] | { lamps: readonly unknown[] };
@@ -53,6 +54,7 @@ export function createStudioMissionRailSnapshot(
   return {
     locale: p.locale,
     activeMission: mission,
+    foregroundLiving: p.foregroundLiving,
     living: {
       demandLevel: p.demandLevel,
       demand: p.demand as StudioMissionRailSurfaceProps["living"]["demand"],

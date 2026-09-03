@@ -13,6 +13,21 @@ beforeAll(async () => {
 });
 
 describe("SimulationSession", () => {
+  it("honors an explicit scalar backend instead of applying the automatic fallback policy", () => {
+    const netlist = {
+      nodes: ["a"],
+      gates: [{ id: "a", kind: "INPUT" as const, inputs: [], output: "a", drive: "0" as const }],
+    };
+    const js = new SimulationSession({ netlist, revision: 1, timed: false, backend: "js" });
+    const wasm = new SimulationSession({ netlist, revision: 1, timed: false, backend: "wasm" });
+
+    expect(js.diagnostic()).toMatchObject({ backend: "js", reason: "backend-requested" });
+    expect(wasm.diagnostic()).toMatchObject({ backend: "wasm" });
+
+    js.dispose();
+    wasm.dispose();
+  });
+
   it("only marks large stateless scalar graphs as worker eligible", () => {
     const gates = Array.from({ length: 500 }, (_, index) => ({
       id: `buf-${index}`,

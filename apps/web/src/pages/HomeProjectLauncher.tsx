@@ -41,7 +41,6 @@ export function HomeProjectLauncher(props: HomeProjectLauncherProps) {
         <p class="cs-home-lede" data-home-lede>
           {t("home.projectsBlurb", props.locale)}
         </p>
-        <HomeExperienceBoundary locale={props.locale} onEnter={props.onEnterExperience} />
 
         <Show when={props.recentProject}>
           {(project) => {
@@ -78,6 +77,7 @@ export function HomeProjectLauncher(props: HomeProjectLauncherProps) {
             );
           }}
         </Show>
+        <HomeExperienceBoundary locale={props.locale} onEnter={props.onEnterExperience} />
 
         <details class="cs-home-about" data-home-about>
           <summary>{t("home.loopFactory", props.locale)}</summary>

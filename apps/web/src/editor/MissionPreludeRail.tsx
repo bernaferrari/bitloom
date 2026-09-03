@@ -27,6 +27,7 @@ import { LivingDevicePanel, type LivingDevicePanelProps } from "./LivingDevicePa
 export type MissionPreludeRailProps = {
   locale: LocaleId;
   activeMission: Mission | null;
+  foregroundLiving: boolean;
   living: Omit<LivingDevicePanelProps, "locale">;
   freePlay: Omit<FreePlayRailProps, "locale">;
   firstSession: Omit<FirstSessionGuidanceProps, "locale">;
@@ -48,11 +49,16 @@ export function MissionPreludeRail(props: MissionPreludeRailProps) {
         </>
       }
     >
+      <Show when={props.foregroundLiving}>
+        <LivingDevicePanel locale={props.locale} {...props.living} />
+      </Show>
       <div class="cs-mission-primary">{props.children}</div>
       <details class="cs-mission-context">
         <summary>{t("rail.details", props.locale)}</summary>
         <div class="cs-mission-context__body">
-          <LivingDevicePanel locale={props.locale} {...props.living} />
+          <Show when={!props.foregroundLiving}>
+            <LivingDevicePanel locale={props.locale} {...props.living} />
+          </Show>
           <FirstSessionGuidance locale={props.locale} {...props.firstSession} />
           <CurriculumSpine locale={props.locale} {...props.curriculum} />
           <MissionReadinessCard locale={props.locale} {...props.readiness} />

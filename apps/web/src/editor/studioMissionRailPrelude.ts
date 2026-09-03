@@ -15,6 +15,7 @@ export function buildPreludeRailProps(
   return {
     locale: props.locale,
     activeMission: props.activeMission,
+    foregroundLiving: props.foregroundLiving,
     living: {
       demandLevel: props.living.demandLevel,
       demand: props.living.demand,

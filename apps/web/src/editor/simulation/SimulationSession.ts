@@ -27,6 +27,7 @@ import {
 } from "@signal-foundry/simulator-wasm";
 
 export type SimulationBackendName = "js" | "wasm";
+export type SimulationBackendPreference = "automatic" | SimulationBackendName;
 export type SimulationExecutionLane = "main" | "worker";
 export type SimulationDiagnostic = {
   backend: SimulationBackendName;
@@ -48,6 +49,7 @@ export type SimulationSessionConfig = {
   netlist: Netlist;
   revision: number;
   timed: boolean;
+  backend?: SimulationBackendPreference;
   defaultDelayPs?: number;
   requireExplanation?: boolean;
 };
@@ -90,6 +92,7 @@ const WORKER_GATE_THRESHOLD = 500;
  */
 export function isWorkerEligible(config: SimulationSessionConfig): boolean {
   if (
+    config.backend === "wasm" ||
     config.timed ||
     config.requireExplanation ||
     config.netlist.gates.length < WORKER_GATE_THRESHOLD
@@ -120,7 +123,7 @@ export class SimulationSession {
   constructor(config: SimulationSessionConfig) {
     this.config = config;
     const delay = config.defaultDelayPs ?? 100;
-    this.key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    this.key = `${config.revision}:${config.timed ? 1 : 0}:${config.backend ?? "automatic"}:${JSON.stringify(config.netlist)}`;
     const worker = isWorkerEligible(config) ? createSimulationWorkerClient() : null;
     if (worker) {
       this.workerClient = worker;
@@ -143,6 +146,11 @@ export class SimulationSession {
       };
       return;
     }
+    if (config.backend === "js") {
+      this.engine = jsPort(config.netlist, config.timed, delay);
+      this.diagnosticValue = { backend: "js", limitations: [], reason: "backend-requested" };
+      return;
+    }
     // Rust/WASM serves every design now that explain() ships in the WASM
     // engine; the JS engine stays only as the fallback for netlists the
     // WASM loader rejects (and as the cross-engine test oracle).
@@ -150,9 +158,11 @@ export class SimulationSession {
     if (wasm) {
       this.engine = wasmPort(wasm);
       this.diagnosticValue = { backend: "wasm", limitations: [] };
-    } else {
+    } else if (config.backend !== "wasm") {
       this.engine = jsPort(config.netlist, config.timed, delay);
       this.diagnosticValue = { backend: "js", limitations: [], reason: "wasm-netlist-unsupported" };
+    } else {
+      throw new Error("Requested WASM simulator does not support this netlist");
     }
   }
 
@@ -237,7 +247,7 @@ export class SimulationSessionManager {
   private current: SimulationSession | null = null;
 
   session(config: SimulationSessionConfig): SimulationSession {
-    const key = `${config.revision}:${config.timed ? 1 : 0}:${JSON.stringify(config.netlist)}`;
+    const key = `${config.revision}:${config.timed ? 1 : 0}:${config.backend ?? "automatic"}:${JSON.stringify(config.netlist)}`;
     if (this.current?.key !== key) {
       this.current?.dispose();
       this.current = new SimulationSession(config);
@@ -254,6 +264,7 @@ export class SimulationSessionManager {
 export type PackedSimulationSessionConfig = Readonly<{
   netlist: HierarchicalPackedNetlistV2;
   timed: boolean;
+  backend?: SimulationBackendPreference;
   defaultDelayPs?: number;
 }>;
 
@@ -270,7 +281,12 @@ export function isPackedWorkerEligible(
   config: PackedSimulationSessionConfig,
   workerAvailable = typeof Worker !== "undefined",
 ): boolean {
-  if (!workerAvailable || config.timed || config.netlist.modules[config.netlist.top] === undefined)
+  if (
+    !workerAvailable ||
+    config.backend === "wasm" ||
+    config.timed ||
+    config.netlist.modules[config.netlist.top] === undefined
+  )
     return false;
   const gates = Object.values(config.netlist.modules).flatMap((module) => module.gates);
   if (gates.length < PACKED_WORKER_GATE_THRESHOLD) return false;
@@ -293,7 +309,7 @@ export class PackedSimulationSession {
 
   constructor(private readonly config: PackedSimulationSessionConfig) {
     const delay = config.defaultDelayPs ?? 100;
-    this.key = `${config.timed ? 1 : 0}:${delay}:${JSON.stringify(config.netlist)}`;
+    this.key = `${config.timed ? 1 : 0}:${delay}:${config.backend ?? "automatic"}:${JSON.stringify(config.netlist)}`;
     const worker = isPackedWorkerEligible(config) ? createPackedSimulationWorkerClient() : null;
     if (worker) {
       this.workerClient = worker;
@@ -309,22 +325,35 @@ export class PackedSimulationSession {
     }
     this.workerClient = null;
     if (config.timed) {
-      const wasm = createPackedTimedWasmEngine(config.netlist, delay);
+      const wasm =
+        config.backend === "js" ? null : createPackedTimedWasmEngine(config.netlist, delay);
+      if (config.backend === "wasm" && !wasm)
+        throw new Error("Requested WASM simulator does not support this packed netlist");
       this.timed = wasm ?? new PackedTimedEngineV2(elaboratePackedNetlistV2(config.netlist), delay);
       this.untimed = null;
       this.diagnosticValue = {
         backend: wasm ? "wasm" : "js",
         limitations: ["explain"],
-        ...(!wasm ? { reason: "packed-wasm-unavailable" } : {}),
+        ...(!wasm
+          ? {
+              reason: config.backend === "js" ? "backend-requested" : "packed-wasm-unavailable",
+            }
+          : {}),
       };
     } else {
-      const wasm = createPackedWasmEngine(config.netlist);
+      const wasm = config.backend === "js" ? null : createPackedWasmEngine(config.netlist);
+      if (config.backend === "wasm" && !wasm)
+        throw new Error("Requested WASM simulator does not support this packed netlist");
       this.untimed = wasm ?? new PackedEngineV2(elaboratePackedNetlistV2(config.netlist));
       this.timed = null;
       this.diagnosticValue = {
         backend: wasm ? "wasm" : "js",
         limitations: ["explain"],
-        ...(!wasm ? { reason: "packed-wasm-unavailable" } : {}),
+        ...(!wasm
+          ? {
+              reason: config.backend === "js" ? "backend-requested" : "packed-wasm-unavailable",
+            }
+          : {}),
       };
     }
   }
@@ -372,7 +401,7 @@ export class PackedSimulationSessionManager {
   private current: PackedSimulationSession | null = null;
 
   session(config: PackedSimulationSessionConfig): PackedSimulationSession {
-    const key = `${config.timed ? 1 : 0}:${config.defaultDelayPs ?? 100}:${JSON.stringify(config.netlist)}`;
+    const key = `${config.timed ? 1 : 0}:${config.defaultDelayPs ?? 100}:${config.backend ?? "automatic"}:${JSON.stringify(config.netlist)}`;
     if (this.current?.key !== key) {
       this.current?.dispose();
       this.current = new PackedSimulationSession(config);

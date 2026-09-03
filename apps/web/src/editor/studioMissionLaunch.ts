@@ -2,7 +2,7 @@ import type { Mission } from "../lib/missions";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
 import type { LearningAssessment } from "../lib/learningEvidence";
-import { PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
+import { loadPlayOnboarding, PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 
 type StudioMissionLaunchPorts = {
@@ -39,6 +39,12 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
     ports.setStatus(t("classroom.editorStatus", ports.locale));
     return;
   }
+  if (ports.metadata().experience === "studio" && !ports.learningAssessment()) {
+    ports.setActiveMission(null);
+    ports.setActiveMissionId("");
+    ports.setStatus(ports.freePlayStatus());
+    return;
+  }
   try {
     const mod = await import("../lib/missions");
     if (ports.activeMission()) return;
@@ -54,6 +60,12 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
       ports.metadata().experience === "play" &&
       ports.metadata().playCampaign === FIRST_HOUR_CAMPAIGN_ID;
     const playFirstLightOnboarding = playFirstLight && !launch.missionId;
+    const playOnboardingBeat = playFirstLightOnboarding
+      ? loadPlayOnboarding(
+          ports.projectId,
+          typeof localStorage === "undefined" ? undefined : localStorage,
+        ).beat
+      : null;
     // The first Play launch has no durable mission id and should open the
     // inverter onboarding. Once the player chooses an ownership direction,
     // persistWorkspaceMode stores that real mission id; it must win on reload
@@ -66,12 +78,19 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
     if (mission) {
       const assessment = ports.learningAssessment();
       const playMission = playFirstLightOnboarding
-        ? {
-            ...mission,
-            id: PLAY_FIRST_LIGHT_MISSION_ID,
-            requirePrediction: false,
-            goal: t("play.onboarding.beat1", ports.locale),
-          }
+        ? playOnboardingBeat === 2
+          ? {
+              ...mission,
+              id: "sf.blink",
+              requirePrediction: true,
+              goal: t("play.onboarding.beat2", ports.locale),
+            }
+          : {
+              ...mission,
+              id: PLAY_FIRST_LIGHT_MISSION_ID,
+              requirePrediction: false,
+              goal: t("play.onboarding.beat1", ports.locale),
+            }
         : mission;
       ports.setActiveMission(
         assessment?.missionId === playMission.id
@@ -80,7 +99,10 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
       );
       ports.setStatus(
         playFirstLightOnboarding
-          ? t("play.onboarding.beat1", ports.locale)
+          ? t(
+              playOnboardingBeat === 2 ? "play.onboarding.beat2" : "play.onboarding.beat1",
+              ports.locale,
+            )
           : ports.missionStatus(mission),
       );
       return;

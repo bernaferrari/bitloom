@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createComponentId } from "@signal-foundry/core";
 import { createEmptyProject } from "@signal-foundry/project-model";
 import {
   createClassroomProject,
@@ -51,9 +52,23 @@ describe("classroom assignment artifact", () => {
     expect(validateAssignmentArtifact(INTRO_ASSIGNMENT).ok).toBe(true);
   });
   it("carries assignment-owned workspace constraints into the shared project", () => {
+    const circuitId = INTRO_ASSIGNMENT.starterProject.activeCircuitId!;
+    const circuit = INTRO_ASSIGNMENT.starterProject.circuitDocuments[circuitId]!;
     const project = createClassroomProject({
       ...INTRO_ASSIGNMENT,
       id: "and-gate-v1",
+      starterProject: {
+        ...INTRO_ASSIGNMENT.starterProject,
+        circuitDocuments: {
+          ...INTRO_ASSIGNMENT.starterProject.circuitDocuments,
+          [circuitId]: {
+            ...circuit,
+            components: circuit.components.map((component) =>
+              component.typeId === "C-NOT" ? { ...component, typeId: "C-AND" } : component,
+            ),
+          },
+        },
+      },
       allowedComponents: ["C-INPUT", "C-AND", "C-OUTPUT"],
     });
     expect(project.metadata).toMatchObject({
@@ -87,5 +102,29 @@ describe("classroom assignment artifact", () => {
       false,
     );
     expect(encodeAssignmentArtifact(sample)).not.toContain("secret");
+  });
+  it("rejects starter components outside the assignment allowlist", () => {
+    const circuitId = INTRO_ASSIGNMENT.starterProject.activeCircuitId!;
+    const circuit = INTRO_ASSIGNMENT.starterProject.circuitDocuments[circuitId]!;
+    const invalidStarter = {
+      ...INTRO_ASSIGNMENT.starterProject,
+      circuitDocuments: {
+        ...INTRO_ASSIGNMENT.starterProject.circuitDocuments,
+        [circuitId]: {
+          ...circuit,
+          components: [
+            ...circuit.components,
+            { ...circuit.components[0]!, id: createComponentId(), typeId: "C-AND" },
+          ],
+        },
+      },
+    };
+
+    expect(
+      validateAssignmentArtifact({ ...INTRO_ASSIGNMENT, starterProject: invalidStarter }),
+    ).toMatchObject({
+      ok: false,
+      issues: [expect.stringContaining("starterProject: component type C-AND is not allowed")],
+    });
   });
 });

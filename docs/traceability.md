@@ -1,6 +1,18 @@
 # Requirements traceability
 
-Generated from IMPLEMENTATION_MANIFEST.yaml.
+Generated from `docs/IMPLEMENTATION_MANIFEST.yaml` by `scripts/generate-docs.mjs`; refreshed
+2026-09-03. The manifest generator currently marks the M0 foundation rows as `done`, M0 rows
+outside that set as `in_progress`, and later milestone rows as `todo`. These are manifest
+planning statuses, not a claim that later work is absent from the repository.
+
+The current experience work is additionally evidenced by automated browser coverage (without
+human-validation claims):
+
+| Area | Evidence |
+| --- | --- |
+| Play first-hour loop | `apps/web/e2e/play-first-light.spec.ts` |
+| Studio ↔ Play project handoff | `apps/web/e2e/project-experience-handoff.spec.ts` |
+| Classroom assignment, visible tests, submission, and failure scrolling | `apps/web/e2e/classroom-assignment.spec.ts` |
 
 | Requirement | Title                                         | Epic  | Milestone | Package / surface                        | Status |
 | ----------- | --------------------------------------------- | ----- | --------- | ---------------------------------------- | ------ |

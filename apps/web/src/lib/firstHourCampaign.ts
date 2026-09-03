@@ -26,6 +26,8 @@ export type FirstHourCampaignState = Readonly<{
   current: FirstHourBeatId;
   completed: readonly FirstHourBeatId[];
   ownershipChoice: FirstHourDirection | null;
+  /** True only after a Demand run exposed an actual display shortfall/stall. */
+  displayPressureObserved: boolean;
 }>;
 
 export type FirstHourCampaignEvent =
@@ -34,6 +36,7 @@ export type FirstHourCampaignEvent =
   | "prediction-made"
   | "pattern-repeated"
   | "workload-run"
+  | "display-pressure-observed"
   | "chip-made"
   | "display-pressure"
   | "ownership-review";
@@ -109,6 +112,7 @@ export function initialFirstHourCampaign(): FirstHourCampaignState {
     current: "first-light",
     completed: [],
     ownershipChoice: null,
+    displayPressureObserved: false,
   };
 }
 
@@ -127,7 +131,23 @@ export function advanceFirstHourCampaign(
   state: FirstHourCampaignState,
   event: FirstHourCampaignEvent,
 ): FirstHourCampaignState {
+  // Pressure evidence is a persisted campaign fact, not a beat. It can be
+  // observed while entering or sitting on the pressure lesson, but never
+  // before the learner reaches the display workload portion of Play.
+  if (event === "display-pressure-observed") {
+    if (
+      (state.current !== "display-workload" && state.current !== "display-pressure") ||
+      state.displayPressureObserved
+    ) {
+      return state;
+    }
+    return { ...state, version: FIRST_HOUR_CAMPAIGN_VERSION, displayPressureObserved: true };
+  }
   if (EVENT_FOR_BEAT[state.current] !== event) return state;
+  // A fully provisioned board can settle every requested pixel immediately.
+  // That is a successful workload run, but it has not taught the pressure
+  // lesson. Require a previously observed shortfall/stall before advancing.
+  if (state.current === "display-pressure" && !state.displayPressureObserved) return state;
   const completed = [...state.completed, state.current];
   const next = ORDER[firstHourBeatIndex(state.current) + 1];
   return next
@@ -150,6 +170,7 @@ export function serializeFirstHourCampaign(state: FirstHourCampaignState): strin
     current: state.current,
     completed: [...state.completed],
     ownershipChoice: state.ownershipChoice,
+    displayPressureObserved: state.displayPressureObserved,
   });
 }
 
@@ -174,10 +195,43 @@ export function parseFirstHourCampaign(raw: string | null | undefined): FirstHou
       current: value.current as FirstHourBeatId,
       completed: [...new Set(completed)],
       ownershipChoice,
+      displayPressureObserved: value.displayPressureObserved === true,
     };
   } catch {
     return initialFirstHourCampaign();
   }
+}
+
+/**
+ * Demand evidence that can arm the later display-pressure completion.
+ * Detached aggregate counts are deliberately ignored: only causal accepted
+ * transactions can prove fulfillment, and any missing fulfillment is a real
+ * shortfall. The caller supplies the explicit Run-click boundary.
+ */
+export function displayPressureObservationEventFromMetrics(
+  metrics: Readonly<{
+    backpressured: number;
+    acceptedTransactions: readonly Readonly<{ causalId: string }>[];
+  }>,
+  targetTransactions: number,
+  demandLevel: number,
+): FirstHourCampaignEvent | null {
+  const target = Number.isFinite(targetTransactions)
+    ? Math.max(1, Math.floor(targetTransactions))
+    : 1;
+  const accepted = new Set(
+    metrics.acceptedTransactions
+      .map((transaction) =>
+        typeof transaction.causalId === "string" ? transaction.causalId.trim() : "",
+      )
+      .filter((causalId) => causalId.length > 0),
+  ).size;
+  const backpressured = Number.isFinite(metrics.backpressured)
+    ? Math.max(0, Math.floor(metrics.backpressured))
+    : 0;
+  return demandLevel > 0 && (accepted < target || backpressured > 0)
+    ? "display-pressure-observed"
+    : null;
 }
 
 export function firstHourCampaignStorageKey(projectId: string): string {

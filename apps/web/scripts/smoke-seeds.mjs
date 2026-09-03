@@ -4,20 +4,21 @@
  * Run: node apps/web/scripts/smoke-seeds.mjs
  */
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-import { createRequire } from "node:module";
 
-const require = createRequire(import.meta.url);
-// Parse starters + curriculum from source text (no TS loader required)
+// Parse starters from source text and mission ids from the generated canonical catalog.
+// Keeping this script loader-free makes it suitable for the root CI smoke gate.
 const starters = readFileSync(new URL("../src/lib/starters.ts", import.meta.url), "utf8");
-const foundry = readFileSync(new URL("../src/lib/foundryCurriculum.ts", import.meta.url), "utf8");
+const foundry = JSON.parse(
+  readFileSync(
+    new URL("../src/lib/content-data/signal-foundry-capsules.json", import.meta.url),
+    "utf8",
+  ),
+);
 const seedRe = /seed:\s*"([^"]+)"/g;
-const idRe = /id:\s*"(sf\.[^"]+)"/g;
 const seeds = new Set();
 let m;
 while ((m = seedRe.exec(starters))) seeds.add(m[1]);
-const missions = new Set();
-while ((m = idRe.exec(foundry))) missions.add(m[1]);
+const missions = new Set(foundry.map((mission) => mission.id));
 
 const map = {
   inverter: "sf.blink",

@@ -42,14 +42,16 @@ function bottleneckRow(
 export function BoardThroughputHud(props: BoardThroughputHudProps) {
   const [explanationOpen, setExplanationOpen] = createSignal(false);
   const transactionMetrics = () => props.throughput?.transactions;
-  const explanation = () =>
-    props.workloadSlice === "display-foundry" && props.transactionTarget != null && props.throughput?.bottleneck
-      ? explainFactoryFailure({
-          targetAccepted: props.transactionTarget,
-          metrics: transactionMetrics(),
-          bottleneck: props.throughput.bottleneck,
-        })
-      : null;
+  const explanation = () => {
+    const throughput = props.throughput;
+    if (props.workloadSlice !== "display-foundry" || props.transactionTarget == null || !throughput)
+      return null;
+    return explainFactoryFailure({
+      targetAccepted: props.transactionTarget,
+      metrics: transactionMetrics(),
+      ...(throughput.bottleneck ? { bottleneck: throughput.bottleneck } : {}),
+    });
+  };
   return (
     <Show when={(props.visible && props.throughput) || props.crossroadsResult}>
       <div class="cs-metrics-hud" data-throughput-hud>

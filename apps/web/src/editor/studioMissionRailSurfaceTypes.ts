@@ -15,6 +15,7 @@ export type LivingGuide = { goal: string; blurb: string; kind: string } | null;
 export type StudioMissionRailSurfaceProps = Readonly<{
   locale: LocaleId;
   activeMission: Mission | null;
+  foregroundLiving: boolean;
   living: Readonly<{
     demandLevel: number;
     demand: DemandProfile;

@@ -63,15 +63,23 @@ test("Play first light teaches the inverter in two beats", async ({ page }) => {
   await expect(page.locator("body")).not.toContainText(/make the light turn off|place NOT/i);
 
   await connectPins(page, { componentIndex: 0, pinId: "y" }, { componentIndex: 1, pinId: "a" });
-  await page.evaluate(() => {
-    const run = (window as typeof window & { __csRunMissionCheck?: () => unknown }).__csRunMissionCheck;
-    if (!run) throw new Error("Play mission check hook was not installed");
-    run();
-  });
+  const testStructure = page.getByRole("button", { name: "Test structure" });
+  await expect(testStructure).toBeVisible();
+  await testStructure.click();
 
   await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "3");
+  await expect(board).toHaveAttribute("data-document-persisted", "true");
+  await expect(page.locator("[data-living-device]")).toBeVisible();
   await expect(page.locator("body")).toContainText("Now make the light turn off when the switch is on.");
   await expect(page.locator("body")).toContainText(/NOT|inversion/i);
+
+  await page.reload();
+  await expect(board).toHaveAttribute("data-hydration-state", "ready");
+  await expect(board).toHaveAttribute("data-component-count", "3");
+  await expect(page.locator("body")).toContainText(
+    "Now make the light turn off when the switch is on.",
+  );
+  await expect(page.locator("body")).not.toContainText("Connect A directly to Y to turn the light on.");
 });
 
 test("Play first hour records each campaign beat in order", async ({ page }) => {
@@ -101,12 +109,7 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     { componentIndex: 0, pinId: "y" },
     { componentIndex: 1, pinId: "a" },
   );
-  await page.evaluate(() => {
-    const run = (window as typeof window & { __csRunMissionCheck?: () => unknown })
-      .__csRunMissionCheck;
-    if (!run) throw new Error("Play mission check hook was not installed");
-    run();
-  });
+  await page.getByRole("button", { name: "Test structure" }).click();
   await expectCampaign(page, "inversion", ["first-light"]);
   await expect(studio).toHaveAttribute("data-component-count", "3");
   await expect(studio).toHaveAttribute("data-wire-count", "0");
@@ -186,6 +189,13 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   await page.evaluate(() =>
     window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
   );
+  await expectCampaign(page, "display-workload", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+  ]);
   await page.locator("[data-dock-run]").click();
   await page.evaluate(() =>
     window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
@@ -229,6 +239,11 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "data-demand-order-state",
     "backpressured",
   );
+  const causal = page.locator("[data-throughput-causal]");
+  await expect(causal).toBeVisible();
+  await causal.getByRole("button").first().click();
+  await expect(page.locator("[data-causal-chain]")).toBeVisible();
+  await expect(page.locator("[data-causal-chain]")).toContainText(/target|accepted|backpressure/i);
 
   // Add sixteen independently driven pixel lanes. This is a real board
   // redesign: each lane is an input/output path that settles to a binary value,

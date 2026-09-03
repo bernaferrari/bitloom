@@ -13,6 +13,25 @@ function throughput(cps: number) {
 }
 
 describe("livingDeviceGuide", () => {
+  it("keeps the synthetic Play first-light alias quiet", () => {
+    expect(
+      livingDeviceGuide({
+        locale: "en",
+        living: living({
+          profile: demandProfile(1),
+          emitters: [],
+          values: {},
+          simRunning: true,
+          throughput: throughput(10),
+        }),
+        demandLevel: 1,
+        simRunning: true,
+        missionId: "play.first-light",
+        seen: new Set(),
+      }),
+    ).toBeNull();
+  });
+
   it("celebrates glow, guides starve/seal, then stamp inventory", () => {
     const seen = new Set<string>();
     const baseEmitters = Array.from({ length: 8 }, (_, i) => ({

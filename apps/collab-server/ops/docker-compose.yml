@@ -38,8 +38,8 @@ services:
         pnpm --filter "@signal-foundry/collab-server" exec tsx src/main.ts
     environment:
       &collab-environment # Drill-only fixed values, distinct and >= 32 chars (server refuses less).
-      COLLAB_SECRET: "drill-secret-not-for-production-0123456789abcdef"
-      COLLAB_IDENTITY_SECRET: "drill-identity-secret-not-for-production-0123456789"
+      COLLAB_SECRET: "dummy-drill-secret-not-for-production-0123456789abcdef"
+      COLLAB_IDENTITY_SECRET: "dummy-drill-identity-secret-not-for-production-0123456789"
       COLLAB_REDIS_URL: "redis://redis:6379"
       COLLAB_PORT: "1234"
       COLLAB_ALLOWED_ORIGINS: "http://localhost:5174"

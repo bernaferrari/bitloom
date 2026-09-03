@@ -14,6 +14,7 @@ import {
   type PackedSimulationSession,
   type PackedSimulationStep,
   type SimulationSession,
+  type SimulationBackendPreference,
 } from "./SimulationSession";
 import type { GeometryCircuitLibrary } from "../document/componentGeometry";
 import { componentGeometry } from "../document/componentGeometry";
@@ -38,6 +39,7 @@ export type SimulationPipelineRequest = Readonly<{
   clockPhase: Logic;
   revision: number;
   timed: boolean;
+  backend?: SimulationBackendPreference;
   simulationSessions: SimulationSessionManager;
   packedSimulationSessions: PackedSimulationSessionManager;
   defaultDelayPs?: number;
@@ -221,6 +223,7 @@ export async function runSimulationPipeline(
     const session = request.packedSimulationSessions.session({
       netlist: packedResult.build.netlist,
       timed: request.timed,
+      ...(request.backend === undefined ? {} : { backend: request.backend }),
       ...(request.defaultDelayPs === undefined ? {} : { defaultDelayPs: request.defaultDelayPs }),
     });
     return {
@@ -241,6 +244,7 @@ export async function runSimulationPipeline(
     netlist,
     revision: request.revision,
     timed: request.timed,
+    ...(request.backend === undefined ? {} : { backend: request.backend }),
     ...(request.defaultDelayPs === undefined ? {} : { defaultDelayPs: request.defaultDelayPs }),
     ...(request.requireExplanation === undefined
       ? {}

@@ -10,6 +10,7 @@ import {
   saveFirstHourCampaign,
   workloadEventFromMetrics,
   repetitionEventFromTypeIds,
+  displayPressureObservationEventFromMetrics,
 } from "./firstHourCampaign";
 
 describe("first-hour Play campaign", () => {
@@ -35,6 +36,11 @@ describe("first-hour Play campaign", () => {
       "make-chip",
       "display-workload",
     ]);
+    expect(state.displayPressureObserved).toBe(false);
+    expect(advanceFirstHourCampaign(state, "display-pressure")).toBe(state);
+    state = advanceFirstHourCampaign(state, "display-pressure-observed");
+    expect(state.displayPressureObserved).toBe(true);
+    expect(advanceFirstHourCampaign(state, "display-pressure").current).toBe("ownership");
   });
 
   it("round-trips a versioned project record and rejects unknown versions", () => {
@@ -58,6 +64,7 @@ describe("first-hour Play campaign", () => {
     );
     expect(state.completed).toEqual(["first-light"]);
     expect(state.current).toBe("prediction");
+    expect(state.displayPressureObserved).toBe(false);
   });
 
   it("ties the display workload beat to accepted causal work, not a completion flag", () => {
@@ -65,6 +72,37 @@ describe("first-hour Play campaign", () => {
     expect(
       workloadEventFromMetrics({ accepted: 1, acceptedTransactions: [{ causalId: "display:1" }] }),
     ).toBe("workload-run");
+  });
+
+  it("arms pressure only for a post-Demand shortfall or backpressure run", () => {
+    expect(
+      displayPressureObservationEventFromMetrics(
+        { acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }], backpressured: 0 },
+        2,
+        1,
+      ),
+    ).toBeNull();
+    expect(
+      displayPressureObservationEventFromMetrics(
+        { acceptedTransactions: [{ causalId: "pixel:0" }], backpressured: 0 },
+        2,
+        1,
+      ),
+    ).toBe("display-pressure-observed");
+    expect(
+      displayPressureObservationEventFromMetrics(
+        { acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }], backpressured: 1 },
+        2,
+        1,
+      ),
+    ).toBe("display-pressure-observed");
+    expect(
+      displayPressureObservationEventFromMetrics(
+        { acceptedTransactions: [], backpressured: 1 },
+        8,
+        0,
+      ),
+    ).toBeNull();
   });
 
   it("recognizes visible repetition only when duplication creates a fourth copy", () => {
@@ -83,6 +121,7 @@ describe("first-hour Play campaign", () => {
       "pattern-repeated",
       "chip-made",
       "workload-run",
+      "display-pressure-observed",
       "display-pressure",
     ] as const) {
       state = advanceFirstHourCampaign(state, event);
