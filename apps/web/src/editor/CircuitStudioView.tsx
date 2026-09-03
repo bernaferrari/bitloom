@@ -6,11 +6,7 @@ import { StudioDialogsSection } from "./viewDialogSections";
 import { StudioBoardChrome } from "./StudioBoardChrome";
 import { createStudioBoardChromeProps } from "./studioBoardChromeModel";
 import { missionStructureReadyForTest } from "./studioBoardOverlayOwner";
-import {
-  chromeMetricsCpi,
-  chromeSelectedWire,
-  chromeWireHintLabel,
-} from "./studioBoardChromeOwner";
+import { chromeMetricsCpi, chromeSelectedWire, chromeWireHintLabel } from "./studioBoardChromeOwner";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
 import { StudioBoardOverlaysSection } from "./StudioBoardOverlaysSection";
 import { scaffoldBannerBody, scaffoldBannerTone } from "./studioMissionUi";
@@ -39,7 +35,7 @@ import { componentDisplayName } from "./labels";
 import { WorkspaceStateBar } from "./WorkspaceStateBar";
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { uiText as t } from "../lib/i18n";
-import { experienceFromMetadata, workspacePolicyFor } from "../lib/experience";
+import { experienceFromMetadata, workspacePolicyFromMetadata } from "../lib/experience";
 import { ExperienceChrome } from "./ExperienceChrome";
 import { markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
 import { firstHourDirectionMissionId } from "../lib/firstHourCampaign";
@@ -203,7 +199,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     leftoverSelection,
   } = viewProps.model.shell;
   const experience = () => experienceFromMetadata(props.project.metadata);
-  const workspacePolicy = () => workspacePolicyFor(experience());
+  const workspacePolicy = () => workspacePolicyFromMetadata(props.project.metadata);
   const {
     onCanvasContextMenu,
     duplicateSelection,
@@ -247,6 +243,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
           experience={experience().id}
           locale={localeId()}
           projectId={props.project.id}
+          playCampaign={props.project.metadata.playCampaign}
           onChoosePlayDirection={(direction) => openMissionById(
             firstHourDirectionMissionId(direction), { forceSeed: true, bypassUnlock: true },
           )}

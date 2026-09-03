@@ -23,7 +23,9 @@ export type ExperienceDefinition = Readonly<{
 export const EXPERIENCES: readonly ExperienceDefinition[] = [
   {
     id: "play",
-    labelKey: "home.experience.playLabel", promiseKey: "home.experience.playPromise", actionKey: "home.experience.playAction",
+    labelKey: "home.experience.playLabel",
+    promiseKey: "home.experience.playPromise",
+    actionKey: "home.experience.playAction",
     capabilities: {
       workload: true,
       transactionWorkload: true,
@@ -34,7 +36,9 @@ export const EXPERIENCES: readonly ExperienceDefinition[] = [
   },
   {
     id: "studio",
-    labelKey: "home.experience.studioLabel", promiseKey: "home.experience.studioPromise", actionKey: "home.experience.studioAction",
+    labelKey: "home.experience.studioLabel",
+    promiseKey: "home.experience.studioPromise",
+    actionKey: "home.experience.studioAction",
     capabilities: {
       workload: true,
       transactionWorkload: false,
@@ -45,7 +49,9 @@ export const EXPERIENCES: readonly ExperienceDefinition[] = [
   },
   {
     id: "classroom",
-    labelKey: "home.experience.classroomLabel", promiseKey: "home.experience.classroomPromise", actionKey: "home.experience.classroomAction",
+    labelKey: "home.experience.classroomLabel",
+    promiseKey: "home.experience.classroomPromise",
+    actionKey: "home.experience.classroomAction",
     capabilities: {
       workload: true,
       transactionWorkload: false,
@@ -58,6 +64,34 @@ export const EXPERIENCES: readonly ExperienceDefinition[] = [
 
 export type ExperienceMarker = ExperienceId;
 
+/** Assignment-owned palette policy carried with the canonical project artifact. */
+export const CLASSROOM_ALLOWED_COMPONENTS_META_KEY = "classroom.allowedComponents.v1";
+
+export function encodeClassroomAllowedComponents(typeIds: readonly string[]): string {
+  return JSON.stringify([...new Set(typeIds)]);
+}
+
+export function classroomAllowedComponentsFromMetadata(
+  metadata: Readonly<Record<string, string>> | null | undefined,
+): readonly string[] {
+  if (metadata?.experience !== "classroom") return [];
+  const raw = metadata[CLASSROOM_ALLOWED_COMPONENTS_META_KEY];
+  if (!raw) return [];
+  try {
+    const value = JSON.parse(raw) as unknown;
+    if (
+      !Array.isArray(value) ||
+      value.length === 0 ||
+      value.some((typeId) => typeof typeId !== "string" || !typeId.trim()) ||
+      new Set(value).size !== value.length
+    )
+      return [];
+    return value;
+  } catch {
+    return [];
+  }
+}
+
 /** Presentation policy only; project and simulator semantics stay shared. */
 export type ExperienceWorkspacePolicy = Readonly<{
   showCampaign: boolean;
@@ -68,16 +102,52 @@ export type ExperienceWorkspacePolicy = Readonly<{
   allowedComponentTypes: readonly string[] | null;
 }>;
 
-export function workspacePolicyFor(experience: ExperienceDefinition): ExperienceWorkspacePolicy {
-  if (experience.id === "play") return { showCampaign: true, showAssessment: false, showCollaborationAdmin: false, showHdlTools: false, foreground: "goal-workload", allowedComponentTypes: null };
-  if (experience.id === "classroom") return { showCampaign: false, showAssessment: true, showCollaborationAdmin: false, showHdlTools: false, foreground: "tests-evidence", allowedComponentTypes: ["C-INPUT", "C-NOT", "C-OUTPUT"] };
-  return { showCampaign: false, showAssessment: false, showCollaborationAdmin: true, showHdlTools: true, foreground: "engineering", allowedComponentTypes: null };
+export function workspacePolicyFor(
+  experience: ExperienceDefinition,
+  classroomAllowedComponentTypes: readonly string[] = [],
+): ExperienceWorkspacePolicy {
+  if (experience.id === "play")
+    return {
+      showCampaign: true,
+      showAssessment: false,
+      showCollaborationAdmin: false,
+      showHdlTools: false,
+      foreground: "goal-workload",
+      allowedComponentTypes: null,
+    };
+  if (experience.id === "classroom")
+    return {
+      showCampaign: false,
+      showAssessment: true,
+      showCollaborationAdmin: false,
+      showHdlTools: false,
+      foreground: "tests-evidence",
+      allowedComponentTypes: classroomAllowedComponentTypes,
+    };
+  return {
+    showCampaign: false,
+    showAssessment: false,
+    showCollaborationAdmin: true,
+    showHdlTools: true,
+    foreground: "engineering",
+    allowedComponentTypes: null,
+  };
 }
 
-export function filterPaletteGroupsForExperience<
+export function workspacePolicyFromMetadata(
+  metadata: Readonly<Record<string, string>> | null | undefined,
+): ExperienceWorkspacePolicy {
+  const experience = experienceFromMetadata(metadata);
+  return workspacePolicyFor(
+    experience,
+    experience.id === "classroom" ? classroomAllowedComponentsFromMetadata(metadata) : [],
+  );
+}
+
+export function filterPaletteGroupsForWorkspace<
   T extends Readonly<{ items: readonly Readonly<{ typeId: string }>[] }>,
->(groups: readonly T[], experience: ExperienceDefinition): T[] {
-  const allowed = workspacePolicyFor(experience).allowedComponentTypes;
+>(groups: readonly T[], metadata: Readonly<Record<string, string>> | null | undefined): T[] {
+  const allowed = workspacePolicyFromMetadata(metadata).allowedComponentTypes;
   if (!allowed) return [...groups];
   return groups
     .map((group) => ({
@@ -105,10 +175,14 @@ export function workloadSliceFromMetadata(
 }
 
 export function experienceById(id: string | null | undefined): ExperienceDefinition {
-  return EXPERIENCES.find((experience) => experience.id === id)
-    ?? EXPERIENCES.find((experience) => experience.id === "studio")!;
+  return (
+    EXPERIENCES.find((experience) => experience.id === id) ??
+    EXPERIENCES.find((experience) => experience.id === "studio")!
+  );
 }
 
-export function experienceFromMetadata(metadata: Readonly<Record<string, string>> | null | undefined): ExperienceDefinition {
+export function experienceFromMetadata(
+  metadata: Readonly<Record<string, string>> | null | undefined,
+): ExperienceDefinition {
   return experienceById(metadata?.experience);
 }

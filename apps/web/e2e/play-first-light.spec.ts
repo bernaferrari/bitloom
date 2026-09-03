@@ -279,4 +279,10 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   ]);
   await expect.poll(() => campaignSnapshot(page)).toMatchObject({ ownershipChoice: "visual" });
   await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
+
+  // Ownership is durable: a refresh must reopen the selected machine rather
+  // than restarting the Play first-light onboarding mission.
+  await page.reload();
+  await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
 });

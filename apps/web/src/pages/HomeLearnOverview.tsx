@@ -1,190 +1,91 @@
-import { For, Show } from "solid-js";
 import type { LocaleId } from "../lib/i18n";
 import { t } from "../lib/i18n";
 
-export type LearningStageView = Readonly<{
-  id: string;
-  index: number;
-  title: string;
-  summary: string;
-  labCount: number;
-  status: "complete" | "current" | "up-next" | "locked";
-}>;
-
 export type HomeLearnOverviewProps = Readonly<{
   locale: LocaleId;
-  certified: boolean;
-  progressDone: number;
-  progressTotal: number;
-  currentTitle: string;
-  currentSummary: string;
-  currentMeta: string;
-  nextActionLabel: string;
-  stages: readonly LearningStageView[];
-  studioTime: string;
-  distinctDone: number;
-  distinctTotal: number;
-  retentionStatus: string;
-  retentionReady: boolean;
-  onNext: () => void;
-  onOpenElective: () => void;
+  onOpenClassroom: () => void;
+  onOpenPlay: () => void;
+  onOpenStudio: () => void;
 }>;
 
-function stageStatusLabel(status: LearningStageView["status"], locale: LocaleId) {
-  if (status === "complete") return t("learn.status.complete", locale);
-  if (status === "current") return t("learn.status.current", locale);
-  if (status === "up-next") return t("learn.status.upNext", locale);
-  return t("learn.status.locked", locale);
-}
-
-/** A learner-facing map. Dense curriculum mechanics stay behind the detail disclosure. */
+/** An optional Classroom entry point with Play and Studio routes over the same artifact. */
 export function HomeLearnOverview(props: HomeLearnOverviewProps) {
-  const progress = () =>
-    props.progressTotal > 0
-      ? Math.min(100, Math.round((props.progressDone / props.progressTotal) * 100))
-      : 0;
-
   return (
     <section class="cs-learn-overview" data-learn-overview aria-labelledby="learn-current-title">
       <div class="cs-learn-current">
         <div class="cs-learn-current-copy">
-          <p class="cs-learn-kicker">
-            {props.certified
-              ? t("learn.currentStage", props.locale)
-              : t("learn.startHere", props.locale)}
+          <p class="cs-learn-kicker">{t("learn.optionalClassroom", props.locale)}</p>
+          <h2 id="learn-current-title">{t("learn.classroomTitle", props.locale)}</h2>
+          <p class="cs-learn-current-summary">
+            {t("learn.classroomSummary", props.locale)}
           </p>
-          <h2 id="learn-current-title">{props.currentTitle}</h2>
-          <p class="cs-learn-current-summary">{props.currentSummary}</p>
           <div class="cs-learn-current-actions">
             <button
               type="button"
               class="cs-btn cs-btn--primary cs-btn--lg"
-              data-learn-next-action
-              onClick={props.onNext}
+              data-learn-classroom-action
+              onClick={props.onOpenClassroom}
             >
-              {props.nextActionLabel}
+              {t("learn.classroomAction", props.locale)}
               <span aria-hidden="true">→</span>
             </button>
-            <span>{props.currentMeta}</span>
+            <span>{t("learn.classroomMeta", props.locale)}</span>
           </div>
         </div>
 
-        <aside class="cs-learn-progress" aria-label={t("learn.progress", props.locale)}>
+        <aside class="cs-learn-progress" aria-label={t("learn.sharedArtifact", props.locale)}>
           <div class="cs-learn-progress-head">
-            <span>{t("learn.progress", props.locale)}</span>
-            <strong>{progress()}%</strong>
+            <span>{t("learn.sharedArtifact", props.locale)}</span>
+            <strong aria-hidden="true">◇</strong>
           </div>
-          <div
-            class="cs-learn-progress-track"
-            role="progressbar"
-            aria-label={t("learn.progress", props.locale)}
-            aria-valuenow={progress()}
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <i style={{ width: `${progress()}%` }} />
-          </div>
+          <p class="cs-learn-current-summary">
+            {t("learn.sharedArtifactSummary", props.locale)}
+          </p>
           <dl>
             <div>
-              <dt>{t("learn.completed", props.locale)}</dt>
-              <dd>
-                {props.progressDone} / {props.progressTotal}
-              </dd>
+              <dt>{t("home.experience.playLabel", props.locale)}</dt>
+              <dd>{t("learn.playMeta", props.locale)}</dd>
             </div>
             <div>
-              <dt>{t("learn.studioTime", props.locale)}</dt>
-              <dd>{props.studioTime}</dd>
+              <dt>{t("home.experience.studioLabel", props.locale)}</dt>
+              <dd>{t("learn.studioMeta", props.locale)}</dd>
             </div>
           </dl>
         </aside>
       </div>
 
-      <div class="cs-learn-map-head">
-        <div>
-          <p class="cs-learn-kicker">{t("learn.learningPath", props.locale)}</p>
-          <h2>{t("learn.fromGatesToCpu", props.locale)}</h2>
-        </div>
-        <p>
-          {t("learn.pathPace", props.locale)}
-          <small>{t("learn.unlockHint", props.locale)}</small>
-        </p>
-      </div>
-
-      <ol class="cs-learn-stage-list">
-        <For each={props.stages}>
-          {(stage) => (
-            <li
-              class="cs-learn-stage"
-              data-status={stage.status}
-              data-learn-stage={stage.id}
-              aria-label={`${stage.title}: ${
-                stage.status === "locked"
-                  ? `${stageStatusLabel(stage.status, props.locale)}; ${t("learn.afterStage", props.locale).replace("{n}", String(Math.max(1, stage.index - 1)))}`
-                  : stageStatusLabel(stage.status, props.locale)
-              }`}
-            >
-              <span class="cs-learn-stage-index" aria-hidden="true">
-                {stage.status === "complete" ? "✓" : stage.index}
-              </span>
-              <div>
-                <div class="cs-learn-stage-title-row">
-                  <h3>{stage.title}</h3>
-                  <span>
-                    {stage.status === "locked"
-                      ? t("learn.afterStage", props.locale).replace(
-                          "{n}",
-                          String(Math.max(1, stage.index - 1)),
-                        )
-                      : stageStatusLabel(stage.status, props.locale)}
-                  </span>
-                </div>
-                <p>{stage.summary}</p>
-                <small>
-                  {t("learn.labCount", props.locale).replace("{n}", String(stage.labCount))}
-                </small>
-              </div>
-            </li>
-          )}
-        </For>
-      </ol>
-
-      <div class="cs-learn-sidequests">
+      <div class="cs-learn-sidequests" data-learn-alternatives>
         <article>
-          <span class="cs-learn-sidequest-icon" aria-hidden="true">
-            ◇
-          </span>
+          <span class="cs-learn-sidequest-icon" aria-hidden="true">◇</span>
           <div>
-            <p class="cs-learn-kicker">{t("learn.optionalPractice", props.locale)}</p>
-            <h3>{t("learn.electives", props.locale)}</h3>
-            <p>
-              {t("learn.distinctProgress", props.locale)
-                .replace("{done}", String(props.distinctDone))
-                .replace("{total}", String(props.distinctTotal))}
-            </p>
+            <p class="cs-learn-kicker">{t("home.experience.playLabel", props.locale)}</p>
+            <h3>{t("learn.playAction", props.locale)}</h3>
+            <p>{t("learn.playMeta", props.locale)}</p>
           </div>
-          <button type="button" class="cs-btn cs-btn--secondary" onClick={props.onOpenElective}>
-            {t("learn.openElective", props.locale)}
+          <button
+            type="button"
+            class="cs-btn cs-btn--secondary"
+            data-learn-play-action
+            onClick={props.onOpenPlay}
+          >
+            {t("learn.playAction", props.locale)}
           </button>
         </article>
         <article>
-          <span class="cs-learn-sidequest-icon" aria-hidden="true">
-            ↻
-          </span>
+          <span class="cs-learn-sidequest-icon" aria-hidden="true">↗</span>
           <div>
-            <p class="cs-learn-kicker">{t("learn.retention", props.locale)}</p>
-            <h3>{t("learn.spacedCheck", props.locale)}</h3>
-            <p>{props.retentionStatus}</p>
+            <p class="cs-learn-kicker">{t("home.experience.studioLabel", props.locale)}</p>
+            <h3>{t("learn.studioAction", props.locale)}</h3>
+            <p>{t("learn.studioMeta", props.locale)}</p>
           </div>
-          <Show
-            when={props.retentionReady}
-            fallback={
-              <span class="cs-learn-locked">{t("learn.availableLater", props.locale)}</span>
-            }
+          <button
+            type="button"
+            class="cs-btn cs-btn--secondary"
+            data-learn-studio-action
+            onClick={props.onOpenStudio}
           >
-            <a class="cs-btn cs-btn--secondary" href="/quiz?mode=delayed">
-              {t("learn.beginCheck", props.locale)}
-            </a>
-          </Show>
+            {t("learn.studioAction", props.locale)}
+          </button>
         </article>
       </div>
     </section>

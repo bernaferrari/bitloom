@@ -24,7 +24,7 @@ import { resetCoreLabPass } from "../lib/coreLabGate";
 import { persistReduceMotion } from "../lib/reduceMotion";
 import { persistDeckMode } from "../lib/deckDetect";
 import { persistUiScale } from "../lib/uiScale";
-import { experienceFromMetadata, workspacePolicyFor } from "../lib/experience";
+import { workspacePolicyFromMetadata } from "../lib/experience";
 
 /** Left rail: asset palette, layers/object tree, and version history panels. */
 export function StudioLeftRailSection(props: {
@@ -424,7 +424,7 @@ export function StudioTopBarSection(props: {
       muted={muteSimSound()}
       moreOpen={moreOpen()}
       aiEnabled={missionAssist().aiEnabled}
-      showShare={workspacePolicyFor(experienceFromMetadata(projectLive().metadata)).showCollaborationAdmin}
+      showShare={workspacePolicyFromMetadata(projectLive().metadata).showCollaborationAdmin}
       onUndo={() => performHistory(false)}
       onRedo={() => undo?.redo()}
       onMuteChange={(value) => {

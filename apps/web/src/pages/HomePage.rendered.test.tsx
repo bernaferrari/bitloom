@@ -151,6 +151,30 @@ describe("HomePage destinations", () => {
     expect(faqItems[0]?.open).toBe(true);
   });
 
+  it.each([
+    ["en" as const, "Start intro assignment", "Open Play practice", "Open Studio"],
+    ["pt-BR" as const, "Começar tarefa introdutória", "Abrir prática no Play", "Abrir o Studio"],
+  ])("makes Learn an optional Classroom surface in %s", async (locale, classroom, play, studio) => {
+    setLocale(locale);
+    const container = renderHome();
+    container.querySelector<HTMLButtonElement>("[data-home-destination='learn']")?.click();
+    await Promise.resolve();
+
+    const learn = container.querySelector<HTMLElement>("[data-learn-overview]");
+    const copy = learn?.textContent ?? "";
+    expect(learn?.hidden).toBe(false);
+    expect(copy).toContain(classroom);
+    expect(copy).toContain(play);
+    expect(copy).toContain(studio);
+    expect(learn?.querySelector("[data-learn-classroom-action]")).not.toBeNull();
+    expect(learn?.querySelector("[data-learn-play-action]")).not.toBeNull();
+    expect(learn?.querySelector("[data-learn-studio-action]")).not.toBeNull();
+    expect(learn?.querySelector(".cs-learn-depth")).toBeNull();
+    expect(copy).not.toMatch(
+      /certification|certificação|Gate[- ]?[12]|four-week|quatro semanas|course catalog|catálogo|locked|bloquead|badge|selo/i,
+    );
+  });
+
   it("groups support by task and filters concise answers without expanding technical detail", async () => {
     const container = renderHome();
     container.querySelector<HTMLButtonElement>("[data-home-destination='support']")?.click();

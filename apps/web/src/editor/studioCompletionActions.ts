@@ -602,14 +602,21 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
         : {}),
       onWorkloadTransactions: (metrics) => {
         const explicitRun = consumeFirstHourUserWorkloadRun(p.projectId);
-        if (explicitRun && metrics.accepted > 0) {
+        const causalIds = new Set(
+          metrics.acceptedTransactions
+            .map((transaction) =>
+              typeof transaction.causalId === "string" ? transaction.causalId.trim() : "",
+            )
+            .filter((causalId) => causalId.length > 0),
+        );
+        if (explicitRun && causalIds.size > 0) {
           p.onPlayCampaignEvent?.("workload-run");
         }
         const target = p.workloadTransactionTarget?.() ?? 1;
         if (
           explicitRun &&
           (p.demandLevel?.() ?? 0) > 0 &&
-          metrics.accepted >= target &&
+          causalIds.size >= target &&
           metrics.backpressured === 0
         ) {
           p.onPlayCampaignEvent?.("display-pressure");

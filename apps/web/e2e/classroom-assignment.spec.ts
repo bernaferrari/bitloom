@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { connectPins, placePartAtWorld } from "./helpers";
 
-const assignmentUrl =
-  "/quiz?mode=practice&experience=classroom&assignment=intro-inverter-v1";
+const assignmentUrl = "/quiz?mode=practice&experience=classroom&assignment=intro-inverter-v1";
 
 test("Classroom repairs, tests, invalidates, and submits one saved project", async ({ page }) => {
   test.skip(
@@ -30,6 +29,17 @@ test("Classroom repairs, tests, invalidates, and submits one saved project", asy
   await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   await expect(studio).toHaveAttribute("data-component-count", "3");
   await expect(studio).toHaveAttribute("data-wire-count", "1");
+  const canvasBounds = await page.locator(".cs-studio-canvas").boundingBox();
+  expect(canvasBounds?.height).toBeGreaterThan(300);
+
+  // The shared editor derives its available parts from this assignment artifact.
+  const paletteSearch = page.locator("[data-palette-search]");
+  if (!(await paletteSearch.isVisible())) await page.locator("[data-dock-open-parts]").click();
+  await paletteSearch.fill("AND");
+  await expect(page.locator('[data-place-id="C-AND"]')).toHaveCount(0);
+  await paletteSearch.fill("NOT");
+  await expect(page.locator('[data-place-id="C-NOT"]')).toBeVisible();
+  await paletteSearch.fill("");
 
   // Repair the deliberately incomplete starter in the same editor and project
   // that Studio uses. Persistence, not an in-memory test fixture, is the handoff.
@@ -47,10 +57,7 @@ test("Classroom repairs, tests, invalidates, and submits one saved project", asy
     { componentIndex: outputIndex, pinId: "a" },
   );
   await expect(studio).toHaveAttribute("data-document-persisted", "true");
-  await expect(studio).not.toHaveAttribute(
-    "data-persisted-revision",
-    initialPersistedRevision!,
-  );
+  await expect(studio).not.toHaveAttribute("data-persisted-revision", initialPersistedRevision!);
 
   const projectAssignmentUrl = `${assignmentUrl}&project=${encodeURIComponent(projectId)}`;
   await page.goto(projectAssignmentUrl);
@@ -63,14 +70,8 @@ test("Classroom repairs, tests, invalidates, and submits one saved project", asy
   const submit = page.locator("[data-submit-assignment]");
   await expect(submit).toBeDisabled();
   await runTests.click();
-  await expect(page.locator('[data-classroom-test="on"]')).toHaveAttribute(
-    "data-test-ok",
-    "true",
-  );
-  await expect(page.locator("[data-classroom-status]")).toHaveAttribute(
-    "data-tone",
-    "success",
-  );
+  await expect(page.locator('[data-classroom-test="on"]')).toHaveAttribute("data-test-ok", "true");
+  await expect(page.locator("[data-classroom-status]")).toHaveAttribute("data-tone", "success");
   await expect(submit).toBeEnabled();
 
   // Editing the project invalidates otherwise passing evidence. A disconnected,
@@ -88,16 +89,10 @@ test("Classroom repairs, tests, invalidates, and submits one saved project", asy
   await expect(submit).toBeDisabled();
 
   await runTests.click();
-  await expect(page.locator('[data-classroom-test="on"]')).toHaveAttribute(
-    "data-test-ok",
-    "true",
-  );
+  await expect(page.locator('[data-classroom-test="on"]')).toHaveAttribute("data-test-ok", "true");
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(submit).toBeDisabled();
   await expect(submit).toHaveText(/submitted/i);
-  await expect(page.locator("[data-classroom-status]")).toHaveAttribute(
-    "data-tone",
-    "success",
-  );
+  await expect(page.locator("[data-classroom-status]")).toHaveAttribute("data-tone", "success");
 });

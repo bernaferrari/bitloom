@@ -19,7 +19,11 @@ describe("Demand Dial order economy", () => {
       offered: 8,
       accepted: 3,
       backpressured: 5,
-      acceptedTransactions: [{ causalId: "display:3" }],
+      acceptedTransactions: [
+        { causalId: "display:1" },
+        { causalId: "display:2" },
+        { causalId: "display:3" },
+      ],
     });
     expect(result).toMatchObject({
       targetTransactions: 8,
@@ -30,7 +34,23 @@ describe("Demand Dial order economy", () => {
       pressure: 5 / 8,
       state: "backpressured",
     });
-    expect(result.causalIds).toEqual(["display:3"]);
+    expect(result.causalIds).toEqual(["display:1", "display:2", "display:3"]);
+  });
+
+  it("does not settle an aggregate accepted count without causal evidence", () => {
+    const result = evaluateDemandEconomy(demandProfile(1), {
+      offered: 8,
+      accepted: 8,
+      backpressured: 0,
+      acceptedTransactions: [],
+    });
+    expect(result).toMatchObject({
+      acceptedTransactions: 0,
+      shortfallTransactions: 8,
+      fulfillment: 0,
+      pressure: 1,
+      state: "starved",
+    });
   });
 
   it("never accumulates debt or invents pressure after a fulfilled run", () => {

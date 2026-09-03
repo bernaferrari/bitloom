@@ -2201,7 +2201,7 @@ body,
   font-weight: 700;
 }
 
-/* Learn: current action first, deep curriculum on demand. */
+/* Learn: optional Classroom entry point with Play and Studio alternatives. */
 .cs-learn-overview {
   display: grid;
   gap: var(--space-6);

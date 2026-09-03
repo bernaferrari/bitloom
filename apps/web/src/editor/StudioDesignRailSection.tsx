@@ -13,7 +13,7 @@ import { readCollaborationIdentity } from "./designRailSurfaceModel";
 import { packedBusInputDrives } from "./inspectorPropertiesModel";
 import { StudioMissionPanelSection } from "./StudioMissionPanelSection";
 import type { StudioDesignRailPort } from "./studioPanelPorts";
-import { experienceFromMetadata, workspacePolicyFor } from "../lib/experience";
+import { workspacePolicyFromMetadata } from "../lib/experience";
 
 /** Design inspector, assessment, collaboration, and export tools in the right rail. */
 export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
@@ -101,7 +101,7 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
     scalarHdlCodeOrReport,
   } = importExport;
   const { alignSelection, distributeSelection } = leftoverSelection;
-  const policy = workspacePolicyFor(experienceFromMetadata(viewProps.project.metadata));
+  const policy = workspacePolicyFromMetadata(viewProps.project.metadata);
   const { flipSelection, groupSelection, rotateSelection, snapSelectionToGrid, ungroupSelection } =
     selectionActions;
   return (
@@ -110,7 +110,11 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
         <Show
           when={learningAssessment?.() ?? null}
           keyed
-          fallback={<StudioMissionPanelSection ctx={props.ctx} />}
+          fallback={
+            <Show when={policy.showCampaign}>
+              <StudioMissionPanelSection ctx={props.ctx} />
+            </Show>
+          }
         >
           {(assessment) => (
             <CircuitAssessmentPanel
@@ -125,6 +129,7 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
 
         <StudioDesignRailSurface
           hiddenTabs={[
+            ...(!policy.showCampaign ? (["mission"] as const) : []),
             ...(!policy.showCollaborationAdmin ? (["share"] as const) : []),
             ...(!policy.showHdlTools ? (["code"] as const) : []),
           ]}

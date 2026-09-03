@@ -23,14 +23,17 @@ describe("Home primary surfaces", () => {
         loading={false}
         recentProject={undefined}
         onContinueProject={vi.fn()}
+        onOpenProjectAs={vi.fn()}
         onOpenSupport={vi.fn()}
         onEnterExperience={onEnterExperience}
       />
     ));
 
-    const actions = [...rendered.container.querySelectorAll<HTMLButtonElement>(
-      "[data-experience-boundary] button",
-    )];
+    const actions = [
+      ...rendered.container.querySelectorAll<HTMLButtonElement>(
+        "[data-experience-boundary] button",
+      ),
+    ];
     expect(actions.map((button) => button.textContent?.trim())).toEqual(actionLabels);
     actions.forEach((button) => button.click());
     expect(onEnterExperience.mock.calls.map(([experience]) => experience)).toEqual([
@@ -38,6 +41,49 @@ describe("Home primary surfaces", () => {
       "studio",
       "classroom",
     ]);
+  });
+
+  it("offers a presentation-only Play and Studio handoff for an existing project", () => {
+    const onOpenProjectAs = vi.fn();
+    rendered = renderSolid(() => (
+      <HomeProjectLauncher
+        locale="en"
+        hidden={false}
+        loading={false}
+        recentProject={{ id: "cpu", metadata: { experience: "studio" } }}
+        onContinueProject={vi.fn()}
+        onOpenProjectAs={onOpenProjectAs}
+        onOpenSupport={vi.fn()}
+        onEnterExperience={vi.fn()}
+      />
+    ));
+
+    const handoff = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-home-open-project-as="play"]',
+    );
+    expect(handoff?.textContent).toContain("Open this project in Play");
+    handoff?.click();
+    expect(onOpenProjectAs).toHaveBeenCalledWith("cpu", "play");
+  });
+
+  it("keeps Classroom projects assignment-bound", () => {
+    rendered = renderSolid(() => (
+      <HomeProjectLauncher
+        locale="en"
+        hidden={false}
+        loading={false}
+        recentProject={{
+          id: "assignment",
+          metadata: { experience: "classroom", assignmentId: "intro-inverter-v1" },
+        }}
+        onContinueProject={vi.fn()}
+        onOpenProjectAs={vi.fn()}
+        onOpenSupport={vi.fn()}
+        onEnterExperience={vi.fn()}
+      />
+    ));
+
+    expect(rendered.container.querySelector("[data-home-open-project-as]")).toBeNull();
   });
 
   it("formats recent-project dates for the selected locale and preserves the full name", () => {

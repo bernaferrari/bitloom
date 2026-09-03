@@ -13,7 +13,7 @@ export type DemandEconomySnapshot = Readonly<{
   targetTransactions: number;
   /** Offers observed in the executed trace. */
   offeredTransactions: number;
-  /** Offers that actually crossed VALID∧READY. */
+  /** Accepted offers with a causal origin that can settle this order. */
   acceptedTransactions: number;
   /** Offers held by a downstream-ready failure. */
   backpressuredTransactions: number;
@@ -29,6 +29,7 @@ export type DemandEconomySnapshot = Readonly<{
 }>;
 
 export type DemandEconomyMetrics = Readonly<{
+  /** Compatibility aggregate; acceptedTransactions is the settlement authority. */
   accepted: number;
   offered?: number;
   backpressured?: number;
@@ -70,9 +71,17 @@ export function evaluateDemandEconomy(
     };
   }
 
-  const acceptedTransactions = Math.min(targetTransactions, count(metrics.accepted));
   const offeredTransactions = count(metrics.offered);
   const backpressuredTransactions = count(metrics.backpressured);
+  // Fulfillment is settled work with an inspectable origin. Never trust a
+  // detached aggregate accepted count to manufacture a flowing order.
+  const causalIds = (metrics.acceptedTransactions ?? [])
+    .map((transaction) =>
+      typeof transaction.causalId === "string" ? transaction.causalId.trim() : "",
+    )
+    .filter((causalId): causalId is string => causalId.length > 0);
+  const uniqueCausalIds = [...new Set(causalIds)].slice(0, targetTransactions);
+  const acceptedTransactions = uniqueCausalIds.length;
   const shortfallTransactions = Math.max(0, targetTransactions - acceptedTransactions);
   const fulfilled = targetTransactions > 0 && acceptedTransactions >= targetTransactions;
   const state: DemandEconomyState = fulfilled
@@ -80,11 +89,6 @@ export function evaluateDemandEconomy(
     : backpressuredTransactions > 0
       ? "backpressured"
       : "starved";
-  const causalIds = (metrics.acceptedTransactions ?? [])
-    .map((transaction) => transaction.causalId)
-    .filter((causalId): causalId is string => typeof causalId === "string" && causalId.length > 0);
-  const uniqueCausalIds = [...new Set(causalIds)].slice(0, targetTransactions);
-
   return {
     targetTransactions,
     offeredTransactions,

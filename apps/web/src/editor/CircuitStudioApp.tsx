@@ -474,7 +474,7 @@ import { createStudioCircuitLibraryActions } from "./studioCircuitLibraryActions
 import { loadInitialStudioMission } from "./studioMissionLaunch";
 import { installStudioShellLayout } from "./studioShellLayout";
 import { selectedComponentCodeFor } from "./studioComponentCode";
-import { filterPaletteGroupsForExperience, workloadSliceFromMetadata, experienceFromMetadata } from "../lib/experience";
+import { filterPaletteGroupsForWorkspace, workloadSliceFromMetadata } from "../lib/experience";
 
 const GRID = 10;
 const MAGNET = 26;
@@ -1576,15 +1576,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
   onCleanup(() => versionActions.dispose());
 
   const paletteGroups = createMemo(() =>
-    filterPaletteGroupsForExperience(
-      buildPaletteGroups({
+    filterPaletteGroupsForWorkspace(buildPaletteGroups({
         locale: localeId(),
         catalog: listPaletteAll(),
         filtered: filteredPalette(),
         recentTypeIds: recentTypeIds(),
         query: assetQuery(),
         recommendedTypeId: recommendedPlaceType(activeMission(), components()),
-      }), experienceFromMetadata(projectLive().metadata)),
+      }), projectLive().metadata),
   );
   const flatPalette = createMemo(() => paletteGroups().flatMap((group) => group.items));
   // Keep Why/mission tab sticky while learning — don't kick out on selection.

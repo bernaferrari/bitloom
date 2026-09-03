@@ -2,6 +2,7 @@ import { A } from "@solidjs/router";
 import { For, Show, createMemo, createSignal } from "solid-js";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import {
+  validateAssignmentProjectIdentity,
   type AssignmentArtifact,
 } from "../lib/classroomAssignment";
 import { uiText as t, type LocaleId } from "../lib/i18n";
@@ -65,7 +66,8 @@ function evidenceLabel(kind: "project" | "test-results" | "explanation", locale:
 }
 
 function stateProject(projectId: string | null, artifact: AssignmentArtifact): ProjectDocument | null {
-  return projectId ? loadProject(projectId) : null;
+  const project = projectId ? loadProject(projectId) : null;
+  return validateAssignmentProjectIdentity(project, artifact).ok ? project : null;
 }
 
 export function ClassroomAssignmentWorkspace(props: Props) {

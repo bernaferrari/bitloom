@@ -1,35 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
-describe("home cert chrome i18n", () => {
-  it("cert progress and exam link use t()", () => {
-    expect(t("home.certProgress", "pt-BR")).toMatch(/Progresso/);
-    expect(t("home.gate1ExamPassed", "pt-BR")).toMatch(/aprovado|Gate 1/i);
+describe("home Learn optional Classroom chrome i18n", () => {
+  it("localizes the shared-artifact copy", () => {
+    const keys = [
+      "learn.optionalClassroom",
+      "learn.classroomTitle",
+      "learn.classroomSummary",
+      "learn.classroomAction",
+      "learn.classroomMeta",
+      "learn.sharedArtifact",
+      "learn.sharedArtifactSummary",
+      "learn.playAction",
+      "learn.playMeta",
+      "learn.studioAction",
+      "learn.studioMeta",
+    ] as const;
+
+    for (const key of keys) {
+      expect(t(key, "pt-BR")).not.toBe(t(key, "en"));
+      expect(t(key, "pt-BR").length).toBeGreaterThan(2);
+    }
   });
 
-  it("climb labs and shared spine copy use t()", () => {
-    expect(t("home.climbLabs", "pt-BR")).toMatch(/Certifique|labs|boolean/i);
-    expect(t("home.sharedSpine", "pt-BR")).toMatch(/eixo|espinha|Boolean|certifica/i);
-  });
-
-  it("architecture path cards use pathCopy + lab name keys", () => {
-    expect(t("home.pathGatesSuffix", "pt-BR")).toMatch(/portas/);
-    expect(t("home.pathLabName", "pt-BR")).toMatch(/Lab/);
-  });
-
-  it("cert project openLab name is localized", () => {
-    expect(t("home.certificationProject", "pt-BR")).toMatch(/Certifica/i);
-  });
-
-  it("blank project openLab name is localized", () => {
-    expect(t("home.untitledProject", "pt-BR")).toMatch(/título|titulo/i);
-  });
-
-  it("lab-continue project name uses t not raw key", () => {
-    expect(t("home.labContinue", "pt-BR")).toBe("Circuito do lab");
-  });
-
-  it("path difficulty picker is localized and wired", () => {
-    expect(t("home.pathDifficultyLabel", "pt-BR")).toMatch(/Dificuldade/i);
+  it("keeps the Classroom action primary and alternatives explicit", () => {
+    expect(t("learn.classroomAction", "en")).toMatch(/intro assignment/i);
+    expect(t("learn.playAction", "en")).toMatch(/Play/i);
+    expect(t("learn.studioAction", "en")).toMatch(/Studio/i);
+    expect(t("learn.classroomSummary", "en")).toMatch(/same artifact/i);
+    expect(t("learn.classroomSummary", "pt-BR")).toMatch(/mesmo artefato/i);
   });
 });

@@ -58,6 +58,7 @@ import type { SemanticConnectionPin } from "./workspace/semanticConnection";
 import type { PlacementOptions } from "./workspace/placement";
 import type { Blueprint } from "../lib/blueprints";
 import type { NamedVersion } from "@signal-foundry/collab";
+import { workspacePolicyFromMetadata } from "../lib/experience";
 
 declare global {
   interface Window {
@@ -309,7 +310,11 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       );
       return screenToWorld(renderer.getCamera() as Camera, screen);
     },
-    palette: listPaletteAll,
+    palette: () => {
+      const catalog = listPaletteAll();
+      const allowed = workspacePolicyFromMetadata(p.projectLive().metadata).allowedComponentTypes;
+      return allowed ? catalog.filter((item) => allowed.includes(item.typeId)) : catalog;
+    },
     components: p.components,
     componentSize: p.componentSize,
     activeLayerId: p.activeLayerId,
@@ -318,7 +323,10 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     pinWorld: p.pinWorld,
     route: p.orthogonalize,
     onPlaced: () => p.setSeededEmpty(true),
-    onInsertDenied: () => p.setStatus(t("banner.viewerStatus", p.locale())),
+    onInsertDenied: (reason) =>
+      p.setStatus(
+        t(reason === "read-only" ? "banner.viewerStatus" : "classroom.partUnavailable", p.locale()),
+      ),
     onInserted: ({ typeId, id }) => {
       p.setRecentTypeIds((previous) => {
         const next = rememberRecentPart(previous, typeId);

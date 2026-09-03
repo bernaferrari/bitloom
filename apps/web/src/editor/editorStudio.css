@@ -18,7 +18,7 @@
   --cs-canvas-chrome-shadow-raised:
     0 0 0 1px var(--cs-canvas-chrome-ring), 0 5px 14px -7px oklch(0 0 0 / 24%),
     0 18px 38px -26px oklch(0 0 0 / 40%);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   position: relative;
   background: var(--cs-board-ground);
 }

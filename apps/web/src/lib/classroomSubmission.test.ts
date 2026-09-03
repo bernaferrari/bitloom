@@ -1,6 +1,6 @@
 import { createWireId } from "@signal-foundry/core";
 import { describe, expect, it } from "vitest";
-import { INTRO_ASSIGNMENT } from "./classroomAssignment";
+import { createClassroomProject, INTRO_ASSIGNMENT } from "./classroomAssignment";
 import {
   classroomSubmissionState,
   runAssignmentTests,
@@ -10,7 +10,7 @@ import {
 } from "./classroomSubmission";
 
 function completedProject() {
-  const project = INTRO_ASSIGNMENT.starterProject;
+  const project = createClassroomProject(INTRO_ASSIGNMENT);
   const circuitId = project.activeCircuitId!;
   const circuit = project.circuitDocuments[circuitId]!;
   const not = circuit.components.find((component) => component.typeId === "C-NOT")!;
@@ -97,5 +97,24 @@ describe("classroom assignment submission", () => {
     expect(run.ok).toBe(false);
     expect(run.error).toMatch(/outside/);
     expect(JSON.stringify(run)).not.toContain("hidden:intro-inverter:1");
+  });
+
+  it("rejects testing and submission for a different assignment project", () => {
+    const project = completedProject();
+    const wrongAssignment = {
+      ...project,
+      metadata: { ...project.metadata, assignmentId: "other-assignment" },
+    };
+    const run = runAssignmentTests(INTRO_ASSIGNMENT, wrongAssignment);
+    expect(run).toMatchObject({ ok: false, total: 0 });
+    expect(run.error).toContain("belong to this assignment");
+
+    const state = classroomSubmissionState(project, INTRO_ASSIGNMENT.id, null);
+    const decision = submitClassroomAssignment(INTRO_ASSIGNMENT, wrongAssignment, {
+      ...state,
+      status: "submitted",
+    });
+    expect(decision.ok).toBe(false);
+    expect(decision.issues).toContain("Project does not belong to this assignment");
   });
 });

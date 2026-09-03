@@ -33,6 +33,12 @@ function heldOutMissionView(mission: Mission, objective: string): Mission {
 /** Resolve a workspace's durable/session launch state and select its first mission. */
 export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts): Promise<void> {
   if (ports.activeMission()) return;
+  if (ports.metadata().experience === "classroom") {
+    ports.setActiveMission(null);
+    ports.setActiveMissionId("");
+    ports.setStatus(t("classroom.editorStatus", ports.locale));
+    return;
+  }
   try {
     const mod = await import("../lib/missions");
     if (ports.activeMission()) return;
@@ -47,14 +53,19 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
     const playFirstLight =
       ports.metadata().experience === "play" &&
       ports.metadata().playCampaign === FIRST_HOUR_CAMPAIGN_ID;
+    const playFirstLightOnboarding = playFirstLight && !launch.missionId;
+    // The first Play launch has no durable mission id and should open the
+    // inverter onboarding. Once the player chooses an ownership direction,
+    // persistWorkspaceMode stores that real mission id; it must win on reload
+    // or the completed first-hour choice would silently reset to first light.
     const mission =
-      (playFirstLight ? mod.missionById("sf.blink") : undefined) ??
+      (playFirstLightOnboarding ? mod.missionById("sf.blink") : undefined) ??
       mod.missionById(launch.missionId) ??
       mod.missionBySeed(seed || undefined) ??
       (launch.freePlay ? null : mod.MISSIONS[0]);
     if (mission) {
       const assessment = ports.learningAssessment();
-      const playMission = playFirstLight
+      const playMission = playFirstLightOnboarding
         ? {
             ...mission,
             id: PLAY_FIRST_LIGHT_MISSION_ID,
@@ -67,7 +78,11 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
           ? heldOutMissionView(playMission, assessment.objective)
           : playMission,
       );
-      ports.setStatus(playFirstLight ? t("play.onboarding.beat1", ports.locale) : ports.missionStatus(mission));
+      ports.setStatus(
+        playFirstLightOnboarding
+          ? t("play.onboarding.beat1", ports.locale)
+          : ports.missionStatus(mission),
+      );
       return;
     }
     if (launch.freePlay || launch.blank) {

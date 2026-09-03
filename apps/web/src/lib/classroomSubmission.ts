@@ -1,6 +1,10 @@
 import { netlistFromCircuit, JsEngine, type Logic } from "@signal-foundry/simulator-js";
 import { validateProject, type ProjectDocument } from "@signal-foundry/project-model";
-import type { AssignmentArtifact, AssignmentTest } from "./classroomAssignment";
+import {
+  validateAssignmentProjectIdentity,
+  type AssignmentArtifact,
+  type AssignmentTest,
+} from "./classroomAssignment";
 
 export const CLASSROOM_SUBMISSION_VERSION = 1 as const;
 export const CLASSROOM_SUBMISSION_META_KEY = "classroomSubmission.v1";
@@ -223,6 +227,9 @@ export function runAssignmentTests(
   now = new Date(),
 ): AssignmentTestRun {
   const at = now.toISOString();
+  if (!validateAssignmentProjectIdentity(project, artifact).ok) {
+    return invalidRun(project, at, "Project does not belong to this assignment");
+  }
   const simulator = artifact.simulator;
   if (
     !simulator ||
@@ -282,8 +289,14 @@ function requiredEvidence(
   state: ClassroomSubmissionState,
 ): { evidence: Record<EvidenceKind, boolean>; issues: string[] } {
   const evidence: Record<EvidenceKind, boolean> = {
-    project: validateProject(project).ok && state.projectId === project.id,
-    "test-results": !!state.lastRun?.ok && state.lastRun.projectUpdatedAt === project.updatedAt,
+    project:
+      validateAssignmentProjectIdentity(project, artifact).ok &&
+      validateProject(project).ok &&
+      state.projectId === project.id,
+    "test-results":
+      validateAssignmentProjectIdentity(project, artifact).ok &&
+      !!state.lastRun?.ok &&
+      state.lastRun.projectUpdatedAt === project.updatedAt,
     explanation: state.explanation.trim().length > 0,
   };
   const issues = artifact.submission.requiredEvidence.filter((kind) => !evidence[kind]).map((kind) => `${kind} evidence is missing`);
@@ -298,6 +311,9 @@ export function submitClassroomAssignment(
   now = new Date(),
 ): SubmissionDecision {
   const next = { ...state, explanation: explanation.trim() };
+  if (!validateAssignmentProjectIdentity(project, artifact).ok) {
+    return { state: next, ok: false, issues: ["Project does not belong to this assignment"] };
+  }
   if (state.status === "submitted") return { state, ok: true, issues: [] };
   if (state.attempts >= artifact.submission.maxAttempts) return { state: next, ok: false, issues: ["No submission attempts remain"] };
   const evidence = requiredEvidence(artifact, project, next);

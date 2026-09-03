@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 import {
+  CLASSROOM_ALLOWED_COMPONENTS_META_KEY,
   EXPERIENCES,
+  encodeClassroomAllowedComponents,
   experienceById,
   experienceFromMetadata,
+  filterPaletteGroupsForWorkspace,
   workloadSliceFromMetadata,
   workspacePolicyFor,
+  workspacePolicyFromMetadata,
 } from "./experience";
 
 describe("experience boundary", () => {
@@ -15,7 +19,7 @@ describe("experience boundary", () => {
     expect(workspacePolicyFor(experienceById("studio")).foreground).toBe("engineering");
     expect(workspacePolicyFor(experienceById("studio")).showHdlTools).toBe(true);
     expect(workspacePolicyFor(experienceById("classroom")).foreground).toBe("tests-evidence");
-    expect(workspacePolicyFor(experienceById("classroom")).allowedComponentTypes).toEqual(["C-INPUT", "C-NOT", "C-OUTPUT"]);
+    expect(workspacePolicyFor(experienceById("classroom")).allowedComponentTypes).toEqual([]);
   });
 
   it("defines distinct promises over shared capabilities", () => {
@@ -42,6 +46,40 @@ describe("experience boundary", () => {
     expect(workloadSliceFromMetadata({ experience: "legacy" })).toBe("legacy");
     expect(workloadSliceFromMetadata({ experience: "studio" })).toBe("legacy");
     expect(workloadSliceFromMetadata({ experience: "classroom" })).toBe("legacy");
+  });
+
+  it("derives Classroom palette constraints from each assignment project", () => {
+    const groups = [
+      { id: "io", items: [{ typeId: "C-INPUT" }, { typeId: "C-OUTPUT" }] },
+      { id: "gates", items: [{ typeId: "C-NOT" }, { typeId: "C-AND" }] },
+    ];
+    const metadataFor = (allowed: readonly string[]) => ({
+      experience: "classroom",
+      [CLASSROOM_ALLOWED_COMPONENTS_META_KEY]: encodeClassroomAllowedComponents(allowed),
+    });
+
+    expect(
+      filterPaletteGroupsForWorkspace(groups, metadataFor(["C-INPUT", "C-NOT"])).flatMap((group) =>
+        group.items.map((item) => item.typeId),
+      ),
+    ).toEqual(["C-INPUT", "C-NOT"]);
+    expect(
+      filterPaletteGroupsForWorkspace(groups, metadataFor(["C-OUTPUT", "C-AND"])).flatMap((group) =>
+        group.items.map((item) => item.typeId),
+      ),
+    ).toEqual(["C-OUTPUT", "C-AND"]);
+  });
+
+  it("fails closed when Classroom constraint metadata is missing or malformed", () => {
+    expect(workspacePolicyFromMetadata({ experience: "classroom" }).allowedComponentTypes).toEqual(
+      [],
+    );
+    expect(
+      workspacePolicyFromMetadata({
+        experience: "classroom",
+        [CLASSROOM_ALLOWED_COMPONENTS_META_KEY]: "not-json",
+      }).allowedComponentTypes,
+    ).toEqual([]);
   });
 
   it("renders localized presentation keys", () => {

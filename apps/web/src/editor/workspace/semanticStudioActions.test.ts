@@ -44,9 +44,20 @@ function ports(overrides: Partial<Parameters<typeof createSemanticStudioActions>
 describe("semantic studio actions", () => {
   it("places semantic requests through the active layer and records the request", () => {
     const actionPorts = ports();
-    createSemanticStudioActions(actionPorts).place({ typeId: "C-NOT", position: { x: 20, y: 40 } });
-    expect(actionPorts.placeComponent).toHaveBeenCalledWith("C-NOT", { x: 20, y: 40 }, "L0");
+    createSemanticStudioActions(actionPorts).place({ typeId: "C-AND", position: { x: 20, y: 40 } });
+    expect(actionPorts.placeComponent).toHaveBeenCalledWith("C-AND", { x: 20, y: 40 }, "L0");
     expect(actionPorts.onPlaced).toHaveBeenCalledOnce();
+  });
+
+  it("rejects direct placement requests outside the workspace palette", () => {
+    const actionPorts = ports();
+    createSemanticStudioActions(actionPorts).place({
+      typeId: "C-NOT",
+      position: { x: 20, y: 40 },
+    });
+    expect(actionPorts.placeComponent).not.toHaveBeenCalled();
+    expect(actionPorts.onPlaced).not.toHaveBeenCalled();
+    expect(actionPorts.onInsertDenied).toHaveBeenCalledWith("unavailable");
   });
 
   it("protects viewers and places palette items at a collision-free point", () => {

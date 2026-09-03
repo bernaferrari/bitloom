@@ -31,7 +31,7 @@ export type SemanticStudioActionPorts = Readonly<{
   pinWorld: (component: YComponent) => readonly SemanticConnectionPin[];
   route: (from: Point, to: Point) => readonly Point[];
   onPlaced: (request: SemanticPlaceRequest) => void;
-  onInsertDenied: () => void;
+  onInsertDenied: (reason: "read-only" | "unavailable") => void;
   onInserted: (input: Readonly<{ typeId: string; id: string; definition: ComponentDef }>) => void;
   onConnectionRejected: (verdict: ConnectionVerdict) => void;
   onConnected: () => void;
@@ -60,19 +60,34 @@ export function placeArmedStatus(locale: LocaleId, typeId: string, name: string)
 export function createSemanticStudioActions(
   ports: SemanticStudioActionPorts,
 ): SemanticEventActions {
+  const availableDefinition = (typeId: string) =>
+    ports.palette().find((item) => item.typeId === typeId);
+
   return {
     place: (request) => {
+      if (!ports.canInsert()) {
+        ports.onInsertDenied("read-only");
+        return;
+      }
+      if (!availableDefinition(request.typeId)) {
+        ports.onInsertDenied("unavailable");
+        return;
+      }
       ports.placeComponent(request.typeId, request.position, ports.activeLayerId());
       ports.onPlaced(request);
     },
     insert: (typeId) => {
       if (!ports.canInsert()) {
-        ports.onInsertDenied();
+        ports.onInsertDenied("read-only");
         return;
       }
-      const definition = ports.palette().find((item) => item.typeId === typeId);
+      const definition = availableDefinition(typeId);
       const center = ports.insertionCenter();
-      if (!definition || !center) return;
+      if (!definition) {
+        ports.onInsertDenied("unavailable");
+        return;
+      }
+      if (!center) return;
       const position = viewportPlacementPoint(
         center,
         { width: definition.width, height: definition.height },

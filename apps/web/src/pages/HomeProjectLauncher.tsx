@@ -10,10 +10,11 @@ type HomeProjectLauncherProps = Readonly<{
   locale: LocaleId;
   hidden: boolean;
   loading: boolean;
-  recentProject: Readonly<{ id: string }> | undefined;
+  recentProject: Readonly<{ id: string; metadata: Readonly<Record<string, string>> }> | undefined;
   notices?: JSX.Element;
   errorState?: JSX.Element;
   onContinueProject: (projectId: string) => void;
+  onOpenProjectAs: (projectId: string, experience: "play" | "studio") => void;
   onOpenSupport: () => void;
   onEnterExperience: (experience: ExperienceId) => void;
 }>;
@@ -43,17 +44,39 @@ export function HomeProjectLauncher(props: HomeProjectLauncherProps) {
         <HomeExperienceBoundary locale={props.locale} onEnter={props.onEnterExperience} />
 
         <Show when={props.recentProject}>
-          {(project) => (
-            <div class="cs-home-actions">
-              <Button
-                class="cs-home-primary"
-                data-home-continue-project
-                onClick={() => props.onContinueProject(project().id)}
-              >
-                {t("home.continue", props.locale)}
-              </Button>
-            </div>
-          )}
+          {(project) => {
+            const currentExperience = () =>
+              project().metadata.experience === "play" ? "play" : "studio";
+            const targetExperience = () => (currentExperience() === "play" ? "studio" : "play");
+            const assignmentBound = () =>
+              project().metadata.experience === "classroom" || !!project().metadata.assignmentId;
+            return (
+              <div class="cs-home-actions">
+                <Button
+                  class="cs-home-primary"
+                  data-home-continue-project
+                  onClick={() => props.onContinueProject(project().id)}
+                >
+                  {t("home.continue", props.locale)}
+                </Button>
+                <Show when={!assignmentBound()}>
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--secondary"
+                    data-home-open-project-as={targetExperience()}
+                    onClick={() => props.onOpenProjectAs(project().id, targetExperience())}
+                  >
+                    {t(
+                      targetExperience() === "play"
+                        ? "home.openExistingInPlay"
+                        : "home.openExistingInStudio",
+                      props.locale,
+                    )}
+                  </button>
+                </Show>
+              </div>
+            );
+          }}
         </Show>
 
         <details class="cs-home-about" data-home-about>

@@ -333,7 +333,18 @@ describe("StudioMissionPanelSection", () => {
 describe("StudioDesignRailSection", () => {
   it("mounts the first-run mission and complete right rail without runtime errors", () => {
     rendered = renderSolid(() => (
-      <StudioDesignRailSection ctx={designRailCtx({ inspectorTab: () => "mission" }) as never} />
+      <StudioDesignRailSection
+        ctx={
+          designRailCtx({
+            inspectorTab: () => "mission",
+            props: {
+              project: { id: "p1", name: "Project", metadata: { experience: "play" } },
+              circuitId: "c1",
+              circuitName: "C",
+            },
+          }) as never
+        }
+      />
     ));
 
     expect(rendered.container.querySelector("[data-mission-panel]")).not.toBeNull();

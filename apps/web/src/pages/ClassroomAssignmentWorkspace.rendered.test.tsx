@@ -1,6 +1,6 @@
 import { Route, Router } from "@solidjs/router";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { INTRO_ASSIGNMENT } from "../lib/classroomAssignment";
+import { createClassroomProject, INTRO_ASSIGNMENT } from "../lib/classroomAssignment";
 import { saveProject } from "../lib/projectStore";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ClassroomAssignmentWorkspace } from "./ClassroomAssignmentWorkspace";
@@ -31,7 +31,7 @@ describe("ClassroomAssignmentWorkspace", () => {
   });
 
   it("runs visible tests from the saved project and keeps hidden refs out of the UI", async () => {
-    const project = { ...INTRO_ASSIGNMENT.starterProject, id: "classroom-rendered" as never };
+    const project = { ...createClassroomProject(INTRO_ASSIGNMENT), id: "classroom-rendered" as never };
     saveProject(project);
     rendered = renderSolid(() => (
       <Router><Route path="/" component={() => <ClassroomAssignmentWorkspace artifact={INTRO_ASSIGNMENT} locale="en" projectId={project.id} onOpenStarter={() => undefined} />} /></Router>
@@ -44,5 +44,18 @@ describe("ClassroomAssignmentWorkspace", () => {
       /circuit needs a fix.*project has no valid circuit/i,
     );
     expect(surface.textContent).not.toContain("hidden:intro-inverter:1");
+  });
+
+  it("does not load a project belonging to another assignment", () => {
+    const otherAssignment = { ...INTRO_ASSIGNMENT, id: "other-assignment" };
+    const project = createClassroomProject(otherAssignment);
+    saveProject(project);
+    rendered = renderSolid(() => (
+      <Router><Route path="/" component={() => <ClassroomAssignmentWorkspace artifact={INTRO_ASSIGNMENT} locale="en" projectId={project.id} onOpenStarter={() => undefined} />} /></Router>
+    ));
+    const surface = rendered.container;
+    expect(surface.querySelector("[data-classroom-empty]")).toBeTruthy();
+    expect(surface.querySelector("[data-classroom-project]")).toBeNull();
+    expect(surface.querySelector("[data-run-assignment-tests]")).toBeNull();
   });
 });
