@@ -471,7 +471,8 @@ import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
-import { createFirstHourCampaignRecorder } from "./firstHourCampaignOwner";
+import { createFirstHourCampaignRecorder, isFirstHourWorkloadBeat } from "./firstHourCampaignOwner";
+import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { createMissionHostActions } from "./workspace/missionHostActions";
@@ -1887,11 +1888,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setTool,
     refresh,
     fitCircuitToView: () => fitCircuitToView(),
+    shouldAutoRunInputToggle: () => projectLive().metadata.experience !== "play" || projectLive().metadata.playCampaign !== FIRST_HOUR_CAMPAIGN_ID || !isFirstHourWorkloadBeat(props.project.id),
   });
-
-  function runSim() {
-    simClockActions.runSim();
-  }
+  function runSim() { simClockActions.runSim(); }
   async function runSimSync() {
     await completionActions.runSimSync();
   }
@@ -2962,6 +2961,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setStuckState,
     setStuckOpen,
     throughput: () => throughputTrace,
+    lastThroughputSnapshot: () => throughput(),
     setThroughput,
     commitThroughput: (next) => {
       throughputTrace = next as typeof throughputTrace;

@@ -36,12 +36,22 @@ function publishFirstHourCampaign(projectId: string, state: FirstHourCampaignSta
 }
 
 /** Arm transaction evidence only for an explicit Run click on the workload beat. */
-export function markFirstHourUserWorkloadRun(projectId: string, storage?: Storage): void {
+export function markFirstHourUserWorkloadRun(projectId: string, storage?: Storage): boolean {
   const target = storage ?? (typeof localStorage === "undefined" ? undefined : localStorage);
   const current = loadFirstHourCampaign(projectId, target).current;
   if (current === "display-workload" || current === "display-pressure") {
     userWorkloadRuns.add(projectId);
+    return true;
   }
+  return false;
+}
+
+export function isFirstHourWorkloadBeat(projectId: string, storage?: Storage): boolean {
+  const current = loadFirstHourCampaign(
+    projectId,
+    storage ?? (typeof localStorage === "undefined" ? undefined : localStorage),
+  ).current;
+  return current === "display-workload" || current === "display-pressure";
 }
 
 export function consumeFirstHourUserWorkloadRun(projectId: string): boolean {

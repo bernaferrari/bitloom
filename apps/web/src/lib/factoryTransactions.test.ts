@@ -38,12 +38,10 @@ describe("factory transaction measurements", () => {
     expect(samples.map((sample) => sample.causalId)).toEqual(["wide-stamp:legacy:0", "wide-stamp:legacy:1"]);
   });
 
-  it("normalizes untrusted identifiers and edge timestamps deterministically", () => {
-    const [sample] = measureFactoryTransactions([
+  it("rejects missing native causal identity while normalizing safe fields", () => {
+    const result = measureFactoryTransactions([
       { atPs: -20, edge: Number.NaN, channelId: "  ", phase: "offer", data: 1, valid: true, ready: true, causalId: "  " },
-    ]).acceptedTransactions;
-    expect(sample).toMatchObject({ acceptedAtPs: 0 });
-    expect(sample?.channelId).toBe("unknown-channel");
-    expect(sample?.causalId).toMatch(/^unknown-channel:edge:0:at:0:0$/);
+    ]);
+    expect(result).toMatchObject({ accepted: 0, offered: 0, completed: 0 });
   });
 });

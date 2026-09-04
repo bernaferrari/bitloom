@@ -40,7 +40,7 @@ test("direct pin drag magnetizes, commits, cancels, explains invalid targets, an
   );
   test.setTimeout(90_000);
 
-  const { studio, canvas } = await openBlankProject(page);
+  const { studio, canvas } = await openBlankProject(page, { reducedMotion: true });
   await placePartAtWorld(page, "C-INPUT", 280, 320);
   await placePartAtWorld(page, "C-OUTPUT", 600, 320);
   await expect(page.locator("[data-zoom-reset]")).toHaveText("218%");

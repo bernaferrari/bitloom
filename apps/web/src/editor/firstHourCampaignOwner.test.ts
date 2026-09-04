@@ -99,7 +99,7 @@ describe("first-hour campaign runtime owner", () => {
     const projectId = "explicit-workload-run";
     const ports = { projectId, experience: "play", campaignId: FIRST_HOUR_CAMPAIGN_ID, storage: s.api };
 
-    markFirstHourUserWorkloadRun(projectId, s.api);
+    expect(markFirstHourUserWorkloadRun(projectId, s.api)).toBe(false);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(false);
 
     for (const event of [
@@ -112,12 +112,12 @@ describe("first-hour campaign runtime owner", () => {
       recordFirstHourEvent(ports, event);
     }
 
-    markFirstHourUserWorkloadRun(projectId, s.api);
+    expect(markFirstHourUserWorkloadRun(projectId, s.api)).toBe(true);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(true);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(false);
 
     recordFirstHourEvent(ports, "workload-run");
-    markFirstHourUserWorkloadRun(projectId, s.api);
+    expect(markFirstHourUserWorkloadRun(projectId, s.api)).toBe(true);
     expect(consumeFirstHourUserWorkloadRun(projectId)).toBe(true);
   });
 

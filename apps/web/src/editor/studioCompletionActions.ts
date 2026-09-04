@@ -213,6 +213,7 @@ export type StudioCompletionPorts = Readonly<{
   setStuckState: (next: StuckState) => void;
   setStuckOpen: (open: boolean) => void;
   throughput: () => ThroughputTrace;
+  lastThroughputSnapshot?: () => ThroughputSnapshot | null;
   setThroughput: (next: ThroughputSnapshot | null) => void;
   commitThroughput: (next: ThroughputTrace) => void;
   /** Live factory diagnosis from the last executed run; null when unknown. Optional keeps ports narrow. */
@@ -583,6 +584,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
       onExecution: captureExecution,
       refresh: p.refresh,
       throughput: p.throughput(),
+      previousSnapshot: p.lastThroughputSnapshot?.() ?? null,
       setThroughput: p.setThroughput,
       commitThroughput: (next) => p.commitThroughput(next as ThroughputTrace),
       gateCount: p.components().length,

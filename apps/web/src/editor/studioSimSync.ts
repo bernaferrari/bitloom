@@ -8,6 +8,7 @@ import type { PresentedSimulationExecution } from "./simulation/run";
 import { studioSimRequiresExplanation } from "./studioSimRun";
 import { stuckThreshold } from "../lib/steamBridge";
 import type { WorkloadSlice } from "../lib/experience";
+import type { ThroughputSnapshot } from "../lib/throughput";
 
 export type StudioSimSyncPorts = Readonly<{
   onExecution?: (execution: PresentedSimulationExecution) => void;
@@ -50,6 +51,7 @@ export type StudioSimSyncPorts = Readonly<{
   onMissionFeedback: () => void;
   refresh: () => void;
   throughput: unknown;
+  previousSnapshot?: ThroughputSnapshot | null;
   setThroughput: unknown;
   commitThroughput: (next: unknown) => void;
   gateCount: number;
@@ -117,6 +119,7 @@ export async function runStudioSimSync(p: StudioSimSyncPorts): Promise<void> {
     onExecution: p.onExecution,
     refresh: p.refresh,
     throughput: p.throughput,
+    previousSnapshot: p.previousSnapshot,
     setThroughput: p.setThroughput,
     commitThroughput: p.commitThroughput,
     gateCount: p.gateCount,

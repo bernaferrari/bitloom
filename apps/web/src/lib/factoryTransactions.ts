@@ -50,11 +50,15 @@ export type FactoryTransactionMetrics<T = unknown> = Readonly<{
 
 const finitePs = (value: number): number => (Number.isFinite(value) ? Math.max(0, value) : 0);
 
-function normalizeSample<T>(sample: FactoryHandshakeSample<T>, index: number): FactoryHandshakeSample<T> {
+function normalizeSample<T>(sample: FactoryHandshakeSample<T>, index: number): FactoryHandshakeSample<T> | null {
   const channelId = sample.channelId.trim() || "unknown-channel";
   const edge = Number.isFinite(sample.edge) ? Math.max(0, Math.floor(sample.edge)) : index;
   const atPs = finitePs(sample.atPs);
-  const causalId = sample.causalId.trim() || `${channelId}:edge:${edge}:at:${atPs}:${index}`;
+  // Native measurements must preserve the simulator's causal identity. A
+  // generated ID would turn malformed evidence into fulfilled demand; only
+  // explicitly labeled legacy adapters may synthesize IDs.
+  if (typeof sample.causalId !== "string" || !sample.causalId.trim()) return null;
+  const causalId = sample.causalId.trim();
   return { ...sample, channelId, causalId, edge, atPs };
 }
 
@@ -64,6 +68,7 @@ export function measureFactoryTransactions<T>(
 ): FactoryTransactionMetrics<T> {
   const ordered = samples
     .map((sample, index) => ({ sample: normalizeSample(sample, index), index }))
+    .filter((entry): entry is { sample: FactoryHandshakeSample<T>; index: number } => entry.sample !== null)
     .sort((a, b) => a.sample.atPs - b.sample.atPs || a.sample.edge - b.sample.edge || a.index - b.index)
     .map(({ sample }) => sample);
   const accepted: AcceptedTransaction<T>[] = [];

@@ -28,32 +28,48 @@ export function displayFrameSamples(input: Readonly<{
   frameId: string;
   targetPixels: number;
   sinks: readonly DisplaySinkState[];
-  atPs: number;
+  /** Modeled order-open timestamp from the run state, not wall time. */
+  orderOpenPs: number;
+  /** Modeled settle horizon from the timed simulator execution. */
+  settleAtPs?: number;
 }>): FactoryHandshakeSample<DisplayPixel>[] {
   const target = Math.max(1, Math.min(MAX_FRAME_PIXELS, Math.floor(input.targetPixels)));
-  const sinks = input.sinks.slice().sort((a, b) => {
-    const readiness = Number(isBinary(b.value)) - Number(isBinary(a.value));
-    return readiness || a.outputId.localeCompare(b.outputId);
-  });
+  const offerAtPs = Number.isFinite(input.orderOpenPs) ? Math.max(0, input.orderOpenPs) : 0;
+  const settleAtPs = Number.isFinite(input.settleAtPs) ? Math.max(0, input.settleAtPs ?? 0) : 0;
+  if (settleAtPs <= offerAtPs) return [];
+  const settled = [...new Map(
+    input.sinks
+      .filter((sink) => isBinary(sink.value))
+      .map((sink) => [sink.outputId, sink] as const),
+  ).values()]
+    .sort((a, b) => a.outputId.localeCompare(b.outputId))
+    .slice(0, target);
   return Array.from({ length: target }, (_, index) => {
-    const sink = sinks[index];
-    const value = sink && isBinary(sink.value) ? sink.value : null;
+    const sink = settled[index];
     const channelId = sink?.outputId ?? `display.pixel.${index}`;
-    return {
-      atPs: Math.max(0, input.atPs),
+    const value = sink ? (sink.value as "0" | "1") : null;
+    const data = {
+      frameId: input.frameId,
+      index,
+      x: index % DISPLAY_EDGE,
+      y: Math.floor(index / DISPLAY_EDGE),
+      value,
+    };
+    const causalId = `${input.frameId}:pixel:${index}:${channelId}`;
+    const offer = {
+      atPs: offerAtPs,
       edge: index,
       channelId,
       phase: "offer" as const,
-      data: {
-        frameId: input.frameId,
-        index,
-        x: index % DISPLAY_EDGE,
-        y: Math.floor(index / DISPLAY_EDGE),
-        value,
-      },
+      data,
       valid: true,
-      ready: value !== null,
-      causalId: `${input.frameId}:pixel:${index}:${channelId}`,
+      ready: sink !== undefined,
+      causalId,
     };
-  });
+    if (!sink) return offer;
+    return [
+      offer,
+      { atPs: settleAtPs, edge: index, channelId, phase: "complete" as const, data, valid: true, ready: true, causalId },
+    ];
+  }).flat();
 }

@@ -100,6 +100,24 @@ describe("studioSimClockActions", () => {
     expect(errors).toContain("mX:simulation.prepare-failed");
   });
 
+  it("lets an authored workload wait for the player's explicit Run", async () => {
+    let ran = false;
+    const actions = createStudioSimClockActions(
+      basePorts({
+        shouldAutoRunInputToggle: () => false,
+        runSimSync: async () => {
+          ran = true;
+        },
+      }),
+    );
+
+    actions.toggleInputDrive("input");
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(ran).toBe(false);
+  });
+
   it("does not seed without a mutable binding", () => {
     const dispatched: unknown[] = [];
     const actions = createStudioSimClockActions(

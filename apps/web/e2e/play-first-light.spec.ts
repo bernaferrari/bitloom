@@ -245,24 +245,106 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   await expect(page.locator("[data-causal-chain]")).toBeVisible();
   await expect(page.locator("[data-causal-chain]")).toContainText(/target|accepted|backpressure/i);
 
-  // Add sixteen independently driven pixel lanes. This is a real board
-  // redesign: each lane is an input/output path that settles to a binary value,
+  // Add thirteen independently driven timed inverter lanes to the three
+  // existing settled outputs. This grows the board to sixteen settled lanes,
   // so the frame succeeds because the machine grew—not because the dial moved.
-  for (let lane = 0; lane < 16; lane += 1) {
-    await placePartAtWorld(page, "C-INPUT", 800, 80 + lane * 48);
-    await placePartAtWorld(page, "C-OUTPUT", 960, 80 + lane * 48);
+  // Every source is explicitly driven through the visible selection/toggle
+  // action; a defined binary source is part of a valid lane, not an X/Z default.
+  for (let lane = 0; lane < 13; lane += 1) {
+    const inputId = await placePartAtWorld(page, "C-INPUT", 800, 80 + lane * 48);
+    const leftRail = page.locator("[data-studio-left-panel]");
+    if (!(await leftRail.isVisible())) await page.locator("[data-dock-open-parts]").click();
+    await expect(leftRail).toBeVisible();
+    await page.locator('[data-left-panel="layers"]').click();
+    const inputRow = page.locator(`[data-object-component="${inputId}"]`);
+    await inputRow.click();
+    await expect(inputRow).toHaveAttribute("aria-selected", "true");
+    await page.evaluate(() =>
+      window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
+    );
+    await expect
+      .poll(async () => {
+        const observed = JSON.parse(
+          (await studio.getAttribute("data-observed-values")) ?? "[]",
+        ) as Array<{ id?: string; value?: string }>;
+        return observed.find((component) => component.id === inputId)?.value;
+      })
+      .toMatch(/^[01]$/);
+
+    const notId = await placePartAtWorld(page, "C-NOT", 880, 80 + lane * 48);
+    const outputId = await placePartAtWorld(page, "C-OUTPUT", 960, 80 + lane * 48);
     const parts = JSON.parse(
       (await studio.getAttribute("data-observed-values")) ?? "[]",
-    ) as Array<{ typeId?: string }>;
-    const inputIndex = parts.findLastIndex(({ typeId }) => typeId === "C-INPUT");
-    const outputIndex = parts.findLastIndex(({ typeId }) => typeId === "C-OUTPUT");
+    ) as Array<{ id?: string; typeId?: string }>;
+    const inputIndex = parts.findIndex(({ id }) => id === inputId);
+    const notIndex = parts.findIndex(({ id }) => id === notId);
+    const outputIndex = parts.findIndex(({ id }) => id === outputId);
     await connectPins(
       page,
       { componentIndex: inputIndex, pinId: "y" },
+      { componentIndex: notIndex, pinId: "a" },
+    );
+    await connectPins(
+      page,
+      { componentIndex: notIndex, pinId: "y" },
       { componentIndex: outputIndex, pinId: "a" },
     );
   }
   await page.locator("[data-dock-run]").click();
+  await expect
+    .poll(
+      async () => {
+        const observed = JSON.parse(
+          (await studio.getAttribute("data-observed-values")) ?? "[]",
+        ) as Array<{ typeId?: string; value?: string }>;
+        return observed.filter(
+          ({ typeId, value }) => typeId === "C-OUTPUT" && (value === "0" || value === "1"),
+        ).length;
+      },
+      { message: "sixteen direct display outputs should be binary after lane construction" },
+    )
+    .toBeGreaterThanOrEqual(16);
+  // Stimulate a fresh modeled frame after the redesign. Re-select the
+  // original defined source, toggle it, and immediately run so this assertion
+  // cannot pass by reusing the prior 3/16 evidence snapshot.
+  const finalLeftRail = page.locator("[data-studio-left-panel]");
+  if (!(await finalLeftRail.isVisible())) await page.locator("[data-dock-open-parts]").click();
+  await expect(finalLeftRail).toBeVisible();
+  await page.locator('[data-left-panel="layers"]').click();
+  const finalParts = JSON.parse(
+    (await studio.getAttribute("data-observed-values")) ?? "[]",
+  ) as Array<{ id?: string; typeId?: string }>;
+  const finalInputId = finalParts.some(({ id }) => id === inputId)
+    ? inputId
+    : finalParts.findLast(({ typeId }) => typeId === "C-INPUT")?.id;
+  if (!finalInputId) throw new Error("No defined display lane input remained after redesign");
+  const originalInput = page.locator(`[data-object-component="${finalInputId}"]`);
+  let selectedFinalInputId = finalInputId;
+  if (await originalInput.count()) {
+    await originalInput.click();
+    await expect(originalInput).toHaveAttribute("aria-selected", "true");
+  } else {
+    // The Layers list virtualizes older rows after the 16-lane build. Select a
+    // visible input row as the equivalent fresh defined source when the
+    // original row is outside the rendered window.
+    const visibleInput = page.locator('[data-object-component]').filter({ hasText: /INPUT/ }).last();
+    await visibleInput.click();
+    await expect(visibleInput).toHaveAttribute("aria-selected", "true");
+    selectedFinalInputId = (await visibleInput.getAttribute("data-object-component")) ?? finalInputId;
+  }
+  await page.evaluate(() =>
+    window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
+  );
+  await expect
+    .poll(async () => {
+      const observed = JSON.parse(
+        (await studio.getAttribute("data-observed-values")) ?? "[]",
+      ) as Array<{ id?: string; value?: string }>;
+      return observed.find((component) => component.id === selectedFinalInputId)?.value;
+    })
+    .toMatch(/^[01]$/);
+  await page.locator("[data-dock-run]").click();
+  await page.locator("#design-rail-tab-mission").click();
   await expect(page.locator("[data-demand-order]")).toHaveAttribute(
     "data-demand-order-state",
     "flowing",
@@ -301,3 +383,71 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
 });
+
+for (const direction of [
+  ["visual", "sf.counter4"],
+  ["sound", "sf.pwm2"],
+  ["programmable", "sf.rv32i-sum"],
+] as const) {
+  test(`Play ownership ${direction[0]} launches and survives reload`, async ({ page }) => {
+    test.skip(
+      test.info().project.name !== "chromium-1440x900",
+      "Ownership direction coverage uses the desktop target",
+    );
+
+    await page.goto("/");
+    await page.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+      localStorage.setItem("circuit-foundry.focusMode.v1", "off");
+    });
+    await page.reload();
+    await page.locator("[data-welcome-start-play]").click();
+    await expect(page).toHaveURL(/\/project\//);
+
+    const projectId = new URL(page.url()).pathname.split("/").at(-1);
+    if (!projectId) throw new Error("Play did not create a project id");
+    const completed = [
+      "first-light",
+      "inversion",
+      "prediction",
+      "repetition",
+      "make-chip",
+      "display-workload",
+      "display-pressure",
+    ];
+    await page.evaluate(
+      ({ projectId, completed }) => {
+        localStorage.setItem(
+          `circuit-studio.first-hour.v3:${projectId}`,
+          JSON.stringify({
+            version: 3,
+            current: "ownership",
+            completed,
+            ownershipChoice: null,
+            displayPressureObserved: true,
+          }),
+        );
+      },
+      { projectId, completed },
+    );
+    await page.reload();
+
+    await page.locator("[data-play-direction-trigger]").click();
+    await page.locator(`[data-play-direction="${direction[0]}"]`).click();
+    await expectCampaign(page, "ownership", [...completed, "ownership"]);
+    await expect.poll(() => campaignSnapshot(page)).toMatchObject({
+      ownershipChoice: direction[0],
+    });
+    await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
+
+    await page.reload();
+    await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
+    await expect.poll(() => campaignSnapshot(page)).toMatchObject({
+      current: "ownership",
+      completed: [...completed, "ownership"],
+      ownershipChoice: direction[0],
+    });
+  });
+}

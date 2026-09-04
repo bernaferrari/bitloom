@@ -121,9 +121,13 @@ export async function placePart(page: Page, canvas: Locator, typeId: string, x: 
   if (await search.isVisible()) await search.fill("");
 }
 
-export async function placePartAtWorld(page: Page, typeId: string, x: number, y: number) {
+export async function placePartAtWorld(page: Page, typeId: string, x: number, y: number): Promise<string> {
   const studio = page.locator("[data-component-count]");
   const before = Number(await studio.getAttribute("data-component-count"));
+  const beforeObserved = JSON.parse(
+    (await studio.getAttribute("data-observed-values")) ?? "[]",
+  ) as Array<{ id?: string; typeId?: string }>;
+  const beforeIds = new Set(beforeObserved.map((component) => component.id).filter(Boolean));
   await page.evaluate(
     ({ typeId, x, y }) => {
       window.dispatchEvent(
@@ -134,15 +138,33 @@ export async function placePartAtWorld(page: Page, typeId: string, x: number, y:
     },
     { typeId, x, y },
   );
-  await expect(studio).toHaveAttribute("data-component-count", String(before + 1));
+  const expectedCount = before + 1;
+  await expect(studio).toHaveAttribute("data-component-count", String(expectedCount));
   await expect
     .poll(async () => {
       const observed = JSON.parse(
         (await studio.getAttribute("data-observed-values")) ?? "[]",
       ) as Array<{ typeId?: string }>;
-      return observed.some((component) => component.typeId === typeId);
+      // The count attribute and observed snapshot are published by separate
+      // reactive updates. Wait for the post-placement snapshot, not merely an
+      // older component of the same type already present on the board.
+      return observed.length;
     })
-    .toBe(true);
+    .toBe(expectedCount);
+  await expect
+    .poll(async () => {
+      const observed = JSON.parse(
+        (await studio.getAttribute("data-observed-values")) ?? "[]",
+      ) as Array<{ id?: string; typeId?: string }>;
+      const added = observed.filter((component) => component.id && !beforeIds.has(component.id));
+      return added.length === 1 && added[0]?.typeId === typeId ? added[0].id : null;
+    })
+    .not.toBeNull();
+  const observed = JSON.parse(
+    (await studio.getAttribute("data-observed-values")) ?? "[]",
+  ) as Array<{ id?: string; typeId?: string }>;
+  const added = observed.filter((component) => component.id && !beforeIds.has(component.id));
+  return added[0]!.id!;
 }
 
 export async function connectPins(

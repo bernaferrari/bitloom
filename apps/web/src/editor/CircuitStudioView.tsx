@@ -566,7 +566,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                   currentBreakValue: (node) =>
                     packedSimValues()[node]?.bits.join("") ?? simValues()[node],
                   runSim: () => {
-                    if (experience().id === "play") markFirstHourUserWorkloadRun(props.project.id);
+                    if (experience().id === "play" && markFirstHourUserWorkloadRun(props.project.id)) setTimedSim(true);
                     runSim();
                   },
                   refresh,

@@ -46,6 +46,7 @@ export type StudioSimClockPorts = Readonly<{
   setTool: (tool: string) => void;
   refresh: () => void;
   fitCircuitToView: () => void;
+  shouldAutoRunInputToggle?: () => boolean;
 }>;
 
 export interface StudioSimClockActions {
@@ -141,7 +142,10 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
       setDrives: (next) => p.setInputDrives({ ...p.inputDrives(), ...next }),
       setStatus: p.setStatus,
       setSimRunning: p.setSimRunning,
-      runSim: () => queueMicrotask(() => runSim()),
+      runSim: () => {
+        if (p.shouldAutoRunInputToggle?.() === false) return;
+        queueMicrotask(() => runSim());
+      },
       refresh: p.refresh,
     });
   }

@@ -200,6 +200,7 @@ export type PresentedSimulationApplyPorts = Readonly<{
   onMissionFeedback: () => void;
   refresh: () => void;
   throughput: ThroughputTrace;
+  previousSnapshot?: ThroughputSnapshot | null;
   setThroughput: (throughput: ThroughputSnapshot) => void;
   commitThroughput: (trace: ThroughputTrace) => void;
   gateCount: number;
@@ -263,29 +264,41 @@ export function applyPresentedSimulation(
     toggles: next.toggles,
     ...(next.simulatedTimePs > 0 ? { simulatedTimePs: next.simulatedTimePs } : {}),
   });
-  // Display Foundry's bounded workload path consumes canonical sink events.
-  // Keep the adapter deliberately narrow: internal transitions do not count,
-  // and legacy missions continue to use their existing completion checks.
+  if (
+    ports.workloadSlice === "display-foundry" &&
+    !snapshot.transactions &&
+    ports.previousSnapshot?.transactions
+  ) {
+    snapshot.transactions = ports.previousSnapshot.transactions;
+  }
+  // Display Foundry's bounded workload path consumes canonical timed sink
+  // state. Keep the adapter deliberately narrow: internal transitions and
+  // untimed executions do not count, while legacy missions keep their existing
+  // completion checks.
   if (
     ports.workloadSlice === "display-foundry" &&
     execution.kind === "scalar" &&
-    ports.liveBottleneck?.netlist
+    ports.liveBottleneck?.netlist &&
+    ports.timed
   ) {
     const sinkNodes = new Set(sinkOutputNodes(ports.liveBottleneck.netlist));
     const frameId = `${ports.liveBottleneck.netlist.gates[0]?.id ?? "display"}:frame:${next.executedCycles}`;
-    const metrics = measureFactoryTransactions(
-      displayFrameSamples({
-        frameId,
-        targetPixels: ports.workloadTransactionTarget ?? 1,
-        atPs: execution.presentation.timePs,
-        sinks: [...sinkNodes].map((outputId) => ({
-          outputId,
-          value: execution.result.values[outputId] ?? "X",
-        })),
-      }),
-    );
-    snapshot.transactions = metrics;
-    ports.onWorkloadTransactions?.(metrics);
+    const previousRunTimePs = Math.max(0, ports.throughput.previousTimePs);
+    const samples = displayFrameSamples({
+      frameId,
+      targetPixels: ports.workloadTransactionTarget ?? 1,
+      orderOpenPs: previousRunTimePs,
+      settleAtPs: execution.presentation.timePs,
+      sinks: [...sinkNodes].map((outputId) => ({
+        outputId,
+        value: execution.result.values[outputId] ?? "X",
+      })),
+    });
+    if (samples.length > 0) {
+      const metrics = measureFactoryTransactions(samples);
+      snapshot.transactions = metrics;
+      ports.onWorkloadTransactions?.(metrics);
+    }
   }
   const bottleneck = liveBottleneckFromExecution(execution, ports.liveBottleneck ?? null);
   if (bottleneck) snapshot.bottleneck = bottleneck;

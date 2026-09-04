@@ -218,7 +218,7 @@ describe("applyPresentedSimulation liveBottleneck", () => {
     );
   });
 
-  it("counts changed sink values when the default untimed engine has no transition trace", () => {
+  it("keeps changed-only untimed executions unmeasured", () => {
     const execution = scalarExecution([]) as unknown as {
       result: { changed: string[]; values: Record<string, "0" | "1">; transitions?: undefined };
     };
@@ -233,14 +233,14 @@ describe("applyPresentedSimulation liveBottleneck", () => {
       gateCount: 3, wireCount: 0, timed: false,
       liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
     });
-    expect(snapshots[0]?.transactions).toMatchObject({ accepted: 1, offered: 1 });
+    expect(snapshots[0]?.transactions).toBeUndefined();
   });
 
   it("omits the bottleneck without topology context or an untimed trace", () => {
     expect(ports()[0]?.bottleneck).toBeUndefined();
   });
 
-  it("reports a finite display-frame shortfall when output lanes cannot fill demand", () => {
+  it("keeps an empty timed trace unmeasured", () => {
     const snapshots: ThroughputSnapshot[] = [];
     applyPresentedSimulation(scalarExecution([]), {
       pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
@@ -252,10 +252,29 @@ describe("applyPresentedSimulation liveBottleneck", () => {
       liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
       workloadTransactionTarget: 8,
     });
-    expect(snapshots[0]?.transactions).toMatchObject({
-      offered: 8,
-      accepted: 1,
-      backpressured: 7,
+    expect(snapshots[0]?.transactions).toBeUndefined();
+  });
+
+  it("retains prior native transaction evidence when a later run has no time advance", () => {
+    const snapshots: ThroughputSnapshot[] = [];
+    const onWorkloadTransactions = vi.fn();
+    const prior = {
+      acceptedTransactions: [{ causalId: "prior", channelId: "y", data: 1, acceptedAtPs: 10 }],
+      accepted: 1, completed: 1, throughputPerNs: 1, meanLatencyPs: 10,
+      offered: 1, backpressured: 0, backpressureRatio: 0, backpressuredOffers: [],
+    };
+    applyPresentedSimulation(scalarExecution([]), {
+      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
+      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      throughput: { previousTimePs: 80, executedCycles: 1, simulatedTimePs: 80, toggles: 1 },
+      previousSnapshot: { cps: 1, activity: 0, gateCount: 1, executedCycles: 1, basis: "simulated-time", demandEligible: true, transactions: prior },
+      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
+      gateCount: 3, wireCount: 0, timed: true,
+      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+      onWorkloadTransactions,
     });
+    expect(snapshots[0]?.transactions).toBe(prior);
+    expect(onWorkloadTransactions).not.toHaveBeenCalled();
   });
 });

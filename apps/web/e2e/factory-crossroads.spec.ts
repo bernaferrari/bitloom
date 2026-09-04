@@ -252,6 +252,11 @@ for (const strategy of ["wide-stamp", "deep-reuse"] as const) {
       }
     }
 
+    // Input toggles change the board state but do not implicitly execute a
+    // timed workload run. Commit the fresh rising/falling-edge sequence through
+    // the visible production Run action before asking the mission checker for a
+    // verdict; this prevents alternating runs from checking stale evidence.
+    await page.locator("[data-dock-run]").click();
     await runCrossroadsCheck(page);
     const passed = await assertVerdict(page, strategy, true, 4);
     await expect(passed).toContainText(strategy);

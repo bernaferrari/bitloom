@@ -87,6 +87,7 @@ test("editor secondary surfaces keep the next action visible and advanced contro
   ).toBe(true);
   await expectContained(page, page.locator("[data-studio-right-panel]"));
   await expectSeriousAxeClean(page, testInfo, "[data-studio-right-panel]");
+  await page.locator("[data-studio-right-panel]").evaluate((panel) => panel.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("editor-mission.png", {
     animations: "disabled",
     caret: "hide",
@@ -107,6 +108,7 @@ test("editor secondary surfaces keep the next action visible and advanced contro
   await expect(share.locator("[data-share-advanced][open]")).toHaveCount(0);
   await expectContained(page, page.locator("[data-studio-right-panel]"));
   await expectSeriousAxeClean(page, testInfo, "[data-studio-right-panel]");
+  await page.locator("[data-studio-right-panel]").evaluate((panel) => panel.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("editor-share.png", {
     animations: "disabled",
     caret: "hide",
