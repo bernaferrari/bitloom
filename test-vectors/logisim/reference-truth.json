@@ -1,0 +1,1112 @@
+{
+  "version": "4.1.0",
+  "sha256": "fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577",
+  "fixture": "test-vectors/logisim/fixtures/reference-scalar-gates.circ",
+  "provenance": "Independently authored Signal Foundry scalar gate vectors. MIT. Fresh combinational state per row.",
+  "rows": [
+    {
+      "circuit": "not_east",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "not_east",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "not_south",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "not_south",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "not_west",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "not_west",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "not_north",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "not_north",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "buffer_east",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "buffer_east",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "buffer_south",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "buffer_south",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "buffer_west",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "buffer_west",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "buffer_north",
+      "inputs": {
+        "A": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "buffer_north",
+      "inputs": {
+        "A": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "and_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "and_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "and_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "and_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "and_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "or_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "or_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "or_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "or_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "or_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xor_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xor_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nand_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nand_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nand_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nand_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nand_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nor_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nor_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nor_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "nor_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "nor_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_east",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_east",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_east",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_east",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_south",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_south",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_south",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_south",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_west",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_west",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_west",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_west",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_north",
+      "inputs": {
+        "A": "0",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    },
+    {
+      "circuit": "xnor_north",
+      "inputs": {
+        "A": "0",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_north",
+      "inputs": {
+        "A": "1",
+        "B": "0"
+      },
+      "outputs": {
+        "Y": "0"
+      }
+    },
+    {
+      "circuit": "xnor_north",
+      "inputs": {
+        "A": "1",
+        "B": "1"
+      },
+      "outputs": {
+        "Y": "1"
+      }
+    }
+  ]
+}

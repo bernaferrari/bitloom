@@ -80,7 +80,12 @@ It verifies the JAR hash before probing `--version` and `--test-vector`, and emi
 `reference_status=blocked` for the headless Swing failure (or
 `reference_status=pass` if a display-backed host is supplied).
 
-Therefore this report claims no reference-engine truth comparison. The official
+The five real-project files above still have no reference-engine truth comparison.
+A separate public-API headless probe now loads an independently authored scalar
+fixture and verifies 112 vectors in Logisim itself and after native editor import.
+That narrower result, its command, and its limits are recorded in
+`scripts/logisim-reference/README.md`; it does not change this corpus's rejection
+status or prove standard export. The official
 CLI syntax and test-vector behavior are documented in
 [Logisim-evolution's test-vector guide](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/test_vector.md),
 and the GPL-3 licensing is documented by the [official repository](https://github.com/logisim-evolution/logisim-evolution).

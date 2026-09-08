@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import referenceVectors from "../../../../test-vectors/logisim/reference-truth.json?raw";
+import referenceCircuit from "../../../../test-vectors/logisim/fixtures/reference-scalar-gates.circ?raw";
 import { parseLogisimProject } from "@signal-foundry/logisim-compat";
 import { createCircuitDoc, listComponents, listWires } from "@signal-foundry/collab";
 import type { CircuitId } from "@signal-foundry/core";
@@ -17,6 +19,53 @@ const cases = [
   { facing: "south", input: "(100,30)", gateInput: "(100,70)", output: "(100,140)" },
 ];
 describe("external circuit placement", () => {
+  it("matches external-engine vectors after importing all scalar gates in four orientations", () => {
+    const evidence = JSON.parse(referenceVectors) as {
+      fixture: string;
+      rows: {
+        circuit: string;
+        inputs: Record<string, "0" | "1">;
+        outputs: Record<string, "0" | "1">;
+      }[];
+    };
+    const parsed = parseLogisimProject(referenceCircuit);
+    if (!parsed.ok) throw new Error("Invalid external reference fixture");
+    expect(parsed.project.circuits).toHaveLength(32);
+    for (const circuit of parsed.project.circuits) {
+      const binding = createCircuitDoc(circuit.id as CircuitId, circuit.name);
+      try {
+        dispatchEditorCommand(
+          generatedPlacementCommand(externalCircuitToPlacement(circuit)),
+          createCollabCommandPorts(binding),
+        );
+        const parts = listComponents(binding);
+        const netlist = buildScalarCircuitNetlist({
+          circuitId: circuit.id,
+          components: parts,
+          wires: listWires(binding),
+          circuitLibrary: {},
+        });
+        for (const row of evidence.rows.filter((row) => row.circuit === circuit.name)) {
+          const engine = new JsEngine(netlist);
+          for (const [label, value] of Object.entries(row.inputs)) {
+            const part = parts.find((part) => part.typeId === "C-INPUT" && part.label === label)!;
+            engine.setInput(String(part.id), value);
+          }
+          engine.settle();
+          for (const [label, value] of Object.entries(row.outputs)) {
+            const part = parts.find((part) => part.typeId === "C-OUTPUT" && part.label === label)!;
+            const gate = netlist.gates.find((gate) => gate.id === String(part.id))!;
+            expect(engine.get(gate.output), `${circuit.name} ${JSON.stringify(row.inputs)}`).toBe(
+              value,
+            );
+          }
+        }
+      } finally {
+        binding.doc.destroy();
+      }
+    }
+  });
+
   it.each(cases)("executes imported $facing inverter after native relocation", (row) => {
     const parsed =
       parseLogisimProject(`<project source="4.1.0"><main name="main"/><circuit name="main">

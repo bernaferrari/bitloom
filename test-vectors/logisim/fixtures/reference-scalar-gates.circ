@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project source="4.1.0" version="1.0">
+  <lib desc="#Wiring" name="0"/>
+  <lib desc="#Gates" name="1"/>
+  <main name="not_east"/>
+  <circuit name="not_east">
+    <comp lib="1" loc="(300,300)" name="NOT Gate"><a name="facing" val="east"/></comp>
+    <comp lib="0" loc="(170,300)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(170,300)" to="(270,300)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="not_south">
+    <comp lib="1" loc="(300,300)" name="NOT Gate"><a name="facing" val="south"/></comp>
+    <comp lib="0" loc="(300,170)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(300,170)" to="(300,270)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="not_west">
+    <comp lib="1" loc="(300,300)" name="NOT Gate"><a name="facing" val="west"/></comp>
+    <comp lib="0" loc="(430,300)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(430,300)" to="(330,300)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="not_north">
+    <comp lib="1" loc="(300,300)" name="NOT Gate"><a name="facing" val="north"/></comp>
+    <comp lib="0" loc="(300,430)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(300,430)" to="(300,330)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="buffer_east">
+    <comp lib="1" loc="(300,300)" name="Buffer"><a name="facing" val="east"/></comp>
+    <comp lib="0" loc="(180,300)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(180,300)" to="(280,300)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="buffer_south">
+    <comp lib="1" loc="(300,300)" name="Buffer"><a name="facing" val="south"/></comp>
+    <comp lib="0" loc="(300,180)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(300,180)" to="(300,280)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="buffer_west">
+    <comp lib="1" loc="(300,300)" name="Buffer"><a name="facing" val="west"/></comp>
+    <comp lib="0" loc="(420,300)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(420,300)" to="(320,300)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="buffer_north">
+    <comp lib="1" loc="(300,300)" name="Buffer"><a name="facing" val="north"/></comp>
+    <comp lib="0" loc="(300,420)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(300,420)" to="(300,320)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="and_east">
+    <comp lib="1" loc="(300,300)" name="AND Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(150,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(150,280)" to="(250,280)"/>
+    <comp lib="0" loc="(150,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(150,320)" to="(250,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="and_south">
+    <comp lib="1" loc="(300,300)" name="AND Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,150)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,150)" to="(280,250)"/>
+    <comp lib="0" loc="(320,150)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,150)" to="(320,250)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="and_west">
+    <comp lib="1" loc="(300,300)" name="AND Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(450,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(450,280)" to="(350,280)"/>
+    <comp lib="0" loc="(450,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(450,320)" to="(350,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="and_north">
+    <comp lib="1" loc="(300,300)" name="AND Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,450)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,450)" to="(280,350)"/>
+    <comp lib="0" loc="(320,450)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,450)" to="(320,350)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="or_east">
+    <comp lib="1" loc="(300,300)" name="OR Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(150,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(150,280)" to="(250,280)"/>
+    <comp lib="0" loc="(150,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(150,320)" to="(250,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="or_south">
+    <comp lib="1" loc="(300,300)" name="OR Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,150)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,150)" to="(280,250)"/>
+    <comp lib="0" loc="(320,150)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,150)" to="(320,250)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="or_west">
+    <comp lib="1" loc="(300,300)" name="OR Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(450,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(450,280)" to="(350,280)"/>
+    <comp lib="0" loc="(450,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(450,320)" to="(350,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="or_north">
+    <comp lib="1" loc="(300,300)" name="OR Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,450)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,450)" to="(280,350)"/>
+    <comp lib="0" loc="(320,450)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,450)" to="(320,350)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="xor_east">
+    <comp lib="1" loc="(300,300)" name="XOR Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(140,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(140,280)" to="(240,280)"/>
+    <comp lib="0" loc="(140,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(140,320)" to="(240,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="xor_south">
+    <comp lib="1" loc="(300,300)" name="XOR Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,140)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,140)" to="(280,240)"/>
+    <comp lib="0" loc="(320,140)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,140)" to="(320,240)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="xor_west">
+    <comp lib="1" loc="(300,300)" name="XOR Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(460,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(460,280)" to="(360,280)"/>
+    <comp lib="0" loc="(460,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(460,320)" to="(360,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="xor_north">
+    <comp lib="1" loc="(300,300)" name="XOR Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,460)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,460)" to="(280,360)"/>
+    <comp lib="0" loc="(320,460)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,460)" to="(320,360)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="nand_east">
+    <comp lib="1" loc="(300,300)" name="NAND Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(140,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(140,280)" to="(240,280)"/>
+    <comp lib="0" loc="(140,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(140,320)" to="(240,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="nand_south">
+    <comp lib="1" loc="(300,300)" name="NAND Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,140)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,140)" to="(280,240)"/>
+    <comp lib="0" loc="(320,140)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,140)" to="(320,240)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="nand_west">
+    <comp lib="1" loc="(300,300)" name="NAND Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(460,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(460,280)" to="(360,280)"/>
+    <comp lib="0" loc="(460,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(460,320)" to="(360,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="nand_north">
+    <comp lib="1" loc="(300,300)" name="NAND Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,460)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,460)" to="(280,360)"/>
+    <comp lib="0" loc="(320,460)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,460)" to="(320,360)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="nor_east">
+    <comp lib="1" loc="(300,300)" name="NOR Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(140,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(140,280)" to="(240,280)"/>
+    <comp lib="0" loc="(140,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(140,320)" to="(240,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="nor_south">
+    <comp lib="1" loc="(300,300)" name="NOR Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,140)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,140)" to="(280,240)"/>
+    <comp lib="0" loc="(320,140)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,140)" to="(320,240)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="nor_west">
+    <comp lib="1" loc="(300,300)" name="NOR Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(460,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(460,280)" to="(360,280)"/>
+    <comp lib="0" loc="(460,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(460,320)" to="(360,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="nor_north">
+    <comp lib="1" loc="(300,300)" name="NOR Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,460)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,460)" to="(280,360)"/>
+    <comp lib="0" loc="(320,460)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,460)" to="(320,360)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+  <circuit name="xnor_east">
+    <comp lib="1" loc="(300,300)" name="XNOR Gate"><a name="facing" val="east"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(130,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(130,280)" to="(230,280)"/>
+    <comp lib="0" loc="(130,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(130,320)" to="(230,320)"/>
+    <comp lib="0" loc="(400,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(400,300)"/>
+  </circuit>
+  <circuit name="xnor_south">
+    <comp lib="1" loc="(300,300)" name="XNOR Gate"><a name="facing" val="south"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,130)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,130)" to="(280,230)"/>
+    <comp lib="0" loc="(320,130)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,130)" to="(320,230)"/>
+    <comp lib="0" loc="(300,400)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,400)"/>
+  </circuit>
+  <circuit name="xnor_west">
+    <comp lib="1" loc="(300,300)" name="XNOR Gate"><a name="facing" val="west"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(470,280)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(470,280)" to="(370,280)"/>
+    <comp lib="0" loc="(470,320)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(470,320)" to="(370,320)"/>
+    <comp lib="0" loc="(200,300)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(200,300)"/>
+  </circuit>
+  <circuit name="xnor_north">
+    <comp lib="1" loc="(300,300)" name="XNOR Gate"><a name="facing" val="north"/><a name="inputs" val="2"/><a name="size" val="50"/></comp>
+    <comp lib="0" loc="(280,470)" name="Pin"><a name="label" val="A"/><a name="type" val="input"/></comp>
+    <wire from="(280,470)" to="(280,370)"/>
+    <comp lib="0" loc="(320,470)" name="Pin"><a name="label" val="B"/><a name="type" val="input"/></comp>
+    <wire from="(320,470)" to="(320,370)"/>
+    <comp lib="0" loc="(300,200)" name="Pin"><a name="label" val="Y"/><a name="type" val="output"/></comp>
+    <wire from="(300,300)" to="(300,200)"/>
+  </circuit>
+</project>

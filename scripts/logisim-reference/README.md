@@ -17,9 +17,33 @@ node scripts/check-logisim-port-reference.mjs \
 
 The runner validates the binary hash before execution and compares every port,
 direction, and ordering against `test-vectors/logisim/reference-ports.json`.
-The probe works headlessly even though the existing full CLI vector runner hits
-a Swing initialization failure on this host. This proves geometry only, not
-external simulator truth or complete file interoperability.
+The port probe proves geometry only. A separate file/simulator probe now works
+headlessly through the binary's public APIs, even though the full CLI vector
+runner hits a Swing initialization failure on this host.
+
+```sh
+node scripts/check-logisim-truth-reference.mjs \
+  --java /opt/homebrew/opt/openjdk@21/bin/java \
+  --jar .local/logisim-reference/logisim-evolution-4.1.0-all.jar
+```
+
+`TruthProbe.java` sets the public `Main.headless` flag, loads a real `.circ` file
+with `Loader`, creates a root simulation state owned by the calling thread, drives
+named pins, propagates, and reads output pins. The runner verifies the pinned JAR
+hash, rejects loader warnings/errors, and compares all 112 vectors in
+`test-vectors/logisim/reference-truth.json`. The independently authored fixture
+contains NOT, Buffer, AND, OR, XOR, NAND, NOR, and XNOR in all four orientations.
+Each row starts with fresh state; this is scalar combinational evidence only.
+Missing or duplicate inputs, nonbinary outputs, oscillation, and wrong expected
+truth fail the check. `--cases` accepts another case manifest with the same shape
+for checking future exporter output.
+
+The editor's `studioExternalImport.test.ts` loads the same file, converts each
+circuit into real editor commands, builds the production netlist, and runs the
+same vectors through the JS simulator. Thus these 112 rows establish external
+file → native placement → simulator agreement, not just agreement between two
+handwritten netlists. Standard export, packed buses, sequential behavior, and
+hierarchy remain outside this evidence.
 
 The independently implemented `externalPorts.ts` is checked against these
 observations. It is deliberately separate from historical `ports.ts` fixtures,

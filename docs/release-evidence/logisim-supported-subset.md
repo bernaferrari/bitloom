@@ -83,8 +83,16 @@ validate conversion of every external circuit's geometry into those netlists.
 
 The five pinned real-project files remain mixed/rejected; see
 `docs/release-evidence/logisim-real-corpus-report.md`. That report also records the
-blocked Logisim-evolution CLI attempt. No reference-engine truth agreement or
-full packed import parity is claimed.
+blocked Logisim-evolution CLI attempt.
+
+A separate public-API headless probe now establishes external-engine agreement
+for 112 scalar combinational vectors: NOT, Buffer, AND, OR, XOR, NAND, NOR, and
+XNOR in four orientations. `scripts/check-logisim-truth-reference.mjs` checks the
+pinned 4.1.0 binary against `test-vectors/logisim/reference-truth.json`; the editor
+import test executes the same file and vectors through actual native placement
+and the production JS netlist. See `scripts/logisim-reference/README.md` for the
+command and limits. This does not establish standard export, sequential, packed,
+hierarchical, or five-real-project-corpus parity.
 
 A deliberately inverted inverter vector is asserted to fail in the package test
 and is not committed.
