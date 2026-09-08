@@ -121,20 +121,20 @@ export function persistTourStep(step: number): void {
   }
 }
 
-export function tickSequentialWave(input: {
+export async function tickSequentialWave(input: {
   simRunning: boolean;
   setSimRunning: (running: boolean) => void;
-  runSim: () => void;
+  runSim: () => void | Promise<boolean | void>;
   sample: () => Record<string, string>;
   clockPhase: () => string;
   setEdgeWave: (update: (wave: EdgeWaveSample[]) => EdgeWaveSample[]) => void;
   pushSample: (wave: EdgeWaveSample[], sample: EdgeWaveSample) => EdgeWaveSample[];
-}): void {
+}): Promise<void> {
   if (!input.simRunning) input.setSimRunning(true);
   try {
-    input.runSim();
+    if ((await input.runSim()) === false) return;
   } catch {
-    /* */
+    return;
   }
   const values = input.sample();
   input.setEdgeWave(() => []);
@@ -142,7 +142,7 @@ export function tickSequentialWave(input: {
     input.pushSample(wave, {
       t: 1,
       edge: "tick",
-      values: { ...values, CLK: String(input.clockPhase()), D: values.D ?? values.d ?? "0" },
+      values: { ...values, CLK: String(input.clockPhase()) },
     }),
   );
 }

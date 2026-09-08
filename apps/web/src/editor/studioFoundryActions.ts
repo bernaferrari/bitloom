@@ -69,32 +69,34 @@ export function applyDistributeClockTree(p: {
   return plan.segs;
 }
 
-export function applyStepClockEdge(p: {
+export async function applyStepClockEdge(p: {
   locale: LocaleId;
   clockPhase: string;
   setSimRunning: (v: boolean) => void;
   simRunning: boolean;
-  runSim: () => void;
+  runSim: () => void | Promise<boolean | void>;
   sample: () => Record<string, string>;
   setClockPhase: (phase: string) => void;
   edgeWave: () => EdgeWaveSample[];
   setEdgeWave: (fn: (w: EdgeWaveSample[]) => EdgeWaveSample[]) => void;
   setStatus: (status: string) => void;
-}): void {
+}): Promise<void> {
   const before = p.clockPhase;
   if (!p.simRunning) p.setSimRunning(true);
   try {
-    p.runSim();
+    if ((await p.runSim()) === false) return;
   } catch {
-    /* */
+    p.setStatus(t("status.simRunFailed", p.locale));
+    return;
   }
   const beforeVals = p.sample();
   const after = planClockEdge({ before, beforeVals, afterVals: {} }).after;
   p.setClockPhase(after);
   try {
-    p.runSim();
+    if ((await p.runSim()) === false) return;
   } catch {
-    /* */
+    p.setStatus(t("status.simRunFailed", p.locale));
+    return;
   }
   const planned = planClockEdge({ before, beforeVals, afterVals: p.sample() });
   let nextWave = p.edgeWave();

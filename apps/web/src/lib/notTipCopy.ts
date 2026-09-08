@@ -193,9 +193,9 @@ const PT: Record<string, TipFields> = {
   },
   "sf.counter4": {
     title: "Contador 4 bits",
-    goal: "Q incrementa em cada borda de clock · Dispositivo Vivo",
+    goal: "Q incrementa em cada borda de subida do clock.",
     place: "4×REGISTRADOR + cadeia +1 no CLK compartilhado · Dispositivo Vivo",
-    truth: "Mesmo CLK em todos os bits; carry ripple no +1 · Dispositivo Vivo",
+    truth: "15 → 0 na próxima borda de subida; bordas de descida mantêm a contagem.",
     blurb: "Largura sem timing compartilhado é só quatro contadores soltos no Dispositivo Vivo.",
   },
   "sf.cpi-reflect": {

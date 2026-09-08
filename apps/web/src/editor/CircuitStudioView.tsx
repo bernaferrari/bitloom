@@ -39,7 +39,6 @@ import { uiText as t } from "../lib/i18n";
 import { experienceFromMetadata, workspacePolicyFromMetadata } from "../lib/experience";
 import { ExperienceChrome } from "./ExperienceChrome";
 import { markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
-import { firstHourDirectionMissionId } from "../lib/firstHourCampaign";
 const DeferredStudioDesignRailSection = lazy(() =>
   import("./StudioDesignRailSection").then((module) => ({
     default: module.StudioDesignRailSection,
@@ -120,6 +119,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     onWheel,
     online,
     openMissionById,
+    choosePlayDirection,
     packedSimValues,
     peerScreen,
     peers,
@@ -245,9 +245,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
           locale={localeId()}
           projectId={props.project.id}
           playCampaign={props.project.metadata.playCampaign}
-          onChoosePlayDirection={(direction) => openMissionById(
-            firstHourDirectionMissionId(direction), { forceSeed: true, bypassUnlock: true },
-          )}
+          onChoosePlayDirection={choosePlayDirection}
           {...(props.project.metadata.assignmentId
             ? { assignmentId: props.project.metadata.assignmentId }
             : {})}

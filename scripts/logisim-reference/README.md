@@ -51,5 +51,26 @@ whose positions differ from the external defaults. The external topology resolve
 and native placement converter preserve electrical connections by pin identity.
 Both application import entry points now use this converter for external files.
 The browser XOR fixture uses external anchors and exercises import, edit, native
-export, and reopen. Export still uses a tagged native round-trip extension; it
-does not yet produce verified standard Logisim geometry.
+round-trip export, and reopen. A separate browser flow exercises standard export
+and reopens its actual download. Standard export currently supports scalar pins
+and the eight combinational gates above, with normalized pin names and a new
+layout. The native action remains available for preserving native wire geometry.
+
+Check exporter-generated files in the external engine with:
+
+```sh
+pnpm exec tsx scripts/check-studio-logisim-export.mts \
+  --java /opt/homebrew/opt/openjdk@21/bin/java \
+  --jar .local/logisim-reference/logisim-evolution-4.1.0-all.jar
+```
+
+This calls `exportStandardLogisimCircuit`, writes temporary standard circuits,
+and checks 40 vectors through the same external loader and simulator. It covers
+all eight gates, fan-out/reconvergence, and crossing wires carrying independent
+signals. The editor import test also performs standard export/re-import for all
+32 oriented reference circuits. The browser's saved `standard-export.circ` was
+separately verified against all four XOR rows using `--cases`.
+
+Standard export does not yet cover packed, sequential, LED/probe, or hierarchical
+circuits. Its generated layout is intended for small circuits; large-circuit
+layout quality and timing equivalence remain unverified.

@@ -854,7 +854,6 @@
 }
 
 .cs-studio .cs-studio-canvas .cs-lens-disclosure > summary span,
-.cs-studio .cs-studio-canvas .cs-board-metrics-disclosure > summary span,
 .cs-studio .cs-studio-canvas .cs-mission-coach {
   display: none;
 }
@@ -890,7 +889,15 @@
 
 .cs-board-metrics-disclosure > .cs-board-overlay-stack {
   inset-inline-end: 0;
-  min-width: min(30rem, calc(100vw - 32px));
+  width: min(22rem, calc(100vw - 32px));
+  max-height: min(32rem, 65dvh);
+  overflow-y: auto;
+}
+
+.cs-metrics-verdict {
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid var(--border);
+  color: var(--foreground);
 }
 
 .cs-board-metrics-disclosure .cs-budget-strip,
@@ -903,6 +910,9 @@
 }
 
 .cs-board-metrics-disclosure .cs-budget-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   justify-content: space-between;
   overflow-x: auto;
   border: 0;
@@ -1945,4 +1955,8 @@
   .cs-mission-pin {
     border: 1px solid CanvasText;
   }
+}
+
+.cs-board-metrics-disclosure .cs-budget-sep {
+  display: none;
 }

@@ -28,7 +28,7 @@ const en = {
   "mission.testBudget":
     "Law: trim before Make Chip. BUDGET · trim before Make Chip · Living Device still counts gates.",
   "mission.testPass": "Law: PASS means lamps match. PASS · Living Device lamps match.",
-  "mission.testLabel": "Law: Test reads lamp truth. Test · Living Device lamps.",
+  "mission.testLabel": "Test",
   "toast.stageKicker": "Stage · Living Device",
   "toast.stageClearedNext":
     "Law: stage clear opens next; no rush timer. Stage {index} {cleared} cleared → {next}{opens} · Living Device path (no rush).",
@@ -262,10 +262,12 @@ const en = {
   "play.beat.displayWorkload": "Run a real display workload",
   "play.beat.displayPressure": "Raise display demand",
   "play.beat.ownership": "Review the machine boundary",
+  "play.direction.failed":
+    "Could not start the next machine. Your current circuit is intact; try again.",
   "play.direction.choose": "Choose what comes next",
   "play.direction.title": "Make this machine yours",
   "play.direction.blurb":
-    "Choose a direction. The same circuit becomes the starting point for a new machine.",
+    "Start a new circuit. Your first machine and reusable chips stay in this project.",
   "play.direction.visual": "Visual machine",
   "play.direction.visualHint": "Animate light patterns with counters and timing.",
   "play.direction.sound": "Sound machine",
@@ -390,8 +392,7 @@ const en = {
   "seq.tip":
     "Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.",
   "seq.tipSupport": "Support FAQ · sequential edges on Living Device",
-  "status.edgeStepSupport":
-    "Law: edge step is sequential timing on Living Device. Support FAQ · edge timing on Living Device.",
+  "status.edgeStepSupport": "Understand clock timing",
   "arch.tipGoal":
     "Law: ISA pick is a lens, not a finished core. ISA pick is a lens on Living Device, not a finished core.",
   "why.emptyTip":
@@ -716,8 +717,7 @@ const en = {
   "status.armModule":
     "Law: arm stamp prepares sealed module for fabric. Arm stamp · {ref} → Living Device.",
   "status.moduleName": "Chip {n} · Living Device module",
-  "status.addClock":
-    "Law: add a shared edge source for sequential work. Add clock · Living Device edge.",
+  "status.addClock": "Add clock",
   "status.ready": "Ready · Living Device idle",
   "status.stampWidth":
     "Law: width comes from Make Chip stamps. Stamp width · Make Chip on Living Device.",
@@ -748,28 +748,33 @@ const en = {
   "status.propsEmptyHdl":
     "Law: one part, one structural stub. Select a single part to view a structural stub of its ports (live net names when wired). HDL follows Living Device wiring.",
   "code.supportFaq": "Support FAQ · Code / HDL on Living Device",
-  "status.edgeStepBtn":
-    "Law: Edge step samples D→Q on the capture edge. Edge step · sample D→Q on Living Device.",
-  "status.seqCoachTitle":
-    "Law: seq coach levels sequential honesty on lamps. Seq coach · {level} · Living Device.",
-  "status.seqCoachSupport":
-    "Law: edge coach is sequential timing on Living Device. Support FAQ · edges on Living Device.",
+  "status.edgeStepBtn": "Step clock",
+  "status.seqCoachTitle": "Clock & timing",
+  "hud.delayScore": "Delay score",
+  "hud.simTime": "Sim time",
+  "hud.metrics": "Metrics",
+  "hud.checkFailed": "Test failed",
+  "hud.buildRequired": "Build requirement",
+  "status.clockSetup": "Clock setup & help",
+  "status.traceRestartTip":
+    "Clear the trace and sample the current state without changing the clock.",
+  "status.moreCircuitTools": "More circuit tools",
+  "status.backToClock": "Back to clock",
+  "status.seqCoachSupport": "Troubleshoot this circuit",
   "status.seqEdgeOpen":
     "Law: setup before rise, hold after. Seq lab: {title} · press Edge step so Living Device samples D→Q (setup before rise, hold after).",
   "status.failLampsSelected":
     "Law: reverse from failing lamps. Failing lamps selected on Living Device · compare vector chips, then Why.",
   "status.edgeStepTip":
-    "Law: rising edge samples; falling is hold. Rising edge samples D into Q on Living Device. Falling edge is the hold path — Q holds until the next rise.",
-  "status.edgeStepAria":
-    "Law: edge step samples D→Q. Step clock edge — sample D into Q on Living Device.",
+    "Each click toggles the clock. Rising edges capture the next state; falling edges hold it.",
+  "status.edgeStepAria": "Step clock edge",
   "status.makeChipArmedStamp":
     "Law: seal arms stamp for width. Make Chip · {name} sealed and armed — click Living Device board to stamp width.",
   "status.foldedPorts":
     "Law: ports are the contract. Make Chip · sealed {name} — {n} ports promoted · stamp, wire, or open guts on Living Device.",
   "status.foldedOpen":
     "Law: sealed chip is reusable. Make Chip · sealed {name} — stamp into Living Device or double-click guts.",
-  "status.waveIdle":
-    "Law: wave is idle until Edge step samples. Wave · press Edge step on Living Device.",
+  "status.waveIdle": "No samples yet",
   "status.focusFull": "Full board · Living Device",
   "status.foundryInvTitle":
     "Law: inventory stamps sealed chips. Chips — click to stamp into Living Device.",
@@ -801,8 +806,7 @@ const en = {
   "status.simIdle": "Law: Run lights the lamps. Sim idle — Run to light Living Device lamps.",
   "status.simFrozenNote":
     "Law: frozen sim needs a fresh Run. Sim frozen — Run again to refresh Living Device.",
-  "status.clockTree":
-    "Law: clock tree is shared edges on the fabric. Clock tree · Living Device edges.",
+  "status.clockTree": "Connect clock",
   "status.settledDeltas": "Settled · {n}Δ · Living Device stable",
   "status.oscillationDeltas":
     "Law: oscillation is thrash, not settle. Oscillation · {n}Δ · Living Device thrash.",
@@ -1034,8 +1038,10 @@ const en = {
     "Law: export is structural, not a full sim substitute. Export VHDL · structural netlist from Living Device (not a full sim substitute).",
   "share.verilog":
     "Law: export is structural, not a full sim substitute. Export Verilog · structural netlist from Living Device (not a full sim substitute).",
-  "share.circ":
-    "Export a .circ file for reopening here. Uses native layout extensions; standard Logisim export is not yet verified.",
+  "share.circStandard": "Export to Logisim (.circ)",
+  "status.logisimStandardExported":
+    "Exported {name} for Logisim. Layout and pin names were normalized.",
+  "share.circ": "Export a .circ file for reopening here with native layout and wire paths.",
   "share.logisim":
     "Law: Logisim import lands on fabric for Test. Logisim import · Living Device fabric.",
   "share.logisimHelp":
@@ -1190,7 +1196,7 @@ const en = {
   "chrome.collapseInspector": "Collapse inspector · Living Device board stays full-width",
   "chrome.newCircuit": "New circuit · Living Device",
   "chrome.switchCircuit": "Switch circuit · Living Device",
-  "chrome.budget": "Law: every gate counts. Construction budget · Living Device counts every gate.",
+  "chrome.budget": "Circuit budget",
   "chrome.stampModeBlurb":
     "Law: stamp copies the sealed law. Click the board to place copies into Living Device fabric. Esc cancels arm.",
   "chrome.blueprintStampArm":
@@ -1756,9 +1762,8 @@ const en = {
     "Law: failed import leaves fabric unchanged. Logisim import failed — {err} · Living Device fabric unchanged.",
   "status.logisimRerouted":
     "Components and electrical connections imported. Wire routes were rebuilt for this editor; loose wire sketches are retained in the import report only.",
-  "status.logisimExported":
-    "Circuit exported as {name} for reopening here. Standard Logisim export is not yet verified.",
-  "status.logisimExportBlocked": "Native Logisim export blocked to preserve semantics — {detail}.",
+  "status.logisimExported": "Circuit exported as {name} for reopening here with native layout.",
+  "status.logisimExportBlocked": "Could not export this circuit: {detail}",
   "status.exportedFiles":
     "Law: Git export leaves this device; lamps stay local. Exported {n} Git files · circuit-project.json + circuits/ left this device (Living Device local-first).",
   "status.vhdlReady":
@@ -2940,8 +2945,7 @@ const en = {
     "Law: chip floor needs a Living Device board first. Could not open chip floor — create a project circuit first · Living Device needs a board.",
   "status.foundryFloorBtn": "Chip floor · Living Device foundry",
   "lens.power.legend": "Switching energy / hot nets — dynamic activity, not steady ‘1’ dots.",
-  "status.edgeTickBtn":
-    "Law: tick advances one edge on sequential fabric. Tick · one edge on Living Device.",
+  "status.edgeTickBtn": "Start new trace",
   "coach.reset": "Reset · Living Device",
   "coach.reset0": "Reset 0 · Living Device",
   "coach.fire": "FIRE · Living Device",
@@ -3385,8 +3389,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: corte antes do Make Chip. ORÇAMENTO · corte antes do Make Chip · o Dispositivo Vivo ainda conta portas.",
   "mission.testPass":
     "Lei: PASSOU significa que as lâmpadas batem. PASSOU · lâmpadas do Dispositivo Vivo batem.",
-  "mission.testLabel":
-    "Lei: Testar lê a verdade das lâmpadas. Testar · lâmpadas do Dispositivo Vivo.",
+  "mission.testLabel": "Teste",
   "toast.stageKicker": "Estágio · Dispositivo Vivo",
   "toast.stageOpens":
     "Lei: desbloqueios listam o próximo lab no Dispositivo Vivo — não é tela de créditos · abre {list} no Dispositivo Vivo · FAQ de Suporte",
@@ -3621,10 +3624,12 @@ const ptBR: Record<MessageKey, string> = {
   "play.beat.displayWorkload": "Execute uma carga real de display",
   "play.beat.displayPressure": "Aumente a demanda do display",
   "play.beat.ownership": "Revise a fronteira da máquina",
+  "play.direction.failed":
+    "Não foi possível iniciar a próxima máquina. Seu circuito atual está intacto; tente novamente.",
   "play.direction.choose": "Escolher o próximo passo",
   "play.direction.title": "Faça esta máquina ser sua",
   "play.direction.blurb":
-    "Escolha uma direção. O mesmo circuito vira o ponto de partida de uma nova máquina.",
+    "Comece um novo circuito. Sua primeira máquina e seus chips reutilizáveis continuam neste projeto.",
   "play.direction.visual": "Máquina visual",
   "play.direction.visualHint": "Anime padrões de luz com contadores e timing.",
   "play.direction.sound": "Máquina sonora",
@@ -3750,8 +3755,7 @@ const ptBR: Record<MessageKey, string> = {
   "seq.tip":
     "Dica sequencial: um motor no tempo no Dispositivo Vivo — bordas mudam estado; níveis entre bordas seguram.",
   "seq.tipSupport": "FAQ de Suporte · bordas sequenciais no Dispositivo Vivo",
-  "status.edgeStepSupport":
-    "Lei: passo de borda é timing sequencial no Dispositivo Vivo. FAQ de Suporte · timing de borda no Dispositivo Vivo.",
+  "status.edgeStepSupport": "Entender a temporização do clock",
   "arch.tipGoal":
     "Lei: escolha de ISA é lente, não core pronto. Escolha de ISA é lente no Dispositivo Vivo, não um core pronto.",
   "why.emptyTip":
@@ -4087,8 +4091,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.armModule":
     "Lei: armar carimbo prepara módulo selado para o tecido. Armar carimbo · {ref} → Dispositivo Vivo.",
   "status.moduleName": "Chip {n} · módulo do Dispositivo Vivo",
-  "status.addClock":
-    "Lei: adicione uma fonte de borda compartilhada para trabalho sequencial. Adicionar clock · borda do Dispositivo Vivo.",
+  "status.addClock": "Adicionar clock",
   "status.ready": "Pronto · Dispositivo Vivo ocioso",
   "status.stampWidth":
     "Lei: largura vem de carimbos Make Chip. Largura por carimbo · Make Chip no Dispositivo Vivo.",
@@ -4119,28 +4122,32 @@ const ptBR: Record<MessageKey, string> = {
   "status.propsEmptyHdl":
     "Lei: uma peça, um esboço estrutural. Selecione uma única peça para ver o esboço estrutural das portas (nomes de rede vivos quando ligadas). HDL segue a fiação do Dispositivo Vivo.",
   "code.supportFaq": "FAQ de Suporte · Código / HDL no Dispositivo Vivo",
-  "status.edgeStepBtn":
-    "Lei: Passo de borda amostra D→Q na borda de captura. Passo de borda · amostra D→Q no Dispositivo Vivo.",
-  "status.seqCoachTitle":
-    "Lei: coach seq nivela honestidade sequencial nas lâmpadas. Coach seq · {level} · Dispositivo Vivo.",
-  "status.seqCoachSupport":
-    "Lei: coach de borda é timing sequencial no Dispositivo Vivo. FAQ de Suporte · bordas no Dispositivo Vivo.",
+  "status.edgeStepBtn": "Avançar clock",
+  "status.seqCoachTitle": "Clock e temporização",
+  "hud.delayScore": "Custo de atraso",
+  "hud.simTime": "Tempo sim.",
+  "hud.metrics": "Métricas",
+  "hud.checkFailed": "Teste falhou",
+  "hud.buildRequired": "Requisito de construção",
+  "status.clockSetup": "Configurar clock e obter ajuda",
+  "status.traceRestartTip": "Limpar o traçado e amostrar o estado atual sem alterar o clock.",
+  "status.moreCircuitTools": "Mais ferramentas do circuito",
+  "status.backToClock": "Voltar ao clock",
+  "status.seqCoachSupport": "Resolver problemas do circuito",
   "status.seqEdgeOpen":
     "Lei: setup antes da subida, hold depois. Lab seq: {title} · pressione passo de Borda para o Dispositivo Vivo amostrar D→Q (setup antes da subida, hold depois).",
   "status.failLampsSelected":
     "Lei: volte das lâmpadas que falham. Lâmpadas em falha selecionadas no Dispositivo Vivo · compare chips do vetor, depois Por quê?.",
   "status.edgeStepTip":
-    "Lei: borda de subida amostra; descida é hold. A subida amostra D em Q no Dispositivo Vivo. A descida é o caminho de hold — Q segura até a próxima subida.",
-  "status.edgeStepAria":
-    "Lei: passo de borda amostra D→Q. Avance a borda do clock — amostra D em Q no Dispositivo Vivo.",
+    "Cada clique alterna o clock. A subida captura o próximo estado; a descida mantém o estado.",
+  "status.edgeStepAria": "Avançar uma borda do clock",
   "status.makeChipArmedStamp":
     "Lei: selar arma o carimbo para largura. Make Chip · {name} selado e armado — clique na placa do Dispositivo Vivo para carimbar largura.",
   "status.foldedPorts":
     "Lei: portas são o contrato. Make Chip · {name} selado — {n} portas promovidas · carimbe, ligue ou abra entranhas no Dispositivo Vivo.",
   "status.foldedOpen":
     "Lei: chip selado é reutilizável. Make Chip · {name} selado — carimbe no Dispositivo Vivo ou clique duplo nas entranhas.",
-  "status.waveIdle":
-    "Lei: a onda fica ociosa até o Passo de borda amostrar. Onda · pressione Passo de borda no Dispositivo Vivo.",
+  "status.waveIdle": "Ainda sem amostras",
   "status.focusFull": "Placa completa · Dispositivo Vivo",
   "status.foundryInvTitle":
     "Lei: inventário carimba chips selados. Chips — clique para carimbar no Dispositivo Vivo.",
@@ -4174,8 +4181,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: Executar acende as lâmpadas. Sim ocioso — Executar para acender lâmpadas do Dispositivo Vivo.",
   "status.simFrozenNote":
     "Lei: sim congelado precisa de Executar de novo. Simulação congelada — Executar de novo para atualizar o Dispositivo Vivo.",
-  "status.clockTree":
-    "Lei: árvore de clock é bordas compartilhadas no tecido. Árvore de clock · bordas do Dispositivo Vivo.",
+  "status.clockTree": "Conectar clock",
   "status.settledDeltas": "Estável · {n}Δ · Dispositivo Vivo estável",
   "status.oscillationDeltas":
     "Lei: oscilação é turbulência, não assentamento. Oscilação · {n}Δ · turbulência do Dispositivo Vivo.",
@@ -4418,8 +4424,11 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: exportação é estrutural, não substituto de sim completa. Exportar VHDL · netlist estrutural do Dispositivo Vivo (não substitui sim completa).",
   "share.verilog":
     "Lei: exportação é estrutural, não substituto de sim completa. Exportar Verilog · netlist estrutural do Dispositivo Vivo (não substitui sim completa).",
+  "share.circStandard": "Exportar para Logisim (.circ)",
+  "status.logisimStandardExported":
+    "Exportado {name} para Logisim. Layout e nomes dos pinos foram normalizados.",
   "share.circ":
-    "Exportar um arquivo .circ para reabrir aqui. Usa extensões de layout nativo; a exportação para Logisim padrão ainda não foi verificada.",
+    "Exportar um arquivo .circ para reabrir aqui com layout nativo e caminhos dos fios.",
   "share.logisim":
     "Lei: importação Logisim cai no tecido para Teste. Importação Logisim · tecido do Dispositivo Vivo.",
   "share.logisimHelp":
@@ -4578,8 +4587,7 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.collapseInspector": "Recolher inspetor · placa do Dispositivo Vivo em largura total",
   "chrome.newCircuit": "Novo circuito · Dispositivo Vivo",
   "chrome.switchCircuit": "Trocar circuito · Dispositivo Vivo",
-  "chrome.budget":
-    "Lei: cada porta conta. Orçamento de construção · o Dispositivo Vivo conta cada porta.",
+  "chrome.budget": "Orçamento do circuito",
   "chrome.stampModeBlurb":
     "Lei: carimbar copia a lei selada. Clique na placa para colocar cópias no tecido do Dispositivo Vivo. Esc cancela o armamento.",
   "chrome.blueprintStampArm":
@@ -5161,10 +5169,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: importação falha deixa o tecido igual. Importação Logisim falhou — {err} · tecido do Dispositivo Vivo inalterado.",
   "status.logisimRerouted":
     "Componentes e conexões elétricas importados. Os caminhos dos fios foram refeitos para este editor; esboços de fios soltos ficam apenas no relatório de importação.",
-  "status.logisimExported":
-    "Circuito exportado como {name} para reabrir aqui. A exportação para Logisim padrão ainda não foi verificada.",
-  "status.logisimExportBlocked":
-    "Exportação Logisim nativa bloqueada para preservar semântica — {detail}.",
+  "status.logisimExported": "Circuito exportado como {name} para reabrir aqui com layout nativo.",
+  "status.logisimExportBlocked": "Não foi possível exportar este circuito: {detail}",
   "status.exportedFiles":
     "Lei: exportação Git sai deste aparelho; lâmpadas ficam locais. Exportou {n} arquivos Git · circuit-project.json + circuits/ saíram deste aparelho (Dispositivo Vivo local primeiro).",
   "status.vhdlReady":
@@ -6370,8 +6376,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.foundryFloorBtn": "Piso de chips · foundry do Dispositivo Vivo",
   "lens.power.legend":
     "Energia de comutação / redes quentes — atividade dinâmica, não pontos de “1” estático.",
-  "status.edgeTickBtn":
-    "Lei: pulso avança uma borda no tecido sequencial. Pulso · uma borda no Dispositivo Vivo.",
+  "status.edgeTickBtn": "Iniciar novo traçado",
   "coach.reset": "Reiniciar · Dispositivo Vivo",
   "coach.reset0": "Reiniciar 0 · Dispositivo Vivo",
   "coach.fire": "DISPARAR · Dispositivo Vivo",

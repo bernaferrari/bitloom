@@ -9,7 +9,7 @@ import {
   Suspense,
 } from "solid-js";
 import { useParams, useSearchParams } from "@solidjs/router";
-import { loadProject } from "../lib/projectStore";
+import { loadProject, saveProject } from "../lib/projectStore";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import { track } from "../lib/analytics";
 import { assessmentById } from "../lib/learningEvidence";
@@ -30,6 +30,15 @@ export function ProjectPage() {
   const [focusStudioOnMount, setFocusStudioOnMount] = createSignal(false);
 
   const selectCircuit = (id: string) => {
+    const current = loadProject(params.projectId);
+    const selected = current?.circuits.find((circuit) => circuit.id === id);
+    if (current?.metadata.playFirstMachineCircuitId && selected) {
+      saveProject({
+        ...current,
+        activeCircuitId: selected.id,
+        updatedAt: new Date().toISOString(),
+      });
+    }
     setFocusStudioOnMount(true);
     setProjectRevision((revision) => revision + 1);
     setSelectedCircuit(id);

@@ -1340,7 +1340,7 @@ export function waveStripAriaLabel(strip: ReturnType<typeof formatEdgeWaveStrip>
 
 export type TimingCoach = {
   level: "ok" | "warn" | "blocked";
-  code: "ok" | "setup" | "hold" | "need_edges" | "capture_ok";
+  code: "ok" | "setup" | "hold" | "need_edges" | "need_signals" | "capture_ok";
   blurb: string;
   chips: { id: string; label: string; ok: boolean }[];
 };
@@ -1386,6 +1386,22 @@ export function analyzeEdgeTiming(samples: EdgeWaveSample[]): TimingCoach {
       code: "need_edges",
       blurb: "Need a rising edge sample on Living Device — press Edge (0→1) with D driven.",
       chips: [{ id: "rise", label: "need ↑", ok: false }],
+    };
+  }
+
+  if (
+    !samples.some(
+      (sample) =>
+        sample.edge === "rise" &&
+        dataKeys(sample.values).some((key) => /^[01]$/.test(sample.values[key] ?? "")) &&
+        qKeys(sample.values).some((key) => /^[01]$/.test(sample.values[key] ?? "")),
+    )
+  ) {
+    return {
+      level: "warn",
+      code: "need_signals",
+      blurb: "Timing needs measured D and Q signals.",
+      chips: [{ id: "signals", label: "D/Q unavailable", ok: false }],
     };
   }
 

@@ -1,7 +1,7 @@
 import type { Mission, MissionProgress } from "../../lib/missions";
 import type { ResearchProgress } from "../../lib/researchTree";
 import type { UnlockProgress } from "../../lib/unlocks";
-import { resolveWorkspaceLaunch } from "./workspaceLaunch";
+import { resolveWorkspaceLaunch, isFirstMachineCircuit } from "./workspaceLaunch";
 
 type CampaignSnapshot = Readonly<{ completed?: readonly unknown[] }>;
 type MissionCatalog = Readonly<{
@@ -20,6 +20,7 @@ export type MissionHydrationResult = Readonly<{
 
 export type MissionHydrationPorts = Readonly<{
   projectId: string;
+  circuitId?: string;
   projectMetadata: Readonly<Record<string, string>>;
   sessionStorage?: Storage | undefined;
   loadProgress: () => MissionProgress;
@@ -65,9 +66,15 @@ export async function hydrateMissionWorkspace(
     completedIds: [],
   } as const;
   if (!isCurrent()) return emptyResult;
-  const seed = readSession(ports.sessionStorage, `cs:seed:${ports.projectId}`);
+  const firstMachine = isFirstMachineCircuit(ports.projectMetadata, ports.circuitId);
+  const seed = firstMachine
+    ? null
+    : readSession(ports.sessionStorage, `cs:seed:${ports.projectId}`);
   const missionHintFromSession = readSession(ports.sessionStorage, `cs:mission:${ports.projectId}`);
-  if (readSession(ports.sessionStorage, `cs:openArch:${ports.projectId}`) === "1") {
+  if (
+    !firstMachine &&
+    readSession(ports.sessionStorage, `cs:openArch:${ports.projectId}`) === "1"
+  ) {
     queueMicrotask(() => {
       if (isCurrent()) (ports.openArchitecturePanel ?? ports.openMissionPanel)();
     });
@@ -105,6 +112,7 @@ export async function hydrateMissionWorkspace(
   if (!isCurrent()) return { loadedMission: null, seed, missionHint: null, completedIds };
   const launch = resolveWorkspaceLaunch({
     metadata: ports.projectMetadata,
+    ...(ports.circuitId ? { circuitId: ports.circuitId } : {}),
     sessionFreePlay: readSession(ports.sessionStorage, `cs:freePlay:${ports.projectId}`) === "1",
     sessionMissionId: missionHintFromSession,
     sessionSeed: seed,
@@ -118,6 +126,15 @@ export async function hydrateMissionWorkspace(
       : (catalog.missionById(progress.activeId) ?? catalog.MISSIONS[0] ?? null));
 
   if (launch.freePlay || launch.blank) {
+    if (firstMachine)
+      ports.patchSession({
+        missionId: null,
+        check: null,
+        prediction: {},
+        predictionLocked: true,
+        blueprintMode: false,
+        cmosForgeOpened: false,
+      });
     ports.setActiveMission(null);
     ports.setStatus(ports.statusText(launch.blank ? "blank" : "freePlay"));
     try {

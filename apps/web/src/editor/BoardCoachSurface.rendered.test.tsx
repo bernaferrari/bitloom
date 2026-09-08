@@ -74,6 +74,33 @@ function surfaceProps(overrides: Partial<BoardCoachSurfaceProps> = {}): BoardCoa
 }
 
 describe("BoardCoachSurface", () => {
+  it("keeps Play clock controls in front while retaining access to circuit tools", () => {
+    const onFloor = vi.fn();
+    const base = surfaceProps();
+    rendered = renderSolid(() => (
+      <BoardCoachSurface
+        {...surfaceProps({
+          compact: true,
+          sequential: { ...base.sequential, visible: true },
+          foundryFloor: { ...base.foundryFloor, onOpen: onFloor },
+        })}
+      />
+    ));
+    const toggle = rendered.container.querySelector(
+      "[data-circuit-tools-toggle]",
+    ) as HTMLButtonElement;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(rendered.container.querySelector("[data-seq-edge-step]")).not.toBeNull();
+    expect(rendered.container.querySelector("[data-foundry-floor-nav]")).toBeNull();
+    toggle.click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(rendered.container.querySelector("[data-seq-edge-step]")).toBeNull();
+    (rendered.container.querySelector("[data-foundry-floor-nav]") as HTMLButtonElement).click();
+    expect(onFloor).toHaveBeenCalledOnce();
+    toggle.click();
+    expect(rendered.container.querySelector("[data-seq-edge-step]")).not.toBeNull();
+  });
+
   it("composes injected coaching actions and keeps hidden overlays inert", () => {
     const onRun = vi.fn();
     const onFloor = vi.fn();

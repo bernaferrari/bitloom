@@ -3167,6 +3167,11 @@ html[data-focus-mode="1"] [data-ghost-cost] .cs-toast {
 }
 
 /* Sequential / edge-trigger coach */
+[data-seq-coach] .cs-btn,
+[data-circuit-tools-toggle] {
+  min-height: 44px;
+}
+
 [data-seq-coach][data-seq-level="blocked"] {
   filter: drop-shadow(0 0 4px color-mix(in oklab, #f87171 40%, transparent));
 }

@@ -222,6 +222,36 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   await expect.poll(() => outputValue(page)).toBe("0"); // A=1, B=1
 });
 
+test("exports standard Logisim wiring and reopens the downloaded XOR", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "desktop export workflow");
+  await openBlankProject(page);
+  await importCirc(page, "source.circ", ORIGINAL_CIRC);
+  await page.locator("[data-share-advanced] > summary").click();
+  const pending = page.waitForEvent("download");
+  await page.locator("[data-share-export-circ-standard]").click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toBe("Main_logisim.circ");
+  await download.saveAs(testInfo.outputPath("standard-export.circ"));
+  const xml = await readFile((await download.path())!, "utf8");
+  expect(xml).toContain('<lib desc="#Gates" name="1"/>');
+  expect(xml).not.toContain("signal-foundry-");
+  const { studio } = await openBlankProject(page);
+  await importCirc(page, "standard.circ", xml);
+  await expect(studio).toHaveAttribute("data-component-count", "4");
+  await page.locator("[data-dock-run]").click();
+  await expect.poll(() => outputValue(page)).toBe("0");
+  const a = await componentIdByLabel(page, "A");
+  const b = await componentIdByLabel(page, "B");
+  await toggleInput(page, a);
+  await expect.poll(() => outputValue(page)).toBe("1");
+  await toggleInput(page, b);
+  await expect.poll(() => outputValue(page)).toBe("0");
+  await toggleInput(page, a);
+  await expect.poll(() => outputValue(page)).toBe("1");
+});
+
 test("shows unsupported constructs and places nothing when an import cannot be proven safe", async ({
   page,
 }, testInfo) => {
@@ -259,6 +289,11 @@ test("native export round-trips every supported primitive classification", async
   await page.locator("#design-rail-tab-share").click();
   const downloadPromise = page.waitForEvent("download");
   await page.locator("[data-share-advanced] > summary").click();
+  await page.locator("[data-share-export-circ-standard]").click();
+  await expect(
+    page.getByText(/Standard Logisim export does not yet support C-MUX2/).first(),
+  ).toBeVisible();
+  await expect(studio).toHaveAttribute("data-component-count", "30");
   await page.locator("[data-share-export-circ]").click();
   const download = await downloadPromise;
   const exportedXml = await readFile((await download.path()) ?? "", "utf8");

@@ -272,6 +272,10 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
       />
 
       <BoardCoachSurface
+        measuredOutputs={sampleSeqLabeledValues()}
+        compact={
+          experienceFromMetadata(viewProps.project.metadata).id === "play" && !!seqCoachSnap()
+        }
         {...createBoardCoachSurfaceProps(
           createStudioBoardCoachOwner({
             locale: localeId(),
@@ -307,7 +311,10 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             wallMeter: wallMeterSnap(),
             onStamp: stampWidthModules,
             onChain: chainWidthModules,
-            sequentialVisible: !!seqCoachSnap() && !labDockOpenChrome(),
+            sequentialVisible:
+              !!seqCoachSnap() &&
+              (experienceFromMetadata(viewProps.project.metadata).id === "play" ||
+                !labDockOpenChrome()),
             sequentialLevel: seqCoachSnap()?.level ?? 0,
             labelsRequired: missionWantsSeqLabels(activeMission()),
             edges: edgeWaveStrip().edges,

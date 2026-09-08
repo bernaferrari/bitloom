@@ -50,6 +50,7 @@ export function evaluateMissionFoundryGate(input: MissionFoundryGateInput): Miss
         focusCmosForge: gate.kind === "cmos",
         failure: {
           ok: false,
+          completionBlocked: gate.kind,
           missingInputs: [],
           missingOutputs: [],
           rows: [],

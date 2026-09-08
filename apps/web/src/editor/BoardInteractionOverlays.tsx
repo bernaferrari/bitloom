@@ -1,11 +1,9 @@
 import { Show } from "solid-js";
-import LucideGauge from "lucide-solid/icons/gauge";
-import { uiText as t } from "../lib/i18n";
 import {
   CanvasCollaborationOverlay,
   type CanvasCollaborationOverlayProps,
 } from "./CanvasCollaborationOverlay";
-import { CanvasMetricsHud, type CanvasMetricsHudProps } from "./CanvasMetricsHud";
+import { type CanvasMetricsHudProps } from "./CanvasMetricsHud";
 import { CanvasMissionOverlay, type CanvasMissionOverlayProps } from "./CanvasMissionOverlay";
 import { DebugPanel, type DebugPanelProps } from "./DebugPanel";
 import {
@@ -14,7 +12,8 @@ import {
   type SelectionContextMenuProps,
   type SelectionToolbarProps,
 } from "./EditorCommandMenus";
-import { BoardThroughputHud, type BoardThroughputHudProps } from "./BoardThroughputHud";
+import { type BoardThroughputHudProps } from "./BoardThroughputHud";
+import { BoardMetricsDisclosure } from "./BoardMetricsDisclosure";
 import { BoardOverlayRegion } from "./BoardOverlayRegion";
 
 export type BoardInteractionOverlaysProps = Readonly<{
@@ -69,34 +68,7 @@ export function BoardInteractionOverlays(props: BoardInteractionOverlaysProps) {
       </Show>
       <CanvasMissionOverlay {...props.mission} />
       <BoardOverlayRegion slot="metrics">
-        <Show
-          when={
-            props.metrics.timedSimulation ||
-            props.metrics.cpi ||
-            props.metrics.check?.ok === false ||
-            props.metrics.check?.budgetFail === true ||
-            (props.throughput.visible && props.throughput.throughput) ||
-            props.throughput.crossroadsResult
-          }
-        >
-          <details
-            class="cs-board-metrics-disclosure"
-            open={
-              props.metrics.timedSimulation ||
-              props.metrics.check?.ok === false ||
-              props.metrics.check?.budgetFail === true
-            }
-          >
-            <summary aria-label={t("chrome.budget", props.metrics.locale)}>
-              <LucideGauge size={16} stroke-width={1.8} aria-hidden="true" />
-              <span>{t("rail.throughput", props.metrics.locale)}</span>
-            </summary>
-            <div class="cs-board-overlay-stack cs-board-overlay-stack--metrics">
-              <CanvasMetricsHud {...props.metrics} />
-              <BoardThroughputHud {...props.throughput} />
-            </div>
-          </details>
-        </Show>
+        <BoardMetricsDisclosure metrics={props.metrics} throughput={props.throughput} />
       </BoardOverlayRegion>
       <BoardOverlayRegion slot="tool-status">
         <div class="cs-board-overlay-stack cs-board-overlay-stack--tool-status" role="status">

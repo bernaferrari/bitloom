@@ -1,6 +1,7 @@
 import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import { uiText as t, type LocaleId, type MessageKey } from "../lib/i18n";
 import type { MissionClearedModel } from "./MissionClearedToast";
+import { COUNTER_DISPLAY_MISSION_ID, counterDisplayTitle } from "../lib/playVisualMission";
 
 const NEXT: Partial<Record<FirstHourCampaignState["current"], readonly [MessageKey, MessageKey]>> =
   {
@@ -28,6 +29,17 @@ export function playCompletion(
   campaign: FirstHourCampaignState | null | undefined,
   locale: LocaleId,
 ): MissionClearedModel | null {
+  if (model && campaign?.ownershipChoice === "visual") {
+    if (missionId === "sf.counter4") return {
+      ...model, nextId: COUNTER_DISPLAY_MISSION_ID, nextTitle: counterDisplayTitle(locale),
+      pathChoiceNeeded: false, spineDone: false, offerFold: false,
+    };
+    if (missionId === COUNTER_DISPLAY_MISSION_ID) return {
+      ...model, nextId: null, nextTitle: null, pathChoiceNeeded: false, spineDone: false,
+      offerFold: false,
+      takeaway: locale === "pt-BR" ? "Os mesmos quatro bits mostram 0–9 e A–F; F volta a 0." : "The same four bits show 0–9 and A–F; F wraps to 0.",
+    };
+  }
   const continuation = playContinuation(missionId, campaign, locale);
   if (!model || !continuation) return model;
   return {

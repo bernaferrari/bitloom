@@ -34,7 +34,11 @@ uses external XOR anchor coordinates measured against the pinned 4.1.0 binary.
 It verifies import, native simulation, editing, download, reopening, and repeated
 truth checks. The download is explicitly tagged as a native round-trip extension,
 not independently verified standard Logisim export. Wire polylines and explicit
-pin identities survive that native round trip.
+pin identities survive that native round trip. A separate standard-export browser
+flow now downloads an XOR without native extensions, reopens it, and passes all
+four truth rows. The downloaded file also passed those rows in the pinned
+external engine. This scalar export result does not change the real-corpus
+limitations below.
 
 Unsupported constructs produce zero placement. A separate case covers components
 that the parser maps but whose external appearance is not verified: the report
@@ -85,7 +89,9 @@ A separate public-API headless probe now loads an independently authored scalar
 fixture and verifies 112 vectors in Logisim itself and after native editor import.
 That narrower result, its command, and its limits are recorded in
 `scripts/logisim-reference/README.md`; it does not change this corpus's rejection
-status or prove standard export. The official
+status. A separate standard scalar exporter now has bounded external-engine
+evidence, documented in the same README; that does not establish export support
+for these five projects. The official
 CLI syntax and test-vector behavior are documented in
 [Logisim-evolution's test-vector guide](https://github.com/logisim-evolution/logisim-evolution/blob/main/docs/test_vector.md),
 and the GPL-3 licensing is documented by the [official repository](https://github.com/logisim-evolution/logisim-evolution).

@@ -57,11 +57,12 @@ export type StudioFoundryWidthPorts = Readonly<{
   setTool: (tool: string) => void;
   simRunning: () => boolean;
   setSimRunning: (on: boolean) => void;
-  runSim: () => void;
+  runSim: () => void | Promise<boolean | void>;
   refresh: () => void;
   probeRows: () => readonly { name?: string; val?: unknown }[];
   nodeByCompPin: () => Record<string, string>;
   inputDrives: () => Record<string, Logic>;
+  setInputDrives: (drives: Record<string, Logic>) => void;
   lastEngine: () => SimulationSession | null;
   clockPhase: () => Logic;
   setClockPhase: (phase: string) => void;
@@ -86,7 +87,7 @@ export interface StudioFoundryWidthActions {
   chainWidthModules(): unknown[];
   distributeClockTree(): unknown[];
   sampleSeqLabeledValues(): Record<string, string>;
-  stepClockEdge(): void;
+  stepClockEdge(): Promise<void>;
   goFoundryFloorNav(): void;
   runPrimaryNext(): void;
 }
@@ -214,19 +215,36 @@ export function createStudioFoundryWidthActions(
     });
   }
 
-  const stepClockEdge = () =>
-    applyStepClockEdge({
-      locale: p.locale(),
-      clockPhase: p.clockPhase(),
-      setSimRunning: p.setSimRunning,
-      simRunning: p.simRunning(),
-      runSim: p.runSim,
-      sample: sampleSeqLabeledValues,
-      setClockPhase: p.setClockPhase,
-      edgeWave: p.edgeWave,
-      setEdgeWave: p.setEdgeWave,
-      setStatus: p.setStatus,
+  let clockSteps = Promise.resolve();
+  const stepClockEdge = () => {
+    clockSteps = clockSteps.then(async () => {
+      const clocks = p
+        .components()
+        .filter((c) => c.typeId === "C-INPUT" && String(c.label ?? "").toUpperCase() === "CLK");
+      const phase = clocks.length
+        ? (p.inputDrives()[String(clocks[0]!.id)] ?? "0")
+        : p.clockPhase();
+      const driveClock = (value: string) => {
+        p.setClockPhase(value);
+        const drives = { ...p.inputDrives() };
+        for (const clock of clocks) drives[String(clock.id)] = value === "1" ? "1" : "0";
+        if (clocks.length) p.setInputDrives(drives);
+      };
+      await applyStepClockEdge({
+        locale: p.locale(),
+        clockPhase: phase,
+        setSimRunning: p.setSimRunning,
+        simRunning: p.simRunning(),
+        runSim: p.runSim,
+        sample: sampleSeqLabeledValues,
+        setClockPhase: driveClock,
+        edgeWave: p.edgeWave,
+        setEdgeWave: p.setEdgeWave,
+        setStatus: p.setStatus,
+      });
     });
+    return clockSteps;
+  };
 
   function goFoundryFloorNav() {
     goStudioFoundryFloorNav({

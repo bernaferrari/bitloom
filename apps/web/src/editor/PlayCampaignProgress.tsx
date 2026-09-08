@@ -42,9 +42,11 @@ const DIRECTIONS: readonly Readonly<{
 export function PlayCampaignProgress(props: {
   projectId: string;
   locale: LocaleId;
-  onChooseDirection?: (direction: FirstHourDirection) => void;
+  onChooseDirection?: (direction: FirstHourDirection) => void | Promise<void>;
 }) {
-  const [campaign, setCampaign] = createSignal(loadFirstHourCampaign(props.projectId, localStorage));
+  const [campaign, setCampaign] = createSignal(
+    loadFirstHourCampaign(props.projectId, localStorage),
+  );
   onMount(() => {
     const update = (event: Event) => {
       const change = (event as CustomEvent<FirstHourCampaignChange>).detail;
@@ -66,19 +68,29 @@ export function PlayCampaignProgress(props: {
       .replace("{total}", String(FIRST_HOUR_BEATS.length))
       .replace("{goal}", t(GOAL_KEY[state.current], props.locale));
   };
-  const ownershipPending = () =>
-    campaign().current === "ownership" && !campaign().ownershipChoice;
-  const choose = (direction: FirstHourDirection) => {
-    recordFirstHourOwnershipChoice(
-      {
-        projectId: props.projectId,
-        experience: "play",
-        campaignId: FIRST_HOUR_CAMPAIGN_ID,
-        storage: localStorage,
-      },
-      direction,
-    );
-    props.onChooseDirection?.(direction);
+  const ownershipPending = () => campaign().current === "ownership" && !campaign().ownershipChoice;
+  const [launchError, setLaunchError] = createSignal(false);
+  const [launchPending, setLaunchPending] = createSignal(false);
+  const choose = async (direction: FirstHourDirection) => {
+    if (launchPending()) return;
+    setLaunchPending(true);
+    setLaunchError(false);
+    try {
+      await props.onChooseDirection?.(direction);
+      recordFirstHourOwnershipChoice(
+        {
+          projectId: props.projectId,
+          experience: "play",
+          campaignId: FIRST_HOUR_CAMPAIGN_ID,
+          storage: localStorage,
+        },
+        direction,
+      );
+    } catch {
+      setLaunchError(true);
+    } finally {
+      setLaunchPending(false);
+    }
   };
   return (
     <div class="cs-play-campaign" data-play-campaign>
@@ -90,15 +102,23 @@ export function PlayCampaignProgress(props: {
           <summary class="cs-experience-chrome__action" data-play-direction-trigger>
             {t("play.direction.choose", props.locale)}
           </summary>
-          <div class="cs-play-direction__panel" role="group" aria-label={t("play.direction.title", props.locale)}>
+          <div
+            class="cs-play-direction__panel"
+            role="group"
+            aria-label={t("play.direction.title", props.locale)}
+          >
             <strong>{t("play.direction.title", props.locale)}</strong>
             <p>{t("play.direction.blurb", props.locale)}</p>
-            <div class="cs-play-direction__options">
+            <Show when={launchError()}>
+              <p role="alert">{t("play.direction.failed", props.locale)}</p>
+            </Show>
+            <div class="cs-play-direction__options" aria-busy={launchPending()}>
               <For each={DIRECTIONS}>
                 {(direction) => (
                   <button
                     type="button"
                     class="cs-play-direction__option"
+                    disabled={launchPending()}
                     data-play-direction={direction.id}
                     onClick={() => choose(direction.id)}
                   >

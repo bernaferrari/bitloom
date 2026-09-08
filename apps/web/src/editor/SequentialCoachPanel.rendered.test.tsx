@@ -13,6 +13,8 @@ describe("SequentialCoachPanel", () => {
     const onStepEdge = vi.fn();
     const onTick = vi.fn();
     const onOpenSupport = vi.fn();
+    const onAddClock = vi.fn();
+    const onDistributeClock = vi.fn();
     rendered = renderSolid(() => (
       <SequentialCoachPanel
         locale="en"
@@ -25,8 +27,8 @@ describe("SequentialCoachPanel", () => {
           chips: [{ id: "setup", label: "Setup", ok: true }],
         }}
         onOpenSupport={onOpenSupport}
-        onAddClock={vi.fn()}
-        onDistributeClock={vi.fn()}
+        onAddClock={onAddClock}
+        onDistributeClock={onDistributeClock}
         onStepEdge={onStepEdge}
         onTick={onTick}
       />
@@ -36,6 +38,22 @@ describe("SequentialCoachPanel", () => {
         .querySelector('[data-timing-chip="setup"]')
         ?.getAttribute("data-timing-chip-ok"),
     ).toBe("1");
+    const setup = rendered.container.querySelector("[data-seq-setup]") as HTMLDetailsElement;
+    expect(setup.open).toBe(false);
+    const step = rendered.container.querySelector("[data-seq-edge-step]") as HTMLButtonElement;
+    expect(step.textContent).toBe("Step clock");
+    expect(step.closest("details")).toBeNull();
+    const restart = rendered.container.querySelector(
+      "[data-edge-wave-data-tick]",
+    ) as HTMLButtonElement;
+    expect(restart.textContent).toBe("Start new trace");
+    expect(restart.title).toContain("without changing the clock");
+    (setup.querySelector("summary") as HTMLElement).click();
+    expect(setup.open).toBe(true);
+    (setup.querySelector("[data-seq-add-clock]") as HTMLButtonElement).click();
+    (setup.querySelector("[data-seq-clock-tree]") as HTMLButtonElement).click();
+    expect(onAddClock).toHaveBeenCalledOnce();
+    expect(onDistributeClock).toHaveBeenCalledOnce();
     (rendered.container.querySelector("[data-seq-edge-step]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-edge-wave-data-tick]") as HTMLButtonElement).click();
     (

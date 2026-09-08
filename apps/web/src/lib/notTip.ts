@@ -194,7 +194,9 @@ function notTipForMissionEn(missionId: string | null | undefined): NotTip | null
       missionId,
       goal: "Count is modular time",
       place: "Q ← (Q+1) mod 2^n on posedge · Living Device",
-      truth: "Binary flips many bits; Gray flips one · Living Device",
+      truth: missionId === "sf.counter4"
+        ? "15 → 0 on the next rising edge; falling edges hold the count."
+        : "3 → 0 on the next rising edge; falling edges hold the count.",
       blurb: "Up-counters wrap — time is modular in the box on Living Device.",
     };
   }

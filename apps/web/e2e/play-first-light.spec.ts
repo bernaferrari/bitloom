@@ -283,11 +283,16 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "data-demand-order-state",
     "backpressured",
   );
+  const metricsDisclosure = page.locator(".cs-board-metrics-disclosure");
+  await expect(metricsDisclosure).not.toHaveAttribute("open");
+  await metricsDisclosure.locator("summary").click();
   const causal = page.locator("[data-throughput-causal]");
   await expect(causal).toBeVisible();
   await causal.getByRole("button").first().click();
   await expect(page.locator("[data-causal-chain]")).toBeVisible();
   await expect(page.locator("[data-causal-chain]")).toContainText(/target|accepted|backpressure/i);
+  await metricsDisclosure.locator("summary").click();
+  await expect(causal).toBeHidden();
 
   // Add thirteen independently driven timed inverter lanes to the three
   // existing settled outputs. This grows the board to sixteen settled lanes,
@@ -411,6 +416,15 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   // Ownership is a real player decision, not a terminal label. Choosing a
   // visual machine completes the first-hour record and launches its concrete
   // counter/timing path over the same project and simulator.
+  const projectId = new URL(page.url()).pathname.split("/").at(-1)!;
+  const firstCircuitId = await page.locator("[data-circuit-switch]").inputValue();
+  const firstMachine = await page.evaluate(
+    ({ projectId, firstCircuitId }) =>
+      JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId].circuitDocuments[
+        firstCircuitId
+      ],
+    { projectId, firstCircuitId },
+  );
   await page.locator("[data-play-direction-trigger]").click();
   await page.locator('[data-play-direction="visual"]').click();
   await expectCampaign(page, "ownership", [
@@ -425,6 +439,17 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   ]);
   await expect.poll(() => campaignSnapshot(page)).toMatchObject({ ownershipChoice: "visual" });
   await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
+
+  const preservedProject = await page.evaluate(
+    (projectId) => JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId],
+    projectId,
+  );
+  expect(preservedProject.circuitDocuments[firstCircuitId].components).toEqual(
+    firstMachine.components,
+  );
+  expect(preservedProject.circuitDocuments[firstCircuitId].wires).toEqual(firstMachine.wires);
+  expect(preservedProject.circuits.length).toBeGreaterThanOrEqual(3); // first machine, chip, next machine
+  expect(await page.locator("[data-circuit-switch]").inputValue()).not.toBe(firstCircuitId);
 
   // Ownership is durable: a refresh must reopen the selected machine rather
   // than restarting the Play first-light onboarding mission.
@@ -481,6 +506,20 @@ for (const direction of [
       { projectId, completed },
     );
     await page.reload();
+    await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+    const switcher = page.locator("[data-circuit-switch]");
+    const firstCircuitId = await switcher.inputValue();
+    await expect(page.locator("[data-component-count]")).toHaveAttribute(
+      "data-document-persisted",
+      "true",
+    );
+    const firstMachine = await page.evaluate(
+      ({ projectId, firstCircuitId }) =>
+        JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId].circuitDocuments[
+          firstCircuitId
+        ],
+      { projectId, firstCircuitId },
+    );
 
     await page.locator("[data-play-direction-trigger]").click();
     await page.locator(`[data-play-direction="${direction[0]}"]`).click();
@@ -491,6 +530,17 @@ for (const direction of [
         ownershipChoice: direction[0],
       });
     await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
+    const nextCircuitId = await switcher.inputValue();
+    expect(nextCircuitId).not.toBe(firstCircuitId);
+    const savedFirstMachine = await page.evaluate(
+      ({ projectId, firstCircuitId }) =>
+        JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId].circuitDocuments[
+          firstCircuitId
+        ],
+      { projectId, firstCircuitId },
+    );
+    expect(savedFirstMachine.components).toEqual(firstMachine.components);
+    expect(savedFirstMachine.wires).toEqual(firstMachine.wires);
     if (direction[0] === "visual") {
       await expect(page.locator("[data-component-count]")).toHaveAttribute(
         "data-component-count",
@@ -512,6 +562,24 @@ for (const direction of [
         completed: [...completed, "ownership"],
         ownershipChoice: direction[0],
       });
+    await switcher.selectOption(firstCircuitId);
+    await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+    await expect(page.locator("[data-component-count]")).toHaveAttribute(
+      "data-component-count",
+      String(firstMachine.components.length),
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-session-mid", "");
+    await page.reload();
+    await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+    await expect(switcher).toHaveValue(firstCircuitId);
+    await expect(page.locator("[data-component-count]")).toHaveAttribute(
+      "data-component-count",
+      String(firstMachine.components.length),
+    );
+    await expect(page.locator("html")).toHaveAttribute("data-session-mid", "");
+    await switcher.selectOption(nextCircuitId);
+    await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
     if (direction[0] === "visual") {
       await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
       await page.locator("[data-postboss-cta]").click();
@@ -527,6 +595,119 @@ for (const direction of [
       for (const choice of await choices.all()) await choice.click();
       await page.locator("[data-pred-lock]").click();
       await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "1");
+      const clock = page.locator("[data-seq-edge-step]");
+      await expect(clock).toBeVisible();
+      await expect(clock).toHaveText("Step clock");
+      const bounds = await clock.boundingBox();
+      expect(bounds?.height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator("[data-seq-add-clock]")).toBeHidden();
+      const setup = page.locator("[data-seq-setup] summary");
+      await setup.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-seq-add-clock]")).toBeVisible();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-seq-add-clock]")).toBeHidden();
+      const metricsPanel = page.locator(".cs-board-metrics-disclosure");
+      const metricsToggle = metricsPanel.locator("summary");
+      await expect(metricsPanel).not.toHaveAttribute("open");
+      await expect(metricsToggle).toContainText("Metrics");
+      await expect(metricsToggle).toContainText("Build requirement");
+      await expect(page.locator("[data-truth-progress]")).toContainText("16/16");
+      await expect(page.locator("[data-fail-coach]")).toBeVisible();
+      await metricsToggle.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-budget-strip]")).toBeVisible();
+      await expect(page.locator("[data-budget-strip]")).toContainText("Delay score");
+      await expect(page.locator("[data-budget-strip]")).toContainText("Test16/16");
+      await page.screenshot({ path: test.info().outputPath("counter-metrics-open.png") });
+      await page.keyboard.press("Enter");
+      await expect(page.locator("[data-budget-strip]")).toBeHidden();
+      const output = page.locator("[data-sequential-output-decimal]");
+      await expect(output).toHaveText("0");
+      for (let count = 1; count <= 16; count++) {
+        await clock.click();
+        await expect(output).toHaveText(String(count % 16));
+        await clock.click();
+        await expect(output).toHaveText(String(count % 16));
+      }
+
+      await page.screenshot({ path: test.info().outputPath("counter-clock-controls.png") });
+      const tools = page.locator("[data-circuit-tools-toggle]");
+      await tools.click();
+      await expect(clock).toBeHidden();
+      await expect(tools).toHaveAttribute("aria-expanded", "true");
+      await tools.click();
+      await expect(clock).toBeVisible();
+      for (const viewport of [
+        { width: 1024, height: 768 },
+        { width: 800, height: 1280 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await expect(clock).toBeInViewport();
+        // Trial clicks check that another floating panel does not intercept the clock.
+        await clock.click({ trial: true });
+        await page.screenshot({
+          path: test.info().outputPath(`counter-clock-${viewport.width}.png`),
+        });
+      }
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.locator("canvas.circuit-canvas").focus();
+      await primaryShortcut(page, "a");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-selection-count",
+        "16",
+      );
+      await runCommand(page, "make chip", "Make Chip from selection");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-stamp-mode", "1");
+      await page.locator('[data-dock-tool="select"]').click();
+      await expect(output).toHaveText("0");
+      for (let count = 1; count <= 16; count++) {
+        await clock.click();
+        await expect(output).toHaveText(String(count % 16));
+        await clock.click();
+        await expect(output).toHaveText(String(count % 16));
+      }
+      await test.info().attach("folded-counter-check", {
+        body: JSON.stringify(await page.evaluate(() => Reflect.get(globalThis, "__csSessionData"))),
+        contentType: "application/json",
+      });
+      await expect(page.locator("html")).toHaveAttribute("data-session-ok", "1");
+      await expect(page.locator("[data-next-mission]")).toContainText("Live counter display");
+      await page.screenshot({ path: test.info().outputPath("counter-reusable-chip.png") });
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "6",
+      );
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-document-persisted",
+        "true",
+      );
+      await page.reload();
+      await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "6",
+      );
+      await clock.click();
+      await expect(output).toHaveText("1");
+      await clock.click();
+      await expect(output).toHaveText("1");
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "7");
+      await expect(page.getByRole("button", { name: /Live counter display Wire Q3/ })).toContainText("D3..D0");
+      await page.reload();
+      await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "7");
+      for (let bit = 0; bit < 4; bit++) {
+        await connectPins(page, { componentIndex: bit + 1, pinId: "a" }, { componentIndex: 6, pinId: `d${bit}` });
+      }
+      await clock.click();
+      await expect(page.locator("html")).toHaveAttribute("data-session-ok", "1");
+      await expect(page.locator("[data-next-mission]")).toHaveCount(0);
+      await page.screenshot({ path: test.info().outputPath("counter-live-display.png") });
     }
   });
 }

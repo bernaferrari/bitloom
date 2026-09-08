@@ -388,11 +388,13 @@ export function truthProgressLabel(passed: number, total: number, pct: number): 
 }
 
 export function failCoachText(
-  check: { ok?: boolean; message?: string } | null,
+  check: { ok?: boolean; message?: string; completionBlocked?: "hierarchy" | "cmos" } | null,
   mission: Mission,
   locale: LocaleId,
 ): string {
   if (!check || check.ok !== false) return "";
+  if (check.completionBlocked && check.message)
+    return missionCheckMessageCopy(check.message, locale);
   try {
     const tip = coachFirstFail(check as MissionCheck, mission, locale);
     if (tip) return tip;

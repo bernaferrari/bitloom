@@ -12,7 +12,8 @@ export function SequentialCoachTiming(props: {
       <span class="opacity-80">{props.edges.join("") || t("status.waveIdle", props.locale)}</span>
       <button
         type="button"
-        class="cs-btn cs-btn--xs ml-1"
+        class="cs-btn min-h-11 mt-2 w-full"
+        title={t("status.traceRestartTip", props.locale)}
         data-edge-wave-data-tick
         onClick={props.onTick}
       >

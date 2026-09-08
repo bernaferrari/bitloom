@@ -64,10 +64,20 @@ and one data bit. Those mappings do not cover arbitrary packed memories.
   The report discloses this layout change and that loose wire sketches remain in
   the parsed report rather than the placed board. This is electrical conversion,
   not exact layout preservation.
-- `.circ` export currently writes a tagged native round-trip extension
-  (`signal-foundry-geometry="native-v1"`). It preserves complete wire paths and
-  explicit pin references when reopened here. This is not a standard Logisim
-  export parity claim; standard external anchor conversion remains unfinished.
+- Share offers two `.circ` exports. The native round-trip extension
+  (`signal-foundry-geometry="native-v1"`) preserves wire paths and explicit pin
+  references when reopened here. Standard Logisim export supports scalar input
+  and output pins plus NOT, Buffer, AND, OR, XOR, NAND, NOR, and XNOR. It uses
+  measured anchors, standard Wiring/Gates libraries, normalized pin names, and a
+  new layout: east-facing components in a row with separate wire rows below.
+  Unsupported components block this export instead of disappearing. Native
+  geometry remains available through the separate round-trip action.
+- `scripts/check-studio-logisim-export.mts` invokes the actual standard exporter
+  and checks 40 vectors in the pinned external engine, including fan-out,
+  reconvergence, and independent crossing paths. The browser download/reopen XOR
+  flow passes all four rows; that downloaded file was also checked in Logisim.
+  Packed buses, sequential components, LED/probe export, hierarchy, timing
+  equivalence, and large-circuit layout quality are not established by this leg.
 - Hierarchy parses and exports in the project IR. The compatibility placeables
   include the main circuit only, and the truth runner does not flatten hierarchy.
 - Unsupported, approximated, opaque, and invalid constructs remain visible and
@@ -92,7 +102,8 @@ pinned 4.1.0 binary against `test-vectors/logisim/reference-truth.json`; the edi
 import test executes the same file and vectors through actual native placement
 and the production JS netlist. See `scripts/logisim-reference/README.md` for the
 command and limits. This does not establish standard export, sequential, packed,
-hierarchical, or five-real-project-corpus parity.
+hierarchical, or five-real-project-corpus parity. The separate standard exporter
+check above supplies bounded scalar export evidence.
 
 A deliberately inverted inverter vector is asserted to fail in the package test
 and is not committed.

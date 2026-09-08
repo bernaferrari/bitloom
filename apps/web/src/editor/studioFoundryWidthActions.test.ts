@@ -29,6 +29,7 @@ function basePorts(over: Partial<StudioFoundryWidthPorts> = {}): StudioFoundryWi
     probeRows: () => [],
     nodeByCompPin: () => ({}),
     inputDrives: () => ({}),
+    setInputDrives: () => {},
     lastEngine: () => null,
     clockPhase: () => "0",
     setClockPhase: () => {},
@@ -50,6 +51,26 @@ function basePorts(over: Partial<StudioFoundryWidthPorts> = {}): StudioFoundryWi
 }
 
 describe("studioFoundryWidthActions", () => {
+  it("serializes repeated clock clicks through completed simulations", async () => {
+    let phase: "0" | "1" = "0";
+    const observed: string[] = [];
+    const actions = createStudioFoundryWidthActions(
+      basePorts({
+        clockPhase: () => phase,
+        setClockPhase: (next) => {
+          phase = next === "1" ? "1" : "0";
+        },
+        runSim: async () => {
+          await Promise.resolve();
+          observed.push(phase);
+        },
+      }),
+    );
+    await Promise.all([actions.stepClockEdge(), actions.stepClockEdge()]);
+    expect(observed).toEqual(["0", "1", "1", "0"]);
+    expect(phase).toBe("0");
+  });
+
   it("keeps the dead spine helpers verbatim", () => {
     expect(costSnapDelay({ delay: 7 })).toEqual({ delay: 7 });
     expect(preserveModules()).toBe(true);

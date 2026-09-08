@@ -1,3 +1,4 @@
+import { getStudioSession } from "../lib/studioSession";
 import { describe, expect, it } from "vitest";
 import {
   applyFoundryBlocked,
@@ -40,6 +41,7 @@ describe("studio complete mission", () => {
         focusCmosForge: false,
         failure: {
           ok: false,
+          completionBlocked: "hierarchy",
           message: "fold first",
           missingInputs: [],
           missingOutputs: [],
@@ -49,6 +51,14 @@ describe("studio complete mission", () => {
         },
       },
       {
+        checkedCircuit: {
+          ok: true,
+          missingInputs: [],
+          missingOutputs: [],
+          rows: [{ ok: true, in: { A: "0" }, expected: { Y: "1" }, actual: { Y: "1" } }],
+          passed: 1,
+          total: 1,
+        },
         setStatus: (status) => events.push(`status:${status}`),
         setMissionCheck: (check) => events.push(`check:${check.message}`),
         setMissionCheckGate: (check) => events.push(`gate:${check.message}`),
@@ -59,6 +69,13 @@ describe("studio complete mission", () => {
         setRightPanelOpen: (open) => events.push(`right:${open}`),
       },
     );
+    expect(getStudioSession().check).toMatchObject({
+      ok: false,
+      completionBlocked: "hierarchy",
+      passed: 1,
+      total: 1,
+    });
+    expect(getStudioSession().check?.rows[0]?.actual).toEqual({ Y: "1" });
     expect(events).toEqual([
       "status:fold first",
       "check:fold first",

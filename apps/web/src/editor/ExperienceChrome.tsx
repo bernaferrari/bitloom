@@ -11,7 +11,7 @@ export function ExperienceChrome(props: {
   projectId?: string;
   playCampaign?: string | undefined;
   assignmentId?: string;
-  onChoosePlayDirection?: (direction: FirstHourDirection) => void;
+  onChoosePlayDirection?: (direction: FirstHourDirection) => void | Promise<void>;
 }) {
   const definition = () => experienceById(props.experience);
   const policy = () => workspacePolicyFor(definition());

@@ -53,39 +53,57 @@ describe("mission workspace hydration", () => {
     expect(openMissionPanel).toHaveBeenCalledOnce();
   });
 
-  it("keeps blank free-play explicit and does not invent a mission", async () => {
-    const setActive = vi.fn();
-    const setStatus = vi.fn();
-    const result = await hydrateMissionWorkspace({
-      projectId: "project-2",
-      projectMetadata: { workspaceMode: "freeplay" },
-      loadProgress: () => ({ completed: [] }),
-      loadCampaign: () => ({ completed: [] }),
-      saveProgress: vi.fn(),
-      patchSession: vi.fn(),
-      research: () => ({ unlocked: [], researched: [] }),
-      setResearch: vi.fn(),
-      syncResearch: (value) => value,
-      unlocks: () => ({ crystallized: [] }),
-      setUnlocks: vi.fn(),
-      syncUnlocks: (value) => value,
-      setCompleted: vi.fn(),
-      bumpCampaign: vi.fn(),
-      setActiveMission: setActive,
-      setActiveMissionId: vi.fn(),
-      openMissionPanel: vi.fn(),
-      syncMissionUi: vi.fn(),
-      setStatus,
-      statusText: (key) => key,
-      loadMissions: async () => ({
-        MISSIONS: [mission],
-        missionById: () => undefined,
-        missionBySeed: () => undefined,
-        saveMissionProgress: vi.fn(),
-      }),
-    });
-    expect(result.loadedMission).toBeNull();
-    expect(setActive).toHaveBeenCalledWith(null);
-    expect(setStatus).toHaveBeenCalledWith("blank");
-  });
+  it.each([false, true])(
+    "keeps free-play explicit (preserved first machine: %s)",
+    async (firstMachine) => {
+      sessionStorage.clear();
+      if (firstMachine) {
+        sessionStorage.setItem("cs:mission:project-2", mission.id);
+        sessionStorage.setItem("cs:seed:project-2", "not");
+      }
+      const setActive = vi.fn();
+      const setStatus = vi.fn();
+      const result = await hydrateMissionWorkspace({
+        projectId: "project-2",
+        circuitId: "first",
+        projectMetadata: firstMachine
+          ? {
+              experience: "play",
+              playFirstMachineCircuitId: "first",
+              workspaceMode: "mission",
+              missionId: mission.id,
+            }
+          : { workspaceMode: "freeplay" },
+        sessionStorage,
+        loadProgress: () => ({ completed: [] }),
+        loadCampaign: () => ({ completed: [] }),
+        saveProgress: vi.fn(),
+        patchSession: vi.fn(),
+        research: () => ({ unlocked: [], researched: [] }),
+        setResearch: vi.fn(),
+        syncResearch: (value) => value,
+        unlocks: () => ({ crystallized: [] }),
+        setUnlocks: vi.fn(),
+        syncUnlocks: (value) => value,
+        setCompleted: vi.fn(),
+        bumpCampaign: vi.fn(),
+        setActiveMission: setActive,
+        setActiveMissionId: vi.fn(),
+        openMissionPanel: vi.fn(),
+        syncMissionUi: vi.fn(),
+        setStatus,
+        statusText: (key) => key,
+        loadMissions: async () => ({
+          MISSIONS: [mission],
+          missionById: (id) => (id === mission.id ? mission : undefined),
+          missionBySeed: (seed) => (seed === "not" ? mission : undefined),
+          saveMissionProgress: vi.fn(),
+        }),
+      });
+      expect(result.loadedMission).toBeNull();
+      expect(setActive).toHaveBeenCalledWith(null);
+      expect(result.seed).toBeNull();
+      expect(setStatus).toHaveBeenCalledWith(firstMachine ? "freePlay" : "blank");
+    },
+  );
 });

@@ -15,6 +15,16 @@ const model: MissionClearedModel = {
   tip: null,
 };
 describe("Play completion follows the same-board campaign", () => {
+  it("advances a visual counter to its display without returning to certification", () => {
+    const owned = { ...initialFirstHourCampaign(), ownershipChoice: "visual" as const };
+    expect(playCompletion(model, "sf.counter4", owned, "en")).toMatchObject({
+      nextId: "sf.counter-display", nextTitle: "Live counter display", offerFold: false,
+    });
+    expect(playCompletion(model, "sf.counter-display", owned, "en")).toMatchObject({
+      nextId: null, spineDone: false, offerFold: false,
+    });
+    expect(playCompletion(model, "sf.counter4", null, "en")).toBe(model);
+  });
   const campaign = { ...initialFirstHourCampaign(), current: "repetition" as const };
   it("replaces the unrelated lesson link with the real repetition step", () => {
     expect(playCompletion(model, "sf.blink", campaign, "en")).toMatchObject({

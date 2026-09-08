@@ -79,9 +79,18 @@ describe("ExperienceChrome", () => {
     rendered.dispose();
   });
 
-  it("completes ownership through an explicit next-machine choice", () => {
+  it("completes ownership through an explicit next-machine choice", async () => {
     localStorage.clear();
-    const onChoose = vi.fn();
+    let finishSave!: () => void;
+    const pendingSave = new Promise<void>((resolve) => {
+      finishSave = resolve;
+    });
+    const onChoose = vi
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error("Save failed");
+      })
+      .mockImplementationOnce(() => pendingSave);
     rendered = renderSolid(() => (
       <ExperienceChrome
         experience="play"
@@ -113,6 +122,23 @@ describe("ExperienceChrome", () => {
     }
     expect(rendered.container.querySelector("[data-play-direction-trigger]")).toBeTruthy();
     rendered.container.querySelector<HTMLButtonElement>('[data-play-direction="sound"]')?.click();
+    expect(rendered.container.querySelector('[role="alert"]')?.textContent).toContain(
+      "Could not start the next machine",
+    );
+    expect(
+      rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
+    ).toContain("7/8");
+    rendered.container.querySelector<HTMLButtonElement>('[data-play-direction="sound"]')?.click();
+    expect(
+      rendered.container.querySelector<HTMLButtonElement>('[data-play-direction="sound"]')
+        ?.disabled,
+    ).toBe(true);
+    expect(
+      rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
+    ).toContain("7/8");
+    finishSave();
+    await Promise.resolve();
+    expect(onChoose).toHaveBeenCalledTimes(2);
     expect(onChoose).toHaveBeenCalledWith("sound");
     expect(
       rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,

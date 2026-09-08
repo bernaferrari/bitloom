@@ -50,7 +50,7 @@ export type StudioSimClockPorts = Readonly<{
 }>;
 
 export interface StudioSimClockActions {
-  runSim(): void;
+  runSim(): Promise<boolean>;
   freezeSim(): void;
   toggleClock(): void;
   toggleInputDrive(compId: string): void;
@@ -59,7 +59,7 @@ export interface StudioSimClockActions {
 
 /** Sim gate + clock toggle + input drive + first-light seed actions (verbatim move). */
 export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimClockActions {
-  function runSim() {
+  async function runSim(): Promise<boolean> {
     const m = p.activeMission();
     if (
       m?.requirePrediction &&
@@ -80,17 +80,19 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
           t("status.scaffoldPaused", p.locale()).replace("{title}", p.assistLabelLocalized()),
         );
       }
-      return;
+      return false;
     }
-    void (async () => {
+    try {
       await p.refreshCircuitLibrary();
       await p.runSimSync();
-    })().catch(() => {
+      return true;
+    } catch {
       const missionId = p.activeMission()?.id;
       if (missionId) p.recordError(missionId, "simulation.prepare-failed");
       p.setSimRunning(false);
       p.setStatus(t("status.simRunFailed", p.locale()));
-    });
+      return false;
+    }
   }
 
   function freezeSim() {

@@ -21,6 +21,39 @@ describe("foldSelectionToModule e2e", () => {
     localStorage.clear();
   });
 
+  it.each(
+    ["C-LED", "C-PIXEL"].flatMap((typeId) =>
+      ([0, 90, 180, 270] as const).map((rotation) => ({ typeId, rotation })),
+    ),
+  )(
+    "exposes $typeId output without moving its $rotation-degree signal connection",
+    async ({ typeId, rotation }) => {
+      const project = createAndSaveProject("Lamp fold");
+      const parentId = project.circuits[0]!.id;
+      const doc = createCircuitDoc(parentId, "Main");
+      placeComponent(doc, "C-INPUT", { x: 0, y: 0 }, { label: "A" });
+      placeComponent(doc, typeId, { x: 160, y: 0 }, { label: "Q0", rotation });
+      const components = listComponents(doc);
+      const inputPin = componentWorldPins(components[0]!)[0]!;
+      const lampPin = componentWorldPins(components[1]!)[0]!;
+      addWire(doc, [inputPin, lampPin]);
+      const result = await foldSelectionToModule(
+        project.id,
+        "Lamp",
+        components,
+        listWires(doc),
+        components.map((c) => String(c.id)),
+        parentId,
+      );
+      const output = result!.childComponents.find((c) => c.typeId === "C-OUTPUT")!;
+      expect(output.label).toBe("Q0");
+      const outputPin = componentWorldPins({ ...output, rotation: 0 })[0]!;
+      const points = result!.childWires[0]!.points;
+      expect(points.slice(-2)).toEqual([outputPin.x, outputPin.y]);
+      expect(result!.selectedWireIds).toHaveLength(1);
+    },
+  );
+
   it("creates child circuit and keeps parent active", async () => {
     const project = createAndSaveProject("FoldE2E");
     const parentId = project.circuits[0]!.id;

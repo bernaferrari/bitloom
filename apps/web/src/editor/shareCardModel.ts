@@ -9,7 +9,7 @@ export const IMPORT_CLASS_ORDER = [
   "unsupported",
 ] as const;
 
-export type ShareExportKind = "png" | "svg" | "git" | "vhdl" | "verilog" | "circ";
+export type ShareExportKind = "png" | "svg" | "git" | "vhdl" | "verilog" | "circ" | "circ-standard";
 
 export type ShareExportAction = {
   kind: ShareExportKind;
@@ -39,7 +39,14 @@ export function visibleShareExports(opts: {
       ? [{ kind: "verilog" as const, attr: "data-share-export-verilog", labelKey: "share.verilog" }]
       : []),
     ...(opts.circ
-      ? [{ kind: "circ" as const, attr: "data-share-export-circ", labelKey: "share.circ" }]
+      ? [
+          {
+            kind: "circ-standard" as const,
+            attr: "data-share-export-circ-standard",
+            labelKey: "share.circStandard",
+          },
+          { kind: "circ" as const, attr: "data-share-export-circ", labelKey: "share.circ" },
+        ]
       : []),
   ];
   return out;
@@ -131,13 +138,14 @@ export function runShareExport(
     onExportGit: () => void;
     onExportVhdl: () => void;
     onExportVerilog?: () => void;
-    onExportCirc?: () => void;
+    onExportCirc?: (format?: "native" | "standard") => string | void;
   },
-): void {
+): string | void {
   if (kind === "png") handlers.onExportPng();
   else if (kind === "svg") handlers.onExportSvg?.();
   else if (kind === "git") handlers.onExportGit();
   else if (kind === "vhdl") handlers.onExportVhdl();
   else if (kind === "verilog") handlers.onExportVerilog?.();
-  else handlers.onExportCirc?.();
+  else if (kind === "circ-standard") return handlers.onExportCirc?.("standard");
+  else return handlers.onExportCirc?.();
 }

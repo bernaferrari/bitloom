@@ -10,6 +10,7 @@ import { dispatchEditorCommand } from "./document/commands";
 import { buildScalarCircuitNetlist } from "./simulation/projectSimulation";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { externalCircuitToPlacement } from "./studioExternalImport";
+import { exportStandardLogisimCircuit } from "./studioStandardLogisimExport";
 
 // Port positions independently observed from the pinned external release.
 const cases = [
@@ -45,19 +46,50 @@ describe("external circuit placement", () => {
           wires: listWires(binding),
           circuitLibrary: {},
         });
-        for (const row of evidence.rows.filter((row) => row.circuit === circuit.name)) {
-          const engine = new JsEngine(netlist);
-          for (const [label, value] of Object.entries(row.inputs)) {
-            const part = parts.find((part) => part.typeId === "C-INPUT" && part.label === label)!;
-            engine.setInput(String(part.id), value);
-          }
-          engine.settle();
-          for (const [label, value] of Object.entries(row.outputs)) {
-            const part = parts.find((part) => part.typeId === "C-OUTPUT" && part.label === label)!;
-            const gate = netlist.gates.find((gate) => gate.id === String(part.id))!;
-            expect(engine.get(gate.output), `${circuit.name} ${JSON.stringify(row.inputs)}`).toBe(
-              value,
-            );
+        const exported = exportStandardLogisimCircuit(circuit.name, parts, netlist);
+        if (!exported.ok) throw new Error(exported.issues[0]?.message);
+        const reopened = parseLogisimProject(exported.xml);
+        if (!reopened.ok) throw new Error("Invalid standard export");
+        const copy = createCircuitDoc(`${circuit.id}-copy` as CircuitId, circuit.name);
+        let copyParts;
+        let copyNetlist;
+        try {
+          dispatchEditorCommand(
+            generatedPlacementCommand(externalCircuitToPlacement(reopened.project.circuits[0]!)),
+            createCollabCommandPorts(copy),
+          );
+          copyParts = listComponents(copy);
+          copyNetlist = buildScalarCircuitNetlist({
+            circuitId: String(copy.circuitId),
+            components: copyParts,
+            wires: listWires(copy),
+            circuitLibrary: {},
+          });
+        } finally {
+          copy.doc.destroy();
+        }
+        for (const variant of [
+          { parts, netlist },
+          { parts: copyParts, netlist: copyNetlist },
+        ]) {
+          for (const row of evidence.rows.filter((row) => row.circuit === circuit.name)) {
+            const engine = new JsEngine(variant.netlist);
+            for (const [label, value] of Object.entries(row.inputs)) {
+              const part = variant.parts.find(
+                (part) => part.typeId === "C-INPUT" && part.label === label,
+              )!;
+              engine.setInput(String(part.id), value);
+            }
+            engine.settle();
+            for (const [label, value] of Object.entries(row.outputs)) {
+              const part = variant.parts.find(
+                (part) => part.typeId === "C-OUTPUT" && part.label === label,
+              )!;
+              const gate = variant.netlist.gates.find((gate) => gate.id === String(part.id))!;
+              expect(engine.get(gate.output), `${circuit.name} ${JSON.stringify(row.inputs)}`).toBe(
+                value,
+              );
+            }
           }
         }
       } finally {

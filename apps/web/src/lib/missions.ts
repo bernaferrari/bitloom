@@ -15,6 +15,7 @@ import {
 } from "./codeLabBody";
 import { demandProfile, type DemandLevel } from "./demandDial";
 import { socketsForDemand } from "./livingDevice";
+import { counterDisplayMission, COUNTER_DISPLAY_MISSION_ID } from "./playVisualMission";
 
 export type Bit = "0" | "1";
 
@@ -85,6 +86,8 @@ export type MissionCheck = {
   passed: number;
   total: number;
   message?: string;
+  /** Circuit behavior passed, but a separate construction requirement remains. */
+  completionBlocked?: "hierarchy" | "cmos";
   /** Truth table alone would pass, but budget broke. */
   budgetFail?: boolean;
   /** Measured construction costs */
@@ -123,6 +126,8 @@ function compsForNetlist(components: YComponent[]) {
       y: number;
       label?: string;
       code?: string;
+      refCircuitId?: string;
+      rotation?: YComponent["rotation"];
     } = {
       id: c.id as string,
       typeId: c.typeId,
@@ -131,6 +136,8 @@ function compsForNetlist(components: YComponent[]) {
     };
     if (c.label !== undefined) item.label = c.label;
     if (c.code !== undefined) item.code = c.code;
+    if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
+    item.rotation = c.rotation;
     return item;
   });
 }
@@ -211,7 +218,7 @@ function capsuleToMission(c: ChallengeCapsule): Mission {
   );
 }
 
-export const MISSIONS: Mission[] = SIGNAL_FOUNDRY.map(capsuleToMission);
+export const MISSIONS: Mission[] = [...SIGNAL_FOUNDRY.map(capsuleToMission), counterDisplayMission()];
 
 export function missionById(id: string | null | undefined) {
   return MISSIONS.find((m) => m.id === id);
@@ -602,9 +609,13 @@ function checkRegisterHold(
   mission: Mission,
   components: YComponent[],
   wires: YWire[],
+  library?: Parameters<typeof netlistFromCircuit>[2],
 ): MissionCheck {
+  const display = mission.id === COUNTER_DISPLAY_MISSION_ID
+    ? labeled(components, "C-HEXDIG", "Count") : undefined;
+  const displayBit = (label: string) => mission.id === COUNTER_DISPLAY_MISSION_ID && /^H[0-3]$/.test(label);
   const missingInputs = mission.inputs.filter((l) => !labeled(components, "C-INPUT", l));
-  const missingOutputs = mission.outputs.filter((l) => !findDriverOutput(components, l));
+  const missingOutputs = mission.outputs.filter((l) => (displayBit(l) ? !display : !findDriverOutput(components, l)));
   if (missingInputs.length || missingOutputs.length) {
     return {
       ok: false,
@@ -621,7 +632,8 @@ function checkRegisterHold(
         .join(" · "),
     };
   }
-  const hasReg = components.some((c) => isRegType(c.typeId));
+  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires), library);
+  const hasReg = nl.gates.some((gate) => isRegType(`C-${gate.kind}`));
   if (!hasReg) {
     return {
       ok: false,
@@ -720,9 +732,8 @@ function checkRegisterHold(
     mission.inputs.map((label) => [label, labeled(components, "C-INPUT", label)!.id as string]),
   );
   const outputIds = Object.fromEntries(
-    mission.outputs.map((label) => [label, findDriverOutput(components, label)!.id]),
+    mission.outputs.map((label) => [label, (displayBit(label) ? display! : findDriverOutput(components, label)!).id]),
   );
-  const nl = netlistFromCircuit(compsForNetlist(components), wiresForNetlist(wires));
   const eng = new JsEngine(nl);
   // Ring counters need a one-hot seed — force Q0=1 before vectors when present
   if (mission.id === "sf.ring3") {
@@ -747,7 +758,7 @@ function checkRegisterHold(
     let ok = !result.oscillation;
     for (const [label, expected] of Object.entries(row.out)) {
       const outGate = nl.gates.find((g) => g.id === outputIds[label]);
-      const node = outGate?.inputs[0] ?? outGate?.output;
+      const node = displayBit(label) ? outGate?.inputs[3 - Number(label.slice(1))] : (outGate?.inputs[0] ?? outGate?.output);
       const val: Logic = node ? (result.values[node] ?? "X") : "X";
       actual[label] = val;
       if (val !== expected) ok = false;
@@ -1067,6 +1078,7 @@ export function checkMission(
   mission: Mission,
   components: YComponent[],
   wires: YWire[],
+  library?: Parameters<typeof netlistFromCircuit>[2],
 ): MissionCheck {
   // Blueprint desk (static cert or reasoning commissions) — no live circuit
   if (mission.scaffold === "blueprint") {
@@ -1137,6 +1149,7 @@ export function checkMission(
     return checkSrLatch(mission, components, wires);
   }
   if (
+    mission.id === COUNTER_DISPLAY_MISSION_ID ||
     mission.id === "sf.reg-hold" ||
     mission.id === "sf.fsm-toggle" ||
     mission.id === "sf.shift-reg" ||
@@ -1272,9 +1285,14 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.counter2") {
-      const regs = components.filter((c) => isRegType(c.typeId)).length;
-      const hasNot = components.some((c) => c.typeId === "C-NOT");
-      const hasXor = components.some((c) => c.typeId === "C-XOR");
+      const gates = netlistFromCircuit(
+        compsForNetlist(components),
+        wiresForNetlist(wires),
+        library,
+      ).gates;
+      const regs = gates.filter((gate) => isRegType(`C-${gate.kind}`)).length;
+      const hasNot = gates.some((gate) => gate.kind === "NOT");
+      const hasXor = gates.some((gate) => gate.kind === "XOR");
       if (regs < 2 || !hasNot || !hasXor) {
         return {
           ok: false,
@@ -1288,9 +1306,14 @@ export function checkMission(
       }
     }
     if (mission.id === "sf.counter4") {
-      const regs = components.filter((c) => isRegType(c.typeId)).length;
-      const hasNot = components.some((c) => c.typeId === "C-NOT");
-      const hasXor = components.some((c) => c.typeId === "C-XOR");
+      const gates = netlistFromCircuit(
+        compsForNetlist(components),
+        wiresForNetlist(wires),
+        library,
+      ).gates;
+      const regs = gates.filter((gate) => isRegType(`C-${gate.kind}`)).length;
+      const hasNot = gates.some((gate) => gate.kind === "NOT");
+      const hasXor = gates.some((gate) => gate.kind === "XOR");
       if (regs < 4 || !hasNot || !hasXor) {
         return {
           ok: false,
@@ -1422,7 +1445,7 @@ export function checkMission(
         };
       }
     }
-    return checkRegisterHold(mission, components, wires);
+    return checkRegisterHold(mission, components, wires, library);
   }
   if (
     mission.id === "sf.mux21" ||
@@ -1820,7 +1843,7 @@ export function checkMission(
         cost: measureConstructionCost(components, wires),
       };
     }
-    return checkRegisterHold(mission, components, wires);
+    return checkRegisterHold(mission, components, wires, library);
   }
 
   if (mission.id === "sf.rv32i-build") {

@@ -28,6 +28,10 @@ import {
 } from "./simulation/packedStudioNetlist";
 import type { Netlist } from "@signal-foundry/simulator-js";
 import { exportStudioCircuitAsLogisim } from "./studioLogisimExport";
+import {
+  exportStandardLogisimCircuit,
+  standardLogisimExportIssue,
+} from "./studioStandardLogisimExport";
 
 export type StudioImportExportPorts = Readonly<{
   locale: () => LocaleId;
@@ -185,23 +189,42 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
     p.track({ type: "export", kind: "git" });
   }
 
-  function exportCirc() {
-    const result = exportStudioCircuitAsLogisim(
-      p.project.name,
-      p.circuitName || "main",
-      p.listComponents(),
-      p.listWires(),
-    );
+  function exportCirc(format: "native" | "standard" = "native") {
+    const components = p.listComponents();
+    const issue = format === "standard" ? standardLogisimExportIssue(components) : null;
+    if (issue) {
+      const message = t("status.logisimExportBlocked", p.locale()).replace("{detail}", issue);
+      p.setStatus(message);
+      return message;
+    }
+    const netlist = format === "standard" ? p.buildNetlist() : null;
+    if (format === "standard" && !netlist) return;
+    const result =
+      format === "standard"
+        ? exportStandardLogisimCircuit(p.circuitName || "main", components, netlist!)
+        : exportStudioCircuitAsLogisim(
+            p.project.name,
+            p.circuitName || "main",
+            p.listComponents(),
+            p.listWires(),
+          );
     if (!result.ok) {
       const detail = result.issues[0]?.message ?? "unsupported component or wire";
-      p.setStatus(t("status.logisimExportBlocked", p.locale()).replace("{detail}", detail));
-      return;
+      const message = t("status.logisimExportBlocked", p.locale()).replace("{detail}", detail);
+      p.setStatus(message);
+      return message;
     }
-    const stem = p.circuitName.replace(/\W+/g, "_") || "circuit";
+    const stem =
+      (p.circuitName.replace(/\W+/g, "_") || "circuit") + (format === "standard" ? "_logisim" : "");
     const url = URL.createObjectURL(new Blob([result.xml], { type: "application/xml" }));
     p.downloadUrl(url, `${stem}.circ`);
-    p.setStatus(t("status.logisimExported", p.locale()).replace("{name}", `${stem}.circ`));
+    const message = t(
+      format === "standard" ? "status.logisimStandardExported" : "status.logisimExported",
+      p.locale(),
+    ).replace("{name}", `${stem}.circ`);
+    p.setStatus(message);
     p.track({ type: "export", kind: "circ" });
+    return message;
   }
 
   function exportVhdl() {

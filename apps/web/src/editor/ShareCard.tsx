@@ -25,7 +25,7 @@ export type ShareCardProps = {
   onExportGit: () => void;
   onExportVhdl: () => void;
   onExportVerilog?: () => void;
-  onExportCirc?: () => void;
+  onExportCirc?: (format?: "native" | "standard") => string | void;
   onCopyRemix: () => Promise<void> | void;
   onClose?: () => void;
   /** Web vs desktop — share stays local-first until Steam Cloud exists. */

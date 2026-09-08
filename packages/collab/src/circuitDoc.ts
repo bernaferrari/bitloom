@@ -125,23 +125,31 @@ function asMap(v: unknown): YMapLike | null {
   return v instanceof Y.Map ? v : null;
 }
 
-export function createCircuitDoc(circuitId: CircuitId, name = "Main"): CircuitBinding {
+export function createCircuitDoc(
+  circuitId: CircuitId,
+  name = "Main",
+  options: { initialize?: boolean } = {},
+): CircuitBinding {
   const doc = new Y.Doc();
   const root = doc.getMap("circuit");
-  root.set("id", circuitId);
-  root.set("name", name);
   const components = new Y.Map<Y.Map<unknown>>();
   const wires = new Y.Map<Y.Map<unknown>>();
   const junctions = new Y.Map<Y.Map<unknown>>();
   const groups = new Y.Map<Y.Map<unknown>>();
   const threads = new Y.Map<Y.Map<unknown>>();
   const meta = new Y.Map<unknown>();
-  root.set("components", components);
-  root.set("wires", wires);
-  root.set("junctions", junctions);
-  root.set("groups", groups);
-  root.set("threads", threads);
-  root.set("meta", meta);
+  // Snapshot readers must apply persisted state before creating root maps.
+  // Fresh competing maps can win the Yjs merge and hide the saved circuit.
+  if (options.initialize !== false) {
+    root.set("id", circuitId);
+    root.set("name", name);
+    root.set("components", components);
+    root.set("wires", wires);
+    root.set("junctions", junctions);
+    root.set("groups", groups);
+    root.set("threads", threads);
+    root.set("meta", meta);
+  }
   return { doc, circuitId, name, components, wires, junctions, groups, threads, meta };
 }
 

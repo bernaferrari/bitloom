@@ -10,7 +10,7 @@ import {
   type MissionCheck,
 } from "../lib/missions";
 import { getPredictionLocked, setMissionCheckGate } from "../lib/predGate";
-import { patchSession } from "../lib/studioSession";
+import { getStudioSession, patchSession } from "../lib/studioSession";
 import { coreLabPassed } from "../lib/coreLabGate";
 import { loadCampaign, saveCampaign } from "../lib/campaignPaths";
 import {
@@ -317,7 +317,8 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
             return { w: def?.width ?? 40, h: def?.height ?? 40 };
           },
         ),
-      check: checkMission,
+      check: (mission, components, wires) =>
+        checkMission(mission, components, wires, p.circuitLibrary()),
       framedMessage: scopedFramedMessage,
       baseMessage: (result) => {
         const base = result.message
@@ -483,6 +484,7 @@ export function createStudioCompletionActions(p: StudioCompletionPorts): StudioC
         }),
       applyBlocked: (gate) =>
         applyFoundryBlocked(gate, {
+          checkedCircuit: getStudioSession().missionId === m.id ? getStudioSession().check : null,
           setStatus: p.setStatus,
           setMissionCheck: p.setMissionCheck,
           setMissionCheckGate,

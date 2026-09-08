@@ -2,6 +2,23 @@ import { describe, expect, it } from "vitest";
 import { resolveWorkspaceLaunch } from "./workspaceLaunch";
 
 describe("resolveWorkspaceLaunch", () => {
+  it("keeps the preserved first machine free of the next sheet's mission and seed", () => {
+    expect(
+      resolveWorkspaceLaunch({
+        circuitId: "first",
+        metadata: {
+          experience: "play",
+          playFirstMachineCircuitId: "first",
+          missionId: "sf.counter4",
+          workspaceMode: "mission",
+        },
+        sessionFreePlay: false,
+        sessionMissionId: "sf.pwm2",
+        sessionSeed: "pwm2",
+      }),
+    ).toEqual({ blank: false, freePlay: true, missionId: null, seed: null });
+  });
+
   it("keeps durable free-play semantics without session state", () => {
     expect(
       resolveWorkspaceLaunch({

@@ -3,7 +3,13 @@ import { uiText as t, type LocaleId, type MessageKey } from "../lib/i18n";
 
 type Budget = { parts: number; gates: number; wires: number; area: number; delay: number };
 type Limits = { maxGates?: number; maxArea?: number; maxDelay?: number };
-type Check = { ok: boolean; budgetFail?: boolean; passed: number; total: number };
+type Check = {
+  ok: boolean;
+  budgetFail?: boolean;
+  completionBlocked?: "hierarchy" | "cmos";
+  passed: number;
+  total: number;
+};
 type Cpi = { cpi: number; ipc: number; stalls?: number; title?: string; stages?: number };
 
 export type CanvasMetricsHudProps = {
@@ -51,7 +57,13 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
         <div
           class="cs-budget-strip"
           data-budget-strip
-          data-pass={props.check == null ? undefined : props.check.ok ? "true" : "false"}
+          data-pass={
+            props.check == null || props.check.completionBlocked
+              ? undefined
+              : props.check.ok
+                ? "true"
+                : "false"
+          }
           data-over={over() ? "true" : "false"}
           aria-label={t("chrome.budget", props.locale)}
         >
@@ -72,11 +84,11 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
           />
           <Sep />
           <Metric
-            label={t("hud.delay", props.locale)}
+            label={t(props.timedSimulation ? "hud.simTime" : "hud.delayScore", props.locale)}
             value={
               props.timedSimulation
                 ? formatPs(props.simulationTimePs)
-                : `≈${formatPs(props.budget.delay * 1000)}${props.limits?.maxDelay != null ? `/${props.limits.maxDelay}ps` : ""}`
+                : `${props.budget.delay}${props.limits?.maxDelay != null ? `/${props.limits.maxDelay}` : ""}`
             }
             over={
               !props.timedSimulation &&
@@ -120,9 +132,10 @@ function hudCount(
 /** Scale picoseconds to human units (ns/µs/ms). */
 export function formatPs(ps: number): string {
   const n = Math.abs(ps);
-  if (n >= 1e6) return `${trimZeros(ps / 1e6)}ms`;
-  if (n >= 1e3) return `${trimZeros(ps / 1e3)}µs`;
-  return `${trimZeros(ps)}ns`;
+  if (n >= 1e9) return `${trimZeros(ps / 1e9)}ms`;
+  if (n >= 1e6) return `${trimZeros(ps / 1e6)}µs`;
+  if (n >= 1e3) return `${trimZeros(ps / 1e3)}ns`;
+  return `${trimZeros(ps)}ps`;
 }
 
 function trimZeros(n: number): string {

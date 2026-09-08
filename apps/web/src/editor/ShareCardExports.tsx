@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import { Button, SectionLabel } from "@signal-foundry/ui";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
@@ -10,9 +10,16 @@ import {
 import type { ShareCardProps } from "./ShareCard";
 
 type ShareExportLabelKey =
-  "share.png" | "share.svg" | "share.git" | "share.vhdl" | "share.verilog" | "share.circ";
+  | "share.png"
+  | "share.svg"
+  | "share.git"
+  | "share.vhdl"
+  | "share.verilog"
+  | "share.circ"
+  | "share.circStandard";
 
 export function ShareCardExports(props: ShareCardProps & { locale: LocaleId }) {
+  const [feedback, setFeedback] = createSignal("");
   const exports = () =>
     visibleShareExports({
       svg: !!props.onExportSvg,
@@ -29,13 +36,25 @@ export function ShareCardExports(props: ShareCardProps & { locale: LocaleId }) {
               variant="outline"
               class="w-full"
               {...shareExportAttr(action.attr)}
-              onClick={() => runShareExport(action.kind as ShareExportKind, props)}
+              onClick={() =>
+                setFeedback(runShareExport(action.kind as ShareExportKind, props) ?? "")
+              }
             >
               {t(action.labelKey as ShareExportLabelKey, props.locale)}
             </Button>
           )}
         </For>
       </div>
+      <Show when={feedback()}>
+        <p
+          class="mt-2 text-xs leading-relaxed text-muted-foreground"
+          role="status"
+          aria-live="polite"
+          data-share-export-feedback
+        >
+          {feedback()}
+        </p>
+      </Show>
     </div>
   );
 }

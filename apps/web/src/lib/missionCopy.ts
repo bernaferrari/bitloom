@@ -331,9 +331,15 @@ const PT: Record<string, MissionCopy> = {
   },
   "sf.counter4": {
     title: "Contagem de 4 bits",
-    desire: "Um nibble anda 0→7 em bordas sucessivas — tempo binário.",
-    goal: "Up-counter 4 bits Q3..Q0: 0000→0001→…→0111 nas bordas de subida",
-    blurb: "Ripple no tempo.",
+    desire: "Conte de 0 a 15 e volte a 0 com um clock compartilhado.",
+    goal: "Q3..Q0: 0000→0001→…→1111→0000 nas bordas de subida; mantenha o valor nas descidas.",
+    blurb: "Cada bit alterna quando todos os bits inferiores eram 1 antes da borda de subida.",
+  },
+  "sf.counter-display": {
+    title: "Display do contador",
+    desire: "Dê um rosto ao contador: 0–9, depois A–F, e de volta a 0.",
+    goal: "Ligue Q3..Q0 a D3..D0 no display hexadecimal chamado Count. Preserve o contador e seu clock.",
+    blurb: "Os mesmos quatro bits podem controlar lâmpadas, um número ou o endereço de uma animação.",
   },
   "sf.add2": {
     title: "Soma ripple de 2 bits",
@@ -10274,8 +10280,8 @@ const EN: Record<string, Partial<MissionCopy>> = {
     blurb: "The heartbeat of digital time on the Living Device.",
   },
   "sf.counter4": {
-    desire: "A nibble walks 0→7 on successive edges — binary time — on the Living Device.",
-    blurb: "Ripple T-chain: each bit toggles when lower bits are all 1 on the Living Device.",
+    desire: "Count from 0 to 15 and back to 0 with one shared clock.",
+    blurb: "Each bit toggles when all lower bits were 1 before the rising edge.",
   },
   "sf.cpi-reflect": {
     desire:

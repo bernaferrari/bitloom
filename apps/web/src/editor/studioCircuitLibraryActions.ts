@@ -33,11 +33,17 @@ type StudioCircuitLibraryPorts = {
 export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPorts) {
   async function loadCircuitSnapshot(circuitId: string): Promise<StudioCircuitLibraryEntry | null> {
     try {
-      const doc = createCircuitDoc(circuitId as CircuitId, "tmp");
-      (await loadDocFromIdb(circuitId, doc.doc)) ||
+      const doc = createCircuitDoc(circuitId as CircuitId, "tmp", { initialize: false });
+      const loaded =
+        (await loadDocFromIdb(circuitId, doc.doc)) ||
         (await loadDocFromIdb(`circuit:${circuitId}`, doc.doc));
+      if (!loaded) {
+        doc.doc.destroy();
+        return null;
+      }
       const components = listComponents(doc).map((component) => toLibComp(component));
       const wires = listWires(doc).map((wire) => ({ id: String(wire.id), points: wire.points }));
+      doc.doc.destroy();
       return { components, wires };
     } catch {
       return null;

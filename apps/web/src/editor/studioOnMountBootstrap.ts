@@ -381,6 +381,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     },
     mission: {
       projectId: p.projectId,
+      circuitId: p.circuitId,
       projectMetadata: p.projectLive().metadata,
       sessionStorage: typeof sessionStorage === "undefined" ? undefined : sessionStorage,
       loadProgress: loadMissionProgress,

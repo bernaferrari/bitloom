@@ -1,3 +1,4 @@
+import * as Y from "yjs";
 import { describe, expect, it } from "vitest";
 import { createCircuitId } from "@signal-foundry/core";
 import {
@@ -122,5 +123,27 @@ describe("spatial layers (3D-ready)", () => {
     const snap = snapshotCircuit(b);
     expect(snap.layers?.length).toBeGreaterThanOrEqual(3);
     expect(snap.components[0]?.layerId).toBe("L1");
+  });
+});
+
+describe("persisted circuit readers", () => {
+  it("loads into an uninitialized document without competing empty root maps", () => {
+    const id = createCircuitId();
+    const source = createCircuitDoc(id, "Counter");
+    placeComponent(source, "C-REGISTER", { x: 20, y: 20 }, { label: "state" });
+    addWire(source, [
+      { x: 10, y: 10 },
+      { x: 20, y: 20 },
+    ]);
+    const update = Y.encodeStateAsUpdate(source.doc);
+    for (let pass = 0; pass < 3; pass++) {
+      const reader = createCircuitDoc(id, "tmp", { initialize: false });
+      expect(reader.doc.getMap("circuit").size).toBe(0);
+      Y.applyUpdate(reader.doc, update, "idb");
+      expect(listComponents(reader)).toEqual(listComponents(source));
+      expect(listWires(reader)).toEqual(listWires(source));
+      reader.doc.destroy();
+    }
+    source.doc.destroy();
   });
 });

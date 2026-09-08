@@ -106,6 +106,7 @@ export type StudioShellPort = {
   clearPlacePreview: () => void;
   onWheel: Chrome["onWheel"];
   online: Accessor<boolean>;
+  choosePlayDirection: (direction: import("../lib/firstHourCampaign").FirstHourDirection) => Promise<void>;
   openMissionById: (
     id: string,
     opts?: { forceSeed?: boolean; bypassUnlock?: boolean },

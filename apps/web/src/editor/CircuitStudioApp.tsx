@@ -322,6 +322,7 @@ import {
 import { readStudyConsent, setStudyConsent as setStudyConsentStorage } from "../lib/studyTelemetry";
 import { getDesktopBridge } from "../lib/desktop";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
+import { createPlayDirectionLauncher } from "./playDirectionProject";
 import { addCircuitToProject, loadProject, saveProject } from "../lib/projectStore";
 import { explainSummaryCopy } from "../lib/explainSummaryCopy";
 import { coachToastCopy } from "../lib/coachToastCopy";
@@ -1044,6 +1045,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (activeMission()) return;
     void loadInitialStudioMission({
       projectId: props.project.id,
+      circuitId: props.circuitId,
       locale: localeId(),
       metadata: () => projectLive().metadata,
       learningAssessment,
@@ -1885,7 +1887,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     fitCircuitToView: () => fitCircuitToView(),
     shouldAutoRunInputToggle: () => projectLive().metadata.experience !== "play" || projectLive().metadata.playCampaign !== FIRST_HOUR_CAMPAIGN_ID || !isFirstHourWorkloadBeat(props.project.id),
   });
-  function runSim() { simClockActions.runSim(); }
+  function runSim() { return simClockActions.runSim(); }
   async function runSimSync() {
     await completionActions.runSimSync();
   }
@@ -2983,20 +2985,17 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setRetryingPersistence,
   });
 
-  function currentWorkspaceProject(): ProjectDocument {
-    return workspacePersistActions.currentWorkspaceProject();
-  }
+  const { currentWorkspaceProject, downloadCurrentWorkspaceBackup, retryCurrentDocumentPersistence } = workspacePersistActions;
+  const choosePlayDirection = createPlayDirectionLauncher({
+    snapshot: currentWorkspaceProject, circuitId: props.circuitId,
+    flush: () => documentSession?.retryPersistence() ?? Promise.resolve(false),
+    name: (direction) => t(`play.direction.${direction}`, localeId()),
+    canMutate: () => !!collaborationController?.canMutate(),
+    save: saveProject, publish: setProjectLive, select: props.onSelectCircuit,
+  });
 
   function persistWorkspaceMode(mode: "freeplay" | "mission", missionId?: string) {
     workspacePersistActions.persistWorkspaceMode(mode, missionId);
-  }
-
-  function downloadCurrentWorkspaceBackup() {
-    workspacePersistActions.downloadCurrentWorkspaceBackup();
-  }
-
-  async function retryCurrentDocumentPersistence(): Promise<void> {
-    await workspacePersistActions.retryCurrentDocumentPersistence();
   }
 
   function syncMissionUi(m: Mission | null) {
@@ -3172,7 +3171,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     refresh,
     probeRows,
     nodeByCompPin,
-    inputDrives,
+    inputDrives, setInputDrives,
     lastEngine: () => lastEngine,
     clockPhase,
     setClockPhase,
@@ -3278,8 +3277,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     cancel: () => setTool("select"),
   });
 
-  function goNextMission() {
-    missionFlow.goNextMission();
+  async function goNextMission() {
+    try { if (!(await choosePlayDirection.continueVisual(activeMission()?.id, localeId()))) missionFlow.goNextMission(); }
+    catch (error) { setStatus(error instanceof Error ? error.message : "Could not open the next machine"); }
   }
 
   function saveBlueprint() {
@@ -3443,7 +3443,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           onPointerUp,
           clearPlacePreview,
           onWheel,
-          online, openMissionById,
+          online, openMissionById, choosePlayDirection,
           packedSimValues,
           peerScreen,
           peers,

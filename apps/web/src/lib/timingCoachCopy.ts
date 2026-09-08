@@ -9,6 +9,7 @@ export type TimingCoachLike = {
 };
 
 const PT_BLURB: Record<string, string> = {
+  "Timing needs measured D and Q signals.": "A temporização precisa de sinais D e Q medidos.",
   "Step Edge a few times on Living Device (toggle D between edges) to judge setup/hold.":
     "Dê alguns passos de borda no Dispositivo Vivo (e alterne D entre bordas) para julgar setup/hold.",
   "Need a rising edge sample on Living Device — press Edge (0→1) with D driven.":
@@ -24,6 +25,7 @@ const PT_BLURB: Record<string, string> = {
 };
 
 const PT_LABEL: Record<string, string> = {
+  "D/Q unavailable": "D/Q indisponíveis",
   "need edges": "precisa bordas",
   "need ↑": "precisa ↑",
   "setup ok": "setup ok",

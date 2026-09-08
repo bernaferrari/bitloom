@@ -35,6 +35,30 @@ describe("studio mission launch policy", () => {
     );
   });
 
+  it("reopens the first machine without adopting the next machine's lesson", async () => {
+    const setActiveMission = vi.fn();
+    await loadInitialStudioMission({
+      projectId: "play-project",
+      circuitId: "first",
+      locale: "en",
+      metadata: () => ({
+        experience: "play",
+        playFirstMachineCircuitId: "first",
+        playCampaign: FIRST_HOUR_CAMPAIGN_ID,
+        missionId: "sf.counter4",
+      }),
+      learningAssessment: () => null,
+      activeMission: () => null,
+      setActiveMission,
+      setActiveMissionId: vi.fn(),
+      setStatus: vi.fn(),
+      missionStatus: () => "mission",
+      blankStatus: () => "blank",
+      freePlayStatus: () => "free play",
+    });
+    expect(setActiveMission).toHaveBeenCalledWith(null);
+  });
+
   it("honors the durable Play mission after an ownership choice", async () => {
     const setActiveMission = vi.fn();
 
@@ -57,9 +81,7 @@ describe("studio mission launch policy", () => {
       freePlayStatus: () => "free play",
     });
 
-    expect(setActiveMission).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "sf.counter4" }),
-    );
+    expect(setActiveMission).toHaveBeenCalledWith(expect.objectContaining({ id: "sf.counter4" }));
   });
 
   it("resumes Play on the inverter beat after reloading the seeded board", async () => {
@@ -91,9 +113,7 @@ describe("studio mission launch policy", () => {
         requirePrediction: true,
       }),
     );
-    expect(setStatus).toHaveBeenCalledWith(
-      "Now make the light turn off when the switch is on.",
-    );
+    expect(setStatus).toHaveBeenCalledWith("Now make the light turn off when the switch is on.");
   });
 
   it("does not carry a Play mission into an ordinary Studio handoff", async () => {

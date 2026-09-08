@@ -3,7 +3,8 @@ import { localizeGhostDelta } from "../lib/ghostDeltaCopy";
 import { localizeHierarchyMessage } from "../lib/hierarchyWallCopy";
 import { type LocaleId } from "../lib/i18n";
 import { missionCopy } from "../lib/missionCopy";
-import type { Mission } from "../lib/missions";
+import { patchSession } from "../lib/studioSession";
+import type { Mission, MissionCheck } from "../lib/missions";
 import type { MissionFoundryGateView } from "./features/missionCompletionApply";
 
 export function hierarchyGateForClear(
@@ -65,6 +66,7 @@ export function recordStudioGhostClear(input: {
 export function applyFoundryBlocked(
   gate: Extract<MissionFoundryGateView, { kind: "blocked" }>,
   p: {
+    checkedCircuit: MissionCheck | null;
     setStatus: (status: string) => void;
     setMissionCheck: (
       check: Extract<MissionFoundryGateView, { kind: "blocked" }>["failure"],
@@ -79,9 +81,21 @@ export function applyFoundryBlocked(
     setRightPanelOpen: (open: boolean) => void;
   },
 ): void {
+  const measured = p.checkedCircuit;
+  const failure = measured?.ok
+    ? {
+        ...measured,
+        ok: false as const,
+        ...(gate.failure.completionBlocked
+          ? { completionBlocked: gate.failure.completionBlocked }
+          : {}),
+        message: gate.failure.message,
+      }
+    : gate.failure;
   p.setStatus(gate.status);
-  p.setMissionCheck(gate.failure);
-  p.setMissionCheckGate(gate.failure);
+  p.setMissionCheck(failure);
+  p.setMissionCheckGate(failure);
+  patchSession({ check: failure });
   if (gate.playFailPulse) {
     p.setFailKind("budget");
     try {

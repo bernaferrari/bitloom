@@ -1,12 +1,15 @@
+import { resetPredGate } from "../lib/predGate";
+import { patchSession } from "../lib/studioSession";
 import type { Mission } from "../lib/missions";
 import { uiText as t, type LocaleId } from "../lib/i18n";
-import { resolveWorkspaceLaunch } from "./workspace/workspaceLaunch";
+import { resolveWorkspaceLaunch, isFirstMachineCircuit } from "./workspace/workspaceLaunch";
 import type { LearningAssessment } from "../lib/learningEvidence";
 import { loadPlayOnboarding, PLAY_FIRST_LIGHT_MISSION_ID } from "../lib/playOnboarding";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 
 type StudioMissionLaunchPorts = {
   projectId: string;
+  circuitId?: string;
   locale: LocaleId;
   metadata: () => Readonly<Record<string, string>>;
   learningAssessment: () => LearningAssessment | null;
@@ -33,6 +36,21 @@ function heldOutMissionView(mission: Mission, objective: string): Mission {
 /** Resolve a workspace's durable/session launch state and select its first mission. */
 export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts): Promise<void> {
   if (ports.activeMission()) return;
+  if (isFirstMachineCircuit(ports.metadata(), ports.circuitId)) {
+    resetPredGate(false);
+    patchSession({
+      missionId: null,
+      check: null,
+      prediction: {},
+      predictionLocked: true,
+      blueprintMode: false,
+      cmosForgeOpened: false,
+    });
+    ports.setActiveMission(null);
+    ports.setActiveMissionId("");
+    ports.setStatus(ports.freePlayStatus());
+    return;
+  }
   if (ports.metadata().experience === "classroom") {
     ports.setActiveMission(null);
     ports.setActiveMissionId("");
@@ -52,6 +70,7 @@ export async function loadInitialStudioMission(ports: StudioMissionLaunchPorts):
     const seed = sessionStorage.getItem(`cs:seed:${ports.projectId}`);
     const launch = resolveWorkspaceLaunch({
       metadata: ports.metadata(),
+      ...(ports.circuitId ? { circuitId: ports.circuitId } : {}),
       sessionFreePlay: sessionStorage.getItem(`cs:freePlay:${ports.projectId}`) === "1",
       sessionMissionId: missionId,
       sessionSeed: seed,

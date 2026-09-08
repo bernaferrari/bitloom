@@ -15,6 +15,36 @@ afterEach(() => {
 });
 
 describe("ShareCard", () => {
+  it("offers standard Logisim separately from the native round-trip download", () => {
+    const onExportCirc = vi.fn((format?: string) =>
+      format === "standard" ? "Standard export ready" : "Native export ready",
+    );
+    rendered = renderSolid(() => (
+      <ShareCard
+        projectName="Export"
+        circuitName="Main"
+        partCount={4}
+        wireCount={3}
+        onExportPng={vi.fn()}
+        onExportGit={vi.fn()}
+        onExportVhdl={vi.fn()}
+        onCopyRemix={vi.fn()}
+        onExportCirc={onExportCirc}
+      />
+    ));
+    const standard = rendered.container.querySelector<HTMLButtonElement>(
+      "[data-share-export-circ-standard]",
+    )!;
+    expect(standard.textContent).toContain("Export to Logisim");
+    standard.click();
+    expect(onExportCirc).toHaveBeenLastCalledWith("standard");
+    expect(rendered.container.querySelector("[data-share-export-feedback]")?.textContent).toBe(
+      "Standard export ready",
+    );
+    rendered.container.querySelector<HTMLButtonElement>("[data-share-export-circ]")!.click();
+    expect(onExportCirc).toHaveBeenLastCalledWith();
+  });
+
   it("leads with concise local actions and keeps advanced exports collapsed", () => {
     rendered = renderSolid(() => (
       <ShareCard

@@ -78,7 +78,28 @@ export async function foldSelectionToModule(
       },
     ]),
   );
-  const bp = createBlueprintFromSelection(name, components, wires, selectedIds, geometryLibrary);
+  // A named lamp is a visible circuit output. Preserve its signal as a child
+  // output port so folding does not hide the machine's interface.
+  const foldComponents = components.map((component) => {
+    if (
+      !selectedIds.includes(String(component.id)) ||
+      !component.label?.trim() ||
+      (component.typeId !== "C-LED" && component.typeId !== "C-PIXEL")
+    )
+      return component;
+    const sourcePin = componentWorldPins(component, geometryLibrary)[0];
+    const port = { ...component, typeId: "C-OUTPUT", x: 0, y: 0, rotation: 0 as const };
+    const portPin = componentWorldPins(port, geometryLibrary)[0];
+    if (!sourcePin || !portPin) return component;
+    return { ...port, x: sourcePin.x - portPin.x, y: sourcePin.y - portPin.y };
+  });
+  const bp = createBlueprintFromSelection(
+    name,
+    foldComponents,
+    wires,
+    selectedIds,
+    geometryLibrary,
+  );
   if (!bp) return null;
 
   // Folding replaces the selected region with one subcircuit box. Remove every
