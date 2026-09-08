@@ -10,6 +10,32 @@ import {
 } from "./livingDevice";
 
 describe("livingDevice", () => {
+  it("counts transaction pixel throughput once, regardless of the number of emitters", () => {
+    const snap = sampleLivingDevice({
+      profile: demandProfile(1),
+      simRunning: true,
+      emitters: Array.from({ length: 8 }, (_, i) => ({
+        id: `out${i}`,
+        typeId: "C-LED",
+        x: i,
+        y: 0,
+      })),
+      transactions: {
+        accepted: 8,
+        backpressured: 0,
+        throughputPerNs: 0.00000001,
+        acceptedTransactions: Array.from({ length: 8 }, (_, i) => ({
+          causalId: `pixel${i}`,
+          channelId: `out${i}`,
+          data: "0",
+          acceptedAtPs: 0,
+        })),
+      },
+    });
+    expect(snap.measuredPixelHz).toBe(10);
+    expect(snap.flowing).toBe(false);
+    expect(snap.bottleneck).toBe("throughput");
+  });
   const verifiedThroughput = computeExecutedTraceThroughput({
     executedCycles: 1,
     declaredClockHz: 30,
@@ -118,7 +144,9 @@ describe("livingDevice", () => {
         accepted: 1,
         backpressured: 0,
         throughputPerNs: 0.001,
-        acceptedTransactions: [{ causalId: "display:r0", channelId: "led0", data: "1", acceptedAtPs: 10 }],
+        acceptedTransactions: [
+          { causalId: "display:r0", channelId: "led0", data: "1", acceptedAtPs: 10 },
+        ],
       },
     });
     expect(snap.flowing).toBe(true);
@@ -136,7 +164,12 @@ describe("livingDevice", () => {
     const profile = demandProfile(1);
     const snap = sampleLivingDevice({
       profile,
-      emitters: Array.from({ length: 8 }, (_, i) => ({ id: `led${i}`, typeId: "C-LED", x: i, y: 0 })),
+      emitters: Array.from({ length: 8 }, (_, i) => ({
+        id: `led${i}`,
+        typeId: "C-LED",
+        x: i,
+        y: 0,
+      })),
       values: Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`led${i}`, "1"])),
       simRunning: true,
       board: { emitters: 8, sealedChips: 0 },

@@ -6,7 +6,7 @@ describe("stranger home / storefront honesty", () => {
   it("Learn offers an optional Classroom assignment over the shared artifact", () => {
     expect(t("learn.optionalClassroom", "en")).toMatch(/optional Classroom/i);
     expect(t("learn.classroomAction", "en")).toMatch(/intro assignment/i);
-    expect(t("learn.classroomMeta", "en")).toMatch(/same artifact/i);
+    expect(t("learn.classroomMeta", "en")).toMatch(/keep your circuit/i);
   });
 
   it("Steam CTA does not deep-link without AppID", () => {

@@ -371,6 +371,7 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
         )}
       />
       <StudioRecoverySurface
+        components={components}
         locale={localeId()}
         mission={() =>
           experienceFromMetadata(viewProps.project.metadata).id === "classroom"

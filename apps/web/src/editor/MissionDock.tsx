@@ -1,3 +1,4 @@
+import { playContinuation } from "./playCompletion";
 import { configuredLocale, type LocaleId } from "../lib/i18n";
 import { PathPicker } from "./PathPicker";
 import { MissionDockLive } from "./MissionDockLive";
@@ -39,8 +40,13 @@ export function MissionDock(props: MissionDockProps) {
   if (dockCleared(completedIds, mission.id)) {
     return (
       <MissionDockCleared
+        continuation={playContinuation(mission.id, props.playCampaign, localeId())}
         locale={localeId()}
         mission={mission}
+        check={check}
+        prediction={
+          session.predictionLocked || props.predictionLocked ? props.prediction : undefined
+        }
         showPathHint={needsPathChoice({ ...camp, completed: completedIds })}
         celebrateActive={props.celebrateActive}
         onNext={props.onNext}
@@ -50,6 +56,7 @@ export function MissionDock(props: MissionDockProps) {
   }
   return (
     <MissionDockLive
+      presentation={props.presentation}
       mission={mission}
       check={check}
       completedIds={completedIds}

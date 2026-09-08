@@ -15,6 +15,7 @@ export type RecoverySupportTopic =
 export type RecoveryStageBeat = StageCompletionToastProps["nextBeat"];
 
 export type StudioRecoverySurfaceProps = Readonly<{
+  components?: Accessor<readonly { typeId: string }[]>;
   locale: LocaleId;
   mission: Accessor<Mission | null>;
   completedMissions: Accessor<readonly string[]>;

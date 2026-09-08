@@ -87,6 +87,8 @@ export function buildMissionRailHostProps(
   props: StudioMissionRailSurfaceProps,
 ): ComponentProps<typeof MissionRailHost> {
   return {
+    playCampaign: props.host.playCampaign,
+    presentation: props.foregroundLiving ? "play" : "learning",
     celebrateActive: props.host.celebrateActive,
     epoch: props.host.epoch,
     mission: props.activeMission,

@@ -1,7 +1,9 @@
+import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import { studioMissionGlossary } from "./studioMissionRailActions";
 import type { StudioMissionRailSurfaceProps } from "./studioMissionRailSurfaceTypes";
 
 export type StudioMissionRailSnapshotPorts = Readonly<{
+  playCampaign?: FirstHourCampaignState | null | undefined;
   locale: StudioMissionRailSurfaceProps["locale"];
   mission: StudioMissionRailSurfaceProps["activeMission"] | { id: string } | null;
   foregroundLiving: boolean;
@@ -89,6 +91,7 @@ export function createStudioMissionRailSnapshot(
     },
     glossary: studioMissionGlossary(mission, p.glossaryTerms, p.glossaryFocus),
     host: {
+      playCampaign: p.playCampaign,
       celebrateActive: p.celebrateActive,
       epoch: p.epoch,
       check: p.check as StudioMissionRailSurfaceProps["host"]["check"],

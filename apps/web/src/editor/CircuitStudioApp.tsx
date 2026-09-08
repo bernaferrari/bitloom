@@ -138,13 +138,7 @@ import {
   scopedFramedMessage,
 } from "./studioContractFrame";
 import { runMissionFoundryCompletion } from "./features/missionFoundryCompletion";
-import {
-  buildBuildRescueModel,
-  buildCollapseFailureModel,
-  buildMissionClearedModel,
-  buildWireBridgeModel,
-  type MissionClearedState,
-} from "./boardOverlayModels";
+import type { MissionClearedState } from "./boardOverlayModels";
 import { createStudioKeyboardOwner } from "./studioKeyboardOwner";
 import { runStudioOnMount } from "./studioOnMountBootstrap";
 import { CircuitStudioView } from "./CircuitStudioView";
@@ -471,6 +465,7 @@ import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
+import { createPlayCampaignState } from "./createPlayCampaignState";
 import { createFirstHourCampaignRecorder, isFirstHourWorkloadBeat } from "./firstHourCampaignOwner";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
@@ -3094,7 +3089,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     { ok: false }
   > | null>(null);
 
+  const playCampaign = createPlayCampaignState(props.project.id, () => projectLive().metadata);
   const boardOverlayOwner = createStudioBoardOverlayOwner({
+    playCampaign,
     activeMission,
     locale: localeId,
     clearedToast,

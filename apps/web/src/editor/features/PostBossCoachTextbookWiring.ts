@@ -26,8 +26,6 @@ import {
 } from "../../lib/firstHour";
 import { uiText as t } from "../../lib/i18n";
 import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
-import { getPredictionLocked, setPredDraft } from "../../lib/predGate";
-import { patchSession } from "../../lib/studioSession";
 import type { CoachComponent, PostBossCoachController } from "./PostBossCoachTypes";
 
 const TEXTBOOK_WIRING_MISSIONS = new Set([
@@ -62,26 +60,9 @@ export function runTextbookWiringPostBossCoachAction(
   mid: string | undefined,
   comps: CoachComponent[],
 ): boolean {
-  const {
-    actions,
-    locale,
-    setPredictionLocked,
-    setSelectedIds,
-    setInspectorTab,
-    setStatus,
-    setTool,
-  } = controller;
+  const { actions, locale, setSelectedIds, setInspectorTab, setStatus, setTool } = controller;
 
   if (mid === "sf.two-ff") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = twoFfTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -124,15 +105,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.edge-rise") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = edgeRiseTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -159,15 +131,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.sr-nor") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = srNorTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -194,15 +157,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.counter2") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = counter2TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -232,15 +186,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.cmp-gt") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = cmpGtTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -267,15 +212,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.setup-live" || mid === "sf.reg-hold") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = setupLiveTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -302,15 +238,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.seq-10") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = seq10TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -337,15 +264,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.rom-lut") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = romLutTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -369,15 +287,6 @@ export function runTextbookWiringPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("XOR LUT assembled", locale)),
     );
   } else if (mid === "sf.pri-enc") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = priEncTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -407,15 +316,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.dec24") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = dec24TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -445,15 +345,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.mem-bit") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = memBitTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -483,15 +374,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.alu-bit") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = aluBitTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -518,15 +400,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.jk-ff") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = jkFfTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -556,15 +429,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.traffic") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = trafficTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -594,15 +458,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.add2" || mid === "sf.mutex-light") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const code = actions.readComponents().find((c) => c.typeId === "C-CODE");
     const sol = mid === "sf.add2" ? ADD2_SOLUTION : MUTEX_LIGHT_SOLUTION;
     if (!code) {
@@ -622,15 +477,6 @@ export function runTextbookWiringPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.mux21") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = muxTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -652,15 +498,6 @@ export function runTextbookWiringPostBossCoachAction(
     setTool("select");
     setStatus(t("status.testing", locale).replace("{what}", placeWhatCopy("MUX wired", locale)));
   } else if (mid === "sf.half-add") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Sum: "0", Carry: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = halfAddTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -687,15 +524,6 @@ export function runTextbookWiringPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("Half-adder wired", locale)),
     );
   } else if (mid === "sf.full-add") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Sum: "0", Cout: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = fullAdderTextbookPlan(comps);
     if (!plan) {
       setStatus(

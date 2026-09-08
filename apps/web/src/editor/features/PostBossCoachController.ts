@@ -23,8 +23,7 @@ import {
   scoreBlueprintAnswer,
 } from "../../lib/missions";
 import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
-import { getPredictionLocked, setPredDraft } from "../../lib/predGate";
-import { markCmosForgeOpened, patchSession } from "../../lib/studioSession";
+import { markCmosForgeOpened } from "../../lib/studioSession";
 import type { PostBossCoachController } from "./PostBossCoachTypes";
 import {
   handlesAdvancedPostBossMission,
@@ -46,7 +45,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
     getMission,
     getBossPhase,
     getCompletedMissions,
-    setPredictionLocked,
     setStatus,
     setTool,
     setImplementationLevel: setImplLevel,
@@ -59,31 +57,7 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
     runMissionCheck,
   } = controller;
   const mid = getMission()?.id;
-  const missionNow = getMission();
-  // MIT commit-then-verify: lock first-row expected bits for every requirePrediction coach.
-  if (
-    missionNow?.requirePrediction &&
-    !getPredictionLocked() &&
-    (missionNow.outputs?.length ?? 0) > 0
-  ) {
-    const row = missionNow.rows?.[0];
-    const draft: Record<string, "0" | "1"> = {};
-    if (row?.out) {
-      for (const k of missionNow.outputs) {
-        const v = row.out[k];
-        if (v === "0" || v === "1") draft[k] = v;
-      }
-    }
-    if (Object.keys(draft).length === missionNow.outputs.length) {
-      setPredDraft(draft);
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
-  }
+  // Building assistance must not fabricate a player prediction.
   const comps = actions.readComponents().map((c) => ({
     id: String(c.id),
     typeId: c.typeId,
@@ -107,15 +81,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
     return;
   }
   if (mid === "sf.cmp-eq") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "1" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     // place XOR+NOT if missing then bridge
     if (!comps.some((c) => c.typeId === "C-XOR")) {
       const a =
@@ -178,15 +143,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
       ),
     );
   } else if (mid === "sf.code-and") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const code = actions.readComponents().find((c) => c.typeId === "C-CODE");
     if (!code) {
       setStatus(t("status.placeCodeFirst", locale));
@@ -203,15 +159,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
       ),
     );
   } else if (mid === "sf.cmos-inv") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "1" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let comps2 = actions.readComponents().map((c) => ({
       id: String(c.id),
       typeId: c.typeId,
@@ -299,15 +246,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
           : coachToastCopy("Static OR hazard transfer pass", locale),
     );
   } else if (mid === "sf.fsm-toggle") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let comps2 = actions.readComponents().map((c) => ({
       id: String(c.id),
       typeId: c.typeId,
@@ -365,15 +303,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
       t("status.testing", locale).replace("{what}", placeWhatCopy("T-FF toggle wired", locale)),
     );
   } else if (mid === "sf.shift-reg") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q0: "0", Q1: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let comps2 = actions.readComponents().map((c) => ({
       id: String(c.id),
       typeId: c.typeId,
@@ -480,15 +409,6 @@ export function runPostBossCoachAction(controller: PostBossCoachController): voi
       return;
     }
     // Living half: predict + NAND netlist
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "1" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let comps2 = actions.readComponents().map((c) => ({
       id: String(c.id),
       typeId: c.typeId,

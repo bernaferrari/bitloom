@@ -131,7 +131,10 @@ export function sampleLivingDevice(args: {
   /** Optional factory facts for Demand Dial teeth (chips / depth). */
   board?: DemandBoardFacts | null;
   /** Optional canonical transaction evidence for the bounded Display Foundry slice. */
-  transactions?: Pick<FactoryTransactionMetrics, "acceptedTransactions" | "accepted" | "throughputPerNs" | "backpressured"> | null;
+  transactions?: Pick<
+    FactoryTransactionMetrics,
+    "acceptedTransactions" | "accepted" | "throughputPerNs" | "backpressured"
+  > | null;
 }): LivingDeviceSnapshot {
   const profile = args.profile;
   const sorted = sortEmitters(args.emitters.filter((e) => isLivingEmitterType(e.typeId)));
@@ -183,7 +186,11 @@ export function sampleLivingDevice(args: {
     : throughputVerified
       ? Math.max(0, args.throughput?.cps ?? 0)
       : 0;
-  const measuredPixelHz = estimatePixelHz(modeledCps, pixelsPerCycle);
+  // Native transactions already count pixels, not cycles. Multiplying by the
+  // number of lanes a second time would inflate throughput quadratically.
+  const measuredPixelHz = transactionBacked
+    ? modeledCps
+    : estimatePixelHz(modeledCps, pixelsPerCycle);
   const pixelsOk = transactionBacked
     ? demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz)
     : throughputVerified && demandMet({ ...profile, pixelHz: targetPixelHz }, measuredPixelHz);
@@ -194,17 +201,24 @@ export function sampleLivingDevice(args: {
   // The transaction-backed Display Foundry slice proves success from actual
   // accepted workload, not board-point capacity. Untouched missions retain
   // the legacy capacity path because they do not provide transaction evidence.
-  const flowing = coverageMet &&
+  const flowing =
+    coverageMet &&
     (transactionBacked
       ? economy.state === "flowing" && glowing && pixelsOk
       : capacityOk && glowing && pixelsOk);
 
-  const bottleneck = classifyDemandBottleneck({
-    profile,
-    capacity,
-    facts,
-    flowingPixels: pixelsOk,
-  });
+  const bottleneck = transactionBacked
+    ? flowing
+      ? "none"
+      : !coverageMet
+        ? "emitters"
+        : "throughput"
+    : classifyDemandBottleneck({
+        profile,
+        capacity,
+        facts,
+        flowingPixels: pixelsOk,
+      });
 
   return {
     grid,

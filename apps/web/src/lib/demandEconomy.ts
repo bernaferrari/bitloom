@@ -26,6 +26,11 @@ export type DemandEconomySnapshot = Readonly<{
   state: DemandEconomyState;
   /** Stable IDs that let the UI explain exactly which work was accepted. */
   causalIds: readonly string[];
+  /** Work with a known origin that missed the selected modeled frame budget. */
+  lateTransactions?: number;
+  lateCausalIds?: readonly string[];
+  /** Timed tiers cannot accept traces that omit completion latency. */
+  untimedTransactions?: number;
 }>;
 
 export type DemandEconomyMetrics = Readonly<{
@@ -33,7 +38,7 @@ export type DemandEconomyMetrics = Readonly<{
   accepted: number;
   offered?: number;
   backpressured?: number;
-  acceptedTransactions?: readonly Readonly<{ causalId: string }>[];
+  acceptedTransactions?: readonly Readonly<{ causalId: string; latencyPs?: number }>[];
 }>;
 
 /** Keep the order ledger finite even if a malformed trace reports huge counts. */
@@ -53,7 +58,7 @@ function ratio(value: number, total: number): number {
  * failure. This makes pausing, previewing, and legacy boards neutral.
  */
 export function evaluateDemandEconomy(
-  profile: Pick<DemandProfile, "transactionTarget">,
+  profile: Pick<DemandProfile, "transactionTarget" | "deadlinePs">,
   metrics: DemandEconomyMetrics | null | undefined,
 ): DemandEconomySnapshot {
   const targetTransactions = count(profile.transactionTarget ?? 1);
@@ -75,18 +80,35 @@ export function evaluateDemandEconomy(
   const backpressuredTransactions = count(metrics.backpressured);
   // Fulfillment is settled work with an inspectable origin. Never trust a
   // detached aggregate accepted count to manufacture a flowing order.
-  const causalIds = (metrics.acceptedTransactions ?? [])
-    .map((transaction) =>
-      typeof transaction.causalId === "string" ? transaction.causalId.trim() : "",
-    )
-    .filter((causalId): causalId is string => causalId.length > 0);
-  const uniqueCausalIds = [...new Set(causalIds)].slice(0, targetTransactions);
+  const unique = new Map<string, { latencyPs?: number }>();
+  for (const transaction of metrics.acceptedTransactions ?? []) {
+    const id = typeof transaction.causalId === "string" ? transaction.causalId.trim() : "";
+    if (id && !unique.has(id)) unique.set(id, transaction);
+  }
+  const causalIds: string[] = [];
+  const lateCausalIds: string[] = [];
+  let untimedTransactions = 0;
+  for (const [id, transaction] of unique) {
+    if (profile.deadlinePs !== undefined) {
+      const latency = transaction.latencyPs;
+      if (latency === undefined || !Number.isFinite(latency) || latency < 0) {
+        untimedTransactions += 1;
+        continue;
+      }
+      if (latency > profile.deadlinePs) {
+        lateCausalIds.push(id);
+        continue;
+      }
+    }
+    causalIds.push(id);
+  }
+  const uniqueCausalIds = causalIds.slice(0, targetTransactions);
   const acceptedTransactions = uniqueCausalIds.length;
   const shortfallTransactions = Math.max(0, targetTransactions - acceptedTransactions);
   const fulfilled = targetTransactions > 0 && acceptedTransactions >= targetTransactions;
   const state: DemandEconomyState = fulfilled
     ? "flowing"
-    : backpressuredTransactions > 0
+    : backpressuredTransactions > 0 || lateCausalIds.length > 0
       ? "backpressured"
       : "starved";
   return {
@@ -99,5 +121,8 @@ export function evaluateDemandEconomy(
     pressure: ratio(shortfallTransactions, targetTransactions),
     state,
     causalIds: uniqueCausalIds,
+    lateTransactions: Math.min(targetTransactions, lateCausalIds.length),
+    lateCausalIds: lateCausalIds.slice(0, targetTransactions),
+    untimedTransactions: Math.min(targetTransactions, untimedTransactions),
   };
 }

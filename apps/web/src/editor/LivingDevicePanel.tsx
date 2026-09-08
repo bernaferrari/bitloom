@@ -3,9 +3,9 @@ import { uiText as t } from "../lib/i18n";
 import { LivingDeviceActions } from "./LivingDeviceActions";
 import { LivingDeviceMatrix } from "./LivingDeviceMatrix";
 import { LivingDeviceMetrics } from "./LivingDeviceMetrics";
+import { DisplayMachineReadout } from "./DisplayMachineReadout";
 import {
   livingDemandStatusKey,
-  livingCompactTierLabel,
   livingFlag,
   type LivingDevicePanelProps,
 } from "./livingDevicePanelModel";
@@ -32,10 +32,19 @@ export function LivingDevicePanel(
       data-living-flowing={livingFlag(props.demandSatisfied)}
     >
       <div class="cs-living-device__head">
-        <div class="cs-metrics-title">{t("living.deviceTitle", props.locale)}</div>
+        <div class="cs-metrics-title">
+          {t(missionVariant() ? "living.displayTitle" : "living.deviceTitle", props.locale)}
+        </div>
         <span class="cs-badge" data-demand-status>
           {missionVariant()
-            ? t(props.demandSatisfied ? "living.compactMet" : "living.compactStarved", props.locale)
+            ? t(
+                !props.simulationRunning
+                  ? "living.displayPaused"
+                  : props.demandSatisfied
+                    ? "living.compactMet"
+                    : "living.compactStarved",
+                props.locale,
+              )
             : t(livingDemandStatusKey(props.demandSatisfied), props.locale)}
         </span>
       </div>
@@ -55,38 +64,12 @@ export function LivingDevicePanel(
           </>
         }
       >
-        <p class="cs-living-device__blurb">{t("living.compactBlurb", props.locale)}</p>
-        <div class="cs-living-device__summary" data-living-summary>
-          <div class="cs-metrics-row">
-            <span>{t("living.compactDemand", props.locale)}</span>
-            <span data-demand-tier={props.demand.tier}>
-              {props.demand.level} · {livingCompactTierLabel(props.demand.tier, props.locale)}
-            </span>
-          </div>
-          <div class="cs-metrics-row">
-            <span>{t("living.compactCapacity", props.locale)}</span>
-            <span data-living-capacity data-capacity-ok={livingFlag(props.device.capacityOk)}>
-              {props.device.capacity}/{props.device.capacityNeed}
-            </span>
-          </div>
-          <Show
-            when={props.device.economy?.state !== "unmeasured" ? props.device.economy : undefined}
-          >
-            {(economy) => (
-              <div
-                class="cs-metrics-row"
-                data-demand-order
-                data-demand-order-state={economy().state}
-                data-demand-pressure={String(economy().pressure)}
-              >
-                <span>{t("living.compactOrder", props.locale)}</span>
-                <span>
-                  {economy().acceptedTransactions}/{economy().targetTransactions}
-                </span>
-              </div>
-            )}
-          </Show>
-        </div>
+        <DisplayMachineReadout
+          locale={props.locale}
+          demand={props.demand}
+          device={props.device}
+          running={props.simulationRunning}
+        />
       </Show>
       <Show when={!props.simulationRunning}>
         <button
@@ -98,7 +81,7 @@ export function LivingDevicePanel(
           title={t("dock.runAria", props.locale)}
           onClick={props.onRunSimulation}
         >
-          {t("living.simOffHint", props.locale)}
+          {t(missionVariant() ? "dock.runAria" : "living.simOffHint", props.locale)}
         </button>
       </Show>
       <Show
@@ -135,7 +118,7 @@ export function LivingDevicePanel(
           </button>
           <button
             type="button"
-            class="cs-btn cs-btn--sm cs-btn--primary"
+            class="cs-btn cs-btn--sm"
             data-demand-raise
             data-demand-raise-maxed={livingFlag(props.demandLevel >= 5)}
             aria-label={t("living.demandRaiseAria", props.locale)}

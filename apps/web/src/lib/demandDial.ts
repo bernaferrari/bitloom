@@ -30,6 +30,8 @@ export type DemandProfile = {
    * This is a per-run target, never a timer or an accumulating currency.
    */
   transactionTarget?: number;
+  /** Modeled per-frame settling budget in picoseconds, never wall-clock pressure. */
+  deadlinePs?: number;
 };
 
 const TABLE: DemandProfile[] = [
@@ -85,6 +87,7 @@ const TABLE: DemandProfile[] = [
     tier: "console",
     capacityNeed: 28,
     transactionTarget: 64,
+    deadlinePs: 1000,
   },
   {
     level: 5,
@@ -95,6 +98,7 @@ const TABLE: DemandProfile[] = [
     tier: "computer",
     capacityNeed: 48,
     transactionTarget: 64,
+    deadlinePs: 250,
   },
 ];
 

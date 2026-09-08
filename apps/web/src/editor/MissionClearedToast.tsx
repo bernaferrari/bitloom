@@ -18,6 +18,7 @@ export function completionTruth(source: string): string {
 }
 
 export type MissionClearedModel = {
+  continueOnBoard?: { label: string; hint: string };
   title: string;
   nextTitle: string | null;
   nextId: string | null;
@@ -77,7 +78,26 @@ export function MissionClearedToast(props: MissionClearedToastProps) {
                 </div>
               )}
             </Show>
+            <Show when={model().continueOnBoard}>
+              {(next) => (
+                <p class="cs-completion-card__takeaway" data-play-next-hint>
+                  {next().hint}
+                </p>
+              )}
+            </Show>
             <div class="cs-completion-card__actions">
+              <Show when={model().continueOnBoard}>
+                {(next) => (
+                  <button
+                    type="button"
+                    class="cs-btn cs-btn--primary cs-btn--sm"
+                    data-play-continue-board
+                    onClick={props.onKeepReviewing}
+                  >
+                    {next().label}
+                  </button>
+                )}
+              </Show>
               <Show when={model().nextId}>
                 <button
                   type="button"

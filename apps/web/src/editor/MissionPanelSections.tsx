@@ -16,6 +16,7 @@ export function MissionPanelSections(props: MissionPanelBodyProps) {
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto px-3 py-3">
       <MissionPredCoach
+        check={props.check}
         locale={props.locale}
         mission={props.mission}
         predLocal={props.predLocal}

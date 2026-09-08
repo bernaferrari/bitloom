@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { t } from "./i18n";
 
 const KEYS = [
-  "dock.missionCleared",
   "dock.nextMissionAria",
   "dock.clearedPathTip",
   "core.modeSingle",
@@ -26,7 +25,7 @@ describe("dock-clear/core-single tips lead with Law/Lei on Living Device", () =>
       expect(pt, key).toMatch(/^Lei:/);
       expect(en + pt, key).toMatch(/Living Device|Dispositivo Vivo/);
     }
-    expect(t("dock.missionCleared", "en")).toMatch(/held the law/i);
+    expect(t("dock.missionCleared", "en")).toMatch(/mission complete/i);
     expect(t("core.modeSingle", "en")).toMatch(/CPI≈1|Single-cycle/i);
     expect(t("dock.clearedPathTip", "en")).toMatch(/Logic craft|Support FAQ|path choice/i);
     expect(t("dock.clearedPathTip", "pt-BR")).toMatch(/Ofício lógico|FAQ de Suporte/i);

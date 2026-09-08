@@ -1,3 +1,6 @@
+import { Show } from "solid-js";
+import { taskCopy } from "../lib/presentationCopy";
+import { uiText as t } from "../lib/i18n";
 import { CERTIFICATION_CAPSULE_IDS } from "../lib/campaignPaths";
 import { checkDisabled, panelLayout, showFillHint, showPredLocked } from "./missionPanelModel";
 import type { MissionPanelViewProps } from "./missionPanelTypes";
@@ -16,17 +19,35 @@ export function MissionPanelChrome(props: MissionPanelViewProps) {
       data-layout={panelLayout(props.embedded)}
       aria-labelledby="mission-panel-title"
     >
-      <MissionPanelHeader
-        locale={props.locale}
-        mission={mission()}
-        copy={props.copy}
-        completed={props.completed}
-        certDone={props.certDone}
-        certTotal={props.certTotal ?? CERTIFICATION_CAPSULE_IDS.length}
-        labSearch={props.labSearch}
-        scaffoldHint={props.scaffoldHint}
-        onSearch={props.onSearch}
-      />
+      <Show
+        when={props.presentation === "play"}
+        fallback={
+          <MissionPanelHeader
+            locale={props.locale}
+            mission={mission()}
+            copy={props.copy}
+            completed={props.completed}
+            certDone={props.certDone}
+            certTotal={props.certTotal ?? CERTIFICATION_CAPSULE_IDS.length}
+            labSearch={props.labSearch}
+            scaffoldHint={props.scaffoldHint}
+            onSearch={props.onSearch}
+          />
+        }
+      >
+        <div class="border-b border-border/70 px-3 py-3" data-play-mission-goal>
+          <h2 id="mission-panel-title" class="text-[15px] font-semibold">
+            {props.copy.title}
+          </h2>
+          <p class="mt-2 text-[13px] leading-relaxed" data-mission-goal>
+            {taskCopy(mission().goal || props.copy.goal)}
+          </p>
+          <details class="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+            <summary class="cursor-pointer">{t("play.howItWorks", props.locale)}</summary>
+            <p class="mt-2">{props.copy.blurb}</p>
+          </details>
+        </div>
+      </Show>
       <MissionPanelBody
         locale={props.locale}
         mission={mission()}

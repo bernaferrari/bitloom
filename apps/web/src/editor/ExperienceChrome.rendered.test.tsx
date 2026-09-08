@@ -75,7 +75,7 @@ describe("ExperienceChrome", () => {
     );
     expect(
       rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
-    ).toContain("1/8 · Add NOT and prove inversion");
+    ).toContain("1/8 · Wire and test the inverter");
     rendered.dispose();
   });
 

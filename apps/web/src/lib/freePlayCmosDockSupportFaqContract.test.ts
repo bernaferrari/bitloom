@@ -13,10 +13,8 @@ describe("free-play, CMOS forge, cleared dock self-serve Support FAQ", () => {
     );
     expect(t("cmos.forgeSupport", "en")).toMatch(/Support FAQ|CMOS|Living Device/i);
     expect(t("cmos.forgeSupport", "pt-BR")).toMatch(/FAQ de Suporte|CMOS|Dispositivo Vivo/i);
-    expect(t("dock.clearedSupport", "en")).toMatch(/Support FAQ|cleared|Living Device/i);
-    expect(t("dock.clearedSupport", "pt-BR")).toMatch(
-      /FAQ de Suporte|missão limpa|Dispositivo Vivo/i,
-    );
+    expect(t("dock.clearedSupport", "en")).toMatch(/help.*next steps/i);
+    expect(t("dock.clearedSupport", "pt-BR")).toMatch(/ajuda.*próximos passos/i);
     expect(t("cmos.samePartDetail", "en")).toMatch(/Living Device/i);
     expect(t("cmos.samePartDetail", "pt-BR")).toMatch(/Dispositivo Vivo/i);
   });

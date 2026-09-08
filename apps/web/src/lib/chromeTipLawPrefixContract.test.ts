@@ -9,7 +9,6 @@ const KEYS = [
   "mission.relatedSupport",
   "settings.studioTipGoal",
   "settings.uiScaleTip",
-  "dock.centerToastNext",
   "status.blankCanvas",
   "status.crumbChip",
   "status.noSeedModule",

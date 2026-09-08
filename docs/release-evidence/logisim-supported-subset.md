@@ -38,25 +38,53 @@ sequential/clock rows with committed traces: a rising-edge register and a clock
 driving an LED. Labels, facing, circuit attributes, pins, LEDs, and probes are
 in the measured subset when they map to `exact`/`equivalent` components.
 
-Honest gaps, recorded as mixed or unsupported rather than approximated traces:
+The original August 25 gap list was superseded by the expanded matrix. Current
+parser mappings include bounded mux/demux, adder, comparator, splitter, tunnel,
+zero/sign extender, ROM4, RAM8, two-bit counter, and four-bit shift-register cases.
+ROM4 requires two address bits and one data bit; RAM8 requires three address bits
+and one data bit. Those mappings do not cover arbitrary packed memories.
 
-- Multiplexer import maps, but port geometry is not evaluated. No mux truth is claimed.
-- Width attributes parse and round-trip. Multi-bit evaluation is not claimed.
-- Splitter, tunnel, and bit extender remain unmapped.
-- `D Flip-Flop`, `T Flip-Flop`, and `Constant` are classified `approximated` and cannot export.
-- RAM, ROM, and Counter are unmapped. No memory traces are claimed.
-- Hierarchy parses and exports. It is not flattened for the JS smoke.
-- Controlled Buffer, Transmission Gate, Pull Resistor, Button, Hex Digit Display, and TTY stay unmapped and fail closed on export.
-- Opaque children, unknown tags, and invalid wires stay visible and block export.
+## Limits of this evidence
+
+- Matrix classification and semantic IR round-trip are separate from executable
+  editor import. Preserving an XML attribute does not prove that the native editor
+  applies it correctly.
+- Several port layouts in `packages/logisim-compat/src/ports.ts` are explicitly
+  fixture-specific. Splitter and extender fixtures use separate scalar bit ports;
+  they do not prove ordinary Logisim packed-wire geometry.
+- The application now resolves external NOT, buffer, LED, probe and two-input AND/OR/XOR/NAND/NOR/XNOR
+  geometry before generating native placements. `externalPorts.ts` is checked
+  against 111 port measurements from the pinned 4.1.0 binary. T joins connect;
+  crossings without endpoints remain separate. Packed, multi-input, and other
+  unverified appearances produce a visible placement failure. Active-low LEDs also
+  fail visibly until their display behavior has a native mapping. Both classic
+  `output=true` and modern `type=output` pin declarations are recognized; conflicting
+  declarations and bidirectional pins remain unsupported.
+- External routes are rebuilt between native pins with explicit endpoint identities.
+  The report discloses this layout change and that loose wire sketches remain in
+  the parsed report rather than the placed board. This is electrical conversion,
+  not exact layout preservation.
+- `.circ` export currently writes a tagged native round-trip extension
+  (`signal-foundry-geometry="native-v1"`). It preserves complete wire paths and
+  explicit pin references when reopened here. This is not a standard Logisim
+  export parity claim; standard external anchor conversion remains unfinished.
+- Hierarchy parses and exports in the project IR. The compatibility placeables
+  include the main circuit only, and the truth runner does not flatten hierarchy.
+- Unsupported, approximated, opaque, and invalid constructs remain visible and
+  block supported-subset export/automatic placement.
 
 ## Cross-engine status
 
-This evidence step measures parser classification, fail-closed export, and the
-existing JS import evaluator in `packages/logisim-compat`. It does **not** claim
-independent Rust/WASM agreement or a Logisim CLI oracle. Combinational supported
-rows with `expectedTruth` are smoked through `runImportedTruth`. Sequential and
-clock rows with `expectedTrace` are smoked through `runImportedTiming`. Rows
-without claimed vectors are classified instead of inventing behavior.
+`test-vectors/logisim/cross-engine-expectations.json` and
+`docs/release-evidence/logisim-cross-engine-report.md` describe the additional
+production JS and Rust scalar differential checks, plus a packed AND primitive
+check. The engine legs use authored netlists; agreement does not independently
+validate conversion of every external circuit's geometry into those netlists.
+
+The five pinned real-project files remain mixed/rejected; see
+`docs/release-evidence/logisim-real-corpus-report.md`. That report also records the
+blocked Logisim-evolution CLI attempt. No reference-engine truth agreement or
+full packed import parity is claimed.
 
 A deliberately inverted inverter vector is asserted to fail in the package test
 and is not committed.

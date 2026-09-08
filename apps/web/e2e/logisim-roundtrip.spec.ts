@@ -10,10 +10,8 @@ import { connectPins, openBlankProject } from "./helpers";
  *
  * Clean-room licensing: the .circ XML below is newly authored for Signal
  * Foundry (MIT, same regime as test-vectors/logisim/fixtures). No Logisim
- * source or reference output is consulted. Coordinates are aligned to the
- * Studio catalog pin offsets (input y=+28,+14; XOR a/b/y=+0/+12,+0/+28,+48/+20;
- * output a=+0,+14) so the imported wires join pins geometrically, exactly as
- * the app's proximity-based net builder requires.
+ * source or reference implementation is copied. The XOR fixture uses external
+ * output anchors and input offsets measured against the pinned 4.1.0 binary.
  *
  * The export leg captures the browser download from the app's native `.circ`
  * action. The package-level round-trip suite separately proves the typed IR
@@ -24,13 +22,13 @@ const ORIGINAL_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
 <project source="2.7.1" version="1.0">
   <main name="main"/>
   <circuit name="main">
-    <comp lib="0" loc="(200,94)" name="Pin"><a name="label" val="A"/></comp>
-    <comp lib="0" loc="(200,110)" name="Pin"><a name="label" val="B"/></comp>
-    <comp lib="1" loc="(256,96)" name="XOR Gate"/>
-    <comp lib="0" loc="(400,102)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
-    <wire from="(228,108)" to="(256,108)"/>
-    <wire from="(228,124)" to="(256,124)"/>
-    <wire from="(304,116)" to="(400,116)"/>
+    <comp lib="0" loc="(200,96)" name="Pin"><a name="label" val="A"/></comp>
+    <comp lib="0" loc="(200,136)" name="Pin"><a name="label" val="B"/></comp>
+    <comp lib="1" loc="(320,116)" name="XOR Gate"/>
+    <comp lib="0" loc="(400,116)" name="Pin"><a name="output" val="true"/><a name="label" val="Y"/></comp>
+    <wire from="(200,96)" to="(260,96)"/>
+    <wire from="(200,136)" to="(260,136)"/>
+    <wire from="(320,116)" to="(400,116)"/>
   </circuit>
 </project>`;
 
@@ -46,7 +44,7 @@ const UNSUPPORTED_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
 // exporter. This intentionally exercises export/import classification rather
 // than simulation topology; the package corpus owns semantic truth vectors.
 const NATIVE_PRIMITIVE_CIRC = `<?xml version="1.0" encoding="UTF-8"?>
-<project source="2.7.1" version="1.0">
+<project source="2.7.1" version="1.0" signal-foundry-geometry="native-v1">
   <main name="main"/>
   <circuit name="main">
     <comp loc="(20,20)" name="Pin"><a name="label" val="IN"/></comp>
@@ -197,14 +195,17 @@ test("imports, edits, exports, and re-imports a supported circuit with identical
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("Main.circ");
   const exportedXml = await readFile((await download.path()) ?? "", "utf8");
-  expect(exportedXml.match(/<wire\b/g)).toHaveLength(4);
+  const exportedSegments = exportedXml.match(/<wire\b/g)?.length ?? 0;
+  expect(exportedSegments).toBeGreaterThanOrEqual(4);
 
   const { studio: reopened } = await openBlankProject(page);
   const reReport = await importCirc(page, "xor-roundtrip-exported.circ", exportedXml);
   await expect(
     reReport.locator('[data-logisim-item][data-logisim-class="equivalent"]'),
   ).toHaveCount(4);
-  await expect(reReport.locator('[data-logisim-item][data-logisim-class="exact"]')).toHaveCount(5); // circuit + 4 wires
+  await expect(reReport.locator('[data-logisim-item][data-logisim-class="exact"]')).toHaveCount(
+    exportedSegments + 1,
+  ); // circuit plus serialized segments
   await expect(reopened).toHaveAttribute("data-component-count", "4");
   await expect(reopened).toHaveAttribute("data-wire-count", "4"); // the edit survived the round trip
 
@@ -295,4 +296,49 @@ test("opens every real corpus project and fails closed on mixed semantics", asyn
     await expect(studio).toHaveAttribute("data-component-count", "0");
     await expect(studio).toHaveAttribute("data-wire-count", "0");
   }
+});
+
+test("reports a mapped but unverified external appearance without partial placement", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "desktop import workflow");
+  const { studio } = await openBlankProject(page);
+  await page.locator("[data-open-share]").click();
+  await page.locator("[data-logisim-import-input]").setInputFiles({
+    name: "unverified-appearance.circ",
+    mimeType: "application/xml",
+    buffer: Buffer.from(
+      '<project source="2.7.1"><main name="main"/><circuit name="main"><comp name="Pin" loc="(10,10)"/><comp name="NOT Gate" loc="(80,10)"><a name="size" val="40"/></comp></circuit></project>',
+    ),
+  });
+  await expect(page.locator("[data-logisim-report]")).toHaveAttribute("data-logisim-ok", "0");
+  await expect(page.locator("[data-logisim-error]")).toContainText("appearance");
+  await expect(studio).toHaveAttribute("data-component-count", "0");
+});
+
+test("imports buffer-driven LED and probe with a modern output pin", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-1440x900", "desktop import workflow");
+  await openBlankProject(page);
+  await importCirc(
+    page,
+    "buffer-display.circ",
+    `<project source="4.1.0"><main name="main"/><circuit name="main">
+    <comp name="Pin" loc="(20,100)"><a name="type" val="input"/><a name="label" val="A"/></comp>
+    <comp name="Buffer" loc="(100,100)"/>
+    <comp name="Probe" loc="(160,100)"/>
+    <comp name="LED" loc="(160,140)"/>
+    <comp name="Pin" loc="(220,100)"><a name="type" val="output"/></comp>
+    <wire from="(20,100)" to="(80,100)"/>
+    <wire from="(100,100)" to="(220,100)"/>
+    <wire from="(160,100)" to="(160,140)"/>
+  </circuit></project>`,
+  );
+  await page.locator("[data-dock-run]").click();
+  const sinkValues = async () =>
+    (await observed(page))
+      .filter((part) => ["C-LED", "C-PROBE", "C-OUTPUT"].includes(part.typeId))
+      .map((part) => part.value);
+  await expect.poll(sinkValues).toEqual(["0", "0", "0"]);
+  await toggleInput(page, await componentIdByLabel(page, "A"));
+  await expect.poll(sinkValues).toEqual(["1", "1", "1"]);
 });

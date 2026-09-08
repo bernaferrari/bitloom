@@ -1,0 +1,2472 @@
+{
+  "version": "4.1.0",
+  "sha256": "fe6386a3217a591bcc311a4eda49e1f43a389b499dd3d0f6f40f344fc85f2577",
+  "rows": [
+    {
+      "spec": "gates.NotGate",
+      "name": "NOT Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -30,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=20,facing=east",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "20",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=20,facing=south",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "20",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": -20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=20,facing=west",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "20",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=20,facing=north",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "20",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=30,facing=east",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -30,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=30,facing=south",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": -30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=30,facing=west",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 30,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NotGate:size=30,facing=north",
+      "name": "NOT Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": 30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate",
+      "name": "AND Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=30,facing=east",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -30,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -30,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=30,facing=south",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -30,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=30,facing=west",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 30,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 30,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=30,facing=north",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 30,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=50,facing=east",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=50,facing=south",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -50,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=50,facing=west",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=50,facing=north",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 50,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=70,facing=east",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=70,facing=south",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=70,facing=west",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.AndGate:size=70,facing=north",
+      "name": "AND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate",
+      "name": "OR Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=30,facing=east",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -30,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -30,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=30,facing=south",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -30,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=30,facing=west",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 30,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 30,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=30,facing=north",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 30,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 30,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=50,facing=east",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=50,facing=south",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -50,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=50,facing=west",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 50,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 50,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=50,facing=north",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 50,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=70,facing=east",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=70,facing=south",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=70,facing=west",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.OrGate:size=70,facing=north",
+      "name": "OR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate",
+      "name": "XOR Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=30,facing=east",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=30,facing=south",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=30,facing=west",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=30,facing=north",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=50,facing=east",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=50,facing=south",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=50,facing=west",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=50,facing=north",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=70,facing=east",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=70,facing=south",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=70,facing=west",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XorGate:size=70,facing=north",
+      "name": "XOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate",
+      "name": "NAND Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=30,facing=east",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=30,facing=south",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=30,facing=west",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=30,facing=north",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=50,facing=east",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=50,facing=south",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=50,facing=west",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=50,facing=north",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=70,facing=east",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=70,facing=south",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=70,facing=west",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NandGate:size=70,facing=north",
+      "name": "NAND Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate",
+      "name": "NOR Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=30,facing=east",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=30,facing=south",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=30,facing=west",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 40,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 40,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=30,facing=north",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 40,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 40,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=50,facing=east",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=50,facing=south",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=50,facing=west",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 60,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=50,facing=north",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 60,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 60,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=70,facing=east",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=70,facing=south",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=70,facing=west",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 80,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 80,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.NorGate:size=70,facing=north",
+      "name": "NOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 80,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 80,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate",
+      "name": "XNOR Gate",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=30,facing=east",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -50,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": -50,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=30,facing=south",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": -50,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": -50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=30,facing=west",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 50,
+          "y": -10,
+          "direction": "in"
+        },
+        {
+          "x": 50,
+          "y": 10,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=30,facing=north",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "30",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -10,
+          "y": 50,
+          "direction": "in"
+        },
+        {
+          "x": 10,
+          "y": 50,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=50,facing=east",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=50,facing=south",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=50,facing=west",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 70,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 70,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=50,facing=north",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "50",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 70,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 70,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=70,facing=east",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -90,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": -90,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=70,facing=south",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": -90,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": -90,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=70,facing=west",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 90,
+          "y": -20,
+          "direction": "in"
+        },
+        {
+          "x": 90,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.XnorGate:size=70,facing=north",
+      "name": "XNOR Gate",
+      "attributes": {
+        "size": "70",
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 90,
+          "direction": "in"
+        },
+        {
+          "x": 20,
+          "y": 90,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.Buffer",
+      "name": "Buffer",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.Buffer:facing=east",
+      "name": "Buffer",
+      "attributes": {
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": -20,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.Buffer:facing=south",
+      "name": "Buffer",
+      "attributes": {
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": -20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.Buffer:facing=west",
+      "name": "Buffer",
+      "attributes": {
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "gates.Buffer:facing=north",
+      "name": "Buffer",
+      "attributes": {
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "io.Led",
+      "name": "LED",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "io.Led:facing=east",
+      "name": "LED",
+      "attributes": {
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "io.Led:facing=south",
+      "name": "LED",
+      "attributes": {
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "io.Led:facing=west",
+      "name": "LED",
+      "attributes": {
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "io.Led:facing=north",
+      "name": "LED",
+      "attributes": {
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Probe",
+      "name": "Probe",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Probe:facing=east",
+      "name": "Probe",
+      "attributes": {
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Probe:facing=south",
+      "name": "Probe",
+      "attributes": {
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Probe:facing=west",
+      "name": "Probe",
+      "attributes": {
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Probe:facing=north",
+      "name": "Probe",
+      "attributes": {
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin",
+      "name": "Pin",
+      "attributes": {},
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=east",
+      "name": "Pin",
+      "attributes": {
+        "facing": "east"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=east,type=output",
+      "name": "Pin",
+      "attributes": {
+        "facing": "east",
+        "type": "output"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=south",
+      "name": "Pin",
+      "attributes": {
+        "facing": "south"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=south,type=output",
+      "name": "Pin",
+      "attributes": {
+        "facing": "south",
+        "type": "output"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=west",
+      "name": "Pin",
+      "attributes": {
+        "facing": "west"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=west,type=output",
+      "name": "Pin",
+      "attributes": {
+        "facing": "west",
+        "type": "output"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=north",
+      "name": "Pin",
+      "attributes": {
+        "facing": "north"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "out"
+        }
+      ]
+    },
+    {
+      "spec": "wiring.Pin:facing=north,type=output",
+      "name": "Pin",
+      "attributes": {
+        "facing": "north",
+        "type": "output"
+      },
+      "ports": [
+        {
+          "x": 0,
+          "y": 0,
+          "direction": "in"
+        }
+      ]
+    }
+  ]
+}

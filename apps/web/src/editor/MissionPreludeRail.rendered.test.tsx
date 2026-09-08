@@ -239,7 +239,7 @@ describe("MissionPreludeRail", () => {
     expect(
       living?.querySelector("[data-demand-order]")?.getAttribute("data-demand-order-state"),
     ).toBe("backpressured");
-    expect(living?.querySelector("[data-living-matrix]")).toBeNull();
+    expect(living?.querySelector("[data-living-matrix]")).not.toBeNull();
     expect(living?.querySelector("[data-living-device-support-faq]")).toBeNull();
     expect(rendered.container.querySelector("[data-mission-panel]")).not.toBeNull();
   });

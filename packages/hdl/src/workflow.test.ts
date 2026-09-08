@@ -33,11 +33,26 @@ describe("HDL reproducible workflow", () => {
     const systemVerilog = generateSystemVerilogTestbench(design, vectors);
     const vhdl = generateVhdlTestbench(design, vectors);
     expect(systemVerilog).toContain("$fatal");
-    expect(systemVerilog).toContain("#10");
+    expect(systemVerilog).toContain("#9;");
     expect(vhdl).toContain('assert port_y = "1"');
-    expect(vhdl).toContain("wait for 10 ps");
+    expect(vhdl).toContain("wait for 9 ps");
     expect(() => generateSystemVerilogTestbench(design, [{ inputs: { a: "2" } }])).toThrow(
       /binary/,
+    );
+  });
+
+  it("rejects overlapping stimulus and supports explicit settling time", () => {
+    for (const generate of [generateSystemVerilogTestbench, generateVhdlTestbench]) {
+      expect(() =>
+        generate(design, [
+          { timePs: 0, settlePs: 20, inputs: { a: "0" } },
+          { timePs: 10, inputs: { a: "1" } },
+        ]),
+      ).toThrow(/preceding check/);
+      expect(() => generate(design, [{ settlePs: 0, inputs: { a: "0" } }])).toThrow(/positive/);
+    }
+    expect(generateVhdlTestbench(design, [{ settlePs: 20, inputs: { a: "0" } }])).toContain(
+      "wait for 20 ps;",
     );
   });
 

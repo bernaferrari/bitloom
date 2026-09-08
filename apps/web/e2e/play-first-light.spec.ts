@@ -42,7 +42,6 @@ async function runCommand(page: Page, query: string, name: string): Promise<void
 }
 
 test("Play first light teaches the inverter in two beats", async ({ page }) => {
-  test.skip(test.info().project.name !== "chromium-1440x900", "Critical Play smoke uses the desktop target");
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.clear();
@@ -70,8 +69,41 @@ test("Play first light teaches the inverter in two beats", async ({ page }) => {
   await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "3");
   await expect(board).toHaveAttribute("data-document-persisted", "true");
   await expect(page.locator("[data-living-device]")).toBeVisible();
-  await expect(page.locator("body")).toContainText("Now make the light turn off when the switch is on.");
+  await expect(page.locator("[data-display-readout] [data-living-matrix]")).toBeVisible();
+  await expect(page.locator("[data-play-mission-goal]")).toContainText(
+    "Now make the light turn off",
+  );
+  await expect(page.locator("[data-postboss-coach]")).toContainText("Connect A → NOT → Y");
+  await expect(page.locator("[data-postboss-coach]")).not.toContainText("Place NOT");
+  await expect(page.locator("[data-lab-search]")).toHaveCount(0);
+  await expect(page.locator("[data-capsule-list]")).toHaveCount(0);
+  const canvasBounds = await page.locator(".cs-studio-canvas").boundingBox();
+  const missionBounds = await page.locator(".cs-studio-right").boundingBox();
+  expect(canvasBounds).not.toBeNull();
+  expect(missionBounds).not.toBeNull();
+  expect(canvasBounds!.x + canvasBounds!.width).toBeLessThanOrEqual(missionBounds!.x + 1);
+  const runButton = page.locator("[data-dock-run]");
+  await expect(runButton).toBeVisible();
+  expect(
+    await runButton.evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return hit !== null && button.contains(hit);
+    }),
+  ).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("play-display.png") });
+  await expect(page.locator("body")).toContainText(
+    "Now make the light turn off when the switch is on.",
+  );
   await expect(page.locator("body")).toContainText(/NOT|inversion/i);
+
+  // Optional wiring assistance must not invent or submit a prediction.
+  await page.locator("[data-postboss-cta]").click();
+  await expect(board).toHaveAttribute("data-wire-count", "2");
+  await expect(page.locator("[data-pred-lock]")).toBeDisabled();
+  await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
+  await expect(page.locator("[data-mission-panel] [data-pred-locked]")).toHaveCount(0);
+  await expectCampaign(page, "inversion", ["first-light"]);
 
   await page.reload();
   await expect(board).toHaveAttribute("data-hydration-state", "ready");
@@ -79,11 +111,16 @@ test("Play first light teaches the inverter in two beats", async ({ page }) => {
   await expect(page.locator("body")).toContainText(
     "Now make the light turn off when the switch is on.",
   );
-  await expect(page.locator("body")).not.toContainText("Connect A directly to Y to turn the light on.");
+  await expect(page.locator("body")).not.toContainText(
+    "Connect A directly to Y to turn the light on.",
+  );
 });
 
 test("Play first hour records each campaign beat in order", async ({ page }) => {
-  test.skip(test.info().project.name !== "chromium-1440x900", "Campaign proof uses the desktop target");
+  test.skip(
+    test.info().project.name !== "chromium-1440x900",
+    "Campaign proof uses the desktop target",
+  );
   test.setTimeout(45_000);
 
   await page.goto("/");
@@ -104,40 +141,49 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
 
   // Beat 1 is a real board action. The campaign only advances after the
   // production mission-check hook recognizes the direct A→Y connection.
-  await connectPins(
-    page,
-    { componentIndex: 0, pinId: "y" },
-    { componentIndex: 1, pinId: "a" },
-  );
+  await connectPins(page, { componentIndex: 0, pinId: "y" }, { componentIndex: 1, pinId: "a" });
   await page.getByRole("button", { name: "Test structure" }).click();
   await expectCampaign(page, "inversion", ["first-light"]);
   await expect(studio).toHaveAttribute("data-component-count", "3");
   await expect(studio).toHaveAttribute("data-wire-count", "0");
 
   // Beat 2 uses the seeded inverter board and the real prediction/check path.
-  await connectPins(
-    page,
-    { componentIndex: 0, pinId: "y" },
-    { componentIndex: 1, pinId: "a" },
-  );
-  await connectPins(
-    page,
-    { componentIndex: 1, pinId: "y" },
-    { componentIndex: 2, pinId: "a" },
-  );
-  await expect(page.locator("[data-mission-panel]")).toHaveAttribute(
-    "data-mission-id",
-    "sf.blink",
-  );
+  await connectPins(page, { componentIndex: 0, pinId: "y" }, { componentIndex: 1, pinId: "a" });
+  await connectPins(page, { componentIndex: 1, pinId: "y" }, { componentIndex: 2, pinId: "a" });
+  await expect(page.locator("[data-mission-panel]")).toHaveAttribute("data-mission-id", "sf.blink");
   await expect(page.locator("[data-pred-coach-lite]")).toBeVisible();
-  await page.locator("[data-pred-suggest-y1]").click();
+  // A wrong prediction must prompt reflection, not block a correct circuit.
+  await expect(page.locator("[data-pred-suggest]")).toHaveCount(0);
+  await expect(page.locator("[data-pred-stimulus]")).toContainText("A=0");
+  await page
+    .locator("[data-pred-outputs]")
+    .getByRole("button", { name: "Y=0", exact: true })
+    .click();
   await expect(page.locator("[data-pred-lock]")).toBeEnabled();
   await page.locator("[data-pred-lock]").click();
 
   // A successful inversion completion records both the causal inversion and
   // its prediction evidence; no campaign event can skip either beat.
   await expectCampaign(page, "repetition", ["first-light", "inversion", "prediction"]);
+  await expect(page.locator('[data-pred-review-state="revised"]')).toBeVisible();
+  await expect(page.locator("[data-pred-observed]")).toHaveText("1");
+  const feedback = page.locator("[data-pred-review-feedback]");
+  await expect(feedback).toBeInViewport({ ratio: 1 });
+  const reviewBounds = await feedback.boundingBox();
+  const displayBounds = await page.locator("[data-living-device]").boundingBox();
+  expect(reviewBounds!.y + reviewBounds!.height).toBeLessThan(displayBounds!.y);
+  await page.screenshot({ path: test.info().outputPath("prediction-review.png") });
   await expect(page.locator("[data-mission-cleared-toast]")).toBeVisible();
+  await expect(studio).toHaveAttribute("data-component-count", "3");
+
+  const continueBoard = page.locator("[data-play-continue-board]");
+  await expect(continueBoard).toHaveText("Repeat the pattern four times");
+  await expect(page.locator("[data-mission-cleared-toast] [data-next-mission]")).toHaveCount(0);
+  await continueBoard.click();
+  await expect(page.locator("[data-play-board-next]")).toContainText(
+    "Repeat the pattern four times",
+  );
+  await expect(page.locator("[data-next-mission]")).toHaveCount(0);
   await expect(studio).toHaveAttribute("data-component-count", "3");
 
   // Repetition is visible, intentional duplication—not a workload side
@@ -152,6 +198,7 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   }
   await expectCampaign(page, "make-chip", ["first-light", "inversion", "prediction", "repetition"]);
   await expect(studio).toHaveAttribute("data-selection-count", "3");
+  await expect(page.locator("[data-play-board-next]")).toContainText("Make it reusable");
 
   // Make Chip is the same artifact transformation used by Studio. The latest
   // duplicated pattern remains selected, so sealing it leaves the other
@@ -222,10 +269,7 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   const demandPanel = page.locator("[data-living-device][data-demand-level]");
   const beforeDemand = await demandPanel.getAttribute("data-demand-level");
   await demand.click();
-  await expect(demandPanel).not.toHaveAttribute(
-    "data-demand-level",
-    beforeDemand!,
-  );
+  await expect(demandPanel).not.toHaveAttribute("data-demand-level", beforeDemand!);
   await expectCampaign(page, "display-pressure", [
     "first-light",
     "inversion",
@@ -273,9 +317,10 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
 
     const notId = await placePartAtWorld(page, "C-NOT", 880, 80 + lane * 48);
     const outputId = await placePartAtWorld(page, "C-OUTPUT", 960, 80 + lane * 48);
-    const parts = JSON.parse(
-      (await studio.getAttribute("data-observed-values")) ?? "[]",
-    ) as Array<{ id?: string; typeId?: string }>;
+    const parts = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as Array<{
+      id?: string;
+      typeId?: string;
+    }>;
     const inputIndex = parts.findIndex(({ id }) => id === inputId);
     const notIndex = parts.findIndex(({ id }) => id === notId);
     const outputIndex = parts.findIndex(({ id }) => id === outputId);
@@ -327,10 +372,14 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     // The Layers list virtualizes older rows after the 16-lane build. Select a
     // visible input row as the equivalent fresh defined source when the
     // original row is outside the rendered window.
-    const visibleInput = page.locator('[data-object-component]').filter({ hasText: /INPUT/ }).last();
+    const visibleInput = page
+      .locator("[data-object-component]")
+      .filter({ hasText: /INPUT/ })
+      .last();
     await visibleInput.click();
     await expect(visibleInput).toHaveAttribute("aria-selected", "true");
-    selectedFinalInputId = (await visibleInput.getAttribute("data-object-component")) ?? finalInputId;
+    selectedFinalInputId =
+      (await visibleInput.getAttribute("data-object-component")) ?? finalInputId;
   }
   await page.evaluate(() =>
     window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
@@ -436,18 +485,48 @@ for (const direction of [
     await page.locator("[data-play-direction-trigger]").click();
     await page.locator(`[data-play-direction="${direction[0]}"]`).click();
     await expectCampaign(page, "ownership", [...completed, "ownership"]);
-    await expect.poll(() => campaignSnapshot(page)).toMatchObject({
-      ownershipChoice: direction[0],
-    });
+    await expect
+      .poll(() => campaignSnapshot(page))
+      .toMatchObject({
+        ownershipChoice: direction[0],
+      });
     await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
+    if (direction[0] === "visual") {
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "5",
+      );
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-document-persisted",
+        "true",
+      );
+    }
 
     await page.reload();
     await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
-    await expect.poll(() => campaignSnapshot(page)).toMatchObject({
-      current: "ownership",
-      completed: [...completed, "ownership"],
-      ownershipChoice: direction[0],
-    });
+    await expect
+      .poll(() => campaignSnapshot(page))
+      .toMatchObject({
+        current: "ownership",
+        completed: [...completed, "ownership"],
+        ownershipChoice: direction[0],
+      });
+    if (direction[0] === "visual") {
+      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
+      await page.locator("[data-postboss-cta]").click();
+      await expect(page.locator("[data-component-count]")).not.toHaveAttribute(
+        "data-wire-count",
+        "0",
+      );
+      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
+      await page.locator("[data-more-menu]").click();
+      await page.getByRole("menuitem", { name: "Mission", exact: true }).click();
+      const choices = page.locator('[data-pred-outputs] button[aria-label$="=0"]');
+      await expect(choices).toHaveCount(4);
+      for (const choice of await choices.all()) await choice.click();
+      await page.locator("[data-pred-lock]").click();
+      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "1");
+    }
   });
 }

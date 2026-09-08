@@ -10,8 +10,6 @@ const KEYS = [
   "status.pastedInPlace",
   "status.duplicatedInPlace",
   "volt.tipBlurb",
-  "dock.clearedTip",
-  "dock.clearedWarm",
   "rail.stateMachines",
   "chrome.keyboardTipBlurb",
   "chrome.controllerTipBody",
@@ -32,7 +30,7 @@ describe("core/volt/dock chrome tips lead with Law/Lei on Living Device", () => 
     }
     expect(t("status.coreLabExpectFailed", "en")).toMatch(/x5|Core lab/i);
     expect(t("volt.tipBlurb", "en")).toMatch(/noise margins|CMOS/i);
-    expect(t("dock.clearedWarm", "en")).toMatch(/optional width|not a fail timer/i);
+    expect(t("dock.clearedWarm", "en")).toContain("tested input combination");
     expect(t("chrome.controllerTipBody", "en")).toMatch(/\[A\] Test|Support FAQ/i);
     expect(t("status.coreRunFailed", "pt-BR")).toMatch(/Lab central|Dispositivo Vivo/i);
     expect(t("rail.stateMachines", "pt-BR")).toMatch(/FSM|Dispositivo Vivo/i);

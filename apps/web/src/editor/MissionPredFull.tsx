@@ -12,12 +12,12 @@ export function MissionPredFull(props: MissionPredCoachProps) {
   return (
     <Show when={props.showFull}>
       <div
-        class="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5"
+        class="mb-3 rounded-xl border border-border/70 bg-muted/20 p-2.5"
         data-pred-coach
         role="region"
         aria-label={t("mission.predBeforeTest", locale())}
       >
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-amber-200/90">
+        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-foreground">
           {t("mission.predictBefore", locale())}
         </div>
         <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-pred-coach-blurb>
@@ -31,7 +31,10 @@ export function MissionPredFull(props: MissionPredCoachProps) {
         >
           {t("mission.predSupport", locale())}
         </button>
-        <MissionPredTip {...props} />
+        <details class="mt-2 text-[12px] text-muted-foreground">
+          <summary class="cursor-pointer">{t("mission.predSupport", locale())}</summary>
+          <MissionPredTip {...props} />
+        </details>
         <MissionPredStimulus {...props} />
         <MissionPredOutputs {...props} />
         <MissionPredActions {...props} />

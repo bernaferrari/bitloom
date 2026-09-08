@@ -1,7 +1,10 @@
 import type { PackedHdlDesign } from "./packedHdl";
 
 export type HdlTestVector = Readonly<{
+  /** Absolute stimulus time; omitted times begin after the preceding check. */
   timePs?: number;
+  /** Sample after this settling interval (default 1 ps for zero-delay logic). */
+  settlePs?: number;
   inputs: Readonly<Record<string, string>>;
   expected?: Readonly<Record<string, string>>;
 }>;
@@ -51,6 +54,27 @@ function literal(value: string, width: number, label: string): string {
   return `${width}'b${bits(value, width, label)}`;
 }
 
+function scheduledVectors(vectors: readonly HdlTestVector[]) {
+  let availableAtPs = 0;
+  return vectors.map((vector, index) => {
+    const timePs = vector.timePs ?? availableAtPs;
+    const settlePs = vector.settlePs ?? 1;
+    if (!Number.isSafeInteger(timePs) || timePs < availableAtPs) {
+      throw new Error(`vector ${index} timePs must be monotonic and follow the preceding check`);
+    }
+    if (
+      !Number.isSafeInteger(settlePs) ||
+      settlePs < 1 ||
+      !Number.isSafeInteger(timePs + settlePs)
+    ) {
+      throw new Error(`vector ${index} settlePs must be a positive safe integer`);
+    }
+    const delayPs = timePs - availableAtPs;
+    availableAtPs = timePs + settlePs;
+    return { vector, index, delayPs, settlePs };
+  });
+}
+
 function portNames(design: PackedHdlDesign): Map<string, string> {
   const used = new Set<string>();
   const names = new Map<string, string>();
@@ -71,7 +95,6 @@ export function generateSystemVerilogTestbench(
   vectors: readonly HdlTestVector[],
 ): string {
   const names = portNames(design);
-  const widths = new Map(design.netlist.nodes.map((node) => [node.id, node.width]));
   const inputs = design.ports.filter((port) => port.direction === "input");
   const outputs = design.ports.filter((port) => port.direction === "output");
   const lines = [
@@ -84,12 +107,8 @@ export function generateSystemVerilogTestbench(
     `  ${identifier(design.name)} dut (${design.ports.map((port) => `.${names.get(port.id)}(${names.get(port.id)})`).join(", ")});`,
     "  initial begin",
   ];
-  let previousTime = 0;
-  vectors.forEach((vector, index) => {
-    const timePs = vector.timePs ?? previousTime;
-    if (!Number.isInteger(timePs) || timePs < previousTime)
-      throw new Error(`vector ${index} timePs must be monotonic`);
-    if (timePs > previousTime) lines.push(`    #${timePs - previousTime};`);
+  scheduledVectors(vectors).forEach(({ vector, index, delayPs, settlePs }) => {
+    if (delayPs > 0) lines.push(`    #${delayPs};`);
     for (const port of inputs) {
       const value = vector.inputs[port.id];
       if (value === undefined) throw new Error(`vector ${index} is missing input ${port.id}`);
@@ -97,6 +116,7 @@ export function generateSystemVerilogTestbench(
         `    ${names.get(port.id)} = ${literal(value, port.width, `vector ${index} input ${port.id}`)};`,
       );
     }
+    lines.push(`    #${settlePs}; // let combinational and nonblocking updates settle`);
     for (const port of outputs) {
       const expected = vector.expected?.[port.id];
       if (expected !== undefined)
@@ -104,7 +124,6 @@ export function generateSystemVerilogTestbench(
           `    if (${names.get(port.id)} !== ${literal(expected, port.width, `vector ${index} expected ${port.id}`)}) $fatal(1, "vector ${index} ${port.id} mismatch");`,
         );
     }
-    previousTime = timePs;
   });
   lines.push("    $finish;", "  end", "endmodule", "");
   return lines.join("\n");
@@ -127,8 +146,7 @@ export function generateVhdlTestbench(
     `entity ${identifier(design.name)}_tb is end entity;`,
     `architecture sim of ${identifier(design.name)}_tb is`,
     ...design.ports.map(
-      (port) =>
-        `  signal ${names.get(port.id)} : std_logic${port.width === 1 ? "" : `_vector(${port.width - 1} downto 0)`};`,
+      (port) => `  signal ${names.get(port.id)} : std_logic_vector(${port.width - 1} downto 0);`,
     ),
     "begin",
     `  dut: entity work.${identifier(design.name)}(rtl) port map (`,
@@ -137,12 +155,8 @@ export function generateVhdlTestbench(
     "  process",
     "  begin",
   ];
-  let previousTime = 0;
-  vectors.forEach((vector, index) => {
-    const timePs = vector.timePs ?? previousTime;
-    if (!Number.isInteger(timePs) || timePs < previousTime)
-      throw new Error(`vector ${index} timePs must be monotonic`);
-    if (timePs > previousTime) lines.push(`    wait for ${timePs - previousTime} ps;`);
+  scheduledVectors(vectors).forEach(({ vector, index, delayPs, settlePs }) => {
+    if (delayPs > 0) lines.push(`    wait for ${delayPs} ps;`);
     for (const port of inputs) {
       const value = vector.inputs[port.id];
       if (value === undefined) throw new Error(`vector ${index} is missing input ${port.id}`);
@@ -150,6 +164,9 @@ export function generateVhdlTestbench(
         `    ${names.get(port.id)} <= ${vectorLiteral(value, port.width, `vector ${index} input ${port.id}`)};`,
       );
     }
+    lines.push(
+      `    wait for ${settlePs} ps; -- allow signal assignments and delta cycles to settle`,
+    );
     for (const port of outputs) {
       const expected = vector.expected?.[port.id];
       if (expected !== undefined)
@@ -157,7 +174,6 @@ export function generateVhdlTestbench(
           `    assert ${names.get(port.id)} = ${vectorLiteral(expected, port.width, `vector ${index} expected ${port.id}`)} report "vector ${index} ${port.id} mismatch" severity failure;`,
         );
     }
-    previousTime = timePs;
   });
   lines.push("    wait;", "  end process;", "end architecture;", "");
   return lines.join("\n");

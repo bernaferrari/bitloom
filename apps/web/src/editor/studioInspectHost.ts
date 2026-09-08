@@ -19,10 +19,11 @@ export function formatPredMismatchStatusLine(
   locale: LocaleId,
 ): string | null {
   if (!locked) return null;
-  const row =
-    result.failRow != null && result.rows && result.rows[result.failRow]
-      ? result.rows[result.failRow]
-      : (result.rows?.find((entry) => entry && entry.ok === false) ?? null);
+  // The saved prediction describes the first stimulus. A later failing vector
+  // must never be compared with that earlier prediction.
+  if (result.failRow !== undefined && result.failRow !== 0) return null;
+  const row = result.rows?.[0];
+  if (!row || row.ok !== false) return null;
   const lines = predictionMismatchLines(
     draft as never,
     result.failOutputs,

@@ -1235,7 +1235,7 @@ const ALIAS: Record<string, MissionStarterSeed> = {
   "branch-predict": "branch-pc",
   "cache-hit": "tag-hit",
   "cla-idea": "add-w4",
-  "cmos-nand": "cmos-inv",
+  "cmos-nand": "nand",
   "cpi-reflect": "stall-tax",
   "demux-12": "demux12",
   "dynamic-hazard": "or-cover",

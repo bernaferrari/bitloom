@@ -6,7 +6,7 @@ export type DemandTier = "lamp" | "matrix" | "color" | "panel" | "console" | "co
 
 export type LivingDeviceModel = {
   readonly grid: number;
-  readonly cells: ReadonlyArray<{ lit: boolean; emitterId?: string | null }>;
+  readonly cells: ReadonlyArray<{ lit: boolean; emitterId?: string | null; value?: string | null }>;
   readonly emitterCount: number;
   readonly socketsNeeded: number;
   readonly capacityOk: boolean;
@@ -24,6 +24,8 @@ export type DeviceDemandModel = {
   readonly resolution: number;
   readonly refreshHz: number;
   readonly colorBits: number;
+  readonly transactionTarget?: number;
+  readonly deadlinePs?: number;
 };
 
 export type LivingDevicePanelProps = {

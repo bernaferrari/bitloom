@@ -87,6 +87,28 @@ describe("mission host actions", () => {
     expect(actionPorts.runSim).toHaveBeenCalled();
   });
 
+  it("does not record an incomplete draft as a player prediction", async () => {
+    const onPlayCampaignEvent = vi.fn();
+    const actionPorts = ports({ predictionDraft: () => ({}), onPlayCampaignEvent });
+    createMissionHostActions(actionPorts).onCommitPrediction();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    expect(actionPorts.setPredLocked).not.toHaveBeenCalled();
+    expect(actionPorts.setMasteryState).not.toHaveBeenCalled();
+    expect(onPlayCampaignEvent).not.toHaveBeenCalled();
+    expect(actionPorts.runSim).not.toHaveBeenCalled();
+  });
+
+  it("saves a mistaken prediction without announcing the answer before measurement", async () => {
+    const setPrediction = vi.fn((state: MasteryState) => state);
+    const actionPorts = ports({ predictionDraft: () => ({ Y: "0" }), setPrediction });
+    createMissionHostActions(actionPorts).onCommitPrediction();
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+    expect(actionPorts.setPredLocked).toHaveBeenCalledWith(true);
+    expect(setPrediction).toHaveBeenCalledWith(expect.anything(), mission.id, true, false);
+    expect(actionPorts.setStatus).toHaveBeenCalledWith("Prediction saved");
+    expect(actionPorts.runSim).toHaveBeenCalled();
+  });
+
   it("routes blueprint completion through the typed completion boundary and evidence", () => {
     const completeMissionFoundry = vi.fn();
     const actionPorts = ports({ completeMissionFoundry });

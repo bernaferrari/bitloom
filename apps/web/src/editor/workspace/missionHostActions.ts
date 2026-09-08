@@ -78,6 +78,18 @@ export function createMissionHostActions(ports: MissionHostActionPorts): Mission
       if (!mission) return;
       const row = mission.rows[0];
       const draft = { ...ports.predictionDraft() };
+      if (
+        !mission.outputs.length ||
+        mission.outputs.some((output) => draft[output] !== "0" && draft[output] !== "1")
+      ) {
+        ports.setStatus(
+          t("mission.predChooseAll", ports.locale()).replace(
+            "{outputs}",
+            mission.outputs.join(", "),
+          ),
+        );
+        return;
+      }
       ports.setPredictionDraft(draft);
       let correct = true;
       if (row) {
@@ -95,11 +107,7 @@ export function createMissionHostActions(ports: MissionHostActionPorts): Mission
       ports.setOnboard(markOnboardStep("predict"));
       patchSession({ predictionLocked: true });
       ports.setMasteryState(ports.setPrediction(ports.masteryState(), mission.id, true, correct));
-      ports.setStatus(
-        correct
-          ? t("status.predLockedOk", ports.locale())
-          : t("status.predLockedCompare", ports.locale()),
-      );
+      ports.setStatus(t("mission.predLocked", ports.locale()));
       ports.onPlayCampaignEvent?.("prediction-made");
       queueMicrotask(() => ports.runSim());
     },

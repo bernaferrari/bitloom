@@ -305,7 +305,6 @@ export function StudioTopBarSection(props: {
     | "setInspectorTab"
     | "setLeftPanel"
     | "setLocaleId"
-    | "setMissionOpen"
     | "setModuleStack"
     | "setMoreOpen"
     | "setMuteSimSound"
@@ -366,7 +365,6 @@ export function StudioTopBarSection(props: {
     setInspectorTab,
     setLeftPanel,
     setLocaleId,
-    setMissionOpen,
     setModuleStack,
     setMoreOpen,
     setMuteSimSound,
@@ -437,7 +435,10 @@ export function StudioTopBarSection(props: {
       onCommand={createStudioTopBarCommandHandler({
         closeMore: () => setMoreOpen(false),
         runSim,
-        openMission: () => setMissionOpen(true),
+        openMission: () => {
+          setInspectorTab("mission");
+          setRightPanelOpen(true);
+        },
         openDebug: () => {
           setInspectorTab("debug");
           setRightPanelOpen(true);

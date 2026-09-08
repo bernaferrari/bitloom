@@ -1,3 +1,4 @@
+import { createPlayCampaignState } from "./createPlayCampaignState";
 import { createMemo, Show } from "solid-js";
 import {
   applyRailPathChoice,
@@ -83,8 +84,13 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
     viewProps.project.id,
     () => viewProps.project.metadata ?? {},
   );
+  const playCampaign = createPlayCampaignState(
+    viewProps.project.id,
+    () => viewProps.project.metadata ?? {},
+  );
   const missionRailSnapshot = createMemo(() =>
     createStudioMissionRailSnapshot({
+      playCampaign: playCampaign(),
       locale: localeId(),
       mission: activeMission(),
       foregroundLiving: viewProps.project.metadata?.experience === "play",

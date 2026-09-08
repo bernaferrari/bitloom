@@ -24,7 +24,7 @@ Target: teach digital circuits at **MIT 6.191-class rigor** while feeling like a
 | Killer                       | Mitigation in product                                                             |
 | ---------------------------- | --------------------------------------------------------------------------------- |
 | Softlock / unclear next step | Mission coach `1 Predict → 2 Toggle → 3 Test`; Quest/Mission rail always openable |
-| “I cleared without learning” | `requirePrediction` enforced before Test structure                                |
+| “I cleared without learning” | Save a prediction, then compare predicted/measured/goal values for the same stimulus. A mistaken prediction does not block a working circuit; transfer and retention still require human validation. |
 | Cryptic failures             | Collapse toast + first failing row / budget / **Predict first**                   |
 | Broken tools                 | Renderer instruments compile; sim tests green                                     |
 | Empty endgame                | Scale ladder shows maturity; factories place; CPI HUD                             |

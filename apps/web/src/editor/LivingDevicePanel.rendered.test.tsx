@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
+import { createSignal } from "solid-js";
+import { demandProfile } from "../lib/demandDial";
+import { evaluateDemandEconomy } from "../lib/demandEconomy";
 import {
   LivingDevicePanel,
   type DeviceDemandModel,
@@ -37,6 +40,77 @@ const device: LivingDeviceModel = {
 };
 
 describe("LivingDevicePanel", () => {
+  it("shows the Play machine and explains missing, dark and unknown pixels", () => {
+    rendered = renderSolid(() => (
+      <LivingDevicePanel
+        locale="en"
+        variant="mission"
+        demandLevel={1}
+        demand={demandProfile(1)}
+        device={{
+          ...device,
+          socketsNeeded: 4,
+          cells: [
+            { lit: true, emitterId: "a", value: "1" },
+            { lit: false, emitterId: "b", value: "0" },
+            { lit: false, emitterId: "c", value: "X" },
+            { lit: false, emitterId: null },
+          ],
+        }}
+        simulationRunning={false}
+        demandSatisfied={false}
+        guide={null}
+        onRunSimulation={vi.fn()}
+        onEaseDemand={vi.fn()}
+        onRaiseDemand={vi.fn()}
+        onOpenSupport={vi.fn()}
+      />
+    ));
+    const matrix = rendered.container.querySelector("[data-living-matrix]");
+    expect(matrix?.getAttribute("aria-label")).toContain("1 lit, 1 dark, 1 missing, 1 unknown");
+    expect(matrix?.querySelector('[data-unknown="1"]')?.textContent).toBe("?");
+    expect(rendered.container.textContent).toContain("Your display");
+    expect(rendered.container.textContent).toContain("Paused");
+  });
+
+  it("updates the explanation when a shorter signal path meets the frame budget", async () => {
+    const profile = demandProfile(5);
+    const evidence = (latencyPs: number) =>
+      evaluateDemandEconomy(profile, {
+        accepted: 64,
+        offered: 64,
+        acceptedTransactions: Array.from({ length: 64 }, (_, i) => ({
+          causalId: `p${i}`,
+          latencyPs,
+        })),
+      });
+    const [economy, setEconomy] = createSignal(evidence(600));
+    rendered = renderSolid(() => (
+      <LivingDevicePanel
+        locale="en"
+        variant="mission"
+        demandLevel={5}
+        demand={profile}
+        device={{ ...device, economy: economy() }}
+        simulationRunning
+        demandSatisfied={economy().state === "flowing"}
+        guide={null}
+        onRunSimulation={vi.fn()}
+        onEaseDemand={vi.fn()}
+        onRaiseDemand={vi.fn()}
+        onOpenSupport={vi.fn()}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-display-feedback]")?.textContent).toContain(
+      "64 pixels missed the 250 ps budget",
+    );
+    setEconomy(evidence(200));
+    await Promise.resolve();
+    expect(rendered.container.querySelector("[data-display-feedback]")?.textContent).toContain(
+      "Frame delivered",
+    );
+    expect(rendered.container.querySelector("[data-demand-order]")?.textContent).toContain("64/64");
+  });
   it("routes simulation, demand, and support controls", () => {
     const onRunSimulation = vi.fn();
     const onRaiseDemand = vi.fn();

@@ -13,8 +13,8 @@ describe("empty Living Device / place-wire chrome names Living Device", () => {
     expect(t("canvas.clickInputToggle", "en")).toMatch(/Living Device|Input|Run/i);
     expect(t("status.placeArmedWire", "en")).toMatch(/lamps|pin|wire/i);
     expect(t("status.clickPlaceWire", "en")).toMatch(/Living Device|wire|place/i);
-    expect(t("dock.clearedWarm", "en")).toMatch(/Living Device|truth table|Make Chip/i);
-    expect(t("dock.clearedWarm", "pt-BR")).toMatch(/Dispositivo Vivo|tabela verdade|Make Chip/i);
+    expect(t("dock.clearedWarm", "en")).toMatch(/tested input combination/i);
+    expect(t("dock.clearedWarm", "pt-BR")).toMatch(/combinações de entradas testadas/i);
     expect(t("status.overBudget", "en")).toMatch(/Make Chip|budget|bridge/i);
     expect(t("clear.reviewBoard", "en")).toMatch(/Living Device|Mission|Quest/i);
     expect(t("empty.insideChip", "en")).toMatch(/Living Device|chip/i);

@@ -37,3 +37,5 @@ export {
   type LogisimTruthVector,
 } from "./corpus";
 export { runImportedTiming, runImportedTruth, type TruthRun } from "./truth";
+export { externalPortsForComponent } from "./externalPorts";
+export { externalCircuitTopology, type ExternalTopology } from "./externalTopology";

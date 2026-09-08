@@ -225,13 +225,24 @@ describe("applyPresentedSimulation liveBottleneck", () => {
     execution.result = { changed: ["y"], values: { y: "0" } };
     const snapshots: ThroughputSnapshot[] = [];
     applyPresentedSimulation(execution as never, {
-      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
-      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
-      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      pulseSpeaker: vi.fn(),
+      track: vi.fn(),
+      setSimNote: vi.fn(),
+      setStatus: vi.fn(),
+      collapse: false,
+      locale: "en",
+      translate,
+      onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(),
+      refresh: vi.fn(),
       throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
-      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
-      gateCount: 3, wireCount: 0, timed: false,
-      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+      setThroughput: (snapshot) => snapshots.push(snapshot),
+      commitThroughput: vi.fn(),
+      gateCount: 3,
+      wireCount: 0,
+      timed: false,
+      liveBottleneck: { netlist, packedFlat: null },
+      workloadSlice: "display-foundry",
     });
     expect(snapshots[0]?.transactions).toBeUndefined();
   });
@@ -243,13 +254,24 @@ describe("applyPresentedSimulation liveBottleneck", () => {
   it("keeps an empty timed trace unmeasured", () => {
     const snapshots: ThroughputSnapshot[] = [];
     applyPresentedSimulation(scalarExecution([]), {
-      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
-      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
-      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      pulseSpeaker: vi.fn(),
+      track: vi.fn(),
+      setSimNote: vi.fn(),
+      setStatus: vi.fn(),
+      collapse: false,
+      locale: "en",
+      translate,
+      onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(),
+      refresh: vi.fn(),
       throughput: { previousTimePs: 0, executedCycles: 0, simulatedTimePs: 0, toggles: 0 },
-      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
-      gateCount: 3, wireCount: 0, timed: false,
-      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+      setThroughput: (snapshot) => snapshots.push(snapshot),
+      commitThroughput: vi.fn(),
+      gateCount: 3,
+      wireCount: 0,
+      timed: false,
+      liveBottleneck: { netlist, packedFlat: null },
+      workloadSlice: "display-foundry",
       workloadTransactionTarget: 8,
     });
     expect(snapshots[0]?.transactions).toBeUndefined();
@@ -260,21 +282,94 @@ describe("applyPresentedSimulation liveBottleneck", () => {
     const onWorkloadTransactions = vi.fn();
     const prior = {
       acceptedTransactions: [{ causalId: "prior", channelId: "y", data: 1, acceptedAtPs: 10 }],
-      accepted: 1, completed: 1, throughputPerNs: 1, meanLatencyPs: 10,
-      offered: 1, backpressured: 0, backpressureRatio: 0, backpressuredOffers: [],
+      accepted: 1,
+      completed: 1,
+      throughputPerNs: 1,
+      meanLatencyPs: 10,
+      offered: 1,
+      backpressured: 0,
+      backpressureRatio: 0,
+      backpressuredOffers: [],
     };
     applyPresentedSimulation(scalarExecution([]), {
-      pulseSpeaker: vi.fn(), track: vi.fn(), setSimNote: vi.fn(), setStatus: vi.fn(),
-      collapse: false, locale: "en", translate, onOscillation: vi.fn(),
-      onMissionFeedback: vi.fn(), refresh: vi.fn(),
+      pulseSpeaker: vi.fn(),
+      track: vi.fn(),
+      setSimNote: vi.fn(),
+      setStatus: vi.fn(),
+      collapse: false,
+      locale: "en",
+      translate,
+      onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(),
+      refresh: vi.fn(),
       throughput: { previousTimePs: 80, executedCycles: 1, simulatedTimePs: 80, toggles: 1 },
-      previousSnapshot: { cps: 1, activity: 0, gateCount: 1, executedCycles: 1, basis: "simulated-time", demandEligible: true, transactions: prior },
-      setThroughput: (snapshot) => snapshots.push(snapshot), commitThroughput: vi.fn(),
-      gateCount: 3, wireCount: 0, timed: true,
-      liveBottleneck: { netlist, packedFlat: null }, workloadSlice: "display-foundry",
+      previousSnapshot: {
+        cps: 1,
+        activity: 0,
+        gateCount: 1,
+        executedCycles: 1,
+        basis: "simulated-time",
+        demandEligible: true,
+        transactions: prior,
+      },
+      setThroughput: (snapshot) => snapshots.push(snapshot),
+      commitThroughput: vi.fn(),
+      gateCount: 3,
+      wireCount: 0,
+      timed: true,
+      liveBottleneck: { netlist, packedFlat: null },
+      workloadSlice: "display-foundry",
       onWorkloadTransactions,
     });
     expect(snapshots[0]?.transactions).toBe(prior);
     expect(onWorkloadTransactions).not.toHaveBeenCalled();
+  });
+
+  it("replaces old workload evidence after editing resets the simulator timeline", () => {
+    const snapshots: ThroughputSnapshot[] = [];
+    const execution = {
+      ...scalarExecution([{ timePs: 80, node: "y", value: "1" }]),
+      session: { key: "edited-circuit" },
+    } as unknown as ScalarSimulationExecution;
+    applyPresentedSimulation(execution, {
+      pulseSpeaker: vi.fn(),
+      track: vi.fn(),
+      setSimNote: vi.fn(),
+      setStatus: vi.fn(),
+      collapse: false,
+      locale: "en",
+      translate,
+      onOscillation: vi.fn(),
+      onMissionFeedback: vi.fn(),
+      refresh: vi.fn(),
+      throughput: { previousTimePs: 80, executedCycles: 1, simulatedTimePs: 80, toggles: 1 },
+      previousSnapshot: {
+        cps: 1,
+        activity: 0,
+        gateCount: 1,
+        executedCycles: 1,
+        basis: "simulated-time",
+        demandEligible: true,
+        transactions: {
+          accepted: 0,
+          offered: 1,
+          completed: 0,
+          throughputPerNs: 0,
+          meanLatencyPs: null,
+          backpressured: 1,
+          backpressureRatio: 1,
+          acceptedTransactions: [],
+          backpressuredOffers: [],
+        },
+      },
+      setThroughput: (snapshot) => snapshots.push(snapshot),
+      commitThroughput: vi.fn(),
+      gateCount: 3,
+      wireCount: 0,
+      timed: true,
+      liveBottleneck: { netlist, packedFlat: null },
+      workloadSlice: "display-foundry",
+    });
+    expect(snapshots[0]?.transactions?.accepted).toBe(1);
   });
 });

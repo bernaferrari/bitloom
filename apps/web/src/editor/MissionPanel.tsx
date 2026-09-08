@@ -6,6 +6,7 @@ export function MissionPanel(props: MissionPanelProps) {
   const s = createMissionPanelState(props);
   return (
     <MissionPanelView
+      presentation={props.presentation}
       mission={s.liveMission()}
       embedded={props.embedded}
       locale={s.localeId()}

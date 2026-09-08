@@ -27,7 +27,7 @@ describe("home Learn optional Classroom chrome i18n", () => {
     expect(t("learn.classroomAction", "en")).toMatch(/intro assignment/i);
     expect(t("learn.playAction", "en")).toMatch(/Play/i);
     expect(t("learn.studioAction", "en")).toMatch(/Studio/i);
-    expect(t("learn.classroomSummary", "en")).toMatch(/same artifact/i);
-    expect(t("learn.classroomSummary", "pt-BR")).toMatch(/mesmo artefato/i);
+    expect(t("learn.classroomSummary", "en")).toMatch(/same circuit/i);
+    expect(t("learn.classroomSummary", "pt-BR")).toMatch(/mesmo circuito/i);
   });
 });

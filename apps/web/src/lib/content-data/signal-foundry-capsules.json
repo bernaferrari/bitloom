@@ -2335,7 +2335,7 @@
     },
     "blurb": "Law: Binary counters glitch multi-bit; Gray is the lab-safe walk on Living Device.",
     "relatedIds": ["sf.counter2", "sf.ring3"],
-    "seed": "ready-valid",
+    "seed": "gray2",
     "difficulty": 4,
     "inputs": ["CLK"],
     "outputs": ["Q0", "Q1"],
@@ -3369,7 +3369,7 @@
       "minPhrases": 4
     },
     "blurb": "Law: The mux every pipeline later fights over on Living Device.",
-    "seed": "wb-mux",
+    "seed": "branch-pc",
     "difficulty": 2,
     "inputs": ["PC4", "TGT", "TAKEN"],
     "outputs": ["NEXT"],
@@ -3676,7 +3676,7 @@
     },
     "blurb": "Law: Ripple T-chain: each bit toggles when lower bits are all 1 on Living Device.",
     "relatedIds": ["sf.counter2"],
-    "seed": "tag-hit",
+    "seed": "counter4",
     "difficulty": 4,
     "inputs": ["CLK"],
     "outputs": ["Q0", "Q1", "Q2", "Q3"],
@@ -4287,7 +4287,7 @@
       "sf.edge-rise",
       "sf.reg-hold"
     ],
-    "seed": "add-w4",
+    "seed": "jk-ff",
     "inputs": ["J", "K", "CLK"],
     "outputs": ["Q"],
     "rows": [
@@ -5462,7 +5462,7 @@
     "desire": "Two funct bits pick ADD vs OR style ops on a toy slice on Living Device.",
     "goal": "Law: Y = A XOR B when S=0, Y = A OR B when S=1 on Living Device.",
     "blurb": "Law: RISC-V path \u2014 decode selects ALU op on Living Device.",
-    "seed": "load-use-stall",
+    "seed": "rv-decode",
     "inputs": ["A", "B", "S"],
     "outputs": ["Y"],
     "rows": [

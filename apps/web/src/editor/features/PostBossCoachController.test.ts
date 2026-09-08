@@ -1,3 +1,10 @@
+import {
+  getPredictionDraft,
+  getPredictionLocked,
+  resetPredGate,
+  setPredDraft,
+  setPredLocked,
+} from "../../lib/predGate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CircuitId } from "@signal-foundry/core";
 import {
@@ -60,7 +67,6 @@ function harness(mission: Mission) {
     getMission: () => mission,
     getBossPhase: () => "living",
     getCompletedMissions: () => [],
-    setPredictionLocked: vi.fn(),
     setStatus: vi.fn(),
     setTool: vi.fn(),
     setImplementationLevel: vi.fn(),
@@ -81,6 +87,8 @@ function harness(mission: Mission) {
 
 describe("post-boss mission actions", () => {
   it("assembles the combinational first-light path through batched commands", () => {
+    resetPredGate(true);
+    setPredDraft({ Y: "0" });
     const mission = missionById("sf.blink")!;
     const { binding, controller, transact } = harness(mission);
     placeComponent(binding, "C-INPUT", { x: 80, y: 120 }, { label: "A" });
@@ -90,6 +98,8 @@ describe("post-boss mission actions", () => {
     runPostBossCoachAction(controller);
     expect(listComponents(binding).some((component) => component.typeId === "C-NOT")).toBe(true);
     expect(listWires(binding)).toHaveLength(2);
+    expect(getPredictionDraft()).toEqual({ Y: "0" });
+    expect(getPredictionLocked()).toBe(false);
     expect(transact).toHaveBeenCalledWith("local", expect.any(Function));
 
     undo.undo();
@@ -98,6 +108,36 @@ describe("post-boss mission actions", () => {
     expect(listWires(binding)).toHaveLength(2);
     undo.destroy();
   });
+
+  for (const locked of [false, true]) {
+    it.each([
+      ["sf.and", ["A", "B"], ["Y"]],
+      ["sf.half-add", ["A", "B"], ["Sum", "Carry"]],
+      ["sf.reg-hold", ["D", "CLK"], ["Q"]],
+      ["sf.alu-or", ["A", "B", "OP"], ["Y"]],
+    ] as const)(
+      `builds %s while preserving a ${locked ? "committed" : "draft"} prediction`,
+      (id, inputs, outputs) => {
+        resetPredGate(true);
+        const draft = Object.fromEntries(outputs.map((output) => [output, "1" as const]));
+        setPredDraft(draft);
+        setPredLocked(locked);
+        const mission = missionById(id)!;
+        const { binding, controller } = harness(mission);
+        inputs.forEach((label, index) =>
+          placeComponent(binding, "C-INPUT", { x: 80, y: 100 + index * 80 }, { label }),
+        );
+        outputs.forEach((label, index) =>
+          placeComponent(binding, "C-OUTPUT", { x: 520, y: 100 + index * 80 }, { label }),
+        );
+        runPostBossCoachAction(controller);
+        expect(listComponents(binding).length).toBeGreaterThan(inputs.length + outputs.length);
+        expect(listWires(binding).length).toBeGreaterThan(0);
+        expect(getPredictionDraft()).toEqual(draft);
+        expect(getPredictionLocked()).toBe(locked);
+      },
+    );
+  }
 
   it("assembles a sequential register-hold mission", () => {
     const mission = missionById("sf.reg-hold")!;

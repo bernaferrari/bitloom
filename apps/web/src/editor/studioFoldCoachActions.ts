@@ -146,7 +146,6 @@ export function applyStudioCoachAction(bag: OpaqueStudioSession): void {
     getMission: s.activeMission,
     getBossPhase: s.bossPhase,
     getCompletedMissions: s.completedMissions,
-    setPredictionLocked: s.setPredictionLocked,
     setStatus: s.setStatus,
     setTool: s.setTool as PostBossCoachController["setTool"],
     setImplementationLevel: s.setImplLevel,

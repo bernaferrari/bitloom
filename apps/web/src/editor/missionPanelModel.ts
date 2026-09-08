@@ -336,7 +336,7 @@ export function resolveLiveMission<T extends { id: string }>(
   missions: readonly T[],
   fallback: T,
 ): T {
-  if (!sessionMissionId) return fallback;
+  if (!sessionMissionId || sessionMissionId === fallback.id) return fallback;
   return missions.find((m) => m.id === sessionMissionId) ?? fallback;
 }
 

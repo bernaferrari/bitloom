@@ -29,13 +29,18 @@ prove.
 
 ## Application-level evidence
 
-The desktop Chromium workflow in
-`apps/web/e2e/logisim-roundtrip.spec.ts` proves open/import, inspectable import
-classification, simulation, edit, native `.circ` download, reopen, and re-simulation
-for the supported native circuit path. Its unsupported fixture proves visible
-classification and zero placement when an unknown component or invalid wire cannot
-be represented safely. The native primitive case exercises every emitted primitive
-classification through native export and reopen.
+The desktop Chromium workflow in `apps/web/e2e/logisim-roundtrip.spec.ts` now
+uses external XOR anchor coordinates measured against the pinned 4.1.0 binary.
+It verifies import, native simulation, editing, download, reopening, and repeated
+truth checks. The download is explicitly tagged as a native round-trip extension,
+not independently verified standard Logisim export. Wire polylines and explicit
+pin identities survive that native round trip.
+
+Unsupported constructs produce zero placement. A separate case covers components
+that the parser maps but whose external appearance is not verified: the report
+shows the conversion failure and places nothing. The native primitive case uses
+an explicit native-coordinate marker and checks classification round-trip only.
+It does not establish external geometry or behavioral parity for those primitives.
 
 The package-level `nativeRoundtrip.test.ts` applies semantic IR export/reopen to
 every exact row in `useful-subset.matrix.json`, while `realCorpus.test.ts` runs the

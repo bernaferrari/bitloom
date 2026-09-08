@@ -8,7 +8,6 @@ const KEYS = [
   "toast.pathChoiceSupport",
   "status.failWaveSupport",
   "status.pocketSupport",
-  "dock.clearedSupport",
   "status.wallMeterSupport",
   "status.foundryInvSupport",
   "status.blueprintNeedConcepts",

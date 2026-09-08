@@ -17,7 +17,6 @@ export type PostBossCoachController = {
   getMission: () => Mission | null;
   getBossPhase: () => "living" | "static";
   getCompletedMissions: () => readonly string[];
-  setPredictionLocked: (locked: boolean) => void;
   setStatus: (status: string) => void;
   setTool: (tool: "select") => void;
   setImplementationLevel: (level: "cmos") => void;

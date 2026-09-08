@@ -15,8 +15,6 @@ import {
 } from "../../lib/firstHour";
 import { uiText as t } from "../../lib/i18n";
 import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
-import { getPredictionLocked, setPredDraft } from "../../lib/predGate";
-import { patchSession } from "../../lib/studioSession";
 import type { CoachComponent, PostBossCoachController } from "./PostBossCoachTypes";
 
 const GATE_WIRING_MISSIONS = new Set([
@@ -40,18 +38,9 @@ export function runGateWiringPostBossCoachAction(
   mid: string | undefined,
   comps: CoachComponent[],
 ): boolean {
-  const { actions, locale, setPredictionLocked, setStatus, setTool } = controller;
+  const { actions, locale, setStatus, setTool } = controller;
 
   if (mid === "sf.blink" || mid === "sf.first-light" || mid === "sf.inverter") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "1" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = firstLightTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -73,15 +62,6 @@ export function runGateWiringPostBossCoachAction(
     setTool("select");
     setStatus(t("status.firstLightWired", locale));
   } else if (mid === "sf.and") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = andTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -123,15 +103,6 @@ export function runGateWiringPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("AND gate wired", locale)),
     );
   } else if (mid === "sf.or-cover") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     let plan = orCoverTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -173,15 +144,6 @@ export function runGateWiringPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("OR gate wired", locale)),
     );
   } else if (binarySpineSpec(mid)) {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const spec0 = binarySpineSpec(mid)!;
     let plan = binarySpineTextbookPlan(mid, comps);
     if (!plan) {
@@ -229,15 +191,6 @@ export function runGateWiringPostBossCoachAction(
       ),
     );
   } else if (muxSpineSpec(mid)) {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const ms = muxSpineSpec(mid)!;
     let plan = muxSpineTextbookPlan(mid, comps);
     if (!plan) {

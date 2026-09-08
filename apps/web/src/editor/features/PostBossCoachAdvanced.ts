@@ -64,9 +64,8 @@ import {
   scoreBlueprintAnswer,
 } from "../../lib/missions";
 import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
-import { getPredictionLocked, setPredDraft } from "../../lib/predGate";
 import { checkExpect, DEMO_PROGRAMS, runProgram } from "../../lib/rv32iMini";
-import { markCmosForgeOpened, patchSession } from "../../lib/studioSession";
+import { markCmosForgeOpened } from "../../lib/studioSession";
 import type { CoachComponent, PostBossCoachController } from "./PostBossCoachTypes";
 
 const ADVANCED_MISSIONS = new Set([
@@ -110,7 +109,6 @@ export function runAdvancedPostBossCoachAction(
     locale,
     getMission,
     getCompletedMissions,
-    setPredictionLocked,
     setStatus,
     setTool,
     setInspectorTab,
@@ -160,17 +158,6 @@ export function runAdvancedPostBossCoachAction(
       return false;
     }
   } else if (mid === "sf.alu-or") {
-    // Commit Y=0 for first stimulus (A=B=OP=0) then assemble — MIT lock-before-sim
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-      setStatus(t("status.predLockedAssemble", locale));
-    }
     const plan = aluOrTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -233,15 +220,6 @@ export function runAdvancedPostBossCoachAction(
     }
     setStatus(t("status.kmapTransfer", locale));
   } else if (mid === "sf.pla-sop") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const code = comps.find((c) => c.typeId === "C-CODE");
     if (!code) {
       setStatus(t("status.plaMissingSeed", locale));
@@ -254,15 +232,6 @@ export function runAdvancedPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("Majority SOP written", locale)),
     );
   } else if (mid === "sf.shift2") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y0: "1", Y1: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = shift2TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -293,15 +262,6 @@ export function runAdvancedPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.counter4") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q0: "0", Q1: "0", Q2: "0", Q3: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = counter4TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -332,15 +292,6 @@ export function runAdvancedPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.ring3") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q0: "1", Q1: "0", Q2: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = ring3TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -377,15 +328,6 @@ export function runAdvancedPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("Ring of three wired", locale)),
     );
   } else if (mid === "sf.gray2") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q0: "0", Q1: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = gray2TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -447,15 +389,6 @@ export function runAdvancedPostBossCoachAction(
     }
     setStatus(t("status.setupHoldPass", locale));
   } else if (mid === "sf.uart-shift") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q0: "0", Q1: "0", Q2: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = uartShiftTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -486,22 +419,6 @@ export function runAdvancedPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.alu-w4" || mid === "sf.add-w4" || mid === "sf.alu-w8") {
-    if (!getPredictionLocked()) {
-      const outs = (getMission()?.outputs ?? ["Y0"]).reduce(
-        (acc, k) => {
-          acc[k] = "0";
-          return acc;
-        },
-        {} as Record<string, "0" | "1">,
-      );
-      setPredDraft(outs);
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const code = comps.find((c) => c.typeId === "C-CODE");
     const sol = widthCodeSolution(mid);
     if (!code || !sol) {
@@ -520,15 +437,6 @@ export function runAdvancedPostBossCoachAction(
           : coachToastCopy("4-bit ALU written — testing…", locale),
     );
   } else if (mid === "sf.reg-w4") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = regW4TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -600,15 +508,6 @@ export function runAdvancedPostBossCoachAction(
         : coachToastCopy("Single-cycle map pass — Next-PC next", locale),
     );
   } else if (mid === "sf.branch-pc") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ NEXT: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = branchPcTextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -636,15 +535,6 @@ export function runAdvancedPostBossCoachAction(
       t("status.testing", locale).replace("{what}", placeWhatCopy("Next-PC mux assembled", locale)),
     );
   } else if (mid === "sf.regfile2") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Q: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = regfile2TextbookPlan(comps);
     if (!plan) {
       setStatus(
@@ -681,15 +571,6 @@ export function runAdvancedPostBossCoachAction(
       ),
     );
   } else if (mid === "sf.rv-decode") {
-    if (!getPredictionLocked()) {
-      setPredDraft({ Y: "0" });
-      setPredictionLocked(true);
-      try {
-        patchSession({ predictionLocked: true });
-      } catch {
-        /* */
-      }
-    }
     const plan = rvDecodeTextbookPlan(comps);
     if (!plan) {
       setStatus(

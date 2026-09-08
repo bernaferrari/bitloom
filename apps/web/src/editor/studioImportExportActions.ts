@@ -1,3 +1,4 @@
+import { prepareCircImport, failedCircPlacement } from "./studioCircImportPreparation";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { AnalyticsEvent } from "../lib/analytics";
 import { parseCircXml, type ImportReport } from "@signal-foundry/logisim-compat";
@@ -12,8 +13,6 @@ import {
   gitFolderFilename,
   canSafelyPlaceImport,
   importClassificationSummary,
-  placeablesToGenerated,
-  scaledPlaceablesToGenerated,
 } from "./studioCircImport";
 import {
   hdlCircuitName,
@@ -119,7 +118,7 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
 
   async function importCircFile(file: File): Promise<ImportReport | null> {
     const text = await file.text();
-    const report = parseCircXml(text);
+    let report = parseCircXml(text);
     p.setCircImportReport(report);
     if (
       report.ok &&
@@ -129,10 +128,18 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
       report.placeables?.length
     ) {
       try {
-        const generated = placeablesToGenerated(report.placeables);
+        const generated = prepareCircImport(report);
+        if (report.project?.xmlAttributes["signal-foundry-geometry"] !== "native-v1") {
+          report = {
+            ...report,
+            warnings: [...report.warnings, t("status.logisimRerouted", p.locale())],
+          };
+          p.setCircImportReport(report);
+        }
         p.dispatchGenerated(generatedPlacementCommand(generated, { origin: "logisim-import" }));
-      } catch {
-        p.setStatus(t("status.logisimPlaceFailed", p.locale()));
+      } catch (error) {
+        report = failedCircPlacement(report, error);
+        p.setCircImportReport(report);
       }
     }
     importClassificationSummary(report.items);
@@ -240,7 +247,23 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
         p.canMutate() &&
         report.placeables.length
       ) {
-        const generated = scaledPlaceablesToGenerated(report.placeables);
+        let generated;
+        try {
+          generated = prepareCircImport(report);
+        } catch (error) {
+          const failed = failedCircPlacement(report, error);
+          p.setImportReport(failed);
+          p.setStatus(
+            t("status.logisimImportFailed", p.locale()).replace("{err}", failed.errors.at(-1)!),
+          );
+          return;
+        }
+        if (report.project?.xmlAttributes["signal-foundry-geometry"] !== "native-v1") {
+          p.setImportReport({
+            ...report,
+            warnings: [...report.warnings, t("status.logisimRerouted", p.locale())],
+          });
+        }
         p.dispatchGenerated(generatedPlacementCommand(generated));
         p.setSeededEmpty(true);
         p.refresh();

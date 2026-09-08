@@ -9,9 +9,7 @@ import {
   measureLiveBottleneck,
   sinkOutputNodes,
 } from "../../lib/factoryLiveBridge";
-import {
-  measureFactoryTransactions,
-} from "../../lib/factoryTransactions";
+import { measureFactoryTransactions } from "../../lib/factoryTransactions";
 import { displayFrameSamples } from "../../lib/displayWorkload";
 import type { FlatPackedNetlistV2, Netlist } from "@signal-foundry/simulator-js";
 import type { PackedStudioIssueCode } from "./packedStudioNetlist";
@@ -93,6 +91,8 @@ export function simulationOutcomeCopy(
 }
 
 export type ThroughputTrace = Readonly<{
+  /** Measurements are scoped to the revision-owned simulator timeline. */
+  sessionKey?: string;
   previousTimePs: number;
   executedCycles: number;
   simulatedTimePs: number;
@@ -251,11 +251,24 @@ export function applyPresentedSimulation(
   if (outcome.oscillation) ports.onOscillation();
   ports.onMissionFeedback();
   ports.refresh();
-  const next = nextThroughputTrace(ports.throughput, {
-    timePs: execution.presentation.timePs,
-    transitionCount: simulationTransitionCount(execution),
-    timed: ports.timed,
-  });
+  const sessionKey = execution.session?.key;
+  const sameSession = sessionKey === undefined || ports.throughput.sessionKey === sessionKey;
+  const previousTrace = sameSession
+    ? ports.throughput
+    : {
+        previousTimePs: 0,
+        executedCycles: 0,
+        simulatedTimePs: 0,
+        toggles: 0,
+      };
+  const next = {
+    ...nextThroughputTrace(previousTrace, {
+      timePs: execution.presentation.timePs,
+      transitionCount: simulationTransitionCount(execution),
+      timed: ports.timed,
+    }),
+    ...(sessionKey === undefined ? {} : { sessionKey }),
+  };
   ports.commitThroughput(next);
   const snapshot = computeExecutedTraceThroughput({
     executedCycles: next.executedCycles,
@@ -266,6 +279,7 @@ export function applyPresentedSimulation(
   });
   if (
     ports.workloadSlice === "display-foundry" &&
+    sameSession &&
     !snapshot.transactions &&
     ports.previousSnapshot?.transactions
   ) {
@@ -283,7 +297,16 @@ export function applyPresentedSimulation(
   ) {
     const sinkNodes = new Set(sinkOutputNodes(ports.liveBottleneck.netlist));
     const frameId = `${ports.liveBottleneck.netlist.gates[0]?.id ?? "display"}:frame:${next.executedCycles}`;
-    const previousRunTimePs = Math.max(0, ports.throughput.previousTimePs);
+    const previousRunTimePs = Math.max(0, previousTrace.previousTimePs);
+    const sinkSettledAt = new Map<string, number>();
+    for (const transition of execution.result.transitions ?? []) {
+      if (sinkNodes.has(transition.node)) {
+        sinkSettledAt.set(
+          transition.node,
+          Math.max(sinkSettledAt.get(transition.node) ?? previousRunTimePs, transition.timePs),
+        );
+      }
+    }
     const samples = displayFrameSamples({
       frameId,
       targetPixels: ports.workloadTransactionTarget ?? 1,
@@ -292,6 +315,9 @@ export function applyPresentedSimulation(
       sinks: [...sinkNodes].map((outputId) => ({
         outputId,
         value: execution.result.values[outputId] ?? "X",
+        // A previously defined, unchanged lane was ready at the run boundary.
+        // An unrelated slow branch must not make every pixel appear late.
+        settledAtPs: sinkSettledAt.get(outputId) ?? previousRunTimePs,
       })),
     });
     if (samples.length > 0) {

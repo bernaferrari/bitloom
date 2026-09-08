@@ -1,3 +1,5 @@
+import { playCompletion } from "./playCompletion";
+import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import { createEffect, createMemo } from "solid-js";
 import { notTipForMission, type NotTip } from "../lib/notTip";
 import {
@@ -37,6 +39,7 @@ import {
 } from "./boardOverlayModels";
 
 export type StudioBoardOverlayPorts = Readonly<{
+  playCampaign?: () => FirstHourCampaignState | null;
   activeMission: () => Mission | null;
   locale: () => LocaleId;
   clearedToast: () => MissionClearedState | null;
@@ -90,8 +93,7 @@ export function missionStructureReadyForTest(
       (component) => component.typeId === "C-INPUT" && component.label === "A",
     );
     const hasOutput = components.some(
-      (component) =>
-        ["C-OUTPUT", "C-LED"].includes(component.typeId) && component.label === "Y",
+      (component) => ["C-OUTPUT", "C-LED"].includes(component.typeId) && component.label === "Y",
     );
     return (
       hasInput &&
@@ -126,16 +128,21 @@ export function createStudioBoardOverlayOwner(p: StudioBoardOverlayPorts): Studi
     const nextMission = cleared?.nextId
       ? (MISSIONS.find((mission) => mission.id === cleared.nextId) ?? { id: cleared.nextId })
       : null;
-    return buildMissionClearedModel({
-      cleared,
-      nextTrack: nextMission ? (missionTrackOf(nextMission) ?? "lab") : "lab",
-      nextLabel: clearAdvanceLabel(
-        p.clearAdvanceLeft(),
-        `${t("clear.nextMissionBtn", p.locale())}${cleared?.nextTitle ? ` · ${cleared.nextTitle}` : ""}`,
-      ),
-      pathChoiceNeeded: p.pathChoiceNeeded(),
-      tip: notTipSnap(),
-    });
+    return playCompletion(
+      buildMissionClearedModel({
+        cleared,
+        nextTrack: nextMission ? (missionTrackOf(nextMission) ?? "lab") : "lab",
+        nextLabel: clearAdvanceLabel(
+          p.clearAdvanceLeft(),
+          `${t("clear.nextMissionBtn", p.locale())}${cleared?.nextTitle ? ` · ${cleared.nextTitle}` : ""}`,
+        ),
+        pathChoiceNeeded: p.pathChoiceNeeded(),
+        tip: notTipSnap(),
+      }),
+      p.activeMission()?.id,
+      p.playCampaign?.(),
+      p.locale(),
+    );
   });
 
   const collapseFailureModel = createMemo(() => {

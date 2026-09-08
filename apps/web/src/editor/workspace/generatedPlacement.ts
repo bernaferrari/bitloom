@@ -1,5 +1,5 @@
 import type { EditorPoint } from "../selection/geometry";
-import type { BatchEditorCommand } from "../document/commands";
+import type { BatchEditorCommand, EditorWireEndpoint } from "../document/commands";
 import type { ComponentId } from "@signal-foundry/core";
 
 export type GeneratedPart = Readonly<{
@@ -20,6 +20,8 @@ export type GeneratedPart = Readonly<{
 
 export type GeneratedWire = Readonly<{
   points: readonly EditorPoint[];
+  start?: EditorWireEndpoint;
+  end?: EditorWireEndpoint;
   label?: string;
   bitWidth?: number;
   layerId?: string;
@@ -66,6 +68,8 @@ export function generatedPlacementCommand(
           type: "wire.add" as const,
           points: wire.points,
           options: {
+            ...(wire.start ? { start: wire.start } : {}),
+            ...(wire.end ? { end: wire.end } : {}),
             ...(wire.label ? { label: wire.label } : {}),
             ...(wire.bitWidth === undefined ? {} : { bitWidth: wire.bitWidth }),
             ...(wire.layerId ? { layerId: wire.layerId } : {}),

@@ -4,6 +4,7 @@ import type { MasteryState } from "../lib/mastery";
 import type { OwnershipState } from "../lib/ownership";
 
 export function MissionDockLive(props: {
+  presentation?: "play" | "learning" | undefined;
   mission: Mission;
   check: MissionCheck | null;
   completedIds: string[];

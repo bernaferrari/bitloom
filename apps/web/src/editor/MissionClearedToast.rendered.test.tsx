@@ -66,6 +66,34 @@ describe("MissionClearedToast", () => {
     expect(onOpenSupport).toHaveBeenCalledWith("progress");
   });
 
+  it("continues on the existing board without opening another lesson", () => {
+    const onKeepReviewing = vi.fn();
+    const onNextMission = vi.fn();
+    rendered = renderSolid(() => (
+      <MissionClearedToast
+        locale="en"
+        model={{
+          ...model,
+          nextId: null,
+          offerFold: false,
+          continueOnBoard: {
+            label: "Repeat the pattern four times",
+            hint: "Select and duplicate the circuit.",
+          },
+        }}
+        onOpenSupport={vi.fn()}
+        onFoldModule={vi.fn()}
+        onNextMission={onNextMission}
+        onEnterFreePlay={vi.fn()}
+        onKeepReviewing={onKeepReviewing}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-next-mission]")).toBeNull();
+    rendered.container.querySelector<HTMLButtonElement>("[data-play-continue-board]")!.click();
+    expect(onKeepReviewing).toHaveBeenCalledOnce();
+    expect(onNextMission).not.toHaveBeenCalled();
+  });
+
   it("offers free play after the final mission", () => {
     const onEnterFreePlay = vi.fn();
     rendered = renderSolid(() => (

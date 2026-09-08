@@ -10,6 +10,11 @@ import {
 } from "./missionDockModel";
 
 describe("mission dock leftovers", () => {
+  it("preserves the authored Play goal when it shares a catalog mission id", () => {
+    const catalog = { id: "sf.blink", goal: "Catalog inverter" } as never;
+    const play = { id: "sf.blink", goal: "Now make the light turn off" } as never;
+    expect(dockResolveMission("sf.blink", [catalog], play)).toBe(play);
+  });
   it("resolves session mission/check, cleared state, and unlocked capsule", () => {
     const missions = [{ id: "sf.blink" }, { id: "sf.ring3" }] as never;
     expect(dockResolveMission("sf.ring3", missions, missions[0]!).id).toBe("sf.ring3");

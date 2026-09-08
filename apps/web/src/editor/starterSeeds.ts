@@ -2576,7 +2576,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
 
   if (kind === "secded") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "SYN" });
-    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "P" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "PZ" });
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "DED" });
     setSeededEmpty(true);
     setStatus(
@@ -3144,7 +3144,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
 
   if (kind === "btb-ms") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "BR" });
-    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "HIT" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NH" });
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "MISS" });
     setSeededEmpty(true);
     setStatus(
@@ -3294,7 +3294,7 @@ export function applyStarterSeed(host: StarterSeedHost, kind: string): void {
 
   if (kind === "cdc-h") {
     placeComponent(binding, "C-INPUT", { x: 120, y: 160 }, { label: "REQ" });
-    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "ACK" });
+    placeComponent(binding, "C-INPUT", { x: 120, y: 260 }, { label: "NACK" });
     placeComponent(binding, "C-LED", { x: 640, y: 200 }, { label: "BUSY" });
     setSeededEmpty(true);
     setStatus(

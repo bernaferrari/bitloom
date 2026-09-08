@@ -16,7 +16,13 @@ type StudioComponent = Readonly<{
   refCircuitId?: string;
 }>;
 
-type StudioWire = Readonly<{ id: unknown; points: readonly number[]; label?: string }>;
+type StudioWire = Readonly<{
+  id: unknown;
+  points: readonly number[];
+  label?: string;
+  start?: { componentId: unknown; pinId: string; role: string };
+  end?: { componentId: unknown; pinId: string; role: string };
+}>;
 
 const COMPONENT_NAMES: Readonly<Record<string, string>> = {
   "C-INPUT": "Pin",
@@ -113,7 +119,12 @@ function studioComponentToLogisim(component: StudioComponent, ordinal: number): 
     rotationDegrees: component.rotation ?? 0,
     ...(component.label ? { label: component.label } : {}),
     ...(component.refCircuitId ? { subcircuitRef: component.refCircuitId } : {}),
-    xmlAttributes: { lib: "0", loc: `(${component.x},${component.y})`, name },
+    xmlAttributes: {
+      lib: "0",
+      loc: `(${component.x},${component.y})`,
+      name,
+      "signal-foundry-id": String(component.id),
+    },
     attributes: Object.fromEntries(entries.map((entry) => [entry.name, entry.value])),
     attributeEntries: entries,
     opaqueChildren: [],
@@ -145,7 +156,17 @@ function studioWiresToLogisim(wires: readonly StudioWire[]): LogisimWire[] {
         id: `studio:${String(wire.id)}:${index / 2}`,
         from,
         to,
-        xmlAttributes: wire.label && index === 0 ? { label: wire.label } : {},
+        xmlAttributes: {
+          "signal-foundry-wire": String(wire.id),
+          ...(index === 0
+            ? {
+                "signal-foundry-points": JSON.stringify(wire.points),
+                ...(wire.start ? { "signal-foundry-start": JSON.stringify(wire.start) } : {}),
+                ...(wire.end ? { "signal-foundry-end": JSON.stringify(wire.end) } : {}),
+                ...(wire.label ? { label: wire.label } : {}),
+              }
+            : {}),
+        },
         source: source(
           "wire",
           result.length,
@@ -170,7 +191,7 @@ export function exportStudioCircuitAsLogisim(
     sourceVersion: "2.7.1",
     fileVersion: "1.0",
     mainCircuit: circuitName,
-    xmlAttributes: {},
+    xmlAttributes: { "signal-foundry-geometry": "native-v1" },
     metadataElements: [],
     opaqueElements: [],
     rawXml: "",

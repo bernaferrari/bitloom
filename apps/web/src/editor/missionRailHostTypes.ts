@@ -1,8 +1,11 @@
+import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import type { Mission, MissionCheck } from "../lib/missions";
 import type { MasteryState } from "../lib/mastery";
 import type { OwnershipState } from "../lib/ownership";
 
 export type MissionRailHostProps = {
+  playCampaign?: FirstHourCampaignState | null | undefined;
+  presentation?: "play" | "learning" | undefined;
   mission: Mission | null;
   check: MissionCheck | null;
   completedIds: string[];

@@ -219,8 +219,18 @@ function parseCircuit(element: XmlElement, circuitOrdinal: number): LogisimCircu
         getLogicalAttribute(logicalAttributes, "label") ?? getXmlAttribute(child, "label");
       let mapping = mapComponentName(name) ?? { classification: "unsupported" as ImportClass };
       const pinOutput = getLogicalAttribute(logicalAttributes, "output")?.toLowerCase();
-      if (name.trim().toLowerCase() === "pin" && (pinOutput === "true" || pinOutput === "1")) {
-        mapping = { typeId: "C-OUTPUT", classification: "equivalent" };
+      if (name.trim().toLowerCase() === "pin") {
+        const pinType = getLogicalAttribute(logicalAttributes, "type")?.toLowerCase();
+        const legacyOutput = pinOutput === "true" || pinOutput === "1";
+        const conflicting =
+          pinType !== undefined &&
+          pinOutput !== undefined &&
+          legacyOutput !== (pinType === "output");
+        if (conflicting || (pinType !== undefined && pinType !== "input" && pinType !== "output")) {
+          mapping = { classification: "unsupported" };
+        } else if (pinType === "output" || legacyOutput) {
+          mapping = { typeId: "C-OUTPUT", classification: "equivalent" };
+        }
       }
       const normalizedName = name.trim().toLowerCase();
       if (normalizedName === "splitter") {

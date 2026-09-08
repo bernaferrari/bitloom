@@ -3,11 +3,7 @@ import { t } from "./i18n";
 
 describe("loop-quente calque + wire unit chrome calm in pt-BR", () => {
   it("uses ritmo and keeps compact g/n units", () => {
-    for (const k of [
-      "dock.centerToastNext",
-      "railHost.spineDone",
-      "studio.freePlayHint",
-    ] as const) {
+    for (const k of ["railHost.spineDone", "studio.freePlayHint"] as const) {
       const pt = t(k, "pt-BR");
       expect(pt, k).not.toMatch(/loop quente/i);
       expect(pt, k).toMatch(/ritmo/i);
@@ -16,6 +12,6 @@ describe("loop-quente calque + wire unit chrome calm in pt-BR", () => {
     expect(t("ghost.bestLine", "pt-BR")).not.toMatch(/\{wires\}f/);
     expect(t("status.bridgeHolds", "pt-BR")).toMatch(/\{wires\}n/);
     expect(t("ghost.bestLine", "en")).toMatch(/\{wires\}n/);
-    expect(t("dock.centerToastNext", "en")).toMatch(/toast|click|loop/i);
+    expect(t("dock.centerToastNext", "en")).toMatch(/Next.*completion card/i);
   });
 });

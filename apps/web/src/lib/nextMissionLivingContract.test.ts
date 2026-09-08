@@ -12,6 +12,6 @@ describe("next mission toast/status Living Device growth", () => {
       /Dispositivo Vivo|Dispositivo Vivo|missão|\{title\}/i,
     );
     expect(t("status.nextMissionKept", "pt-BR").toLowerCase()).not.toMatch(/\bboard\b/);
-    expect(t("dock.clearedTip", "en")).toMatch(/Make Chip|holds/i);
+    expect(t("dock.clearedTip", "en")).toMatch(/reusable chip/i);
   });
 });

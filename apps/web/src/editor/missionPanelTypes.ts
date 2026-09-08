@@ -4,7 +4,14 @@ import type { Mission, MissionCheck } from "../lib/missions";
 import type { MasteryState, ReadinessSnapshot } from "../lib/mastery";
 import type { OwnershipState } from "../lib/ownership";
 
+import type { PredictionCheck } from "./predictionReview";
+
+export type MissionPanelCheck = Pick<MissionCheck, "passed" | "total"> & {
+  ok?: boolean;
+} & PredictionCheck;
+
 export type MissionPanelProps = {
+  presentation?: "play" | "learning" | undefined;
   mission: Mission;
   locale?: LocaleId;
   check?: MissionCheck | null;
@@ -31,6 +38,7 @@ export type MissionPanelProps = {
 };
 
 export type MissionPanelViewProps = {
+  presentation?: "play" | "learning" | undefined;
   mission: Mission;
   embedded?: boolean | undefined;
   locale: LocaleId;
@@ -53,7 +61,7 @@ export type MissionPanelViewProps = {
   bpResult: { ok: boolean; hits: string[]; score: number } | null;
   onAnswerChange: (next: string) => void;
   onSubmit: () => void;
-  check: { passed: number; total: number; ok?: boolean } | null;
+  check: MissionPanelCheck | null;
   pct: number;
   failCoach: string;
   readiness: ReadinessSnapshot | null;
@@ -85,7 +93,7 @@ export type MissionPanelBodyProps = {
   bpResult: { ok: boolean; hits: string[]; score: number } | null;
   onAnswerChange: (next: string) => void;
   onSubmit: () => void;
-  check: { passed: number; total: number; ok?: boolean } | null;
+  check: MissionPanelCheck | null;
   pct: number;
   failCoach: string;
   readiness: ReadinessSnapshot | null;
@@ -101,7 +109,7 @@ export type MissionPanelBodyProps = {
 export type MissionPanelProgressProps = {
   locale: LocaleId;
   mission: Mission;
-  check: { passed: number; total: number; ok?: boolean } | null;
+  check: MissionPanelCheck | null;
   pct: number;
   failCoach: string;
   readiness: ReadinessSnapshot | null;
@@ -127,6 +135,7 @@ export type MissionPanelHeaderProps = {
 };
 
 export type MissionPredCoachProps = {
+  check?: MissionPanelCheck | null | undefined;
   locale: LocaleId;
   mission: Mission;
   predLocal: Record<string, "0" | "1">;

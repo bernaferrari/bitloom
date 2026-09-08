@@ -8,6 +8,23 @@ import {
 } from "./studioInspectHost";
 
 describe("studio inspect leftovers", () => {
+  it("does not blame a first-stimulus prediction for a later failing vector", () => {
+    expect(
+      formatPredMismatchStatusLine(
+        true,
+        { Y: "1" },
+        {
+          failRow: 1,
+          failOutputs: ["Y"],
+          rows: [
+            { ok: true, actual: { Y: "1" }, expected: { Y: "1" } },
+            { ok: false, actual: { Y: "0" }, expected: { Y: "1" } },
+          ],
+        },
+        "en",
+      ),
+    ).toBeNull();
+  });
   it("skips pred-mismatch copy when unlocked or empty", () => {
     expect(formatPredMismatchStatusLine(false, {}, {}, "en")).toBeNull();
     expect(formatPredMismatchStatusLine(true, {}, {}, "en")).toBeNull();

@@ -34,7 +34,10 @@ export function mountMissionRail(opts: {
     if (railShouldClearCheck(document.documentElement.dataset.sessionOk, !!session.check?.ok)) {
       session.check = null;
     }
-    const mission = (mid && MISSIONS.find((m) => m.id === mid)) || props.mission;
+    const mission =
+      props.mission?.id === mid
+        ? props.mission
+        : (mid && MISSIONS.find((m) => m.id === mid)) || props.mission;
     if (!mission) {
       dispose?.();
       host.replaceChildren();
@@ -62,6 +65,8 @@ export function mountMissionRail(opts: {
     return render(
       () => (
         <MissionDock
+          playCampaign={props.playCampaign}
+          presentation={props.presentation}
           mission={mission}
           check={check}
           completedIds={completedIds}

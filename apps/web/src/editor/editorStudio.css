@@ -337,6 +337,81 @@
   font-size: 12px;
 }
 
+.cs-display-readout {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cs-living-matrix {
+  display: grid;
+  grid-template-columns: repeat(var(--living-grid, 8), minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 224px);
+  margin-inline: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.cs-living-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font: 600 12px/1 var(--font-mono, monospace);
+}
+
+.cs-living-cell.is-lit {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 25%, transparent);
+}
+
+.cs-living-cell.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.cs-living-cell[data-unknown="1"] {
+  border-style: double;
+  color: var(--foreground);
+}
+
+.cs-display-legend,
+.cs-display-feedback {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.cs-display-feedback {
+  color: var(--foreground);
+}
+
+.cs-display-readout .cs-living-matrix:not(:has(> :nth-child(17))) {
+  width: min(100%, 128px);
+}
+
+.cs-display-readout .cs-living-matrix:has(> :only-child) {
+  width: 76px;
+}
+
+@media (forced-colors: active) {
+  .cs-living-cell.is-lit {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 .cs-living-device .cs-metrics-row {
   min-width: 0;
   align-items: baseline;
@@ -370,7 +445,7 @@
   background: color-mix(in oklch, var(--primary) 5%, var(--card));
 }
 
-.cs-living-device[data-living-device-variant="mission"] + .cs-mission-primary {
+.cs-mission-primary + .cs-living-device[data-living-device-variant="mission"] {
   margin-top: 10px;
 }
 
@@ -1721,6 +1796,27 @@
     right: auto;
     left: 12px;
     transform: none;
+  }
+}
+
+/* A persistent mission must leave actual canvas space on tablets. The canvas
+   size then drives camera fitting and keeps its command dock out of the rail. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .cs-studio:has(.cs-studio-left):has(.cs-studio-right),
+  .cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) {
+    grid-template-columns: minmax(0, 1fr) var(--cs-right-w);
+  }
+
+  .cs-studio:has(.cs-studio-right) .cs-studio-canvas {
+    grid-column: 1;
+  }
+
+  .cs-studio-right {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    width: var(--cs-right-w);
+    border-radius: 10px 0 0 10px;
   }
 }
 

@@ -1,3 +1,4 @@
+import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import type { Mission, MissionCheck } from "../lib/missions";
 import type { LocaleId } from "../lib/i18n";
 import type { OnboardState } from "../lib/onboardingChecklist";
@@ -53,6 +54,7 @@ export type StudioMissionRailSurfaceProps = Readonly<{
     focused: GlossaryTerm | null;
   }>;
   host: Readonly<{
+    playCampaign?: FirstHourCampaignState | null | undefined;
     celebrateActive: boolean;
     epoch: number;
     check: MissionCheck | null;

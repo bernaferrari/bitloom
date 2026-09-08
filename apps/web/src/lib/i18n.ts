@@ -144,16 +144,16 @@ const en = {
   "home.recoveryDestination": "Recovery",
   "home.storeDestination": "Store & status",
   "home.learnDestinationBlurb":
-    "Start an optional Classroom assignment, practice in Play, or open Studio — all use the same artifact.",
+    "Build with guidance, experiment freely, or design your own machine. Your circuit comes with you.",
   "learn.optionalClassroom": "Optional Classroom practice",
   "learn.classroomTitle": "Build your first circuit with feedback",
   "learn.classroomSummary":
-    "Start the intro inverter assignment, then keep working on the same artifact in Play or Studio.",
+    "Build an inverter, test your prediction, then keep experimenting with the same circuit in Play or Studio.",
   "learn.classroomAction": "Start intro assignment",
-  "learn.classroomMeta": "Guided task · same artifact in Play and Studio",
-  "learn.sharedArtifact": "One artifact, three ways to work",
+  "learn.classroomMeta": "Keep your circuit and everything you build",
+  "learn.sharedArtifact": "Keep building the same circuit",
   "learn.sharedArtifactSummary":
-    "The simulator stays honest as you move between guided assignments, open practice, and design work.",
+    "Take your circuit from a guided challenge to your own machine. Your components, connections, and results stay with you.",
   "learn.playAction": "Open Play practice",
   "learn.playMeta": "Open-ended building and scaling",
   "learn.studioAction": "Open Studio",
@@ -238,8 +238,24 @@ const en = {
     "Connect A directly to Y, then run the machine. The light shows what your circuit does.",
   "play.campaignProgress": "First hour · {done}/{total} · {goal}",
   "play.campaignComplete": "First hour · 8/8 · Next: {direction}",
+  "mission.predChooseAll": "Choose 0 or 1 for each output ({outputs}) before saving.",
+  "mission.predConceptHelp":
+    "Trace the input through each gate and think about its rule. A prediction is your expectation; the test will show what the circuit does.",
+  "coach.inverterWire": "Connect A → NOT → Y",
+  "coach.inverterWireHelp": "Help wire this circuit",
+  "coach.inverterBuildHelp": "Help build this circuit",
+  "play.inverterComplete": "Inverter complete",
+  "play.next.repetition": "Select the circuit, then use Duplicate three times to make four copies.",
+  "play.next.makeChip":
+    "Select one working copy and choose Make Chip to reuse it as a single part.",
+  "play.next.displayWorkload":
+    "Toggle an input and run the display. Watch how many pixels the circuit delivers.",
+  "play.next.displayPressure":
+    "Raise demand, run again, and use the missing pixels or timing feedback to improve the circuit.",
+  "play.next.ownership":
+    "Choose a direction in the first-hour progress menu to start your next machine.",
   "play.beat.firstLight": "Connect A to Y",
-  "play.beat.inversion": "Add NOT and prove inversion",
+  "play.beat.inversion": "Wire and test the inverter",
   "play.beat.prediction": "Lock a prediction",
   "play.beat.repetition": "Repeat the pattern four times",
   "play.beat.makeChip": "Make it reusable",
@@ -424,9 +440,8 @@ const en = {
     "Law: VDD top, GND bottom; Y fights if both paths on. Living Device teaching schematic: VDD top, GND bottom. pMOS above, nMOS below. Y fights if both paths hard-on — that is X, not a legal level.",
   "cmos.networkSupport": "Support FAQ · CMOS teaching schematic on Living Device",
   "dock.clearedTip":
-    "Law: name why it holds before Next; Make Chip is optional width. Review the Living Device board before Next. Name why it holds — optional Make Chip if the wall wants width. Support FAQ · factory.",
-  "dock.clearedSupport":
-    "Law: cleared mission is spine progress on Living Device. Support FAQ · cleared mission on Living Device.",
+    "Try explaining why it works. You can keep experimenting or make a reusable chip before continuing.",
+  "dock.clearedSupport": "Help with next steps",
   "budget.failTipGoal": "Stay under budget on Living Device — place the taught part",
   "budget.failTipBlurb":
     "MIT constraint on Living Device: correct and cheap. Delete spare gates, then retest.",
@@ -1020,7 +1035,7 @@ const en = {
   "share.verilog":
     "Law: export is structural, not a full sim substitute. Export Verilog · structural netlist from Living Device (not a full sim substitute).",
   "share.circ":
-    "Export native Logisim .circ · exact supported subset only (unsupported parts block export).",
+    "Export a .circ file for reopening here. Uses native layout extensions; standard Logisim export is not yet verified.",
   "share.logisim":
     "Law: Logisim import lands on fabric for Test. Logisim import · Living Device fabric.",
   "share.logisimHelp":
@@ -1739,7 +1754,10 @@ const en = {
   "status.distributed": "Distributed {n} ({axis}) · Living Device layout",
   "status.logisimImportFailed":
     "Law: failed import leaves fabric unchanged. Logisim import failed — {err} · Living Device fabric unchanged.",
-  "status.logisimExported": "Native Logisim circuit exported as {name} · supported subset only.",
+  "status.logisimRerouted":
+    "Components and electrical connections imported. Wire routes were rebuilt for this editor; loose wire sketches are retained in the import report only.",
+  "status.logisimExported":
+    "Circuit exported as {name} for reopening here. Standard Logisim export is not yet verified.",
   "status.logisimExportBlocked": "Native Logisim export blocked to preserve semantics — {detail}.",
   "status.exportedFiles":
     "Law: Git export leaves this device; lamps stay local. Exported {n} Git files · circuit-project.json + circuits/ left this device (Living Device local-first).",
@@ -2216,20 +2234,50 @@ const en = {
   "home.brand": `${playerBrand("en").name} · Living Device`,
 
   "living.deviceTitle": "Living Device",
+  "play.howItWorks": "How it works",
+  "mission.reviewTitle": "Last test compared with your prediction",
+  "mission.reviewInputs": "For inputs:",
+  "mission.reviewOutput": "Output",
+  "mission.reviewPredicted": "Predicted",
+  "mission.reviewObserved": "Measured",
+  "mission.reviewExpected": "Goal",
+  "mission.reviewUnknown":
+    "An output is still undefined. Check its connections and input signals before judging your prediction.",
+  "mission.reviewCircuit":
+    "The circuit differs from the goal for these inputs. Trace the signal path and change the circuit; matching a prediction alone does not prove it works.",
+  "mission.reviewRevised":
+    "The circuit matches the goal for these inputs, but your prediction differed. Compare the input and measured output to revise your explanation. A mistaken prediction does not block a working circuit.",
+  "mission.reviewMatched":
+    "Your prediction matches the measured output and the goal for these inputs. Check the other input combinations before drawing a broader conclusion.",
+  "living.displayTitle": "Your display",
+  "living.displayPaused": "Paused",
+  "living.displayPixels": "Pixels per run",
+  "living.displayBudget": "Settling budget",
+  "living.displayDelivered": "Delivered on time",
+  "living.displayLegend": "1 lit · 0 dark · + missing · ? unknown",
+  "living.matrixSummary": "{lit} lit, {dark} dark, {missing} missing, {unknown} unknown.",
+  "living.pixelUnknown": "Unknown signal. Connect and drive this output to 0 or 1.",
+  "living.displayRun": "Run the circuit to see which pixels it can deliver.",
+  "living.displayLate":
+    "{n} pixels missed the {budget} ps budget. Shorten their signal paths or build parallel paths, then run again.",
+  "living.displayUntimed": "Run with timing enabled to measure how quickly your pixels arrive.",
+  "living.displayMissing":
+    "{n} pixels still need a defined output. Connect and drive each output to 0 or 1. Both count.",
+  "living.displayComplete": "Frame delivered. Raise demand when you want the next challenge.",
   "living.compactBlurb": "Optional workload. Raise it when you want to stress-test this circuit.",
   "living.compactDemand": "Demand",
   "living.compactCapacity": "Capacity",
   "living.compactOrder": "Order",
   "living.compactMet": "On target",
-  "living.compactStarved": "Needs capacity",
+  "living.compactStarved": "Needs work",
   "living.compactEase": "Ease",
   "living.compactRaise": "Raise demand",
   "living.compactTier.lamp": "Lamp",
   "living.compactTier.matrix": "Matrix",
-  "living.compactTier.color": "Color panel",
-  "living.compactTier.panel": "Display panel",
-  "living.compactTier.console": "Console",
-  "living.compactTier.computer": "Computer · max",
+  "living.compactTier.color": "16-pixel panel",
+  "living.compactTier.panel": "32-pixel panel",
+  "living.compactTier.console": "Full display",
+  "living.compactTier.computer": "Fast display",
   "living.deviceBlurb":
     "Law: Living Device is the honesty display for lamp truth. Living Device is the honesty display — optional Demand Dial pressure invites Make Chip when you want width on Living Device.",
   "living.headerSupport": "Support FAQ · Living Device fabric",
@@ -2361,11 +2409,9 @@ const en = {
     "Law: CMOS is detail of the same part, not another game. Same part, chosen detail on Living Device — not another game. CMOS lives inside the block.",
   "cmos.placeElaborated":
     "Law: elaborated net still needs wire + Test. Place elaborated net on Living Device board.",
-  "dock.missionCleared":
-    "Law: clear means the law held on lamps. Mission cleared · Living Device held the law.",
+  "dock.missionCleared": "Mission complete",
   "dock.reviewCircuit": "Law: review circuit before Next. Review Living Device circuit.",
-  "dock.clearedWarm":
-    "Law: lamps match truth; keep going while warm. Living Device lamps match the truth table. Keep going while the circuit is warm — Make Chip is optional width, not a fail timer.",
+  "dock.clearedWarm": "Your circuit passed every tested input combination.",
   "dock.certTrackDone":
     "Law: cert track done — choose machine-story depth; factory stays open. Certification track finished. Next: choose how hard the machine story gets · Living Device factory stays open.",
   "dock.choosePath":
@@ -3233,8 +3279,7 @@ const en = {
     "Law: RV spine test is lamp truth on Core x5. RV spine wired · Core lab x5={x5} — testing on Living Device…",
   "home.sharedSpine":
     "Law: one Boolean spine, then architecture paths. One shared Boolean spine on Living Device. Architecture paths open after you certify — CMOS to machines. Support FAQ · path choice.",
-  "dock.centerToastNext":
-    "Law: Next keeps the Predict → Test loop warm on Living Device. Center toast has Next — one click keeps the Living Device loop warm.",
+  "dock.centerToastNext": "Choose Next in the completion card when you are ready.",
   "ghost.bestLine": "Best {gates}g · {wires}n · τ{delay} · Living Device bill",
   "celebrate.tipSupport": "Support FAQ · clear path on Living Device",
   "railHost.spineDone":
@@ -3456,16 +3501,16 @@ const ptBR: Record<MessageKey, string> = {
   "home.recoveryDestination": "Recuperação",
   "home.storeDestination": "Loja e status",
   "home.learnDestinationBlurb":
-    "Comece uma tarefa opcional no Classroom, pratique no Play ou abra o Studio — tudo usa o mesmo artefato.",
+    "Monte com orientação, experimente livremente ou crie sua própria máquina. Seu circuito acompanha você.",
   "learn.optionalClassroom": "Prática opcional no Classroom",
   "learn.classroomTitle": "Monte seu primeiro circuito com feedback",
   "learn.classroomSummary":
-    "Comece a tarefa introdutória do inversor e continue trabalhando no mesmo artefato no Play ou Studio.",
+    "Monte um inversor, teste sua previsão e continue experimentando com o mesmo circuito no Play ou Studio.",
   "learn.classroomAction": "Começar tarefa introdutória",
-  "learn.classroomMeta": "Tarefa guiada · mesmo artefato no Play e Studio",
-  "learn.sharedArtifact": "Um artefato, três formas de trabalhar",
+  "learn.classroomMeta": "Mantenha seu circuito e tudo o que você construir",
+  "learn.sharedArtifact": "Continue construindo o mesmo circuito",
   "learn.sharedArtifactSummary":
-    "O simulador mantém a honestidade quando você alterna entre tarefas guiadas, prática aberta e projeto.",
+    "Leve seu circuito de um desafio guiado para sua própria máquina. Seus componentes, conexões e resultados acompanham você.",
   "learn.playAction": "Abrir prática no Play",
   "learn.playMeta": "Montagem e escala sem roteiro obrigatório",
   "learn.studioAction": "Abrir o Studio",
@@ -3551,8 +3596,25 @@ const ptBR: Record<MessageKey, string> = {
     "Ligue A diretamente a Y e execute a máquina. A luz mostra o que seu circuito faz.",
   "play.campaignProgress": "Primeira hora · {done}/{total} · {goal}",
   "play.campaignComplete": "Primeira hora · 8/8 · Próximo: {direction}",
+  "mission.predChooseAll": "Escolha 0 ou 1 para cada saída ({outputs}) antes de salvar.",
+  "mission.predConceptHelp":
+    "Acompanhe a entrada por cada porta e pense na regra de cada uma. A previsão é o que você espera; o teste mostrará o que o circuito faz.",
+  "coach.inverterWire": "Ligue A → NOT → Y",
+  "coach.inverterWireHelp": "Ajuda para ligar este circuito",
+  "coach.inverterBuildHelp": "Ajuda para montar este circuito",
+  "play.inverterComplete": "Inversor concluído",
+  "play.next.repetition":
+    "Selecione o circuito e use Duplicar três vezes para criar quatro cópias.",
+  "play.next.makeChip":
+    "Selecione uma cópia que funciona e escolha Make Chip para reutilizá-la como uma única peça.",
+  "play.next.displayWorkload":
+    "Alterne uma entrada e execute o display. Observe quantos pixels o circuito entrega.",
+  "play.next.displayPressure":
+    "Aumente a demanda, execute novamente e use os pixels ausentes ou o atraso medido para melhorar o circuito.",
+  "play.next.ownership":
+    "Escolha uma direção no menu de progresso da primeira hora para começar sua próxima máquina.",
   "play.beat.firstLight": "Ligue A a Y",
-  "play.beat.inversion": "Adicione NOT e prove a inversão",
+  "play.beat.inversion": "Ligue e teste o inversor",
   "play.beat.prediction": "Trave uma previsão",
   "play.beat.repetition": "Repita o padrão quatro vezes",
   "play.beat.makeChip": "Torne-o reutilizável",
@@ -3738,9 +3800,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: VDD em cima, GND embaixo; Y briga se ambos os caminhos on. Esquema didático do Dispositivo Vivo: VDD em cima, GND embaixo. pMOS acima, nMOS abaixo. Y briga se ambos os caminhos ligados com força — isso é X, não nível legal.",
   "cmos.networkSupport": "FAQ de Suporte · esquemático CMOS de ensino no Dispositivo Vivo",
   "dock.clearedTip":
-    "Lei: nomeie por que segura antes de Seguinte; Make Chip é largura opcional. Revise a placa do Dispositivo Vivo antes de Seguinte. Nomeie por que segura — Make Chip opcional se a parede quiser largura. FAQ de Suporte · fábrica.",
-  "dock.clearedSupport":
-    "Lei: missão limpa é progresso de eixo no Dispositivo Vivo. FAQ de Suporte · missão limpa no Dispositivo Vivo.",
+    "Tente explicar por que funciona. Você pode continuar experimentando ou criar um chip reutilizável antes de avançar.",
+  "dock.clearedSupport": "Ajuda com os próximos passos",
   "budget.failTipGoal": "Fique no orçamento no Dispositivo Vivo — coloque a peça ensinada",
   "budget.failTipBlurb":
     "Restrição MIT no Dispositivo Vivo: correto e barato. Apague portas sobrando e reteste.",
@@ -4358,7 +4419,7 @@ const ptBR: Record<MessageKey, string> = {
   "share.verilog":
     "Lei: exportação é estrutural, não substituto de sim completa. Exportar Verilog · netlist estrutural do Dispositivo Vivo (não substitui sim completa).",
   "share.circ":
-    "Exportar .circ Logisim nativo · apenas subconjunto suportado (peças sem suporte bloqueiam a exportação).",
+    "Exportar um arquivo .circ para reabrir aqui. Usa extensões de layout nativo; a exportação para Logisim padrão ainda não foi verificada.",
   "share.logisim":
     "Lei: importação Logisim cai no tecido para Teste. Importação Logisim · tecido do Dispositivo Vivo.",
   "share.logisimHelp":
@@ -5098,8 +5159,10 @@ const ptBR: Record<MessageKey, string> = {
   "status.distributed": "Distribuiu {n} ({axis}) · layout do Dispositivo Vivo",
   "status.logisimImportFailed":
     "Lei: importação falha deixa o tecido igual. Importação Logisim falhou — {err} · tecido do Dispositivo Vivo inalterado.",
+  "status.logisimRerouted":
+    "Componentes e conexões elétricas importados. Os caminhos dos fios foram refeitos para este editor; esboços de fios soltos ficam apenas no relatório de importação.",
   "status.logisimExported":
-    "Circuito Logisim nativo exportado como {name} · apenas subconjunto suportado.",
+    "Circuito exportado como {name} para reabrir aqui. A exportação para Logisim padrão ainda não foi verificada.",
   "status.logisimExportBlocked":
     "Exportação Logisim nativa bloqueada para preservar semântica — {detail}.",
   "status.exportedFiles":
@@ -5566,20 +5629,51 @@ const ptBR: Record<MessageKey, string> = {
   "home.brand": `${playerBrand("pt-BR").name} · Dispositivo Vivo`,
 
   "living.deviceTitle": "Dispositivo Vivo",
+  "play.howItWorks": "Como funciona",
+  "mission.reviewTitle": "Último teste comparado à sua previsão",
+  "mission.reviewInputs": "Para as entradas:",
+  "mission.reviewOutput": "Saída",
+  "mission.reviewPredicted": "Previsto",
+  "mission.reviewObserved": "Medido",
+  "mission.reviewExpected": "Meta",
+  "mission.reviewUnknown":
+    "Uma saída ainda está indefinida. Confira suas conexões e os sinais de entrada antes de avaliar sua previsão.",
+  "mission.reviewCircuit":
+    "O circuito difere da meta para estas entradas. Siga o caminho do sinal e ajuste o circuito; coincidir com uma previsão não prova que ele funciona.",
+  "mission.reviewRevised":
+    "O circuito cumpre a meta para estas entradas, mas sua previsão foi diferente. Compare a entrada e a saída medida para revisar sua explicação. Uma previsão equivocada não bloqueia um circuito correto.",
+  "mission.reviewMatched":
+    "Sua previsão coincide com a saída medida e a meta para estas entradas. Confira as outras combinações antes de chegar a uma conclusão mais ampla.",
+  "living.displayTitle": "Seu display",
+  "living.displayPaused": "Pausado",
+  "living.displayPixels": "Pixels por execução",
+  "living.displayBudget": "Limite de estabilização",
+  "living.displayDelivered": "Entregues a tempo",
+  "living.displayLegend": "1 aceso · 0 apagado · + ausente · ? indefinido",
+  "living.matrixSummary":
+    "{lit} acesos, {dark} apagados, {missing} ausentes, {unknown} indefinidos.",
+  "living.pixelUnknown": "Sinal indefinido. Conecte esta saída e forneça 0 ou 1.",
+  "living.displayRun": "Execute o circuito para ver quais pixels ele consegue entregar.",
+  "living.displayLate":
+    "{n} pixels excederam o limite de {budget} ps. Encurte os caminhos do sinal ou crie caminhos paralelos e execute novamente.",
+  "living.displayUntimed": "Execute com temporização para medir a chegada dos pixels.",
+  "living.displayMissing":
+    "{n} pixels ainda precisam de uma saída definida. Conecte cada saída e forneça 0 ou 1. Ambos contam.",
+  "living.displayComplete": "Quadro entregue. Aumente a demanda quando quiser o próximo desafio.",
   "living.compactBlurb": "Carga opcional. Aumente quando quiser testar este circuito sob pressão.",
   "living.compactDemand": "Demanda",
   "living.compactCapacity": "Capacidade",
   "living.compactOrder": "Pedido",
   "living.compactMet": "Dentro da meta",
-  "living.compactStarved": "Precisa de capacidade",
+  "living.compactStarved": "Precisa de ajustes",
   "living.compactEase": "Reduzir",
   "living.compactRaise": "Aumentar demanda",
   "living.compactTier.lamp": "Lâmpada",
   "living.compactTier.matrix": "Matriz",
-  "living.compactTier.color": "Painel colorido",
-  "living.compactTier.panel": "Painel de display",
-  "living.compactTier.console": "Console",
-  "living.compactTier.computer": "Computador · máx.",
+  "living.compactTier.color": "Painel de 16 pixels",
+  "living.compactTier.panel": "Painel de 32 pixels",
+  "living.compactTier.console": "Display completo",
+  "living.compactTier.computer": "Display rápido",
   "living.deviceBlurb":
     "Lei: Dispositivo Vivo é o display de honestidade da verdade das lâmpadas. O Dispositivo Vivo é o display de honestidade — pressão opcional do Seletor de demanda convida Make Chip quando você quiser largura no Dispositivo Vivo.",
   "living.headerSupport": "FAQ de Suporte · tecido do Dispositivo Vivo",
@@ -5718,10 +5812,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: CMOS é detalhe da mesma peça, não outro jogo. Mesma peça, detalhe escolhido no Dispositivo Vivo — não é outro jogo. CMOS está dentro do bloco.",
   "cmos.placeElaborated":
     "Lei: net elaborada ainda precisa de fio + Teste. Colocar net elaborada na placa do Dispositivo Vivo.",
-  "dock.missionCleared":
-    "Lei: limpar significa que a lei segurou nas lâmpadas. Missão limpa · o Dispositivo Vivo segurou a lei.",
-  "dock.clearedWarm":
-    "Lei: lâmpadas batem com a verdade; siga enquanto está quente. Lâmpadas do Dispositivo Vivo batem com a tabela-verdade. Siga enquanto o circuito está quente — Make Chip é largura opcional, não timer de falha.",
+  "dock.missionCleared": "Missão concluída",
+  "dock.clearedWarm": "Seu circuito passou em todas as combinações de entradas testadas.",
   "dock.certTrackDone":
     "Lei: eixo de cert feito — escolha profundidade da história da máquina; fábrica fica aberta. Eixo de certificação terminado. Próximo: escolha quão dura fica a história da máquina · a fábrica do Dispositivo Vivo fica aberta.",
   "dock.choosePath":
@@ -6625,8 +6717,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: teste do eixo RV é verdade das lâmpadas no Core x5. Eixo RV ligado · lab Core x5={x5} — testando no Dispositivo Vivo…",
   "home.sharedSpine":
     "Lei: um eixo booleano, depois caminhos de arquitetura. Um eixo booleano compartilhado no Dispositivo Vivo. Caminhos de arquitetura abrem depois da certificação — CMOS até máquinas. FAQ de Suporte · escolha de caminho.",
-  "dock.centerToastNext":
-    "Lei: Avançar mantém o ritmo Prever → Testar no Dispositivo Vivo. Toast central tem Avançar — um clique mantém o ritmo do Dispositivo Vivo.",
+  "dock.centerToastNext": "Escolha Avançar no cartão de conclusão quando quiser continuar.",
   "ghost.bestLine": "Melhor {gates}g · {wires}n · τ{delay} · conta do Dispositivo Vivo",
   "celebrate.tipSupport": "FAQ de Suporte · caminho limpo no Dispositivo Vivo",
   "railHost.spineDone":
@@ -6783,7 +6874,7 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "share.git": "Export Git project",
     "share.vhdl": "Export VHDL",
     "share.verilog": "Export Verilog",
-    "share.circ": "Export Logisim .circ",
+    "share.circ": "Export for reopening here (.circ)",
     "share.classExact": "Exact match",
     "share.classEquivalent": "Equivalent",
     "share.classApproximated": "Approximated",
@@ -6806,12 +6897,14 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "mission.scaffoldLiving": "Live circuit",
     "mission.desireLabel": "Goal",
     "mission.lockPredict": "Lock prediction",
-    "mission.predLocked": "Prediction locked",
+    "mission.predLocked": "Prediction saved",
     "mission.predictBefore": "Predict before test",
     "mission.predSupport": "Prediction help",
-    "mission.centerCoach": "Lock Y, then build the gate. Test the lamps to verify your prediction.",
+    "mission.centerCoach":
+      "What output do you expect for these inputs? Save your guess, then test the circuit.",
     "mission.scaffoldSupport": "Circuit help",
     "mission.capsules": "Labs",
+    "mission.firstStimulus": "Given inputs",
     "mission.yourOutputs": "Your outputs",
     "track.run": "Core lab",
     "status.partsWires": "{p} parts, {w} wires",
@@ -6887,7 +6980,7 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "share.git": "Exportar projeto Git",
     "share.vhdl": "Exportar VHDL",
     "share.verilog": "Exportar Verilog",
-    "share.circ": "Exportar .circ do Logisim",
+    "share.circ": "Exportar para reabrir aqui (.circ)",
     "share.classExact": "Correspondência exata",
     "share.classEquivalent": "Equivalente",
     "share.classApproximated": "Aproximado",
@@ -6910,13 +7003,14 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "mission.scaffoldLiving": "Circuito ativo",
     "mission.desireLabel": "Objetivo",
     "mission.lockPredict": "Travar previsão",
-    "mission.predLocked": "Previsão travada",
+    "mission.predLocked": "Previsão salva",
     "mission.predictBefore": "Preveja antes de testar",
     "mission.predSupport": "Ajuda com a previsão",
     "mission.centerCoach":
-      "Trave Y e monte a porta. Teste as lâmpadas para verificar sua previsão.",
+      "Que saída você espera para estas entradas? Salve sua previsão e teste o circuito.",
     "mission.scaffoldSupport": "Ajuda com o circuito",
     "mission.capsules": "Labs",
+    "mission.firstStimulus": "Entradas do teste",
     "mission.yourOutputs": "Suas saídas",
     "track.run": "Lab central",
     "status.partsWires": "{p} peças, {w} fios",
