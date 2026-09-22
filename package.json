@@ -20,10 +20,11 @@
     "test:e2e:critical": "pnpm --filter @signal-foundry/web test:e2e:critical",
     "test:e2e:matrix": "pnpm --filter @signal-foundry/web test:e2e",
     "typecheck": "pnpm -r --no-bail --if-present typecheck",
-    "lint": "node scripts/check-deps.mjs && pnpm -r --no-bail --if-present lint",
+    "lint": "node scripts/check-deps.mjs && pnpm lint:oxlint && pnpm -r --no-bail --if-present lint",
+    "lint:oxlint": "oxlint .",
     "check:pr": "pnpm typecheck && pnpm lint && pnpm --filter @signal-foundry/web test:pr",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "validate:manifest": "node scripts/validate-manifest.mjs",
     "gate1:smoke": "node scripts/gate1-smoke.mjs",
     "soak:gate1": "node scripts/soak-gate1.mjs",
@@ -59,10 +60,12 @@
     "security:scan": "node scripts/security-scan.mjs"
   },
   "devDependencies": {
+    "@shadcn/lint": "^0.1.0",
     "@types/node": "^26.2.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "prettier": "^3.9.6",
+    "oxfmt": "^0.69.0",
+    "oxlint": "^1.83.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10",
     "yaml": "^2.9.0"
