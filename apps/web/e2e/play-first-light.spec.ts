@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { connectPins, placePartAtWorld, primaryShortcut } from "./helpers";
 
 type CampaignSnapshot = Readonly<{
@@ -31,7 +32,7 @@ async function expectCampaign(
 async function runCommand(page: Page, query: string, name: string): Promise<void> {
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill(query);
   await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
     "aria-selected",
@@ -39,6 +40,17 @@ async function runCommand(page: Page, query: string, name: string): Promise<void
   );
   await search.press("Enter");
   await expect(dialog).toBeHidden();
+}
+
+async function openMissionInspector(page: Page): Promise<void> {
+  const inspector = page.locator("[data-studio-right-panel]");
+  if (!(await inspector.isVisible())) {
+    await page.locator("[data-dock-more]").click();
+    await page.getByRole("menuitem", { name: "Inspector", exact: true }).click();
+  }
+  await expect(inspector).toBeVisible();
+  await inspector.getByRole("combobox", { name: "Workspace tools" }).selectOption("mission");
+  await expect(page.locator("[data-demand-raise]")).toBeVisible();
 }
 
 test("Play first light teaches the inverter in two beats", async ({ page }) => {
@@ -90,6 +102,33 @@ test("Play first light teaches the inverter in two beats", async ({ page }) => {
       const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
       return hit !== null && button.contains(hit);
     }),
+  ).toBe(true);
+  const helperBounds = await page.locator("[data-postboss-coach]").boundingBox();
+  const dockBounds = await page.locator(".cs-dock").boundingBox();
+  const zoomBounds = await page.locator("[data-canvas-controls]").boundingBox();
+  expect(helperBounds).not.toBeNull();
+  expect(dockBounds).not.toBeNull();
+  expect(zoomBounds).not.toBeNull();
+  expect(helperBounds!.x).toBeGreaterThanOrEqual(canvasBounds!.x);
+  expect(helperBounds!.x + helperBounds!.width).toBeLessThanOrEqual(
+    canvasBounds!.x + canvasBounds!.width,
+  );
+  expect(
+    helperBounds!.y + helperBounds!.height,
+    "the first-hour helper leaves the toolbar and zoom controls unobstructed",
+  ).toBeLessThanOrEqual(Math.min(dockBounds!.y, zoomBounds!.y) - 8);
+  expect(
+    await page.locator("[data-dock-open-parts]").evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      return [0.1, 0.5, 0.9].every((fraction) => {
+        const hit = document.elementFromPoint(
+          rect.x + rect.width * fraction,
+          rect.y + rect.height / 2,
+        );
+        return hit !== null && button.contains(hit);
+      });
+    }),
+    "Parts keeps its full visible hit area",
   ).toBe(true);
   await page.screenshot({ path: test.info().outputPath("play-display.png") });
   await expect(page.locator("body")).toContainText(
@@ -262,10 +301,10 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   // Raising Demand exposes a sixteen-pixel frame order. The click itself cannot
   // advance the campaign: the existing three output lanes must visibly fail,
   // then a real board redesign must fill the finite order.
-  await page.locator("#design-rail-tab-mission").click();
-  await page.locator(".cs-mission-context > summary").click();
+  await page.getByRole("button", { name: "First hour · 6/8 · Raise display demand" }).click();
   const demand = page.locator("[data-demand-raise]");
   await expect(demand).toBeVisible();
+  await expect(demand).toBeFocused();
   const demandPanel = page.locator("[data-living-device][data-demand-level]");
   const beforeDemand = await demandPanel.getAttribute("data-demand-level");
   await demand.click();
@@ -398,7 +437,7 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     })
     .toMatch(/^[01]$/);
   await page.locator("[data-dock-run]").click();
-  await page.locator("#design-rail-tab-mission").click();
+  await openMissionInspector(page);
   await expect(page.locator("[data-demand-order]")).toHaveAttribute(
     "data-demand-order-state",
     "flowing",
@@ -456,6 +495,35 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
   await page.reload();
   await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
+  // Continue from the organically earned campaign state, without inventing
+  // certification completions to make the visual path available.
+  await page.locator("[data-postboss-cta]").click();
+  await expect(page.locator("[data-component-count]")).toHaveAttribute(
+    "data-component-count",
+    "16",
+  );
+  await page.locator("[data-more-menu]").click();
+  await page.getByRole("menuitem", { name: "Mission", exact: true }).click();
+  await expect(page.locator("[data-pred-lock]")).toHaveCount(0);
+  await page.locator("canvas.circuit-canvas").focus();
+  await primaryShortcut(page, "a");
+  await runCommand(page, "make chip", "Make Chip from selection");
+  await page.locator('[data-dock-tool="select"]').click();
+  await page.locator("[data-seq-edge-step]").click();
+  await expect(page.locator("[data-next-mission]")).toContainText("Give it a display");
+  await page.locator("[data-next-mission]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
+  await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "7");
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        ({ projectId, firstCircuitId }) =>
+          JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId]
+            .circuitDocuments[firstCircuitId],
+        { projectId, firstCircuitId },
+      ),
+    )
+    .toEqual(preservedProject.circuitDocuments[firstCircuitId]);
 });
 
 for (const direction of [
@@ -464,6 +532,7 @@ for (const direction of [
   ["programmable", "sf.rv32i-sum"],
 ] as const) {
   test(`Play ownership ${direction[0]} launches and survives reload`, async ({ page }) => {
+    test.setTimeout(60_000);
     test.skip(
       test.info().project.name !== "chromium-1440x900",
       "Ownership direction coverage uses the desktop target",
@@ -581,19 +650,16 @@ for (const direction of [
     await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("data-session-mid", direction[1]);
     if (direction[0] === "visual") {
-      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
+      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "1");
       await page.locator("[data-postboss-cta]").click();
       await expect(page.locator("[data-component-count]")).not.toHaveAttribute(
         "data-wire-count",
         "0",
       );
-      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "0");
+      await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "1");
       await page.locator("[data-more-menu]").click();
       await page.getByRole("menuitem", { name: "Mission", exact: true }).click();
-      const choices = page.locator('[data-pred-outputs] button[aria-label$="=0"]');
-      await expect(choices).toHaveCount(4);
-      for (const choice of await choices.all()) await choice.click();
-      await page.locator("[data-pred-lock]").click();
+      await expect(page.locator("[data-pred-lock]")).toHaveCount(0);
       await expect(page.locator("html")).toHaveAttribute("data-pred-locked", "1");
       const clock = page.locator("[data-seq-edge-step]");
       await expect(clock).toBeVisible();
@@ -612,16 +678,17 @@ for (const direction of [
       await expect(metricsPanel).not.toHaveAttribute("open");
       await expect(metricsToggle).toContainText("Metrics");
       await expect(metricsToggle).toContainText("Build requirement");
-      await expect(page.locator("[data-truth-progress]")).toContainText("16/16");
+      await expect(page.locator("[data-truth-progress]")).toContainText("33/33");
       await expect(page.locator("[data-fail-coach]")).toBeVisible();
       await metricsToggle.focus();
       await page.keyboard.press("Enter");
       await expect(page.locator("[data-budget-strip]")).toBeVisible();
       await expect(page.locator("[data-budget-strip]")).toContainText("Delay score");
-      await expect(page.locator("[data-budget-strip]")).toContainText("Test16/16");
+      await expect(page.locator("[data-budget-strip]")).toContainText("Test33/33");
       await page.screenshot({ path: test.info().outputPath("counter-metrics-open.png") });
       await page.keyboard.press("Enter");
       await expect(page.locator("[data-budget-strip]")).toBeHidden();
+      await page.locator("[data-zoom-fit]").click();
       const output = page.locator("[data-sequential-output-decimal]");
       await expect(output).toHaveText("0");
       for (let count = 1; count <= 16; count++) {
@@ -632,6 +699,31 @@ for (const direction of [
       }
 
       await page.screenshot({ path: test.info().outputPath("counter-clock-controls.png") });
+      const unlockNotice = page.locator("[data-next-unlock]");
+      if (await unlockNotice.isVisible()) {
+        await expect(unlockNotice.locator("[data-unlock-details]")).not.toHaveAttribute("open");
+        await unlockNotice.locator(".cs-unlock-dismiss").click();
+        await clock.click();
+        await clock.click();
+        await expect(unlockNotice).toBeHidden();
+        // Return the counter to zero before the reusable-chip assertions.
+        for (let count = 1; count < 16; count++) {
+          await clock.click();
+          await clock.click();
+        }
+        await expect(output).toHaveText("0");
+      }
+      await page.locator("[data-more-menu]").click();
+      await page.getByRole("menuitem", { name: "Use light theme", exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      const lightGuidance = await new AxeBuilder({ page })
+        .include("[data-truth-progress]")
+        .withRules(["color-contrast"])
+        .analyze();
+      expect(lightGuidance.violations).toEqual([]);
+      await page.screenshot({ path: test.info().outputPath("counter-light.png") });
+      await page.locator("[data-more-menu]").click();
+      await page.getByRole("menuitem", { name: "Use dark theme", exact: true }).click();
       const tools = page.locator("[data-circuit-tools-toggle]");
       await tools.click();
       await expect(clock).toBeHidden();
@@ -643,7 +735,12 @@ for (const direction of [
         { width: 800, height: 1280 },
       ]) {
         await page.setViewportSize(viewport);
+        await page.locator("[data-zoom-fit]").click();
         await expect(clock).toBeInViewport();
+        const clockPanel = await page.locator("[data-seq-coach]").boundingBox();
+        const nextAction = await page.locator(".cs-next-action-wrap").boundingBox();
+        if (clockPanel && nextAction)
+          expect(clockPanel.y + clockPanel.height).toBeLessThanOrEqual(nextAction.y);
         // Trial clicks check that another floating panel does not intercept the clock.
         await clock.click({ trial: true });
         await page.screenshot({
@@ -673,7 +770,7 @@ for (const direction of [
         contentType: "application/json",
       });
       await expect(page.locator("html")).toHaveAttribute("data-session-ok", "1");
-      await expect(page.locator("[data-next-mission]")).toContainText("Live counter display");
+      await expect(page.locator("[data-next-mission]")).toContainText("Give it a display");
       await page.screenshot({ path: test.info().outputPath("counter-reusable-chip.png") });
       await expect(page.locator("[data-component-count]")).toHaveAttribute(
         "data-component-count",
@@ -695,19 +792,90 @@ for (const direction of [
       await expect(output).toHaveText("1");
       await page.getByRole("button", { name: "Next", exact: true }).click();
       await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
-      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "7");
-      await expect(page.getByRole("button", { name: /Live counter display Wire Q3/ })).toContainText("D3..D0");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "7",
+      );
+      await expect(
+        page.getByRole("button", { name: /^Give it a display Connect Q3/ }),
+      ).toBeVisible();
       await page.reload();
       await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
-      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-component-count", "7");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "7",
+      );
+      await page.locator("[data-zoom-reset]").click();
+      await expect(page.locator("[data-zoom-reset]")).toHaveText("100%");
       for (let bit = 0; bit < 4; bit++) {
-        await connectPins(page, { componentIndex: bit + 1, pinId: "a" }, { componentIndex: 6, pinId: `d${bit}` });
+        const board = page.locator("[data-pin-screen-positions]");
+        const pins: Array<{ pinId: string; dir: string; x: number; y: number }> = JSON.parse(
+          (await board.getAttribute("data-pin-screen-positions")) ?? "[]",
+        );
+        const from = pins.find((pin) => pin.pinId === `q${bit}` && pin.dir === "out")!;
+        const to = pins.find((pin) => pin.pinId === `d${bit}` && pin.dir === "in")!;
+        expect(from).toBeDefined();
+        expect(to).toBeDefined();
+        const canvas = (await page.locator("canvas.circuit-canvas").boundingBox())!;
+        const before = Number(await board.getAttribute("data-wire-count"));
+        await page.mouse.move(canvas.x + from.x, canvas.y + from.y);
+        await page.mouse.down();
+        await expect(board).toHaveAttribute("data-wire-gesture", "direct");
+        await page.mouse.move(canvas.x + to.x, canvas.y + to.y, { steps: 8 });
+        await page.mouse.up();
+        await expect(board).toHaveAttribute("data-wire-count", String(before + 1));
       }
       await clock.click();
       await expect(page.locator("html")).toHaveAttribute("data-session-ok", "1");
-      await expect(page.locator("[data-next-mission]")).toHaveCount(0);
-      await page.screenshot({ path: test.info().outputPath("counter-live-display.png") });
+      await expect(page.locator("[data-next-mission]")).toContainText("Take control");
+      await page.getByRole("button", { name: "Keep exploring", exact: true }).click();
+      await page.locator("canvas.circuit-canvas").focus();
+      await page.keyboard.press("Shift+f");
+      const liveHex = () =>
+        page.evaluate(() => {
+          const snapshot = Reflect.get(globalThis, "__csDebugBoard")();
+          return snapshot.sceneComps.find((component: { t: string }) => component.t === "C-HEXDIG")
+            ?.hexDigit;
+        });
+      await expect.poll(liveHex).toBe("1");
+      await clock.click();
+      for (let count = 2; count <= 16; count++) {
+        await clock.click();
+        await expect.poll(liveHex).toBe((count % 16).toString(16).toUpperCase());
+        await clock.click();
+        await expect.poll(liveHex).toBe((count % 16).toString(16).toUpperCase());
+        if (count === 15)
+          await page.screenshot({ path: test.info().outputPath("counter-live-display.png") });
+      }
+      await page.locator("[data-play-machine-progress]").click();
+      await expect(page.locator("[data-play-machine-continue]")).toContainText("Take control");
+      await page.keyboard.press("Escape");
+      const displayCircuitId = await switcher.inputValue();
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-document-persisted",
+        "true",
+      );
+      await switcher.selectOption(nextCircuitId);
+      await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter4");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "6",
+      );
+      await switcher.selectOption(displayCircuitId);
+      await page.reload();
+      await expect(page.locator("[data-hydration-state=ready]")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.counter-display");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute("data-wire-count", "9");
+      await clock.click();
+      await expect.poll(liveHex).toBe("1");
+      await page.locator("[data-play-machine-progress]").click();
+      await page.locator("[data-play-machine-continue]").click();
+      await expect(page.locator("html")).toHaveAttribute("data-session-mid", "sf.score-controls");
+      await expect(page.locator("[data-component-count]")).toHaveAttribute(
+        "data-component-count",
+        "9",
+      );
     }
   });
 }

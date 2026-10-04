@@ -5,5 +5,18 @@
     "shadcn": {
       "ui": "@signal-foundry/ui"
     }
+  },
+  "rules": {
+    "shadcn/no-restyle": "error",
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-arbitrary-values": "error",
+    "shadcn/no-inline-styles": "error",
+    "shadcn/no-unknown-classes": [
+      "error",
+      {
+        "allow": ["cs-*", "probe-*"]
+      }
+    ],
+    "shadcn/require-static-classes": "error"
   }
 }

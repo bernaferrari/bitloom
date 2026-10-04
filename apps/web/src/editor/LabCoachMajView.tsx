@@ -18,7 +18,7 @@ export function LabCoachMajView(p: LabCoachMidPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "maj" && p.majSnap()}>
-      <div class="text-[12px]" data-maj-coach data-maj-tt data-maj-y={p.majSnap()!.y}>
+      <div class="text-xs" data-maj-coach data-maj-tt data-maj-y={p.majSnap()!.y}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(labCoachMajTitle(p.majSnap()!.title))}
           <span class="cs-chip cs-chip--xs ml-1" data-maj-y-chip>
@@ -28,7 +28,7 @@ export function LabCoachMajView(p: LabCoachMidPanelsProps): JSX.Element {
             {t("coach.chip.ones", localeId())} {p.majSnap()!.onesCount}
           </span>
         </div>
-        <div class="mb-0.5 font-mono text-[12px]" data-maj-sop>
+        <div class="mb-0.5 font-mono text-xs" data-maj-sop>
           {labCoachMajSop(p.majSnap()!.sop)}
         </div>
         <div class="mb-0.5 flex flex-wrap gap-1" data-maj-terms>
@@ -44,7 +44,7 @@ export function LabCoachMajView(p: LabCoachMidPanelsProps): JSX.Element {
             )}
           </For>
         </div>
-        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-maj-rows>
+        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-xs" data-maj-rows>
           <For each={p.majSnap()!.rows}>
             {(r) => (
               <span class={labCoachChipOn(r.active)} data-maj-row={labCoachMajRowKey(r)}>
@@ -56,7 +56,7 @@ export function LabCoachMajView(p: LabCoachMidPanelsProps): JSX.Element {
         <p class="mb-0.5 opacity-80" data-maj-blurb>
           {p.faceLiving(p.majSnap()!.blurb)}
         </p>
-        <p class="mb-1 text-[12px] opacity-70" data-maj-pla>
+        <p class="mb-1 text-xs opacity-70" data-maj-pla>
           {p.faceLiving(p.majSnap()!.plaLine)}
         </p>
         <For each={["a", "b", "c"] as const}>

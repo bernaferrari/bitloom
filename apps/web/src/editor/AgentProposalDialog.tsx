@@ -38,7 +38,7 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
       >
         <div
           ref={dialog}
-          class="max-h-[min(80vh,720px)] w-[min(640px,100%)] overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl"
+          class="ui-max-h-dialog ui-w-dialog overflow-auto rounded-xl border border-border bg-card p-4 text-card-foreground shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-label={t("props.aiProposal", props.locale)}
@@ -48,7 +48,7 @@ export function AgentProposalDialog(props: AgentProposalDialogProps) {
           <h2 class="text-base font-semibold tracking-normal">
             {t("share.aiAssist", props.locale)}
           </h2>
-          <p class="text-muted-foreground" style={{ "font-size": "0.88rem" }}>
+          <p class="text-muted-foreground text-sm">
             {t("share.aiTypedTools", props.locale)}
           </p>
           <button

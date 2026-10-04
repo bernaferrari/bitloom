@@ -6,8 +6,10 @@ import {
   StudioMissionPanelSection,
 } from "./viewPanelSections";
 import { emptyMastery } from "../lib/mastery";
-import { MISSIONS } from "../lib/missions";
+import { MISSIONS, missionById } from "../lib/missions";
 import { loadOwnership } from "../lib/ownership";
+import { createSignal } from "solid-js";
+import { createCircuitDoc, placeComponent, listComponents, type CircuitBinding } from "@signal-foundry/collab";
 
 let rendered: RenderedSolid | undefined;
 
@@ -54,7 +56,7 @@ function overlaysCtx(overrides: Record<string, unknown> = {}) {
       recommendedType: null,
       predictionRequired: false,
     }),
-    binding: () => null,
+    binding: () => undefined,
     components: () => [],
     choosePlaceType: vi.fn(),
     setSelectedIds: vi.fn(),
@@ -312,6 +314,70 @@ describe("StudioBoardOverlaysSection", () => {
     expect(rendered.container.querySelector("[data-empty-board-title]")).not.toBeNull();
     (rendered.container.querySelector("button") as HTMLButtonElement).click();
     expect(ctx.seedDemo).toHaveBeenCalledOnce();
+  });
+
+  it("uses the live hydrated document for the Score Make Chip action", async () => {
+    const [binding, setBinding] = createSignal<CircuitBinding>();
+    const foldModule = vi.fn().mockResolvedValue(undefined);
+    const setSelectedIds = vi.fn();
+    const mission = missionById("sf.counter4")!;
+    const ctx = overlaysCtx({
+      binding,
+      components: () => binding() ? listComponents(binding()!) : [],
+      isEmpty: () => false,
+      activeMission: () => mission,
+      foldModule,
+      setSelectedIds,
+      props: { project: { id: "score-project", name: "Score Machine", metadata: { experience: "play", playMachine: "score" } } },
+    });
+    rendered = renderSolid(() => <StudioBoardOverlaysSection ctx={ctx as never} />);
+    const hydrated = createCircuitDoc("score-hydrated" as never);
+    const input = placeComponent(hydrated, "C-INPUT", { x: 0, y: 0 });
+    const output = placeComponent(hydrated, "C-OUTPUT", { x: 160, y: 0 });
+    placeComponent(hydrated, "C-CONTRACT", { x: -100, y: 0 });
+    setBinding(hydrated);
+    await vi.waitFor(() => expect(rendered!.container.querySelector("[data-score-make-chip]")).not.toBeNull());
+    (rendered.container.querySelector("[data-score-make-chip]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    expect(setSelectedIds).toHaveBeenCalledWith([input, output]);
+    expect(foldModule).toHaveBeenCalledOnce();
+    const replacement = createCircuitDoc("score-replaced" as never);
+    const newInput = placeComponent(replacement, "C-INPUT", { x: 0, y: 0 });
+    setBinding(replacement);
+    (rendered.container.querySelector("[data-score-make-chip]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    expect(setSelectedIds).toHaveBeenLastCalledWith([newInput]);
+    expect(foldModule).toHaveBeenCalledTimes(2);
+    hydrated.doc.destroy(); replacement.doc.destroy();
+  });
+
+  it("keeps a partial user selection when making a Score chip", async () => {
+    const binding = createCircuitDoc("score-partial-fold" as never);
+    const input = placeComponent(binding, "C-INPUT", { x: 0, y: 0 });
+    placeComponent(binding, "C-NOT", { x: 80, y: 0 });
+    placeComponent(binding, "C-OUTPUT", { x: 160, y: 0 });
+    const [selectedIds, setSelection] = createSignal<readonly string[]>([input]);
+    const setSelectedIds = vi.fn((ids: string[]) => setSelection(ids));
+    let folded: readonly string[] = [];
+    const foldModule = vi.fn(async () => { folded = [...selectedIds()]; });
+    const ctx = overlaysCtx({
+      binding: () => binding,
+      components: () => listComponents(binding),
+      selectedIds,
+      setSelectedIds,
+      foldModule,
+      isEmpty: () => false,
+      activeMission: () => missionById("sf.counter4")!,
+      props: { project: { id: "score-project", name: "Score Machine", metadata: { experience: "play", playMachine: "score" } } },
+    });
+    rendered = renderSolid(() => <StudioBoardOverlaysSection ctx={ctx as never} />);
+    await vi.waitFor(() => expect(rendered!.container.querySelector("[data-score-make-chip]")).not.toBeNull());
+    (rendered.container.querySelector("[data-score-make-chip]") as HTMLButtonElement).click();
+    await Promise.resolve();
+    expect(foldModule).toHaveBeenCalledOnce();
+    expect(folded).toEqual([input]);
+    expect(setSelectedIds).not.toHaveBeenCalled();
+    binding.doc.destroy();
   });
 });
 

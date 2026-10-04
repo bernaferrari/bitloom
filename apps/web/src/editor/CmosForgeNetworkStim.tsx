@@ -24,7 +24,7 @@ export function CmosForgeNetworkStim(props: {
   return (
     <>
       <div class="mt-2 flex flex-wrap items-center gap-2">
-        <span class="text-[12px] text-muted-foreground">{t("cmos.stimulus", props.locale)}</span>
+        <span class="text-xs text-muted-foreground">{t("cmos.stimulus", props.locale)}</span>
         <button
           type="button"
           class="cs-btn cs-btn--sm font-mono"
@@ -43,17 +43,17 @@ export function CmosForgeNetworkStim(props: {
             {forgePinLabel("B", props.stimB)}
           </button>
         </Show>
-        <span class="font-mono text-[12px] font-600">{forgeYLabel(props.y)}</span>
+        <span class="font-mono text-xs font-600">{forgeYLabel(props.y)}</span>
       </div>
       <Show when={props.check}>
         {(ch) => (
-          <div class="mt-2 rounded-lg px-2 py-1.5 text-[12px]" classList={forgeCheckClass(ch().ok)}>
+          <div class="mt-2 rounded-lg px-2 py-1.5 text-xs" classList={forgeCheckClass(ch().ok)}>
             {forgeCheckLine(ch().ok)}
             <For each={ch().notes}>{(n) => <div class="text-muted-foreground">{n}</div>}</For>
           </div>
         )}
       </Show>
-      <ul class="mt-2 list-disc space-y-0.5 pl-4 text-[12px] text-muted-foreground">
+      <ul class="mt-2 list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
         <For each={props.notes}>{(n) => <li>{n}</li>}</For>
       </ul>
     </>

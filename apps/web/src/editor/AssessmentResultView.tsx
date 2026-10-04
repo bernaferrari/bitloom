@@ -25,11 +25,11 @@ export function AssessmentResultView(props: AssessmentResultViewProps) {
   const locale = () => props.locale;
   return (
     <div class="mt-4 space-y-2" data-exam-result>
-      <div class="text-[14px] font-650">{t("quiz.sessionComplete", locale())}</div>
+      <div class="text-sm font-650">{t("quiz.sessionComplete", locale())}</div>
       <AssessmentResultSummary {...props} />
       <AssessmentResultRows {...props} />
       <AssessmentResultNext {...props} />
-      <p class="text-[12px] text-muted-foreground">
+      <p class="text-xs text-muted-foreground">
         {t("quiz.readinessDisclaimer", locale())} {t("quiz.heldoutNote", locale())}{" "}
         {t("quiz.pathUnlockNote", locale())}
       </p>

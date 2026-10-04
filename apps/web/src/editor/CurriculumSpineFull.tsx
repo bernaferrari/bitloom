@@ -29,7 +29,7 @@ export function CurriculumSpineFull(props: {
         />
       </Show>
       <Show when={!view().certComplete}>
-        <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+        <p class="mt-0.5 text-xs leading-snug text-muted-foreground">
           {t("rail.gate1First", props.locale)}
         </p>
       </Show>
@@ -37,7 +37,7 @@ export function CurriculumSpineFull(props: {
         <For each={view().chips}>
           {(chip) => (
             <span
-              class="rounded-full border px-2 py-0.5 text-[12px] font-700 uppercase tracking-wide"
+              class="rounded-full border px-2 py-0.5 text-xs font-700 uppercase tracking-wide"
               classList={stageChipClasses(chip.state)}
               data-stage-chip={chip.id}
             >

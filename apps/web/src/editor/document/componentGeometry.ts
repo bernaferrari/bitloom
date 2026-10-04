@@ -41,9 +41,16 @@ export type ComponentGeometry = {
   }[];
 };
 
-export function componentSize(component: GeometryComponent): { w: number; h: number } {
+export function componentSize(
+  component: GeometryComponent,
+  library: GeometryCircuitLibrary = {},
+): { w: number; h: number } {
   if (component.typeId === "C-CONTRACT" || component.typeId === CONTRACT_TYPE)
     return { ...DEFAULT_FRAME_SIZE };
+  if (component.typeId === "C-CODE" || component.typeId === "C-SUBCIRCUIT") {
+    const geometry = componentGeometry(component, library);
+    return { w: geometry.width, h: geometry.height };
+  }
   const variant = getVariant(component.typeId, component.variant);
   const width = variant?.width ?? getComponentDef(component.typeId)?.width ?? 40;
   const height = variant?.height ?? getComponentDef(component.typeId)?.height ?? 28;
@@ -56,11 +63,12 @@ export function componentGeometry(
   component: GeometryComponent,
   library: GeometryCircuitLibrary,
 ): ComponentGeometry {
+  const swapped = component.rotation === 90 || component.rotation === 270;
   if (component.typeId === "C-CODE") {
     const box = layoutCodeBlock(parseCodeBlock(component.code || defaultCodeBlockSource()));
     return {
-      width: box.width,
-      height: box.height,
+      width: swapped ? box.height : box.width,
+      height: swapped ? box.width : box.height,
       baseWidth: box.width,
       baseHeight: box.height,
       pins: box.pins,
@@ -79,8 +87,10 @@ export function componentGeometry(
       if (ports.length) {
         const box = layoutSubcircuitBox(ports);
         return {
-          width: box.width,
-          height: box.height,
+          width: swapped ? box.height : box.width,
+          height: swapped ? box.width : box.height,
+          baseWidth: box.width,
+          baseHeight: box.height,
           pins: box.pins.map((pin) => ({
             id: pin.id,
             name: pin.name,
@@ -105,7 +115,6 @@ export function componentGeometry(
   }));
   const baseWidth = variant?.width ?? definition?.width ?? 40;
   const baseHeight = variant?.height ?? definition?.height ?? 28;
-  const swapped = component.rotation === 90 || component.rotation === 270;
   return {
     width: swapped ? baseHeight : baseWidth,
     height: swapped ? baseWidth : baseHeight,
@@ -124,6 +133,20 @@ export function componentWorldPins(
   const width = geometry.baseWidth ?? geometry.width;
   const height = geometry.baseHeight ?? geometry.height;
   return geometry.pins.map((pin) => {
+    const edge = [
+      { distance: Math.abs(pin.offset.x), x: -1, y: 0 },
+      { distance: Math.abs(width - pin.offset.x), x: 1, y: 0 },
+      { distance: Math.abs(pin.offset.y), x: 0, y: -1 },
+      { distance: Math.abs(height - pin.offset.y), x: 0, y: 1 },
+    ].sort((a, b) => a.distance - b.distance)[0]!;
+    const normal =
+      rotation === 90
+        ? { x: -edge.y, y: edge.x }
+        : rotation === 180
+          ? { x: -edge.x, y: -edge.y }
+          : rotation === 270
+            ? { x: edge.y, y: -edge.x }
+            : { x: edge.x, y: edge.y };
     const offset =
       rotation === 90
         ? { x: height - pin.offset.y, y: pin.offset.x }
@@ -134,6 +157,7 @@ export function componentWorldPins(
             : pin.offset;
     return {
       id: pin.id,
+      normal,
       name: pin.name,
       dir: pin.direction,
       width: pin.bitWidth ?? 1,

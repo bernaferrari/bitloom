@@ -19,6 +19,7 @@ function basePorts(over: Partial<StudioExportMediaPorts> = {}): StudioExportMedi
     getDesktopBridge: () => null,
     restoreSnapshot: () => {},
     refresh: () => {},
+    fitCircuitToView: () => {},
     dispatch: () => {},
     layerId: () => "L0",
     simRunning: () => false,

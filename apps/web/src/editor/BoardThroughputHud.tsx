@@ -83,7 +83,7 @@ export function BoardThroughputHud(props: BoardThroughputHudProps) {
                   <div class="mt-2 border-t border-border/50 pt-2" data-throughput-causal>
                     <button
                       type="button"
-                      class="min-h-11 rounded border border-border px-3 text-left text-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      class="min-h-11 rounded border border-border px-3 text-left text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       aria-expanded={explanationOpen()}
                       onClick={() => {
                         setExplanationOpen((open) => !open);
@@ -92,7 +92,7 @@ export function BoardThroughputHud(props: BoardThroughputHudProps) {
                       {t(explanationOpen() ? "throughput.explainClose" : "throughput.explain", props.locale)}
                     </button>
                     <Show when={explanationOpen()}>
-                      <ol class="mt-2 list-decimal space-y-1 pl-5 text-[12px]" data-causal-chain>
+                      <ol class="mt-2 list-decimal space-y-1 pl-5 text-xs" data-causal-chain>
                         {causal().steps.map((step) => (
                           <li>
                             <Show when={step.kind === "navigation" && step.nodeId} fallback={causalStepLabel(step, props.locale)}>
@@ -115,7 +115,7 @@ export function BoardThroughputHud(props: BoardThroughputHudProps) {
             const measurement = () => result().measurement;
             return (
               <div
-                class="mt-2 border-t border-border/50 pt-2 text-[12px]"
+                class="mt-2 border-t border-border/50 pt-2 text-xs"
                 data-crossroads-result
                 data-crossroads-restored={!props.visible || !props.throughput ? "1" : "0"}
                 data-crossroads-passed={result().passed ? "1" : "0"}

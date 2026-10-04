@@ -62,13 +62,13 @@ export function ComponentCodeTabs(props: {
           aria-labelledby={codeTabId(id)}
           tabIndex={codeTabIndex(props.language === id)}
           hidden={props.language !== id}
-          class="min-h-[12rem] flex-1"
+          class="ui-min-h-code flex-1"
         >
           <Show when={props.language === id}>
             <CodeView
               code={props.code}
               lang={id}
-              class="min-h-[12rem]"
+              class="ui-min-h-code"
               title={codeSourceTitle(
                 t("status.componentCodeSource", props.locale),
                 componentDisplayName(props.selected),

@@ -13,6 +13,13 @@ import {
 } from "./session";
 
 describe("simulation session kernel", () => {
+  it("maps every hex display input to the renderer's actual pin name", () => {
+    const netlist: Netlist = { nodes: ["n3", "n2", "n1", "n0"], gates: [
+      { id: "display", kind: "HEXDIG", inputs: ["n3", "n2", "n1", "n0"], output: "n3" },
+    ] };
+    expect(buildSignalPresentation(netlist, [{ id: "display" }], (c) => c.id, (c, pin) => `${c.id}.${pin}`).nodeByCompPin)
+      .toEqual({ "display.d3": "n3", "display.d2": "n2", "display.d1": "n1", "display.d0": "n0" });
+  });
   it("summarizes four-state values and timed flow", () => {
     const values: Record<string, Logic> = { hi: "1", low: "0", unknown: "X", floating: "Z" };
     expect(summarizeSimulation(values, { deltas: 3, oscillation: false })).toEqual({

@@ -13,13 +13,13 @@ export function ShareLogisimReport(props: { locale: LocaleId; report: ImportRepo
       data-logisim-profile={props.report.profile}
     >
       <div
-        class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground"
+        class="text-xs font-700 uppercase tracking-kicker text-muted-foreground"
         data-logisim-place-count={String(props.report.placeables?.length ?? 0)}
       >
         {importReportHeadline(props.report, props.locale)}
       </div>
       <Show when={props.report.items.length}>
-        <div class="text-[12px] text-muted-foreground" data-logisim-class-summary>
+        <div class="text-xs text-muted-foreground" data-logisim-class-summary>
           {t("share.classSummary", props.locale).replace(
             "{summary}",
             importClassSummary(props.report.items, props.locale),
@@ -29,7 +29,7 @@ export function ShareLogisimReport(props: { locale: LocaleId; report: ImportRepo
       <Show when={props.report.errors.length}>
         <For each={props.report.errors}>
           {(error) => (
-            <div class="font-mono text-[12px] text-rose-200" data-logisim-error>
+            <div class="font-mono text-xs text-foreground" data-logisim-error>
               {t("share.errTag", props.locale)} {error}
             </div>
           )}
@@ -38,7 +38,7 @@ export function ShareLogisimReport(props: { locale: LocaleId; report: ImportRepo
       <Show when={props.report.warnings.length}>
         <For each={props.report.warnings}>
           {(warning) => (
-            <div class="font-mono text-[12px] text-amber-100" data-logisim-warning>
+            <div class="font-mono text-xs text-foreground" data-logisim-warning>
               {t("share.warnTag", props.locale)} {warning}
             </div>
           )}
@@ -47,7 +47,7 @@ export function ShareLogisimReport(props: { locale: LocaleId; report: ImportRepo
       <For each={props.report.items}>
         {(item) => (
           <div
-            class="flex justify-between gap-2 font-mono text-[12px] text-muted-foreground"
+            class="flex justify-between gap-2 font-mono text-xs text-muted-foreground"
             data-logisim-item
             data-logisim-class={item.classification}
           >

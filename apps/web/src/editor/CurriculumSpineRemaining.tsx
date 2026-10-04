@@ -17,10 +17,10 @@ export function CurriculumSpineRemaining(props: {
     <>
       <Show when={view().remaining.length}>
         <div class="mt-1.5" data-stage-remaining>
-          <div class="text-[12px] font-700 text-amber-100/90">
+          <div class="text-xs font-700 text-foreground">
             {t("rail.stillRequired", props.locale)}
           </div>
-          <p class="mt-0.5 text-[12px] leading-snug text-amber-50/80" data-stage-required-tip>
+          <p class="mt-0.5 text-xs leading-snug text-sidebar/80" data-stage-required-tip>
             {t("stage.requiredTip", props.locale)}
           </p>
           <button
@@ -36,7 +36,7 @@ export function CurriculumSpineRemaining(props: {
               {(x) => (
                 <button
                   type="button"
-                  class="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[12px] font-600 text-amber-50 hover:border-amber-400/60"
+                  class="rounded-full border border-warning/35 bg-warning/10 px-2 py-0.5 text-xs font-600 text-sidebar hover:border-warning/60"
                   data-stage-required-id={x.id}
                   data-stage-required-track={x.track}
                   data-stage-required-beat={remainingBeatAttr(x.beat)}
@@ -47,7 +47,7 @@ export function CurriculumSpineRemaining(props: {
                   <span class="block">{x.title}</span>
                   <Show when={x.beatLabel}>
                     <span
-                      class="block text-[12px] font-700 uppercase tracking-wide opacity-80"
+                      class="block text-xs font-700 uppercase tracking-wide opacity-80"
                       data-stage-required-beat-label
                     >
                       {x.beatLabel}

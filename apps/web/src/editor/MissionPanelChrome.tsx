@@ -36,19 +36,20 @@ export function MissionPanelChrome(props: MissionPanelViewProps) {
         }
       >
         <div class="border-b border-border/70 px-3 py-3" data-play-mission-goal>
-          <h2 id="mission-panel-title" class="text-[15px] font-semibold">
+          <h2 id="mission-panel-title" class="ui-text-15 font-semibold">
             {props.copy.title}
           </h2>
-          <p class="mt-2 text-[13px] leading-relaxed" data-mission-goal>
+          <p class="mt-2 ui-text-13 leading-relaxed" data-mission-goal>
             {taskCopy(mission().goal || props.copy.goal)}
           </p>
-          <details class="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+          <details class="mt-2 text-xs leading-relaxed text-muted-foreground">
             <summary class="cursor-pointer">{t("play.howItWorks", props.locale)}</summary>
             <p class="mt-2">{props.copy.blurb}</p>
           </details>
         </div>
       </Show>
       <MissionPanelBody
+        searchActive={!!props.labSearch.trim()}
         locale={props.locale}
         mission={mission()}
         predLocal={props.predLocal}

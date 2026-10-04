@@ -8,6 +8,72 @@ import { playerBrand } from "./brand";
 export type LocaleId = "en" | "pt-BR";
 
 const en = {
+  "home.scoreMachineEntry": "Build a score machine",
+  "home.scoreMachineCouldNotOpen": "Could not open machine",
+  "home.scoreMachineOpening": "Opening machine…",
+  "home.scoreMachineUnavailable":
+    "This machine could not be opened. Refresh Projects to find your saved work.",
+  "home.scoreMachineEntryHint":
+    "Know gates already? Build a counter, give it a display, then add pause and reset.",
+  "home.scoreMachineProject": "Score machine",
+  "home.scoreMachineContinue": "Continue machine journey",
+  "home.scoreMachineProgress": "{done}/{total} builds tested",
+  "play.scoreMachine.title": "Score Machine",
+  "play.scoreMachine.summary": "{stage}/{total} · {goal}",
+  "play.scoreMachine.purpose":
+    "Build a counter, turn it into a visible score, then add pause and reset.",
+  "play.scoreMachine.current": "Current build",
+  "play.scoreMachine.passing": "Passing now",
+  "play.scoreMachine.tested": "Tested build",
+  "play.scoreMachine.saved": "Saved build",
+  "play.scoreMachine.ahead": "Ahead",
+  "play.scoreMachine.revisit": "Revisit build",
+  "play.scoreMachine.open": "Open build",
+  "play.scoreMachine.revisitLabel": "Open {stage}: {name}",
+  "play.scoreMachine.savedAs": "Saved as {name}",
+  "play.scoreMachine.next": "Next: {goal}",
+  "play.scoreMachine.complete":
+    "All three builds tested. Revisit any build and keep experimenting.",
+  "play.scoreMachine.checkAgain": "You tested this build before. Check again after changes.",
+  "play.scoreMachine.saveFailed":
+    "Your circuit passed, but its journey checkpoint could not be saved. Retry the test after freeing storage.",
+  "play.scoreMachine.takeaway.counter":
+    "Your counter advances once per rising edge and wraps F back to 0.",
+  "play.scoreMachine.takeaway.display":
+    "The same four bits now have a readable face. Next, make the score pause and reset.",
+  "play.scoreMachine.takeaway.controls":
+    "Your score holds while paused. Reset wins on the next rising edge.",
+  "hud.cpiHelp": "Cycles per instruction — lower is better",
+  "hud.ipcHelp": "Instructions per cycle — higher is better",
+  "hud.overBudget": "Over budget",
+  "hud.passed": "Test passed",
+  "hud.untested": "Not tested",
+  "hud.empty": "Start building",
+  "hud.nextEmpty":
+    "Place an input, a gate, and an output. Connect their ports to build a signal path.",
+  "hud.nextTest": "Connect your components, then run a test to check the outputs.",
+  "hud.nextBudget": "Reduce the highlighted gate, area, or delay cost, then test again.",
+  "hud.nextFailed":
+    "{passed} of {total} cases passed. Inspect the failing outputs and their connections, then test again.",
+  "hud.nextPassed": "All test cases passed. Keep experimenting or move to the next challenge.",
+  "hud.nextHierarchy":
+    "The outputs match. Package the required logic into a reusable chip to complete this build.",
+  "hud.nextCmos":
+    "The outputs match. Complete the required CMOS implementation to finish this build.",
+  "canvas.startTitle": "Build a signal path",
+  "canvas.startBody":
+    "Choose an input, a gate, and an output from Parts. Connect their ports, then run the circuit.",
+  "canvas.liveSignals": "Live signals",
+  "canvas.noSignals": "No signals yet. Connect an input to start observing values.",
+  "canvas.signal": "Signal {n}",
+  "canvas.low": "Low",
+  "canvas.high": "High",
+  "canvas.unknown": "Unknown",
+  "canvas.floating": "Floating",
+  "canvas.toggleInput": "Click an input to toggle its value.",
+  "canvas.activeLayer": "Active layer",
+  "canvas.fit": "Fit circuit or selection",
+  "canvas.suggested": "Suggested",
   "agent.logAccepted": "Accepted {n} parts + {w} wires (undoable).",
   "agent.logRejectedN": "Rejected {n} ghost parts.",
   "agent.logRejected": "Rejected.",
@@ -100,8 +166,8 @@ const en = {
   "layers.showFloor": "Show floor · Living Device",
   "layers.hideFloor": "Hide floor · Living Device",
 
-  "app.crashTitle": "Something broke on this Living Device screen — Support FAQ if it repeats",
-  "app.crashRetry": "Try again · Living Device",
+  "app.crashTitle": "Something went wrong",
+  "app.crashRetry": "Try again",
 
   "common.copy": "Copy",
   "status.partsCopied": "Copied {n} parts · Living Device",
@@ -122,6 +188,31 @@ const en = {
     "Law: place count is palette activity on fabric. Place {n} · Living Device palette.",
   "share.ok": "OK",
   "share.fmtJson": "JSON",
+
+  "home.allProjects": "All projects",
+  "home.showAllProjects": "View all {count} projects",
+  "home.showRecentProjects": "Show recent projects",
+  "home.searchProjects": "Search projects",
+  "home.noMatchingProjects": "No projects match “{query}”. Try a different name.",
+  "home.playProject": "First light",
+  "home.studioProject": "Untitled circuit",
+  "home.experience.playHint": "A first win in 5–8 minutes",
+  "home.experience.studioHint": "A blank canvas. Your rules.",
+  "home.experience.classroomHint": "Start with a guided assignment",
+  "stuck.recovery": "Restart options",
+
+  "home.previewTitle": "Try a live circuit",
+  "home.previewToggle": "Toggle input A",
+  "home.previewHint": "Flip A. The inverter gives you the opposite at Y.",
+  "home.previewLightOn": "A is 0. Y is 1. The light is on.",
+  "home.previewLightOff": "A is 1. Y is 0. The light is off.",
+
+  "home.crashSummary":
+    "A previous session hit a problem. Your saved circuits should still be here.",
+  "home.crashDetails": "Error details",
+  "mission.noResults": "No lessons match your search. Try a gate name or clear the search.",
+  "hud.freeBuild": "Free build",
+  "hud.nextFreeBuild": "Toggle an input to follow the signals. Open Debugger to inspect a value.",
 
   "home.crashTitle": "Recover your local work",
   "home.support": "Support FAQ",
@@ -148,12 +239,12 @@ const en = {
   "learn.optionalClassroom": "Optional Classroom practice",
   "learn.classroomTitle": "Build your first circuit with feedback",
   "learn.classroomSummary":
-    "Build an inverter, test your prediction, then keep experimenting with the same circuit in Play or Studio.",
+    "Build an inverter, test your prediction, and keep your circuit and evidence together.",
   "learn.classroomAction": "Start intro assignment",
   "learn.classroomMeta": "Keep your circuit and everything you build",
-  "learn.sharedArtifact": "Keep building the same circuit",
+  "learn.sharedArtifact": "Pick up where you left off",
   "learn.sharedArtifactSummary":
-    "Take your circuit from a guided challenge to your own machine. Your components, connections, and results stay with you.",
+    "Your saved projects stay on this device. Open Projects whenever you want to continue your work.",
   "learn.playAction": "Open Play practice",
   "learn.playMeta": "Open-ended building and scaling",
   "learn.studioAction": "Open Studio",
@@ -196,6 +287,7 @@ const en = {
   "status.packedMixed": "Packed and scalar parts need an explicit adapter: {detail}",
   "status.packedUnsupported": "This packed part is not simulated yet: {detail}",
   "status.packedWidth": "Packed net width mismatch: {detail}",
+  "status.packedEndpoint": "A wire points to a missing pin. Reconnect it.",
   "status.packedInput": "{name} = {value}",
   "packedInput.label": "Packed value",
   "packedInput.empty": "Enter a value.",
@@ -321,6 +413,60 @@ const en = {
   "classroom.testsPassedTitle": "Tests passed",
   "classroom.testFailedTitle": "Circuit needs a fix",
   "classroom.submittedTitle": "Assignment submitted",
+  "classroom.startFailedTitle": "Could not open the assignment",
+  "classroom.startFailedBody":
+    "Try opening the starter again. If it still fails, use Recovery to download a backup.",
+  "classroom.checkUnavailableTitle": "Could not check this project",
+  "classroom.checkUnavailableBody":
+    "Your project is still available. Try the visible tests again, or open the project to review it.",
+  "classroom.saveFailedTitle": "Could not save your evidence",
+  "classroom.saveFailedBody": "Keep this page open and try again before leaving.",
+  "classroom.nextTestHint": "Next: run the visible tests on your saved circuit.",
+  "classroom.nextExplanationHint": "Next: explain your design before submitting.",
+  "classroom.readyHint": "Your evidence is ready. Submit when you are happy with your work.",
+  "classroom.attemptLimitHint": "No submission attempts remain for this assignment.",
+  "quiz.assignmentUnavailableTitle": "This assignment is not available",
+  "quiz.assignmentUnavailableBody":
+    "Check the assignment link or open the introductory Classroom task.",
+  "quiz.openIntroAssignment": "Open the introductory assignment",
+  "settings.languageDisplay": "Language and display",
+  "settings.backupsData": "Backups and saved data",
+  "settings.privacyLocal":
+    "Crash notes stay on this device. Nothing is uploaded unless you share it.",
+  "settings.restoringBackup": "Restoring backup…",
+  "settings.aboutPrivacy": "About and privacy",
+  "debug.signalsEmpty":
+    "Run or step the circuit to discover signals. Choose a signal to explain its value.",
+  "debug.showAllDiagnostics": "Show all {n} diagnostics",
+  "debug.showFewerDiagnostics": "Show fewer diagnostics",
+  "debug.waveSummary": "Showing {shown} of {total} samples · {signals} of {totalSignals} signals",
+  "debug.waveMissing": "Not recorded in this sample",
+  "history.emptyHint":
+    "Give this circuit a name above, then save a version you can compare or restore.",
+  "share.saveImage": "Save a circuit image",
+  "share.imageHint":
+    "Save the current canvas view as a picture, or copy an editable snapshot of this circuit.",
+  "share.snapshotHint":
+    "Editable circuit files include linked chips. A full backup preserves every project and sheet.",
+  "share.openRecovery": "Back up a project",
+  "share.saveSnapshot": "Save editable circuit (.json)",
+  "share.openSnapshot": "Open editable circuit (.json)…",
+  "share.openSnapshotHint":
+    "Replaces this circuit with a saved file. Undo restores your previous circuit.",
+  "share.openSnapshotFailed":
+    "Could not open the circuit file. Try again or check the file format.",
+  "status.saveFailed": "Could not save the file. Your project is still available on this device.",
+  "status.modulesMissing":
+    "This circuit needs linked modules that are not in this project. Restore the full project backup instead. Your current work is unchanged.",
+  "share.summaryHint":
+    "A text summary describes this circuit. Your saved project stays on this device.",
+  "share.copyFailed": "Could not copy. Try again, or save an image instead.",
+  "share.copying": "Copying…",
+  "share.systemFailed": "Could not open sharing. Try copying a summary or saving an image.",
+  "palette.clearSearch": "Clear search",
+  "palette.searchResults": "Search results",
+  "palette.results": "{n} parts found",
+  "palette.keyboardChoice": "{name} · Enter to place",
   "classroom.submissionBlockedTitle": "Submission blocked",
   "classroom.submissionSaved":
     "Assignment submitted locally. Your evidence is saved with this project.",
@@ -339,9 +485,9 @@ const en = {
   "home.hero3": "Grow lamps into real computers.",
   "home.lede":
     "Build a working circuit, observe it on the Living Device, add demand, redesign, then Make Chip to scale.",
-  "home.how1": "1 · Build a circuit and observe the Living Device respond.",
-  "home.how2": "2 · Add demand when you want to stress a working circuit.",
-  "home.how3": "3 · Redesign, then Make Chip and stamp copies to scale.",
+  "home.how1": "1 · Build a circuit and watch its signals change.",
+  "home.how2": "2 · Test your ideas, then turn up demand when you’re ready.",
+  "home.how3": "3 · Turn a working circuit into a reusable chip.",
   "home.loopTipGoal": "Build → observe → demand → redesign → Make Chip → scale",
   "home.loopTipBlurb":
     "Build and observe the Living Device, Predict and Test, add demand, redesign, then Make Chip to scale.",
@@ -363,7 +509,7 @@ const en = {
     "Hover a term for the MIT definition. Glossary is lookup, not a substitute for predicting the row on Living Device.",
   "glossary.tipSupport": "Support FAQ · lab glossary on Living Device",
   "chrome.keyboardTipBlurb":
-    "Law: Esc pauses, R runs, ⌘Enter tests. Once per profile. Esc pauses · R runs Living Device · ⌘Enter tests. On Deck, prefer the pad map. Support FAQ · Deck.",
+    "V selects · H pans · W connects · R rotates · ⌘/Ctrl Enter tests · ? opens shortcuts.",
   "chrome.keyboardTipSupport": "Support FAQ · keyboard loop on Living Device",
   "chrome.controllerTipBlurb":
     "Law: Living Device is top-right; softlock has a FAQ. Shown once per profile on first pad connect. Living Device is top-right. Softlock? Support FAQ → Deck/softlock.",
@@ -393,8 +539,7 @@ const en = {
     "Sequential tip: one engine across time on Living Device — edges change state; levels between edges hold.",
   "seq.tipSupport": "Support FAQ · sequential edges on Living Device",
   "status.edgeStepSupport": "Understand clock timing",
-  "arch.tipGoal":
-    "Law: ISA pick is a lens, not a finished core. ISA pick is a lens on Living Device, not a finished core.",
+  "arch.tipGoal": "Start with a working example.",
   "why.emptyTip":
     "Law: Why is causal after a fail. MIT “why”: watch Living Device lamps, then click a net after Test fails to see which driver won.",
   "why.emptySupport": "Support FAQ · Why probes on Living Device",
@@ -457,7 +602,7 @@ const en = {
     "Law: seal one bit-slice, stamp width, chain carry. Width wall — Make Chip a bit-slice, stamp width, then chain carry on Living Device. Support FAQ · hierarchy.",
   "ghost.tipSupport": "Support FAQ · ghost bill on Living Device",
   "width.tipSupport": "Support FAQ · width wall on Living Device",
-  "research.lockTipGoal": "Locked — finish prerequisites · Living Device spine first",
+  "research.lockTipGoal": "Prerequisites",
   "stage.requiredTip":
     "Law: required chips open labs; electives wait — lamps still decide unlock. Tap a chip to open that lab on Living Device. Stage unlock waits on these — electives (hazards, buses, Mealy/Moore, predict) can wait.",
   "stage.requiredSupport":
@@ -672,8 +817,8 @@ const en = {
     "Law: blueprint plans before fabric edits. Blueprint · plan before Living Device.",
   "tab.design": "Design",
   "tab.code": "Code",
-  "tab.why": "Why",
-  "tab.tree": "Tree",
+  "tab.why": "Debug",
+  "tab.tree": "Research",
   "rail.oneCapsuleShort": "One capsule at a time — finish the center coach.",
   "tab.share": "Share",
   "palette.search": "Search components…",
@@ -732,10 +877,8 @@ const en = {
   "status.runStarlarkNamed": "Run {name} · Living Device generator",
   "status.fullCircuitExport":
     "Law: full export is a local netlist snapshot. Full circuit export… · Living Device netlist snapshot.",
-  "status.copyBluespecFsm":
-    "Law: lamps remain the truth. Copy Bluespec (FSM rules) · Living Device still the lamp truth.",
-  "status.copyVerilogStructural":
-    "Law: structural Verilog is a netlist snapshot of fabric. Copy Verilog (structural) · Living Device netlist snapshot.",
+  "status.copyBluespecFsm": "Copy state-machine HDL",
+  "status.copyVerilogStructural": "Copy Verilog",
   "status.failingVectorRow":
     "Law: fail rows are lamp truth. Failing vector · row {n} · Living Device lamps.",
   "status.mismatchedOuts":
@@ -747,9 +890,10 @@ const en = {
     "Law: pocket modules stay on Living Device fabric. Support FAQ · pocket modules on Living Device.",
   "status.propsEmptyHdl":
     "Law: one part, one structural stub. Select a single part to view a structural stub of its ports (live net names when wired). HDL follows Living Device wiring.",
-  "code.supportFaq": "Support FAQ · Code / HDL on Living Device",
+  "code.supportFaq": "About code formats",
   "status.edgeStepBtn": "Step clock",
   "status.seqCoachTitle": "Clock & timing",
+  "play.scoreMachine.continue": "Continue: {title}",
   "hud.delayScore": "Delay score",
   "hud.simTime": "Sim time",
   "hud.metrics": "Metrics",
@@ -889,20 +1033,14 @@ const en = {
   "stuck.supportFaq": "Support FAQ · Living Device self-rescue",
   "stuck.notTipSupport": "Support FAQ · stuck coach on Living Device",
   "chrome.notTipPrimarySupport": "Support FAQ · board coach on Living Device",
-  "stuck.resetProgress":
-    "Law: start certification over is last resort after Living Device check · Support FAQ. Start certification over · last resort after Living Device check · Support FAQ",
-  "why.title": "Law: Causal Why is lamp provenance on fabric. Causal Why · Living Device.",
-  "why.blurb":
-    "Law: symptom first, then cause. MIT-style explain: Living Device shows the symptom; pick a signal and ask why — drive, contention, or open.",
-  "why.supportFaq": "Support FAQ · Why on Living Device",
-  "why.explainSelected":
-    "Law: explain selected against lamp truth. Explain selected part · match Living Device lamps.",
-  "why.runExplain":
-    "Law: run sim, then explain a signal. Run sim · explain a signal on Living Device.",
-  "why.empty":
-    "Law: Why needs a live value. No live probes yet — place parts, watch Living Device, run sim, or use the button above.",
-  "why.placeholder":
-    "Law: pick a net, then Explain. Select a gate/output and click Explain to see why the engine drove 0 / 1 / X / Z — match it to Living Device lamps.",
+  "stuck.resetProgress": "Reset learning progress",
+  "why.title": "Signal inspector",
+  "why.blurb": "Inspect a signal to understand its value.",
+  "why.supportFaq": "Debugging help",
+  "why.explainSelected": "Explain selection",
+  "why.runExplain": "Run and explain",
+  "why.empty": "Select a component or signal to see what drives its value.",
+  "why.placeholder": "Select a component, then choose Explain selection.",
   "why.thisValue":
     "Law: why this value is causal lamp provenance. Why this value on Living Device.",
   "why.walkIn":
@@ -926,9 +1064,8 @@ const en = {
   "why.xzTipSupport": "Support FAQ · X vs Z on Living Device",
   "why.summary":
     "Law: Why summary is lamp value plus cause detail. {name} is {val} on Living Device. {detail}",
-  "empty.noSelection": "No selection · click a Living Device part",
-  "empty.designBody":
-    "Law: one part at a time. Design edits one part at a time — labels, rotation, ports. Click a part on the board, or select the first. Living Device is the lamp truth.",
+  "empty.noSelection": "Nothing selected",
+  "empty.designBody": "Select a component to edit its name, position, and behavior.",
   "empty.designSupport":
     "Law: Support FAQ covers design selection on Living Device. Support FAQ · design selection on Living Device",
   "empty.codeSupport":
@@ -945,14 +1082,13 @@ const en = {
   "empty.insideChipBlurb":
     "Law: guts edit the black box; Up returns. Build this chip's internals here — Up takes you back to the parent Living Device fabric.",
   "empty.thinkingDesk": "Thinking desk · Living Device plan",
-  "research.title": "Research tree",
-  "research.help":
-    "Factorio-style unlocks toward RISC-V. Clear missions or research nodes — spend stars to open tracks early. Living Device stays the honesty check.",
-  "research.crystallized": "Crystallized components · Living Device unlocks",
-  "research.foldHint": "Build → test → Make Chip into a reusable block on Living Device.",
+  "research.title": "Research",
+  "research.help": "Unlock components and processor examples as you complete projects.",
+  "research.crystallized": "Component library",
+  "research.foldHint": "Turn a tested selection into a reusable component with Make Chip.",
   "research.status": "Research tree — crystallize unlocks · Living Device factory",
-  "arch.title": "Architecture workbench",
-  "arch.isaFamily": "ISA family",
+  "arch.title": "System examples",
+  "arch.isaFamily": "Instruction set",
   "menu.runSim": "Law: run simulation lights Living Device lamps. Run simulation · Living Device.",
   "menu.mission": "Mission · Living Device",
   "menu.debugger": "Debugger · Living Device",
@@ -992,7 +1128,7 @@ const en = {
   "settings.keymap.cancel": "Cancel/Pause · Living Device freeze",
   "settings.keymap.thisHelp": "This help · Living Device keys",
   "settings.keymap.controller":
-    "Law: Steam Input maps face buttons; R runs lamps. Controller: map face buttons to V/W/R via Steam Input · R runs Living Device.",
+    "Controller: use the on-screen tool hints. Keyboard: V Select · H Hand · W Wire · R Rotate.",
   "settings.achievements":
     "Law: achievements settings mirror path mastery. Achievements · Living Device path.",
   "settings.perfMode":
@@ -1055,14 +1191,13 @@ const en = {
   "share.errors": "Law: import errors are classified, not silent. ERRORS · Living Device import.",
   "share.system": "System share · Living Device…",
   "pause.kicker": "Paused · Living Device · Esc/Start",
-  "pause.title": "Studio paused · Living Device frozen",
-  "pause.body":
-    "Hotkeys locked. Resume to Predict → wire → Test on Living Device. Open keymap or Support FAQ from pause if stuck.",
+  "pause.title": "Paused",
+  "pause.body": "Resume when you’re ready to continue.",
   "pause.deck": " Deck: Start toggles pause · Living Device loop stays the same.",
   "pause.resume": "Resume · Living Device",
-  "pause.supportFaq": "Support FAQ · Living Device softlock / Test / hierarchy / Play help",
+  "pause.supportFaq": "Help",
   "pause.settings": "Settings · Living Device",
-  "pause.aria": "Paused · Living Device studio",
+  "pause.aria": "Editor paused",
   "banner.offlineAria": "Offline · Living Device local-only",
   "banner.viewerAria":
     "Law: viewer mode is read-only on Living Device. Viewer mode · Living Device read-only.",
@@ -1309,8 +1444,8 @@ const en = {
     "Law: select a working slice before Make Chip. Select parts to Make Chip on Living Device.",
   "status.createCircuitFirst":
     "Law: hierarchy needs a child circuit. Create another circuit first, then place a Subcircuit · Living Device hierarchy needs a child.",
-  "chrome.flipH": "Flip H · Living Device",
-  "chrome.flipV": "Flip V · Living Device",
+  "chrome.flipH": "Flip horizontally (Shift+H)",
+  "chrome.flipV": "Flip vertically (Shift+V)",
   "chrome.activeFloor":
     "Law: active floor is hierarchy layer, not 3D Z. Active floor (spatial layer — Z reserved for 3D) · Living Device hierarchy.",
   "path.choose":
@@ -1340,6 +1475,7 @@ const en = {
     "Law: rail error — Support FAQ; fabric still editable. Mission rail error · Support FAQ · Living Device still editable.",
   "canvas.tipPlace":
     "Law: place, then wire for light. Place: click board to drop the selected part — Living Device will light when wired.",
+  "canvas.placeHint": "Click the canvas to place {name}",
   "canvas.tipWire":
     "Law: pin→pin drives lamps. Wire: click pin → pin (chip ports too). Esc cancels the rubber band. Living Device needs driven nets.",
   "chrome.wireModeBlurb":
@@ -1547,7 +1683,7 @@ const en = {
   "status.grouped": "Grouped · Living Device selection",
   "status.lockedNotDeleted":
     "Law: locks protect sealed work. Locked parts not deleted · Living Device keeps sealed work.",
-  "status.keyboardHelp": "Keyboard help — Settings · R runs Living Device",
+  "status.keyboardHelp": "V Select · H Hand · W Wire · R Rotate · ⌘/Ctrl Enter Test · ? Shortcuts",
   "status.moveOverStacked": "Move cursor over stacked parts · Living Device selection",
   "status.oneUnderCursor": "1 part under cursor · Living Device",
   "status.nUnderCursor": "{n} parts under cursor · Living Device",
@@ -2197,10 +2333,9 @@ const en = {
   "glossary.exampleLabel": "Example · Living Device:",
   "rail.labGlossary":
     "Law: lab glossary is MIT terms on fabric. Lab glossary · Living Device terms.",
-  "rail.crystallize":
-    "Law: crystallize seals a named law on lamps. Crystallize · seal Living Device law.",
+  "rail.crystallize": "Unlock",
   "rail.promise": "Promise · Living Device contract",
-  "rail.arrange": "Arrange · Living Device layout",
+  "rail.arrange": "Arrange",
   "rail.compare": "Compare · Living Device versions",
   "rail.restore": "Restore · Living Device version",
   "rail.achievement":
@@ -2219,10 +2354,8 @@ const en = {
   "home.architecturePaths":
     "Law: architecture paths deepen factory labs after cert. Architecture paths · Living Device factory.",
   "home.refresh": "Refresh projects",
-  "rail.stateMachines":
-    "Law: FSM rail is state machines on lamps. State machines · Living Device FSM.",
-  "rail.placeCounterFsm":
-    "Law: counter FSM shows Q lamps. Place 2-bit counter FSM · Living Device shows Q lamps.",
+  "rail.stateMachines": "State machines",
+  "rail.placeCounterFsm": "Insert 2-bit counter",
   "rail.hdlExport": "HDL export · Living Device",
   "rail.openShareExports":
     "Law: Share exports leave this device as files. Open Share exports · Living Device netlist leaves this device.",
@@ -2634,7 +2767,7 @@ const en = {
     "Law: softlock prefs reset is last-resort spine restart after backup. Reset progress + preferences… · Living Device spine restarts.",
   "home.resetProgressAndPrefs":
     "Law: reset progress+prefs restarts spine after export backup. Reset progress + preferences · Living Device spine restarts.",
-  "pause.keymapTitle": "Keyboard & controller map · Living Device",
+  "pause.keymapTitle": "Keyboard shortcuts",
   "chrome.offlineDesktop": "Offline desktop · Living Device local-first",
   "prompt.wireName": "Wire / net name",
   "tour.next": "Next · Living Device",
@@ -2728,8 +2861,7 @@ const en = {
     "Law: full Gate-2 depth list is optional transfer on Living Device. Show full Gate-2 transfer catalog",
   "support.gate2CatalogBlurb":
     "Law: not a softlock wall — optional MIT-depth topics for Transfer complete. Full optional catalog (Gate-2 path quiz / living labs). Weak domains reopen denser labs; Transfer complete stays optional.",
-  "mission.failRebuild":
-    "Law: fail → rebuild on Living Device lamps, not rage-reset. Rerun Test structure, open Support FAQ, then specialty electives if the path exam marked a weak domain.",
+  "mission.failRebuild": "Try one small change, then test again.",
   "exam.transferHint":
     "Law: failed path exam maps weak domains to rebuild labs — not a hard lock. Weak domains reopen denser Living Device labs and specialty electives; Transfer complete stays optional · Support FAQ.",
   "settings.supportOpen": "Show answers · Living Device FAQ",
@@ -2789,8 +2921,7 @@ const en = {
   "spine.labPathTip":
     "Law: Living Device lab path — finish the current MIT lab beat (BUILD → RUN → EXPLAIN when shown), then Advance; locked chips stay locked for a reason.",
   "spine.labPathSupport": "Support FAQ · lab path on Living Device",
-  "studio.fsmPhotoBlurb":
-    "Law: FSM photo import becomes bubbles+table on Living Device; gates emit for you. Your 2014 Logisim FSM photo → bubbles + table here, gates emitted for you. Import stuck? Support FAQ · logisim.",
+  "studio.fsmPhotoBlurb": "Insert an example circuit to explore its states and transitions.",
   "pause.tipBlurb":
     "Resume → Predict → wire → Test → Make Chip when the law is reusable. Settings holds Support FAQ for softlocks. Living Device stays the lamp truth.",
   "pause.tipSupport": "Support FAQ · pause menu on Living Device",
@@ -2852,7 +2983,7 @@ const en = {
   "analytics.empty":
     "Law: no events yet — place a gate or clear a mission on lamps. No studio events yet — place a gate or clear a mission on Living Device, then Refresh.",
   "status.noFurtherMissions":
-    "Law: free play stays when the queue is empty. No further unlocked missions — clear stage requirements or pick electives · Living Device free play stays open.",
+    "No new lessons are available yet. Keep building or choose another challenge.",
   "path.staticTip":
     "Law: clear a static capsule before a hard path. Tip: clear a static capsule (Blueprint OR, Voltage, or Gate 1 review) before a hard path — that warms the closed-tool muscle. Optional Living Device demand is when you want pressure, not a fail timer. Living Device returns after Submit. Support FAQ · path choice.",
   "home.pathDelayedTip":
@@ -2973,8 +3104,8 @@ const en = {
   "settings.privacySupport":
     "Law: privacy wipe is local-first — export backup first on Living Device. Support FAQ · privacy wipe on Living Device.",
   "app.crashBody":
-    "Error: {msg}. Try again, or return home. Your local Living Device circuits should still be saved. Softlock loop? Support FAQ on Home.",
-  "app.crashHome": "Go home · Living Device hub",
+    "Your saved circuits should still be here. Try again or return to projects. Error: {msg}",
+  "app.crashHome": "Go to projects",
   "welcome.browse": "Explore home",
   "status.resetProgressSoft":
     "Law: softlock escape restarts spine after export backup. Reset progress (softlock escape) · Living Device spine restarts · Support FAQ has more rescue paths.",
@@ -2982,17 +3113,16 @@ const en = {
   "coach.tab.run": "Run",
   "cta.backHome":
     "Law: back to home keeps Living Device spine progress. Back to home · Living Device spine.",
-  "cta.quitHome": "Quit to home · Living Device progress is local",
-  "cta.quitHomeEllipsis": "Quit to home… · Living Device progress is local",
-  "cta.quitHomeConfirm": "Leave studio for home? Living Device progress stays on this device.",
+  "cta.quitHome": "Leave editor",
+  "cta.quitHomeEllipsis": "Back to projects…",
+  "cta.quitHomeConfirm": "Leave this editor? Your saved work stays on this device.",
   "assess.backHome": "Back to home",
   "status.coreLabPassPid":
     "Law: PASS is lamp-held program truth. Core lab PASS · {pid} · Living Device held the program.",
   "core.passRegs":
     "Law: PASS means x-regs match on lamps. PASS · x-regs match · CPI {cpi} · Living Device register file honest.",
-  "arch.help":
-    "Law: multi-ISA sheets stay first-class; Core executes. Multi-ISA lab on Living Device: RISC-V, ARM, x86, LC-3, Beta. Flat sheets are first-class. Core lab still runs on lamps.",
-  "core.title": "Law: Core lab is RV32I mini on lamps. Core lab · RV32I mini · Living Device.",
+  "arch.help": "Insert a working circuit, explore its implementation, or export its HDL.",
+  "core.title": "RISC-V simulator",
   "status.coreLabExpectFailed":
     "Law: x5 miss is lamp truth on the datapath. Core lab expect failed · Living Device path or x5 miss — open Arch tab → Core lab.",
   "core.failRegs":
@@ -3021,16 +3151,13 @@ const en = {
   "path.shapez":
     "Law: early track shared; now pick a machine story — lamps still decide. Like shapez2 after the tutorial: the early track was shared. Now pick a machine story — Living Device still enforces physics. Support FAQ → path choice.",
   "rail.backToQuest": "Law: back to Mission keeps the path. Back to Mission · Living Device path.",
-  "rail.placeTrafficFsm":
-    "Law: traffic FSM shows state lamps. Place traffic FSM factory · Living Device shows state lamps.",
-  "research.lockTipBlurb":
-    "Requires earlier research. Spine gates depth so Living Device factories stay honest.",
-  "research.lockSupport": "Support FAQ · research lock on Living Device",
-  "research.requiresTitle": "Requires {list} · Living Device spine",
+  "rail.placeTrafficFsm": "Insert traffic controller",
+  "research.lockTipBlurb": "Complete these items first.",
+  "research.lockSupport": "View help",
+  "research.requiresTitle": "Requires {list}",
   "research.earlier": "earlier research",
-  "research.tip":
-    "Research spends stars to unlock factories. Locked nodes need prerequisites — hover the dim chips for why. Living Device still runs physics.",
-  "research.supportFaq": "Support FAQ · Research spine on Living Device",
+  "research.tip": "Complete prerequisites before spending stars on a research item.",
+  "research.supportFaq": "About research",
   "spine.nextExplainTip":
     "Law: next is EXPLAIN — open Mission notes / blueprint. Wiring alone is not the whole Living Device lab.",
   "status.connectedMatches":
@@ -3047,10 +3174,9 @@ const en = {
     "Law: open Mission for coach when stuck — lamps still decide. Open Mission · Living Device coach.",
   "stuck.predictNext":
     "Law: coach locks predict, then build. Use the center coach (locks predict + builds), open Mission, then watch Living Device match the forecast.",
-  "tab.arch": "Arch",
+  "tab.arch": "Examples",
   "tab.quest": "Quest",
-  "rail.cpuFactories":
-    "Law: CPU factories are datapath work on lamps. CPU factories · Living Device datapath.",
+  "rail.cpuFactories": "Processor examples",
   "status.stampDone":
     "Law: after stamp, Wire ports so lamps can light. Stamped {n}× into Living Device fabric — Wire tool armed; connect ports, then optional demand.",
   "status.stampPartial":
@@ -3089,7 +3215,7 @@ const en = {
   "home.beatsComplete": "{n} beats complete · Living Device",
   "home.beatsAhead":
     "Law: beats ahead are curriculum remaining. {n} MIT beats{theme} · Living Device.",
-  "core.modeSingle": "Law: single-cycle CPI≈1 on lamps. Single-cycle · CPI≈1 on Living Device.",
+  "core.modeSingle": "Single cycle",
   "cta.nestRv32i":
     "Law: nest into RV32I single-cycle on the Living Device spine. Nest into RV32I single-cycle · Living Device spine.",
   "lock.finishGate1": "Law: finish Gate-1 certification before this lab stage on Living Device.",
@@ -3111,8 +3237,7 @@ const en = {
     "Law: static boss is Mission design review offline. STATIC FINALE — submit design review in Mission to finish boss · Living Device offline until leave.",
   "status.staticFinaleSubmit":
     "Law: static finale is closed-tool — lamps dark until leave. STATIC FINALE — submit the design review in Mission (no sim) · Living Device stays dark until leave.",
-  "arch.tipBlurb":
-    "Law: BUILD wires, RUN a program, EXPLAIN encoding. BUILD the datapath wires on Living Device, RUN a Core lab program, EXPLAIN the encoding. Support FAQ if stuck.",
+  "arch.tipBlurb": "Insert a circuit, then edit and test it on the canvas.",
   "arch.supportFaq": "Support FAQ · Arch tab on Living Device",
   "coach.gate1Boss":
     "Law: NAND = NOT(A∧B). Living NAND first (truth table on Living Device), then Blueprint static finale on the skeleton desk in Mission.",
@@ -3150,9 +3275,8 @@ const en = {
     "Law: CPI/IPC price the program on lamps. Cycles {cycles} · inst {inst} · CPI {cpi} · IPC {ipc} · Living Device.",
   "core.ranNoExpect":
     "Law: ran without expect table — CPI is still priced. Ran on Living Device · CPI {cpi} (no expect table on this demo).",
-  "core.runTip":
-    "Law: RUN proves the program, not that you invented a CPU. RUN track: passing a demo proves the program on Living Device, not that you invented a CPU. BUILD wires first; EXPLAIN encoding after.",
-  "core.labSupport": "Support FAQ · Core lab on Living Device",
+  "core.runTip": "This tests the example processor, not a processor you have built.",
+  "core.labSupport": "Simulator help",
   "home.feat1b":
     "Law: Demand Dial is optional throughput pressure on Living Device — not XP bars. Throughput pressure from a real display Demand Dial — not XP bars. Correct first, then Flowing and Empty on Living Device fabric.",
   "status.factoryCpi":
@@ -3189,10 +3313,8 @@ const en = {
     "Law: IF/ID/EX/MEM/WB jobs even in single-cycle; ready/valid for flow control. Living Device still proves the labeled datapath spine.",
   "coach.transferIff":
     "Law: transfer iff VALID ∧ READY same cycle. Living Device handshake lamps must agree.",
-  "core.help":
-    "Law: execute is real; Pipe5 pays stalls. Real execute on Living Device — not a poster. Single-cycle CPI≈1; Pipe5 pays stalls on load-use and taken branches.",
-  "core.modePipe5":
-    "Law: Pipe5 + hazards means stalls cost CPI. Pipe5 + hazards · Living Device pays stalls.",
+  "core.help": "Run an assembly program and inspect registers, cycles, and stalls.",
+  "core.modePipe5": "5-stage pipeline",
   "path.pickerTip":
     "Law: depth track, not a permanent lock. Depth track, not a permanent lock. Logic craft stays Boolean/ALU-heavy; CPU paths still reuse Living Device + Make Chip. Support FAQ · path choice.",
   "path.pickerSupport":
@@ -3207,8 +3329,7 @@ const en = {
     "Law: lab coach points at Support FAQ on Living Device. Support FAQ · Living Device lab coach.",
   "coach.dockTestSupport":
     "Law: Test structure coach points at Support FAQ on Living Device. Support FAQ · Test structure coach on Living Device.",
-  "stuck.restoreSeed":
-    "Law: restore seed resets the path board — export backup first. Restore seed · reset Living Device path.",
+  "stuck.restoreSeed": "Restart this circuit",
   "status.seedRestored":
     "Law: restore seed rebuilds from taught parts. Lab seed restored — rebuild from the taught parts; Living Device waits for wires.",
   "status.seedApplied":
@@ -3226,8 +3347,7 @@ const en = {
     "Law: next is RUN — Core lab program pass on Living Device, not another netlist trophy.",
   "status.bluespecNetlist":
     "Law: netlist skeleton is not lamp truth. Bluespec netlist skeleton copied · Living Device still the lamp truth.",
-  "status.copyBluespecNetlist":
-    "Law: netlist skeleton is not lamp truth. Copy Bluespec (netlist skeleton) · Living Device still the lamp truth.",
+  "status.copyBluespecNetlist": "Copy Bluespec",
   "status.noNetlist":
     "Law: netlist needs parts and wires first. No netlist yet — place parts and wires on Living Device first.",
   "toast.ioReady":
@@ -3367,6 +3487,72 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ptBR: Record<MessageKey, string> = {
+  "home.scoreMachineEntry": "Construir uma máquina de pontuação",
+  "home.scoreMachineCouldNotOpen": "Não foi possível abrir a máquina",
+  "home.scoreMachineOpening": "Abrindo a máquina…",
+  "home.scoreMachineUnavailable":
+    "Não foi possível abrir esta máquina. Atualize Projetos para encontrar seu trabalho salvo.",
+  "home.scoreMachineEntryHint":
+    "Já conhece portas lógicas? Construa um contador, conecte um display e adicione pausa e reinício.",
+  "home.scoreMachineProject": "Máquina de pontuação",
+  "home.scoreMachineContinue": "Continuar a jornada da máquina",
+  "home.scoreMachineProgress": "{done}/{total} construções testadas",
+  "play.scoreMachine.title": "Máquina de placar",
+  "play.scoreMachine.summary": "{stage}/{total} · {goal}",
+  "play.scoreMachine.purpose": "Construa um contador, mostre o placar e adicione pausa e reinício.",
+  "play.scoreMachine.current": "Construção atual",
+  "play.scoreMachine.passing": "Passando agora",
+  "play.scoreMachine.tested": "Construção testada",
+  "play.scoreMachine.saved": "Construção salva",
+  "play.scoreMachine.ahead": "Mais adiante",
+  "play.scoreMachine.revisit": "Revisitar construção",
+  "play.scoreMachine.open": "Abrir construção",
+  "play.scoreMachine.revisitLabel": "Abrir {stage}: {name}",
+  "play.scoreMachine.savedAs": "Salvo como {name}",
+  "play.scoreMachine.next": "Próximo: {goal}",
+  "play.scoreMachine.complete":
+    "As três construções foram testadas. Revisite qualquer uma e continue experimentando.",
+  "play.scoreMachine.checkAgain":
+    "Você já testou esta construção. Verifique novamente após alterações.",
+  "play.scoreMachine.saveFailed":
+    "Seu circuito passou, mas não foi possível salvar a etapa da jornada. Libere espaço e execute o teste novamente.",
+  "play.scoreMachine.takeaway.counter":
+    "Seu contador avança uma vez por borda de subida e volta de F para 0.",
+  "play.scoreMachine.takeaway.display":
+    "Os mesmos quatro bits agora têm um display legível. Em seguida, adicione pausa e reinício ao placar.",
+  "play.scoreMachine.takeaway.controls":
+    "Sua pontuação é mantida durante a pausa. O reinício tem prioridade na próxima borda de subida.",
+  "hud.cpiHelp": "Ciclos por instrução — quanto menor, melhor",
+  "hud.ipcHelp": "Instruções por ciclo — quanto maior, melhor",
+  "hud.overBudget": "Limite excedido",
+  "hud.passed": "Teste aprovado",
+  "hud.untested": "Ainda não testado",
+  "hud.empty": "Comece a construir",
+  "hud.nextEmpty":
+    "Coloque uma entrada, uma porta lógica e uma saída. Conecte seus pinos para criar um caminho de sinal.",
+  "hud.nextTest": "Conecte os componentes e execute um teste para verificar as saídas.",
+  "hud.nextBudget": "Reduza o custo destacado de portas, área ou atraso e teste novamente.",
+  "hud.nextFailed":
+    "{passed} de {total} casos passaram. Inspecione as saídas que falharam e suas conexões e teste novamente.",
+  "hud.nextPassed":
+    "Todos os casos passaram. Continue experimentando ou avance para o próximo desafio.",
+  "hud.nextHierarchy":
+    "As saídas correspondem. Transforme a lógica exigida em um chip reutilizável para concluir.",
+  "hud.nextCmos": "As saídas correspondem. Conclua a implementação CMOS exigida para finalizar.",
+  "canvas.startTitle": "Crie um caminho de sinal",
+  "canvas.startBody":
+    "Escolha uma entrada, uma porta lógica e uma saída em Peças. Conecte os pinos e execute o circuito.",
+  "canvas.liveSignals": "Sinais ao vivo",
+  "canvas.noSignals": "Nenhum sinal ainda. Conecte uma entrada para observar os valores.",
+  "canvas.signal": "Sinal {n}",
+  "canvas.low": "Baixo",
+  "canvas.high": "Alto",
+  "canvas.unknown": "Desconhecido",
+  "canvas.floating": "Flutuante",
+  "canvas.toggleInput": "Clique em uma entrada para alternar seu valor.",
+  "canvas.activeLayer": "Camada ativa",
+  "canvas.fit": "Enquadrar circuito ou seleção",
+  "canvas.suggested": "Sugerido",
   "agent.logAccepted": "Aceitou {n} partes + {w} fios (desfazível).",
   "agent.logRejectedN": "Rejeitou {n} partes ghost.",
   "agent.logRejected": "Rejeitado.",
@@ -3460,8 +3646,8 @@ const ptBR: Record<MessageKey, string> = {
   "layers.showFloor": "Mostrar andar · Dispositivo Vivo",
   "layers.hideFloor": "Ocultar andar · Dispositivo Vivo",
 
-  "app.crashTitle": "Algo quebrou nesta tela do Dispositivo Vivo — FAQ de Suporte se repetir",
-  "app.crashRetry": "Tentar de novo · Dispositivo Vivo",
+  "app.crashTitle": "Algo deu errado",
+  "app.crashRetry": "Tentar novamente",
 
   "common.copy": "Copiar",
   "status.partsCopied": "Copiou {n} partes · Dispositivo Vivo",
@@ -3482,6 +3668,33 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: contagem de colocação é atividade da paleta no tecido. Colocar {n} · paleta do Dispositivo Vivo.",
   "share.ok": "OK",
   "share.fmtJson": "JSON",
+
+  "home.allProjects": "Todos os projetos",
+  "home.showAllProjects": "Ver todos os {count} projetos",
+  "home.showRecentProjects": "Mostrar projetos recentes",
+  "home.searchProjects": "Buscar projetos",
+  "home.noMatchingProjects": "Nenhum projeto corresponde a “{query}”. Tente outro nome.",
+  "home.playProject": "Primeira luz",
+  "home.studioProject": "Circuito sem título",
+  "home.experience.playHint": "Sua primeira conquista em 5–8 minutos",
+  "home.experience.studioHint": "Uma tela em branco. Suas regras.",
+  "home.experience.classroomHint": "Comece com uma tarefa guiada",
+  "stuck.recovery": "Opções para recomeçar",
+
+  "home.previewTitle": "Experimente um circuito ao vivo",
+  "home.previewToggle": "Alternar entrada A",
+  "home.previewHint": "Alterne A. O inversor produz o oposto em Y.",
+  "home.previewLightOn": "A é 0. Y é 1. A luz está acesa.",
+  "home.previewLightOff": "A é 1. Y é 0. A luz está apagada.",
+
+  "home.crashSummary":
+    "Uma sessão anterior encontrou um problema. Seus circuitos salvos ainda devem estar aqui.",
+  "home.crashDetails": "Detalhes do erro",
+  "mission.noResults":
+    "Nenhuma lição corresponde à busca. Tente o nome de uma porta ou limpe a busca.",
+  "hud.freeBuild": "Criação livre",
+  "hud.nextFreeBuild":
+    "Alterne uma entrada para acompanhar os sinais. Abra o depurador para inspecionar um valor.",
 
   "home.crashTitle": "Recupere seu trabalho local",
   "home.support": "FAQ de Suporte",
@@ -3508,12 +3721,12 @@ const ptBR: Record<MessageKey, string> = {
   "learn.optionalClassroom": "Prática opcional no Classroom",
   "learn.classroomTitle": "Monte seu primeiro circuito com feedback",
   "learn.classroomSummary":
-    "Monte um inversor, teste sua previsão e continue experimentando com o mesmo circuito no Play ou Studio.",
+    "Monte um inversor, teste sua previsão e mantenha o circuito e as evidências juntos.",
   "learn.classroomAction": "Começar tarefa introdutória",
   "learn.classroomMeta": "Mantenha seu circuito e tudo o que você construir",
-  "learn.sharedArtifact": "Continue construindo o mesmo circuito",
+  "learn.sharedArtifact": "Continue de onde parou",
   "learn.sharedArtifactSummary":
-    "Leve seu circuito de um desafio guiado para sua própria máquina. Seus componentes, conexões e resultados acompanham você.",
+    "Seus projetos salvos ficam neste dispositivo. Abra Projetos quando quiser continuar o trabalho.",
   "learn.playAction": "Abrir prática no Play",
   "learn.playMeta": "Montagem e escala sem roteiro obrigatório",
   "learn.studioAction": "Abrir o Studio",
@@ -3557,6 +3770,7 @@ const ptBR: Record<MessageKey, string> = {
   "status.packedMixed": "Partes packed e escalares precisam de adaptador explícito: {detail}",
   "status.packedUnsupported": "Esta parte packed ainda não é simulada: {detail}",
   "status.packedWidth": "Largura incompatível na rede packed: {detail}",
+  "status.packedEndpoint": "Um fio aponta para um pino inexistente. Reconecte-o.",
   "status.packedInput": "{name} = {value}",
   "packedInput.label": "Valor packed",
   "packedInput.empty": "Digite um valor.",
@@ -3684,6 +3898,63 @@ const ptBR: Record<MessageKey, string> = {
   "classroom.testsPassedTitle": "Testes aprovados",
   "classroom.testFailedTitle": "O circuito precisa de correção",
   "classroom.submittedTitle": "Tarefa enviada",
+  "classroom.startFailedTitle": "Não foi possível abrir a tarefa",
+  "classroom.startFailedBody":
+    "Tente abrir o projeto inicial novamente. Se continuar falhando, use a Recuperação para baixar um backup.",
+  "classroom.checkUnavailableTitle": "Não foi possível verificar este projeto",
+  "classroom.checkUnavailableBody":
+    "Seu projeto continua disponível. Tente os testes visíveis novamente ou abra o projeto para revisá-lo.",
+  "classroom.saveFailedTitle": "Não foi possível salvar suas evidências",
+  "classroom.saveFailedBody": "Mantenha esta página aberta e tente novamente antes de sair.",
+  "classroom.nextTestHint": "Próximo passo: execute os testes visíveis no circuito salvo.",
+  "classroom.nextExplanationHint": "Próximo passo: explique seu projeto antes de enviar.",
+  "classroom.readyHint":
+    "Suas evidências estão prontas. Envie quando estiver satisfeito com o trabalho.",
+  "classroom.attemptLimitHint": "Não há mais tentativas de envio para esta tarefa.",
+  "quiz.assignmentUnavailableTitle": "Esta tarefa não está disponível",
+  "quiz.assignmentUnavailableBody":
+    "Confira o link da tarefa ou abra a tarefa introdutória da Sala de aula.",
+  "quiz.openIntroAssignment": "Abrir a tarefa introdutória",
+  "settings.languageDisplay": "Idioma e visualização",
+  "settings.backupsData": "Backups e dados salvos",
+  "settings.privacyLocal":
+    "Os registros de falha ficam neste dispositivo. Nada é enviado sem você compartilhar.",
+  "settings.restoringBackup": "Restaurando backup…",
+  "settings.aboutPrivacy": "Sobre e privacidade",
+  "debug.signalsEmpty":
+    "Execute o circuito ou avance um passo para descobrir sinais. Escolha um sinal para explicar seu valor.",
+  "debug.showAllDiagnostics": "Mostrar todos os {n} diagnósticos",
+  "debug.showFewerDiagnostics": "Mostrar menos diagnósticos",
+  "debug.waveSummary": "Mostrando {shown} de {total} amostras · {signals} de {totalSignals} sinais",
+  "debug.waveMissing": "Não registrado nesta amostra",
+  "history.emptyHint":
+    "Dê um nome a este circuito acima e salve uma versão para comparar ou restaurar.",
+  "share.saveImage": "Salvar imagem do circuito",
+  "share.imageHint":
+    "Salve a vista atual como imagem ou copie um snapshot editável deste circuito.",
+  "share.snapshotHint":
+    "Arquivos de circuito editáveis incluem os chips vinculados. Um backup completo preserva todos os projetos e circuitos.",
+  "share.openRecovery": "Fazer backup do projeto",
+  "share.saveSnapshot": "Salvar circuito editável (.json)",
+  "share.openSnapshot": "Abrir circuito editável (.json)…",
+  "share.openSnapshotHint":
+    "Substitui este circuito pelo arquivo salvo. Desfazer restaura o circuito anterior.",
+  "share.openSnapshotFailed":
+    "Não foi possível abrir o arquivo. Tente novamente ou confira o formato.",
+  "status.saveFailed":
+    "Não foi possível salvar o arquivo. Seu projeto continua disponível neste dispositivo.",
+  "status.modulesMissing":
+    "Este circuito precisa de módulos que não estão neste projeto. Restaure o backup completo do projeto. Seu trabalho atual não mudou.",
+  "share.summaryHint":
+    "O resumo descreve este circuito em texto. Seu projeto salvo fica neste dispositivo.",
+  "share.copyFailed": "Não foi possível copiar. Tente novamente ou salve uma imagem.",
+  "share.copying": "Copiando…",
+  "share.systemFailed":
+    "Não foi possível abrir o compartilhamento. Tente copiar um resumo ou salvar uma imagem.",
+  "palette.clearSearch": "Limpar busca",
+  "palette.searchResults": "Resultados da busca",
+  "palette.results": "{n} peças encontradas",
+  "palette.keyboardChoice": "{name} · Enter para posicionar",
   "classroom.submissionBlockedTitle": "Envio bloqueado",
   "classroom.submissionSaved":
     "Tarefa enviada localmente. Suas evidências estão salvas neste projeto.",
@@ -3702,9 +3973,9 @@ const ptBR: Record<MessageKey, string> = {
   "home.hero3": "Faça lâmpadas virarem computadores de verdade.",
   "home.lede":
     "Monte um circuito funcional, observe-o no Dispositivo Vivo, adicione demanda, redesenhe e use Make Chip para escalar.",
-  "home.how1": "1 · Monte um circuito e observe o Dispositivo Vivo responder.",
-  "home.how2": "2 · Adicione demanda quando quiser estressar um circuito funcional.",
-  "home.how3": "3 · Redesenhe, use Make Chip e carimbe cópias para escalar.",
+  "home.how1": "1 · Monte um circuito e veja seus sinais mudarem.",
+  "home.how2": "2 · Teste suas ideias e aumente a demanda quando quiser.",
+  "home.how3": "3 · Transforme um circuito funcionando em um chip reutilizável.",
   "home.loopTipGoal": "Montar → observar → demanda → redesenhar → Make Chip → escalar",
   "home.loopTipBlurb":
     "Monte e observe o Dispositivo Vivo, Preveja e Teste, adicione demanda, redesenhe e use Make Chip para escalar.",
@@ -3726,7 +3997,7 @@ const ptBR: Record<MessageKey, string> = {
     "Passe o cursor num termo para a definição MIT. Glossário é consulta, não substitui prever a linha no Dispositivo Vivo.",
   "glossary.tipSupport": "FAQ de Suporte · glossário do lab no Dispositivo Vivo",
   "chrome.keyboardTipBlurb":
-    "Lei: Esc pausa, R executa, ⌘Enter testa. Uma vez por perfil. Esc pausa · R executa o Dispositivo Vivo · ⌘Enter testa. No Deck, prefira o mapa do controle. FAQ de Suporte · Deck.",
+    "V seleciona · H move a tela · W conecta · R gira · ⌘/Ctrl Enter testa · ? abre os atalhos.",
   "chrome.keyboardTipSupport": "FAQ de Suporte · teclado no Dispositivo Vivo",
   "chrome.controllerTipBlurb":
     "Lei: o Dispositivo Vivo fica no canto superior direito; trava tem FAQ. Mostrado uma vez por perfil na primeira conexão do pad. O Dispositivo Vivo fica no canto superior direito. Travou? FAQ de Suporte → Deck/trava.",
@@ -4124,6 +4395,7 @@ const ptBR: Record<MessageKey, string> = {
   "code.supportFaq": "FAQ de Suporte · Código / HDL no Dispositivo Vivo",
   "status.edgeStepBtn": "Avançar clock",
   "status.seqCoachTitle": "Clock e temporização",
+  "play.scoreMachine.continue": "Continuar: {title}",
   "hud.delayScore": "Custo de atraso",
   "hud.simTime": "Tempo sim.",
   "hud.metrics": "Métricas",
@@ -4267,8 +4539,7 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.supportFaq": "FAQ de Suporte · resgate no Dispositivo Vivo",
   "stuck.notTipSupport": "FAQ de Suporte · coach travado no Dispositivo Vivo",
   "chrome.notTipPrimarySupport": "FAQ de Suporte · coach da placa no Dispositivo Vivo",
-  "stuck.resetProgress":
-    "Lei: recomeçar certificação é último recurso após checar o Dispositivo Vivo · FAQ de Suporte. Recomeçar certificação · último recurso após checar o Dispositivo Vivo · FAQ de Suporte",
+  "stuck.resetProgress": "Redefinir progresso",
   "why.title":
     "Lei: Por quê causal é proveniência da lâmpada no tecido. Por quê causal · Dispositivo Vivo.",
   "why.blurb":
@@ -4376,7 +4647,7 @@ const ptBR: Record<MessageKey, string> = {
   "settings.keymap.cancel": "Cancelar/Pausar · congelar Dispositivo Vivo",
   "settings.keymap.thisHelp": "Esta ajuda · teclas do Dispositivo Vivo",
   "settings.keymap.controller":
-    "Lei: Steam Input mapeia botões de face; R executa lâmpadas. Controle: mapeie botões de face para V/W/R via Steam Input · R executa o Dispositivo Vivo.",
+    "Controle: siga as dicas das ferramentas na tela. Teclado: V Selecionar · H Mover tela · W Fio · R Girar.",
   "settings.achievements":
     "Lei: ajustes de conquistas espelham maestria do caminho. Conquistas · caminho do Dispositivo Vivo.",
   "settings.perfMode":
@@ -4443,15 +4714,13 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: erros de importação são classificados, não silenciosos. ERROS · importação do Dispositivo Vivo.",
   "share.system": "Compartilhar do sistema · Dispositivo Vivo…",
   "pause.kicker": "Pausado · Dispositivo Vivo · Esc/Start",
-  "pause.title": "Studio pausado · Dispositivo Vivo congelado",
-  "pause.body":
-    "Atalhos travados. Retome para Prever → ligar → Testar no Dispositivo Vivo. Abra o mapa de teclas ou o FAQ de Suporte na pausa se travar.",
+  "pause.title": "Pausado",
+  "pause.body": "Continue quando estiver pronto.",
   "pause.deck": " Deck: Start alterna a pausa · o loop do Dispositivo Vivo é o mesmo.",
   "pause.resume": "Continuar · Dispositivo Vivo",
-  "pause.supportFaq":
-    "FAQ de Suporte · trava do Dispositivo Vivo / Teste / hierarquia / ajuda do Play",
+  "pause.supportFaq": "Ajuda",
   "pause.settings": "Ajustes · Dispositivo Vivo",
-  "pause.aria": "Pausado · studio do Dispositivo Vivo",
+  "pause.aria": "Editor pausado",
   "banner.offlineAria": "Offline · só local no Dispositivo Vivo",
   "banner.viewerAria":
     "Lei: modo visualizador é somente leitura no Dispositivo Vivo. Modo visualizador · Dispositivo Vivo somente leitura.",
@@ -4704,8 +4973,8 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: selecione um recorte que funciona antes do Make Chip. Selecione peças para Make Chip no Dispositivo Vivo.",
   "status.createCircuitFirst":
     "Lei: hierarquia precisa de um circuito filho. Crie outro circuito primeiro, depois coloque um Subcircuito · a hierarquia do Dispositivo Vivo precisa de um filho.",
-  "chrome.flipH": "Espelhar H · Dispositivo Vivo",
-  "chrome.flipV": "Espelhar V · Dispositivo Vivo",
+  "chrome.flipH": "Espelhar horizontalmente (Shift+H)",
+  "chrome.flipV": "Espelhar verticalmente (Shift+V)",
   "chrome.activeFloor":
     "Lei: andar ativo é camada de hierarquia, não Z 3D. Andar ativo (camada espacial — Z reservado para 3D) · hierarquia do Dispositivo Vivo.",
   "path.choose":
@@ -4738,6 +5007,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: erro do trilho — FAQ de Suporte; tecido ainda editável. Erro do trilho de Missão · FAQ de Suporte · Dispositivo Vivo ainda editável.",
   "canvas.tipPlace":
     "Lei: coloque, depois ligue para acender. Colocar: clique na placa para soltar a peça — o Dispositivo Vivo acende quando ligado.",
+  "canvas.placeHint": "Clique na placa para colocar {name}",
   "canvas.tipWire":
     "Lei: pino→pino acende lâmpadas. Fio: clique pino → pino (portas de chip também). Esc cancela a banda elástica. O Dispositivo Vivo precisa de redes dirigidas.",
   "chrome.wireModeBlurb":
@@ -4952,7 +5222,8 @@ const ptBR: Record<MessageKey, string> = {
   "status.grouped": "Agrupado · seleção do Dispositivo Vivo",
   "status.lockedNotDeleted":
     "Lei: travas protegem trabalho selado. Peças travadas não apagadas · o Dispositivo Vivo mantém trabalho selado.",
-  "status.keyboardHelp": "Ajuda de teclado — Ajustes · R roda o Dispositivo Vivo",
+  "status.keyboardHelp":
+    "V Selecionar · H Mover tela · W Fio · R Girar · ⌘/Ctrl Enter Testar · ? Atalhos",
   "status.moveOverStacked": "Mova o cursor sobre partes empilhadas · seleção do Dispositivo Vivo",
   "status.oneUnderCursor": "1 parte sob o cursor · Dispositivo Vivo",
   "status.nUnderCursor": "{n} partes sob o cursor · Dispositivo Vivo",
@@ -6044,7 +6315,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: reset de preferências de trava é reinício de eixo em último caso após backup. Resetar progresso + preferências… · o eixo do Dispositivo Vivo reinicia.",
   "home.resetProgressAndPrefs":
     "Lei: resetar progresso+preferências reinicia o eixo após exportar backup. Resetar progresso + preferências · o eixo do Dispositivo Vivo reinicia.",
-  "pause.keymapTitle": "Mapa de teclado e controle · Dispositivo Vivo",
+  "pause.keymapTitle": "Atalhos de teclado",
   "chrome.offlineDesktop": "Desktop offline · Dispositivo Vivo local primeiro",
   "prompt.wireName": "Nome do fio / net",
   "tour.next": "Próximo · Dispositivo Vivo",
@@ -6156,8 +6427,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: lista completa Gate-2 é transferência opcional no Dispositivo Vivo. Mostrar catálogo completo de transferência Gate-2",
   "support.gate2CatalogBlurb":
     "Lei: não é parede de softlock — tópicos opcionais de profundidade MIT para Transferência completa. Catálogo opcional completo (path quiz Gate-2 / labs vivos). Domínios fracos reabrem labs mais densos; Transferência completa fica opcional.",
-  "mission.failRebuild":
-    "Lei: falha → rebuild nas lâmpadas do Dispositivo Vivo, não rage-reset. Rode Test structure, abra o FAQ de Suporte e então eletivas se o path exam marcou domínio fraco.",
+  "mission.failRebuild": "Faça uma pequena mudança e teste novamente.",
   "exam.transferHint":
     "Lei: path exam falho mapeia domínios fracos para labs de rebuild — não é hard lock. Domínios fracos reabrem labs mais densos no Dispositivo Vivo e eletivas; Transferência completa fica opcional · FAQ de Suporte.",
   "settings.supportOpen": "Mostrar respostas · FAQ do Dispositivo Vivo",
@@ -6280,7 +6550,7 @@ const ptBR: Record<MessageKey, string> = {
   "analytics.empty":
     "Lei: ainda sem eventos — coloque uma porta ou limpe uma missão nas lâmpadas. Ainda sem eventos do studio — coloque uma porta ou limpe uma missão no Dispositivo Vivo, depois Atualizar.",
   "status.noFurtherMissions":
-    "Lei: free play fica quando a fila esvazia. Sem mais missões destravadas — limpe requisitos de estágio ou pegue eletivas · free play do Dispositivo Vivo fica aberto.",
+    "Nenhuma nova lição está disponível ainda. Continue criando ou escolha outro desafio.",
   "path.staticTip":
     "Lei: limpe uma cápsula estática antes de um caminho duro. Dica: limpe uma cápsula estática (OR de esqueleto, Tensão ou revisão Gate 1) antes de um caminho duro — isso aquece o músculo de ferramenta fechada. Demanda opcional do Dispositivo Vivo é quando você quer pressão, não timer de falha. O Dispositivo Vivo volta após Enviar. FAQ de Suporte · escolha de caminho.",
   "home.pathDelayedTip":
@@ -6404,8 +6674,8 @@ const ptBR: Record<MessageKey, string> = {
   "settings.privacySupport":
     "Lei: limpeza de privacidade é local-primeiro — exporte backup antes no Dispositivo Vivo. FAQ de Suporte · limpeza de privacidade no Dispositivo Vivo.",
   "app.crashBody":
-    "Erro: {msg}. Tente de novo, ou volte ao início. Seus circuitos locais do Dispositivo Vivo devem continuar salvos. Loop de trava? FAQ de Suporte no Início.",
-  "app.crashHome": "Ir para o Início · hub do Dispositivo Vivo",
+    "Seus circuitos salvos ainda devem estar aqui. Tente novamente ou volte para projetos. Erro: {msg}",
+  "app.crashHome": "Ir para projetos",
   "welcome.browse": "Explorar o Início",
   "status.resetProgressSoft":
     "Lei: escape de trava/softlock reinicia o eixo depois de exportar backup. Reiniciar progresso (escape de trava/softlock) · o eixo do Dispositivo Vivo reinicia · o FAQ de Suporte tem mais resgates.",
@@ -6413,10 +6683,9 @@ const ptBR: Record<MessageKey, string> = {
   "coach.tab.run": "Rodar",
   "cta.backHome":
     "Lei: voltar ao início mantém o progresso do eixo do Dispositivo Vivo. Voltar ao início · eixo do Dispositivo Vivo.",
-  "cta.quitHome": "Sair para o Início · progresso do Dispositivo Vivo é local",
-  "cta.quitHomeEllipsis": "Sair para o Início… · progresso do Dispositivo Vivo é local",
-  "cta.quitHomeConfirm":
-    "Sair do studio para o Início? O progresso do Dispositivo Vivo fica neste aparelho.",
+  "cta.quitHome": "Sair do editor",
+  "cta.quitHomeEllipsis": "Voltar aos projetos…",
+  "cta.quitHomeConfirm": "Sair do editor? Seu trabalho salvo permanece neste dispositivo.",
   "assess.backHome": "Voltar ao Início",
   "status.coreLabPassPid":
     "Lei: OK é verdade do programa nas lâmpadas. Lab central OK · {pid} · o Dispositivo Vivo segurou o programa.",
@@ -6646,8 +6915,7 @@ const ptBR: Record<MessageKey, string> = {
     "Lei: coach de lab aponta o FAQ de Suporte no Dispositivo Vivo. FAQ de Suporte · coach de lab no Dispositivo Vivo.",
   "coach.dockTestSupport":
     "Lei: coach de Testar estrutura aponta o FAQ de Suporte no Dispositivo Vivo. FAQ de Suporte · coach de Testar estrutura no Dispositivo Vivo.",
-  "stuck.restoreSeed":
-    "Lei: restaurar placa inicial reseta o caminho — exporte backup antes. Restaurar placa inicial · resetar caminho do Dispositivo Vivo.",
+  "stuck.restoreSeed": "Recomeçar este circuito",
   "status.seedRestored":
     "Lei: restaurar semente reconstrói a partir das peças ensinadas. Placa inicial restaurada — remonte a partir das peças ensinadas; o Dispositivo Vivo espera fios.",
   "status.seedApplied":
@@ -6811,6 +7079,20 @@ const catalogs: Record<LocaleId, Record<MessageKey, string>> = {
 /** Source-aware action/outcome labels for high-frequency product controls. */
 const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>> = {
   en: {
+    "empty.newBoardBody":
+      "Add an input, a gate, and an output. Connect their ports, then run your circuit.",
+    "chrome.keyboardDeck": "Canvas shortcuts",
+    "chrome.keyboardKeys":
+      "Space to pan · W to wire · Delete to remove · ⌘/Ctrl Z to undo · R to rotate · ⌘/Ctrl Enter to test · ? for shortcuts",
+    "chrome.keyboardDeckLoop": "Controller shortcuts are available in Help.",
+    "chrome.keyboardTipSupport": "Keyboard and controller help",
+    "canvas.tipPlace": "Click the canvas to place a component. Press Esc to cancel.",
+    "canvas.tipWire": "Connect an output port to an input port. Press Esc to cancel.",
+    "canvas.tipSelect": "Drag to move. Shift-click to select more. Double-click to edit.",
+    "chrome.placeModeGoal": "Place a component",
+    "chrome.placeModeBlurb": "Click to place. Press W to connect ports or Esc to cancel.",
+    "chrome.wireModeGoal": "Connect ports",
+    "chrome.wireModeBlurb": "Choose an output, then an input. Press Esc to cancel.",
     "status.ready": "Ready",
     "chrome.home": "Home",
     "settings.muteSounds": "Mute sounds",
@@ -6868,6 +7150,10 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "share.quick": "Quick share",
     "share.copyCard": "Copy project summary",
     "share.copyRemix": "Copy editable snapshot",
+    "status.restoreFailed": "Could not restore this backup. Your current work is unchanged.",
+    "status.remixCopied": "Editable circuit snapshot copied",
+    "status.saveCanceled": "Save canceled",
+    "status.savedFile": "Saved {name}",
     "share.copied": "Copied",
     "share.export": "More export formats",
     "share.localFirst": "Files download to this device. Nothing is uploaded automatically.",
@@ -6918,6 +7204,21 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
   },
   "pt-BR": {
     "status.ready": "Pronto",
+    "empty.newBoardBody":
+      "Adicione uma entrada, uma porta lógica e uma saída. Conecte os pinos e execute o circuito.",
+    "chrome.keyboardDeck": "Atalhos da placa",
+    "chrome.keyboardKeys":
+      "Espaço para mover a vista · W para conectar · Delete para remover · ⌘/Ctrl Z para desfazer · R para girar · ⌘/Ctrl Enter para testar · ? para atalhos",
+    "chrome.keyboardDeckLoop": "Os atalhos do controle estão na Ajuda.",
+    "chrome.keyboardTipSupport": "Ajuda de teclado e controle",
+    "canvas.tipPlace": "Clique na placa para colocar um componente. Esc cancela.",
+    "canvas.tipWire": "Conecte um pino de saída a um de entrada. Esc cancela.",
+    "canvas.tipSelect":
+      "Arraste para mover. Shift-clique para selecionar mais. Clique duas vezes para editar.",
+    "chrome.placeModeGoal": "Colocar um componente",
+    "chrome.placeModeBlurb": "Clique para colocar. W conecta pinos; Esc cancela.",
+    "chrome.wireModeGoal": "Conectar pinos",
+    "chrome.wireModeBlurb": "Escolha uma saída e depois uma entrada. Esc cancela.",
     "chrome.home": "Início",
     "settings.muteSounds": "Silenciar sons",
     "chrome.pauseStudio": "Pausar simulação",
@@ -6974,6 +7275,10 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "share.quick": "Compartilhamento rápido",
     "share.copyCard": "Copiar resumo do projeto",
     "share.copyRemix": "Copiar snapshot editável",
+    "status.restoreFailed": "Não foi possível restaurar este backup. Seu trabalho atual não mudou.",
+    "status.remixCopied": "Snapshot editável do circuito copiado",
+    "status.saveCanceled": "Salvamento cancelado",
+    "status.savedFile": "Salvo {name}",
     "share.copied": "Copiado",
     "share.export": "Mais formatos de exportação",
     "share.localFirst": "Os arquivos baixam neste dispositivo. Nada é enviado automaticamente.",

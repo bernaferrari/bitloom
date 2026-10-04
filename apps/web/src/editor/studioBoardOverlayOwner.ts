@@ -40,6 +40,7 @@ import {
 
 export type StudioBoardOverlayPorts = Readonly<{
   playCampaign?: () => FirstHourCampaignState | null;
+  playMetadata?: () => Readonly<Record<string, string>>;
   activeMission: () => Mission | null;
   locale: () => LocaleId;
   clearedToast: () => MissionClearedState | null;
@@ -142,6 +143,7 @@ export function createStudioBoardOverlayOwner(p: StudioBoardOverlayPorts): Studi
       p.activeMission()?.id,
       p.playCampaign?.(),
       p.locale(),
+      p.playMetadata?.(),
     );
   });
 

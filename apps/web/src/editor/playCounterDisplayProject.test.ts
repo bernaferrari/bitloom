@@ -36,10 +36,21 @@ describe("counter display continuation", () => {
     const { project, source } = fixture();
     const save = vi.fn(); const select = vi.fn();
     const launch = createPlayDirectionLauncher({ snapshot: () => project, circuitId: source,
-      name: () => "Next", canMutate: () => true, flush: async () => false,
+      name: () => "Next", canMutate: () => true, passed: () => true, flush: async () => false,
       save, select, publish: vi.fn(),
     });
     await expect(launch.continueVisual("sf.counter4", "en")).rejects.toThrow("could not be saved");
     expect(save).not.toHaveBeenCalled(); expect(select).not.toHaveBeenCalled();
+  });
+  it("keeps a display the player already added without creating an ambiguous second Count", () => {
+    const { project, source } = fixture();
+    project.circuitDocuments[source] = { ...project.circuitDocuments[source]!, components: [
+      ...project.circuitDocuments[source]!.components,
+      { id: createComponentId(), typeId: "C-HEXDIG", position: { x: 200, y: 60 }, rotation: 0, properties: { label: "Count", custom: "mine" } },
+    ] };
+    const next = playCounterDisplayProject(project, source, "en");
+    const displays = next.project.circuitDocuments[next.circuitId]!.components.filter((component) => component.typeId === "C-HEXDIG");
+    expect(displays).toHaveLength(1);
+    expect(displays[0]!.properties.custom).toBe("mine");
   });
 });

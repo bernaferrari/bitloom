@@ -17,13 +17,13 @@ export function PathHandoff(props: PathHandoffProps) {
   return (
     <Show when={props.visible}>
       <div
-        class="mb-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-2"
+        class="mb-2 rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-2"
         data-path-handoff
       >
-        <div class="text-[12px] font-700 uppercase tracking-wide text-violet-200/90">
+        <div class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
           {t("path.archHeader", props.locale)}
         </div>
-        <p class="mt-0.5 text-[12px] text-muted-foreground">
+        <p class="mt-0.5 text-xs text-muted-foreground">
           {t("exam.certDonePath", props.locale)}{" "}
           {props.examPassed
             ? t("exam.badgeOnFile", props.locale)
@@ -61,13 +61,13 @@ export function PathHandoff(props: PathHandoffProps) {
             {(path) => (
               <button
                 type="button"
-                class="rounded-md border border-border/60 bg-black/20 px-2 py-1.5 text-left text-[12px] hover:bg-accent"
+                class="rounded-md border border-border/60 bg-black/20 px-2 py-1.5 text-left text-xs hover:bg-accent"
                 data-path-pick={path.id}
                 onClick={() => props.onChoosePath(path.id)}
               >
                 <span class="font-600">{pathCopy(path.id, props.locale, path).title}</span>
                 <span
-                  class="mt-0.5 block text-[12px] text-muted-foreground"
+                  class="mt-0.5 block text-xs text-muted-foreground"
                   data-path-hardness={path.hardness}
                   aria-label={t("path.hardnessAria", props.locale).replace(
                     "{n}",
@@ -100,13 +100,13 @@ export function MissionGlossary(props: MissionGlossaryProps) {
   return (
     <Show when={props.terms.length > 0}>
       <div
-        class="mb-2 rounded-lg border border-sky-500/25 bg-sky-500/5 px-2.5 py-2"
+        class="mb-2 rounded-lg border border-info/25 bg-info/5 px-2.5 py-2"
         data-glossary-card
       >
-        <div class="text-[12px] font-700 uppercase tracking-wide text-sky-200/90">
+        <div class="text-xs font-700 uppercase tracking-wide text-accent/90">
           {t("rail.labGlossary", props.locale)}
         </div>
-        <p class="mt-1 text-[12px] leading-snug text-sky-50/80" data-glossary-tip>
+        <p class="mt-1 text-xs leading-snug text-foreground" data-glossary-tip>
           {t("glossary.tip", props.locale)}
         </p>
         <button
@@ -122,7 +122,7 @@ export function MissionGlossary(props: MissionGlossaryProps) {
             {(term) => (
               <button
                 type="button"
-                class="cursor-help rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[12px] text-sky-100"
+                class="cursor-help rounded-full border border-info/30 bg-info/10 px-2 py-0.5 text-xs text-muted-foreground"
                 title={glossaryEntryCopy(term.term, props.locale)?.def ?? term.def}
                 data-glossary-term={term.term}
                 aria-expanded={props.focused?.term === term.term}
@@ -138,14 +138,14 @@ export function MissionGlossary(props: MissionGlossaryProps) {
           {(focused) => (
             <div
               id="cs-glossary-example"
-              class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1.5 text-[12px] text-sky-50/95"
+              class="mt-1 rounded border border-info/25 bg-info/10 px-2 py-1.5 text-xs text-foreground"
               data-glossary-example
               role="region"
               aria-label={t("props.glossaryExample", props.locale)}
             >
               <div class="font-700 capitalize">{focused().term}</div>
               <p class="mt-0.5 opacity-90">{focused().def}</p>
-              <p class="mt-1 text-sky-100/90">
+              <p class="mt-1 text-muted-foreground">
                 <span class="font-600">{t("glossary.exampleLabel", props.locale)}</span>{" "}
                 {focused().example}
               </p>

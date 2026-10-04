@@ -17,10 +17,10 @@ export function MissionPredFull(props: MissionPredCoachProps) {
         role="region"
         aria-label={t("mission.predBeforeTest", locale())}
       >
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-foreground">
+        <div class="text-xs font-700 uppercase tracking-kicker text-foreground">
           {t("mission.predictBefore", locale())}
         </div>
-        <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-pred-coach-blurb>
+        <p class="mt-1 text-xs leading-snug text-muted-foreground" data-pred-coach-blurb>
           {t("mission.predCommitVerify", locale())}
         </p>
         <button
@@ -31,7 +31,7 @@ export function MissionPredFull(props: MissionPredCoachProps) {
         >
           {t("mission.predSupport", locale())}
         </button>
-        <details class="mt-2 text-[12px] text-muted-foreground">
+        <details class="mt-2 text-xs text-muted-foreground">
           <summary class="cursor-pointer">{t("mission.predSupport", locale())}</summary>
           <MissionPredTip {...props} />
         </details>

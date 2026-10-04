@@ -5,9 +5,7 @@
   padding: clamp(1.5rem, 4vw, 2.5rem);
   border: 1px solid color-mix(in oklch, var(--primary) 24%, var(--border));
   border-radius: var(--radius-panel);
-  background:
-    linear-gradient(135deg, color-mix(in oklch, var(--primary) 10%, transparent), transparent 52%),
-    var(--card);
+  background: var(--card);
   box-shadow: var(--elevation-1);
 }
 
@@ -127,6 +125,36 @@
   color: var(--primary);
 }
 
+.cs-support-groups .cs-home-faq-item > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.cs-support-groups .cs-home-faq-item > .cs-btn {
+  margin: 0 var(--space-4) var(--space-4);
+}
+
+.cs-secondary-hero > .cs-btn {
+  width: fit-content;
+}
+
+.cs-learn-progress > .cs-btn {
+  align-self: flex-start;
+  margin-top: var(--space-4);
+}
+
+.cs-secondary-feedback {
+  min-height: 1.25rem;
+  margin: var(--space-3) 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cs-secondary-feedback[role="alert"] {
+  font-weight: 650;
+}
+
 .cs-support-answer-summary {
   margin: 0;
   padding: 0 var(--space-4) var(--space-4);
@@ -161,9 +189,7 @@
 }
 
 .cs-support-technical p {
-  max-height: 16rem;
   margin: var(--space-2) 0 0;
-  overflow: auto;
   line-height: 1.55;
 }
 
@@ -302,6 +328,10 @@
   text-transform: uppercase;
 }
 
+.cs-status-grid article[data-product-status="pending"] div > p {
+  color: var(--warning);
+}
+
 .cs-status-dot {
   width: 0.75rem;
   height: 0.75rem;
@@ -332,6 +362,12 @@
   .cs-status-grid article > .cs-btn {
     grid-column: 2;
     width: fit-content;
+  }
+
+  .cs-status-unavailable {
+    grid-column: 2;
+    max-width: none;
+    text-align: start;
   }
 }
 

@@ -15,7 +15,7 @@ export function StudioTopBarTools(props: StudioTopBarProps) {
       <Show when={props.showShare !== false}>
         <button
           type="button"
-          class="cs-btn cs-btn--primary cs-topbar-share shrink-0"
+          class="cs-btn cs-topbar-share shrink-0"
           aria-label={t("chrome.share", props.locale)}
           title={t("chrome.share", props.locale)}
           onClick={props.onShare}

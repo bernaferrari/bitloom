@@ -84,9 +84,12 @@ export function applyPointerDownSelection(
   if (plan.kind === "group") {
     actions.setSelectedGroupId(plan.group.id);
     actions.setSelectedIds(plan.group.memberIds);
-    actions.beginGestureUndoCapture();
-    actions.setDrag(actions.beginMoveGesture(plan.group.memberIds, worldRaw, plan.starts));
-    actions.setStatus(messages.groupMove(plan.group.name));
+    const movableIds = Object.keys(plan.starts);
+    if (movableIds.length) {
+      actions.beginGestureUndoCapture();
+      actions.setDrag(actions.beginMoveGesture(movableIds, worldRaw, plan.starts));
+    }
+    actions.setStatus(movableIds.length ? messages.groupMove(plan.group.name) : messages.selected);
     return;
   }
 
@@ -127,8 +130,11 @@ export function applyPointerDownSelection(
       actions.onOpenCode(component);
       return;
     }
-    actions.beginGestureUndoCapture();
-    actions.setDrag(actions.beginMoveGesture(pointer.selectedComponentIds, worldRaw, plan.starts));
+    const movableIds = Object.keys(plan.starts);
+    if (movableIds.length) {
+      actions.beginGestureUndoCapture();
+      actions.setDrag(actions.beginMoveGesture(movableIds, worldRaw, plan.starts));
+    }
     actions.setStatus(messages.componentSelected(component));
     return;
   }
@@ -146,7 +152,12 @@ export function applyPointerDownSelection(
     return;
   }
 
-  actions.setSelectedIds([]);
+  if (pointer.clearComponents) {
+    actions.setSelectedIds([]);
+    actions.setSelectedWireIds([]);
+    actions.setSelectedGroupId(null);
+    actions.setAwarenessSelection([]);
+  }
   actions.setDrag(actions.beginMarqueeGesture(worldRaw, pointer.additive));
   actions.setStatus(pointer.additive ? messages.shiftDragAdd : messages.dragToSelect);
 }

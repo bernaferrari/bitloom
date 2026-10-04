@@ -27,7 +27,7 @@ export interface BoardProgressToastsProps {
   celebration: BoardCelebration | null;
   celebrationTruthGreen: string;
   celebrationSupport: string;
-  nextUnlock: { title: string; kicker: string; support: string } | null;
+  nextUnlock: { title: string; kicker: string; support: string; dismissLabel?: string } | null;
   seedRescue: {
     kicker: string;
     title: string;

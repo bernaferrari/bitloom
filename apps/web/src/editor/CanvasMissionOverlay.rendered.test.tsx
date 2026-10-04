@@ -28,6 +28,12 @@ const baseProps: CanvasMissionOverlayProps = {
 };
 
 describe("CanvasMissionOverlay demand goal", () => {
+  it("does not offer an inert Next button for a completed exploration task", () => {
+    rendered = renderSolid(() => <CanvasMissionOverlay {...baseProps} completed
+      mission={{ ...MISSIONS[0]!, continuation: "explore" }} />);
+    expect([...rendered.container.querySelectorAll("button")].some((button) => button.textContent?.trim() === "Next")).toBe(false);
+    expect(rendered.container.querySelector(".cs-mission-pin__cleared")).not.toBeNull();
+  });
   it("renders the localized demand line when throughputGoal is present", () => {
     rendered = renderSolid(() => (
       <CanvasMissionOverlay {...baseProps} mission={{ ...MISSIONS[0]!, throughputGoal: 4 }} />

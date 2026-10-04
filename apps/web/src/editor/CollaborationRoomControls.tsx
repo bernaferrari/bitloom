@@ -133,7 +133,7 @@ export function CollaborationRoomControls(props: {
         </button>
       </div>
       <Show when={isGuestIdentity(props.state.identityKind)}>
-        <p class="text-[12px] text-muted-foreground">{t("collab.guestLimits", props.locale)}</p>
+        <p class="text-xs text-muted-foreground">{t("collab.guestLimits", props.locale)}</p>
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"

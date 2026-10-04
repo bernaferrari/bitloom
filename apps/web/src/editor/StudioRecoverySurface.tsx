@@ -35,7 +35,7 @@ export function StudioRecoverySurface(props: StudioRecoverySurfaceProps) {
               data-postboss-coach-loading
               aria-hidden="true"
             >
-              <div class="cs-toast min-h-28 w-[min(400px,92vw)] motion-reduce:animate-none" />
+              <div class="cs-toast min-h-28 ui-w-toast motion-reduce:animate-none" />
             </div>
           }
         >

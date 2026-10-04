@@ -19,10 +19,10 @@ describe("core lab panel leftovers", () => {
     expect(coreLabMismatchDetail([{ reg: 2, want: 1, got: 0 }])).toBe("x2 want 1 got 0");
     expect(coreLabPassLooksOk("PASS · cpi")).toBe(true);
     expect(coreLabPassAttr("FAIL")).toBe("0");
-    expect(coreLabProgClass(true)["border-violet-400/50 bg-violet-500/15"]).toBe(true);
+    expect(coreLabProgClass(true)["border-accent/50 bg-accent/15"]).toBe(true);
     expect(
-      coreLabModeClass(true, "border-emerald-400/40 bg-emerald-500/10")[
-        "border-emerald-400/40 bg-emerald-500/10"
+      coreLabModeClass(true, "border-success/40 bg-success/10")[
+        "border-success/40 bg-success/10"
       ],
     ).toBe(true);
     expect(coreLabRegLabel(3, 7)).toBe("x3=7");

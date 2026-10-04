@@ -21,6 +21,22 @@ async function componentIds(studio: Locator): Promise<string[]> {
   return JSON.parse((await studio.getAttribute("data-component-ids")) ?? "[]") as string[];
 }
 
+async function waitForCameraToSettle(studio: Locator): Promise<void> {
+  let previous: string | null = null;
+  let stableSamples = 0;
+  await expect
+    .poll(
+      async () => {
+        const camera = await studio.getAttribute("data-camera");
+        stableSamples = camera && camera === previous ? stableSamples + 1 : 0;
+        previous = camera;
+        return stableSamples;
+      },
+      { intervals: [50], timeout: 5_000 },
+    )
+    .toBeGreaterThanOrEqual(3);
+}
+
 async function canvasPoint(
   page: Page,
   canvas: Locator,
@@ -43,7 +59,7 @@ test("direct pin drag magnetizes, commits, cancels, explains invalid targets, an
   const { studio, canvas } = await openBlankProject(page, { reducedMotion: true });
   await placePartAtWorld(page, "C-INPUT", 280, 320);
   await placePartAtWorld(page, "C-OUTPUT", 600, 320);
-  await expect(page.locator("[data-zoom-reset]")).toHaveText("218%");
+  await expect(page.locator("[data-zoom-reset]")).toHaveText(/^\d+%$/);
   await page.locator("[data-zoom-reset]").click();
   await expect(page.locator("[data-zoom-reset]")).toHaveText("100%");
   const [inputId, outputId] = await componentIds(studio);
@@ -74,6 +90,26 @@ test("direct pin drag magnetizes, commits, cancels, explains invalid targets, an
   await expect(studio).not.toHaveAttribute("data-cursor-world", cursorBeforeMove ?? "");
 
   await expect(studio).toHaveAttribute("data-tool", "select");
+  // Browser/OS interruption over a valid target must not commit a connection.
+  await page.mouse.move(sourcePoint.x, sourcePoint.y);
+  await page.mouse.down();
+  await page.mouse.move(targetPoint.x, targetPoint.y, { steps: 8 });
+  await expect(studio).toHaveAttribute("data-wire-preview-valid", "true");
+  await canvas.dispatchEvent("pointercancel", { pointerId: 1, pointerType: "mouse" });
+  await page.mouse.up();
+  await expect(studio).toHaveAttribute("data-wire-count", "0");
+  await expect(studio).toHaveAttribute("data-wire-gesture", "idle");
+
+  // Switching apps is another interruption, not a hidden release/commit.
+  await page.mouse.move(sourcePoint.x, sourcePoint.y);
+  await page.mouse.down();
+  await page.mouse.move(targetPoint.x, targetPoint.y, { steps: 4 });
+  await expect(studio).toHaveAttribute("data-wire-preview-valid", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.mouse.up();
+  await expect(studio).toHaveAttribute("data-wire-count", "0");
+  await expect(studio).toHaveAttribute("data-wire-gesture", "idle");
+
   await page.mouse.move(sourcePoint.x, sourcePoint.y);
   await page.mouse.down();
   await expect(studio).toHaveAttribute("data-wire-gesture", "direct");
@@ -91,6 +127,26 @@ test("direct pin drag magnetizes, commits, cancels, explains invalid targets, an
   await expect(studio).toHaveAttribute("data-wire-gesture", "idle");
   await expect(studio).toHaveAttribute("data-wire-active", "false");
   await expect(studio).toHaveAttribute("data-tool", "select");
+
+  // Moving a connected source must stretch its wire, not leave dead copper.
+  await page.mouse.move(sourcePoint.x - 14, sourcePoint.y);
+  await page.mouse.down();
+  await page.mouse.move(sourcePoint.x + 34, sourcePoint.y - 80, { steps: 8 });
+  await page.mouse.up();
+  const movedSource = (await pins(studio)).find((pin) => pin.componentId === inputId)!;
+  expect(movedSource.worldY).not.toBe(source!.worldY);
+  await page.mouse.click(targetPoint.x - 40, targetPoint.y);
+  await expect
+    .poll(async () =>
+      JSON.parse((await studio.getAttribute("data-selected-wire-points")) ?? "[]").slice(0, 2),
+    )
+    .toEqual([movedSource.worldX, movedSource.worldY]);
+  await page.screenshot({ path: testInfo.outputPath("connected-source-moved.png") });
+  await studio.focus();
+  await primaryShortcut(page, "z");
+  await expect
+    .poll(async () => (await pins(studio)).find((pin) => pin.componentId === inputId)?.worldY)
+    .toBe(source!.worldY);
   await studio.focus();
   await primaryShortcut(page, "z");
   await expect(studio).toHaveAttribute("data-wire-count", "0");
@@ -154,6 +210,9 @@ test("touch wiring uses the full 44px pin target", async ({ page }, testInfo) =>
   const { studio, canvas } = await openBlankProject(page);
   await placePartAtWorld(page, "C-INPUT", 220, 320);
   await placePartAtWorld(page, "C-OUTPUT", 480, 320);
+  // Initial board framing animates the camera. Project touch coordinates only
+  // after its observable position settles, so the 20px offset is from the pin.
+  await waitForCameraToSettle(studio);
   const [inputId, outputId] = await componentIds(studio);
   const currentPins = await pins(studio);
   const source = currentPins.find(

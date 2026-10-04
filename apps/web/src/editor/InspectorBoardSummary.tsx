@@ -1,6 +1,7 @@
 import { For, Show } from "solid-js";
 import { uiText as t } from "../lib/i18n";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";
+import { CombinationalAnalysisPanel } from "./CombinationalAnalysisPanel";
 
 export function InspectorBoardSummary(
   props: InspectorPropertiesPanelProps & { onSelectPreferred: () => void },
@@ -33,18 +34,13 @@ export function InspectorBoardSummary(
           </For>
         </div>
       </Show>
-      <div class="cs-insp-empty" data-design-empty>
+      <Show when={props.onAnalyzeCircuit}>
+        {(analyze) => <CombinationalAnalysisPanel locale={props.locale} analyze={analyze()} />}
+      </Show>
+      <div class="cs-insp-empty cs-board-empty" data-design-empty>
         <div class="cs-insp-empty-title">{t("empty.noSelection", props.locale)}</div>
         <p class="cs-insp-empty-body">{t("empty.designBody", props.locale)}</p>
         <div class="mt-3 flex flex-col gap-1.5 px-3 pb-3">
-          <button
-            type="button"
-            class="cs-btn cs-btn--sm w-full"
-            data-design-support-faq
-            onClick={props.onOpenSupport}
-          >
-            {t("empty.designSupport", props.locale)}
-          </button>
           <button
             type="button"
             class="cs-btn cs-btn--sm w-full"
@@ -55,14 +51,6 @@ export function InspectorBoardSummary(
             {props.components.length
               ? t("empty.selectFirst", props.locale)
               : t("empty.boardEmpty", props.locale)}
-          </button>
-          <button
-            type="button"
-            class="cs-btn cs-btn--ghost cs-btn--sm w-full"
-            data-design-open-quest
-            onClick={props.onOpenQuest}
-          >
-            {t("rail.backToQuest", props.locale)}
           </button>
         </div>
       </div>

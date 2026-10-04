@@ -12,14 +12,14 @@ export function MissionPanelHeaderChrome(props: MissionPanelHeaderProps) {
     <div class="border-b border-border/70 px-3 py-3">
       <MissionPanelHeaderMeta {...props} />
       <Show when={props.copy.desire}>
-        <p class="mt-2 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-2 text-[12px] leading-snug text-foreground/90">
+        <p class="mt-2 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-2 text-xs leading-snug text-foreground/90">
           <span class="font-600 text-primary">{t("mission.desireLabel", locale())} </span>
           {props.copy.desire}
         </p>
       </Show>
-      <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground">{props.copy.blurb}</p>
+      <p class="mt-1.5 text-xs leading-snug text-muted-foreground">{props.copy.blurb}</p>
       <Show when={!!props.scaffoldHint}>
-        <details class="mt-2 text-[12px] leading-snug text-sky-100/90" data-scaffold-help>
+        <details class="mt-2 text-xs leading-snug text-muted-foreground" data-scaffold-help>
           <summary class="cursor-pointer font-600">
             {t("mission.scaffoldSupport", locale())}
           </summary>

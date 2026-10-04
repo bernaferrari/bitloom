@@ -21,8 +21,8 @@ export function MobileCodeSelected(props: {
   const languageTabs = new Map<ComponentCodeLang, HTMLButtonElement>();
   return (
     <>
-      <div class="text-[12px] font-medium">{componentDisplayName(props.selected)}</div>
-      <p class="text-[12px] text-muted-foreground">{t("rail.structuralPinStub", props.locale)}</p>
+      <div class="text-xs font-medium">{componentDisplayName(props.selected)}</div>
+      <p class="text-xs text-muted-foreground">{t("rail.structuralPinStub", props.locale)}</p>
       <div
         class="flex flex-wrap gap-1"
         role="tablist"
@@ -66,7 +66,7 @@ export function MobileCodeSelected(props: {
             <CodeView
               code={props.code}
               lang={id}
-              class="min-h-[10rem]"
+              class="ui-min-h-10"
               title={t("status.componentCodeSource", props.locale)
                 .replace("{name}", componentDisplayName(props.selected))
                 .replace("{lang}", id)}
@@ -74,7 +74,7 @@ export function MobileCodeSelected(props: {
           </Show>
         </div>
       ))}
-      <Button size="xs" class="h-8" data-mobile-code-copy onClick={props.onCopy}>
+      <Button size="xs" data-mobile-code-copy onClick={props.onCopy}>
         {t("common.copy", props.locale)}
       </Button>
     </>

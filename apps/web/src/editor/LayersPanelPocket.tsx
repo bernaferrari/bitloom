@@ -17,18 +17,18 @@ export function LayersPanelPocket(props: {
 }) {
   return (
     <details class="mt-3 border-t border-border/60 px-1 pt-2">
-      <summary class="min-h-9 cursor-pointer py-2 text-[12px] font-600 text-muted-foreground">
+      <summary class="min-h-9 cursor-pointer py-2 text-xs font-600 text-muted-foreground">
         {layersModulesSummary(props.locale)}
       </summary>
       <div class="pt-2" data-pocket-compose>
         <div
-          class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground"
+          class="mb-1 text-xs font-700 uppercase tracking-wide text-muted-foreground"
           data-pocket-title
         >
           {t("status.pocketModulesTitle", props.locale)}
         </div>
         <div
-          class="mb-1 text-[12px] leading-snug text-muted-foreground"
+          class="mb-1 text-xs leading-snug text-muted-foreground"
           data-pocket-frontier
           data-pocket-owned={props.ownershipFrontier.owned}
           data-pocket-borrowed={props.ownershipFrontier.borrowed}
@@ -51,7 +51,7 @@ export function LayersPanelPocket(props: {
             {(module) => (
               <button
                 type="button"
-                class="flex w-full items-center justify-between rounded-lg border border-border/50 px-2 py-1.5 text-left text-[12px] hover:bg-muted/30"
+                class="flex w-full items-center justify-between rounded-lg border border-border/50 px-2 py-1.5 text-left text-xs hover:bg-muted/30"
                 data-pocket-module={module.id}
                 onClick={() => props.onPlacePocketModule(module.id)}
                 title={pocketModuleCopy(module.id, props.locale, module).blurb}
@@ -59,7 +59,7 @@ export function LayersPanelPocket(props: {
                 <span class="font-600">
                   {pocketModuleCopy(module.id, props.locale, module).title}
                 </span>
-                <span class="font-mono text-[12px] text-muted-foreground">
+                <span class="font-mono text-xs text-muted-foreground">
                   {
                     moduleStateCopy(
                       props.ownership.modules[module.id] ?? "borrowed",
@@ -81,11 +81,11 @@ export function LayersPanelPocket(props: {
           {t("cta.nestRv32i", props.locale)}
         </button>
         <div class="mt-3 border-t border-border/50 pt-2" data-achievement-gallery>
-          <div class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+          <div class="mb-1 text-xs font-700 uppercase tracking-wide text-muted-foreground">
             {t("settings.achievements", props.locale)} {props.achievements.unlocked.length}/
             {ACHIEVEMENTS.length}
           </div>
-          <p class="mb-1 text-[12px] leading-snug text-muted-foreground" data-achievements-tip>
+          <p class="mb-1 text-xs leading-snug text-muted-foreground" data-achievements-tip>
             {t("settings.achievementsTip", props.locale)}
           </p>
           <button
@@ -100,7 +100,7 @@ export function LayersPanelPocket(props: {
             <For each={ACHIEVEMENTS}>
               {(achievement) => (
                 <li
-                  class="flex items-center gap-1.5 rounded px-1 py-0.5 text-[12px]"
+                  class="flex items-center gap-1.5 rounded px-1 py-0.5 text-xs"
                   classList={{
                     "text-foreground": props.achievements.unlocked.includes(achievement.id),
                     "text-muted-foreground/50": !props.achievements.unlocked.includes(
@@ -113,7 +113,7 @@ export function LayersPanelPocket(props: {
                     {achievementCopy(achievement.id, props.locale, achievement).title}
                   </span>
                   <Show when={props.achievements.unlocked.includes(achievement.id)}>
-                    <span class="text-[12px] text-emerald-400/90">✓</span>
+                    <span class="text-xs text-success/90">✓</span>
                   </Show>
                 </li>
               )}

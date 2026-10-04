@@ -20,7 +20,7 @@ export function CmosForgeElaborate(props: {
 }) {
   return (
     <div class="rounded-xl border border-border/70 bg-background/40 p-2.5">
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("cmos.elaborate", props.locale)}
       </div>
       <div class="mt-1.5 flex flex-wrap gap-1">
@@ -28,7 +28,7 @@ export function CmosForgeElaborate(props: {
           {(k) => (
             <button
               type="button"
-              class="rounded-md border border-border/60 px-1.5 py-0.5 font-mono text-[12px]"
+              class="rounded-md border border-border/60 px-1.5 py-0.5 font-mono text-xs"
               data-cmos-expr={k}
               classList={{ "bg-muted/60": props.exprKind === k }}
               onClick={() => props.setExprKind(k)}

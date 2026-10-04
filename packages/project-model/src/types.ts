@@ -64,6 +64,16 @@ export type CircuitDocument = Readonly<{
   wires: readonly WireSegment[];
   junctions?: readonly Junction[];
   connectivity?: ConnectivityMetadata;
+  /** Editor layers travel with a circuit, including reusable module definitions. */
+  layers?: readonly Readonly<{
+    id: string;
+    name: string;
+    visible: boolean;
+    locked: boolean;
+    color?: string;
+    z?: number;
+  }>[];
+  activeLayerId?: string;
 }>;
 
 export type ProjectDocument = Readonly<{

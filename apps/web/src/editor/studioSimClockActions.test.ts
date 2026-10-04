@@ -40,6 +40,34 @@ function basePorts(over: Partial<StudioSimClockPorts> = {}): StudioSimClockPorts
 }
 
 describe("studioSimClockActions", () => {
+  it("blocks every input and timer toggle until a pending clock step has settled", async () => {
+    let pending = true;
+    let drives = { input: "0" as "0" | "1" };
+    let timerStarted = false;
+    const actions = createStudioSimClockActions(
+      basePorts({
+        clockStepPending: () => pending,
+        inputDrives: () => drives,
+        setInputDrives: (next) => {
+          drives = { input: next.input === "1" ? "1" : "0" };
+        },
+        startClockTimer: () => {
+          timerStarted = true;
+        },
+      }),
+    );
+    actions.toggleInputDrive("input");
+    actions.toggleClock();
+    expect(drives.input).toBe("0");
+    expect(timerStarted).toBe(false);
+    pending = false;
+    actions.toggleInputDrive("input");
+    actions.toggleClock();
+    expect(drives.input).toBe("1");
+    expect(timerStarted).toBe(true);
+    await Promise.resolve();
+  });
+
   it("pauses the sim and announces when the scaffold gate says so", async () => {
     const events: string[] = [];
     let ran = false;

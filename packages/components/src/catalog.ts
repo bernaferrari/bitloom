@@ -1,4 +1,5 @@
 import type { ComponentDef } from "./types";
+import { PACKED_ARITHMETIC_CATALOG } from "./packedArithmeticCatalog";
 
 const gate = (typeId: string, name: string, description: string): ComponentDef => ({
   typeId,
@@ -166,6 +167,7 @@ export const P0_CATALOG: readonly ComponentDef[] = [
       { id: "y", name: "Y", direction: "out", bitWidth: 1, offset: { x: 76, y: 22 } },
     ],
   })),
+  ...PACKED_ARITHMETIC_CATALOG,
   {
     typeId: "C-BUS8-REGISTER",
     name: "Register [7:0]",

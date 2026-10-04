@@ -7,7 +7,9 @@ import {
 } from "./selection/clipboard";
 import { cycleSelectionId } from "./selection/model";
 import { connectedWireIds, growConnectedSelection } from "./selection/connectivity";
-import { alignSelectionCommands, distributeSelectionCommands } from "./selection/transforms";
+import {
+  alignSelectionCommands, distributeSelectionCommands, mirrorSelectionCommands,
+} from "./selection/transforms";
 import {
   cutSelectionPlan,
   deleteCountLabels,
@@ -32,6 +34,7 @@ import type { AtomicEditorCommand } from "./document/commands";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
 import { resolveContextMenu } from "./workspace/contextMenu";
 import { repetitionEventFromTypeIds, type FirstHourCampaignEvent } from "../lib/firstHourCampaign";
+import { selectionPlacementStatus } from "./selectionActionCopy";
 
 type Part = Readonly<{
   id: string;
@@ -41,6 +44,7 @@ type Part = Readonly<{
   label?: string;
   variant?: string;
   locked?: boolean;
+  rotation?: number;
 }>;
 
 export type StudioLeftoverSelectionPorts = Readonly<{
@@ -68,10 +72,13 @@ export type StudioLeftoverSelectionPorts = Readonly<{
   refresh: () => void;
   styleClipboard: () => { label?: string; variant?: string } | null;
   setStyleClipboard: (style: { label?: string; variant?: string }) => void;
-  listWires: () => readonly { id: string; points: number[]; label?: string }[];
+  listWires: () => readonly {
+    id: string; points: number[]; label?: string;
+    start?: { componentId: string }; end?: { componentId: string };
+  }[];
   listJunctions: () => readonly { id: string; wireIds: readonly string[] }[];
   pinPointsFor: (id: string) => readonly { x: number; y: number }[];
-  clipboardForSelection: () => SelectionClipboard | null;
+  clipboardForSelection: (ids?: readonly string[]) => SelectionClipboard | null;
   setSelectionClipboard: (clipboard: SelectionClipboard) => void;
   selectionClipboard: () => SelectionClipboard | null;
   dupCascade: () => number;
@@ -111,7 +118,7 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
   }
 
   function pasteComponentStyle() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const style = p.styleClipboard();
     if (!styleClipboardReady(style)) {
       p.setStatus(t("status.noStyleClipboard", p.locale()));
@@ -131,7 +138,7 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
   }
 
   function replaceSelectionType() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const typeId = p.lastPlaceType();
     const gate = replaceTypeGate(typeId, p.selectedIds().length);
     if (gate === "placeFirst") {
@@ -183,7 +190,7 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
   }
 
   function deleteSelection() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const selectedPartIds = p.selectedIds();
     const plan = deleteSelectionPlan({
       components: p.components(),
@@ -215,8 +222,8 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     );
   }
 
-  function duplicateSelection(inPlace = false, continuous = false): string[] {
-    if (!p.binding()) return [];
+  function duplicateSelection(inPlace = false, continuous = false, mirrorAxis?: "h" | "v"): string[] {
+    if (!p.binding() || !p.canMutate()) return [];
     if (!p.selectedIds().length) {
       p.setStatus(
         t("status.nothingTo", p.locale()).replace(
@@ -242,6 +249,11 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     });
     if (!inPlace) p.setDupCascade(origin.cascade);
     const paste = pasteSelectionCommands(clip, origin.base);
+    if (mirrorAxis) paste.commands.push(...mirrorSelectionCommands(
+      clip.comps.map((component, index) => ({
+        ...component, id: String(paste.componentIds[index]!),
+        x: origin.base.x + component.dx, y: origin.base.y + component.dy,
+      })), mirrorAxis, p.componentSize));
     const command = { type: "batch" as const, origin: "local" as const, commands: paste.commands };
     if (continuous) p.dispatchGestureBatch(command);
     else p.dispatchBatch(paste.commands);
@@ -252,12 +264,15 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     );
     if (repetition) p.onPlayCampaignEvent?.(repetition);
     p.setSelectedIds(created);
+    p.setSelectedWireIds([]);
+    p.setSelectedGroupId(null);
     p.refresh();
-    p.setStatus(t("status.duplicatedInPlace", p.locale()).replace("{n}", String(created.length)));
+    p.setStatus(selectionPlacementStatus("duplicate", created.length, inPlace, p.locale()));
     return created;
   }
 
   function mirrorDuplicate(axis: "h" | "v" = "h") {
+    if (!p.binding() || !p.canMutate()) return;
     if (!p.selectedIds().length) {
       p.setStatus(
         t("status.nothingTo", p.locale()).replace(
@@ -267,10 +282,10 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       );
       return;
     }
-    duplicateSelection();
-    p.flipSelection(axis);
+    const created = duplicateSelection(false, false, axis);
+    if (!created.length) return;
     p.setStatus(
-      axis === "h" ? t("status.mirroredH", p.locale()) : t("status.mirroredH", p.locale()),
+      t("status.mirroredH", p.locale()).replace("(H)", axis === "h" ? "(H)" : "(V)"),
     );
   }
 
@@ -282,14 +297,24 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       );
       return;
     }
-    p.copySelection();
+    const componentIds = p.components()
+      .filter((component) => p.selectedIds().includes(component.id) && !component.locked)
+      .map((component) => component.id);
+    const clipboard = p.clipboardForSelection(componentIds);
+    if (!clipboard) {
+      p.setStatus(t("status.selectionLocked", p.locale()));
+      return;
+    }
+    p.setSelectionClipboard(clipboard);
+    p.setDupCascade(0);
     const plan = cutSelectionPlan({
       components: p.components(),
-      selectedIds: p.selectedIds(),
+      selectedIds: componentIds,
       wires: p.listWires(),
       junctions: p.listJunctions(),
       pinPointsFor: p.pinPointsFor,
       attachThreshold: p.grid * 0.6,
+      copiedWireIds: clipboard.wires.flatMap((wire) => wire.sourceId ?? []),
     });
     if (plan.componentIds.length || plan.wireIds.length) {
       p.dispatchClear(
@@ -301,11 +326,14 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
       );
     }
     p.setSelectedIds([]);
+    p.setSelectedWireIds([]);
+    p.setSelectedGroupId(null);
     p.refresh();
     p.setStatus(t("status.cut", p.locale()));
   }
 
   function pasteSelection(inPlace = false) {
+    if (!p.binding() || !p.canMutate()) return;
     const clipboard = p.selectionClipboard();
     if (!clipboard) {
       p.setStatus(t("status.clipboardEmpty", p.locale()));
@@ -320,19 +348,24 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
     const paste = pasteSelectionCommands(clipboard, base);
     p.dispatchBatch(paste.commands);
     p.setSelectedIds(paste.componentIds);
+    p.setSelectedWireIds([]);
+    p.setSelectedGroupId(null);
     p.refresh();
     p.setStatus(
-      t("status.pastedInPlace", p.locale()).replace("{n}", String(paste.componentIds.length)),
+      selectionPlacementStatus("paste", paste.componentIds.length, inPlace, p.locale()),
     );
   }
 
   function alignSelection(mode: "left" | "right" | "top" | "bottom" | "hcenter" | "vcenter") {
-    if (!alignSelectionReady(p.selectedIds().length)) {
+    if (!p.binding() || !p.canMutate()) return;
+    const selected = p.components().filter((component) =>
+      p.selectedIds().includes(component.id) && !component.locked);
+    if (!alignSelectionReady(selected.length)) {
       p.setStatus(t("status.select2Align", p.locale()));
       return;
     }
-    const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
-    p.dispatchBatch(alignSelectionCommands(selected, mode, p.componentSize));
+    const commands = alignSelectionCommands(selected, mode, p.componentSize);
+    if (commands.length) p.dispatchBatch(commands);
     p.refresh();
     p.setStatus(
       t("status.aligned", p.locale())
@@ -342,12 +375,15 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
   }
 
   function distributeSelection(axis: "h" | "v") {
-    if (!distributeSelectionReady(p.selectedIds().length)) {
+    if (!p.binding() || !p.canMutate()) return;
+    const selected = p.components().filter((component) =>
+      p.selectedIds().includes(component.id) && !component.locked);
+    if (!distributeSelectionReady(selected.length)) {
       p.setStatus(t("status.select3Dist", p.locale()));
       return;
     }
-    const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
-    p.dispatchBatch(distributeSelectionCommands(selected, axis, p.componentSize));
+    const commands = distributeSelectionCommands(selected, axis, p.componentSize);
+    if (commands.length) p.dispatchBatch(commands);
     p.refresh();
     p.setStatus(
       t("status.distributed", p.locale())
@@ -357,7 +393,7 @@ export function createStudioLeftoverSelectionActions(p: StudioLeftoverSelectionP
   }
 
   function doUngroup() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const gid = p.selectedGroupId();
     if (gid) {
       p.ungroup(gid);

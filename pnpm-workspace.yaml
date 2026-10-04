@@ -5,3 +5,12 @@ allowBuilds:
   electron: true
   electron-winstaller: false
   esbuild: true
+ignoredOptionalDependencies:
+  - eslint
+overrides:
+  "@shadcn/lint>eslint": "-"
+  "@typescript-eslint/parser>eslint": "-"
+  "@typescript-eslint/typescript-estree>eslint": "-"
+  "@typescript-eslint/project-service>eslint": "-"
+  "@typescript-eslint/tsconfig-utils>eslint": "-"
+  "@eslint-community/eslint-utils>eslint": "-"

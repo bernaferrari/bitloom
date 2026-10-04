@@ -51,4 +51,57 @@ describe("PackedInputControl", () => {
     input.dispatchEvent(new Event("blur", { bubbles: true }));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("clears an existing error as soon as it is corrected and lets Escape cancel the draft", () => {
+    const onChange = vi.fn();
+    rendered = renderSolid(() => (
+      <PackedInputControl
+        locale="en"
+        value={createPackedLogicValue([..."10100101"] as never)}
+        onChange={onChange}
+      />
+    ));
+    const input = rendered.container.querySelector("input") as HTMLInputElement;
+    input.focus();
+    input.value = "256";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    input.value = "0xAA";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    expect(input.getAttribute("aria-invalid")).toBe("false");
+    expect(onChange).not.toHaveBeenCalled();
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(input.value).toBe("0xA5");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("drops a draft when another bus input is selected and respects read-only policy", () => {
+    const onChange = vi.fn();
+    const [ownerId, setOwnerId] = createSignal("first");
+    const [readOnly, setReadOnly] = createSignal(false);
+    rendered = renderSolid(() => (
+      <PackedInputControl
+        locale="en"
+        ownerId={ownerId()}
+        readOnly={readOnly()}
+        value={createPackedLogicValue([..."00000000"] as never)}
+        onChange={onChange}
+      />
+    ));
+    const input = rendered.container.querySelector("input") as HTMLInputElement;
+    input.focus();
+    input.value = "0xAB";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    setOwnerId("second");
+    expect(input.value).toBe("0x00");
+    input.blur();
+    expect(onChange).not.toHaveBeenCalled();
+    setReadOnly(true);
+    expect(input.readOnly).toBe(true);
+    input.value = "0xFF";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

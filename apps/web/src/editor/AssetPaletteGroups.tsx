@@ -1,5 +1,6 @@
 import type { ComponentDef } from "@signal-foundry/components";
 import { For, Show, createSignal, onCleanup } from "solid-js";
+import { Button } from "@signal-foundry/ui";
 import { SymbolIcon } from "../components/SymbolIcon";
 import { componentCopy } from "../lib/componentCopy";
 import { recommendedPlaceType } from "../lib/firstHour";
@@ -18,6 +19,7 @@ export function AssetPaletteGroups(props: {
   flatItems: readonly ComponentDef[];
   collapsedGroups: Readonly<Record<string, boolean>>;
   focusIndex: number;
+  showFocus?: boolean;
   placeType: string;
   tool: string;
   activeMission: Mission | null;
@@ -25,6 +27,7 @@ export function AssetPaletteGroups(props: {
   query: string;
   onGroupCollapsedChange: (groupId: string, collapsed: boolean) => void;
   onChoose: (item: ComponentDef) => void;
+  onClearSearch: () => void;
   onDrop?: (
     item: ComponentDef,
     point: { clientX: number; clientY: number; pointerType: string },
@@ -51,6 +54,7 @@ export function AssetPaletteGroups(props: {
     window.removeEventListener("pointermove", onItemPointerMove);
     window.removeEventListener("pointerup", onItemPointerUp);
     window.removeEventListener("pointercancel", clearDrag);
+    window.removeEventListener("keydown", onDragKeyDown);
   }
 
   function clearDrag() {
@@ -59,8 +63,17 @@ export function AssetPaletteGroups(props: {
     setDragPreview(null);
   }
 
+  function onDragKeyDown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !dragGesture || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClickType = dragGesture.item.typeId;
+    clearDrag();
+  }
+
   function onItemPointerDown(item: ComponentDef, event: PointerEvent) {
     if (event.button !== 0 || !props.onDrop) return;
+    suppressClickType = null;
     dragGesture = {
       item,
       pointerId: event.pointerId,
@@ -73,6 +86,7 @@ export function AssetPaletteGroups(props: {
     window.addEventListener("pointermove", onItemPointerMove);
     window.addEventListener("pointerup", onItemPointerUp);
     window.addEventListener("pointercancel", clearDrag);
+    window.addEventListener("keydown", onDragKeyDown);
   }
 
   function onItemPointerMove(event: PointerEvent) {
@@ -137,6 +151,11 @@ export function AssetPaletteGroups(props: {
                 {t("palette.noMatches", props.locale).replace("{query}", props.query.trim())}
               </div>
               <p class="cs-insp-empty-body">{t("palette.noMatchesBody", props.locale)}</p>
+              <div class="mt-3">
+                <Button variant="outline" onClick={props.onClearSearch}>
+                  {t("palette.clearSearch", props.locale)}
+                </Button>
+              </div>
             </div>
           }
         >
@@ -154,7 +173,7 @@ export function AssetPaletteGroups(props: {
               if (props.query.trim()) return true;
               const explicit = props.collapsedGroups[group.id];
               if (explicit !== undefined) return !explicit;
-              return groupIndex() === 0;
+              return groupIndex() === 0 || group.id === "io" || group.id === "gates";
             };
             const regionId = `palette-group-${group.id.replace(/[^a-z0-9_-]/gi, "-")}`;
             return (
@@ -167,10 +186,16 @@ export function AssetPaletteGroups(props: {
                   type="button"
                   class="cs-lib-head"
                   aria-expanded={open()}
-                  aria-controls={regionId}
+                  aria-controls={open() ? regionId : undefined}
                   onClick={() => props.onGroupCollapsedChange(group.id, open())}
                 >
                   <span>{group.label}</span>
+                  <span
+                    class="ml-auto text-xs tabular-nums text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    {group.items.length}
+                  </span>
                   <svg
                     viewBox="0 0 24 24"
                     class={`size-3.5 transition-transform ${open() ? "rotate-0" : "-rotate-90"}`}
@@ -191,7 +216,7 @@ export function AssetPaletteGroups(props: {
                           <li>
                             <button
                               type="button"
-                              title={copyFor(item).name}
+                              title={`${copyFor(item).name} — ${copyFor(item).description}`}
                               aria-label={copyFor(item).name}
                               aria-pressed={
                                 props.placeType === item.typeId && props.tool === "place"
@@ -201,27 +226,37 @@ export function AssetPaletteGroups(props: {
                                   ? "true"
                                   : undefined
                               }
-                              data-focused={props.focusIndex === flatIndex() ? "true" : undefined}
+                              data-focused={
+                                props.showFocus && props.focusIndex === flatIndex()
+                                  ? "true"
+                                  : undefined
+                              }
                               data-place-id={item.typeId}
                               data-recommended={recommended(item.typeId) ? "true" : undefined}
                               data-palette-dragging={
                                 dragPreview()?.item.typeId === item.typeId ? "true" : undefined
                               }
                               aria-describedby="palette-action"
-                              class="cs-asset min-h-11 data-[active=true]:bg-primary/15 data-[active=true]:ring-2 data-[active=true]:ring-primary data-[focused=true]:ring-2 data-[focused=true]:ring-primary data-[recommended=true]:ring-2 data-[recommended=true]:ring-[var(--ring)] data-[recommended=true]:bg-primary/10"
+                              class="cs-asset min-h-11 data-[active=true]:bg-primary/15 data-[active=true]:ring-2 data-[active=true]:ring-primary data-[focused=true]:ring-2 data-[focused=true]:ring-ring"
                               onClick={(event) => onItemClick(item, event)}
                               onPointerDown={(event) => onItemPointerDown(item, event)}
                               onPointerMove={onItemPointerMove}
                               onPointerUp={onItemPointerUp}
                               onPointerCancel={clearDrag}
+                              onLostPointerCapture={clearDrag}
                             >
                               <SymbolIcon
                                 typeId={item.typeId}
                                 title={`${copyFor(item).name}${recommended(item.typeId) ? ` — ${t("palette.recommended", props.locale)}` : ""}`}
                               />
-                              <span class="cs-asset-label w-full truncate text-[12px] font-medium tracking-normal text-muted-foreground">
+                              <span class="cs-asset-label w-full truncate text-xs font-medium tracking-normal text-muted-foreground">
                                 {copyFor(item).name}
                               </span>
+                              <Show when={recommended(item.typeId)}>
+                                <span class="cs-asset-suggestion">
+                                  {t("canvas.suggested", props.locale)}
+                                </span>
+                              </Show>
                             </button>
                           </li>
                         );
@@ -236,8 +271,11 @@ export function AssetPaletteGroups(props: {
         <Show when={dragPreview()}>
           {(preview) => (
             <div
-              class="pointer-events-none fixed z-[100] flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-xl border border-primary/45 bg-card/95 px-3 py-2 text-[12px] font-650 shadow-2xl"
-              style={{ left: `${preview().clientX}px`, top: `${preview().clientY}px` }}
+              class="cs-asset-preview pointer-events-none fixed flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-xl border border-primary/45 bg-card/95 px-3 py-2 text-xs font-650 shadow-2xl"
+              style={{
+                "--preview-left": `${preview().clientX}px`,
+                "--preview-top": `${preview().clientY}px`,
+              }}
               data-palette-drag-preview
               aria-hidden="true"
             >

@@ -42,14 +42,31 @@ export type DebugPanelProps = {
 
 export function DebugPanel(props: DebugPanelProps) {
   const locale = () => configuredLocale();
+  let panel: HTMLDivElement | undefined;
+  let returnFocus: HTMLElement | null = null;
+  const close = () => {
+    if (panel?.contains(document.activeElement) && returnFocus?.isConnected) returnFocus.focus();
+    props.onClose();
+  };
   return (
     <Show when={props.open}>
       <div
-        class="absolute bottom-12 left-2.5 z-30 flex max-h-[min(78vh,720px)] w-[min(420px,calc(100%-1.25rem))] flex-col gap-2.5 overflow-y-auto rounded-lg border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl"
+        ref={(element) => {
+          panel = element;
+          const active = document.activeElement;
+          returnFocus = active instanceof HTMLElement && !element.contains(active) ? active : null;
+        }}
+        class="absolute bottom-12 left-2.5 z-30 flex ui-max-h-debug ui-w-debug flex-col gap-2.5 overflow-y-auto rounded-lg border border-border/90 bg-popover/95 p-3 shadow-2xl backdrop-blur-xl"
         role="region"
         aria-labelledby="debug-panel-title"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.isComposing) return;
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }}
       >
-        <DebugPanelHeader locale={locale()} onClose={props.onClose} />
+        <DebugPanelHeader locale={locale()} onClose={close} />
         <DebugPanelDiagnostics
           locale={locale()}
           diagnostic={simulationDiagnosticView(props.simulationDiagnostic)}

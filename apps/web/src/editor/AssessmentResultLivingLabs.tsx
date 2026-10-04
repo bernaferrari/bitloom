@@ -11,7 +11,7 @@ export function AssessmentResultLivingLabs(props: AssessmentResultViewProps) {
   return (
     <Show when={hasWeakDomains(props.examSummary?.domainFail)}>
       <div class="flex flex-col gap-1.5" data-exam-living-labs>
-        <div class="text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
+        <div class="text-xs uppercase tracking-kicker-wide text-muted-foreground">
           {t("exam.rebuildLabsGoal", locale())}
         </div>
         <For each={livingLabsForWeakDomains(props.examSummary?.domainFail)}>
@@ -27,7 +27,7 @@ export function AssessmentResultLivingLabs(props: AssessmentResultViewProps) {
             </a>
           )}
         </For>
-        <p class="text-[12px] leading-snug text-muted-foreground" data-exam-living-labs-blurb>
+        <p class="text-xs leading-snug text-muted-foreground" data-exam-living-labs-blurb>
           {livingLabsBlurb(props.mode, locale())}
         </p>
       </div>

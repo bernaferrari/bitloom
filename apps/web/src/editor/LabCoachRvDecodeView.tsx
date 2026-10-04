@@ -27,7 +27,7 @@ export function LabCoachRvDecodeView(p: LabCoachMidPanelsProps) {
       <p class="mb-0.5 font-mono" data-rv-decode-line>
         {p.faceLiving(lane.formula)}
       </p>
-      <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-rv-lanes>
+      <div class="mb-1 flex flex-wrap gap-1 text-xs" data-rv-lanes>
         <span
           class={labCoachRvLaneClass(labCoachRvLaneOn(lane.s, 0))}
           data-rv-lane={labCoachRvLaneName(0)}

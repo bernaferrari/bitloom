@@ -44,13 +44,7 @@ export function CmosNetworkFets(props: {
                 fill={cmosFetFill("pmos", g.on)}
                 stroke={cmosFetStroke("pmos", g.on)}
               />
-              <text
-                x={g.x - 12}
-                y={g.y + 4}
-                fill="#bae6fd"
-                font-size="9"
-                style={{ "font-family": "var(--font-mono, monospace)" }}
-              >
+              <text x={g.x - 12} y={g.y + 4} fill="var(--info)" font-size="9" class="font-mono">
                 {cmosFetLabel("pmos", f.gate)}
               </text>
               <line
@@ -58,7 +52,8 @@ export function CmosNetworkFets(props: {
                 y1={vddY}
                 x2={g.x}
                 y2={g.y - 12}
-                stroke="#38bdf888"
+                stroke="var(--info)"
+                stroke-opacity="0.53"
                 stroke-width="1.2"
               />
               <line
@@ -66,7 +61,8 @@ export function CmosNetworkFets(props: {
                 y1={g.y + 12}
                 x2={outX - 40}
                 y2={outY}
-                stroke="#38bdf866"
+                stroke="var(--info)"
+                stroke-opacity="0.4"
                 stroke-width="1.2"
               />
             </g>
@@ -87,13 +83,7 @@ export function CmosNetworkFets(props: {
                 fill={cmosFetFill("nmos", g.on)}
                 stroke={cmosFetStroke("nmos", g.on)}
               />
-              <text
-                x={g.x - 12}
-                y={g.y + 4}
-                fill="#fde68a"
-                font-size="9"
-                style={{ "font-family": "var(--font-mono, monospace)" }}
-              >
+              <text x={g.x - 12} y={g.y + 4} fill="var(--warning)" font-size="9" class="font-mono">
                 {cmosFetLabel("nmos", f.gate)}
               </text>
               <line
@@ -101,7 +91,8 @@ export function CmosNetworkFets(props: {
                 y1={g.y + 12}
                 x2={g.x}
                 y2={gndY}
-                stroke="#fbbf2488"
+                stroke="var(--warning)"
+                stroke-opacity="0.53"
                 stroke-width="1.2"
               />
               <line
@@ -109,7 +100,8 @@ export function CmosNetworkFets(props: {
                 y1={g.y - 12}
                 x2={outX - 40}
                 y2={outY}
-                stroke="#fbbf2466"
+                stroke="var(--warning)"
+                stroke-opacity="0.4"
                 stroke-width="1.2"
               />
             </g>

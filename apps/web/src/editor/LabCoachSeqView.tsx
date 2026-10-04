@@ -6,7 +6,7 @@ import type { LabCoachFpCpiSeqPanelsProps } from "./LabCoachFpCpiSeqPanels";
 export function LabCoachSeqView(p: LabCoachFpCpiSeqPanelsProps) {
   const localeId = () => p.locale;
   return (
-    <div class="text-[12px]" data-seq-coach data-seq-d={p.seqD()} data-seq-q={p.seqQ()}>
+    <div class="text-xs" data-seq-coach data-seq-d={p.seqD()} data-seq-q={p.seqQ()}>
       <div class="mb-0.5 font-650">
         {t("coach.dFfEdge", localeId())}
         <span class="cs-chip cs-chip--xs ml-1" data-seq-d-chip>
@@ -19,7 +19,7 @@ export function LabCoachSeqView(p: LabCoachFpCpiSeqPanelsProps) {
       <p class="mb-1 opacity-80" data-seq-blurb>
         {t(seqBlurbKey(labCoachSeqMatches(p.seqD(), p.seqQ())), localeId())}
       </p>
-      <p class="mb-1 text-[12px] opacity-70" data-seq-rule>
+      <p class="mb-1 text-xs opacity-70" data-seq-rule>
         {t("coach.rule.seqEdge", localeId())}
       </p>
       <button

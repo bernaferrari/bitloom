@@ -13,23 +13,19 @@ export function StudioPauseActions(props: {
       <button
         ref={props.resumeRef}
         type="button"
-        class="cs-btn w-full"
+        class="cs-pause-action cs-pause-primary"
         data-pause-resume
         onClick={props.onResume}
       >
         {t("pause.resume", props.locale)}
+        <kbd>Esc</kbd>
       </button>
-      <button
-        type="button"
-        class="cs-btn cs-btn--sm w-full"
-        data-pause-keymap
-        onClick={props.onOpenKeymap}
-      >
+      <button type="button" class="cs-pause-action" data-pause-keymap onClick={props.onOpenKeymap}>
         {t("pause.keymapTitle", props.locale)}
       </button>
       <button
         type="button"
-        class="cs-btn cs-btn--sm w-full"
+        class="cs-pause-action"
         data-pause-settings
         onClick={props.onOpenSettings}
       >
@@ -37,22 +33,11 @@ export function StudioPauseActions(props: {
       </button>
       <button
         type="button"
-        class="cs-btn cs-btn--sm w-full"
+        class="cs-pause-action"
         data-pause-support
         onClick={() => props.onOpenSupport()}
       >
         {t("pause.supportFaq", props.locale)}
-      </button>
-      <a class="cs-btn cs-btn--ghost cs-btn--sm w-full text-center" href="/" data-pause-home>
-        {t("cta.backHome", props.locale)}
-      </a>
-      <button
-        type="button"
-        class="cs-btn cs-btn--sm w-full"
-        data-pause-dismiss
-        onClick={props.onResume}
-      >
-        {t("cta.escStart", props.locale)}
       </button>
     </>
   );

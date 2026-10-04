@@ -11,7 +11,7 @@ export function BoardDecisionPathOverlay(props: BoardDecisionOverlaysProps) {
           data-path-choice-toast
         >
           <div
-            class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2"
+            class="cs-toast pointer-events-auto flex ui-max-w-toast flex-col gap-2"
             role="status"
           >
             <div>

@@ -257,13 +257,12 @@ function sceneComponent(
   if (component.typeId === "C-HEXDIG") {
     const bits = ["d3", "d2", "d1", "d0"].map((pinId) => {
       const node = input.pinMap[`${component.id}.${pinId}`];
-      return node && input.values[node] === "1" ? 1 : 0;
+      return node ? input.values[node] : undefined;
     });
     return {
       ...base,
-      hexDigit: ((bits[0]! << 3) | (bits[1]! << 2) | (bits[2]! << 1) | bits[3]!)
-        .toString(16)
-        .toUpperCase(),
+      hexDigit: bits.every((bit) => bit === "0" || bit === "1")
+        ? Number.parseInt(bits.join(""), 2).toString(16).toUpperCase() : "X",
     };
   }
   if (component.typeId === "C-SEVEN_SEG") {

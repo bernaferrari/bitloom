@@ -37,13 +37,13 @@ export function LayersPanel(props: {
 }) {
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2" data-layer-stack>
-      <div class="mb-2 px-1 text-[12px] font-700 text-foreground">
+      <div class="mb-2 px-1 text-xs font-700 text-foreground">
         {layersHeading(props.locale)}
       </div>
       <div class="mb-2 flex items-center gap-2 px-1">
         <button
           type="button"
-          class="cs-btn cs-btn--ghost min-h-9 flex-1 px-2 text-[12px]"
+          class="cs-btn cs-btn--ghost min-h-9 flex-1 px-2 text-xs"
           aria-pressed={props.ghostOtherLayers}
           data-layers-ghost
           onClick={() => props.onGhostOtherLayersChange(!props.ghostOtherLayers)}
@@ -52,7 +52,7 @@ export function LayersPanel(props: {
         </button>
         <button
           type="button"
-          class="cs-btn min-h-9 shrink-0 px-2 text-[12px]"
+          class="cs-btn min-h-9 shrink-0 px-2 text-xs"
           data-layers-add
           onClick={props.onAddLayer}
         >

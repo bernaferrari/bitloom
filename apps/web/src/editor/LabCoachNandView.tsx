@@ -7,7 +7,7 @@ export function LabCoachNandView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.nandSnap()!;
   return (
-    <div class="text-[12px]" data-nand-coach data-nand-match={matchAttr(!!snap().match)}>
+    <div class="text-xs" data-nand-coach data-nand-match={matchAttr(!!snap().match)}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-nand-y>
@@ -20,7 +20,7 @@ export function LabCoachNandView(p: LabCoachPathRunPanelsProps) {
       <p class="mb-0.5 font-mono" data-nand-formula>
         {p.faceLiving(snap().formula)}
       </p>
-      <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-nand-vals>
+      <div class="mb-1 flex flex-wrap gap-1 font-mono text-xs" data-nand-vals>
         <span class="cs-chip cs-chip--xs" data-nand-gate>
           {nandGateLine(snap().nand)}
         </span>

@@ -16,7 +16,7 @@ describe("editor command menu leftovers", () => {
   it("keeps locale labels, danger class, more-menu flags, and visibility gates", () => {
     expect(menuLocaleLabel("pt-BR", "Copy", "Copiar")).toBe("Copiar");
     expect(commandButtonClass("danger")).toContain("cs-sel-danger");
-    expect(moreMenuItemClass("reset")).toContain("text-rose-200/90");
+    expect(moreMenuItemClass("reset")).toContain("text-destructive/90");
     expect(moreMenuFlag("settings", "settings")).toBe("");
     expect(moreMenuFlag("run", "settings")).toBeUndefined();
     expect(MORE_MENU_ITEMS).toHaveLength(13);

@@ -52,6 +52,18 @@ describe("P0 catalog", () => {
       4, 8, 1, 1, 8,
     ]);
   });
+
+  it("offers arithmetic parts with exact eight-bit ports and usable geometry", () => {
+    for (const op of ["MUL", "DIV", "NEG", "SHL", "SHR", "SAR", "POPCOUNT"]) {
+      const part = getComponentDef(`C-BUS8-${op}`)!;
+      expect(part.family).toBe("arith");
+      expect(part.pins.map((pin) => pin.id)).toEqual(
+        op === "NEG" || op === "POPCOUNT" ? ["a", "y"] : ["a", "b", "y"],
+      );
+      expect(part.pins.every((pin) => pin.bitWidth === 8)).toBe(true);
+      expect(part.pins.find((pin) => pin.id === "y")?.offset.x).toBe(part.width);
+    }
+  });
 });
 
 describe("debug instruments", () => {

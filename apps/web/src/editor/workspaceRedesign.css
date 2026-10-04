@@ -1,0 +1,555 @@
+/* Final workspace surface rules: document tools, context, then optional labs. */
+.cs-studio .cs-lens-disclosure .cs-lens-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  gap: 2px;
+  padding: 6px;
+  background: var(--cs-panel-fill);
+  border: 1px solid var(--cs-panel-rule);
+  border-radius: 6px;
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+}
+.cs-studio .cs-lens-bar .cs-lens-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 36px;
+  white-space: normal;
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: var(--cs-ink);
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+}
+.cs-studio .cs-lens-bar .cs-lens-btn[aria-pressed="true"] {
+  background: var(--cs-board-ground);
+}
+.cs-studio .cs-lens-bar .cs-lens-btn[aria-pressed="true"]::after {
+  content: "✓";
+  margin-left: auto;
+}
+.cs-studio .cs-lens-bar .cs-lens-btn:hover {
+  background: var(--cs-board-ground);
+}
+.cs-studio .cs-lens-bar .cs-lens-label {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--cs-muted-ink);
+}
+.cs-studio .cs-lens-bar .cs-why-btn {
+  border-top: 1px solid var(--cs-panel-rule);
+  margin-top: 4px;
+}
+.cs-board-empty {
+  padding: 16px;
+}
+.cs-board-empty .cs-insp-empty-body {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--cs-muted-ink);
+}
+.cs-board-empty > div:last-child {
+  padding: 0;
+}
+.cs-probe-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 4px 14px;
+  gap: 12px;
+  font-size: 13px;
+}
+.cs-probe-val {
+  font-family: var(--font-mono, monospace);
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+  background: var(--cs-board-ground);
+}
+.cs-probe-val[data-v="1"] {
+  color: var(--success);
+}
+.cs-probe-val[data-v="X"] {
+  color: var(--warning);
+}
+.cs-studio .cs-inspector-tools {
+  min-width: 0;
+  width: 100px;
+  height: 32px;
+  padding: 0 6px;
+  color: var(--cs-muted-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cs-studio .cs-inspector-tools:hover {
+  background: var(--accent);
+}
+.cs-studio .cs-inspector-tools:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.cs-studio .cs-inspector-nav {
+  height: auto;
+  padding-block: 6px;
+}
+.cs-studio [data-component-code-panel],
+.cs-studio [data-why-panel] {
+  padding: 16px;
+  overflow-x: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cs-studio [data-why-stats] {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.cs-studio .cs-rep-mode {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cs-panel-rule);
+}
+.cs-studio .cs-rep-mode-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+.cs-studio .cs-rep-mode-blurb {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.cs-studio [data-code-support-faq],
+.cs-studio [data-why-support-faq] {
+  width: auto;
+  justify-self: start;
+  min-height: 32px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+}
+.cs-studio [data-arch-panel] button {
+  min-height: 36px;
+  height: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.cs-studio [data-arch-isa] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.cs-studio [data-arch-panel],
+.cs-studio [data-research-panel] {
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cs-insp-empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cs-ink);
+}
+.cs-workbench-section {
+  padding: 4px 0;
+  border-top: 1px solid var(--cs-panel-rule);
+}
+.cs-workbench-section > summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cs-workbench-section > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.cs-workbench-section > :not(summary) {
+  margin-bottom: 12px;
+}
+.cs-studio [data-arch-core-lab] {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+.cs-studio [data-core-source] {
+  min-height: 150px;
+  font-size: 13px;
+  color: var(--cs-ink);
+  background: var(--cs-board-ground);
+}
+.cs-studio [data-core-programs] button,
+.cs-studio [data-core-modes] button {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.cs-studio .cs-factory-card,
+.cs-studio .cs-unlock-row,
+.cs-studio .cs-research-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--cs-panel-rule);
+  border-radius: 6px;
+  padding: 12px;
+  background: transparent;
+  text-align: left;
+}
+.cs-studio .cs-factory-card {
+  display: block;
+  width: 100%;
+}
+.cs-studio .cs-factory-card:hover {
+  background: var(--cs-board-ground);
+}
+.cs-studio .cs-research-node > div {
+  width: 100%;
+}
+.cs-studio .cs-unlock-row > div {
+  min-width: 0;
+}
+.cs-studio .cs-unlock-row button {
+  flex-shrink: 0;
+}
+.cs-studio .cs-research-node[data-locked="1"] {
+  opacity: 1;
+}
+.cs-studio [data-research-lock-tip] {
+  border: 0;
+  background: transparent;
+  padding: 4px 0;
+  color: var(--cs-muted-ink);
+}
+.cs-studio [data-research-lock-tip] button {
+  width: auto;
+}
+.cs-studio [data-research-support-faq],
+.cs-studio [data-core-lab-support-faq] {
+  width: auto;
+  background: transparent;
+  padding-left: 0;
+}
+
+@media (max-width: 700px) {
+  .cs-studio .cs-studio-right {
+    height: min(42dvh, 480px);
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 -1px 0 var(--cs-panel-rule);
+  }
+  .cs-studio .cs-studio-right > :first-child {
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .cs-studio .cs-inspector-tabs .cs-tab,
+  .cs-studio .cs-inspector-tools,
+  .cs-studio .cs-lens-bar .cs-lens-btn,
+  .cs-studio [data-arch-panel] button {
+    min-height: 44px;
+  }
+  .cs-studio [data-core-programs] button,
+  .cs-studio [data-core-modes] button {
+    min-height: 44px;
+  }
+}
+.cs-studio .cs-pause-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: oklch(0 0 0 / 0.48);
+}
+.cs-studio .cs-pause-dialog {
+  width: min(360px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--cs-panel-rule);
+  border-radius: 10px;
+  background: var(--cs-panel-fill);
+  color: var(--foreground);
+  box-shadow: var(--elevation-2);
+}
+.cs-pause-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+.cs-pause-heading p,
+.cs-pause-confirm p {
+  margin: 6px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.cs-pause-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+}
+.cs-studio .cs-pause-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cs-studio .cs-pause-action:hover,
+.cs-studio .cs-pause-action:active {
+  background: var(--accent);
+}
+.cs-studio .cs-pause-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.cs-studio .cs-pause-primary {
+  background: var(--foreground);
+  color: var(--background);
+  margin-bottom: 8px;
+}
+.cs-studio .cs-pause-primary:hover,
+.cs-studio .cs-pause-primary:active {
+  background: color-mix(in oklch, var(--foreground) 88%, var(--background));
+}
+.cs-pause-primary kbd {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.cs-pause-exit {
+  border-top: 1px solid var(--cs-panel-rule);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.cs-pause-confirm-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (pointer: coarse) {
+  .cs-studio .cs-pause-action {
+    min-height: 44px;
+  }
+}
+
+/* Measured signals and clock controls stay visible; the lesson is opened on demand. */
+.cs-simulation-dock {
+  position: absolute;
+  left: 12px;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+  z-index: 38;
+  width: min(264px, calc(100% - 24px));
+  padding: 10px;
+  border-radius: var(--cs-canvas-chrome-radius);
+  background: var(--cs-canvas-chrome-surface);
+  color: var(--cs-ink);
+  box-shadow: var(--cs-canvas-chrome-shadow);
+  pointer-events: auto;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cs-simulation-dock__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.cs-simulation-dock__edge,
+.cs-simulation-readout__bits,
+.cs-simulation-readout__decimal,
+.cs-score-controls__signal {
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+.cs-simulation-dock__edge {
+  color: var(--primary);
+  font-size: 16px;
+}
+.cs-simulation-dock .cs-simulation-dock__step {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.cs-simulation-dock__help > summary {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0;
+  color: var(--cs-muted-ink);
+  cursor: pointer;
+  list-style: none;
+}
+.cs-simulation-dock__help > summary::after {
+  content: "+";
+  font-size: 16px;
+}
+.cs-simulation-dock__help[open] > summary::after {
+  content: "−";
+}
+.cs-simulation-dock__help > summary::-webkit-details-marker {
+  display: none;
+}
+.cs-simulation-dock__help-body {
+  position: absolute;
+  inset: auto 0 calc(100% + 8px);
+  max-height: min(45dvh, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border-radius: 9px;
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  scrollbar-width: thin;
+}
+.cs-simulation-dock__help-body [data-edge-wave] > span {
+  display: block;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+  color: var(--cs-muted-ink);
+}
+.cs-simulation-dock [data-seq-edge-tip] {
+  margin: 8px 0 12px;
+  color: var(--cs-muted-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.cs-simulation-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: var(--cs-board-ground);
+}
+.cs-simulation-readout__binary,
+.cs-simulation-readout__value {
+  display: grid;
+  gap: 2px;
+}
+.cs-simulation-readout__value {
+  text-align: right;
+}
+.cs-simulation-readout__label {
+  color: var(--cs-muted-ink);
+  font-size: 12px;
+}
+.cs-simulation-readout__bits {
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+.cs-simulation-readout__decimal {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.cs-score-controls {
+  margin-bottom: 10px;
+}
+.cs-score-controls__buttons {
+  display: flex;
+  gap: 6px;
+}
+.cs-score-controls .cs-score-controls__button {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--cs-panel-rule);
+  border-radius: 5px;
+  padding: 6px 10px;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+  text-align: left;
+}
+.cs-score-controls__signal {
+  color: var(--primary);
+}
+.cs-score-controls__hint {
+  margin: 6px 0 0;
+  color: var(--cs-muted-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cs-simulation-dock :where(button, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .cs-studio [data-memory-editor] {
+    font-size: 16px;
+  }
+  .cs-simulation-dock .cs-simulation-dock__step,
+  .cs-simulation-dock__help > summary,
+  .cs-score-controls .cs-score-controls__button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .cs-simulation-dock {
+    width: min(248px, calc(100% - 24px));
+  }
+}
+
+@media (prefers-contrast: more) {
+  .cs-studio-shell {
+    --cs-muted-ink: oklch(0.38 0.015 260);
+    --cs-panel-rule: oklch(0.72 0.014 260);
+  }
+  .dark .cs-studio-shell {
+    --cs-muted-ink: oklch(0.86 0.012 260);
+    --cs-panel-rule: oklch(0.62 0.014 260);
+  }
+}

@@ -19,7 +19,7 @@ export function ObjectTreePinRow(props: {
   return (
     <div
       class="cs-object-tree__row cs-object-tree__pin cs-object-tree__virtual-row"
-      style={treeRowTranslate(props.index)}
+      style={{ "--tree-row-transform": treeRowTranslate(props.index).transform }}
       role="row"
       aria-level="3"
       aria-rowindex={treeAriaRowIndex(props.index)}
@@ -50,7 +50,7 @@ export function ObjectTreeSectionRow(props: {
   return (
     <div
       class="cs-object-tree__section cs-object-tree__virtual-row"
-      style={treeRowTranslate(props.index)}
+      style={{ "--tree-row-transform": treeRowTranslate(props.index).transform }}
       role="row"
       aria-level="2"
       aria-rowindex={treeAriaRowIndex(props.index)}
@@ -79,7 +79,7 @@ export function ObjectTreeNetRow(props: {
     <div
       class="cs-object-tree__row cs-object-tree__net cs-object-tree__virtual-row"
       classList={{ "is-selected": props.selectedWireIds.includes(net.id) }}
-      style={treeRowTranslate(props.index)}
+      style={{ "--tree-row-transform": treeRowTranslate(props.index).transform }}
       role="row"
       aria-level="2"
       aria-rowindex={treeAriaRowIndex(props.index)}

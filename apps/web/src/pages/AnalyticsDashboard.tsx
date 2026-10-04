@@ -1,5 +1,5 @@
 import { A } from "@solidjs/router";
-import { For, Show } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import type { AnalyticsSummary, StoredEvent } from "../lib/analytics";
 import type { LocaleId } from "../lib/i18n";
 
@@ -40,7 +40,15 @@ function componentLabel(typeId: string) {
   return typeId.replace(/^C-/, "").replace(/[-_]/g, " ");
 }
 
+function eventTime(at: number, locale: LocaleId) {
+  const date = new Date(at);
+  return Number.isFinite(date.getTime())
+    ? { text: date.toLocaleString(locale), iso: date.toISOString() }
+    : { text: locale === "pt-BR" ? "Data indisponível" : "Date unavailable", iso: undefined };
+}
+
 export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
+  const [notice, setNotice] = createSignal("");
   const copy = () =>
     props.locale === "pt-BR"
       ? {
@@ -77,6 +85,12 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
           clear: "Apagar histórico de uso…",
           clearConfirm:
             "Apagar o histórico local de uso? Projetos e progresso não serão removidos.",
+          emptyComponents:
+            "Seus componentes mais usados aparecerão depois que você colocar peças em um projeto.",
+          emptyRecent: "Ainda não há ações recentes para mostrar.",
+          refreshed: "Atividade atualizada.",
+          cleared: "Histórico de uso apagado. Projetos e progresso foram mantidos.",
+          help: "Abrir central de ajuda",
         }
       : {
           eyebrow: "Local progress",
@@ -112,6 +126,12 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
           clear: "Clear usage history…",
           clearConfirm:
             "Clear local usage history? Projects and learning progress will stay intact.",
+          emptyComponents:
+            "Your most-used components will appear after you place parts in a project.",
+          emptyRecent: "There are no recent actions to show yet.",
+          refreshed: "Activity refreshed.",
+          cleared: "Usage history cleared. Projects and learning progress are intact.",
+          help: "Open help center",
         };
 
   const kpis = () =>
@@ -146,12 +166,18 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
             type="button"
             class="cs-btn cs-btn--secondary"
             data-analytics-refresh
-            onClick={props.onRefresh}
+            onClick={() => {
+              props.onRefresh();
+              setNotice(copy().refreshed);
+            }}
           >
             {copy().refresh}
           </button>
         </nav>
       </header>
+      <p class="cs-analytics-status" role="status" aria-live="polite" data-analytics-status>
+        {notice()}
+      </p>
 
       <section class="cs-analytics-kpis" data-analytics-kpis aria-label={copy().eyebrow}>
         <For each={kpis()}>
@@ -196,31 +222,41 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
         <div class="cs-analytics-columns">
           <section data-analytics-places>
             <h2>{copy().common}</h2>
-            <ol>
-              <For each={props.summary.topComponents}>
-                {(row) => (
-                  <li>
-                    <span>{componentLabel(row.typeId)}</span>
-                    <strong>{row.count}</strong>
-                  </li>
-                )}
-              </For>
-            </ol>
+            <Show
+              when={props.summary.topComponents.length > 0}
+              fallback={<p class="cs-analytics-empty-note">{copy().emptyComponents}</p>}
+            >
+              <ol>
+                <For each={props.summary.topComponents}>
+                  {(row) => (
+                    <li>
+                      <span>{componentLabel(row.typeId)}</span>
+                      <strong>{row.count}</strong>
+                    </li>
+                  )}
+                </For>
+              </ol>
+            </Show>
           </section>
           <section data-analytics-recent>
             <h2>{copy().recent}</h2>
-            <ol>
-              <For each={props.summary.recent.slice(0, 6)}>
-                {(event) => (
-                  <li>
-                    <span>{eventLabel(event, props.locale)}</span>
-                    <time datetime={new Date(event.t).toISOString()}>
-                      {new Date(event.t).toLocaleString(props.locale)}
-                    </time>
-                  </li>
-                )}
-              </For>
-            </ol>
+            <Show
+              when={props.summary.recent.length > 0}
+              fallback={<p class="cs-analytics-empty-note">{copy().emptyRecent}</p>}
+            >
+              <ol>
+                <For each={props.summary.recent.slice(0, 6)}>
+                  {(event) => (
+                    <li>
+                      <span>{eventLabel(event, props.locale)}</span>
+                      <time datetime={eventTime(event.t, props.locale).iso}>
+                        {eventTime(event.t, props.locale).text}
+                      </time>
+                    </li>
+                  )}
+                </For>
+              </ol>
+            </Show>
           </section>
         </div>
       </Show>
@@ -252,14 +288,14 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
                 <For each={props.crashes}>
                   {(crash) => (
                     <li>
-                      {new Date(crash.at).toLocaleString(props.locale)} · {crash.message}
+                      {eventTime(crash.at, props.locale).text} · {crash.message}
                     </li>
                   )}
                 </For>
               </ul>
             </Show>
             <A href="/#support" data-crash-log-support-faq>
-              {copy().home}
+              {copy().help}
             </A>
           </section>
           <details>
@@ -268,7 +304,8 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
               <For each={props.summary.recent}>
                 {(event) => (
                   <li>
-                    {event.type} · {new Date(event.t).toISOString()}
+                    {event.type} ·{" "}
+                    {eventTime(event.t, props.locale).iso ?? eventTime(event.t, props.locale).text}
                   </li>
                 )}
               </For>
@@ -280,7 +317,10 @@ export function AnalyticsDashboard(props: AnalyticsDashboardProps) {
           class="cs-btn cs-btn--danger"
           data-analytics-clear
           onClick={() => {
-            if (window.confirm(copy().clearConfirm)) props.onClear();
+            if (window.confirm(copy().clearConfirm)) {
+              props.onClear();
+              setNotice(copy().cleared);
+            }
           }}
         >
           {copy().clear}

@@ -15,6 +15,13 @@ export function resolveEscapeAction(input: {
   paused: boolean;
 }): EscapeAction {
   if (input.key !== "Escape") return "ignore";
+  // An open disclosure owns Escape before the global fallback shortcut.
+  if (
+    typeof Element !== "undefined" &&
+    input.target instanceof Element &&
+    input.target.closest("details[open][data-escape-dismiss]")
+  )
+    return "ignore";
   if (isTextEntryTarget(input.target)) return "ignore";
   if (input.settingsOpen) return "close-settings";
   if (input.moreOpen) return "close-more";
@@ -67,6 +74,7 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
     syncPads();
   };
   const onWinEsc = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.repeat) return;
     const action = resolveEscapeAction({
       key: event.key,
       target: event.target,
@@ -92,6 +100,7 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
     ports.onPause();
   };
   const onWinHelp = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.isComposing || event.repeat) return;
     if (
       !resolveHelpAction({
         key: event.key,
@@ -108,13 +117,15 @@ export function installStudioWindowListeners(ports: StudioWindowListenerPorts): 
   };
   window.addEventListener("gamepadconnected", onConnected);
   window.addEventListener("gamepaddisconnected", onDisconnected);
-  window.addEventListener("keydown", onWinEsc, true);
-  window.addEventListener("keydown", onWinHelp, true);
+  // Canvas commands and focused disclosures get the first chance to own a key.
+  // The window fallback handles shortcuts only when no local handler consumed it.
+  window.addEventListener("keydown", onWinEsc);
+  window.addEventListener("keydown", onWinHelp);
   return () => {
     window.removeEventListener("gamepadconnected", onConnected);
     window.removeEventListener("gamepaddisconnected", onDisconnected);
-    window.removeEventListener("keydown", onWinEsc, true);
-    window.removeEventListener("keydown", onWinHelp, true);
+    window.removeEventListener("keydown", onWinEsc);
+    window.removeEventListener("keydown", onWinHelp);
   };
 }
 

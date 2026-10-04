@@ -47,11 +47,15 @@ describe("BoardMetricsDisclosure", () => {
     ));
     const details = rendered.container.querySelector("details")!;
     expect(details.open).toBe(false);
-    expect(details.querySelector("summary")?.textContent).toBe("Metrics");
+    expect(details.querySelector("summary")?.textContent).toBe("MetricsNot tested");
     details.querySelector("summary")!.click();
     expect(details.open).toBe(true);
     expect(details.textContent).toContain("Delay score9/10");
     expect(details.textContent).not.toContain("9µs");
+    expect(details.querySelector("details")).toBeNull();
+    details.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(details.querySelector("summary"));
   });
 
   it("reports failures without forcing open, and preserves the user's choice across updates", () => {

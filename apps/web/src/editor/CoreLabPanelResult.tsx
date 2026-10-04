@@ -20,7 +20,7 @@ export function CoreLabPanelResult(props: {
     <>
       <Show when={props.error}>
         <div
-          class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100"
+          class="rounded-lg border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive"
           data-core-error
         >
           {props.error}
@@ -28,12 +28,12 @@ export function CoreLabPanelResult(props: {
       </Show>
       <Show when={props.passMsg}>
         <div
-          class="rounded-lg border px-2 py-1.5 font-mono text-[12px]"
+          class="rounded-lg border px-2 py-1.5 font-mono text-xs"
           classList={{
-            "border-emerald-500/30 bg-emerald-500/10 text-emerald-100": coreLabPassLooksOk(
+            "border-success/30 bg-success/10 text-success": coreLabPassLooksOk(
               props.passMsg!,
             ),
-            "border-amber-500/30 bg-amber-500/10 text-amber-50": !coreLabPassLooksOk(
+            "border-warning/30 bg-warning/10 text-warning": !coreLabPassLooksOk(
               props.passMsg!,
             ),
           }}
@@ -46,7 +46,7 @@ export function CoreLabPanelResult(props: {
       <Show when={props.result}>
         {(r) => (
           <div
-            class="rounded-lg border border-border/60 bg-background/40 p-2 font-mono text-[12px]"
+            class="rounded-lg border border-border/60 bg-background/40 p-2 font-mono text-xs"
             data-core-trace
           >
             <div data-core-cpi>
@@ -65,7 +65,7 @@ export function CoreLabPanelResult(props: {
                 {(i) => <span data-core-reg={i}>{coreLabRegLabel(i, r().regs[i])}</span>}
               </For>
             </div>
-            <div class="mt-1 max-h-16 overflow-auto text-[12px] text-muted-foreground">
+            <div class="mt-1 max-h-16 overflow-auto text-xs text-muted-foreground">
               <For each={r().trace.slice(-CORE_LAB_TRACE_TAIL)}>
                 {(tr) => (
                   <div>

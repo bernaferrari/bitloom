@@ -1,7 +1,12 @@
-import { bringToFront, groupComponents, sendToBack } from "@signal-foundry/collab";
-import type { ComponentId } from "@signal-foundry/core";
+import { groupComponents } from "@signal-foundry/collab";
+import { createComponentId, type ComponentId } from "@signal-foundry/core";
 import { uiText as t, type LocaleId } from "../lib/i18n";
-import { createSelectionClipboard, type SelectionClipboard } from "./selection/clipboard";
+import {
+  createSelectionClipboard,
+  type SelectionClipboard,
+  type ClipboardWire,
+  type ClipboardJunction,
+} from "./selection/clipboard";
 import { mirrorSelectionCommands, rotateSelectionCommands } from "./selection/transforms";
 import {
   copiedLineCount,
@@ -13,6 +18,7 @@ import {
   snapComponentCommands,
   ungroupCommands,
   unlockedSelectedIds,
+  zOrderSelectionCommands,
 } from "./studioSelectionEdit";
 import { formatSelectionText } from "./studioSelectionText";
 import type { AtomicEditorCommand } from "./document/commands";
@@ -28,6 +34,7 @@ type Part = Readonly<{
   groupId?: string;
   rotation?: number;
   refCircuitId?: string;
+  zIndex?: number;
 }>;
 
 type Binding = Parameters<typeof groupComponents>[0];
@@ -53,7 +60,8 @@ export type StudioSelectionActionPorts = Readonly<{
   setStatus: (status: string) => void;
   groupsCount: () => number;
   components: () => readonly Part[];
-  listWires: () => readonly { id: string; points: number[]; label?: string }[];
+  listWires: () => readonly ClipboardWire[];
+  junctions?: () => readonly ClipboardJunction[];
   selectionPinOwners: () => Parameters<typeof createSelectionClipboard>[2];
   componentSize: (component: Part) => Readonly<{ w: number; h: number }>;
   dispatchBatch: (commands: readonly AtomicEditorCommand[]) => void;
@@ -76,13 +84,14 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
       p.listWires(),
       p.selectionPinOwners(),
       p.grid * 0.6,
+      p.junctions?.() ?? [],
     );
   }
 
   function doGroup() {
     const binding = p.binding();
-    if (!binding) return;
-    const ids = [...p.selectedIds()];
+    if (!binding || !p.canMutate()) return;
+    const ids = [...unlockedSelectedIds(p.components(), p.selectedIds())];
     if (ids.length < 2) {
       p.setStatus(t("status.select2Group", p.locale()));
       return;
@@ -171,11 +180,17 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function flipSelection(axis: "h" | "v") {
+    if (!p.binding() || !p.canMutate()) return;
     if (!p.selectedIds().length) {
       p.setStatus(t("status.selectFlip", p.locale()));
       return;
     }
-    const selected = p.components().filter((component) => p.selectedIds().includes(component.id));
+    const selected = p.components().filter((component) =>
+      p.selectedIds().includes(component.id) && !component.locked);
+    if (!selected.length) {
+      p.setStatus(t("status.selectionLocked", p.locale()));
+      return;
+    }
     p.dispatchBatch(mirrorSelectionCommands(selected, axis, p.componentSize));
     p.refresh();
     p.setStatus(
@@ -186,6 +201,7 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function rotateSelection(delta: 90 | -90 = 90) {
+    if (!p.binding() || !p.canMutate()) return;
     if (!p.selectedIds().length) {
       p.setStatus(t("status.selectRotate", p.locale()));
       return;
@@ -207,6 +223,7 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function renameSelectedWire() {
+    if (!p.binding() || !p.canMutate()) return;
     const wids = p.selectedWireIds();
     if (!wids.length) {
       p.setStatus(t("status.selectWireName", p.locale()));
@@ -218,13 +235,13 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function groupSelection() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const ids = unlockedSelectedIds(p.components(), p.selectedIds());
     if (ids.length < 2) {
       p.setStatus(t("status.select2Group", p.locale()));
       return;
     }
-    const gid = `g_${Date.now().toString(36)}`;
+    const gid = `g_${createComponentId()}`;
     p.dispatchBatch(
       groupFieldCommands(ids, gid).map((command) => ({
         ...command,
@@ -237,7 +254,7 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function ungroupSelection() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const commands = ungroupCommands(p.components(), p.selectedIds(), p.selectedGroupId()).map(
       (command) => ({
         ...command,
@@ -255,15 +272,14 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function cycleZOrder(dir: 1 | -1 = 1) {
-    const binding = p.binding();
-    if (!binding) return;
-    const ids = [...p.selectedIds()];
+    if (!p.binding() || !p.canMutate()) return;
+    const ids = [...unlockedSelectedIds(p.components(), p.selectedIds())];
     if (!ids.length) {
       p.setStatus(t("status.selectReorder", p.locale()));
       return;
     }
-    if (dir > 0) bringToFront(binding, ids);
-    else sendToBack(binding, ids);
+    const commands = zOrderSelectionCommands(p.components(), ids, dir);
+    if (commands.length) p.dispatchBatch(commands);
     p.refresh();
     p.setStatus(
       dir > 0 ? t("status.broughtForward", p.locale()) : t("status.sentBackward", p.locale()),
@@ -271,7 +287,7 @@ export function createStudioSelectionActions(p: StudioSelectionActionPorts) {
   }
 
   function toggleLockSelection() {
-    if (!p.binding()) return;
+    if (!p.binding() || !p.canMutate()) return;
     const ids = [...p.selectedIds()];
     if (!ids.length) {
       p.setStatus(t("status.selectLock", p.locale()));

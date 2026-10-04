@@ -21,7 +21,7 @@ import { planPointerDownSelection, type PointerDownComponent } from "./pointerDo
 import { resolvePointerDownMode } from "./pointerRouting";
 import { handlePlacePointerDown, type PlaceGestureState } from "./placePointer";
 import { handleWirePointerDown, type WirePointerPin } from "./wirePointer";
-import { directPinHitRadiusPx } from "./magneticWiring";
+import { directPinHitRadiusPx, preferredWireTargetDirection } from "./magneticWiring";
 
 type WireOrigin = WirePointerPin | null;
 type WirePreviewPoint = Readonly<{ x: number; y: number }>;
@@ -115,6 +115,7 @@ function pointerComponent(component: YComponent): PointerDownComponent {
     id: String(component.id),
     typeId: component.typeId,
     ...(component.variant === undefined ? {} : { variant: component.variant }),
+    ...(component.locked === undefined ? {} : { locked: component.locked }),
     x: component.x,
     y: component.y,
   };
@@ -204,7 +205,7 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
 
       if (mode === "wire" || directPin) {
         if (directPin) ports.setDirectWireActive(true);
-        const prefer = ports.wireOrigin() ? "in" : "out";
+        const prefer = preferredWireTargetDirection(ports.wireOrigin());
         const snap = directPin
           ? directPin
           : (ports.nearestPin(worldRaw, ports.magnet, prefer) ??

@@ -4,13 +4,13 @@ import { coreLabSupportDetail } from "./coreLabPanelModel";
 export function CoreLabPanelChrome(props: { locale: LocaleId }) {
   return (
     <>
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
+      <div class="text-sm font-semibold text-foreground">
         {t("core.title", props.locale)}
       </div>
-      <p class="text-[12px] leading-snug text-muted-foreground" data-core-help>
+      <p class="text-xs leading-snug text-muted-foreground" data-core-help>
         {t("core.help", props.locale)}
       </p>
-      <p class="text-[12px] leading-snug text-violet-100/85" data-core-tip>
+      <p class="text-xs leading-relaxed text-muted-foreground" data-core-tip>
         {t("core.runTip", props.locale)}
       </p>
       <button

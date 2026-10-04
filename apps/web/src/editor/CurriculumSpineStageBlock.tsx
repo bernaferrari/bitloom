@@ -12,16 +12,16 @@ export function CurriculumSpineStageBlock(props: {
   const view = () => props.view;
   return (
     <>
-      <div class="mt-0.5 text-[12px] font-600">{view().currentTitle}</div>
+      <div class="mt-0.5 text-xs font-600">{view().currentTitle}</div>
       <Show when={view().beatLabel}>
-        <p class="mt-0.5 text-[12px] font-600 leading-snug text-primary/90" data-stage-beat-label>
+        <p class="mt-0.5 text-xs font-600 leading-snug text-primary/90" data-stage-beat-label>
           {view().beatLabel}
         </p>
       </Show>
-      <p class="mt-0.5 text-[12px] text-muted-foreground leading-snug">{view().currentBlurb}</p>
+      <p class="mt-0.5 text-xs text-muted-foreground leading-snug">{view().currentBlurb}</p>
       <Show when={view().showNarrative}>
         <p
-          class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-[12px] leading-snug text-foreground/90"
+          class="mt-1 rounded border border-primary/20 bg-black/20 px-2 py-1 text-xs leading-snug text-foreground/90"
           data-stage-narrative
         >
           {view().narrative}

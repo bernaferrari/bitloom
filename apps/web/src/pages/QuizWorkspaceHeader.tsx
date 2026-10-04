@@ -3,7 +3,14 @@ import { For, Show } from "solid-js";
 import type { LocaleId } from "../lib/i18n";
 import { uiText as t } from "../lib/i18n";
 
-export type QuizMode = "exam" | "delayed" | "heldout" | "circuit" | "path" | "practice" | "classroom";
+export type QuizMode =
+  | "exam"
+  | "delayed"
+  | "heldout"
+  | "circuit"
+  | "path"
+  | "practice"
+  | "classroom";
 
 export type QuizWorkspaceHeaderProps = Readonly<{
   locale: LocaleId;
@@ -70,7 +77,7 @@ export function QuizWorkspaceHeader(props: QuizWorkspaceHeaderProps) {
         description: pt
           ? "Monte no mesmo projeto, execute os testes visíveis e envie evidências locais."
           : "Build in the same project, run the visible tests, and submit local evidence.",
-        meta: pt ? "Projeto local · testes determinísticos" : "Local project · deterministic tests",
+        meta: pt ? "Construir · testar · enviar" : "Build · test · submit",
       },
     };
     return {
@@ -117,30 +124,30 @@ export function QuizWorkspaceHeader(props: QuizWorkspaceHeaderProps) {
           {props.mode === "classroom"
             ? t("classroom.guidanceGoal", props.locale)
             : props.mode === "exam"
-            ? t("quiz.modeExamGoal", props.locale)
-            : props.mode === "delayed"
-              ? t("quiz.modeDelayedGoal", props.locale)
-              : props.mode === "path"
-                ? t("quiz.modePathGoal", props.locale)
-                : props.mode === "heldout"
-                  ? t("quiz.modeHeldoutGoal", props.locale)
-                  : t("quiz.modePracticeGoal", props.locale)}
+              ? t("quiz.modeExamGoal", props.locale)
+              : props.mode === "delayed"
+                ? t("quiz.modeDelayedGoal", props.locale)
+                : props.mode === "path"
+                  ? t("quiz.modePathGoal", props.locale)
+                  : props.mode === "heldout"
+                    ? t("quiz.modeHeldoutGoal", props.locale)
+                    : t("quiz.modePracticeGoal", props.locale)}
         </div>
         <p data-quiz-mode-tip-blurb>
           {props.mode === "classroom"
             ? t("classroom.guidanceBlurb", props.locale)
             : props.mode === "exam"
-            ? t("quiz.modeExamBlurb", props.locale)
-            : props.mode === "delayed" || props.mode === "path"
-              ? t("quiz.modeDelayedBlurb", props.locale)
-              : t("quiz.modePracticeBlurb", props.locale)}
+              ? t("quiz.modeExamBlurb", props.locale)
+              : props.mode === "delayed" || props.mode === "path"
+                ? t("quiz.modeDelayedBlurb", props.locale)
+                : t("quiz.modePracticeBlurb", props.locale)}
         </p>
         <p data-quiz-autograde-note>
           {props.mode === "classroom"
             ? t("classroom.integrityNote", props.locale)
             : props.mode === "practice"
-            ? t("quiz.autogradeNote", props.locale)
-            : t("quiz.autogradeNoteHeldout", props.locale)}
+              ? t("quiz.autogradeNote", props.locale)
+              : t("quiz.autogradeNoteHeldout", props.locale)}
         </p>
         <Show when={props.mode === "path"}>
           <p data-quiz-gate2-path-tip>{t("mission.gate2PathTip", props.locale)}</p>

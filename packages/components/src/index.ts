@@ -7,6 +7,7 @@ export {
   isInstrumentType,
 } from "./catalog";
 export * from "./studioExtras";
+export { isPackedArithmeticType, PACKED_ARITHMETIC_CATALOG } from "./packedArithmeticCatalog";
 export {
   componentSimulationCapability,
   productionSimulationCapabilityMatrix,

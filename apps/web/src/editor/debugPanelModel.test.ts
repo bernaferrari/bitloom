@@ -16,8 +16,11 @@ import {
 describe("debug panel model — probe and diagnostic ports", () => {
   it("maps probe values to the existing tone classes", () => {
     expect(probeValueClass("1")).toBe("font-semibold text-primary");
-    expect(probeValueClass("X")).toBe("text-amber-400");
-    expect(probeValueClass("Z")).toBe("text-sky-400");
+    expect(probeValueClass("X")).toBe("text-warning");
+    expect(probeValueClass("Z")).toBe("text-info");
+    expect(probeValueClass("10XZ0011")).toBe("text-warning");
+    expect(probeValueClass("10ZZ0011")).toBe("text-info");
+    expect(probeValueClass("0xFF")).toBe("text-muted-foreground");
     expect(probeValueClass("0")).toBe("text-muted-foreground");
   });
 

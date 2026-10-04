@@ -26,8 +26,9 @@ export function InspectorSelectedLayer(
           <span class="cs-fig-label">{t("sel.lock", props.locale)}</span>
           <button
             type="button"
-            class={`cs-fig-toggle ${selected().locked ? "on" : ""}`}
+            class={`cs-fig-toggle ${selected().locked ? "cs-fig-toggle--on" : ""}`}
             aria-pressed={!!selected().locked}
+            disabled={!!props.readOnly}
             data-props-lock
             onClick={() => props.onLockChange(selected().id, !selected().locked)}
           >
@@ -43,7 +44,7 @@ export function InspectorSelectedLayer(
             <span class="cs-fig-label">{t("design.value", props.locale)}</span>
             <button
               type="button"
-              class="cs-fig-toggle on"
+              class="cs-fig-toggle cs-fig-toggle--on"
               data-props-toggle-input
               onClick={() => props.onToggleInput(selected().id)}
             >
@@ -54,6 +55,8 @@ export function InspectorSelectedLayer(
         <Show when={inspectorIsPackedBus(selected().typeId)}>
           <PackedInputControl
             locale={props.locale}
+            ownerId={String(selected().id)}
+            readOnly={!!props.readOnly || !!selected().locked}
             value={
               props.packedInputDrives[selected().id] ??
               createPackedLogicValue(Array(inspectorPackedWidth(selected().typeId)).fill("0"))
@@ -64,7 +67,7 @@ export function InspectorSelectedLayer(
         <Show when={selected().typeId === "C-CODE"}>
           <div class="cs-fig-section">
             <div class="cs-fig-section-title">{t("insp.function", props.locale)}</div>
-            <p class="mb-1.5 px-1 text-[12px] leading-snug text-muted-foreground">
+            <p class="mb-1.5 px-1 text-xs leading-snug text-muted-foreground">
               {t("share.editDefLive", props.locale)}
             </p>
             <textarea
@@ -72,10 +75,15 @@ export function InspectorSelectedLayer(
               spellcheck={false}
               rows={10}
               value={code()}
+              readOnly={!!props.readOnly || !!selected().locked}
+              aria-label={t("insp.function", props.locale)}
               data-props-code
-              onInput={(event) => props.onCodeChange(selected().id, event.currentTarget.value)}
+              onInput={(event) => {
+                if (!props.readOnly && !selected().locked)
+                  props.onCodeChange(selected().id, event.currentTarget.value);
+              }}
             />
-            <div class="mt-1.5 flex flex-wrap gap-1 px-0.5 text-[12px] text-muted-foreground">
+            <div class="mt-1.5 flex flex-wrap gap-1 px-0.5 text-xs text-muted-foreground">
               <For each={parseCodeBlock(code()).inputs}>
                 {(port) => (
                   <span class="rounded bg-muted/50 px-1.5 py-0.5 font-mono">in {port.name}</span>
@@ -109,7 +117,7 @@ export function InspectorSelectedLayer(
         <div class="cs-fig-section-title">{t("insp.code", props.locale)}</div>
         <button
           type="button"
-          class="cs-fig-primary mx-3 mb-3 flex h-8 w-[calc(100%-1.5rem)] items-center justify-center rounded-lg bg-secondary text-[12px] font-medium hover:bg-accent"
+          class="cs-fig-primary mx-3 mb-3 flex h-8 ui-w-inset items-center justify-center rounded-lg bg-secondary text-xs font-medium hover:bg-accent"
           data-props-open-code
           onClick={props.onOpenCode}
         >

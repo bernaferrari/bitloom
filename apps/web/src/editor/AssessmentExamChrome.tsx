@@ -22,12 +22,12 @@ export function AssessmentExamChrome(props: {
       <div class="flex items-center justify-between gap-2">
         <div
           id="assessment-panel-title"
-          class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90"
+          class="text-xs font-700 uppercase tracking-kicker text-muted-foreground"
         >
           {assessmentTitle(props.mode, props.locale)}
         </div>
         <div
-          class="font-mono text-[12px] text-muted-foreground"
+          class="font-mono text-xs text-muted-foreground"
           data-exam-timer
           role="timer"
           aria-live="polite"
@@ -37,13 +37,13 @@ export function AssessmentExamChrome(props: {
         </div>
       </div>
       <p
-        class="mt-1 text-[12px] leading-snug text-muted-foreground"
+        class="mt-1 text-xs leading-snug text-muted-foreground"
         data-assessment-mode-description
       >
         {assessmentModeBlurb(props.mode, props.locale)}
       </p>
       <details
-        class="cs-secondary-disclosure mt-2 text-[12px] leading-snug"
+        class="cs-secondary-disclosure mt-2 text-xs leading-snug"
         data-exam-tip
         data-exam-tip-mode={props.mode}
       >
@@ -69,7 +69,7 @@ export function AssessmentExamChrome(props: {
       </details>
       <Show when={props.showDraft}>
         <div
-          class="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1.5 text-[12px] text-sky-100/95"
+          class="mt-2 rounded-lg border border-info/30 bg-info/10 px-2.5 py-1.5 text-xs text-muted-foreground"
           data-exam-draft-restored
         >
           {t("quiz.draftRestored", props.locale)}
@@ -77,7 +77,7 @@ export function AssessmentExamChrome(props: {
       </Show>
       <Show when={props.mode === "practice"}>
         <label
-          class="mt-2 flex items-center gap-2 text-[12px] text-muted-foreground"
+          class="mt-2 flex items-center gap-2 text-xs text-muted-foreground"
           data-assessment-closed-tool
         >
           <input

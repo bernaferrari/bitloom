@@ -18,8 +18,8 @@ export type SimStats = {
 
 export function probeValueClass(value: string): string {
   if (value === "1") return "font-semibold text-primary";
-  if (value === "X") return "text-amber-400";
-  if (value === "Z") return "text-sky-400";
+  if (/^[01XZ]*X[01XZ]*$/i.test(value)) return "text-warning";
+  if (/^[01Z]*Z[01Z]*$/i.test(value)) return "text-info";
   return "text-muted-foreground";
 }
 

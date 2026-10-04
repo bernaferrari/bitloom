@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyStudioPointerMove, type StudioPointerMovePorts } from "./studioPointerMoveHandler";
 
 function stubPorts(overrides: Partial<StudioPointerMovePorts> = {}): StudioPointerMovePorts {
@@ -96,5 +96,19 @@ describe("studio pointer-move leftover", () => {
     expect(events[0]).toBe("magnet:16");
     expect(events).toContain("AND.B");
     expect(events).toContain("raf");
+  });
+
+  it("previews the driving output when a wire starts at an input", () => {
+    const nearestPin = vi.fn(() => ({ x: 16, y: 0, compId: "source", pinId: "y", dir: "out" as const, width: 1 }));
+    const magnet = vi.fn();
+    applyStudioPointerMove(stubPorts({
+      tool: () => "wire",
+      magnetEnabled: () => true,
+      wireOrigin: () => ({ x: 0, y: 0, compId: "target", pinId: "a", dir: "in", width: 1 }),
+      nearestPin,
+      setMagnet: magnet,
+    }), { clientX: 16, clientY: 0 } as PointerEvent);
+    expect(nearestPin).toHaveBeenCalledWith({ x: 16, y: 0 }, "out");
+    expect(magnet).toHaveBeenCalledWith({ x: 16, y: 0 });
   });
 });

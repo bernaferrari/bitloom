@@ -40,21 +40,21 @@ export function CircuitAssessmentPanel(props: {
       class="cs-secondary-surface cs-assessment-card border-b border-border/70 p-3"
       data-circuit-assessment-panel
     >
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/90">
+      <div class="text-xs font-700 uppercase tracking-kicker text-input/90">
         {labels().eyebrow}
       </div>
-      <h2 class="mt-1 text-[14px] font-700 tracking-normal">{labels().title}</h2>
-      <p class="mt-1 text-[12px] leading-snug text-muted-foreground">{labels().body}</p>
-      <p class="mt-2 text-[12px] font-650" data-circuit-assessment-objective>
+      <h2 class="mt-1 text-sm font-700 tracking-normal">{labels().title}</h2>
+      <p class="mt-1 text-xs leading-snug text-muted-foreground">{labels().body}</p>
+      <p class="mt-2 text-xs font-650" data-circuit-assessment-objective>
         {props.assessment.objective}
       </p>
       <Show when={props.result} keyed>
         {(result) => (
           <div
-            class="mt-3 rounded-lg border px-2.5 py-2 text-[12px]"
+            class="mt-3 rounded-lg border px-2.5 py-2 text-xs"
             classList={{
-              "border-emerald-500/35 bg-emerald-500/10": result.ok,
-              "border-amber-500/35 bg-amber-500/10": !result.ok,
+              "border-success/35 bg-success/10": result.ok,
+              "border-warning/35 bg-warning/10": !result.ok,
             }}
             data-circuit-assessment-result={result.ok ? "pass" : "fail"}
           >

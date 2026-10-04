@@ -1,4 +1,4 @@
-import type * as Y from "yjs";
+import * as Y from "yjs";
 import {
   bindIdbPersistence,
   listComponents,
@@ -9,6 +9,7 @@ import {
   saveDocToIdbResult,
   type CircuitBinding,
 } from "@signal-foundry/collab";
+import { saveDocumentCheckpoint, waitForDocumentCheckpoint } from "./teardownPersistence";
 
 export type DocumentSessionState = "loading" | "ready" | "error";
 export type CircuitSnapshot = Parameters<typeof restoreSnapshot>[1];
@@ -17,7 +18,8 @@ export type DocumentSessionOptions = Readonly<{
   roomId: string;
   binding: CircuitBinding;
   getFallbackSnapshot: () => CircuitSnapshot | undefined;
-  persistProject: (binding: CircuitBinding) => void;
+  preferFallbackSnapshot?: () => boolean;
+  persistProject: (binding: CircuitBinding, pendingDurableWrite?: boolean) => void;
   onRevision: (revision: number, binding: CircuitBinding) => void;
   onPersisted: (revision: number, binding: CircuitBinding) => void;
   onState: (state: DocumentSessionState) => void;
@@ -34,6 +36,9 @@ export class EditorDocumentSession {
   private revision = 0;
   private unbindPersistence: (() => void) | undefined;
   private attached = false;
+  private hydrated = false;
+  private disposed = false;
+  private dirty = false;
 
   public constructor(options: DocumentSessionOptions) {
     this.options = options;
@@ -90,19 +95,43 @@ export class EditorDocumentSession {
 
   public async hydrate(): Promise<boolean> {
     this.options.onState("loading");
-    const result = await loadDocFromIdbResult(this.options.roomId, this.binding.doc);
+    const checkpoint = await waitForDocumentCheckpoint(this.options.roomId);
+    if (this.disposed) return false;
+    // Loading into fresh root maps would make them compete with the persisted maps.
+    const loadedDocument = new Y.Doc();
+    const result = await loadDocFromIdbResult(this.options.roomId, loadedDocument);
+    if (this.disposed) {
+      loadedDocument.destroy();
+      return result.status === "loaded";
+    }
+    if (checkpoint) Y.applyUpdate(loadedDocument, checkpoint, "session-checkpoint");
+    let replacedDocument: Y.Doc | undefined;
+    if (result.status === "loaded" || checkpoint) {
+      this.detachDocumentListener();
+      replacedDocument = this.binding.doc;
+      this.binding.doc = loadedDocument;
+      this.attach();
+    } else {
+      loadedDocument.destroy();
+    }
     rebindCircuitDoc(this.binding);
     this.options.onBindingReplaced(this.binding);
+    replacedDocument?.destroy();
     const fallback = this.options.getFallbackSnapshot();
     const durableDocumentIsEmpty =
       listComponents(this.binding).length === 0 && listWires(this.binding).length === 0;
+    let restoredFallback = false;
     if (
+      !checkpoint &&
       fallback &&
-      ((fallback.components?.length ?? 0) > 0 || (fallback.wires?.length ?? 0) > 0) &&
-      (result.status !== "loaded" || durableDocumentIsEmpty)
+      (this.options.preferFallbackSnapshot?.() ||
+        (((fallback.components?.length ?? 0) > 0 || (fallback.wires?.length ?? 0) > 0) &&
+          (result.status !== "loaded" || durableDocumentIsEmpty)))
     ) {
       restoreSnapshot(this.binding, fallback, "project-fallback");
+      restoredFallback = true;
     }
+    this.hydrated = true;
     if (result.status === "error") {
       this.options.onPersistenceError(result.error);
       this.options.onState("error");
@@ -111,7 +140,7 @@ export class EditorDocumentSession {
       this.options.onState("ready");
     }
     this.options.refresh();
-    return result.status === "loaded";
+    return result.status === "loaded" && !restoredFallback;
   }
 
   public async retryPersistence(): Promise<boolean> {
@@ -130,13 +159,31 @@ export class EditorDocumentSession {
   }
 
   public dispose(): void {
+    if (this.disposed) return;
+    this.checkpoint();
+    this.disposed = true;
     this.detachDocumentListener();
     this.unbindPersistence?.();
     this.unbindPersistence = undefined;
   }
 
+  /** Called synchronously for sheet switches and page lifecycle exits before debounce can run. */
+  public checkpoint(): void {
+    if (!this.hydrated || !this.dirty) return;
+    try {
+      this.options.persistProject(this.binding, true);
+    } catch (error) {
+      this.options.onPersistenceError(error instanceof Error ? error : new Error(String(error)));
+    } finally {
+      // A failed project snapshot must not prevent the independent durable write.
+      saveDocumentCheckpoint(this.options.roomId, this.binding.doc);
+      this.dirty = false;
+    }
+  }
+
   private readonly handleDocumentUpdate = (): void => {
     this.revision += 1;
+    if (this.hydrated) this.dirty = true;
     this.options.onRevision(this.revision, this.binding);
   };
 

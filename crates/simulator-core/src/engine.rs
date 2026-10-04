@@ -636,6 +636,9 @@ impl Engine {
             let (inputs, delayed): (Vec<_>, Vec<_>) = batch.into_iter().partition(|index| {
                 let kind = self.netlist.gates[*index].kind;
                 kind == GateKind::Input
+                        // RAM reads/writes need the live memory state, which
+                        // the pure delayed gate evaluator does not own.
+                        || kind == GateKind::Ram8
                         // Multi-output gates write several nodes; the timed
                         // wheel carries one node per entry, so they evaluate
                         // immediately (mirrors the JS engine's early return).
@@ -664,9 +667,7 @@ impl Engine {
                 // the previous sampled value on the net during the next run,
                 // turning a legitimate 0/1 transition into contention (X).
                 // Keep synthetic probes with a distinct output node intact.
-                if gate.kind == GateKind::Output
-                    && gate.inputs.first() == Some(&gate.output)
-                {
+                if gate.kind == GateKind::Output && gate.inputs.first() == Some(&gate.output) {
                     continue;
                 }
                 let delay = self
@@ -764,7 +765,7 @@ impl Engine {
                         let words = self
                             .memory
                             .entry(gate.id.0.clone())
-                            .or_insert([Logic::Zero; 8]);
+                            .or_insert_with(|| initial_ram8_words(gate.contents.as_deref()));
                         if write_enable == Logic::One {
                             words[index] = if data.is_known() { data } else { Logic::X };
                         }
@@ -1075,6 +1076,18 @@ fn eval_sr(gate: &Gate, values: &BTreeMap<String, Logic>) -> Logic {
     } else {
         previous
     }
+}
+
+fn initial_ram8_words(contents: Option<&str>) -> [Logic; 8] {
+    let mut words = [Logic::Zero; 8];
+    if let Some(source) = contents
+        .filter(|source| source.len() == 8 && source.bytes().all(|bit| bit == b'0' || bit == b'1'))
+    {
+        for (word, bit) in words.iter_mut().zip(source.bytes()) {
+            *word = if bit == b'1' { Logic::One } else { Logic::Zero };
+        }
+    }
+    words
 }
 
 /// Four-word table lookup shared by Rom4 (programmed ROM) and Pla (the
@@ -1411,12 +1424,18 @@ mod tests {
         let mut engine = Engine::new(netlist);
         let first = engine.settle_timed(100);
         assert_eq!(first.values.get("y"), Some(&'1'));
-        assert!(first.transitions.iter().all(|transition| transition.value != 'X'));
+        assert!(first
+            .transitions
+            .iter()
+            .all(|transition| transition.value != 'X'));
 
         engine.set_input("in", Logic::One).unwrap();
         let second = engine.settle_timed(100);
         assert_eq!(second.values.get("y"), Some(&'0'));
-        assert!(second.transitions.iter().all(|transition| transition.value != 'X'));
+        assert!(second
+            .transitions
+            .iter()
+            .all(|transition| transition.value != 'X'));
     }
 
     #[test]
@@ -1503,6 +1522,93 @@ mod tests {
         engine.set_input("data", Logic::Zero).unwrap();
         engine.settle();
         assert_eq!(engine.get("q"), Logic::One);
+    }
+
+    #[test]
+    fn ram8_seeds_saved_contents_once_and_keeps_writes() {
+        for (contents, timed) in ["10000001", "invalid", "1010", "101X0101"]
+            .into_iter()
+            .flat_map(|contents| [(contents, false), (contents, true)])
+        {
+            let settle = |engine: &mut Engine| {
+                if timed {
+                    engine.settle_timed(100);
+                } else {
+                    engine.settle();
+                }
+            };
+            let mut netlist = Netlist::new();
+            for id in ["a2", "a1", "a0", "we", "data"] {
+                netlist.add_gate(Gate {
+                    id: GateId(id.into()),
+                    kind: GateKind::Input,
+                    inputs: vec![],
+                    output: NodeId(id.into()),
+                    drive: Some(Logic::Zero),
+                    extra_outputs: vec![],
+                    contents: None,
+                });
+            }
+            netlist.add_gate(Gate {
+                id: GateId("ram".into()),
+                kind: GateKind::Ram8,
+                inputs: ["a2", "a1", "a0", "we", "data"]
+                    .iter()
+                    .map(|id| NodeId((*id).into()))
+                    .collect(),
+                output: NodeId("q".into()),
+                drive: None,
+                extra_outputs: vec![],
+                contents: Some(contents.into()),
+            });
+            let mut engine = Engine::new(netlist);
+            for address in 0..8 {
+                engine
+                    .set_input(
+                        "a2",
+                        if address & 4 != 0 {
+                            Logic::One
+                        } else {
+                            Logic::Zero
+                        },
+                    )
+                    .unwrap();
+                engine
+                    .set_input(
+                        "a1",
+                        if address & 2 != 0 {
+                            Logic::One
+                        } else {
+                            Logic::Zero
+                        },
+                    )
+                    .unwrap();
+                engine
+                    .set_input(
+                        "a0",
+                        if address & 1 != 0 {
+                            Logic::One
+                        } else {
+                            Logic::Zero
+                        },
+                    )
+                    .unwrap();
+                settle(&mut engine);
+                assert_eq!(
+                    engine.get("q"),
+                    if contents == "10000001" && (address == 0 || address == 7) {
+                        Logic::One
+                    } else {
+                        Logic::Zero
+                    }
+                );
+            }
+            engine.set_input("we", Logic::One).unwrap();
+            settle(&mut engine);
+            engine.set_input("we", Logic::Zero).unwrap();
+            settle(&mut engine);
+            assert_eq!(engine.get("q"), Logic::Zero);
+        }
     }
 
     #[test]

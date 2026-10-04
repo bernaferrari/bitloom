@@ -9,7 +9,7 @@ export function LabCoachRunHeader(p: LabCoachPathRunPanelsProps) {
   const snap = () => p.runSnap()!;
   return (
     <>
-      <p class="mb-1 text-[12px] text-sky-100/90" data-run-rule>
+      <p class="mb-1 text-xs text-muted-foreground" data-run-rule>
         {t("core.runTip", localeId())}
       </p>
       <div class="mb-0.5 font-650">
@@ -24,13 +24,13 @@ export function LabCoachRunHeader(p: LabCoachPathRunPanelsProps) {
         </Show>
       </div>
       <pre
-        class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug"
+        class="mb-1 max-h-20 overflow-auto rounded bg-black/30 p-1 font-mono text-xs leading-snug"
         data-run-source
       >
         {snap().source}
       </pre>
       <Show when={snap().result}>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-run-stats>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-run-stats>
           <span class="cs-chip cs-chip--xs" data-run-insts>
             {t("coach.runInst", localeId())} {snap().result!.instructions}
           </span>
@@ -47,13 +47,13 @@ export function LabCoachRunHeader(p: LabCoachPathRunPanelsProps) {
           </Show>
         </div>
       </Show>
-      <p class="mb-0.5 font-mono text-[12px]" data-run-expect-line>
+      <p class="mb-0.5 font-mono text-xs" data-run-expect-line>
         {p.faceLiving(snap().expectLine)}
       </p>
       <p class="mb-0.5 opacity-80" data-run-blurb>
         {p.faceLiving(snap().blurb)}
       </p>
-      <p class="mb-1 text-[12px] text-sky-100/90" data-run-takeaway>
+      <p class="mb-1 text-xs text-muted-foreground" data-run-takeaway>
         {p.faceLiving(snap().takeaway)}
       </p>
     </>

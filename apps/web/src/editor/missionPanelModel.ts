@@ -198,14 +198,24 @@ export function filterMissionList<T extends { id: string; title?: string }>(opts
   unlocked: ReadonlySet<string>;
   completed: ReadonlySet<string>;
   currentId: string;
+  title?: (mission: T) => string;
 }): T[] {
-  const q = opts.query.trim().toLowerCase();
+  const searchable = (value: string) =>
+    value
+      .trim()
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "");
+  const q = searchable(opts.query);
   const base = opts.missions.filter(
     (m) => opts.unlocked.has(m.id) || opts.completed.has(m.id) || m.id === opts.currentId,
   );
   if (!q) return base;
   return base.filter(
-    (m) => m.id.toLowerCase().includes(q) || (m.title || "").toLowerCase().includes(q),
+    (m) =>
+      searchable(m.id).includes(q) ||
+      searchable(m.title || "").includes(q) ||
+      searchable(opts.title?.(m) ?? "").includes(q),
   );
 }
 

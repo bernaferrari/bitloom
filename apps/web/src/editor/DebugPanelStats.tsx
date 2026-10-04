@@ -14,7 +14,7 @@ export function DebugPanelStats(props: { locale: LocaleId; stats: SimStats | nul
                   class="rounded-lg border border-border/80 bg-background/55 px-1.5 py-1.5 text-center"
                   title={tile.title}
                 >
-                  <div class="font-mono text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <div class="font-mono text-xs uppercase tracking-kicker-wide text-muted-foreground">
                     {tile.key}
                   </div>
                   <div class="mt-0.5 font-mono text-sm font-semibold tabular-nums">
@@ -27,7 +27,7 @@ export function DebugPanelStats(props: { locale: LocaleId; stats: SimStats | nul
         )}
       </Show>
       <Show when={props.stats?.oscillation}>
-        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[12px] leading-snug text-amber-100">
+        <div class="rounded-lg border border-warning/30 bg-warning/10 px-2.5 py-2 text-xs leading-snug text-foreground">
           {t("debug.oscillation", props.locale)}
         </div>
       </Show>

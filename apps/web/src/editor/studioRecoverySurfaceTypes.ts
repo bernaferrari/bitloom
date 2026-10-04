@@ -11,10 +11,17 @@ import type { StuckHelpToastProps } from "./StuckHelpToast";
 import type { WorkspaceGuidanceProps } from "./WorkspaceGuidance";
 
 export type RecoverySupportTopic =
-  "progress" | "factory" | "hierarchy" | "pathChoice" | "softlock" | "deck" | "testStructure";
+  | "progress"
+  | "factory"
+  | "hierarchy"
+  | "pathChoice"
+  | "softlock"
+  | "deck"
+  | "testStructure";
 export type RecoveryStageBeat = StageCompletionToastProps["nextBeat"];
 
 export type StudioRecoverySurfaceProps = Readonly<{
+  playMetadata?: Readonly<Record<string, string>> | undefined;
   components?: Accessor<readonly { typeId: string }[]>;
   locale: LocaleId;
   mission: Accessor<Mission | null>;

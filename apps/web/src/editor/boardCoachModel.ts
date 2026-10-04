@@ -87,7 +87,12 @@ export function coachInventoryOverlay(
 }
 
 export type BoardCoachSupportTopic =
-  "factory" | "hierarchy" | "progress" | "softlock" | "testStructure" | "pathChoice";
+  | "factory"
+  | "hierarchy"
+  | "progress"
+  | "softlock"
+  | "testStructure"
+  | "pathChoice";
 
 export type BoardCoachSurfacePorts = Readonly<{
   locale: LocaleId;
@@ -124,8 +129,10 @@ export type BoardCoachSurfacePorts = Readonly<{
   labelsRequired: boolean;
   edges: readonly string[];
   timing: SequentialCoachPanelProps["timing"];
+  scoreControls?: SequentialCoachPanelProps["scoreControls"];
   onAddClock: () => void;
   onDistributeClock: () => void;
+  clockStepPending?: boolean | undefined;
   onStepEdge: () => void;
   onTick: () => void;
   foundryFloorVisible: boolean;
@@ -203,11 +210,14 @@ export function createBoardCoachSurfaceProps(p: BoardCoachSurfacePorts): BoardCo
     },
     sequential: {
       locale,
+      missionId: p.missionId,
       visible: p.sequentialVisible,
       level: p.sequentialLevel,
       labelsRequired: p.labelsRequired,
       edges: p.edges,
       timing: p.timing,
+      scoreControls: p.scoreControls,
+      clockStepPending: p.clockStepPending,
       onOpenSupport: p.onOpenSupport,
       onAddClock: p.onAddClock,
       onDistributeClock: p.onDistributeClock,

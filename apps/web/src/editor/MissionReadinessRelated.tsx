@@ -6,14 +6,14 @@ export function MissionReadinessRelated(props: MissionReadinessCardProps) {
   return (
     <Show when={props.model.related.length}>
       <div class="mt-1.5 flex flex-wrap items-center gap-1" data-concept-graph>
-        <span class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+        <span class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
           {t("rail.related", props.locale)}
         </span>
         <For each={props.model.related}>
           {(related) => (
             <button
               type="button"
-              class="rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[12px] hover:border-primary/40"
+              class="rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-xs hover:border-primary/40"
               classList={{ "opacity-45 cursor-not-allowed": !related.open }}
               data-related-chip={related.id}
               data-related-locked={related.open ? "0" : "1"}
@@ -30,7 +30,7 @@ export function MissionReadinessRelated(props: MissionReadinessCardProps) {
           )}
         </For>
         <Show when={props.model.related.some((related) => !related.open)}>
-          <span class="basis-full text-[12px] leading-snug text-amber-100/85" data-related-lock-tip>
+          <span class="basis-full text-xs leading-snug text-foreground" data-related-lock-tip>
             {t("related.lockTip", props.locale)}
           </span>
         </Show>

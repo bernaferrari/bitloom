@@ -40,7 +40,7 @@ export function MissionRailFreePlayStartActions(props: {
         </button>
       </Show>
       <Show when={!railHasBlink(props.done)}>
-        <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
+        <p class="mt-3 text-xs leading-snug text-muted-foreground" data-free-play-hint>
           {coachToastCopy(freePlaySandboxHint(), props.locale)}
         </p>
       </Show>

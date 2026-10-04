@@ -20,7 +20,7 @@ export function MissionPredActions(props: MissionPredCoachProps) {
         {t("mission.lockPredict", locale())}
       </button>
       <Show when={!props.canLock}>
-        <p class="mt-1 text-[12px] text-muted-foreground" data-pred-need>
+        <p class="mt-1 text-xs text-muted-foreground" data-pred-need>
           {t("mission.predChooseAll", locale()).replace("{outputs}", mission().outputs.join(", "))}
         </p>
       </Show>

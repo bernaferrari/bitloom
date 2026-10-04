@@ -30,6 +30,7 @@ type CommandPaletteProps = {
   open: boolean;
   locale: LocaleId;
   commands: readonly CommandItem[];
+  pendingMessage?: string | undefined;
   isMac: boolean;
   onClose: (restoreFocus?: boolean) => void;
 };
@@ -84,7 +85,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       <div
         class="cs-command-backdrop"
         role="presentation"
-        onMouseDown={(event) => event.target === event.currentTarget && props.onClose()}
+        onPointerDown={(event) => event.target === event.currentTarget && props.onClose()}
       >
         <section
           class="cs-command-palette"
@@ -126,6 +127,9 @@ export function CommandPalette(props: CommandPaletteProps) {
             ref={input}
             class="cs-command-search"
             type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
             aria-label={props.locale === "pt-BR" ? "Buscar comandos" : "Search commands"}
             value={query()}
             placeholder={props.locale === "pt-BR" ? "Buscar comandos" : "Search commands"}
@@ -147,8 +151,9 @@ export function CommandPalette(props: CommandPaletteProps) {
             <Show
               when={results().length}
               fallback={
-                <p class="cs-command-empty">
-                  {props.locale === "pt-BR" ? "Nenhum comando encontrado" : "No commands found"}
+                <p class="cs-command-empty" role="status">
+                  {props.pendingMessage ??
+                    (props.locale === "pt-BR" ? "Nenhum comando encontrado" : "No commands found")}
                 </p>
               }
             >

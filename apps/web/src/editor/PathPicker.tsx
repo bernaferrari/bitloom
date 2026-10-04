@@ -41,7 +41,7 @@ export function PathPicker(props: {
           enterPathShortName(pathId(), localeId()),
         )}
       </button>
-      <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-path-isa-skin>
+      <p class="mt-2 text-xs leading-snug text-muted-foreground" data-path-isa-skin>
         {t("path.isaSkinLine", localeId()).replace("{isa}", String(loadIsaFamily()))}
       </p>
     </div>

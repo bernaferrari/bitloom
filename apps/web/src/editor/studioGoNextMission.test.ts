@@ -97,4 +97,16 @@ describe("studio go next mission", () => {
     );
     expect(events).toEqual([t("status.noFurtherMissions", "en")]);
   });
+
+  it("keeps a finished circuit instead of automatically replaying a completed lesson", () => {
+    const events: string[] = [];
+    goStudioNextMission(
+      stubPorts({
+        campaign: () => ({ completed: ["sf.and", "sf.or"] }),
+        openMissionById: (id) => events.push(`seed:${id}`),
+        setStatus: (status) => events.push(status),
+      }),
+    );
+    expect(events).toEqual([t("status.noFurtherMissions", "en")]);
+  });
 });

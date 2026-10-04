@@ -14,12 +14,12 @@ export function MissionPredLite(props: MissionPredCoachProps) {
         class="mb-3 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-2"
         data-pred-coach-lite
       >
-        <div class="text-[12px] font-700 uppercase tracking-wide text-foreground">
+        <div class="text-xs font-700 uppercase tracking-wide text-foreground">
           {t("mission.predictBefore", locale())}
         </div>
-        <p class="mt-1 text-[12px] text-muted-foreground">{t("mission.centerCoach", locale())}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{t("mission.centerCoach", locale())}</p>
         <MissionPredStimulus {...props} />
-        <details class="mt-2 text-[12px] text-muted-foreground">
+        <details class="mt-2 text-xs text-muted-foreground">
           <summary class="cursor-pointer">{t("mission.predSupport", locale())}</summary>
           <p class="mt-1 leading-relaxed">{t("mission.predConceptHelp", locale())}</p>
           <button

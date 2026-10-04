@@ -48,6 +48,7 @@ export function MissionPanelSections(props: MissionPanelBodyProps) {
         </div>
       </Show>
       <MissionPanelProgress
+        searchActive={props.searchActive}
         locale={props.locale}
         mission={props.mission}
         check={props.check}

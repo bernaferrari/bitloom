@@ -29,13 +29,13 @@ export function MissionPredictionReview(
   return (
     <Show when={rows().length > 0}>
       <div class="mt-2" data-pred-review>
-        <p class="mb-2 text-[12px] text-muted-foreground">
+        <p class="mb-2 text-xs text-muted-foreground">
           {t("mission.reviewInputs", props.locale)}{" "}
           {Object.entries(props.mission.rows[0]!.in)
             .map(([key, value]) => `${key}=${value}`)
             .join(", ")}
         </p>
-        <table class="w-full text-left text-[12px]">
+        <table class="w-full text-left text-xs">
           <caption class="mb-1 text-left font-semibold">
             {t("mission.reviewTitle", props.locale)}
           </caption>
@@ -64,7 +64,7 @@ export function MissionPredictionReview(
             </For>
           </tbody>
         </table>
-        <p class="mt-2 text-[12px] leading-relaxed" role="status" data-pred-review-feedback>
+        <p class="mt-2 text-xs leading-relaxed" role="status" data-pred-review-feedback>
           {t(feedbackKey(), props.locale)}
         </p>
       </div>

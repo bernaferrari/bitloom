@@ -107,6 +107,7 @@ test("Classroom remains wheel-scrollable after a visible test fails", async ({ p
   await page.reload();
 
   await page.locator("[data-open-assignment-starter]").click();
+  await expect(page).toHaveURL(/\/project\/[^?]+\?assignment=intro-inverter-v1/);
   const projectId = new URL(page.url()).pathname.split("/").at(-1);
   if (!projectId) throw new Error("Classroom starter did not create a project id");
   await page.goto(`${assignmentUrl}&project=${encodeURIComponent(projectId)}`);

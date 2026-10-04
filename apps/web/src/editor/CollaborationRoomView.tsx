@@ -21,8 +21,8 @@ export function CollaborationRoomView(props: {
   onForgetGuest: () => void;
 }) {
   return (
-    <div class="space-y-2 text-[12px]">
-      <dl class="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
+    <div class="space-y-2 text-xs">
+      <dl class="grid ui-grid-auto-main gap-x-2 gap-y-1">
         <dt class="text-muted-foreground">{t("collab.room", props.locale)}</dt>
         <dd class="truncate font-mono" data-collaboration-room>
           {props.state.roomId}

@@ -21,3 +21,11 @@ export function activeWireGesture(tool: string, direct: boolean): WireGestureKin
 export function shouldCancelWireOnRelease(kind: WireGestureKind): boolean {
   return kind === "direct";
 }
+
+/** A wire can start at either end; all phases must attract the opposite role. */
+export function preferredWireTargetDirection(
+  origin: { dir: "in" | "out" | "inout" } | null,
+): "in" | "out" | undefined {
+  if (!origin || origin.dir === "in") return "out";
+  return origin.dir === "out" ? "in" : undefined;
+}

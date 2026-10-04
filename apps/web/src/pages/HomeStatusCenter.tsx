@@ -24,6 +24,7 @@ export function HomeStatusCenter(props: Readonly<{ locale: LocaleId; hidden: boo
           analyticsBody: "As análises ficam neste dispositivo e podem ser apagadas por você.",
           recovery: "Abrir recuperação",
           analytics: "Ver análises locais",
+          newTab: "abre em uma nova aba",
         }
       : {
           label: "Product status",
@@ -42,6 +43,7 @@ export function HomeStatusCenter(props: Readonly<{ locale: LocaleId; hidden: boo
           analyticsBody: "Analytics stay on this device and can be cleared by you.",
           recovery: "Open recovery",
           analytics: "View local analytics",
+          newTab: "opens in a new tab",
         };
 
   return (
@@ -71,7 +73,7 @@ export function HomeStatusCenter(props: Readonly<{ locale: LocaleId; hidden: boo
             {copy().recovery}
           </A>
         </article>
-        <article>
+        <article data-product-status={steam().ready ? "available" : "pending"}>
           <span
             class="cs-status-dot"
             classList={{ "is-pending": !steam().ready }}
@@ -98,8 +100,9 @@ export function HomeStatusCenter(props: Readonly<{ locale: LocaleId; hidden: boo
               target="_blank"
               rel="noreferrer"
               data-steam-cta="live"
+              aria-label={`${steam().label} · ${copy().newTab}`}
             >
-              {steam().label}
+              {steam().label} <span aria-hidden="true">↗</span>
             </a>
           </Show>
         </article>

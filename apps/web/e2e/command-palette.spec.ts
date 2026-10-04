@@ -24,7 +24,7 @@ test("fuzzy-runs categorized commands, inserts components, and restores board fo
   await primaryShortcut(page, "k");
 
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await expect(dialog).toBeVisible();
   await expect(search).toBeFocused();
   await expect(dialog.getByRole("group", { name: "Tools" })).toBeVisible();
@@ -111,7 +111,7 @@ test("viewer mode rejects keyboard insertion without mutating the document", asy
   await expect(page.locator("[data-viewer-banner]")).toBeVisible();
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill("insert input");
   await search.press("Enter");
   await expect(studio).toHaveAttribute("data-component-count", "0");
@@ -129,7 +129,7 @@ test("component commands are scoped out of non-studio routes", async ({ page }, 
   await dismissWelcome(page);
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill("insert not");
   await expect(dialog.getByText("No commands found")).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import type { CircuitId, ComponentId, JunctionId, Rotation, WireId } from "@signal-foundry/core";
 import { migrateCircuitConnectivity, type CircuitDocument } from "@signal-foundry/project-model";
-import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
+import type { CircuitLayer, YComponent, YJunction, YWire } from "@signal-foundry/collab";
 
 export type LiveCircuitSnapshot = {
   circuitId: string;
@@ -8,6 +8,8 @@ export type LiveCircuitSnapshot = {
   components: YComponent[];
   wires: YWire[];
   junctions?: YJunction[];
+  layers?: CircuitLayer[];
+  activeLayerId?: string;
 };
 
 export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument {
@@ -68,6 +70,10 @@ export function toProjectCircuit(snapshot: LiveCircuitSnapshot): CircuitDocument
           })),
         }
       : {}),
+    ...(snapshot.layers
+      ? { layers: snapshot.layers.map((layer) => ({ ...layer, locked: !!layer.locked })) }
+      : {}),
+    ...(snapshot.activeLayerId ? { activeLayerId: snapshot.activeLayerId } : {}),
   };
   return migrateCircuitConnectivity(circuit).circuit;
 }
@@ -113,20 +119,20 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
             },
           }
         : typeof wire.properties?.startComponentId === "string" &&
-          typeof wire.properties?.startPinId === "string"
-        ? {
-            start: {
-              componentId: wire.properties.startComponentId as ComponentId,
-              pinId: wire.properties.startPinId,
-              role:
-                wire.properties.startRole === "source" ||
-                wire.properties.startRole === "target" ||
-                wire.properties.startRole === "inout"
-                  ? wire.properties.startRole
-                  : "inout",
-            },
-          }
-        : {}),
+            typeof wire.properties?.startPinId === "string"
+          ? {
+              start: {
+                componentId: wire.properties.startComponentId as ComponentId,
+                pinId: wire.properties.startPinId,
+                role:
+                  wire.properties.startRole === "source" ||
+                  wire.properties.startRole === "target" ||
+                  wire.properties.startRole === "inout"
+                    ? wire.properties.startRole
+                    : "inout",
+              },
+            }
+          : {}),
       ...(wire.end
         ? {
             end: {
@@ -136,25 +142,25 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
             },
           }
         : typeof wire.properties?.endComponentId === "string" &&
-          typeof wire.properties?.endPinId === "string"
-        ? {
-            end: {
-              componentId: wire.properties.endComponentId as ComponentId,
-              pinId: wire.properties.endPinId,
-              role:
-                wire.properties.endRole === "source" ||
-                wire.properties.endRole === "target" ||
-                wire.properties.endRole === "inout"
-                  ? wire.properties.endRole
-                  : "inout",
-            },
-          }
-        : {}),
+            typeof wire.properties?.endPinId === "string"
+          ? {
+              end: {
+                componentId: wire.properties.endComponentId as ComponentId,
+                pinId: wire.properties.endPinId,
+                role:
+                  wire.properties.endRole === "source" ||
+                  wire.properties.endRole === "target" ||
+                  wire.properties.endRole === "inout"
+                    ? wire.properties.endRole
+                    : "inout",
+              },
+            }
+          : {}),
       ...(wire.junctionIds?.length
         ? { junctionIds: [...wire.junctionIds] }
         : typeof wire.properties?.junctionIds === "string" && wire.properties.junctionIds.length > 0
-        ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }
-        : {}),
+          ? { junctionIds: wire.properties.junctionIds.split(",") as JunctionId[] }
+          : {}),
       ...(wire.busTap ? { busTap: { ...wire.busTap } } : {}),
     })),
     ...(circuit.junctions
@@ -167,5 +173,7 @@ export function fromProjectCircuit(circuit: CircuitDocument): LiveCircuitSnapsho
           })),
         }
       : {}),
+    ...(circuit.layers ? { layers: circuit.layers.map((layer) => ({ ...layer })) } : {}),
+    ...(circuit.activeLayerId ? { activeLayerId: circuit.activeLayerId } : {}),
   };
 }

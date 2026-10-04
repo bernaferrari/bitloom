@@ -81,6 +81,40 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
       if (typeof doc.name !== "string") {
         issues.push({ path: `circuitDocuments.${key}.name`, message: "name required" });
       }
+      if (doc.layers !== undefined) {
+        const layerIds = new Set<string>();
+        if (
+          !Array.isArray(doc.layers) ||
+          !doc.layers.length ||
+          doc.layers.some((layer) => {
+            if (
+              !isRecord(layer) ||
+              typeof layer.id !== "string" ||
+              !layer.id ||
+              layerIds.has(layer.id) ||
+              typeof layer.name !== "string" ||
+              typeof layer.visible !== "boolean" ||
+              typeof layer.locked !== "boolean" ||
+              (layer.color !== undefined && typeof layer.color !== "string") ||
+              (layer.z !== undefined && (typeof layer.z !== "number" || !Number.isFinite(layer.z)))
+            )
+              return true;
+            layerIds.add(layer.id);
+            return false;
+          }) ||
+          (doc.activeLayerId !== undefined && !layerIds.has(String(doc.activeLayerId)))
+        ) {
+          issues.push({
+            path: `circuitDocuments.${key}.layers`,
+            message: "invalid circuit layers",
+          });
+        }
+      } else if (doc.activeLayerId !== undefined) {
+        issues.push({
+          path: `circuitDocuments.${key}.activeLayerId`,
+          message: "active layer requires circuit layers",
+        });
+      }
       if (!Array.isArray(doc.components)) {
         issues.push({
           path: `circuitDocuments.${key}.components`,

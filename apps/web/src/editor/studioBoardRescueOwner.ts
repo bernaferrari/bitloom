@@ -7,9 +7,11 @@ import type {
   GhostStats,
 } from "./boardRescueSurfaceModel";
 import type { Mission } from "../lib/missions";
+import { scoreMachineHudFrom } from "./studioFoundryHud";
 
 export type StudioBoardRescueOwnerPorts = Readonly<{
   locale: LocaleId;
+  playMetadata?: Readonly<Record<string, string>> | undefined;
   empty: boolean;
   clearedToast: boolean;
   blueprintMode: boolean;
@@ -65,6 +67,7 @@ export function createStudioBoardRescueOwner(
   p: StudioBoardRescueOwnerPorts,
 ): BoardRescueSurfacePorts {
   const locale = p.locale;
+  const scoreMachine = !!scoreMachineHudFrom(p.missionId, p.playMetadata, locale);
   return {
     locale,
     emptyVisible: p.empty && !p.clearedToast,
@@ -79,8 +82,8 @@ export function createStudioBoardRescueOwner(
       queueMicrotask(p.focusBlueprint);
     },
     achievement: p.achievement,
-    ghostText: p.ghostText,
-    celebrating: p.celebrating,
+    ghostText: scoreMachine ? null : p.ghostText,
+    celebrating: !scoreMachine && p.celebrating,
     fanfare: p.fanfare,
     fanfareKicker: p.fanfareKicker,
     totalCleared: p.totalCleared,
@@ -88,7 +91,7 @@ export function createStudioBoardRescueOwner(
     celebrationBudget: p.celebrationBudget,
     ghostBest: p.ghostBest,
     nextLabLabel: p.nextLabLabel,
-    nextUnlockTitle: p.nextUnlockTitle,
+    nextUnlockTitle: scoreMachine ? null : p.nextUnlockTitle,
     clearedToast: p.clearedToast,
     seed: {
       stuckOpen: p.stuckOpen,

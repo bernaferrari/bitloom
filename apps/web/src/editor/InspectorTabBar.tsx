@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { handleTabKeyDown } from "./tabKeyboard";
 
 export interface InspectorTabBarProps<T extends string> {
@@ -15,11 +15,17 @@ export interface InspectorTabBarProps<T extends string> {
 export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>) {
   const tabRefs = new Map<T, HTMLButtonElement>();
   const idPrefix = () => props.idPrefix ?? "design-rail";
+  const primaryTabs = () =>
+    props.tabs.some((tab) => tab.id === "props")
+      ? props.tabs.filter((tab) => tab.id === "props" || tab.id === "code")
+      : props.tabs;
+  const tools = () => props.tabs.filter((tab) => !primaryTabs().includes(tab));
+  const activeTool = () => tools().find((tab) => tab.id === props.active);
 
   return (
-    <div class="flex h-11 min-w-0 items-center gap-1 px-2 pt-1">
+    <div class="cs-inspector-nav flex min-w-0 items-center gap-1 px-2">
       <div class="cs-inspector-tabs" role="tablist">
-        <For each={props.tabs}>
+        <For each={primaryTabs()}>
           {(tab) => (
             <button
               type="button"
@@ -27,7 +33,11 @@ export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>
               role="tab"
               id={`${idPrefix()}-tab-${tab.id}`}
               aria-selected={props.active === tab.id}
-              tabIndex={props.active === tab.id ? 0 : -1}
+              tabIndex={
+                props.active === tab.id || (activeTool() && tab.id === primaryTabs()[0]?.id)
+                  ? 0
+                  : -1
+              }
               data-inspector
               data-focus-clamp-tabs={props.focusClamped ? "1" : "0"}
               focus-clamp-tabs-tab={tab.id}
@@ -36,7 +46,7 @@ export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>
               onKeyDown={(event) =>
                 handleTabKeyDown({
                   event,
-                  tabs: props.tabs.map((entry) => entry.id),
+                  tabs: primaryTabs().map((entry) => entry.id),
                   current: tab.id,
                   onSelect: props.onSelect,
                   focusTab: (id) => tabRefs.get(id)?.focus(),
@@ -48,6 +58,22 @@ export function InspectorTabBar<T extends string>(props: InspectorTabBarProps<T>
           )}
         </For>
       </div>
+      <Show when={tools().length}>
+        <select
+          class="cs-inspector-tools"
+          aria-label="Workspace tools"
+          value={activeTool()?.id ?? ""}
+          onChange={(event) => {
+            const tool = tools().find((tab) => tab.id === event.currentTarget.value);
+            if (tool) props.onSelect(tool.id);
+          }}
+        >
+          <option value="" disabled>
+            Tools
+          </option>
+          <For each={tools()}>{(tab) => <option value={tab.id}>{tab.label}</option>}</For>
+        </select>
+      </Show>
       <button
         type="button"
         class="cs-rail-btn size-8 shrink-0"

@@ -18,12 +18,43 @@ describe("Play completion follows the same-board campaign", () => {
   it("advances a visual counter to its display without returning to certification", () => {
     const owned = { ...initialFirstHourCampaign(), ownershipChoice: "visual" as const };
     expect(playCompletion(model, "sf.counter4", owned, "en")).toMatchObject({
-      nextId: "sf.counter-display", nextTitle: "Live counter display", offerFold: false,
+      nextId: "sf.counter-display",
+      nextTitle: "Give it a display",
+      offerFold: false,
     });
     expect(playCompletion(model, "sf.counter-display", owned, "en")).toMatchObject({
-      nextId: null, spineDone: false, offerFold: false,
+      nextId: "sf.score-controls",
+      spineDone: false,
+      offerFold: false,
     });
     expect(playCompletion(model, "sf.counter4", null, "en")).toBe(model);
+  });
+  it("keeps a direct machine challenge on its cumulative path without intro completion", () => {
+    const metadata = { experience: "play", playMachine: "score" };
+    expect(playCompletion(model, "sf.counter4", null, "en", metadata)).toMatchObject({
+      nextId: "sf.counter-display",
+      pathChoiceNeeded: false,
+      nextTrack: "build",
+    });
+    expect(playCompletion(model, "sf.score-controls", null, "pt-BR", metadata)).toMatchObject({
+      nextId: null,
+      nextTitle: null,
+      offerFold: false,
+      spineDone: false,
+      takeaway: expect.stringContaining("próxima borda"),
+    });
+  });
+  it("keeps standalone Play directions out of unrelated certification lessons", () => {
+    expect(playCompletion(model, "sf.pwm2", null, "en", { playDirection: "sound" })).toMatchObject({
+      nextId: null,
+      pathChoiceNeeded: false,
+    });
+    expect(
+      playCompletion(model, "sf.rv32i-sum", null, "en", { playDirection: "programmable" }),
+    ).toMatchObject({
+      nextId: null,
+      pathChoiceNeeded: false,
+    });
   });
   const campaign = { ...initialFirstHourCampaign(), current: "repetition" as const };
   it("replaces the unrelated lesson link with the real repetition step", () => {

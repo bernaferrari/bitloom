@@ -1,5 +1,5 @@
 import { uiText as t, type LocaleId } from "../lib/i18n";
-import { planKeyboardWire } from "./studioFinishWire";
+import { planKeyboardWire, type KeyboardWirePin } from "./studioFinishWire";
 
 export type StudioKeyboardWirePorts = Readonly<{
   locale: LocaleId;
@@ -13,6 +13,7 @@ export type StudioKeyboardWirePorts = Readonly<{
     pinId: string;
   }[];
   originCompId: string | null;
+  origin?: KeyboardWirePin | null;
   connected: (pin: { x: number; y: number }) => boolean;
   setOrigin: (
     origin: {
@@ -43,6 +44,7 @@ export function applyStudioKeyboardWire(p: StudioKeyboardWirePorts): void {
     selectedCount: p.selected.length,
     pins: p.pins,
     originCompId: p.originCompId,
+    ...(p.origin !== undefined ? { origin: p.origin } : {}),
     connected: p.connected,
   });
   if (plan.kind === "no-selection") {

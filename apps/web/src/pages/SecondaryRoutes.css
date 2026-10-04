@@ -2,13 +2,7 @@
   height: 100%;
   min-height: 0;
   overflow: auto;
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      color-mix(in oklch, var(--primary) 8%, transparent),
-      transparent 30rem
-    ),
-    var(--background);
+  background: var(--background);
 }
 
 .cs-analytics-dashboard {
@@ -26,6 +20,7 @@
 
 .cs-route-hero > div {
   max-width: 46rem;
+  min-width: 0;
 }
 
 .cs-route-hero h1 {
@@ -49,6 +44,14 @@
   flex: 0 0 auto;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.cs-analytics-status {
+  min-height: 1.25rem;
+  margin: var(--space-3) 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .cs-local-pill {
@@ -185,7 +188,14 @@
 .cs-analytics-columns li > span {
   color: var(--foreground);
   font-weight: 600;
-  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.cs-analytics-empty-note {
+  margin: var(--space-3) 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .cs-analytics-columns time {
@@ -297,6 +307,7 @@
   margin: var(--space-2) 0;
   padding-left: 1.1rem;
   overflow: auto;
+  overflow-wrap: anywhere;
 }
 
 .cs-status-unavailable {

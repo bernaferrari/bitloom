@@ -103,7 +103,7 @@ export function CanvasToolDockMore(props: {
             <div
               ref={moreMenu}
               id={moreMenuId()}
-              class="cs-float cs-dock-more-menu min-w-[11rem] p-1"
+              class="cs-float cs-dock-more-menu ui-min-w-menu p-1"
               role="menu"
               aria-label={t("chrome.moreTools", props.locale)}
               onKeyDown={menuFocusOwner.onKeyDown}

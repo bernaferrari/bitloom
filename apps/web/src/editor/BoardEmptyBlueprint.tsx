@@ -9,18 +9,18 @@ export function BoardEmptyBlueprint(props: {
   return (
     <>
       <h2
-        class="text-[15px] font-semibold tracking-normal text-foreground"
+        class="ui-text-15 font-semibold tracking-normal text-foreground"
         data-blueprint-empty-title
       >
         {t("empty.thinkingDesk", props.locale)}
       </h2>
       <p
-        class="mt-1.5 text-[12.5px] leading-relaxed text-muted-foreground"
+        class="mt-1.5 ui-text-12-5 leading-relaxed text-muted-foreground"
         data-blueprint-empty-body
       >
         {t("empty.thinkingBody", props.locale)}
       </p>
-      <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-blueprint-empty-tip>
+      <p class="mt-2 text-xs leading-snug text-muted-foreground" data-blueprint-empty-tip>
         {t("blueprint.emptyTip", props.locale)}
       </p>
       <button
@@ -31,15 +31,11 @@ export function BoardEmptyBlueprint(props: {
       >
         {t("blueprint.emptySupport", props.locale)}
       </button>
-      <Button
-        size="sm"
-        variant="soft"
-        class="mt-4"
-        data-blueprint-focus-quest
-        onClick={props.onFocusBlueprint}
-      >
-        {t("cta.writeInQuest", props.locale)}
-      </Button>
+      <div class="mt-4">
+        <Button size="sm" variant="soft" data-blueprint-focus-quest onClick={props.onFocusBlueprint}>
+          {t("cta.writeInQuest", props.locale)}
+        </Button>
+      </div>
     </>
   );
 }

@@ -84,6 +84,16 @@ function makeInput(overrides: Partial<SceneBuildInput> = {}): SceneBuildInput {
 }
 
 describe("buildStudioScene", () => {
+  it.each(["0000", "0001", "1010", "1111", "X001", "Z000"])("renders measured hex bits %s without inventing zero", (bits) => {
+    const input = makeInput();
+    const component = { ...input.components[0]!, typeId: "C-HEXDIG" };
+    const nodes = ["n3", "n2", "n1", "n0"];
+    const result = buildStudioScene({ ...input, components: [component],
+      pinMap: Object.fromEntries(nodes.map((node, index) => [`${component.id}.d${3 - index}`, node])),
+      values: Object.fromEntries(nodes.map((node, index) => [node, bits[index]!])),
+    });
+    expect(result.scene.components[0]?.hexDigit).toBe(/^[01]+$/.test(bits) ? Number.parseInt(bits, 2).toString(16).toUpperCase() : "X");
+  });
   it("builds selected components, values, wires, and bounds from one document snapshot", () => {
     const result = buildStudioScene(makeInput());
 

@@ -76,6 +76,7 @@ export type MissionPanelViewProps = {
 };
 
 export type MissionPanelBodyProps = {
+  searchActive?: boolean | undefined;
   locale: LocaleId;
   mission: Mission;
   predLocal: Record<string, "0" | "1">;
@@ -107,6 +108,7 @@ export type MissionPanelBodyProps = {
 };
 
 export type MissionPanelProgressProps = {
+  searchActive?: boolean | undefined;
   locale: LocaleId;
   mission: Mission;
   check: MissionPanelCheck | null;

@@ -6,15 +6,45 @@ export function focusBlueprintAnswer(): void {
   document.querySelector<HTMLTextAreaElement>("[data-blueprint-answer]")?.focus();
 }
 
-export function focusPropsLabel(attempts = 24): void {
-  const label = document.querySelector<HTMLInputElement>("[data-props-label]");
+let pendingPropsFocus: (() => void) | undefined;
+
+export function cancelPropsLabelFocus(): void {
+  pendingPropsFocus?.();
+}
+
+export function focusPropsLabel(): void {
+  cancelPropsLabelFocus();
+  const studio = document.querySelector<HTMLElement>(".cs-studio");
+  const label = studio?.querySelector<HTMLInputElement>("[data-props-label]");
   if (label) {
     label.focus({ preventScroll: true });
     return;
   }
-  // The design rail is lazy-loaded. Keep the command's focus contract intact
-  // while its input is being mounted, but stop retrying if the rail never opens.
-  if (attempts > 0) requestAnimationFrame(() => focusPropsLabel(attempts - 1));
+  if (!studio) return;
+  // A cold design rail has no frame deadline. The command owns focus until its
+  // input mounts, another interaction begins, or this workspace is removed.
+  const observer = new MutationObserver(() => {
+    if (!studio.isConnected) {
+      cancel();
+      return;
+    }
+    const mountedLabel = studio.querySelector<HTMLInputElement>("[data-props-label]");
+    if (!mountedLabel) return;
+    cancel();
+    mountedLabel.focus({ preventScroll: true });
+  });
+  const cancel = () => {
+    observer.disconnect();
+    document.removeEventListener("keydown", cancel, true);
+    document.removeEventListener("pointerdown", cancel, true);
+    document.removeEventListener("focusin", cancel, true);
+    if (pendingPropsFocus === cancel) pendingPropsFocus = undefined;
+  };
+  pendingPropsFocus = cancel;
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("keydown", cancel, true);
+  document.addEventListener("pointerdown", cancel, true);
+  document.addEventListener("focusin", cancel, true);
 }
 
 export function focusPredictionCoach(): void {

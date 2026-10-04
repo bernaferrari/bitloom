@@ -23,7 +23,7 @@ export type BoardCanvasViewportProps = Readonly<{
   handles: readonly BoardWireHandleView[];
   onCanvasRef: (element: HTMLCanvasElement) => void;
   onPointerDown: (event: PointerEvent) => void;
-  onPointerUp: () => void;
+  onPointerUp: (event?: PointerEvent) => void;
   onPointerLeave: () => void;
   onWheel: (event: WheelEvent) => void;
   onContextMenu: (event: MouseEvent) => void;
@@ -59,6 +59,7 @@ export function BoardCanvasViewport(props: BoardCanvasViewportProps) {
         aria-controls="circuit-canvas-structure"
         onPointerDown={props.onPointerDown}
         onPointerUp={props.onPointerUp}
+        onPointerCancel={props.onPointerUp}
         onPointerLeave={props.onPointerLeave}
         onWheel={props.onWheel}
         onContextMenu={props.onContextMenu}

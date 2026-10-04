@@ -8,7 +8,7 @@ export function LabCoachRipView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.ripSnap()!;
   return (
-    <div class="text-[12px]" data-ripple-coach data-ripple-demo data-ripple-depth={snap().depth}>
+    <div class="text-xs" data-ripple-coach data-ripple-demo data-ripple-depth={snap().depth}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-ripple-sum>
@@ -18,7 +18,7 @@ export function LabCoachRipView(p: LabCoachPathRunPanelsProps) {
           {t("coach.chip.depth", localeId())} {snap().depth}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ripple-carries>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-ripple-carries>
         <For each={snap().carries}>
           {(c, i) => (
             <span class="cs-chip cs-chip--xs" data-ripple-c={i()}>
@@ -27,7 +27,7 @@ export function LabCoachRipView(p: LabCoachPathRunPanelsProps) {
           )}
         </For>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ripple-bits>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-ripple-bits>
         <For each={snap().bitSums}>
           {(s, i) => (
             <span class="cs-chip cs-chip--xs" data-ripple-s={i()}>

@@ -15,4 +15,21 @@ describe("studio selection text", () => {
     expect(pinConnectedToWire({ x: 8, y: 0 }, [{ points: [0, 0, 8, 0] }])).toBe(true);
     expect(pinConnectedToWire({ x: 4, y: 4 }, [{ points: [0, 0, 8, 0] }])).toBe(false);
   });
+
+  it("uses endpoint identity when another wire overlaps the pin", () => {
+    const pin = { x: 8, y: 0, compId: "target", pinId: "d" };
+    const wire = {
+      points: [0, 0, 8, 0],
+      end: { componentId: "other", pinId: "d" },
+    };
+    expect(pinConnectedToWire(pin, [wire])).toBe(false);
+    expect(pinConnectedToWire(pin, [{ ...wire, end: { componentId: "target", pinId: "d" } }])).toBe(true);
+  });
+
+  it("keeps a referenced pin connected after its persisted route geometry is stale", () => {
+    expect(pinConnectedToWire({ x: 80, y: 40, compId: "target", pinId: "d" }, [{
+      points: [0, 0, 8, 0],
+      end: { componentId: "target", pinId: "d" },
+    }])).toBe(true);
+  });
 });

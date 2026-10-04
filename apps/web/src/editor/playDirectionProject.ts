@@ -4,6 +4,8 @@ import { firstHourDirectionMissionId, type FirstHourDirection } from "../lib/fir
 import type { LocaleId } from "../lib/i18n";
 import { COUNTER_DISPLAY_MISSION_ID } from "../lib/playVisualMission";
 import { playCounterDisplayProject } from "./playCounterDisplayProject";
+import { playScoreMachineProject } from "./playScoreMachineProject";
+import { SCORE_CONTROLS_MISSION_ID } from "../lib/playScoreMachine";
 
 /** Start the next machine on its own sheet; the caller supplies the live snapshot.
  * Repeating the same transition reuses its sheet rather than clearing player work.
@@ -33,6 +35,7 @@ export function playDirectionProject(
       playFirstMachineCircuitId: firstMachineId,
       playDirectionCircuitId: circuitId,
       playDirection: direction,
+      ...(direction === "visual" ? { playMachine: "score", [`playMission:${circuitId}`]: "sf.counter4" } : {}),
     },
     circuits: reuse ? current.circuits : [...current.circuits, { id: circuitId, name }],
     circuitDocuments: reuse
@@ -50,6 +53,7 @@ export function createPlayDirectionLauncher(ports: {
   circuitId: string;
   name: (direction: FirstHourDirection) => string;
   canMutate: () => boolean;
+  passed: () => boolean;
   flush: () => Promise<boolean>;
   save: (project: ProjectDocument) => void;
   publish: (project: ProjectDocument) => void;
@@ -73,15 +77,24 @@ export function createPlayDirectionLauncher(ports: {
   return Object.assign(launch, {
     async continueVisual(missionId: string | undefined, locale: LocaleId): Promise<boolean> {
       const metadata = ports.snapshot().metadata;
-      if (metadata.experience !== "play" || metadata.playDirection !== "visual") return false;
-      if (missionId === COUNTER_DISPLAY_MISSION_ID) return true;
-      if (missionId !== "sf.counter4") return false;
+      if (metadata.experience !== "play") return false;
+      if (metadata.playDirection === "sound" || metadata.playDirection === "programmable") {
+        return missionId === firstHourDirectionMissionId(metadata.playDirection);
+      }
+      if (metadata.playDirection !== "visual") return false;
+      if (missionId === SCORE_CONTROLS_MISSION_ID) return true;
+      if (missionId !== "sf.counter4" && missionId !== COUNTER_DISPLAY_MISSION_ID) return false;
+      if (!ports.passed()) return true;
       if (continuing) return true;
       continuing = true;
       try {
         if (!ports.canMutate()) throw new Error("Workspace is not editable");
         if (!(await ports.flush())) throw new Error("Current counter could not be saved");
-        await publish(playCounterDisplayProject(ports.snapshot(), ports.circuitId, locale));
+        if (!ports.passed()) return true;
+        const current = ports.snapshot();
+        await publish(missionId === "sf.counter4"
+          ? playCounterDisplayProject(current, ports.circuitId, locale)
+          : playScoreMachineProject(current, ports.circuitId, locale));
         return true;
       } finally { continuing = false; }
     },

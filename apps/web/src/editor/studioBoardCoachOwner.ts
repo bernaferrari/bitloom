@@ -35,6 +35,8 @@ export type StudioBoardCoachOwnerPorts = Readonly<{
   labelsRequired: boolean;
   edges: BoardCoachSurfacePorts["edges"];
   timing: BoardCoachSurfacePorts["timing"];
+  scoreControls?: BoardCoachSurfacePorts["scoreControls"];
+  clockStepPending?: boolean | undefined;
   onDistributeClock: () => void;
   onStepEdge: () => void;
   onTick: () => void;
@@ -108,6 +110,8 @@ export function createStudioBoardCoachOwner(p: StudioBoardCoachOwnerPorts): Boar
     labelsRequired: p.labelsRequired,
     edges: p.edges,
     timing: p.timing,
+    scoreControls: p.scoreControls,
+    clockStepPending: p.clockStepPending,
     onAddClock: () => p.setStatus(t("status.placeClockRegister", locale)),
     onDistributeClock: p.onDistributeClock,
     onStepEdge: p.onStepEdge,

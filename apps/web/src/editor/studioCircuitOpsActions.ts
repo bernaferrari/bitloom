@@ -22,12 +22,14 @@ import type { AnalyticsEvent } from "../lib/analytics";
 import type { DesktopBridge } from "../lib/desktop";
 import type { BatchEditorCommand } from "./document/commands";
 import type { StudioImportedCircuitSnapshot } from "./studioExportMedia";
+import type { ProjectDocument } from "@signal-foundry/project-model";
 type PlaceOp = Parameters<typeof applyPlaceCircuitOps>[0]["ops"];
 
 export type StudioExportMediaPorts = Readonly<{
   locale: () => LocaleId;
   projectName: string;
   circuitName: string;
+  project?: () => ProjectDocument;
   binding: () => CircuitBinding | undefined;
   canvas: () => HTMLCanvasElement | null;
   listComponents: () => readonly YComponent[];
@@ -40,8 +42,9 @@ export type StudioExportMediaPorts = Readonly<{
   buildNetlist: () => Netlist | null | undefined;
   grantAchievement: (id: AchievementId) => void;
   getDesktopBridge: () => DesktopBridge | null;
-  restoreSnapshot: (binding: CircuitBinding, snap: StudioImportedCircuitSnapshot) => void;
+  restoreSnapshot: (binding: CircuitBinding, snap: StudioImportedCircuitSnapshot) => void | boolean;
   refresh: () => void;
+  fitCircuitToView: () => void;
   dispatch: (command: BatchEditorCommand) => void;
   layerId: () => string;
   simRunning: () => boolean;
@@ -82,6 +85,7 @@ export function createStudioExportMediaActions(
       locale: p.locale,
       projectName: p.projectName,
       circuitName: p.circuitName,
+      ...(p.project ? { project: p.project } : {}),
       binding: p.binding,
       listComponents: p.listComponents,
       listWires: p.listWires,
@@ -94,6 +98,7 @@ export function createStudioExportMediaActions(
       locale: p.locale,
       projectName: p.projectName,
       circuitName: p.circuitName,
+      ...(p.project ? { project: p.project } : {}),
       binding: p.binding,
       listComponents: p.listComponents,
       listWires: p.listWires,
@@ -106,9 +111,13 @@ export function createStudioExportMediaActions(
     applyDesktopOpenCircuit({
       locale: p.locale,
       binding: p.binding,
+      canMutate: p.canMutate,
       getDesktopBridge: p.getDesktopBridge,
       restoreSnapshot: p.restoreSnapshot,
-      refresh: p.refresh,
+      refresh: () => {
+        p.refresh();
+        p.fitCircuitToView();
+      },
       setStatus: p.setStatus,
       track: p.track,
     });
@@ -168,7 +177,7 @@ export function createStudioExportMediaActions(
       grantAchievement: p.grantAchievement,
       track: p.track,
       refresh: p.refresh,
-      fitCircuitToView: p.refresh,
+      fitCircuitToView: p.fitCircuitToView,
     });
   const doResearch = (id: string) =>
     applyDoResearch({

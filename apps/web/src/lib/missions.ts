@@ -15,7 +15,7 @@ import {
 } from "./codeLabBody";
 import { demandProfile, type DemandLevel } from "./demandDial";
 import { socketsForDemand } from "./livingDevice";
-import { counterDisplayMission, COUNTER_DISPLAY_MISSION_ID } from "./playVisualMission";
+import { isScoreMachineDisplayMission, scoreMachineMission, scoreControlsMission } from "./playScoreMachine";
 
 export type Bit = "0" | "1";
 
@@ -70,6 +70,8 @@ export type Mission = {
   budget?: ChallengeCapsule["budget"];
   difficulty?: 1 | 2 | 3 | 4 | 5;
   relatedIds?: string[];
+  /** A completed construction can remain open for exploration without a lesson successor. */
+  continuation?: "explore";
 };
 
 export type RowResult = {
@@ -218,7 +220,13 @@ function capsuleToMission(c: ChallengeCapsule): Mission {
   );
 }
 
-export const MISSIONS: Mission[] = [...SIGNAL_FOUNDRY.map(capsuleToMission), counterDisplayMission()];
+export const MISSIONS: Mission[] = [
+  ...SIGNAL_FOUNDRY.map((capsule) => {
+    const mission = capsuleToMission(capsule);
+    return mission.id === "sf.counter4" ? scoreMachineMission(mission.id, mission)! : mission;
+  }),
+  scoreMachineMission("sf.counter-display")!, scoreControlsMission(),
+];
 
 export function missionById(id: string | null | undefined) {
   return MISSIONS.find((m) => m.id === id);
@@ -611,9 +619,9 @@ function checkRegisterHold(
   wires: YWire[],
   library?: Parameters<typeof netlistFromCircuit>[2],
 ): MissionCheck {
-  const display = mission.id === COUNTER_DISPLAY_MISSION_ID
+  const display = isScoreMachineDisplayMission(mission.id)
     ? labeled(components, "C-HEXDIG", "Count") : undefined;
-  const displayBit = (label: string) => mission.id === COUNTER_DISPLAY_MISSION_ID && /^H[0-3]$/.test(label);
+  const displayBit = (label: string) => isScoreMachineDisplayMission(mission.id) && /^H[0-3]$/.test(label);
   const missingInputs = mission.inputs.filter((l) => !labeled(components, "C-INPUT", l));
   const missingOutputs = mission.outputs.filter((l) => (displayBit(l) ? !display : !findDriverOutput(components, l)));
   if (missingInputs.length || missingOutputs.length) {
@@ -1149,7 +1157,7 @@ export function checkMission(
     return checkSrLatch(mission, components, wires);
   }
   if (
-    mission.id === COUNTER_DISPLAY_MISSION_ID ||
+    isScoreMachineDisplayMission(mission.id) ||
     mission.id === "sf.reg-hold" ||
     mission.id === "sf.fsm-toggle" ||
     mission.id === "sf.shift-reg" ||

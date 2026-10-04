@@ -93,7 +93,9 @@ export function StudioMissionPanelSection(props: { ctx: StudioMissionPanelPort }
       playCampaign: playCampaign(),
       locale: localeId(),
       mission: activeMission(),
-      foregroundLiving: viewProps.project.metadata?.experience === "play",
+      foregroundLiving:
+        viewProps.project.metadata?.experience === "play" &&
+        viewProps.project.metadata?.playMachine !== "score",
       demandLevel: demandLevel(),
       demand: demand(),
       device: livingDevice(),

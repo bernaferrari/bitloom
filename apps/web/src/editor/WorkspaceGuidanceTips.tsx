@@ -41,7 +41,7 @@ export function WorkspaceKeyboardTip(props: {
     <div class="cs-guidance-tip" data-keyboard-tip data-keyboard-tip-once="1" role="status">
       <div class="cs-guidance-tip__eyebrow">{t("chrome.keyboardDeck", props.locale)}</div>
       <p class="cs-guidance-tip__copy">
-        <span class="font-mono text-[12px]" data-key-glyphs>
+        <span class="font-mono text-xs" data-key-glyphs>
           {t("chrome.keyboardKeys", props.locale)}
         </span>{" "}
         {t("chrome.keyboardDeckLoop", props.locale)}
@@ -70,7 +70,7 @@ export function WorkspaceControllerTip(props: {
       <div class="cs-guidance-tip__eyebrow">{t("chrome.controller", props.locale)}</div>
       <p class="cs-guidance-tip__copy">
         {t("chrome.controllerTipBody", props.locale)}{" "}
-        <span class="font-mono text-[12px]" data-deck-glyphs>
+        <span class="font-mono text-xs" data-deck-glyphs>
           {t("chrome.deckGlyphs", props.locale)}
         </span>
         . {t("chrome.steamInputMap", props.locale)}

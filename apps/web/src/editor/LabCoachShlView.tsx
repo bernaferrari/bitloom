@@ -8,7 +8,7 @@ export function LabCoachShlView(p: LabCoachNpcRfPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.shiftSnap()!;
   return (
-    <div class="text-[12px]" data-shift-coach data-shift-s={snap().s}>
+    <div class="text-xs" data-shift-coach data-shift-s={snap().s}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-shift-y>
@@ -18,7 +18,7 @@ export function LabCoachShlView(p: LabCoachNpcRfPanelsProps) {
           {p.faceLiving(shiftModeLabel(snap().s))}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-shift-wires>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-shift-wires>
         <span class="cs-chip cs-chip--xs" data-shift-in>
           A={wirePair(snap().a1, snap().a0)}
         </span>
@@ -26,7 +26,7 @@ export function LabCoachShlView(p: LabCoachNpcRfPanelsProps) {
           Y={wirePair(snap().y1, snap().y0)}
         </span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-shift-formula>
+      <p class="mb-0.5 font-mono text-xs" data-shift-formula>
         {p.faceLiving(snap().formula)}
       </p>
       <p class="mb-1 opacity-80" data-shift-blurb>

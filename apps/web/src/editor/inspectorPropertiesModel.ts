@@ -10,11 +10,14 @@ import type { LocaleId } from "../lib/i18n";
 import { uiText as t } from "../lib/i18n";
 import type { ImplementationLevel } from "../lib/implementationDepth";
 import type { InspectorPropertiesPanelProps } from "./InspectorPropertiesPanel";
+import { memorySpec, parseMemoryContents } from "./memoryContents";
 
 type InspectorState = Pick<
   InspectorPropertiesPanelProps,
   | "selected"
   | "selectedCount"
+  | "selectedIds"
+  | "readOnly"
   | "components"
   | "wireCount"
   | "simRunning"
@@ -29,6 +32,7 @@ type ComponentUpdate =
   | { variant: string }
   | { locked: boolean }
   | { inputValue: string }
+  | { code: string }
   | { code: string; label: string };
 
 export type InspectorPropertiesController = Readonly<{
@@ -57,6 +61,7 @@ export type InspectorPropertiesController = Readonly<{
   onRunSimulation: () => void;
   onOpenSubcircuit: (component: YComponent) => void;
   onOpenCode: () => void;
+  onAnalyzeCircuit?: InspectorPropertiesPanelProps["onAnalyzeCircuit"];
   setStatus: (message: string) => void;
 }>;
 
@@ -68,6 +73,8 @@ export function createInspectorPropertiesProps(
   controller: InspectorPropertiesController,
 ): InspectorPropertiesPanelProps {
   const { state } = controller;
+  const canEdit = (id: ComponentId) =>
+    !state.readOnly && state.components.some((part) => part.id === id && !part.locked);
   return {
     locale: controller.locale,
     ...state,
@@ -83,27 +90,35 @@ export function createInspectorPropertiesProps(
     onSnapToGrid: controller.onSnapToGrid,
     onBringToFront: controller.onBringToFront,
     onSendToBack: controller.onSendToBack,
-    onLabelChange: (id, label) => controller.updateComponent(id, { label }),
-    onVariantChange: (id, variant) => controller.updateComponent(id, { variant }),
-    onMove: controller.moveComponent,
+    onLabelChange: (id, label) => {
+      if (canEdit(id)) controller.updateComponent(id, { label });
+    },
+    onVariantChange: (id, variant) => {
+      if (canEdit(id)) controller.updateComponent(id, { variant });
+    },
+    onMove: (id, position) => {
+      if (canEdit(id)) controller.moveComponent(id, position);
+    },
     onImplementationLevelChange: controller.onImplementationLevelChange,
     onElaboratePlace: controller.onElaboratePlace,
     onMinispecPlace: controller.onMinispecPlace,
     onCodeToCircuit: controller.onCodeToCircuit,
     onAluBitPlace: controller.onAluBitPlace,
     onLockChange: (id, locked) => {
+      if (state.readOnly || !state.components.some((part) => part.id === id)) return;
       controller.updateComponent(id, { locked });
       controller.setStatus(t(locked ? "status.locked" : "status.unlocked", controller.locale));
     },
     onToggleInput: controller.onToggleInput,
     onPackedInputChange: (id, value: PackedLogicValue) => {
+      if (!canEdit(id)) return;
       controller.updateComponent(id, { inputValue: value.bits.join("") });
       if (!controller.state.simRunning) controller.onRunSimulation();
       queueMicrotask(controller.onRunSimulation);
     },
     onCodeChange: (id, code) => {
       const component = controller.state.components.find((entry) => entry.id === id);
-      if (!component) return;
+      if (!component || !canEdit(id)) return;
       const model = parseCodeBlock(code);
       controller.updateComponent(id, {
         code,
@@ -119,6 +134,20 @@ export function createInspectorPropertiesProps(
               .replace("{outs}", String(model.outputs.length)),
       );
     },
+    onMemoryContentsChange: (id, code) => {
+      const component = controller.state.components.find((entry) => entry.id === id);
+      const spec = component && memorySpec(component.typeId);
+      if (!component || !canEdit(id) || !spec) return;
+      if (
+        spec.bits === 1
+          ? !new RegExp(`^[01]{${spec.cells}}$`).test(code)
+          : !parseMemoryContents(code, spec).ok
+      )
+        return;
+      controller.updateComponent(id, { code });
+      queueMicrotask(controller.onRunSimulation);
+    },
+    ...(controller.onAnalyzeCircuit ? { onAnalyzeCircuit: controller.onAnalyzeCircuit } : {}),
     onOpenSubcircuit: controller.onOpenSubcircuit,
     onOpenCode: controller.onOpenCode,
   };
@@ -204,4 +233,20 @@ export function inspectorVariants(
 
 export function inspectorLockLabel(locked: boolean, on: string, off: string): string {
   return locked ? on : off;
+}
+
+export function inspectorSelectionAvailability(
+  props: Pick<InspectorPropertiesPanelProps, "components" | "selectedIds" | "readOnly">,
+) {
+  const ids = new Set(props.selectedIds ?? []);
+  const editable = props.readOnly
+    ? []
+    : props.components.filter((part) => ids.has(String(part.id)) && !part.locked);
+  return {
+    align: editable.length >= 2,
+    distribute: editable.length >= 3,
+    group: editable.length >= 2,
+    ungroup: editable.some((part) => !!part.groupId),
+    arrange: editable.length > 0,
+  };
 }

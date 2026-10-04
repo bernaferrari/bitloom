@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { SectionLabel } from "@signal-foundry/ui";
+import { Button, SectionLabel } from "@signal-foundry/ui";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { type ProbeRow, probeValueClass } from "./debugPanelModel";
 
@@ -9,12 +9,12 @@ export function DebugWatchList(props: {
   onInspect: (node: string) => void;
 }) {
   return (
-    <div>
-      <SectionLabel class="mb-1.5">{t("debug.watchlist", props.locale)}</SectionLabel>
+    <div class="space-y-1.5">
+      <SectionLabel>{t("debug.watchlist", props.locale)}</SectionLabel>
       <Show
         when={props.watched.length > 0}
         fallback={
-          <p class="rounded-lg border border-dashed border-border/80 px-2.5 py-2 text-[12px] text-muted-foreground">
+          <p class="rounded-lg border border-dashed border-border/80 px-2.5 py-2 text-xs text-muted-foreground">
             {t("debug.watchEmpty", props.locale)}
           </p>
         }
@@ -22,15 +22,22 @@ export function DebugWatchList(props: {
         <ul class="space-y-0.5">
           <For each={props.watched}>
             {(row) => (
-              <li>
-                <button
-                  type="button"
-                  class="flex w-full items-center justify-between rounded-lg px-2 py-1.5 font-mono text-[12px] hover:bg-muted/55"
+              <li class="grid min-w-0">
+                <Button
+                  variant="ghost"
+                  size="md"
+                  title={`${row.name} = ${row.val}`}
                   onClick={() => props.onInspect(row.node)}
                 >
-                  <span class="text-muted-foreground">{row.name}</span>
-                  <span class={probeValueClass(row.val)}>{row.val}</span>
-                </button>
+                  <span class="flex w-full min-w-0 items-center justify-between gap-2 font-mono text-left">
+                    <span class="min-w-0 truncate text-muted-foreground">{row.name}</span>
+                    <span
+                      class={`max-w-32 shrink-0 truncate tabular-nums ${probeValueClass(row.val)}`}
+                    >
+                      {row.val}
+                    </span>
+                  </span>
+                </Button>
               </li>
             )}
           </For>

@@ -11,10 +11,10 @@ export function LabCoachTrafficPhaseView(p: LabCoachMutexTrafficPanelsProps): JS
       <Show when={p.trafficSnap()}>
         {(ts) => (
           <>
-            <div class="mb-0.5 font-mono text-[12px]" data-traffic-phase>
+            <div class="mb-0.5 font-mono text-xs" data-traffic-phase>
               {trafficPhaseLine(ts().phaseLabel, ts().q1, ts().q0)}
             </div>
-            <p class="mb-0.5 font-mono text-[12px]" data-traffic-decode>
+            <p class="mb-0.5 font-mono text-xs" data-traffic-decode>
               {ts().decodeLine}
             </p>
           </>

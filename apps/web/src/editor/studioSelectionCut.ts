@@ -8,7 +8,10 @@ export function deleteSelectionPlan(
     components: readonly Part[];
     selectedIds: readonly string[];
     selectedWireIds: readonly string[];
-    wires: readonly { id: string; points: number[] }[];
+    wires: readonly {
+      id: string; points: number[];
+      start?: { componentId: string }; end?: { componentId: string };
+    }[];
     pinPointsFor: (id: string) => readonly { x: number; y: number }[];
     attachThreshold?: number;
   }>,
@@ -17,9 +20,10 @@ export function deleteSelectionPlan(
   deleteWireIds: readonly string[];
   lockedSkipped: number;
 }> {
-  const deleteComponentIds = input.selectedIds.filter(
-    (id) => !input.components.find((part) => part.id === id)?.locked,
-  );
+  const deleteComponentIds = input.selectedIds.filter((id) => {
+    const part = input.components.find((part) => part.id === id);
+    return part && !part.locked;
+  });
   const lockedSkipped = input.selectedIds.length - deleteComponentIds.length;
   const threshold = input.attachThreshold ?? 3;
   const pinPoints = deleteComponentIds.flatMap((id) => [...input.pinPointsFor(id)]);
@@ -31,11 +35,11 @@ export function deleteSelectionPlan(
       { x: points[0]!, y: points[1]! },
       { x: points[points.length - 2]!, y: points[points.length - 1]! },
     ];
-    if (
-      ends.some((end) =>
-        pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= threshold),
-      )
-    ) {
+    if (ends.some((end, index) => {
+      const endpoint = index === 0 ? wire.start : wire.end;
+      return endpoint ? deleteComponentIds.includes(endpoint.componentId) :
+        pinPoints.some((point) => Math.hypot(point.x - end.x, point.y - end.y) <= threshold);
+    })) {
       wireIds.add(wire.id);
     }
   }
@@ -50,29 +54,33 @@ export function cutSelectionPlan(
     junctions: readonly { id: string; wireIds: readonly string[] }[];
     pinPointsFor: (id: string) => readonly { x: number; y: number }[];
     attachThreshold: number;
+    copiedWireIds?: readonly string[];
   }>,
 ): Readonly<{
   componentIds: readonly string[];
   wireIds: readonly string[];
   junctionIds: readonly string[];
 }> {
-  const pinPts = input.selectedIds.flatMap((id) => [...input.pinPointsFor(id)]);
+  const componentIds = input.selectedIds.filter((id) => {
+    const part = input.components.find((part) => part.id === id);
+    return part && !part.locked;
+  });
+  const pinPts = componentIds.flatMap((id) => [...input.pinPointsFor(id)]);
   const nearPin = (x: number, y: number) =>
     pinPts.some((point) => Math.hypot(point.x - x, point.y - y) <= input.attachThreshold);
-  const wireIds: string[] = [];
+  const wireIds: string[] = [...(input.copiedWireIds ?? [])];
   // delete internal wires first (both ends on selected pins)
   for (const wire of input.wires) {
+    if (input.copiedWireIds) break;
     const pts = flatWirePoints(wire.points);
     if (pts.length < 2) continue;
     const start = pts[0]!;
     const end = pts[pts.length - 1]!;
     if (nearPin(start.x, start.y) && nearPin(end.x, end.y)) wireIds.push(String(wire.id));
   }
-  const componentIds = input.selectedIds.filter(
-    (id) => !input.components.find((part) => part.id === id)?.locked,
-  );
   const junctionIds = input.junctions
-    .filter((junction) => junction.wireIds.some((wireId) => wireIds.includes(String(wireId))))
+    .filter((junction) => junction.wireIds.length > 0 &&
+      junction.wireIds.every((wireId) => wireIds.includes(String(wireId))))
     .map((junction) => String(junction.id));
   return { componentIds, wireIds, junctionIds };
 }
@@ -102,7 +110,7 @@ export function duplicatePasteOrigin(
     cascade,
     base: input.inPlace
       ? { x: minX, y: minY }
-      : { x: minX + input.grid * 2 * cascade, y: minY + input.grid * 2 * cascade },
+      : { x: minX + input.grid * 2, y: minY + input.grid * 2 },
   };
 }
 

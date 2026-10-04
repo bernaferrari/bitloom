@@ -9,7 +9,7 @@ export function MissionPanelReadinessBlock(props: MissionPanelProgressProps) {
   const locale = () => props.locale;
   return (
     <Show when={props.readiness && !props.primaryCoachOwns}>
-      <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-[12px]" data-readiness>
+      <div class="mb-3 rounded-lg border border-border/60 px-2.5 py-2 text-xs" data-readiness>
         <div class="font-600">{t("mission.readiness", locale())}</div>
         <p class="mt-1 text-muted-foreground">
           {skillsLine(props.readiness!.skillReady, props.readiness!.skillTotal, locale())}
@@ -20,7 +20,7 @@ export function MissionPanelReadinessBlock(props: MissionPanelProgressProps) {
               )}`
             : ""}
         </p>
-        <p class="mt-1 text-[12px] text-muted-foreground/90">
+        <p class="mt-1 text-xs text-muted-foreground/90">
           {t("readiness.disclaimer", locale())}
         </p>
         <button

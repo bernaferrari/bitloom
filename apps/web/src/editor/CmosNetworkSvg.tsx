@@ -15,7 +15,7 @@ export function CmosNetworkSvg(props: {
   return (
     <svg
       viewBox={`0 0 ${props.width} ${props.height}`}
-      class="w-full rounded-xl border border-border/60 bg-[#0b1220]"
+      class="w-full rounded-xl border border-border/60 bg-foreground"
       data-cmos-canvas="1"
     >
       <CmosNetworkRails

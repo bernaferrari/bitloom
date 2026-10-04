@@ -198,6 +198,7 @@ export function createBoardRescueSurfaceProps(p: BoardRescueSurfacePorts): Board
           ? {
               title: t("toast.raiseDemandChallenge", locale),
               kicker: t("toast.factoryPathUnlocked", locale),
+              dismissLabel: t("common.close", locale),
               support: t("common.help", locale),
             }
           : null,

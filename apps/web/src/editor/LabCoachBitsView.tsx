@@ -15,14 +15,14 @@ export function LabCoachBitsView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
   const bitsSnap = p.bitsSnap;
   return (
     <Show when={p.tab === "bits" && bitsSnap()}>
-      <div class="text-[12px]" data-bits-coach data-bits-width={bitsSnap()!.width}>
+      <div class="text-xs" data-bits-coach data-bits-width={bitsSnap()!.width}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(labCoachBitsTitle(bitsSnap()!.title))}
           <span class="cs-chip cs-chip--xs ml-1" data-bits-hex>
             {bitsSnap()!.hex}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-bits-values>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-bits-values>
           <span class="cs-chip cs-chip--xs" data-bits-u>
             {labCoachBitsUnsigned(bitsSnap()!.unsigned)}
           </span>
@@ -51,7 +51,7 @@ export function LabCoachBitsView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
         <p class="mb-0.5 opacity-80" data-bits-blurb>
           {p.faceLiving(bitsSnap()!.blurb)}
         </p>
-        <p class="mb-1 text-[12px] opacity-70" data-bits-overflow>
+        <p class="mb-1 text-xs opacity-70" data-bits-overflow>
           {p.faceLiving(bitsSnap()!.overflowNote)}
         </p>
         <button

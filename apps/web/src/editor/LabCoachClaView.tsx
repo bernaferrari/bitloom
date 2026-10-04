@@ -8,14 +8,14 @@ export function LabCoachClaView(p: LabCoachMidPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "cla" && p.claSnap()}>
-      <div class="text-[12px]" data-cla-coach>
+      <div class="text-xs" data-cla-coach>
         <div class="mb-0.5 font-650">
           {p.faceLiving(p.claSnap()!.title)}
           <span class="cs-chip cs-chip--xs ml-1" data-cla-sum>
             {t("coach.chip.sum", localeId())} {p.claSnap()!.sumValue}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cla-depth>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-cla-depth>
           <span class="cs-chip cs-chip--xs">
             {t("coach.chip.rippleHops", localeId())} {p.claSnap()!.rippleDepth}
           </span>
@@ -29,10 +29,10 @@ export function LabCoachClaView(p: LabCoachMidPanelsProps): JSX.Element {
             {labCoachPinLabel("P", p.claSnap()!.groupP)}
           </span>
         </div>
-        <div class="mb-0.5 font-mono text-[12px]" data-cla-gp-line>
+        <div class="mb-0.5 font-mono text-xs" data-cla-gp-line>
           {p.faceLiving(p.claSnap()!.gpLine)}
         </div>
-        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-cla-bits>
+        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-xs" data-cla-bits>
           <For each={p.claSnap()!.bits}>
             {(b) => (
               <span class="cs-chip cs-chip--xs" data-cla-bit={b.i}>

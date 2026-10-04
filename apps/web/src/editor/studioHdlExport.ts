@@ -5,6 +5,7 @@ export function hdlCircuitName(name: string): string {
 export const PACKED_HDL_STATUS = {
   "mixed-simulation-models": "status.packedMixed",
   "unsupported-packed-component": "status.packedUnsupported",
+  "invalid-wire-endpoint": "status.packedEndpoint",
   "wire-width-mismatch": "status.packedWidth",
   "net-width-mismatch": "status.packedWidth",
 } as const;

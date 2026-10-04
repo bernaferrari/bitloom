@@ -19,6 +19,7 @@ export type CanvasMetricsHudProps = {
   budget: Budget;
   limits: Limits | null;
   check: Check | null;
+  evaluationAvailable?: boolean;
   empty: boolean;
   timedSimulation: boolean;
   simulationTimePs: number;
@@ -35,16 +36,17 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
       <Show when={props.cpi}>
         {(cpi) => (
           <div
-            class="cs-cpi-hud rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-[12px] shadow-sm backdrop-blur"
+            class="cs-cpi-hud rounded-xl border border-metrics/30 bg-metrics/10 px-3 py-1.5 text-xs shadow-sm backdrop-blur"
             data-cpi-hud
           >
-            <div class="text-[12px] font-700 uppercase tracking-wide text-violet-200/90">
+            <div class="text-xs font-700 uppercase tracking-wide text-metrics-foreground/90">
               {t("hud.coreEfficiency", props.locale)}
             </div>
-            <div class="font-mono text-[12px] font-700 text-foreground">
-              CPI {cpi().cpi} · IPC {cpi().ipc}
+            <div class="font-mono text-xs font-700 text-foreground">
+              <abbr title={t("hud.cpiHelp", props.locale)}>CPI</abbr> {cpi().cpi} ·{" "}
+              <abbr title={t("hud.ipcHelp", props.locale)}>IPC</abbr> {cpi().ipc}
             </div>
-            <div class="text-[12px] text-muted-foreground">
+            <div class="text-xs text-muted-foreground">
               {cpi().title ?? t("hud.cpiFallbackTitle", props.locale)}
               {props.liveCpi
                 ? ` · ${hudCount(cpi().stalls ?? 0, "hud.cpiStall", "hud.cpiStalls", props.locale)}`
@@ -53,7 +55,7 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
           </div>
         )}
       </Show>
-      <Show when={!props.empty}>
+      <Show when={!props.empty || props.timedSimulation}>
         <div
           class="cs-budget-strip"
           data-budget-strip
@@ -103,11 +105,13 @@ export function CanvasMetricsHud(props: CanvasMetricsHudProps) {
                 <Metric
                   label={t("mission.testLabel", props.locale)}
                   value={
-                    check().ok
-                      ? t("mission.testPass", props.locale)
-                      : check().budgetFail
-                        ? t("mission.testBudget", props.locale)
-                        : `${check().passed}/${check().total}`
+                    check().completionBlocked
+                      ? `${check().passed}/${check().total}`
+                      : check().ok
+                        ? t("hud.passed", props.locale)
+                        : check().budgetFail
+                          ? t("hud.overBudget", props.locale)
+                          : `${check().passed}/${check().total}`
                   }
                 />
               </>

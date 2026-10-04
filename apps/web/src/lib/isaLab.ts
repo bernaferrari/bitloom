@@ -26,8 +26,7 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "riscv",
     title: "RISC-V",
     short: "RV32I",
-    blurb:
-      "Open ISA; MIT 6.1910-style path. Clean single-cycle → pipeline story. Living Device demand still forces clean datapath seals.",
+    blurb: "Explore a 32-bit RISC-V processor, from single-cycle execution to pipelining.",
     courses: ["MIT 6.1910", "many undergrad arch courses"],
     asm: "RISC-V asm",
     xlen: 32,
@@ -39,8 +38,7 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "arm",
     title: "ARM",
     short: "AArch32/64",
-    blurb:
-      "Phone-class mental model: load/store, flags/NZCV, A64 later. Same Make Chip factory under rising demand on Living Device.",
+    blurb: "Explore registers, load/store instructions, and condition flags.",
     courses: ["Cornell-style smartphone narrative", "embedded systems"],
     asm: "ARM asm",
     xlen: 32,
@@ -52,8 +50,7 @@ export const ISA_FAMILIES: IsaFamily[] = [
     id: "x86",
     title: "x86",
     short: "IA-32/x64",
-    blurb:
-      "CISC teaching view: variable-length decode, micro-ops story, legacy + long mode. Living Device still scales the machine.",
+    blurb: "Explore instruction decoding, micro-operations, and memory operands.",
     courses: ["systems courses", "compiler/arch electives"],
     asm: "x86 asm",
     xlen: 64,

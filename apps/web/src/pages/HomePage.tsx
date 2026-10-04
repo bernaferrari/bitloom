@@ -1,7 +1,15 @@
 import { loadFirstRun, markWelcomeSeen, loadCrashes, type CrashNote } from "../lib/telemetry";
-import { createMemo, createSignal, Show, onMount, onCleanup } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  onMount,
+  onCleanup,
+  untrack,
+} from "solid-js";
 import { t, configuredLocale, type LocaleId } from "../lib/i18n";
-import { useNavigate } from "@solidjs/router";
+import { useIsRouting, useLocation, useNavigate } from "@solidjs/router";
 import { Button, StatePanel } from "@signal-foundry/ui";
 import { createAndSaveProject, listProjects, loadProject, saveProject } from "../lib/projectStore";
 import { track } from "../lib/analytics";
@@ -15,14 +23,17 @@ import { HomeWelcome } from "./HomeWelcome";
 import { HomeLearnOverview } from "./HomeLearnOverview";
 import { HomeHeader, type HomeDestination } from "./HomeHeader";
 import { HomeRecentProjects } from "./HomeRecentProjects";
-import { HomeProjectLauncher } from "./HomeProjectLauncher";
+import { HomeProjectLauncher, type HomeMachineJourney } from "./HomeProjectLauncher";
 import { HomeSupportCenter } from "./HomeSupportCenter";
 import { HomeRecoveryCenter } from "./HomeRecoveryCenter";
 import { HomeStatusCenter } from "./HomeStatusCenter";
+import { HomeCrashNotice } from "./HomeCrashNotice";
 import type { ExperienceId } from "../lib/experience";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import { projectInExperience } from "../lib/projectExperience";
+import { scoreMachineResume } from "../lib/playScoreMachine";
 import "./HomeSecondarySurfaces.css";
+import "./HomeProjectSurfaces.css";
 
 function homeDestinationFromHash(hash: string): HomeDestination {
   const destination = hash.replace(/^#/, "");
@@ -38,32 +49,10 @@ function homeDestinationFromHash(hash: string): HomeDestination {
 }
 
 export function HomePage() {
-  let homeBackgroundEl: HTMLDivElement | undefined;
   const localeId = () => configuredLocale() as LocaleId;
+  const routeLocation = useLocation();
+  const isRouting = useIsRouting();
   onMount(() => {
-    // Exam weak-domain rebuild → open Living Device lab project
-    try {
-      const sp = new URLSearchParams(window.location.search);
-      const rebuild = sp.get("rebuildMission")?.trim();
-      if (rebuild && rebuild.startsWith("sf.")) {
-        const lab = livingLabForMission(rebuild);
-        const catalogSeed = lab?.seed;
-        const seed = seedForMissionId(rebuild, catalogSeed) ?? catalogSeed ?? "blank";
-        const title = t("home.rebuildLabProject", localeId()).replace(
-          "{lab}",
-          lab?.title ?? rebuild,
-        );
-        // Clear query so refresh doesn't spawn another project
-        const url = new URL(window.location.href);
-        url.searchParams.delete("rebuildMission");
-        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-        queueMicrotask(() => {
-          openLab(title, seed as Parameters<typeof openLab>[1], rebuild);
-        });
-      }
-    } catch {
-      /* private / SSR */
-    }
     let session = startPlaySession(loadPlaytime());
     const timer = window.setInterval(() => {
       session = flushPlaySession(session);
@@ -88,7 +77,12 @@ export function HomePage() {
   });
 
   const first = loadFirstRun();
-  const [welcomeOpen, setWelcomeOpen] = createSignal(!first.seenWelcome);
+  const initialDestination = homeDestinationFromHash(routeLocation.hash);
+  const [welcomeOpen, setWelcomeOpen] = createSignal(
+    !first.seenWelcome &&
+      initialDestination === "projects" &&
+      new URLSearchParams(routeLocation.search).get("new") !== "studio",
+  );
   function dismissWelcome() {
     markWelcomeSeen();
     setWelcomeOpen(false);
@@ -115,25 +109,31 @@ export function HomePage() {
 
   const navigate = useNavigate();
   const [state, setState] = createSignal<"normal" | "loading" | "error">("normal");
+  const [launchKind, setLaunchKind] = createSignal<"create" | "resume">("create");
   const [errorMessage, setErrorMessage] = createSignal<string | undefined>();
   const [tick, setTick] = createSignal(0);
 
-  const [homeDestination, setHomeDestination] = createSignal<HomeDestination>(
-    homeDestinationFromHash(typeof location === "undefined" ? "" : location.hash),
-  );
+  const [homeDestination, setHomeDestination] = createSignal<HomeDestination>(initialDestination);
+  function focusDestinationHeading(destination: HomeDestination) {
+    queueMicrotask(() => {
+      document
+        .querySelector<HTMLElement>(`[data-home-destination-heading="${destination}"]`)
+        ?.focus();
+    });
+  }
+  createEffect(() => {
+    if (routeLocation.pathname === "/") {
+      const destination = homeDestinationFromHash(routeLocation.hash);
+      const changed = untrack(homeDestination) !== destination;
+      setHomeDestination(destination);
+      if (changed) focusDestinationHeading(destination);
+    }
+  });
   function openHomeDestination(destination: HomeDestination, focusHeading = true) {
     setHomeDestination(destination);
-    if (typeof history !== "undefined") {
-      const hash = destination === "projects" ? "" : `#${destination}`;
-      history.replaceState(null, "", `${location.pathname}${location.search}${hash}`);
-    }
-    if (focusHeading) {
-      queueMicrotask(() => {
-        document
-          .querySelector<HTMLElement>(`[data-home-destination-heading="${destination}"]`)
-          ?.focus({ preventScroll: true });
-      });
-    }
+    const hash = destination === "projects" ? "" : `#${destination}`;
+    navigate(`/${routeLocation.search}${hash}`, { replace: true, scroll: false });
+    if (focusHeading) focusDestinationHeading(destination);
   }
 
   onMount(() => {
@@ -159,34 +159,46 @@ export function HomePage() {
     tick();
     const all = listProjects();
     const seenId = new Set<string>();
-    const seenName = new Set<string>();
     const out = [];
     for (const p of all) {
       if (seenId.has(p.id)) continue;
       seenId.add(p.id);
-      const key = p.name.trim().toLowerCase();
-      if (seenName.has(key)) continue;
-      seenName.add(key);
       out.push(p);
-      if (out.length >= 4) break;
     }
     return out;
+  });
+  const machineJourney = createMemo<HomeMachineJourney | undefined>(() => {
+    for (const project of recent()) {
+      if (project.metadata.experience !== "play") continue;
+      const resume = scoreMachineResume(project);
+      if (resume && !resume.finished) return { id: project.id, name: project.name, resume };
+    }
+    return undefined;
   });
 
   function refresh() {
     setTick((n) => n + 1);
   }
+  let retryLaunch: (() => void) | undefined;
   function openLab(
     name: string,
     seed: StarterSpec["seed"] | string,
     missionId?: string,
     playFirstRun = false,
     experience: ExperienceId = "play",
+    machine?: "score",
   ) {
+    if (state() === "loading") return;
+    retryLaunch = () => openLab(name, seed, missionId, playFirstRun, experience, machine);
+    setLaunchKind("create");
     setState("loading");
     setErrorMessage(undefined);
     try {
       const project = createAndSaveProject(name);
+      const circuitId = project.activeCircuitId;
+      if (machine === "score" && !circuitId) {
+        throw new Error(t("home.scoreMachineUnavailable", localeId()));
+      }
       const isFreePlay = playFirstRun || ((seed === "blank" || seed === "or") && !missionId);
       const durableMissionId =
         missionId ??
@@ -205,6 +217,14 @@ export function HomePage() {
           ...project.metadata,
           experience,
           ...(playFirstRun ? { playCampaign: FIRST_HOUR_CAMPAIGN_ID } : {}),
+          ...(machine === "score" && circuitId
+            ? {
+                playMachine: "score",
+                playDirection: "visual",
+                playDirectionCircuitId: circuitId,
+                [`playMission:${circuitId}`]: "sf.counter4",
+              }
+            : {}),
           workspaceMode: isFreePlay ? "freeplay" : "mission",
           ...(!playFirstRun && durableMissionId ? { missionId: durableMissionId } : {}),
         },
@@ -316,7 +336,7 @@ export function HomePage() {
             "sf.path-synth": "pipeline",
           };
           const stageId = labStages[missionId];
-          if (stageId) {
+          if (stageId && machine !== "score") {
             sessionStorage.setItem(
               `cs:labHint:${project.id}`,
               JSON.stringify({ stageId, stepId: missionId, at: Date.now() }),
@@ -329,7 +349,6 @@ export function HomePage() {
         /* ignore */
       }
       track({ type: "project_create", projectId: project.id });
-      setState("normal");
       navigate(`/project/${project.id}`);
     } catch (e) {
       setState("error");
@@ -344,12 +363,56 @@ export function HomePage() {
     }
     // Both Play and Studio intentionally enter the same canonical project route.
     openLab(
-      experience === "play" ? "Play machine" : "Studio project",
+      t(experience === "play" ? "home.playProject" : "home.studioProject", localeId()),
       experience === "play" ? "play-first-light" : "blank",
       undefined,
       experience === "play",
       experience,
     );
+  }
+
+  function startScoreMachine() {
+    openLab(
+      t("home.scoreMachineProject", localeId()),
+      "counter4",
+      "sf.counter4",
+      false,
+      "play",
+      "score",
+    );
+  }
+
+  function continueMachine(journey: HomeMachineJourney) {
+    if (state() === "loading") return;
+    retryLaunch = () => continueMachine(journey);
+    setLaunchKind("resume");
+    setState("loading");
+    setErrorMessage(undefined);
+    try {
+      const project = loadProject(journey.id);
+      const circuit = project?.circuitDocuments[journey.resume.circuitId];
+      if (!project || !circuit) {
+        throw new Error(t("home.scoreMachineUnavailable", localeId()));
+      }
+      saveProject({
+        ...project,
+        activeCircuitId: circuit.id,
+        metadata: {
+          ...project.metadata,
+          workspaceMode: "mission",
+          missionId: journey.resume.stage.missionId,
+        },
+      });
+      for (const hint of ["seed", "mission", "freePlay", "labHint"]) {
+        sessionStorage.removeItem(`cs:${hint}:${project.id}`);
+      }
+      navigate(`/project/${project.id}`);
+    } catch (error) {
+      setState("error");
+      setErrorMessage(
+        error instanceof Error ? error.message : t("home.scoreMachineUnavailable", localeId()),
+      );
+    }
   }
 
   function openProjectAs(projectId: string, experience: "play" | "studio") {
@@ -361,14 +424,57 @@ export function HomePage() {
     navigate(`/project/${next.id}`);
   }
 
+  const [pendingHomeLaunch, setPendingHomeLaunch] =
+    createSignal<Readonly<{ path: string; launch: () => void }>>();
+  createEffect(() => {
+    if (routeLocation.pathname !== "/" || isRouting()) return;
+    const currentPath = `${routeLocation.pathname}${routeLocation.search}${routeLocation.hash}`;
+    const pending = pendingHomeLaunch();
+    if (pending) {
+      if (currentPath !== pending.path) return;
+      setPendingHomeLaunch(undefined);
+      untrack(pending.launch);
+      return;
+    }
+    const search = new URLSearchParams(routeLocation.search);
+    const newStudio = search.get("new") === "studio";
+    const rebuild = search.get("rebuildMission")?.trim();
+    if (!newStudio && !rebuild?.startsWith("sf.")) return;
+
+    // Finish the arriving transition and clear its one-time request before launching another route.
+    search.delete(newStudio ? "new" : "rebuildMission");
+    const cleanedSearch = search.toString();
+    const path = `/${cleanedSearch ? `?${cleanedSearch}` : ""}${routeLocation.hash}`;
+    setPendingHomeLaunch({
+      path,
+      launch: () => {
+        if (newStudio) {
+          dismissWelcome();
+          enterExperience("studio");
+          return;
+        }
+        const lab = livingLabForMission(rebuild!);
+        const seed = seedForMissionId(rebuild!, lab?.seed) ?? lab?.seed ?? "blank";
+        const title = t("home.rebuildLabProject", localeId()).replace(
+          "{lab}",
+          lab?.title ?? rebuild!,
+        );
+        openLab(title, seed, rebuild);
+      },
+    });
+    untrack(() => navigate(path, { replace: true, scroll: false }));
+  });
+
   onMount(() => {
-    const handler = () => openLab(t("home.lightReact", localeId()), "inverter");
+    const handler = () => enterExperience("studio");
     window.addEventListener("cs:new-project", handler);
     const onVis = () => refresh();
     window.addEventListener("focus", onVis);
+    window.addEventListener("storage", onVis);
     onCleanup(() => {
       window.removeEventListener("cs:new-project", handler);
       window.removeEventListener("focus", onVis);
+      window.removeEventListener("storage", onVis);
     });
   });
 
@@ -377,7 +483,10 @@ export function HomePage() {
       <HomeWelcome
         open={welcomeOpen()}
         locale={localeId()}
-        inertTarget={() => document.querySelector<HTMLElement>("#root") ?? homeBackgroundEl}
+        inertTarget={() =>
+          document.querySelector<HTMLElement>("#root") ??
+          document.querySelector<HTMLElement>(".cs-home")
+        }
         restoreFocus={() =>
           document.querySelector<HTMLElement>("[data-home-new-project]") ??
           document.querySelector<HTMLElement>("[data-home-continue-project]") ??
@@ -398,7 +507,7 @@ export function HomePage() {
           });
         }}
       />
-      <div ref={homeBackgroundEl} class="cs-home">
+      <div class="cs-home">
         <div class="cs-home-bg" aria-hidden="true" />
 
         <main class="cs-home-main" data-home-page aria-label={t("home.destinationNav", localeId())}>
@@ -435,78 +544,37 @@ export function HomePage() {
             locale={localeId()}
             hidden={homeDestination() !== "projects"}
             loading={state() === "loading"}
+            loadingLabel={
+              launchKind() === "resume" ? t("home.scoreMachineOpening", localeId()) : undefined
+            }
             recentProject={recent()[0]}
+            machineJourney={machineJourney()}
             notices={
               <>
                 <Show when={homeOffline()}>
-                  <span class="cs-home-eyebrow text-amber-200" data-offline>
+                  <span class="cs-home-eyebrow text-warning" data-offline>
                     {t("home.offline", localeId())}
                   </span>
                 </Show>
 
                 <Show when={crashNote()}>
-                  <div
-                    class="mx-auto mt-3 w-[min(720px,calc(100%-2rem))] rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 shadow-lg"
-                    data-home-crash
-                    role="status"
-                  >
-                    <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">
-                      {t("home.crashTitle", localeId())}
-                    </div>
-                    <p class="mt-1 text-[13px] leading-relaxed text-rose-50/90">
-                      {t("home.crashBody", localeId()).replace(
-                        "{msg}",
-                        (crashNote()?.message ?? "").slice(0, 160),
-                      )}
-                    </p>
-                    <p class="mt-2 text-[12px] leading-snug text-rose-50/80" data-home-crash-tip>
-                      {t("home.crashTip", localeId())}
-                    </p>
-                    <button
-                      type="button"
-                      class="cs-btn cs-btn--xs mt-1.5 w-full"
-                      data-home-crash-tip-support-faq
-                      onClick={() => {
-                        try {
-                          location.hash = "support";
-                          document
-                            .querySelector<HTMLElement>("[data-home-support]")
-                            ?.scrollIntoView({ block: "nearest" });
-                          document
-                            .querySelector<HTMLElement>('[data-support-faq="crash"]')
-                            ?.scrollIntoView({ block: "nearest" });
-                        } catch {
-                          /* */
-                        }
-                      }}
-                    >
-                      {t("home.crashTipSupport", localeId())}
-                    </button>
-                    <div class="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--sm"
-                        data-home-crash-dismiss
-                        onClick={() => dismissCrashBanner()}
-                      >
-                        {t("home.crashDismiss", localeId())}
-                      </button>
-                      <button
-                        type="button"
-                        class="cs-btn cs-btn--sm"
-                        data-home-crash-reset
-                        onClick={() => {
-                          const ok = window.confirm(t("confirm.resetCertDevice", localeId()));
-                          if (!ok) return;
-                          resetLocalProgress("progress");
-                          dismissCrashBanner();
-                          refresh();
-                        }}
-                      >
-                        {t("home.crashReset", localeId())}
-                      </button>
-                    </div>
-                  </div>
+                  <HomeCrashNotice
+                    locale={localeId()}
+                    message={crashNote()?.message ?? ""}
+                    onDismiss={dismissCrashBanner}
+                    onOpenSupport={() => {
+                      openHomeDestination("support");
+                      queueMicrotask(() => {
+                        const item = document.querySelector<HTMLElement>(
+                          '[data-support-faq="crash"]',
+                        );
+                        const details = item?.querySelector("details");
+                        if (details) details.open = true;
+                        item?.querySelector("summary")?.focus();
+                        item?.scrollIntoView({ block: "nearest" });
+                      });
+                    }}
+                  />
                 </Show>
               </>
             }
@@ -515,21 +583,19 @@ export function HomePage() {
                 <div class="mt-6 max-w-md">
                   <StatePanel
                     state="error"
-                    title={t("home.couldNotCreate", localeId())}
+                    title={t(
+                      launchKind() === "resume"
+                        ? "home.scoreMachineCouldNotOpen"
+                        : "home.couldNotCreate",
+                      localeId(),
+                    )}
                     description={errorMessage()}
                     action={
                       <Button
                         variant="ghost"
                         aria-label={t("home.tryAgain", localeId())}
                         data-start-play
-                        onClick={() =>
-                          openLab(
-                            t("home.newProject", localeId()),
-                            "play-first-light",
-                            undefined,
-                            true,
-                          )
-                        }
+                        onClick={() => retryLaunch?.()}
                       >
                         {t("home.tryAgain", localeId())}
                       </Button>
@@ -539,9 +605,11 @@ export function HomePage() {
               </Show>
             }
             onContinueProject={(projectId) => navigate(`/project/${projectId}`)}
+            onContinueMachine={continueMachine}
             onOpenProjectAs={openProjectAs}
             onOpenSupport={() => openHomeDestination("support")}
             onEnterExperience={enterExperience}
+            onStartScoreMachine={startScoreMachine}
           />
 
           <HomeStatusCenter locale={localeId()} hidden={homeDestination() !== "store"} />
@@ -549,6 +617,7 @@ export function HomePage() {
           <div data-home-destination-panel="learn" hidden={homeDestination() !== "learn"}>
             <HomeLearnOverview
               locale={localeId()}
+              loading={state() === "loading"}
               onOpenClassroom={() => enterExperience("classroom")}
               onOpenPlay={() => enterExperience("play")}
               onOpenStudio={() => enterExperience("studio")}
@@ -574,24 +643,15 @@ export function HomePage() {
               locale={localeId()}
               hidden={homeDestination() !== "recovery"}
               onExport={() => {
-                try {
-                  downloadLocalBackup();
-                  track({ type: "session_start" });
-                } catch {
-                  window.alert(t("home.backupFailed", localeId()));
-                }
+                downloadLocalBackup();
+                track({ type: "session_start" });
               }}
               onImportText={async (text) => {
-                try {
-                  const data = parseBackupJson(text);
-                  const result = applyLocalBackup(data);
-                  if (!result.ok) throw new Error(t("home.restoreFailed", localeId()));
-                  refresh();
-                  window.alert(t("home.backupRestored", localeId()));
-                  window.location.reload();
-                } catch {
-                  window.alert(t("home.restoreFailed", localeId()));
-                }
+                const data = parseBackupJson(text);
+                const result = applyLocalBackup(data);
+                if (!result.ok) throw new Error(t("home.restoreFailed", localeId()));
+                refresh();
+                window.location.reload();
               }}
               onResetProgress={() => {
                 if (!window.confirm(t("confirm.resetCertDevice", localeId()))) return;

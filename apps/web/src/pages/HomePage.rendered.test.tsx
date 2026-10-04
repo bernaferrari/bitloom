@@ -1,17 +1,31 @@
-import { Route, Router } from "@solidjs/router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Route, Router, useNavigate, type RouteSectionProps } from "@solidjs/router";
+import { Suspense } from "solid-js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "../lib/i18n";
-import { createAndSaveProject } from "../lib/projectStore";
+import { createAndSaveProject, listProjects } from "../lib/projectStore";
 import { markWelcomeSeen } from "../lib/telemetry";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { HomePage } from "./HomePage";
 
 let rendered: RenderedSolid | undefined;
 
-function renderHome() {
+function NewProjectNavigation(props: RouteSectionProps) {
+  const navigate = useNavigate();
+  return (
+    <>
+      <button type="button" data-test-new-command onClick={() => navigate("/?new=studio")}>
+        New project command
+      </button>
+      <Suspense>{props.children}</Suspense>
+    </>
+  );
+}
+
+function renderHome(withNewCommand = false) {
   rendered = renderSolid(() => (
-    <Router>
+    <Router root={withNewCommand ? NewProjectNavigation : undefined}>
       <Route path="/" component={HomePage} />
+      <Route path="/project/:id" component={() => <p data-test-opened-project>Project opened</p>} />
     </Router>
   ));
   return rendered.container;
@@ -22,17 +36,98 @@ beforeEach(() => {
   sessionStorage.clear();
   history.replaceState(null, "", "/");
   setLocale("en");
+  vi.restoreAllMocks();
   markWelcomeSeen();
   HTMLElement.prototype.scrollIntoView = () => undefined;
+  vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
 });
 
 afterEach(() => {
   rendered?.dispose();
   rendered = undefined;
+  vi.restoreAllMocks();
   setLocale("en");
 });
 
 describe("HomePage destinations", () => {
+  it("creates exactly one new Studio project through SPA navigation from an existing project", async () => {
+    const container = renderHome(true);
+    container.querySelector<HTMLButtonElement>("[data-home-new-project]")?.click();
+    await vi.waitFor(() => {
+      expect(container.querySelector("[data-test-opened-project]")).not.toBeNull();
+      expect(listProjects()).toHaveLength(1);
+    });
+    const existing = listProjects()[0]!;
+    container.querySelector<HTMLButtonElement>("[data-test-new-command]")?.click();
+    await vi.waitFor(() => {
+      const projects = listProjects();
+      expect(projects).toHaveLength(2);
+      const created = projects.find((project) => project.id !== existing.id);
+      expect(created?.metadata.experience).toBe("studio");
+      expect(sessionStorage.getItem(`cs:seed:${created?.id}`)).toBe("blank");
+      expect(location.pathname).toBe(`/project/${created?.id}`);
+      expect(location.search).toBe("");
+      expect(container.querySelector("[data-test-opened-project]")).not.toBeNull();
+    });
+  });
+
+  it("consumes a Studio request when only the Home query changes", async () => {
+    const container = renderHome(true);
+    container.querySelector<HTMLButtonElement>("[data-test-new-command]")?.click();
+    await vi.waitFor(() => {
+      const projects = listProjects();
+      expect(projects).toHaveLength(1);
+      expect(projects[0]?.metadata.experience).toBe("studio");
+      expect(location.pathname).toBe(`/project/${projects[0]?.id}`);
+    });
+  });
+
+  it("does not hide saved projects that happen to share a name", () => {
+    for (let index = 0; index < 6; index += 1) createAndSaveProject("Untitled circuit");
+    const container = renderHome();
+    expect(container.querySelectorAll(".cs-home-recent-item")).toHaveLength(4);
+    container.querySelector<HTMLButtonElement>("[data-home-all-projects]")?.click();
+    expect(container.querySelectorAll(".cs-home-recent-item")).toHaveLength(6);
+  });
+
+  it("honors a new Studio request on arrival and removes the one-time query", async () => {
+    localStorage.clear();
+    history.replaceState(null, "", "/?new=studio");
+    renderHome();
+    await vi.waitFor(() => expect(listProjects()).toHaveLength(1));
+    const project = listProjects()[0];
+    expect(project?.metadata.experience).toBe("studio");
+    expect(sessionStorage.getItem(`cs:seed:${project?.id}`)).toBe("blank");
+    expect(location.search).toBe("");
+    await vi.waitFor(() => expect(location.pathname).toBe(`/project/${project?.id}`));
+    expect(document.querySelector("[data-accessible-modal]")).toBeNull();
+  });
+
+  it("retries the requested Studio project after storage becomes available", () => {
+    const container = renderHome();
+    const write = vi.spyOn(localStorage, "setItem").mockImplementationOnce(() => {
+      throw new Error("Storage temporarily unavailable");
+    });
+    container.querySelector<HTMLButtonElement>("[data-home-new-project]")?.click();
+    expect(container.textContent).toContain("Storage temporarily unavailable");
+    expect(listProjects()).toHaveLength(0);
+    write.mockRestore();
+    container.querySelector<HTMLButtonElement>("[data-start-play]")?.click();
+    const project = listProjects()[0];
+    expect(project?.metadata.experience).toBe("studio");
+    expect(sessionStorage.getItem(`cs:seed:${project?.id}`)).toBe("blank");
+  });
+
+  it("lets a first-time visitor open Recovery without an unrelated welcome modal", () => {
+    localStorage.clear();
+    history.replaceState(null, "", "/#recovery");
+    const container = renderHome();
+    expect(document.querySelector("[data-accessible-modal]")).toBeNull();
+    expect(
+      container.querySelector<HTMLElement>("[data-home-destination-panel='recovery']")?.hidden,
+    ).toBe(false);
+  });
+
   it("contains first-run focus, closes on Escape, inerts the app, and restores a useful focus target", async () => {
     localStorage.clear();
     const container = renderHome();
@@ -118,7 +213,7 @@ describe("HomePage destinations", () => {
       "[data-home-destination='learn']",
     );
     learnButton?.click();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(location.hash).toBe("#learn"));
 
     expect(location.hash).toBe("#learn");
     expect(learnButton?.getAttribute("aria-current")).toBe("page");
@@ -133,7 +228,7 @@ describe("HomePage destinations", () => {
       "[data-home-destination='support']",
     );
     supportButton?.click();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(location.hash).toBe("#support"));
 
     const support = container.querySelector<HTMLElement>("[data-home-support]");
     expect(location.hash).toBe("#support");
@@ -173,6 +268,13 @@ describe("HomePage destinations", () => {
     expect(copy).not.toMatch(
       /certification|certificação|Gate[- ]?[12]|four-week|quatro semanas|course catalog|catálogo|locked|bloquead|badge|selo/i,
     );
+    learn?.querySelector<HTMLAnchorElement>("a[href='/']")?.click();
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector<HTMLElement>("[data-home-destination-panel='projects']")?.hidden,
+      ).toBe(false);
+      expect(location.hash).toBe("");
+    });
   });
 
   it("groups support by task and filters concise answers without expanding technical detail", async () => {
@@ -185,7 +287,8 @@ describe("HomePage destinations", () => {
     expect(support?.querySelectorAll(":scope > .cs-support-groups > section")).toHaveLength(4);
     expect(
       [...(support?.querySelectorAll(".cs-support-answer-summary") ?? [])].every(
-        (answer) => !/\bLaw:|Gate[- ]?[12]|certification|course catalog/i.test(answer.textContent ?? ""),
+        (answer) =>
+          !/\bLaw:|Gate[- ]?[12]|certification|course catalog/i.test(answer.textContent ?? ""),
       ),
     ).toBe(true);
     expect(
@@ -202,6 +305,28 @@ describe("HomePage destinations", () => {
 
     expect(support?.querySelectorAll("[data-home-support-faq]")).toHaveLength(1);
     expect(support?.querySelector("[data-home-support-faq='logisim']")).not.toBeNull();
+  });
+
+  it("follows recovery links from support through SPA hash navigation", async () => {
+    const container = renderHome();
+    container.querySelector<HTMLButtonElement>("[data-home-destination='support']")?.click();
+    await Promise.resolve();
+    const help = container.querySelector<HTMLElement>("[data-support-faq='crash']");
+    const details = help?.querySelector<HTMLDetailsElement>("details");
+    if (details) details.open = true;
+    const recoveryLink = help?.querySelector<HTMLAnchorElement>("a[href='/#recovery']");
+    recoveryLink?.focus();
+    recoveryLink?.click();
+    await vi.waitFor(() => {
+      expect(location.hash).toBe("#recovery");
+      expect(
+        container.querySelector<HTMLElement>("[data-home-destination-panel='recovery']")?.hidden,
+      ).toBe(false);
+      expect(container.querySelector<HTMLElement>("[data-home-support]")?.hidden).toBe(true);
+      expect(document.activeElement).toBe(
+        container.querySelector("[data-home-destination-heading='recovery']"),
+      );
+    });
   });
 
   it("keeps recovery safe actions prominent and destructive resets collapsed", async () => {

@@ -8,11 +8,11 @@ export function LabCoachSynView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.synSnap()!;
   return (
-    <div class="text-[12px]" data-pathsynth-coach data-syn-id={snap().id}>
+    <div class="text-xs" data-pathsynth-coach data-syn-id={snap().id}>
       <div class="mb-0.5 font-650">
         {t("coach.sec.pathSynth", localeId())} · {p.faceLiving(snap().title)}
       </div>
-      <p class="mb-1 font-650 text-sky-50/95" data-syn-prompt>
+      <p class="mb-1 font-650 text-foreground" data-syn-prompt>
         {p.faceLiving(snap().prompt)}
       </p>
       <p class="mb-1 opacity-80" data-syn-blurb>
@@ -20,13 +20,13 @@ export function LabCoachSynView(p: LabCoachPathRunPanelsProps) {
       </p>
       <Show when={p.synReveal()}>
         <div class="mb-1 rounded border border-border/40 bg-black/25 p-1" data-syn-model>
-          <div class="mb-0.5 text-[12px] font-650 opacity-70">
+          <div class="mb-0.5 text-xs font-650 opacity-70">
             {t("coach.modelAnswer", localeId())}
           </div>
           <p class="mb-1" data-syn-model-text>
             {p.faceLiving(snap().model)}
           </p>
-          <ul class="list-inside list-disc text-[12px]" data-syn-check>
+          <ul class="list-inside list-disc text-xs" data-syn-check>
             <For each={snap().checklist}>
               {(c) => <li data-syn-check-item>{p.faceLiving(c)}</li>}
             </For>

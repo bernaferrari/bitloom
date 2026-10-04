@@ -1,4 +1,5 @@
 import type { PointerGesture } from "./gestures/state";
+import { preferredWireTargetDirection } from "./workspace/magneticWiring";
 import { cameraForPanGesture, updateMarqueeGesture } from "./gestures/state";
 import {
   planIdleHoverPaint,
@@ -146,7 +147,7 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
     wiring && (p.directWireActive() || p.magnetEnabled())
       ? p.directWireActive()
         ? p.nearestDirectPin(world)
-        : p.nearestPin(world, origin ? "in" : "out")
+        : p.nearestPin(world, preferredWireTargetDirection(origin))
       : null;
   const hover = studioIdleHoverPreview({
     tool,

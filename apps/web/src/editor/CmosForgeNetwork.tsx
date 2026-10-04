@@ -21,12 +21,12 @@ export function CmosForgeNetwork(props: {
   const localeId = () => configuredLocale();
   const c = () => props.cell;
   return (
-    <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-2.5" data-cmos-network>
+    <div class="rounded-xl border border-success/25 bg-success/5 p-2.5" data-cmos-network>
       <div class="flex items-center justify-between gap-2">
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
+        <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
           {forgeHeading(c().title)}
         </div>
-        <span class="font-mono text-[12px] text-muted-foreground">
+        <span class="font-mono text-xs text-muted-foreground">
           {forgeFetCountLabel(c().fetCount)}
         </span>
       </div>

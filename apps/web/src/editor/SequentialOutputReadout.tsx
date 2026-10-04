@@ -1,7 +1,11 @@
 import { Show } from "solid-js";
+import type { LocaleId } from "../lib/i18n";
 
 /** Read only measured Q signals; unknown bits never become an invented number. */
-export function SequentialOutputReadout(props: { values?: Record<string, string> | undefined }) {
+export function SequentialOutputReadout(props: {
+  locale?: LocaleId;
+  values?: Record<string, string> | undefined;
+}) {
   const outputs = () =>
     Object.entries(props.values ?? {})
       .filter(([name]) => /^Q\d*$/.test(name))
@@ -19,17 +23,22 @@ export function SequentialOutputReadout(props: { values?: Record<string, string>
   };
   return (
     <Show when={outputs().length}>
-      <div class="mb-3 rounded border border-border/50 p-2 font-mono" data-sequential-output>
-        <div class="text-[12px] text-muted-foreground">
-          {outputs()
-            .map(([name]) => name)
-            .join(" ")}
-        </div>
-        <div class="flex items-baseline justify-between gap-3">
-          <span class="text-lg tracking-widest" data-sequential-output-bits>
+      <div class="cs-simulation-readout" data-sequential-output>
+        <div class="cs-simulation-readout__binary">
+          <span class="cs-simulation-readout__label">
+            {outputs()
+              .map(([name]) => name)
+              .join(" ")}
+          </span>
+          <span class="cs-simulation-readout__bits" data-sequential-output-bits>
             {bits()}
           </span>
-          <span class="text-2xl tabular-nums" data-sequential-output-decimal>
+        </div>
+        <div class="cs-simulation-readout__value">
+          <span class="cs-simulation-readout__label">
+            {props.locale === "pt-BR" ? "Valor" : "Value"}
+          </span>
+          <span class="cs-simulation-readout__decimal" data-sequential-output-decimal>
             {decimal()}
           </span>
         </div>

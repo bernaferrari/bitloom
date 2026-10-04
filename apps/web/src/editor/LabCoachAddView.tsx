@@ -18,8 +18,8 @@ export function LabCoachAddView(p: LabCoachAluIoPanelsProps): JSX.Element {
   const addSnap = p.addSnap;
   return (
     <Show when={p.tab === "add" && addSnap()}>
-      <div class="text-[12px]" data-add-coach data-add-mode={addSnap()!.mode}>
-        <p class="mb-1 text-[12px] text-sky-100/90" data-add-rule>
+      <div class="text-xs" data-add-coach data-add-mode={addSnap()!.mode}>
+        <p class="mb-1 text-xs text-muted-foreground" data-add-rule>
           {t("coach.rule.addStamp", localeId())}
         </p>
         <Show when={isAddCompareMode(addSnap()!.mode)}>

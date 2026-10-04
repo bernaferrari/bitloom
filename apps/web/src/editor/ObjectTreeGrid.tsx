@@ -55,7 +55,7 @@ export function ObjectTreeGrid(p: { tree: ReturnType<typeof createObjectTreeCont
         <div
           ref={tree.setViewport}
           class="cs-object-tree__viewport"
-          style={{ height: `${TREE_VIEWPORT_HEIGHT}px` }}
+          style={{ "--tree-viewport-height": `${TREE_VIEWPORT_HEIGHT}px` }}
           onScroll={(event) => {
             tree.setScrollTop(event.currentTarget.scrollTop);
             if (tree.treeOwnsFocus()) queueMicrotask(() => tree.restoreActiveFocus());
@@ -63,7 +63,7 @@ export function ObjectTreeGrid(p: { tree: ReturnType<typeof createObjectTreeCont
         >
           <div
             class="cs-object-tree__virtual"
-            style={{ height: `${objectTreeVirtualHeight(tree.rows().length)}px` }}
+            style={{ "--tree-virtual-height": `${objectTreeVirtualHeight(tree.rows().length)}px` }}
           >
             <ObjectTreeRows
               visibleRows={tree.visibleRows()}

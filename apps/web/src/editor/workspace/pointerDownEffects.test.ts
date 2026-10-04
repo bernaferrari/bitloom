@@ -5,8 +5,10 @@ import {
   beginMoveGesture,
   beginWireSegmentGesture,
 } from "../gestures/state";
-import type { PointerDownComponent } from "./pointerDownSelection";
+import { planPointerDownSelection, type PointerDownComponent } from "./pointerDownSelection";
 import { applyPointerDownSelection, type PointerDownSelectionActions } from "./pointerDownEffects";
+import { resolveSelectionPointer } from "./pointerRouting";
+import { resolvePointerRelease } from "./pointerRelease";
 
 const component = (id: string, typeId = "C-AND"): PointerDownComponent => ({
   id,
@@ -57,6 +59,95 @@ const messages = {
 };
 
 describe("applyPointerDownSelection", () => {
+  it.each([false, true])("reveals the whole group but drags only its unlocked members (all locked: %s)", (allLocked) => {
+    const components = [
+      { ...component("locked"), locked: true },
+      { ...component("free"), locked: allLocked },
+    ];
+    const group = { id: "group", x: 0, y: 0, w: 100, h: 100, name: "Group", memberIds: ["locked", "free"] };
+    const plan = planPointerDownSelection({
+      worldRaw: { x: 2, y: 2 }, tool: "select", hitComponentId: null, hitWireId: null,
+      hitJunction: null, selectedWire: null, groups: [group], components,
+      selectedComponentIds: [], selectedWireIds: [], shiftKey: false, altKey: false,
+      button: 0, clickCount: 1, wireHandleThresholdWorld: 9,
+    });
+    const gestures: ReturnType<typeof beginMoveGesture>[] = [];
+    const selected = actions({ components: () => components, setDrag: (gesture) => gestures.push(gesture) });
+    applyPointerDownSelection(plan, { x: 2, y: 2 }, selected.actions, messages);
+    expect(selected.calls).toContain("components:locked,free");
+    if (allLocked) {
+      expect(gestures).toEqual([]);
+      expect(selected.calls).not.toContain("undo");
+    } else {
+      expect(gestures).toEqual([{
+        kind: "move", ids: ["free"], origin: { x: 2, y: 2 }, starts: { free: { x: 10, y: 20 } },
+      }]);
+    }
+  });
+  it.each([false, true])(
+    "completes a marquee without losing prior selection (additive: %s)",
+    (additive) => {
+      let componentIds = ["outside"];
+      let wireIds = ["outside-wire"];
+      let drag: ReturnType<typeof beginMarqueeGesture> | null = null;
+      const selected = actions({
+        setSelectedIds: (ids) => {
+          componentIds = [...ids];
+        },
+        setSelectedWireIds: (ids) => {
+          wireIds = [...ids];
+        },
+        setDrag: (gesture) => {
+          drag = gesture;
+        },
+      });
+      applyPointerDownSelection(
+        {
+          kind: "selection",
+          decision: resolveSelectionPointer({
+            selectedComponentIds: componentIds,
+            selectedWireIds: wireIds,
+            shiftKey: additive,
+            altKey: false,
+            button: 0,
+            clickCount: 1,
+          }),
+          starts: {},
+        },
+        { x: 0, y: 0 },
+        selected.actions,
+        messages,
+      );
+      const release = resolvePointerRelease({
+        tool: "select",
+        wireGesture: null,
+        wireOrigin: null,
+        cursorWorld: { x: 50, y: 50 },
+        wireThreshold: 12,
+        findWireTarget: () => null,
+        buttonHeldId: null,
+        drag: {
+          ...drag!,
+          kind: "marquee",
+          start: { x: 0, y: 0 },
+          current: { x: 50, y: 50 },
+          additive,
+        },
+        components: [
+          { id: "inside", x: 10, y: 10 },
+          { id: "outside", x: 100, y: 100 },
+        ],
+        wires: [{ id: "inside-wire", points: [20, 20, 30, 20] }],
+        selection: { componentIds, wireIds },
+        componentSize: () => ({ w: 10, h: 10 }),
+      });
+      expect(release.marquee?.selection).toEqual({
+        componentIds: additive ? ["outside", "inside"] : ["inside"],
+        wireIds: additive ? ["outside-wire", "inside-wire"] : ["inside-wire"],
+      });
+    },
+  );
+
   it("applies junction, wire-segment, and marquee plans through injected gestures", () => {
     const junction = actions();
     applyPointerDownSelection(
@@ -96,14 +187,14 @@ describe("applyPointerDownSelection", () => {
     applyPointerDownSelection(
       {
         kind: "selection",
-        decision: { kind: "marquee", additive: true, clearComponents: true },
+        decision: { kind: "marquee", additive: true, clearComponents: false },
         starts: {},
       },
       { x: 3, y: 4 },
       marquee.actions,
       messages,
     );
-    expect(marquee.calls).toEqual(["components:", "drag:marquee", "status:add"]);
+    expect(marquee.calls).toEqual(["drag:marquee", "status:add"]);
   });
 
   it("keeps component actions ordered and delegates input/code behavior", () => {

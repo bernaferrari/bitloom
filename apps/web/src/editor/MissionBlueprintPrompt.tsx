@@ -10,17 +10,17 @@ export function MissionBlueprintPrompt(props: {
     <Show when={props.prompt}>
       {(prompt) => (
         <div
-          class="mt-2 rounded-lg border border-violet-400/20 bg-black/20 p-2"
+          class="mt-2 rounded-lg border border-accent/20 bg-black/20 p-2"
           data-blueprint-prompt
         >
-          <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-violet-200/70">
+          <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
             {t("mission.blueprintPromptLabel", props.locale)}
           </div>
-          <p class="mt-1 text-[12px] leading-snug text-foreground/90">{prompt()}</p>
+          <p class="mt-1 text-xs leading-snug text-foreground/90">{prompt()}</p>
           <Show when={props.hint}>
             {(hint) => (
-              <p class="mt-1.5 text-[12px] leading-snug text-muted-foreground" data-blueprint-hint>
-                <span class="font-600 text-violet-200/80">
+              <p class="mt-1.5 text-xs leading-snug text-muted-foreground" data-blueprint-hint>
+                <span class="font-600 text-muted-foreground">
                   {t("mission.blueprintHintLabel", props.locale)}:{" "}
                 </span>
                 {hint()}

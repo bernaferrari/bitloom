@@ -1,10 +1,11 @@
 import type { LocaleId } from "../lib/i18n";
 import { playerBrand } from "../lib/brand";
+import { Show, createSignal } from "solid-js";
 
 export type HomeRecoveryCenterProps = Readonly<{
   locale: LocaleId;
   hidden: boolean;
-  onExport: () => void;
+  onExport: () => Promise<void> | void;
   onImportText: (text: string) => Promise<void> | void;
   onResetProgress: () => void;
   onResetAll: () => void;
@@ -12,6 +13,8 @@ export type HomeRecoveryCenterProps = Readonly<{
 
 export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
   let fileInput: HTMLInputElement | undefined;
+  const [busy, setBusy] = createSignal<"export" | "restore" | null>(null);
+  const [notice, setNotice] = createSignal<{ error: boolean; text: string }>();
   const copy = () =>
     props.locale === "pt-BR"
       ? {
@@ -30,6 +33,13 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
           dangerHint: "Estas ações apagam o progresso salvo e pedem confirmação.",
           resetProgress: "Zerar somente o progresso…",
           resetAll: "Zerar progresso e preferências…",
+          downloading: "Preparando backup…",
+          restoring: "Restaurando backup…",
+          downloaded: "Download iniciado. Guarde o backup em um lugar seguro.",
+          restored: "Backup restaurado.",
+          exportFailed: "Não foi possível baixar o backup. Tente novamente.",
+          restoreFailed:
+            "Não foi possível restaurar este backup. Escolha um backup válido e tente novamente.",
         }
       : {
           label: "Local data",
@@ -47,7 +57,43 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
           dangerHint: "These actions erase saved progress and ask for confirmation.",
           resetProgress: "Reset progress only…",
           resetAll: "Reset progress and preferences…",
+          downloading: "Preparing backup…",
+          restoring: "Restoring backup…",
+          downloaded: "Download started. Keep the backup somewhere safe.",
+          restored: "Backup restored.",
+          exportFailed: "Could not download the backup. Try again.",
+          restoreFailed: "Could not restore this backup. Choose a valid backup and try again.",
         };
+
+  async function exportBackup() {
+    if (busy()) return;
+    setBusy("export");
+    setNotice(undefined);
+    try {
+      await props.onExport();
+      setNotice({ error: false, text: copy().downloaded });
+    } catch {
+      setNotice({ error: true, text: copy().exportFailed });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function restoreBackup(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file || busy()) return;
+    setBusy("restore");
+    setNotice(undefined);
+    try {
+      await props.onImportText(await file.text());
+      setNotice({ error: false, text: copy().restored });
+    } catch {
+      setNotice({ error: true, text: copy().restoreFailed });
+    } finally {
+      input.value = "";
+      setBusy(null);
+    }
+  }
 
   return (
     <section
@@ -64,7 +110,7 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
         <p>{copy().description}</p>
       </div>
 
-      <div class="cs-recovery-actions" data-home-backup>
+      <div class="cs-recovery-actions" data-home-backup aria-busy={busy() !== null}>
         <article>
           <span aria-hidden="true">↓</span>
           <div>
@@ -76,9 +122,10 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
             class="cs-btn cs-btn--primary"
             data-backup-export
             data-home-backup-export
-            onClick={props.onExport}
+            disabled={busy() !== null}
+            onClick={exportBackup}
           >
-            {copy().backup}
+            {busy() === "export" ? copy().downloading : copy().backup}
           </button>
         </article>
         <article>
@@ -88,29 +135,44 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
             <p>{copy().restoreHint}</p>
           </div>
           <input
-            ref={fileInput}
+            ref={(element) => {
+              fileInput = element;
+            }}
             class="sr-only"
             type="file"
+            aria-label={copy().restore}
             accept="application/json,.json"
             tabindex="-1"
-            onChange={async (event) => {
-              const file = event.currentTarget.files?.[0];
-              if (!file) return;
-              await props.onImportText(await file.text());
-              event.currentTarget.value = "";
-            }}
+            onChange={(event) => restoreBackup(event.currentTarget)}
           />
           <button
             type="button"
             class="cs-btn cs-btn--secondary"
             data-backup-import
             data-home-backup-import
+            disabled={busy() !== null}
             onClick={() => fileInput?.click()}
           >
-            {copy().restore}
+            {busy() === "restore" ? copy().restoring : copy().restore}
           </button>
         </article>
       </div>
+      <Show when={busy()}>
+        <p class="cs-secondary-feedback" role="status">
+          {busy() === "restore" ? copy().restoring : copy().downloading}
+        </p>
+      </Show>
+      <Show when={notice()}>
+        {(message) => (
+          <p
+            class="cs-secondary-feedback"
+            role={message().error ? "alert" : "status"}
+            data-recovery-status
+          >
+            {message().text}
+          </p>
+        )}
+      </Show>
 
       <details class="cs-secondary-details">
         <summary>{copy().technical}</summary>
@@ -131,6 +193,7 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
             type="button"
             class="cs-btn cs-btn--secondary"
             data-reset-progress-btn
+            disabled={busy() !== null}
             onClick={props.onResetProgress}
           >
             {copy().resetProgress}
@@ -139,6 +202,7 @@ export function HomeRecoveryCenter(props: HomeRecoveryCenterProps) {
             type="button"
             class="cs-btn cs-btn--danger"
             data-reset-prefs-btn
+            disabled={busy() !== null}
             onClick={props.onResetAll}
           >
             {copy().resetAll}

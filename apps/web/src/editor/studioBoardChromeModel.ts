@@ -65,6 +65,7 @@ export type StudioBoardChromeModelPorts = Readonly<{
   primaryInstructionVisible: boolean;
   vizLens: VizLens;
   activeLayerId: string;
+  selectLayer?: (id: string) => void;
   layers: BoardInteractionOverlaysProps["mission"]["layers"];
   metrics: Omit<BoardInteractionOverlaysProps["metrics"], "locale">;
   throughput: BoardInteractionOverlaysProps["throughput"]["throughput"];
@@ -345,6 +346,7 @@ export function createStudioBoardChromeProps(
         vizLens: p.vizLens,
         activeLayerId: p.activeLayerId,
         layers: p.layers,
+        ...(p.selectLayer ? { onSelectLayer: p.selectLayer } : {}),
         onOpenMission: p.openMission,
         onNextMission: p.nextMission,
         onTestStructure: p.testStructure,

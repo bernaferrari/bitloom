@@ -7,18 +7,18 @@ export function StudioSettingsFormSoftlock(props: StudioSettingsFormProps) {
   const locale = () => props.locale;
   return (
     <div
-      class="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3"
+      class="mt-3 rounded-xl border border-warning/30 bg-warning/5 p-3"
       data-settings-reset-progress
       data-settings-softlock
     >
-      <div class="text-[12px] font-700 uppercase tracking-wide text-amber-200/90">
+      <div class="text-xs font-700 uppercase tracking-wide text-warning/90">
         {t("settings.softlock", locale())}
       </div>
-      <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
+      <p class="mt-1 text-xs leading-snug text-muted-foreground">
         {t("settings.softlockBlurb", locale())}
       </p>
       <div
-        class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[12px] leading-snug"
+        class="mt-2 rounded border border-warning/25 bg-warning/10 px-2 py-1.5 text-xs leading-snug"
         data-settings-softlock-tip
       >
         <div class="font-650 opacity-90">{t("settings.softlockTipGoal", locale())}</div>

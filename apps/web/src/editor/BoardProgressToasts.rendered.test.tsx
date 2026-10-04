@@ -91,10 +91,15 @@ describe("BoardProgressToasts", () => {
     const unlock = rendered.container.querySelector("[data-next-unlock]") as HTMLElement;
     expect(unlock.textContent).toContain("Factory path unlocked");
     expect(unlock.textContent).toContain("Raise demand when you want a throughput challenge");
-    const detail = unlock.querySelector("details") as HTMLDetailsElement;
+    const notice = unlock.querySelector("[data-unlock-details]") as HTMLDetailsElement;
+    expect(notice.open).toBe(false);
+    expect(notice.querySelector("summary")?.textContent).toBe("Factory path unlocked");
+    const detail = unlock.querySelector("[data-next-unlock-tip]") as HTMLDetailsElement;
     expect(detail.open).toBe(false);
     expect(detail.querySelector("summary")?.textContent).toBe("Help");
     expect(detail.querySelector("[data-next-unlock-tip-goal]")?.textContent).toBe("Build AND");
+    (unlock.querySelector(".cs-unlock-dismiss") as HTMLButtonElement).click();
+    expect(rendered.container.querySelector("[data-next-unlock]")).toBeNull();
   });
 
   it("orders simultaneous progress states in one bounded region", () => {

@@ -19,7 +19,7 @@ export function PathPickerChoices(props: {
 }) {
   return (
     <>
-      <div class="mt-4 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="mt-4 text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("path.difficulty", configuredLocale())}
       </div>
       <div class="mt-1.5 flex flex-col gap-1.5">
@@ -32,15 +32,15 @@ export function PathPickerChoices(props: {
               data-path-diff={d.id}
               onClick={() => props.onDifficulty(d.id)}
             >
-              <div class="text-[12px] font-600">{difficultyCopy(d.id, props.locale, d).title}</div>
-              <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+              <div class="text-xs font-600">{difficultyCopy(d.id, props.locale, d).title}</div>
+              <div class="mt-0.5 text-xs leading-snug text-muted-foreground">
                 {difficultyCopy(d.id, props.locale, d).blurb}
               </div>
             </button>
           )}
         </For>
       </div>
-      <div class="mt-4 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="mt-4 text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("path.section", props.locale)}
       </div>
       <div class="mt-1.5 min-h-0 flex-1 space-y-1.5 overflow-auto pr-0.5">
@@ -56,19 +56,19 @@ export function PathPickerChoices(props: {
                 onClick={() => props.onPath(p.id)}
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-[12px] font-600">{pathCopy(p.id, props.locale, p).title}</span>
-                  <span class="font-mono text-[12px] text-muted-foreground">
+                  <span class="text-xs font-600">{pathCopy(p.id, props.locale, p).title}</span>
+                  <span class="font-mono text-xs text-muted-foreground">
                     ★ {score().toFixed(1)}
                   </span>
                 </div>
-                <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+                <div class="mt-0.5 text-xs leading-snug text-muted-foreground">
                   {pathCopy(p.id, props.locale, p).blurb}
                 </div>
                 <Show when={p.topics.length}>
                   <div class="mt-1 flex flex-wrap gap-1">
                     <For each={pathTopicPreview(p.topics)}>
                       {(topic) => (
-                        <span class="rounded-md bg-muted/50 px-1.5 py-0.5 text-[12px] text-muted-foreground">
+                        <span class="rounded-md bg-muted/50 px-1.5 py-0.5 text-xs text-muted-foreground">
                           {pathTopicCopy(topic, props.locale)}
                         </span>
                       )}

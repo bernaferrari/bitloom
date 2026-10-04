@@ -104,45 +104,37 @@ export function groupComponents(
 export function ungroup(binding: CircuitBinding, id: string, origin = "local"): void {
   readMaps(binding);
   const g = binding.groups.get(id);
-  if (!g) return;
-  const members = (g.get("memberIds") as string[] | undefined) ?? [];
+  const members = listComponents(binding).filter((component) => component.groupId === id);
   binding.doc.transact(() => {
-    for (const cid of members) {
-      const cm = binding.components.get(cid);
-      if (cm && cm.get("groupId") === id) cm.delete("groupId");
+    for (const component of members) {
+      if (!component.locked) binding.components.get(component.id)?.delete("groupId");
     }
-    binding.groups.delete(id);
+    const retained = members.filter((component) => component.locked).map((component) => component.id);
+    if (!retained.length) binding.groups.delete(id);
+    else g?.set("memberIds", retained);
   }, origin);
 }
 
 export function listGroups(binding: CircuitBinding): YGroup[] {
   readMaps(binding);
   const comps = listComponents(binding);
-  const out: YGroup[] = [];
-  binding.groups.forEach((m) => {
-    const id = String(m.get("id") ?? "");
-    const memberIds = ((m.get("memberIds") as string[]) ?? []).slice();
-    const members = comps.filter((c) => memberIds.includes(c.id as string));
-    const b = members.length
-      ? boundsOf(members)
-      : {
-          x: Number(m.get("x") ?? 0),
-          y: Number(m.get("y") ?? 0),
-          w: Number(m.get("w") ?? 40),
-          h: Number(m.get("h") ?? 28),
-        };
-    out.push({
+  const memberships = new Map<string, YComponent[]>();
+  for (const component of comps) {
+    if (!component.groupId) continue;
+    const members = memberships.get(component.groupId) ?? [];
+    members.push(component);
+    memberships.set(component.groupId, members);
+  }
+  return [...memberships].map(([id, members]) => {
+    const name = String(binding.groups.get(id)?.get("name") ?? "Group");
+    return {
       id,
-      name: String(m.get("name") ?? "Group"),
-      memberIds,
-      x: b.x,
-      y: b.y,
-      w: b.w,
-      h: b.h,
-      label: String(m.get("name") ?? "Group"),
-    });
-  });
-  return out.sort((a, b) => a.id.localeCompare(b.id));
+      name,
+      memberIds: members.map((component) => component.id),
+      ...boundsOf(members),
+      label: name,
+    };
+  }).sort((a, b) => a.id.localeCompare(b.id));
 }
 
 export function moveGroup(
@@ -154,21 +146,24 @@ export function moveGroup(
 ): void {
   readMaps(binding);
   const g = binding.groups.get(id);
-  if (!g) return;
-  const members = (g.get("memberIds") as string[] | undefined) ?? [];
+  const members = listComponents(binding)
+    .filter((component) => component.groupId === id && !component.locked);
+  if (!members.length) return;
   binding.doc.transact(() => {
-    for (const cid of members) {
-      const cm = binding.components.get(cid);
+    for (const component of members) {
+      const cm = binding.components.get(component.id);
       if (!cm) continue;
       cm.set("x", Number(cm.get("x") ?? 0) + dx);
       cm.set("y", Number(cm.get("y") ?? 0) + dy);
     }
-    g.set("x", Number(g.get("x") ?? 0) + dx);
-    g.set("y", Number(g.get("y") ?? 0) + dy);
+    if (g) {
+      g.set("x", Number(g.get("x") ?? 0) + dx);
+      g.set("y", Number(g.get("y") ?? 0) + dy);
+    }
   }, origin);
   // keep moveComponent path consistent for observers
-  for (const cid of members) {
-    const c = listComponents(binding).find((x) => (x.id as string) === cid);
+  for (const member of members) {
+    const c = listComponents(binding).find((x) => x.id === member.id);
     if (c) moveComponent(binding, c.id, { x: c.x, y: c.y }, origin);
   }
 }

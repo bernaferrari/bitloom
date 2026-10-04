@@ -1,5 +1,7 @@
 # Counter teaching copy and remaining Play continuation defect
 
+Update: the continuation defect described below is now resolved by the saved counter-to-display transition. See [Play counter → live display](play-counter-display.md) for current behavior and verification. The following diagnosis records the prior defect.
+
 The four-bit counter now describes its actual 0–15 cycle, return to zero, and holding on falling edges. English source capsule content and English/Portuguese mission copy agree. The completion takeaway explains the counter the player just built instead of introducing Gray code. The shared-clock description refers to lower bits before the edge, avoiding the implication that each register clocks the next register.
 
 Verification on the current worktree:

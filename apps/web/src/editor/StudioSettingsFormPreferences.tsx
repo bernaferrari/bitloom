@@ -14,9 +14,10 @@ function Preference(props: {
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label class="flex items-center gap-3">
+    <label class="flex min-h-11 cursor-pointer items-center gap-3 py-1">
       <input
         type="checkbox"
+        class="size-4 shrink-0"
         checked={props.checked}
         ref={(element) => element.setAttribute(props.dataAttribute, "")}
         onChange={(event) => props.onChange(event.currentTarget.checked)}

@@ -4,7 +4,7 @@ import { cmosSupportTopic } from "./cmosNetworkCanvasModel";
 export function CmosNetworkChrome(props: { locale: LocaleId }) {
   return (
     <>
-      <p class="text-[12px] leading-snug text-muted-foreground" data-cmos-network-tip>
+      <p class="text-xs leading-snug text-muted-foreground" data-cmos-network-tip>
         {t("cmos.networkTip", props.locale)}
       </p>
       <button

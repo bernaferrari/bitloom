@@ -1,4 +1,5 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { Button } from "@signal-foundry/ui";
 import {
   FIRST_HOUR_BEATS,
   FIRST_HOUR_CAMPAIGN_ID,
@@ -43,6 +44,7 @@ export function PlayCampaignProgress(props: {
   projectId: string;
   locale: LocaleId;
   onChooseDirection?: (direction: FirstHourDirection) => void | Promise<void>;
+  onOpenDemand?: () => void | Promise<void>;
 }) {
   const [campaign, setCampaign] = createSignal(
     loadFirstHourCampaign(props.projectId, localStorage),
@@ -94,9 +96,24 @@ export function PlayCampaignProgress(props: {
   };
   return (
     <div class="cs-play-campaign" data-play-campaign>
-      <span class="cs-experience-chrome__progress" data-play-campaign-progress>
-        {copy(campaign())}
-      </span>
+      <Show
+        when={campaign().current === "display-pressure" && props.onOpenDemand}
+        fallback={
+          <span class="cs-experience-chrome__progress" data-play-campaign-progress>
+            {copy(campaign())}
+          </span>
+        }
+      >
+        <Button
+          variant="outline"
+          size="sm"
+          data-play-campaign-progress
+          data-play-campaign-action="display-pressure"
+          onClick={() => props.onOpenDemand?.()}
+        >
+          {copy(campaign())}
+        </Button>
+      </Show>
       <Show when={ownershipPending()}>
         <details class="cs-play-direction" data-play-direction-chooser>
           <summary class="cs-experience-chrome__action" data-play-direction-trigger>

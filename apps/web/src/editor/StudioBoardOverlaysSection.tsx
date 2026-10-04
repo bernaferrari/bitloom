@@ -8,6 +8,7 @@ import { createStudioBoardRescueOwner } from "./studioBoardRescueOwner";
 import { BoardCoachSurface } from "./BoardCoachSurface";
 import { createBoardCoachSurfaceProps } from "./boardCoachModel";
 import { createStudioBoardCoachOwner } from "./studioBoardCoachOwner";
+import { sequentialScoreControls } from "./sequentialScoreControlsModel";
 import { StudioRecoverySurface } from "./StudioRecoverySurface";
 import {
   applyFreePlayWorkspace,
@@ -164,12 +165,16 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
     tool,
     wallMeterSnap,
   } = props.ctx;
+  const experience = () => experienceFromMetadata(viewProps.project.metadata).id;
+  const playMetadata = () => props.ctx.playMetadata?.() ?? viewProps.project.metadata;
+  const guided = () => experience() !== "studio" || !!activeMission();
   return (
     <>
       <BoardRescueSurface
         {...createBoardRescueSurfaceProps(
           createStudioBoardRescueOwner({
             locale: localeId(),
+            playMetadata: playMetadata(),
             empty: isEmpty(),
             clearedToast: !!clearedToast(),
             blueprintMode: blueprintMode(),
@@ -182,13 +187,14 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             setRightPanelOpen,
             setRightOpen,
             setStatus,
-            achievement: achToast()
-              ? {
-                  id: achToast()!.id,
-                  title: achToast()!.title,
-                  ...(achToast()!.blurb ? { blurb: achToast()!.blurb } : {}),
-                }
-              : null,
+            achievement:
+              experience() === "play" && achToast()
+                ? {
+                    id: achToast()!.id,
+                    title: achToast()!.title,
+                    ...(achToast()!.blurb ? { blurb: achToast()!.blurb } : {}),
+                  }
+                : null,
             ghostText: ghostToast(),
             celebrating: celebrate(),
             fanfare: clearFanfareKind(),
@@ -222,7 +228,7 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
                   localeId(),
                 )
               : null,
-            nextUnlockTitle: nextUnlockToast(),
+            nextUnlockTitle: experience() === "play" ? nextUnlockToast() : null,
             stuckOpen: stuckOpen(),
             hasPrimaryCoach: hasPrimaryAssembleCoach(activeMission()?.id),
             seedNeeded: needsSeedRescue({
@@ -250,13 +256,15 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             bossStatic: boardRescueModel().bossStatic,
             recommendedType: boardRescueModel().recommendedType,
             predictionRequired: boardRescueModel().predictionRequired,
-            bindingReady: !!binding,
+            bindingReady: !!binding(),
             recommended: recommendedPlaceType(activeMission(), components()),
             choosePlaceType,
-            findCode: () =>
-              binding
-                ? listComponents(binding).find((component) => component.typeId === "C-CODE")
-                : undefined,
+            findCode: () => {
+              const current = binding();
+              return current
+                ? listComponents(current).find((component) => component.typeId === "C-CODE")
+                : undefined;
+            },
             editCode: (id) => {
               setSelectedIds([id]);
               setInspectorTab("props");
@@ -285,15 +293,12 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             bossPhase: bossPhase(),
             cmosOpen: hasCmosForgeOpened(),
             implLevel: implLevel(),
-            wireBridgeVisible: boardWireBridgeModel().visible,
+            wireBridgeVisible: guided() && boardWireBridgeModel().visible,
             tip: notTipSnap(),
             onRunWireBridge: runCoachAction,
             onOpenSupport: openSettingsSupport,
             empty: isEmpty(),
-            primaryNext:
-              experienceFromMetadata(viewProps.project.metadata).id === "classroom"
-                ? null
-                : primaryNext(),
+            primaryNext: experience() === "classroom" || !guided() ? null : primaryNext(),
             hierarchyBlock: hierarchyBlock(),
             armedName: armedFoundryMod()?.name ?? null,
             paused: pausedStudio(),
@@ -319,6 +324,16 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
             labelsRequired: missionWantsSeqLabels(activeMission()),
             edges: edgeWaveStrip().edges,
             timing: timingCoachSnap(),
+            clockStepPending: props.ctx.clockStepPending?.() ?? false,
+            scoreControls:
+              activeMission()?.id === "sf.score-controls"
+                ? sequentialScoreControls(
+                    activeMission()?.id,
+                    components(),
+                    props.ctx.inputDrives(),
+                    props.ctx.toggleInputDrive,
+                  )
+                : null,
             onDistributeClock: distributeClockTree,
             onStepEdge: stepClockEdge,
             onTick: () =>
@@ -378,6 +393,7 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
         )}
       />
       <StudioRecoverySurface
+        playMetadata={playMetadata()}
         components={components}
         locale={localeId()}
         mission={() =>
@@ -430,8 +446,10 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
           runCoachAction,
           openSupport: openSettingsSupport,
           foldSelected: () => {
-            if (!binding) return;
-            setSelectedIds(foldNonContractSelection(listComponents(binding), CONTRACT_TYPE));
+            const current = binding();
+            if (!current) return;
+            if (selectedIds().length === 0)
+              setSelectedIds(foldNonContractSelection(listComponents(current), CONTRACT_TYPE));
             void Promise.resolve(foldModule()).then(() =>
               setClearedToast((current) => (current ? { ...current, offerFold: false } : current)),
             );

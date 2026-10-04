@@ -12,7 +12,7 @@ export function StudioCircuitBreadcrumb(props: StudioCircuitSwitcherProps) {
   const name = (id: string) => circuitNameById(props.circuits, id);
   return (
     <div
-      class="ml-1 flex max-w-[14rem] items-center gap-0.5 overflow-hidden text-[12px] text-muted-foreground"
+      class="ml-1 flex ui-max-w-breadcrumb items-center gap-0.5 overflow-hidden text-xs text-muted-foreground"
       data-module-breadcrumb
       title={t("module.path", props.locale)}
     >

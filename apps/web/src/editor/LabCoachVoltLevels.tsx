@@ -22,7 +22,7 @@ export function LabCoachVoltLevels(p: LabCoachMidPanelsProps) {
           {p.faceLiving(snap.clsLabel)}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-volt-levels>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-volt-levels>
         <span class="cs-chip cs-chip--xs">{labCoachVinVolts(snap.v)}</span>
         <span class="cs-chip cs-chip--xs" data-volt-nml>
           {labCoachNmlVolts(snap.nml)}

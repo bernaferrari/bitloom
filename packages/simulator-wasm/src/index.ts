@@ -208,7 +208,16 @@ export function createWasmEngine(
   options?: { defaultDelayPs?: number },
 ): SimulatorEngine | null {
   if (!supportsWasmNetlist(netlist)) return null;
-  const engine = SimEngine.fromNetlistJson(JSON.stringify(netlist));
+  // The scalar native contract names programmed memory data `contents`.
+  // Preserve the editor/JS `code` contract at this boundary for both memories.
+  const engine = SimEngine.fromNetlistJson(JSON.stringify({
+    ...netlist,
+    gates: netlist.gates.map((gate) =>
+      (gate.kind === "ROM4" || gate.kind === "RAM8") && gate.code !== undefined
+        ? { ...gate, contents: gate.code }
+        : gate,
+    ),
+  }));
   const normalize = (result: {
     deltas: number;
     changed: string[];

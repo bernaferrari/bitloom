@@ -29,10 +29,7 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
         class="cs-toast-wrap pointer-events-none absolute inset-x-0 top-28 z-40 flex justify-center"
         data-stuck-help
       >
-        <div
-          class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2"
-          role="status"
-        >
+        <div class="cs-toast pointer-events-auto flex ui-max-w-toast flex-col gap-2" role="status">
           <div>
             <span class="cs-toast-kicker">{t("stuck.kicker", props.locale)}</span>
             <span class="cs-toast-title">
@@ -54,17 +51,17 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
           <Show when={props.tip}>
             {(tip) => (
               <div
-                class="mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+                class="mt-1 rounded border border-info/25 bg-info/10 px-2 py-1 text-xs leading-snug"
                 data-not-tip
                 data-not-tip-mission={tip().missionId}
               >
-                <div class="font-650 text-sky-50/95" data-not-tip-goal>
+                <div class="font-650 text-foreground" data-not-tip-goal>
                   {tip().goal}
                 </div>
                 <div class="opacity-90" data-not-tip-place>
                   {tip().place}
                 </div>
-                <div class="font-mono text-[12px] opacity-80" data-not-tip-truth>
+                <div class="font-mono text-xs opacity-80" data-not-tip-truth>
                   {tip().truth}
                 </div>
                 <div class="mt-0.5 opacity-75" data-not-tip-blurb>
@@ -82,22 +79,6 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
             )}
           </Show>
           <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm"
-              data-stuck-reseed
-              onClick={props.onRestoreSeed}
-            >
-              {t("stuck.restoreSeed", props.locale)}
-            </button>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm"
-              data-stuck-quest
-              onClick={props.onOpenQuest}
-            >
-              {t("stuck.openQuest", props.locale)}
-            </button>
             <Show when={predictive()}>
               <button
                 type="button"
@@ -111,12 +92,23 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
             <Show when={!predictive() && props.whyAvailable}>
               <button
                 type="button"
-                class="cs-btn cs-btn--sm"
+                class="cs-btn cs-btn--sm cs-btn--primary"
                 data-stuck-why
                 data-stuck-osc-why={oscillating() ? "1" : undefined}
                 onClick={props.onOpenWhy}
               >
                 {t("chrome.whyPanel", props.locale)}
+              </button>
+            </Show>
+            <Show when={!predictive()}>
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm"
+                classList={{ "cs-btn--primary": !props.whyAvailable }}
+                data-stuck-quest
+                onClick={props.onOpenQuest}
+              >
+                {t("stuck.openQuest", props.locale)}
               </button>
             </Show>
             <Show when={props.nextLabLabel}>
@@ -132,14 +124,6 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
             <button
               type="button"
               class="cs-btn cs-btn--sm"
-              data-stuck-reset-progress
-              onClick={props.onResetProgress}
-            >
-              {t("stuck.resetProgress", props.locale)}
-            </button>
-            <button
-              type="button"
-              class="cs-btn cs-btn--sm"
               data-stuck-support-faq
               onClick={() => props.onOpenSupport(props.supportTopic)}
             >
@@ -149,6 +133,29 @@ export function StuckHelpToast(props: StuckHelpToastProps) {
               {t("stuck.dismiss", props.locale)}
             </button>
           </div>
+          <details class="mt-1 border-t border-border/30 pt-2 text-xs" data-stuck-recovery>
+            <summary class="cursor-pointer text-muted-foreground">
+              {t("stuck.recovery", props.locale)}
+            </summary>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm cs-btn--ghost"
+                data-stuck-reseed
+                onClick={props.onRestoreSeed}
+              >
+                {t("stuck.restoreSeed", props.locale)}
+              </button>
+              <button
+                type="button"
+                class="cs-btn cs-btn--sm cs-btn--ghost"
+                data-stuck-reset-progress
+                onClick={props.onResetProgress}
+              >
+                {t("stuck.resetProgress", props.locale)}
+              </button>
+            </div>
+          </details>
         </div>
       </div>
     </Show>

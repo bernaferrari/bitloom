@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createStudioInspectActions } from "./studioInspectActions";
 import type { StudioInspectPorts } from "./studioInspectActions";
 import type { MissionCheck } from "../lib/missions";
+import { createCircuitDoc, placeComponent } from "@signal-foundry/collab";
+import { createCircuitId } from "@signal-foundry/core";
 
 function basePorts(over: Partial<StudioInspectPorts> = {}): StudioInspectPorts {
   return {
@@ -36,6 +38,29 @@ function basePorts(over: Partial<StudioInspectPorts> = {}): StudioInspectPorts {
 }
 
 describe("studioInspectActions", () => {
+  it("cannot replace scalar drives with a failure vector during a pending edge", () => {
+    const binding = createCircuitDoc(createCircuitId(), "Counter");
+    const inputId = placeComponent(binding, "C-INPUT", { x: 0, y: 0 }, { label: "EN" });
+    let pending = true;
+    let drives = { [inputId]: "0" as "0" | "1" };
+    const actions = createStudioInspectActions(
+      basePorts({
+        binding: () => binding,
+        clockStepPending: () => pending,
+        inputDrives: () => drives,
+        setInputDrives: (next) => {
+          drives = { [inputId]: next[inputId] === "1" ? "1" : "0" };
+        },
+      }),
+    );
+    expect(actions.applyFailVector({ EN: "1" })).toBe(false);
+    expect(drives[inputId]).toBe("0");
+    pending = false;
+    expect(actions.applyFailVector({ EN: "1" })).toBe(true);
+    expect(drives[inputId]).toBe("1");
+    binding.doc.destroy();
+  });
+
   it("reports no selection when askWhy finds nothing selected", () => {
     const statuses: string[] = [];
     const actions = createStudioInspectActions(basePorts({ setStatus: (s) => statuses.push(s) }));

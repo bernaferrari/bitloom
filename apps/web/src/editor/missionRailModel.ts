@@ -62,5 +62,5 @@ export function railCompletedIds(
 }
 
 export function railErrorHtml(message: string): string {
-  return `<div class="p-3 text-[12px] text-red-300">${message}</div>`;
+  return `<div class="p-3 text-xs text-red-300">${message}</div>`;
 }

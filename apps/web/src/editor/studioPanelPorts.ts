@@ -46,12 +46,14 @@ import type { StudioViewActionSlices } from "./studioViewActionSlices";
 import type { YComponent as Component } from "@signal-foundry/collab";
 
 type BoardOverlayState = Readonly<{
+  playMetadata?: Accessor<Readonly<Record<string, string>>>;
   achToast: Accessor<{ id: string; title: string; blurb?: string } | null>;
   activeMission: Accessor<Mission | null>;
   armFoundryModule: (id: string) => void;
   armedFoundryMod: Accessor<{ id: string; ref: string; name: string } | null>;
   askWhyOnFail: () => void;
-  binding: CircuitBinding | undefined;
+  /** Resolve after hydration and whenever the active document is replaced. */
+  binding: Accessor<CircuitBinding | undefined>;
   blueprintMode: Accessor<boolean>;
   boardBudget: Accessor<Omit<CostSnap, "modules">>;
   boardRescueModel: Accessor<BuildRescueModel>;
@@ -85,6 +87,7 @@ type BoardOverlayState = Readonly<{
   grantAchievement: (id: import("../lib/achievements").AchievementId) => void;
   hierarchyBlock: Accessor<Extract<HierarchyGateResult, { ok: false }> | null>;
   implLevel: Accessor<string>;
+  inputDrives: Accessor<Readonly<Record<string, Logic>>>;
   isEmpty: Accessor<boolean>;
   keyboardTip: Accessor<boolean>;
   labDockOpenChrome: Accessor<boolean>;
@@ -154,10 +157,12 @@ type BoardOverlayState = Readonly<{
   stageToastUnlocks: Accessor<readonly string[]>;
   stampWidthModules: () => void;
   stepClockEdge: () => void;
+  clockStepPending?: Accessor<boolean>;
   stuckOpen: Accessor<boolean>;
   stuckState: Accessor<StuckState>;
   studyEvents: { recordHint: (id: string, kind: "quest-hint") => void };
   timingCoachSnap: Accessor<TimingCoach>;
+  toggleInputDrive: (componentId: string) => void;
   tool: Accessor<string>;
   wallMeterSnap: Accessor<{
     jobTitle: string;
@@ -247,6 +252,8 @@ export type StudioDesignRailPort = StudioMissionPanelPort &
     components: Accessor<readonly YComponent[]>;
     completedMissions: Accessor<readonly string[]>;
     copyRemixJson: () => Promise<void> | void;
+    desktopSaveCircuit: () => Promise<void> | void;
+    desktopOpenCircuit: () => Promise<void> | void;
     crystallizeUnlock: StudioDesignRailOwnerPorts["onCrystallize"];
     demand: Accessor<DemandProfile>;
     demandLevel: Accessor<number>;

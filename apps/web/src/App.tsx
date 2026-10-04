@@ -1,8 +1,16 @@
 import { uiText as t, configuredLocale, type LocaleId } from "./lib/i18n";
 import type { RouteSectionProps } from "@solidjs/router";
 import { A, useNavigate, useLocation } from "@solidjs/router";
-import { createSignal, onCleanup, onMount, Show, ErrorBoundary } from "solid-js";
-import { Button, Kbd } from "@signal-foundry/ui";
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+  Suspense,
+  ErrorBoundary,
+} from "solid-js";
+import { Button, Kbd, StatePanel } from "@signal-foundry/ui";
 import { track } from "./lib/analytics";
 import { initTheme } from "./lib/theme";
 import { installGlobalCrashHandlers, markLaunch, isOffline } from "./lib/telemetry";
@@ -22,8 +30,6 @@ import {
   STEP_CLOCK_EVENT,
   TOGGLE_SELECTED_INPUT_EVENT,
 } from "./editor/workspace/semanticCommands";
-import { listPaletteAll } from "@signal-foundry/components";
-import { componentCopy } from "./lib/componentCopy";
 import { playerBrand } from "./lib/brand";
 
 const localeId = () => configuredLocale() as LocaleId;
@@ -48,11 +54,35 @@ export function App(props: RouteSectionProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const [cmdOpen, setCmdOpen] = createSignal(false);
+  const [componentCommandFactory, setComponentCommandFactory] =
+    createSignal<typeof import("./lib/componentCommands").componentCommands>();
+  const [componentCommandsState, setComponentCommandsState] = createSignal<
+    "loading" | "error" | "ready"
+  >("loading");
+  let componentCommandsLoad: Promise<void> | undefined;
   const [offline, setOffline] = createSignal(isOffline());
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
   let commandReturnFocus: HTMLElement | null = null;
 
   const inStudio = () => location.pathname.startsWith("/project/");
+  const loadComponentCommands = () => {
+    if (componentCommandFactory() || componentCommandsLoad) return;
+    setComponentCommandsState("loading");
+    componentCommandsLoad = import("./lib/componentCommands")
+      .then((module) => {
+        setComponentCommandFactory(() => module.componentCommands);
+        setComponentCommandsState("ready");
+      })
+      .catch(() => {
+        setComponentCommandsState("error");
+      })
+      .finally(() => {
+        componentCommandsLoad = undefined;
+      });
+  };
+  createEffect(() => {
+    if (inStudio()) loadComponentCommands();
+  });
   const hasRouteChrome = () => !inStudio() && location.pathname !== "/";
   const routeContextLink = () => {
     const pt = localeId() === "pt-BR";
@@ -83,8 +113,8 @@ export function App(props: RouteSectionProps) {
         category: "navigation",
         keywords: ["create", "blank"],
         run: () => {
-          window.dispatchEvent(new CustomEvent("cs:new-project"));
-          navigate("/");
+          if (location.pathname === "/") window.dispatchEvent(new CustomEvent("cs:new-project"));
+          else navigate("/?new=studio");
         },
       },
       {
@@ -97,36 +127,7 @@ export function App(props: RouteSectionProps) {
     ];
     if (!inStudio()) return navigationCommands;
 
-    const priority = new Map(
-      ["C-INPUT", "C-NOT", "C-OUTPUT", "C-CLOCK", "C-DFF"].map((typeId, index) => [typeId, index]),
-    );
-    const uniqueCatalog = [
-      ...new Map(listPaletteAll().map((component) => [component.typeId, component])).values(),
-    ];
-    const componentCommands: CommandItem[] = uniqueCatalog
-      .map((component, index) => ({ component, index }))
-      .sort(
-        (left, right) =>
-          (priority.get(left.component.typeId) ?? 100 + left.index) -
-          (priority.get(right.component.typeId) ?? 100 + right.index),
-      )
-      .map(({ component }) => {
-        const copy = componentCopy(component.typeId, localeId(), component);
-        return {
-          id: `insert-${component.typeId.toLowerCase()}`,
-          label: localeId() === "pt-BR" ? `Inserir ${copy.name}` : `Insert ${copy.name}`,
-          category: "components" as const,
-          focusPolicy: "managed" as const,
-          keywords: [
-            component.typeId,
-            component.family,
-            component.name,
-            component.description,
-            copy.description,
-          ],
-          run: () => insertComponent(component.typeId),
-        };
-      });
+    const componentCommands = componentCommandFactory()?.(localeId(), insertComponent) ?? [];
 
     return [
       ...navigationCommands,
@@ -278,6 +279,7 @@ export function App(props: RouteSectionProps) {
   const openCommandPalette = () => {
     commandReturnFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (inStudio()) loadComponentCommands();
     setCmdOpen(true);
   };
   const closeCommandPalette = (restoreFocus = true) => {
@@ -334,7 +336,7 @@ export function App(props: RouteSectionProps) {
             aria-label={t("shell.homeAria", localeId())}
           >
             <span
-              class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary via-emerald-400 to-teal-500"
+              class="grid size-5 place-items-center rounded-md bg-gradient-to-br from-primary via-success to-info"
               aria-hidden="true"
             >
               <svg
@@ -347,12 +349,12 @@ export function App(props: RouteSectionProps) {
                 <path d="M3 8h4l2-3 2 6 2-3" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
-            <span class="text-[13px] font-semibold tracking-normal">
+            <span class="ui-text-13 font-semibold tracking-normal">
               {playerBrand(localeId()).name}
             </span>
             <Show when={offline()}>
               <span
-                class="rounded-md border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[12px] font-600 uppercase tracking-wide text-amber-100"
+                class="rounded-md border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-xs font-600 uppercase tracking-wide text-foreground"
                 data-offline
               >
                 {t("banner.offline", localeId())}
@@ -369,7 +371,7 @@ export function App(props: RouteSectionProps) {
             <Button
               variant="ghost"
               size="sm"
-              class="cs-route-command-trigger"
+              data-command-palette-trigger
               onClick={openCommandPalette}
               aria-keyshortcuts="Meta+K Control+K"
               aria-label={t("shell.commandPaletteAria", localeId())}
@@ -384,11 +386,11 @@ export function App(props: RouteSectionProps) {
         <ErrorBoundary
           fallback={(err, reset) => (
             <div class="grid h-full place-items-center p-6" data-app-crash role="alert">
-              <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-                <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">
+              <div class="max-w-md rounded-2xl border border-destructive/40 bg-destructive/10 p-5 shadow-xl">
+                <div class="text-xs font-700 uppercase tracking-kicker text-foreground">
                   {t("app.crashTitle", localeId())}
                 </div>
-                <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
+                <p class="mt-2 ui-text-13 leading-relaxed text-foreground">
                   {t("app.crashBody", localeId()).replace(
                     "{msg}",
                     String(err instanceof Error ? err.message : err).slice(0, 180),
@@ -411,7 +413,18 @@ export function App(props: RouteSectionProps) {
             </div>
           )}
         >
-          {props.children}
+          <Suspense
+            fallback={
+              <StatePanel
+                state="loading"
+                title={
+                  localeId() === "pt-BR" ? "Preparando sua bancada" : "Preparing your workspace"
+                }
+              />
+            }
+          >
+            {props.children}
+          </Suspense>
         </ErrorBoundary>
       </main>
 
@@ -419,6 +432,17 @@ export function App(props: RouteSectionProps) {
         open={cmdOpen()}
         locale={localeId()}
         commands={commands()}
+        pendingMessage={
+          inStudio() && componentCommandsState() !== "ready"
+            ? componentCommandsState() === "error"
+              ? localeId() === "pt-BR"
+                ? "Não foi possível carregar as peças. Reabra a paleta para tentar novamente."
+                : "Components could not load. Reopen the palette to retry."
+              : localeId() === "pt-BR"
+                ? "Carregando peças…"
+                : "Loading components…"
+            : undefined
+        }
         isMac={isMac}
         onClose={closeCommandPalette}
       />

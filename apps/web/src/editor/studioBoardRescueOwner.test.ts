@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { uiText as t } from "../lib/i18n";
 import { FIRST_HOUR_SOFTLOCK_TIP } from "../lib/firstHour";
 import { createStudioBoardRescueOwner } from "./studioBoardRescueOwner";
+import { createBoardRescueSurfaceProps } from "./boardRescueSurfaceModel";
 
 function stubRescuePorts(
   overrides: Partial<Parameters<typeof createStudioBoardRescueOwner>[0]> = {},
@@ -58,6 +59,53 @@ function stubRescuePorts(
 }
 
 describe("studio Living Device rescue leftover", () => {
+  it.each(
+    ["sf.counter4", "sf.counter-display", "sf.score-controls"].flatMap((missionId) =>
+      [false, true].map((celebrating) => [missionId, celebrating] as const),
+    ),
+  )(
+    "keeps inherited factory fanfare out of the Score stage %s (celebrating=%s)",
+    (missionId, celebrating) => {
+      const ports = createStudioBoardRescueOwner(
+        stubRescuePorts({
+          playMetadata: { experience: "play", playMachine: "score" },
+          missionId,
+          ghostText: "Matched ghost · 20g/50n/τ8",
+          nextUnlockTitle: "Factory path unlocked",
+          celebrating,
+          ghostBest: { gates: 20, wires: 50, delay: 8 },
+          nextLabLabel: "Unrelated lab",
+        }),
+      );
+      const progress = createBoardRescueSurfaceProps(ports).progress;
+      expect(progress.ghost).toBeNull();
+      expect(progress.celebration).toBeNull();
+      expect(progress.nextUnlock).toBeNull();
+    },
+  );
+
+  it.each([
+    ["sf.counter4", { experience: "play" }],
+    ["sf.and", { experience: "play", playMachine: "score" }],
+    ["sf.counter4", { experience: "studio", playMachine: "score" }],
+  ])(
+    "preserves genuine foundry success notices for %s without active Play Score ownership",
+    (missionId, playMetadata) => {
+      const input = stubRescuePorts({
+        missionId: String(missionId),
+        playMetadata: playMetadata as Readonly<Record<string, string>>,
+        ghostText: "Matched ghost",
+        nextUnlockTitle: "Next foundry lab",
+      });
+      const progress = createBoardRescueSurfaceProps(createStudioBoardRescueOwner(input)).progress;
+      expect(progress.ghost?.text).toBe("Matched ghost");
+      expect(progress.nextUnlock).not.toBeNull();
+      const celebration = createBoardRescueSurfaceProps(
+        createStudioBoardRescueOwner({ ...input, celebrating: true }),
+      ).progress.celebration;
+      expect(celebration).not.toBeNull();
+    },
+  );
   it("uses the cleared-toast title when no mission is active", () => {
     const ports = createStudioBoardRescueOwner(stubRescuePorts());
     expect(ports.celebrationTitle).toBe(t("toast.levelCleared", "en"));

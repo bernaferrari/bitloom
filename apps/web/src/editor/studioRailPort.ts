@@ -19,6 +19,7 @@ export type StudioRailPort = {
   activeLayerId: Accessor<LayerProps["activeLayerId"]>;
   activeMission: Accessor<AssetProps["activeMission"]>;
   assetQuery: Accessor<AssetProps["query"]>;
+  paletteBrowseAll: Accessor<boolean>;
   binding: CircuitBinding | undefined;
   canRedo: Accessor<boolean>;
   canUndo: Accessor<boolean>;
@@ -36,7 +37,7 @@ export type StudioRailPort = {
   ) => boolean;
   exportBlif: () => void;
   exportStudyData: () => void;
-  fitSelection: () => void;
+  revealSelection: () => void;
   flatPalette: Accessor<AssetProps["flatItems"]>;
   foldModule: () => unknown;
   forceReduceMotion: Accessor<boolean>;
@@ -80,6 +81,7 @@ export type StudioRailPort = {
   selectedIds: Accessor<readonly string[]>;
   selectedWireIds: Accessor<readonly string[]>;
   setAssetQuery: Setter<string>;
+  setPaletteBrowseAll: Setter<boolean>;
   setCampaignTick: Setter<number>;
   setCleanMode: (enabled: boolean) => void;
   setCompareVersionId: Setter<string | null>;

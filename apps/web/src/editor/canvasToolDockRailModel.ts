@@ -19,8 +19,8 @@ export function dockToolPressed(
   return current === id && !commentMode;
 }
 
-export function dockTimedClass(on: boolean): { "text-sky-300": boolean } {
-  return { "text-sky-300": on };
+export function dockTimedClass(on: boolean): { "text-info": boolean } {
+  return { "text-info": on };
 }
 
 const dockToolChipKeys: Record<CanvasDockTool, Parameters<typeof t>[0]> = {

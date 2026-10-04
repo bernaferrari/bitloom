@@ -28,7 +28,7 @@
 
 .cs-route-back {
   display: inline-flex;
-  min-height: var(--control-desktop);
+  min-height: 44px;
   align-items: center;
   gap: var(--space-2);
   border-radius: var(--radius-control);
@@ -38,8 +38,15 @@
   text-decoration: none;
 }
 
-.cs-route-back:hover {
-  color: var(--foreground);
+.cs-route-back:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-route-back:hover {
+    color: var(--foreground);
+  }
 }
 
 .cs-quiz-mode {
@@ -190,9 +197,7 @@
 
 @media (min-width: 901px) {
   .cs-quiz-assessment {
-    max-height: calc(
-      100dvh - 3rem - clamp(1.5rem, 4vw, 3rem) - clamp(1.5rem, 4vw, 3rem)
-    );
+    max-height: calc(100dvh - 3rem - clamp(1.5rem, 4vw, 3rem) - clamp(1.5rem, 4vw, 3rem));
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -282,6 +287,11 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: color-mix(in oklch, var(--muted) 36%, transparent);
+}
+
+.cs-classroom-steps article[aria-current="step"] {
+  border-color: var(--primary);
+  background: color-mix(in oklch, var(--primary) 8%, var(--card));
 }
 
 .cs-classroom-steps article > span {
@@ -381,6 +391,12 @@
 .cs-classroom-project__topline > div {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cs-classroom-project__topline > .cs-btn {
+  flex-shrink: 0;
 }
 
 .cs-classroom-evidence,
@@ -480,6 +496,13 @@
   gap: var(--space-2);
 }
 
+.cs-classroom-next-step {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .cs-classroom-actions .cs-btn {
   min-height: var(--control-desktop);
 }
@@ -525,6 +548,11 @@
   color: var(--muted-foreground);
 }
 
+.cs-classroom-status:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .cs-quiz-workspace {
     grid-template-columns: 1fr;
@@ -548,7 +576,9 @@
 @media (max-width: 560px) {
   .cs-classroom-assignment__header,
   .cs-classroom-assignment__brief,
-  .cs-classroom-empty {
+  .cs-classroom-empty,
+  .cs-classroom-project__topline,
+  .cs-classroom-evidence__heading {
     grid-template-columns: 1fr;
     flex-direction: column;
     align-items: stretch;

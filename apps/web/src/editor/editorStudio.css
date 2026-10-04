@@ -8,27 +8,46 @@
 
 .cs-studio-shell {
   --cs-board-ground: oklch(0.977 0.005 260);
-  --cs-canvas-chrome-radius: 10px;
-  --cs-canvas-chrome-inner-radius: 7px;
-  --cs-canvas-chrome-surface: color-mix(in oklch, var(--popover) 94%, transparent);
-  --cs-canvas-chrome-ring: color-mix(in oklch, var(--border) 62%, transparent);
+  --canvas: var(--cs-board-ground);
+  --cs-panel-fill: oklch(0.992 0.003 255);
+  --cs-panel-rule: oklch(0.89 0.008 255);
+  --cs-field-fill: oklch(0.972 0.004 255);
+  --cs-canvas-chrome-radius: 9px;
+  --cs-canvas-chrome-inner-radius: 5px;
+  --cs-canvas-chrome-surface: var(--cs-panel-fill);
+  --cs-canvas-chrome-ring: var(--cs-panel-rule);
   --cs-canvas-chrome-shadow:
-    0 0 0 1px var(--cs-canvas-chrome-ring), 0 3px 10px -5px oklch(0 0 0 / 22%),
-    0 12px 28px -22px oklch(0 0 0 / 34%);
-  --cs-canvas-chrome-shadow-raised:
-    0 0 0 1px var(--cs-canvas-chrome-ring), 0 5px 14px -7px oklch(0 0 0 / 24%),
-    0 18px 38px -26px oklch(0 0 0 / 40%);
+    0 0 0 1px oklch(0 0 0 / 6%), 0 2px 5px oklch(0 0 0 / 4%),
+    0 8px 20px -8px oklch(0 0 0 / 12%);
+  --cs-canvas-chrome-shadow-raised: var(--cs-canvas-chrome-shadow);
+  --cs-ink: oklch(0.23 0.014 255);
+  --cs-muted-ink: oklch(0.5 0.016 255);
+  --primary: oklch(0.51 0.12 65);
+  --primary-foreground: oklch(0.995 0.004 65);
+  --accent: oklch(0.95 0.012 65);
+  --accent-foreground: var(--cs-ink);
+  --border: var(--cs-panel-rule);
+  --foreground: var(--cs-ink);
+  --muted-foreground: var(--cs-muted-ink);
+  --card: var(--cs-panel-fill);
+  --popover: var(--cs-panel-fill);
   grid-template-rows: auto minmax(0, 1fr);
   position: relative;
   background: var(--cs-board-ground);
 }
 
 .dark .cs-studio-shell {
-  --cs-board-ground: oklch(0.205 0.014 260);
-  --cs-canvas-chrome-ring: color-mix(in oklch, var(--border) 78%, transparent);
-  --cs-canvas-chrome-shadow: 0 0 0 1px var(--cs-canvas-chrome-ring);
-  --cs-canvas-chrome-shadow-raised: 0 0 0 1px
-    color-mix(in oklch, var(--foreground) 12%, transparent);
+  --cs-board-ground: oklch(0.19 0.009 260);
+  --cs-panel-fill: oklch(0.185 0.008 255);
+  --cs-panel-rule: oklch(0.285 0.012 255);
+  --cs-field-fill: oklch(0.225 0.01 255);
+  --cs-canvas-chrome-shadow: 0 0 0 1px var(--cs-panel-rule);
+  --cs-canvas-chrome-shadow-raised: 0 0 0 1px oklch(1 0 0 / 12%);
+  --cs-ink: oklch(0.945 0.006 255);
+  --cs-muted-ink: oklch(0.74 0.012 255);
+  --primary: oklch(0.79 0.12 72);
+  --primary-foreground: oklch(0.22 0.018 65);
+  --accent: oklch(0.265 0.017 65);
 }
 
 .cs-workspace-statebar {
@@ -85,7 +104,7 @@
 }
 
 .cs-studio {
-  --cs-left-w: 248px;
+  --cs-left-w: 256px;
   --cs-right-w: 304px;
   --cs-command-h: 52px;
   grid-template-rows: var(--cs-command-h) minmax(0, 1fr);
@@ -93,10 +112,7 @@
   background: var(--cs-board-ground);
 }
 
-.cs-studio-top,
-.cs-studio:has(.cs-studio-left):has(.cs-studio-right) .cs-studio-top,
-.cs-studio:has(.cs-studio-left):not(:has(.cs-studio-right)) .cs-studio-top,
-.cs-studio:not(:has(.cs-studio-left)):has(.cs-studio-right) .cs-studio-top {
+.cs-studio-top {
   position: relative;
   z-index: 90;
   inset: auto;
@@ -107,10 +123,9 @@
   height: var(--cs-command-h);
   transform: none;
   gap: 0;
-  border: 0;
   padding: 6px 12px;
-  background: var(--cs-board-ground);
-  box-shadow: none;
+  border-bottom: 1px solid var(--cs-panel-rule);
+  background: var(--cs-panel-fill);
 }
 
 .cs-studio-top > div,
@@ -134,11 +149,6 @@
   height: 40px;
   align-items: center;
   gap: 2px;
-  border-radius: var(--cs-canvas-chrome-radius);
-  padding: 0 4px;
-  background: var(--cs-canvas-chrome-surface);
-  box-shadow: var(--cs-canvas-chrome-shadow-raised);
-  backdrop-filter: blur(12px);
 }
 
 .cs-topbar-cluster--nav {
@@ -189,7 +199,7 @@
   border-radius: 7px;
   padding: 7px 10px;
   color: var(--foreground);
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
 }
 
@@ -221,11 +231,324 @@
   grid-row: 2;
 }
 
-.cs-studio-left,
-.cs-studio-right {
-  border-color: color-mix(in oklch, var(--border) 64%, transparent);
-  background: color-mix(in oklch, var(--card) 92%, var(--canvas));
-  box-shadow: none;
+.cs-metrics-next {
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--foreground);
+}
+.cs-board-metrics-disclosure[data-state="error"] .cs-metrics-verdict {
+  color: var(--destructive);
+}
+.cs-board-metrics-disclosure[data-state="warning"] .cs-metrics-verdict {
+  color: var(--warning);
+}
+.cs-board-metrics-disclosure[data-state="success"] .cs-metrics-verdict {
+  color: var(--success);
+}
+.cs-board-metrics-disclosure [data-k] {
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Property inspector: quiet sections, aligned fields, optional advanced tools. */
+.cs-fig-section {
+  padding-block: 6px;
+  border-bottom: 1px solid var(--cs-canvas-chrome-ring);
+}
+.cs-fig-section-title {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cs-ink);
+}
+.cs-fig-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px;
+  font-size: 13px;
+}
+.cs-fig-label {
+  color: var(--cs-muted-ink);
+}
+.cs-fig-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid var(--cs-canvas-chrome-ring);
+  border-radius: 5px;
+  background: var(--cs-field-fill);
+  color: var(--cs-ink);
+  padding: 6px 9px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-fig-input:focus-visible,
+.cs-inspector-advanced > summary:focus-visible,
+.cs-fig-icon:focus-visible,
+.cs-fig-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.cs-fig-xy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cs-muted-ink);
+  font-size: 12px;
+}
+.cs-fig-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding-inline: 10px;
+}
+.cs-fig-icon,
+.cs-fig-toggle {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 5px;
+  color: var(--cs-ink);
+  background: var(--cs-board-ground);
+}
+.cs-fig-icon:hover,
+.cs-fig-toggle:hover {
+  background: var(--accent);
+}
+.cs-fig-toggle {
+  justify-self: start;
+  padding-inline: 12px;
+}
+.cs-fig-toggle--on {
+  color: var(--primary);
+}
+.cs-inspector-advanced {
+  margin: 8px 14px 0;
+  font-size: 12px;
+}
+.cs-inspector-advanced > summary {
+  min-height: 40px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--cs-muted-ink);
+}
+.cs-inspector-advanced__body {
+  padding-block: 8px;
+}
+.cs-studio .cs-sel-toolbar[data-placement="above"] {
+  transform: translate(-50%, calc(-100% - 30px));
+}
+
+@media (pointer: coarse) {
+  .cs-fig-input,
+  .cs-fig-icon,
+  .cs-fig-toggle,
+  .cs-sel-action {
+    min-height: 44px;
+  }
+  .cs-fig-icon,
+  .cs-sel-action {
+    min-width: 44px;
+  }
+}
+
+/* Keep the canvas continuous beneath its lightweight controls. */
+.cs-studio-canvas:not(:has(.cs-mission-pin))::after {
+  content: none;
+}
+
+.cs-studio-canvas:not(:has(.cs-mission-pin)) .cs-board-overlay-region--canvas-meta,
+.cs-studio-canvas:not(:has(.cs-mission-pin)) .cs-board-overlay-region--metrics {
+  top: 12px;
+  width: max-content;
+  max-width: calc(50% - 12px);
+  z-index: 30;
+}
+
+.cs-studio-canvas:not(:has(.cs-mission-pin)) .cs-board-overlay-stack--meta {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.cs-floor-chip[data-multiple-layers="true"] {
+  padding: 0 4px;
+}
+
+.cs-floor-chip__swatch {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cs-floor-chip__select {
+  font-size: 12px;
+}
+
+.cs-topbar-share {
+  color: var(--cs-ink);
+  background: transparent;
+  border: 1px solid var(--cs-canvas-chrome-ring);
+}
+
+/* Studio's document bar already identifies the workspace. Keep the mode
+   description available to assistive technology without a redundant row. */
+.cs-studio-shell[data-experience="studio"] > .cs-experience-chrome {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cs-studio-shell[data-experience="studio"] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* The machine's objective shares the document rail; the board gets the recovered row. */
+@media (min-width: 641px) {
+  .cs-studio-shell[data-experience="play"]:has([data-play-machine-journey]) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .cs-studio-shell[data-experience="play"]:has([data-play-machine-journey])
+    > .cs-experience-chrome {
+    position: absolute;
+    top: 4px;
+    right: 64px;
+    z-index: 100;
+    width: min(440px, calc(100vw - 400px));
+    min-height: 44px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .cs-studio-shell:has([data-play-machine-journey])
+    .cs-experience-chrome > :is(.cs-experience-chrome__label, .cs-experience-chrome__promise) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-studio-shell:has([data-play-machine-journey]) .cs-topbar-cluster--nav {
+    max-width: calc(100vw - min(440px, calc(100vw - 400px)) - 88px);
+  }
+  .cs-studio-shell:has([data-play-machine-journey]) .cs-machine-journey__trigger {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    min-height: 40px;
+  }
+}
+.cs-machine-test {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cs-next-action--compact {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  min-height: 48px;
+  gap: 4px;
+  padding: 4px;
+}
+.cs-next-action--compact .cs-btn {
+  min-height: 40px;
+  border: 0;
+  border-radius: 5px;
+  padding-inline: 12px;
+  background: transparent;
+  color: var(--cs-muted-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cs-next-action-wrap:has(.cs-next-action--compact),
+[data-board-surface]:has([data-seq-coach]) .cs-next-action-wrap:has(.cs-next-action--compact) {
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+.cs-next-action--compact .cs-btn:hover {
+  background: var(--accent);
+  color: var(--cs-ink);
+}
+@media (pointer: coarse) {
+  .cs-next-action--compact .cs-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cs-studio .cs-studio-canvas .cs-lens-disclosure > summary span {
+    display: none;
+  }
+}
+.cs-board-metrics-disclosure strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-panel {
+  border: 1px solid color-mix(in oklch, var(--info) 28%, var(--border));
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: color-mix(in oklch, var(--card) 92%, transparent);
+  box-shadow: 0 12px 30px oklch(0 0 0 / 18%);
+  backdrop-filter: blur(12px);
+}
+.probe-panel strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.probe-panel li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  font-size: 12px;
+}
+.probe-panel code {
+  color: var(--foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.probe-panel__signal {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+.probe-panel__signal[data-logic="1"] {
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--success) 14%, transparent);
+}
+.probe-panel__signal[data-logic="0"] {
+  background: var(--muted-foreground);
+}
+.probe-panel__signal[data-logic="X"],
+.probe-panel__signal[data-logic="Z"] {
+  background: var(--warning);
+}
+.probe-panel__value {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.cs-studio .cs-studio-left,
+.cs-studio .cs-studio-right {
+  background: var(--cs-panel-fill);
+  padding: 0;
+  color: var(--cs-ink);
 }
 
 .cs-studio-left__header {
@@ -234,8 +557,8 @@
   min-height: 48px;
   align-items: center;
   gap: 4px;
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
-  padding: 4px 6px;
+  border-bottom: 1px solid var(--cs-panel-rule);
+  padding: 4px 10px;
 }
 
 .cs-studio-left__tabs {
@@ -249,7 +572,10 @@
 .cs-studio-left__tabs .cs-tab {
   min-width: 0;
   flex: 1 1 0;
-  padding-inline: 5px;
+  min-height: 36px;
+  padding-inline: 8px;
+  border-radius: 5px;
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -262,26 +588,40 @@
 }
 
 .cs-inspector-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-width: 0;
-  flex: 1 1 auto;
+  display: flex;
   align-items: center;
-  gap: 2px;
+  overflow: visible;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
 }
 
 .cs-studio-right > :first-child {
   height: auto;
-  min-height: 76px;
-  align-items: flex-start;
-  padding-block: 5px;
+  min-height: 48px;
+  padding: 0 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--cs-panel-rule);
+  flex: 0 0 auto;
 }
 
 .cs-inspector-tabs .cs-tab {
   min-width: 0;
-  padding-inline: 4px;
+  flex: 0 0 auto;
   overflow: visible;
   white-space: nowrap;
+  border-radius: 0;
+  background: transparent;
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--cs-muted-ink);
+  border-bottom: 2px solid transparent;
+}
+
+.cs-inspector-tabs .cs-tab[aria-selected="true"] {
+  color: var(--cs-ink);
+  border-bottom-color: var(--cs-ink);
 }
 
 .cs-studio-right .cs-scroll {
@@ -450,63 +790,173 @@
 }
 
 .cs-studio-left .cs-search {
-  border-color: color-mix(in oklch, var(--border) 82%, transparent);
-  border-radius: 7px;
-  background: color-mix(in oklch, var(--background) 76%, transparent);
+  width: 100%;
+  border: 1px solid var(--cs-panel-rule);
+  color: var(--foreground);
+  border-radius: 6px;
+  background: var(--cs-field-fill);
+  height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.cs-studio-left,
+.cs-studio-right {
+  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+}
+.cs-studio-left .cs-panel-title,
+.cs-studio-right .cs-panel-title {
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+.cs-studio-left .cs-btn,
+.cs-studio-right .cs-btn {
+  border-radius: 6px;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 100ms ease-out;
+}
+.cs-studio-left .cs-btn:active,
+.cs-studio-right .cs-btn:active {
+  transform: scale(0.97);
 }
 
 .cs-studio-left .cs-lib-head {
-  min-height: 36px;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  min-height: 40px;
+  padding: 0.35rem 8px;
+  color: var(--cs-muted-ink);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .cs-studio-left .cs-asset {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  touch-action: pan-y;
   min-width: 0;
-  border-color: color-mix(in oklch, var(--border) 64%, transparent);
-  border-radius: 7px;
-  background: color-mix(in oklch, var(--background) 48%, transparent);
-  box-shadow: 0 1px 0 oklch(1 0 0 / 3%) inset;
+  border: 1px solid transparent;
+  min-height: 76px;
+  border-radius: 6px;
+  background: var(--cs-field-fill);
+  padding: 12px 10px;
+  gap: 8px;
+  color: var(--cs-ink);
+  transition:
+    border-color 150ms ease-out,
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    transform 100ms ease-out;
 }
 
+.cs-studio-left .cs-asset > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--cs-muted-ink);
+}
+.cs-studio-left .cs-assets-icons .cs-asset > svg {
+  width: 24px;
+  height: 24px;
+}
+.cs-studio-left [data-palette-action] {
+  margin: 0 16px 4px;
+  border: 0;
+  padding: 4px 0 8px;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .cs-studio-left .cs-asset-label {
-  color: color-mix(in oklch, var(--foreground) 72%, var(--muted-foreground));
+  color: var(--cs-ink);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.cs-asset-suggestion {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted-foreground);
+}
+.cs-assets-icons .cs-asset-suggestion {
+  display: none;
+}
+.cs-studio-left .cs-assets-icons .cs-asset {
+  min-height: 44px;
+  padding: 8px;
+}
+.cs-peer-label {
+  max-width: 140px;
+  overflow: hidden;
+}
+.cs-peer-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-collaboration-thread {
+  touch-action: manipulation;
+}
+.probe-panel {
+  max-height: min(320px, 45dvh);
+  overflow-y: auto;
+}
+
+@media (pointer: coarse) {
+  .cs-collaboration-thread {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .cs-studio-left .cs-asset:hover {
-    border-color: color-mix(in oklch, var(--primary) 34%, var(--border));
-    background: color-mix(in oklch, var(--accent) 70%, transparent);
-    box-shadow:
-      0 0 0 1px oklch(0 0 0 / 3%),
-      0 3px 10px -5px oklch(0 0 0 / 24%);
+  .cs-studio-left .cs-asset:hover:not([aria-pressed="true"]) {
+    border-color: var(--cs-panel-rule);
+    background: var(--accent);
+  }
+
+  .cs-studio-left .cs-asset:active {
+    transform: scale(0.97);
   }
 }
 
 .cs-studio-canvas {
   background: var(--cs-board-ground);
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--border) 36%, transparent) inset;
 }
 
 /* Selection actions belong to the object, not a distant inspector. The 14px
    pin-clearance gap remains on either side when the anchor flips at an edge. */
 .cs-sel-toolbar {
+  background: var(--cs-panel-fill);
+  border: 1px solid var(--cs-panel-rule);
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 2px;
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
   position: absolute;
   z-index: 36;
   display: flex;
   width: max-content;
   max-width: calc(100% - 24px);
-  min-height: 48px;
   align-items: center;
   gap: 2px;
   overflow-x: auto;
   overflow-y: hidden;
-  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
-  border-radius: 10px;
-  padding: 4px;
-  background: color-mix(in oklch, var(--popover) 97%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 5%),
-    0 5px 16px oklch(0 0 0 / 18%),
-    0 20px 42px -22px oklch(0 0 0 / 54%);
   scrollbar-width: none;
   transform-origin: 50% 100%;
 }
@@ -525,18 +975,17 @@
 }
 
 .cs-sel-action {
+  min-width: 36px;
+  min-height: 36px;
   display: inline-flex;
-  min-width: 40px;
-  min-height: 40px;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 7px;
-  padding-inline: 10px;
+  padding: 0 8px;
   color: var(--muted-foreground);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1;
   touch-action: manipulation;
   transition:
@@ -560,10 +1009,6 @@
 .cs-sel-action.is-primary {
   background: color-mix(in oklch, var(--primary) 14%, transparent);
   color: color-mix(in oklch, var(--primary) 78%, var(--foreground));
-}
-
-.cs-sel-action.is-chip {
-  color: var(--foreground);
 }
 
 .cs-sel-action.is-danger {
@@ -621,11 +1066,10 @@
   overflow-y: hidden;
   gap: 2px;
   border: 0;
-  border-radius: var(--cs-canvas-chrome-radius);
+  border-radius: 9px;
   padding: 4px;
   background: var(--cs-canvas-chrome-surface);
   box-shadow: var(--cs-canvas-chrome-shadow-raised);
-  backdrop-filter: blur(12px);
   scrollbar-width: none;
 }
 
@@ -637,7 +1081,20 @@
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
-  border-radius: var(--cs-canvas-chrome-inner-radius);
+  border-radius: 5px;
+  color: var(--cs-muted-ink);
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    transform 100ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-dock .cs-rail-btn:hover {
+    color: var(--cs-ink);
+    background: color-mix(in oklch, var(--foreground) 7%, transparent);
+  }
 }
 
 .cs-dock .cs-rail-btn:active,
@@ -672,25 +1129,41 @@
 .cs-dock-action-label {
   overflow: hidden;
   max-width: 7.5rem;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cs-dock-run-action svg {
-  color: var(--primary);
-}
-
 .cs-dock .cs-dock-run-action {
-  background: color-mix(in oklch, var(--primary) 9%, transparent);
-  color: color-mix(in oklch, var(--primary) 82%, var(--foreground));
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .cs-dock .cs-dock-tool-btn[data-active="true"] {
   background: color-mix(in oklch, var(--primary) 11%, transparent);
   color: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 22%, transparent) inset;
+}
+
+.cs-board-overlay-stack--tool-status .cs-pill {
+  border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--card) 90%, transparent);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .cs-cpi-hud {
+    top: auto;
+    right: 8px;
+    bottom: 72px;
+  }
+  .cs-wire-hint {
+    max-width: 190px;
+  }
 }
 
 .cs-dock-context-action {
@@ -764,11 +1237,6 @@
 }
 
 @media (max-width: 1024px), (pointer: coarse) {
-  .cs-dock .cs-rail-btn.cs-dock-primary-action {
-    width: auto;
-    flex-basis: auto;
-  }
-
   .cs-dock-menu-action {
     min-height: 44px;
   }
@@ -782,7 +1250,7 @@
   border-radius: var(--cs-canvas-chrome-radius);
   background: var(--cs-canvas-chrome-surface);
   box-shadow: var(--cs-canvas-chrome-shadow);
-  backdrop-filter: blur(12px);
+  backdrop-filter: none;
 }
 
 [data-canvas-controls] :where(.cs-btn, .cs-canvas-zoom__reset) {
@@ -828,13 +1296,10 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 4px;
   padding-inline: 10px;
-  background: color-mix(in oklch, var(--popover) 94%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 4%),
-    0 5px 16px oklch(0 0 0 / 14%);
+  background: transparent;
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
@@ -863,24 +1328,22 @@
   color: var(--foreground);
 }
 
-.cs-lens-disclosure .cs-lens-bar,
 .cs-board-metrics-disclosure > .cs-board-overlay-stack {
   position: absolute;
   inset-block-start: calc(100% + 6px);
   z-index: 2;
-  width: max-content;
   max-width: min(32rem, calc(100vw - 32px));
   border: 1px solid color-mix(in oklch, var(--border) 72%, transparent);
   border-radius: 10px;
   padding: 6px;
   background: color-mix(in oklch, var(--popover) 98%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 5%),
-    0 8px 24px oklch(0 0 0 / 18%),
-    0 28px 56px -28px oklch(0 0 0 / 52%);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
 }
 
 .cs-lens-disclosure .cs-lens-bar {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  z-index: 2;
   inset-inline-start: 0;
   display: flex;
   min-height: 44px;
@@ -917,8 +1380,6 @@
   overflow-x: auto;
   border: 0;
   border-radius: 6px;
-  box-shadow: none;
-  backdrop-filter: none;
 }
 
 /* Actual mission chrome uses the center lane. Acceptance fixtures retain the
@@ -979,16 +1440,6 @@
   line-height: 1.35;
 }
 
-.cs-mission-coach {
-  max-width: min(30rem, calc(100vw - 32px));
-  overflow: hidden;
-  border: 0;
-  padding-block: 4px;
-  background: transparent;
-  color: var(--muted-foreground);
-  text-overflow: ellipsis;
-}
-
 .cs-mission-demand {
   border: 0;
   padding-block: 2px;
@@ -1012,7 +1463,7 @@
   pointer-events: none;
   position: absolute;
   right: auto;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
   left: 12px;
   z-index: 42;
   width: min(28rem, calc(100% - 24px));
@@ -1064,6 +1515,61 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   border-radius: var(--cs-canvas-chrome-inner-radius);
+}
+
+/* Clock, coaching, and navigation own separate vertical lanes. */
+[data-board-surface]:has([data-seq-coach]) .cs-next-action-wrap {
+  left: 12px;
+  right: auto;
+  bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+  width: min(28rem, calc(100% - 232px));
+  transform: none;
+}
+
+[data-board-surface]:has(.cs-next-action-wrap) .cs-simulation-dock {
+  bottom: max(144px, calc(env(safe-area-inset-bottom) + 144px));
+}
+
+[data-circuit-tools-toggle] {
+  top: 128px;
+}
+
+.cs-unlock-notice {
+  position: relative;
+  width: min(20rem, 100%);
+  border-radius: var(--cs-canvas-chrome-radius);
+  background: var(--cs-canvas-chrome-surface);
+  box-shadow: var(--cs-canvas-chrome-shadow);
+  color: var(--foreground);
+  text-align: left;
+}
+
+.cs-unlock-notice > details > summary {
+  min-height: 44px;
+  padding: 12px 48px 12px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.cs-unlock-dismiss {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted-foreground);
+  font-size: 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cs-unlock-dismiss:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
 }
 
 [data-board-surface]:has([data-postboss-coach])
@@ -1189,9 +1695,7 @@
   border-radius: 9px;
   padding-inline: 12px;
   background: color-mix(in oklch, var(--popover) 94%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 4%),
-    0 5px 16px oklch(0 0 0 / 14%);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
@@ -1216,10 +1720,7 @@
   border-radius: 10px;
   padding: 8px;
   background: color-mix(in oklch, var(--popover) 98%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 5%),
-    0 8px 24px oklch(0 0 0 / 18%),
-    0 28px 56px -28px oklch(0 0 0 / 52%);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
 }
 
 .cs-board-coach-panel,
@@ -1229,9 +1730,7 @@
   border-color: color-mix(in oklch, var(--border) 72%, transparent);
   border-radius: 10px;
   background: color-mix(in oklch, var(--popover) 97%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 4%),
-    0 7px 20px oklch(0 0 0 / 16%);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
 }
 
 /* Secondary surfaces keep one outcome visible; supporting controls use native
@@ -1522,7 +2021,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px;
-  background: var(--popover);
+  background: transparent;
 }
 
 /* First-run input guidance stays adjacent to the dock without becoming a
@@ -1543,10 +2042,7 @@
   border-radius: 10px;
   padding: 9px 10px 9px 12px;
   background: color-mix(in oklch, var(--popover) 92%, transparent);
-  box-shadow:
-    0 0 0 1px oklch(0 0 0 / 4%),
-    0 6px 16px oklch(0 0 0 / 13%),
-    0 22px 44px -30px oklch(0 0 0 / 42%);
+  box-shadow: var(--cs-canvas-chrome-shadow-raised);
   backdrop-filter: blur(14px);
   transform: none;
 }
@@ -1614,6 +2110,20 @@
 .cs-floor-chip {
   display: none;
 }
+.cs-floor-chip[data-multiple-layers="true"] {
+  display: flex;
+  min-height: 44px;
+  max-width: 100%;
+}
+.cs-floor-chip__select {
+  min-width: 0;
+  min-height: 40px;
+  max-width: 150px;
+  background: var(--popover);
+  color: var(--foreground);
+  border-radius: 6px;
+  padding-inline: 6px;
+}
 
 @media (hover: hover) and (pointer: fine) {
   .cs-lens-disclosure > summary:hover,
@@ -1666,11 +2176,6 @@
     width: min(360px, calc(100vw - 24px));
     max-width: none;
     border: 1px solid color-mix(in oklch, var(--border) 74%, transparent);
-    background: color-mix(in oklch, var(--card) 99%, var(--background));
-    box-shadow:
-      0 0 0 1px oklch(0 0 0 / 5%),
-      0 12px 36px oklch(0 0 0 / 22%),
-      0 36px 80px -36px oklch(0 0 0 / 60%);
   }
 
   .cs-studio-left {
@@ -1701,26 +2206,6 @@
   [data-deck-mode="false"] .cs-dock-tool-btn {
     width: 44px;
     padding-inline: 0;
-  }
-
-  [data-deck-mode="false"] .cs-dock-tool-btn .cs-dock-tool-chip {
-    display: none;
-  }
-
-  .cs-dock .cs-rail-btn {
-    width: 44px;
-    height: 44px;
-    flex-basis: 44px;
-  }
-
-  [data-canvas-controls] :where(.cs-btn, .cs-canvas-zoom__reset) {
-    height: 44px;
-    min-height: 44px;
-  }
-
-  [data-canvas-controls] .cs-btn {
-    width: 44px;
-    min-width: 44px;
   }
 
   .cs-workspace-state__action {
@@ -1760,7 +2245,7 @@
 
   .cs-next-action-wrap {
     right: 50%;
-    bottom: max(76px, calc(env(safe-area-inset-bottom) + 76px));
+    bottom: max(136px, calc(env(safe-area-inset-bottom) + 136px));
     left: auto;
     width: min(26rem, calc(100% - 24px));
     transform: translateX(50%);
@@ -1799,13 +2284,13 @@
   .cs-board-overlay-region--progress,
   .cs-board-overlay-region--decision,
   .cs-studio-canvas > .cs-toast-wrap:not([data-overlay-item]) {
-    width: min(18rem, calc(50% - 18px));
+    width: min(18rem, calc(33.333% - 16px));
   }
 
   .cs-board-overlay-region--decision {
     right: auto;
-    left: 12px;
-    transform: none;
+    left: 50%;
+    transform: translateX(-50%);
   }
 }
 
@@ -1826,7 +2311,7 @@
     inset: auto;
     grid-column: 2;
     width: var(--cs-right-w);
-    border-radius: 10px 0 0 10px;
+    border-radius: 0;
   }
 }
 
@@ -1870,7 +2355,7 @@
 
   .cs-studio-left__header,
   .cs-studio-right > :first-child {
-    min-height: 76px;
+    min-height: 48px;
   }
 
   .cs-studio-right .cs-btn {
@@ -1930,6 +2415,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cs-studio :where(button, summary, .cs-asset, .cs-search) {
+    transition: none;
+  }
   .cs-sel-action {
     transition: none;
   }
@@ -1945,6 +2433,27 @@
   }
 }
 
+@media (max-width: 1024px), (pointer: coarse) {
+  .cs-dock .cs-rail-btn {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+  [data-canvas-controls] :where(.cs-btn, .cs-canvas-zoom__reset) {
+    min-height: 44px;
+    height: 44px;
+  }
+  [data-canvas-controls] .cs-btn {
+    width: 44px;
+    min-width: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .cs-canvas-zoom__reset {
+    min-width: 44px;
+  }
+}
+
 @media (forced-colors: active) {
   .cs-studio-top,
   .cs-studio-left,
@@ -1957,6 +2466,6 @@
   }
 }
 
-.cs-board-metrics-disclosure .cs-budget-sep {
+.cs-budget-sep {
   display: none;
 }

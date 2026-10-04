@@ -1,13 +1,5 @@
 import { createStudioBoardOverlayOwner } from "./studioBoardOverlayOwner";
-import {
-  batch,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onMount,
-  untrack,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, onCleanup, onMount, untrack } from "solid-js";
 import { type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { peerScreenCss } from "./studioBoardChromeOwner";
 import { packedInputValueFor } from "./inspectorPropertiesModel";
@@ -17,30 +9,20 @@ import { toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
 
 import { runStudioAgentBuilder } from "./studioAgentBuilder";
 import { acceptStudioProposal, rejectStudioProposal } from "./studioProposalActions";
-import { buildPaletteGroups } from "./studioPaletteGroups";
-import { applyFitCircuitToView, fitFallbackCamera } from "./studioFitCircuit";
+import { buildPaletteGroups, paletteMatchesQuery } from "./studioPaletteGroups";
+import {
+  applyFitCircuitToView,
+  componentParticipatesInFit,
+  fitFallbackCamera,
+} from "./studioFitCircuit";
 import {
   createDemandNudgeAction,
   createStudioMissionFlowActions,
   createStudioMissionUiActions,
 } from "./studioMissionFlowActions";
 import { createStudioCampaignHelpers } from "./studioCampaignHelpers";
-import {
-  applyStudioFinishWire,
-  buildWireAddCommand,
-  connectionVerdictCopy as finishConnectionVerdictCopy,
-  postWireFailStatus,
-} from "./studioFinishWire";
-import { goStudioFoundryFloorNav } from "./studioFoundryFloorNav";
-import {
-  applyFoundryBlocked,
-  hierarchyGateForClear,
-  markStudioOnboardAfterClear,
-  persistStudioLabHint,
-  recordStudioGhostClear,
-} from "./studioCompleteMission";
-import { planPrimaryNext } from "./studioPrimaryNext";
-import { runStudioSimSync, studioOscillationStuck } from "./studioSimSync";
+import { connectionVerdictCopy as finishConnectionVerdictCopy } from "./studioFinishWire";
+import { markStudioOnboardAfterClear } from "./studioCompleteMission";
 import { flatWirePoints } from "./studioSelectionEdit";
 import { pinConnectedToWire } from "./studioSelectionText";
 import {
@@ -55,45 +37,16 @@ import {
   applyJobTitleDataset,
   applySimLiveDataset,
 } from "./studioDocumentDatasets";
-import {
-  circuitToStarlarkSource as studioCircuitToStarlark,
-  orthogonalizePoints,
-} from "./studioOrthogonalize";
 import { cameraStatusPlan, marqueeStatusPlan, pointerDownMessagePlan } from "./studioKeyboardEdit";
-import { resolveCanvasDblClick } from "./studioWindowKeys";
-import {
-  clockNextPhase,
-  isPackedBusInput,
-  scaffoldSimDecision,
-  speakerRiseFromValues,
-} from "./studioSimRun";
-import { missionUiSessionPatch, postWireActionStatus } from "./studioMissionUi";
+import { clockNextPhase, speakerRiseFromValues } from "./studioSimRun";
 import { formatPredMismatchStatusLine } from "./studioInspectHost";
 import { applyPlaceMinispecExample } from "./studioHostLeftovers";
-import {
-  applyExportStarlark,
-  applyRunStarlarkSource,
-  applyExportBlif,
-  applyExportSvg,
-} from "./studioExportPlaceHost";
 import {
   applyPlaceElaboratedNet,
   applyPlaceCodeToCircuit,
   applyPlaceAluBitNest,
   applyPlacePocketModule,
-  applyPlaceCircuitOps,
-  applyPlaceFsmExample,
-  applyExportFsmBluespec,
-  applyExportNetlistBluespec,
-  applyPlaceCpuFactory,
-  applyDoResearch,
 } from "./studioPlaceHost";
-import {
-  applyExportPng,
-  applyCopyRemixJson,
-  applyDesktopSaveCircuit,
-  applyDesktopOpenCircuit,
-} from "./studioExportMedia";
 import {
   pulseSpeakerFromValues as pulseSpeakerAudio,
   playFailPulse as playFailPulseAudio,
@@ -110,6 +63,7 @@ import { createDocumentRefreshScheduler, createUndoReset } from "./studioDocumen
 import { createStudioFoundryWidthActions } from "./studioFoundryWidthActions";
 import { createStudioSimClockActions } from "./studioSimClockActions";
 import { createStudioExportMediaActions } from "./studioCircuitOpsActions";
+import { applyPortableCircuitImport } from "./studioPortableCircuitImport";
 import { createStudioChromeInstall } from "./studioChromeInstall";
 import { createStudioInspectActions } from "./studioInspectActions";
 import { createStudioCompletionActions } from "./studioCompletionActions";
@@ -129,15 +83,7 @@ import {
   studioRefreshPorts,
   studioSelectionPorts,
 } from "./studioAppSession";
-import {
-  applyEnsureContractFrame,
-  applyScopedMissionCheck,
-  findExistingContract,
-  layerIdForComponent,
-  planContractFrame,
-  scopedFramedMessage,
-} from "./studioContractFrame";
-import { runMissionFoundryCompletion } from "./features/missionFoundryCompletion";
+import { layerIdForComponent } from "./studioContractFrame";
 import type { MissionClearedState } from "./boardOverlayModels";
 import { createStudioKeyboardOwner } from "./studioKeyboardOwner";
 import { runStudioOnMount } from "./studioOnMountBootstrap";
@@ -153,14 +99,17 @@ import {
 } from "./studioHitSelection";
 
 import { clampDesignRailTab, type DesignRailTab } from "./designRailModel";
-import { toProjectCircuit } from "./workspace/projectSnapshot";
 import { selectionBoundsOf } from "./selection/geometry";
 import { selectionToolbarAnchor, type SelectionToolbarAnchor } from "./editorCommandMenusModel";
 
-import { type SelectionClipboard } from "./selection/clipboard";
+import {
+  createSessionClipboardStore,
+  type SessionClipboardStore,
+} from "./selection/sessionClipboard";
 import { nearestPinAtPoint, screenPixelsToWorldDistance } from "./selection/hitTesting";
 
 import { createCameraEffects } from "./workspace/effects";
+import { visibleCanvasViewport } from "./workspace/visibleViewport";
 import {
   beginMarqueeGesture,
   beginJunctionGesture,
@@ -168,12 +117,7 @@ import {
   beginWireSegmentGesture,
   type PointerGesture,
 } from "./gestures/state";
-import {
-  rerouteOrthogonalSegment,
-  validateConnection,
-  wireSegmentHandles,
-  type ConnectionVerdict,
-} from "./wiring/connection";
+import { wireSegmentHandles, type ConnectionVerdict } from "./wiring/connection";
 import {
   dispatchEditorCommand,
   dispatchUndoableEditorCommand,
@@ -184,33 +128,21 @@ import {
   type PlaceComponentCommand,
 } from "./document/commands";
 import { createCollabCommandPorts } from "./document/collabCommandPorts";
-import {
-  workspaceAllowsComponentType,
-  workspaceCommandAllowed,
-} from "./classroomCommandPolicy";
+import { workspaceAllowsComponentType, workspaceCommandAllowed } from "./classroomCommandPolicy";
 import {
   componentGeometry as resolveComponentGeometry,
   componentSize as resolveComponentSize,
   componentWorldPins,
 } from "./document/componentGeometry";
 import { calculateBoardBudget } from "./workspace/boardBudget";
-import {
-  createStudioRefreshController,
-  type StudioRefreshProfile,
-} from "./workspace/studioRefresh";
+import { createStudioRefreshController } from "./workspace/studioRefresh";
 import { type PlaceGestureState } from "./workspace/placePointer";
 import { createPointerDownController } from "./workspace/pointerDownController";
 import { scrollSupportFaq } from "./workspace/studioEventActions";
-import {
-  applyMissionSimulationFeedback,
-  isPredictionLocked,
-} from "./simulation/missionFeedbackApply";
 import { executeStudioMissionCheck, exposeStudioMissionCheck } from "./simulation/runMissionCheck";
 
-import { appendWaveSample, type SimStats, type WaveSample } from "./simulation/session";
+import { type SimStats, type WaveSample } from "./simulation/session";
 import {
-  bringForward,
-  bringToFront,
   captureVersion,
   createCircuitDoc,
   createUndoStack,
@@ -220,18 +152,13 @@ import {
   getActiveLayerId,
   listComponents,
   listJunctions,
-  listPeers,
   listRemoteCursors,
   listWires,
-  loadDocFromIdb,
   type LocalAwareness,
   rebindCircuitDoc,
   restoreSnapshot,
-  sendBackward,
-  sendToBack,
   setActiveLayerId,
   snapshotCircuit,
-  ungroup,
   applyVersionUpdate,
   type CircuitBinding,
   type CircuitLayer,
@@ -256,7 +183,6 @@ import {
   createCamera,
   formatZoom,
   lerpCamera,
-  screenToWorld,
   snapToGrid,
   worldToScreen,
 } from "@signal-foundry/renderer";
@@ -266,7 +192,6 @@ import {
   type PackedLogicValue,
   type Point,
   type WireId,
-  type JunctionId,
 } from "@signal-foundry/core";
 // Point may be re-exported via renderer types
 import {
@@ -274,7 +199,6 @@ import {
   layoutCodeBlock,
   parseCodeBlock,
   type Logic,
-  type Netlist,
   type NodeExplanation,
 } from "@signal-foundry/simulator-js";
 import { type SimulationDiagnostic, type SimulationSession } from "./simulation/SimulationSession";
@@ -282,12 +206,6 @@ import { StudioSimulationController } from "./simulation/controller";
 import type { SimulationErcInput } from "./simulation/pipeline";
 import { type StudioRuntime } from "./workspace/studioRuntime";
 
-import {
-  applyStudioInputDriveToggle,
-  freezeStudioSim,
-  seedStudioFirstLight,
-  toggleStudioClock,
-} from "./studioSimControl";
 import { createStudioSelectionActions } from "./studioSelectionActions";
 import { createStudioLeftoverSelectionActions } from "./studioLeftoverSelectionActions";
 import { createStudioVersionActions } from "./studioVersionActions";
@@ -304,17 +222,15 @@ import {
   studioObservedValues,
 } from "./studioSimDiagnostics";
 import { STUDIO_QA_COLLECTION_LIMIT } from "./studioShellDataset";
-import { analyzeErc, type ErcIssue } from "./diagnostics/erc";
+import { type ErcIssue } from "./diagnostics/erc";
 import { createErcDiagnosticsHost } from "./studioErcDiagnosticsHost";
 import { createStudioPointerMoveAction } from "./studioPointerMoveHost";
 import { applyStudioPointerUp } from "./studioPointerUpHost";
 import { applyStudioFoldModule, applyStudioCoachAction } from "./studioFoldCoachActions";
 import {
-  missionById,
   checkMission,
   markMissionComplete,
   loadMissionProgress,
-  saveMissionProgress,
   MISSIONS,
   type Mission,
   type MissionCheck,
@@ -323,33 +239,20 @@ import { readStudyConsent, setStudyConsent as setStudyConsentStorage } from "../
 import { getDesktopBridge } from "../lib/desktop";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import { createPlayDirectionLauncher } from "./playDirectionProject";
-import { addCircuitToProject, loadProject, saveProject } from "../lib/projectStore";
-import { explainSummaryCopy } from "../lib/explainSummaryCopy";
+import { recordScoreMachineCheckpoint } from "./scoreMachineCheckpoint";
+import { saveProject } from "../lib/projectStore";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary } from "../lib/syllabusHours";
-import { markCertFinishedForDelay, markStageForPathDelay } from "../lib/delayedRetrieval";
 import { loadOnboard, markOnboardStep, type OnboardState } from "../lib/onboardingChecklist";
 import { CURRICULUM_STAGES, capsuleTitle, firstLabPathStep } from "../lib/curriculumStages";
+import { loadCampaign, certificationComplete, needsPathChoice } from "../lib/campaignPaths";
 import {
-  loadCampaign,
-  saveCampaign,
-  certificationComplete,
-  needsPathChoice,
-} from "../lib/campaignPaths";
-import {
-  applyCapsuleToOwnership,
   advanceModule,
   loadOwnership,
   type OwnershipState,
   ownershipFrontier,
 } from "../lib/ownership";
-import {
-  loadMastery,
-  markCapsuleComplete,
-  readinessPercent,
-  setPrediction,
-  type MasteryState,
-} from "../lib/mastery";
+import { loadMastery, readinessPercent, setPrediction, type MasteryState } from "../lib/mastery";
 import { elaborateMinispec, estimateAreaDelay } from "../lib/minispec";
 import {
   defaultLevelForType,
@@ -361,38 +264,19 @@ import type { StudioCollaborationState } from "./CollaborationPanel";
 import type { StudioCollaborationController } from "./collaboration/studioCollaborationController";
 
 import { track } from "../lib/analytics";
-import {
-  buildBlueprintPlacement,
-  type Blueprint,
-  listBlueprints,
-  saveBlueprint,
-  createBlueprintFromSelection,
-} from "../lib/blueprints";
-import {
-  scopeToContractFrame,
-  makeContractFramePlaceOpts,
-  placeFrameOrigin,
-  CONTRACT_TYPE,
-  DEFAULT_FRAME_SIZE,
-} from "../lib/contractFrame";
-import { loadModuleStack, pushModuleParent } from "../lib/modulePath";
+import { type Blueprint } from "../lib/blueprints";
+import { CONTRACT_TYPE } from "../lib/contractFrame";
+import { loadModuleStack } from "../lib/modulePath";
 import { assistForScaffold, assistForPathDifficulty } from "../lib/scaffoldAssist";
 
 type CircuitLibEntry = { components: LibComp[]; wires: Array<{ id: string; points: number[] }> };
 type EditorTool = string;
 
-import {
-  achievementsForMission,
-  loadAchievements,
-  type AchievementId,
-  type AchievementState,
-} from "../lib/achievements";
+import { loadAchievements, type AchievementId, type AchievementState } from "../lib/achievements";
 import { uiText as t, configuredLocale, type LocaleId } from "../lib/i18n";
-import { missionCopy, scaffoldHintCopy } from "../lib/missionCopy";
+import { missionCopy } from "../lib/missionCopy";
 import { componentCopy } from "../lib/componentCopy";
-import { componentSimulationCapability } from "@signal-foundry/components";
-import { downloadLocalBackup } from "../lib/localBackup";
-import { playClearFanfare, isUnderBudgetClear, type FanfareKind } from "../lib/clearFanfare";
+import { playClearFanfare, type FanfareKind } from "../lib/clearFanfare";
 import { defaultPerfMode } from "../lib/perfDefault";
 import { pulseHaptic } from "../lib/haptics";
 import {
@@ -406,9 +290,7 @@ import {
   cmosInvInspectSatisfied,
   hasPrimaryAssembleCoach,
   recommendedPlaceType,
-  wireMagnetPx,
 } from "../lib/firstHour";
-import { scoreCpi } from "../lib/cpiModel";
 import { subscribeCoreLab, coreLabPassed } from "../lib/coreLabGate";
 import { patchSession, markCmosForgeOpened, hasCmosForgeOpened } from "../lib/studioSession";
 import { loadCrossroadsState, type CrossroadsSavedState } from "../lib/factoryCrossroads";
@@ -416,14 +298,13 @@ import { loadCrossroadsState, type CrossroadsSavedState } from "../lib/factoryCr
 import {
   setPredLocked,
   setPredDraft,
-  resetPredGate,
   getPredictionLocked,
   getPredictionDraft,
   setMissionCheckGate,
   setActiveMissionId,
   subscribePredGate,
 } from "../lib/predGate";
-import { missionTrackOf, missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
+import { missionWantsSeqLabels, missionWantsPinValues } from "../lib/missionTrack";
 import {
   analyzeEdgeTiming,
   countSubcircuits,
@@ -438,7 +319,6 @@ import {
   type FoundryFloorState,
   type HierarchyGateResult,
 } from "../lib/foundryFloor";
-import { localizeWallMeter } from "../lib/wallMeterCopy";
 import { localizeFactoryScore } from "../lib/factoryScoreCopy";
 import { localizeTimingCoach } from "../lib/timingCoachCopy";
 import { loadFocusPref, shouldFocusChrome, type FocusPref } from "../lib/focusMode";
@@ -446,25 +326,19 @@ import { assessmentById } from "../lib/learningEvidence";
 import { loadCircuitAssessmentResult } from "../lib/learningAssessmentRoute";
 
 import type { ProjectDocument } from "@signal-foundry/project-model";
-import { evaluateStarlarkSource, netlistToBlif, type ComponentCodeLang } from "@signal-foundry/hdl";
-import {
-  loadResearchProgress,
-  syncMissionsToResearch,
-  type ResearchProgress,
-} from "../lib/researchTreeMulti";
+import { type ComponentCodeLang } from "@signal-foundry/hdl";
+import { loadResearchProgress, type ResearchProgress } from "../lib/researchTreeMulti";
 import { loadIsaFamily, type IsaFamilyId } from "../lib/isaLab";
 import { type ThroughputSnapshot } from "../lib/throughput";
 import { demandProfile, type DemandLevel } from "../lib/demandDial";
 import { sampleLivingDevice, type LivingEmitter } from "../lib/livingDevice";
 import { livingDeviceGuide, type LivingGuideKind } from "../lib/livingDeviceGuide";
 import type { VizLens, RepresentationMode, SimMode } from "../lib/productLenses";
-import { UNLOCKS, loadUnlocks, syncMissionsToUnlocks, type UnlockProgress } from "../lib/unlocks";
+import { loadUnlocks, type UnlockProgress } from "../lib/unlocks";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { AgentRuntime } from "@signal-foundry/agent-runtime";
 import { componentDisplayName, pinSignalName } from "./labels";
-import { researchNodeCopy, unlockCopy } from "../lib/researchCopy";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
-import { firstLightSeedCommand } from "./workspace/starterCircuit";
 import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
 import { createPlayCampaignState } from "./createPlayCampaignState";
 import { createFirstHourCampaignRecorder, isFirstHourWorkloadBeat } from "./firstHourCampaignOwner";
@@ -489,6 +363,7 @@ export type CircuitStudioProps = {
   onSelectCircuit: (id: string) => void;
   focusOnMount?: boolean;
   learningAssessmentId?: string;
+  sessionClipboard?: SessionClipboardStore;
 };
 
 export function CircuitStudio(props: CircuitStudioProps) {
@@ -592,7 +467,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   function editorCommandPorts(): EditorCommandPorts | null {
     if (!binding) return null;
-    return createCollabCommandPorts(binding);
+    return createCollabCommandPorts(binding, circuitLibrary());
   }
 
   function dispatchDocumentCommand(command: PlaceComponentCommand): ComponentId | null;
@@ -619,6 +494,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function dispatchGestureDocumentCommand(command: EditorCommand): void {
+    if (hydrationState() === "loading" || !collaborationController?.canMutate()) {
+      endGestureUndoCapture();
+      setDrag(null);
+      setGuides([]);
+      return;
+    }
     if (!workspaceCommandAllowed(command, projectLive().metadata)) {
       setStatus(t("classroom.partUnavailable", localeId()));
       return;
@@ -730,6 +611,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [simRunning, setSimRunning] = createSignal(false);
   const [inputDrives, setInputDrives] = createSignal<Record<string, Logic>>({});
   const [clockPhase, setClockPhase] = createSignal<Logic>("0");
+  const [clockStepPending, setClockStepPending] = createSignal(false);
   const [clockOn, setClockOn] = createSignal(false);
   const [simNote, setSimNote] = createSignal(t("status.simIdle", configuredLocale()));
   const [ercIssues, setErcIssues] = createSignal<ErcIssue[]>([]);
@@ -782,7 +664,6 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [proposalDiff, setProposalDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [versionDiff, setVersionDiff] = createSignal<StudioCircuitDiff | null>(null);
   const [compareVersionId, setCompareVersionId] = createSignal<string | null>(null);
-  const [selectionClipboard, setSelectionClipboard] = createSignal<SelectionClipboard | null>(null);
   const [agentLog, setAgentLog] = createSignal<string[]>([]);
   const [rail, setRail] = createSignal<"design" | "sim" | "ai" | "compat">("design");
   const [seededEmpty, setSeededEmpty] = createSignal(false);
@@ -800,6 +681,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const [showValues, setShowValues] = createSignal(false);
   const [circuitLayers, setCircuitLayers] = createSignal<CircuitLayer[]>([]);
   const [activeLayerId, setActiveLayerIdUi] = createSignal("L0");
+  const { selectionClipboard, setSelectionClipboard } = (
+    props.sessionClipboard ?? createSessionClipboardStore()
+  ).forEditor(props.project.id, props.circuitId, activeLayerId);
   /** Ghost other floors instead of hard-hide (3D-friendly: other z still exist). */
   const [ghostOtherLayers, setGhostOtherLayers] = createSignal(true);
   const [dupCascade, setDupCascade] = createSignal(0);
@@ -1005,6 +889,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setTool,
   });
   const [assetQuery, setAssetQuery] = createSignal("");
+  const [paletteBrowseAll, setPaletteBrowseAll] = createSignal(false);
   const [rightOpen, setRightOpen] = createSignal(true);
   const [activeMission, setActiveMissionSignal] = createSignal<Mission | null>(null);
   const learningAssessment = createMemo(() => assessmentById(props.learningAssessmentId ?? ""));
@@ -1226,7 +1111,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const predictionDraft = () => getPredictionDraft();
   const [predLockedUi, setPredictionLockedSig] = createSignal(getPredictionLocked());
-  const runMissionCheckRef: { current: (() => unknown) | null } = { current: () => runMissionCheck() };
+  const runMissionCheckRef: { current: (() => unknown) | null } = {
+    current: () => runMissionCheck(),
+  };
   const setPredictionDraft = setPredDraft;
   const setPredictionLocked = (v: boolean) => {
     setPredLocked(v);
@@ -1506,23 +1393,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const palette = createMemo(() => listPalette());
   const filteredPalette = createMemo(() => {
-    const q = assetQuery().trim().toLowerCase();
+    const q = assetQuery().trim();
     const all = q ? listPaletteAll() : palette();
     if (!q) return all;
-    return all.filter((item) => {
-      const copy = componentCopy(item.typeId, localeId(), item);
-      const hay = [
-        item.name,
-        item.family,
-        item.typeId,
-        item.description,
-        copy.name,
-        copy.description,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(q);
-    });
+    return all.filter((item) => paletteMatchesQuery(item, q, localeId()));
   });
   installStudioAchievementListener(achievementPorts, loadAchievements);
   const versionActions = createStudioVersionActions({
@@ -1581,14 +1455,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
   onCleanup(() => versionActions.dispose());
 
   const paletteGroups = createMemo(() =>
-    filterPaletteGroupsForWorkspace(buildPaletteGroups({
+    filterPaletteGroupsForWorkspace(
+      buildPaletteGroups({
         locale: localeId(),
         catalog: listPaletteAll(),
         filtered: filteredPalette(),
         recentTypeIds: recentTypeIds(),
         query: assetQuery(),
+        browseAll: paletteBrowseAll(),
         recommendedTypeId: recommendedPlaceType(activeMission(), components()),
-      }), projectLive().metadata),
+      }),
+      projectLive().metadata,
+    ),
   );
   const flatPalette = createMemo(() => paletteGroups().flatMap((group) => group.items));
 
@@ -1630,7 +1508,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function componentSize(component: YComponent) {
-    return resolveComponentSize(component);
+    return resolveComponentSize(component, circuitLibrary());
   }
 
   const observedComponentValues = () =>
@@ -1765,6 +1643,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         })),
       ),
       originCompId: wireOrigin?.compId ?? null,
+      origin: wireOrigin,
       connected: (pin) => pinConnectedToWire(pin, binding ? listWires(binding) : []),
       setOrigin: (origin) => {
         wireOrigin = origin;
@@ -1857,6 +1736,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     runSimSync,
     setClockOn,
     clockOn,
+    clockStepPending,
     setSimNote,
     clearClockTimer: () => {
       if (clockTimer) {
@@ -1885,9 +1765,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setTool,
     refresh,
     fitCircuitToView: () => fitCircuitToView(),
-    shouldAutoRunInputToggle: () => projectLive().metadata.experience !== "play" || projectLive().metadata.playCampaign !== FIRST_HOUR_CAMPAIGN_ID || !isFirstHourWorkloadBeat(props.project.id),
+    shouldAutoRunInputToggle: () =>
+      projectLive().metadata.experience !== "play" ||
+      projectLive().metadata.playCampaign !== FIRST_HOUR_CAMPAIGN_ID ||
+      !isFirstHourWorkloadBeat(props.project.id),
   });
-  function runSim() { return simClockActions.runSim(); }
+  function runSim() {
+    return simClockActions.runSim();
+  }
   async function runSimSync() {
     await completionActions.runSimSync();
   }
@@ -1914,7 +1799,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (!canvasEl) return;
     if (props.focusOnMount) canvasEl.focus({ preventScroll: true });
     setVersions(loadVersions());
-    runStudioOnMount(studioOnMountEnv(s, canvasEl));
+    runStudioOnMount({
+      ...studioOnMountEnv(s, canvasEl),
+      // Deferred hydration must never take the camera back from the user.
+      fitCircuitToView: () => {
+        if (!cameraInteracted) fitCircuitToView();
+      },
+    });
   });
   createEffect(() => {
     tool();
@@ -2388,7 +2279,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
 
   const pointerDownController = createPointerDownController(studioPointerDownPorts(s));
 
+  let cancelAutoFit: (() => void) | undefined;
+  let cameraInteracted = false;
+  onCleanup(() => cancelAutoFit?.());
   function onPointerDown(event: PointerEvent) {
+    cameraInteracted = true;
+    cancelAutoFit?.();
     pointerDownController.handle(event);
   }
 
@@ -2402,9 +2298,15 @@ export function CircuitStudio(props: CircuitStudioProps) {
     onPointerUp();
   }
 
-  function onPointerUp() {
-    applyStudioPointerUp(s);
+  function onPointerUp(event?: PointerEvent) {
+    applyStudioPointerUp(s, event?.type === "pointercancel");
   }
+
+  onMount(() => {
+    const interrupt = () => applyStudioPointerUp(s, true);
+    window.addEventListener("blur", interrupt);
+    onCleanup(() => window.removeEventListener("blur", interrupt));
+  });
 
   const cameraEffects = createCameraEffects({
     renderer: () => renderer ?? null,
@@ -2414,7 +2316,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
       const all = components();
       return {
         bounds: selectionBoundsOf(
-          ids.length ? ids : all.map((component) => component.id),
+          ids.length
+            ? ids
+            : all.filter(componentParticipatesInFit).map((component) => component.id),
           all,
           componentSize,
         ),
@@ -2423,6 +2327,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     },
     onZoom: setZoomLabel,
     onRefresh: () => {
+      cameraInteracted = true;
+      cancelAutoFit?.();
       setCameraRevision((revision) => revision + 1);
       refresh();
     },
@@ -2443,6 +2349,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
   function centerOnSelection() {
     cameraEffects.center();
+  }
+  function revealSelection() {
+    cameraEffects.reveal();
   }
   function nudgeZoom(direction: 1 | -1) {
     cameraEffects.nudge(direction);
@@ -2571,6 +2480,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     missionCheck,
     lastFailTrace,
     simRunning,
+    clockStepPending,
     setSimRunning,
     runSim,
     components,
@@ -2604,8 +2514,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     locale: localeId,
     projectName: props.project.name,
     circuitName: props.circuitName,
+    project: projectLive,
     binding: () => binding,
-    canMutate: () => !!collaborationController?.canMutate(),
+    canMutate: () => hydrationState() === "ready" && !!collaborationController?.canMutate(),
     listComponents: () => (binding ? listComponents(binding) : []),
     listWires: () => (binding ? listWires(binding) : []),
     writeClipboard: (text: string) => navigator.clipboard.writeText(text),
@@ -2614,22 +2525,21 @@ export function CircuitStudio(props: CircuitStudioProps) {
     canvas: () => canvasEl ?? null,
     downloadUrl,
     getDesktopBridge,
-    restoreSnapshot: (nextBinding, snapshot) => {
-      if (
-        snapshot.components.some(
-          (component) =>
-            !workspaceAllowsComponentType(component.typeId, projectLive().metadata),
-        )
-      ) {
-        setStatus(t("classroom.partUnavailable", localeId()));
-        return;
-      }
-      restoreSnapshot(nextBinding, {
-        components: snapshot.components.map(({ id: _id, ...component }) => component),
-        wires: snapshot.wires.map(({ id: _id, ...wire }) => wire),
-      });
-    },
+    restoreSnapshot: (nextBinding, snapshot) => applyPortableCircuitImport(snapshot, {
+      binding: nextBinding, project: projectLive,
+      allowsType: (typeId) => workspaceAllowsComponentType(typeId, projectLive().metadata),
+      moduleExists: (id) => !!circuitLibrary()[id],
+      reject: (reason) => setStatus(t(reason, localeId())),
+      save: saveProject, publish: setProjectLive,
+      addLibrary: (modules) => setCircuitLibrary((current) => ({ ...current, ...modules })),
+      restore: (imported) => {
+        undo?.undoManager.stopCapturing();
+        restoreSnapshot(nextBinding, imported);
+        undo?.undoManager.stopCapturing();
+      },
+    }),
     refresh,
+    fitCircuitToView,
     dispatch: (command) => dispatchDocumentCommand(command),
     layerId: activeLayerId,
     simRunning,
@@ -2651,10 +2561,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
     doResearch,
   } = exportMediaActions;
   function desktopSaveCircuit() {
-    void exportMediaActions.desktopSaveCircuit();
+    return exportMediaActions.desktopSaveCircuit();
   }
   function desktopOpenCircuit() {
-    void exportMediaActions.desktopOpenCircuit();
+    return exportMediaActions.desktopOpenCircuit();
   }
   const exportWrappers = createStudioExportWrappers({
     refresh,
@@ -2708,7 +2618,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const probeRows = createStudioProbeRows({ packedSimValues, simValues, signalNames });
 
   function fitCircuitToView(pad = 56) {
-    applyFitCircuitToView({
+    cancelAutoFit?.();
+    const area = canvasEl
+      ? visibleCanvasViewport(canvasEl)
+      : { x: 0, y: 0, width: 800, height: 600 };
+    cancelAutoFit = applyFitCircuitToView({
       ready: !!renderer && !!canvasEl,
       pad,
       components: binding ? listComponents(binding) : [],
@@ -2721,7 +2635,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
         const def = getComponentDef(component.typeId);
         return { width: def?.width ?? 40, height: def?.height ?? 28 };
       },
-      viewport: { w: canvasEl?.clientWidth || 800, h: canvasEl?.clientHeight || 600 },
+      viewport: { w: area.width, h: area.height, x: area.x, y: area.y },
       getCamera: () => renderer!.getCamera(),
       setCamera: (camera) => renderer!.setCamera(camera),
       reducedMotion:
@@ -2754,7 +2668,18 @@ export function CircuitStudio(props: CircuitStudioProps) {
     if (learningAssessment()) return submitLearningAssessment();
     const playCheck = checkStudioPlayOnboarding(s);
     if (playCheck.handled) return playCheck;
-    return executeStudioMissionCheck(studioMissionCheckPorts(s));
+    const result = executeStudioMissionCheck(studioMissionCheckPorts(s));
+    recordScoreMachineCheckpoint({
+      missionId: activeMission()?.id,
+      check: result,
+      circuitId: props.circuitId,
+      project: currentWorkspaceProject,
+      canMutate: () => !!collaborationController?.canMutate(),
+      save: saveProject,
+      publish: setProjectLive,
+      onFailure: () => setStatus(t("play.scoreMachine.saveFailed", localeId())),
+    });
+    return result;
   }
   exposeStudioMissionCheck(runMissionCheck);
 
@@ -2842,7 +2767,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const completionActions = createStudioCompletionActions({
     ...s,
     workloadSlice: () => workloadSliceFromMetadata(projectLive().metadata),
-    demandLevel: () => demandLevel(), workloadTransactionTarget: () => demand().transactionTarget ?? 1,
+    demandLevel: () => demandLevel(),
+    workloadTransactionTarget: () => demand().transactionTarget ?? 1,
     binding: () => binding,
     canMutate: () => !!collaborationController?.canMutate(),
     effectiveRequirePrediction,
@@ -2985,13 +2911,21 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setRetryingPersistence,
   });
 
-  const { currentWorkspaceProject, downloadCurrentWorkspaceBackup, retryCurrentDocumentPersistence } = workspacePersistActions;
+  const {
+    currentWorkspaceProject,
+    downloadCurrentWorkspaceBackup,
+    retryCurrentDocumentPersistence,
+  } = workspacePersistActions;
   const choosePlayDirection = createPlayDirectionLauncher({
-    snapshot: currentWorkspaceProject, circuitId: props.circuitId,
+    snapshot: currentWorkspaceProject,
+    circuitId: props.circuitId,
     flush: () => documentSession?.retryPersistence() ?? Promise.resolve(false),
     name: (direction) => t(`play.direction.${direction}`, localeId()),
     canMutate: () => !!collaborationController?.canMutate(),
-    save: saveProject, publish: setProjectLive, select: props.onSelectCircuit,
+    passed: () => missionCheck()?.ok === true,
+    save: saveProject,
+    publish: setProjectLive,
+    select: props.onSelectCircuit,
   });
 
   function persistWorkspaceMode(mode: "freeplay" | "mission", missionId?: string) {
@@ -3091,6 +3025,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const playCampaign = createPlayCampaignState(props.project.id, () => projectLive().metadata);
   const boardOverlayOwner = createStudioBoardOverlayOwner({
     playCampaign,
+    playMetadata: () => projectLive().metadata,
     activeMission,
     locale: localeId,
     clearedToast,
@@ -3171,10 +3106,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
     refresh,
     probeRows,
     nodeByCompPin,
-    inputDrives, setInputDrives,
+    inputDrives,
+    setInputDrives,
     lastEngine: () => lastEngine,
     clockPhase,
     setClockPhase,
+    setClockStepPending,
     edgeWave,
     setEdgeWave,
     projectId: props.project.id,
@@ -3278,8 +3215,12 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
 
   async function goNextMission() {
-    try { if (!(await choosePlayDirection.continueVisual(activeMission()?.id, localeId()))) missionFlow.goNextMission(); }
-    catch (error) { setStatus(error instanceof Error ? error.message : "Could not open the next machine"); }
+    try {
+      if (!(await choosePlayDirection.continueVisual(activeMission()?.id, localeId())))
+        missionFlow.goNextMission();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not open the next machine");
+    }
   }
 
   function saveBlueprint() {
@@ -3377,7 +3318,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
         shell: {
           activeLayerId,
           activeMission,
-          armedFoundryMod, clearArmedFoundry: () => setArmedFoundryMod(null),
+          armedFoundryMod,
+          clearArmedFoundry: () => setArmedFoundryMod(null),
           askWhy,
           assistLabelLocalized,
           beginGestureUndoCapture,
@@ -3443,7 +3385,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
           onPointerUp,
           clearPlacePreview,
           onWheel,
-          online, openMissionById, choosePlayDirection,
+          online,
+          openMissionById,
+          choosePlayDirection,
           packedSimValues,
           peerScreen,
           peers,
@@ -3527,6 +3471,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           activeLayerId,
           activeMission,
           assetQuery,
+          paletteBrowseAll,
           binding,
           canRedo,
           canUndo,
@@ -3541,7 +3486,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           dropPalettePart,
           exportBlif,
           exportStudyData,
-          fitSelection,
+          revealSelection,
           flatPalette,
           foldModule,
           forceReduceMotion,
@@ -3580,6 +3525,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           selectedIds,
           selectedWireIds,
           setAssetQuery,
+          setPaletteBrowseAll,
           setCampaignTick,
           setCleanMode,
           setCompareVersionId,
@@ -3632,10 +3578,11 @@ export function CircuitStudio(props: CircuitStudioProps) {
         overlays: {
           achToast,
           activeMission,
+          playMetadata: () => projectLive().metadata,
           armFoundryModule,
           armedFoundryMod,
           askWhyOnFail,
-          binding,
+          binding: () => binding,
           blueprintMode,
           boardBudget,
           boardRescueModel,
@@ -3649,6 +3596,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           clearedToast,
           components,
           clockPhase,
+          clockStepPending,
           collapse,
           collapseFailureModel,
           completedCountChrome,
@@ -3669,6 +3617,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           grantAchievement,
           hierarchyBlock,
           implLevel,
+          inputDrives,
           isEmpty,
           keyboardTip,
           labDockOpenChrome,
@@ -3737,6 +3686,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           stuckState,
           studyEvents,
           timingCoachSnap,
+          toggleInputDrive,
           tool,
           wallMeterSnap,
         },
@@ -3803,6 +3753,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
           collaborationState,
           components,
           copyRemixJson,
+          desktopSaveCircuit,
+          desktopOpenCircuit,
           crystallizeUnlock,
           dispatchDocumentCommand,
           doResearch,

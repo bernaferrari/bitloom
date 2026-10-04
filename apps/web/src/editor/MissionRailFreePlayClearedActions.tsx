@@ -41,7 +41,7 @@ export function MissionRailFreePlayClearedActions(props: {
       >
         {t("rail.replayFirstLight", props.locale)}
       </button>
-      <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
+      <p class="mt-3 text-xs leading-snug text-muted-foreground" data-free-play-hint>
         {t("railHost.spineDone", props.locale)}
       </p>
     </>

@@ -55,7 +55,7 @@ export function LivingDeviceActions(props: {
       </div>
       <Show when={props.demandLevel >= 5}>
         <div
-          class="mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
+          class="mt-1 rounded border border-success/25 bg-success/10 px-2 py-1 text-xs leading-snug"
           data-demand-max-tip
         >
           <div class="font-650 opacity-90" data-demand-max-tip-goal>

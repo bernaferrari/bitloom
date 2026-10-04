@@ -22,7 +22,10 @@ export function BoardCanvasHandles(props: {
             String(handle.segmentIndex + 1),
           )}
           data-wire-reroute-handle={handle.segmentIndex}
-          style={{ left: `${handle.screen.x}px`, top: `${handle.screen.y}px` }}
+          style={{
+            "--handle-left": `${handle.screen.x}px`,
+            "--handle-top": `${handle.screen.y}px`,
+          }}
           onPointerDown={(event) => {
             props.onHandlePointerDown(handle, event);
           }}

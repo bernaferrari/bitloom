@@ -1,6 +1,5 @@
 import type { CircuitBinding, YComponent } from "@signal-foundry/collab";
 import { bringToFront, sendToBack } from "@signal-foundry/collab";
-import type { ComponentId } from "@signal-foundry/core";
 import type { Netlist } from "@signal-foundry/simulator-js";
 import { getDesktopBridge } from "../lib/desktop";
 import type { ImplementationLevel } from "../lib/implementationDepth";
@@ -27,6 +26,7 @@ import type { WhyPanelProps } from "./WhyPanel";
 import type { ComponentCodePanelProps } from "./ComponentCodePanel";
 import type { RepresentationMode } from "../lib/productLenses";
 import type { ComponentCodeLang } from "@signal-foundry/hdl";
+import { analyzeCombinationalNetlist } from "./combinationalAnalysis";
 
 export type StudioDesignRailOwnerPorts = Readonly<{
   locale: LocaleId;
@@ -73,6 +73,8 @@ export type StudioDesignRailOwnerPorts = Readonly<{
   onExportVhdl: () => void;
   onExportVerilog: () => void;
   onCopyRemix: () => Promise<void> | void;
+  onSaveSnapshot?: () => Promise<void> | void;
+  onOpenSnapshot?: () => Promise<void> | void;
   onImportCirc: DesignRailSharePorts["onImportCirc"];
   collaboration: StudioCollaborationController | null;
   selected: YComponent | null;
@@ -196,6 +198,8 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onExportVhdl: p.onExportVhdl,
       onExportVerilog: p.onExportVerilog,
       onCopyRemix: p.onCopyRemix,
+      ...(p.onSaveSnapshot ? { onSaveSnapshot: p.onSaveSnapshot } : {}),
+      ...(p.onOpenSnapshot ? { onOpenSnapshot: p.onOpenSnapshot } : {}),
       onImportCirc: p.onImportCirc,
       onCreateRoom: (serverUrl, displayName) =>
         requireCollaboration(collab).createRoom(serverUrl, displayName),
@@ -272,6 +276,8 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       state: {
         selected: p.selected,
         selectedCount: p.selectedCount,
+        selectedIds: p.selectedIds(),
+        readOnly: !collab?.canMutate(),
         components: p.components,
         wireCount: p.wireCount,
         simRunning: p.simRunning,
@@ -281,6 +287,7 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
         packedInputDrives: p.packedInputDrives,
       },
       onOpenSupport: () => p.openSupport("softlock"),
+      onAnalyzeCircuit: () => analyzeCombinationalNetlist(p.buildNetlist(), p.components),
       onAlign: p.onAlign,
       onDistribute: p.onDistribute,
       onGroup: p.onGroup,
@@ -290,23 +297,38 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onSnapToGrid: p.onSnapToGrid,
       onBringToFront: () => {
         const binding = p.binding();
-        if (!binding) return;
-        bringToFront(binding, [...p.selectedIds()]);
+        if (!binding || !collab?.canMutate()) return;
+        const ids = p
+          .selectedIds()
+          .filter((id) => binding.components.has(id) && !binding.components.get(id)?.get("locked"));
+        if (!ids.length) return;
+        bringToFront(binding, ids);
         p.refresh();
       },
       onSendToBack: () => {
         const binding = p.binding();
-        if (!binding) return;
-        sendToBack(binding, [...p.selectedIds()]);
+        if (!binding || !collab?.canMutate()) return;
+        const ids = p
+          .selectedIds()
+          .filter((id) => binding.components.has(id) && !binding.components.get(id)?.get("locked"));
+        if (!ids.length) return;
+        sendToBack(binding, ids);
         p.refresh();
       },
       updateComponent: (id, fields) => {
-        if (!p.binding()) return;
+        const component = p.binding()?.components.get(String(id));
+        if (
+          !component ||
+          !collab?.canMutate() ||
+          (component.get("locked") && !("locked" in fields))
+        )
+          return;
         p.dispatchDocumentCommand({ type: "component.update", id, fields });
         p.refresh();
       },
       moveComponent: (id, position) => {
-        if (!p.binding()) return;
+        const component = p.binding()?.components.get(String(id));
+        if (!component || !collab?.canMutate() || component.get("locked")) return;
         p.dispatchDocumentCommand({ type: "component.move", id, position });
         p.refresh();
       },

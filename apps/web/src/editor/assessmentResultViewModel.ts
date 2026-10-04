@@ -1,10 +1,10 @@
 export function examPassClassList(pass: boolean): {
-  "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": boolean;
-  "border-rose-500/40 bg-rose-500/10 text-rose-100": boolean;
+  "border-success/40 bg-success/10 text-success": boolean;
+  "border-destructive/40 bg-destructive/10 text-destructive": boolean;
 } {
   return {
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": pass,
-    "border-rose-500/40 bg-rose-500/10 text-rose-100": !pass,
+    "border-success/40 bg-success/10 text-success": pass,
+    "border-destructive/40 bg-destructive/10 text-destructive": !pass,
   };
 }
 
@@ -17,12 +17,12 @@ export function examRowTitle(domain: string, shortId: string): string {
 }
 
 export function examScoreClassList(ok: boolean): {
-  "text-emerald-400": boolean;
-  "text-rose-400": boolean;
+  "text-success": boolean;
+  "text-destructive": boolean;
 } {
   return {
-    "text-emerald-400": ok,
-    "text-rose-400": !ok,
+    "text-success": ok,
+    "text-destructive": !ok,
   };
 }
 

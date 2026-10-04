@@ -16,7 +16,7 @@ export function LabCoachPipeView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
   return (
     <Show when={p.tab === "pipe" && pipeSnap()}>
       <div
-        class="text-[12px] leading-snug"
+        class="text-xs leading-snug"
         data-pipe-coach
         data-pipe-stages
         data-pipe-hazard={pipeSnap()!.hazard}
@@ -46,10 +46,10 @@ export function LabCoachPipeView(p: LabCoachPipeBitsPanelsProps): JSX.Element {
         <p class="mb-0.5 opacity-80" data-pipe-blurb>
           {p.faceLiving(pipeSnap()!.blurb)}
         </p>
-        <p class="mb-0.5 text-[12px] opacity-70" data-pipe-fix>
+        <p class="mb-0.5 text-xs opacity-70" data-pipe-fix>
           {t("coach.fixLabel", localeId())}: {p.faceLiving(pipeSnap()!.fix)}
         </p>
-        <p class="mb-1 text-[12px] opacity-70" data-pipe-cpi-blurb>
+        <p class="mb-1 text-xs opacity-70" data-pipe-cpi-blurb>
           {p.faceLiving(pipeSnap()!.cpiBlurb)}
         </p>
         <label class="mb-1 flex items-center gap-1" data-pipe-forward-label>

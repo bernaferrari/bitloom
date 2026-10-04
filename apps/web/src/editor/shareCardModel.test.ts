@@ -54,9 +54,7 @@ describe("share card model — export and import ports", () => {
         .replace("{parts}", "3")
         .replace("{wires}", "7"),
     );
-    expect(clipboardShareText(line, "https://example.test/app")).toBe(
-      `${line}\nhttps://example.test/app`,
-    );
+    expect(clipboardShareText(line, "Proj", "Top")).toBe(`Proj / Top\n${line}`);
     expect(
       importReportHeadline(
         { ok: true, profile: "subset", items: [], placeables: [{ id: "a" }, { id: "b" }] },

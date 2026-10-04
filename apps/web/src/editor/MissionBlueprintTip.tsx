@@ -10,7 +10,7 @@ export function MissionBlueprintTip(props: {
     <Show when={props.tip}>
       {(tip) => (
         <div
-          class="mt-2 rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1.5 text-[12px] leading-snug"
+          class="mt-2 rounded border border-accent/25 bg-accent/10 px-2 py-1.5 text-xs leading-snug"
           data-blueprint-tip
           data-blueprint-tip-mission={props.missionId}
         >

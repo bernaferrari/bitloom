@@ -163,7 +163,7 @@ export function createStudioKeyboardOwner(p: StudioKeyboardOwnerPorts) {
           p.clearArmedFoundry();
           p.setStatus(t(keyboardClearStatusKey(true), p.locale()));
         } else p.setStatus(t(keyboardClearStatusKey(false), p.locale()));
-        requestAnimationFrame(() => p.focusCanvas());
+        p.focusCanvas();
       },
       keyboardHelp: () => {
         p.setSettingsSupportOpen(true);

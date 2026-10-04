@@ -69,6 +69,16 @@ describe("resolveKeyboardIntent", () => {
     expect(resolveKeyboardIntent(stroke("g", { [modifier]: true, shiftKey: true }), state)).toEqual(
       { type: "selection.group", ungroup: true },
     );
+    expect(resolveKeyboardIntent(stroke("Enter", { [modifier]: true }), state)).toEqual({
+      type: "mission.test",
+    });
+  });
+
+  it("supports the conventional Windows redo shortcut", () => {
+    expect(resolveKeyboardIntent(stroke("y", { ctrlKey: true }), state)).toEqual({
+      type: "history",
+      redo: true,
+    });
   });
 
   it.each(["input", "textarea", "contenteditable"] as const)(
@@ -126,17 +136,21 @@ describe("resolveKeyboardIntent", () => {
     });
   });
 
-  it("preserves selection-sensitive single-key tools", () => {
+  it("keeps tool shortcuts stable and gives flips an explicit modifier", () => {
     expect(resolveKeyboardIntent(stroke("v"), { ...state, selectionCount: 2 })).toEqual({
-      type: "selection.flip",
-      axis: "v",
+      type: "tool.select",
     });
     expect(resolveKeyboardIntent(stroke("v"), state)).toEqual({ type: "tool.select" });
     expect(resolveKeyboardIntent(stroke("h"), { ...state, selectionCount: 1 })).toEqual({
-      type: "selection.flip",
-      axis: "h",
+      type: "tool.pan",
     });
     expect(resolveKeyboardIntent(stroke("h"), state)).toEqual({ type: "tool.pan" });
+    expect(
+      resolveKeyboardIntent(stroke("V", { shiftKey: true }), { ...state, selectionCount: 1 }),
+    ).toEqual({ type: "selection.flip", axis: "v" });
+    expect(
+      resolveKeyboardIntent(stroke("H", { shiftKey: true }), { ...state, selectionCount: 1 }),
+    ).toEqual({ type: "selection.flip", axis: "h" });
   });
 
   it("maps navigation and mode controls", () => {
@@ -176,5 +190,23 @@ describe("resolveKeyboardIntent", () => {
         selectionCount: 1,
       }),
     ).toEqual({ type: "history", redo: false });
+  });
+
+  it.each(["Tab", "ArrowRight", "ArrowUp", "Delete", "Backspace", "Home", "End", "PageDown"])(
+    "leaves %s to a focused native control",
+    (key) => {
+      expect(
+        resolveKeyboardIntent(stroke(key), { ...state, target: "control", selectionCount: 1 }),
+      ).toEqual({ type: "none" });
+    },
+  );
+
+  it("does not repeat Escape mode changes while the key is held", () => {
+    expect(resolveKeyboardIntent(stroke("Escape", { repeat: true }), state)).toEqual({
+      type: "none",
+    });
+    expect(
+      resolveKeyboardIntent(stroke("Escape", { repeat: true }), { ...state, paused: true }),
+    ).toEqual({ type: "none" });
   });
 });

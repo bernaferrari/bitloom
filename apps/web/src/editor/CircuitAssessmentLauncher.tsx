@@ -27,13 +27,13 @@ export function CircuitAssessmentLauncher(props: {
   return (
     <section class="space-y-3 p-3" data-circuit-assessment-launcher>
       <div>
-        <h2 class="text-[15px] font-700 tracking-normal">{labels().title}</h2>
-        <p class="mt-1 text-[12px] leading-snug text-muted-foreground">{labels().body}</p>
+        <h2 class="ui-text-15 font-700 tracking-normal">{labels().title}</h2>
+        <p class="mt-1 text-xs leading-snug text-muted-foreground">{labels().body}</p>
       </div>
       <div class="grid gap-2">
         {assessments.map((assessment) => (
           <article class="rounded-xl border border-border/70 bg-background/35 p-3">
-            <div class="text-[12px] font-700">{assessment.objective}</div>
+            <div class="text-xs font-700">{assessment.objective}</div>
             <button
               type="button"
               class="cs-btn cs-btn--sm mt-2 w-full"

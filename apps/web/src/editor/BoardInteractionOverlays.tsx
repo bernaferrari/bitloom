@@ -58,7 +58,10 @@ export function BoardInteractionOverlays(props: BoardInteractionOverlaysProps) {
         <div
           class="cs-wire-hint"
           classList={{ "is-valid": props.wireHint.valid, "is-invalid": !props.wireHint.valid }}
-          style={{ left: `${props.wireHint.left + 14}px`, top: `${props.wireHint.top + 14}px` }}
+          style={{
+            "--wire-hint-left": `${props.wireHint.left + 14}px`,
+            "--wire-hint-top": `${props.wireHint.top + 14}px`,
+          }}
           role="status"
           aria-live="polite"
           data-wire-connection-hint
@@ -74,19 +77,19 @@ export function BoardInteractionOverlays(props: BoardInteractionOverlaysProps) {
         <div class="cs-board-overlay-stack cs-board-overlay-stack--tool-status" role="status">
           <Show when={props.stampBanner}>
             <div
-              class="cs-pill px-3 py-1.5 text-[12px] font-medium text-primary"
+              class="cs-pill px-3 py-1.5 text-xs font-medium text-primary"
               data-blueprint-stamp-banner
             >
               {props.stampBanner}
             </div>
           </Show>
           <Show when={props.toolHints.placementVisible}>
-            <div class="cs-pill px-3 py-1.5 text-[12px] font-medium text-muted-foreground">
+            <div class="cs-pill px-3 py-1.5 text-xs font-medium text-muted-foreground">
               {props.toolHints.placementLabel}
             </div>
           </Show>
           <Show when={props.toolHints.wireVisible}>
-            <div class="cs-pill px-3 py-1.5 text-[12px] font-medium text-foreground/85 shadow-sm">
+            <div class="cs-pill px-3 py-1.5 text-xs font-medium text-foreground/85 shadow-sm">
               {props.toolHints.wireActive
                 ? props.toolHints.wireActiveLabel
                 : props.toolHints.wireIdleLabel}

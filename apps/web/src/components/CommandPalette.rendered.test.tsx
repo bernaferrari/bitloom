@@ -31,6 +31,35 @@ const commands: readonly CommandItem[] = [
 ];
 
 describe("CommandPalette", () => {
+  it("explains pending component loading and keeps the typed query when commands arrive", () => {
+    const [items, setItems] = createSignal<readonly CommandItem[]>([]);
+    const [pending, setPending] = createSignal<string | undefined>("Loading components…");
+    const run = vi.fn();
+    rendered = renderSolid(() => (
+      <CommandPalette
+        open
+        locale="en"
+        commands={items()}
+        pendingMessage={pending()}
+        isMac
+        onClose={vi.fn()}
+      />
+    ));
+    const input = rendered.container.querySelector("input")!;
+    input.value = "multiply";
+    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    expect(rendered.container.querySelector("[role=status]")?.textContent).toBe(
+      "Loading components…",
+    );
+    setItems([{ id: "multiply", label: "Insert Multiply", category: "components", run }]);
+    setPending(undefined);
+    expect(input.value).toBe("multiply");
+    expect(rendered.container.querySelector("[role=option]")?.getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(run).toHaveBeenCalledOnce();
+  });
   it("fuzzy-searches categorized commands and runs the roving selection", async () => {
     const onClose = vi.fn();
     const [open] = createSignal(true);
@@ -40,6 +69,8 @@ describe("CommandPalette", () => {
     await Promise.resolve();
     const input = rendered.container.querySelector("input") as HTMLInputElement;
     expect(document.activeElement).toBe(input);
+    expect(input.getAttribute("role")).toBe("combobox");
+    expect(input.getAttribute("aria-expanded")).toBe("true");
     expect(
       [...rendered.container.querySelectorAll("[role=group]")].map((node) =>
         node.getAttribute("aria-label"),
@@ -87,6 +118,19 @@ describe("CommandPalette", () => {
       rendered.container.querySelector('[aria-selected="true"]')?.getAttribute("data-command-id"),
     ).toBe("export");
     dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+  it("dismisses from a touch backdrop without dismissing taps inside the palette", () => {
+    const onClose = vi.fn();
+    rendered = renderSolid(() => (
+      <CommandPalette open locale="en" commands={commands} isMac={false} onClose={onClose} />
+    ));
+    const input = rendered.container.querySelector("input")!;
+    input.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    rendered.container
+      .querySelector(".cs-command-backdrop")!
+      .dispatchEvent(new Event("pointerdown", { bubbles: true }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 });

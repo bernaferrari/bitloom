@@ -24,9 +24,9 @@ export function CmosForgeNetworkEditor(props: {
           <div class="mt-2 space-y-1 rounded-lg border border-border/50 p-2">
             <For each={fets()}>
               {(f, i) => (
-                <div class="flex flex-wrap items-center gap-1 font-mono text-[12px]">
+                <div class="flex flex-wrap items-center gap-1 font-mono text-xs">
                   <select
-                    class="cs-fig-input max-w-[4.5rem]"
+                    class="cs-fig-input ui-max-w-pin"
                     value={f.kind}
                     onChange={(e) =>
                       props.onCustomFets(toggleFetField(fets(), i(), "kind", e.currentTarget.value))
@@ -37,14 +37,14 @@ export function CmosForgeNetworkEditor(props: {
                   </select>
                   <span>g=</span>
                   <input
-                    class="cs-fig-input max-w-[3rem]"
+                    class="cs-fig-input ui-max-w-bit"
                     value={f.gate}
                     onInput={(e) =>
                       props.onCustomFets(toggleFetField(fets(), i(), "gate", e.currentTarget.value))
                     }
                   />
                   <input
-                    class="cs-fig-input max-w-[3rem]"
+                    class="cs-fig-input ui-max-w-bit"
                     value={f.a}
                     onInput={(e) =>
                       props.onCustomFets(toggleFetField(fets(), i(), "a", e.currentTarget.value))
@@ -52,7 +52,7 @@ export function CmosForgeNetworkEditor(props: {
                   />
                   <span>—</span>
                   <input
-                    class="cs-fig-input max-w-[3rem]"
+                    class="cs-fig-input ui-max-w-bit"
                     value={f.b}
                     onInput={(e) =>
                       props.onCustomFets(toggleFetField(fets(), i(), "b", e.currentTarget.value))
@@ -63,7 +63,7 @@ export function CmosForgeNetworkEditor(props: {
             </For>
             <button
               type="button"
-              class="text-[12px] text-primary"
+              class="text-xs text-primary"
               onClick={() => props.onCustomFets(appendDefaultFet(fets() ?? []))}
             >
               {t("cmos.addFet", props.locale)}

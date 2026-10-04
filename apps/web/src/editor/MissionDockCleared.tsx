@@ -19,10 +19,10 @@ export function MissionDockCleared(props: {
 }) {
   return (
     <div class="flex h-full min-h-0 flex-col overflow-auto px-3 py-4" data-mission-dock="cleared">
-      <div class="mb-2 text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-400/90">
+      <div class="mb-2 text-xs font-700 uppercase tracking-kicker text-success/90">
         {t("dock.missionCleared", props.locale)}
       </div>
-      <div class="text-[15px] font-650 tracking-normal">
+      <div class="ui-text-15 font-650 tracking-normal">
         {props.continuation
           ? t("play.inverterComplete", props.locale)
           : missionCopy(props.mission.id, props.locale, props.mission).title}
@@ -34,7 +34,7 @@ export function MissionDockCleared(props: {
         predLocal={{}}
         check={props.check}
       />
-      <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+      <p class="mt-2 text-xs leading-relaxed text-muted-foreground">
         {props.showPathHint
           ? t("dock.certTrackDone", props.locale)
           : t("dock.clearedWarm", props.locale)}
@@ -42,13 +42,13 @@ export function MissionDockCleared(props: {
       <Show when={props.continuation}>
         {(next) => (
           <div class="mt-3 rounded-lg border border-border p-3" data-play-board-next>
-            <strong class="text-[13px]">{next().label}</strong>
-            <p class="mt-1 text-[12px] leading-relaxed">{next().hint}</p>
+            <strong class="ui-text-13">{next().label}</strong>
+            <p class="mt-1 text-xs leading-relaxed">{next().hint}</p>
           </div>
         )}
       </Show>
       <Show when={!props.continuation}>
-        <p class="mt-2 text-[12px] leading-snug text-muted-foreground" data-dock-cleared-tip>
+        <p class="mt-2 text-xs leading-snug text-muted-foreground" data-dock-cleared-tip>
           {props.showPathHint
             ? t("dock.clearedPathTip", props.locale)
             : t("dock.clearedTip", props.locale)}
@@ -91,7 +91,7 @@ export function MissionDockCleared(props: {
         </div>
       </Show>
       <Show when={!!props.celebrateActive && !props.continuation}>
-        <p class="mt-4 text-[12px] text-muted-foreground" data-dock-clear-defer>
+        <p class="mt-4 text-xs text-muted-foreground" data-dock-clear-defer>
           {t("dock.centerToastNext", props.locale)}
         </p>
       </Show>

@@ -48,6 +48,7 @@ export type StudioInspectPorts = Readonly<{
   wires: () => YWire[];
   inputDrives: () => Record<string, Logic>;
   setInputDrives: (drives: Record<string, Logic>) => void;
+  clockStepPending?: () => boolean;
   setSelectedIds: (ids: string[]) => void;
   setSelectedWireIds: (ids: string[]) => void;
   signalNames: () => Record<string, string>;
@@ -104,6 +105,7 @@ export function createStudioInspectActions(p: StudioInspectPorts): StudioInspect
   }
 
   function applyFailVector(failIn: Record<string, string> | null | undefined): boolean {
+    if (p.clockStepPending?.()) return false;
     if (!p.binding()) return false;
     const plan = applyFailVectorDrives(
       failIn,

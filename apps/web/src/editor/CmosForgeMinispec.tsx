@@ -43,14 +43,14 @@ export function CmosForgeMinispec(props: {
         </button>
       </Show>
       <div class="mt-2">
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+        <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
           {t("cmos.minispec", configuredLocale())}
         </div>
         <For each={MINISPEC_EXAMPLES}>
           {(ex) => (
             <button
               type="button"
-              class="mt-1 w-full rounded-lg border border-border/50 px-2 py-1 text-left font-mono text-[12px] text-muted-foreground hover:bg-muted/30"
+              class="mt-1 w-full rounded-lg border border-border/50 px-2 py-1 text-left font-mono text-xs text-muted-foreground hover:bg-muted/30"
               onClick={() => {
                 const r = elaborateMinispec(ex);
                 if (r && props.onMinispecPlace) props.onMinispecPlace(ex);

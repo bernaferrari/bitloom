@@ -7,7 +7,7 @@ export function BoardDecisionWallOverlay(props: BoardDecisionOverlaysProps) {
     <Show when={props.wall} keyed>
       {(wall) => (
         <div class="pointer-events-auto absolute bottom-14 right-3 z-30" data-wall-meter>
-          <div class="mb-0.5 text-[12px] font-650 opacity-90" data-wall-job>
+          <div class="mb-0.5 text-xs font-650 opacity-90" data-wall-job>
             {wall.jobTitle}
           </div>
           <div class="flex flex-wrap gap-1">
@@ -17,7 +17,7 @@ export function BoardDecisionWallOverlay(props: BoardDecisionOverlaysProps) {
           </div>
           <Show when={wall.stampBlurb}>
             <div
-              class="mt-0.5 max-w-[220px] text-[12px] leading-snug opacity-85"
+              class="mt-0.5 max-w-55 text-xs leading-snug opacity-85"
               data-wall-stamp-blurb
             >
               {wall.stampBlurb}
@@ -50,7 +50,7 @@ export function BoardDecisionWallOverlay(props: BoardDecisionOverlaysProps) {
           <Show when={props.tip} keyed>
             {(tip) => (
               <div
-                class="mt-1 max-w-[200px] rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+                class="mt-1 max-w-50 rounded border border-info/20 bg-info/10 px-2 py-1 text-xs leading-snug"
                 data-width-wall-tip
                 data-width-wall-tip-mission={tip.missionId}
               >

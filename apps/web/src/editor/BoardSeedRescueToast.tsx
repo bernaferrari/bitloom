@@ -19,14 +19,14 @@ export function BoardSeedRescueToast(props: {
 }) {
   return (
     <div class="cs-toast-wrap" data-seed-rescue data-overlay-item={toastOverlayItem("rescue")}>
-      <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2">
+      <div class="cs-toast pointer-events-auto flex ui-max-w-toast flex-col gap-2">
         <div>
           <span class="cs-toast-kicker">{props.rescue.kicker}</span>
           <span class="cs-toast-title">{props.rescue.title}</span>
           <span class="cs-toast-next">{props.rescue.description}</span>
         </div>
         <div
-          class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
+          class="rounded border border-warning/20 bg-warning/10 px-2 py-1 text-xs leading-snug"
           data-seed-rescue-softlock-tip
           data-first-hour-softlock-tip
         >
@@ -35,7 +35,7 @@ export function BoardSeedRescueToast(props: {
         <Show when={props.tip} keyed>
           {(tip) => (
             <div
-              class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+              class="rounded border border-info/20 bg-info/10 px-2 py-1 text-xs leading-snug"
               data-seed-rescue-tip
               data-seed-rescue-tip-mission={tip.missionId}
             >

@@ -4,6 +4,7 @@ import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ExperienceChrome } from "./ExperienceChrome";
 import { recordFirstHourEvent } from "./firstHourCampaignOwner";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
+import { createEmptyProject } from "@signal-foundry/project-model";
 
 describe("ExperienceChrome", () => {
   let rendered: RenderedSolid;
@@ -51,6 +52,65 @@ describe("ExperienceChrome", () => {
     rendered.dispose();
   });
 
+  it("replaces the intro campaign with the chosen machine's actual stage", () => {
+    const project = createEmptyProject({ name: "My score" });
+    const circuitId = project.circuits[0]!.id;
+    project.metadata = {
+      experience: "play",
+      playCampaign: FIRST_HOUR_CAMPAIGN_ID,
+      playMachine: "score",
+      playDirection: "visual",
+      playDirectionCircuitId: circuitId,
+      [`playMission:${circuitId}`]: "sf.counter4",
+    };
+    rendered = renderSolid(() => (
+      <ExperienceChrome
+        experience="play"
+        locale="en"
+        project={project}
+        projectId={project.id}
+        circuitId={circuitId}
+        playCampaign={FIRST_HOUR_CAMPAIGN_ID}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-play-machine-progress]")?.textContent).toContain(
+      "1/3 · Build the counter",
+    );
+    expect(rendered.container.querySelector("[data-play-campaign-progress]")).toBeNull();
+    expect(rendered.container.querySelector("[data-play-direction-chooser]")).toBeNull();
+    expect(rendered.container.querySelector("[data-experience-goal]")).toBeNull();
+    rendered.dispose();
+  });
+
+  it("keeps the chosen machine journey when a player inspects a custom chip sheet", () => {
+    const project = createEmptyProject({ name: "My score" });
+    const circuitId = project.circuits[0]!.id;
+    project.metadata = {
+      experience: "play",
+      playCampaign: FIRST_HOUR_CAMPAIGN_ID,
+      playMachine: "score",
+      playDirection: "visual",
+      playDirectionCircuitId: circuitId,
+      [`playMission:${circuitId}`]: "sf.counter4",
+    };
+    rendered = renderSolid(() => (
+      <ExperienceChrome
+        experience="play"
+        locale="en"
+        project={project}
+        projectId={project.id}
+        circuitId="custom-chip-sheet"
+        playCampaign={FIRST_HOUR_CAMPAIGN_ID}
+      />
+    ));
+    expect(rendered.container.querySelector("[data-play-machine-progress]")?.textContent).toContain(
+      "1/3 · Build the counter",
+    );
+    expect(rendered.container.querySelector("[data-play-campaign-progress]")).toBeNull();
+    expect(rendered.container.querySelector('[aria-current="step"]')).toBeNull();
+    rendered.dispose();
+  });
+
   it("shows and updates the durable Play campaign goal for a first-hour project", () => {
     localStorage.clear();
     rendered = renderSolid(() => (
@@ -76,6 +136,52 @@ describe("ExperienceChrome", () => {
     expect(
       rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
     ).toContain("1/8 · Wire and test the inverter");
+    rendered.dispose();
+  });
+
+  it("makes display pressure reachable from the goal without granting progress for opening it", () => {
+    localStorage.clear();
+    const openDemand = vi.fn();
+    rendered = renderSolid(() => (
+      <ExperienceChrome
+        experience="play"
+        locale="en"
+        projectId="demand-goal"
+        playCampaign={FIRST_HOUR_CAMPAIGN_ID}
+        onOpenPlayDemand={openDemand}
+      />
+    ));
+    const recorder = {
+      projectId: "demand-goal",
+      experience: "play" as const,
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: localStorage,
+    };
+    expect(rendered.container.querySelector("[data-play-campaign-action]")).toBeNull();
+    for (const event of [
+      "direct-wire",
+      "inversion-wired",
+      "prediction-made",
+      "pattern-repeated",
+      "chip-made",
+      "workload-run",
+    ] as const) {
+      recordFirstHourEvent(recorder, event);
+    }
+    const action = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-play-campaign-action="display-pressure"]',
+    );
+    expect(action?.textContent).toContain("6/8 · Raise display demand");
+    action?.click();
+    expect(openDemand).toHaveBeenCalledOnce();
+    expect(action?.textContent).toContain("6/8 · Raise display demand");
+    recordFirstHourEvent(recorder, "display-pressure-observed");
+    expect(rendered.container.querySelector("[data-play-campaign-action]")).toBeTruthy();
+    recordFirstHourEvent(recorder, "display-pressure");
+    expect(rendered.container.querySelector("[data-play-campaign-action]")).toBeNull();
+    expect(
+      rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
+    ).toContain("7/8");
     rendered.dispose();
   });
 

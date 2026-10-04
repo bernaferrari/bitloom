@@ -14,7 +14,6 @@ export function ComponentCodeStarlarkActions(props: {
       <Button
         variant="ghost"
         size="xs"
-        class="h-7 px-2 text-[12px]"
         data-code-export
         onClick={() => props.onExport(props.language)}
       >
@@ -24,7 +23,6 @@ export function ComponentCodeStarlarkActions(props: {
         <Button
           variant="soft"
           size="xs"
-          class="h-7 px-2 text-[12px]"
           data-code-run-inverter
           onClick={() => props.onRunStarlarkExample("inverter")}
         >
@@ -33,7 +31,6 @@ export function ComponentCodeStarlarkActions(props: {
         <Button
           variant="ghost"
           size="xs"
-          class="h-7 px-2 text-[12px]"
           data-code-run-half-adder
           onClick={() => props.onRunStarlarkExample("half_adder")}
         >

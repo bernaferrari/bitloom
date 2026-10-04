@@ -8,7 +8,7 @@ export function MissionPredTip(props: MissionPredCoachProps) {
   return (
     <Show when={notTipForMission(mission().id, locale())}>
       <div
-        class="mt-1.5 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
+        class="mt-1.5 rounded border border-warning/25 bg-warning/10 px-2 py-1 text-xs leading-snug"
         data-pred-tip
         data-pred-tip-mission={mission().id}
       >

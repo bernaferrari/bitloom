@@ -115,6 +115,57 @@ describe("capability-negotiated WASM simulator", () => {
     engine.dispose();
   });
 
+  it("passes programmed ROM words through the packaged native JSON bridge", () => {
+    const netlist: Netlist = {
+      nodes: ["a1", "a0", "y"],
+      gates: [
+        { id: "a1", kind: "INPUT", inputs: [], output: "a1", drive: "0" },
+        { id: "a0", kind: "INPUT", inputs: [], output: "a0", drive: "0" },
+        { id: "rom", kind: "ROM4", inputs: ["a1", "a0"], output: "y", code: "0101" },
+      ],
+    };
+    for (const timed of [false, true]) {
+      const engine = createWasmEngine(netlist)!;
+      const outputs: string[] = [];
+      for (let address = 0; address < 4; address++) {
+        engine.setInput("a1", address & 2 ? "1" : "0");
+        engine.setInput("a0", address & 1 ? "1" : "0");
+        outputs.push((timed ? engine.settleTimed() : engine.settle()).values.y!);
+      }
+      expect(outputs.join("")).toBe("0101");
+      engine.dispose();
+    }
+  });
+
+  it("initializes scalar RAM from saved words and keeps live writes independent of that seed", () => {
+    const netlist: Netlist = {
+      nodes: ["a2", "a1", "a0", "we", "d", "q"],
+      gates: [
+        ...["a2", "a1", "a0", "we", "d"].map((id) => ({ id, kind: "INPUT" as const, inputs: [], output: id, drive: "0" as const })),
+        { id: "ram", kind: "RAM8", inputs: ["a2", "a1", "a0", "we", "d"], output: "q", code: "10000001" },
+      ],
+    };
+    for (const timed of [false, true]) {
+      const engine = createWasmEngine(netlist)!;
+      const read = () => (timed ? engine.settleTimed() : engine.settle()).values.q;
+      expect(read()).toBe("1");
+      engine.setInput("a0", "1");
+      expect(read()).toBe("0");
+      engine.setInput("a2", "1"); engine.setInput("a1", "1");
+      expect(read()).toBe("1");
+      engine.setInput("a2", "0"); engine.setInput("a1", "0"); engine.setInput("a0", "0");
+      engine.setInput("we", "1"); engine.setInput("d", "0");
+      expect(read()).toBe("0");
+      engine.setInput("we", "0");
+      expect(read()).toBe("0");
+      engine.dispose();
+      const reload = createWasmEngine(netlist)!;
+      expect((timed ? reload.settleTimed() : reload.settle()).values.q).toBe("1");
+      reload.dispose();
+    }
+    expect(netlist.gates.at(-1)?.code).toBe("10000001");
+  });
+
   it("keeps an aliased output probe from creating X on a timed rerun", () => {
     const netlist = {
       nodes: ["a", "y"],

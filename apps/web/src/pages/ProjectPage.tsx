@@ -14,6 +14,7 @@ import type { ProjectDocument } from "@signal-foundry/project-model";
 import { track } from "../lib/analytics";
 import { assessmentById } from "../lib/learningEvidence";
 import { preloadStarterSeedRuntime } from "../editor/starterSeedRuntime";
+import { createSessionClipboardStore } from "../editor/selection/sessionClipboard";
 import { ProjectRouteState } from "./ProjectRouteState";
 import "./ProjectRoute.css";
 
@@ -28,11 +29,15 @@ export function ProjectPage() {
   const [selectedCircuit, setSelectedCircuit] = createSignal<string | null>(null);
   const [projectRevision, setProjectRevision] = createSignal(0);
   const [focusStudioOnMount, setFocusStudioOnMount] = createSignal(false);
+  const sessionClipboard = createSessionClipboardStore();
 
   const selectCircuit = (id: string) => {
     const current = loadProject(params.projectId);
     const selected = current?.circuits.find((circuit) => circuit.id === id);
-    if (current?.metadata.playFirstMachineCircuitId && selected) {
+    if (
+      (current?.metadata.playFirstMachineCircuitId || current?.metadata.playMachine === "score") &&
+      selected
+    ) {
       saveProject({
         ...current,
         activeCircuitId: selected.id,
@@ -106,6 +111,7 @@ export function ProjectPage() {
                   circuitName={activeCircuitName()}
                   onSelectCircuit={selectCircuit}
                   focusOnMount={focusStudioOnMount()}
+                  sessionClipboard={sessionClipboard}
                   {...(learningAssessmentId()
                     ? { learningAssessmentId: learningAssessmentId() as string }
                     : {})}

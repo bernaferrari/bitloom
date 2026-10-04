@@ -28,7 +28,7 @@ export function LabCoachJkView(p: LabCoachMutexSrPanelsProps): JSX.Element {
               {labCoachJkQPlus(snap().qNext)}
             </span>
           </div>
-          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-jk-pins>
+          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-jk-pins>
             <span class="cs-chip cs-chip--xs">{labCoachPinLabel("J", p.jkJ())}</span>
             <span class="cs-chip cs-chip--xs">{labCoachPinLabel("K", p.jkK())}</span>
             <span class="cs-chip cs-chip--xs" data-jk-d>

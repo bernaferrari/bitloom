@@ -1,12 +1,16 @@
 import type { YComponent, YJunction, YWire } from "@signal-foundry/collab";
+import { isPackedArithmeticType } from "@signal-foundry/components";
 import { createPackedLogicValue } from "@signal-foundry/core";
 import {
   elaboratePackedNetlistV2,
+  lowerPackedArithmeticPart,
   type FlatPackedNetlistV2,
   type HierarchicalPackedNetlistV2,
   type PackedGateSpecV2,
+  type PackedNodeV2,
 } from "@signal-foundry/simulator-js";
 import { componentWorldPins, type GeometryCircuitLibrary } from "../document/componentGeometry";
+import { packedMemoryInitialContents } from "../memoryContents";
 
 const PACKED_TYPE = /^C-BUS(1|4|8)-(INPUT|OUTPUT|NOT|AND|OR|XOR)$/;
 const PACKED_ADAPTERS = new Set(["C-BUS8-SPLIT4", "C-BUS8-CONCAT4"]);
@@ -25,6 +29,7 @@ const NON_SIMULATED = new Set(["C-NOTE", "C-CONTRACT"]);
 export type PackedStudioIssueCode =
   | "mixed-simulation-models"
   | "unsupported-packed-component"
+  | "invalid-wire-endpoint"
   | "wire-width-mismatch"
   | "net-width-mismatch";
 
@@ -87,7 +92,12 @@ function pointKey(x: number, y: number): string {
 }
 
 function isPacked(typeId: string): boolean {
-  return PACKED_TYPE.test(typeId) || PACKED_ADAPTERS.has(typeId) || PACKED_ADVANCED.has(typeId);
+  return (
+    PACKED_TYPE.test(typeId) ||
+    PACKED_ADAPTERS.has(typeId) ||
+    PACKED_ADVANCED.has(typeId) ||
+    isPackedArithmeticType(typeId)
+  );
 }
 
 function packedGate(
@@ -175,7 +185,7 @@ function packedGate(
         clock: node("clk"),
         readData: node("readData"),
       },
-      config: { addressWidth: 4, dataWidth: 8 },
+      config: { addressWidth: 4, dataWidth: 8, initial: packedMemoryInitialContents(component) },
     };
   }
   return null;
@@ -219,10 +229,19 @@ export function buildPackedStudioNetlist(
     }),
   );
   const pinsAt = new Map<string, Pin[]>();
+  const pinByKey = new Map(pins.map((pin) => [pin.key, pin]));
+  const referencedPins = new Set(
+    wires.flatMap((wire) =>
+      [wire.start, wire.end].flatMap((endpoint) =>
+        endpoint ? [`pin:${endpoint.componentId}:${endpoint.pinId}`] : [],
+      ),
+    ),
+  );
   for (const pin of pins)
     pinsAt.set(pointKey(pin.x, pin.y), [...(pinsAt.get(pointKey(pin.x, pin.y)) ?? []), pin]);
   for (const colocated of pinsAt.values()) {
-    for (const pin of colocated.slice(1)) sets.union(colocated[0]!.key, pin.key);
+    const legacy = colocated.filter((pin) => !referencedPins.has(pin.key));
+    for (const pin of legacy.slice(1)) sets.union(legacy[0]!.key, pin.key);
   }
 
   const wireKeys = new Map<string, string>();
@@ -231,6 +250,20 @@ export function buildPackedStudioNetlist(
     const key = `wire:${wire.id}`;
     sets.add(key);
     wireKeys.set(String(wire.id), key);
+    if (wire.start || wire.end) {
+      for (const endpoint of [wire.start, wire.end]) {
+        if (!endpoint) continue;
+        const pin = pinByKey.get(`pin:${endpoint.componentId}:${endpoint.pinId}`);
+        if (!pin)
+          return {
+            ok: false,
+            code: "invalid-wire-endpoint",
+            detail: `${wire.id}: ${endpoint.componentId}.${endpoint.pinId}`,
+          };
+        sets.union(key, pin.key);
+      }
+      continue;
+    }
     for (let index = 0; index + 1 < wire.points.length; index += 2) {
       const position = pointKey(wire.points[index]!, wire.points[index + 1]!);
       wiresAt.set(position, [...(wiresAt.get(position) ?? []), key]);
@@ -298,15 +331,24 @@ export function buildPackedStudioNetlist(
       .sort((left, right) => String(left.id).localeCompare(String(right.id)))
       .map((component, index) => [String(component.id), `g_${index}`]),
   );
-  const gates = packedComponents
-    .map((component) =>
-      packedGate(component, gateIdByComponent.get(String(component.id))!, (pinId) =>
-        localNode(String(component.id), pinId),
-      ),
-    )
-    .filter((gate): gate is PackedGateSpecV2 => gate !== null);
+  const gates: PackedGateSpecV2[] = [];
+  const internalNodes: PackedNodeV2[] = [];
+  const componentByGate: Record<string, string> = {};
+  for (const component of packedComponents) {
+    const id = gateIdByComponent.get(String(component.id))!;
+    const pin = (pinId: string) => localNode(String(component.id), pinId);
+    const lowered = lowerPackedArithmeticPart(component.typeId, id, pin);
+    const regular = lowered ? null : packedGate(component, id, pin);
+    const componentGates = lowered?.gates ?? (regular ? [regular] : []);
+    internalNodes.push(...(lowered?.nodes ?? []));
+    gates.push(...componentGates);
+    for (const gate of componentGates) componentByGate[`main/${gate.id}`] = String(component.id);
+  }
   const module = {
-    nodes: roots.map((root) => ({ id: nodeByRoot.get(root)!, width: [...widths.get(root)!][0]! })),
+    nodes: [
+      ...roots.map((root) => ({ id: nodeByRoot.get(root)!, width: [...widths.get(root)!][0]! })),
+      ...internalNodes,
+    ],
     gates,
   };
   const netlist: HierarchicalPackedNetlistV2 = {
@@ -356,14 +398,7 @@ export function buildPackedStudioNetlist(
             `main/${gateIdByComponent.get(String(component.id))}`,
           ]),
       ),
-      componentByGate: Object.fromEntries(
-        gates.map((gate) => [
-          `main/${gate.id}`,
-          packedComponents.find(
-            (component) => gateIdByComponent.get(String(component.id)) === gate.id,
-          )!.id,
-        ]),
-      ),
+      componentByGate,
       nodeByComponentPin,
       wireNodeById: Object.fromEntries(
         wires.map((wire) => [

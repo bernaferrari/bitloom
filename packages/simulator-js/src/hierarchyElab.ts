@@ -771,12 +771,13 @@ export function netlistFromCircuit(
         delayPs: defaultGateDelayPs("ROM4"),
       });
     } else if (c.typeId === "C-RAM8") {
+      const code = String((c as { code?: string }).code ?? "");
       gates.push({
         id: cid,
         kind: "RAM8",
         inputs: inNodes,
         output: outNode,
-        code: "00000000",
+        code: /^[01]{8}$/.test(code) ? code : "00000000",
         delayPs: defaultGateDelayPs("RAM8"),
       });
     } else if (

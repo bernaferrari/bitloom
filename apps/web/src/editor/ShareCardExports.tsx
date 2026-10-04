@@ -25,16 +25,15 @@ export function ShareCardExports(props: ShareCardProps & { locale: LocaleId }) {
       svg: !!props.onExportSvg,
       verilog: !!props.onExportVerilog,
       circ: !!props.onExportCirc,
-    });
+    }).filter((action) => action.kind !== "png");
   return (
     <div>
-      <SectionLabel class="mb-1.5">{t("share.export", props.locale)}</SectionLabel>
-      <div class="grid grid-cols-1 gap-1.5">
+      <SectionLabel>{t("share.export", props.locale)}</SectionLabel>
+      <div class="mt-1.5 grid grid-cols-1 gap-1.5">
         <For each={exports()}>
           {(action) => (
             <Button
               variant="outline"
-              class="w-full"
               {...shareExportAttr(action.attr)}
               onClick={() =>
                 setFeedback(runShareExport(action.kind as ShareExportKind, props) ?? "")

@@ -68,7 +68,10 @@ export type KeyboardIntent =
 const NONE: KeyboardIntent = { type: "none" };
 
 export type StudioCommandShortcutId =
-  "palette-select" | "palette-wire" | "frame-selection" | "toggle-grid";
+  | "palette-select"
+  | "palette-wire"
+  | "frame-selection"
+  | "toggle-grid";
 
 export const STUDIO_COMMAND_SHORTCUTS: Readonly<
   Record<
@@ -80,7 +83,7 @@ export const STUDIO_COMMAND_SHORTCUTS: Readonly<
     }>
   >
 > = {
-  "palette-select": { keys: ["V"], intent: { type: "tool.select" }, state: { selectionCount: 0 } },
+  "palette-select": { keys: ["V"], intent: { type: "tool.select" } },
   "palette-wire": { keys: ["W"], intent: { type: "tool.wire" } },
   "frame-selection": { keys: ["F"], intent: { type: "selection.fit", all: false } },
   "toggle-grid": { keys: ["G"], intent: { type: "grid.toggle" } },
@@ -101,6 +104,7 @@ export function resolveKeyboardIntent(
   const control = state.target === "control";
 
   if (key === "Escape") {
+    if (stroke.repeat) return NONE;
     if (editable) return NONE;
     if (state.paused) return { type: "pause.resume" };
     if (state.settingsOpen) return { type: "settings.close" };
@@ -110,9 +114,26 @@ export function resolveKeyboardIntent(
   }
   if (state.paused) return editable ? NONE : { type: "block" };
   if (editable) return NONE;
-  // Let native controls own their activation keys. Command-modified editor
-  // shortcuts remain global, so Undo/Duplicate still work after a toolbar click.
-  if (control && !command && (key === "Enter" || key === " " || key === "Spacebar")) return NONE;
+  // Focused controls own navigation and activation. Letter shortcuts and
+  // command-modified editor actions remain available after a toolbar click.
+  if (
+    control &&
+    !command &&
+    (key.startsWith("Arrow") ||
+      [
+        "Tab",
+        "Enter",
+        " ",
+        "Spacebar",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "Delete",
+        "Backspace",
+      ].includes(key))
+  )
+    return NONE;
 
   // Held shortcuts must not repeatedly mutate the document. Nudge and temporary pan are intentional repeats.
   if (stroke.repeat && stroke.code !== "Space" && !key.startsWith("Arrow")) return NONE;
@@ -140,6 +161,8 @@ export function resolveKeyboardIntent(
   if (key === "F8") return { type: "simulation.freeze" };
   if (stroke.code === "Space") return { type: "pan.space" };
   if (command && lower === "z") return { type: "history", redo: stroke.shiftKey };
+  if (stroke.ctrlKey && !stroke.metaKey && lower === "y") return { type: "history", redo: true };
+  if (command && !stroke.altKey && key === "Enter") return { type: "mission.test" };
   if (command && key === "]") return { type: "zorder", action: "front" };
   if (command && key === "[") return { type: "zorder", action: "back" };
   if (stroke.altKey && !command && (key === "[" || key === "]"))
@@ -165,9 +188,9 @@ export function resolveKeyboardIntent(
   if (!command && !stroke.altKey && lower === "g") return { type: "grid.toggle" };
   if (!command && !stroke.altKey && key === ";" && state.selectionCount > 0)
     return { type: "selection.snap" };
-  if (!command && !stroke.altKey && lower === "h" && state.selectionCount > 0)
+  if (!command && !stroke.altKey && stroke.shiftKey && lower === "h" && state.selectionCount > 0)
     return { type: "selection.flip", axis: "h" };
-  if (!command && !stroke.altKey && lower === "v" && state.selectionCount > 0)
+  if (!command && !stroke.altKey && stroke.shiftKey && lower === "v" && state.selectionCount > 0)
     return { type: "selection.flip", axis: "v" };
   if (command && stroke.shiftKey && lower === "v")
     return { type: "selection.paste", inPlace: true };

@@ -17,21 +17,21 @@ export function LabCoachRomView(p: LabCoachRomRingPanelsProps): JSX.Element {
   const romSnap = p.romSnap;
   return (
     <Show when={p.tab === "rom" && romSnap()}>
-      <div class="text-[12px]" data-rom-coach data-rom-addr={romSnap()!.addr}>
+      <div class="text-xs" data-rom-coach data-rom-addr={romSnap()!.addr}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(romSnap()!.title)}
           <span class="cs-chip cs-chip--xs ml-1" data-rom-y>
             {labCoachRomY(romSnap()!.y)}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rom-ab>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-rom-ab>
           <span class="cs-chip cs-chip--xs">{labCoachPinLabel("A", romSnap()!.a)}</span>
           <span class="cs-chip cs-chip--xs">{labCoachPinLabel("B", romSnap()!.b)}</span>
           <span class="cs-chip cs-chip--xs" data-rom-addr-chip>
             {t("coach.chip.addr", localeId())} {romSnap()!.addr}
           </span>
         </div>
-        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-[12px]" data-rom-table>
+        <div class="mb-1 grid grid-cols-4 gap-0.5 font-mono text-xs" data-rom-table>
           <For each={romSnap()!.rows}>
             {(row) => (
               <button

@@ -4,18 +4,18 @@ import { createSceneGraph, type SceneGraph } from "./sceneGraph";
 import { SceneSpatialIndex, viewportWorldBounds } from "./spatialIndex";
 import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePerformance";
 import { canvasGridPlan, type CanvasGridLevel } from "./canvasGrid";
+import { fitCanvasText, packedWireValueLabel, wireLabelSegment } from "./canvasText";
+import { drawLogicGlyph } from "./logicGlyph";
 import {
   labelFontWorldPx,
   portRadiusWorldPx,
   renderDetailForZoom,
   renderLabelsAt,
   renderPinNamesAt,
-  type RenderDetail,
 } from "./lod";
 import {
   canvasThemeColors,
   componentFillColor,
-  hasIntegratedInversionPort,
   portColor,
   signalColor,
   type CanvasThemeColors,
@@ -236,7 +236,11 @@ export class CanvasRenderer {
       ctx.globalAlpha = 1;
     }
 
-    if (scene.selectionBounds) {
+    const selectedParts = scene.components.filter((part) => part.selected);
+    const singleSignalSelection =
+      selectedParts.length === 1 &&
+      ["C-INPUT", "C-OUTPUT", "C-LED"].includes(selectedParts[0]!.typeId);
+    if (scene.selectionBounds && !singleSignalSelection) {
       const b = scene.selectionBounds;
       ctx.save();
       const zoom = camera.zoom;
@@ -245,27 +249,7 @@ export class CanvasRenderer {
       ctx.lineWidth = 1.5 / zoom;
       roundRect(ctx, b.x - inset, b.y - inset, b.w + inset * 2, b.h + inset * 2, 5 / zoom);
       ctx.stroke();
-      const handleSize = 6 / zoom;
-      const handleRadius = 1.5 / zoom;
-      const corners = [
-        { x: b.x - inset, y: b.y - inset },
-        { x: b.x + b.w + inset, y: b.y - inset },
-        { x: b.x + b.w + inset, y: b.y + b.h + inset },
-        { x: b.x - inset, y: b.y + b.h + inset },
-      ];
-      ctx.fillStyle = colors.bg;
-      for (const corner of corners) {
-        roundRect(
-          ctx,
-          corner.x - handleSize / 2,
-          corner.y - handleSize / 2,
-          handleSize,
-          handleSize,
-          handleRadius,
-        );
-        ctx.fill();
-        ctx.stroke();
-      }
+      // Circuit parts have fixed geometry. Do not draw inert resize handles.
       ctx.restore();
     }
 
@@ -504,20 +488,43 @@ export class CanvasRenderer {
 
     const stroke = colors.bodyStroke;
 
-    // rotate around center if needed
-    const cx = c.x + c.width / 2;
-    const cy = c.y + c.height / 2;
-    if (c.rotation) {
-      ctx.translate(cx, cy);
-      ctx.rotate(((c.rotation % 360) * Math.PI) / 180);
-      ctx.translate(-cx, -cy);
-    }
-
-    if ((c.selected || c.hovered) && !(c.selected && scene.selectionBounds)) {
+    const signalCard = ["C-INPUT", "C-OUTPUT", "C-LED"].includes(c.typeId);
+    if (!signalCard && (c.selected || c.hovered) && !(c.selected && scene.selectionBounds)) {
       this.drawComponentInteraction(c);
     }
 
     const type = c.typeId;
+    const upright =
+      signalCard || ["C-NOT", "C-AND", "C-OR", "C-XOR", "C-XNOR", "C-NAND", "C-NOR"].includes(type);
+    const worldComponent = c;
+    ctx.save();
+    if (c.rotation && !upright) {
+      const quarterTurn = c.rotation === 90 || c.rotation === 270;
+      const width = quarterTurn ? c.height : c.width;
+      const height = quarterTurn ? c.width : c.height;
+      const centerX = c.x + c.width / 2;
+      const centerY = c.y + c.height / 2;
+      const angle = (c.rotation * Math.PI) / 180;
+      const cosine = Math.cos(angle);
+      const sine = Math.sin(angle);
+      ctx.translate(centerX, centerY);
+      ctx.rotate(angle);
+      ctx.translate(-width / 2, -height / 2);
+      c = {
+        ...c,
+        x: 0,
+        y: 0,
+        width,
+        height,
+        // Internal CODE labels share the body's local coordinate system.
+        // Keep the original world pins for connector drawing after restore.
+        pins: (c.pins ?? []).map((pin) => ({
+          ...pin,
+          x: cosine * (pin.x - centerX) + sine * (pin.y - centerY) + width / 2,
+          y: -sine * (pin.x - centerX) + cosine * (pin.y - centerY) + height / 2,
+        })),
+      };
+    }
     if (detail === "overview") this.drawOverview(c, stroke);
     else if (type === "C-INPUT") this.drawInput(c, stroke);
     else if (type === "C-OUTPUT") this.drawOutput(c, stroke);
@@ -529,13 +536,8 @@ export class CanvasRenderer {
     else if (type === "C-ASSERT") this.drawAssert(c, stroke);
     else if (type === "C-LABEL") this.drawLabelPlate(c, stroke);
     else if (type === "C-CLOCK") this.drawClock(c, stroke);
-    else if (type === "C-NOT") this.drawNot(c, stroke);
-    else if (type === "C-AND") this.drawAnd(c, stroke);
-    else if (type === "C-OR") this.drawOr(c, stroke);
-    else if (type === "C-XOR") this.drawXor(c, stroke);
-    else if (type === "C-XNOR") this.drawXnor(c, stroke);
-    else if (type === "C-NAND") this.drawNand(c, stroke);
-    else if (type === "C-NOR") this.drawNor(c, stroke);
+    else if (["C-NOT", "C-AND", "C-OR", "C-XOR", "C-XNOR", "C-NAND", "C-NOR"].includes(type))
+      this.drawLogicModule(c);
     else if (type === "C-REGISTER") this.drawRegister(c, stroke);
     else if (type === "C-DFF") this.drawFlipFlop(c, stroke, "D", 0.7);
     else if (type === "C-TFF") this.drawFlipFlop(c, stroke, "T", 0.7);
@@ -546,10 +548,13 @@ export class CanvasRenderer {
     else if (type === "C-CODE") this.drawCodeBlock(c, stroke);
     else this.drawGeneric(c, stroke);
 
-    // pins
+    ctx.restore();
+    c = worldComponent;
+    // Pins already arrive in world coordinates, including rotation. Never
+    // rotate them a second time with the body drawing transform.
     const pins = c.pins ?? [];
     for (const p of pins) {
-      const suppressInversionPin = hasIntegratedInversionPort(c.typeId) && p.dir === "out";
+      const suppressInversionPin = false;
       this.drawPin(
         p,
         !!scene.highlightPorts,
@@ -656,7 +661,7 @@ export class CanvasRenderer {
   }
 
   private bodyStyle(stroke: string, typeId?: string) {
-    const { ctx, colors } = this;
+    const { ctx } = this;
     ctx.fillStyle = this.componentFill(typeId);
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 1.2 / this.graph.camera.zoom;
@@ -706,7 +711,18 @@ export class CanvasRenderer {
     ctx.font = `600 ${labelFontWorldPx(this.graph.camera.zoom)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x, y);
+    ctx.fillText(
+      fitCanvasText(
+        label,
+        Math.max(
+          label.length <= 4 ? ctx.measureText(label).width : 0,
+          c.width - 10 / this.graph.camera.zoom,
+        ),
+        (text) => ctx.measureText(text).width,
+      ),
+      x,
+      y,
+    );
   }
 
   private drawInput(c: RenderComponent, stroke: string) {
@@ -727,34 +743,49 @@ export class CanvasRenderer {
     const on = c.value === "1";
     const zoom = this.graph.camera.zoom;
     const label = c.label || (kind === "input" ? "IN" : kind === "lamp" ? "OUT" : "OUT");
-    const value = on
-      ? "1"
-      : c.value === "X"
-        ? "X"
-        : c.value === "Z"
-          ? "Z"
-          : kind === "output" && c.value == null
-            ? "–"
-            : "0";
+    const value = c.value ?? (kind === "input" ? "0" : "–");
 
-    roundRect(ctx, c.x, c.y, c.width, c.height, 6);
+    roundRect(ctx, c.x, c.y, c.width, c.height, 4 / zoom);
     ctx.fillStyle = on ? colors.ioActiveFill : colors.ioFill;
-    ctx.strokeStyle = on ? colors.wire1 : stroke;
-    ctx.lineWidth = (on ? 1.2 : 1) / zoom;
+    ctx.strokeStyle = c.selected
+      ? colors.componentSel
+      : c.hovered
+        ? colors.componentHover
+        : on
+          ? colors.wire1
+          : stroke;
+    ctx.lineWidth = (c.selected ? 1.5 : 1) / zoom;
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = on ? colors.wire1 : colors.textMuted;
-    ctx.font = `650 ${labelFontWorldPx(zoom, 7)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(label, c.x + 5 / zoom, c.y + 4 / zoom);
+    ctx.font = `500 ${labelFontWorldPx(zoom, 7)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(
+      fitCanvasText(
+        label,
+        Math.max(label.length <= 8 ? ctx.measureText(label).width : 0, c.width - 10 / zoom),
+        (text) => ctx.measureText(text).width,
+      ),
+      c.x + c.width / 2,
+      c.y - 7 / zoom,
+    );
 
-    ctx.fillStyle = on ? colors.wire1 : colors.text;
-    ctx.font = `750 ${labelFontWorldPx(zoom, 13)}px IBM Plex Mono, ui-monospace, monospace`;
+    ctx.fillStyle =
+      c.value === "X" || c.value === "Z"
+        ? signalColor(colors, c.value)
+        : on
+          ? colors.wire1
+          : colors.text;
+    ctx.font = `500 ${labelFontWorldPx(zoom, 13)}px IBM Plex Mono, ui-monospace, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(value, c.x + c.width / 2, c.y + c.height * 0.66);
+    ctx.fillText(
+      fitCanvasText(value, Math.max(0, c.width - 8 / zoom), (text) => ctx.measureText(text).width),
+      c.x + c.width / 2,
+      c.y + c.height / 2,
+    );
   }
 
   private drawWireLabel(
@@ -765,23 +796,34 @@ export class CanvasRenderer {
   ): void {
     const { ctx, colors } = this;
     if (points.length < 2) return;
-    const mid = points[Math.floor(points.length / 2)]!;
-    const bits =
-      typeof value === "string" && value.length > 1 ? value.replace(/(.{4})(?=.)/g, "$1 ") : "";
+    const mid = wireLabelSegment(points);
+    const zoom = this.graph.camera.zoom;
+    const bits = typeof value === "string" ? packedWireValueLabel(value) : "";
     const text =
       bitWidth && bitWidth > 1
         ? [label ? `${label}[${bitWidth}]` : `${bitWidth}b`, bits].filter(Boolean).join(" · ")
         : label;
     ctx.save();
-    ctx.font = "650 10px IBM Plex Mono, ui-monospace, monospace";
+    const fontSize = labelFontWorldPx(zoom, 10);
+    ctx.font = `600 ${fontSize}px IBM Plex Mono, ui-monospace, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
     ctx.fillStyle = colors.valueChip;
-    const tw = Math.max(16, text.length * 5.5);
-    roundRect(ctx, mid.x - tw / 2, mid.y - 14, tw, 12, 3);
+    const maxWidth = Math.min(
+      180 / zoom,
+      mid.width > 0 ? Math.max(0, mid.width - 16 / zoom) : 120 / zoom,
+    );
+    const fitted = fitCanvasText(text, maxWidth, (value) => ctx.measureText(value).width);
+    if (!fitted) {
+      ctx.restore();
+      return;
+    }
+    const tw = ctx.measureText(fitted).width + 8 / zoom;
+    const height = fontSize + 6 / zoom;
+    roundRect(ctx, mid.x - tw / 2, mid.y - height - 3 / zoom, tw, height, 3 / zoom);
     ctx.fill();
     ctx.fillStyle = colors.textMuted;
-    ctx.fillText(text, mid.x, mid.y - 4);
+    ctx.fillText(fitted, mid.x, mid.y - 6 / zoom);
     ctx.restore();
   }
 
@@ -909,7 +951,7 @@ export class CanvasRenderer {
     }
   }
 
-  private drawAssert(c: RenderComponent, stroke: string): void {
+  private drawAssert(c: RenderComponent, _stroke: string): void {
     const { ctx, colors } = this;
     const ok = c.assertOk === true || c.value === "1";
     roundRect(ctx, c.x, c.y, c.width, c.height, 8);
@@ -976,125 +1018,51 @@ export class CanvasRenderer {
       this.labelOn({ ...c, label: c.label }, c.x + c.width / 2, c.y - 8, colors.textMuted);
   }
 
-  private drawNot(c: RenderComponent, stroke: string) {
+  /** One readable module grammar; the operation is the symbol. Pin positions
+   * and hit targets remain unchanged, so existing documents stay compatible. */
+  private drawLogicModule(c: RenderComponent): void {
     const { ctx, colors } = this;
-    this.bodyStyle(stroke, c.typeId);
-    const x = c.x;
-    const y = c.y;
-    const w = c.width;
-    const h = c.height;
-    // triangle + bubble
-    const bubbleX = x + w;
-    const bubR = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, y + 2);
-    ctx.lineTo(bubbleX - bubR, y + h / 2);
-    ctx.lineTo(x + 2, y + h - 2);
-    ctx.closePath();
+    const zoom = this.graph.camera.zoom;
+    roundRect(ctx, c.x, c.y, c.width, c.height, 4 / zoom);
+    ctx.fillStyle = colors.logicFill;
+    ctx.strokeStyle = colors.bodyStroke;
+    ctx.lineWidth = 1 / zoom;
     ctx.fill();
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(bubbleX, y + h / 2, bubR, 0, Math.PI * 2);
-    ctx.fillStyle = this.componentFill(c.typeId);
-    ctx.fill();
-    ctx.stroke();
-    this.labelOn({ ...c, label: "NOT" }, x + w * 0.32, y + h / 2, colors.text);
-    if (c.label && c.label.toUpperCase() !== "NOT") {
-      this.labelOn(c, x + w / 2 - 2, y - 8, colors.textMuted);
-    }
+    const glyphSize = Math.min(22 / zoom, c.width * 0.5, c.height * 0.48);
+    ctx.strokeStyle = colors.textMuted;
+    drawLogicGlyph(
+      ctx,
+      c.typeId,
+      c.x + (c.width - glyphSize) / 2,
+      c.y + c.height * 0.16,
+      glyphSize,
+    );
+    ctx.fillStyle = colors.text;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `500 ${Math.min(12, (c.width * zoom) / 4.2) / zoom}px IBM Plex Sans, Inter, system-ui, sans-serif`;
+    ctx.fillText(c.typeId.slice(2), c.x + c.width / 2, c.y + c.height * 0.74);
+    if (c.label && c.label.toUpperCase() !== c.typeId.slice(2)) this.gateLabel(c);
   }
 
-  private andBody(c: RenderComponent, stroke: string) {
-    const { ctx } = this;
-    this.bodyStyle(stroke, c.typeId);
-    const x = c.x;
-    const y = c.y;
-    const w = c.width;
-    const h = c.height;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, y + 2);
-    ctx.lineTo(x + w * 0.45, y + 2);
-    ctx.bezierCurveTo(x + w - 2, y + 2, x + w - 2, y + h - 2, x + w * 0.45, y + h - 2);
-    ctx.lineTo(x + 2, y + h - 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private drawAnd(c: RenderComponent, stroke: string) {
-    this.andBody(c, stroke);
-    this.labelOn({ ...c, label: c.label || "AND" }, c.x + c.width * 0.42, c.y + c.height / 2);
-  }
-
-  private drawNand(c: RenderComponent, stroke: string) {
-    this.andBody(c, stroke);
-    this.drawIntegratedInversionPort(c, stroke);
-    this.labelOn({ ...c, label: c.label || "NAND" }, c.x + c.width * 0.42, c.y + c.height / 2);
-  }
-
-  private orBody(c: RenderComponent, stroke: string) {
-    const { ctx } = this;
-    this.bodyStyle(stroke, c.typeId);
-    const x = c.x;
-    const y = c.y;
-    const w = c.width;
-    const h = c.height;
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y + 2);
-    ctx.quadraticCurveTo(x + w * 0.55, y + 2, x + w - 2, y + h / 2);
-    ctx.quadraticCurveTo(x + w * 0.55, y + h - 2, x + 4, y + h - 2);
-    ctx.quadraticCurveTo(x + w * 0.28, y + h / 2, x + 4, y + 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private drawOr(c: RenderComponent, stroke: string) {
-    this.orBody(c, stroke);
-    this.labelOn({ ...c, label: c.label || "OR" }, c.x + c.width * 0.42, c.y + c.height / 2);
-  }
-
-  private drawNor(c: RenderComponent, stroke: string) {
-    this.orBody(c, stroke);
-    this.drawIntegratedInversionPort(c, stroke);
-    this.labelOn({ ...c, label: c.label || "NOR" }, c.x + c.width * 0.42, c.y + c.height / 2);
-  }
-
-  private xorBody(c: RenderComponent, stroke: string): void {
-    const { ctx } = this;
-    this.bodyStyle(stroke, c.typeId);
-    const x = c.x;
-    const y = c.y;
-    const w = c.width;
-    const h = c.height;
-    // extra arc
-    ctx.beginPath();
-    ctx.moveTo(x + 1, y + 3);
-    ctx.quadraticCurveTo(x + w * 0.22, y + h / 2, x + 1, y + h - 3);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.2 / this.graph.camera.zoom;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x + 8, y + 2);
-    ctx.quadraticCurveTo(x + w * 0.58, y + 2, x + w - 2, y + h / 2);
-    ctx.quadraticCurveTo(x + w * 0.58, y + h - 2, x + 8, y + h - 2);
-    ctx.quadraticCurveTo(x + w * 0.32, y + h / 2, x + 8, y + 2);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  private drawXor(c: RenderComponent, stroke: string) {
-    this.xorBody(c, stroke);
-    const { x, y, width: w, height: h } = c;
-    this.labelOn({ ...c, label: c.label || "XOR" }, x + w * 0.48, y + h / 2);
-  }
-
-  private drawXnor(c: RenderComponent, stroke: string) {
-    this.xorBody(c, stroke);
-    // output bubble (negation)
-    this.drawIntegratedInversionPort(c, stroke);
-    this.labelOn({ ...c, label: c.label || "XNOR" }, c.x + c.width * 0.42, c.y + c.height / 2);
+  /** Names belong above a symbol, never squeezed inside its geometry. */
+  private gateLabel(c: RenderComponent): void {
+    const { ctx, colors } = this;
+    const zoom = this.graph.camera.zoom;
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = `500 ${labelFontWorldPx(zoom, 8)}px IBM Plex Sans, Inter, system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(
+      fitCanvasText(
+        c.label || c.typeId.replace(/^C-/, ""),
+        c.width,
+        (text) => ctx.measureText(text).width,
+      ),
+      c.x + c.width / 2,
+      c.y - 7 / zoom,
+    );
   }
 
   private drawRegister(c: RenderComponent, stroke: string) {
@@ -1253,7 +1221,7 @@ export class CanvasRenderer {
   }
 
   private drawGeneric(c: RenderComponent, stroke: string) {
-    const { ctx, colors } = this;
+    const { ctx } = this;
     this.bodyStyle(stroke, c.typeId);
     roundRect(ctx, c.x, c.y, c.width, c.height, 8);
     ctx.fillStyle = this.componentFill(c.typeId);

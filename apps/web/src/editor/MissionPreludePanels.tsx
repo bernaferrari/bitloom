@@ -20,16 +20,16 @@ export type FreePlayRailProps = {
 export function FreePlayRail(props: FreePlayRailProps) {
   return (
     <div class="flex h-full min-h-0 flex-col" data-free-play-rail="1">
-      <div class="mb-1 text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="mb-1 text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("rail.freePlay", props.locale)}
       </div>
-      <div class="text-[15px] font-650 tracking-normal" data-free-play-title>
+      <div class="ui-text-15 font-650 tracking-normal" data-free-play-title>
         {coachToastCopy(
           props.spineComplete ? "Spine cleared — sandbox open" : "First light · connect A to Y",
           props.locale,
         )}
       </div>
-      <p class="mt-2 text-[12px] leading-relaxed text-muted-foreground" data-free-play-blurb>
+      <p class="mt-2 text-xs leading-relaxed text-muted-foreground" data-free-play-blurb>
         {coachToastCopy(
           props.spineComplete
             ? "Build machines freely, open electives, or re-run any lab. Mission rail is optional now."
@@ -38,7 +38,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
         )}
       </p>
       <div
-        class="mt-2 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[12px] leading-snug"
+        class="mt-2 rounded border border-info/20 bg-info/10 px-2 py-1.5 text-xs leading-snug"
         data-free-play-tip
       >
         <div class="font-650 opacity-90" data-free-play-tip-goal>
@@ -82,7 +82,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
             <Show
               when={props.firstLightComplete}
               fallback={
-                <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
+                <p class="mt-3 text-xs leading-snug text-muted-foreground" data-free-play-hint>
                   {t("play.railHint", props.locale)}
                 </p>
               }
@@ -100,13 +100,13 @@ export function FreePlayRail(props: FreePlayRailProps) {
         }
       >
         <div
-          class="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-2.5"
+          class="mt-3 rounded-xl border border-success/25 bg-success/10 p-2.5"
           data-free-play-sandbox
         >
-          <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-emerald-200/90">
+          <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
             {t("rail.spineComplete", props.locale)}
           </div>
-          <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
+          <p class="mt-1 text-xs leading-snug text-muted-foreground">
             {t("share.sandboxMode", props.locale)}
           </p>
         </div>
@@ -142,7 +142,7 @@ export function FreePlayRail(props: FreePlayRailProps) {
         >
           {t("rail.replayFirstLight", props.locale)}
         </button>
-        <p class="mt-3 text-[12px] leading-snug text-muted-foreground" data-free-play-hint>
+        <p class="mt-3 text-xs leading-snug text-muted-foreground" data-free-play-hint>
           {t("studio.freePlayHint", props.locale)}
         </p>
       </Show>
@@ -172,15 +172,15 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
     <Show when={props.visible}>
       <Show when={props.tourStep >= 0 && props.tourStep < 4}>
         <div
-          class="mb-2 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2.5 py-2"
+          class="mb-2 rounded-lg border border-info/35 bg-info/10 px-2.5 py-2"
           data-guided-tour
         >
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-[12px] font-700 uppercase tracking-wide text-sky-200">
+              <div class="text-xs font-700 uppercase tracking-wide text-accent">
                 {t("rail.firstSession", props.locale)}
               </div>
-              <p class="mt-0.5 text-[12px] text-sky-50/95">
+              <p class="mt-0.5 text-xs text-foreground">
                 {coachToastCopy(tourCopy(), props.locale)}
               </p>
             </div>
@@ -195,7 +195,7 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
               </button>
               <button
                 type="button"
-                class="text-[12px] text-muted-foreground underline"
+                class="text-xs text-muted-foreground underline"
                 data-tour-skip
                 onClick={() => props.onTourStepChange(4)}
               >
@@ -206,16 +206,16 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
         </div>
       </Show>
       <div
-        class="mb-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2"
+        class="mb-2 rounded-lg border border-success/30 bg-success/10 px-2.5 py-2"
         data-onboard-checklist
       >
         <div class="flex items-center justify-between gap-2">
-          <div class="text-[12px] font-700 uppercase tracking-wide text-emerald-200/90">
+          <div class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
             {t("coach.firstHour", props.locale)}
           </div>
           <button
             type="button"
-            class="text-[12px] text-muted-foreground underline"
+            class="text-xs text-muted-foreground underline"
             data-onboard-hide
             onClick={props.onDismissOnboarding}
           >
@@ -226,15 +226,15 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
           <For each={ONBOARD_STEPS}>
             {(step) => (
               <li
-                class="flex items-start gap-1.5 text-[12px]"
+                class="flex items-start gap-1.5 text-xs"
                 classList={{ "opacity-45": props.onboard.done.includes(step.id) }}
               >
-                <span class="mt-0.5 w-3 shrink-0 text-center text-[12px]">
+                <span class="mt-0.5 w-3 shrink-0 text-center text-xs">
                   {props.onboard.done.includes(step.id) ? "✓" : "·"}
                 </span>
                 <span>
                   <span class="font-600">{onboardStepCopy(step.id, props.locale, step).title}</span>
-                  <span class="block text-[12px] text-muted-foreground">
+                  <span class="block text-xs text-muted-foreground">
                     {onboardStepCopy(step.id, props.locale, step).blurb}
                   </span>
                 </span>
@@ -243,7 +243,7 @@ export function FirstSessionGuidance(props: FirstSessionGuidanceProps) {
           </For>
         </ul>
         <div
-          class="mt-2 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug"
+          class="mt-2 rounded border border-success/20 bg-success/10 px-2 py-1 text-xs leading-snug"
           data-onboard-tip
         >
           <div class="font-650 opacity-90" data-onboard-tip-goal>

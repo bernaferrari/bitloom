@@ -19,7 +19,7 @@ describe("cmos forge network leftovers", () => {
     expect(forgePinLabel("A", "1")).toBe("A=1");
     expect(forgeYLabel("0")).toBe("Y = 0");
     expect(forgeHasInputB(["A", "B"])).toBe(true);
-    expect(forgeCheckClass(true)["border border-emerald-500/30 bg-emerald-500/10"]).toBe(true);
+    expect(forgeCheckClass(true)["border border-success/30 bg-success/10"]).toBe(true);
     expect(forgeCheckLine(false)).toBe("Network check: issues");
     expect(cloneFets([{ id: "n1", kind: "nmos", gate: "A", a: "y", b: "gnd" }])).toHaveLength(1);
   });

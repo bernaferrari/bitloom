@@ -143,6 +143,7 @@ export function advanceFirstHourCampaign(
     }
     return { ...state, version: FIRST_HOUR_CAMPAIGN_VERSION, displayPressureObserved: true };
   }
+  if (state.completed.includes(state.current)) return state;
   if (EVENT_FOR_BEAT[state.current] !== event) return state;
   // A fully provisioned board can settle every requested pixel immediately.
   // That is a successful workload run, but it has not taught the pressure

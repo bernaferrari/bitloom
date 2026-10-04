@@ -21,8 +21,8 @@ export function CollaborationRoomPresence(props: {
           {(peer) => (
             <li class="flex min-h-8 items-center gap-2 rounded border border-border px-2">
               <span
-                class="size-3 shrink-0 rounded-full"
-                style={{ "background-color": peer.color }}
+                class="cs-presence-dot size-3 shrink-0 rounded-full"
+                style={{ "--presence-color": peer.color }}
                 aria-hidden="true"
               />
               <span class="min-w-0 flex-1 truncate">{peer.name}</span>

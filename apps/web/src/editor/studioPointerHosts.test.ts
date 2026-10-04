@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll } from "vitest";
+import { describe, expect, it, beforeAll, vi } from "vitest";
 import { createStudioPointerMoveAction } from "./studioPointerMoveHost";
 import { applyStudioPointerUp } from "./studioPointerUpHost";
 import { createCircuitDoc, createUndoStack, listComponents } from "@signal-foundry/collab";
@@ -230,5 +230,20 @@ describe("studioPointerUpHost", () => {
     });
     applyStudioPointerUp(bag as never);
     expect(bag.__events as string[]).toContain("undo-capture");
+  });
+
+  it("uses the same reverse wiring target on release as the magnetic preview", () => {
+    const source = { x: 40, y: 0, compId: "source", pinId: "y", dir: "out" as const, width: 1 };
+    const nearestPin = vi.fn(() => source);
+    const finishWireTo = vi.fn(() => true);
+    applyStudioPointerUp(upBag({
+      tool: () => "wire",
+      getWireOrigin: () => ({ x: 0, y: 0, compId: "target", pinId: "a", dir: "in", width: 1 }),
+      cursorWorld: () => ({ x: 40, y: 0 }),
+      nearestPin,
+      finishWireTo,
+    }) as never);
+    expect(nearestPin).toHaveBeenCalledWith({ x: 40, y: 0 }, 26, "out");
+    expect(finishWireTo).toHaveBeenCalledWith(source);
   });
 });

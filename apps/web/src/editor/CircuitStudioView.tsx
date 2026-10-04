@@ -1,12 +1,17 @@
 import type { StudioViewModel } from "./studioViewModel";
 import "./editorStudio.css";
-import { ErrorBoundary, Show, Suspense, lazy } from "solid-js";
+import "./workspaceRedesign.css";
+import { ErrorBoundary, Show, Suspense } from "solid-js";
 const GRID = 10;
 import { StudioDialogsSection } from "./viewDialogSections";
 import { StudioBoardChrome } from "./StudioBoardChrome";
 import { createStudioBoardChromeProps } from "./studioBoardChromeModel";
 import { missionStructureReadyForTest } from "./studioBoardOverlayOwner";
-import { chromeMetricsCpi, chromeSelectedWire, chromeWireHintLabel } from "./studioBoardChromeOwner";
+import {
+  chromeMetricsCpi,
+  chromeSelectedWireProps,
+  chromeWireHintLabel,
+} from "./studioBoardChromeOwner";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
 import { StudioBoardOverlaysSection } from "./StudioBoardOverlaysSection";
 import { scaffoldBannerBody, scaffoldBannerTone } from "./studioMissionUi";
@@ -37,13 +42,9 @@ import { WorkspaceStateBar } from "./WorkspaceStateBar";
 import { needsLargeDocumentAdvisory } from "./workspace/workspaceHealth";
 import { uiText as t } from "../lib/i18n";
 import { experienceFromMetadata, workspacePolicyFromMetadata } from "../lib/experience";
-import { ExperienceChrome } from "./ExperienceChrome";
+import { StudioExperienceChrome } from "./StudioExperienceChrome";
 import { markFirstHourUserWorkloadRun } from "./firstHourCampaignOwner";
-const DeferredStudioDesignRailSection = lazy(() =>
-  import("./StudioDesignRailSection").then((module) => ({
-    default: module.StudioDesignRailSection,
-  })),
-);
+import { DeferredStudioDesignRailSection } from "./playDemandNavigation";
 export type { StudioViewModel } from "./studioViewModel";
 
 export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
@@ -119,7 +120,6 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     onWheel,
     online,
     openMissionById,
-    choosePlayDirection,
     packedSimValues,
     peerScreen,
     peers,
@@ -214,11 +214,11 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     <ErrorBoundary
       fallback={(err, reset) => (
         <div class="grid h-full place-items-center p-6" data-studio-crash role="alert">
-          <div class="max-w-md rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 shadow-xl">
-            <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-rose-200/90">
+          <div class="max-w-md rounded-2xl border border-destructive/40 bg-destructive/10 p-5 shadow-xl">
+            <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
               {t("studio.crashTitle", localeId())}
             </div>
-            <p class="mt-2 text-[13px] leading-relaxed text-rose-50/90">
+            <p class="mt-2 ui-text-13 leading-relaxed text-foreground">
               {t("studio.crashBody", localeId()).replace(
                 "{msg}",
                 String(err instanceof Error ? err.message : err).slice(0, 180),
@@ -240,15 +240,9 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
     >
       <div class="cs-studio-shell" data-experience={experience().id}>
         <h1 class="sr-only">{t("chrome.circuitStudio", localeId())}</h1>
-        <ExperienceChrome
-          experience={experience().id}
-          locale={localeId()}
-          projectId={props.project.id}
-          playCampaign={props.project.metadata.playCampaign}
-          onChoosePlayDirection={choosePlayDirection}
-          {...(props.project.metadata.assignmentId
-            ? { assignmentId: props.project.metadata.assignmentId }
-            : {})}
+        <StudioExperienceChrome
+          shell={viewProps.model.shell}
+          project={viewProps.model.rail.projectLive()}
         />
         <WorkspaceStateBar
           locale={localeId()}
@@ -318,9 +312,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
             qaCamera(),
           )}
           data-selected-wire-points={JSON.stringify(
-            wires().find((wire) =>
-              selectedWireIds().includes(String(wire.id)),
-            )?.points ?? [],
+            wires().find((wire) => selectedWireIds().includes(String(wire.id)))?.points ?? [],
           )}
           data-wire-preview-valid={
             wireConnectionPreview() ? String(wireConnectionPreview()!.valid) : ""
@@ -367,14 +359,14 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
             }
           >
             <div
-              class="z-[55] border-b px-3 py-1.5 text-center text-[12px]"
+              class="ui-z-55 border-b px-3 py-1.5 text-center text-xs"
               data-scaffold-banner={missionAssist().id}
               classList={{
-                "border-violet-500/30 bg-violet-500/10 text-violet-100":
+                "border-accent/30 bg-accent/10 text-accent":
                   scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "violet",
-                "border-amber-500/30 bg-amber-500/10 text-amber-50":
+                "border-warning/30 bg-warning/10 text-warning":
                   scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "amber",
-                "border-sky-500/30 bg-sky-500/10 text-sky-50":
+                "border-info/30 bg-info/10 text-info":
                   scaffoldBannerTone(missionAssist().id, !!missionAssist().probesOnly) === "sky",
               }}
             >
@@ -396,7 +388,7 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                 })}
               </span>
               <Show when={timedSim()}>
-                <span class="ml-2 font-mono text-[12px] opacity-80">t={simTimePs()}ps</span>
+                <span class="ml-2 font-mono text-xs opacity-80">t={simTimePs()}ps</span>
               </Show>
             </div>
           </Show>
@@ -488,14 +480,9 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                   selectedTypeId: selectedOne()?.typeId,
                   selectedRefCircuitId: selectedOne()?.refCircuitId,
                   selectionMenu: selectionMenu(),
-                  ...((wire) => ({
-                    selectedWireCount: wire.count,
-                    selectedWirePoints: wire.points,
-                    selectedWireId: wire.id,
-                  }))(
-                    chromeSelectedWire(selectedWireIds(), (id) =>
-                      wires().find((entry) => String(entry.id) === id)?.points ?? null,
-                    ),
+                  ...chromeSelectedWireProps(
+                    selectedWireIds(),
+                    (id) => wires().find((entry) => String(entry.id) === id)?.points ?? null,
                   ),
                   wirePreview: wireConnectionPreview(),
                   wireHintPosition: wireHintPosition(),
@@ -516,8 +503,10 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                   primaryInstructionVisible: !!viewProps.model.overlays.primaryNext(),
                   vizLens: vizLens(),
                   activeLayerId: activeLayerId(),
+                  selectLayer: viewProps.model.rail.selectLayer,
                   layers: circuitLayers(),
                   metrics: {
+                    evaluationAvailable: !!activeMission(),
                     cpi: chromeMetricsCpi(
                       coreCpiLive(),
                       components().map((component) => String(component.label ?? "")),
@@ -564,7 +553,11 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
                   currentBreakValue: (node) =>
                     packedSimValues()[node]?.bits.join("") ?? simValues()[node],
                   runSim: () => {
-                    if (experience().id === "play" && markFirstHourUserWorkloadRun(props.project.id)) setTimedSim(true);
+                    if (
+                      experience().id === "play" &&
+                      markFirstHourUserWorkloadRun(props.project.id)
+                    )
+                      setTimedSim(true);
                     runSim();
                   },
                   refresh,
@@ -672,8 +665,6 @@ export function CircuitStudioView(viewProps: { model: StudioViewModel }) {
             </StudioBoardSurface>
           </div>
 
-          {/* The curriculum-heavy design rail is not part of canvas readiness. Load it only
-              when the user opens the rail and reserve its full width while the chunk arrives. */}
           <Show when={viewProps.model.designRail.rightPanelOpen()}>
             <Suspense
               fallback={

@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { BoardOverlayRegion } from "./BoardOverlayRegion";
 import { ghostToastVisible, type BoardProgressToastsProps } from "./boardProgressToastModel";
 import {
@@ -17,6 +17,7 @@ export type {
 } from "./boardProgressToastModel";
 
 export function BoardProgressToasts(props: BoardProgressToastsProps) {
+  const [dismissedUnlock, setDismissedUnlock] = createSignal<string | null>(null);
   return (
     <>
       <BoardOverlayRegion slot="progress">
@@ -49,8 +50,17 @@ export function BoardProgressToasts(props: BoardProgressToastsProps) {
               />
             )}
           </Show>
-          <Show when={props.nextUnlock} keyed>
-            {(unlock) => <BoardUnlockToast unlock={unlock} tip={props.tip} />}
+          <Show
+            when={props.nextUnlock?.title !== dismissedUnlock() ? props.nextUnlock : null}
+            keyed
+          >
+            {(unlock) => (
+              <BoardUnlockToast
+                unlock={unlock}
+                tip={props.tip}
+                onDismiss={() => setDismissedUnlock(unlock.title)}
+              />
+            )}
           </Show>
           <Show when={props.seedRescue} keyed>
             {(rescue) => (

@@ -37,16 +37,16 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
   return (
     <div class="mb-2 rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-2" data-stage-spine>
       <div class="flex items-center justify-between gap-2">
-        <div class="text-[12px] font-700 uppercase tracking-wide text-primary">
+        <div class="text-xs font-700 uppercase tracking-wide text-primary">
           {view().chromeTitle}
         </div>
         <div class="flex items-center gap-2">
-          <div class="text-[12px] font-600 text-muted-foreground" data-spine-progress>
+          <div class="text-xs font-600 text-muted-foreground" data-spine-progress>
             {view().progressLine}
           </div>
           <button
             type="button"
-            class="text-[12px] text-muted-foreground underline"
+            class="text-xs text-muted-foreground underline"
             data-rail-chrome-toggle
             onClick={() => props.onRailModeChange(nextRailChromeMode(props.full))}
           >
@@ -55,7 +55,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
         </div>
       </div>
       <div
-        class="mt-1.5 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[12px] leading-snug"
+        class="mt-1.5 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-xs leading-snug"
         data-stage-spine-tip
       >
         <div class="font-650 opacity-90" data-stage-spine-tip-goal>
@@ -74,7 +74,7 @@ export function CurriculumSpine(props: CurriculumSpineProps) {
         </button>
       </div>
       <Show when={!props.full}>
-        <p class="mt-1 text-[12px] text-muted-foreground" data-rail-chrome-compact>
+        <p class="mt-1 text-xs text-muted-foreground" data-rail-chrome-compact>
           {t("rail.oneCapsuleShort", props.locale)}
         </p>
         <button

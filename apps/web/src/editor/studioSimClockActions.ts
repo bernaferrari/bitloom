@@ -47,6 +47,7 @@ export type StudioSimClockPorts = Readonly<{
   refresh: () => void;
   fitCircuitToView: () => void;
   shouldAutoRunInputToggle?: () => boolean;
+  clockStepPending?: () => boolean;
 }>;
 
 export interface StudioSimClockActions {
@@ -107,6 +108,7 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
   }
 
   function toggleClock() {
+    if (p.clockStepPending?.()) return;
     toggleStudioClock({
       clockOn: p.clockOn(),
       locale: p.locale(),
@@ -118,6 +120,7 @@ export function createStudioSimClockActions(p: StudioSimClockPorts): StudioSimCl
   }
 
   function toggleInputDrive(compId: string) {
+    if (p.clockStepPending?.()) return;
     const packedComponent = p
       .components()
       .find((component) => component.id === compId && isPackedBusInput(component.typeId));

@@ -34,13 +34,14 @@ export function StudioLeftRailSection(props: {
     | "activeMission"
     | "achievements"
     | "assetQuery"
+    | "paletteBrowseAll"
     | "binding"
     | "choosePlaceType"
     | "circuitLayers"
     | "components"
     | "compareVersionId"
     | "dropPalettePart"
-    | "fitSelection"
+    | "revealSelection"
     | "flatPalette"
     | "ghostOtherLayers"
     | "iconOnlyAssets"
@@ -64,6 +65,7 @@ export function StudioLeftRailSection(props: {
     | "selectedIds"
     | "selectedWireIds"
     | "setAssetQuery"
+    | "setPaletteBrowseAll"
     | "setCompareVersionId"
     | "setGhostOtherLayers"
     | "setInspectorTab"
@@ -93,13 +95,14 @@ export function StudioLeftRailSection(props: {
     activeMission,
     achievements,
     assetQuery,
+    paletteBrowseAll,
     binding,
     choosePlaceType,
     circuitLayers,
     components,
     compareVersionId,
     dropPalettePart,
-    fitSelection,
+    revealSelection,
     flatPalette,
     ghostOtherLayers,
     iconOnlyAssets,
@@ -123,6 +126,7 @@ export function StudioLeftRailSection(props: {
     selectedIds,
     selectedWireIds,
     setAssetQuery,
+    setPaletteBrowseAll,
     setCompareVersionId,
     setGhostOtherLayers,
     setInspectorTab,
@@ -155,6 +159,12 @@ export function StudioLeftRailSection(props: {
       onClose={props.onClose}
       assets={{
         query: assetQuery(),
+        browseAll: paletteBrowseAll(),
+        onBrowseAllChange: (all) => {
+          setPaletteBrowseAll(all);
+          setAssetQuery("");
+          setPaletteFocus(0);
+        },
         focusIndex: paletteFocus(),
         groups: paletteGroups(),
         flatItems: flatPalette(),
@@ -227,7 +237,7 @@ export function StudioLeftRailSection(props: {
           setRightPanelOpen(true);
           queueMicrotask(() => {
             refresh();
-            fitSelection();
+            revealSelection();
           });
         },
         onToggleComponent: (componentId) => {

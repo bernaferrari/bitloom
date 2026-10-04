@@ -19,17 +19,17 @@ export function VoltagePanel() {
 
   return (
     <div
-      class="space-y-2 rounded-xl border border-sky-500/25 bg-sky-500/5 p-2.5"
+      class="space-y-2 rounded-xl border border-info/25 bg-info/5 p-2.5"
       data-voltage-panel="1"
     >
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-sky-100/90">
+      <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("volt.gatehouse", localeId())}
       </div>
       <AssessmentVoltageTip locale={localeId()} />
       <div class="flex gap-2">
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[12px]"
+          class="rounded-md border px-2 py-0.5 text-xs"
           classList={{ "bg-muted/50": specName() === "cmos" }}
           onClick={() => setSpecName("cmos")}
         >
@@ -37,14 +37,14 @@ export function VoltagePanel() {
         </button>
         <button
           type="button"
-          class="rounded-md border px-2 py-0.5 text-[12px]"
+          class="rounded-md border px-2 py-0.5 text-xs"
           classList={{ "bg-muted/50": specName() === "ttl" }}
           onClick={() => setSpecName("ttl")}
         >
           {t("volt.specTtlLike", localeId())}
         </button>
       </div>
-      <label class="block text-[12px] text-muted-foreground">
+      <label class="block text-xs text-muted-foreground">
         {voltageVinLabel(v(), localeId())}
         <input
           class="mt-1 w-full"
@@ -56,12 +56,12 @@ export function VoltagePanel() {
           onInput={(e) => setV(Number(e.currentTarget.value))}
         />
       </label>
-      <div class="font-mono text-[12px]">
+      <div class="font-mono text-xs">
         class:{" "}
         <span
           classList={{
-            "text-emerald-400": cls() !== "invalid",
-            "text-amber-300": cls() === "invalid",
+            "text-success": cls() !== "invalid",
+            "text-warning": cls() === "invalid",
           }}
         >
           {voltageClassLabel(cls(), localeId())}
@@ -69,7 +69,7 @@ export function VoltagePanel() {
         {" · "}
         Vout≈{vout().toFixed(2)}V
       </div>
-      <div class="text-[12px] text-muted-foreground">
+      <div class="text-xs text-muted-foreground">
         VOL≤{spec().volMax} · VIL≤{spec().vilMax} · VIH≥{spec().vihMin} · VOH≥{spec().vohMin}
       </div>
     </div>

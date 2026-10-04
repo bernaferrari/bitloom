@@ -42,13 +42,13 @@ export function AgentProposalBody(props: {
       </div>
       <Show when={props.diff}>
         {(diff) => (
-          <div class="mt-3 rounded-lg border border-violet-500/30 bg-violet-500/5 px-2.5 py-2 text-[12px]">
-            <div class="text-[12px] font-medium uppercase tracking-wide text-violet-200/90">
+          <div class="mt-3 rounded-lg border border-accent/30 bg-accent/5 px-2.5 py-2 text-xs">
+            <div class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {t("share.semanticDiff", props.locale)}
             </div>
             <div class="mt-0.5 font-medium tracking-normal">{diff().summary}</div>
             <Show when={diff().added.length}>
-              <ul class="mt-1 flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+              <ul class="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
                 <For each={diff().added}>
                   {(part) => (
                     <li>
@@ -63,14 +63,14 @@ export function AgentProposalBody(props: {
         )}
       </Show>
       <Show when={(props.draft?.components.length ?? 0) > 0}>
-        <div class="mt-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-2">
-          <div class="mb-1 text-[12px] font-medium uppercase tracking-wide text-sky-200/90">
+        <div class="mt-3 rounded-lg border border-info/30 bg-info/5 p-2">
+          <div class="mb-1 text-xs font-medium uppercase tracking-wide text-accent/90">
             {t("share.ghostParts", props.locale)}
           </div>
           <ul class="flex flex-col gap-0.5">
             <For each={props.draft?.components ?? []}>
               {(part) => (
-                <li class="font-mono text-[12px] text-muted-foreground">
+                <li class="font-mono text-xs text-muted-foreground">
                   {proposalPartName(part, props.locale)} @ {part.x},{part.y}
                   {part.label ? ` “${part.label}”` : ""}
                 </li>
@@ -78,7 +78,7 @@ export function AgentProposalBody(props: {
             </For>
           </ul>
           <Show when={draftWireCount() > 0}>
-            <div class="mt-1 text-[12px] text-sky-200/70">
+            <div class="mt-1 text-xs text-accent/70">
               {t("agent.proposedWires", props.locale).replace("{n}", String(draftWireCount()))}
             </div>
           </Show>
@@ -92,7 +92,7 @@ export function AgentProposalBody(props: {
           {(line) => (
             <li>
               <div class="grid w-full grid-cols-1 items-center gap-2 rounded-lg border border-border bg-background/30 px-2 py-1.5 text-left transition-colors hover:bg-muted/50">
-                <span class="block font-mono text-[13px] font-medium tracking-normal">{line}</span>
+                <span class="block font-mono ui-text-13 font-medium tracking-normal">{line}</span>
               </div>
             </li>
           )}

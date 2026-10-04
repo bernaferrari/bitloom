@@ -17,6 +17,8 @@ export type InspectorPropertiesPanelProps = {
   locale: LocaleId;
   selected: YComponent | null;
   selectedCount: number;
+  selectedIds?: readonly string[];
+  readOnly?: boolean;
   components: readonly YComponent[];
   wireCount: number;
   simRunning: boolean;
@@ -48,6 +50,8 @@ export type InspectorPropertiesPanelProps = {
   onToggleInput: (id: ComponentId) => void;
   onPackedInputChange: (id: ComponentId, value: PackedLogicValue) => void;
   onCodeChange: (id: ComponentId, code: string) => void;
+  onMemoryContentsChange?: (id: ComponentId, code: string) => void;
+  onAnalyzeCircuit?: () => import("./combinationalAnalysis").CombinationalAnalysisResult;
   onOpenSubcircuit: (component: YComponent) => void;
   onOpenCode: () => void;
 };
@@ -59,6 +63,13 @@ export function InspectorPropertiesPanel(props: InspectorPropertiesPanelProps) {
   };
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto" data-properties-panel>
+      <Show when={props.readOnly}>
+        <p class="px-4 py-3 text-xs leading-relaxed text-muted-foreground" data-inspector-readonly>
+          {props.locale === "pt-BR"
+            ? "Circuito somente leitura. Você pode inspecionar, simular e exportar."
+            : "Read-only circuit. You can inspect, simulate, and export."}
+        </p>
+      </Show>
       <Show
         when={props.selected}
         fallback={

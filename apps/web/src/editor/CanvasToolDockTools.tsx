@@ -141,6 +141,14 @@ export function CanvasToolDockTools(props: {
         labeled
         onSelect={props.onToolChange}
       />
+      <DockToolButton
+        item={HAND_TOOL}
+        locale={props.locale}
+        tool={props.tool}
+        commentMode={props.commentMode}
+        onSelect={props.onToolChange}
+      />
+      <div class="cs-dock-sep" aria-hidden="true" />
       <button
         type="button"
         data-dock-run
@@ -155,13 +163,6 @@ export function CanvasToolDockTools(props: {
         <span class="cs-dock-action-label">{t("dock.run", props.locale)}</span>
       </button>
       <div class="cs-dock-sep" aria-hidden="true" />
-      <DockToolButton
-        item={HAND_TOOL}
-        locale={props.locale}
-        tool={props.tool}
-        commentMode={props.commentMode}
-        onSelect={props.onToolChange}
-      />
       <Show when={props.commentMode}>
         <button
           type="button"

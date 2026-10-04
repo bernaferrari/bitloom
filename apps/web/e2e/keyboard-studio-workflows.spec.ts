@@ -4,7 +4,7 @@ import { openBlankProject, primaryShortcut } from "./helpers";
 async function runCommand(page: Page, query: string, name: string) {
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill(query);
   await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
     "aria-selected",

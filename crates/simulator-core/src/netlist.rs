@@ -78,6 +78,8 @@ pub enum GateKind {
     /// undecidable, so the output is X.
     Pla,
     /// Eight-word, one-bit RAM. Inputs are A2,A1,A0,WE,D.
+    /// Exactly eight 0/1 `contents` chars seed words in address order once;
+    /// missing/invalid contents seed zeros. Subsequent writes are retained.
     ///
     /// Four-state rules (authored clean-room semantics):
     /// - Any X/Z address bit: output X, no write (the cell cannot be named).

@@ -19,7 +19,7 @@ export function StudioCircuitSwitcher(props: StudioCircuitSwitcherProps) {
   return (
     <div class="flex min-w-0 shrink items-center gap-1">
       <select
-        class="cs-topbar-identity min-w-0 max-w-[11rem] truncate rounded-lg border-0 bg-transparent px-2 text-[13px] font-semibold tracking-normal outline-none hover:bg-accent"
+        class="cs-topbar-identity min-w-0 ui-max-w-menu truncate rounded-lg border-0 bg-transparent px-2 ui-text-13 font-semibold tracking-normal outline-none hover:bg-accent"
         value={props.circuitId}
         onChange={(event) => props.onSelectCircuit(event.currentTarget.value)}
         title={t("chrome.switchCircuit", props.locale)}

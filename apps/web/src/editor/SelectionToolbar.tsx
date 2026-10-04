@@ -61,8 +61,8 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
       <div
         class="cs-sel-toolbar"
         style={{
-          left: props.position!.left,
-          top: props.position!.top,
+          "--selection-left": props.position!.left,
+          "--selection-top": props.position!.top,
         }}
         data-placement={props.position!.placement}
         data-selection-count={String(props.selectedCount)}
@@ -75,8 +75,6 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
           action="edit"
           title={`${t("cmd.editProperties", props.locale)} (Enter)`}
           label={t("cmd.editProperties", props.locale)}
-          visibleLabel={props.locale === "pt-BR" ? "Editar" : "Edit"}
-          variant="primary"
           onClick={props.onEdit}
         >
           <LucidePencil size={16} />
@@ -114,7 +112,6 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
             action="make-chip"
             title={t("cmd.makeChip", props.locale)}
             label={t("cmd.makeChip", props.locale)}
-            visibleLabel={t("menu.foldModule", props.locale)}
             variant="chip"
             onClick={props.onMakeChip}
           >

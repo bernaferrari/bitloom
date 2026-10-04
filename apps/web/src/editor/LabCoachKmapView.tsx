@@ -17,7 +17,7 @@ export function LabCoachKmapView(p: LabCoachEarlyPanelsProps): JSX.Element {
   const kmapSnap = p.kmapSnap;
   return (
     <Show when={p.tab === "kmap" && kmapSnap()}>
-      <div class="text-[12px]" data-kmap-coach>
+      <div class="text-xs" data-kmap-coach>
         <div class="mb-0.5 font-650">
           {p.faceLiving(labCoachKmapTitle(kmapSnap()!.title))}
           <span class="cs-chip cs-chip--xs ml-1" data-kmap-sop>
@@ -29,7 +29,7 @@ export function LabCoachKmapView(p: LabCoachEarlyPanelsProps): JSX.Element {
             </span>
           </Show>
         </div>
-        <div class="mb-0.5 text-[12px] opacity-70" data-kmap-legend>
+        <div class="mb-0.5 text-xs opacity-70" data-kmap-legend>
           {t("coach.abCellsGray", localeId())}
         </div>
         <div class="mb-1 grid grid-cols-4 gap-0.5" data-kmap-grid>
@@ -42,14 +42,14 @@ export function LabCoachKmapView(p: LabCoachEarlyPanelsProps): JSX.Element {
                 data-kmap-ab={lab.ab}
                 onClick={() => p.setKmapCells(toggleKCell(p.kmapCells(), lab.i))}
               >
-                <span class="block text-[12px] opacity-70">{lab.ab}</span>
+                <span class="block text-xs opacity-70">{lab.ab}</span>
                 {labCoachKmapCellValue(!!p.kmapCells()[lab.i])}
               </button>
             )}
           </For>
         </div>
         <Show when={labCoachHasGroups(kmapSnap()!.groups.length)}>
-          <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-kmap-groups>
+          <div class="mb-1 flex flex-wrap gap-1 text-xs" data-kmap-groups>
             <For each={kmapSnap()!.groups}>
               {(g) => (
                 <span class="cs-chip cs-chip--xs" data-kmap-group={g.id}>

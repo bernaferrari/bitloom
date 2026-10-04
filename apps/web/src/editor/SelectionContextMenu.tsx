@@ -44,7 +44,7 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
         <div
           ref={menu}
           class="cs-selection-menu"
-          style={{ left: `${position.x}px`, top: `${position.y}px` }}
+          style={{ "--menu-left": `${position.x}px`, "--menu-top": `${position.y}px` }}
           role="menu"
           aria-label={label("Selection actions", "Ações da seleção")}
           data-selection-context-menu

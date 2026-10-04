@@ -23,7 +23,7 @@ export type LabCoachCacheViewProps = {
 export function LabCoachCacheView(p: LabCoachCacheViewProps): JSX.Element {
   return (
     <Show when={p.tab === "cache" && p.cacheSnap()}>
-      <div class="text-[12px]" data-cache-coach data-cache-lines>
+      <div class="text-xs" data-cache-coach data-cache-lines>
         <LabCoachCacheHeader {...p} />
         <button
           type="button"

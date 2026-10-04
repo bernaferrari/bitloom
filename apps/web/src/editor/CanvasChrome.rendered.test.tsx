@@ -4,6 +4,8 @@ import { uiText as t } from "../lib/i18n";
 import { MISSIONS } from "../lib/missions";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { CanvasMetricsHud } from "./CanvasMetricsHud";
+import { CanvasLensBar } from "./CanvasLensBar";
+import { resolveEscapeAction } from "./studioWindowKeys";
 import { CanvasMissionOverlay } from "./CanvasMissionOverlay";
 import { CanvasToolDock } from "./CanvasToolDock";
 import { MissionGlossary, PathHandoff } from "./CurriculumContextPanels";
@@ -16,6 +18,31 @@ afterEach(() => {
 });
 
 describe("canvas chrome", () => {
+  it("keeps lens navigation and Escape local to the disclosure", () => {
+    rendered = renderSolid(() => (
+      <CanvasLensBar locale="en" vizLens="logic" onVizLensChange={vi.fn()} onAskWhy={vi.fn()} />
+    ));
+    const details = rendered.container.querySelector("details")!;
+    const summary = details.querySelector("summary")!;
+    summary.focus();
+    summary.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+    expect(details.open).toBe(true);
+    expect(document.activeElement).toBe(details.querySelector("[data-ask-why]"));
+    expect(
+      resolveEscapeAction({
+        key: "Escape",
+        target: document.activeElement,
+        settingsOpen: false,
+        moreOpen: false,
+        paused: false,
+      }),
+    ).toBe("ignore");
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+  });
   it("routes dock tools, simulation controls, menu, and zoom", () => {
     const onToolChange = vi.fn();
     const onRun = vi.fn();
@@ -317,7 +344,7 @@ describe("canvas chrome", () => {
     await Promise.resolve();
 
     const menu = rendered.container.querySelector("[data-selection-context-menu]") as HTMLElement;
-    expect(menu.style.left).toBe("120px");
+    expect(menu.style.getPropertyValue("--menu-left")).toBe("120px");
     expect(menu.querySelector('[role="menuitem"]')?.textContent).toContain("Copy");
     expect(menu.textContent).toContain("Align left");
     expect(menu.textContent).toContain("Distribute horizontally");

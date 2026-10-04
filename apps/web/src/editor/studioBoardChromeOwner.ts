@@ -14,6 +14,18 @@ export function chromeSelectedWire(
   };
 }
 
+export function chromeSelectedWireProps(
+  ids: readonly string[],
+  pointsFor: (id: string) => readonly number[] | null,
+) {
+  const wire = chromeSelectedWire(ids, pointsFor);
+  return {
+    selectedWireCount: wire.count,
+    selectedWirePoints: wire.points,
+    selectedWireId: wire.id,
+  };
+}
+
 export function chromeWireHintLabel<T>(preview: T | null, copy: (preview: T) => string): string {
   return preview ? copy(preview) : "";
 }
@@ -42,7 +54,8 @@ export function chromeMetricsCpi(
 export function peerScreenCss(
   point: Readonly<{ x: number; y: number }>,
   toScreen:
-    ((point: Readonly<{ x: number; y: number }>) => Readonly<{ x: number; y: number }>) | null,
+    | ((point: Readonly<{ x: number; y: number }>) => Readonly<{ x: number; y: number }>)
+    | null,
 ): Readonly<{ left: string; top: string }> {
   if (!toScreen) return { left: "0px", top: "0px" };
   const screen = toScreen(point);

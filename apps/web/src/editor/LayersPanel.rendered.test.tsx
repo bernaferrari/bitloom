@@ -69,7 +69,13 @@ describe("LayersPanel", () => {
 
     (rendered.container.querySelector("[data-layers-ghost]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-layers-add]") as HTMLButtonElement).click();
-    (rendered.container.querySelector('[data-layer-visibility="L0"]') as HTMLButtonElement).click();
+    const visibility = rendered.container.querySelector(
+      '[data-layer-visibility="L0"]',
+    ) as HTMLButtonElement;
+    expect(visibility.getAttribute("aria-pressed")).toBe("true");
+    expect(visibility.getAttribute("aria-label")).toContain("Logic");
+    expect(visibility.querySelector("svg")).not.toBeNull();
+    visibility.click();
     (rendered.container.querySelector('[data-layer-select="L0"]') as HTMLButtonElement).click();
     (
       rendered.container.querySelector(

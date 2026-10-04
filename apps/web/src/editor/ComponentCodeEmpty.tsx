@@ -11,7 +11,7 @@ export function ComponentCodeEmpty(props: {
   return (
     <div class="rounded-md border border-border bg-background/40 p-3" data-code-empty>
       <div class="cs-panel-title">{t("chrome.componentCode", props.locale)}</div>
-      <p class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground" data-props-empty-hdl>
+      <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground" data-props-empty-hdl>
         {t("status.propsEmptyHdl", props.locale)}
       </p>
       <div class="mt-3 flex flex-col gap-1.5">

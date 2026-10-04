@@ -1,0 +1,460 @@
+.cs-home-resume {
+  margin-top: var(--space-5);
+}
+.cs-home-resume-name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-ui);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-home-resume .cs-home-actions {
+  margin-top: var(--space-2);
+}
+.cs-home-machine-resume {
+  margin-top: var(--space-5);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--border);
+}
+.cs-home-machine-resume h2 {
+  margin: var(--space-2) 0;
+  color: var(--foreground);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.cs-home-machine-objective {
+  margin: var(--space-2) 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+.cs-home-machine-progress {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+.cs-home-experience-actions {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.cs-home-experience-actions .cs-btn {
+  width: 100%;
+  white-space: normal;
+}
+.cs-home-launch-status {
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+}
+.cs-home-crash-notice {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in oklch, var(--warning) 35%, var(--border));
+  border-radius: var(--radius-card);
+  background: color-mix(in oklch, var(--warning) 5%, var(--card));
+  color: var(--foreground);
+  font-size: var(--text-ui);
+}
+.cs-home-crash-notice p {
+  margin: var(--space-2) 0;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cs-home-crash-notice > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.cs-home-crash-notice .cs-home-text-btn {
+  padding-inline: 0;
+  min-height: 2.75rem;
+  color: var(--foreground);
+}
+.cs-home-crash-notice summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.cs-home-crash-notice summary:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.cs-experience-card h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.cs-experience-card h3 svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--primary);
+}
+.cs-experience-hint {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.cs-home-stage-frame {
+  padding: var(--space-5);
+  background: var(--card);
+}
+.cs-home-stage-grid {
+  pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+}
+.cs-home-stage-intro {
+  position: relative;
+  z-index: 2;
+  padding: 0;
+}
+.cs-home-stage-intro h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.cs-home-stage-intro p {
+  max-width: 30ch;
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+.cs-home-stage-schematic {
+  padding: 0 var(--space-4);
+  transform: none;
+  top: 6rem;
+}
+.cs-home-stage-schematic .cs-hs-node {
+  flex-shrink: 0;
+  min-width: 3.5rem;
+  min-height: 3rem;
+  padding-inline: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.cs-home-stage-schematic .cs-hs-in {
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: var(--elevation-1);
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out;
+}
+.cs-home-stage-schematic .cs-hs-in[data-on="1"] {
+  border-color: var(--success);
+  background: color-mix(in oklch, var(--success) 12%, var(--card));
+  color: var(--success);
+}
+.cs-home-stage-schematic .cs-hs-in:active {
+  transform: scale(0.96);
+}
+.cs-home-stage-schematic .cs-hs-in:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+.cs-home-stage-schematic .cs-hs-out {
+  background: color-mix(in oklch, var(--primary) 12%, var(--card));
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  box-shadow: none;
+  transition:
+    background-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.cs-home-stage-schematic .cs-hs-out[data-on="1"] {
+  border-color: var(--success);
+  background: color-mix(in oklch, var(--success) 12%, var(--card));
+  color: var(--success);
+}
+.cs-home-stage-schematic .cs-hs-wire {
+  width: clamp(1rem, 5vw, 3.5rem);
+  background: var(--border);
+  box-shadow: none;
+  transition: background-color 150ms ease-out;
+}
+.cs-home-stage-schematic .cs-hs-wire-on {
+  background: var(--success);
+}
+.cs-home-stage-schematic .cs-hs-gate {
+  padding: 0;
+  color: var(--foreground);
+}
+.cs-hs-caption {
+  position: absolute;
+  top: calc(100% + 8px);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cs-home-stage-caption {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.cs-home-recent-head {
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.cs-home-recent-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.cs-home-project-search {
+  display: grid;
+  max-width: 26rem;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+  font-weight: 650;
+}
+.cs-home-project-search input {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1rem;
+}
+.cs-home-project-search input:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.cs-home-recent-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cs-home-recent-list li {
+  min-width: 0;
+}
+.cs-home-recent-item {
+  width: 100%;
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+.cs-home-recent-name {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.cs-home-recent-meta {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cs-home-project-search-empty {
+  margin: var(--space-4) 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-ui);
+}
+@media (max-width: 899px) {
+  .cs-home-stage-frame {
+    min-height: 18rem;
+  }
+  .cs-home-stage-intro {
+    padding: var(--space-5);
+  }
+  .cs-home-stage-schematic {
+    padding-top: var(--space-5);
+  }
+}
+@media (max-width: 640px) {
+  .cs-home-recent-list {
+    grid-template-columns: 1fr;
+  }
+  .cs-home-recent-controls {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .cs-home-recent-open {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-home-stage-schematic :where(button, .cs-hs-out, .cs-hs-wire) {
+    transition: none;
+  }
+}
+
+.cs-home {
+  --primary: oklch(0.51 0.12 65);
+  --primary-foreground: oklch(0.995 0.002 65);
+  --ring: var(--primary);
+}
+.dark .cs-home {
+  --background: oklch(0.19 0.009 260);
+  --card: oklch(0.235 0.011 260);
+  --secondary: oklch(0.29 0.012 260);
+  --border: oklch(0.36 0.014 260 / 0.7);
+  --primary: oklch(0.79 0.12 72);
+  --primary-foreground: oklch(0.2 0.025 65);
+}
+.cs-home-notices {
+  grid-column: 1 / -1;
+}
+.cs-home-notices:empty {
+  display: none;
+}
+.cs-home .cs-experience-card {
+  border-radius: 10px;
+}
+.cs-home .cs-experience-boundary > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.cs-home .cs-experience-boundary .cs-home-eyebrow {
+  margin: 0;
+}
+.cs-home .cs-experience-boundary h2 {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.cs-experience-hint--challenge {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cs-home-experiment-switch {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: var(--space-3);
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--secondary);
+}
+.cs-home-experiment-switch button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  background: transparent;
+  font-size: var(--text-caption);
+}
+.cs-home-experiment-switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--elevation-1);
+}
+.cs-home-experiment-switch button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.cs-home-experiment-hint {
+  position: relative;
+  z-index: 2;
+  max-width: 46ch;
+  margin: 12px 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.cs-home-counter {
+  position: relative;
+  z-index: 2;
+}
+.cs-home-counter__bits {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 280px;
+  margin: 16px auto;
+}
+.cs-home-bit {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.cs-home-bit span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  background: var(--background);
+  font:
+    500 24px "IBM Plex Mono",
+    monospace;
+}
+.cs-home-bit[data-on="1"] span {
+  border-color: var(--success);
+  background: color-mix(in oklch, var(--success) 12%, var(--card));
+  color: var(--success);
+}
+.cs-home-bit small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.cs-home-counter__readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.cs-home-counter__readout > div {
+  display: grid;
+  width: 90px;
+  gap: 2px;
+  text-align: center;
+}
+.cs-home-counter__readout small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.cs-home-counter__readout strong {
+  font:
+    500 26px "IBM Plex Mono",
+    monospace;
+  color: var(--foreground);
+}
+.cs-home-counter__actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.cs-home-counter__actions button {
+  min-height: 40px;
+  gap: 8px;
+}
+.cs-home-experiment-status {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+@media (hover: none), (pointer: coarse) {
+  .cs-home-experiment-switch button,
+  .cs-home-counter__actions button {
+    min-height: 44px;
+  }
+}

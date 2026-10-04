@@ -43,6 +43,7 @@ export type DebugBoardSnapshotInput = Readonly<{
     width?: number;
     height?: number;
     label?: string;
+    hexDigit?: string;
   }[];
   sceneWires?: readonly { points: readonly { x: number; y: number }[] }[];
   predictionLocked?: boolean;
@@ -89,6 +90,7 @@ export function debugBoardSnapshot(
       w: component.width,
       h: component.height,
       lab: component.label,
+      ...(component.hexDigit !== undefined ? { hexDigit: component.hexDigit } : {}),
     })),
     wireN: wires.length,
     sceneWireN: input.sceneWires?.length ?? 0,

@@ -15,7 +15,7 @@ export function LabCoachAluView(p: LabCoachNpcRfPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "alu" && p.aluSnap()}>
-      <div class="text-[12px]" data-alu-coach data-alu-op={p.aluSnap()!.op}>
+      <div class="text-xs" data-alu-coach data-alu-op={p.aluSnap()!.op}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(p.aluSnap()!.title)}
           <span class="cs-chip cs-chip--xs ml-1" data-alu-op-name>
@@ -30,7 +30,7 @@ export function LabCoachAluView(p: LabCoachNpcRfPanelsProps): JSX.Element {
             </span>
           </Show>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-alu-lanes>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-alu-lanes>
           <For each={ALU_LANES}>
             {(name, i) => (
               <button
@@ -44,7 +44,7 @@ export function LabCoachAluView(p: LabCoachNpcRfPanelsProps): JSX.Element {
             )}
           </For>
         </div>
-        <p class="mb-0.5 font-mono text-[12px]" data-alu-formula>
+        <p class="mb-0.5 font-mono text-xs" data-alu-formula>
           {p.faceLiving(p.aluSnap()!.formula)}
         </p>
         <p class="mb-1 opacity-80" data-alu-blurb>

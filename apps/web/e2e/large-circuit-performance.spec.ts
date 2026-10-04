@@ -196,8 +196,8 @@ test("keeps 10k-component hydration, wiring, undo, and tree navigation responsiv
 
   await primaryShortcut(page, "k");
   const palette = page.getByRole("dialog", { name: "Command palette" });
-  await palette.getByRole("searchbox", { name: "Search commands" }).fill("open object tree");
-  await palette.getByRole("searchbox", { name: "Search commands" }).press("Enter");
+  await palette.getByRole("combobox", { name: "Search commands" }).fill("open object tree");
+  await palette.getByRole("combobox", { name: "Search commands" }).press("Enter");
   const tree = page.locator("[data-object-tree]");
   await expect(tree).toBeVisible();
   const treeRows = tree.locator("[data-object-row]");

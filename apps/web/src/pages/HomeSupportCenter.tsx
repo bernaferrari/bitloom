@@ -1,4 +1,5 @@
-import { For, createMemo, createSignal } from "solid-js";
+import { A } from "@solidjs/router";
+import { For, Show, createMemo, createSignal } from "solid-js";
 import type { LocaleId } from "../lib/i18n";
 import { supportFaqItems, type SupportFaqId, type SupportFaqItem } from "../lib/supportFaq";
 import { playerBrand } from "../lib/brand";
@@ -151,18 +152,30 @@ const TASK_LABELS: Readonly<Record<LocaleId, Record<SupportFaqId, string>>> = {
   },
 };
 
+function normalizeQuery(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase();
+}
+
 function includesQuery(item: SupportFaqItem, summary: string, taskLabel: string, query: string) {
   if (!query) return true;
-  return `${taskLabel} ${item.q} ${summary}`.toLocaleLowerCase().includes(query);
+  return normalizeQuery(`${taskLabel} ${item.q} ${summary} ${item.a}`).includes(query);
 }
 
 export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: boolean }>) {
   const [query, setQuery] = createSignal("");
+  let searchInput: HTMLInputElement | undefined;
+  const clearSearch = () => {
+    setQuery("");
+    searchInput?.focus();
+  };
   const itemsById = createMemo(
     () => new Map(supportFaqItems(props.locale).map((item) => [item.id, item] as const)),
   );
   const groups = createMemo(() => {
-    const normalized = query().trim().toLocaleLowerCase();
+    const normalized = normalizeQuery(query().trim());
     return GROUPS[props.locale]
       .map((group) => ({
         ...group,
@@ -191,6 +204,11 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
           searchPlaceholder: "Ex.: placa travada, backup, Logisim",
           noResults: "Nenhuma resposta encontrada. Tente uma tarefa ou termo mais curto.",
           answer: "Resposta técnica completa",
+          clear: "Limpar busca",
+          results: "{count} respostas encontradas",
+          oneResult: "1 resposta encontrada",
+          recovery: "Abrir recuperação",
+          learning: "Escolher um próximo passo",
         }
       : {
           label: "Help center",
@@ -201,6 +219,11 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
           searchPlaceholder: "Try: stuck board, backup, Logisim",
           noResults: "No answers found. Try a task or a shorter term.",
           answer: "Full technical answer",
+          clear: "Clear search",
+          results: "{count} answers found",
+          oneResult: "1 answer found",
+          recovery: "Open recovery",
+          learning: "Choose a next step",
         };
 
   return (
@@ -219,16 +242,53 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
         <label class="cs-support-search">
           <span>{copy().searchLabel}</span>
           <input
+            ref={(element) => {
+              searchInput = element;
+            }}
             type="search"
             value={query()}
             placeholder={copy().searchPlaceholder}
             onInput={(event) => setQuery(event.currentTarget.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && query()) {
+                event.preventDefault();
+                clearSearch();
+              }
+            }}
           />
         </label>
+        <Show when={query() && groups().length > 0}>
+          <button
+            type="button"
+            class="cs-btn cs-btn--secondary"
+            onClick={clearSearch}
+            data-support-clear
+          >
+            {copy().clear}
+          </button>
+        </Show>
+        <p role="status" aria-live="polite" class="sr-only" data-support-results>
+          {groups().reduce((count, group) => count + group.items.length, 0) === 1
+            ? copy().oneResult
+            : copy().results.replace(
+                "{count}",
+                String(groups().reduce((count, group) => count + group.items.length, 0)),
+              )}
+        </p>
       </div>
 
       <div class="cs-support-groups" data-home-support-list>
-        <For each={groups()} fallback={<p class="cs-secondary-empty">{copy().noResults}</p>}>
+        <For
+          each={groups()}
+          fallback={
+            <div class="cs-secondary-empty">
+              <p>{copy().noResults}</p>
+              <button type="button" class="cs-btn cs-btn--secondary" onClick={clearSearch}>
+                {copy().clear}
+              </button>
+            </div>
+          }
+        >
           {(group) => (
             <section aria-labelledby={`support-group-${group.id}`}>
               <header>
@@ -242,6 +302,16 @@ export function HomeSupportCenter(props: Readonly<{ locale: LocaleId; hidden: bo
                       <details class="cs-home-faq-item">
                         <summary data-home-support-q>{TASK_LABELS[props.locale][item.id]}</summary>
                         <p class="cs-support-answer-summary">{SUMMARIES[props.locale][item.id]}</p>
+                        <Show when={["softlock", "progress", "crash"].includes(item.id)}>
+                          <A class="cs-btn cs-btn--secondary cs-btn--sm" href="/#recovery">
+                            {copy().recovery}
+                          </A>
+                        </Show>
+                        <Show when={["exam", "pathChoice", "emptyEndgame"].includes(item.id)}>
+                          <A class="cs-btn cs-btn--secondary cs-btn--sm" href="/#learn">
+                            {copy().learning}
+                          </A>
+                        </Show>
                         <details class="cs-support-technical">
                           <summary>{copy().answer}</summary>
                           <strong>{item.q}</strong>

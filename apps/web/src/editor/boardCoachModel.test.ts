@@ -61,6 +61,7 @@ describe("Living Device coach overlays", () => {
       onShowPaths: () => undefined,
     });
     expect(props.overlays.primary).toBeNull();
+    expect(props.sequential.missionId).toBe("sf.and");
     expect(props.foundryFloor.label).toBe(t("status.foundryFloorBtn", "en"));
     expect(props.foundryFloor.visible).toBe(true);
   });

@@ -25,12 +25,12 @@ export function forgeHasInputB(inputs: readonly string[]): boolean {
 }
 
 export function forgeCheckClass(ok: boolean): {
-  "border border-emerald-500/30 bg-emerald-500/10": boolean;
-  "border border-amber-500/30 bg-amber-500/10": boolean;
+  "border border-success/30 bg-success/10": boolean;
+  "border border-warning/30 bg-warning/10": boolean;
 } {
   return {
-    "border border-emerald-500/30 bg-emerald-500/10": ok,
-    "border border-amber-500/30 bg-amber-500/10": !ok,
+    "border border-success/30 bg-success/10": ok,
+    "border border-warning/30 bg-warning/10": !ok,
   };
 }
 

@@ -24,7 +24,7 @@ describe("product visual system", () => {
         </div>
         <label>
           Project name
-          <input class="mt-2 min-h-10 rounded-[var(--radius-control)] border bg-background px-3" />
+          <input class="mt-2 min-h-10 rounded-lg border bg-background px-3" />
         </label>
         <div role="menu" class="cs-float">
           <button role="menuitem" class="cs-btn cs-btn--ghost">

@@ -77,7 +77,10 @@ describe("first-hour Play campaign", () => {
   it("arms pressure only for a post-Demand shortfall or backpressure run", () => {
     expect(
       displayPressureObservationEventFromMetrics(
-        { acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }], backpressured: 0 },
+        {
+          acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }],
+          backpressured: 0,
+        },
         2,
         1,
       ),
@@ -91,7 +94,10 @@ describe("first-hour Play campaign", () => {
     ).toBe("display-pressure-observed");
     expect(
       displayPressureObservationEventFromMetrics(
-        { acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }], backpressured: 1 },
+        {
+          acceptedTransactions: [{ causalId: "pixel:0" }, { causalId: "pixel:1" }],
+          backpressured: 1,
+        },
         2,
         1,
       ),
@@ -132,5 +138,7 @@ describe("first-hour Play campaign", () => {
     expect(firstHourDirectionMissionId("visual")).toBe("sf.counter4");
     expect(firstHourDirectionMissionId("sound")).toBe("sf.pwm2");
     expect(firstHourDirectionMissionId("programmable")).toBe("sf.rv32i-sum");
+    expect(advanceFirstHourCampaign(state, "ownership-review")).toBe(state);
+    expect(chooseFirstHourDirection(state, "visual")).toBe(state);
   });
 });

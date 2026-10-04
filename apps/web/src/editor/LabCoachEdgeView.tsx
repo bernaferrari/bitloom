@@ -7,7 +7,7 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.edgeSnap()!;
   return (
-    <div class="text-[12px]" data-edge-coach data-edge-y={snap().y}>
+    <div class="text-xs" data-edge-coach data-edge-y={snap().y}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-edge-y-chip>
@@ -17,7 +17,7 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
           {p.faceLiving(snap().lastOp)}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-edge-state>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-edge-state>
         <span class="cs-chip cs-chip--xs" data-edge-a-chip>
           A={snap().a}
         </span>
@@ -25,7 +25,7 @@ export function LabCoachEdgeView(p: LabCoachPathRunPanelsProps) {
           Q={snap().q}
         </span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-edge-formula>
+      <p class="mb-0.5 font-mono text-xs" data-edge-formula>
         {p.faceLiving(snap().formula)}
       </p>
       <p class="mb-1 opacity-80" data-edge-blurb>

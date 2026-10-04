@@ -17,7 +17,7 @@ export function LabCoachMutexTrafficViews(p: LabCoachMutexTrafficPanelsProps): J
     <>
       <Show when={showMutexCoach(p.tab, p.mutexSnap())}>
         <div
-          class="text-[12px]"
+          class="text-xs"
           data-mutex-coach
           data-mutex-kind={p.mutexSnap()!.kind}
           data-mutex-safe={p.mutexSnap()!.safe}

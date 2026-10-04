@@ -57,9 +57,11 @@ export function CanvasMissionPin(props: {
                 }
               >
                 <span class="cs-mission-pin__cleared">{t("rail.cleared", props.locale)}</span>
-                <Button size="sm" onClick={props.onNextMission}>
-                  {t("common.next", props.locale)}
-                </Button>
+                <Show when={mission().continuation !== "explore"}>
+                  <Button size="sm" onClick={props.onNextMission}>
+                    {t("common.next", props.locale)}
+                  </Button>
+                </Show>
               </Show>
             </Show>
           </div>

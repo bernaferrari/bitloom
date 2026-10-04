@@ -31,3 +31,29 @@ export function centerCameraOnBounds(
     zoom,
   };
 }
+
+/** Reveal an inspected part with the smallest pan, keeping the user's scale. */
+export function revealCameraBounds(
+  bounds: WorldBounds,
+  viewport: ViewportSize & Readonly<{ x: number; y: number }>,
+  camera: CameraState,
+  padding = 16,
+): CameraState {
+  const revealAxis = (position: number, size: number, origin: number, span: number, current: number) => {
+    const available = Math.max(1, span - padding * 2);
+    const start = (position - current) * camera.zoom;
+    const end = start + size * camera.zoom;
+    const minimum = origin + padding;
+    const maximum = minimum + available;
+    if (size * camera.zoom > available)
+      return position + size / 2 - (minimum + available / 2) / camera.zoom;
+    if (start < minimum) return current + (start - minimum) / camera.zoom;
+    if (end > maximum) return current + (end - maximum) / camera.zoom;
+    return current;
+  };
+  return {
+    x: revealAxis(bounds.x, bounds.w, viewport.x, viewport.width, camera.x),
+    y: revealAxis(bounds.y, bounds.h, viewport.y, viewport.height, camera.y),
+    zoom: camera.zoom,
+  };
+}

@@ -12,22 +12,18 @@ export function ComponentCodeHeader(props: {
     <>
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <div class="truncate text-[13px] font-semibold tracking-normal">
+          <div class="truncate ui-text-13 font-semibold tracking-normal">
             {componentDisplayName(props.selected)}
           </div>
-          <div class="font-mono text-[12px] text-muted-foreground">{props.selected.typeId}</div>
+          <div class="font-mono text-xs text-muted-foreground">{props.selected.typeId}</div>
         </div>
-        <Button
-          variant="ghost"
-          size="xs"
-          class="h-7 shrink-0 px-2 text-[12px]"
-          data-code-copy
-          onClick={props.onCopy}
-        >
-          {t("common.copy", props.locale)}
-        </Button>
+        <div class="shrink-0">
+          <Button variant="ghost" size="xs" data-code-copy onClick={props.onCopy}>
+            {t("common.copy", props.locale)}
+          </Button>
+        </div>
       </div>
-      <p class="text-[12px] leading-relaxed text-muted-foreground">
+      <p class="text-xs leading-relaxed text-muted-foreground">
         {t("share.structuralPinView", props.locale)}
       </p>
     </>

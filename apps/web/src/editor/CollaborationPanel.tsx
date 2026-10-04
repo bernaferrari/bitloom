@@ -25,11 +25,11 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
       <div class="flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-2">
           <LucideUsers size={16} aria-hidden="true" />
-          <h2 id="collaboration-heading" class="truncate text-[13px] font-semibold">
+          <h2 id="collaboration-heading" class="truncate ui-text-13 font-semibold">
             {t("collab.title", props.locale)}
           </h2>
         </div>
-        <span class="text-[12px] text-muted-foreground" data-collaboration-state={props.state.mode}>
+        <span class="text-xs text-muted-foreground" data-collaboration-state={props.state.mode}>
           {collaborationStateLabel(props.state.mode, props.locale)}
         </span>
       </div>
@@ -88,7 +88,7 @@ export function CollaborationPanel(props: CollaborationPanelProps) {
         />
       </Show>
       <Show when={s.formError() || props.state.mode === "error"}>
-        <p class="text-[12px] text-destructive" role="alert" data-collaboration-error>
+        <p class="text-xs text-destructive" role="alert" data-collaboration-error>
           {t("collab.error", props.locale)}
         </p>
       </Show>

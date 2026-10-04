@@ -67,11 +67,15 @@ describe("studio shell surfaces", () => {
         onCollapse={onCollapse}
       />
     ));
-    (rendered.container.querySelectorAll("[role=tab]")[1] as HTMLButtonElement).click();
+    (rendered.container.querySelector("[role=tab]") as HTMLButtonElement).click();
+    const tools = rendered.container.querySelector<HTMLSelectElement>(".cs-inspector-tools")!;
+    tools.value = "mission";
+    tools.dispatchEvent(new Event("change", { bubbles: true }));
     (
       rendered.container.querySelector("[aria-label='Collapse inspector']") as HTMLButtonElement
     ).click();
     expect(onSelect).toHaveBeenCalledWith("props");
+    expect(onSelect).toHaveBeenCalledWith("mission");
     expect(onCollapse).toHaveBeenCalledOnce();
   });
 
@@ -94,21 +98,28 @@ describe("studio shell surfaces", () => {
     ));
 
     const tabs = [...rendered.container.querySelectorAll<HTMLButtonElement>("[role=tab]")];
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1]);
     expect(tabs[0]?.hasAttribute("aria-controls")).toBe(false);
 
     tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
     expect(active()).toBe("code");
-    expect(document.activeElement).toBe(tabs[2]);
-    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0]);
+    expect(document.activeElement).toBe(tabs[1]);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0]);
 
-    tabs[2]?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
-    expect(active()).toBe("mission");
+    tabs[1]?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(active()).toBe("props");
     expect(document.activeElement).toBe(tabs[0]);
 
     tabs[0]?.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
     expect(active()).toBe("code");
-    expect(document.activeElement).toBe(tabs[2]);
+    expect(document.activeElement).toBe(tabs[1]);
+    const tools = rendered.container.querySelector<HTMLSelectElement>(".cs-inspector-tools")!;
+    tools.value = "mission";
+    tools.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(active()).toBe("mission");
+    expect(tools.value).toBe("mission");
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1]);
+    expect(tabs.every((tab) => tab.getAttribute("aria-selected") === "false")).toBe(true);
   });
 
   it("renders collaboration state and opens a thread", () => {

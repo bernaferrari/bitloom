@@ -19,7 +19,7 @@ export function LabCoachCacheHeader(p: LabCoachCacheViewProps) {
           {t("coach.chip.miss", localeId())} {labCoachCacheMissPct(snap().missRate)}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cache-stats>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-cache-stats>
         <span class="cs-chip cs-chip--xs">
           {t("coach.chip.hit", localeId())} {snap().hits}
         </span>
@@ -31,14 +31,14 @@ export function LabCoachCacheHeader(p: LabCoachCacheViewProps) {
         </span>
       </div>
       <Show when={snap().last}>
-        <div class="mb-0.5 font-mono text-[12px]" data-cache-last>
+        <div class="mb-0.5 font-mono text-xs" data-cache-last>
           {t("coach.cache.last", localeId())} {t("coach.cache.addr", localeId())}=
           {snap().last!.addr} {t("coach.cache.idx", localeId())}={snap().last!.index}{" "}
           {t("coach.cache.tag", localeId())}={snap().last!.tag}{" "}
           <span data-cache-hitmiss>{p.faceLiving(labCoachCacheHitMiss(snap().last!.hit))}</span>
         </div>
       </Show>
-      <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[12px]" data-cache-line-table>
+      <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-xs" data-cache-line-table>
         <For each={snap().lines}>
           {(ln) => (
             <span class="cs-chip cs-chip--xs">

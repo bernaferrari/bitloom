@@ -12,7 +12,8 @@ import {
 describe("studio keyboard leftover", () => {
   it("computes a wire junction midpoint and skips short polylines", () => {
     expect(wireJunctionMidpoint([0, 0, 8, 8])).toEqual({ x: 4, y: 4 });
-    expect(wireJunctionMidpoint([0, 0, 4, 0, 8, 8])).toEqual({ x: 4, y: 4 });
+    expect(wireJunctionMidpoint([0, 0, 100, 0, 100, 100])).toEqual({ x: 100, y: 0 });
+    expect(wireJunctionMidpoint([0, 0, 100, 0, 100, 300])).toEqual({ x: 100, y: 100 });
     expect(wireJunctionMidpoint([0, 0])).toBeNull();
   });
 

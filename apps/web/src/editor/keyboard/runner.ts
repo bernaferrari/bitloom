@@ -68,10 +68,14 @@ function keyboardTarget(event: KeyboardEvent): KeyboardTarget {
   if (typeof HTMLInputElement !== "undefined" && target instanceof HTMLInputElement) return "input";
   if (typeof HTMLTextAreaElement !== "undefined" && target instanceof HTMLTextAreaElement)
     return "textarea";
+  if (typeof HTMLSelectElement !== "undefined" && target instanceof HTMLSelectElement)
+    return "input";
   if (
     typeof HTMLElement !== "undefined" &&
     target instanceof HTMLElement &&
-    target.closest("button, a[href], select, [role='button'], [role='menuitem']")
+    target.closest(
+      "button, a[href], select, summary, [role='button'], [role='menuitem'], [role='tab'], [role='treeitem'], [role='combobox'], [role='option'], [role='checkbox'], [role='switch'], [role='radio'], [role='slider']",
+    )
   )
     return "control";
   return typeof HTMLElement !== "undefined" &&
@@ -102,6 +106,7 @@ export function createKeyboardHandler(
   options: KeyboardRunnerOptions,
 ): (event: KeyboardEvent) => void {
   return (event) => {
+    if (event.defaultPrevented || event.isComposing) return;
     const intent = resolveKeyboardIntent(strokeFromEvent(event), {
       ...options.getState(),
       target: keyboardTarget(event),

@@ -1,4 +1,5 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, onCleanup, Show } from "solid-js";
+import { Button } from "@signal-foundry/ui";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { uiText as t, configuredLocale } from "../lib/i18n";
 import { CollaborationPanel, type CollaborationPanelProps } from "./CollaborationPanel";
@@ -27,6 +28,8 @@ export type ShareCardProps = {
   onExportVerilog?: () => void;
   onExportCirc?: (format?: "native" | "standard") => string | void;
   onCopyRemix: () => Promise<void> | void;
+  onSaveSnapshot?: () => Promise<void> | void;
+  onOpenSnapshot?: () => Promise<void> | void;
   onClose?: () => void;
   /** Web vs desktop — share stays local-first until Steam Cloud exists. */
   offlineHint?: string;
@@ -39,15 +42,39 @@ export type ShareCardProps = {
 export function ShareCard(props: ShareCardProps) {
   const locale = () => configuredLocale();
   const [copied, setCopied] = createSignal<"link" | "remix" | null>(null);
+  const [copying, setCopying] = createSignal<"link" | "remix" | null>(null);
+  const [copyError, setCopyError] = createSignal(false);
+  const [saving, setSaving] = createSignal(false);
+  const [saveError, setSaveError] = createSignal(false);
+  const [opening, setOpening] = createSignal(false);
+  const [openError, setOpenError] = createSignal(false);
   const [importing, setImporting] = createSignal(false);
   const [importErr, setImportErr] = createSignal<string | null>(null);
   const shareText = () =>
     shareCardLine(props.projectName, props.circuitName, props.partCount, props.wireCount, locale());
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+    if (copyTimer) clearTimeout(copyTimer);
+  });
 
   async function copy(kind: "link" | "remix", fn: () => Promise<void> | void) {
-    await fn();
-    setCopied(kind);
-    setTimeout(() => setCopied(null), shareCopyFlashMs());
+    if (copying()) return;
+    if (copyTimer) clearTimeout(copyTimer);
+    setCopied(null);
+    setCopyError(false);
+    setCopying(kind);
+    try {
+      await fn();
+      if (disposed) return;
+      setCopied(kind);
+      copyTimer = setTimeout(() => setCopied(null), shareCopyFlashMs());
+    } catch {
+      if (!disposed) setCopyError(true);
+    } finally {
+      if (!disposed) setCopying(null);
+    }
   }
 
   async function onCircPicked(file: File | undefined) {
@@ -60,6 +87,32 @@ export function ShareCard(props: ShareCardProps) {
       setImportErr(importErrorMessage(e));
     } finally {
       setImporting(false);
+    }
+  }
+
+  async function saveSnapshot() {
+    if (!props.onSaveSnapshot || saving()) return;
+    setSaveError(false);
+    setSaving(true);
+    try {
+      await props.onSaveSnapshot();
+    } catch {
+      if (!disposed) setSaveError(true);
+    } finally {
+      if (!disposed) setSaving(false);
+    }
+  }
+
+  async function openSnapshot() {
+    if (!props.onOpenSnapshot || opening()) return;
+    setOpenError(false);
+    setOpening(true);
+    try {
+      await props.onOpenSnapshot();
+    } catch {
+      if (!disposed) setOpenError(true);
+    } finally {
+      if (!disposed) setOpening(false);
     }
   }
 
@@ -77,7 +130,12 @@ export function ShareCard(props: ShareCardProps) {
           locale={locale()}
           shareText={shareText()}
           copied={copied()}
-          onCopy={copy}
+          copying={copying()}
+          copyError={copyError()}
+          saving={saving()}
+          saveError={saveError()}
+          onSave={() => void saveSnapshot()}
+          onCopy={(kind, fn) => void copy(kind, fn)}
         />
         <Show when={props.collaboration}>
           {(collaboration) => (
@@ -91,6 +149,27 @@ export function ShareCard(props: ShareCardProps) {
           <summary>{t("share.export", locale())}</summary>
           <div class="cs-secondary-disclosure__body">
             <ShareCardExports {...props} locale={locale()} />
+            <Show when={props.onOpenSnapshot}>
+              <div class="grid gap-1.5">
+                <Button
+                  variant="outline"
+                  data-share-open-snapshot
+                  disabled={opening()}
+                  aria-busy={opening()}
+                  onClick={() => void openSnapshot()}
+                >
+                  {t("share.openSnapshot", locale())}
+                </Button>
+                <p class="text-xs leading-relaxed text-muted-foreground">
+                  {t("share.openSnapshotHint", locale())}
+                </p>
+                <Show when={openError()}>
+                  <p class="text-xs text-destructive" role="alert">
+                    {t("share.openSnapshotFailed", locale())}
+                  </p>
+                </Show>
+              </div>
+            </Show>
             <Show when={!!props.onImportCirc}>
               <ShareLogisimImport
                 locale={locale()}
@@ -101,6 +180,12 @@ export function ShareCard(props: ShareCardProps) {
               />
             </Show>
             <ShareCardSystem {...props} locale={locale()} shareText={shareText()} />
+            <p class="text-xs leading-relaxed text-muted-foreground">
+              {t("share.snapshotHint", locale())}{" "}
+              <a href="/#recovery" class="font-medium text-primary underline underline-offset-4">
+                {t("share.openRecovery", locale())}
+              </a>
+            </p>
           </div>
         </details>
       </div>

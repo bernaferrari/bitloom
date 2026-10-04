@@ -1,6 +1,7 @@
 import { createEmptyProject } from "@signal-foundry/project-model";
 import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { uiText } from "../lib/i18n";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { StudioSettingsPanel } from "./StudioSettingsPanel";
 
@@ -112,6 +113,31 @@ describe("StudioSettingsPanel", () => {
     (locale.closest("details") as HTMLDetailsElement).open = true;
     locale.value = "pt-BR";
     locale.dispatchEvent(new Event("change", { bubbles: true }));
+    const backupRestore = dialog.querySelector("[data-backup-import]") as HTMLButtonElement;
+    const backupInput = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    (backupRestore.closest("details") as HTMLDetailsElement).open = true;
+    expect(backupRestore.tagName).toBe("BUTTON");
+    const chooseFile = vi.spyOn(backupInput, "click").mockImplementation(() => {});
+    backupRestore.click();
+    expect(chooseFile).toHaveBeenCalledOnce();
+    const file = new File(["unreadable"], "backup.json", { type: "application/json" });
+    let rejectRead!: (reason: Error) => void;
+    Object.defineProperty(file, "text", {
+      value: () =>
+        new Promise<string>((_resolve, reject) => {
+          rejectRead = reject;
+        }),
+    });
+    Object.defineProperty(backupInput, "files", { value: [file], configurable: true });
+    backupInput.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(backupRestore.disabled).toBe(true);
+    rejectRead(new Error("read failed"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(backupRestore.disabled).toBe(false);
+    expect(dialog.querySelector("[data-settings-backup-feedback]")?.textContent).toBe(
+      uiText("status.restoreFailed", "en"),
+    );
     close.click();
     await Promise.resolve();
 

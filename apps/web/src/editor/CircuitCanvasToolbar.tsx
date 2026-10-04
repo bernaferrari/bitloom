@@ -7,7 +7,7 @@ import type { CircuitCanvasChromeProps } from "./circuitCanvasChromeTypes";
 export function CircuitCanvasToolbar(props: CircuitCanvasChromeProps) {
   const localeId = () => props.localeId;
   return (
-    <div class="editor-toolbar" role="toolbar" aria-label={t("canvas.editorToolsAria", localeId())}>
+    <div role="toolbar" aria-label={t("canvas.editorToolsAria", localeId())}>
       <Button
         variant={props.tool === "select" ? "primary" : "ghost"}
         aria-pressed={props.tool === "select"}

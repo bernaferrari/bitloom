@@ -14,13 +14,13 @@ export function StudioSettingsFormSupport(props: StudioSettingsFormProps) {
       onToggle={(event) => props.onSupportOpenChange(event.currentTarget.open)}
     >
       <summary class="cursor-pointer list-none">
-        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+        <div class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
           {t("settings.support", locale())}
         </div>
-        <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
+        <p class="mt-1 text-xs leading-snug text-muted-foreground">
           {t("settings.supportBlurb", locale())}
         </p>
-        <p class="mt-1 text-[12px] font-600 text-sky-200/90" data-settings-support-open-hint>
+        <p class="mt-1 text-xs font-600 text-accent/90" data-settings-support-open-hint>
           {t("settings.supportOpen", locale())}
         </p>
       </summary>
@@ -31,21 +31,21 @@ export function StudioSettingsFormSupport(props: StudioSettingsFormProps) {
               class="rounded-lg border border-border/50 bg-background/40 px-2.5 py-2"
               data-support-faq={item.id}
             >
-              <div class="text-[12px] font-650 leading-snug" data-support-q>
+              <div class="text-xs font-650 leading-snug" data-support-q>
                 {teachingCopy(item.q)}
               </div>
-              <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-support-a>
+              <div class="mt-0.5 text-xs leading-snug text-muted-foreground" data-support-a>
                 {teachingCopy(item.a)}
               </div>
               <Show when={item.id === "mit"}>
                 <details
-                  class="mt-2 rounded-md border border-sky-500/25 bg-sky-950/20 px-2 py-1.5"
+                  class="mt-2 rounded-md border border-info/25 bg-secondary-foreground/20 px-2 py-1.5"
                   data-settings-support-gate2-catalog
                 >
-                  <summary class="cursor-pointer list-none text-[12px] font-650 text-sky-200/95">
+                  <summary class="cursor-pointer list-none text-xs font-650 text-accent/95">
                     {t("support.gate2CatalogOpen", locale())}
                   </summary>
-                  <p class="mt-1.5 whitespace-pre-wrap text-[12px] leading-snug text-sky-100/85">
+                  <p class="mt-1.5 whitespace-pre-wrap text-xs leading-snug text-muted-foreground">
                     {teachingCopy(gate2TransferCatalog(locale()))}
                   </p>
                 </details>

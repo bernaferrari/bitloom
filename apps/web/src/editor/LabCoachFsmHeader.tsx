@@ -26,7 +26,7 @@ export function LabCoachFsmHeader(p: LabCoachFsmViewProps) {
           </span>
         </Show>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[12px]" data-fsm-graph>
+      <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-xs" data-fsm-graph>
         <For each={snap().nodes}>
           {(n) => (
             <span
@@ -39,18 +39,18 @@ export function LabCoachFsmHeader(p: LabCoachFsmViewProps) {
           )}
         </For>
       </div>
-      <div class="mb-0.5 font-mono text-[12px]" data-fsm-state>
+      <div class="mb-0.5 font-mono text-xs" data-fsm-state>
         {t("coach.chip.state", localeId())} {stateLine().stateId} · {t("coach.chip.in", localeId())}{" "}
         {stateLine().input}
       </div>
       <p class="mb-0.5 opacity-80" data-fsm-blurb>
         {p.faceLiving(snap().blurb)}
       </p>
-      <p class="mb-1 text-[12px] text-sky-100/90" data-fsm-why>
+      <p class="mb-1 text-xs text-muted-foreground" data-fsm-why>
         {p.faceLiving(snap().whyState)}
       </p>
       <Show when={snap().trace.length > 0}>
-        <div class="mb-1 font-mono text-[12px] opacity-70" data-fsm-trace>
+        <div class="mb-1 font-mono text-xs opacity-70" data-fsm-trace>
           {labCoachFsmTraceTail(snap().trace)}
         </div>
       </Show>

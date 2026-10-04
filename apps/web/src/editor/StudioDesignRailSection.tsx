@@ -29,6 +29,8 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
     collaborationState,
     components,
     copyRemixJson,
+    desktopSaveCircuit,
+    desktopOpenCircuit,
     crystallizeUnlock,
     dispatchDocumentCommand,
     doResearch,
@@ -183,6 +185,10 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
               onExportVhdl: exportVhdl,
               onExportVerilog: exportVerilog,
               onCopyRemix: copyRemixJson,
+              onSaveSnapshot: desktopSaveCircuit,
+              ...(collaborationController()?.canMutate()
+                ? { onOpenSnapshot: desktopOpenCircuit }
+                : {}),
               onImportCirc: importCircFile,
               collaboration: collaborationController() ?? null,
               selected: selectedOne(),

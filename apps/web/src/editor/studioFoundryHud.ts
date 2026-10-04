@@ -7,7 +7,8 @@ import {
   type WallBudgetMeter,
 } from "../lib/foundryFloor";
 import { localizeWallMeter } from "../lib/wallMeterCopy";
-import type { LocaleId } from "../lib/i18n";
+import { uiText as t, type LocaleId } from "../lib/i18n";
+import { SCORE_MACHINE_STAGES, scoreMachineStage } from "../lib/playScoreMachine";
 
 export type FoundryHudProgress = { completed?: readonly string[] } | null | undefined;
 export type FoundryHudDifficulty = "gentle" | "standard" | "hardline" | null | undefined;
@@ -17,6 +18,25 @@ export type FoundryHudCost = {
   delay?: number | undefined;
   area?: number | undefined;
 };
+
+/** Machine stages follow the owned build, independently of foundry curriculum progress. */
+export function scoreMachineHudFrom(
+  missionId: string | null | undefined,
+  metadata: Readonly<Record<string, string>> | undefined,
+  locale: LocaleId = "en",
+) {
+  if (metadata?.experience !== "play" || metadata.playMachine !== "score") return null;
+  const current = scoreMachineStage(missionId);
+  if (!current) return null;
+  const stage = SCORE_MACHINE_STAGES.indexOf(current) + 1;
+  const total = SCORE_MACHINE_STAGES.length;
+  return {
+    stage,
+    total,
+    kicker: `${t("play.scoreMachine.title", locale)} · ${stage}/${total}`,
+    title: current.title[locale],
+  };
+}
 
 /** App chrome: completed mission count from injected progress. */
 export function completedCountChromeFrom(progress: FoundryHudProgress): number {
@@ -35,12 +55,16 @@ export function labDockOpenChromeFrom(
 /** Sequential coach snapshot; null when the mission is not sequential. */
 export function seqCoachSnapFrom(
   missionId: string | null | undefined,
-  components: readonly { typeId: unknown }[],
+  components: readonly { typeId: unknown; label?: string }[],
 ): SeqCoach | null {
   try {
     return sequentialCoach(
       missionId,
-      components.map((c) => ({ typeId: String(c.typeId) })),
+      components.map((c) => ({
+        typeId: String(c.typeId),
+        ...(c.label === undefined ? {} : { label: c.label }),
+      })),
+      { modules: components.filter((c) => c.typeId === "C-SUBCIRCUIT").length },
     );
   } catch {
     return null;

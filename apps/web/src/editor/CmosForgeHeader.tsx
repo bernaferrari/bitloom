@@ -11,13 +11,13 @@ export function CmosForgeHeader(props: {
 }) {
   return (
     <div>
-      <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+      <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
         {t("cmos.implDepth", props.locale)}
       </div>
-      <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-cmos-forge-help>
+      <p class="mt-0.5 text-xs leading-snug text-muted-foreground" data-cmos-forge-help>
         {t("cmos.samePartDetail", props.locale)}
       </p>
-      <p class="mt-1 text-[12px] leading-snug text-muted-foreground" data-cmos-forge-tip>
+      <p class="mt-1 text-xs leading-snug text-muted-foreground" data-cmos-forge-tip>
         {t("cmos.forgeTip", props.locale)}
       </p>
       <button
@@ -37,7 +37,7 @@ export function CmosForgeHeader(props: {
           {(l) => (
             <button
               type="button"
-              class="rounded-lg border px-2 py-1 text-[12px] font-600"
+              class="rounded-lg border px-2 py-1 text-xs font-600"
               data-cmos-level={l.id}
               aria-pressed={cmosLevelPressed(props.level, l.id)}
               classList={{

@@ -94,7 +94,7 @@ describe("BoardCoachSurface", () => {
     expect(rendered.container.querySelector("[data-foundry-floor-nav]")).toBeNull();
     toggle.click();
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(rendered.container.querySelector("[data-seq-edge-step]")).toBeNull();
+    expect(rendered.container.querySelector("[data-seq-edge-step]")).not.toBeNull();
     (rendered.container.querySelector("[data-foundry-floor-nav]") as HTMLButtonElement).click();
     expect(onFloor).toHaveBeenCalledOnce();
     toggle.click();

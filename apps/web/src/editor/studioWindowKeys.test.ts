@@ -151,8 +151,8 @@ describe("studio window keys / dblclick / arm", () => {
       expect(added.map((call) => [call.type, call.capture])).toEqual([
         ["gamepadconnected", false],
         ["gamepaddisconnected", false],
-        ["keydown", true],
-        ["keydown", true],
+        ["keydown", false],
+        ["keydown", false],
       ]);
       const connected = added.find((call) => call.type === "gamepadconnected")!.fn;
       const disconnected = added.find((call) => call.type === "gamepaddisconnected")!.fn;
@@ -174,6 +174,11 @@ describe("studio window keys / dblclick / arm", () => {
         target: null,
         preventDefault() {},
       });
+      expect(events).toEqual(["settings:false", "help"]);
+      for (const owned of [{ defaultPrevented: true }, { isComposing: true }, { repeat: true }]) {
+        invoke(keyHandlers[0]!, { key: "Escape", target: null, ...owned, preventDefault() {} });
+        invoke(keyHandlers[1]!, { key: "?", target: null, ...owned, preventDefault() {} });
+      }
       expect(events).toEqual(["settings:false", "help"]);
       dispose();
       expect(removed).toEqual(added);

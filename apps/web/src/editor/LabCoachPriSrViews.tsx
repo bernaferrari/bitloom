@@ -22,7 +22,7 @@ export function LabCoachPriSrViews(p: LabCoachMutexSrPanelsProps): JSX.Element {
   return (
     <>
       <Show when={p.tab === "pri" && priSnap()}>
-        <div class="text-[12px]" data-pri-coach data-pri-code={p.faceLiving(priSnap()!.code)}>
+        <div class="text-xs" data-pri-coach data-pri-code={p.faceLiving(priSnap()!.code)}>
           <div class="mb-0.5 font-650">
             {p.faceLiving(priSnap()!.title)}
             <span class="cs-chip cs-chip--xs ml-1" data-pri-y>
@@ -32,7 +32,7 @@ export function LabCoachPriSrViews(p: LabCoachMutexSrPanelsProps): JSX.Element {
               {labCoachPriV(priSnap()!.v)}
             </span>
           </div>
-          <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-[12px]" data-pri-table>
+          <div class="mb-1 grid grid-cols-2 gap-0.5 font-mono text-xs" data-pri-table>
             <For each={priSnap()!.table}>
               {(r) => (
                 <span class={labCoachChipOn(r.active)} data-pri-row={labCoachPriRowKey(r.a, r.b)}>
@@ -75,7 +75,7 @@ export function LabCoachPriSrViews(p: LabCoachMutexSrPanelsProps): JSX.Element {
       </Show>
 
       <Show when={p.tab === "sr" && p.srSnap()}>
-        <div class="text-[12px]" data-sr-coach data-sr-kind={labCoachSrKind(p.srIsJk())}>
+        <div class="text-xs" data-sr-coach data-sr-kind={labCoachSrKind(p.srIsJk())}>
           <Show when={p.srIsJk() && p.jkSnap()} fallback={<LabCoachSrLatchView {...p} />}>
             <LabCoachJkView {...p} />
           </Show>

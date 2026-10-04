@@ -38,7 +38,7 @@ export function ObjectTreeComponentRow(props: {
     <div
       class="cs-object-tree__row cs-object-tree__button cs-object-tree__virtual-row"
       classList={{ "is-selected": isSelected() }}
-      style={treeRowTranslate(props.index)}
+      style={{ "--tree-row-transform": treeRowTranslate(props.index).transform }}
       role="row"
       aria-level="2"
       aria-rowindex={treeAriaRowIndex(props.index)}

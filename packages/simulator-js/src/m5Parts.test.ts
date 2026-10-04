@@ -14,6 +14,13 @@ function settleIO(
 }
 
 describe("M5 parts", () => {
+  it("restores RAM8 initial contents and falls back for invalid saved contents", () => {
+    for (const code of ["10100101", "11111111", "invalid", "1010", ""]) {
+      const netlist = netlistFromCircuit([{ id: "ram", typeId: "C-RAM8", x: 0, y: 0, code }], []);
+      const gate = netlist.gates.find((candidate) => candidate.kind === "RAM8")!;
+      expect(gate.code).toBe(/^[01]{8}$/.test(code) ? code : "00000000");
+    }
+  });
   it("BUF passes value", () => {
     const eng = settleIO(
       [

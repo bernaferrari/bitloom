@@ -19,10 +19,10 @@ export function CurriculumSpineLabPath(props: {
   return (
     <Show when={labPathHasChunks(view().labPath.length)}>
       <div class="mt-1.5" data-stage-lab-path>
-        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+        <div class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
           {t("rail.labPath", props.locale)}
         </div>
-        <p class="mt-0.5 text-[12px] leading-snug text-muted-foreground" data-stage-lab-path-tip>
+        <p class="mt-0.5 text-xs leading-snug text-muted-foreground" data-stage-lab-path-tip>
           {t("spine.labPathTip", props.locale)}
         </p>
         <button

@@ -1,6 +1,7 @@
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import type { Mission, MissionCheck } from "../lib/missions";
+import { validateConnection } from "./wiring/connection";
 
 export type WireFinishOrigin = {
   x: number;
@@ -22,6 +23,8 @@ export type WireFinishSnap = {
 
 export type WireConnectionVerdict = {
   valid: boolean;
+  code?: string;
+  params?: { sourceWidth: number; targetWidth: number };
   driver: { componentId: string; pinId: string; direction: string };
   receiver: { componentId: string; pinId: string; direction: string };
   width: number;
@@ -103,6 +106,7 @@ export function planKeyboardWire(input: {
   selectedCount: number;
   pins: readonly KeyboardWirePin[];
   originCompId: string | null;
+  origin?: KeyboardWirePin | null;
   connected: (pin: { x: number; y: number }) => boolean;
 }): {
   kind: "no-selection" | "no-output" | "finish" | "no-free" | "need-target" | "need-input";
@@ -116,7 +120,7 @@ export function planKeyboardWire(input: {
     const receivers = input.pins.filter(
       (pin) => pin.compId !== source.compId && (pin.dir === "in" || pin.dir === "inout"),
     );
-    const target = receivers.find((pin) => !input.connected(pin));
+    const target = keyboardWireTarget(receivers, source, input.connected);
     if (target) return { kind: "finish", source, target };
     if (receivers.length) return { kind: "no-free", source };
     return { kind: "need-target", source };
@@ -124,9 +128,24 @@ export function planKeyboardWire(input: {
   const receivers = input.pins.filter(
     (pin) => pin.compId !== input.originCompId && (pin.dir === "in" || pin.dir === "inout"),
   );
-  const target = receivers.find((pin) => !input.connected(pin));
+  const origin = input.origin ?? input.pins.find((pin) => pin.compId === input.originCompId);
+  const target = keyboardWireTarget(receivers, origin, input.connected);
   if (target) return { kind: "finish", target };
   return { kind: receivers.length ? "no-free" : "need-input" };
+}
+
+function keyboardWireTarget(
+  receivers: readonly KeyboardWirePin[],
+  source: KeyboardWirePin | undefined,
+  connected: (pin: { x: number; y: number }) => boolean,
+): KeyboardWirePin | undefined {
+  const free = receivers.filter((pin) => !connected(pin));
+  // Prefer a compatible port. If none exists, the common finish validator
+  // explains the selected target's mismatch and preserves the source for retry.
+  return (source && free.find((pin) => validateConnection(
+    { componentId: source.compId, pinId: source.pinId, direction: source.dir, width: source.width },
+    { componentId: pin.compId, pinId: pin.pinId, direction: pin.dir, width: pin.width },
+  ).valid)) || free[0];
 }
 
 export function buildWireAddCommand(
@@ -197,7 +216,7 @@ export type StudioFinishWirePorts = Readonly<{
     from: { x: number; y: number },
     to: { x: number; y: number },
   ) => { x: number; y: number }[];
-  dispatchAdd: (verdict: WireConnectionVerdict, points: { x: number; y: number }[]) => void;
+  dispatchAdd: (verdict: WireConnectionVerdict, points: { x: number; y: number }[]) => boolean;
   setFlash: (points: { x: number; y: number }[] | null) => void;
   clearFlashTimer: () => void;
   scheduleFlashClear: (ms: number) => void;
@@ -263,8 +282,15 @@ export function applyStudioFinishWire(p: StudioFinishWirePorts): boolean {
     p.setStatus(p.verdictCopy(verdict));
     return false;
   }
-  const points = p.orthogonalize({ x: origin.x, y: origin.y }, { x: p.snap.x, y: p.snap.y });
-  p.dispatchAdd(verdict, points);
+  const originIsDriver =
+    verdict.driver.componentId === origin.compId && verdict.driver.pinId === origin.pinId;
+  const points = p.orthogonalize(
+    originIsDriver ? origin : p.snap,
+    originIsDriver ? p.snap : origin,
+  );
+  // A viewer permission change or document rebind can refuse the command.
+  // Keep the draft and the boundary's explanation instead of announcing success.
+  if (!p.dispatchAdd(verdict, points)) return false;
   // success flash along new wire
   p.setFlash(points);
   p.clearFlashTimer();

@@ -171,4 +171,17 @@ describe("pointer-down controller", () => {
     expect(ports.setDirectWireActive).not.toHaveBeenCalled();
     expect(ports.beginMarqueeGesture).toHaveBeenCalled();
   });
+
+  it("prefers an output when completing a wire started at an input", () => {
+    const origin = { x: 0, y: 0, compId: "target", pinId: "a", dir: "in" as const, width: 1 };
+    const source = { x: 12, y: 18, compId: "source", pinId: "y", dir: "out" as const, width: 1 };
+    const { controller, ports } = makeController({
+      tool: () => "wire",
+      wireOrigin: () => origin,
+      nearestPin: vi.fn(() => source),
+    });
+    controller.handle(event(0));
+    expect(ports.nearestPin).toHaveBeenCalledWith({ x: 12, y: 18 }, 20, "out");
+    expect(ports.finishWire).toHaveBeenCalledWith(source);
+  });
 });

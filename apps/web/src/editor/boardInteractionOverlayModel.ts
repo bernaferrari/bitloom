@@ -123,16 +123,4 @@ export function downloadTextFile(filename: string, text: string): void {
   URL.revokeObjectURL(url);
 }
 
-export function junctionMidpoint(
-  points: readonly number[],
-): Readonly<{ x: number; y: number }> | null {
-  if (points.length < 4) return null;
-  const startX = points[0];
-  const startY = points[1];
-  const endX = points[points.length - 2];
-  const endY = points[points.length - 1];
-  if (startX === undefined || startY === undefined || endX === undefined || endY === undefined) {
-    return null;
-  }
-  return { x: (startX + endX) / 2, y: (startY + endY) / 2 };
-}
+export { routedMidpoint as junctionMidpoint } from "./wiring/routedPath";

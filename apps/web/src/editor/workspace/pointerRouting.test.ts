@@ -79,7 +79,7 @@ describe("resolveSelectionPointer", () => {
     expect(resolveSelectionPointer({ ...base, shiftKey: true })).toEqual({
       kind: "marquee",
       additive: true,
-      clearComponents: true,
+      clearComponents: false,
     });
   });
 });

@@ -77,8 +77,15 @@ export const STUDIO_KEYMAP_ROWS = [
     id: "palette",
     parts: [
       { key: "/ or P", labelKey: "settings.keymap.palette" },
-      { key: "R", labelKey: "settings.keymap.run" },
+      { key: "R", labelKey: "arrange.rotateCw" },
       { key: "F8", labelKey: "settings.keymap.freeze" },
+    ],
+  },
+  {
+    id: "flip",
+    parts: [
+      { key: "⇧H", labelKey: "arrange.flipH" },
+      { key: "⇧V", labelKey: "arrange.flipV" },
     ],
   },
   {

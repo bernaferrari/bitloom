@@ -36,6 +36,7 @@ describe("Play direction sheets", () => {
       circuitId: root,
       name: () => "Next",
       canMutate: () => true,
+      passed: () => true,
       flush: async () => true,
       save: () => {
         throw new Error("Storage full");
@@ -57,6 +58,7 @@ describe("Play direction sheets", () => {
       circuitId: root,
       name: () => "Next",
       canMutate: () => false,
+      passed: () => true,
       flush: async () => true,
       save,
       publish: vi.fn(),
@@ -76,6 +78,7 @@ describe("Play direction sheets", () => {
       circuitId: root,
       name: () => "Next",
       canMutate: () => true,
+      passed: () => true,
       flush: () => pending,
       snapshot: () => {
         events.push("snapshot");
@@ -106,6 +109,7 @@ describe("Play direction sheets", () => {
       circuitId: root,
       name: () => "Next",
       canMutate: () => true,
+      passed: () => true,
       flush: async () => false,
       save,
       publish: vi.fn(),

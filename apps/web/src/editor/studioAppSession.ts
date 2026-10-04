@@ -497,6 +497,8 @@ export function studioLeftoverPorts(bag: unknown): StudioLeftoverSelectionPorts 
         id: String(wire.id),
         points: [...(wire.points ?? [])],
         ...(wire.label ? { label: wire.label } : {}),
+        ...(wire.start ? { start: wire.start } : {}),
+        ...(wire.end ? { end: wire.end } : {}),
       }));
     },
     listJunctions: () => {
@@ -584,12 +586,9 @@ export function studioSelectionPorts(bag: unknown): StudioSelectionActionPorts {
     components: s.components,
     listWires: () => {
       const binding = s.getBinding();
-      return (binding ? listWires(binding) : []).map((wire) => ({
-        id: String(wire.id),
-        points: [...(wire.points ?? [])],
-        ...(wire.label ? { label: wire.label } : {}),
-      }));
+      return binding ? listWires(binding) : [];
     },
+    junctions: s.junctions,
     selectionPinOwners: s.selectionPinOwners,
     componentSize: (part) =>
       s.componentSize(

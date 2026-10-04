@@ -15,7 +15,7 @@ export function LabCoachRvCycleView(p: LabCoachMidPanelsProps) {
         {labCoachRvFunctHeading(p.rvSnap()!.op)}
         <span class="cs-chip cs-chip--xs ml-1">{labCoachPinLabel("funct", p.rvFunct())}</span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-rv-decode-line>
+      <p class="mb-0.5 font-mono text-xs" data-rv-decode-line>
         {p.faceLiving(p.rvSnap()!.decodeLine)}
       </p>
       <p class="mb-1 opacity-80" data-rv-blurb>
@@ -38,7 +38,7 @@ export function LabCoachRvCycleView(p: LabCoachMidPanelsProps) {
         />
         {labCoachBranchLabel()}
       </label>
-      <p class="mt-1 font-mono text-[12px] opacity-80" data-rv-pc-line>
+      <p class="mt-1 font-mono text-xs opacity-80" data-rv-pc-line>
         {p.faceLiving(p.rvSnap()!.pcLine)}
       </p>
     </div>

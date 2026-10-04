@@ -50,6 +50,10 @@ describe("StuckHelpToast", () => {
     expect(onOpenWhy).toHaveBeenCalledOnce();
     expect(onOpenNextLab).toHaveBeenCalledOnce();
     expect(onOpenSupport).toHaveBeenCalledWith("softlock");
+    const recovery = rendered.container.querySelector<HTMLDetailsElement>("[data-stuck-recovery]")!;
+    expect(recovery.open).toBe(false);
+    expect(recovery.querySelector("[data-stuck-reseed]")).not.toBeNull();
+    expect(recovery.querySelector("[data-stuck-reset-progress]")).not.toBeNull();
   });
 
   it("offers prediction recovery for predict-first failures", () => {
@@ -76,5 +80,11 @@ describe("StuckHelpToast", () => {
     ));
     (rendered.container.querySelector("[data-stuck-predict-lock]") as HTMLButtonElement).click();
     expect(onOpenPrediction).toHaveBeenCalledOnce();
+    expect(rendered.container.querySelector("[data-stuck-quest]")).toBeNull();
+    expect(
+      rendered.container
+        .querySelector("[data-stuck-predict-lock]")
+        ?.classList.contains("cs-btn--primary"),
+    ).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ describe("studio HDL / wire-add helpers", () => {
     expect(hdlCircuitName("Half Adder!")).toBe("Half_Adder_");
     expect(hdlCircuitName("")).toBe("circuit");
     expect(packedHdlStatusKey("wire-width-mismatch")).toBe("status.packedWidth");
+    expect(packedHdlStatusKey("invalid-wire-endpoint")).toBe("status.packedEndpoint");
     expect(hdlLanguageLabel("vhdl")).toBe("VHDL");
   });
 

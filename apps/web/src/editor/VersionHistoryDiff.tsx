@@ -12,32 +12,29 @@ export function VersionHistoryDiff(props: {
   return (
     <Show when={props.diff}>
       {(diff) => (
-        <div
-          class="border-b border-violet-500/25 bg-violet-500/5 px-3 py-2 text-[12px]"
-          data-version-diff
-        >
-          <div class="text-[12px] font-medium uppercase tracking-wide text-violet-200/90">
+        <div class="border-b border-accent/25 bg-accent/5 px-3 py-2 text-xs" data-version-diff>
+          <div class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {t("chrome.overlayDiff", props.locale)}
           </div>
           <div class="mt-0.5 font-medium tracking-normal">{diff().summary}</div>
-          <div class="mt-1 max-h-28 space-y-0.5 overflow-auto font-mono text-[12px] text-muted-foreground">
-            <For each={diff().added.slice(0, 8)}>
+          <div class="mt-1 max-h-28 space-y-0.5 overflow-auto font-mono text-xs tabular-nums text-muted-foreground">
+            <For each={diff().added}>
               {(part) => (
-                <div class="text-emerald-400/90">
+                <div class="text-success/90">
                   + {props.componentName(part.typeId)}
                   {part.label ? ` ${part.label}` : ""}
                 </div>
               )}
             </For>
-            <For each={diff().removed.slice(0, 8)}>
+            <For each={diff().removed}>
               {(part) => (
-                <div class="text-rose-400/90">
+                <div class="text-destructive/90">
                   − {props.componentName(part.typeId)}
                   {part.label ? ` ${part.label}` : ""}
                 </div>
               )}
             </For>
-            <For each={diff().moved.slice(0, 8)}>
+            <For each={diff().moved}>
               {(part) => (
                 <div>
                   ↔ {props.componentName(part.typeId)} ({part.from.x},{part.from.y})→({part.to.x},
@@ -46,9 +43,11 @@ export function VersionHistoryDiff(props: {
               )}
             </For>
           </div>
-          <Button variant="ghost" size="xs" class="mt-1" onClick={props.onClearDiff}>
-            {t("chrome.clearDiff", props.locale)}
-          </Button>
+          <div class="mt-1">
+            <Button variant="ghost" size="xs" onClick={props.onClearDiff}>
+              {t("chrome.clearDiff", props.locale)}
+            </Button>
+          </div>
         </div>
       )}
     </Show>

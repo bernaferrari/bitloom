@@ -6,15 +6,15 @@ import { dispatchOpenSupport } from "./assessmentPanelModel";
 export function AssessmentDelayedLock(props: { locale: LocaleId }) {
   return (
     <div
-      class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[12px]"
+      class="mt-4 rounded-xl border border-warning/30 bg-warning/10 p-3 text-xs"
       data-delayed-locked
     >
       <div class="font-650">{t("quiz.notYet", props.locale)}</div>
-      <p class="mt-1 text-[12px] leading-snug text-muted-foreground">
+      <p class="mt-1 text-xs leading-snug text-muted-foreground">
         {t("quiz.delayedSpacing", props.locale)}
       </p>
       <div
-        class="mt-2 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1.5 text-[12px] leading-snug"
+        class="mt-2 rounded border border-warning/25 bg-warning/10 px-2 py-1.5 text-xs leading-snug"
         data-delayed-tip
       >
         <div class="font-650 opacity-90" data-delayed-tip-goal>
@@ -32,7 +32,7 @@ export function AssessmentDelayedLock(props: { locale: LocaleId }) {
           {t("exam.delayedSupport", props.locale)}
         </button>
       </div>
-      <div class="mt-2 font-mono text-[12px] text-amber-100/90" data-delayed-countdown>
+      <div class="mt-2 font-mono text-xs text-foreground" data-delayed-countdown>
         {delayedLockCountdown(delayedStatus(), props.locale)}
       </div>
       <a class="cs-btn cs-btn--sm mt-3 inline-flex" href="/" data-delayed-home>

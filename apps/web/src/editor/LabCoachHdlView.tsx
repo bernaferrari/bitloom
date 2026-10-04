@@ -7,7 +7,7 @@ export function LabCoachHdlView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.hdlSnap()!;
   return (
-    <div class="text-[12px]" data-hdl-coach data-hdl-case={snap().caseId}>
+    <div class="text-xs" data-hdl-coach data-hdl-case={snap().caseId}>
       <div class="mb-0.5 font-650">
         {t("coach.sec.hdl", localeId())} · {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-hdl-pins>
@@ -15,7 +15,7 @@ export function LabCoachHdlView(p: LabCoachPathRunPanelsProps) {
         </span>
       </div>
       <pre
-        class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-[12px] leading-snug"
+        class="mb-1 max-h-24 overflow-auto rounded bg-black/30 p-1 font-mono text-xs leading-snug"
         data-hdl-source
       >
         {snap().source}
@@ -39,7 +39,7 @@ export function LabCoachHdlView(p: LabCoachPathRunPanelsProps) {
       <p class="mb-0.5 opacity-80" data-hdl-blurb>
         {p.faceLiving(snap().blurb)}
       </p>
-      <p class="mb-1 text-[12px] text-sky-100/90" data-hdl-takeaway>
+      <p class="mb-1 text-xs text-muted-foreground" data-hdl-takeaway>
         {p.faceLiving(snap().takeaway)}
       </p>
       <button

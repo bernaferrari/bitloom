@@ -1,4 +1,5 @@
 import { listPaletteAll } from "@signal-foundry/components";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { AssetPalettePanel } from "./AssetPalettePanel";
@@ -11,6 +12,149 @@ afterEach(() => {
 });
 
 describe("AssetPalettePanel", () => {
+  it("keeps ordinary parts visible below Recents without pretending a tile has keyboard focus", () => {
+    const all = listPaletteAll();
+    const not = all.find((item) => item.typeId === "C-NOT")!;
+    const input = all.find((item) => item.typeId === "C-INPUT")!;
+    rendered = renderSolid(() => (
+      <AssetPalettePanel
+        locale="en"
+        query=""
+        focusIndex={0}
+        groups={[
+          { id: "recents", label: "Recents", items: [not] },
+          { id: "io", label: "I/O", items: [input] },
+        ]}
+        flatItems={[not, input]}
+        collapsedGroups={{}}
+        iconOnly={false}
+        placeType="C-NOT"
+        tool="select"
+        activeMission={null}
+        components={[]}
+        onQueryChange={vi.fn()}
+        onFocusChange={vi.fn()}
+        onGroupCollapsedChange={vi.fn()}
+        onChoose={vi.fn()}
+      />
+    ));
+    expect(rendered.container.querySelector('[data-place-id="C-INPUT"]')).not.toBeNull();
+    expect(rendered.container.querySelector('[data-focused="true"]')).toBeNull();
+  });
+
+  it("offers a keyboard-accessible complete-catalog mode with accurate pressed state", () => {
+    const [all, setAll] = createSignal(false);
+    rendered = renderSolid(() => (
+      <AssetPalettePanel
+        locale="en"
+        query=""
+        browseAll={all()}
+        onBrowseAllChange={setAll}
+        focusIndex={0}
+        groups={[]}
+        flatItems={[]}
+        collapsedGroups={{}}
+        iconOnly={false}
+        placeType="C-NOT"
+        tool="select"
+        activeMission={null}
+        components={[]}
+        onQueryChange={vi.fn()}
+        onFocusChange={vi.fn()}
+        onGroupCollapsedChange={vi.fn()}
+        onChoose={vi.fn()}
+      />
+    ));
+    const buttons = [...rendered.container.querySelectorAll<HTMLButtonElement>("[aria-pressed]")];
+    const essentials = buttons.find((button) => button.textContent === "Essentials")!;
+    const complete = buttons.find((button) => button.textContent === "All parts")!;
+    expect(essentials.getAttribute("aria-pressed")).toBe("true");
+    expect(complete.getAttribute("aria-pressed")).toBe("false");
+    complete.click();
+    expect(all()).toBe(true);
+    expect(essentials.getAttribute("aria-pressed")).toBe("false");
+    expect(complete.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("opens a keyboard result in a collapsed category and explains the focused part", () => {
+    const all = listPaletteAll();
+    const not = all.find((item) => item.typeId === "C-NOT")!;
+    const input = all.find((item) => item.typeId === "C-INPUT")!;
+    const [focus, setFocus] = createSignal(0);
+    const [collapsed, setCollapsed] = createSignal<Record<string, boolean>>({ io: true });
+    const choose = vi.fn();
+    rendered = renderSolid(() => (
+      <AssetPalettePanel
+        locale="en"
+        query=""
+        focusIndex={focus()}
+        groups={[
+          { id: "gates", label: "Gates", items: [not] },
+          { id: "io", label: "I/O", items: [input] },
+        ]}
+        flatItems={[not, input]}
+        collapsedGroups={collapsed()}
+        iconOnly={false}
+        placeType="C-NOT"
+        tool="select"
+        activeMission={null}
+        components={[]}
+        onQueryChange={vi.fn()}
+        onFocusChange={setFocus}
+        onGroupCollapsedChange={(id, value) => setCollapsed((prior) => ({ ...prior, [id]: value }))}
+        onChoose={choose}
+      />
+    ));
+    const search = rendered.container.querySelector<HTMLInputElement>("[data-palette-search]")!;
+    expect(rendered.container.querySelector('[data-place-id="C-INPUT"]')).toBeNull();
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(
+      rendered.container.querySelector('[data-place-id="C-INPUT"]')?.getAttribute("data-focused"),
+    ).toBe("true");
+    expect(rendered.container.querySelector("[data-palette-focus-hint]")?.textContent).toContain(
+      "Input · Enter to place",
+    );
+    search.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true, isComposing: true }),
+    );
+    expect(choose).not.toHaveBeenCalled();
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(choose).toHaveBeenCalledWith(input);
+  });
+
+  it("clears an empty search result and keeps the search input ready", () => {
+    const [query, setQuery] = createSignal("nothing like this");
+    const choose = vi.fn();
+    rendered = renderSolid(() => (
+      <AssetPalettePanel
+        locale="en"
+        query={query()}
+        focusIndex={0}
+        groups={[]}
+        flatItems={[]}
+        collapsedGroups={{}}
+        iconOnly={false}
+        placeType="C-NOT"
+        tool="select"
+        activeMission={null}
+        components={[]}
+        onQueryChange={setQuery}
+        onFocusChange={vi.fn()}
+        onGroupCollapsedChange={vi.fn()}
+        onChoose={choose}
+      />
+    ));
+    const search = rendered.container.querySelector<HTMLInputElement>("[data-palette-search]")!;
+    expect(rendered.container.textContent).toContain("0 parts found");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(choose).not.toHaveBeenCalled();
+    rendered.container
+      .querySelector<HTMLButtonElement>('button[aria-label="Clear search"]')!
+      .click();
+    expect(query()).toBe("");
+    expect(search.value).toBe("");
+    expect(document.activeElement).toBe(search);
+  });
   it("routes search, keyboard choice, and group disclosure", () => {
     const items = listPaletteAll().slice(0, 2);
     expect(items).toHaveLength(2);
@@ -192,7 +336,7 @@ describe("AssetPalettePanel", () => {
     expect(onChoose).toHaveBeenCalledWith(items[0]);
   });
 
-  it("opens one browse category and exposes the search and placement instruments", () => {
+  it("exposes common parts below Recents with clear search and placement instruments", () => {
     const all = listPaletteAll();
     const input = all.find((item) => item.typeId === "C-INPUT")!;
     const not = all.find((item) => item.typeId === "C-NOT")!;
@@ -227,8 +371,8 @@ describe("AssetPalettePanel", () => {
     expect(search.getAttribute("aria-keyshortcuts")).toBe("/ P");
 
     const groups = [...rendered.container.querySelectorAll<HTMLElement>("[data-palette-group]")];
-    expect(groups.map((group) => group.dataset.paletteGroupOpen)).toEqual(["true", "false"]);
-    expect(rendered.container.querySelectorAll("[data-place-id]")).toHaveLength(1);
+    expect(groups.map((group) => group.dataset.paletteGroupOpen)).toEqual(["true", "true"]);
+    expect(rendered.container.querySelectorAll("[data-place-id]")).toHaveLength(2);
 
     const tile = rendered.container.querySelector('[data-place-id="C-NOT"]') as HTMLButtonElement;
     expect(tile.getAttribute("aria-pressed")).toBe("true");

@@ -217,6 +217,15 @@ export function buildSignalPresentation<T extends { id: string }>(
       nodeByCompPin[`${gate.id}.probe`] = gate.output;
       signalNames[gate.output] = component ? componentName(component) : gate.id;
       if (component) signalNames[input] = signalNames[input] ?? pinName(component, "a");
+    } else if (["HEXDIG", "SEVEN_SEG", "BITBAR"].includes(gate.kind)) {
+      const pins = gate.kind === "HEXDIG" ? ["d3", "d2", "d1", "d0"]
+        : gate.kind === "BITBAR" ? ["b3", "b2", "b1", "b0"] : ["a", "b", "c", "d", "e", "f", "g"];
+      pins.forEach((pin, index) => {
+        const node = gate.inputs[index];
+        if (!node) return;
+        nodeByCompPin[`${gate.id}.${pin}`] = node;
+        if (component) signalNames[node] = signalNames[node] ?? pinName(component, pin);
+      });
     } else if (gate.kind === "NOT") {
       if (gate.inputs[0]) {
         nodeByCompPin[`${gate.id}.a`] = gate.inputs[0];

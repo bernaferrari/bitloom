@@ -119,4 +119,17 @@ describe("createKeyboardHandler", () => {
     expect(ports.editSelection).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+
+  it.each(["defaultPrevented", "isComposing"] as const)(
+    "does not mutate circuits during %s events",
+    (property) => {
+      const ports = actions();
+      const handler = createKeyboardHandler({ getState: () => state, actions: ports });
+      const stroke = event("Delete");
+      Object.defineProperty(stroke, property, { value: true });
+      handler(stroke);
+      expect(ports.deleteSelection).not.toHaveBeenCalled();
+      expect(stroke.preventDefault).not.toHaveBeenCalled();
+    },
+  );
 });

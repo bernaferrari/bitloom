@@ -69,6 +69,22 @@ describe("studio finish wire", () => {
     ).toBe("no-free");
   });
 
+  it("connects a bus to its matching free input instead of the target's first scalar control", () => {
+    const source = { compId: "source", pinId: "y", dir: "out" as const, x: 0, y: 0, width: 8 };
+    const clock = { compId: "target", pinId: "clk", dir: "in" as const, x: 40, y: 0, width: 1 };
+    const data = { ...clock, pinId: "d", y: 20, width: 8 };
+    expect(planKeyboardWire({ selectedCount: 2, pins: [source, clock, data], originCompId: null, connected: () => false }))
+      .toMatchObject({ kind: "finish", source, target: data });
+  });
+
+  it("retains an existing bus source when only the target is selected for the next keyboard connection", () => {
+    const source = { compId: "source", pinId: "y", dir: "out" as const, x: 0, y: 0, width: 8 };
+    const clock = { compId: "target", pinId: "clk", dir: "in" as const, x: 40, y: 0, width: 1 };
+    const data = { ...clock, pinId: "d", y: 20, width: 8 };
+    expect(planKeyboardWire({ selectedCount: 1, pins: [clock, data], originCompId: source.compId, origin: source, connected: () => false }))
+      .toMatchObject({ kind: "finish", target: data });
+  });
+
   it("localizes connected-pin and fail status", () => {
     expect(connectedPinStatus("en", "AND", "a")).toBe(
       t("status.connectedPin", "en").replace("{dst}", "AND.A"),
@@ -120,7 +136,7 @@ describe("studio finish wire", () => {
       samePortStatus: "same",
       verdictCopy: () => "bad",
       orthogonalize: (from, to) => [from, to],
-      dispatchAdd: () => seen.push("add"),
+      dispatchAdd: () => { seen.push("add"); return true; },
       setFlash: () => seen.push("flash"),
       clearFlashTimer: () => undefined,
       scheduleFlashClear: () => undefined,

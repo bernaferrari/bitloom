@@ -66,8 +66,12 @@ export function shareCardLine(
     .replace("{wires}", String(wireCount));
 }
 
-export function clipboardShareText(cardLine: string, href: string): string {
-  return `${cardLine}\n${href}`;
+export function clipboardShareText(
+  cardLine: string,
+  projectName: string,
+  circuitName: string,
+): string {
+  return `${projectName} / ${circuitName}\n${cardLine}`;
 }
 
 export function importClassSummary(
@@ -112,10 +116,6 @@ export function importErrorMessage(error: unknown): string {
 
 export function hasSystemShare(nav: { share?: unknown } | undefined): boolean {
   return !!nav?.share;
-}
-
-export function pageHref(): string {
-  return typeof location !== "undefined" ? location.href : "";
 }
 
 export function shareCardVisible(visible: boolean | undefined): boolean {

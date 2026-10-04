@@ -5,14 +5,14 @@ export function LabCoachDockHeader(props: { locale: LocaleId; status: (msg: stri
   return (
     <>
       <div class="mb-1 flex items-center justify-between gap-1" data-lab-coach-header>
-        <span class="text-[12px] font-650 opacity-90" data-lab-coach-title>
+        <span class="text-xs font-650 opacity-90" data-lab-coach-title>
           {t("coach.dockTitle", props.locale)}
         </span>
-        <span class="text-[12px] opacity-60" data-lab-coach-hint>
+        <span class="text-xs opacity-60" data-lab-coach-hint>
           {t("coach.dockHint", props.locale)}
         </span>
       </div>
-      <p class="mb-1 text-[12px] leading-snug opacity-75" data-lab-coach-tip>
+      <p class="mb-1 text-xs leading-snug opacity-75" data-lab-coach-tip>
         {t("coach.liveFaceTip", props.locale)}
       </p>
       <button

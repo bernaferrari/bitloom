@@ -7,7 +7,7 @@ export function MissionReadinessGate(props: MissionReadinessCardProps) {
     <>
       <Show when={props.model.sequentialTip}>
         <div
-          class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[12px] text-amber-100/95"
+          class="mt-1 rounded border border-warning/25 bg-warning/10 px-1.5 py-1 text-xs text-foreground"
           data-seq-tip
         >
           {t("seq.tip", props.locale)}
@@ -23,7 +23,7 @@ export function MissionReadinessGate(props: MissionReadinessCardProps) {
       </Show>
       <Show when={props.model.gateReadiness !== null}>
         <div
-          class="mt-1 text-[12px] text-muted-foreground"
+          class="mt-1 text-xs text-muted-foreground"
           data-gate1-readiness
           data-gate1-readiness-pct={props.model.gateReadiness!}
         >
@@ -35,7 +35,7 @@ export function MissionReadinessGate(props: MissionReadinessCardProps) {
         <Show when={props.model.pathMode}>
           {(mode) => (
             <div
-              class="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-[12px] text-muted-foreground"
+              class="mt-0.5 flex flex-wrap items-center gap-1 font-mono text-xs text-muted-foreground"
               data-studio-path-mode
               data-studio-path-id={mode().id}
               data-studio-path-epoch={mode().epoch}
@@ -46,7 +46,7 @@ export function MissionReadinessGate(props: MissionReadinessCardProps) {
               <span aria-hidden="true">·</span>
               <button
                 type="button"
-                class="rounded border border-border/60 px-1 py-0.5 text-[12px] hover:border-teal-500/50 hover:text-foreground"
+                class="rounded border border-border/60 px-1 py-0.5 text-xs hover:border-info/50 hover:text-foreground"
                 data-studio-difficulty-cycle
                 title={t("status.cycleDifficultyTip", props.locale)}
                 aria-label={t("status.cycleDifficultyTip", props.locale)}
@@ -76,9 +76,9 @@ export function MissionReadinessGate(props: MissionReadinessCardProps) {
           <For each={props.model.mastery}>
             {(dimension) => (
               <span
-                class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-[12px] uppercase tracking-wide"
+                class="rounded border border-border/50 bg-black/30 px-1.5 py-0.5 text-xs uppercase tracking-wide"
                 classList={{
-                  "text-emerald-300 border-emerald-500/40": dimension.score >= 0.6,
+                  "text-success border-success/40": dimension.score >= 0.6,
                   "text-muted-foreground": dimension.score < 0.6,
                 }}
                 title={`${dimension.title}: ${dimension.blurb}`}

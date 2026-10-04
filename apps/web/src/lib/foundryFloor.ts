@@ -1097,6 +1097,7 @@ export const SEQUENTIAL_MISSION_IDS = new Set([
   "sf.regfile2",
   "sf.counter2",
   "sf.counter4",
+  "sf.score-controls",
   "sf.setup-hold",
   "sf.jk-ff",
   "sf.seq-10",
@@ -1131,7 +1132,7 @@ export function sequentialCoach(
 ): SeqCoach | null {
   if (!isSequentialMission(missionId)) return null;
   const mid = missionId || "";
-  const hasClock = components.some((c) => String(c.typeId) === "C-CLOCK");
+  const hasClock = components.some((c) => String(c.typeId) === "C-CLOCK" || (String(c.typeId) === "C-INPUT" && c.label === "CLK"));
   const seqCells = components.filter((c) => SEQ_TYPE_IDS.has(String(c.typeId))).length;
   const hasSeqCell = seqCells > 0 || (opts?.modules ?? 0) > 0;
   const chips: SeqCoach["chips"] = [

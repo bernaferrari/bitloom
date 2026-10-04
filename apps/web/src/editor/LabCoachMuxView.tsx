@@ -16,7 +16,7 @@ export function LabCoachMuxView(p: LabCoachAluIoPanelsProps): JSX.Element {
   const muxSnap = p.muxSnap;
   return (
     <Show when={p.tab === "mux" && muxSnap()}>
-      <div class="text-[12px]" data-mux-coach data-mux-s={muxSnap()!.s} data-mux-y={muxSnap()!.y}>
+      <div class="text-xs" data-mux-coach data-mux-s={muxSnap()!.s} data-mux-y={muxSnap()!.y}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(muxSnap()!.title)}
           <span class="cs-chip cs-chip--xs ml-1" data-mux-y-chip>
@@ -26,7 +26,7 @@ export function LabCoachMuxView(p: LabCoachAluIoPanelsProps): JSX.Element {
             {p.faceLiving(muxPathLabel(muxSnap()!.s))}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-mux-pins>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-mux-pins>
           <span class={labCoachLaneClass(muxLaneOn(muxSnap()!.s, "A"))} data-mux-lane-a>
             {labCoachPinLabel("A", muxSnap()!.a)}
           </span>
@@ -37,7 +37,7 @@ export function LabCoachMuxView(p: LabCoachAluIoPanelsProps): JSX.Element {
             {labCoachPinLabel("S", muxSnap()!.s)}
           </span>
         </div>
-        <p class="mb-0.5 font-mono text-[12px]" data-mux-formula>
+        <p class="mb-0.5 font-mono text-xs" data-mux-formula>
           {p.faceLiving(muxSnap()!.formula)}
         </p>
         <p class="mb-1 opacity-80" data-mux-blurb>

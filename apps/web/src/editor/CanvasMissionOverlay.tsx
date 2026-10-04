@@ -19,6 +19,7 @@ export type CanvasMissionOverlayProps = {
   vizLens: VizLens;
   activeLayerId: string;
   layers: readonly CircuitLayer[];
+  onSelectLayer?: (id: string) => void;
   onOpenMission: () => void;
   onNextMission: () => void;
   onTestStructure: () => void;
@@ -73,6 +74,7 @@ export function CanvasMissionOverlay(props: CanvasMissionOverlayProps) {
             locale={props.locale}
             activeLayerId={props.activeLayerId}
             layers={props.layers}
+            {...(props.onSelectLayer ? { onSelectLayer: props.onSelectLayer } : {})}
           />
           <Show when={!props.mission || props.completed}>
             <CanvasLensBar

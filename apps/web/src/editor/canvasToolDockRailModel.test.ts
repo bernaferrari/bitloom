@@ -13,7 +13,7 @@ describe("canvas tool dock leftovers", () => {
     expect(dockToolTitle("Move", "V")).toBe("Move (V)");
     expect(dockToolPressed("select", "select", false)).toBe(true);
     expect(dockToolPressed("select", "select", true)).toBe(false);
-    expect(dockTimedClass(true)["text-sky-300"]).toBe(true);
+    expect(dockTimedClass(true)["text-info"]).toBe(true);
     expect(moreMenuId()).toBe("canvas-tool-dock-more-menu");
   });
 

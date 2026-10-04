@@ -31,7 +31,11 @@ describe("studioSettingsModel", () => {
       "data-settings-deck",
     ]);
     expect(preferencePort("performanceMode")?.dataAttribute).toBe("data-settings-perf");
-    expect(STUDIO_KEYMAP_ROWS).toHaveLength(5);
+    expect(STUDIO_KEYMAP_ROWS).toHaveLength(6);
+    expect(STUDIO_KEYMAP_ROWS.find((row) => row.id === "flip")?.parts).toEqual([
+      { key: "⇧H", labelKey: "arrange.flipH" },
+      { key: "⇧V", labelKey: "arrange.flipV" },
+    ]);
     expect(STUDIO_KEYMAP_ROWS.at(-1)?.noteKey).toBe("settings.keymap.controller");
     expect(STUDIO_TIP_CARDS.map((c) => c.topic)).toEqual(["deck", "deck", "crash"]);
     expect(STUDIO_UI_SCALES.map((s) => s.value)).toEqual(["100", "115", "130", "150"]);

@@ -5,7 +5,7 @@ import { openBlankProject, primaryShortcut } from "./helpers";
 async function runCommand(page: Page, query: string, name: string) {
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill(query);
   await expect(dialog.getByRole("option", { name, exact: true })).toHaveAttribute(
     "aria-selected",
@@ -38,11 +38,29 @@ async function observedValue(studio: Locator, typeId: string) {
   return values.find((entry) => entry.typeId === typeId)?.value;
 }
 
+test("Escape finishes returning focus before another command opens a destination", async ({
+  page,
+}) => {
+  const { canvas } = await openBlankProject(page);
+  await canvas.focus();
+  await runCommand(page, "insert input", "Insert Input");
+
+  // Hold the next animation frame to exercise commands entered before a deferred
+  // Escape callback could run. The new destination must still own focus afterward.
+  const pausedAt = new Date(Date.now() + 1_000);
+  await page.clock.install();
+  await page.clock.pauseAt(pausedAt);
+  await canvas.focus();
+  await page.keyboard.press("Escape");
+  await runCommand(page, "open object tree", "Open object tree");
+  const row = page.locator("[data-object-component]").first();
+  await expect(row).toBeFocused();
+  await page.clock.runFor(50);
+  await expect(row).toBeFocused();
+  await page.clock.resume();
+});
+
 test("completes the inverter flow with zero pointer input", async ({ page }, testInfo) => {
-  test.fixme(
-    true,
-    "command palette option name doesn't match in headless mode — needs in-browser palette debugging",
-  );
   const { studio } = await openBlankProject(page);
   await page.locator("canvas.circuit-canvas").focus();
 

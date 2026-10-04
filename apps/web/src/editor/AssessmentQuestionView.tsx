@@ -17,7 +17,7 @@ export function AssessmentQuestionView(props: {
 }) {
   return (
     <>
-      <div class="mt-3 text-[12px] text-muted-foreground">
+      <div class="mt-3 text-xs text-muted-foreground">
         {itemProgressLabel(
           props.index + 1,
           props.total,
@@ -26,7 +26,7 @@ export function AssessmentQuestionView(props: {
         )}
       </div>
       <div
-        class="mt-2 rounded-xl border border-border/70 bg-background/40 p-2.5 text-[12px] leading-relaxed"
+        class="mt-2 rounded-xl border border-border/70 bg-background/40 p-2.5 text-xs leading-relaxed"
         data-assessment-prompt
       >
         {props.item
@@ -40,12 +40,12 @@ export function AssessmentQuestionView(props: {
             )
           : ""}
       </div>
-      <label class="mt-2 block text-[12px] font-650" for="assessment-answer">
+      <label class="mt-2 block text-xs font-650" for="assessment-answer">
         {t("quiz.reasoning", props.locale)}
       </label>
       <textarea
         id="assessment-answer"
-        class="cs-code-editor mt-2 min-h-[7rem] w-full"
+        class="cs-code-editor mt-2 ui-min-h-7 w-full"
         rows={5}
         placeholder={t("quiz.reasoning", props.locale)}
         value={props.answer}
@@ -55,7 +55,7 @@ export function AssessmentQuestionView(props: {
       <Show when={!props.answer.trim()}>
         <p
           id="assessment-answer-required"
-          class="mt-1.5 text-[12px] text-muted-foreground"
+          class="mt-1.5 text-xs text-muted-foreground"
           data-assessment-answer-required
           aria-live="polite"
         >

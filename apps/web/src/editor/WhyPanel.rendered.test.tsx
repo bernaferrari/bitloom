@@ -11,6 +11,31 @@ afterEach(() => {
 });
 
 describe("WhyPanel", () => {
+  it("inspects a probe when its visible value is clicked", () => {
+    const onInspectNode = vi.fn();
+    rendered = renderSolid(() => (
+      <WhyPanel
+        locale="en"
+        hasSelection={false}
+        stats={null}
+        probes={[{ node: "bus", name: "Result bus", val: "10XZ0011" }]}
+        explanation={null}
+        signalNames={{}}
+        onRunExplain={vi.fn()}
+        onOpenSupport={vi.fn()}
+        onInspectValue={vi.fn()}
+        onInspectNode={onInspectNode}
+        onSelectDriver={vi.fn()}
+      />
+    ));
+    const value = rendered.container.querySelector('[data-v="10XZ0011"]') as HTMLElement;
+    value.click();
+    expect(onInspectNode).toHaveBeenCalledWith("bus");
+    const probe = rendered.container.querySelector('[data-why-probe="Result bus"]');
+    expect(probe?.textContent).toContain("Result bus");
+    expect(probe?.textContent).toContain("10XZ0011");
+  });
+
   it("routes simulation explanation and causal walk interactions", () => {
     const explanation: NodeExplanation = {
       summary: "AND output is unknown",

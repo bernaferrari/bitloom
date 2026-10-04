@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { Button } from "@signal-foundry/ui";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { ErcIssue } from "./diagnostics/erc";
 import { DebugErcList } from "./DebugErcList";
@@ -16,11 +17,11 @@ export function DebugPanelDiagnostics(props: {
 }) {
   return (
     <>
-      <p class="text-[12px] leading-snug text-muted-foreground" data-debug-tip>
+      <p class="text-xs leading-snug text-muted-foreground" data-debug-tip>
         {t("debug.tip", props.locale)}
       </p>
       <div
-        class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-[12px]"
+        class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-xs"
         data-simulation-diagnostic
       >
         <span class="text-muted-foreground">Simulation</span>
@@ -44,15 +45,19 @@ export function DebugPanelDiagnostics(props: {
           {...(props.onLocateIssue ? { onLocateIssue: props.onLocateIssue } : {})}
         />
       </Show>
-      <button
-        type="button"
-        class="cs-btn cs-btn--xs min-h-8 h-auto w-full whitespace-normal py-1.5 leading-snug"
-        data-debug-support-faq
-        aria-label={t("debug.supportFaq", props.locale)}
-        onClick={() => dispatchDebugSupport()}
-      >
-        {t("debug.supportFaqShort", props.locale)}
-      </button>
+      <div class="grid">
+        <Button
+          variant="ghost"
+          size="md"
+          data-debug-support-faq
+          aria-label={t("debug.supportFaq", props.locale)}
+          onClick={() => dispatchDebugSupport()}
+        >
+          <span class="whitespace-normal leading-snug">
+            {t("debug.supportFaqShort", props.locale)}
+          </span>
+        </Button>
+      </div>
     </>
   );
 }

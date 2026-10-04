@@ -25,6 +25,7 @@ type Part = Readonly<{
   variant?: string;
   locked?: boolean;
   groupId?: string;
+  zIndex?: number;
 }>;
 
 function snapped(value: number, grid: number): number {
@@ -184,4 +185,26 @@ export function pickByIds<T extends { readonly id: string }>(
   ids: readonly string[],
 ): readonly T[] {
   return items.filter((item) => ids.includes(item.id));
+}
+
+/** Reordering keeps selected parts' existing visual order and forms one undo step. */
+export function zOrderSelectionCommands(
+  components: readonly Part[],
+  ids: readonly string[],
+  direction: 1 | -1,
+) {
+  const selected = new Set(ids);
+  const ordered = [...components].sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0));
+  const movable = ordered.filter((part) => selected.has(part.id) && !part.locked);
+  if (!movable.length) return [];
+  const edge = direction > 0 ? ordered.slice(-movable.length) : ordered.slice(0, movable.length);
+  if (edge.every((part, index) => part.id === movable[index]?.id)) return [];
+  const start = direction > 0
+    ? Math.max(...components.map((part) => part.zIndex ?? 0)) + 1
+    : Math.min(...components.map((part) => part.zIndex ?? 0)) - movable.length;
+  return movable.map((part, index) => ({
+    type: "component.update" as const,
+    id: part.id as import("@signal-foundry/core").ComponentId,
+    fields: { zIndex: start + index },
+  }));
 }

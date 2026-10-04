@@ -16,6 +16,7 @@ import {
   type YWire,
 } from "@signal-foundry/collab";
 import { recordFirstHourEvent } from "./firstHourCampaignOwner";
+import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import type { Mission } from "../lib/missions";
 import type { BatchEditorCommand } from "./document/commands";
 import { clearAndSeedPlayBeatTwo } from "./playOnboardingBoardActions";
@@ -61,7 +62,8 @@ export function playBeatTwoGoal(mission: Mission, locale: LocaleId): Mission {
 
 /** Handle Play's first explicit Test without leaking certification semantics. */
 export function checkPlayOnboarding(p: PlayOnboardingOwnerPorts): PlayOnboardingCheck {
-  if (p.experience !== "play") return { handled: false, ok: false };
+  if (p.experience !== "play" || p.campaignId !== FIRST_HOUR_CAMPAIGN_ID)
+    return { handled: false, ok: false };
   if (loadPlayOnboarding(p.projectId, p.storage).beat !== 1) return { handled: false, ok: false };
   const complete = beatOneComplete(p.components, p.wires);
   if (!complete) {
@@ -75,6 +77,7 @@ export function checkPlayOnboarding(p: PlayOnboardingOwnerPorts): PlayOnboarding
 
 /** Own the complete Play UI transition while the editor only supplies stable ports. */
 export function checkStudioPlayOnboarding(p: StudioPlayOnboardingPorts): PlayOnboardingCheck {
+  if (p.activeMission()?.id !== PLAY_FIRST_LIGHT_MISSION_ID) return { handled: false, ok: false };
   const binding = p.getBinding();
   return checkPlayOnboarding({
     projectId: p.projectId,
@@ -106,7 +109,8 @@ export function checkStudioPlayOnboarding(p: StudioPlayOnboardingPorts): PlayOnb
  */
 export function maybeAdvancePlayOnboarding(p: PlayOnboardingOwnerPorts): PlayOnboardingState {
   const current = loadPlayOnboarding(p.projectId, p.storage);
-  if (p.experience !== "play" || current.beat !== 1) return current;
+  if (p.experience !== "play" || p.campaignId !== FIRST_HOUR_CAMPAIGN_ID || current.beat !== 1)
+    return current;
   const next = advancePlayOnboarding(current, p.components, p.wires);
   if (next === current) return current;
   savePlayOnboarding(p.projectId, next, p.storage);

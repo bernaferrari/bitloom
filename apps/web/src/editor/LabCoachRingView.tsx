@@ -22,7 +22,7 @@ export function LabCoachRingView(p: LabCoachRomRingPanelsProps): JSX.Element {
   return (
     <Show when={p.tab === "ring" && ringSnap()}>
       <div
-        class="text-[12px]"
+        class="text-xs"
         data-ring-coach
         data-ring-mode={ringSnap()!.mode}
         data-ring-onehot={labCoachRingOneHotAttr(ringSnap()!.oneHot)}
@@ -36,7 +36,7 @@ export function LabCoachRingView(p: LabCoachRomRingPanelsProps): JSX.Element {
             {labCoachRingHotLabel(ringSnap()!.oneHot, ringSnap()!.popcount)}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-ring-bits>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-ring-bits>
           <For each={ringSnap()!.q}>
             {(b, i) => (
               <span class="cs-chip cs-chip--xs" data-ring-q={i()}>
@@ -45,7 +45,7 @@ export function LabCoachRingView(p: LabCoachRomRingPanelsProps): JSX.Element {
             )}
           </For>
         </div>
-        <p class="mb-0.5 font-mono text-[12px]" data-ring-line>
+        <p class="mb-0.5 font-mono text-xs" data-ring-line>
           {p.faceLiving(ringSnap()!.bitsLine)}
         </p>
         <p class="mb-1 opacity-80" data-ring-blurb>

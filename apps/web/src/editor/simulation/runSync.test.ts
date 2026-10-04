@@ -19,6 +19,7 @@ describe("editor simulation sync helpers", () => {
   it("maps packed capability failures to visible status keys", () => {
     expect(packedIssueStatusKey("mixed-simulation-models")).toBe("status.packedMixed");
     expect(packedIssueStatusKey("unsupported-packed-component")).toBe("status.packedUnsupported");
+    expect(packedIssueStatusKey("invalid-wire-endpoint")).toBe("status.packedEndpoint");
     expect(packedIssueStatusKey("wire-width-mismatch")).toBe("status.packedWidth");
     expect(packedIssueStatusKey("net-width-mismatch")).toBe("status.packedWidth");
   });

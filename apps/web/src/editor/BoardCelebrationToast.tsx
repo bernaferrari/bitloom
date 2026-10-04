@@ -22,7 +22,7 @@ export function BoardCelebrationToast(props: {
       data-bridge-clear="true"
       data-overlay-item={toastOverlayItem("celebration")}
     >
-      <div class="cs-toast pointer-events-auto flex max-w-[min(400px,92vw)] flex-col gap-2">
+      <div class="cs-toast pointer-events-auto flex ui-max-w-toast flex-col gap-2">
         <div>
           <span
             class="cs-toast-kicker"

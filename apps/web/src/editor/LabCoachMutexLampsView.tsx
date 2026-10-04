@@ -22,7 +22,7 @@ export function LabCoachMutexLampsView(p: LabCoachMutexTrafficPanelsProps): JSX.
           )}
         </For>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-mutex-bool>
+      <p class="mb-0.5 font-mono text-xs" data-mutex-bool>
         {p.faceLiving(p.mutexSnap()!.boolLine)}
       </p>
       <p class="mb-1 opacity-80" data-mutex-blurb>

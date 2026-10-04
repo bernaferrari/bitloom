@@ -6,7 +6,7 @@ import { dismissWelcome, openBlankProject, primaryShortcut } from "./helpers";
 async function runCommand(page: Page, query: string, name?: string) {
   await primaryShortcut(page, "k");
   const dialog = page.getByRole("dialog", { name: "Command palette" });
-  const search = dialog.getByRole("searchbox", { name: "Search commands" });
+  const search = dialog.getByRole("combobox", { name: "Search commands" });
   await search.fill(query);
   if (name) await dialog.getByRole("option", { name, exact: true }).click();
   else await search.press("Enter");
@@ -30,7 +30,7 @@ async function wireFirstTwoComponents(page: Page) {
   await page.keyboard.press("Enter");
 }
 
-test("workspace states occupy layout space and expose real offline/read-only actions", async ({
+test("workspace states keep saved status quiet and expose real offline/read-only actions", async ({
   page,
 }, testInfo) => {
   const { studio, canvas } = await openBlankProject(page);
@@ -39,7 +39,7 @@ test("workspace states occupy layout space and expose real offline/read-only act
   const barBox = await bar.boundingBox();
   const canvasBox = await canvas.boundingBox();
   if (!barBox || !canvasBox) throw new Error("workspace status or canvas has no bounds");
-  expect(barBox.y + barBox.height).toBeLessThanOrEqual(canvasBox.y);
+  expect(barBox.height).toBeLessThanOrEqual(1);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error("viewport is unavailable");
   const canvasAreaRatio = (canvasBox.width * canvasBox.height) / (viewport.width * viewport.height);
@@ -56,6 +56,10 @@ test("workspace states occupy layout space and expose real offline/read-only act
     window.dispatchEvent(new CustomEvent("cs:settings-changed"));
   });
   await expect(page.locator("[data-workspace-readonly]")).toBeVisible();
+  const warningBox = await bar.boundingBox();
+  if (!warningBox) throw new Error("workspace warnings have no bounds");
+  expect(warningBox.y).toBeGreaterThanOrEqual(canvasBox.y);
+  expect(warningBox.y + warningBox.height).toBeLessThanOrEqual(canvasBox.y + canvasBox.height);
   const accessibility = await new AxeBuilder({ page })
     .include("[data-workspace-statebar]")
     .analyze();
@@ -290,10 +294,8 @@ test("IndexedDB failure is distinct from an empty circuit and offers recovery ac
   const importChooser = recoveryPage.waitForEvent("filechooser");
   await recoveryPage.locator("[data-home-backup-import]").click();
   const chooser = await importChooser;
-  const restoredDialog = recoveryPage.waitForEvent("dialog");
-  await chooser.setFiles(backupPath);
   const restoredReload = recoveryPage.waitForEvent("load");
-  await (await restoredDialog).accept();
+  await chooser.setFiles(backupPath);
   await restoredReload;
   const importedCircuit = await recoveryPage.evaluate((projectId) => {
     const projects = JSON.parse(

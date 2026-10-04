@@ -10,7 +10,7 @@ export function LabCoachIsaView(p: LabCoachAluIoPanelsProps): JSX.Element {
   return (
     <Show when={p.tab === "isa" && microSnap()}>
       <div
-        class="text-[12px] leading-snug"
+        class="text-xs leading-snug"
         data-isa-coach
         data-micro-coach
         data-isa-case={microSnap()!.caseId}
@@ -44,7 +44,7 @@ export function LabCoachIsaView(p: LabCoachAluIoPanelsProps): JSX.Element {
         <p class="mb-0.5 opacity-80" data-isa-blurb>
           {p.faceLiving(microSnap()!.blurb)}
         </p>
-        <p class="mb-1 text-[12px] text-sky-100/90" data-isa-takeaway>
+        <p class="mb-1 text-xs text-muted-foreground" data-isa-takeaway>
           {p.faceLiving(microSnap()!.takeaway)}
         </p>
         <button

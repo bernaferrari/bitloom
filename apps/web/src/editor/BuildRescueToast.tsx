@@ -129,7 +129,7 @@ export function BuildRescueToast(props: BuildRescueToastProps) {
             <summary>{t("coach.details", props.locale)}</summary>
             <div class="cs-board-ack__body">
               <div
-                class="rounded border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
+                class="rounded border border-warning/20 bg-warning/10 px-2 py-1 text-xs leading-snug"
                 data-build-rescue-softlock-tip
                 data-first-hour-softlock-tip
               >
@@ -196,7 +196,7 @@ export function BuildRescueToast(props: BuildRescueToastProps) {
               <Show when={props.tip}>
                 {(tip) => (
                   <div
-                    class="rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+                    class="rounded border border-info/20 bg-info/10 px-2 py-1 text-xs leading-snug"
                     data-build-rescue-tip
                     data-build-rescue-tip-mission={tip().missionId}
                   >

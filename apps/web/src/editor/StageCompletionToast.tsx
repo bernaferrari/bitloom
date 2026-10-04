@@ -22,15 +22,14 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
         data-stage-toast
       >
         <div
-          class="cs-toast pointer-events-auto flex max-w-[min(440px,92vw)] flex-col gap-2"
           role="status"
-          style="border-color: color-mix(in oklab, var(--primary) 45%, var(--border))"
+          class="cs-toast cs-stage-completion-toast pointer-events-auto flex ui-max-w-toast-lg flex-col gap-2"
         >
           <div>
             <span class="cs-toast-kicker">{t("toast.stageKicker", props.locale)}</span>
             <span class="cs-toast-title">{props.title}</span>
             <div
-              class="mt-1 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[12px] leading-snug"
+              class="mt-1 rounded border border-primary/20 bg-primary/5 px-2 py-1 text-xs leading-snug"
               data-stage-toast-tip
             >
               <div class="font-650 opacity-90" data-stage-toast-tip-goal>
@@ -50,7 +49,7 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
             </div>
             <Show when={props.unlocks.length > 0}>
               <div class="mt-1 flex flex-wrap gap-1" data-stage-toast-unlocks>
-                <span class="basis-full text-[12px] font-700 uppercase tracking-wide opacity-80">
+                <span class="basis-full text-xs font-700 uppercase tracking-wide opacity-80">
                   {t("toast.stageUnlocksLabel", props.locale)}
                 </span>
                 <For each={props.unlocks}>
@@ -68,7 +67,7 @@ export function StageCompletionToast(props: StageCompletionToastProps) {
               <Show when={props.nextBeat}>
                 {(beat) => (
                   <span
-                    class="text-center text-[12px] font-700 uppercase tracking-wide text-primary/90"
+                    class="text-center text-xs font-700 uppercase tracking-wide text-primary/90"
                     data-stage-toast-beat
                     data-stage-toast-beat-n={String(beat().beat)}
                   >

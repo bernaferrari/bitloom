@@ -148,6 +148,34 @@ describe("SimulationSession", () => {
     manager.dispose();
   });
 
+  it.each([false, true])("applies edited ROM contents in the automatic production backend (timed=%s) and preserves them after reload", (timed) => {
+    const manager = new SimulationSessionManager();
+    const config = {
+      revision: 1, timed,
+      netlist: {
+        nodes: ["a1", "a0", "y"],
+        gates: [
+          { id: "a1", kind: "INPUT" as const, inputs: [], output: "a1", drive: "0" as const },
+          { id: "a0", kind: "INPUT" as const, inputs: [], output: "a0", drive: "0" as const },
+          { id: "rom", kind: "ROM4" as const, inputs: ["a1", "a0"], output: "y", code: "1010" },
+        ],
+      },
+    };
+    const original = manager.session(config);
+    expect(original.diagnostic().backend).toBe("wasm");
+    expect(original.run({ a1: "0", a0: "0" }).values.y).toBe("1");
+    const saved = {
+      ...config, revision: 2,
+      netlist: { ...config.netlist, gates: config.netlist.gates.map((gate) => gate.kind === "ROM4" ? { ...gate, code: "0101" } : gate) },
+    };
+    const edited = manager.session(saved);
+    expect(edited).not.toBe(original);
+    expect(edited.run({ a1: "0", a0: "0" }).values.y).toBe("0");
+    manager.dispose();
+    expect(manager.session(saved).run({ a1: "0", a0: "1" }).values.y).toBe("1");
+    manager.dispose();
+  });
+
   it("uses wasm for combinational mux with explain available", () => {
     const session = new SimulationSession({
       revision: 1,

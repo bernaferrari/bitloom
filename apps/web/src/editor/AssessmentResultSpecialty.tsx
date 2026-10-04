@@ -16,11 +16,11 @@ export function AssessmentResultSpecialty(props: AssessmentResultViewProps) {
         data-exam-specialty-electives
         data-exam-specialty-path={examPathAttr(isPathMode(props.mode))}
       >
-        <div class="text-[12px] uppercase tracking-[0.12em] text-muted-foreground">
+        <div class="text-xs uppercase tracking-kicker-wide text-muted-foreground">
           {t("exam.specialtyElectivesGoal", locale())}
         </div>
         <Show when={isPathMode(props.mode)}>
-          <p class="text-[12px] leading-snug text-muted-foreground" data-exam-path-specialty-blurb>
+          <p class="text-xs leading-snug text-muted-foreground" data-exam-path-specialty-blurb>
             {t("exam.pathSpecialtyBlurb", locale())}
           </p>
         </Show>

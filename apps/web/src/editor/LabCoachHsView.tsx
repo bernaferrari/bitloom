@@ -28,7 +28,7 @@ export function LabCoachHsView(p: LabCoachMidPanelsProps): JSX.Element {
   };
   return (
     <Show when={p.tab === "hs" && p.hsSnap()}>
-      <div class="text-[12px]" data-hs-coach data-hs-beat data-hs-phase={p.hsSnap()!.phase}>
+      <div class="text-xs" data-hs-coach data-hs-beat data-hs-phase={p.hsSnap()!.phase}>
         <div class="mb-0.5 font-650">
           {labCoachHsPhaseTitle(p.hsSnap()!.phase)}
           <Show when={p.hsSnap()!.fire}>
@@ -37,7 +37,7 @@ export function LabCoachHsView(p: LabCoachMidPanelsProps): JSX.Element {
             </span>
           </Show>
         </div>
-        <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-hs-pins>
+        <div class="mb-1 flex flex-wrap gap-1 font-mono text-xs" data-hs-pins>
           <span
             class={`cs-chip cs-chip--xs ${p.hsSnap()!.valid ? "cs-chip--on" : ""}`}
             data-hs-valid
@@ -57,14 +57,14 @@ export function LabCoachHsView(p: LabCoachMidPanelsProps): JSX.Element {
             {t("coach.chip.stall", localeId())} {p.hsSnap()!.stallBeats}
           </span>
         </div>
-        <p class="mb-0.5 font-mono text-[12px] opacity-80" data-hs-rule>
+        <p class="mb-0.5 font-mono text-xs opacity-80" data-hs-rule>
           {t("coach.transferIff", localeId())}
         </p>
         <p class="mb-1 opacity-80" data-hs-blurb>
           {faceLiving(p.hsSnap()!.blurb)}
         </p>
         <Show when={!!p.hsSnap()!.lastNote}>
-          <p class="mb-1 text-[12px] text-sky-100/90" data-hs-note>
+          <p class="mb-1 text-xs text-muted-foreground" data-hs-note>
             {faceLiving(p.hsSnap()!.lastNote)}
           </p>
         </Show>

@@ -60,6 +60,7 @@ export function CanvasToolDock(props: CanvasToolDockProps) {
         zoomLabel={props.zoomLabel}
         onZoom={props.onZoom}
         onResetZoom={props.onResetZoom}
+        onFrameSelection={props.onFrameSelection}
       />
     </>
   );

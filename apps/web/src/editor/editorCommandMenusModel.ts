@@ -61,7 +61,7 @@ export function selectionToolbarAnchor(
 }
 
 export function moreMenuItemClass(command: MoreCommand): string {
-  return `flex w-full rounded-lg px-2.5 py-1.5 text-left text-[12px] hover:bg-accent ${command === "reset" ? "text-rose-200/90" : ""}`;
+  return `flex w-full rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-accent ${command === "reset" ? "text-destructive/90" : ""}`;
 }
 
 export function moreMenuFlag(command: MoreCommand, expected: MoreCommand): "" | undefined {

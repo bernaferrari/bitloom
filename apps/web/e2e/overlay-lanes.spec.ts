@@ -212,7 +212,7 @@ test("active overlay lanes preserve the circuit work corridor and dismiss coachi
       await expect(designRail).toHaveCount(0);
     }
   }
-  const zoomLabel = page.locator("[data-canvas-controls] button").nth(1);
+  const zoomLabel = page.locator("[data-zoom-reset]");
   const zoomBefore = await zoomLabel.textContent();
   const zoomPercent = Number.parseInt(zoomBefore ?? "0", 10);
   await page.locator(zoomPercent >= 135 ? "[data-zoom-out]" : "[data-zoom-in]").click();

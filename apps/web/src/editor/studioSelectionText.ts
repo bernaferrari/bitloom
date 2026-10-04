@@ -7,7 +7,7 @@ export function formatSelectionText(
     rotation?: number;
     label?: string;
   }[],
-  wires: readonly { id: string; points: number[] }[],
+  wires: readonly { id: string; points: readonly number[] }[],
 ): string {
   const lines: string[] = ["# circuit-studio selection"];
   for (const component of components) {
@@ -22,10 +22,18 @@ export function formatSelectionText(
 }
 
 export function pinConnectedToWire(
-  pin: { x: number; y: number },
-  wires: readonly { points: number[] }[],
+  pin: { x: number; y: number; compId?: string; pinId?: string },
+  wires: readonly {
+    points: readonly number[];
+    start?: { componentId: string; pinId: string };
+    end?: { componentId: string; pinId: string };
+  }[],
 ): boolean {
   return wires.some((wire) => {
+    if (pin.compId && pin.pinId && (wire.start || wire.end))
+      return [wire.start, wire.end].some(
+        (endpoint) => endpoint?.componentId === pin.compId && endpoint?.pinId === pin.pinId,
+      );
     if (wire.points.length < 4) return false;
     const endpoints = [
       { x: wire.points[0]!, y: wire.points[1]! },

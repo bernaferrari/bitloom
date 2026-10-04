@@ -149,6 +149,23 @@ describe("missionPanelModel", () => {
     ).toEqual(missions);
   });
 
+  it("finds lessons by their displayed localized titles without requiring accents", () => {
+    const missions = [
+      { id: "sf.blink", title: "First light" },
+      { id: "sf.and", title: "Both together" },
+    ];
+    expect(
+      filterMissionList({
+        missions,
+        query: "inversao",
+        unlocked: new Set(missions.map((mission) => mission.id)),
+        completed: new Set(),
+        currentId: "sf.blink",
+        title: (mission) => (mission.id === "sf.blink" ? "Inversão" : "Ambos juntos"),
+      }).map((mission) => mission.id),
+    ).toEqual(["sf.blink"]);
+  });
+
   it("fills the first truth-table row into the prediction draft", () => {
     expect(fillFirstRowPrediction(blink, {})).toEqual({ Y: "1" });
     expect(fillFirstRowPrediction({ ...blink, rows: [] }, { Y: "0" })).toEqual({ Y: "0" });

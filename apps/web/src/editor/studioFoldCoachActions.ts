@@ -67,6 +67,7 @@ function listBindingWires(s: FoldCoachHostView, binding: CircuitBinding) {
 export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<void> {
   const s = session(bag);
   await runStudioFoldModule({
+    operationKey: `${s.projectId}/${s.circuitId}`,
     locale: s.localeId(),
     canMutate: () => !!s.getBinding() && !!s.getCollaborationController?.()?.canMutate(),
     role: s.role,
@@ -94,7 +95,9 @@ export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<v
       for (const circuit of result.project.circuits) {
         if (circuit.id === result.childCircuitId) continue;
         const snap = (await s.loadCircuitSnapshot(String(circuit.id))) as
-          { components: unknown; wires: unknown } | null | undefined;
+          | { components: unknown; wires: unknown }
+          | null
+          | undefined;
         if (snap) lib[String(circuit.id)] = snap;
       }
       s.setCircuitLibrary(lib);

@@ -89,5 +89,6 @@ describe("board interaction overlay model", () => {
   it("refuses a junction midpoint unless the wire has two endpoints", () => {
     expect(junctionMidpoint([0, 0, 10])).toBeNull();
     expect(junctionMidpoint([0, 0, 10, 10])).toEqual({ x: 5, y: 5 });
+    expect(junctionMidpoint([0, 0, 100, 0, 100, 300])).toEqual({ x: 100, y: 100 });
   });
 });

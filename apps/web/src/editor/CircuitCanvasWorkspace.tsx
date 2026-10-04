@@ -22,11 +22,11 @@ export function CircuitCanvasWorkspace(props: {
   onKeyDown: (e: KeyboardEvent) => void;
 }) {
   return (
-    <div class="editor-root" onKeyDown={props.onKeyDown} tabindex={0}>
+    <div onKeyDown={props.onKeyDown} tabindex={0}>
       <CircuitCanvasToolbar {...props.chrome} />
-      <div class="editor-body">
+      <div>
         <CircuitCanvasPalette {...props.chrome} />
-        <div class="canvas-wrap cs-panel relative">
+        <div class="cs-panel relative">
           <CircuitCanvasOverlays
             locale={props.locale}
             empty={props.empty}

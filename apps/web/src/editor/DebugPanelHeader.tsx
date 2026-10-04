@@ -5,12 +5,12 @@ export function DebugPanelHeader(props: { locale: LocaleId; onClose: () => void 
   return (
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <div id="debug-panel-title" class="text-[13px] font-semibold tracking-normal">
+        <div id="debug-panel-title" class="ui-text-13 font-semibold tracking-normal">
           {t("debug.title", props.locale)}
         </div>
         <Badge variant="live">{t("debug.whyBadge", props.locale)}</Badge>
       </div>
-      <Button variant="ghost" size="xs" onClick={() => props.onClose()}>
+      <Button variant="ghost" size="md" onClick={() => props.onClose()}>
         {t("debug.close", props.locale)}
       </Button>
     </div>

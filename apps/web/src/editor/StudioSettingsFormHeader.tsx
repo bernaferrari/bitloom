@@ -6,7 +6,7 @@ export function StudioSettingsFormHeader(props: StudioSettingsFormProps) {
   return (
     <div class="sticky top-0 z-10 -mx-1 flex items-start justify-between gap-2 bg-card px-1 pb-2">
       <div>
-        <div class="text-[12px] font-700 uppercase tracking-wide text-muted-foreground">
+        <div class="text-xs font-700 uppercase tracking-wide text-muted-foreground">
           {t("settings.studio", locale())}
         </div>
         <h2 class="text-lg font-650 tracking-normal">{t("settings.title", locale())}</h2>

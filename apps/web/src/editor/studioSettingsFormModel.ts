@@ -32,4 +32,6 @@ export type StudioSettingsFormProps = StudioSettingsPanelProps & {
   closeButtonRef: (el: HTMLButtonElement) => void;
   onDownloadBackup: () => void;
   onRestoreBackup: (file: File) => void;
+  restoreBusy?: boolean;
+  backupFeedback?: string | null;
 };

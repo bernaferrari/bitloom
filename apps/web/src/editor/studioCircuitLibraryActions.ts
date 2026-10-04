@@ -9,6 +9,7 @@ import type { CircuitId } from "@signal-foundry/core";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import { toLibComp, type LibComp } from "./studioCircuitAdapters";
 import { loadCircuitLibrary, retainReferencedCircuitEntries } from "./workspace/circuitLibrary";
+import { fromProjectCircuit } from "./workspace/projectSnapshot";
 
 export type StudioCircuitLibraryEntry = {
   components: LibComp[];
@@ -31,22 +32,34 @@ type StudioCircuitLibraryPorts = {
 
 /** Loads sibling circuits without coupling the editor shell to storage details. */
 export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPorts) {
+  function projectCircuitSnapshot(circuitId: string): StudioCircuitLibraryEntry | null {
+    const circuit = ports.project().circuitDocuments[circuitId];
+    if (!circuit) return null;
+    const snapshot = fromProjectCircuit(circuit);
+    return {
+      components: snapshot.components.map(toLibComp),
+      wires: snapshot.wires.map((wire) => ({ ...wire, id: String(wire.id) })),
+    };
+  }
   async function loadCircuitSnapshot(circuitId: string): Promise<StudioCircuitLibraryEntry | null> {
+    let doc: CircuitBinding | undefined;
     try {
-      const doc = createCircuitDoc(circuitId as CircuitId, "tmp", { initialize: false });
+      doc = createCircuitDoc(circuitId as CircuitId, "tmp", { initialize: false });
       const loaded =
         (await loadDocFromIdb(circuitId, doc.doc)) ||
         (await loadDocFromIdb(`circuit:${circuitId}`, doc.doc));
       if (!loaded) {
-        doc.doc.destroy();
-        return null;
+        // A fork/import is already durable in the project before its new Yjs
+        // document exists. Its real ports must be available on the first render.
+        return projectCircuitSnapshot(circuitId);
       }
       const components = listComponents(doc).map((component) => toLibComp(component));
-      const wires = listWires(doc).map((wire) => ({ id: String(wire.id), points: wire.points }));
-      doc.doc.destroy();
+      const wires = listWires(doc).map((wire) => ({ ...wire, id: String(wire.id) }));
       return { components, wires };
     } catch {
-      return null;
+      return projectCircuitSnapshot(circuitId);
+    } finally {
+      doc?.doc.destroy();
     }
   }
 

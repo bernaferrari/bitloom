@@ -12,13 +12,13 @@ export function CurriculumSpineLabHint(props: {
     <Show when={props.view.labHint}>
       {(hint) => (
         <div
-          class="mt-1.5 flex flex-col gap-1 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1"
+          class="mt-1.5 flex flex-col gap-1 rounded border border-info/30 bg-info/10 px-2 py-1"
           data-lab-hint
         >
           <Show when={hint().beat}>
             {(b) => (
               <span
-                class="text-[12px] font-700 uppercase tracking-wide text-sky-100/90"
+                class="text-xs font-700 uppercase tracking-wide text-muted-foreground"
                 data-lab-hint-beat
                 data-lab-hint-beat-n={labHintBeatN(b().beat)}
               >
@@ -27,19 +27,19 @@ export function CurriculumSpineLabHint(props: {
             )}
           </Show>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[12px] text-sky-50/95">
+            <span class="text-xs text-foreground">
               {t("rail.continueLab", props.locale)} <span class="font-700">{hint().title}</span>
             </span>
             <Show when={hint().track}>
               <span
-                class="rounded-full border border-violet-500/35 bg-violet-500/10 px-1.5 py-0.5 text-[12px] font-700 uppercase tracking-wide text-violet-100"
+                class="rounded-full border border-accent/35 bg-accent/10 px-1.5 py-0.5 text-xs font-700 uppercase tracking-wide text-muted-foreground"
                 data-lab-hint-track
                 data-lab-hint-track-kind={hint().track!}
               >
                 {hint().trackLabel}
               </span>
             </Show>
-            <span class="basis-full text-[12px] leading-snug text-sky-50/80" data-lab-hint-tip>
+            <span class="basis-full text-xs leading-snug text-foreground" data-lab-hint-tip>
               {hint().tip}
             </span>
             <button

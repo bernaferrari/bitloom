@@ -112,5 +112,5 @@ export function resolveSelectionPointer(input: SelectionPointerInput): Selection
       clearGroup: !input.shiftKey,
     };
   }
-  return { kind: "marquee", additive: input.shiftKey, clearComponents: true };
+  return { kind: "marquee", additive: input.shiftKey, clearComponents: !input.shiftKey };
 }

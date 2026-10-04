@@ -20,25 +20,19 @@ export function MobileCodeSheet(props: MobileCodeSheetProps) {
   return (
     <Show when={props.open}>
       <div
-        class="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-3 min-[1101px]:hidden"
+        class="fixed inset-0 ui-z-80 flex items-end justify-center bg-black/40 p-3 min-[1101px]:hidden"
         role="dialog"
         aria-modal="true"
         aria-label={t("props.componentCode", props.locale)}
         data-mobile-code-sheet
         onClick={(event) => event.target === event.currentTarget && props.onClose()}
       >
-        <div class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-2xl">
+        <div class="flex ui-max-h-sheet w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-sidebar shadow-2xl">
           <div class="flex h-11 items-center justify-between border-b border-border px-3">
-            <div class="text-[13px] font-semibold tracking-normal">
+            <div class="ui-text-13 font-semibold tracking-normal">
               {t("chrome.componentCode", props.locale)}
             </div>
-            <Button
-              variant="ghost"
-              size="xs"
-              class="h-7 px-2"
-              data-mobile-code-close
-              onClick={props.onClose}
-            >
+            <Button variant="ghost" size="xs" data-mobile-code-close onClick={props.onClose}>
               {t("common.close", props.locale)}
             </Button>
           </div>
@@ -80,7 +74,7 @@ export function MobileCodeLauncher(props: {
       <button
         type="button"
         data-testid="mobile-code"
-        class="fixed bottom-4 right-4 z-[70] rounded-full border border-border bg-sidebar px-3 py-2 text-[12px] font-medium shadow-lg min-[1101px]:hidden"
+        class="fixed bottom-4 right-4 ui-z-70 rounded-full border border-border bg-sidebar px-3 py-2 text-xs font-medium shadow-lg min-[1101px]:hidden"
         onClick={props.onOpen}
       >
         {t("chrome.mobileCode", props.locale)}

@@ -67,6 +67,8 @@ import { placeLabelsCopy, placeWhatCopy } from "../../lib/placeTokenCopy";
 import { checkExpect, DEMO_PROGRAMS, runProgram } from "../../lib/rv32iMini";
 import { markCmosForgeOpened } from "../../lib/studioSession";
 import type { CoachComponent, PostBossCoachController } from "./PostBossCoachTypes";
+import { getComponentDef } from "@signal-foundry/components";
+import { orthogonalizePoints } from "../studioOrthogonalize";
 
 const ADVANCED_MISSIONS = new Set([
   "sf.rv32i-sum",
@@ -283,7 +285,32 @@ export function runAdvancedPostBossCoachAction(
         p.label ? { label: p.label } : undefined,
       );
     }
-    for (const w of plan.wires) addMissionWire(actions, w);
+    const placed = actions.readComponents();
+    for (const w of plan.wires) {
+      const start = w[0]!;
+      const end = w[w.length - 1]!;
+      // Give each register output its own return lane; collinear feedback nets
+      // otherwise look electrically joined even though they are independent.
+      const registerIndex = [120, 220, 320, 440].indexOf(start.y);
+      const lead = {
+        x:
+          start.x === 456 && end.x < start.x ? 480 + Math.max(0, registerIndex) * 12 : start.x + 12,
+        y: start.y,
+      };
+      addMissionWire(actions, [
+        start,
+        ...orthogonalizePoints(
+          lead,
+          end,
+          placed,
+          (typeId) => {
+            const definition = getComponentDef(typeId);
+            return { width: definition?.width ?? 40, height: definition?.height ?? 28 };
+          },
+          10,
+        ),
+      ]);
+    }
     setTool("select");
     setStatus(
       t("status.testing", locale).replace(

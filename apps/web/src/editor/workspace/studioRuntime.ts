@@ -25,7 +25,8 @@ export type StudioRuntimeOptions = Readonly<{
   storageKey: string;
   credentialKey: string;
   getFallbackSnapshot: () => CircuitSnapshot | undefined;
-  persistProject: (binding: CircuitBinding) => void;
+  preferFallbackSnapshot?: () => boolean;
+  persistProject: (binding: CircuitBinding, pendingDurableWrite?: boolean) => void;
   onRevision: (revision: number, binding: CircuitBinding) => void;
   onPersisted: (revision: number, binding: CircuitBinding) => void;
   onHydrationState: (state: DocumentSessionState) => void;
@@ -55,6 +56,9 @@ export function createStudioRuntime(options: StudioRuntimeOptions): StudioRuntim
     roomId: options.roomId,
     binding,
     getFallbackSnapshot: options.getFallbackSnapshot,
+    ...(options.preferFallbackSnapshot
+      ? { preferFallbackSnapshot: options.preferFallbackSnapshot }
+      : {}),
     persistProject: options.persistProject,
     onRevision: options.onRevision,
     onPersisted: options.onPersisted,

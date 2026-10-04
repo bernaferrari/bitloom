@@ -92,9 +92,11 @@ export function goStudioNextMission(p: StudioGoNextMissionPorts): void {
       p.bumpCheck();
       return;
     }
-    next =
-      p.catalog.find((mission) => unlocked.has(mission.id) && mission.id !== current.id) ?? current;
-    if (next.id === current.id) {
+    next = p.catalog.find(
+      (mission) =>
+        unlocked.has(mission.id) && !completed.includes(mission.id) && mission.id !== current.id,
+    );
+    if (!next) {
       p.setStatus(t("status.noFurtherMissions", p.locale));
       return;
     }

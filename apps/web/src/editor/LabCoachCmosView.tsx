@@ -7,7 +7,7 @@ export function LabCoachCmosView(p: LabCoachEarlyPanelsProps): JSX.Element {
   const cmosSnap = p.cmosSnap;
   return (
     <Show when={p.tab === "cmos" && cmosSnap()}>
-      <div class="text-[12px]" data-cmos-coach data-cmos-path={p.faceLiving(cmosSnap()!.path)}>
+      <div class="text-xs" data-cmos-coach data-cmos-path={p.faceLiving(cmosSnap()!.path)}>
         <LabCoachCmosLevels {...p} />
         <LabCoachCmosControls {...p} />
       </div>

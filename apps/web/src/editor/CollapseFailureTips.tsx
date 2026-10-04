@@ -14,7 +14,7 @@ export function CollapseFailureTips(props: {
       <Show when={props.predictive && props.model.notTip}>
         {(tip) => (
           <div
-            class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug"
+            class="mt-1 rounded border border-warning/25 bg-warning/10 px-2 py-1 text-xs leading-snug"
             data-fail-predict-tip
             data-fail-predict-tip-mission={tip().missionId}
           >
@@ -38,7 +38,7 @@ export function CollapseFailureTips(props: {
       <Show when={props.hasCheck && !props.predictive && props.model.notTip}>
         {(tip) => (
           <div
-            class="mt-1 rounded border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug"
+            class="mt-1 rounded border border-info/20 bg-info/10 px-2 py-1 text-xs leading-snug"
             data-fail-not-tip
             data-fail-not-tip-mission={tip().missionId}
           >
@@ -62,7 +62,7 @@ export function CollapseFailureTips(props: {
       <Show when={(props.model.budgetFail || props.model.kind === "budget") && props.model.notTip}>
         {(tip) => (
           <div
-            class="mt-1 rounded border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-[12px] leading-snug"
+            class="mt-1 rounded border border-destructive/25 bg-destructive/10 px-2 py-1 text-xs leading-snug"
             data-fail-budget-tip
             data-fail-budget-tip-mission={tip().missionId}
           >

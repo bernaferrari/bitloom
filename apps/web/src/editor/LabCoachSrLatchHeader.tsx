@@ -37,14 +37,14 @@ export function LabCoachSrLatchHeader(
           </span>
         </Show>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-sr-pins>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-sr-pins>
         <span class="cs-chip cs-chip--xs">{labCoachPinLabel("S", p.srS())}</span>
         <span class="cs-chip cs-chip--xs">{labCoachPinLabel("R", p.srR())}</span>
         <span class="cs-chip cs-chip--xs" data-sr-qb>
           {labCoachSrQbLabel(p.snap.qb)}
         </span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-sr-nor>
+      <p class="mb-0.5 font-mono text-xs" data-sr-nor>
         {p.snap.norLine}
       </p>
       <p class="mb-1 opacity-80" data-sr-blurb>

@@ -13,13 +13,13 @@ export function MissionReadinessTrack(props: MissionReadinessCardProps) {
     <>
       <Show when={props.model.track}>
         <div
-          class="mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-700 uppercase tracking-wide"
+          class="mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-700 uppercase tracking-wide"
           data-mission-track
           data-mission-track-kind={props.model.track!}
           classList={{
-            "border-sky-500/40 bg-sky-500/10 text-sky-100": props.model.track === "build",
-            "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": props.model.track === "run",
-            "border-violet-500/40 bg-violet-500/10 text-violet-100":
+            "border-info/40 bg-info/10 text-info": props.model.track === "build",
+            "border-success/40 bg-success/10 text-success": props.model.track === "run",
+            "border-accent/40 bg-accent/10 text-accent":
               props.model.track === "explain",
           }}
         >
@@ -28,7 +28,7 @@ export function MissionReadinessTrack(props: MissionReadinessCardProps) {
       </Show>
       <Show when={props.model.difficulty}>
         <div
-          class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-[12px] font-600"
+          class="mt-1 inline-flex items-center gap-1 rounded-full border border-border/60 bg-black/25 px-2 py-0.5 text-xs font-600"
           data-mission-difficulty
         >
           {t("mission.difficultyLabel", props.locale)} {"★".repeat(props.model.difficulty!)}

@@ -1,5 +1,6 @@
 import type { CircuitLayer, YComponent } from "@signal-foundry/collab";
 import { For, Show } from "solid-js";
+import { Eye, EyeOff } from "lucide-solid";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import {
   layerColor,
@@ -35,34 +36,44 @@ export function LayersPanelList(props: {
               >
                 <button
                   type="button"
-                  class="h-7 w-7 shrink-0 rounded-lg border border-border/80"
+                  class="cs-layers-panel__visibility flex size-10 shrink-0 items-center justify-center rounded-lg border border-border/80 text-foreground"
                   data-layer-visibility={layer.id}
                   title={
                     layer.visible === false
                       ? t("layers.showFloor", props.locale)
                       : t("layers.hideFloor", props.locale)
                   }
-                  style={{ background: layerColor(layer.visible, layer.color) }}
+                  aria-label={`${layer.visible === false ? t("layers.showFloor", props.locale) : t("layers.hideFloor", props.locale)}: ${layer.name || layer.id}`}
+                  aria-pressed={layer.visible !== false}
+                  style={{ "--layer-color": layerColor(layer.visible, layer.color) }}
                   onClick={() => props.onToggleLayerVisibility(layer.id)}
-                />
+                >
+                  <Show
+                    when={layer.visible !== false}
+                    fallback={<EyeOff class="size-4" aria-hidden="true" />}
+                  >
+                    <Eye class="size-4" aria-hidden="true" />
+                  </Show>
+                </button>
                 <button
                   type="button"
-                  class="min-w-0 flex-1 rounded-lg px-2 py-1 text-left"
+                  class="min-h-10 min-w-0 flex-1 rounded-lg px-2 py-1 text-left"
                   data-layer-select={layer.id}
+                  aria-pressed={props.activeLayerId === layer.id}
                   onClick={() => props.onSelectLayer(layer.id)}
                 >
-                  <div class="truncate text-[12px] font-600 text-foreground">
+                  <div class="truncate text-xs font-600 text-foreground">
                     {layerDisplayName(
                       String(layer.name || layer.id),
                       t("layers.floorName", props.locale),
                     )}
                   </div>
-                  <div class="font-mono text-[12px] text-muted-foreground">
+                  <div class="font-mono text-xs tabular-nums text-muted-foreground">
                     {layerMetaLine(layer.id, layer.z, count())}
                   </div>
                 </button>
                 <Show when={props.activeLayerId === layer.id}>
-                  <span class="pr-1 text-[12px] font-700 uppercase text-sky-300">
+                  <span class="pr-1 text-xs font-700 uppercase text-info">
                     {layersActiveLabel(props.locale)}
                   </span>
                 </Show>

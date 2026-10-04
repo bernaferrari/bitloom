@@ -184,6 +184,19 @@
   padding: 12px;
 }
 
+.cs-state-panel {
+  padding: 1.5rem;
+}
+
+.cs-state-panel__title {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.cs-state-panel__message {
+  margin: 0 0 1rem;
+}
+
 .cs-muted {
   color: var(--muted-foreground, oklch(0.72 0.02 255));
 }

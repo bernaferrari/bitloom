@@ -43,7 +43,7 @@ export function AssessmentResultNext(props: AssessmentResultViewProps) {
       </a>
       <Show when={nextReview()} keyed>
         {(schedule) => (
-          <p class="text-[12px] text-muted-foreground" data-exam-next-review>
+          <p class="text-xs text-muted-foreground" data-exam-next-review>
             {t("quiz.nextReview", locale())
               .replace("{date}", new Date(schedule.nextReviewAt).toLocaleDateString(locale()))
               .replace("{days}", String(schedule.intervalDays))}

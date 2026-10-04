@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { uiText as t } from "../lib/i18n";
 import {
   foldModuleName,
@@ -45,6 +45,78 @@ function stubPorts(overrides: Partial<StudioFoldModulePorts> = {}): StudioFoldMo
 }
 
 describe("studio fold module", () => {
+  it("keeps the parent circuit intact until its child library is ready", async () => {
+    let release!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const setProjectLive = vi.fn();
+    const dispatchBatch = vi.fn();
+    const refreshChildLibrary = vi.fn(() => ready);
+    const folding = runStudioFoldModule(
+      stubPorts({
+        refreshChildLibrary,
+        setProjectLive,
+        dispatchBatch,
+      }),
+    );
+    await vi.waitFor(() => expect(refreshChildLibrary).toHaveBeenCalledOnce());
+    expect(setProjectLive).not.toHaveBeenCalled();
+    expect(dispatchBatch).not.toHaveBeenCalled();
+    release();
+    await folding;
+    expect(setProjectLive).toHaveBeenCalledOnce();
+    expect(dispatchBatch).toHaveBeenCalledOnce();
+  });
+
+  it("preserves the parent when its child library cannot load", async () => {
+    const dispatchBatch = vi.fn();
+    const setProjectLive = vi.fn();
+    const setStatus = vi.fn();
+    await runStudioFoldModule(
+      stubPorts({
+        refreshChildLibrary: vi.fn().mockRejectedValue(new Error("child unavailable")),
+        dispatchBatch,
+        setProjectLive,
+        setStatus,
+      }),
+    );
+    expect(setProjectLive).not.toHaveBeenCalled();
+    expect(dispatchBatch).not.toHaveBeenCalled();
+    expect(setStatus).toHaveBeenCalledWith(t("status.couldNotFold", "en"));
+  });
+
+  it("ignores repeated Make Chip actions while the same sheet is being saved", async () => {
+    let release!: () => void;
+    const saved = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const foldSelection = vi.fn(async () => {
+      await saved;
+      return null;
+    });
+    const ports = stubPorts({ operationKey: "project/main", foldSelection });
+    const first = runStudioFoldModule(ports);
+    await runStudioFoldModule(ports);
+    expect(foldSelection).toHaveBeenCalledTimes(1);
+    release();
+    await first;
+    await runStudioFoldModule(ports);
+    expect(foldSelection).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a failed chip save and allows retrying it", async () => {
+    const setStatus = vi.fn();
+    const ports = stubPorts({
+      operationKey: "project/retry",
+      foldSelection: vi.fn().mockRejectedValue(new Error("storage failed")),
+      setStatus,
+    });
+    await runStudioFoldModule(ports);
+    await runStudioFoldModule(ports);
+    expect(ports.foldSelection).toHaveBeenCalledTimes(2);
+    expect(setStatus).toHaveBeenCalledWith(t("status.couldNotFold", "en"));
+  });
   it("names and seals a folded chip", () => {
     expect(foldModuleName("en", 3)).toBe(t("status.moduleName", "en").replace("{n}", "3"));
     expect(foldSealStatus("en", "ALU", 2)).toContain("ALU");

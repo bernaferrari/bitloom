@@ -4,6 +4,8 @@ export type DesktopMenuMessage =
   | { action: "export"; kind?: string }
   | { action: string; [k: string]: unknown };
 
+export type DesktopSaveResult = { ok: boolean; path?: string; error?: string };
+
 export type DesktopBridge = {
   isDesktop: boolean;
   openPath?: (path: string) => Promise<void> | void;
@@ -11,7 +13,7 @@ export type DesktopBridge = {
     name: string;
     data: string | Uint8Array;
     mime?: string;
-  }) => Promise<void> | void;
+  }) => Promise<void | DesktopSaveResult> | void | DesktopSaveResult;
   openFile?: (opts?: { accept?: string }) => Promise<{ name: string; data: string } | null>;
   onMenu?: (handler: (msg: DesktopMenuMessage) => void) => () => void;
   getInfo?: () => Promise<{
@@ -65,23 +67,41 @@ export function getDesktopBridge(): DesktopBridge | null {
       URL.revokeObjectURL(url);
     },
     async openFile({ accept } = {}) {
-      let resolve!: (v: { name: string; data: string } | null) => void;
-      const promise = new Promise<{ name: string; data: string } | null>((res) => {
-        resolve = res;
-      });
-      const input = document.createElement("input");
-      input.type = "file";
-      if (accept) input.accept = accept;
-      input.onchange = async () => {
-        const file = input.files?.[0];
-        if (!file) {
+      return new Promise<{ name: string; data: string } | null>((resolve, reject) => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.hidden = true;
+        if (accept) input.accept = accept;
+        const cleanup = () => {
+          input.onchange = null;
+          input.oncancel = null;
+          input.remove();
+        };
+        input.oncancel = () => {
+          cleanup();
           resolve(null);
-          return;
+        };
+        input.onchange = async () => {
+          const file = input.files?.[0];
+          cleanup();
+          if (!file) {
+            resolve(null);
+            return;
+          }
+          try {
+            resolve({ name: file.name, data: await file.text() });
+          } catch (error) {
+            reject(error);
+          }
+        };
+        document.body.append(input);
+        try {
+          input.click();
+        } catch (error) {
+          cleanup();
+          reject(error);
         }
-        resolve({ name: file.name, data: await file.text() });
-      };
-      input.click();
-      return promise;
+      });
     },
     onMenu() {
       return () => {};

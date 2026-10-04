@@ -23,11 +23,11 @@ export function coreLabPassAttr(msg: string): "1" | "0" {
 }
 
 export function coreLabProgClass(selected: boolean): {
-  "border-violet-400/50 bg-violet-500/15": boolean;
+  "border-accent/50 bg-accent/15": boolean;
   "border-border/60 text-muted-foreground": boolean;
 } {
   return {
-    "border-violet-400/50 bg-violet-500/15": selected,
+    "border-accent/50 bg-accent/15": selected,
     "border-border/60 text-muted-foreground": !selected,
   };
 }

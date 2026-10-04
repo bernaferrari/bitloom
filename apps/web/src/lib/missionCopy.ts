@@ -1,6 +1,7 @@
 /** Locale overlays for mission teaching copy (full foundry spine). */
 import type { LocaleId } from "./i18n";
 import { teachingCopy } from "./presentationCopy";
+import { scoreMachineStage } from "./playScoreMachine";
 
 export type MissionCopy = {
   title: string;
@@ -330,16 +331,25 @@ const PT: Record<string, MissionCopy> = {
     blurb: "Cache é memória com política.",
   },
   "sf.counter4": {
-    title: "Contagem de 4 bits",
-    desire: "Conte de 0 a 15 e volte a 0 com um clock compartilhado.",
-    goal: "Q3..Q0: 0000→0001→…→1111→0000 nas bordas de subida; mantenha o valor nas descidas.",
+    title: "Construa o contador",
+    desire: "Construa um contador que lembra sua contagem e pode ser reutilizado nas próximas etapas.",
+    goal: "Conte de 0 a 15 e volte a 0, avançando uma vez por borda de subida do clock. Selecione o contador e use Make Chip (Criar chip da seleção) para torná-lo reutilizável.",
     blurb: "Cada bit alterna quando todos os bits inferiores eram 1 antes da borda de subida.",
+    reward: "Uma máquina que lembra",
   },
   "sf.counter-display": {
-    title: "Display do contador",
+    title: "Adicione um display",
     desire: "Dê um rosto ao contador: 0–9, depois A–F, e de volta a 0.",
-    goal: "Ligue Q3..Q0 a D3..D0 no display hexadecimal chamado Count. Preserve o contador e seu clock.",
+    goal: "Conecte Q3–Q0 a D3–D0 do display Count. Veja 0–9, A–F e depois 0.",
     blurb: "Os mesmos quatro bits podem controlar lâmpadas, um número ou o endereço de uma animação.",
+    reward: "Uma pontuação legível",
+  },
+  "sf.score-controls": {
+    title: "Assuma o controle",
+    desire: "Transforme o contador que você construiu em uma pontuação que pode pausar, retomar e zerar.",
+    goal: "Adicione portas EN e RESET ao chip copiado do contador. EN pausa e retoma a pontuação. RESET zera na próxima borda de subida, mesmo em pausa.",
+    blurb: "O clock marca o momento da mudança; EN escolhe se você avança, e RESET tem prioridade para zerar.",
+    reward: "Sua Máquina de Pontuação funcionando",
   },
   "sf.add2": {
     title: "Soma ripple de 2 bits",
@@ -10280,7 +10290,7 @@ const EN: Record<string, Partial<MissionCopy>> = {
     blurb: "The heartbeat of digital time on the Living Device.",
   },
   "sf.counter4": {
-    desire: "Count from 0 to 15 and back to 0 with one shared clock.",
+    desire: "Build a counter that remembers its count and can be reused in the next stages.",
     blurb: "Each bit toggles when all lower bits were 1 before the rising edge.",
   },
   "sf.cpi-reflect": {
@@ -10666,6 +10676,8 @@ export function scaffoldHintCopy(
   locale: LocaleId,
   fallback: string,
 ): string {
+  const scoreStage = scoreMachineStage(id);
+  if (scoreStage) return teachingCopy(withLivingDeviceHint(scoreStage.hint[locale], locale));
   const authored =
     locale === "pt-BR" && id && HINT_PT[id]
       ? withLivingDeviceHint(HINT_PT[id]!, locale)

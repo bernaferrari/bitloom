@@ -18,10 +18,10 @@ export function ResearchPanel(props: ResearchPanelProps) {
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto p-3" data-research-panel>
       <div class="cs-insp-empty-title mb-1">{t("research.title", props.locale)}</div>
-      <p class="mb-3 text-[12px] leading-relaxed text-muted-foreground" data-research-help>
+      <p class="mb-3 text-xs leading-relaxed text-muted-foreground" data-research-help>
         {t("research.help", props.locale)}
       </p>
-      <p class="mb-2 text-[12px] leading-snug text-muted-foreground" data-research-tip>
+      <p class="mb-2 text-xs leading-snug text-muted-foreground" data-research-tip>
         {t("research.tip", props.locale)}
       </p>
       <button
@@ -34,7 +34,7 @@ export function ResearchPanel(props: ResearchPanelProps) {
       </button>
       <div class="flex flex-col gap-2">
         <div class="cs-fig-section-title">{t("research.crystallized", props.locale)}</div>
-        <p class="mb-2 text-[12px] text-muted-foreground">{t("research.foldHint", props.locale)}</p>
+        <p class="mb-2 text-xs text-muted-foreground">{t("research.foldHint", props.locale)}</p>
         <div class="mb-3 flex flex-col gap-1.5">
           <For each={UNLOCKS}>
             {(unlock) => (
@@ -44,17 +44,17 @@ export function ResearchPanel(props: ResearchPanelProps) {
                 data-on={isUnlocked(unlock.id, props.unlocks) ? "1" : "0"}
               >
                 <div>
-                  <div class="text-[12px] font-semibold">
+                  <div class="text-xs font-semibold">
                     {unlockCopy(unlock.id, props.locale, unlock).title}
                   </div>
-                  <div class="text-[12px] text-muted-foreground">
+                  <div class="text-xs text-muted-foreground">
                     {unlockCopy(unlock.id, props.locale, unlock).blurb}
                   </div>
                 </div>
                 <Show
                   when={!isUnlocked(unlock.id, props.unlocks)}
                   fallback={
-                    <span class="text-[12px] font-bold text-emerald-600">
+                    <span class="text-xs font-bold text-success">
                       {t("research.earned", props.locale)}
                     </span>
                   }
@@ -94,18 +94,18 @@ export function ResearchPanel(props: ResearchPanelProps) {
               >
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="text-[12px] font-semibold tracking-normal">
+                    <div class="text-xs font-semibold tracking-normal">
                       {researchNodeCopy(node.id, props.locale, node).title}
                     </div>
-                    <div class="mt-0.5 text-[12px] leading-snug text-muted-foreground">
+                    <div class="mt-0.5 text-xs leading-snug text-muted-foreground">
                       {researchNodeCopy(node.id, props.locale, node).blurb}
                     </div>
-                    <div class="mt-1 text-[12px] uppercase tracking-wide text-muted-foreground">
+                    <div class="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
                       {researchTrackCopy(node.track, props.locale)} · ⭐{node.cost}
                     </div>
                     <Show when={locked() && !done()}>
                       <div
-                        class="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-1 text-[12px] leading-snug"
+                        class="mt-1 rounded border border-warning/25 bg-warning/10 px-1.5 py-1 text-xs leading-snug"
                         data-research-lock-tip
                         data-research-lock-tip-node={node.id}
                       >
@@ -130,7 +130,7 @@ export function ResearchPanel(props: ResearchPanelProps) {
                   <Show
                     when={!done()}
                     fallback={
-                      <span class="text-[12px] font-bold text-emerald-600">
+                      <span class="text-xs font-bold text-success">
                         {t("research.on", props.locale)}
                       </span>
                     }

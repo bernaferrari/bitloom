@@ -1,7 +1,11 @@
 import { P0_CATALOG } from "./catalog";
+import { isPackedArithmeticType } from "./packedArithmeticCatalog";
 
 export type ComponentSimulationCapability =
-  "scalar-v1" | "packed-v2" | "structural-only" | "unsupported";
+  | "scalar-v1"
+  | "packed-v2"
+  | "structural-only"
+  | "unsupported";
 
 const STRUCTURAL_ONLY = new Set(["C-NOTE", "C-CONTRACT"]);
 const PACKED =
@@ -53,7 +57,7 @@ const SCALAR = new Set([
 ]);
 
 export function componentSimulationCapability(typeId: string): ComponentSimulationCapability {
-  if (PACKED.test(typeId)) return "packed-v2";
+  if (PACKED.test(typeId) || isPackedArithmeticType(typeId)) return "packed-v2";
   if (SCALAR.has(typeId)) return "scalar-v1";
   if (STRUCTURAL_ONLY.has(typeId)) return "structural-only";
   return "unsupported";

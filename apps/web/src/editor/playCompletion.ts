@@ -1,7 +1,8 @@
 import type { FirstHourCampaignState } from "../lib/firstHourCampaign";
 import { uiText as t, type LocaleId, type MessageKey } from "../lib/i18n";
 import type { MissionClearedModel } from "./MissionClearedToast";
-import { COUNTER_DISPLAY_MISSION_ID, counterDisplayTitle } from "../lib/playVisualMission";
+import { scoreMachineStage } from "../lib/playScoreMachine";
+import { firstHourDirectionMissionId } from "../lib/firstHourCampaign";
 
 const NEXT: Partial<Record<FirstHourCampaignState["current"], readonly [MessageKey, MessageKey]>> =
   {
@@ -28,16 +29,41 @@ export function playCompletion(
   missionId: string | undefined,
   campaign: FirstHourCampaignState | null | undefined,
   locale: LocaleId,
+  metadata?: Readonly<Record<string, string>>,
 ): MissionClearedModel | null {
-  if (model && campaign?.ownershipChoice === "visual") {
-    if (missionId === "sf.counter4") return {
-      ...model, nextId: COUNTER_DISPLAY_MISSION_ID, nextTitle: counterDisplayTitle(locale),
-      pathChoiceNeeded: false, spineDone: false, offerFold: false,
-    };
-    if (missionId === COUNTER_DISPLAY_MISSION_ID) return {
-      ...model, nextId: null, nextTitle: null, pathChoiceNeeded: false, spineDone: false,
+  if (model && (metadata?.playMachine === "score" || campaign?.ownershipChoice === "visual")) {
+    const stage = scoreMachineStage(missionId);
+    if (stage) {
+      const next = scoreMachineStage(stage.nextMissionId);
+      return {
+        ...model,
+        title: stage.title[locale],
+        nextId: next?.missionId ?? null,
+        nextTitle: next?.title[locale] ?? null,
+        nextTrack: "build",
+        pathChoiceNeeded: false,
+        spineDone: false,
+        offerFold: false,
+        takeaway: t(
+          `play.scoreMachine.takeaway.${stage.missionId === "sf.counter4" ? "counter" : stage.missionId === "sf.counter-display" ? "display" : "controls"}`,
+          locale,
+        ),
+      };
+    }
+  }
+  const direction = metadata?.playDirection ?? campaign?.ownershipChoice;
+  if (
+    model &&
+    (direction === "sound" || direction === "programmable") &&
+    missionId === firstHourDirectionMissionId(direction)
+  ) {
+    return {
+      ...model,
+      nextId: null,
+      nextTitle: null,
+      pathChoiceNeeded: false,
+      spineDone: false,
       offerFold: false,
-      takeaway: locale === "pt-BR" ? "Os mesmos quatro bits mostram 0–9 e A–F; F volta a 0." : "The same four bits show 0–9 and A–F; F wraps to 0.",
     };
   }
   const continuation = playContinuation(missionId, campaign, locale);

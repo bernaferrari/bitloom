@@ -3,6 +3,7 @@ import type { Camera, CanvasRenderer } from "@signal-foundry/renderer";
 import type { CircuitId, Point } from "@signal-foundry/core";
 import type { CircuitBinding, YComponent } from "@signal-foundry/collab";
 import type { DocumentSessionState, EditorDocumentSession } from "./document/session";
+import { installDocumentExitCheckpoint } from "./document/sessionPageExit";
 import type { StudioCollaborationState } from "./collaboration/studioCollaborationController";
 import type { CollaborationRole } from "@signal-foundry/collab";
 import { t, type LocaleId } from "../lib/i18n";
@@ -36,7 +37,7 @@ import {
   wasmUnavailableDiagnostic,
   type InjectedCollaborationIdentity,
 } from "./studioOnMountModel";
-import { focusPropsLabel } from "./studioBoardActions";
+import { cancelPropsLabelFocus, focusPropsLabel } from "./studioBoardActions";
 import { themeResolved } from "../lib/theme";
 import { loadProject, saveProject } from "../lib/projectStore";
 import { snapshotCircuit, listComponents } from "@signal-foundry/collab";
@@ -97,7 +98,8 @@ export type StudioOnMountEnv = {
     | undefined;
   setDocumentSession: (session: EditorDocumentSession | undefined) => void;
   getDocumentSession: () =>
-    (EditorDocumentSession & { retryPersistence: () => Promise<boolean> }) | undefined;
+    | (EditorDocumentSession & { retryPersistence: () => Promise<boolean> })
+    | undefined;
   setAwareness: (awareness: object | undefined) => void;
   setCollaborationController: (c: object | undefined) => void;
   getCollaborationController: () =>
@@ -223,6 +225,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
     });
   p.onCleanup(() => {
     mountActive = false;
+    cancelPropsLabelFocus();
   });
   const injected = readInjectedCollaborationIdentity(window);
   const bootstrap = bootstrapStudioRuntime({
@@ -249,12 +252,18 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
         const fallbackCircuit = loadProject(p.projectId)?.circuitDocuments[p.circuitId];
         return fallbackCircuit ? fromProjectCircuit(fallbackCircuit) : undefined;
       },
-      persistProject: (activeBinding) => {
+      preferFallbackSnapshot: () =>
+        loadProject(p.projectId)?.metadata[`pendingCircuitCheckpoint:${p.circuitId}`] === "1",
+      persistProject: (activeBinding, pendingDurableWrite) => {
         const storedProject = loadProject(p.projectId);
         if (!storedProject) return;
         const nextProject = {
           ...storedProject,
           updatedAt: new Date().toISOString(),
+          metadata: {
+            ...storedProject.metadata,
+            [`pendingCircuitCheckpoint:${p.circuitId}`]: pendingDurableWrite ? "1" : "0",
+          },
           circuitDocuments: {
             ...storedProject.circuitDocuments,
             [p.circuitId]: toProjectCircuit(snapshotCircuit(activeBinding)),
@@ -292,6 +301,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
   });
   const platform = bootstrap.platform;
   const runtime = bootstrap.runtime;
+  p.onCleanup(installDocumentExitCheckpoint(runtime.documentSession, window));
   p.setStudioRuntime(runtime);
   p.setBinding(runtime.binding);
   p.setDocumentSession(runtime.documentSession);

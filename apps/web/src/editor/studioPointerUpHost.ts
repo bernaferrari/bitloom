@@ -7,7 +7,7 @@ import { marqueeStatusPlan } from "./studioKeyboardEdit";
 import { resolvePointerRelease, type PointerReleasePlan } from "./workspace/pointerRelease";
 import type { PointerGesture } from "./gestures/state";
 import type { OpaqueStudioSession } from "./studioAppSession";
-import { activeWireGesture } from "./workspace/magneticWiring";
+import { activeWireGesture, preferredWireTargetDirection } from "./workspace/magneticWiring";
 
 const MAGNET = 26;
 
@@ -63,9 +63,20 @@ function session(s: OpaqueStudioSession): PointerUpHostView {
 }
 
 /** Pointer-up release handling (verbatim move of the app's onPointerUp body). */
-export function applyStudioPointerUp(bag: OpaqueStudioSession): void {
+export function applyStudioPointerUp(bag: OpaqueStudioSession, cancelled = false): void {
   const s = session(bag);
   s.placeGestureState.lockedUntilUp = false;
+  if (cancelled) {
+    // An OS interruption is not a user's confirmation, even over a valid pin.
+    if (s.getWireOrigin()) cancelDirectWire(s, true);
+    const held = s.getButtonHeldId();
+    if (held) applyButtonRelease(s, held);
+    s.endGestureUndoCapture();
+    s.setGuides([]);
+    s.setDrag(null);
+    s.refresh();
+    return;
+  }
   const release = resolvePointerRelease({
     tool: s.tool(),
     wireGesture: activeWireGesture(s.tool(), s.directWireActive()),
@@ -75,7 +86,7 @@ export function applyStudioPointerUp(bag: OpaqueStudioSession): void {
     findWireTarget: (point) => {
       const magnet = wireMagnetPx(s.activeMission()?.id, MAGNET);
       if (s.directWireActive()) return s.nearestDirectPin(point, magnet);
-      return s.nearestPin(point, magnet, "in") ?? s.nearestPin(point, magnet);
+      return s.nearestPin(point, magnet, preferredWireTargetDirection(s.getWireOrigin())) ?? s.nearestPin(point, magnet);
     },
     buttonHeldId: s.getButtonHeldId(),
     drag: s.drag(),

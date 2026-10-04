@@ -21,7 +21,7 @@ export function LabCoachNpcRfViews(p: LabCoachNpcRfPanelsProps): JSX.Element {
 
       <Show when={labCoachTab() === "rf" && p.rfSnap()}>
         <div
-          class="text-[12px]"
+          class="text-xs"
           data-rf-coach
           data-rf-width={p.rfSnap()!.width}
           data-rf-we={p.rfSnap()!.we}
@@ -35,7 +35,7 @@ export function LabCoachNpcRfViews(p: LabCoachNpcRfPanelsProps): JSX.Element {
               {faceLiving(p.rfSnap()!.lastOp)}
             </span>
           </div>
-          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rf-slots>
+          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-rf-slots>
             <For each={p.rfSnap()!.slots}>
               {(bit, i) => (
                 <span
@@ -47,7 +47,7 @@ export function LabCoachNpcRfViews(p: LabCoachNpcRfPanelsProps): JSX.Element {
               )}
             </For>
           </div>
-          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-rf-ports>
+          <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-rf-ports>
             <span class="cs-chip cs-chip--xs" data-rf-sel-chip>
               SEL={p.rfSnap()!.selBits}
             </span>

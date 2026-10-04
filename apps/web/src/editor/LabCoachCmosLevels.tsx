@@ -23,7 +23,7 @@ export function LabCoachCmosLevels(p: LabCoachEarlyPanelsProps) {
           {labCoachYLogic(snap.yLogic)}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-cmos-levels>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-cmos-levels>
         <span class="cs-chip cs-chip--xs" data-cmos-vin>
           {labCoachVinLabel(snap.vinLabel)}
         </span>
@@ -37,7 +37,7 @@ export function LabCoachCmosLevels(p: LabCoachEarlyPanelsProps) {
           {labCoachRegionOut(snap.regionOut)}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-1 text-[12px]" data-cmos-fets>
+      <div class="mb-0.5 flex flex-wrap gap-1 text-xs" data-cmos-fets>
         <span class="cs-chip cs-chip--xs" data-cmos-pmos>
           {labCoachPmosChip(p.faceLiving(labCoachFetLabel(snap.pmosOn)))}
         </span>

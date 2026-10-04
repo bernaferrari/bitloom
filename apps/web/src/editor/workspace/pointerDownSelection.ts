@@ -6,6 +6,7 @@ export type PointerDownComponent = Readonly<{
   id: string;
   typeId: string;
   variant?: string;
+  locked?: boolean;
   x: number;
   y: number;
 }>;
@@ -111,7 +112,7 @@ export function planPointerDownSelection(
     const starts: Record<string, EditorPoint> = {};
     for (const id of group.memberIds) {
       const component = input.components.find((candidate) => candidate.id === id);
-      if (component) starts[id] = { x: component.x, y: component.y };
+      if (component && !component.locked) starts[id] = { x: component.x, y: component.y };
     }
     return { kind: "group", group, starts };
   }
@@ -135,7 +136,7 @@ export function planPointerDownSelection(
   if (decision.kind === "component") {
     for (const id of decision.selectedComponentIds) {
       const selected = input.components.find((candidate) => candidate.id === id);
-      if (selected) starts[id] = { x: selected.x, y: selected.y };
+      if (selected && !selected.locked) starts[id] = { x: selected.x, y: selected.y };
     }
   }
   return { kind: "selection", decision, starts };

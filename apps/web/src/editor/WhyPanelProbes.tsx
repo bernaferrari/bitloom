@@ -1,4 +1,5 @@
 import { For } from "solid-js";
+import { Button } from "@signal-foundry/ui";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 
 export type WhyProbeRow = { node: string; name: string; val: string };
@@ -15,37 +16,45 @@ export function WhyPanelProbes(props: {
         each={props.probes}
         fallback={
           <li
-            class="rounded-lg border border-dashed border-border/60 px-2 py-2 text-[12px] text-muted-foreground"
+            class="rounded-lg border border-dashed border-border/60 px-2 py-2 text-xs text-muted-foreground"
             data-why-empty
           >
             {t("why.empty", props.locale)}
-            <span class="mt-1 block text-[12px] leading-snug opacity-90" data-why-empty-tip>
+            <span class="mt-1 block text-xs leading-snug opacity-90" data-why-empty-tip>
               {t("why.emptyTip", props.locale)}
             </span>
-            <button
-              type="button"
-              class="cs-btn cs-btn--xs mt-1 w-full"
-              data-why-empty-tip-support-faq
-              onClick={props.onOpenSupport}
-            >
-              {t("why.emptySupport", props.locale)}
-            </button>
+            <div class="mt-1 grid">
+              <Button
+                variant="ghost"
+                size="md"
+                data-why-empty-tip-support-faq
+                onClick={props.onOpenSupport}
+              >
+                <span class="whitespace-normal">{t("why.emptySupport", props.locale)}</span>
+              </Button>
+            </div>
           </li>
         }
       >
         {(probe) => (
-          <li class="cs-probe-row grid grid-cols-[1fr_auto] items-center gap-2">
-            <button
-              type="button"
-              class="truncate text-left text-[12px] hover:text-primary"
+          <li class="grid min-w-0">
+            <Button
+              variant="ghost"
+              size="md"
               data-why-probe={probe.name}
+              title={`${probe.name} = ${probe.val}`}
               onClick={() => props.onInspectNode(probe.node)}
             >
-              {probe.name}
-            </button>
-            <span class="cs-probe-val font-mono" data-v={String(probe.val)}>
-              {probe.val}
-            </span>
+              <span class="flex w-full min-w-0 items-center justify-between gap-2 text-left">
+                <span class="min-w-0 truncate">{probe.name}</span>
+                <span
+                  class="cs-probe-val max-w-32 shrink-0 truncate font-mono tabular-nums"
+                  data-v={String(probe.val)}
+                >
+                  {probe.val}
+                </span>
+              </span>
+            </Button>
           </li>
         )}
       </For>

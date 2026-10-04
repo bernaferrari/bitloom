@@ -3,6 +3,10 @@ import { createCircuitId } from "@signal-foundry/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { VersionHistoryPanel, type StudioCircuitDiff } from "./VersionHistoryPanel";
+import { VersionHistoryHeader } from "./VersionHistoryHeader";
+import { VersionHistoryList } from "./VersionHistoryList";
+import { VersionHistoryDiff } from "./VersionHistoryDiff";
+import { uiText as t } from "../lib/i18n";
 
 let rendered: RenderedSolid | undefined;
 
@@ -12,6 +16,79 @@ afterEach(() => {
 });
 
 describe("VersionHistoryPanel", () => {
+  it("saves once with Enter after composition finishes and ignores key repeat", () => {
+    const onSave = vi.fn();
+    rendered = renderSolid(() => (
+      <VersionHistoryHeader
+        locale="en"
+        name="Circuit"
+        onNameChange={vi.fn()}
+        onSave={onSave}
+        onOpenSupport={vi.fn()}
+      />
+    ));
+    const input = rendered.container.querySelector("input") as HTMLInputElement;
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true }),
+    );
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", repeat: true, bubbles: true }),
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    const save = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    input.dispatchEvent(save);
+    expect(save.defaultPrevented).toBe(true);
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it("identifies automatic versions and the active comparison for assistive technology", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    const version = captureVersion(binding, "Automatic checkpoint", "auto");
+    rendered = renderSolid(() => (
+      <VersionHistoryList
+        locale="pt-BR"
+        versions={[version]}
+        comparedVersionId={version.id}
+        onCompare={vi.fn()}
+        onRestore={vi.fn()}
+      />
+    ));
+    expect(rendered.container.querySelector(".cs-badge")?.textContent).toBe(
+      t("versions.kindAuto", "pt-BR"),
+    );
+    const compare = rendered.container.querySelector("[data-version-compare]");
+    expect(compare?.getAttribute("aria-pressed")).toBe("true");
+    expect(compare?.getAttribute("aria-label")).toContain(version.name);
+    expect(rendered.container.querySelector("time")?.dateTime).toBe(version.createdAt);
+    binding.doc.destroy();
+  });
+
+  it("makes additions beyond the first eight available in the scrollable comparison", () => {
+    const added = Array.from({ length: 9 }, (_, index) => ({
+      id: `gate-${index}`,
+      typeId: "C-AND",
+      label: `Gate ${index + 1}`,
+    }));
+    const diff: StudioCircuitDiff = {
+      added,
+      removed: [],
+      moved: [],
+      changed: [],
+      wireAdded: [],
+      wireRemoved: [],
+      summary: "9 parts added",
+    };
+    rendered = renderSolid(() => (
+      <VersionHistoryDiff
+        locale="en"
+        diff={diff}
+        componentName={() => "AND"}
+        onClearDiff={vi.fn()}
+      />
+    ));
+    expect(rendered.container.textContent).toContain("Gate 9");
+  });
+
   it("routes save, support, diff, compare, and restore interactions", () => {
     const version = captureVersion(createCircuitDoc(createCircuitId()), "Checkpoint");
     const diff: StudioCircuitDiff = {

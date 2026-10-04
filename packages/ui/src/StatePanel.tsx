@@ -39,13 +39,9 @@ export function StatePanel(props: StatePanelProps) {
 
   const fallback = COPY[props.state];
   return (
-    <div class="cs-panel" role="status" data-state={props.state} style={{ padding: "1.5rem" }}>
-      <h2 style={{ margin: "0 0 0.35rem", "font-size": "1.1rem" }}>
-        {props.title || fallback.title}
-      </h2>
-      <p class="cs-muted" style={{ margin: "0 0 1rem" }}>
-        {props.description ?? fallback.description}
-      </p>
+    <div class="cs-panel cs-state-panel" role="status" data-state={props.state}>
+      <h2 class="cs-state-panel__title">{props.title || fallback.title}</h2>
+      <p class="cs-muted cs-state-panel__message">{props.description ?? fallback.description}</p>
       {props.action}
     </div>
   );

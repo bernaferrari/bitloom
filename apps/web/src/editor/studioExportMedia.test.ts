@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { createCircuitDoc, type CircuitBinding } from "@signal-foundry/collab";
-import { uiText as t } from "../lib/i18n";
+import { describe, expect, it, vi } from "vitest";
 import {
-  circuitFileDocument,
-  circuitPartsSnapshot,
-  importedCircuitSnapshot,
-} from "./studioCircuitExport";
+  createCircuitDoc,
+  listJunctions,
+  listLayers,
+  getActiveLayerId,
+  type CircuitBinding,
+} from "@signal-foundry/collab";
+import { uiText as t } from "../lib/i18n";
+import { circuitFileDocument, parseCircuitFile } from "./studioCircuitExport";
 import {
   applyCopyRemixJson,
   applyDesktopOpenCircuit,
@@ -20,6 +22,11 @@ const parts: StudioExportMediaPart[] = [
 ];
 const wires = [{ points: [0, 0, 10, 0] }];
 const testBinding = createCircuitDoc("export-test");
+const details = () => ({
+  junctions: listJunctions(testBinding),
+  layers: listLayers(testBinding),
+  activeLayerId: getActiveLayerId(testBinding),
+});
 
 function remixPorts(overrides: Partial<Parameters<typeof applyCopyRemixJson>[0]> = {}) {
   const clips: string[] = [];
@@ -34,6 +41,7 @@ function remixPorts(overrides: Partial<Parameters<typeof applyCopyRemixJson>[0]>
       projectName: "My Circuit",
       circuitName: "main",
       binding: () => testBinding,
+      canMutate: () => true,
       listComponents: () => parts,
       listWires: () => wires,
       writeClipboard: async (text: string) => {
@@ -63,7 +71,7 @@ describe("studio export media", () => {
       track: () => undefined,
     });
     expect(downloads).toEqual([]);
-    expect(statuses).toEqual([]);
+    expect(statuses).toEqual([t("status.pngFailed", "en")]);
   });
 
   it("downloads a PNG data URL and tracks the export", () => {
@@ -104,7 +112,7 @@ describe("studio export media", () => {
 
   it("does not copy remix JSON without a binding", async () => {
     const { clips, statuses, tracks, ports } = remixPorts({ binding: () => null });
-    await applyCopyRemixJson(ports);
+    await expect(applyCopyRemixJson(ports)).rejects.toThrow("not ready");
     expect(clips).toEqual([]);
     expect(statuses).toEqual([]);
     expect(tracks).toEqual([]);
@@ -113,13 +121,10 @@ describe("studio export media", () => {
   it("copies remix JSON parts and tracks the export", async () => {
     const { clips, statuses, tracks, ports } = remixPorts();
     await applyCopyRemixJson(ports);
-    expect(clips).toEqual([
-      JSON.stringify(
-        { name: "My Circuit", circuit: "main", ...circuitPartsSnapshot(parts, wires) },
-        null,
-        2,
-      ),
-    ]);
+    expect(clips).toHaveLength(1);
+    expect(JSON.parse(clips[0]!)).toEqual(
+      circuitFileDocument("My Circuit", "main", parts, wires, details()),
+    );
     expect(statuses).toEqual([t("status.remixCopied", "en")]);
     expect(tracks).toEqual([{ type: "export", kind: "remix" }]);
   });
@@ -147,15 +152,59 @@ describe("studio export media", () => {
       }),
     });
     expect(clips).toEqual([]);
-    expect(saved).toEqual([
-      {
-        name: "my-circuit.json",
-        data: JSON.stringify(circuitFileDocument("My Circuit", "main", parts, wires), null, 2),
-        mime: "application/json",
-      },
-    ]);
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toMatchObject({ name: "my-circuit.json", mime: "application/json" });
+    expect(JSON.parse(saved[0]!.data)).toEqual(
+      circuitFileDocument("My Circuit", "main", parts, wires, details()),
+    );
     expect(statuses).toEqual([t("status.savedFile", "en").replace("{name}", "my-circuit.json")]);
     expect(tracks).toEqual([{ type: "export", kind: "remix" }]);
+  });
+
+  it("does not report a saved file when the desktop chooser is canceled or saving fails", async () => {
+    for (const error of ["cancelled", "disk full"]) {
+      const { statuses, tracks, ports } = remixPorts();
+      await applyDesktopSaveCircuit({
+        ...ports,
+        getDesktopBridge: () => ({ saveFile: async () => ({ ok: false, error }) }),
+      });
+      expect(statuses).toEqual([
+        t(error === "cancelled" ? "status.saveCanceled" : "status.saveFailed", "en"),
+      ]);
+      expect(tracks).toEqual([]);
+    }
+    const { statuses, tracks, ports } = remixPorts();
+    await applyDesktopSaveCircuit({
+      ...ports,
+      getDesktopBridge: () => ({
+        saveFile: async () => {
+          throw new Error("disk unavailable");
+        },
+      }),
+    });
+    expect(statuses).toEqual([t("status.saveFailed", "en")]);
+    expect(tracks).toEqual([]);
+  });
+
+  it("does not announce an opened circuit if workspace policy rejects the replacement", async () => {
+    const refresh = vi.fn();
+    const track = vi.fn();
+    const setStatus = vi.fn();
+    await applyDesktopOpenCircuit({
+      locale: () => "en",
+      binding: () => testBinding,
+      canMutate: () => true,
+      getDesktopBridge: () => ({
+        openFile: async () => ({ name: "demo.json", data: '{"components":[]}' }),
+      }),
+      restoreSnapshot: () => false,
+      refresh,
+      track,
+      setStatus,
+    });
+    expect(refresh).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+    expect(setStatus).not.toHaveBeenCalled();
   });
 
   it("does not open a circuit without a bridge or binding", async () => {
@@ -163,6 +212,7 @@ describe("studio export media", () => {
     await applyDesktopOpenCircuit({
       locale: () => "en",
       binding: () => testBinding,
+      canMutate: () => true,
       getDesktopBridge: () => null,
       restoreSnapshot: () => events.push("restore"),
       refresh: () => events.push("refresh"),
@@ -172,6 +222,7 @@ describe("studio export media", () => {
     await applyDesktopOpenCircuit({
       locale: () => "en",
       binding: () => null,
+      canMutate: () => true,
       getDesktopBridge: () => ({
         openFile: async () => ({ name: "x.json", data: "{}" }),
       }),
@@ -188,6 +239,7 @@ describe("studio export media", () => {
     await applyDesktopOpenCircuit({
       locale: () => "en",
       binding: () => testBinding,
+      canMutate: () => true,
       getDesktopBridge: () => ({
         openFile: async () => null,
       }),
@@ -210,6 +262,7 @@ describe("studio export media", () => {
     await applyDesktopOpenCircuit({
       locale: () => "en",
       binding: () => testBinding,
+      canMutate: () => true,
       getDesktopBridge: () => ({
         openFile: async (opts) => {
           events.push(opts.accept);
@@ -223,14 +276,11 @@ describe("studio export media", () => {
       setStatus: (status) => events.push(status),
       track: (event) => tracks.push(event),
     });
-    const imported = importedCircuitSnapshot(fileData);
+    const imported = parseCircuitFile(JSON.stringify(fileData));
     expect(snaps).toEqual([
       {
         binding: testBinding,
-        snap: {
-          components: imported.components.map((component) => ({ ...component, id: component.id })),
-          wires: imported.wires,
-        },
+        snap: imported,
       },
     ]);
     expect(events).toEqual([
@@ -246,6 +296,7 @@ describe("studio export media", () => {
     await applyDesktopOpenCircuit({
       locale: () => "en",
       binding: () => testBinding,
+      canMutate: () => true,
       getDesktopBridge: () => ({
         openFile: async () => ({ name: "bad.json", data: "not-json" }),
       }),

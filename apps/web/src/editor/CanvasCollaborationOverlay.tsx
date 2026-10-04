@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For } from "solid-js";
 
 export interface CanvasCollaborationOverlayProps {
   peers: readonly {
@@ -19,8 +19,8 @@ export function CanvasCollaborationOverlay(props: CanvasCollaborationOverlayProp
       <For each={props.peers}>
         {(peer) => (
           <div
-            class="cs-peer-cursor pointer-events-none absolute z-[6]"
-            style={{ left: peer.left, top: peer.top, "--peer": peer.color }}
+            class="cs-peer-cursor pointer-events-none absolute"
+            style={{ "--peer-left": peer.left, "--peer-top": peer.top, "--peer-color": peer.color }}
           >
             <svg
               class="cs-peer-arrow"
@@ -31,17 +31,14 @@ export function CanvasCollaborationOverlay(props: CanvasCollaborationOverlayProp
             >
               <path
                 d="M1 1l11 7.2-5.2 1.3L5.5 16 1 1z"
-                fill="var(--peer)"
-                stroke="white"
+                fill="var(--peer-color)"
+                stroke="currentColor"
                 stroke-width="1.2"
                 stroke-linejoin="round"
               />
             </svg>
             <div class="cs-peer-label">
               <span class="cs-peer-name">{peer.name}</span>
-              <Show when={peer.tool}>
-                <span class="cs-peer-tool">{peer.tool}</span>
-              </Show>
             </div>
           </div>
         )}
@@ -50,8 +47,8 @@ export function CanvasCollaborationOverlay(props: CanvasCollaborationOverlayProp
         {(thread) => (
           <button
             type="button"
-            class="absolute z-[7] grid size-[22px] -translate-x-1/2 -translate-y-full place-items-center rounded-[999px_999px_999px_4px] border-2 bg-popover font-mono text-[12px] font-bold shadow-lg"
-            style={{ left: thread.left, top: thread.top, "border-color": "#6c8cff" }}
+            class="cs-collaboration-thread absolute grid size-10 -translate-x-1/2 -translate-y-full place-items-center rounded-full border bg-popover font-mono text-xs font-semibold shadow-sm"
+            style={{ "--thread-left": thread.left, "--thread-top": thread.top }}
             aria-label={thread.label}
             onClick={(event) => {
               event.stopPropagation();

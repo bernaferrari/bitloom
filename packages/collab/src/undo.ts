@@ -17,7 +17,7 @@ export function createUndoStack(
   origin = USER_TRANSACTION_ORIGIN,
 ): UndoStack {
   const undoManager = new Y.UndoManager(
-    [binding.components, binding.wires, binding.junctions, binding.meta],
+    [binding.components, binding.wires, binding.junctions, binding.groups, binding.meta],
     {
       trackedOrigins: new Set([origin]),
       captureTimeout: 300,

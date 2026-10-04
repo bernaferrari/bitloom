@@ -8,14 +8,14 @@ export function LabCoachMetaView(p: LabCoachMidPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "meta" && p.metaSnap()}>
-      <div class="text-[12px]" data-meta-coach data-meta-phase={p.metaSnap()!.phase}>
+      <div class="text-xs" data-meta-coach data-meta-phase={p.metaSnap()!.phase}>
         <div class="mb-0.5 font-650">
           {t("coach.twoFlopSync", localeId())}
           <span class="cs-chip cs-chip--xs ml-1" data-meta-phase-chip>
             {metaPhaseLabel(p.metaSnap()!.phase, localeId())}
           </span>
         </div>
-        <div class="mb-1 flex flex-wrap gap-1 font-mono text-[12px]" data-meta-chain>
+        <div class="mb-1 flex flex-wrap gap-1 font-mono text-xs" data-meta-chain>
           <span class="cs-chip cs-chip--xs">
             {labCoachPinLabel("async", labCoachBoolBit(!!p.metaSnap()!.asyncIn))}
           </span>
@@ -32,10 +32,10 @@ export function LabCoachMetaView(p: LabCoachMidPanelsProps): JSX.Element {
         <p class="mb-0.5 opacity-80" data-meta-blurb>
           {p.faceLiving(p.metaSnap()!.blurb)}
         </p>
-        <p class="mb-1 text-[12px] text-sky-100/90" data-meta-why>
+        <p class="mb-1 text-xs text-muted-foreground" data-meta-why>
           {p.faceLiving(p.metaSnap()!.whyTwo)}
         </p>
-        <div class="mb-1 font-mono text-[12px] opacity-70" data-meta-stats>
+        <div class="mb-1 font-mono text-xs opacity-70" data-meta-stats>
           {t("coach.chip.beats", localeId())} {p.metaSnap()!.beats} ·{" "}
           {t("coach.chip.metaEvents", localeId())} {p.metaSnap()!.metaEvents}
         </div>

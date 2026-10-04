@@ -33,12 +33,15 @@ describe("StudioPauseOverlay", () => {
     (rendered.container.querySelector("[data-pause-resume]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-pause-keymap]") as HTMLButtonElement).click();
     (rendered.container.querySelector("[data-pause-settings]") as HTMLButtonElement).click();
-    (rendered.container.querySelector("[data-pause-tip-support-faq]") as HTMLButtonElement).click();
+    (rendered.container.querySelector("[data-pause-support]") as HTMLButtonElement).click();
 
     expect(onResume).toHaveBeenCalledOnce();
     expect(onOpenKeymap).toHaveBeenCalledOnce();
     expect(onOpenSettings).toHaveBeenCalledOnce();
-    expect(onOpenSupport).toHaveBeenCalledWith("softlock");
+    expect(onOpenSupport).toHaveBeenCalledOnce();
+    expect(rendered.container.querySelectorAll("button")).toHaveLength(5);
+    expect(rendered.container.querySelector("[data-pause-tip]")).toBeNull();
+    expect(rendered.container.querySelector("[data-pause-home]")).toBeNull();
   });
 
   it("exposes a reversible quit confirmation", () => {
@@ -58,7 +61,7 @@ describe("StudioPauseOverlay", () => {
     ));
 
     const quitRegion = rendered.container.querySelector("[data-quit-home]") as HTMLElement;
-    expect(quitRegion.textContent).toContain("Quit");
+    expect(quitRegion.textContent).toContain("Leave editor");
     const buttons = Array.from(quitRegion.querySelectorAll("button"));
     buttons.at(-1)?.click();
     expect(onQuitConfirmChange).toHaveBeenCalledWith(false);

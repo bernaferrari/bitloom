@@ -11,12 +11,12 @@ export function BoardEmptyDefault(props: {
 }) {
   return (
     <>
-      <h2 class="text-[15px] font-semibold tracking-normal text-foreground" data-empty-board-title>
+      <h2 class="ui-text-15 font-semibold tracking-normal text-foreground" data-empty-board-title>
         {props.insideModule
           ? t("empty.insideChip", props.locale)
           : t("empty.newBoard", props.locale)}
       </h2>
-      <p class="mt-1.5 text-[12px] leading-relaxed text-muted-foreground" data-empty-board-body>
+      <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground" data-empty-board-body>
         {props.insideModule
           ? t("empty.insideChipBlurb", props.locale)
           : t("empty.newBoardBody", props.locale)}
@@ -24,22 +24,25 @@ export function BoardEmptyDefault(props: {
       <Show
         when={props.insideModule}
         fallback={
-          <Button size="sm" variant="soft" class="mt-4" onClick={props.onPlaceStarter}>
-            {t("cta.placeStarter", props.locale)}
-          </Button>
+          <div class="mt-4">
+            <Button size="sm" variant="soft" onClick={props.onPlaceStarter}>
+              {t("cta.placeStarter", props.locale)}
+            </Button>
+          </div>
         }
       >
-        <Button
-          size="sm"
-          variant="soft"
-          class="mt-4"
-          data-empty-chip-up
-          aria-label={t("module.up", props.locale)}
-          title={t("module.tip", props.locale)}
-          onClick={props.onLeaveModule}
-        >
-          ← {t("module.up", props.locale)}
-        </Button>
+        <div class="mt-4">
+          <Button
+            size="sm"
+            variant="soft"
+            data-empty-chip-up
+            aria-label={t("module.up", props.locale)}
+            title={t("module.tip", props.locale)}
+            onClick={props.onLeaveModule}
+          >
+            ← {t("module.up", props.locale)}
+          </Button>
+        </div>
       </Show>
       <Show when={props.insideModule}>
         <button

@@ -33,9 +33,9 @@ export type CircuitLayer = {
 export const LAYER_Z_SPACING = 100;
 
 export const DEFAULT_LAYERS: readonly CircuitLayer[] = [
-  { id: "L0", name: "Logic", visible: true, color: "#38bdf8", z: 0 },
-  { id: "L1", name: "Control", visible: true, color: "#a78bfa", z: LAYER_Z_SPACING },
-  { id: "L2", name: "Power", visible: true, color: "#fbbf24", z: LAYER_Z_SPACING * 2 },
+  { id: "L0", name: "Logic", visible: true, locked: false, color: "#38bdf8", z: 0 },
+  { id: "L1", name: "Control", visible: true, locked: false, color: "#a78bfa", z: LAYER_Z_SPACING },
+  { id: "L2", name: "Power", visible: true, locked: false, color: "#fbbf24", z: LAYER_Z_SPACING * 2 },
 ] as const;
 
 /** Map board (x,y) + layer → 3D-ready point. 2D renderers use x,y only. */
@@ -241,6 +241,13 @@ export function deleteComponent(binding: CircuitBinding, id: ComponentId, origin
   readBindingMaps(binding);
   binding.doc.transact(() => {
     binding.components.delete(id);
+    // Kept external branches become open copper rather than dangling part references.
+    binding.wires.forEach((wire) => {
+      for (const side of ["start", "end"] as const) {
+        const endpoint = wire.get(side) as WireEndpoint | undefined;
+        if (endpoint?.componentId === id) wire.delete(side);
+      }
+    });
     // drop from groups
     binding.groups.forEach((g) => {
       const members = (g.get("memberIds") as string[] | undefined) ?? [];
@@ -292,6 +299,13 @@ export function deleteWire(binding: CircuitBinding, id: WireId, origin = "local"
   readBindingMaps(binding);
   binding.doc.transact(() => {
     binding.wires.delete(id);
+    binding.junctions.forEach((junction, junctionId) => {
+      const wireIds = (junction.get("wireIds") as WireId[] | undefined) ?? [];
+      if (!wireIds.includes(id)) return;
+      const retained = wireIds.filter((wireId) => wireId !== id);
+      if (retained.length) junction.set("wireIds", retained);
+      else deleteJunction(binding, junctionId as JunctionId, origin);
+    });
   }, origin);
 }
 

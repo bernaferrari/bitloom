@@ -24,12 +24,12 @@ export function counterDisplayMission(): Mission {
     id: COUNTER_DISPLAY_MISSION_ID,
     title: counterDisplayTitle("en"),
     desire: "Give your counter a readable face: 0–9, then A–F, then back to 0.",
-    goal: "Wire Q3..Q0 to D3..D0 on the hex display named Count. Keep the working counter and its clock.",
+    goal: "Wire the counter chip’s Q3..Q0 outputs to D3..D0 on the hex display named Count. Keep its clock.",
     hint: "D3 is the top display pin; D0 is the bottom. A–F represent decimal 10–15.",
     blurb: "The same four bits can drive lamps, a number, or an address for an animation.",
     reward: "A working visual counter",
     inputs: ["CLK"], outputs: ["Q0", "Q1", "Q2", "Q3", "H0", "H1", "H2", "H3"],
-    rows, scaffold: "living", requirePrediction: false,
+    rows, scaffold: "living", requirePrediction: false, continuation: "explore",
     domainId: "sequential_timing", kind: "commission",
   };
 }

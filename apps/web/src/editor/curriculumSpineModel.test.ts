@@ -60,7 +60,7 @@ describe("curriculum spine model — chrome and unlock ports", () => {
     expect(labStepPrefix(false, 4)).toBe("4. ");
     expect(PATH_QUIZ_HREF).toBe("/quiz?mode=path");
     expect(supportFaqSelector("progress")).toBe('[data-support-faq="progress"]');
-    expect(labBeatChunkClasses(true, false)["border-emerald-500/30 bg-emerald-500/5"]).toBe(true);
+    expect(labBeatChunkClasses(true, false)["border-success/30 bg-success/5"]).toBe(true);
     expect(labStepClasses(false, true)["border-primary/50 bg-primary/15 text-primary"]).toBe(true);
     expect(stageChipClasses("locked")["border-border/50 bg-black/20 text-muted-foreground"]).toBe(
       true,

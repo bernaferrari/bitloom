@@ -1,12 +1,4 @@
-export function wireJunctionMidpoint(
-  points: readonly number[],
-): { readonly x: number; readonly y: number } | null {
-  if (points.length < 4) return null;
-  return {
-    x: (points[0]! + points[points.length - 2]!) / 2,
-    y: (points[1]! + points[points.length - 1]!) / 2,
-  };
-}
+export { routedMidpoint as wireJunctionMidpoint } from "./wiring/routedPath";
 
 export function zOrderStatusKey(
   action: "front" | "back" | "forward" | "backward",

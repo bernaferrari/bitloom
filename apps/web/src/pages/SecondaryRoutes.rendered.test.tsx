@@ -6,6 +6,7 @@ import { AnalyticsDashboard } from "./AnalyticsDashboard";
 import { HomeSupportCenter } from "./HomeSupportCenter";
 import { ProjectRouteState } from "./ProjectRouteState";
 import { QuizWorkspaceHeader } from "./QuizWorkspaceHeader";
+import { HomeLearnOverview } from "./HomeLearnOverview";
 
 let rendered: RenderedSolid | undefined;
 
@@ -32,6 +33,35 @@ function summary(total = 0): AnalyticsSummary {
 }
 
 describe("secondary route surfaces", () => {
+  it("keeps learning entry points from launching another experience while a project is being created", () => {
+    const launch = vi.fn();
+    rendered = renderSolid(() => (
+      <Router>
+        <Route
+          path="/"
+          component={() => (
+            <HomeLearnOverview
+              locale="en"
+              loading
+              onOpenClassroom={launch}
+              onOpenPlay={launch}
+              onOpenStudio={launch}
+            />
+          )}
+        />
+      </Router>
+    ));
+    for (const button of rendered.container.querySelectorAll<HTMLButtonElement>("button"))
+      button.click();
+    expect(launch).not.toHaveBeenCalled();
+    expect(
+      rendered.container.querySelector("[data-learn-overview]")?.getAttribute("aria-busy"),
+    ).toBe("true");
+    expect(rendered.container.querySelector("[role='status']")?.textContent).toBe(
+      "Creating project…",
+    );
+  });
+
   it("renders analytics as a human dashboard with raw diagnostics collapsed", () => {
     const onClear = vi.fn();
     rendered = renderSolid(() => (
@@ -62,6 +92,53 @@ describe("secondary route surfaces", () => {
     vi.spyOn(window, "confirm").mockReturnValue(true);
     dashboard.querySelector<HTMLButtonElement>("[data-analytics-clear]")?.click();
     expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it("handles invalid activity dates and explains analytics panels before parts are placed", () => {
+    const activity = {
+      ...summary(1),
+      topComponents: [],
+      recent: [{ id: "imported", type: "project_open" as const, projectId: "p1", t: NaN }],
+    };
+    const refresh = vi.fn();
+    const clear = vi.fn();
+    rendered = renderSolid(() => (
+      <Router>
+        <Route
+          path="/"
+          component={() => (
+            <AnalyticsDashboard
+              locale="en"
+              summary={activity}
+              playtime="0m"
+              missions={0}
+              achievements={0}
+              crashes={[]}
+              onRefresh={refresh}
+              onClear={clear}
+            />
+          )}
+        />
+      </Router>
+    ));
+    const dashboard = rendered.container;
+    expect(dashboard.querySelector("[data-analytics-places]")?.textContent).toContain(
+      "after you place parts",
+    );
+    expect(dashboard.querySelector("[data-analytics-recent] time")?.textContent).toContain(
+      "Date unavailable",
+    );
+    expect(dashboard.querySelector("[data-crash-log-support-faq]")?.textContent).toBe(
+      "Open help center",
+    );
+    dashboard.querySelector<HTMLButtonElement>("[data-analytics-refresh]")?.click();
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(dashboard.querySelector("[data-analytics-status]")?.textContent).toBe(
+      "Activity refreshed.",
+    );
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    dashboard.querySelector<HTMLButtonElement>("[data-analytics-clear]")?.click();
+    expect(clear).not.toHaveBeenCalled();
   });
 
   it("keeps assessment rules closed while exposing mode and time honestly", () => {
@@ -148,7 +225,7 @@ describe("secondary route surfaces", () => {
         <Route
           path="/"
           component={() => (
-            <div style={{ height: "720px" }}>
+            <div class="test-region">
               <ProjectRouteState locale="en" state="loading" />
               <ProjectRouteState locale="en" state="empty" />
               <ProjectRouteState

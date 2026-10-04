@@ -1,13 +1,18 @@
-import { Show } from "solid-js";
+import { onCleanup, onMount, Show } from "solid-js";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { SequentialOutputReadout } from "./SequentialOutputReadout";
-import { SequentialCoachActions } from "./SequentialCoachActions";
+import { SequentialCoachActions, SequentialCoachSetup } from "./SequentialCoachActions";
 import { SequentialCoachTiming } from "./SequentialCoachTiming";
+import { SequentialScoreControls } from "./SequentialScoreControls";
+import type { SequentialScoreControls as ScoreControls } from "./sequentialScoreControlsModel";
 
 export type SequentialCoachPanelProps = {
   locale: LocaleId;
+  missionId?: string | null | undefined;
   visible: boolean;
   values?: Record<string, string> | undefined;
+  scoreControls?: ScoreControls | null | undefined;
+  clockStepPending?: boolean | undefined;
   level: string | number;
   labelsRequired: boolean;
   edges: readonly string[];
@@ -20,31 +25,86 @@ export type SequentialCoachPanelProps = {
 };
 
 export function SequentialCoachPanel(props: SequentialCoachPanelProps) {
+  let help: HTMLDetailsElement | undefined;
+  const dismissHelp = () => {
+    if (!help?.open) return;
+    const restoreFocus = help.contains(document.activeElement);
+    help.open = false;
+    if (restoreFocus) help.querySelector("summary")?.focus();
+  };
+  onMount(() => {
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !help?.contains(event.target)) dismissHelp();
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    onCleanup(() => document.removeEventListener("pointerdown", dismissOutside));
+  });
   return (
     <Show when={props.visible}>
-      <div
-        class="pointer-events-auto absolute bottom-14 left-3 z-30 w-72 max-w-[calc(100%-1.5rem)] max-h-[60vh] overflow-y-auto rounded-lg border border-border/50 bg-background/95 p-3 text-[13px]"
+      <section
+        class="cs-simulation-dock"
         data-seq-coach
+        aria-label={t("status.seqCoachTitle", props.locale)}
+        aria-busy={!!props.clockStepPending}
       >
-        <div class="font-semibold mb-2" data-seq-coach-title>
-          {t("status.seqCoachTitle", props.locale).replace("{level}", String(props.level))}
-        </div>
-        <SequentialOutputReadout values={props.values} />
+        <header class="cs-simulation-dock__header">
+          <span data-seq-coach-title>
+            {t("status.seqCoachTitle", props.locale).replace("{level}", String(props.level))}
+          </span>
+          <Show when={props.edges.length}>
+            <span class="cs-simulation-dock__edge" aria-hidden="true">
+              {props.edges.slice(-6).join(" ")}
+            </span>
+          </Show>
+        </header>
+        <SequentialOutputReadout locale={props.locale} values={props.values} />
+        <Show when={props.scoreControls}>
+          {(controls) => (
+            <SequentialScoreControls
+              locale={props.locale}
+              controls={controls()}
+              busy={props.clockStepPending}
+            />
+          )}
+        </Show>
         <SequentialCoachActions
           locale={props.locale}
           labelsRequired={props.labelsRequired}
-          onOpenSupport={props.onOpenSupport}
-          onAddClock={props.onAddClock}
-          onDistributeClock={props.onDistributeClock}
+          busy={props.clockStepPending}
           onStepEdge={props.onStepEdge}
         />
-        <SequentialCoachTiming
-          locale={props.locale}
-          edges={props.edges}
-          timing={props.timing}
-          onTick={props.onTick}
-        />
-      </div>
+        <details
+          ref={help}
+          class="cs-simulation-dock__help"
+          data-seq-setup
+          data-escape-dismiss
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !event.currentTarget.open) return;
+            event.preventDefault();
+            event.stopPropagation();
+            dismissHelp();
+          }}
+        >
+          <summary>{t("status.clockSetup", props.locale)}</summary>
+          <div class="cs-simulation-dock__help-body">
+            <SequentialCoachTiming
+              locale={props.locale}
+              missionId={props.missionId}
+              edges={props.edges}
+              timing={props.timing}
+              busy={props.clockStepPending}
+              onTick={props.onTick}
+            />
+            <SequentialCoachSetup
+              locale={props.locale}
+              labelsRequired={props.labelsRequired}
+              onOpenSupport={props.onOpenSupport}
+              onAddClock={props.onAddClock}
+              onDistributeClock={props.onDistributeClock}
+            />
+          </div>
+        </details>
+      </section>
     </Show>
   );
 }

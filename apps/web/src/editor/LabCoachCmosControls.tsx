@@ -28,7 +28,7 @@ export function LabCoachCmosControls(p: LabCoachEarlyPanelsProps) {
       <p class="mb-1 opacity-80" data-cmos-blurb>
         {p.faceLiving(p.cmosSnap()!.blurb)}
       </p>
-      <p class="mb-1 text-[12px] text-sky-100/90" data-cmos-rule>
+      <p class="mb-1 text-xs text-muted-foreground" data-cmos-rule>
         {t("cmos.forgeTip", localeId())}
       </p>
       <button

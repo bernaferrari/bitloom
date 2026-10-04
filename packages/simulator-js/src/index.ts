@@ -6,6 +6,7 @@ export * from "./packedState";
 export * from "./contractV2State";
 export * from "./v2Capabilities";
 export * from "./packedNetlistV2";
+export { lowerPackedArithmeticPart } from "./packedArithmeticLowering";
 export * from "./packedEngineV2";
 export * from "./packedTimedEngineV2";
 export {

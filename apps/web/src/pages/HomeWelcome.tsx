@@ -61,12 +61,12 @@ export function HomeWelcome(props: HomeWelcomeProps) {
           </div>
         </div>
 
-        <div class="cs-welcome-preview" data-welcome-tip aria-hidden="true">
+        <div class="cs-welcome-preview" data-welcome-tip>
           <div class="cs-welcome-preview-head">
             <span>{t("welcome.firstLight", props.locale)}</span>
             <span>5–8 min</span>
           </div>
-          <div class="cs-welcome-circuit" data-direct="true">
+          <div class="cs-welcome-circuit" data-direct="true" aria-hidden="true">
             <span class="cs-welcome-pin">A</span>
             <i data-live="true" />
             <span class="cs-welcome-lamp">Y</span>

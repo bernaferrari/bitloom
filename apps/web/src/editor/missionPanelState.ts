@@ -19,6 +19,7 @@ import {
   getPredictionLocked,
   getPredictionDraft,
   getMissionCheck,
+  getActiveMissionId,
   setPredLocked,
   setPredDraft,
   setMissionCheckGate,
@@ -69,16 +70,17 @@ export function createMissionPanelState(props: MissionPanelProps) {
     missionCopy(liveMission().id, localeId(), missionCopyFallback(liveMission())),
   );
   const completed = () => completedIdSet(getStudioSession().completedIds, props.completedIds);
-  const [mountedCheck] = createSignal<MissionCheck | null>(
-    (getMissionCheck() as MissionCheck | null) ?? props.check ?? null,
-  );
   const effectiveCheck = (): MissionCheck | MissionCheckLike | null => {
     gateTick();
+    const id = liveMission().id;
+    const session = getStudioSession();
+    // A cleared gate is meaningful: editing or changing lessons invalidates
+    // the old result, so never resurrect a result captured at panel mount.
+    if (getActiveMissionId() === id) return getMissionCheck();
     return pickEffectiveCheck(
-      getStudioSession().check as MissionCheck | null,
-      mountedCheck(),
-      getMissionCheck() as MissionCheck | null,
-      props.check ?? null,
+      session.missionId === id ? session.check : null,
+      getActiveMissionId() === null ? getMissionCheck() : null,
+      props.mission.id === id ? props.check : null,
     );
   };
   const pct = () => truthTablePercent(effectiveCheck());
@@ -110,7 +112,7 @@ export function createMissionPanelState(props: MissionPanelProps) {
     return resolvePredictionLocked({
       ...readExternalPredLock(),
       gateLocked: getPredictionLocked(),
-      propLocked: !!props.predictionLocked,
+      propLocked: props.mission.id === liveMission().id && !!props.predictionLocked,
       requirePrediction: !!liveMission().requirePrediction,
       sessionLocked: getStudioSession().predictionLocked,
     });
@@ -165,6 +167,7 @@ export function createMissionPanelState(props: MissionPanelProps) {
       unlocked: unlockedForSearch(q, unlockedCapsuleIds(camp()), defaultUnlockedCapsuleIds),
       completed: completed(),
       currentId: liveMission().id,
+      title: (mission) => missionCopy(mission.id, localeId(), mission).title,
     });
   });
 

@@ -9,7 +9,7 @@ export function CurriculumSpineLabBoss(props: {
 }) {
   return (
     <Show when={props.view.bossId}>
-      <div class="mt-1 text-[12px] text-muted-foreground">
+      <div class="mt-1 text-xs text-muted-foreground">
         {t("rail.labBoss", props.locale)}{" "}
         <button
           type="button"

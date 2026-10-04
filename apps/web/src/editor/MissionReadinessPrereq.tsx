@@ -6,7 +6,7 @@ export function MissionReadinessPrereq(props: MissionReadinessCardProps) {
   return (
     <Show when={props.model.prerequisites.length}>
       <div
-        class="mt-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[12px] text-amber-50/95"
+        class="mt-1.5 rounded border border-warning/30 bg-warning/10 px-2 py-1 text-xs text-sidebar/95"
         data-prereq-warn
       >
         <span class="font-700">{t("mission.prereqSoftGap", props.locale)}</span>{" "}

@@ -66,6 +66,7 @@ export type StudioFoundryWidthPorts = Readonly<{
   lastEngine: () => SimulationSession | null;
   clockPhase: () => Logic;
   setClockPhase: (phase: string) => void;
+  setClockStepPending?: (pending: boolean) => void;
   edgeWave: () => EdgeWaveSample[];
   setEdgeWave: (fn: (w: EdgeWaveSample[]) => EdgeWaveSample[]) => void;
   projectId: string;
@@ -216,8 +217,11 @@ export function createStudioFoundryWidthActions(
   }
 
   let clockSteps = Promise.resolve();
+  let pendingClockSteps = 0;
   const stepClockEdge = () => {
-    clockSteps = clockSteps.then(async () => {
+    pendingClockSteps += 1;
+    p.setClockStepPending?.(true);
+    const performStep = async () => {
       const clocks = p
         .components()
         .filter((c) => c.typeId === "C-INPUT" && String(c.label ?? "").toUpperCase() === "CLK");
@@ -242,6 +246,10 @@ export function createStudioFoundryWidthActions(
         setEdgeWave: p.setEdgeWave,
         setStatus: p.setStatus,
       });
+    };
+    clockSteps = clockSteps.then(performStep, performStep).finally(() => {
+      pendingClockSteps -= 1;
+      p.setClockStepPending?.(pendingClockSteps > 0);
     });
     return clockSteps;
   };

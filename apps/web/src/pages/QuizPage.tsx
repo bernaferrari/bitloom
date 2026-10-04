@@ -44,12 +44,23 @@ export function QuizPage() {
               : "practice";
   const assignment = () =>
     String(params.assignment ?? "") === INTRO_ASSIGNMENT_ID ? INTRO_ASSIGNMENT : null;
+  const assignmentRequested = () => Boolean(String(params.assignment ?? "").trim());
+  const assignmentUnavailable = () => assignmentRequested() && !assignment();
+  const [starterPending, setStarterPending] = createSignal(false);
+  const [starterError, setStarterError] = createSignal(false);
   const openAssignmentStarter = () => {
     const assignmentValue = assignment();
-    if (!assignmentValue) return;
-    const project = createClassroomProject(assignmentValue);
-    saveProject(project);
-    navigate(`/project/${project.id}?assignment=${encodeURIComponent(assignmentValue.id)}`);
+    if (!assignmentValue || starterPending()) return;
+    setStarterPending(true);
+    setStarterError(false);
+    try {
+      const project = createClassroomProject(assignmentValue);
+      saveProject(project);
+      navigate(`/project/${project.id}?assignment=${encodeURIComponent(assignmentValue.id)}`);
+    } catch {
+      setStarterError(true);
+      setStarterPending(false);
+    }
   };
   const assignmentProjectId = () => {
     const assignmentValue = assignment();
@@ -57,27 +68,47 @@ export function QuizPage() {
     const requested = String(params.project ?? "").trim();
     const candidate = requested
       ? loadProject(requested)
-      : listProjects().find((project) => validateAssignmentProjectIdentity(project, assignmentValue).ok) ?? null;
+      : (listProjects().find(
+          (project) => validateAssignmentProjectIdentity(project, assignmentValue).ok,
+        ) ?? null);
     return validateAssignmentProjectIdentity(candidate, assignmentValue).ok ? candidate!.id : null;
   };
   const domainIds = () => {
+    if (assignmentRequested()) return [];
     const raw = String(params.domains ?? "").trim();
     if (!raw) {
       try {
         const s = sessionStorage.getItem("circuit-studio.examWeakDomains");
-        if (s) return JSON.parse(s) as string[];
+        if (s) {
+          const stored: unknown = JSON.parse(s);
+          if (Array.isArray(stored))
+            return [
+              ...new Set(
+                stored
+                  .filter(
+                    (item): item is string => typeof item === "string" && Boolean(item.trim()),
+                  )
+                  .map((item) => item.trim()),
+              ),
+            ];
+        }
       } catch {
         /* */
       }
       return [] as string[];
     }
-    return raw
-      .split(",")
-      .map((d) => d.trim())
-      .filter(Boolean);
+    return [
+      ...new Set(
+        raw
+          .split(",")
+          .map((d) => d.trim())
+          .filter(Boolean),
+      ),
+    ];
   };
 
   const title = () => {
+    if (assignmentUnavailable()) return t("quiz.assignmentUnavailableTitle", localeId());
     const m = assignment() ? "classroom" : mode();
     if (m === "exam") return t("quiz.examTitle", localeId());
     if (m === "delayed") return t("quiz.delayedTitle", localeId());
@@ -100,67 +131,98 @@ export function QuizPage() {
       <div class="cs-quiz-workspace">
         <QuizWorkspaceHeader
           locale={localeId()}
-          mode={assignment() ? "classroom" : mode()}
+          mode={assignmentRequested() ? "classroom" : mode()}
           title={title()}
           domains={domainIds().map((domain) => humanizeDomain(domain, localeId()))}
         />
         <section class="cs-scroll cs-quiz-assessment" aria-label={title()}>
           <Show
-            when={assignment()}
+            when={!assignmentUnavailable()}
             fallback={
-              <Show
-                when={mode() === "circuit"}
-                fallback={
-                  <>
-                    <Show when={mode() === "heldout" || mode() === "delayed"}>
-                      <A
-                        href="/quiz?mode=circuit"
-                        class="cs-btn mx-3 mt-3 flex"
-                        data-open-circuit-assessments
-                      >
-                        {localeId() === "pt-BR"
-                          ? "Abrir avaliações de construção"
-                          : "Open circuit build assessments"}
-                      </A>
-                    </Show>
-                    <AssessmentPanel
-                      mode={
-                        mode() === "exam"
-                          ? "exam"
-                          : mode() === "delayed"
-                            ? "delayed"
-                            : mode() === "heldout"
-                              ? "heldout"
-                              : mode() === "path"
-                                ? "path"
-                                : "practice"
-                      }
-                      domainIds={domainIds()}
-                      onDone={() => {
-                        /* stay on page; results shown in panel */
-                      }}
-                    />
-                  </>
-                }
-              >
-                <CircuitAssessmentLauncher
-                  locale={localeId()}
-                  onLaunch={(assessmentId) => {
-                    const launch = createCircuitAssessmentProject(assessmentId);
-                    if (launch) navigate(launch.href);
-                  }}
-                />
-              </Show>
+              <div class="cs-classroom-assignment" data-assignment-unavailable>
+                <p>{t("quiz.assignmentUnavailableBody", localeId())}</p>
+                <A
+                  href={`/quiz?experience=classroom&assignment=${INTRO_ASSIGNMENT_ID}`}
+                  class="cs-btn cs-btn--primary"
+                >
+                  {t("quiz.openIntroAssignment", localeId())}
+                </A>
+              </div>
             }
           >
-            {(item) => (
-              <ClassroomAssignmentWorkspace
-                artifact={item()}
-                locale={localeId()}
-                projectId={assignmentProjectId()}
-                onOpenStarter={openAssignmentStarter}
-              />
-            )}
+            <Show
+              when={assignment()}
+              fallback={
+                <Show
+                  when={mode() === "circuit"}
+                  fallback={
+                    <>
+                      <Show when={mode() === "heldout" || mode() === "delayed"}>
+                        <A
+                          href="/quiz?mode=circuit"
+                          class="cs-btn mx-3 mt-3 flex"
+                          data-open-circuit-assessments
+                        >
+                          {localeId() === "pt-BR"
+                            ? "Abrir avaliações de construção"
+                            : "Open circuit build assessments"}
+                        </A>
+                      </Show>
+                      <AssessmentPanel
+                        mode={
+                          mode() === "exam"
+                            ? "exam"
+                            : mode() === "delayed"
+                              ? "delayed"
+                              : mode() === "heldout"
+                                ? "heldout"
+                                : mode() === "path"
+                                  ? "path"
+                                  : "practice"
+                        }
+                        domainIds={domainIds()}
+                        onDone={() => {
+                          /* stay on page; results shown in panel */
+                        }}
+                      />
+                    </>
+                  }
+                >
+                  <CircuitAssessmentLauncher
+                    locale={localeId()}
+                    onLaunch={(assessmentId) => {
+                      const launch = createCircuitAssessmentProject(assessmentId);
+                      if (launch) navigate(launch.href);
+                    }}
+                  />
+                </Show>
+              }
+            >
+              {(item) => (
+                <ClassroomAssignmentWorkspace
+                  artifact={item()}
+                  locale={localeId()}
+                  projectId={assignmentProjectId()}
+                  starterPending={starterPending()}
+                  onOpenStarter={openAssignmentStarter}
+                />
+              )}
+            </Show>
+            <Show when={starterError()}>
+              <div
+                class="cs-classroom-status"
+                data-tone="error"
+                role="alert"
+                data-classroom-starter-error
+              >
+                <span aria-hidden="true">!</span>
+                <div>
+                  <strong>{t("classroom.startFailedTitle", localeId())}</strong>
+                  <p>{t("classroom.startFailedBody", localeId())}</p>
+                  <A href="/#recovery">{t("home.recoveryDestination", localeId())}</A>
+                </div>
+              </div>
+            </Show>
           </Show>
         </section>
       </div>

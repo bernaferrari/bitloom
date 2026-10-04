@@ -15,7 +15,7 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
   return (
     <Show when={p.tab === "gray" && p.graySnap()}>
       <div
-        class="text-[12px]"
+        class="text-xs"
         data-gray-coach
         data-gray-single={labCoachFlagAttr(p.graySnap()!.singleBit)}
       >
@@ -28,7 +28,7 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
             {p.faceLiving(graySingleBitLabel(p.graySnap()!.singleBit))}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-gray-bits>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-gray-bits>
           <span class="cs-chip cs-chip--xs" data-gray-bin>
             {t("coach.grayBin", localeId())} {p.graySnap()!.binBits}
           </span>
@@ -40,11 +40,11 @@ export function LabCoachGrayView(p: LabCoachMidPanelsProps): JSX.Element {
           </span>
         </div>
         <Show when={labCoachHasFlips(p.graySnap()!.flipped)}>
-          <div class="mb-0.5 text-[12px]" data-gray-flips>
+          <div class="mb-0.5 text-xs" data-gray-flips>
             {t("coach.grayFlips", localeId()).replace("{bits}", p.graySnap()!.flipped.join(","))}
           </div>
         </Show>
-        <div class="mb-1 flex flex-wrap gap-0.5 font-mono text-[12px]" data-gray-seq>
+        <div class="mb-1 flex flex-wrap gap-0.5 font-mono text-xs" data-gray-seq>
           <For each={p.graySnap()!.sequence}>
             {(row) => (
               <span class={labCoachChipOn(row.i === p.graySnap()!.index)} data-gray-seq-i={row.i}>

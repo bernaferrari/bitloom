@@ -7,13 +7,13 @@ export function MissionPredOutputs(props: MissionPredCoachProps) {
   const mission = () => props.mission;
   return (
     <div class="mt-2 space-y-1.5" data-pred-outputs>
-      <div class="text-[12px] font-600 uppercase tracking-wide text-muted-foreground">
+      <div class="text-xs font-600 uppercase tracking-wide text-muted-foreground">
         {t("mission.yourOutputs", locale())}
       </div>
       <div class="flex flex-wrap gap-2">
         <For each={mission().outputs}>
           {(out) => (
-            <div class="flex items-center gap-1.5 text-[12px]" data-pred-out={out}>
+            <div class="flex items-center gap-1.5 text-xs" data-pred-out={out}>
               <span class="font-mono text-muted-foreground">{out}</span>
               <div
                 class="inline-flex overflow-hidden rounded-md border border-border"
@@ -22,7 +22,7 @@ export function MissionPredOutputs(props: MissionPredCoachProps) {
               >
                 <button
                   type="button"
-                  class="h-11 w-11 font-mono text-[12px] font-650"
+                  class="h-11 w-11 font-mono text-xs font-650"
                   aria-label={`${out}=0`}
                   aria-pressed={props.predLocal[out] === "0"}
                   classList={{
@@ -36,7 +36,7 @@ export function MissionPredOutputs(props: MissionPredCoachProps) {
                 </button>
                 <button
                   type="button"
-                  class="h-11 w-11 font-mono text-[12px] font-650"
+                  class="h-11 w-11 font-mono text-xs font-650"
                   aria-label={`${out}=1`}
                   aria-pressed={props.predLocal[out] === "1"}
                   classList={{

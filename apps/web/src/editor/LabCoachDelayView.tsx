@@ -9,7 +9,7 @@ export function LabCoachDelayView(p: LabCoachMidPanelsProps): JSX.Element {
   const localeId = () => p.locale;
   return (
     <Show when={p.tab === "delay" && p.delaySnap()}>
-      <div class="text-[12px]" data-delay-coach data-delay-phase={p.delaySnap()!.phase}>
+      <div class="text-xs" data-delay-coach data-delay-phase={p.delaySnap()!.phase}>
         <div class="mb-0.5 font-650">
           {p.faceLiving(p.delaySnap()!.title)}
           <span class="cs-chip cs-chip--xs ml-1" data-delay-y>
@@ -19,7 +19,7 @@ export function LabCoachDelayView(p: LabCoachMidPanelsProps): JSX.Element {
             {p.delaySnap()!.phase}
           </span>
         </div>
-        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-delay-params>
+        <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-delay-params>
           <span class="cs-chip cs-chip--xs">{labCoachPinLabel("A", p.delaySnap()!.a)}</span>
           <span class="cs-chip cs-chip--xs" data-delay-t>
             {labCoachPinLabel("t", p.delaySnap()!.t)}
@@ -31,7 +31,7 @@ export function LabCoachDelayView(p: LabCoachMidPanelsProps): JSX.Element {
             {labCoachPinLabel("tpd", p.delaySnap()!.tpd)}
           </span>
         </div>
-        <div class="mb-1 flex flex-wrap gap-1 text-[12px]" data-delay-timeline>
+        <div class="mb-1 flex flex-wrap gap-1 text-xs" data-delay-timeline>
           <For each={p.delaySnap()!.timeline}>
             {(pt) => (
               <span class="cs-chip cs-chip--xs" data-delay-mark={pt.label}>

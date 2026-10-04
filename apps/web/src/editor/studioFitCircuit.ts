@@ -52,7 +52,7 @@ export function expandCircuitBounds(
 
 export function cameraForCircuitBounds(
   bounds: CircuitFitBounds,
-  viewport: { w: number; h: number },
+  viewport: { w: number; h: number; x?: number; y?: number },
   pad: number,
 ): Camera {
   // Small teaching circuits should read as the subject of the screen, not as
@@ -60,7 +60,7 @@ export function cameraForCircuitBounds(
   // desktop gets a generous learning-stage composition without crowding a
   // compact window.
   const maximumZoom = Math.min(3, Math.max(2, viewport.w / 480));
-  return cameraForBounds(
+  const camera = cameraForBounds(
     {
       x: bounds.minX,
       y: bounds.minY,
@@ -72,6 +72,11 @@ export function cameraForCircuitBounds(
     0.28,
     maximumZoom,
   );
+  return {
+    ...camera,
+    x: camera.x - (viewport.x ?? 0) / camera.zoom,
+    y: camera.y - (viewport.y ?? 0) / camera.zoom,
+  };
 }
 
 export function fitCircuitMotion(reduced: boolean): "immediate" | "lerp" {
@@ -88,7 +93,7 @@ export function applyFitCircuitToView(p: {
   components: readonly { x: number; y: number; typeId: string; code?: string }[];
   wires: readonly { points: number[] }[];
   measure: (component: { typeId: string; code?: string }) => { width: number; height: number };
-  viewport: { w: number; h: number };
+  viewport: { w: number; h: number; x?: number; y?: number };
   getCamera: () => { x: number; y: number; zoom: number };
   setCamera: (camera: { x: number; y: number; zoom: number }) => void;
   reducedMotion: boolean;
@@ -102,7 +107,7 @@ export function applyFitCircuitToView(p: {
   now: () => number;
   frame: (cb: (now: number) => void) => void;
   fallback: (error: unknown) => void;
-}): void {
+}): (() => void) | undefined {
   if (!p.ready) return;
   try {
     const bounds = expandCircuitBounds(
@@ -120,7 +125,9 @@ export function applyFitCircuitToView(p: {
       return;
     }
     const t0 = p.now();
+    let cancelled = false;
     const step = (now: number) => {
+      if (cancelled) return;
       const t = Math.min(1, (now - t0) / 280);
       const cam = p.lerp(from, target, t);
       p.setCamera(cam);
@@ -129,6 +136,9 @@ export function applyFitCircuitToView(p: {
       if (t < 1) p.frame(step);
     };
     p.frame(step);
+    return () => {
+      cancelled = true;
+    };
   } catch (error) {
     p.fallback(error);
   }

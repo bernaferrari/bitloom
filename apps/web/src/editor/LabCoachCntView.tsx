@@ -9,7 +9,7 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.cntSnap()!;
   return (
-    <div class="text-[12px]" data-counter-coach data-counter-width={snap().width}>
+    <div class="text-xs" data-counter-coach data-counter-width={snap().width}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-counter-q>
@@ -19,7 +19,7 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
           →{snap().nextBits}
         </span>
       </div>
-      <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-[12px]" data-counter-bits>
+      <div class="mb-0.5 flex flex-wrap gap-0.5 font-mono text-xs" data-counter-bits>
         <For each={snap().bits.split("")}>
           {(b, i) => (
             <span class="cs-chip cs-chip--xs" data-counter-bit={i()}>
@@ -28,7 +28,7 @@ export function LabCoachCntView(p: LabCoachPathRunPanelsProps) {
           )}
         </For>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-counter-formula>
+      <p class="mb-0.5 font-mono text-xs" data-counter-formula>
         {p.faceLiving(snap().formula)}
       </p>
       <p class="mb-1 opacity-80" data-counter-blurb>

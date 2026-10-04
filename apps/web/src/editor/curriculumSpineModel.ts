@@ -35,7 +35,7 @@ export function labBeatChunkClasses(
   beatActive: boolean,
 ): Record<string, boolean> {
   return {
-    "border-emerald-500/30 bg-emerald-500/5": beatDone,
+    "border-success/30 bg-success/5": beatDone,
     "border-primary/35 bg-primary/5": beatActive && !beatDone,
     "border-border/50 bg-black/15": !beatDone && !beatActive,
   };
@@ -43,7 +43,7 @@ export function labBeatChunkClasses(
 
 export function labStepClasses(done: boolean, current: boolean): Record<string, boolean> {
   return {
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": done,
+    "border-success/40 bg-success/10 text-success": done,
     "border-primary/50 bg-primary/15 text-primary": current && !done,
     "border-border/60 bg-black/25 text-muted-foreground": !done && !current,
   };
@@ -51,7 +51,7 @@ export function labStepClasses(done: boolean, current: boolean): Record<string, 
 
 export function stageChipClasses(state: StageChipState): Record<string, boolean> {
   return {
-    "border-emerald-500/40 bg-emerald-500/10 text-emerald-100": state === "done",
+    "border-success/40 bg-success/10 text-success": state === "done",
     "border-primary/50 bg-primary/15 text-primary": state === "now",
     "border-border/50 bg-black/20 text-muted-foreground": state === "locked",
   };
@@ -115,7 +115,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.seqTitle",
     bodyKey: "coach.seqBody",
     className:
-      "mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-2 py-1 text-[12px] leading-snug text-amber-50/95",
+      "mt-1 rounded border border-warning/25 bg-warning/10 px-2 py-1 text-xs leading-snug text-warning/95",
   },
   {
     id: "boolean",
@@ -123,7 +123,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.boolTitle",
     bodyKey: "coach.boolBody",
     className:
-      "mt-1 rounded border border-sky-500/25 bg-sky-500/10 px-2 py-1 text-[12px] leading-snug text-sky-50/95",
+      "mt-1 rounded border border-info/25 bg-info/10 px-2 py-1 text-xs leading-snug text-info/95",
   },
   {
     id: "width",
@@ -131,7 +131,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.widthTitle",
     bodyKey: "coach.widthBody",
     className:
-      "mt-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[12px] leading-snug text-emerald-50/95",
+      "mt-1 rounded border border-success/25 bg-success/10 px-2 py-1 text-xs leading-snug text-success/95",
   },
   {
     id: "structure",
@@ -139,7 +139,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.structTitle",
     bodyKey: "coach.structBody",
     className:
-      "mt-1 rounded border border-fuchsia-500/25 bg-fuchsia-500/10 px-2 py-1 text-[12px] leading-snug text-fuchsia-50/95",
+      "mt-1 rounded border border-fuchsia-500/25 bg-fuchsia-500/10 px-2 py-1 text-xs leading-snug text-fuchsia-50/95",
   },
   {
     id: "rv32i_build",
@@ -147,7 +147,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.rvTitle",
     bodyKey: "coach.rvBody",
     className:
-      "mt-1 rounded border border-orange-500/25 bg-orange-500/10 px-2 py-1 text-[12px] leading-snug text-orange-50/95",
+      "mt-1 rounded border border-orange-500/25 bg-orange-500/10 px-2 py-1 text-xs leading-snug text-orange-50/95",
   },
   {
     id: "pipeline",
@@ -155,7 +155,7 @@ export const STAGE_LAB_COACHES: readonly StageLabCoachMeta[] = [
     titleKey: "coach.pipeTitle",
     bodyKey: "coach.pipeBody",
     className:
-      "mt-1 rounded border border-rose-500/25 bg-rose-500/10 px-2 py-1 text-[12px] leading-snug text-rose-50/95",
+      "mt-1 rounded border border-destructive/25 bg-destructive/10 px-2 py-1 text-xs leading-snug text-destructive/95",
   },
 ];
 

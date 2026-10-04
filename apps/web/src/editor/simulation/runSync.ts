@@ -24,11 +24,12 @@ import {
 export const PACKED_ISSUE_STATUS_KEY = {
   "mixed-simulation-models": "status.packedMixed",
   "unsupported-packed-component": "status.packedUnsupported",
+  "invalid-wire-endpoint": "status.packedEndpoint",
   "wire-width-mismatch": "status.packedWidth",
   "net-width-mismatch": "status.packedWidth",
 } as const satisfies Record<
   PackedStudioIssueCode,
-  "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth"
+  "status.packedMixed" | "status.packedUnsupported" | "status.packedWidth" | "status.packedEndpoint"
 >;
 
 export function packedIssueStatusKey(

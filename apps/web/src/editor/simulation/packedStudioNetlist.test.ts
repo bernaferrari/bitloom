@@ -82,6 +82,67 @@ describe("packed Studio netlist", () => {
     expect(result.build.wireNodeById.a).toBe(result.build.wireNodeById.b);
   });
 
+  it("connects partially referenced bus branches through their persisted junction", () => {
+    const components = [
+      component("source", "C-BUS8-INPUT", 0, 0),
+      component("sink", "C-BUS8-OUTPUT", 100, 0),
+      component("branch", "C-BUS8-OUTPUT", 100, 100),
+    ];
+    const result = buildPackedStudioNetlist(
+      components,
+      [
+        {
+          ...wire("source-wire", [72, 16, 80, 16], 8),
+          start: { componentId: components[0]!.id, pinId: "y", role: "source" },
+        },
+        {
+          ...wire("sink-wire", [80, 16, 100, 16], 8),
+          end: { componentId: components[1]!.id, pinId: "a", role: "target" },
+        },
+        {
+          ...wire("branch-wire", [80, 16, 100, 116], 8),
+          end: { componentId: components[2]!.id, pinId: "a", role: "target" },
+        },
+      ],
+      {},
+      [{ wireIds: ["source-wire", "sink-wire", "branch-wire"] as YWire["id"][] }],
+    );
+    if (!result?.ok) throw new Error("packed branch failed");
+    const engine = new PackedEngineV2(result.build.flat);
+    engine.setInput(result.build.inputGateByComponent.source!, {
+      width: 8,
+      bits: ["1", "0", "1", "0", "1", "0", "1", "0"],
+    });
+    const values = engine.settle().values;
+    expect(values[result.build.nodeByComponentPin["sink.a"]!]?.bits.join("")).toBe("10101010");
+    expect(values[result.build.nodeByComponentPin["branch.a"]!]?.bits.join("")).toBe("10101010");
+  });
+
+  it("validates referenced pins and exact widths before executing a packed import", () => {
+    const components = [
+      component("source", "C-BUS8-INPUT", 0, 0),
+      component("sink", "C-BUS4-OUTPUT", 100, 0),
+    ];
+    const metadata = {
+      start: { componentId: components[0]!.id, pinId: "y", role: "source" as const },
+      end: { componentId: components[1]!.id, pinId: "a", role: "target" as const },
+    };
+    expect(
+      buildPackedStudioNetlist(components, [
+        { ...wire("wrong-width", [500, 500, 600, 600], 8), ...metadata },
+      ]),
+    ).toMatchObject({ ok: false, code: "net-width-mismatch" });
+    expect(
+      buildPackedStudioNetlist(components, [
+        {
+          ...wire("wrong-pin", [500, 500, 600, 600], 8),
+          ...metadata,
+          end: { ...metadata.end, pinId: "missing" },
+        },
+      ]),
+    ).toMatchObject({ ok: false, code: "invalid-wire-endpoint" });
+  });
+
   it("round-trips 8-bit values through explicit 4-bit split and concat", () => {
     const components = [
       component("input", "C-BUS8-INPUT", 0, 6),

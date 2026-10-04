@@ -41,10 +41,11 @@ export function BoardCoachSurface(props: BoardCoachSurfaceProps) {
           aria-expanded={expanded()}
           onClick={() => setExpanded(!expanded())}
         >
-          {t(
-            expanded() ? "status.backToClock" : "status.moreCircuitTools",
-            props.sequential.locale,
-          )}
+          {expanded()
+            ? props.sequential.locale === "pt-BR"
+              ? "Fechar ferramentas"
+              : "Hide circuit tools"
+            : t("status.moreCircuitTools", props.sequential.locale)}
         </button>
       </Show>
       <Show when={!props.compact || expanded()}>
@@ -80,7 +81,7 @@ export function BoardCoachSurface(props: BoardCoachSurfaceProps) {
           <Suspense
             fallback={
               <div
-                class="pointer-events-none absolute bottom-3 left-3 z-30 min-h-20 w-[min(22rem,92vw)] rounded-lg border border-border/40 bg-background/70 motion-reduce:animate-none"
+                class="pointer-events-none absolute bottom-3 left-3 z-30 min-h-20 ui-w-panel rounded-lg border border-border/40 bg-background/70 motion-reduce:animate-none"
                 data-lab-coach-loading
                 aria-hidden="true"
               />
@@ -91,9 +92,7 @@ export function BoardCoachSurface(props: BoardCoachSurfaceProps) {
         </Show>
         <BoardDecisionOverlays {...props.pathDecision} />
       </Show>
-      <Show when={!props.compact || !expanded()}>
-        <SequentialCoachPanel {...props.sequential} values={props.measuredOutputs} />
-      </Show>
+      <SequentialCoachPanel {...props.sequential} values={props.measuredOutputs} />
     </>
   );
 }

@@ -8,7 +8,7 @@ export function LabCoachNpcView(p: LabCoachNpcRfPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.npcSnap()!;
   return (
-    <div class="text-[12px]" data-npc-coach data-npc-taken={labCoachFlagAttr(snap().taken)}>
+    <div class="text-xs" data-npc-coach data-npc-taken={labCoachFlagAttr(snap().taken)}>
       <div class="mb-0.5 font-650">
         {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-npc-next>
@@ -18,10 +18,10 @@ export function LabCoachNpcView(p: LabCoachNpcRfPanelsProps) {
           {p.faceLiving(npcModeLabel(snap().taken))}
         </span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px]" data-npc-formula>
+      <p class="mb-0.5 font-mono text-xs" data-npc-formula>
         {p.faceLiving(snap().formula)}
       </p>
-      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-[12px]" data-npc-vals>
+      <div class="mb-0.5 flex flex-wrap gap-1 font-mono text-xs" data-npc-vals>
         <span class="cs-chip cs-chip--xs" data-npc-pc>
           {t("coach.npc.pc", localeId())} {hexWord(snap().pc)}
         </span>

@@ -12,16 +12,16 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
   return (
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <div class="text-[12px] font-700 uppercase tracking-[0.08em] text-muted-foreground">
+        <div class="text-xs font-700 uppercase tracking-kicker text-muted-foreground">
           {t("mission.signalFoundry", locale())}
           <Show when={scaffoldBadgeLabel(mission().scaffold, locale())}>
-            <span class="ml-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] normal-case tracking-normal">
+            <span class="ml-1.5 rounded bg-muted/60 px-1.5 py-0.5 font-mono text-xs normal-case tracking-normal">
               {scaffoldBadgeLabel(mission().scaffold, locale())}
             </span>
           </Show>
           <Show when={props.certDone > 0}>
             <span
-              class="ml-1.5 font-mono text-[12px] text-muted-foreground"
+              class="ml-1.5 font-mono text-xs text-muted-foreground"
               data-mission-cert-count
             >
               {certCountLabel(
@@ -34,7 +34,7 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
         </div>
         <div
           id="mission-panel-title"
-          class="mt-1 text-[15px] font-semibold tracking-normal text-foreground"
+          class="mt-1 ui-text-15 font-semibold tracking-normal text-foreground"
         >
           {props.copy.title}
         </div>
@@ -42,7 +42,7 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
           <span class="sr-only">{t("mission.searchLabs", locale())}</span>
           <input
             type="search"
-            class="cs-input w-full text-[12px]"
+            class="cs-input w-full text-xs"
             data-lab-search
             placeholder={t("mission.searchLabsPh", locale())}
             value={props.labSearch}
@@ -58,7 +58,7 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
         >
           {(b) => (
             <p
-              class="mt-0.5 text-[12px] font-700 uppercase tracking-wide text-primary/90"
+              class="mt-0.5 text-xs font-700 uppercase tracking-wide text-primary/90"
               data-mission-beat
               data-mission-beat-n={String(b().beat)}
             >
@@ -69,7 +69,7 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
         <Show when={missionTrackOf(mission())}>
           {(tr) => (
             <p
-              class="mt-0.5 text-[12px] font-700 uppercase tracking-wide text-emerald-200/90"
+              class="mt-0.5 text-xs font-700 uppercase tracking-wide text-muted-foreground"
               data-mission-track
               data-mission-track-kind={tr()}
             >
@@ -78,13 +78,13 @@ export function MissionPanelHeaderMeta(props: MissionPanelHeaderProps) {
           )}
         </Show>
         <Show when={props.copy.goal}>
-          <p class="mt-0.5 font-mono text-[12px] text-primary/90" data-mission-goal>
+          <p class="mt-0.5 font-mono text-xs text-primary/90" data-mission-goal>
             {props.copy.goal}
           </p>
         </Show>
       </div>
       <Show when={props.completed.has(mission().id)}>
-        <span class="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[12px] font-700 text-emerald-400">
+        <span class="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-xs font-700 text-success">
           {t("mission.done", locale())}
         </span>
       </Show>

@@ -18,6 +18,7 @@ function leftRailCtx(overrides: Record<string, unknown> = {}) {
     leftPanel: () => "assets",
     setLeftPanel: vi.fn(),
     assetQuery: () => "",
+    paletteBrowseAll: () => false,
     paletteFocus: () => 0,
     paletteGroups: () => [],
     flatPalette: () => [],
@@ -28,6 +29,7 @@ function leftRailCtx(overrides: Record<string, unknown> = {}) {
     activeMission: () => null,
     components: () => [],
     setAssetQuery: vi.fn(),
+    setPaletteBrowseAll: vi.fn(),
     setPaletteFocus: vi.fn(),
     setLibCollapsed: vi.fn(),
     choosePlaceType: vi.fn(),
@@ -57,6 +59,7 @@ function leftRailCtx(overrides: Record<string, unknown> = {}) {
     setInspectorTab: vi.fn(),
     setRightPanelOpen: vi.fn(),
     fitSelection: vi.fn(),
+    revealSelection: vi.fn(),
     setSelectedWireIds: vi.fn(),
     placePocketModule: vi.fn(),
     placeCpuFactory: vi.fn(),
@@ -152,6 +155,22 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
 }
 
 describe("StudioLeftRailSection", () => {
+  it("reveals a selected tree part without requesting a zoom-to-selection", async () => {
+    const ctx = leftRailCtx({
+      leftPanel: () => "layers",
+      components: () => [{ id: "part-a", typeId: "C-NOT", label: "Inverter", x: 10, y: 20 }],
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    (rendered.container.querySelector("[data-object-component]") as HTMLElement).click();
+    await Promise.resolve();
+    expect(ctx.setSelectedIds).toHaveBeenCalledWith(["part-a"]);
+    expect(ctx.setRightPanelOpen).toHaveBeenCalledWith(true);
+    expect(ctx.revealSelection).toHaveBeenCalledOnce();
+    expect(ctx.fitSelection).not.toHaveBeenCalled();
+  });
+
   it("threads the rail tabs from ctx and routes panel changes back", () => {
     const ctx = leftRailCtx();
     rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);

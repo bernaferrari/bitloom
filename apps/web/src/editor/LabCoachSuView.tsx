@@ -7,7 +7,7 @@ export function LabCoachSuView(p: LabCoachPathRunPanelsProps) {
   const localeId = () => p.locale;
   const snap = () => p.suSnap()!;
   return (
-    <div class="text-[12px]" data-setuphold-coach data-su-phase={snap().phase}>
+    <div class="text-xs" data-setuphold-coach data-su-phase={snap().phase}>
       <div class="mb-0.5 font-650">
         {t("coach.sec.setupHold", localeId())} · {p.faceLiving(snap().title)}
         <span class="cs-chip cs-chip--xs ml-1" data-su-flags>
@@ -25,13 +25,13 @@ export function LabCoachSuView(p: LabCoachPathRunPanelsProps) {
           Q={snap().q}
         </span>
       </div>
-      <p class="mb-0.5 font-mono text-[12px] opacity-80" data-su-contract>
+      <p class="mb-0.5 font-mono text-xs opacity-80" data-su-contract>
         {p.faceLiving(snap().contract)}
       </p>
       <p class="mb-1 opacity-80" data-su-blurb>
         {p.faceLiving(snap().blurb)}
       </p>
-      <p class="mb-1 text-[12px] opacity-70" data-su-takeaway>
+      <p class="mb-1 text-xs opacity-70" data-su-takeaway>
         {p.faceLiving(snap().takeaway)}
       </p>
       <button

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { SectionLabel } from "@signal-foundry/ui";
+import { Button, SectionLabel } from "@signal-foundry/ui";
 import type { ImportReport } from "@signal-foundry/logisim-compat";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { dispatchShareSupport, importCircLabel } from "./shareCardCopy";
@@ -13,12 +13,13 @@ export function ShareLogisimImport(props: {
   onCircPicked: (file: File | undefined) => void;
 }) {
   const locale = () => props.locale;
+  let fileInput: HTMLInputElement | undefined;
   return (
     <div data-logisim-import>
-      <SectionLabel class="mb-1.5">{t("share.logisim", locale())}</SectionLabel>
-      <div class="mb-1.5 text-[12px] leading-snug text-muted-foreground" data-logisim-import-help>
+      <SectionLabel>{t("share.logisim", locale())}</SectionLabel>
+      <div class="my-1.5 text-xs leading-snug text-muted-foreground" data-logisim-import-help>
         {t("share.logisimHelp", locale())}
-        <p class="mt-1 text-[12px] opacity-85" data-logisim-parity>
+        <p class="mt-1 text-xs" data-logisim-parity>
           {t("share.logisimParityNote", locale())}
         </p>
       </div>
@@ -30,12 +31,18 @@ export function ShareLogisimImport(props: {
       >
         {t("share.logisimSupport", locale())}
       </button>
-      <label class="cs-btn cs-btn--sm flex w-full cursor-pointer items-center justify-center">
-        <span>{importCircLabel(props.importing, locale())}</span>
+      <div class="grid">
+        <Button variant="outline" disabled={props.importing} onClick={() => fileInput?.click()}>
+          {importCircLabel(props.importing, locale())}
+        </Button>
         <input
+          ref={(element) => {
+            fileInput = element;
+          }}
           type="file"
           accept=".circ,application/xml,text/xml"
           class="hidden"
+          tabindex={-1}
           data-logisim-import-input
           disabled={props.importing}
           onChange={(event) => {
@@ -44,11 +51,12 @@ export function ShareLogisimImport(props: {
             props.onCircPicked(file);
           }}
         />
-      </label>
+      </div>
       <Show when={props.importErr}>
         <div
-          class="mt-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[12px] text-rose-100"
+          class="mt-2 rounded-lg border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive"
           data-logisim-import-error
+          role="alert"
         >
           {props.importErr}
           <button

@@ -13,7 +13,7 @@ export function AssessmentResultRows(props: AssessmentResultViewProps) {
         const dom = it ? humanizeDomain(it.domainId, locale()) : "";
         const short = shortResultId(r.id);
         return (
-          <div class="flex justify-between gap-2 font-mono text-[12px]" data-exam-row={r.id}>
+          <div class="flex justify-between gap-2 font-mono text-xs" data-exam-row={r.id}>
             <span class="min-w-0 truncate" title={r.id}>
               {examRowTitle(dom, short)}
             </span>

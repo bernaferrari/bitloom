@@ -1,5 +1,5 @@
 import type { NamedVersion } from "@signal-foundry/collab";
-import { Button } from "@signal-foundry/ui";
+import { Badge, Button } from "@signal-foundry/ui";
 import { For, Show } from "solid-js";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 
@@ -15,30 +15,47 @@ export function VersionHistoryList(props: {
       <Show
         when={props.versions.length > 0}
         fallback={
-          <p class="px-1 py-8 text-center text-[12px] text-muted-foreground">
-            {t("history.empty", props.locale)}
-          </p>
+          <div
+            class="rounded-lg border border-dashed border-border/80 px-3 py-6 text-center"
+            data-history-empty
+          >
+            <p class="text-sm font-medium text-foreground">{t("history.empty", props.locale)}</p>
+            <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+              {t("history.emptyHint", props.locale)}
+            </p>
+          </div>
         }
       >
         <ul class="flex flex-col gap-1">
           <For each={props.versions}>
             {(version) => (
               <li
-                class="rounded-lg border border-border/80 bg-black/15 px-2.5 py-2 data-[active=true]:border-violet-400/40"
+                class="rounded-lg border border-border/80 bg-background/35 px-2.5 py-2 data-[active=true]:border-accent/40"
                 data-active={props.comparedVersionId === version.id ? "true" : undefined}
               >
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                      <div class="truncate text-[12px] font-medium tracking-normal">
+                      <div
+                        class="truncate text-xs font-medium tracking-normal"
+                        title={version.name}
+                      >
                         {version.name}
                       </div>
-                      <span class="shrink-0 rounded bg-white/[0.06] px-1 py-px text-[12px] uppercase tracking-wide text-muted-foreground">
-                        {t("versions.kindNamed", props.locale)}
+                      <span class="shrink-0">
+                        <Badge>
+                          {t(
+                            version.kind === "auto" ? "versions.kindAuto" : "versions.kindNamed",
+                            props.locale,
+                          )}
+                        </Badge>
                       </span>
                     </div>
-                    <div class="text-[12px] text-muted-foreground">
-                      {new Date(version.createdAt).toLocaleString()} ·{" "}
+                    <div class="text-xs tabular-nums text-muted-foreground">
+                      <time dateTime={version.createdAt}>
+                        {new Date(version.createdAt).toLocaleString(props.locale)}
+                      </time>{" "}
+                      ·{" "}
                       {t("versions.partsWires", props.locale)
                         .replace("{parts}", String(version.summary.components))
                         .replace("{wires}", String(version.summary.wires))}
@@ -47,7 +64,9 @@ export function VersionHistoryList(props: {
                   <div class="flex shrink-0 flex-col gap-1">
                     <Button
                       variant="ghost"
-                      size="xs"
+                      size="md"
+                      aria-label={`${t("rail.compare", props.locale)} · ${version.name}`}
+                      aria-pressed={props.comparedVersionId === version.id}
                       data-version-compare={version.id}
                       onClick={() => props.onCompare(version)}
                     >
@@ -55,7 +74,8 @@ export function VersionHistoryList(props: {
                     </Button>
                     <Button
                       variant="soft"
-                      size="xs"
+                      size="md"
+                      aria-label={`${t("rail.restore", props.locale)} · ${version.name}`}
                       data-version-restore={version.id}
                       onClick={() => props.onRestore(version)}
                     >

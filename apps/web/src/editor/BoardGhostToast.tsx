@@ -11,13 +11,13 @@ export function BoardGhostToast(props: {
 }) {
   return (
     <div class="cs-toast-wrap" data-ghost-cost="true" data-overlay-item={toastOverlayItem("ghost")}>
-      <div class="cs-toast flex max-w-[min(360px,92vw)] flex-col gap-1">
+      <div class="cs-toast flex ui-max-w-toast-sm flex-col gap-1">
         <span class="cs-toast-kicker">{props.ghost.kicker}</span>
         <span class="cs-toast-title">{props.ghost.text}</span>
         <Show when={props.tip} keyed>
           {(tip) => (
             <div
-              class="rounded border border-violet-500/25 bg-violet-500/10 px-2 py-1 text-[12px] leading-snug"
+              class="rounded border border-accent/25 bg-accent/10 px-2 py-1 text-xs leading-snug"
               data-ghost-tip
               data-ghost-tip-mission={tip.missionId}
             >

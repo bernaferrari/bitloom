@@ -23,7 +23,7 @@ export function CurriculumSpineLabBeats(props: {
             data-lab-beat-done={labBeatDoneAttr(chunk.beatDone)}
           >
             <div
-              class="mb-1 text-[12px] font-700 uppercase tracking-wide text-muted-foreground"
+              class="mb-1 text-xs font-700 uppercase tracking-wide text-muted-foreground"
               data-lab-beat-label
             >
               {chunk.label}
@@ -34,7 +34,7 @@ export function CurriculumSpineLabBeats(props: {
                   <>
                     <button
                       type="button"
-                      class="rounded-full border px-2 py-0.5 text-[12px] font-600"
+                      class="rounded-full border px-2 py-0.5 text-xs font-600"
                       classList={labStepClasses(step.done, step.current)}
                       data-lab-step={step.id}
                       data-lab-step-beat={chunk.beat}
@@ -44,7 +44,7 @@ export function CurriculumSpineLabBeats(props: {
                       {step.title}
                     </button>
                     <Show when={labPathStepArrow(i(), chunk.steps.length)}>
-                      <span class="text-[12px] text-muted-foreground">{labPathArrowGlyph()}</span>
+                      <span class="text-xs text-muted-foreground">{labPathArrowGlyph()}</span>
                     </Show>
                   </>
                 )}

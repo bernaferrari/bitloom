@@ -24,13 +24,13 @@ function SettingsGroup(props: { label: string; children: JSX.Element }) {
 export function StudioSettingsForm(props: StudioSettingsFormProps) {
   return (
     <div
-      class="cs-settings-card max-h-[85vh] w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl"
+      class="cs-settings-card ui-max-h-sheet w-full max-w-md overflow-auto rounded-2xl border border-border/80 bg-card p-4 shadow-2xl"
       role="document"
     >
       <StudioSettingsFormHeader {...props} />
       <StudioSettingsFormPreferences {...props} />
       <StudioSettingsFormSupport {...props} />
-      <SettingsGroup label={t("settings.language", props.locale)}>
+      <SettingsGroup label={t("settings.languageDisplay", props.locale)}>
         <StudioSettingsFormLocaleScale {...props} />
       </SettingsGroup>
       <SettingsGroup label={t("settings.keyboard", props.locale)}>
@@ -42,10 +42,10 @@ export function StudioSettingsForm(props: StudioSettingsFormProps) {
       <SettingsGroup label={t("settings.achievements", props.locale)}>
         <StudioSettingsFormAchievements {...props} />
       </SettingsGroup>
-      <SettingsGroup label={props.locale === "pt-BR" ? "Sobre e privacidade" : "About and privacy"}>
+      <SettingsGroup label={t("settings.aboutPrivacy", props.locale)}>
         <StudioSettingsFormTips {...props} />
       </SettingsGroup>
-      <SettingsGroup label={t("settings.downloadBackup", props.locale)}>
+      <SettingsGroup label={t("settings.backupsData", props.locale)}>
         <StudioSettingsFormBackup {...props} />
       </SettingsGroup>
       <SettingsGroup label={t("settings.softlock", props.locale)}>

@@ -15,7 +15,7 @@ async function waitForCameraToSettle(studio: Locator) {
         }
         return stableSamples;
       },
-      { interval: 50, timeout: 5_000 },
+      { intervals: [50], timeout: 5_000 },
     )
     .toBeGreaterThanOrEqual(3);
 }
@@ -39,18 +39,26 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await expect(studio).toHaveAttribute("data-selection-count", "1");
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error("Canvas has no layout bounds");
-  const toolbarPosition = await page.locator(".cs-sel-toolbar").evaluate((toolbar) => ({
-    x: Number.parseFloat((toolbar as HTMLElement).style.left),
-    y: Number.parseFloat((toolbar as HTMLElement).style.top) + 62,
-  }));
+  // The toolbar stays inside the viewport and need not be centered above a
+  // small part. Target the real NOT body between its two rendered pins.
+  const bodyPosition = await studio.evaluate((root) => {
+    const pins = JSON.parse(root.getAttribute("data-pin-screen-positions") ?? "[]") as {
+      x: number;
+      y: number;
+    }[];
+    if (pins.length !== 2) throw new Error("The NOT must expose both rendered pins");
+    return { x: (pins[0]!.x + pins[1]!.x) / 2, y: (pins[0]!.y + pins[1]!.y) / 2 };
+  });
 
   await page.keyboard.down("Alt");
-  await page.mouse.move(bounds.x + toolbarPosition.x, bounds.y + toolbarPosition.y);
+  await page.mouse.move(bounds.x + bodyPosition.x, bounds.y + bodyPosition.y);
   await page.mouse.down();
   await expect(studio).toHaveAttribute("data-drag-kind", "move");
-  await page.mouse.move(bounds.x + toolbarPosition.x + 120, bounds.y + toolbarPosition.y + 60, {
+  await page.mouse.move(bounds.x + bodyPosition.x + 120, bounds.y + bodyPosition.y + 60, {
     steps: 4,
   });
+  await canvas.dispatchEvent("pointercancel", { pointerId: 1, pointerType: "mouse" });
+  await expect(studio).toHaveAttribute("data-drag-kind", "");
   await page.mouse.up();
   await page.keyboard.up("Alt");
   await expect(studio).toHaveAttribute("data-component-count", "2");
@@ -99,4 +107,19 @@ test("duplicates by Alt-drag as one undo unit and exposes precise context action
   await canvas.click({ button: "right", position: contextPoint });
   await menu.getByRole("menuitem", { name: "Zoom to selection" }).click();
   await expect(canvas).toBeFocused();
+  // Delete is reversible as one action, and the restored document survives reload.
+  const ids = await studio.getAttribute("data-component-ids");
+  await page.keyboard.press("Delete");
+  await expect(studio).toHaveAttribute("data-component-count", "0");
+  await primaryShortcut(page, "z");
+  await expect(studio).toHaveAttribute("data-component-count", "4");
+  await expect(studio).toHaveAttribute("data-component-ids", ids!);
+  await primaryShortcut(page, "Shift+z");
+  await expect(studio).toHaveAttribute("data-component-count", "0");
+  await primaryShortcut(page, "z");
+  await expect(studio).toHaveAttribute("data-component-count", "4");
+  await expect(studio).toHaveAttribute("data-document-persisted", "true");
+  await page.reload();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  await expect(studio).toHaveAttribute("data-component-ids", ids!);
 });

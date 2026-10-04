@@ -88,10 +88,9 @@ export function createStudioWireFinishAction(
           },
         );
         return {
-          valid: verdict.valid,
-          driver: { componentId: from.componentId, pinId: from.pinId, direction: from.direction },
-          receiver: { componentId: to.componentId, pinId: to.pinId, direction: to.direction },
-          width: "width" in verdict ? verdict.width : 1,
+          ...verdict,
+          driver: verdict.valid ? verdict.driver : from,
+          receiver: verdict.valid ? verdict.receiver : to,
         };
       },
       setPreview: (verdict) => s.setWireConnectionPreview(verdict),
@@ -99,7 +98,7 @@ export function createStudioWireFinishAction(
       verdictCopy: (verdict) => s.connectionVerdictCopy(verdict),
       orthogonalize: s.orthogonalize,
       dispatchAdd: (verdict, points) =>
-        s.dispatchDocumentCommand(buildWireAddCommand(verdict, points, s.activeLayerId())),
+        s.dispatchDocumentCommand(buildWireAddCommand(verdict, points, s.activeLayerId())) != null,
       setFlash: s.setWireFlash,
       clearFlashTimer: () => {
         const timer = s.wireFlashTimerRef.get();

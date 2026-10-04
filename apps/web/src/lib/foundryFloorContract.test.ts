@@ -265,6 +265,8 @@ it("stamp chain links neighbors left to right", () => {
 
 it("sequential coach demands clock and seq cell", () => {
   expect(isSequentialMission("sf.shift-reg")).toBe(true);
+  expect(isSequentialMission("sf.score-controls")).toBe(true);
+  expect(SEQUENTIAL_MISSION_IDS.has("sf.score-controls")).toBe(true);
   expect(SEQUENTIAL_MISSION_IDS.has("sf.setup-hold")).toBe(true);
   const blocked = sequentialCoach("sf.reg-hold", []);
   expect(blocked?.level).toBe("blocked");

@@ -1,4 +1,4 @@
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { Portal } from "solid-js/web";
 import { uiText as t } from "../lib/i18n";
 import { downloadLocalBackup } from "../lib/localBackup";
@@ -17,6 +17,12 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
   let panel: HTMLDivElement | undefined;
   let closeButton: HTMLButtonElement | undefined;
   const locale = () => props.locale;
+  const [restoreBusy, setRestoreBusy] = createSignal(false);
+  const [backupFeedback, setBackupFeedback] = createSignal<string | null>(null);
+  const reportBackup = (message: string) => {
+    setBackupFeedback(message);
+    props.onStatus(message);
+  };
   const focusOwner = createDialogFocusOwner({
     open: () => props.open,
     container: () => panel,
@@ -27,20 +33,25 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
   const downloadBackup = () => {
     try {
       downloadLocalBackup(props.getBackupProject());
-      props.onStatus(t(backupDownloadStatusKey(true), locale()));
+      reportBackup(t(backupDownloadStatusKey(true), locale()));
     } catch {
-      props.onStatus(t(backupDownloadStatusKey(false), locale()));
+      reportBackup(t(backupDownloadStatusKey(false), locale()));
     }
   };
 
   const restoreBackup = async (file: File) => {
-    const result = applyBackupText(await file.text());
-    if (!result.ok) {
-      props.onStatus(t(backupRestoreStatusKey(false), locale()));
-      return;
+    if (restoreBusy()) return;
+    setRestoreBusy(true);
+    setBackupFeedback(null);
+    try {
+      const result = applyBackupText(await file.text());
+      reportBackup(t(backupRestoreStatusKey(result.ok), locale()));
+      if (result.ok) location.reload();
+    } catch {
+      reportBackup(t(backupRestoreStatusKey(false), locale()));
+    } finally {
+      setRestoreBusy(false);
     }
-    props.onStatus(t(backupRestoreStatusKey(true), locale()));
-    location.reload();
   };
 
   return (
@@ -48,7 +59,7 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
       <Portal>
         <div
           ref={panel}
-          class="cs-settings-backdrop fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4"
+          class="cs-settings-backdrop fixed inset-0 ui-z-70 grid place-items-center bg-black/70 p-4"
           data-settings-panel
           role="dialog"
           aria-modal="true"
@@ -59,6 +70,8 @@ export function StudioSettingsPanel(props: StudioSettingsPanelProps) {
         >
           <StudioSettingsForm
             {...props}
+            restoreBusy={restoreBusy()}
+            backupFeedback={backupFeedback()}
             closeButtonRef={(el) => {
               closeButton = el;
             }}
