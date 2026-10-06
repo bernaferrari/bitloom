@@ -10,6 +10,7 @@ import {
   listPeers,
   listRemoteCursors,
   listWires,
+  snapshotCircuit,
   ungroup,
 } from "@signal-foundry/collab";
 import {
@@ -33,6 +34,7 @@ import type { StudioImportExportPorts } from "./studioImportExportActions";
 import type { PointerDownControllerPorts } from "./workspace/pointerDownController";
 import type { StudioMissionCheckRunnerPorts } from "./simulation/runMissionCheck";
 import type { ProjectDocument } from "@signal-foundry/project-model";
+import { toProjectCircuit } from "./workspace/projectSnapshot";
 import type { PointerDownMessagePlan } from "./studioKeyboardEdit";
 import type { PlaceGestureState } from "./workspace/placePointer";
 import type { Mission } from "../lib/missions";
@@ -620,6 +622,19 @@ export function studioImportExportPorts(bag: unknown): StudioImportExportPorts {
     canMutate: () => !!s.getCollaborationController()?.canMutate(),
     circuitName: s.circuitName,
     project: s.project,
+    currentProject: () => {
+      const project = s.projectLive();
+      const binding = s.getBinding();
+      return binding
+        ? {
+            ...project,
+            circuitDocuments: {
+              ...project.circuitDocuments,
+              [binding.circuitId]: toProjectCircuit(snapshotCircuit(binding)),
+            },
+          }
+        : project;
+    },
     listComponents: () => {
       const binding = s.getBinding();
       return binding ? listComponents(binding) : [];

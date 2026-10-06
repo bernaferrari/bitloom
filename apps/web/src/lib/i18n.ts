@@ -7053,6 +7053,62 @@ const catalogs: Record<LocaleId, Record<MessageKey, string>> = {
 /** Source-aware action/outcome labels for high-frequency product controls. */
 const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>> = {
   en: {
+    "module.up": "Up · parent circuit",
+    "module.path": "Chip hierarchy",
+    "module.tip":
+      "Create reusable chips with Make Chip from selection. Use Up to return to the parent circuit.",
+    "module.tipSupport": "Chip hierarchy help",
+    "status.hierarchySupportFaq": "Chip hierarchy help",
+    "status.moduleName": "Chip {n}",
+    "status.chipName": "Chip {n}",
+    "status.stampName": "Stamp {n}",
+    "status.blueprintSaved": "Saved {name}. Click the canvas to place a copy. Press Esc to cancel.",
+    "status.placeArmed": "Added {name}",
+    "design.child": "Chip circuit",
+    "design.open": "Open chip",
+    "empty.insideChipBlurb":
+      "Add input/output ports and logic gates inside this chip. Use Up to return to the parent circuit.",
+    "canvas.tipEmptyInside":
+      "Build this chip with input/output ports and logic gates. Use Up to return to the parent circuit.",
+    "status.openModule": "Inside {name} · Use Up to return to the parent circuit",
+    "status.upToParent": "Returned to the parent circuit",
+    "status.chipSelected":
+      "Connect this chip's ports. Double-click it or choose Open chip to edit its circuit.",
+    "status.selectPartsFold": "Select components, then choose Make Chip from selection.",
+    "status.couldNotFold":
+      "Could not create a chip from this selection. Check its connections and try again.",
+    "status.makeChipArmedStamp":
+      "{name} is ready to place. Click the canvas to add a copy. Press Esc to cancel.",
+    "status.foldedPorts":
+      "Created {name} with {n} ports. Place copies, connect their ports, or open the chip to edit.",
+    "status.foldedOpen": "Created {name}. Place copies or double-click the chip to edit.",
+    "status.makeChipSealedPorts":
+      "Created {name} with {n} ports. Place a copy, connect its ports, or double-click to edit.",
+    "status.makeChipSealed":
+      "Created {name}. Click the canvas to place a copy. Press Esc to cancel.",
+    "toast.makeChipGoal": "Reusable chip created",
+    "toast.makeChipBlurb":
+      "{name} is ready to reuse. Place copies from Chips or double-click an instance to edit its circuit.",
+    "status.foundryInvTitle": "Chips · choose one to place",
+    "status.foundryStampTitle": "Place {name}",
+    "status.foundryInvHint":
+      "Your latest chip is ready to place after Make Chip. Click the canvas to add copies. Press Esc to cancel.",
+    "status.foundryInvSupport": "Chip creation and placement help",
+    "status.armedModule": "Place {ref} · Click the canvas to add a copy. Press Esc to cancel.",
+    "status.armModule": "Choose {ref} from Chips to place a copy.",
+    "status.stampNoBoard": "Open an editable circuit before placing a chip.",
+    "status.stampNeedFold": "Create a reusable chip with Make Chip, then place copies from Chips.",
+    "status.stampWidth": "Place copies",
+    "status.stampDone": "Placed {n} copies. Use Wire to connect their ports.",
+    "status.stampPartial": "Placed {n} of {need} copies. Keep placing or connect their ports.",
+    "chrome.stampModeGoal": "Place {name}",
+    "chrome.stampModeBlurb": "Click the canvas to place copies. Press Esc to cancel.",
+    "chrome.stampModeSupport": "Chip placement help",
+    "chrome.stampModeCancel": "Chip placement canceled",
+    "chrome.blueprintStampArm": "Click the canvas to place {name}. Press Esc to cancel.",
+    "living.stampGuideGoal": "Place your reusable chip",
+    "living.stampGuideBlurb":
+      "Click the canvas to place a copy of your chip. Choose another chip from Chips or press Esc to cancel.",
     "empty.newBoardBody":
       "Add an input, a gate, and an output. Connect their ports, then run your circuit.",
     "chrome.keyboardDeck": "Canvas shortcuts",
@@ -7177,6 +7233,67 @@ const taskMessageOverrides: Record<LocaleId, Partial<Record<MessageKey, string>>
     "status.settledDeltas": "Settled in {n}Δ",
   },
   "pt-BR": {
+    "module.up": "Subir · circuito pai",
+    "module.path": "Hierarquia de chips",
+    "module.tip":
+      "Crie chips reutilizáveis com Criar chip da seleção. Use Subir para voltar ao circuito pai.",
+    "module.tipSupport": "Ajuda com a hierarquia de chips",
+    "status.hierarchySupportFaq": "Ajuda com a hierarquia de chips",
+    "status.moduleName": "Chip {n}",
+    "status.chipName": "Chip {n}",
+    "status.stampName": "Carimbo {n}",
+    "status.blueprintSaved":
+      "Salvo {name}. Clique na área de edição para posicionar uma cópia. Esc cancela.",
+    "status.placeArmed": "Adicionado {name}",
+    "design.child": "Circuito do chip",
+    "design.open": "Abrir chip",
+    "empty.insideChipBlurb":
+      "Adicione pinos de entrada e saída e portas lógicas dentro deste chip. Use Subir para voltar ao circuito pai.",
+    "canvas.tipEmptyInside":
+      "Construa este chip com pinos de entrada e saída e portas lógicas. Use Subir para voltar ao circuito pai.",
+    "status.openModule": "Dentro de {name} · Use Subir para voltar ao circuito pai",
+    "status.upToParent": "De volta ao circuito pai",
+    "status.chipSelected":
+      "Conecte os pinos deste chip. Clique duas vezes nele ou escolha Abrir chip para editar seu circuito.",
+    "status.selectPartsFold": "Selecione componentes e escolha Criar chip da seleção.",
+    "status.couldNotFold":
+      "Não foi possível criar um chip desta seleção. Verifique as conexões e tente novamente.",
+    "status.makeChipArmedStamp":
+      "{name} está pronto para posicionar. Clique na área de edição para adicionar uma cópia. Esc cancela.",
+    "status.foldedPorts":
+      "Criado {name} com {n} pinos. Posicione cópias, conecte seus pinos ou abra o chip para editar.",
+    "status.foldedOpen":
+      "Criado {name}. Posicione cópias ou clique duas vezes no chip para editar.",
+    "status.makeChipSealedPorts":
+      "Criado {name} com {n} pinos. Posicione uma cópia, conecte seus pinos ou clique duas vezes para editar.",
+    "status.makeChipSealed":
+      "Criado {name}. Clique na área de edição para posicionar uma cópia. Esc cancela.",
+    "toast.makeChipGoal": "Chip reutilizável criado",
+    "toast.makeChipBlurb":
+      "{name} está pronto para reutilizar. Posicione cópias pelo painel Chips ou clique duas vezes em uma instância para editar seu circuito.",
+    "status.foundryInvTitle": "Chips · escolha um para posicionar",
+    "status.foundryStampTitle": "Posicionar {name}",
+    "status.foundryInvHint":
+      "Seu último chip está pronto para posicionar após Criar chip da seleção. Clique na área de edição para adicionar cópias. Esc cancela.",
+    "status.foundryInvSupport": "Ajuda com a criação e o posicionamento de chips",
+    "status.armedModule":
+      "Posicionar {ref} · Clique na área de edição para adicionar uma cópia. Esc cancela.",
+    "status.armModule": "Escolha {ref} no painel Chips para posicionar uma cópia.",
+    "status.stampNoBoard": "Abra um circuito editável antes de posicionar um chip.",
+    "status.stampNeedFold":
+      "Crie um chip reutilizável com Criar chip da seleção e posicione cópias pelo painel Chips.",
+    "status.stampWidth": "Posicionar cópias",
+    "status.stampDone": "{n} cópias posicionadas. Use Fio para conectar seus pinos.",
+    "status.stampPartial":
+      "{n} de {need} cópias posicionadas. Continue posicionando ou conecte seus pinos.",
+    "chrome.stampModeGoal": "Posicionar {name}",
+    "chrome.stampModeBlurb": "Clique na área de edição para posicionar cópias. Esc cancela.",
+    "chrome.stampModeSupport": "Ajuda com o posicionamento de chips",
+    "chrome.stampModeCancel": "Posicionamento de chip cancelado",
+    "chrome.blueprintStampArm": "Clique na área de edição para posicionar {name}. Esc cancela.",
+    "living.stampGuideGoal": "Posicionar seu chip reutilizável",
+    "living.stampGuideBlurb":
+      "Clique na área de edição para posicionar uma cópia do seu chip. Escolha outro no painel Chips ou pressione Esc para cancelar.",
     "status.ready": "Pronto",
     "empty.newBoardBody":
       "Adicione uma entrada, uma porta lógica e uma saída. Conecte os pinos e execute o circuito.",

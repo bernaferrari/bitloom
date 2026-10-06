@@ -39,6 +39,8 @@ export type StudioImportExportPorts = Readonly<{
   canMutate: () => boolean;
   circuitName: string;
   project: ProjectDocument;
+  /** Complete live workspace snapshot, including the current unsaved circuit body. */
+  currentProject?: () => ProjectDocument;
   listComponents: () => readonly {
     id: unknown;
     typeId: string;
@@ -167,13 +169,16 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
   function exportGit() {
     const binding = p.binding();
     if (!binding) return;
-    const circuitDoc = gitCircuitDoc(
-      String(binding.circuitId),
-      p.circuitName,
-      p.listComponents() as never,
-      p.listWires() as never,
-    );
-    const files = exportProjectFolder(p.project, {
+    const project = p.currentProject?.() ?? p.project;
+    const circuitDoc =
+      (p.currentProject && project.circuitDocuments[String(binding.circuitId)]) ||
+      gitCircuitDoc(
+        String(binding.circuitId),
+        p.circuitName,
+        p.listComponents() as never,
+        p.listWires() as never,
+      );
+    const files = exportProjectFolder(project, {
       [String(binding.circuitId)]: circuitDoc as never,
     });
     const blob = new Blob([files.map((f) => `--- ${f.path}\n${f.content}`).join("\n")], {
@@ -182,7 +187,7 @@ export function createStudioImportExportActions(p: StudioImportExportPorts) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = gitFolderFilename(p.project.name);
+    a.download = gitFolderFilename(project.name);
     a.click();
     URL.revokeObjectURL(url);
     p.setStatus(t("status.exportedFiles", p.locale()).replace("{n}", String(files.length)));

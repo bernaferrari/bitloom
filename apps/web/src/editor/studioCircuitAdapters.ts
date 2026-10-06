@@ -10,6 +10,11 @@ export type LibComp = {
   variant?: string;
   refCircuitId?: string;
   code?: string;
+  inputValue?: string;
+  rotation?: number;
+  locked?: boolean;
+  groupId?: string;
+  zIndex?: number;
   layerId?: string;
 };
 
@@ -22,6 +27,11 @@ export function toLibComp(c: {
   variant?: string;
   refCircuitId?: string;
   code?: string;
+  inputValue?: string;
+  rotation?: number;
+  locked?: boolean;
+  groupId?: string;
+  zIndex?: number;
   layerId?: string;
 }): LibComp {
   const row: LibComp = { id: String(c.id), typeId: c.typeId, x: c.x, y: c.y };
@@ -29,6 +39,11 @@ export function toLibComp(c: {
   if (c.variant !== undefined) row.variant = c.variant;
   if (c.refCircuitId !== undefined) row.refCircuitId = c.refCircuitId;
   if (c.code !== undefined) row.code = c.code;
+  if (c.inputValue !== undefined) row.inputValue = c.inputValue;
+  if (c.rotation !== undefined) row.rotation = c.rotation;
+  if (c.locked !== undefined) row.locked = c.locked;
+  if (c.groupId !== undefined) row.groupId = c.groupId;
+  if (c.zIndex !== undefined) row.zIndex = c.zIndex;
   if (c.layerId !== undefined) row.layerId = c.layerId;
   return row;
 }

@@ -1,6 +1,11 @@
+import type { CircuitLayer, YJunction, YWire } from "@signal-foundry/collab";
+
 export type CircuitLibraryEntry<TComponent> = Readonly<{
   components: TComponent[];
-  wires: { id: string; points: number[] }[];
+  wires: (Omit<YWire, "id"> & { id: string })[];
+  junctions?: YJunction[];
+  layers?: CircuitLayer[];
+  activeLayerId?: string;
 }>;
 
 export type CircuitLibrarySource<TComponent> = Readonly<{

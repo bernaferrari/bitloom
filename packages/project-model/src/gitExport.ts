@@ -16,7 +16,10 @@ export function exportProjectFolder(
   project: ProjectDocument,
   circuitBodies?: Record<string, CircuitDocument>,
 ): ExportedFile[] {
-  const canonical = canonicalizeProject(project);
+  const canonical = canonicalizeProject({
+    ...project,
+    circuitDocuments: { ...project.circuitDocuments, ...circuitBodies },
+  });
   const files: ExportedFile[] = [];
 
   const root = {
@@ -35,7 +38,7 @@ export function exportProjectFolder(
     content: `${JSON.stringify(sortKeys(root), null, 2)}\n`,
   });
 
-  const bodies = circuitBodies ?? canonical.circuitDocuments;
+  const bodies = canonical.circuitDocuments;
   for (const summary of canonical.circuits) {
     const body = bodies[summary.id] ?? {
       id: summary.id,
@@ -43,15 +46,9 @@ export function exportProjectFolder(
       components: [],
       wires: [],
     };
-    const sortedBody = {
-      id: body.id,
-      name: body.name,
-      components: [...body.components].sort((a, b) => a.id.localeCompare(b.id)),
-      wires: [...body.wires].sort((a, b) => a.id.localeCompare(b.id)),
-    };
     files.push({
       path: `circuits/${summary.id}.json`,
-      content: `${JSON.stringify(sortKeys(sortedBody), null, 2)}\n`,
+      content: `${JSON.stringify(sortKeys(body), null, 2)}\n`,
     });
   }
 

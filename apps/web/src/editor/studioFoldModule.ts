@@ -1,5 +1,6 @@
 import type { ComponentId, WireId } from "@signal-foundry/core";
 import { uiText as t, type LocaleId } from "../lib/i18n";
+import { FoldTopologyError } from "../lib/foldCircuitTopology";
 import type { FoldModuleResult } from "../lib/foldModule";
 
 export type StudioFoldModulePorts = Readonly<{
@@ -11,6 +12,7 @@ export type StudioFoldModulePorts = Readonly<{
   circuitCount: () => number;
   foldSelection: (name: string, selectedIds: readonly string[]) => Promise<FoldModuleResult | null>;
   setProjectLive: (project: FoldModuleResult["project"]) => void;
+  currentProject?: () => FoldModuleResult["project"] | null | undefined;
   createSubcircuitId: () => string;
   dispatchBatch: (commands: readonly unknown[]) => void;
   refreshChildLibrary: (result: FoldModuleResult) => Promise<void>;
@@ -62,8 +64,12 @@ export async function runStudioFoldModule(p: StudioFoldModulePorts): Promise<voi
   if (p.operationKey) pendingFolds.add(p.operationKey);
   try {
     await foldStudioSelection(p, ids);
-  } catch {
-    p.setStatus(t("status.couldNotFold", p.locale));
+  } catch (error) {
+    p.setStatus(
+      error instanceof FoldTopologyError
+        ? foldTopologyStatus(p.locale, error.reason)
+        : t("status.couldNotFold", p.locale),
+    );
   } finally {
     if (p.operationKey) pendingFolds.delete(p.operationKey);
   }
@@ -81,7 +87,17 @@ async function foldStudioSelection(p: StudioFoldModulePorts, ids: readonly strin
   // Resolve the child before publishing a parent that depends on it.
   // A failed load leaves the editable parent intact and reports a retryable error.
   await p.refreshChildLibrary(result);
-  p.setProjectLive(result.project);
+  const current = p.currentProject?.();
+  if (
+    p.currentProject &&
+    (!current ||
+      current.id !== result.project.id ||
+      !current.circuitDocuments[result.childCircuitId])
+  ) {
+    p.setStatus(t("status.couldNotFold", p.locale));
+    return;
+  }
+  p.setProjectLive(current ?? result.project);
   // Remove folded parts and place the sealed module in one undoable action.
   const subId = p.createSubcircuitId();
   p.dispatchBatch([
@@ -139,4 +155,14 @@ async function foldStudioSelection(p: StudioFoldModulePorts, ids: readonly strin
   } catch {
     /* */
   }
+}
+
+function foldTopologyStatus(locale: LocaleId, reason: FoldTopologyError["reason"]): string {
+  if (reason === "shared-junction")
+    return locale === "pt-BR"
+      ? "Selecione todos os ramos desta junção ou desconecte o cruzamento antes de criar um chip."
+      : "Select every branch of this junction, or disconnect the crossing before making a chip.";
+  return locale === "pt-BR"
+    ? "Uma junção está incompleta. Reconecte seus fios antes de criar um chip."
+    : "A junction is incomplete. Reconnect its wires before making a chip.";
 }

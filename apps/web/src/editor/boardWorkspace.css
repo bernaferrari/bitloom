@@ -1,54 +1,403 @@
-.cs-pcb-workspace { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; color: var(--foreground); background: var(--cs-board-ground, var(--background)); isolation: isolate; font-size: 12px; }
-.cs-pcb-header { display: flex; gap: 16px; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--cs-panel-rule, var(--border)); background: var(--cs-panel-fill, var(--card)); }
-.cs-pcb-title { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
-.cs-pcb-title strong { font-size: 14px; font-weight: 600; }
-.cs-pcb-title span, .cs-pcb-caption { color: var(--muted-foreground); font-size: 11px; line-height: 1.65; }
-.cs-pcb-button { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 9px; color: inherit; background: var(--cs-field-fill, var(--card)); cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease; }
-.cs-pcb-button:hover:not(:disabled), .cs-pcb-net:hover { background: var(--accent); }
-.cs-pcb-button:focus-visible, .cs-pcb-net:focus-visible, .cs-pcb-field select:focus-visible, .cs-pcb-canvas:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.cs-pcb-button:disabled { opacity: .4; cursor: default; }
-.cs-pcb-button[aria-pressed="true"] { border-color: #8ebbad; background: #2b4a40; }
-.cs-pcb-primary { color: #162e25; background: #c9dec8; border-color: #c9dec8; font-weight: 600; }
-.cs-pcb-primary:hover:not(:disabled) { background: #e0ecd9; }
-.cs-pcb-body { display: flex; flex: 1; min-height: 0; }
-.cs-pcb-sidebar { width: 248px; flex-shrink: 0; overflow-y: auto; padding: 20px 16px; border-right: 1px solid var(--cs-panel-rule, var(--border)); background: var(--cs-panel-fill, var(--card)); }
-.cs-pcb-section-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; }
-.cs-pcb-section-heading:not(:first-child) { margin-top: 28px; }
-.cs-pcb-section-heading strong { font-weight: 600; }
-.cs-pcb-field { display: flex; flex-direction: column; gap: 7px; color: var(--muted-foreground); }
-.cs-pcb-field select { min-height: 40px; padding: 8px; border-radius: 8px; color: var(--foreground); border: 1px solid var(--border); background: var(--cs-board-ground, var(--background)); }
-.cs-pcb-stackup { margin-top: 14px; font-variant-numeric: tabular-nums; }
-.cs-pcb-stackup > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; color: var(--muted-foreground); }
-.cs-pcb-stackup > div + div { border-top: 1px solid var(--border); }
-.cs-pcb-nets { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
-.cs-pcb-net { display: flex; min-height: 42px; gap: 8px; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid transparent; border-radius: 8px; color: inherit; background: transparent; cursor: pointer; }
-.cs-pcb-net[aria-pressed="true"] { border-color: #87ad9e; background: #345044; }
-.cs-pcb-net > span:last-child { color: var(--muted-foreground); font-size: 10px; }
-.cs-pcb-actions { display: flex; flex-direction: column; gap: 7px; }
-.cs-pcb-actions .cs-pcb-button { justify-content: flex-start; }
-.cs-pcb-route-card { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; padding: 12px; border: 1px solid #779d81; border-radius: 10px; }
-.cs-pcb-route-card > span { font-size: 11px; color: var(--muted-foreground); }
-.cs-pcb-checks { margin-top: 24px; font-size: 11px; }
-.cs-pcb-checks summary { cursor: pointer; padding: 8px 0; }
-.cs-pcb-checks p { line-height: 1.6; color: var(--muted-foreground); }
-.cs-pcb-checks button { display: block; text-align: left; min-height: 40px; margin-top: 8px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.cs-pcb-canvas { flex: 1; position: relative; min-width: 0; min-height: 0; background: radial-gradient(ellipse at 50% 42%, #26352e 0%, #141c1a 75%); }
-.cs-pcb-viewport { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; }
-.cs-pcb-pad { cursor: crosshair; }
-.cs-pcb-label { fill: #e1e4d3; font-family: inherit; font-size: 11px; font-weight: 500; pointer-events: none; }
-.cs-pcb-pin-label { fill: #d5dfd4; font-size: 10px; }
-.cs-pcb-canvas-tools { position: absolute; top: 16px; right: 16px; display: flex; gap: 6px; }
-.cs-pcb-guidance { position: absolute; bottom: 20px; left: 24px; right: 24px; max-width: 640px; padding: 12px 16px; border: 1px solid #7f9a8726; border-radius: 10px; background: #14221eea; color: #c0d0c5; line-height: 1.7; pointer-events: none; font-size: 11px; }
-.cs-pcb-guidance span { display: block; color: #92a99c; }
-.cs-pcb-welcome { margin: auto; padding: 32px; max-width: 550px; }
-.cs-pcb-eyebrow { color: #a9c8b4; text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
-.cs-pcb-welcome h2 { font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; margin: 16px 0; text-wrap: balance; }
-.cs-pcb-welcome > p { color: var(--muted-foreground); line-height: 1.7; margin-bottom: 24px; }
-.cs-pcb-welcome .cs-pcb-caption { margin-top: 16px; }
-@media (max-width: 800px) { .cs-pcb-header { padding: 12px; gap: 8px; } .cs-pcb-title span { display: none; } .cs-pcb-sidebar { width: 204px; padding: 14px 12px; } .cs-pcb-guidance { left: 12px; right: 12px; bottom: 12px; } .cs-pcb-button { min-height: 44px; } }
-@media (max-width: 600px) { .cs-pcb-body { flex-direction: column-reverse; } .cs-pcb-sidebar { width: 100%; max-height: 42%; border-right: 0; border-top: 1px solid var(--cs-panel-rule, var(--border)); } .cs-pcb-actions { flex-direction: row; flex-wrap: wrap; } .cs-pcb-canvas { min-height: 260px; } .cs-pcb-guidance { font-size: 10px; } .cs-pcb-title strong { font-size: 12px; } }
+.cs-pcb-workspace {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+  background: var(--cs-board-ground, var(--background));
+  isolation: isolate;
+  font-size: 12px;
+}
+.cs-pcb-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cs-panel-rule, var(--border));
+  background: var(--cs-panel-fill, var(--card));
+}
+.cs-pcb-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.cs-pcb-title strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-pcb-title span,
+.cs-pcb-caption {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.65;
+}
+.cs-pcb-button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: inherit;
+  background: var(--cs-field-fill, var(--card));
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.cs-pcb-button:hover:not(:disabled),
+.cs-pcb-net:hover {
+  background: var(--accent);
+}
+.cs-pcb-button:focus-visible,
+.cs-pcb-net:focus-visible,
+.cs-pcb-field select:focus-visible,
+.cs-pcb-canvas:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.cs-pcb-canvas:focus-visible {
+  outline-color: #c9dec8;
+}
+.cs-pcb-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cs-pcb-primary {
+  color: #162e25;
+  background: #c9dec8;
+  border-color: #c9dec8;
+  font-weight: 600;
+}
+.cs-pcb-primary:hover:not(:disabled) {
+  background: #e0ecd9;
+}
+.cs-pcb-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.cs-pcb-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-right: 1px solid var(--cs-panel-rule, var(--border));
+  background: var(--cs-panel-fill, var(--card));
+}
+.cs-pcb-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.cs-pcb-section-heading:not(:first-child) {
+  margin-top: 28px;
+}
+.cs-pcb-section-heading strong {
+  font-weight: 600;
+}
+.cs-pcb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--muted-foreground);
+}
+.cs-pcb-field select {
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  background: var(--cs-board-ground, var(--background));
+}
+.cs-pcb-stackup,
+.cs-pcb-title,
+.cs-pcb-caption {
+  font-variant-numeric: tabular-nums;
+}
+.cs-pcb-stackup {
+  margin-top: 14px;
+}
+.cs-pcb-layer-color {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: var(--pcb-layer-color);
+  border-radius: 2px;
+}
+.cs-pcb-layer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.cs-pcb-stackup > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--muted-foreground);
+}
+.cs-pcb-stackup > div + div {
+  border-top: 1px solid var(--border);
+}
+.cs-pcb-nets {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.cs-pcb-net {
+  display: flex;
+  min-height: 44px;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.cs-pcb-net > span:last-child {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.cs-pcb-net > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.cs-pcb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cs-pcb-actions .cs-pcb-button {
+  justify-content: flex-start;
+}
+.cs-pcb-route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #779d81;
+  border-radius: 10px;
+}
+.cs-pcb-route-card > span {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.cs-pcb-checks {
+  margin-top: 24px;
+  font-size: 11px;
+}
+.cs-pcb-checks summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+}
+.cs-pcb-checks p {
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.cs-pcb-checks button {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  min-height: 44px;
+  margin-top: 8px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cs-pcb-canvas {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 42%, #26352e 0%, #141c1a 75%);
+}
+.cs-pcb-viewport {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.cs-pcb-viewport[data-routing="true"] {
+  cursor: crosshair;
+}
+.cs-pcb-viewport[data-routing="false"] [data-net-id] {
+  cursor: pointer;
+}
+.cs-pcb-label {
+  fill: #e1e4d3;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.cs-pcb-pin-label {
+  fill: #d5dfd4;
+  font-size: 10px;
+}
+.cs-pcb-canvas-tools {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+}
+.cs-pcb-guidance {
+  position: absolute;
+  bottom: 20px;
+  left: 24px;
+  right: 24px;
+  max-width: 640px;
+  padding: 12px 16px;
+  border: 1px solid #7f9a8726;
+  border-radius: 10px;
+  background: #14221eea;
+  color: #c0d0c5;
+  line-height: 1.7;
+  pointer-events: none;
+  font-size: 11px;
+}
+.cs-pcb-guidance span {
+  display: block;
+  color: #92a99c;
+}
+.cs-pcb-welcome {
+  margin: auto;
+  padding: 32px;
+  max-width: 550px;
+}
+.cs-pcb-eyebrow {
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10px;
+}
+.cs-pcb-welcome h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 16px 0;
+  text-wrap: balance;
+}
+.cs-pcb-welcome > p {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+.cs-pcb-welcome .cs-pcb-caption {
+  margin-top: 16px;
+}
+.cs-pcb-welcome [role="alert"] {
+  padding: 12px;
+  border: 1px solid var(--destructive);
+  border-radius: 9px;
+}
+@media (max-width: 800px) {
+  .cs-pcb-header {
+    padding: 12px;
+    gap: 8px;
+  }
+  .cs-pcb-title span {
+    display: none;
+  }
+  .cs-pcb-sidebar {
+    width: 204px;
+    padding: 14px 12px;
+  }
+  .cs-pcb-guidance {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .cs-pcb-body {
+    flex-direction: column-reverse;
+  }
+  .cs-pcb-sidebar {
+    width: 100%;
+    max-height: 42%;
+    border-right: 0;
+    border-top: 1px solid var(--cs-panel-rule, var(--border));
+  }
+  .cs-pcb-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .cs-pcb-canvas {
+    min-height: 260px;
+  }
+  .cs-pcb-guidance {
+    font-size: 10px;
+  }
+  .cs-pcb-title strong {
+    font-size: 12px;
+  }
+}
 
-.cs-pcb-viewport { --pcb-board: #173c35; --pcb-edge: #527c6a; --pcb-side: #284c3a; --pcb-top-edge: #6c937c; --pcb-via: #ceaf6c; --pcb-hole: #142a25; --pcb-body-side: #242f31; --pcb-body-edge: #647273; --pcb-body: #303b3c; --pcb-body-top-edge: #8d9993; --pcb-pad: #d4b971; --pcb-pad-edge: #f0dfac; }
-.cs-pcb-workspace .cs-pcb-net[aria-pressed="true"], .cs-pcb-workspace .cs-pcb-button[aria-pressed="true"] { color: var(--foreground); background: color-mix(in oklch, var(--success) 16%, var(--card)); border-color: color-mix(in oklch, var(--success) 45%, var(--border)); }
-.cs-studio[data-board-open="true"] .cs-studio-top, .cs-studio[data-board-open="true"] .cs-studio-left, .cs-studio[data-board-open="true"] .cs-studio-right { display: none; }
-.cs-studio[data-board-open="true"] .cs-studio-canvas { inset: 0; }
+.cs-pcb-viewport {
+  --pcb-board: #173c35;
+  --pcb-edge: #527c6a;
+  --pcb-side: #284c3a;
+  --pcb-top-edge: #6c937c;
+  --pcb-via: #ceaf6c;
+  --pcb-hole: #142a25;
+  --pcb-body-side: #242f31;
+  --pcb-body-edge: #647273;
+  --pcb-body: #303b3c;
+  --pcb-body-top-edge: #8d9993;
+  --pcb-pad: #d4b971;
+  --pcb-pad-edge: #f0dfac;
+}
+.cs-pcb-workspace .cs-pcb-net[aria-pressed="true"],
+.cs-pcb-workspace .cs-pcb-button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: color-mix(in oklch, var(--success) 16%, var(--card));
+  border-color: color-mix(in oklch, var(--success) 45%, var(--border));
+}
+.cs-studio[data-board-open="true"] .cs-studio-top,
+.cs-studio[data-board-open="true"] .cs-studio-left,
+.cs-studio[data-board-open="true"] .cs-studio-right {
+  display: none;
+}
+.cs-studio[data-board-open="true"] .cs-studio-canvas {
+  inset: 0;
+  grid-row: 1;
+  grid-column: 1;
+}
+.cs-studio[data-board-open="true"]:has(.cs-pcb-workspace) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.cs-pcb-checks summary:focus-visible,
+.cs-pcb-checks button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

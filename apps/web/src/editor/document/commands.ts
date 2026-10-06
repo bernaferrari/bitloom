@@ -117,7 +117,21 @@ export type DeleteJunctionCommand = Readonly<{
   id: JunctionId;
   origin?: string;
 }>;
+export type EditorCircuitLayer = Readonly<{
+  id: string;
+  name: string;
+  visible: boolean;
+  locked?: boolean;
+  color?: string;
+  z?: number;
+}>;
+export type MergeLayersCommand = Readonly<{
+  type: "layers.merge";
+  layers: readonly EditorCircuitLayer[];
+  origin?: string;
+}>;
 export type AtomicEditorCommand =
+  | MergeLayersCommand
   | PlaceComponentCommand
   | MoveComponentCommand
   | DeleteComponentCommand
@@ -155,6 +169,7 @@ export type EditorCommandPorts = Readonly<{
   ) => JunctionId;
   moveJunction: (id: JunctionId, position: EditorPoint, origin?: string) => void;
   deleteJunction: (id: JunctionId, origin?: string) => void;
+  mergeLayers?: (layers: readonly EditorCircuitLayer[], origin?: string) => void;
   transact: (origin: string, run: () => void) => void;
 }>;
 export type EditorCommandHistory = Readonly<{ stopCapturing: () => void }>;
@@ -181,6 +196,9 @@ export function dispatchEditorCommand(
   ports: EditorCommandPorts,
 ): ComponentId | WireId | JunctionId | void {
   switch (command.type) {
+    case "layers.merge":
+      if (!ports.mergeLayers) throw new Error("Layer merge adapter unavailable");
+      return ports.mergeLayers(command.layers, command.origin);
     case "component.place":
       return ports.placeComponent(command.typeId, command.position, command.options);
     case "component.move":
@@ -259,6 +277,9 @@ function dispatchAtomicEditorCommand(
   ports: EditorCommandPorts,
 ): ComponentId | WireId | JunctionId | void {
   switch (command.type) {
+    case "layers.merge":
+      if (!ports.mergeLayers) throw new Error("Layer merge adapter unavailable");
+      return ports.mergeLayers(command.layers, command.origin);
     case "component.place":
       return ports.placeComponent(command.typeId, command.position, command.options);
     case "component.move":

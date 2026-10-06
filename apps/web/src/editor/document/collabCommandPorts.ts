@@ -3,6 +3,8 @@ import {
   listComponents,
   listJunctions,
   listWires,
+  listLayers,
+  setLayers,
   addJunction,
   deleteComponent,
   deleteWire,
@@ -53,6 +55,13 @@ export function createCollabCommandPorts(
     }, origin);
   };
   return {
+    mergeLayers: (layers, origin = "local") => {
+      const current = listLayers(binding);
+      const missing = layers.filter(
+        (layer) => !current.some((existing) => existing.id === layer.id),
+      );
+      if (missing.length) setLayers(binding, [...current, ...missing], origin);
+    },
     placeComponent: (typeId, position, options) =>
       placeComponent(binding, typeId, position, options),
     moveComponent: (id, position, origin) => updateComponent(id, position, origin),

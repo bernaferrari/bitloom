@@ -55,8 +55,12 @@ export function createStudioProjectionController(shell: StudioShellPort, rail: S
     boardLoaded,
     openBoard: () => {
       shell.cancelSpatialTransition?.();
-      shell.clearPlacePreview(); shell.setTool("select"); shell.setSelectionMenu(null);
-      shell.renderer()?.stop(); setBoardLoaded(true); setBoardOpen(true);
+      shell.clearPlacePreview();
+      shell.setTool("select");
+      shell.setSelectionMenu(null);
+      shell.renderer()?.stop();
+      setBoardLoaded(true);
+      setBoardOpen(true);
       queueMicrotask(() => document.querySelector<HTMLElement>("[data-pcb-workspace]")?.focus());
     },
     closeBoard: () => {
@@ -80,19 +84,32 @@ export function createStudioProjectionController(shell: StudioShellPort, rail: S
       return placed;
     },
     change,
-    switcher: <div class="flex items-center gap-1">
-      <StudioViewSwitcher locale={shell.localeId()} mode={mode()} onChange={change} />
-      <Show when={shell.savePhysicalBoard && shell.props.project.metadata.experience !== "play"}>
-        <button type="button" class="cs-view-option" data-open-board-layout
-          title={shell.localeId() === "pt-BR" ? "Layout físico da placa" : "Physical board layout"}
-          onClick={() => {
-            shell.cancelSpatialTransition?.(); shell.clearPlacePreview(); shell.setTool("select");
-            shell.setSelectionMenu(null); shell.renderer()?.stop(); setBoardLoaded(true); setBoardOpen(true);
-          }}>
-          {shell.localeId() === "pt-BR" ? "Placa" : "Board"}
-        </button>
-      </Show>
-    </div>,
+    switcher: (
+      <div class="flex items-center gap-1">
+        <StudioViewSwitcher locale={shell.localeId()} mode={mode()} onChange={change} />
+        <Show when={shell.savePhysicalBoard && shell.props.project.metadata.experience !== "play"}>
+          <button
+            type="button"
+            class="cs-view-option"
+            data-open-board-layout
+            title={
+              shell.localeId() === "pt-BR" ? "Layout físico da placa" : "Physical board layout"
+            }
+            onClick={() => {
+              shell.cancelSpatialTransition?.();
+              shell.clearPlacePreview();
+              shell.setTool("select");
+              shell.setSelectionMenu(null);
+              shell.renderer()?.stop();
+              setBoardLoaded(true);
+              setBoardOpen(true);
+            }}
+          >
+            {shell.localeId() === "pt-BR" ? "Placa" : "Board"}
+          </button>
+        </Show>
+      </div>
+    ),
   };
 }
 
@@ -112,7 +129,7 @@ export function StudioProjectionWorkspace(props: {
         ref={view.setDebugMount}
         class="pointer-events-none absolute inset-0 z-40"
         data-projection-debug-overlay
-        style={{ display: view.boardOpen() ? "none" : undefined }}
+        hidden={view.boardOpen()}
       />
       <div
         class="cs-board-2d"
@@ -153,7 +170,7 @@ export function StudioProjectionWorkspace(props: {
               }
             >
               <SpatialWorkspace
-                active={view.mode() !== "2d"}
+                active={view.mode() !== "2d" && !view.boardOpen()}
                 mode={view.spatialMode()}
                 locale={view.shell.localeId()}
                 getScene={() => view.shell.projectionScene?.() ?? view.shell.renderer()?.getScene()}
@@ -202,12 +219,42 @@ export function StudioProjectionWorkspace(props: {
       </Show>
       <Show when={view.boardLoaded() && view.shell.savePhysicalBoard}>
         <div hidden={!view.boardOpen()} inert={!view.boardOpen()} aria-hidden={!view.boardOpen()}>
-          <Suspense fallback={<div class="cs-spatial-recovery" role="status">{view.shell.localeId() === "pt-BR" ? "Preparando a placa…" : "Preparing your board…"}</div>}>
-            <BoardWorkspace active={view.boardOpen()} locale={view.shell.localeId()}
-              project={() => view.shell.physicalBoardProject?.() ?? view.shell.props.project}
-              canMutate={(view.shell.canMutate?.() ?? false) && view.shell.collaborationState().mode === "local"}
-              onSave={view.shell.savePhysicalBoard!} onClose={view.closeBoard} />
-          </Suspense>
+          <ErrorBoundary
+            fallback={() => (
+              <div class="cs-spatial-recovery" role="alert">
+                <p>
+                  {view.shell.localeId() === "pt-BR"
+                    ? "Não foi possível abrir a placa."
+                    : "This board could not open."}
+                </p>
+                <button type="button" class="cs-btn" onClick={view.closeBoard}>
+                  {view.shell.localeId() === "pt-BR" ? "Voltar ao circuito" : "Return to circuit"}
+                </button>
+              </div>
+            )}
+          >
+            <Suspense
+              fallback={
+                <div class="cs-spatial-recovery" role="status">
+                  {view.shell.localeId() === "pt-BR"
+                    ? "Preparando a placa…"
+                    : "Preparing your board…"}
+                </div>
+              }
+            >
+              <BoardWorkspace
+                active={view.boardOpen()}
+                locale={view.shell.localeId()}
+                project={() => view.shell.physicalBoardProject?.() ?? view.shell.props.project}
+                canMutate={
+                  (view.shell.canMutate?.() ?? false) &&
+                  view.shell.collaborationState().mode === "local"
+                }
+                onSave={view.shell.savePhysicalBoard!}
+                onClose={view.closeBoard}
+              />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       </Show>
     </>

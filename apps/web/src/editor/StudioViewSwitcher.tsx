@@ -5,9 +5,10 @@ export type StudioViewMode = "2d" | "2.5d" | "3d";
 
 const modes: readonly StudioViewMode[] = ["2d", "2.5d", "3d"];
 
-/** All projections belong to the same circuit; changing view never edits it. */
+/** Projections share one document; changing the view never edits it. */
 export function StudioViewSwitcher(props: {
   locale: LocaleId;
+  label?: string;
   mode: StudioViewMode;
   onChange: (mode: StudioViewMode) => void;
 }) {
@@ -20,7 +21,7 @@ export function StudioViewSwitcher(props: {
     <div
       class="cs-view-switcher"
       role="group"
-      aria-label={props.locale === "pt-BR" ? "Vista do circuito" : "Circuit view"}
+      aria-label={props.label ?? (props.locale === "pt-BR" ? "Vista do circuito" : "Circuit view")}
     >
       <For each={modes}>
         {(mode) => (

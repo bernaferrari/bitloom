@@ -27,6 +27,9 @@ Students, professionals and gamers share this loop: **build → stimulate → ob
 - The waveform/probe debugger belongs to every projection. Changing the view preserves watched signals, breakpoints and measured history. A plain tree selection clears unrelated wire selection; Shift preserves additive intent.
 - Permissions apply to the live action and its commit. Read-only users can navigate and inspect, with controls and wording that describe those actions.
 - Interaction work is bounded by changed or visible objects. Hover uses coalesced pointer updates; unused views remain idle. Scale tests protect bounded document reads without pretending to prove a frame rate.
+- A schematic crossing is an explicit connectivity decision. Join crossing creates an actual saved junction; separated crossings keep a visible gap. Undo refreshes the running simulation immediately, so the displayed signal agrees with the restored circuit.
+- Physical constraints teach through the preview. A copper layer change introduces a plated via with a measured span; clearance failures explain why the preview cannot be placed. A canceled preview changes no saved board. Connection details exposes the measured copper islands, layer lengths and via costs on demand.
+- Navigation preserves edit intent. A pinch, modified click, lost capture, scroll or camera drag cannot place copper on release. Space and Enter still activate native controls; route shortcuts belong to the editing surface.
 
 ## Next capability work, in order
 
@@ -34,7 +37,7 @@ Students, professionals and gamers share this loop: **build → stimulate → ob
 2. **Make explanation consistent across models and views.** Add packed driver provenance and an exact-pin/net inspection action in every projection. Translate electrical-check codes and object IDs into named parts, pins and a useful next action.
 3. **Turn analysis into an experiment.** Let a user try a truth-table row with temporary runtime inputs, compare expected and observed outputs, inspect why, and restore the prior inputs. Bind the experiment to stable component identities and document revision.
 4. **Explain time with recorded evidence.** Show the accepted clock edge and recorded D/CLK/Q changes, including held values. Distinguish logical steps from modeled picoseconds. Reading history must preserve the live circuit state.
-5. **Extend into real electronics.** Follow the [logic-to-PCB progression](./logic-to-pcb.md): logical-port to physical-pin mapping, verified devices and footprints, explicit physical units and board stackup, routing constraints, authoritative checks and reproducible manufacturing exports.
+5. **Extend the physical foundation into real electronics.** The [logic-to-PCB progression](./logic-to-pcb.md) now has explicit board units, stackup, pads, copper, plated vias, local routing and planar checks. Next: logical-port to physical-pin mapping UI, verified devices and footprint placement, broader electrical and manufacturing rules, and reproducible fabrication exports.
 
 ## How to judge the result
 

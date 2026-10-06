@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { FoldTopologyError } from "../lib/foldCircuitTopology";
 import { uiText as t } from "../lib/i18n";
+import { createBoardCrossingExample, createEmptyProject } from "@signal-foundry/project-model";
 import {
   foldModuleName,
   foldSealStatus,
@@ -45,6 +47,81 @@ function stubPorts(overrides: Partial<StudioFoldModulePorts> = {}): StudioFoldMo
 }
 
 describe("studio fold module", () => {
+  it("publishes the latest board revision saved while the child library was loading", async () => {
+    const project = { ...createEmptyProject(), boards: [createBoardCrossingExample()] };
+    let current = project;
+    let release!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const setProjectLive = vi.fn();
+    const dispatchBatch = vi.fn();
+    const ports = stubPorts({
+      foldSelection: async () => ({
+        project,
+        childCircuitId: project.activeCircuitId!,
+        childName: "Chip",
+        origin: { x: 8, y: 8 },
+        selectedIds: ["a"],
+        componentCount: 1,
+        childComponents: [],
+        childWires: [],
+      }),
+      currentProject: () => current,
+      refreshChildLibrary: vi.fn(() => ready),
+      setProjectLive,
+      dispatchBatch,
+    });
+    const folding = runStudioFoldModule(ports);
+    await vi.waitFor(() => expect(ports.refreshChildLibrary).toHaveBeenCalledOnce());
+    current = {
+      ...project,
+      boards: [{ ...project.boards[0]!, name: "New copper while waiting" }],
+      metadata: { note: "latest project metadata" },
+    };
+    release();
+    await folding;
+    expect(setProjectLive).toHaveBeenCalledExactlyOnceWith(current);
+    expect(dispatchBatch).toHaveBeenCalledOnce();
+    expect(project.boards[0]!.name).not.toBe(current.boards[0]!.name);
+  });
+
+  it.each(["missing", "different", "missing-child"])(
+    "does not publish or place a chip into a %s project after loading",
+    async (change) => {
+      const project = createEmptyProject();
+      const current =
+        change === "missing"
+          ? null
+          : change === "different"
+            ? createEmptyProject()
+            : { ...project, circuitDocuments: {} };
+      const setProjectLive = vi.fn();
+      const dispatchBatch = vi.fn();
+      const setStatus = vi.fn();
+      await runStudioFoldModule(
+        stubPorts({
+          foldSelection: async () => ({
+            project,
+            childCircuitId: project.activeCircuitId!,
+            childName: "Chip",
+            origin: { x: 8, y: 8 },
+            selectedIds: ["a"],
+            componentCount: 1,
+            childComponents: [],
+            childWires: [],
+          }),
+          currentProject: () => current,
+          setProjectLive,
+          dispatchBatch,
+          setStatus,
+        }),
+      );
+      expect(setProjectLive).not.toHaveBeenCalled();
+      expect(dispatchBatch).not.toHaveBeenCalled();
+      expect(setStatus).toHaveBeenCalledWith(t("status.couldNotFold", "en"));
+    },
+  );
   it("keeps the parent circuit intact until its child library is ready", async () => {
     let release!: () => void;
     const ready = new Promise<void>((resolve) => {
@@ -117,6 +194,33 @@ describe("studio fold module", () => {
     expect(ports.foldSelection).toHaveBeenCalledTimes(2);
     expect(setStatus).toHaveBeenCalledWith(t("status.couldNotFold", "en"));
   });
+  it.each(["en", "pt-BR"] as const)(
+    "explains an outside junction branch in %s without publishing or editing",
+    async (locale) => {
+      const setStatus = vi.fn();
+      const dispatchBatch = vi.fn();
+      const setProjectLive = vi.fn();
+      await runStudioFoldModule(
+        stubPorts({
+          locale,
+          setStatus,
+          dispatchBatch,
+          setProjectLive,
+          foldSelection: async () => {
+            throw new FoldTopologyError("shared-junction");
+          },
+        }),
+      );
+      expect(setStatus).toHaveBeenCalledExactlyOnceWith(
+        locale === "pt-BR"
+          ? "Selecione todos os ramos desta junção ou desconecte o cruzamento antes de criar um chip."
+          : "Select every branch of this junction, or disconnect the crossing before making a chip.",
+      );
+      expect(dispatchBatch).not.toHaveBeenCalled();
+      expect(setProjectLive).not.toHaveBeenCalled();
+    },
+  );
+
   it("names and seals a folded chip", () => {
     expect(foldModuleName("en", 3)).toBe(t("status.moduleName", "en").replace("{n}", "3"));
     expect(foldSealStatus("en", "ALU", 2)).toContain("ALU");

@@ -4,13 +4,17 @@ import { selectionBoundsOf } from "./selection/geometry";
 export function selectionDocumentBounds(ids: readonly string[], components: readonly YComponent[],
   wireIds: readonly string[], wires: readonly YWire[], size: (component: YComponent) => { w: number; h: number }) {
   const parts = ids.length ? selectionBoundsOf(ids, components, size) : null;
-  const points = wires.filter((wire) => wireIds.includes(String(wire.id))).flatMap((wire) => {
-    const result: { x: number; y: number }[] = [];
-    for (let i = 0; i + 1 < wire.points.length; i += 2) if (Number.isFinite(wire.points[i]) && Number.isFinite(wire.points[i + 1])) result.push({ x: wire.points[i]!, y: wire.points[i + 1]! });
-    return result;
-  });
-  if (parts) points.push({ x: parts.x, y: parts.y }, { x: parts.x + parts.w, y: parts.y + parts.h });
-  if (!points.length) return null;
-  const minX = Math.min(...points.map((point) => point.x)), minY = Math.min(...points.map((point) => point.y));
-  return { x: minX, y: minY, w: Math.max(...points.map((point) => point.x)) - minX, h: Math.max(...points.map((point) => point.y)) - minY };
+  let minX = parts?.x ?? Infinity, minY = parts?.y ?? Infinity;
+  let maxX = parts ? parts.x + parts.w : -Infinity, maxY = parts ? parts.y + parts.h : -Infinity;
+  const selected = new Set(wireIds);
+  for (const wire of wires) {
+    if (!selected.has(String(wire.id))) continue;
+    for (let i = 0; i + 1 < wire.points.length; i += 2) {
+      const x = wire.points[i]!, y = wire.points[i + 1]!;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+    }
+  }
+  return Number.isFinite(minX) ? { x: minX, y: minY, w: maxX - minX, h: maxY - minY } : null;
 }

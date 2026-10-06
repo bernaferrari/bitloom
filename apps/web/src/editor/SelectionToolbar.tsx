@@ -71,8 +71,14 @@ function Command(props: {
 }
 
 export function SelectionToolbar(props: SelectionToolbarProps) {
+  const crossingEditable = () =>
+    props.canMutate && !!props.crossing && props.crossing.kind !== "blocked";
   return (
-    <Show when={toolbarVisible(props.visible, props.position)}>
+    <Show
+      when={
+        toolbarVisible(props.visible, props.position) && (!props.wireOnly || crossingEditable())
+      }
+    >
       <div
         class="cs-sel-toolbar"
         style={{
@@ -116,7 +122,7 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
             01
           </Command>
         </Show>
-        <Show when={props.canMutate && props.crossing && props.crossing.kind !== "blocked"}>
+        <Show when={crossingEditable()}>
           <Command
             action={props.crossing?.kind === "join" ? "join-crossing" : "separate-crossing"}
             title={`${wireCrossingCopy(props.crossing!, props.locale).description} (J)`}

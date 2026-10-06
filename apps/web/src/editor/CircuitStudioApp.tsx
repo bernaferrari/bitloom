@@ -923,6 +923,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setStatus,
     studyExportedStatus: () => t("status.studyDataDownloaded", localeId()),
     getUndo: () => undo,
+    onHistoryApplied: () => { refresh(); if (simRunning()) runSim(); },
     getActiveMission: activeMission,
   });
   const {

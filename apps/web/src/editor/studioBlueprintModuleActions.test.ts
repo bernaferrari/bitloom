@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createStudioBlueprintModuleActions,
   type StudioBlueprintModulePorts,
 } from "./studioBlueprintModuleActions";
+
+import { createCircuitDoc, placeComponent, snapshotCircuit } from "@signal-foundry/collab";
+import { listBlueprints, saveBlueprint, type Blueprint } from "../lib/blueprints";
 
 const stubBinding = {} as NonNullable<
   StudioBlueprintModulePorts["binding"] extends () => infer B ? B : never
@@ -56,6 +59,62 @@ describe("studioBlueprintModuleActions", () => {
     expect(statuses).toHaveLength(1);
     expect(statuses[0]).not.toBe("");
   });
+
+  it.each(["en", "pt-BR"] as const)(
+    "reports unavailable storage in %s without replacing the saved list or armed pattern",
+    (locale) => {
+      localStorage.clear();
+      const old: Blueprint = {
+        id: "existing",
+        name: "Previous pattern",
+        createdAt: "2026-01-01",
+        components: [],
+        wires: [],
+      };
+      saveBlueprint(old);
+      const binding = createCircuitDoc("storage-failure" as never, "Main");
+      const source = placeComponent(binding, "C-INPUT", { x: 0, y: 0 }, { label: "A" });
+      const before = snapshotCircuit(binding);
+      const setStatus = vi.fn();
+      const setBlueprints = vi.fn();
+      const setBlueprintStamp = vi.fn();
+      const setTool = vi.fn();
+      const track = vi.fn();
+      const write = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+        throw new Error("QuotaExceededError: site storage denied");
+      });
+      try {
+        createStudioBlueprintModuleActions(
+          basePorts({
+            binding: () => binding,
+            selectedIds: () => [source],
+            blueprints: () => [old],
+            locale: () => locale,
+            setStatus,
+            setBlueprints,
+            setBlueprintStamp,
+            setTool,
+            track,
+          }),
+        ).saveBlueprint();
+        expect(setStatus).toHaveBeenCalledExactlyOnceWith(
+          locale === "pt-BR"
+            ? "Não foi possível salvar o blueprint. Libere espaço ou permita o armazenamento deste site e tente novamente."
+            : "Could not save the blueprint. Free some space or allow storage for this site, then try again.",
+        );
+        expect(setBlueprints).not.toHaveBeenCalled();
+        expect(setBlueprintStamp).not.toHaveBeenCalled();
+        expect(setTool).not.toHaveBeenCalled();
+        expect(track).not.toHaveBeenCalled();
+        expect(listBlueprints()).toEqual([old]);
+        expect(snapshotCircuit(binding)).toEqual(before);
+      } finally {
+        write.mockRestore();
+        binding.doc.destroy();
+        localStorage.clear();
+      }
+    },
+  );
 
   it("does not place without mutation rights", () => {
     let dispatched = false;

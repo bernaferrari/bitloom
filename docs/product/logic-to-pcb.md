@@ -23,6 +23,16 @@ Physical PCB design needs an additional board model. Logical gates and digital b
 
 The current editor's Logic, Control and Power floors are circuit organization. They are not a fabrication stackup. Physical copper layers need material, thickness, ordering and clearance rules, and board dimensions need explicit physical units. Keep this boundary visible in the model while making the user's transition smooth.
 
+## Delivered physical foundation
+
+The Studio Board action opens a separate physical workspace within the same saved project. Its flat, orthographic and free-camera views derive from one millimeter-based board: outline, copper and dielectric thicknesses, footprint pads, device envelopes, tracks and plated vias. Exploding layers changes presentation spacing only. Connection details reports actual pads, copper islands, centerline lengths by layer, via drills and spans; Inspect layers reveals the selected connection without changing the document.
+
+The crossing lab provides two independent nets on a 40 × 28 × 1.6 mm board. Manual routing previews orthogonal copper and explicit layer transitions before a single undoable commit. A bounded assisted search provides checked alternatives for a two-pin net. Short, clearance, edge and width failures remain visible; incomplete endpoints, same-pin loops and phantom layer-toggle vias cannot be committed. This is an initial local physical layout workflow, not a general autorouter or a fabrication-ready PCB suite.
+
+Intentional schematic crossings have their own connection action: Join crossing creates a saved junction, and Keep separate removes that junction when it has no third branch. The simulator and all projections use the same saved identities. An insulated crossing, an electrical junction and a physical plated via have different meanings and remain distinct throughout the product.
+
+Project JSON and Git exports preserve physical boards alongside complete circuit sheets. Footprint editing and placement, verified device catalogs, logical-to-package mapping UI, copper pours, mixed-signal solving and manufacturing exports remain the next physical capability work. The [physical domain](./physical-board-model.md) defines the implemented data and validation boundaries.
+
 ## Progression to deliver
 
 1. **Learn and build.** Clear symbols, natural part search, one-step undo, circuit challenges, live signals and useful explanations. Configurable widths, input counts and splitters should replace growing lists of special-case components.
@@ -39,4 +49,4 @@ The current editor's Logic, Control and Power floors are circuit organization. T
 - Parts and signals remain readable in all projections. Depth helps understand a system and is never required to access essential information.
 - Render only on changes, cap pixel density, keep unused views idle, and apply detail/culling limits before adding decorative effects.
 - Physical connectivity and checks remain authoritative even when labels, copper or 3D models are hidden.
-- Describe delivered capabilities accurately. A polished digital simulator and its spatial views are the present foundation; full PCB design is the next domain, with its own validation and exports.
+- Describe delivered capabilities accurately. Digital simulation and the initial local physical board workspace are available; full PCB design still needs verified device realization, placement, broader rules and manufacturing exports.

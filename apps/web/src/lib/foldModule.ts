@@ -1,16 +1,18 @@
 import {
-  addWire,
   createCircuitDoc,
-  placeComponent,
   saveDocToIdb,
+  restoreSnapshot,
+  snapshotCircuit,
+  type CircuitLayer,
+  type YJunction,
   type YComponent,
   type YWire,
 } from "@signal-foundry/collab";
 import { addCircuitToProject, loadProject, saveProject } from "./projectStore";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import type { CircuitId } from "@signal-foundry/core";
-import { createBlueprintFromSelection } from "./blueprints";
-import { toProjectCircuit } from "../editor/workspace/projectSnapshot";
+import { prepareFoldTopology } from "./foldCircuitTopology";
+import { fromProjectCircuit, toProjectCircuit } from "../editor/workspace/projectSnapshot";
 import { componentWorldPins } from "../editor/document/componentGeometry";
 
 export type FoldModuleResult = {
@@ -24,28 +26,11 @@ export type FoldModuleResult = {
   selectedWireIds?: string[];
   componentCount: number;
   /** In-memory child body (also persisted to IDB). */
-  childComponents: {
-    id: string;
-    typeId: string;
-    x: number;
-    y: number;
-    label?: string;
-    variant?: string;
-    refCircuitId?: string;
-    code?: string;
-    inputValue?: string;
-    rotation: number;
-    locked?: boolean;
-    zIndex?: number;
-    layerId?: string;
-  }[];
-  childWires: {
-    id: string;
-    points: number[];
-    bitWidth?: number;
-    label?: string;
-    layerId?: string;
-  }[];
+  childComponents: YComponent[];
+  childWires: YWire[];
+  childJunctions?: YJunction[];
+  childLayers?: CircuitLayer[];
+  childActiveLayerId?: string;
 };
 
 /**
@@ -60,12 +45,17 @@ export async function foldSelectionToModule(
   wires: YWire[],
   selectedIds: string[],
   parentCircuitId: string,
+  junctions?: readonly YJunction[],
+  floorState?: { layers?: readonly CircuitLayer[]; activeLayerId?: string },
 ): Promise<FoldModuleResult | null> {
   const selected = components.filter((c) => selectedIds.includes(c.id as string));
   if (!selected.length) return null;
 
+  const initialProject = loadProject(projectId);
+  const parent = initialProject?.circuitDocuments[parentCircuitId];
+  const savedParent = parent ? fromProjectCircuit(parent) : undefined;
   const geometryLibrary = Object.fromEntries(
-    Object.entries(loadProject(projectId)?.circuitDocuments ?? {}).map(([id, circuit]) => [
+    Object.entries(initialProject?.circuitDocuments ?? {}).map(([id, circuit]) => [
       id,
       {
         components: circuit.components.map((component) => ({
@@ -93,33 +83,20 @@ export async function foldSelectionToModule(
     if (!sourcePin || !portPin) return component;
     return { ...port, x: sourcePin.x - portPin.x, y: sourcePin.y - portPin.y };
   });
-  const bp = createBlueprintFromSelection(
-    name,
+  const origin = {
+    x: Math.min(...selected.map((component) => component.x)),
+    y: Math.min(...selected.map((component) => component.y)),
+  };
+  const prepared = prepareFoldTopology(
     foldComponents,
     wires,
+    junctions ?? savedParent?.junctions ?? [],
     selectedIds,
+    origin,
     geometryLibrary,
   );
-  if (!bp) return null;
-
-  // Folding replaces the selected region with one subcircuit box. Remove every
-  // parent wire that terminates on a selected pin; keeping those old segments
-  // leaves dangling drivers behind (and turns an otherwise valid chip into X).
-  const selectedPins = selected.flatMap((component) =>
-    componentWorldPins(component, geometryLibrary),
-  );
-  const isSelectedPin = (x: number, y: number) =>
-    selectedPins.some((pin) => Math.hypot(pin.x - x, pin.y - y) <= 1);
-  const selectedWireIds = wires
-    .filter((wire) => {
-      const points = wire.points;
-      if (points.length < 4) return false;
-      return (
-        isSelectedPin(points[0]!, points[1]!) ||
-        isSelectedPin(points[points.length - 2]!, points[points.length - 1]!)
-      );
-    })
-    .map((wire) => String(wire.id));
+  const layers = floorState?.layers ?? savedParent?.layers;
+  const activeLayerId = floorState?.activeLayerId ?? savedParent?.activeLayerId;
 
   const childName = (name.trim() || "Module").slice(0, 48);
   const added = addCircuitToProject(projectId, childName);
@@ -136,80 +113,30 @@ export async function foldSelectionToModule(
   saveProject(fixed);
 
   const doc = createCircuitDoc(childCircuitId as never, childName);
-  for (const c of bp.components) {
-    const opts: Parameters<typeof placeComponent>[3] = { rotation: c.rotation };
-    if (c.label !== undefined) opts.label = c.label;
-    if (c.variant !== undefined) opts.variant = c.variant;
-    if (c.locked !== undefined) opts.locked = c.locked;
-    if (c.refCircuitId !== undefined) opts.refCircuitId = c.refCircuitId;
-    if (c.zIndex !== undefined) opts.zIndex = c.zIndex;
-    if (c.code !== undefined) opts.code = c.code;
-    if (c.inputValue !== undefined) opts.inputValue = c.inputValue;
-    if (c.layerId !== undefined) opts.layerId = c.layerId;
-    placeComponent(doc, c.typeId, { x: c.x, y: c.y }, opts);
-  }
-  for (const w of bp.wires) {
-    const pts: { x: number; y: number }[] = [];
-    for (let i = 0; i + 1 < w.points.length; i += 2) {
-      pts.push({ x: w.points[i]!, y: w.points[i + 1]! });
-    }
-    if (pts.length >= 2) {
-      const options: Parameters<typeof addWire>[2] = {};
-      if (w.bitWidth !== undefined) options.bitWidth = w.bitWidth;
-      if (w.label !== undefined) options.label = w.label;
-      if (w.layerId !== undefined) options.layerId = w.layerId;
-      addWire(doc, pts, options);
-    }
-  }
+  restoreSnapshot(doc, {
+    ...prepared,
+    ...(layers ? { layers: layers.map((layer) => ({ ...layer })) } : {}),
+    ...(activeLayerId ? { activeLayerId } : {}),
+  });
 
   // Seed both key styles used by studio (room + library snapshot).
   await saveDocToIdb(`circuit:${childCircuitId}`, doc.doc);
   await saveDocToIdb(childCircuitId, doc.doc);
 
-  const minX = Math.min(...selected.map((c) => c.x));
-  const minY = Math.min(...selected.map((c) => c.y));
+  const child = snapshotCircuit(doc);
+  doc.doc.destroy();
 
-  const { listComponents, listWires } = await import("@signal-foundry/collab");
-  const childComponents = listComponents(doc).map((c) => {
-    const item: FoldModuleResult["childComponents"][number] = {
-      id: c.id as string,
-      typeId: c.typeId,
-      x: c.x,
-      y: c.y,
-      rotation: c.rotation,
-    };
-    if (c.label !== undefined) item.label = c.label;
-    if (c.variant !== undefined) item.variant = c.variant;
-    if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
-    if (c.code !== undefined) item.code = c.code;
-    if (c.inputValue !== undefined) item.inputValue = c.inputValue;
-    if (c.locked !== undefined) item.locked = c.locked;
-    if (c.zIndex !== undefined) item.zIndex = c.zIndex;
-    if (c.layerId !== undefined) item.layerId = c.layerId;
-    return item;
-  });
-  const childWires = listWires(doc).map((w) => {
-    const item: FoldModuleResult["childWires"][number] = {
-      id: w.id as string,
-      points: [...w.points],
-    };
-    if (w.bitWidth !== undefined) item.bitWidth = w.bitWidth;
-    if (w.label !== undefined) item.label = w.label;
-    if (w.layerId !== undefined) item.layerId = w.layerId;
-    return item;
-  });
-
+  // Board edits and other circuit snapshots can land while the independent
+  // child document is being written. Overlay only this child onto the latest
+  // project; never replace newer copper or sibling state with the earlier index.
+  const latest = loadProject(projectId);
+  if (!latest) return null;
   const finalProject: ProjectDocument = {
-    ...fixed,
+    ...latest,
     updatedAt: new Date().toISOString(),
     circuitDocuments: {
-      ...fixed.circuitDocuments,
-      [childCircuitId]: toProjectCircuit({
-        circuitId: childCircuitId,
-        name: childName,
-        components: listComponents(doc),
-        wires: listWires(doc),
-      }),
+      ...latest.circuitDocuments,
+      [childCircuitId]: toProjectCircuit(child),
     },
   };
   saveProject(finalProject);
@@ -218,12 +145,15 @@ export async function foldSelectionToModule(
     project: finalProject,
     childCircuitId,
     childName,
-    origin: { x: minX, y: minY },
+    origin,
     selectedIds: selected.map((c) => c.id as string),
-    selectedWireIds,
-    componentCount: bp.components.length,
-    childComponents,
-    childWires,
+    selectedWireIds: prepared.selectedWireIds,
+    componentCount: child.components.length,
+    childComponents: child.components,
+    childWires: child.wires,
+    childJunctions: child.junctions,
+    ...(child.layers ? { childLayers: child.layers } : {}),
+    ...(child.activeLayerId ? { childActiveLayerId: child.activeLayerId } : {}),
   };
 }
 

@@ -12,11 +12,12 @@ async function command(page: Page, name: string) {
 
 async function savedDocument(page: Page, studio: Locator): Promise<CircuitDocument> {
   await expect(studio).toHaveAttribute("data-document-persisted", "true");
-  return page.evaluate(() => {
+  const circuitId = await page.locator("[data-circuit-switch]").inputValue();
+  return page.evaluate((activeId) => {
     const projectId = location.pathname.split("/").at(-1)!;
     const project = JSON.parse(localStorage.getItem("circuit-studio.m0.projects")!)[projectId];
-    return project.circuitDocuments[project.activeCircuitId];
-  });
+    return project.circuitDocuments[activeId];
+  }, circuitId);
 }
 
 async function value(studio: Locator, label: string) {
@@ -25,6 +26,14 @@ async function value(studio: Locator, label: string) {
     value: string;
   }[];
   return values.find((part) => part.label === label)?.value;
+}
+
+async function componentValue(studio: Locator, id: string) {
+  const values = JSON.parse((await studio.getAttribute("data-observed-values")) ?? "[]") as {
+    id: string;
+    value: string;
+  }[];
+  return values.find((part) => part.id === id)?.value;
 }
 
 async function point(studio: Locator, canvas: Locator, x: number, y: number) {
@@ -37,7 +46,33 @@ async function point(studio: Locator, canvas: Locator, x: number, y: number) {
   return { x: bounds.x + (x - camera.x) * camera.zoom, y: bounds.y + (y - camera.y) * camera.zoom };
 }
 
-test("intentional crossing joins a real signal, keeps undo exact, separates and survives projection and reload", async ({
+async function settledCamera(studio: Locator) {
+  let previousCamera = "";
+  let stableSamples = 0;
+  await expect
+    .poll(
+      async () => {
+        const current = (await studio.getAttribute("data-camera"))!;
+        stableSamples = current === previousCamera ? stableSamples + 1 : 0;
+        previousCamera = current;
+        return stableSamples;
+      },
+      { intervals: [50] },
+    )
+    .toBeGreaterThanOrEqual(3);
+}
+
+async function driveSourceHigh(page: Page, studio: Locator, canvas: Locator, x: number, y: number) {
+  await expect.poll(() => value(studio, "Source")).toMatch(/^[01]$/);
+  await settledCamera(studio);
+  if ((await value(studio, "Source")) === "0") {
+    const source = await point(studio, canvas, x, y);
+    await page.mouse.dblclick(source.x, source.y);
+  }
+  await expect.poll(() => value(studio, "Source")).toBe("1");
+}
+
+test("intentional crossing preserves signal through views, chip reuse, blueprint placement, undo and reload", async ({
   page,
 }, testInfo) => {
   const noErrors = await captureBrowserErrors(page);
@@ -117,19 +152,7 @@ test("intentional crossing joins a real signal, keeps undo exact, separates and 
     await right.getByRole("button", { name: /Collapse inspector/i }).click();
   await page.locator('[data-dock-tool="select"]').click();
   await command(page, "Run simulation");
-  let previousCamera = "";
-  let stableSamples = 0;
-  await expect
-    .poll(
-      async () => {
-        const current = (await studio.getAttribute("data-camera"))!;
-        stableSamples = current === previousCamera ? stableSamples + 1 : 0;
-        previousCamera = current;
-        return stableSamples;
-      },
-      { intervals: [50] },
-    )
-    .toBeGreaterThanOrEqual(3);
+  await settledCamera(studio);
   const source = await point(studio, canvas, 214, 314);
   await page.mouse.dblclick(source.x, source.y);
   await expect.poll(() => value(studio, "Source")).toBe("1");
@@ -160,9 +183,15 @@ test("intentional crossing joins a real signal, keeps undo exact, separates and 
   await expect(page.getByRole("button", { name: "Keep separate", exact: true })).toBeVisible();
   const joined = await savedDocument(page, studio);
   expect(joined.junctions).toHaveLength(1);
-  expect(joined.wires.every((wire) => wire.junctionIds?.includes(joined.junctions[0]!.id))).toBe(
-    true,
-  );
+  expect(
+    joined.wires.every(
+      (wire) =>
+        wire.junctionIds?.includes(joined.junctions![0]!.id) ||
+        String(wire.properties?.junctionIds ?? "")
+          .split(",")
+          .includes(joined.junctions![0]!.id),
+    ),
+  ).toBe(true);
   expect(joined.components).toEqual(baseline.components);
   expect(joined.wires.map((wire) => wire.points)).toEqual(
     baseline.wires.map((wire) => wire.points),
@@ -188,11 +217,152 @@ test("intentional crossing joins a real signal, keeps undo exact, separates and 
   await expect(studio).toHaveAttribute("data-undo-depth", String(undoDepth + 2));
   await expect.poll(() => value(studio, "Crossed")).toBe("X");
   const separated = await savedDocument(page, studio);
-  expect(separated.junctions).toHaveLength(0);
-  expect(separated.wires.every((wire) => !wire.junctionIds?.length)).toBe(true);
+  expect(separated.junctions ?? []).toHaveLength(0);
+  expect(
+    separated.wires.every(
+      (wire) => !wire.junctionIds?.length && !String(wire.properties?.junctionIds ?? "").length,
+    ),
+  ).toBe(true);
   expect(separated.components).toEqual(baseline.components);
   await page.reload();
   await expect(studio).toHaveAttribute("data-hydration-state", "ready");
   expect(await savedDocument(page, studio)).toEqual(separated);
+
+  // Reuse must preserve the intentional graph, including a free-ended branch.
+  // Scalar input stimulation is runtime state; drive it again after reopening a sheet.
+  await command(page, "Run simulation");
+  await driveSourceHigh(page, studio, canvas, 214, 314);
+  if (await right.isVisible())
+    await right.getByRole("button", { name: /Collapse inspector/i }).click();
+  const reloadedHorizontal = await point(studio, canvas, 300, 314);
+  const reloadedVertical = await point(studio, canvas, 400, 220);
+  await page.mouse.click(reloadedHorizontal.x, reloadedHorizontal.y);
+  await page.keyboard.down("Shift");
+  try {
+    await page.mouse.click(reloadedVertical.x, reloadedVertical.y);
+  } finally {
+    await page.keyboard.up("Shift");
+  }
+  await page.getByRole("button", { name: "Join crossing", exact: true }).click();
+  await expect.poll(() => value(studio, "Crossed")).toBe("1");
+  const parentCircuit = await page.locator("[data-circuit-switch]").inputValue();
+  await canvas.focus();
+  await primaryShortcut(page, "a");
+  await expect(studio).toHaveAttribute("data-selection-count", "3");
+  await command(page, "Make Chip from selection");
+  await expect(studio).toHaveAttribute("data-selection-count", "1");
+  await expect(page.locator("[data-circuit-switch] option")).toHaveCount(2);
+  await command(page, "Enter selected module");
+  await expect(page.locator("[data-circuit-switch]")).not.toHaveValue(parentCircuit);
+  const childCircuit = await page.locator("[data-circuit-switch]").inputValue();
+  await expect(studio).toHaveAttribute("data-component-count", "3");
+  await expect(studio).toHaveAttribute("data-wire-count", "2");
+  await expect(studio).toHaveAttribute("data-junction-count", "1");
+  await driveSourceHigh(page, studio, canvas, 14, 14);
+  await expect.poll(() => value(studio, "Direct")).toBe("1");
+  await expect.poll(() => value(studio, "Crossed")).toBe("1");
+  const child = await savedDocument(page, studio);
+  expect(
+    child.wires.every(
+      (wire) =>
+        wire.junctionIds?.includes(child.junctions![0]!.id) ||
+        String(wire.properties?.junctionIds ?? "")
+          .split(",")
+          .includes(child.junctions![0]!.id),
+    ),
+  ).toBe(true);
+  expect(new Set(child.junctions![0]!.wireIds)).toEqual(
+    new Set(child.wires.map((wire) => wire.id)),
+  );
+  await page.reload();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  await expect(page.locator("[data-circuit-switch]")).toHaveValue(childCircuit);
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await command(page, "Run simulation");
+  await driveSourceHigh(page, studio, canvas, 14, 14);
+  await expect.poll(() => value(studio, "Direct")).toBe("1");
+  await expect.poll(() => value(studio, "Crossed")).toBe("1");
+
+  // Saving arms the actual canvas workflow; the copy must carry its own graph.
+  if (await right.isVisible())
+    await right.getByRole("button", { name: /Collapse inspector/i }).click();
+  await canvas.focus();
+  await primaryShortcut(page, "a");
+  await expect(studio).toHaveAttribute("data-selection-count", "3");
+  const blueprintUndoDepth = Number(await studio.getAttribute("data-undo-depth"));
+  await page.locator("[data-more-menu]").click();
+  await page.getByRole("menuitem", { name: "Save blueprint", exact: true }).click();
+  const stampBanner = page.locator("[data-blueprint-stamp-banner]");
+  await expect(stampBanner).toContainText("Click the canvas to place");
+  const savedBlueprint = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("circuit-studio.blueprints.v1")!),
+  );
+  expect(savedBlueprint).toHaveLength(1);
+  expect(savedBlueprint[0].components).toHaveLength(3);
+  expect(savedBlueprint[0].wires).toHaveLength(2);
+  expect(savedBlueprint[0].junctions).toHaveLength(1);
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await settledCamera(studio);
+  const placementBounds = (await canvas.boundingBox())!;
+  await page.mouse.click(
+    placementBounds.x + placementBounds.width * 0.5,
+    placementBounds.y + placementBounds.height * 0.65,
+  );
+  await expect(stampBanner).toBeHidden();
+  await expect(studio).toHaveAttribute("data-component-count", "6");
+  await expect(studio).toHaveAttribute("data-wire-count", "4");
+  await expect(studio).toHaveAttribute("data-junction-count", "2");
+  await expect(studio).toHaveAttribute("data-undo-depth", String(blueprintUndoDepth + 1));
+  const stamped = await savedDocument(page, studio);
+  const originalComponents = new Set(child.components.map((part) => part.id));
+  const originalWires = new Set(child.wires.map((wire) => wire.id));
+  const copiedComponents = stamped.components.filter((part) => !originalComponents.has(part.id));
+  const copiedWires = stamped.wires.filter((wire) => !originalWires.has(wire.id));
+  const copiedJunctions = stamped.junctions!.filter(
+    (junction) => junction.id !== child.junctions![0]!.id,
+  );
+  const copiedIds = new Set(copiedComponents.map((part) => part.id));
+  expect(copiedComponents).toHaveLength(3);
+  expect(copiedWires).toHaveLength(2);
+  expect(copiedJunctions).toHaveLength(1);
+  expect(new Set(copiedJunctions[0]!.wireIds)).toEqual(new Set(copiedWires.map((wire) => wire.id)));
+  expect(copiedWires.every((wire) => !wire.start || copiedIds.has(wire.start.componentId))).toBe(
+    true,
+  );
+  expect(copiedWires.every((wire) => !wire.end || copiedIds.has(wire.end.componentId))).toBe(true);
+  const copiedSource = copiedComponents.find((part) => part.typeId === "C-INPUT")!;
+  const copiedOutputs = copiedComponents.filter((part) => part.typeId === "C-OUTPUT");
+  const originalOutputs = child.components.filter((part) => part.typeId === "C-OUTPUT");
+  for (const output of originalOutputs)
+    await expect.poll(() => componentValue(studio, output.id)).toBe("1");
+  for (const output of copiedOutputs)
+    await expect.poll(() => componentValue(studio, output.id)).toBe("0");
+  if (await right.isVisible())
+    await right.getByRole("button", { name: /Collapse inspector/i }).click();
+  await settledCamera(studio);
+  const copiedSourcePoint = await point(
+    studio,
+    canvas,
+    copiedSource.position.x + 14,
+    copiedSource.position.y + 14,
+  );
+  await page.mouse.dblclick(copiedSourcePoint.x, copiedSourcePoint.y);
+  for (const output of copiedOutputs)
+    await expect.poll(() => componentValue(studio, output.id)).toBe("1");
+  for (const output of originalOutputs)
+    await expect.poll(() => componentValue(studio, output.id)).toBe("1");
+  await canvas.focus();
+  await primaryShortcut(page, "z");
+  await expect(studio).toHaveAttribute("data-component-count", "3");
+  await expect(studio).toHaveAttribute("data-wire-count", "2");
+  await expect(studio).toHaveAttribute("data-junction-count", "1");
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await page.reload();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  await expect(page.locator("[data-circuit-switch]")).toHaveValue(childCircuit);
+  expect(await savedDocument(page, studio)).toEqual(child);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("circuit-studio.blueprints.v1")!)),
+  ).toEqual(savedBlueprint);
   await noErrors();
 });

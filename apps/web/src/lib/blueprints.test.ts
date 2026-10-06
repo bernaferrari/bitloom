@@ -54,6 +54,7 @@ describe("blueprint placement", () => {
       layerId: "L2",
     });
     expect(placement.wires[0]).toEqual({
+      id: expect.stringMatching(/^cs_/),
       points: [100, 200, 140, 200],
       bitWidth: 4,
       label: "result",

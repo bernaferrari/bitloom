@@ -128,6 +128,22 @@ describe("pointer-down controller", () => {
     expect(click.preventDefault).toHaveBeenCalledOnce();
   });
 
+  it("places an armed blueprint before any previously armed module", () => {
+    const fitBlueprint = vi.fn();
+    const dispatchPlace = vi.fn();
+    const blueprint = { id: "bp", name: "Crossing", components: [], wires: [] } as never;
+    const { controller } = makeController({
+      blueprintStamp: () => blueprint,
+      tool: () => "place",
+      armedModule: () => ({ ref: "previous-chip", name: "Previous chip" }),
+      fitBlueprint,
+      dispatchPlace,
+    });
+    controller.handle(event(0));
+    expect(fitBlueprint).toHaveBeenCalledExactlyOnceWith(blueprint, { x: 10, y: 20 });
+    expect(dispatchPlace).not.toHaveBeenCalled();
+  });
+
   it("reveals the properties path when a single component is selected", () => {
     const onSelectionProperties = vi.fn();
     const component = { id: "c1", typeId: "C-AND", x: 10, y: 20 } as never;

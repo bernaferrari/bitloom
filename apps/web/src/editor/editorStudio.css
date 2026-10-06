@@ -1,8 +1,4 @@
 /*
- Palette colors keep their original OKLCH values in capable browsers. Explicit sRGB fallbacks avoid emitting redundant intermediate Lab conversions.
- */
-
-/*
  * Circuit Studio chrome
  *
  * Keep the board as the workspace plane and treat every surrounding surface as
@@ -11,22 +7,23 @@
  */
 
 .cs-studio-shell {
-  --cs-board-ground: #f5f7fb;
+  --cs-board-ground: oklch(0.977 0.005 260);
   --canvas: var(--cs-board-ground);
-  --cs-panel-fill: #fbfdfe;
-  --cs-panel-rule: #d7dbe0;
-  --cs-field-fill: #f4f6f8;
+  --cs-panel-fill: oklch(0.992 0.003 255);
+  --cs-panel-rule: oklch(0.89 0.008 255);
+  --cs-field-fill: oklch(0.972 0.004 255);
   --cs-canvas-chrome-radius: 9px;
   --cs-canvas-chrome-inner-radius: 5px;
   --cs-canvas-chrome-surface: var(--cs-panel-fill);
   --cs-canvas-chrome-ring: var(--cs-panel-rule);
-  --cs-canvas-chrome-shadow: 0 0 0 1px #0000000f, 0 2px 5px #0000000a, 0 8px 20px -8px #0000001f;
+  --cs-canvas-chrome-shadow:
+    0 0 0 1px oklch(0 0 0 / 6%), 0 2px 5px oklch(0 0 0 / 4%), 0 8px 20px -8px oklch(0 0 0 / 12%);
   --cs-canvas-chrome-shadow-raised: var(--cs-canvas-chrome-shadow);
-  --cs-ink: #191d24;
-  --cs-muted-ink: #5d646c;
-  --primary: #925500;
-  --primary-foreground: #fffdfb;
-  --accent: #f4ede6;
+  --cs-ink: oklch(0.23 0.014 255);
+  --cs-muted-ink: oklch(0.5 0.016 255);
+  --primary: oklch(0.51 0.12 65);
+  --primary-foreground: oklch(0.995 0.004 65);
+  --accent: oklch(0.95 0.012 65);
   --accent-foreground: var(--cs-ink);
   --border: var(--cs-panel-rule);
   --foreground: var(--cs-ink);
@@ -38,49 +35,18 @@
   background: var(--cs-board-ground);
 }
 
-@supports (color: oklch(0 0 0)) {
-  .cs-studio-shell {
-    --cs-board-ground: oklch(0.977 0.005 260);
-    --cs-panel-fill: oklch(0.992 0.003 255);
-    --cs-panel-rule: oklch(0.89 0.008 255);
-    --cs-field-fill: oklch(0.972 0.004 255);
-    --cs-canvas-chrome-shadow:
-      0 0 0 1px oklch(0 0 0 / 6%), 0 2px 5px oklch(0 0 0 / 4%), 0 8px 20px -8px oklch(0 0 0 / 12%);
-    --cs-ink: oklch(0.23 0.014 255);
-    --cs-muted-ink: oklch(0.5 0.016 255);
-    --primary: oklch(0.51 0.12 65);
-    --primary-foreground: oklch(0.995 0.004 65);
-    --accent: oklch(0.95 0.012 65);
-  }
-}
-
 .dark .cs-studio-shell {
-  --cs-board-ground: #111418;
-  --cs-panel-fill: #191c20;
-  --cs-panel-rule: #33373d;
-  --cs-field-fill: #202328;
+  --cs-board-ground: oklch(0.19 0.009 260);
+  --cs-panel-fill: oklch(0.225 0.008 255);
+  --cs-panel-rule: oklch(0.335 0.012 255);
+  --cs-field-fill: oklch(0.255 0.01 255);
   --cs-canvas-chrome-shadow: 0 0 0 1px var(--cs-panel-rule);
-  --cs-canvas-chrome-shadow-raised: 0 0 0 1px #ffffff1f;
-  --cs-ink: #eaedf1;
-  --cs-muted-ink: #a6abb2;
-  --primary: #eaad5e;
-  --primary-foreground: #211912;
-  --accent: #34291e;
-}
-
-@supports (color: oklch(0 0 0)) {
-  .dark .cs-studio-shell {
-    --cs-board-ground: oklch(0.19 0.009 260);
-    --cs-panel-fill: oklch(0.225 0.008 255);
-    --cs-panel-rule: oklch(0.335 0.012 255);
-    --cs-field-fill: oklch(0.255 0.01 255);
-    --cs-canvas-chrome-shadow-raised: 0 0 0 1px oklch(1 0 0 / 12%);
-    --cs-ink: oklch(0.945 0.006 255);
-    --cs-muted-ink: oklch(0.74 0.012 255);
-    --primary: oklch(0.79 0.12 72);
-    --primary-foreground: oklch(0.22 0.018 65);
-    --accent: oklch(0.29 0.025 65);
-  }
+  --cs-canvas-chrome-shadow-raised: 0 0 0 1px oklch(1 0 0 / 12%);
+  --cs-ink: oklch(0.945 0.006 255);
+  --cs-muted-ink: oklch(0.74 0.012 255);
+  --primary: oklch(0.79 0.12 72);
+  --primary-foreground: oklch(0.22 0.018 65);
+  --accent: oklch(0.29 0.025 65);
 }
 
 .cs-workspace-statebar {
@@ -2109,13 +2075,7 @@
 }
 
 .cs-settings-backdrop {
-  background: #010203b8;
-}
-
-@supports (color: oklch(0 0 0)) {
-  .cs-settings-backdrop {
-    background: oklch(0.08 0.01 255 / 72%);
-  }
+  background: oklch(0.08 0.01 255 / 72%);
 }
 
 .cs-settings-card {

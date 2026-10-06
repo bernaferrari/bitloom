@@ -9,7 +9,8 @@ import {
   Suspense,
 } from "solid-js";
 import { useParams, useSearchParams } from "@solidjs/router";
-import { loadProject, saveProject } from "../lib/projectStore";
+import { loadProject } from "../lib/projectStore";
+import { resolveActiveCircuitId, selectProjectCircuit } from "../lib/projectCircuitNavigation";
 import type { ProjectDocument } from "@signal-foundry/project-model";
 import { track } from "../lib/analytics";
 import { assessmentById } from "../lib/learningEvidence";
@@ -32,21 +33,11 @@ export function ProjectPage() {
   const sessionClipboard = createSessionClipboardStore();
 
   const selectCircuit = (id: string) => {
-    const current = loadProject(params.projectId);
-    const selected = current?.circuits.find((circuit) => circuit.id === id);
-    if (
-      (current?.metadata.playFirstMachineCircuitId || current?.metadata.playMachine === "score") &&
-      selected
-    ) {
-      saveProject({
-        ...current,
-        activeCircuitId: selected.id,
-        updatedAt: new Date().toISOString(),
-      });
-    }
+    const selected = selectProjectCircuit(params.projectId, id);
+    if (!selected) return;
     setFocusStudioOnMount(true);
     setProjectRevision((revision) => revision + 1);
-    setSelectedCircuit(id);
+    setSelectedCircuit(selected.circuitId);
   };
 
   const project = createMemo<ProjectDocument | null>(() => {
@@ -68,11 +59,7 @@ export function ProjectPage() {
     if (p) track({ type: "project_open", projectId: p.id });
   });
 
-  const activeCircuitId = createMemo(() => {
-    const p = project();
-    if (!p) return null;
-    return selectedCircuit() ?? p.activeCircuitId ?? p.circuits[0]?.id ?? null;
-  });
+  const activeCircuitId = createMemo(() => resolveActiveCircuitId(project(), selectedCircuit()));
 
   const activeCircuitName = createMemo(() => {
     const p = project();

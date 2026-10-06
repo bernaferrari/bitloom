@@ -47,6 +47,7 @@ describe("crossing actions", () => {
     );
     setCrossing({ kind: "blocked", reason: "locked" });
     expect(rendered.container.querySelector("button")).toBeNull();
+    expect(rendered.container.querySelector("[role=toolbar]")).toBeNull();
   });
 
   it("keyboard-reaches a localized crossing action and closes after activation", async () => {

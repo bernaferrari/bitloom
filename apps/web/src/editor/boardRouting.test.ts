@@ -59,4 +59,75 @@ describe("physical board routing", () => {
     expect(boardRouteProblems(unrouted(), draft).length).toBeGreaterThan(0);
     expect(commitBoardRoute(unrouted(), draft)).toBeNull();
   });
+
+  it("does not save a zero-length click or a route returning to its starting pin", () => {
+    const board = unrouted();
+    expect(commitBoardRoute(board, start())).toBeNull();
+    expect(extendBoardRoute(start(), start().points[0]!).points).toEqual(start().points);
+    const returned = extendBoardRoute(extendBoardRoute(start(), { x: 8, y: 14 }), start().points[0]!);
+    expect(commitBoardRoute(board, returned)).toBeNull();
+    expect(board.vias).toEqual([]);
+  });
+
+  it("requires a real matching destination pad rather than saving a floating stub", () => {
+    const board = unrouted();
+    const stub = extendBoardRoute(start(), { x: 8, y: 14 });
+    expect(boardRouteProblems(board, stub)).toEqual([]);
+    expect(commitBoardRoute(board, stub)).toBeNull();
+  });
+
+  it("requires start and destination pins to exist on their actual routing copper plane", () => {
+    const original = unrouted();
+    const board: BoardDocument = { ...original, footprints: [{ ...original.footprints[0]!, pads: [{
+      id: "pad-1", packagePin: "1", positionMm: { x: 0, y: 0 }, sizeMm: { x: 1.8, y: 1.8 }, shape: "circle", copperLayerIds: ["top"],
+    }] }] };
+    const wrongStart = extendBoardRoute({ ...start(), layerId: "bottom" }, { x: 36, y: 14 });
+    expect(boardRouteProblems(board, wrongStart)).toEqual([]);
+    expect(commitBoardRoute(board, wrongStart)).toBeNull();
+    const wrongEnd = extendBoardRoute(changeBoardRouteLayer(extendBoardRoute(start(), { x: 16, y: 14 }), "bottom"), { x: 36, y: 14 });
+    expect(boardRouteProblems(board, wrongEnd)).toEqual([]);
+    expect(commitBoardRoute(board, wrongEnd)).toBeNull();
+  });
+
+  it("reverses an unextended layer toggle without leaving phantom vias or duplicate tracks", () => {
+    const route = extendBoardRoute(start(), { x: 16, y: 14 });
+    const down = changeBoardRouteLayer(route, "bottom");
+    expect(down.vias).toHaveLength(1);
+    const restored = changeBoardRouteLayer(down, "top");
+    expect(restored).toEqual(route);
+    expect(changeBoardRouteLayer(changeBoardRouteLayer(start(), "bottom"), "top")).toEqual(start());
+  });
+
+  it("coalesces successive layer choices at one point into one explicit span", () => {
+    const original = extendBoardRoute(start(), { x: 16, y: 14 });
+    const changed = changeBoardRouteLayer(changeBoardRouteLayer(original, "inner"), "bottom");
+    expect(changed.vias).toHaveLength(1);
+    expect(changed.vias[0]).toMatchObject({ startCopperLayerId: "top", endCopperLayerId: "bottom" });
+    expect(changed.tracks).toHaveLength(1);
+    expect(boardRouteProblems(unrouted(), changed)).toEqual([]);
+  });
+
+  it("keeps distinct transitions after copper has actually extended on another plane", () => {
+    let route = changeBoardRouteLayer(extendBoardRoute(start(), { x: 16, y: 14 }), "bottom");
+    route = changeBoardRouteLayer(extendBoardRoute(route, { x: 24, y: 14 }), "top");
+    expect(route.vias).toHaveLength(2);
+    expect(route.tracks.map((track) => track.copperLayerId)).toEqual(["top", "bottom"]);
+    expect(commitBoardRoute(unrouted(), extendBoardRoute(route, { x: 36, y: 14 }))).not.toBeNull();
+  });
+
+  it("returns no assisted duplicate for an already connected net and tolerates empty draft actions", () => {
+    expect(assistBoardRoute(createBoardCrossingExample(), "east-west", "top")).toBeNull();
+    const empty = { ...start(), points: [] };
+    expect(extendBoardRoute(empty, { x: 4, y: 14 })).toBe(empty);
+    expect(changeBoardRouteLayer(empty, "bottom")).toBe(empty);
+    expect(commitBoardRoute(unrouted(), empty)).toBeNull();
+  });
+
+  it("rejects mixed-net draft copper before it can become a saved route", () => {
+    const route = changeBoardRouteLayer(extendBoardRoute(start(), { x: 16, y: 14 }), "bottom");
+    const mixed = { ...route, vias: route.vias.map((via) => ({ ...via, netId: "north-south" })) };
+    expect(boardRouteProblems(unrouted(), mixed)).toEqual(["All route copper must belong to the selected net"]);
+    expect(commitBoardRoute(unrouted(), mixed)).toBeNull();
+    expect(boardRouteProblems(unrouted(), { ...start(), netId: "missing" })).toEqual(["Choose a known board net"]);
+  });
 });

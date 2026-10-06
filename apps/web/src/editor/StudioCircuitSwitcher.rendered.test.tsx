@@ -9,6 +9,42 @@ afterEach(() => {
 });
 
 describe("studio circuit switcher", () => {
+  for (const locale of ["en", "pt-BR"] as const) {
+    it(`${locale} names chip navigation and help without internal teaching jargon`, () => {
+      const onSelectCircuit = vi.fn();
+      rendered = renderSolid(() => (
+        <StudioCircuitSwitcher
+          locale={locale}
+          circuitId="child"
+          circuitName="Chip 1"
+          circuits={[
+            { id: "root", name: "Main" },
+            { id: "child", name: "Chip 1" },
+          ]}
+          moduleStack={["root", "child"]}
+          onSelectCircuit={onSelectCircuit}
+          onOpenSupport={vi.fn()}
+          onCreateCircuit={vi.fn()}
+        />
+      ));
+      const breadcrumb = rendered.container.querySelector("[data-module-breadcrumb]")!;
+      const up = breadcrumb.querySelector<HTMLButtonElement>("[data-module-up]")!;
+      expect(up.getAttribute("aria-label")).toBe(
+        locale === "en" ? "Up · parent circuit" : "Subir · circuito pai",
+      );
+      expect(up.title).toContain(
+        locale === "en" ? "Make Chip from selection" : "Criar chip da seleção",
+      );
+      expect(breadcrumb.getAttribute("title")).toBe(
+        locale === "en" ? "Chip hierarchy" : "Hierarquia de chips",
+      );
+      expect(breadcrumb.textContent).not.toMatch(
+        /Living Device|Dispositivo Vivo|\bMIT\b|black.box|fabric|guts|tecido|entranhas/i,
+      );
+      up.click();
+      expect(onSelectCircuit).toHaveBeenCalledWith("root");
+    });
+  }
   it("routes circuit, breadcrumb, support, and new-circuit actions", () => {
     const onSelectCircuit = vi.fn();
     const onOpenSupport = vi.fn();

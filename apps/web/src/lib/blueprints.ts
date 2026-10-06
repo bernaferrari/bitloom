@@ -1,35 +1,27 @@
-import type { YComponent, YWire } from "@signal-foundry/collab";
-import type { Rotation } from "@signal-foundry/core";
-import {
-  componentWorldPins,
-  type GeometryCircuitLibrary,
-} from "../editor/document/componentGeometry";
+import type { CircuitLayer, YComponent, YJunction, YWire } from "@signal-foundry/collab";
+import { createComponentId, createWireId, type Rotation } from "@signal-foundry/core";
+import type { GeometryCircuitLibrary } from "../editor/document/componentGeometry";
+import { prepareFoldTopology } from "./foldCircuitTopology";
+import { cloneCircuitTopology } from "./circuitTopologyClone";
 
 export type Blueprint = {
   id: string;
   name: string;
   createdAt: string;
-  components: {
-    typeId: string;
-    x: number;
-    y: number;
-    label?: string;
-    variant?: string;
-    rotation: Rotation;
-    locked?: boolean;
-    refCircuitId?: string;
-    zIndex?: number;
-    code?: string;
-    inputValue?: string;
-    layerId?: string;
-  }[];
-  wires: {
-    points: number[];
-    bitWidth?: number;
-    label?: string;
-    layerId?: string;
-  }[];
+  /** Optional graph IDs keep geometry-only stamps from earlier versions readable. */
+  components: (Omit<YComponent, "id" | "label"> & { id?: YComponent["id"]; label?: string })[];
+  wires: (Omit<YWire, "id"> & { id?: YWire["id"] })[];
+  junctions?: YJunction[];
+  layers?: CircuitLayer[];
+  activeLayerId?: string;
 };
+
+export class BlueprintStorageError extends Error {
+  constructor(cause: unknown) {
+    super("Could not save blueprint", { cause });
+    this.name = "BlueprintStorageError";
+  }
+}
 
 type StoredBlueprint = Omit<Blueprint, "components"> & {
   components: (Omit<Blueprint["components"][number], "rotation"> & { rotation?: number })[];
@@ -49,18 +41,19 @@ export function normalizeBlueprint(blueprint: StoredBlueprint): Blueprint {
 }
 
 export function buildBlueprintPlacement(blueprint: Blueprint, origin: { x: number; y: number }) {
-  return {
-    components: blueprint.components.map((component) => ({
+  const graph = cloneCircuitTopology(
+    blueprint.components.map((component) => ({
       ...component,
-      x: origin.x + component.x,
-      y: origin.y + component.y,
+      id: component.id ?? createComponentId(),
+      label: component.label ?? "",
     })),
-    wires: blueprint.wires.map((wire) => ({
-      ...wire,
-      points: wire.points.map(
-        (coordinate, index) => coordinate + (index % 2 === 0 ? origin.x : origin.y),
-      ),
-    })),
+    blueprint.wires.map((wire) => ({ ...wire, id: wire.id ?? createWireId() })),
+    blueprint.junctions ?? [],
+    { x: -origin.x, y: -origin.y },
+  );
+  return {
+    ...graph,
+    ...(blueprint.layers ? { layers: blueprint.layers.map((layer) => ({ ...layer })) } : {}),
   };
 }
 
@@ -80,7 +73,11 @@ function readAll(): Blueprint[] {
 
 function writeAll(list: Blueprint[]) {
   if (typeof localStorage === "undefined") return;
-  localStorage.setItem(KEY, JSON.stringify(list));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  } catch (error) {
+    throw new BlueprintStorageError(error);
+  }
 }
 
 export function listBlueprints(): Blueprint[] {
@@ -103,57 +100,27 @@ export function createBlueprintFromSelection(
   wires: YWire[],
   selectedIds: string[],
   library: GeometryCircuitLibrary = {},
+  junctions: readonly YJunction[] = [],
+  floorState?: { layers?: readonly CircuitLayer[]; activeLayerId?: string },
 ): Blueprint | null {
-  const selected = components.filter((c) => selectedIds.includes(c.id as string));
+  const selected = components.filter((component) => selectedIds.includes(String(component.id)));
   if (!selected.length) return null;
-
-  const minX = Math.min(...selected.map((c) => c.x));
-  const minY = Math.min(...selected.map((c) => c.y));
-  const selectedPins = selected.flatMap((component) => componentWorldPins(component, library));
-  const endpointIsSelectedPin = (x: number, y: number) =>
-    selectedPins.some((pin) => Math.hypot(pin.x - x, pin.y - y) <= 1);
-
-  // A folded wire is internal only when both of its endpoints terminate on
-  // authoritative pins owned by the selection. Body proximity is not connectivity.
-  const keptWires = wires.filter((w) => {
-    const pts = w.points;
-    if (pts.length < 4) return false;
-    return (
-      endpointIsSelectedPin(pts[0]!, pts[1]!) &&
-      endpointIsSelectedPin(pts[pts.length - 2]!, pts[pts.length - 1]!)
-    );
+  const origin = {
+    x: Math.min(...selected.map((component) => component.x)),
+    y: Math.min(...selected.map((component) => component.y)),
+  };
+  const graph = prepareFoldTopology(components, wires, junctions, selectedIds, origin, library, {
+    resolveLegacyEndpoints: true,
   });
-
   const bp: Blueprint = {
     id: `bp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
     name: name.trim() || "Blueprint",
     createdAt: new Date().toISOString(),
-    components: selected.map((c) => {
-      const item: Blueprint["components"][number] = {
-        typeId: c.typeId,
-        x: c.x - minX,
-        y: c.y - minY,
-        rotation: c.rotation,
-      };
-      if (c.label !== undefined) item.label = c.label;
-      if (c.variant !== undefined) item.variant = c.variant;
-      if (c.locked !== undefined) item.locked = c.locked;
-      if (c.refCircuitId !== undefined) item.refCircuitId = c.refCircuitId;
-      if (c.zIndex !== undefined) item.zIndex = c.zIndex;
-      if (c.code !== undefined) item.code = c.code;
-      if (c.inputValue !== undefined) item.inputValue = c.inputValue;
-      if (c.layerId !== undefined) item.layerId = c.layerId;
-      return item;
-    }),
-    wires: keptWires.map((w) => {
-      const item: Blueprint["wires"][number] = {
-        points: w.points.map((v, i) => (i % 2 === 0 ? v - minX : v - minY)),
-      };
-      if (w.bitWidth !== undefined) item.bitWidth = w.bitWidth;
-      if (w.label !== undefined) item.label = w.label;
-      if (w.layerId !== undefined) item.layerId = w.layerId;
-      return item;
-    }),
+    components: graph.components,
+    wires: graph.wires,
+    junctions: graph.junctions,
+    ...(floorState?.layers ? { layers: floorState.layers.map((layer) => ({ ...layer })) } : {}),
+    ...(floorState?.activeLayerId ? { activeLayerId: floorState.activeLayerId } : {}),
   };
   saveBlueprint(bp);
   return bp;

@@ -1,6 +1,9 @@
-import type { CircuitBinding } from "@signal-foundry/collab";
+import type { CircuitBinding, CircuitLayer, YJunction, YWire } from "@signal-foundry/collab";
 import {
   createCircuitDoc,
+  getActiveLayerId,
+  listJunctions,
+  listLayers,
   listComponents,
   listWires,
   loadDocFromIdb,
@@ -13,7 +16,10 @@ import { fromProjectCircuit } from "./workspace/projectSnapshot";
 
 export type StudioCircuitLibraryEntry = {
   components: LibComp[];
-  wires: Array<{ id: string; points: number[] }>;
+  wires: Array<Omit<YWire, "id"> & { id: string }>;
+  junctions?: YJunction[];
+  layers?: CircuitLayer[];
+  activeLayerId?: string;
 };
 
 type StudioCircuitLibraryPorts = {
@@ -39,6 +45,9 @@ export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPor
     return {
       components: snapshot.components.map(toLibComp),
       wires: snapshot.wires.map((wire) => ({ ...wire, id: String(wire.id) })),
+      ...(snapshot.junctions ? { junctions: snapshot.junctions } : {}),
+      ...(snapshot.layers ? { layers: snapshot.layers } : {}),
+      ...(snapshot.activeLayerId ? { activeLayerId: snapshot.activeLayerId } : {}),
     };
   }
   async function loadCircuitSnapshot(circuitId: string): Promise<StudioCircuitLibraryEntry | null> {
@@ -55,7 +64,13 @@ export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPor
       }
       const components = listComponents(doc).map((component) => toLibComp(component));
       const wires = listWires(doc).map((wire) => ({ ...wire, id: String(wire.id) }));
-      return { components, wires };
+      return {
+        components,
+        wires,
+        junctions: listJunctions(doc),
+        layers: listLayers(doc),
+        activeLayerId: getActiveLayerId(doc),
+      };
     } catch {
       return projectCircuitSnapshot(circuitId);
     } finally {
@@ -80,9 +95,12 @@ export function createStudioCircuitLibraryActions(ports: StudioCircuitLibraryPor
         ? {
             components: listComponents(binding).map((component) => toLibComp(component)),
             wires: listWires(binding).map((wire) => ({
+              ...wire,
               id: String(wire.id),
-              points: wire.points,
             })),
+            junctions: listJunctions(binding),
+            layers: listLayers(binding),
+            activeLayerId: getActiveLayerId(binding),
           }
         : null,
       load: loadCircuitSnapshot,

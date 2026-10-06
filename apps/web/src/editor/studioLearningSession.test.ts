@@ -18,6 +18,7 @@ describe("studio history permissions", () => {
     const history = createUndoStack(binding);
     setComponentFields(binding, component.id, { label: "Renamed" });
     let writable = false;
+    const onHistoryApplied = vi.fn();
     const session = createStudioLearningSession({
       projectId: "history-permissions",
       learningAssessment: () => null,
@@ -30,22 +31,30 @@ describe("studio history permissions", () => {
       getUndo: () => history,
       getActiveMission: () => null,
       canMutate: () => writable,
+      onHistoryApplied,
     });
     const renamed = snapshotCircuit(binding);
     session.performHistory(false);
     expect(snapshotCircuit(binding)).toEqual(renamed);
     expect(history.canUndo()).toBe(true);
+    expect(onHistoryApplied).not.toHaveBeenCalled();
     writable = true;
     session.performHistory(false);
     expect(listComponents(binding)[0]?.label).toBe("Original");
     expect(history.canRedo()).toBe(true);
+    expect(onHistoryApplied).toHaveBeenCalledTimes(1);
     writable = false;
     session.performHistory(true);
     expect(listComponents(binding)[0]?.label).toBe("Original");
     expect(history.canRedo()).toBe(true);
+    expect(onHistoryApplied).toHaveBeenCalledTimes(1);
     writable = true;
     session.performHistory(true);
     expect(snapshotCircuit(binding)).toEqual(renamed);
+    expect(onHistoryApplied).toHaveBeenCalledTimes(2);
+    // Empty history shortcuts leave the simulation session and its time untouched.
+    session.performHistory(true);
+    expect(onHistoryApplied).toHaveBeenCalledTimes(2);
     session.dispose();
     history.destroy();
     binding.doc.destroy();

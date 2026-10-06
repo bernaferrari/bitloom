@@ -7,10 +7,19 @@ import {
   listBlueprints,
   type Blueprint,
 } from "../lib/blueprints";
-import { listComponents, listWires, type CircuitBinding } from "@signal-foundry/collab";
-import { createComponentId, type ComponentId, type Point } from "@signal-foundry/core";
+import {
+  getActiveLayerId,
+  listComponents,
+  listJunctions,
+  listLayers,
+  listWires,
+  type CircuitBinding,
+} from "@signal-foundry/collab";
+import { type Point } from "@signal-foundry/core";
 import { snapToGrid } from "@signal-foundry/renderer";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
+
+import { FoldTopologyError } from "../lib/foldCircuitTopology";
 
 const GRID = 10;
 
@@ -22,7 +31,7 @@ export type StudioBlueprintModulePorts = Readonly<{
   blueprints: () => Blueprint[];
   setBlueprints: (next: Blueprint[]) => void;
   setSelectedIds: (ids: string[]) => void;
-  setBlueprintStamp: (stamp: null) => void;
+  setBlueprintStamp: (stamp: Blueprint | null) => void;
   setTool: (tool: string) => void;
   setStatus: (status: string) => void;
   locale: () => LocaleId;
@@ -42,21 +51,32 @@ export function createStudioBlueprintModuleActions(
   p: StudioBlueprintModulePorts,
 ): StudioBlueprintModuleActions {
   function saveBlueprint() {
-    if (!p.binding()) return;
+    const binding = p.binding();
+    if (!binding) return;
     const ids = p.selectedIds();
     if (ids.length === 0) {
       p.setStatus(t("status.selectStamp", p.locale()));
       return;
     }
-    const bp = createBlueprintFromSelection(
-      t("status.stampName", p.locale()).replace("{n}", String(p.blueprints().length + 1)),
-      listComponents(p.binding()!),
-      listWires(p.binding()!),
-      ids,
-      p.circuitLibrary(),
-    );
+    let bp: Blueprint | null;
+    try {
+      bp = createBlueprintFromSelection(
+        t("status.stampName", p.locale()).replace("{n}", String(p.blueprints().length + 1)),
+        listComponents(binding),
+        listWires(binding),
+        ids,
+        p.circuitLibrary(),
+        listJunctions(binding),
+        { layers: listLayers(binding), activeLayerId: getActiveLayerId(binding) },
+      );
+    } catch (error) {
+      p.setStatus(blueprintTopologyStatus(p.locale(), error));
+      return;
+    }
     if (!bp) return;
     p.setBlueprints(listBlueprints());
+    p.setBlueprintStamp(bp);
+    p.setTool("select");
     p.setStatus(t("status.blueprintSaved", p.locale()).replace("{name}", bp.name));
     p.track({ type: "blueprint_save", count: bp.components.length });
   }
@@ -64,14 +84,19 @@ export function createStudioBlueprintModuleActions(
   function placeBlueprint(bp: Blueprint, at: { x: number; y: number }) {
     if (!p.binding() || !p.canMutate()) return;
     const origin = snapToGrid(at, GRID);
-    const placement = buildBlueprintPlacement(bp, origin);
-    const created = placement.components.map(() => String(createComponentId()));
+    let placement: ReturnType<typeof buildBlueprintPlacement>;
+    try {
+      placement = buildBlueprintPlacement(bp, origin);
+    } catch (error) {
+      p.setStatus(blueprintTopologyStatus(p.locale(), error));
+      return;
+    }
+    const created = placement.components.map((component) => String(component.id));
     p.dispatchDocumentCommand(
       generatedPlacementCommand({
-        components: placement.components.map((component, index) => ({
-          ...component,
-          id: created[index] as ComponentId,
-        })),
+        components: placement.components,
+        junctions: placement.junctions,
+        ...(placement.layers ? { layers: placement.layers } : {}),
         wires: placement.wires.flatMap((wire) => {
           const points: Point[] = [];
           for (let i = 0; i + 1 < wire.points.length; i += 2)
@@ -89,4 +114,18 @@ export function createStudioBlueprintModuleActions(
   }
 
   return { saveBlueprint, placeBlueprint };
+}
+
+function blueprintTopologyStatus(locale: LocaleId, error: unknown): string {
+  if (error instanceof FoldTopologyError && error.reason === "shared-junction")
+    return locale === "pt-BR"
+      ? "Selecione todos os ramos desta junção ou desconecte o cruzamento antes de salvar um blueprint."
+      : "Select every branch of this junction, or disconnect the crossing before saving a blueprint.";
+  if (error instanceof FoldTopologyError && error.reason === "ambiguous-terminal")
+    return locale === "pt-BR"
+      ? "Um terminal sobrepõe mais de um pino. Separe os componentes ou reconecte o fio antes de salvar um blueprint."
+      : "An endpoint overlaps more than one pin. Move the parts apart or reconnect the wire before saving a blueprint.";
+  return locale === "pt-BR"
+    ? "Este blueprint tem conexões incompletas. Salve-o novamente a partir do circuito original."
+    : "This blueprint has incomplete connections. Save it again from the original circuit.";
 }

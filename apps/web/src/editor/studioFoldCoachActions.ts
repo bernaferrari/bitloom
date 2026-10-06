@@ -1,5 +1,12 @@
 import { uiText as t, type LocaleId } from "../lib/i18n";
-import { listComponents, listWires, type CircuitBinding } from "@signal-foundry/collab";
+import {
+  getActiveLayerId,
+  listComponents,
+  listJunctions,
+  listLayers,
+  listWires,
+  type CircuitBinding,
+} from "@signal-foundry/collab";
 import { createComponentId } from "@signal-foundry/core";
 import { foldSelectionToModule, type FoldModuleResult } from "../lib/foldModule";
 import { promoteFoldPorts, childHasIoPorts } from "../lib/promoteFoldPorts";
@@ -10,6 +17,7 @@ import type { PostBossCoachController } from "./features/PostBossCoachTypes";
 import type { Mission } from "../lib/missions";
 import type { OpaqueStudioSession } from "./studioAppSession";
 import type { FirstHourCampaignEvent } from "./firstHourCampaignOwner";
+import { loadProject } from "../lib/projectStore";
 
 // The app `s` object is a live closure; builders stay structural (same as studioAppSession).
 interface FoldCoachHostView {
@@ -73,16 +81,21 @@ export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<v
     role: s.role,
     selectedIds: s.selectedIds,
     circuitCount: () => s.projectLive().circuits.length,
-    foldSelection: (name, ids) =>
-      foldSelectionToModule(
+    foldSelection: (name, ids) => {
+      const binding = s.getBinding()!;
+      return foldSelectionToModule(
         s.projectId,
         name,
-        listBindingComponents(s, s.getBinding()!),
-        listBindingWires(s, s.getBinding()!),
+        listBindingComponents(s, binding),
+        listBindingWires(s, binding),
         [...ids],
         s.circuitId,
-      ),
+        listJunctions(binding),
+        { layers: listLayers(binding), activeLayerId: getActiveLayerId(binding) },
+      );
+    },
     setProjectLive: s.setProjectLive,
+    currentProject: () => loadProject(s.projectId),
     createSubcircuitId: () => String(createComponentId()),
     dispatchBatch: (commands) =>
       s.dispatchDocumentCommand({ type: "batch", commands: commands as never }),
@@ -91,6 +104,9 @@ export async function applyStudioFoldModule(bag: OpaqueStudioSession): Promise<v
       lib[result.childCircuitId] = {
         components: result.childComponents,
         wires: result.childWires,
+        junctions: result.childJunctions ?? [],
+        ...(result.childLayers ? { layers: result.childLayers } : {}),
+        ...(result.childActiveLayerId ? { activeLayerId: result.childActiveLayerId } : {}),
       };
       for (const circuit of result.project.circuits) {
         if (circuit.id === result.childCircuitId) continue;

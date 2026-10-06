@@ -745,7 +745,9 @@ for (const direction of [
       await page.getByRole("menuitem", { name: "Use dark theme", exact: true }).click();
       const tools = page.locator("[data-circuit-tools-toggle]");
       await tools.click();
-      await expect(clock).toBeHidden();
+      // Browsing tools preserves access to the running experiment.
+      await expect(clock).toBeInViewport();
+      await clock.click({ trial: true });
       await expect(tools).toHaveAttribute("aria-expanded", "true");
       await tools.click();
       await expect(clock).toBeVisible();

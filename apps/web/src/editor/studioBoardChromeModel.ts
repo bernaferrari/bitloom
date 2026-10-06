@@ -286,7 +286,7 @@ export function createStudioBoardChromeProps(
           !p.debugOpen &&
           !!p.ctxPos &&
           (p.selectedIds.length > 0 ||
-            (p.selectedWireCount === 2 && p.crossing?.kind !== "blocked")) &&
+            (p.selectedWireCount === 2 && !!p.crossing && p.crossing.kind !== "blocked")) &&
           !p.empty &&
           p.tool === "select",
         locale,
