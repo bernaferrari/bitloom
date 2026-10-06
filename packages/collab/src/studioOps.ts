@@ -47,17 +47,20 @@ function readMaps(binding: CircuitBinding) {
   if (threads instanceof Y.Map) binding.threads = threads as Y.Map<Y.Map<unknown>>;
 }
 
-function boundsOf(members: YComponent[]) {
+type GroupSizeResolver = (component: YComponent) => Readonly<{ w: number; h: number }>;
+
+function boundsOf(members: readonly YComponent[], sizeOf?: GroupSizeResolver) {
   if (!members.length) return { x: 0, y: 0, w: 40, h: 28 };
   let minX = Infinity,
     minY = Infinity,
     maxX = -Infinity,
     maxY = -Infinity;
   for (const c of members) {
+    const size = sizeOf?.(c) ?? { w: 48, h: 40 };
     minX = Math.min(minX, c.x);
     minY = Math.min(minY, c.y);
-    maxX = Math.max(maxX, c.x + 48);
-    maxY = Math.max(maxY, c.y + 40);
+    maxX = Math.max(maxX, c.x + size.w);
+    maxY = Math.max(maxY, c.y + size.h);
   }
   return { x: minX - 8, y: minY - 8, w: maxX - minX + 16, h: maxY - minY + 16 };
 }
@@ -115,9 +118,12 @@ export function ungroup(binding: CircuitBinding, id: string, origin = "local"): 
   }, origin);
 }
 
-export function listGroups(binding: CircuitBinding): YGroup[] {
+export function listGroups(
+  binding: CircuitBinding,
+  sizeOf?: GroupSizeResolver,
+  comps: readonly YComponent[] = listComponents(binding),
+): YGroup[] {
   readMaps(binding);
-  const comps = listComponents(binding);
   const memberships = new Map<string, YComponent[]>();
   for (const component of comps) {
     if (!component.groupId) continue;
@@ -131,7 +137,7 @@ export function listGroups(binding: CircuitBinding): YGroup[] {
       id,
       name,
       memberIds: members.map((component) => component.id),
-      ...boundsOf(members),
+      ...boundsOf(members, sizeOf),
       label: name,
     };
   }).sort((a, b) => a.id.localeCompare(b.id));

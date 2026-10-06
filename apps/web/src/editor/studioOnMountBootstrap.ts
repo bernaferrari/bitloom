@@ -56,8 +56,6 @@ import type { ResearchProgress } from "../lib/researchTree";
 import type { UnlockProgress } from "../lib/unlocks";
 import type { OnboardState } from "../lib/onboardingChecklist";
 import type { SemanticConnectionPin } from "./workspace/semanticConnection";
-import type { PlacementOptions } from "./workspace/placement";
-import type { Blueprint } from "../lib/blueprints";
 import type { NamedVersion } from "@signal-foundry/collab";
 import { workspacePolicyFromMetadata } from "../lib/experience";
 
@@ -295,6 +293,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       onUser: p.setMeUser,
       onCollaborationState: p.setCollaborationState,
       onRole: p.setRole,
+      getLocalRole: p.role,
       onAwarenessChange: p.updatePeerPresence,
       ...(injected ? { getExternalIdentityCredential: () => injected.getCredential() } : {}),
     },
@@ -494,6 +493,7 @@ export function runStudioOnMount(p: StudioOnMountEnv): void {
       openDebug: () => {
         p.setDebugOpen(true);
         p.setInspectorTab("debug");
+        p.setRightPanelOpen(false);
         if (!p.simRunning()) p.runSim();
       },
       openShare: () => {

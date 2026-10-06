@@ -20,12 +20,19 @@ export function DebugPanelDiagnostics(props: {
       <p class="text-xs leading-snug text-muted-foreground" data-debug-tip>
         {t("debug.tip", props.locale)}
       </p>
-      <div
-        class="flex items-center justify-between gap-2 rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-xs"
+      <Show when={props.diagnostic.explanationUnavailable}>
+        <p class="text-xs leading-snug text-muted-foreground" data-explanation-unavailable>
+          {t("debug.explanationUnavailable", props.locale)}
+        </p>
+      </Show>
+      <details
+        class="rounded-lg border border-border/80 bg-background/55 px-2 py-1.5 text-xs"
         data-simulation-diagnostic
       >
-        <span class="text-muted-foreground">Simulation</span>
-        <span class="font-mono" data-simulation-active-backend>
+        <summary class="cursor-pointer text-muted-foreground">
+          {t("debug.simulationDetails", props.locale)}
+        </summary>
+        <span class="mt-2 block break-words font-mono" data-simulation-active-backend>
           {props.diagnostic.backend}
           <Show when={props.diagnostic.execution}>
             {(execution) => <span class="text-muted-foreground"> · {execution()}</span>}
@@ -37,7 +44,7 @@ export function DebugPanelDiagnostics(props: {
             {(limitations) => <span class="text-muted-foreground"> · {limitations()}</span>}
           </Show>
         </span>
-      </div>
+      </details>
       <Show when={debugHasErcIssues(props.ercIssues)}>
         <DebugErcList
           locale={props.locale}

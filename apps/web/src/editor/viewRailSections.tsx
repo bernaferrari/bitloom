@@ -2,6 +2,7 @@
 // keeps their session values and actions compiler-checked.
 
 import type { StudioRailPort } from "./studioRailPort";
+import type { JSX } from "solid-js";
 import { StudioLeftRail } from "./StudioLeftRail";
 import { StudioTopBar } from "./StudioTopBar";
 import { toggleComponentSelection, nextCircuitName } from "./studioDocumentDatasets";
@@ -36,10 +37,13 @@ export function StudioLeftRailSection(props: {
     | "assetQuery"
     | "paletteBrowseAll"
     | "binding"
+    | "canMutate"
     | "choosePlaceType"
     | "circuitLayers"
+    | "circuitLibrary"
     | "components"
     | "compareVersionId"
+    | "compactShell"
     | "dropPalettePart"
     | "revealSelection"
     | "flatPalette"
@@ -97,8 +101,10 @@ export function StudioLeftRailSection(props: {
     assetQuery,
     paletteBrowseAll,
     binding,
+    canMutate,
     choosePlaceType,
     circuitLayers,
+    circuitLibrary,
     components,
     compareVersionId,
     dropPalettePart,
@@ -185,11 +191,13 @@ export function StudioLeftRailSection(props: {
         onDrop: (item, point) => dropPalettePart(item.typeId, point),
       }}
       layers={{
+        readOnly: !canMutate?.(),
         objectTreeFocusRequest: treeFocusRequest(),
         layers: circuitLayers(),
         activeLayerId: activeLayerId(),
         components: components(),
         wires: wires(),
+        circuitLibrary: circuitLibrary?.(),
         nodeByCompPin: nodeByCompPin(),
         values: simValues(),
         selectedIds: selectedIds(),
@@ -210,7 +218,7 @@ export function StudioLeftRailSection(props: {
           refresh();
         },
         onAddLayer: () => {
-          if (!binding) return;
+          if (!binding || !canMutate?.()) return;
           selectLayer(
             addLayer(
               binding,
@@ -219,7 +227,7 @@ export function StudioLeftRailSection(props: {
           );
         },
         onToggleLayerVisibility: (layerId) => {
-          if (!binding) return;
+          if (!binding || !canMutate?.()) return;
           setLayers(
             binding,
             circuitLayers().map((layer) =>
@@ -232,9 +240,10 @@ export function StudioLeftRailSection(props: {
         onSelectLayer: selectLayer,
         onSelectComponent: (componentId) => {
           setSelectedIds([componentId]);
+          setSelectedWireIds([]);
           setTool("select");
           setInspectorTab("props");
-          setRightPanelOpen(true);
+          if (!props.ctx.compactShell?.()) setRightPanelOpen(true);
           queueMicrotask(() => {
             refresh();
             revealSelection();
@@ -275,6 +284,7 @@ export function StudioLeftRailSection(props: {
 
 /** Top bar: circuit switcher, history, mute/pause, command palette, settings sheet. */
 export function StudioTopBarSection(props: {
+  viewSwitcher?: JSX.Element;
   ctx: Pick<
     StudioRailPort,
     | "achievements"
@@ -332,7 +342,6 @@ export function StudioTopBarSection(props: {
     | "stayOnClear"
     | "status"
     | "uiScale"
-    | "undo"
     | "versionActions"
   >;
 }) {
@@ -392,13 +401,13 @@ export function StudioTopBarSection(props: {
     stayOnClear,
     status,
     uiScale,
-    undo,
     versionActions,
   } = props.ctx;
   const { saveVersion } = versionActions;
   const { exportVhdl, exportVerilog } = importExport;
   return (
     <StudioTopBar
+      viewSwitcher={props.viewSwitcher}
       locale={localeId()}
       circuitSwitcher={{
         locale: localeId(),
@@ -434,7 +443,7 @@ export function StudioTopBarSection(props: {
       aiEnabled={missionAssist().aiEnabled}
       showShare={workspacePolicyFromMetadata(projectLive().metadata).showCollaborationAdmin}
       onUndo={() => performHistory(false)}
-      onRedo={() => undo?.redo()}
+      onRedo={() => performHistory(true)}
       onMuteChange={(value) => {
         setMuteSimSound(value);
         persistStudioFlag("circuit-studio.mute", value);

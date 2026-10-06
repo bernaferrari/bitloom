@@ -3,13 +3,13 @@ import { humanizeExplainText } from "../editor/labels";
 import { CURRICULUM_STAGES } from "./curriculumStages";
 import { stageCopy } from "./stageCopy";
 
-describe("Why humanize + stage spine name Living Device", () => {
-  it("causal explain text and post-cert stages keep Living Device vocabulary", () => {
+describe("Causal explanation and curriculum stage vocabulary", () => {
+  it("keeps causal names readable while curriculum stages retain their own context", () => {
     const en = humanizeExplainText("cs_ab12 drives n_zz99 high", {}, "en");
-    expect(en).toMatch(/Living Device/i);
+    expect(en).not.toMatch(/cs_ab12|n_zz99|Living Device/i);
     expect(en).toMatch(/part|drives|high/i);
     const pt = humanizeExplainText("cs_ab12 drives n_zz99 high", {}, "pt-BR");
-    expect(pt).toMatch(/Dispositivo Vivo/i);
+    expect(pt).not.toMatch(/cs_ab12|n_zz99|Dispositivo Vivo/i);
     expect(pt).toMatch(/peça/i);
 
     expect(CURRICULUM_STAGES.length).toBeGreaterThanOrEqual(5);

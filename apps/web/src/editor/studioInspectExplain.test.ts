@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { JsEngine, type NodeExplanation } from "@signal-foundry/simulator-js";
 import {
   applyFailVectorDrives,
   componentIdByLabel,
@@ -51,6 +52,7 @@ describe("studio inspect / why / erc locate", () => {
 
   it("uses the stranger-safe fallback when explain is missing", () => {
     const events: string[] = [];
+    const explanations: NodeExplanation[] = [];
     applyStudioInspectNode({
       node: "n1",
       hasEngine: true,
@@ -66,12 +68,65 @@ describe("studio inspect / why / erc locate", () => {
       fallback: "sum {pretty}={val}",
       explainEq: "eq {pretty}={val}",
       noExplanation: "none",
-      setExplanation: (explanation) => events.push(explanation.summary),
+      setExplanation: (explanation) => {
+        explanations.push(explanation);
+        events.push(explanation.summary);
+      },
       setStatus: (status) => events.push(status),
       openDebug: () => events.push("debug"),
       track: (node) => events.push(node),
     });
     expect(events).toEqual(["sum Y=1", "eq Y=1", "debug", "n1"]);
+    expect(explanations).toEqual([{ summary: "sum Y=1", value: "1", node: "n1", drivers: [] }]);
+  });
+
+  it("preserves measured driver inputs and fanout while humanizing an actual explanation", () => {
+    const engine = new JsEngine({
+      nodes: ["a", "b", "sum", "lamp"],
+      gates: [
+        { id: "input-a", kind: "INPUT", inputs: [], output: "a", drive: "1" },
+        { id: "input-b", kind: "INPUT", inputs: [], output: "b", drive: "0" },
+        { id: "xor", kind: "XOR", inputs: ["a", "b"], output: "sum" },
+        { id: "output", kind: "OUTPUT", inputs: ["sum"], output: "lamp" },
+      ],
+    });
+    engine.settle();
+    const measured = engine.explain("sum");
+    const explanations: NodeExplanation[] = [];
+    applyStudioInspectNode({
+      node: "sum",
+      hasEngine: true,
+      runSim: () => {},
+      enableExplanation: () => true,
+      applyDiagnostic: () => {},
+      explanation: measured,
+      pretty: "SUM",
+      // A stale probe must never replace the simulator's measured value.
+      probeRows: [{ node: "sum", name: "SUM", val: "0" }],
+      humanizeSummary: (summary) => `Readable: ${summary}`,
+      assignTemplate: "{pretty}={value}",
+      noProbe: "none {pretty}",
+      fallback: "sum {pretty}={val}",
+      explainEq: "eq {pretty}={val}",
+      noExplanation: "none",
+      setExplanation: (explanation) => explanations.push(explanation),
+      setStatus: () => {},
+      openDebug: () => {},
+      track: () => {},
+    });
+    expect(explanations).toEqual([{ ...measured, summary: `Readable: ${measured.summary}` }]);
+    expect(explanations[0]?.value).toBe("1");
+    expect(explanations[0]?.drivers).toEqual([
+      expect.objectContaining({
+        gateId: "xor",
+        contribution: "1",
+        inputs: [
+          { node: "a", value: "1" },
+          { node: "b", value: "0" },
+        ],
+      }),
+    ]);
+    expect(explanations[0]?.fanoutGateIds).toEqual(["output"]);
   });
 
   it("formats why/inspect fallback copy", () => {

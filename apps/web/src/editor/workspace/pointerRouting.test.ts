@@ -43,13 +43,14 @@ describe("resolveSelectionPointer", () => {
     });
   });
 
-  it("keeps input and code double-click actions explicit", () => {
+  it("keeps immediate inputs on pointerdown and code double-click actions explicit", () => {
     expect(
       resolveSelectionPointer({
         ...base,
         hitComponentId: "i",
         componentType: "C-INPUT",
         componentVariant: "button",
+        clickCount: 0,
       }).inputAction,
     ).toBe("momentary");
     expect(
@@ -57,9 +58,18 @@ describe("resolveSelectionPointer", () => {
         ...base,
         hitComponentId: "i",
         componentType: "C-INPUT",
-        clickCount: 2,
+        componentVariant: "switch",
+        clickCount: 0,
       }).inputAction,
     ).toBe("toggle");
+    expect(
+      resolveSelectionPointer({
+        ...base,
+        hitComponentId: "i",
+        componentType: "C-INPUT",
+        clickCount: 2,
+      }).inputAction,
+    ).toBeNull();
     expect(
       resolveSelectionPointer({
         ...base,
@@ -69,6 +79,18 @@ describe("resolveSelectionPointer", () => {
       }).openCode,
     ).toBe(true);
   });
+
+  it.each(["C-INPUT", "C-BUS1-INPUT", "C-BUS4-INPUT", "C-BUS8-INPUT"])(
+    "leaves %s double-click activation to the native dblclick event",
+    (componentType) => {
+      for (const clickCount of [0, 1, 2]) {
+        expect(
+          resolveSelectionPointer({ ...base, hitComponentId: "input", componentType, clickCount })
+            .inputAction,
+        ).toBeNull();
+      }
+    },
+  );
 
   it("starts an additive or replacing marquee when nothing is hit", () => {
     expect(resolveSelectionPointer({ ...base })).toEqual({

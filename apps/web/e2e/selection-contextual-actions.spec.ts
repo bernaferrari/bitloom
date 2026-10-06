@@ -115,5 +115,5 @@ test("keeps contextual selection actions direct, reversible, and reachable", asy
   await page.keyboard.press("Escape");
   await expect(studio).toHaveAttribute("data-selection-count", "0");
   await expect(toolbar).toBeHidden();
-  await expect(studio).toBeFocused();
+  await expect(canvas).toBeFocused();
 });

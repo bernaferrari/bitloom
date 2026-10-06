@@ -28,6 +28,7 @@ export function exportProjectFolder(
     circuits: canonical.circuits,
     activeCircuitId: canonical.activeCircuitId,
     metadata: canonical.metadata,
+    ...(canonical.boards ? { boards: canonical.boards } : {}),
   };
   files.push({
     path: "circuit-project.json",

@@ -3,6 +3,7 @@ import {
   createCircuitDoc,
   createUndoStack,
   listComponents,
+  LocalAwareness,
   placeComponent,
   snapshotCircuit,
 } from "@signal-foundry/collab";
@@ -15,6 +16,8 @@ import type {
   StudioCollaborationController,
   StudioCollaborationState,
 } from "./collaboration/studioCollaborationController";
+import { buildStudioDesignRailSurface } from "./designRailStudioProps";
+import { createStudioCollaborationController } from "./collaboration/studioCollaborationController";
 
 const localCollab: StudioCollaborationState = {
   mode: "local",
@@ -151,6 +154,18 @@ function stubPorts(
 }
 
 describe("createStudioDesignRailOwner", () => {
+  it("passes Share dismissal through to panel collapse without clearing the selection", () => {
+    const collapse = vi.fn();
+    const selected = vi.fn();
+    const owner = createStudioDesignRailOwner(
+      stubPorts({ onCollapse: collapse, setSelectedIds: selected }),
+    );
+    const surface = buildStudioDesignRailSurface(owner);
+    surface.share.onClose?.();
+    expect(collapse).toHaveBeenCalledOnce();
+    expect(selected).not.toHaveBeenCalled();
+  });
+
   it("opens debug by selecting the debug tab", () => {
     const tabs: string[] = [];
     const owner = createStudioDesignRailOwner(
@@ -220,11 +235,23 @@ describe("createStudioDesignRailOwner", () => {
     placeComponent(binding, "C-NOT", { x: 24, y: 48 });
     const selected = listComponents(binding)[0]!;
     let writable = true;
+    const controller = createStudioCollaborationController({
+      localRoomId: "inspector-permissions",
+      storageKey: "inspector-room",
+      credentialKey: "inspector-credential",
+      awareness: new LocalAwareness(),
+      getDocument: () => binding.doc,
+      replaceDocument: vi.fn(),
+      onState: vi.fn(),
+      onRole: vi.fn(),
+      onAwarenessChange: vi.fn(),
+      getLocalRole: () => (writable ? "editor" : "viewer"),
+    });
     const dispatch = vi.fn();
     const refresh = vi.fn();
     const ports = stubPorts({
       binding: () => binding,
-      collaboration: collaboration(() => writable),
+      collaboration: controller,
       selected,
       selectedCount: 1,
       components: [selected],
@@ -245,6 +272,7 @@ describe("createStudioDesignRailOwner", () => {
     expect(refresh).not.toHaveBeenCalled();
     expect(snapshotCircuit(binding)).toEqual(before);
     expect(createStudioDesignRailOwner(ports).properties.state.readOnly).toBe(true);
+    controller.destroy();
     binding.doc.destroy();
   });
 

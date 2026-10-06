@@ -4,11 +4,13 @@ import { type AchievementState } from "../lib/achievements";
 import { type LocaleId } from "../lib/i18n";
 import { type OwnershipState } from "../lib/ownership";
 import { ObjectTreePanel } from "./ObjectTreePanel";
+import type { GeometryCircuitLibrary } from "./document/componentGeometry";
 import { layersAddLabel, layersGhostLabel, layersHeading } from "./layersPanelModel";
 import { LayersPanelList } from "./LayersPanelList";
 import { LayersPanelPocket } from "./LayersPanelPocket";
 
 export function LayersPanel(props: {
+  readOnly?: boolean;
   objectTreeFocusRequest: number;
   locale: LocaleId;
   layers: readonly CircuitLayer[];
@@ -17,6 +19,7 @@ export function LayersPanel(props: {
   wires: readonly YWire[];
   nodeByCompPin: Readonly<Record<string, string>>;
   values: Readonly<Record<string, string>>;
+  circuitLibrary?: GeometryCircuitLibrary | undefined;
   hierarchy: readonly string[];
   selectedIds: readonly string[];
   selectedWireIds: readonly string[];
@@ -37,9 +40,7 @@ export function LayersPanel(props: {
 }) {
   return (
     <div class="cs-scroll min-h-0 flex-1 overflow-auto p-2" data-layer-stack>
-      <div class="mb-2 px-1 text-xs font-700 text-foreground">
-        {layersHeading(props.locale)}
-      </div>
+      <div class="mb-2 px-1 text-xs font-700 text-foreground">{layersHeading(props.locale)}</div>
       <div class="mb-2 flex items-center gap-2 px-1">
         <button
           type="button"
@@ -54,12 +55,14 @@ export function LayersPanel(props: {
           type="button"
           class="cs-btn min-h-9 shrink-0 px-2 text-xs"
           data-layers-add
+          disabled={props.readOnly}
           onClick={props.onAddLayer}
         >
           {layersAddLabel(props.locale)}
         </button>
       </div>
       <LayersPanelList
+        readOnly={props.readOnly ?? false}
         locale={props.locale}
         layers={props.layers}
         activeLayerId={props.activeLayerId}
@@ -75,6 +78,7 @@ export function LayersPanel(props: {
         wires={props.wires}
         nodeByCompPin={props.nodeByCompPin}
         values={props.values}
+        circuitLibrary={props.circuitLibrary}
         selectedIds={props.selectedIds}
         selectedWireIds={props.selectedWireIds}
         onSelectComponent={props.onSelectComponent}

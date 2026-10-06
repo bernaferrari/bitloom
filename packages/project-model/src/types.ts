@@ -8,6 +8,7 @@ import type {
   WireId,
   JunctionId,
 } from "@signal-foundry/core";
+import type { BoardDocument } from "./boardTypes";
 
 export type CircuitSummary = Readonly<{
   id: CircuitId;
@@ -87,6 +88,8 @@ export type ProjectDocument = Readonly<{
   /** Full circuit bodies keyed for codec; Yjs will own live state later. */
   circuitDocuments: Readonly<Record<string, CircuitDocument>>;
   metadata: Readonly<Record<string, string>>;
+  /** Physical boards are independent of circuit layout and editor organizational floors. */
+  boards?: readonly BoardDocument[];
 }>;
 
 export type ValidationIssue = Readonly<{

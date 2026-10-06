@@ -187,3 +187,10 @@ export function firstOpenElective(
     missions.find((entry) => !completed.includes(entry.id))
   )?.id;
 }
+/** Keyboard focus follows the active projection of the same board. */
+export function focusBoardCanvas(canvas: HTMLCanvasElement | null | undefined) {
+  const spatial = canvas
+    ?.closest("[data-projection]")
+    ?.querySelector<HTMLCanvasElement>('.cs-spatial-layer[data-view-active="true"] canvas');
+  (spatial ?? canvas)?.focus({ preventScroll: true });
+}

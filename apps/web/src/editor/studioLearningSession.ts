@@ -21,6 +21,7 @@ type StudyLearningPorts = {
   studyExportedStatus: () => string;
   getUndo: () => UndoStack | undefined;
   getActiveMission: () => Mission | null;
+  canMutate: () => boolean;
 };
 
 export type StudioLearningSession = {
@@ -66,6 +67,7 @@ export function createStudioLearningSession(ports: StudyLearningPorts): StudioLe
   };
 
   const performHistory = (redo: boolean): void => {
+    if (!ports.canMutate()) return;
     const history = ports.getUndo();
     if (!history) return;
     if (redo) {

@@ -34,6 +34,9 @@ export function studioMoveCommands(input: {
     id: string;
     position: { x: number; y: number };
   }> = [];
+  // Snap the common translation, preserving imported geometry and group spacing.
+  const dx = Math.round(input.dx / input.grid) * input.grid;
+  const dy = Math.round(input.dy / input.grid) * input.grid;
   for (const id of input.ids) {
     const start = input.starts[id];
     if (!start || input.locked(id)) continue;
@@ -41,8 +44,8 @@ export function studioMoveCommands(input: {
       type: "component.move",
       id,
       position: {
-        x: Math.round((start.x + input.dx) / input.grid) * input.grid,
-        y: Math.round((start.y + input.dy) / input.grid) * input.grid,
+        x: start.x + dx,
+        y: start.y + dy,
       },
     });
   }

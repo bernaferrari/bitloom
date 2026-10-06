@@ -73,16 +73,15 @@ export function resolveSelectionPointer(input: SelectionPointerInput): Selection
       : input.selectedComponentIds.includes(hitComponentId)
         ? input.selectedComponentIds
         : [hitComponentId];
-    const inputAction =
-      input.componentType === "C-INPUT"
+    const inputAction = input.shiftKey
+      ? null
+      : input.componentType === "C-INPUT"
         ? input.componentVariant === "button"
           ? "momentary"
-          : input.componentVariant === "switch" || input.clickCount >= 2
+          : input.componentVariant === "switch"
             ? "toggle"
             : null
-        : /^C-BUS(?:1|4|8)-INPUT$/.test(input.componentType ?? "") && input.clickCount >= 2
-          ? "toggle"
-          : null;
+        : null;
     return {
       kind: "component",
       componentId: hitComponentId,
@@ -92,6 +91,7 @@ export function resolveSelectionPointer(input: SelectionPointerInput): Selection
       duplicate: input.altKey && input.button === 0,
       inputAction,
       openCode:
+        !input.shiftKey &&
         !!input.componentType &&
         input.clickCount >= 2 &&
         input.componentType !== "C-INPUT" &&

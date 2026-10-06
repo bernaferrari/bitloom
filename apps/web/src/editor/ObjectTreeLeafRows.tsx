@@ -32,10 +32,15 @@ export function ObjectTreePinRow(props: {
     >
       <span role="gridcell">{props.row.pin.name}</span>
       <span role="gridcell">{pinDirectionLabel(props.row.pin.direction, props.copy)}</span>
-      <span role="gridcell" title={treePinNetLabel(props.row.pin.netId, props.copy.unconnected)}>
+      <span role="gridcell" title={treePinNetLabel(props.row.pin.netId, props.copy)}>
         {treePinNetCell(props.row.pin.netId)}
       </span>
-      <span role="gridcell" data-logic-value={props.row.pin.value}>
+      <span
+        role="gridcell"
+        data-logic-value={props.row.pin.value}
+        title={props.row.pin.value === "-" ? props.copy.valueUnavailable : undefined}
+        aria-label={props.row.pin.value === "-" ? props.copy.valueUnavailable : undefined}
+      >
         {props.row.pin.value}
       </span>
     </div>

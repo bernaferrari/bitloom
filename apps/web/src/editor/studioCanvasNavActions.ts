@@ -9,13 +9,15 @@ import type { CanvasRenderer } from "@signal-foundry/renderer";
 const GRID = 10;
 
 export type StudioCanvasNavPorts = Readonly<{
-  renderer: () => CanvasRenderer | undefined;
+  renderer: () => Pick<CanvasRenderer, "clientToScreen" | "getCamera"> | undefined;
   binding: () => CircuitBinding | undefined;
   components: () => readonly YComponent[];
   componentDefSize: (typeId: string) => { width: number; height: number };
   tool: () => string;
   hitTest: (world: StudioPoint) => string | null;
   fitCircuitToView: (pad?: number) => void;
+  onCanToggleInput: () => boolean;
+  onToggleInput: (componentId: string) => void;
   setSelectedIds: (ids: string[]) => void;
   setSelectedWireIds: (ids: string[]) => void;
   setInspectorTab: (tab: "props") => void;
@@ -55,6 +57,7 @@ export function createStudioCanvasNavActions(p: StudioCanvasNavPorts): StudioCan
   }
 
   function onCanvasDblClick(e: MouseEvent) {
+    if (e.defaultPrevented || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
     const renderer = p.renderer();
     const binding = p.binding();
     if (!renderer || !binding) return;
@@ -69,6 +72,15 @@ export function createStudioCanvasNavActions(p: StudioCanvasNavPorts): StudioCan
       ...(comp?.refCircuitId ? { refCircuitId: String(comp.refCircuitId) } : {}),
     });
     if (action === "ignore") return;
+    // PointerEvent.detail is zero on native pointerdown. Default inputs use
+    // the real dblclick event; switch/button variants keep pointerdown activation.
+    const defaultInput =
+      comp?.typeId === "C-INPUT" && comp.variant !== "switch" && comp.variant !== "button";
+    const packedInput = /^C-BUS(?:1|4|8)-INPUT$/.test(comp?.typeId ?? "");
+    if (p.tool() === "select" && comp && (defaultInput || packedInput) && p.onCanToggleInput()) {
+      p.onToggleInput(comp.id);
+      return;
+    }
     if (action === "fit") {
       // Empty double-click → fit board (Figma: zoom to fit)
       p.fitCircuitToView();

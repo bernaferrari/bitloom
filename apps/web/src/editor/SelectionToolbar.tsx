@@ -1,5 +1,7 @@
 import { Show, type JSX } from "solid-js";
 import LucideCopyPlus from "lucide-solid/icons/copy-plus";
+import LucideGitMerge from "lucide-solid/icons/git-merge";
+import LucideUnplug from "lucide-solid/icons/unplug";
 import LucideMicrochip from "lucide-solid/icons/microchip";
 import LucidePencil from "lucide-solid/icons/pencil";
 import LucideRotateCw from "lucide-solid/icons/rotate-cw";
@@ -11,6 +13,8 @@ import {
   type SelectionCommandVariant,
   type SelectionToolbarAnchor,
 } from "./editorCommandMenusModel";
+import type { WireCrossingAnalysis } from "./wiring/wireCrossing";
+import { wireCrossingCopy } from "./wiring/wireCrossingCopy";
 
 export type SelectionToolbarProps = {
   visible: boolean;
@@ -25,10 +29,21 @@ export type SelectionToolbarProps = {
   onDelete: () => void;
   onRotate: () => void;
   onMakeChip: () => void;
+  crossing?: WireCrossingAnalysis | undefined;
+  onChangeCrossing?: (() => void) | undefined;
+  wireOnly?: boolean;
 };
 
 function Command(props: {
-  action: "edit" | "duplicate" | "flip-input" | "rotate" | "make-chip" | "delete";
+  action:
+    | "edit"
+    | "duplicate"
+    | "flip-input"
+    | "rotate"
+    | "make-chip"
+    | "delete"
+    | "join-crossing"
+    | "separate-crossing";
   title: string;
   label: string;
   variant?: SelectionCommandVariant;
@@ -71,15 +86,17 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
         aria-label={t("sel.actions", props.locale)}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <Command
-          action="edit"
-          title={`${t("cmd.editProperties", props.locale)} (Enter)`}
-          label={t("cmd.editProperties", props.locale)}
-          onClick={props.onEdit}
-        >
-          <LucidePencil size={16} />
-        </Command>
-        <Show when={props.canMutate}>
+        <Show when={!props.wireOnly}>
+          <Command
+            action="edit"
+            title={`${t("cmd.editProperties", props.locale)} (Enter)`}
+            label={t("cmd.editProperties", props.locale)}
+            onClick={props.onEdit}
+          >
+            <LucidePencil size={16} />
+          </Command>
+        </Show>
+        <Show when={props.canMutate && !props.wireOnly}>
           <Command
             action="duplicate"
             title={`${t("sel.duplicate", props.locale)} (⌘/Ctrl D)`}
@@ -99,7 +116,21 @@ export function SelectionToolbar(props: SelectionToolbarProps) {
             01
           </Command>
         </Show>
-        <Show when={props.canMutate}>
+        <Show when={props.canMutate && props.crossing && props.crossing.kind !== "blocked"}>
+          <Command
+            action={props.crossing?.kind === "join" ? "join-crossing" : "separate-crossing"}
+            title={`${wireCrossingCopy(props.crossing!, props.locale).description} (J)`}
+            label={wireCrossingCopy(props.crossing!, props.locale).label}
+            visibleLabel={wireCrossingCopy(props.crossing!, props.locale).label}
+            variant="primary"
+            onClick={() => props.onChangeCrossing?.()}
+          >
+            <Show when={props.crossing?.kind === "join"} fallback={<LucideUnplug size={16} />}>
+              <LucideGitMerge size={16} />
+            </Show>
+          </Command>
+        </Show>
+        <Show when={props.canMutate && !props.wireOnly}>
           <Command
             action="rotate"
             title={`${t("chrome.rotate90", props.locale)} (R)`}

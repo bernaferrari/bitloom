@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 import type { YComponent, YWire } from "@signal-foundry/collab";
 import type { ComponentId } from "@signal-foundry/core";
 import type { LocaleId } from "../lib/i18n";
+import type { GeometryCircuitLibrary } from "./document/componentGeometry";
 import {
   flattenObjectTreeRows,
   nextExpandedSet,
@@ -24,6 +25,7 @@ export type ObjectTreePanelProps = {
   wires: readonly YWire[];
   nodeByCompPin: Readonly<Record<string, string>>;
   values: Readonly<Record<string, string>>;
+  circuitLibrary?: GeometryCircuitLibrary | undefined;
   selectedIds: readonly string[];
   selectedWireIds: readonly string[];
   onSelectComponent: (componentId: ComponentId) => void;

@@ -84,6 +84,7 @@ function makeCanvas(ctx: CanvasRenderingContext2D): HTMLCanvasElement {
     getBoundingClientRect: () => ({ width: 800, height: 600 }),
     width: 0,
     height: 0,
+    dataset: {},
   };
   return canvas as unknown as HTMLCanvasElement;
 }
@@ -450,5 +451,100 @@ describe("canvasRenderer symbol differentiation", () => {
     expect(on.filter((call) => call.op === "fill")).toHaveLength(
       off.filter((call) => call.op === "fill").length,
     );
+  });
+});
+
+describe("canvas electrical crossing cues", () => {
+  const crossing: Scene = {
+    gridSize: 20,
+    components: [],
+    showLabels: true,
+    wires: [
+      {
+        id: "a",
+        value: "1",
+        label: "A",
+        points: [
+          { x: 10, y: 50 },
+          { x: 110, y: 50 },
+        ],
+      },
+      {
+        id: "b",
+        selected: true,
+        points: [
+          { x: 50, y: 10 },
+          { x: 50, y: 110 },
+        ],
+      },
+    ],
+  };
+  const draw = (scene: Scene, zoom = 1) => {
+    const { ctxAsDom, calls } = recorderCtx();
+    const renderer = new CanvasRenderer(makeCanvas(ctxAsDom), { x: 0, y: 0, zoom }, scene);
+    (renderer as unknown as { draw(): void }).draw();
+    return calls;
+  };
+
+  it("paints a visible lower-route gap including its selected halo, without a fake junction dot", () => {
+    const calls = draw(crossing);
+    expect(
+      lineTos(calls).filter((call) => call.args[0] === 50 && call.args[1] === 45.5),
+    ).toHaveLength(2);
+    expect(
+      calls.filter((call) => call.op === "moveTo" && call.args[0] === 50 && call.args[1] === 54.5),
+    ).toHaveLength(2);
+    expect(
+      calls.some((call) => call.op === "arc" && call.args[0] === 50 && call.args[1] === 50),
+    ).toBe(false);
+    expect(texts(calls)).toContain("A");
+  });
+
+  it("fills one dot for a saved junction and keeps member routes continuous", () => {
+    const calls = draw({
+      ...crossing,
+      junctions: [{ id: "j", x: 50, y: 50, wireIds: ["a", "b"], value: "1" }],
+    });
+    expect(
+      calls.filter((call) => call.op === "arc" && call.args[0] === 50 && call.args[1] === 50),
+    ).toHaveLength(1);
+    expect(lineTos(calls).some((call) => call.args[0] === 50 && call.args[1] === 45.5)).toBe(false);
+  });
+
+  it("keeps a timed pulse from temporarily filling the separation", () => {
+    const calls = draw({
+      ...crossing,
+      wires: crossing.wires.map((wire) =>
+        wire.id === "b" ? { ...wire, value: "1", flowT: 0.4 } : wire,
+      ),
+    });
+    expect(lineTos(calls).some((call) => call.args[0] === 50 && call.args[1] === 54)).toBe(false);
+  });
+  it("refreshes cached gaps when routes move and keeps the gap size correct after zoom", () => {
+    const { ctxAsDom, calls } = recorderCtx();
+    const renderer = new CanvasRenderer(makeCanvas(ctxAsDom), { x: 0, y: 0, zoom: 1 }, crossing);
+    const seam = renderer as unknown as { draw(): void };
+    seam.draw();
+    calls.length = 0;
+    renderer.setScene({
+      ...crossing,
+      wires: crossing.wires.map((wire) =>
+        wire.id === "b"
+          ? {
+              ...wire,
+              points: [
+                { x: 70, y: 10 },
+                { x: 70, y: 110 },
+              ],
+            }
+          : wire,
+      ),
+    });
+    seam.draw();
+    expect(lineTos(calls).some((call) => call.args[0] === 70 && call.args[1] === 45.5)).toBe(true);
+    calls.length = 0;
+    renderer.setCamera({ x: 0, y: 0, zoom: 2 });
+    seam.draw();
+    expect(lineTos(calls).some((call) => call.args[0] === 70 && call.args[1] === 47.75)).toBe(true);
   });
 });

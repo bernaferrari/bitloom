@@ -2,7 +2,7 @@ import type { ProjectDocument } from "@signal-foundry/project-model";
 import { experienceFromMetadata } from "../lib/experience";
 import type { StudioShellPort } from "./studioShellPort";
 import { ExperienceChrome } from "./ExperienceChrome";
-import { openPlayDemandContext } from "./playDemandNavigation";
+import { openPlayDemandContext, openPlayWorkloadContext } from "./playDemandNavigation";
 
 /** The header follows the live project, including newly earned machine checkpoints. */
 export function StudioExperienceChrome(props: {
@@ -36,6 +36,7 @@ export function StudioExperienceChrome(props: {
       onContinueMachine={props.shell.goNextMission}
       onTestGoal={props.shell.runMissionCheck}
       onChoosePlayDirection={props.shell.choosePlayDirection}
+      onOpenPlayWorkload={() => openPlayWorkloadContext(props.shell)}
       onOpenPlayDemand={() => openPlayDemandContext(props.shell)}
       {...(props.project.metadata.assignmentId
         ? { assignmentId: props.project.metadata.assignmentId }

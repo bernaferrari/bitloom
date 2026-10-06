@@ -84,7 +84,13 @@ export function ObjectTreeComponentRow(props: {
         <span class="truncate">{component.name}</span>
       </span>
       <span role="gridcell">{componentKindLabel(component, props.copy)}</span>
-      <span role="gridcell">{connectedPinCount(component)}</span>
+      <span
+        role="gridcell"
+        title={component.interfaceUnavailable ? props.copy.interfaceUnavailable : undefined}
+        aria-label={component.interfaceUnavailable ? props.copy.interfaceUnavailable : undefined}
+      >
+        {component.interfaceUnavailable ? "-" : connectedPinCount(component)}
+      </span>
       <span role="gridcell">{treeEmptyCell()}</span>
     </div>
   );

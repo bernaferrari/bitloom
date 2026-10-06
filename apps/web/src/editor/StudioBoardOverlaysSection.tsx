@@ -175,7 +175,7 @@ export function StudioBoardOverlaysSection(props: { ctx: StudioBoardOverlaysPort
           createStudioBoardRescueOwner({
             locale: localeId(),
             playMetadata: playMetadata(),
-            empty: isEmpty(),
+            empty: isEmpty() && tool() === "select",
             clearedToast: !!clearedToast(),
             blueprintMode: blueprintMode(),
             missionScaffold: activeMission()?.scaffold,

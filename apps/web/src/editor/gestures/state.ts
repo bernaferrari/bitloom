@@ -7,6 +7,8 @@ export type PointerGesture =
       ids: readonly string[];
       origin: EditorPoint;
       starts: Readonly<Record<string, EditorPoint>>;
+      /** A body click becomes movement only after crossing the screen threshold. */
+      activated?: boolean;
     }>
   | Readonly<{
       kind: "wire-segment";

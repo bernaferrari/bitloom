@@ -235,6 +235,7 @@ export type StudioMissionPanelPort = Readonly<{
 
 export type StudioDesignRailPort = StudioMissionPanelPort &
   Readonly<{
+    focusCanvas?: () => void;
     activeMission: Accessor<Mission | null>;
     askWhy: StudioDesignRailOwnerPorts["askWhy"];
     askWhyOnFail: StudioDesignRailOwnerPorts["askWhyOnFail"];

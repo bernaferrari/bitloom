@@ -1,19 +1,23 @@
 import type { ComponentDef } from "@signal-foundry/components";
-import { Show } from "solid-js";
+import { createUniqueId, Show } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { uiText as t, type LocaleId } from "../lib/i18n";
+import { paletteNavigationIndex } from "./paletteInteraction";
 
 export function AssetPaletteSearch(props: {
   locale: LocaleId;
   query: string;
   focusIndex: number;
+  browsing: boolean;
+  descriptionId?: string;
   flatItems: readonly ComponentDef[];
   onQueryChange: (query: string) => void;
+  onClearSearch: () => void;
   onFocusChange: (index: number) => void;
   onChooseFocused: () => void;
 }) {
-  const searchId = "asset-palette-search";
-  const hintId = "asset-palette-search-hint";
+  const searchId = createUniqueId();
+  const hintId = createUniqueId();
   return (
     <div class="px-2 py-2">
       <div class="mb-1 flex items-center justify-between gap-2">
@@ -30,7 +34,7 @@ export function AssetPaletteSearch(props: {
           type="search"
           class="cs-search min-w-0 flex-1 text-base"
           placeholder={t("palette.search", props.locale)}
-          aria-describedby={hintId}
+          aria-describedby={[hintId, props.descriptionId].filter(Boolean).join(" ")}
           aria-keyshortcuts="/ P"
           autocomplete="off"
           spellcheck={false}
@@ -42,19 +46,27 @@ export function AssetPaletteSearch(props: {
             if (event.key === "Escape") {
               if (props.query) {
                 event.preventDefault();
-                props.onQueryChange("");
+                event.stopPropagation();
+                props.onClearSearch();
               }
               return;
             }
             if (!props.flatItems.length) return;
-            if (event.key === "ArrowDown") {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              const index = paletteNavigationIndex(
+                event.key,
+                props.focusIndex,
+                props.flatItems.length,
+                props.browsing,
+              );
+              if (index === null) return;
               event.preventDefault();
-              props.onFocusChange(Math.min(props.flatItems.length - 1, props.focusIndex + 1));
-            } else if (event.key === "ArrowUp") {
-              event.preventDefault();
-              props.onFocusChange(Math.max(0, props.focusIndex - 1));
+              event.stopPropagation();
+              props.onFocusChange(index);
             } else if (event.key === "Enter") {
               event.preventDefault();
+              event.stopPropagation();
               props.onChooseFocused();
             }
           }}
@@ -64,10 +76,7 @@ export function AssetPaletteSearch(props: {
             variant="ghost"
             size="icon-sm"
             aria-label={t("palette.clearSearch", props.locale)}
-            onClick={() => {
-              props.onQueryChange("");
-              document.getElementById(searchId)?.focus();
-            }}
+            onClick={props.onClearSearch}
           >
             <span aria-hidden="true">×</span>
           </Button>

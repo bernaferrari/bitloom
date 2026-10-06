@@ -20,7 +20,7 @@ export type StudioPointerMovePorts = Readonly<{
   setCamera: (camera: { x: number; y: number; zoom: number }) => void;
   bumpCamera: () => void;
   setDrag: (drag: PointerGesture) => void;
-  components: () => readonly { id: string; locked?: boolean }[];
+  components: () => readonly { id: string; locked?: boolean; x?: number; y?: number }[];
   snapMoveToAlignment: (
     ids: readonly string[],
     starts: Readonly<Record<string, { x: number; y: number }>>,
@@ -111,7 +111,16 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
     return;
   }
   if (drag?.kind === "move") {
-    const comps = p.components();
+    // Use the camera conversion so a click stays a click at every zoom level.
+    const threshold = p.screenToWorld({ x: screen.x + 5, y: screen.y });
+    if (
+      !drag.activated &&
+      Math.hypot(world.x - drag.origin.x, world.y - drag.origin.y) <
+        Math.hypot(threshold.x - world.x, threshold.y - world.y)
+    )
+      return;
+    if (!drag.activated) p.setDrag({ ...drag, activated: true });
+    const comps = new Map(p.components().map((component) => [component.id, component]));
     const { dx, dy, guides } = p.snapMoveToAlignment(drag.ids, drag.starts, drag.origin, world);
     p.setGuides(guides);
     const commands = studioMoveCommands({
@@ -120,7 +129,10 @@ export function applyStudioPointerMove(p: StudioPointerMovePorts, event: Pointer
       dx,
       dy,
       grid: p.grid,
-      locked: (id) => !!comps.find((component) => component.id === id)?.locked,
+      locked: (id) => !comps.has(id) || !!comps.get(id)?.locked,
+    }).filter((command) => {
+      const part = comps.get(command.id);
+      return part?.x !== command.position.x || part?.y !== command.position.y;
     });
     if (commands.length) p.dispatchMove(commands);
     p.refresh();

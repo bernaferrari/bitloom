@@ -8,6 +8,8 @@ allowBuilds:
 ignoredOptionalDependencies:
   - eslint
 overrides:
+  # Minimum release fixing GHSA-p6vx-979v-rg4c and GHSA-jp82-f5mq-hwhp in Solid's serializer.
+  seroval: "1.6.3"
   "@shadcn/lint>eslint": "-"
   "@typescript-eslint/parser>eslint": "-"
   "@typescript-eslint/typescript-estree>eslint": "-"

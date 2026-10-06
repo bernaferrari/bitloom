@@ -262,7 +262,7 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
 
   // The queued simulation is the real transaction-backed workload adapter:
   // it only advances once a canonical sink transition is accepted with a
-  // causal id. Run through the user-facing dock action and observe the
+  // causal id. Follow the workload goal to its real Run control and observe the
   // persisted campaign transition rather than toggling storage in the test.
   const observed = JSON.parse(
     (await studio.getAttribute("data-observed-values")) ?? "[]",
@@ -282,7 +282,26 @@ test("Play first hour records each campaign beat in order", async ({ page }) => 
     "repetition",
     "make-chip",
   ]);
-  await page.locator("[data-dock-run]").click();
+  await page.locator('[data-play-campaign-action="display-workload"]').click();
+  const workloadRun = page.locator("[data-living-run]");
+  await expect(workloadRun).toBeVisible();
+  await expect(workloadRun).toBeFocused();
+  await expectCampaign(page, "display-workload", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+  ]);
+  await workloadRun.click();
+  await expectCampaign(page, "display-pressure", [
+    "first-light",
+    "inversion",
+    "prediction",
+    "repetition",
+    "make-chip",
+    "display-workload",
+  ]);
   await page.evaluate(() =>
     window.dispatchEvent(new CustomEvent("circuit-studio:toggle-selected-input")),
   );

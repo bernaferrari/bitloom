@@ -66,6 +66,8 @@ test("builds and runs a student inverter without pointer input", async ({ page }
   await expect(label).toBeFocused();
   await label.fill("Inverter");
   await expect(label).toHaveValue("Inverter");
+  await expect(studio).toHaveAttribute("data-document-revision", String(revisionBeforeRename));
+  await label.press("Enter");
   await expect
     .poll(async () => Number(await studio.getAttribute("data-document-revision")))
     .toBeGreaterThan(revisionBeforeRename);

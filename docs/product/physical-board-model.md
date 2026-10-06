@@ -1,0 +1,19 @@
+# Physical boards
+
+`@signal-foundry/project-model` now keeps a physical board alongside circuit documents. Existing projects without `boards` retain their original schema and meaning. Editor layers and their visual elevations do not become PCB copper layers.
+
+The saved board uses millimeters everywhere. A simple outline polygon encloses a top-to-bottom stackup of copper and dielectric, with actual material thicknesses. `deriveBoardGeometry` puts the bottom board surface at z = 0 and derives copper, via and component heights from that stackup. Exploded views and camera changes must apply presentation offsets without changing these physical dimensions.
+
+Logical components map to package pins through a device's `pinBindings`. Several gate units can share one device and footprint; `unitId` identifies their units. A binding can identify a bus bit without treating an entire bus as one physical pin. The example has no bindings because no corresponding logical components exist: a physical sample should not invent electrical equivalence to an arbitrary open circuit.
+
+Footprint pads use local coordinates in the top-side orientation. Bottom mounting mirrors local x and copper-layer order, then applies the device rotation. Circular and rectangular pads are supported. A pad present on several copper layers requires a plated drill and must include all copper layers in its span. A package's measured bounding body is labeled `package-envelope`; missing dimensions produce an explicitly labeled `placeholder`, never a claim of an accurate component model.
+
+Each track belongs to one net and one copper layer. A change of layer requires a saved via with its own net, copper span, drill diameter and pad diameter. Through, blind and buried spans follow the same explicit representation. Geometric crossings on separate copper layers remain isolated. Copper touching on a common layer is conductive even when its centerlines do not intersect.
+
+`validateBoard` rejects malformed values and impossible identities/references, including duplicate IDs, missing footprints/package pins/nets/layers, invalid outlines, absent dielectric separators, invalid drills/spans and duplicate logical-port mappings. Project validation also checks logical component ownership and rejects separate physical nets assigned to ports connected by explicit scalar schematic connectivity. Catalog-specific port names, bus-bit elaboration, and legacy point-only wiring require the corresponding circuit/catalog elaborator; this package does not guess them from visual proximity.
+
+`inspectBoard` reports physical copper islands, unrouted nets, same-layer shorts, copper clearance, track-width and board-edge violations. These remain editable states and do not prevent loading a structurally valid project. The checks account for track widths, circular via/pad diameters and rotated rectangular pads. They are limited planar checks, not fabrication or assembly sign-off: solder mask, annular-ring process limits, drill manufacturing rules, impedance, differential pairs, component collision and thermal behavior still require dedicated models.
+
+`createBoardCrossingExample` is a complete 40 × 28 mm board with a 1.6 mm stackup. Its east/west signal changes to bottom copper through two vias and passes underneath an independent north/south top-copper signal. Both nets connect their actual footprint pads and have no reported planar violations. Removing a via disconnects the first net; moving the underpass to top copper produces a short. This is an inspectable physical lesson rather than a rendering trick.
+
+Canonical serialization preserves outline, route-point and stackup order while sorting identity-based collections. Project JSON and Git root exports retain complete physical boards. Circuit layout, logical simulation state and physical placement remain separate documents with explicit pin mappings between them.

@@ -10,6 +10,7 @@ import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ObjectTreePanel } from "./ObjectTreePanel";
+import type { GeometryCircuitLibrary } from "./document/componentGeometry";
 
 let rendered: RenderedSolid | undefined;
 afterEach(() => {
@@ -151,12 +152,22 @@ describe("ObjectTreePanel", () => {
   it("localizes structural labels and selection announcements", () => {
     const binding = createCircuitDoc(createCircuitId());
     const id = placeComponent(binding, "C-OUTPUT", { x: 10, y: 20 }, { label: "Saída" });
+    addWire(
+      binding,
+      [
+        { x: 0, y: 0 },
+        { x: 10, y: 20 },
+      ],
+      {
+        end: { componentId: id, pinId: "a" },
+      },
+    );
     rendered = renderSolid(() => (
       <ObjectTreePanel
         locale="pt-BR"
         hierarchy={["Principal"]}
         components={listComponents(binding)}
-        wires={[]}
+        wires={listWires(binding)}
         nodeByCompPin={{ [`${id}.a`]: "resultado" }}
         values={{ resultado: "1" }}
         selectedIds={[id]}
@@ -172,6 +183,101 @@ describe("ObjectTreePanel", () => {
       rendered.container.querySelector("[data-object-tree-announcement]")?.textContent,
     ).toContain("Selecionado: Saída");
     expect(rendered.container.textContent).toContain("Redes");
+  });
+
+  it("inspects real chip and CODE interfaces while wiring survives unavailable aliases", async () => {
+    const child = createCircuitDoc(createCircuitId());
+    placeComponent(child, "C-INPUT", { x: 0, y: 0 }, { label: "A" });
+    placeComponent(child, "C-INPUT", { x: 0, y: 40 }, { label: "B" });
+    placeComponent(child, "C-OUTPUT", { x: 80, y: 0 }, { label: "Y" });
+    const binding = createCircuitDoc(createCircuitId());
+    const chip = placeComponent(
+      binding,
+      "C-SUBCIRCUIT",
+      { x: 100, y: 100 },
+      {
+        label: "Module",
+        refCircuitId: child.circuitId,
+      },
+    );
+    const input = placeComponent(binding, "C-INPUT", { x: 0, y: 100 });
+    const code = placeComponent(
+      binding,
+      "C-CODE",
+      { x: 300, y: 100 },
+      {
+        code: "def check(enable) -> (ready):\n  ready = enable",
+      },
+    );
+    const wire = addWire(
+      binding,
+      [
+        { x: 20, y: 20 },
+        { x: 40, y: 40 },
+      ],
+      {
+        start: { componentId: input, pinId: "y" },
+        end: { componentId: chip, pinId: "a" },
+      },
+    );
+    const library: GeometryCircuitLibrary = {
+      [child.circuitId]: { components: listComponents(child) },
+    };
+    const [aliases, setAliases] = createSignal<Record<string, string>>({});
+    const [values, setValues] = createSignal<Record<string, string>>({});
+    let updates = 0;
+    binding.doc.on("update", () => updates++);
+    rendered = renderSolid(() => (
+      <ObjectTreePanel
+        locale="en"
+        hierarchy={["Main"]}
+        components={listComponents(binding)}
+        wires={listWires(binding)}
+        circuitLibrary={library}
+        nodeByCompPin={aliases()}
+        values={values()}
+        selectedIds={[chip]}
+        selectedWireIds={[]}
+        onSelectComponent={vi.fn()}
+        onSelectWire={vi.fn()}
+      />
+    ));
+    const partRow = (id: string) =>
+      rendered!.container.querySelector<HTMLElement>(`[data-object-component="${id}"]`)!;
+    partRow(chip).focus();
+    partRow(chip).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    const pinRow = (id: string) =>
+      rendered!.container.querySelector<HTMLElement>(`[data-object-pin="${id}"]`)!;
+    expect(
+      ["a", "b", "y"].map(
+        (id) => pinRow(`${chip}.${id}`).querySelector("[role=gridcell]")?.textContent,
+      ),
+    ).toEqual(["A", "B", "Y"]);
+    expect(pinRow(`${chip}.a`).textContent).toContain("input");
+    expect(pinRow(`${chip}.y`).textContent).toContain("output");
+    expect(pinRow(`${chip}.a`).querySelector(`[title="Connected: ${wire}"]`)).not.toBeNull();
+    expect(pinRow(`${chip}.a`).querySelector('[aria-label="Value unavailable"]')?.textContent).toBe(
+      "-",
+    );
+    expect(pinRow(`${chip}.b`).querySelector('[title="Unconnected"]')).not.toBeNull();
+    partRow(chip).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement?.getAttribute("data-object-pin")).toBe(`${chip}.a`);
+    setAliases({ [`${input}.y`]: "input-signal" });
+    setValues({ "input-signal": "0" });
+    await Promise.resolve();
+    expect(pinRow(`${chip}.a`).querySelector('[data-logic-value="0"]')).not.toBeNull();
+    expect(pinRow(`${chip}.a`).querySelector('[title="Connected: input-signal"]')).not.toBeNull();
+    expect(document.activeElement?.getAttribute("data-object-pin")).toBe(`${chip}.a`);
+    expect(
+      rendered.container.querySelector("[data-object-tree-announcement]")?.textContent,
+    ).toContain("1 connected pins");
+    partRow(code).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(pinRow(`${code}.enable`).textContent).toContain("enableinput");
+    expect(pinRow(`${code}.ready`).textContent).toContain("readyoutput");
+    expect(rendered.container.querySelector(`[data-object-pin="${code}.a"]`)).toBeNull();
+    expect(updates).toBe(0);
+    binding.doc.destroy();
+    child.doc.destroy();
   });
 
   it("keeps the DOM bounded while keyboard navigation addresses a 10k document", () => {

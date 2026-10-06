@@ -15,7 +15,7 @@ import {
 } from "@signal-foundry/collab";
 import type { PackedLogicValue, Point } from "@signal-foundry/core";
 import type { Logic } from "@signal-foundry/simulator-js";
-import type { Camera, CanvasRenderer, Guide } from "@signal-foundry/renderer";
+import type { Camera, CanvasRenderer, Guide, Scene } from "@signal-foundry/renderer";
 import type { PointerGesture } from "../gestures/state";
 import { buildStudioScene, type SceneBuildInput, type SceneBuildResult } from "./sceneModel";
 
@@ -111,6 +111,7 @@ export type StudioRefreshPorts = Readonly<{
   cachedJunctions: () => readonly YJunction[];
   cachedGroups: () => readonly YGroup[];
   applyDocumentSnapshot: (snapshot: StudioDocumentSnapshot) => void;
+  applyGroupGeometry?: (groups: readonly YGroup[]) => void;
   scheduleAutoCheckpoint: () => void;
   setThreads: (threads: readonly YThread[]) => void;
   syncPresence: () => void;
@@ -220,7 +221,52 @@ function buildSceneInput(
 
 /** Coordinates document reads, retained-scene commits, and refresh diagnostics. */
 export function createStudioRefreshController(ports: StudioRefreshPorts) {
+  function documentSnapshot(binding: CircuitBinding, changed: boolean): StudioDocumentSnapshot {
+    const components = changed ? listComponents(binding) : ports.cachedComponents();
+    const cachedGroups = ports.cachedGroups();
+    return {
+      components,
+      wires: changed ? listWires(binding) : ports.cachedWires(),
+      junctions: changed ? listJunctions(binding) : ports.cachedJunctions(),
+      // Child-library loading can resize a chip without changing this sheet's revision.
+      groups:
+        changed || cachedGroups.length
+          ? listGroups(binding, ports.scene.getComponentSize, components)
+          : cachedGroups,
+    };
+  }
   return {
+    /** A read-only complete circuit scene for cameras independent of the 2D viewport. */
+    projectionScene(): Scene | undefined {
+      const binding = ports.binding();
+      if (!binding) return undefined;
+      try {
+        const changed = ports.lastRefreshedDocumentRevision() !== ports.documentRevision();
+        const input = buildSceneInput(ports.scene, documentSnapshot(binding, changed));
+        return buildStudioScene({
+          ...input,
+          cullViewport: false,
+          ghostOtherLayers: true,
+          tool: "select",
+          proposalComponents: [],
+          hoverId: null,
+          drag: null,
+          wireOriginActive: false,
+          wireDraft: null,
+          wirePreviewPoints: null,
+          wireFlash: null,
+          magnetEnabled: false,
+          magnet: null,
+          guidesEnabled: false,
+          guides: [],
+          // Scope construction appends a display sample. This read must not advance 2D history.
+          scopeHistory: new Map(input.scopeHistory),
+        }).scene;
+      } catch (error) {
+        ports.reportError(error);
+        return undefined;
+      }
+    },
     refresh(): void {
       const binding = ports.binding();
       const renderer = ports.renderer();
@@ -230,14 +276,8 @@ export function createStudioRefreshController(ports: StudioRefreshPorts) {
         const revision = ports.documentRevision();
         const documentChanged = ports.lastRefreshedDocumentRevision() !== revision;
         if (documentChanged) ports.syncLayersFromDoc();
-        const cachedWires = ports.cachedWires();
         const cachedGroups = ports.cachedGroups();
-        const snapshot: StudioDocumentSnapshot = {
-          components: documentChanged ? listComponents(binding) : ports.cachedComponents(),
-          wires: documentChanged ? listWires(binding) : cachedWires,
-          junctions: documentChanged ? listJunctions(binding) : ports.cachedJunctions(),
-          groups: documentChanged ? listGroups(binding) : cachedGroups,
-        };
+        const snapshot = documentSnapshot(binding, documentChanged);
         const readFinished = performance.now();
 
         if (documentChanged) {
@@ -245,6 +285,19 @@ export function createStudioRefreshController(ports: StudioRefreshPorts) {
           ports.applyDocumentSnapshot(snapshot);
           ports.scheduleAutoCheckpoint();
           ports.setThreads(listThreads(binding));
+        } else if (
+          snapshot.groups.some((group, index) => {
+            const cached = cachedGroups[index];
+            return (
+              !cached ||
+              group.x !== cached.x ||
+              group.y !== cached.y ||
+              group.w !== cached.w ||
+              group.h !== cached.h
+            );
+          })
+        ) {
+          ports.applyGroupGeometry?.(snapshot.groups);
         }
         ports.syncPresence();
         const stateFinished = performance.now();

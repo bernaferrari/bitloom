@@ -6,6 +6,8 @@ import LucideAlignVerticalSpaceBetween from "lucide-solid/icons/align-vertical-s
 import LucideCopy from "lucide-solid/icons/copy";
 import LucideCopyPlus from "lucide-solid/icons/copy-plus";
 import LucideGitBranch from "lucide-solid/icons/git-branch";
+import LucideGitMerge from "lucide-solid/icons/git-merge";
+import LucideUnplug from "lucide-solid/icons/unplug";
 import LucideLogIn from "lucide-solid/icons/log-in";
 import LucideScan from "lucide-solid/icons/scan";
 import LucideScissors from "lucide-solid/icons/scissors";
@@ -13,6 +15,9 @@ import LucideTrash2 from "lucide-solid/icons/trash-2";
 import { formatCommandShortcut } from "../lib/commandPalette";
 import { showAddJunction, showDistribute, showGroupAlign } from "./editorCommandMenusModel";
 import { SelectionContextMenuItem } from "./SelectionContextMenuItem";
+import type { LocaleId } from "../lib/i18n";
+import type { WireCrossingAnalysis } from "./wiring/wireCrossing";
+import { wireCrossingCopy } from "./wiring/wireCrossingCopy";
 
 export function SelectionContextMenuItems(props: {
   label: (en: string, pt: string) => string;
@@ -30,6 +35,9 @@ export function SelectionContextMenuItems(props: {
   onAlign: (edge: "left" | "top") => void;
   onDistribute: (axis: "h" | "v") => void;
   onAddJunction: () => void;
+  crossing?: WireCrossingAnalysis | undefined;
+  onChangeCrossing?: (() => void) | undefined;
+  locale: LocaleId;
 }) {
   return (
     <>
@@ -97,6 +105,32 @@ export function SelectionContextMenuItems(props: {
           shortcut="J"
           onClick={() => props.run(props.onAddJunction)}
         />
+      </Show>
+      <Show when={props.crossing && props.selectedWireCount === 2 && props.selectedCount === 0}>
+        <div class="cs-selection-menu-separator" role="separator" />
+        <Show
+          when={props.crossing?.kind !== "blocked"}
+          fallback={
+            <p
+              class="px-3 py-2 text-xs text-muted-foreground"
+              role="status"
+              data-crossing-unavailable
+            >
+              {wireCrossingCopy(props.crossing!, props.locale).description}
+            </p>
+          }
+        >
+          <SelectionContextMenuItem
+            icon={
+              <Show when={props.crossing?.kind === "join"} fallback={<LucideUnplug size={15} />}>
+                <LucideGitMerge size={15} />
+              </Show>
+            }
+            label={wireCrossingCopy(props.crossing!, props.locale).label}
+            shortcut="J"
+            onClick={() => props.run(() => props.onChangeCrossing?.())}
+          />
+        </Show>
       </Show>
       <div class="cs-selection-menu-separator" role="separator" />
       <SelectionContextMenuItem

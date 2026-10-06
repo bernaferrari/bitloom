@@ -1,6 +1,7 @@
 import { err, ok, type Result } from "@signal-foundry/core";
 import type { ProjectDocument, ValidationIssue } from "./types";
 import { validateProject } from "./validate";
+import { canonicalizeBoard } from "./boardCodec";
 
 /** Recursively sort object keys for deterministic JSON. Arrays keep order. */
 export function sortKeysDeep(value: unknown): unknown {
@@ -57,5 +58,6 @@ export function canonicalizeProject(project: ProjectDocument): ProjectDocument {
     ...project,
     circuits,
     circuitDocuments,
+    ...(project.boards ? { boards: [...project.boards].sort((a, b) => a.id.localeCompare(b.id)).map(canonicalizeBoard) } : {}),
   };
 }

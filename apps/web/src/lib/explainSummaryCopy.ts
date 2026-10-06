@@ -59,9 +59,5 @@ export function explainSummaryCopy(summary: string, locale: LocaleId): string {
     ];
     for (const [re, rep] of pairs) s = s.replace(re, rep);
   }
-  // PT Why panel: keep fabric honesty if humanize did not already stamp it.
-  if (locale === "pt-BR" && !/Dispositivo Vivo/i.test(s)) {
-    s = `${s.replace(/[.\s]+$/, "")} · no Dispositivo Vivo`;
-  }
   return s;
 }

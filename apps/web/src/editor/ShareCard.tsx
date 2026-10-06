@@ -92,6 +92,8 @@ export function ShareCard(props: ShareCardProps) {
 
   async function saveSnapshot() {
     if (!props.onSaveSnapshot || saving()) return;
+    const focused = document.activeElement;
+    const returnFocus = focused instanceof HTMLElement && focused.closest("[data-share-card]") ? focused : null;
     setSaveError(false);
     setSaving(true);
     try {
@@ -99,7 +101,13 @@ export function ShareCard(props: ShareCardProps) {
     } catch {
       if (!disposed) setSaveError(true);
     } finally {
-      if (!disposed) setSaving(false);
+      if (!disposed) {
+        setSaving(false);
+        // Disabling Save can blur it during a browser download. Preserve the
+        // keyboard context only when focus has not moved to another control.
+        if (returnFocus?.isConnected && document.activeElement === document.body)
+          returnFocus.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -123,6 +131,12 @@ export function ShareCard(props: ShareCardProps) {
         data-share-card
         role="region"
         aria-label={t("share.panelAria", locale())}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.repeat || !props.onClose) return;
+          event.preventDefault();
+          event.stopPropagation();
+          props.onClose();
+        }}
       >
         <ShareCardHeader {...props} locale={locale()} shareText={shareText()} />
         <ShareCardQuick

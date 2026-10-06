@@ -133,7 +133,10 @@ export function planPointerDownSelection(
     componentVariant: component?.variant,
   });
   const starts: Record<string, EditorPoint> = {};
-  if (decision.kind === "component") {
+  if (
+    decision.kind === "component" &&
+    decision.selectedComponentIds.includes(decision.componentId)
+  ) {
     for (const id of decision.selectedComponentIds) {
       const selected = input.components.find((candidate) => candidate.id === id);
       if (selected && !selected.locked) starts[id] = { x: selected.x, y: selected.y };

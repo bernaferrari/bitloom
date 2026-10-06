@@ -21,6 +21,7 @@ export function ExperienceChrome(props: {
   playCampaign?: string | undefined;
   assignmentId?: string;
   onChoosePlayDirection?: (direction: FirstHourDirection) => void | Promise<void>;
+  onOpenPlayWorkload?: () => void | Promise<void>;
   onOpenPlayDemand?: () => void | Promise<void>;
 }) {
   const definition = () => experienceById(props.experience);
@@ -47,6 +48,9 @@ export function ExperienceChrome(props: {
                   locale={props.locale}
                   {...(props.onChoosePlayDirection
                     ? { onChooseDirection: props.onChoosePlayDirection }
+                    : {})}
+                  {...(props.onOpenPlayWorkload
+                    ? { onOpenWorkload: props.onOpenPlayWorkload }
                     : {})}
                   {...(props.onOpenPlayDemand ? { onOpenDemand: props.onOpenPlayDemand } : {})}
                 />

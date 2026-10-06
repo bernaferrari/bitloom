@@ -19,7 +19,9 @@ describe("object tree row leftovers", () => {
     expect(treeNetSelectable("pin")).toBe(false);
     const copy = objectTreeCopy("en");
     expect(treeToggleLabel(false, copy, "AND")).toBe("Expand AND");
-    expect(treePinNetLabel(undefined, copy.unconnected)).toBe("Unconnected");
+    expect(treePinNetLabel(undefined, copy)).toBe("Unconnected");
+    expect(treePinNetLabel("w1", copy)).toBe("Connected: w1");
+    expect(treePinNetLabel("w1", objectTreeCopy("pt-BR"))).toBe("Conectado: w1");
     expect(treePinNetCell(undefined)).toBe("-");
   });
 });

@@ -540,9 +540,8 @@ const en = {
   "seq.tipSupport": "Support FAQ · sequential edges on Living Device",
   "status.edgeStepSupport": "Understand clock timing",
   "arch.tipGoal": "Start with a working example.",
-  "why.emptyTip":
-    "Law: Why is causal after a fail. MIT “why”: watch Living Device lamps, then click a net after Test fails to see which driver won.",
-  "why.emptySupport": "Support FAQ · Why probes on Living Device",
+  "why.emptyTip": "Run or step the circuit, then select a signal to trace its inputs and drivers.",
+  "why.emptySupport": "Signal inspection help",
   "exam.delayedTipGoal":
     "Law: spaced retrieval is the exam — fabric offline on purpose. Spaced retrieval is the exam · Living Device offline on purpose.",
   "volt.tipGoal":
@@ -574,10 +573,8 @@ const en = {
   "module.tip":
     "Hierarchy path — use Up to leave a black-box chip. Make Chip on working slices early (MIT abstraction). Living Device stays one machine.",
   "module.tipSupport": "Support FAQ · chip hierarchy on Living Device",
-  "debug.tip":
-    "Law: Why after Test fails. MIT “why”: click a net after Test fails — Living Device lamps show the value; drivers name the cause.",
-  "debug.supportFaq":
-    "Law: Why debugger is Support-linked. Support FAQ · Why debugger on Living Device",
+  "debug.tip": "Select a signal to trace its drivers and understand its value.",
+  "debug.supportFaq": "Debugging help",
   "debug.supportFaqShort": "Debugger help",
   "cmos.forgeTip":
     "Law: pMOS up, nMOS down — never both hard-on. Complementary CMOS on Living Device depth: pMOS pulls up, nMOS pulls down — never leave both hard-on (fight = X). Support FAQ · CMOS depth.",
@@ -1041,29 +1038,24 @@ const en = {
   "why.runExplain": "Run and explain",
   "why.empty": "Select a component or signal to see what drives its value.",
   "why.placeholder": "Select a component, then choose Explain selection.",
-  "why.thisValue":
-    "Law: why this value is causal lamp provenance. Why this value on Living Device.",
-  "why.walkIn":
-    "Law: walk-in is causal provenance on the net. Walk in · Living Device causal path.",
-  "why.drivers":
-    "Law: drivers are the causal walk on the net. Drivers on this net · click to walk Living Device cause.",
+  "why.thisValue": "Why this value",
+  "why.walkIn": "Inspect gate",
+  "why.drivers": "Signal drivers",
   "why.drivenHigh":
-    "Law: driven high means a strong 1 won resolution. Driven high: at least one strong 1 driver won resolution on this net — Living Device lamp should read 1.",
+    "The signal resolves to 1. Inspect its drivers to see how they produce this value.",
   "why.drivenLow":
-    "Law: driven low means resolution settled to 0. Driven low: drivers resolved to 0 (AND needs all inputs 1 to rise) — Living Device lamp should read 0.",
+    "The signal resolves to 0. Inspect its drivers to see how they produce this value.",
   "why.unknown":
-    "Law: X/Z usually means missing drive. Unknown/floating usually means a disconnected input — check wires into that Living Device pin.",
+    "X means an unknown value; Z means no active driver. Check the signal’s inputs and drivers.",
   "why.statXTip":
-    "Law: X is a drive fight. X = contention or unknown drive fight — two strong drivers disagree; Living Device lamp is not settled. Click Why on the net.",
-  "why.statZTip":
-    "Law: Z is silence — no strong driver. Z = floating/open — nothing drives the net hard; Living Device lamp is quiet. Wire a driver or Why the fanout.",
+    "X: value is unknown. Check for conflicting drivers, unknown inputs, or uninitialized state.",
+  "why.statZTip": "Z: no active driver. Inspect the signal’s drivers and enable controls.",
   "why.statX": "X",
   "why.statZ": "Z",
   "why.xzSplitTip":
-    "Law: X ≠ Z. X is a fight, Z is silence on Living Device. Click a probe, then Why.",
-  "why.xzTipSupport": "Support FAQ · X vs Z on Living Device",
-  "why.summary":
-    "Law: Why summary is lamp value plus cause detail. {name} is {val} on Living Device. {detail}",
+    "X is an unknown value; Z means no active driver. Select a signal to inspect its cause.",
+  "why.xzTipSupport": "Help with X and Z",
+  "why.summary": "{name} is {val}. {detail}",
   "empty.noSelection": "Nothing selected",
   "empty.designBody": "Select a component to edit its name, position, and behavior.",
   "empty.designSupport":
@@ -1356,35 +1348,34 @@ const en = {
   "code.lines": "{n} lines",
   "code.titleFallback": "CODE",
   "code.empty": "// empty",
-  "debug.title": "Debugger · Living Device probes",
-  "debug.whyBadge": "why? · Living Device",
-  "debug.close": "Close · Living Device",
-  "debug.deltaCycles": "delta cycles · Living Device",
-  "debug.drivenHigh": "Law: driven high is lamp 1. Driven high · Living Device lamp 1.",
-  "debug.drivenLow": "Law: driven low is lamp 0. Driven low · Living Device lamp 0.",
-  "debug.unknownFloat":
-    "Law: unknown/float is dark or X until driven. Unknown / float · Living Device dark or X.",
-  "debug.oscillation":
-    "Law: break feedback or free clocks. Oscillation suspected — check feedback loops or free-running clocks on Living Device fabric.",
-  "debug.watchlist": "Law: watchlist pins probed nets · Living Device.",
-  "debug.watchEmpty":
-    "Law: star a signal, then Why. Star a signal to pin it. Click any row for a causal Why — match Living Device lamps.",
-  "debug.allSignals": "All signals · Living Device",
-  "debug.waveform": "Waveform · Living Device",
+  "debug.title": "Signal debugger",
+  "debug.simulationDetails": "Simulation details",
+  "debug.explanationUnavailable":
+    "Signal tracing is not available for this circuit yet. Values and waveforms remain available.",
+  "debug.whyBadge": "Why?",
+  "debug.close": "Close",
+  "debug.deltaCycles": "Propagation steps",
+  "debug.drivenHigh": "Signals at 1",
+  "debug.drivenLow": "Signals at 0",
+  "debug.unknownFloat": "Unknown (X) or without an active driver (Z)",
+  "debug.oscillation": "The circuit has not settled. Check feedback loops and clock behavior.",
+  "debug.watchlist": "Watched signals",
+  "debug.watchEmpty": "Star a signal to watch it. Select a signal to explain its value.",
+  "debug.allSignals": "All signals",
+  "debug.waveform": "Waveform",
   "debug.signal": "Signal",
   "debug.exportVcd": "Export VCD",
   "debug.clearWave": "Clear",
   "debug.waveEmpty": "Run or step the circuit to record signal history.",
   "debug.addBreakpoint": "Break when this signal changes",
   "debug.removeBreakpoint": "Remove signal breakpoint",
-  "debug.explainValue":
-    "Law: explain this value is causal lamp provenance. Explain this value · Living Device.",
-  "debug.watch": "Watch · Living Device net",
-  "debug.unwatch": "Law: unwatch drops a net from the probe list. Stop watching · Living Device.",
-  "debug.whyValue": "Law: debugger why is causal net provenance. Why this value · Living Device.",
-  "debug.drive": "drive · Living Device",
-  "debug.gate": "gate · Living Device",
-  "debug.gates": "gates · Living Device",
+  "debug.explainValue": "Explain this value",
+  "debug.watch": "Watch",
+  "debug.unwatch": "Stop watching",
+  "debug.whyValue": "Why this value",
+  "debug.drive": "drive",
+  "debug.gate": "gate",
+  "debug.gates": "gates",
   "debug.erc": "Electrical rules check",
   "debug.ercCount": "{n} diagnostics",
   "debug.ercLocate": "Locate diagnostic object",
@@ -2901,9 +2892,9 @@ const en = {
   "status.truthBridgeCollapse":
     "Law: every truth row must match lamps. Truth table {passed}/{total} — bridge collapses · Living Device lamps must match every row.",
   "why.fallbackSummary":
-    "Law: value first, drivers next. {pretty} is currently {val}. Run sim after wiring drives; Why walks drivers when the engine has a probe on Living Device.",
+    "{pretty} is currently {val}. Run the simulation, then inspect its drivers to trace the cause.",
   "why.fallbackNoProbe":
-    "Law: no probe, no causal Why. {pretty} has no live probe value yet. Place/wire a drive, run sim until Living Device lights, then ask Why.",
+    "{pretty} has no measured value yet. Run or step the simulation, then inspect this signal.",
   "status.freePlay":
     "Law: free play still enforces physics on lamps. Free play — build without a quest · Living Device still enforces physics.",
   "home.welcomeTipBlurb":
@@ -3363,8 +3354,7 @@ const en = {
   "chrome.canvasControls": "Board controls · Living Device board",
   "coach.placeNot":
     "Law: Y=¬A. Palette → Gates → NOT. Click the Living Device board between A and Y, then arm W for wires — Living Device needs the inverter path.",
-  "debug.fanout":
-    "Law: fanout counts who this net drives. Fans out to {n} {gates} on Living Device.",
+  "debug.fanout": "Drives {n} {gates}.",
   "dock.commentOn":
     "Law: comments ride fabric notes, not sim values. Comment mode — click Living Device fabric · notes ride Living Device fabric, not the sim.",
   "project.emptyCircuitBody":
@@ -4030,8 +4020,8 @@ const ptBR: Record<MessageKey, string> = {
   "arch.tipGoal":
     "Lei: escolha de ISA é lente, não core pronto. Escolha de ISA é lente no Dispositivo Vivo, não um core pronto.",
   "why.emptyTip":
-    "Lei: Por quê? é causal após falha. MIT “por quê?”: veja as lâmpadas do Dispositivo Vivo, depois clique numa rede após Teste falhar para ver qual driver venceu.",
-  "why.emptySupport": "FAQ de Suporte · sondas Why no Dispositivo Vivo",
+    "Execute ou avance o circuito e selecione um sinal para conferir suas entradas e fontes.",
+  "why.emptySupport": "Ajuda para inspecionar sinais",
   "exam.delayedTipGoal":
     "Lei: recuperação espaçada é o exame — tecido offline de propósito. Recuperação espaçada é o exame · Dispositivo Vivo offline de propósito.",
   "volt.tipGoal":
@@ -4063,11 +4053,9 @@ const ptBR: Record<MessageKey, string> = {
   "module.tip":
     "Caminho de hierarquia — use Subir para sair de um chip caixa-preta. Make Chip cedo em fatias que funcionam (abstração MIT). O Dispositivo Vivo continua uma máquina só.",
   "module.tipSupport": "FAQ de Suporte · hierarquia de chip no Dispositivo Vivo",
-  "debug.tip":
-    "Lei: Por quê? depois que Teste falha. MIT “por quê?”: clique numa rede após falha — lâmpadas do Dispositivo Vivo mostram o valor; drivers nomeiam a causa.",
-  "debug.supportFaq":
-    "Lei: depurador Por quê? está ligado ao Suporte. FAQ de Suporte · depurador Por quê? no Dispositivo Vivo",
-  "debug.supportFaqShort": "Ajuda do debugger",
+  "debug.tip": "Selecione um sinal para conferir suas fontes e entender seu valor.",
+  "debug.supportFaq": "Ajuda com a depuração",
+  "debug.supportFaqShort": "Ajuda do depurador",
   "cmos.forgeTip":
     "Lei: pMOS sobe, nMOS desce — nunca ambos ligados com força. CMOS complementar na profundidade do Dispositivo Vivo: pMOS puxa para cima, nMOS puxa para baixo — nunca deixe ambos ligados com força (briga = X). FAQ de Suporte · profundidade CMOS.",
   "cmos.forgeSupport": "FAQ de Suporte · profundidade CMOS no Dispositivo Vivo",
@@ -4540,42 +4528,32 @@ const ptBR: Record<MessageKey, string> = {
   "stuck.notTipSupport": "FAQ de Suporte · coach travado no Dispositivo Vivo",
   "chrome.notTipPrimarySupport": "FAQ de Suporte · coach da placa no Dispositivo Vivo",
   "stuck.resetProgress": "Redefinir progresso",
-  "why.title":
-    "Lei: Por quê causal é proveniência da lâmpada no tecido. Por quê causal · Dispositivo Vivo.",
-  "why.blurb":
-    "Lei: sintoma primeiro, depois causa. Explicar estilo MIT: o Dispositivo Vivo mostra o sintoma; escolha um sinal e pergunte por quê — drive, contenda ou aberto.",
-  "why.supportFaq": "FAQ de Suporte · Por quê no Dispositivo Vivo",
+  "why.title": "Inspetor de sinais",
+  "why.blurb": "Inspecione um sinal para entender seu valor.",
+  "why.supportFaq": "Ajuda com a depuração",
   "why.explainSelected":
     "Lei: explique o selecionado contra a verdade das lâmpadas. Explicar peça selecionada · bater com lâmpadas do Dispositivo Vivo.",
   "why.runExplain":
     "Lei: rode o sim, depois explique um sinal. Rodar sim · explicar um sinal no Dispositivo Vivo.",
-  "why.empty":
-    "Lei: Por quê? precisa de valor vivo. Ainda sem sondas/probes — coloque partes, veja o Dispositivo Vivo, rode a simulação, ou use o botão acima.",
-  "why.placeholder":
-    "Lei: escolha uma rede, depois Explique. Selecione uma porta/saída e clique Explicar para ver por que o motor dirigiu 0 / 1 / X / Z — bata com as lâmpadas do Dispositivo Vivo.",
-  "why.thisValue":
-    "Lei: por que este valor é proveniência causal da lâmpada. Por que este valor no Dispositivo Vivo.",
-  "why.walkIn":
-    "Lei: entrar é proveniência causal na rede. Entrar · caminho causal do Dispositivo Vivo.",
-  "why.drivers":
-    "Lei: drivers são o passeio causal na rede. Drivers nesta rede · clique para andar a causa no Dispositivo Vivo.",
-  "why.drivenHigh":
-    "Lei: puxado para alto significa que um 1 forte venceu a resolução. Puxado para alto: pelo menos um driver forte em 1 venceu a resolução nesta rede — a lâmpada do Dispositivo Vivo deve ler 1.",
-  "why.drivenLow":
-    "Lei: puxado para baixo significa que a resolução assentou em 0. Puxado para baixo: drivers resolveram para 0 (AND precisa de todas as entradas 1 para subir) — a lâmpada do Dispositivo Vivo deve ler 0.",
+  "why.empty": "Selecione uma peça ou sinal para ver o que define seu valor.",
+  "why.placeholder": "Selecione uma peça e escolha Explicar peça selecionada.",
+  "why.thisValue": "Por que este valor",
+  "why.walkIn": "Inspecionar porta",
+  "why.drivers": "Fontes deste sinal",
+  "why.drivenHigh": "O sinal resulta em 1. Confira suas fontes para ver como produzem esse valor.",
+  "why.drivenLow": "O sinal resulta em 0. Confira suas fontes para ver como produzem esse valor.",
   "why.unknown":
-    "Lei: X/Z costuma ser drive faltando. Desconhecido/flutuante costuma ser entrada desligada — confira fios naquele pino do Dispositivo Vivo.",
+    "X indica um valor desconhecido; Z indica que não há fonte ativa. Confira as entradas e fontes do sinal.",
   "why.statXTip":
-    "Lei: X é briga de drive. X = contenda ou briga de drive desconhecida — dois drivers fortes discordam; a lâmpada do Dispositivo Vivo não assenta. Clique Por quê? na rede.",
+    "X: valor desconhecido. Confira fontes em conflito, entradas desconhecidas ou estado não inicializado.",
   "why.statZTip":
-    "Lei: Z é silêncio — sem driver forte. Z = flutuante/aberto — nada dirige a rede com força; a lâmpada do Dispositivo Vivo fica quieta. Ligue um driver ou Por quê? no fanout.",
+    "Z: nenhuma fonte ativa. Confira as fontes do sinal e os controles de habilitação.",
   "why.statX": "X",
   "why.statZ": "Z",
   "why.xzSplitTip":
-    "Lei: X ≠ Z. X é briga, Z é silêncio no Dispositivo Vivo. Clique num probe/sonda, depois Por quê?.",
-  "why.xzTipSupport": "FAQ de Suporte · X vs Z no Dispositivo Vivo",
-  "why.summary":
-    "Lei: resumo Por quê? é valor da lâmpada mais detalhe causal. {name} é {val} no Dispositivo Vivo. {detail}",
+    "X indica um valor desconhecido; Z indica que não há fonte ativa. Selecione um sinal para investigar a causa.",
+  "why.xzTipSupport": "Ajuda com X e Z",
+  "why.summary": "{name} está em {val}. {detail}",
   "empty.noSelection": "Nada selecionado · clique numa peça do Dispositivo Vivo",
   "empty.designBody":
     "Desenho edita uma peça por vez — rótulos, rotação, portas. Lei: uma peça de cada vez. Clique uma peça na placa, ou selecione a primeira. O Dispositivo Vivo é a verdade das lâmpadas.",
@@ -4881,39 +4859,36 @@ const ptBR: Record<MessageKey, string> = {
   "code.lines": "{n} linhas",
   "code.titleFallback": "CÓDIGO",
   "code.empty": "// vazio",
-  "debug.title": "Debugger (depurador) · sondas do Dispositivo Vivo",
-  "debug.whyBadge": "por quê? · Dispositivo Vivo",
-  "debug.close": "Fechar · Dispositivo Vivo",
-  "debug.deltaCycles": "ciclos delta · Dispositivo Vivo",
-  "debug.drivenHigh":
-    "Lei: puxado para alto é lâmpada 1. Puxado para alto · lâmpada 1 no Dispositivo Vivo.",
-  "debug.drivenLow":
-    "Lei: puxado para baixo é lâmpada 0. Puxado para baixo · lâmpada 0 no Dispositivo Vivo.",
-  "debug.unknownFloat":
-    "Lei: desconhecido/flutuante é escuro ou X até ser dirigido. Desconhecido / flutuante · Dispositivo Vivo escuro ou X.",
+  "debug.title": "Depurador de sinais",
+  "debug.simulationDetails": "Detalhes da simulação",
+  "debug.explanationUnavailable":
+    "O rastreamento de sinais ainda não está disponível para este circuito. Os valores e as formas de onda continuam disponíveis.",
+  "debug.whyBadge": "Por quê?",
+  "debug.close": "Fechar",
+  "debug.deltaCycles": "Etapas de propagação",
+  "debug.drivenHigh": "Sinais em 1",
+  "debug.drivenLow": "Sinais em 0",
+  "debug.unknownFloat": "Desconhecido (X) ou sem fonte ativa (Z)",
   "debug.oscillation":
-    "Lei: quebre realimentação ou clocks livres. Oscilação suspeita — confira laços de realimentação ou clocks livres no tecido do Dispositivo Vivo.",
-  "debug.watchlist": "Lei: a lista fixa redes sondadas · Dispositivo Vivo.",
+    "O circuito ainda não estabilizou. Confira os laços de realimentação e os clocks.",
+  "debug.watchlist": "Sinais observados",
   "debug.watchEmpty":
-    "Lei: marque com estrela um sinal, depois Por quê?. Marque um sinal para fixá-lo. Clique qualquer linha para um Por quê? causal — bata com as lâmpadas do Dispositivo Vivo.",
-  "debug.allSignals": "Todos os sinais · Dispositivo Vivo",
-  "debug.waveform": "Forma de onda · Dispositivo Vivo",
+    "Marque um sinal com a estrela para observá-lo. Selecione um sinal para explicar seu valor.",
+  "debug.allSignals": "Todos os sinais",
+  "debug.waveform": "Forma de onda",
   "debug.signal": "Sinal",
   "debug.exportVcd": "Exportar VCD",
   "debug.clearWave": "Limpar",
   "debug.waveEmpty": "Execute ou avance o circuito para registrar o histórico dos sinais.",
   "debug.addBreakpoint": "Pausar quando este sinal mudar",
   "debug.removeBreakpoint": "Remover breakpoint do sinal",
-  "debug.explainValue":
-    "Lei: explicar este valor é proveniência causal da lâmpada. Explicar este valor · Dispositivo Vivo.",
-  "debug.watch": "Observar · net do Dispositivo Vivo",
-  "debug.unwatch":
-    "Lei: parar de observar tira a rede da lista de sonda. Parar de observar · Dispositivo Vivo.",
-  "debug.whyValue":
-    "Lei: por quê do depurador é proveniência causal da rede. Por que este valor · Dispositivo Vivo.",
-  "debug.drive": "acionamento · Dispositivo Vivo",
-  "debug.gate": "porta · Dispositivo Vivo",
-  "debug.gates": "portas · Dispositivo Vivo",
+  "debug.explainValue": "Explicar este valor",
+  "debug.watch": "Observar",
+  "debug.unwatch": "Parar de observar",
+  "debug.whyValue": "Por que este valor",
+  "debug.drive": "acionamento",
+  "debug.gate": "porta",
+  "debug.gates": "portas",
   "debug.erc": "Verificação de regras elétricas",
   "debug.ercCount": "{n} diagnósticos",
   "debug.ercLocate": "Localizar objeto do diagnóstico",
@@ -6467,9 +6442,9 @@ const ptBR: Record<MessageKey, string> = {
   "status.truthBridgeCollapse":
     "Lei: cada linha da verdade deve bater com as lâmpadas. Tabela-verdade {passed}/{total} — a ponte cai · lâmpadas do Dispositivo Vivo devem bater em cada linha.",
   "why.fallbackSummary":
-    "Lei: valor primeiro, drivers depois. {pretty} está {val}. Rode a sim após ligar drives; Por quê? percorre drivers quando o motor tem sonda no Dispositivo Vivo.",
+    "{pretty} está em {val}. Execute a simulação e confira suas fontes para investigar a causa.",
   "why.fallbackNoProbe":
-    "Lei: sem probe, sem Por quê? causal. {pretty} ainda não tem valor de probe. Coloque/ligue um drive, rode a sim até o Dispositivo Vivo acender, depois pergunte Por quê?.",
+    "{pretty} ainda não tem valor medido. Execute ou avance a simulação e inspecione este sinal.",
   "status.freePlay":
     "Lei: jogo livre ainda aplica física nas lâmpadas. Jogo livre — construa sem quest · o Dispositivo Vivo ainda aplica física.",
   "home.welcomeTipBlurb":
@@ -6950,8 +6925,7 @@ const ptBR: Record<MessageKey, string> = {
   "chrome.canvasControls": "Controles da placa · placa do Dispositivo Vivo",
   "coach.placeNot":
     "Lei: Y=¬A. Paleta → Portas → NOT. Clique na placa do Dispositivo Vivo entre A e Y, depois arme W para fios — o Dispositivo Vivo precisa do caminho inversor.",
-  "debug.fanout":
-    "Lei: fanout conta quem esta rede dirige. Distribui para {n} {gates} no Dispositivo Vivo.",
+  "debug.fanout": "Aciona {n} {gates}.",
   "dock.commentOn":
     "Lei: comentários andam em notas do tecido, não em valores da sim. Modo comentário — clique no tecido do Dispositivo Vivo · notas andam no tecido, não na sim.",
   "project.emptyCircuitBody":

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { studioKeyboardWiring } from "./studioKeyboardWiring";
+import { addWire, createCircuitDoc, listJunctions } from "@signal-foundry/collab";
+import { createStudioKeyboardOwner } from "./studioKeyboardOwner";
+import { createCollabCommandPorts } from "./document/collabCommandPorts";
+import { dispatchEditorCommand, type EditorCommand } from "./document/commands";
 
 function makeBag(overrides: Record<string, unknown> = {}) {
   return {
@@ -150,5 +154,61 @@ describe("studioKeyboardWiring", () => {
     const bag = makeBag({ getBinding: () => ({ circuitId: "circuit-7" }) });
     const ports = studioKeyboardWiring(bag as never, makeLate() as never);
     expect(ports.binding()).toEqual({ id: "circuit-7" });
+  });
+
+  it("J joins and separates two selected wires instead of adding a midpoint dot", () => {
+    const binding = createCircuitDoc("keyboard-crossing");
+    const h = addWire(binding, [
+      { x: 0, y: 40 },
+      { x: 120, y: 40 },
+    ]);
+    const v = addWire(binding, [
+      { x: 60, y: 0 },
+      { x: 60, y: 80 },
+    ]);
+    let canMutate = true;
+    const dispatch = vi.fn((command: EditorCommand) =>
+      dispatchEditorCommand(command, createCollabCommandPorts(binding)),
+    );
+    const bag = makeBag({
+      getBinding: () => binding,
+      getCollaborationController: () => ({ canMutate: () => canMutate }),
+      hydrationState: () => "ready",
+      selectedIds: () => [],
+      selectedWireIds: () => [h, v],
+      circuitLayers: () => [{ id: "L0", visible: true }],
+      dispatchDocumentCommand: dispatch,
+    });
+    const handler = createStudioKeyboardOwner(
+      studioKeyboardWiring(bag as never, makeLate({ paused: () => false }) as never),
+    );
+    const press = () =>
+      handler({
+        key: "j",
+        code: "KeyJ",
+        metaKey: false,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+        repeat: false,
+        target: null,
+        preventDefault: vi.fn(),
+      } as unknown as KeyboardEvent);
+    try {
+      press();
+      expect(listJunctions(binding)).toHaveLength(1);
+      expect(listJunctions(binding)[0]).toMatchObject({ x: 60, y: 40, wireIds: [h, v] });
+      press();
+      expect(listJunctions(binding)).toHaveLength(0);
+      canMutate = false;
+      press();
+      expect(dispatch).toHaveBeenCalledTimes(2);
+      expect(listJunctions(binding)).toHaveLength(0);
+      expect(bag.setStatus).toHaveBeenLastCalledWith(
+        "Editing access is required to change this crossing.",
+      );
+    } finally {
+      binding.doc.destroy();
+    }
   });
 });

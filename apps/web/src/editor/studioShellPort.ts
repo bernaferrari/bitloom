@@ -1,6 +1,6 @@
 import type { Accessor, Setter } from "solid-js";
 import type { CircuitBinding, YComponent, YWire } from "@signal-foundry/collab";
-import type { CanvasRenderer } from "@signal-foundry/renderer";
+import type { CanvasRenderer, Scene } from "@signal-foundry/renderer";
 import type { ConnectionVerdict } from "./wiring/connection";
 import type { ChromeCpiScore } from "./studioBoardChromeOwner";
 import type { WaveSample } from "./simulation/session";
@@ -15,6 +15,10 @@ type Workspace = WorkspaceStateBarProps;
 
 /** Typed composition seam for the workspace status and interactive board shell. */
 export type StudioShellPort = {
+  physicalBoardProject?: Accessor<ProjectDocument>;
+  savePhysicalBoard?: (board: import("@signal-foundry/project-model").BoardDocument | undefined, previous: import("@signal-foundry/project-model").BoardDocument | undefined) => boolean;
+  canMutate?: Accessor<boolean>;
+  projectionScene?: () => Scene | undefined;
   activeLayerId: Accessor<Chrome["activeLayerId"]>;
   activeMission: Accessor<Chrome["mission"]>;
   armedFoundryMod: Accessor<{ id: string; ref: string; name: string } | null>;
@@ -55,6 +59,7 @@ export type StudioShellPort = {
   dispatchDocumentCommand: {
     (command: Extract<EditorCommand, { type: "wire.update" }>): unknown;
     (command: Extract<EditorCommand, { type: "junction.add" }>): unknown;
+    (command: Extract<EditorCommand, { type: "junction.add" | "junction.delete" }>): unknown;
     (command: Extract<EditorCommand, { type: "component.update" | "component.move" }>): unknown;
   };
   dockMoreOpen: Accessor<boolean>;
@@ -106,11 +111,10 @@ export type StudioShellPort = {
   clearPlacePreview: () => void;
   onWheel: Chrome["onWheel"];
   online: Accessor<boolean>;
-  choosePlayDirection: (direction: import("../lib/firstHourCampaign").FirstHourDirection) => Promise<void>;
-  openMissionById: (
-    id: string,
-    opts?: { forceSeed?: boolean; bypassUnlock?: boolean },
-  ) => void;
+  choosePlayDirection: (
+    direction: import("../lib/firstHourCampaign").FirstHourDirection,
+  ) => Promise<void>;
+  openMissionById: (id: string, opts?: { forceSeed?: boolean; bypassUnlock?: boolean }) => void;
   packedSimValues: Accessor<Record<string, { bits: readonly string[] } | undefined>>;
   peerScreen: (peer: { x: number; y: number }) => { left: string; top: string };
   peers: Accessor<
@@ -143,7 +147,12 @@ export type StudioShellPort = {
   role: Accessor<"owner" | "editor" | "viewer">;
   runMissionCheck: () => unknown;
   runSim: Chrome["runSim"];
+  pauseSimulation?: () => void;
+  stepClockEdge?: () => void | Promise<void>;
+  clockStepPending?: Accessor<boolean>;
   selectedIds: Accessor<readonly string[]>;
+  spatialActions?: ReturnType<typeof import("./studioSpatialActions").createStudioSpatialActions>;
+  cancelSpatialTransition?: () => void;
   selectedOne: Accessor<YComponent | null>;
   selectedWireHandleViews: Accessor<Chrome["handles"]>;
   selectedWireIds: Accessor<readonly string[]>;
@@ -198,7 +207,7 @@ export type StudioShellPort = {
   toggleWatch: Chrome["debug"]["onToggleWatch"];
   tool: Accessor<Chrome["tool"]>;
   uiScale: Accessor<string>;
-  undo: { undoManager: { undoStack: readonly unknown[] } } | undefined;
+  undoDepth: Accessor<number>;
   vizLens: Accessor<Chrome["vizLens"]>;
   watches: Accessor<string[]>;
   waveHistory: Accessor<WaveSample[]>;

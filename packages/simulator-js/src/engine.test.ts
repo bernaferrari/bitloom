@@ -132,6 +132,76 @@ describe("JsEngine", () => {
     expect(ex.drivers.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("explains the actual NOT driver while retaining an aliased output as its consumer", () => {
+    const engine = new JsEngine({
+      nodes: ["a", "y"],
+      gates: [
+        { id: "source", kind: "INPUT", inputs: [], output: "a", drive: "1" },
+        { id: "inverter", kind: "NOT", inputs: ["a"], output: "y" },
+        { id: "observer", kind: "OUTPUT", inputs: ["y"], output: "y" },
+      ],
+    });
+    engine.settle();
+    const values = engine.valuesObject();
+    const explanation = engine.explain("y");
+    expect(explanation.value).toBe("0");
+    expect(explanation.drivers).toEqual([
+      {
+        gateId: "inverter",
+        kind: "NOT",
+        contribution: "0",
+        drive: "0",
+        inputs: [{ node: "a", value: "1" }],
+      },
+    ]);
+    expect(explanation.fanoutGateIds).toEqual(["observer"]);
+    expect(explanation.summary).toBe("y is 0 from NOT(a=1).");
+    expect(engine.valuesObject()).toEqual(values);
+    engine.setInput("source", "0");
+    engine.settle();
+    const changed = engine.explain("y");
+    expect(changed.value).toBe("1");
+    expect(changed.drivers.map(({ gateId }) => gateId)).toEqual(["inverter"]);
+    expect(changed.drivers[0]?.inputs).toEqual([{ node: "a", value: "0" }]);
+    expect(changed.fanoutGateIds).toEqual(["observer"]);
+  });
+
+  it("never invents a driver for a floating net observed by an aliased output", () => {
+    const engine = new JsEngine({
+      nodes: ["floating"],
+      gates: [{ id: "observer", kind: "OUTPUT", inputs: ["floating"], output: "floating" }],
+    });
+    engine.settle();
+    const explanation = engine.explain("floating");
+    expect(explanation.value).toBe("X");
+    expect(explanation.drivers).toEqual([]);
+    expect(explanation.fanoutGateIds).toEqual(["observer"]);
+    expect(explanation.summary).toContain("no recorded drivers");
+  });
+
+  it("preserves a synthetic OUTPUT that drives a distinct node", () => {
+    const engine = new JsEngine({
+      nodes: ["a", "y"],
+      gates: [
+        { id: "source", kind: "INPUT", inputs: [], output: "a", drive: "1" },
+        { id: "synthetic", kind: "OUTPUT", inputs: ["a"], output: "y" },
+      ],
+    });
+    engine.settle();
+    const explanation = engine.explain("y");
+    expect(explanation.value).toBe("1");
+    expect(explanation.drivers).toEqual([
+      {
+        gateId: "synthetic",
+        kind: "OUTPUT",
+        contribution: "1",
+        drive: "1",
+        inputs: [{ node: "a", value: "1" }],
+      },
+    ]);
+    expect(engine.explain("a").fanoutGateIds).toEqual(["synthetic"]);
+  });
+
   it("does not elaborate an unknown typeId as BUF", () => {
     const nl = netlistFromCircuit([{ id: "ghost", typeId: "C-NOT-A-REAL-PART", x: 0, y: 0 }], []);
     expect(nl.gates).toEqual([]);

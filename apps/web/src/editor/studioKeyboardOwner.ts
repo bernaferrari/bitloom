@@ -58,6 +58,7 @@ export type StudioKeyboardOwnerPorts = Readonly<{
   binding: () => { id?: unknown } | null | undefined;
   listWires: () => readonly { id: unknown; points: number[] }[];
   dispatchJunction: (position: { x: number; y: number }, wireId: unknown) => void;
+  changeCrossing?: () => void;
   refresh: () => void;
   createWire: () => void;
   lastPlaceType: () => string;
@@ -182,6 +183,10 @@ export function createStudioKeyboardOwner(p: StudioKeyboardOwnerPorts) {
       renameWire: p.renameWire,
       addJunction: () => {
         if (!p.binding()) return;
+        if (p.selectedWireIds().length === 2) {
+          p.changeCrossing?.();
+          return;
+        }
         const wire = p
           .listWires()
           .find((candidate) => p.selectedWireIds().includes(String(candidate.id)));

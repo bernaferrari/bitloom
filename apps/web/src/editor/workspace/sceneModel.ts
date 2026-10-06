@@ -38,6 +38,8 @@ export type SceneBuildInput = Readonly<{
   groups: readonly YGroup[];
   camera: Camera;
   viewport: Readonly<{ width: number; height: number }>;
+  /** Complete projections can use their own camera while 2D retains viewport culling. */
+  cullViewport?: boolean;
   selectedIds: readonly string[];
   selectedWireIds: readonly string[];
   selectedGroupId: string | null;
@@ -121,6 +123,70 @@ function layerIsVisible(layers: readonly SceneLayer[], layerId: string): boolean
 function shouldRenderLayer(input: SceneBuildInput, layerId: string): boolean {
   if (!layerIsVisible(input.layers, layerId)) return input.ghostOtherLayers;
   return layerId === input.activeLayerId || input.ghostOtherLayers;
+}
+
+/** Saved identities outrank coordinates; legacy routes match real terminals on their own floor. */
+function createScenePinReader(input: SceneBuildInput) {
+  const components = new Map(
+    input.components.map((component) => [String(component.id), component]),
+  );
+  const cached = new Map<string, readonly ScenePin[]>();
+  const readings = new Map<string, string | undefined>();
+  const pinsFor = (component: YComponent) => {
+    const id = String(component.id);
+    let pins = cached.get(id);
+    if (!pins) {
+      pins = input.getWorldPins(component);
+      cached.set(id, pins);
+      for (const pin of pins) {
+        const key = `${id}.${pin.id}`;
+        const node = input.pinMap[key];
+        readings.set(key, node ? input.values[node] : undefined);
+      }
+    }
+    return pins;
+  };
+  const savedReading = (endpoint: YWire["start"]) => {
+    if (!endpoint) return undefined;
+    const component = components.get(String(endpoint.componentId));
+    if (!component) return undefined;
+    pinsFor(component);
+    return readings.get(`${endpoint.componentId}.${endpoint.pinId}`);
+  };
+  type Terminal = Readonly<{ node: string; value: string | undefined }>;
+  let terminals: Map<string, Terminal | null> | undefined;
+  const coordinateKey = (layer: string, x: number, y: number) =>
+    `${layer}:${Math.round(x * 10_000)},${Math.round(y * 10_000)}`;
+  const legacyReading = (wire: YWire) => {
+    if (wire.points.length < 4 || wire.points.length % 2) return undefined;
+    if (!terminals) {
+      terminals = new Map();
+      for (const component of input.components) {
+        for (const pin of pinsFor(component)) {
+          if (!Number.isFinite(pin.x) || !Number.isFinite(pin.y)) continue;
+          const key = coordinateKey(component.layerId ?? "L0", pin.x, pin.y);
+          const node = input.pinMap[`${component.id}.${pin.id}`];
+          const previous = terminals.get(key);
+          if (!node || (terminals.has(key) && (!previous || previous.node !== node)))
+            terminals.set(key, null);
+          else terminals.set(key, { node, value: input.values[node] });
+        }
+      }
+    }
+    const layer = wire.layerId ?? "L0";
+    const first = terminals.get(coordinateKey(layer, wire.points[0]!, wire.points[1]!));
+    const last = terminals.get(coordinateKey(layer, wire.points.at(-2)!, wire.points.at(-1)!));
+    if (first === null || last === null) return undefined;
+    if (first && last && first.node !== last.node) return undefined;
+    return first?.value ?? last?.value;
+  };
+  return {
+    pinsFor,
+    wireReading: (wire: YWire) =>
+      wire.start || wire.end
+        ? (savedReading(wire.start) ?? savedReading(wire.end))
+        : legacyReading(wire),
+  };
 }
 
 function wireBounds(
@@ -214,11 +280,12 @@ function valuesForComponent(
 function sceneComponent(
   input: SceneBuildInput,
   component: YComponent,
+  worldPins: readonly ScenePin[],
 ): Scene["components"][number] {
   const geometry = input.getComponentGeometry(component);
   const value = valuesForComponent(input, component, geometry);
   const selected = new Set(input.selectedIds);
-  const pins = input.getWorldPins(component).map((pin) => {
+  const pins = worldPins.map((pin) => {
     const node = input.pinMap[`${component.id}.${pin.id}`];
     const isMagnet =
       !!input.magnet && Math.hypot(input.magnet.x - pin.x, input.magnet.y - pin.y) < 0.5;
@@ -228,7 +295,8 @@ function sceneComponent(
       y: pin.y,
       dir: pin.dir,
       ...(pin.name ? { name: pin.name } : {}),
-      ...(pin.width === 1 && node && input.values[node] ? { value: input.values[node] } : {}),
+      ...(node && input.values[node] ? { value: input.values[node] } : {}),
+      ...(pin.width > 1 ? { bitWidth: pin.width } : {}),
       ...(isMagnet ? { magnet: true } : {}),
     };
   });
@@ -249,6 +317,7 @@ function sceneComponent(
     pins,
     ...(value ? { value } : {}),
     layerId: component.layerId ?? "L0",
+    ...(!layerIsVisible(input.layers, component.layerId ?? "L0") ? { layerHidden: true } : {}),
     layerDim:
       component.typeId !== "C-VIA" &&
       ((component.layerId ?? "L0") !== input.activeLayerId ||
@@ -262,7 +331,8 @@ function sceneComponent(
     return {
       ...base,
       hexDigit: bits.every((bit) => bit === "0" || bit === "1")
-        ? Number.parseInt(bits.join(""), 2).toString(16).toUpperCase() : "X",
+        ? Number.parseInt(bits.join(""), 2).toString(16).toUpperCase()
+        : "X",
     };
   }
   if (component.typeId === "C-SEVEN_SEG") {
@@ -301,7 +371,7 @@ function sceneComponent(
 
 export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
   const renderBounds =
-    input.components.length >= 1_000
+    input.cullViewport !== false && input.components.length >= 1_000
       ? viewportWorldBounds(
           input.camera,
           input.viewport.width || 1_440,
@@ -335,6 +405,8 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
   const visibleGroups = input.groups.filter((group) =>
     intersects(renderBounds, group.x, group.y, group.w, group.h),
   );
+  const pinReader = createScenePinReader(input);
+  const wireById = new Map(input.wires.map((wire) => [String(wire.id), wire]));
 
   const scene: Scene = {
     gridSize: input.showGrid ? 10 : 0,
@@ -345,7 +417,9 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
     highlightPorts: input.highlightPorts,
     ...(input.failHighlightIds?.length ? { failHighlightIds: [...input.failHighlightIds] } : {}),
     components: [
-      ...visibleComponents.map((component) => sceneComponent(input, component)),
+      ...visibleComponents.map((component) =>
+        sceneComponent(input, component, pinReader.pinsFor(component)),
+      ),
       ...input.proposalComponents.map((proposal, index) => {
         const definition = getComponentDef(proposal.typeId);
         return {
@@ -375,18 +449,14 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
       for (let index = 0; index + 1 < wire.points.length; index += 2) {
         points.push({ x: wire.points[index]!, y: wire.points[index + 1]! });
       }
-      let value: string | undefined;
-      const first = points[0];
-      if (first) {
-        const pin = input.getNearestPin(first, 18);
-        if (pin) {
-          const node = input.pinMap[`${pin.compId}.${pin.pinId}`];
-          if (node) value = input.values[node];
-        }
-      }
+      const value = pinReader.wireReading(wire);
       const width = wire.bitWidth;
       return {
         id: String(wire.id),
+        ...(wire.start ? { start: wire.start } : {}),
+        ...(wire.end ? { end: wire.end } : {}),
+        ...(wire.junctionIds ? { junctionIds: wire.junctionIds.map(String) } : {}),
+        ...(wire.start && input.pinMap[`${wire.start.componentId}.${wire.start.pinId}`] ? { netId: input.pinMap[`${wire.start.componentId}.${wire.start.pinId}`]! } : {}),
         selected: input.selectedWireIds.includes(String(wire.id)),
         points,
         ...(value ? { value } : {}),
@@ -400,6 +470,7 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
             }
           : {}),
         layerId: wire.layerId ?? "L0",
+        ...(!layerIsVisible(input.layers, wire.layerId ?? "L0") ? { layerHidden: true } : {}),
         layerDim:
           (wire.layerId ?? "L0") !== input.activeLayerId ||
           !layerIsVisible(input.layers, wire.layerId ?? "L0"),
@@ -407,6 +478,9 @@ export function buildStudioScene(input: SceneBuildInput): SceneBuildResult {
     }),
     junctions: visibleJunctions.map((junction) => ({
       id: String(junction.id),
+      wireIds: junction.wireIds.map(String),
+      layerId: wireById.get(String(junction.wireIds[0]))?.layerId ?? "L0",
+      layerHidden: !layerIsVisible(input.layers, wireById.get(String(junction.wireIds[0]))?.layerId ?? "L0"),
       x: junction.x,
       y: junction.y,
       selected: input.selectedWireIds.some((wireId) =>

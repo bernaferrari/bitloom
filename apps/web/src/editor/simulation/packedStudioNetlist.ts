@@ -60,6 +60,7 @@ type Pin = Readonly<{
   width: number;
   x: number;
   y: number;
+  layerId: string;
 }>;
 
 class DisjointSet {
@@ -87,8 +88,8 @@ class DisjointSet {
   }
 }
 
-function pointKey(x: number, y: number): string {
-  return `${x}:${y}`;
+function pointKey(x: number, y: number, layerId: string): string {
+  return `${layerId}:${x}:${y}`;
 }
 
 function isPacked(typeId: string): boolean {
@@ -225,6 +226,7 @@ export function buildPackedStudioNetlist(
         width: pin.width,
         x: pin.x,
         y: pin.y,
+        layerId: component.layerId ?? "L0",
       };
     }),
   );
@@ -238,7 +240,10 @@ export function buildPackedStudioNetlist(
     ),
   );
   for (const pin of pins)
-    pinsAt.set(pointKey(pin.x, pin.y), [...(pinsAt.get(pointKey(pin.x, pin.y)) ?? []), pin]);
+    pinsAt.set(pointKey(pin.x, pin.y, pin.layerId), [
+      ...(pinsAt.get(pointKey(pin.x, pin.y, pin.layerId)) ?? []),
+      pin,
+    ]);
   for (const colocated of pinsAt.values()) {
     const legacy = colocated.filter((pin) => !referencedPins.has(pin.key));
     for (const pin of legacy.slice(1)) sets.union(legacy[0]!.key, pin.key);
@@ -264,8 +269,10 @@ export function buildPackedStudioNetlist(
       }
       continue;
     }
-    for (let index = 0; index + 1 < wire.points.length; index += 2) {
-      const position = pointKey(wire.points[index]!, wire.points[index + 1]!);
+    // Legacy routes can meet at terminals; a coincident bend is still a crossing.
+    for (const index of new Set([0, wire.points.length - 2])) {
+      if (index < 0 || index + 1 >= wire.points.length) continue;
+      const position = pointKey(wire.points[index]!, wire.points[index + 1]!, wire.layerId ?? "L0");
       wiresAt.set(position, [...(wiresAt.get(position) ?? []), key]);
       for (const pin of pinsAt.get(position) ?? []) {
         sets.union(key, pin.key);

@@ -2,6 +2,7 @@ import {
   createCircuitDoc,
   createUndoStack,
   listComponents,
+  LocalAwareness,
   placeComponent,
   setComponentFields,
 } from "@signal-foundry/collab";
@@ -14,6 +15,7 @@ import {
   InspectorPropertiesPanel,
   type InspectorPropertiesPanelProps,
 } from "./InspectorPropertiesPanel";
+import { createStudioCollaborationController } from "./collaboration/studioCollaborationController";
 
 let rendered: RenderedSolid | undefined;
 afterEach(() => {
@@ -260,6 +262,49 @@ describe("inspector field editing", () => {
     expect(button('[data-distribute="h"]').disabled).toBe(true);
     setComponents(parts.map((part, index) => ({ ...part, groupId: index === 0 ? "group" : "" })));
     expect(button("[data-ungroup]").disabled).toBe(false);
+    binding.doc.destroy();
+  });
+
+  it("reacts to live viewer permissions and cancels an uncommitted name before it can write", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    placeComponent(binding, "C-NOT", { x: 24, y: 48 }, { label: "Original" });
+    const selected = listComponents(binding)[0]!;
+    const [role, setRole] = createSignal<"owner" | "viewer" | "editor">("owner");
+    const controller = createStudioCollaborationController({
+      localRoomId: "inspector-reactive-permissions",
+      storageKey: "inspector-reactive-room",
+      credentialKey: "inspector-reactive-credential",
+      awareness: new LocalAwareness(),
+      getDocument: () => binding.doc,
+      replaceDocument: vi.fn(),
+      onState: vi.fn(),
+      onRole: vi.fn(),
+      onAwarenessChange: vi.fn(),
+      getLocalRole: role,
+    });
+    const onLabelChange = vi.fn();
+    rendered = renderSolid(() => (
+      <InspectorPropertiesPanel
+        {...inspectorProps(selected, { readOnly: !controller.canMutate(), onLabelChange })}
+      />
+    ));
+    const input = labelInput();
+    input.focus();
+    type(input, "Uncommitted");
+    setRole("viewer");
+    expect(input.readOnly).toBe(true);
+    expect(input.value).toBe("Original");
+    expect(
+      rendered.container.querySelector<HTMLInputElement>('[data-coordinate="X"]')?.disabled,
+    ).toBe(true);
+    press(input, "Enter");
+    expect(onLabelChange).not.toHaveBeenCalled();
+    setRole("editor");
+    expect(input.readOnly).toBe(false);
+    type(input, "Renamed");
+    press(input, "Enter");
+    expect(onLabelChange).toHaveBeenCalledExactlyOnceWith(selected.id, "Renamed");
+    controller.destroy();
     binding.doc.destroy();
   });
 });

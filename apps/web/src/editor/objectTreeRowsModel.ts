@@ -20,8 +20,8 @@ export function treeToggleLabel(expanded: boolean, copy: ObjectTreeCopy, name: s
   return (expanded ? copy.collapse : copy.expand).replace("{name}", name);
 }
 
-export function treePinNetLabel(netId: string | null | undefined, unconnected: string): string {
-  return netId ?? unconnected;
+export function treePinNetLabel(netId: string | null | undefined, copy: ObjectTreeCopy): string {
+  return netId ? `${copy.connected}: ${netId}` : copy.unconnected;
 }
 
 export function treePinNetCell(netId: string | null | undefined): string {

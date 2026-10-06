@@ -1,4 +1,5 @@
 import { Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import {
   CanvasCollaborationOverlay,
   type CanvasCollaborationOverlayProps,
@@ -18,6 +19,7 @@ import { BoardOverlayRegion } from "./BoardOverlayRegion";
 
 export type BoardInteractionOverlaysProps = Readonly<{
   debug: DebugPanelProps;
+  debugMount?: HTMLElement | undefined;
   collaboration: CanvasCollaborationOverlayProps;
   selectionToolbar: SelectionToolbarProps;
   selectionMenu: SelectionContextMenuProps;
@@ -50,7 +52,15 @@ export type BoardInteractionOverlaysProps = Readonly<{
 export function BoardInteractionOverlays(props: BoardInteractionOverlaysProps) {
   return (
     <>
-      <DebugPanel {...props.debug} />
+      <Show when={props.debugMount} fallback={<DebugPanel {...props.debug} />}>
+        {(mount) => (
+          <Portal mount={mount()}>
+            <div class="pointer-events-auto">
+              <DebugPanel {...props.debug} />
+            </div>
+          </Portal>
+        )}
+      </Show>
       <CanvasCollaborationOverlay {...props.collaboration} />
       <SelectionToolbar {...props.selectionToolbar} />
       <SelectionContextMenu {...props.selectionMenu} />

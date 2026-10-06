@@ -44,6 +44,7 @@ export function PlayCampaignProgress(props: {
   projectId: string;
   locale: LocaleId;
   onChooseDirection?: (direction: FirstHourDirection) => void | Promise<void>;
+  onOpenWorkload?: () => void | Promise<void>;
   onOpenDemand?: () => void | Promise<void>;
 }) {
   const [campaign, setCampaign] = createSignal(
@@ -71,6 +72,14 @@ export function PlayCampaignProgress(props: {
       .replace("{goal}", t(GOAL_KEY[state.current], props.locale));
   };
   const ownershipPending = () => campaign().current === "ownership" && !campaign().ownershipChoice;
+  const progressAction = () => {
+    const stage = campaign().current;
+    if (stage === "display-workload" && props.onOpenWorkload)
+      return { stage, open: props.onOpenWorkload };
+    if (stage === "display-pressure" && props.onOpenDemand)
+      return { stage, open: props.onOpenDemand };
+    return null;
+  };
   const [launchError, setLaunchError] = createSignal(false);
   const [launchPending, setLaunchPending] = createSignal(false);
   const choose = async (direction: FirstHourDirection) => {
@@ -97,22 +106,24 @@ export function PlayCampaignProgress(props: {
   return (
     <div class="cs-play-campaign" data-play-campaign>
       <Show
-        when={campaign().current === "display-pressure" && props.onOpenDemand}
+        when={progressAction()}
         fallback={
           <span class="cs-experience-chrome__progress" data-play-campaign-progress>
             {copy(campaign())}
           </span>
         }
       >
-        <Button
-          variant="outline"
-          size="sm"
-          data-play-campaign-progress
-          data-play-campaign-action="display-pressure"
-          onClick={() => props.onOpenDemand?.()}
-        >
-          {copy(campaign())}
-        </Button>
+        {(action) => (
+          <Button
+            variant="outline"
+            size="sm"
+            data-play-campaign-progress
+            data-play-campaign-action={action().stage}
+            onClick={() => action().open()}
+          >
+            {copy(campaign())}
+          </Button>
+        )}
       </Show>
       <Show when={ownershipPending()}>
         <details class="cs-play-direction" data-play-direction-chooser>

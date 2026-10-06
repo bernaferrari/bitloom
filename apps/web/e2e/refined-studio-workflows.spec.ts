@@ -139,7 +139,27 @@ test("renames are one undo step, cancel cleanly and become inspect-only for view
   await expect(page.locator("[data-viewer-banner]")).toBeVisible();
   await expect(label).toHaveJSProperty("readOnly", true);
   await expect(page.locator('[data-coordinate="X"]')).toBeDisabled();
+  await expect(page.locator("[data-undo]")).toBeDisabled();
+  await expect(page.locator("[data-redo]")).toBeDisabled();
+  const viewerRevision = (await studio.getAttribute("data-document-revision"))!;
+  await page.locator("canvas.circuit-canvas").focus();
+  await primaryShortcut(page, "z");
+  await expect(studio).toHaveAttribute("data-document-revision", viewerRevision);
+  await expect(label).toHaveValue("Logic stage");
   await page.screenshot({ path: testInfo.outputPath("inspector-viewer-state.png") });
+  await page.evaluate(() => {
+    localStorage.setItem("cs.role", "editor");
+    window.dispatchEvent(new CustomEvent("cs:settings-changed"));
+  });
+  await expect(label).toHaveJSProperty("readOnly", false);
+  await expect(page.locator('[data-coordinate="X"]')).toBeEnabled();
+  await expect(page.locator("[data-undo]")).toBeEnabled();
+  await page.locator("[data-undo]").click();
+  await expect(label).toHaveValue(original);
+  await expect(studio).toHaveAttribute(
+    "data-document-revision",
+    String(Number(viewerRevision) + 1),
+  );
   await noErrors();
 });
 

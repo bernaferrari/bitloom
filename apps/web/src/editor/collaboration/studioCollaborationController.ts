@@ -57,6 +57,7 @@ type ControllerOptions = {
   replaceDocument: (document: Y.Doc) => void;
   onState: (state: StudioCollaborationState) => void;
   onRole: (role: CollaborationRole) => void;
+  getLocalRole?: () => CollaborationRole;
   onAwarenessChange: () => void;
   getExternalIdentityCredential?: () => string | null | Promise<string | null>;
   localStorage?: Storage;
@@ -168,7 +169,7 @@ export function collaborationMutationAllowed(
   providerWritable: boolean,
   offlineAuthorized = false,
 ): boolean {
-  if (!roomId) return true;
+  if (!roomId) return role !== "viewer";
   if (role === "viewer" || role === null || mode === "connecting") return false;
   return mode === "connected" ? providerWritable : mode === "reconnecting" && offlineAuthorized;
 }
@@ -566,7 +567,7 @@ export function createStudioCollaborationController(
     canMutate() {
       return collaborationMutationAllowed(
         state.roomId,
-        authorizedRole,
+        state.roomId ? authorizedRole : (options.getLocalRole?.() ?? "owner"),
         state.mode,
         provider?.getSnapshot().writable === true,
         offlineAuthorized,

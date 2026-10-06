@@ -55,6 +55,7 @@ export type CircuitBodyLib = Record<
         variant?: string;
         refCircuitId?: string;
         code?: string;
+        layerId?: string;
       }[];
       wires?: readonly {
         id: string;
@@ -62,6 +63,7 @@ export type CircuitBodyLib = Record<
         start?: CircuitWireEndpoint;
         end?: CircuitWireEndpoint;
         junctionIds?: readonly string[];
+        layerId?: string;
       }[];
     }
   | unknown
@@ -76,6 +78,7 @@ type ElabComp = {
   variant?: string;
   refCircuitId?: string;
   code?: string;
+  layerId?: string;
 };
 
 function asCircuitBody(entry: unknown): {
@@ -86,6 +89,7 @@ function asCircuitBody(entry: unknown): {
     start?: CircuitWireEndpoint;
     end?: CircuitWireEndpoint;
     junctionIds?: readonly string[];
+    layerId?: string;
   }[];
 } | null {
   if (!entry || typeof entry !== "object") return null;
@@ -97,6 +101,7 @@ function asCircuitBody(entry: unknown): {
       start?: CircuitWireEndpoint;
       end?: CircuitWireEndpoint;
       junctionIds?: readonly string[];
+      layerId?: string;
     }[];
   };
   if (!Array.isArray(e.components)) return null;
@@ -109,6 +114,7 @@ function asCircuitBody(entry: unknown): {
           start?: CircuitWireEndpoint;
           end?: CircuitWireEndpoint;
           junctionIds?: readonly string[];
+          layerId?: string;
         }[])
       : [],
   };
@@ -190,6 +196,7 @@ export function netlistFromCircuit(
     variant?: string;
     refCircuitId?: string;
     code?: string;
+    layerId?: string;
   }[],
   wires: readonly {
     id: string;
@@ -197,6 +204,7 @@ export function netlistFromCircuit(
     start?: CircuitWireEndpoint;
     end?: CircuitWireEndpoint;
     junctionIds?: readonly string[];
+    layerId?: string;
   }[],
   lib?: CircuitBodyLib | Record<string, unknown>,
   opts?: { prefix?: string; stack?: string[]; nested?: boolean },
@@ -852,10 +860,14 @@ export function netlistFromCircuit(
   const viaNodes = new Set(
     components.filter((c) => c.typeId === "C-VIA").map((c) => `${pid(c.id)}.a`),
   );
-  const hit = (x: number, y: number): string | null => {
+  const layerByComponent = new Map(
+    components.map((component) => [pid(component.id), component.layerId ?? "L0"]),
+  );
+  const hit = (x: number, y: number, layerId: string): string | null => {
     let best: string | null = null;
     let bestScore = 16;
     for (const p of pinPos) {
+      if (!viaNodes.has(p.node) && layerByComponent.get(p.compId) !== layerId) continue;
       const d = Math.hypot(p.x - x, p.y - y);
       const score = viaNodes.has(p.node) ? d - 2 : d;
       if (score < bestScore) {
@@ -868,8 +880,11 @@ export function netlistFromCircuit(
 
   let explicitWireCount = 0;
   let legacyWireCount = 0;
-  const explicitWireNodes = new Map<string, string[]>();
+  const wireNodes = new Map<string, string>();
   for (const w of wires) {
+    const wireNode = `@wire:${pid(w.id)}`;
+    parent.set(wireNode, wireNode);
+    wireNodes.set(w.id, wireNode);
     const explicit = [w.start, w.end].filter(
       (endpoint): endpoint is CircuitWireEndpoint => !!endpoint,
     );
@@ -878,8 +893,10 @@ export function netlistFromCircuit(
       const nodes = explicit
         .map((endpoint) => `${pid(endpoint.componentId)}.${endpoint.pinId}`)
         .filter((node) => parent.has(node));
-      explicitWireNodes.set(w.id, nodes);
-      if (nodes.length >= 2) union(nodes[0]!, nodes[1]!);
+      if (nodes[0]) {
+        union(nodes[0], wireNode);
+        for (const node of nodes.slice(1)) union(nodes[0], node);
+      }
       continue;
     }
     legacyWireCount += 1;
@@ -889,13 +906,16 @@ export function netlistFromCircuit(
     const y0 = pts[1]!;
     const x1 = pts[pts.length - 2]!;
     const y1 = pts[pts.length - 1]!;
-    const a = hit(x0, y0);
-    const b = hit(x1, y1);
+    const a = hit(x0, y0, w.layerId ?? "L0");
+    const b = hit(x1, y1, w.layerId ?? "L0");
+    if (a) union(a, wireNode);
     if (a && b) union(a, b);
+    if (b && !a) union(b, wireNode);
   }
 
-  // A junction is the only persisted way for more than two wire segments to
-  // share a net. Crossings without this metadata remain separate nets.
+  // Every persisted wire has an identity, even when it has no component endpoint.
+  // This lets junction chains conduct through free-ended segments without
+  // treating any geometric crossing as an electrical connection.
   const junctionGroups = new Map<string, string[]>();
   for (const wire of wires) {
     for (const junctionId of wire.junctionIds ?? []) {
@@ -905,7 +925,7 @@ export function netlistFromCircuit(
     }
   }
   for (const members of junctionGroups.values()) {
-    const anchors = members.flatMap((wireId) => explicitWireNodes.get(wireId) ?? []);
+    const anchors = members.flatMap((wireId) => wireNodes.get(wireId) ?? []);
     for (let index = 1; index < anchors.length; index += 1) union(anchors[0]!, anchors[index]!);
   }
 

@@ -2,7 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSignal } from "solid-js";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { Route, Router } from "@solidjs/router";
+import {
+  addWire,
+  createCircuitDoc,
+  listComponents,
+  listLayers,
+  listWires,
+  LocalAwareness,
+  placeComponent,
+} from "@signal-foundry/collab";
+import { createCircuitId } from "@signal-foundry/core";
 import { StudioLeftRailSection, StudioTopBarSection } from "./viewRailSections";
+import { createStudioCollaborationController } from "./collaboration/studioCollaborationController";
+import type { GeometryCircuitLibrary } from "./document/componentGeometry";
 
 let rendered: RenderedSolid | undefined;
 
@@ -51,6 +63,7 @@ function leftRailCtx(overrides: Record<string, unknown> = {}) {
     setGhostOtherLayers: vi.fn(),
     refresh: vi.fn(),
     binding: null,
+    canMutate: () => true,
     selectLayer: vi.fn(),
     setLayers: vi.fn(),
     syncLayersFromDoc: vi.fn(),
@@ -155,6 +168,88 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
 }
 
 describe("StudioLeftRailSection", () => {
+  it("guards late layer mutations with the current authorization without blocking navigation", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    const initial = listLayers(binding);
+    let role: "owner" | "viewer" | "editor" = "owner";
+    const controller = createStudioCollaborationController({
+      localRoomId: "layer-authorization",
+      storageKey: "layer-authorization-room",
+      credentialKey: "layer-authorization-credential",
+      awareness: new LocalAwareness(),
+      getDocument: () => binding.doc,
+      replaceDocument: vi.fn(),
+      onState: vi.fn(),
+      onRole: vi.fn(),
+      onAwarenessChange: vi.fn(),
+      getLocalRole: () => role,
+    });
+    const ctx = leftRailCtx({
+      binding,
+      canMutate: () => controller.canMutate(),
+      leftPanel: () => "layers",
+      circuitLayers: () => listLayers(binding),
+      activeLayerId: () => initial[0]!.id,
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    const add = rendered.container.querySelector<HTMLButtonElement>("[data-layers-add]")!;
+    const visibility = rendered.container.querySelector<HTMLButtonElement>(
+      `[data-layer-visibility="${initial[0]!.id}"]`,
+    )!;
+    expect(add.disabled).toBe(false);
+    let revisions = 0;
+    binding.doc.on("update", () => revisions++);
+
+    // Model a callback delivered after permission changes, before the UI rerenders.
+    role = "viewer";
+    add.click();
+    visibility.click();
+    expect(listLayers(binding)).toEqual(initial);
+    expect(revisions).toBe(0);
+    expect(ctx.syncLayersFromDoc).not.toHaveBeenCalled();
+    rendered.container
+      .querySelector<HTMLButtonElement>(`[data-layer-select="${initial[0]!.id}"]`)!
+      .click();
+    expect(ctx.selectLayer).toHaveBeenCalledWith(initial[0]!.id);
+
+    role = "editor";
+    visibility.click();
+    expect(listLayers(binding)[0]!.visible).toBe(false);
+    add.click();
+    expect(listLayers(binding)).toHaveLength(initial.length + 1);
+    expect(revisions).toBe(2);
+    expect(ctx.selectLayer).toHaveBeenLastCalledWith(`L${initial.length}`);
+    controller.destroy();
+    binding.doc.destroy();
+  });
+
+  it("updates layer mutation availability when editing permissions change", () => {
+    const [canMutate, setCanMutate] = createSignal(false);
+    const ctx = leftRailCtx({
+      canMutate,
+      leftPanel: () => "layers",
+      circuitLayers: () => [{ id: "L0", name: "Logic", visible: true, locked: false, z: 0 }],
+      activeLayerId: () => "L0",
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    const button = (selector: string) =>
+      rendered!.container.querySelector<HTMLButtonElement>(selector)!;
+    expect(button("[data-layers-add]").disabled).toBe(true);
+    expect(button("[data-layer-visibility]").disabled).toBe(true);
+    expect(button("[data-layer-select]").disabled).toBe(false);
+    expect(button("[data-layers-ghost]").disabled).toBe(false);
+    setCanMutate(true);
+    expect(button("[data-layers-add]").disabled).toBe(false);
+    expect(button("[data-layer-visibility]").disabled).toBe(false);
+    setCanMutate(false);
+    expect(button("[data-layers-add]").disabled).toBe(true);
+    expect(button("[data-layer-visibility]").disabled).toBe(true);
+  });
+
   it("reveals a selected tree part without requesting a zoom-to-selection", async () => {
     const ctx = leftRailCtx({
       leftPanel: () => "layers",
@@ -170,6 +265,181 @@ describe("StudioLeftRailSection", () => {
     expect(ctx.revealSelection).toHaveBeenCalledOnce();
     expect(ctx.fitSelection).not.toHaveBeenCalled();
   });
+
+  it("keeps compact object-tree inspection open while selecting and revealing a part", async () => {
+    const binding = createCircuitDoc(createCircuitId());
+    const part = placeComponent(binding, "C-NOT", { x: 10, y: 20 }, { label: "Inverter" });
+    const [open, setOpen] = createSignal(true);
+    const [selected, setSelected] = createSignal<string[]>([]);
+    const setSelectedIds = vi.fn((ids: string[]) => setSelected(ids));
+    const setRightPanelOpen = vi.fn((next: boolean) => {
+      if (next) setOpen(false);
+    });
+    const ctx = leftRailCtx({
+      compactShell: () => true,
+      leftPanelOpen: open,
+      leftPanel: () => "layers",
+      components: () => listComponents(binding),
+      selectedIds: selected,
+      setSelectedIds,
+      setRightPanelOpen,
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    rendered.container.querySelector<HTMLElement>(`[data-object-component="${part}"]`)!.click();
+    await Promise.resolve();
+    expect(setSelectedIds).toHaveBeenCalledWith([part]);
+    expect(ctx.setTool).toHaveBeenCalledWith("select");
+    expect(ctx.setInspectorTab).toHaveBeenCalledWith("props");
+    expect(ctx.revealSelection).toHaveBeenCalledOnce();
+    expect(ctx.fitSelection).not.toHaveBeenCalled();
+    expect(setRightPanelOpen).not.toHaveBeenCalled();
+    expect(
+      rendered.container
+        .querySelector(`[data-object-component="${part}"]`)
+        ?.getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(rendered.container.querySelector("[data-object-tree]")).not.toBeNull();
+    binding.doc.destroy();
+  });
+
+  it("clears an unrelated wire selection for exclusive tree selection and keeps Shift selection additive", () => {
+    const binding = createCircuitDoc(createCircuitId());
+    const first = placeComponent(binding, "C-NOT", { x: 10, y: 20 }, { label: "First" });
+    const second = placeComponent(binding, "C-NOT", { x: 110, y: 20 }, { label: "Second" });
+    const output = placeComponent(binding, "C-OUTPUT", { x: 230, y: 20 });
+    const wire = addWire(
+      binding,
+      [
+        { x: 150, y: 34 },
+        { x: 230, y: 34 },
+      ],
+      {
+        start: { componentId: second, pinId: "y" },
+        end: { componentId: output, pinId: "a" },
+      },
+    );
+    const [selectedIds, setSelectedIds] = createSignal<string[]>([]);
+    const [selectedWireIds, setSelectedWireIds] = createSignal<string[]>([wire]);
+    const ctx = leftRailCtx({
+      compactShell: () => true,
+      leftPanel: () => "layers",
+      components: () => listComponents(binding),
+      wires: () => listWires(binding),
+      selectedIds,
+      selectedWireIds,
+      setSelectedIds,
+      setSelectedWireIds,
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    let updates = 0;
+    binding.doc.on("update", () => updates++);
+    const part = (id: string) =>
+      rendered!.container.querySelector<HTMLElement>(`[data-object-component="${id}"]`)!;
+    expect(
+      rendered.container
+        .querySelector(`[data-object-net="${wire}"]`)
+        ?.getAttribute("aria-selected"),
+    ).toBe("true");
+    part(first).click();
+    expect(selectedIds()).toEqual([first]);
+    expect(selectedWireIds()).toEqual([]);
+    expect(
+      rendered.container
+        .querySelector(`[data-object-net="${wire}"]`)
+        ?.getAttribute("aria-selected"),
+    ).toBe("false");
+    part(second).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true }),
+    );
+    expect(selectedIds()).toEqual([first, second]);
+    expect(selectedWireIds()).toEqual([]);
+    part(first).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", shiftKey: true, bubbles: true }),
+    );
+    expect(selectedIds()).toEqual([second]);
+    expect(part(second).getAttribute("aria-selected")).toBe("true");
+    expect(updates).toBe(0);
+    binding.doc.destroy();
+  });
+
+  it.each(["en", "pt-BR"] as const)(
+    "passes the live reusable-chip library and honest unavailable state through Layers (%s)",
+    (locale) => {
+      const child = createCircuitDoc(createCircuitId());
+      placeComponent(child, "C-INPUT", { x: 0, y: 0 }, { label: "A" });
+      placeComponent(child, "C-INPUT", { x: 0, y: 40 }, { label: "B" });
+      placeComponent(child, "C-OUTPUT", { x: 80, y: 0 }, { label: "Y" });
+      const binding = createCircuitDoc(createCircuitId());
+      const chip = placeComponent(
+        binding,
+        "C-SUBCIRCUIT",
+        { x: 100, y: 100 },
+        {
+          label: "Adder",
+          refCircuitId: child.circuitId,
+        },
+      );
+      addWire(
+        binding,
+        [
+          { x: 0, y: 0 },
+          { x: 40, y: 40 },
+        ],
+        { end: { componentId: chip, pinId: "a" } },
+      );
+      const [library, setLibrary] = createSignal<GeometryCircuitLibrary>({});
+      const ctx = leftRailCtx({
+        leftPanel: () => "layers",
+        localeId: () => locale,
+        components: () => listComponents(binding),
+        wires: () => listWires(binding),
+        selectedIds: () => [chip],
+        circuitLibrary: library,
+        circuitLayers: () => listLayers(binding),
+        activeLayerId: () => "L0",
+        ownershipState: () => ({ modules: {} }),
+        ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+      });
+      rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+      const row = rendered.container.querySelector<HTMLElement>(
+        `[data-object-component="${chip}"]`,
+      )!;
+      const unavailable = locale === "en" ? "Interface unavailable" : "Interface indisponível";
+      expect(row.querySelector(`[aria-label="${unavailable}"]`)?.textContent).toBe("-");
+      expect(
+        rendered.container.querySelector("[data-object-tree-announcement]")?.textContent,
+      ).toContain(unavailable.toLowerCase());
+      row.focus();
+      row.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      expect(rendered.container.querySelector(`[data-object-pin="${chip}.a"]`)).toBeNull();
+      setLibrary({ [child.circuitId]: { components: listComponents(child) } });
+      expect(
+        ["a", "b", "y"].map((id) => {
+          const cells = rendered!.container
+            .querySelector(`[data-object-pin="${chip}.${id}"]`)!
+            .querySelectorAll('[role="gridcell"]');
+          return [cells[0]?.textContent, cells[1]?.textContent];
+        }),
+      ).toEqual([
+        ["A", locale === "en" ? "input" : "entrada"],
+        ["B", locale === "en" ? "input" : "entrada"],
+        ["Y", locale === "en" ? "output" : "saída"],
+      ]);
+      const loadedRow = rendered.container.querySelector(`[data-object-component="${chip}"]`)!;
+      expect(loadedRow.querySelectorAll('[role="gridcell"]')[2]?.textContent).toBe("1");
+      expect(loadedRow.querySelector(`[aria-label="${unavailable}"]`)).toBeNull();
+      expect(
+        rendered.container.querySelector("[data-object-tree-announcement]")?.textContent,
+      ).toContain(locale === "en" ? "1 connected pins" : "1 pinos conectados");
+      expect(document.activeElement?.getAttribute("data-object-component")).toBe(chip);
+      binding.doc.destroy();
+      child.doc.destroy();
+    },
+  );
 
   it("threads the rail tabs from ctx and routes panel changes back", () => {
     const ctx = leftRailCtx();
@@ -210,6 +480,17 @@ describe("StudioTopBarSection", () => {
         "disabled",
       ),
     ).toBe(true);
+  });
+
+  it("routes Redo through the same permission-aware history action as Undo", () => {
+    const ctx = topBarCtx({ canRedo: () => true });
+    rendered = renderSolid(() => (
+      <Router>
+        <Route path="/" component={() => <StudioTopBarSection ctx={ctx as never} />} />
+      </Router>
+    ));
+    (rendered.container.querySelector("[data-redo]") as HTMLButtonElement).click();
+    expect(ctx.performHistory).toHaveBeenCalledWith(true);
   });
 
   it("renders one compact learner-facing board status instead of counters and delta jargon", () => {

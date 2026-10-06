@@ -184,4 +184,41 @@ describe("pointer-down controller", () => {
     expect(ports.nearestPin).toHaveBeenCalledWith({ x: 12, y: 18 }, 20, "out");
     expect(ports.finishWire).toHaveBeenCalledWith(source);
   });
+
+  it.each(["mouse", "touch"])(
+    "keeps modified %s clicks on small input bodies in selection instead of automatic wiring",
+    (pointerType) => {
+      const pin = { x: 28, y: 14, compId: "input", pinId: "y", dir: "out" as const, width: 1 };
+      for (const modifier of ["shiftKey", "altKey"] as const) {
+        const nearestDirectPin = vi.fn(() => pin);
+        const { controller, ports } = makeController({
+          nearestDirectPin,
+          components: () =>
+            [{ id: "input", typeId: "C-INPUT", variant: "switch", x: 0, y: 0 }] as never,
+          hitTest: () => "input",
+          beginMoveGesture: vi.fn(() => ({ kind: "move", ids: ["input"] }) as never),
+        });
+        controller.handle(event(0, { pointerType, [modifier]: true }));
+        expect(nearestDirectPin).not.toHaveBeenCalled();
+        expect(ports.setWireOrigin).not.toHaveBeenCalled();
+        expect(ports.setDirectWireActive).not.toHaveBeenCalled();
+        expect(ports.setSelectedIds).toHaveBeenCalledWith(["input"]);
+        expect(ports.onToggleInput).not.toHaveBeenCalled();
+        if (modifier === "altKey")
+          expect(ports.duplicateSelection).toHaveBeenCalledWith(true, true);
+      }
+    },
+  );
+
+  it("preserves explicit Wire-tool pin starts while Shift is held", () => {
+    const pin = { x: 12, y: 18, compId: "a", pinId: "y", dir: "out" as const, width: 1 };
+    const { controller, ports } = makeController({
+      tool: () => "wire",
+      nearestPin: vi.fn(() => pin),
+    });
+    controller.handle(event(0, { shiftKey: true, pointerType: "touch" }));
+    expect(ports.setWireOrigin).toHaveBeenCalledWith(pin);
+    expect(ports.setDirectWireActive).not.toHaveBeenCalled();
+    expect(ports.beginMarqueeGesture).not.toHaveBeenCalled();
+  });
 });

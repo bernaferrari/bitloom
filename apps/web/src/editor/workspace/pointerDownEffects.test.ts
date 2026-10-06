@@ -59,31 +59,142 @@ const messages = {
 };
 
 describe("applyPointerDownSelection", () => {
-  it.each([false, true])("reveals the whole group but drags only its unlocked members (all locked: %s)", (allLocked) => {
-    const components = [
-      { ...component("locked"), locked: true },
-      { ...component("free"), locked: allLocked },
-    ];
-    const group = { id: "group", x: 0, y: 0, w: 100, h: 100, name: "Group", memberIds: ["locked", "free"] };
+  it.each(["switch", "button"])(
+    "Shift-selects a %s input without changing its signal or starting simulation",
+    (variant) => {
+      const components = [{ ...component("input", "C-INPUT"), variant }];
+      const plan = planPointerDownSelection({
+        worldRaw: { x: 12, y: 22 },
+        tool: "select",
+        hitComponentId: "input",
+        hitWireId: null,
+        hitJunction: null,
+        selectedWire: null,
+        groups: [],
+        components,
+        selectedComponentIds: ["other"],
+        selectedWireIds: [],
+        shiftKey: true,
+        altKey: false,
+        button: 0,
+        clickCount: 1,
+        wireHandleThresholdWorld: 9,
+      });
+      const selected = actions({ components: () => components, simulationRunning: () => true });
+      applyPointerDownSelection(plan, { x: 12, y: 22 }, selected.actions, messages);
+      expect(selected.calls).toContain("components:other,input");
+      expect(selected.calls).toContain("drag:move");
+      expect(selected.calls).not.toContain("momentary:input");
+      expect(selected.calls).not.toContain("toggle:input");
+      expect(selected.calls).not.toContain("simulate");
+    },
+  );
+
+  it("Shift-deselects a part without preparing a drag of the remaining selection", () => {
+    const components = [component("a"), component("b")];
     const plan = planPointerDownSelection({
-      worldRaw: { x: 2, y: 2 }, tool: "select", hitComponentId: null, hitWireId: null,
-      hitJunction: null, selectedWire: null, groups: [group], components,
-      selectedComponentIds: [], selectedWireIds: [], shiftKey: false, altKey: false,
-      button: 0, clickCount: 1, wireHandleThresholdWorld: 9,
+      worldRaw: { x: 12, y: 22 },
+      tool: "select",
+      hitComponentId: "a",
+      hitWireId: null,
+      hitJunction: null,
+      selectedWire: null,
+      groups: [],
+      components,
+      selectedComponentIds: ["a", "b"],
+      selectedWireIds: [],
+      shiftKey: true,
+      altKey: false,
+      button: 0,
+      clickCount: 1,
+      wireHandleThresholdWorld: 9,
     });
-    const gestures: ReturnType<typeof beginMoveGesture>[] = [];
-    const selected = actions({ components: () => components, setDrag: (gesture) => gestures.push(gesture) });
-    applyPointerDownSelection(plan, { x: 2, y: 2 }, selected.actions, messages);
-    expect(selected.calls).toContain("components:locked,free");
-    if (allLocked) {
-      expect(gestures).toEqual([]);
-      expect(selected.calls).not.toContain("undo");
-    } else {
-      expect(gestures).toEqual([{
-        kind: "move", ids: ["free"], origin: { x: 2, y: 2 }, starts: { free: { x: 10, y: 20 } },
-      }]);
-    }
+    const selected = actions({ components: () => components });
+    applyPointerDownSelection(plan, { x: 12, y: 22 }, selected.actions, messages);
+    expect(selected.calls).toContain("components:b");
+    expect(selected.calls).not.toContain("drag:move");
+    expect(selected.calls).not.toContain("undo");
   });
+
+  it("keeps Shift double-click selection from opening part properties", () => {
+    const components = [component("gate")];
+    const plan = planPointerDownSelection({
+      worldRaw: { x: 12, y: 22 },
+      tool: "select",
+      hitComponentId: "gate",
+      hitWireId: null,
+      hitJunction: null,
+      selectedWire: null,
+      groups: [],
+      components,
+      selectedComponentIds: [],
+      selectedWireIds: [],
+      shiftKey: true,
+      altKey: false,
+      button: 0,
+      clickCount: 2,
+      wireHandleThresholdWorld: 9,
+    });
+    const selected = actions({ components: () => components });
+    applyPointerDownSelection(plan, { x: 12, y: 22 }, selected.actions, messages);
+    expect(selected.calls).toContain("components:gate");
+    expect(selected.calls).not.toContain("code:gate");
+  });
+  it.each([false, true])(
+    "reveals the whole group but drags only its unlocked members (all locked: %s)",
+    (allLocked) => {
+      const components = [
+        { ...component("locked"), locked: true },
+        { ...component("free"), locked: allLocked },
+      ];
+      const group = {
+        id: "group",
+        x: 0,
+        y: 0,
+        w: 100,
+        h: 100,
+        name: "Group",
+        memberIds: ["locked", "free"],
+      };
+      const plan = planPointerDownSelection({
+        worldRaw: { x: 2, y: 2 },
+        tool: "select",
+        hitComponentId: null,
+        hitWireId: null,
+        hitJunction: null,
+        selectedWire: null,
+        groups: [group],
+        components,
+        selectedComponentIds: [],
+        selectedWireIds: [],
+        shiftKey: false,
+        altKey: false,
+        button: 0,
+        clickCount: 1,
+        wireHandleThresholdWorld: 9,
+      });
+      const gestures: ReturnType<typeof beginMoveGesture>[] = [];
+      const selected = actions({
+        components: () => components,
+        setDrag: (gesture) => gestures.push(gesture),
+      });
+      applyPointerDownSelection(plan, { x: 2, y: 2 }, selected.actions, messages);
+      expect(selected.calls).toContain("components:locked,free");
+      if (allLocked) {
+        expect(gestures).toEqual([]);
+        expect(selected.calls).not.toContain("undo");
+      } else {
+        expect(gestures).toEqual([
+          {
+            kind: "move",
+            ids: ["free"],
+            origin: { x: 2, y: 2 },
+            starts: { free: { x: 10, y: 20 } },
+          },
+        ]);
+      }
+    },
+  );
   it.each([false, true])(
     "completes a marquee without losing prior selection (additive: %s)",
     (additive) => {

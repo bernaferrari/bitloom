@@ -116,7 +116,7 @@ describe("DebugPanel simulation diagnostic", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it("shows the active backend and its honest limitations", () => {
+  it("explains unavailable tracing and keeps engine details in a disclosure", () => {
     rendered = renderSolid(() => (
       <DebugPanel
         open
@@ -144,6 +144,16 @@ describe("DebugPanel simulation diagnostic", () => {
     expect(rendered.container.querySelector("[data-simulation-diagnostic]")?.textContent).toContain(
       "no explain",
     );
+    const details = rendered.container.querySelector<HTMLDetailsElement>(
+      "[data-simulation-diagnostic]",
+    )!;
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")?.textContent).toBe("Simulation details");
+    expect(
+      rendered.container.querySelector("[data-explanation-unavailable]")?.textContent,
+    ).toContain("Values and waveforms remain available");
+    details.querySelector("summary")!.click();
+    expect(details.open).toBe(true);
     expect(rendered.container.querySelector("[data-waveform-panel]")).not.toBeNull();
   });
 

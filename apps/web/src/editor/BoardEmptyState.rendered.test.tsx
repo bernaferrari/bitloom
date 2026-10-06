@@ -29,9 +29,9 @@ describe("BoardEmptyState", () => {
     expect(onOpenSupport).not.toHaveBeenCalled();
     expect(rendered.container.querySelectorAll("[data-board-empty] button")).toHaveLength(1);
     expect(rendered.container.querySelector(".cs-empty-card")).not.toBeNull();
-    expect(rendered.container.querySelector("[data-empty-board-body]")?.textContent).toMatch(
-      /place|wire|predict|test/i,
-    );
+    const instruction = rendered.container.querySelector("[data-empty-board-body]")?.textContent;
+    expect(instruction).toMatch(/input.*gate.*output/i);
+    expect(instruction).toMatch(/connect.*run/i);
   });
 
   it("keeps hierarchy exit and recovery available inside an empty module", () => {

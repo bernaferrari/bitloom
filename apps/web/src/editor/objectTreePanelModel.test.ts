@@ -91,4 +91,20 @@ describe("objectTreePanelModel", () => {
     expect(objectTreeHierarchyPath(["A", "B"])).toBe("A / B");
     expect(objectTreeVirtualHeight(2)).toBe(TREE_ROW_HEIGHT * 2);
   });
+
+  it("does not announce known port counts while a referenced interface is unavailable", () => {
+    const unavailable: ObjectTreeComponent = {
+      ...andGate,
+      hierarchyRef: "child",
+      interfaceUnavailable: true,
+      pins: [],
+    };
+    for (const locale of ["en", "pt-BR"] as const) {
+      const copy = objectTreeCopy(locale);
+      const selected = selectionAnnouncement({ kind: "component", component: unavailable }, copy);
+      expect(selected).toContain(copy.interfaceUnavailable.toLowerCase());
+      expect(selected).not.toContain("0");
+      expect(toggleAnnouncement(unavailable, true, copy)).toContain(copy.interfaceUnavailable);
+    }
+  });
 });

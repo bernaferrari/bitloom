@@ -1,3 +1,4 @@
+/* Palette colors keep their original OKLCH values in capable browsers. Explicit sRGB fallbacks avoid emitting redundant intermediate Lab conversions. */
 /* Final workspace surface rules: document tools, context, then optional labs. */
 .cs-studio .cs-lens-disclosure .cs-lens-bar {
   display: flex;
@@ -114,7 +115,7 @@
 }
 .cs-studio [data-why-stats] {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
 }
 .cs-studio .cs-rep-mode {
@@ -254,16 +255,6 @@
   padding-left: 0;
 }
 
-@media (max-width: 700px) {
-  .cs-studio .cs-studio-right {
-    height: min(42dvh, 480px);
-    border-radius: 8px 8px 0 0;
-    box-shadow: 0 -1px 0 var(--cs-panel-rule);
-  }
-  .cs-studio .cs-studio-right > :first-child {
-    min-height: 44px;
-  }
-}
 @media (pointer: coarse) {
   .cs-studio .cs-inspector-tabs .cs-tab,
   .cs-studio .cs-inspector-tools,
@@ -283,7 +274,12 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: oklch(0 0 0 / 0.48);
+  background: #0000007a;
+}
+@supports (color: oklch(0 0 0)) {
+  .cs-studio .cs-pause-backdrop {
+    background: oklch(0 0 0 / 0.48);
+  }
 }
 .cs-studio .cs-pause-dialog {
   width: min(360px, 100%);
@@ -528,12 +524,12 @@
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
-  .cs-studio [data-memory-editor] {
+  .cs-fig-input,
+  .cs-studio .cs-code-editor,
+  .cs-studio-left .cs-search {
     font-size: 16px;
   }
-  .cs-simulation-dock .cs-simulation-dock__step,
-  .cs-simulation-dock__help > summary,
-  .cs-score-controls .cs-score-controls__button {
+  .cs-simulation-dock__help > summary {
     min-height: 44px;
   }
 }
@@ -545,11 +541,23 @@
 
 @media (prefers-contrast: more) {
   .cs-studio-shell {
-    --cs-muted-ink: oklch(0.38 0.015 260);
-    --cs-panel-rule: oklch(0.72 0.014 260);
+    --cs-muted-ink: #3e434b;
+    --cs-panel-rule: #a0a5ae;
+  }
+  @supports (color: oklch(0 0 0)) {
+    .cs-studio-shell {
+      --cs-muted-ink: oklch(0.38 0.015 260);
+      --cs-panel-rule: oklch(0.72 0.014 260);
+    }
   }
   .dark .cs-studio-shell {
-    --cs-muted-ink: oklch(0.86 0.012 260);
-    --cs-panel-rule: oklch(0.62 0.014 260);
+    --cs-muted-ink: #ccd1d9;
+    --cs-panel-rule: #81868f;
+  }
+  @supports (color: oklch(0 0 0)) {
+    .dark .cs-studio-shell {
+      --cs-muted-ink: oklch(0.86 0.012 260);
+      --cs-panel-rule: oklch(0.62 0.014 260);
+    }
   }
 }

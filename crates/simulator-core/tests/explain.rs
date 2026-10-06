@@ -1,6 +1,6 @@
 //! Integration tests for `Engine::explain` (causal why payload).
 
-use simulator_core::{demo_and2, Engine, Gate, GateId, GateKind, Netlist, NodeId};
+use simulator_core::{demo_and2, Engine, Gate, GateId, GateKind, Logic, Netlist, NodeId};
 
 fn two_gate_netlist() -> Netlist {
     let mut n = Netlist::new();
@@ -74,6 +74,77 @@ fn explains_not_chain_driver_kind_and_fanout() {
     assert_eq!(d.inputs[0].value, "1");
     assert_eq!(ex.fanout_gate_ids, vec!["g_out".to_string()]);
     assert!(ex.summary.contains("NOT"), "summary: {}", ex.summary);
+}
+
+#[test]
+fn aliased_output_is_a_consumer_of_the_actual_not_driver() {
+    let mut netlist = two_gate_netlist();
+    netlist.gates.last_mut().unwrap().output = NodeId("n1".into());
+    let mut engine = Engine::new(netlist);
+    engine.settle();
+    let explanation = engine.explain("n1");
+    assert_eq!(explanation.value, "0");
+    assert_eq!(explanation.drivers.len(), 1);
+    let driver = &explanation.drivers[0];
+    assert_eq!(driver.gate_id, "g_not");
+    assert_eq!(driver.kind, "NOT");
+    assert_eq!(driver.contribution, "0");
+    assert_eq!(driver.drive, "0");
+    assert_eq!(driver.inputs.len(), 1);
+    assert_eq!(driver.inputs[0].node, "a");
+    assert_eq!(driver.inputs[0].value, "1");
+    assert_eq!(explanation.fanout_gate_ids, vec!["g_out".to_string()]);
+    assert!(explanation.summary.contains("n1 is 0 from NOT(a=1)."));
+    engine.set_input("in_a", Logic::Zero).unwrap();
+    engine.settle();
+    let changed = engine.explain("n1");
+    assert_eq!(changed.value, "1");
+    assert_eq!(changed.drivers.len(), 1);
+    assert_eq!(changed.drivers[0].gate_id, "g_not");
+    assert_eq!(changed.drivers[0].inputs[0].value, "0");
+    assert_eq!(changed.fanout_gate_ids, vec!["g_out".to_string()]);
+}
+
+#[test]
+fn floating_aliased_output_never_invents_a_driver() {
+    let mut netlist = Netlist::new();
+    netlist.add_gate(Gate {
+        id: GateId("observer".into()),
+        kind: GateKind::Output,
+        inputs: vec![NodeId("floating".into())],
+        output: NodeId("floating".into()),
+        drive: None,
+        extra_outputs: vec![],
+        contents: None,
+    });
+    let mut engine = Engine::new(netlist);
+    engine.settle();
+    let explanation = engine.explain("floating");
+    assert_eq!(explanation.value, "X");
+    assert!(explanation.drivers.is_empty());
+    assert_eq!(explanation.fanout_gate_ids, vec!["observer".to_string()]);
+    assert!(explanation.summary.contains("no recorded drivers"));
+}
+
+#[test]
+fn synthetic_output_driving_a_distinct_node_keeps_its_provenance() {
+    let mut engine = Engine::new(two_gate_netlist());
+    engine.settle();
+    let explanation = engine.explain("y");
+    assert_eq!(explanation.value, "0");
+    assert_eq!(explanation.drivers.len(), 1);
+    let driver = &explanation.drivers[0];
+    assert_eq!(driver.gate_id, "g_out");
+    assert_eq!(driver.kind, "OUTPUT");
+    assert_eq!(driver.contribution, "0");
+    assert_eq!(driver.drive, "0");
+    assert_eq!(driver.inputs.len(), 1);
+    assert_eq!(driver.inputs[0].node, "n1");
+    assert_eq!(driver.inputs[0].value, "0");
+    assert_eq!(
+        engine.explain("n1").fanout_gate_ids,
+        vec!["g_out".to_string()]
+    );
 }
 
 #[test]

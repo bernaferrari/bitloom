@@ -55,7 +55,9 @@ describe("debug panel model — probe and diagnostic ports", () => {
     expect(bits.execution).toBe("main");
     expect(bits.reason).toBeNull();
     expect(bits.limitations).toBe("no explain");
+    expect(bits.explanationUnavailable).toBe(true);
     expect(simulationDiagnosticView(undefined).backend).toBe("js");
+    expect(simulationDiagnosticView(undefined).explanationUnavailable).toBe(false);
   });
 
   it("builds stat tiles, driver inputs, and fanout copy", () => {

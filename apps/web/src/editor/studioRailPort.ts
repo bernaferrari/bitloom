@@ -21,12 +21,15 @@ export type StudioRailPort = {
   assetQuery: Accessor<AssetProps["query"]>;
   paletteBrowseAll: Accessor<boolean>;
   binding: CircuitBinding | undefined;
+  canMutate?: Accessor<boolean>;
   canRedo: Accessor<boolean>;
   canUndo: Accessor<boolean>;
   choosePlaceType: (typeId: string) => unknown;
   circuitLayers: Accessor<LayerProps["layers"]>;
+  circuitLibrary?: Accessor<LayerProps["circuitLibrary"]>;
   cleanMode: Accessor<boolean>;
   compareVersionId: Accessor<VersionProps["comparedVersionId"]>;
+  compactShell?: Accessor<boolean>;
   components: Accessor<LayerProps["components"]>;
   currentWorkspaceProject: SettingsProps["getBackupProject"];
   deckMode: Accessor<boolean>;

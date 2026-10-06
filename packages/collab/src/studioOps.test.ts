@@ -5,6 +5,19 @@ import { groupComponents, listGroups, moveGroup, ungroup } from "./studioOps";
 import { createUndoStack } from "./undo";
 
 describe("group membership follows the saved components", () => {
+  it("accepts exact mixed-size and quarter-turn bounds without a catalog dependency", () => {
+    const binding = createCircuitDoc("resolved-group");
+    const a = placeComponent(binding, "C-ROM4", { x: 10, y: 20 }, { groupId: "g_sizes" });
+    placeComponent(binding, "C-INPUT", { x: 160, y: 60 }, { groupId: "g_sizes" });
+    const resolver = (component: { id: string; rotation: number }) => component.id === a
+      ? component.rotation === 90 ? { w: 180, h: 60 } : { w: 60, h: 180 }
+      : { w: 28, h: 28 };
+    expect(listGroups(binding, resolver)[0]).toMatchObject({ x: 2, y: 12, w: 194, h: 196 });
+    setComponentFields(binding, a, { rotation: 90 });
+    expect(listGroups(binding, resolver)[0]).toMatchObject({ x: 2, y: 12, w: 196, h: 84 });
+    expect(listGroups(binding)[0]).toMatchObject({ x: 2, y: 12, w: 214, h: 96 });
+    binding.doc.destroy();
+  });
   it("loads field-backed groups after real document reload and preserves locked members", () => {
     const source = createCircuitDoc("field-group");
     const a = placeComponent(source, "C-INPUT", { x: 0, y: 0 }, { groupId: "g_imported" });

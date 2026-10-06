@@ -6,6 +6,7 @@ import { FramePerformanceWindow, type FramePerformanceSnapshot } from "./framePe
 import { canvasGridPlan, type CanvasGridLevel } from "./canvasGrid";
 import { fitCanvasText, packedWireValueLabel, wireLabelSegment } from "./canvasText";
 import { drawLogicGlyph } from "./logicGlyph";
+import { WireCrossingCache, wirePathsWithoutCrossings, type WireCrossings } from "./wireCrossings";
 import {
   labelFontWorldPx,
   portRadiusWorldPx,
@@ -34,6 +35,10 @@ export class CanvasRenderer {
   private flowPhase = 0;
   private lastTs = 0;
   private readonly framePerformance = new FramePerformanceWindow();
+  private readonly wireCrossings = new WireCrossingCache();
+  private crossingGaps: WireCrossings["gaps"];
+  private readonly crossingPaths = new Map<string, Point[][]>();
+  private crossingPathZoom = NaN;
 
   constructor(canvas: HTMLCanvasElement, camera: Camera, scene: Scene) {
     const ctx = canvas.getContext("2d");
@@ -42,12 +47,16 @@ export class CanvasRenderer {
     this.ctx = ctx;
     this.graph = createSceneGraph(camera, scene, window.devicePixelRatio || 1);
     this.spatialIndex = new SceneSpatialIndex(scene);
+    this.crossingGaps = this.wireCrossings.update(scene.wires, scene.junctions).gaps;
     this.resize();
   }
 
   setScene(scene: Scene): void {
     this.graph.scene = scene;
     this.spatialIndex = new SceneSpatialIndex(scene);
+    const crossings = this.wireCrossings.update(scene.wires, scene.junctions).gaps;
+    if (crossings !== this.crossingGaps) this.crossingPaths.clear();
+    this.crossingGaps = crossings;
     this.dirty = true;
   }
 
@@ -126,6 +135,11 @@ export class CanvasRenderer {
     ctx.fillRect(0, 0, w, h);
     this.drawGrid(w, h, camera, scene.gridSize || 20);
     const visible = this.spatialIndex.query(viewportWorldBounds(camera, w, h));
+    const crossingGaps = this.crossingGaps;
+    if (this.crossingPathZoom !== camera.zoom) {
+      this.crossingPaths.clear();
+      this.crossingPathZoom = camera.zoom;
+    }
 
     ctx.save();
     ctx.scale(camera.zoom, camera.zoom);
@@ -164,16 +178,25 @@ export class CanvasRenderer {
       const animate =
         !wire.layerDim &&
         ((!!scene.animateFlow && wire.value === "1") || (wire.flowT != null && wire.flowT >= 0));
-      ctx.save();
-      if (wire.layerDim) ctx.globalAlpha = 0.18;
-      if (wire.selected) {
-        this.drawWire(wire.points, colors.wireSelectionHalo, 5 / zoom, false);
+      const gaps = crossingGaps.get(wire.id);
+      let paths = gaps ? this.crossingPaths.get(wire.id) : [wire.points];
+      if (!paths) {
+        paths = wirePathsWithoutCrossings(wire.points, gaps ?? [], 4.5 / zoom);
+        this.crossingPaths.set(wire.id, paths);
       }
-      this.drawWire(wire.points, col, wireWidth, animate, wire.flowT);
+      ctx.save();
+      if (wire.layerHidden) ctx.globalAlpha = 0.18;
+      else if (wire.layerDim && !wire.selected) ctx.globalAlpha = 0.82;
+      if (wire.selected) {
+        for (const path of paths) this.drawWire(path, colors.wireSelectionHalo, 5 / zoom, false);
+      }
+      for (const path of paths) this.drawWire(path, col, wireWidth, false);
+      if (animate)
+        this.drawWireFlowPulse(wire.points, col, wireWidth, wire.flowT, crossingGaps.get(wire.id));
       if (
         (wire.label || (wire.bitWidth ?? 1) > 1) &&
         renderLabelsAt(detail, scene.showLabels !== false) &&
-        !wire.layerDim
+        !wire.layerHidden
       ) {
         this.drawWireLabel(wire.points, wire.label ?? "", wire.bitWidth, wire.value);
       }
@@ -182,12 +205,15 @@ export class CanvasRenderer {
 
     for (const junction of scene.junctions ?? []) {
       ctx.save();
-      if (junction.layerDim) ctx.globalAlpha = 0.2;
-      ctx.fillStyle = colors.bodyFill;
+      if (junction.layerHidden) ctx.globalAlpha = 0.18;
+      else if (junction.layerDim) ctx.globalAlpha = 0.82;
+      ctx.fillStyle = junction.selected
+        ? colors.componentSel
+        : signalColor(colors, junction.value, colors.wire);
       ctx.strokeStyle = junction.selected ? colors.componentSel : colors.wire;
       ctx.lineWidth = (junction.selected ? 1.6 : 1.15) / camera.zoom;
       ctx.beginPath();
-      ctx.arc(junction.x, junction.y, (junction.selected ? 4 : 3.25) / camera.zoom, 0, Math.PI * 2);
+      ctx.arc(junction.x, junction.y, (junction.selected ? 4 : 3.1) / camera.zoom, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -415,6 +441,7 @@ export class CanvasRenderer {
     color: string,
     wireWidth: number,
     flowT?: number,
+    gaps: readonly { x: number; y: number }[] = [],
   ): void {
     const segments = points.slice(1).map((point, index) => {
       const start = points[index]!;
@@ -437,6 +464,7 @@ export class CanvasRenderer {
     const ratio = Math.min(1, remaining / segment.length);
     const x = segment.start.x + (segment.end.x - segment.start.x) * ratio;
     const y = segment.start.y + (segment.end.y - segment.start.y) * ratio;
+    if (gaps.some((gap) => Math.hypot(gap.x - x, gap.y - y) < 8.5 / zoom)) return;
     const tangentX = (segment.end.x - segment.start.x) / segment.length;
     const tangentY = (segment.end.y - segment.start.y) / segment.length;
     const halfLength = 4 / zoom;
@@ -461,7 +489,8 @@ export class CanvasRenderer {
     const { ctx, colors } = this;
     ctx.save();
     if (c.ghost) ctx.globalAlpha = 0.45;
-    else if (c.layerDim) ctx.globalAlpha = 0.22;
+    else if (c.layerHidden) ctx.globalAlpha = 0.22;
+    else if (c.layerDim && !c.selected && !c.hovered) ctx.globalAlpha = 0.86;
 
     // Structural contract guide: reveal it only while explicitly selected.
     if (c.typeId === "C-CONTRACT") {

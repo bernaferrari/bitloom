@@ -16,3 +16,13 @@ export { validateProject } from "./validate";
 export { canonicalizeProject, parseProject, serializeCanonical, sortKeysDeep } from "./codec";
 
 export { exportProjectFolder, exportRootCanonical, type ExportedFile } from "./gitExport";
+export type {
+  BoardPoint, CopperLayer, DielectricLayer, BoardStackupLayer, FootprintPad, BoardFootprint,
+  DevicePinBinding, BoardDevice, BoardPinRef, BoardNet, BoardTrack, BoardVia, BoardDocument,
+  BoardIssue, BoardLayerGeometry, BoardPadGeometry, BoardGeometry, BoardConnectivity,
+} from "./boardTypes";
+export { validateBoard } from "./boardValidation";
+export { deriveBoardGeometry } from "./boardGeometry";
+export { inspectBoard } from "./boardInspection";
+export { createBoardCrossingExample } from "./boardExample";
+export { canonicalizeBoard } from "./boardCodec";

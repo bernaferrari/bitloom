@@ -31,13 +31,17 @@ export function objectTreeCopy(locale: LocaleId) {
         hierarchy: "Hierarquia",
         module: "Módulo",
         nets: "Redes",
+        connected: "Conectado",
         unconnected: "Desconectado",
+        valueUnavailable: "Valor indisponível",
+        interfaceUnavailable: "Interface indisponível",
         input: "entrada",
         output: "saída",
         inout: "bidirecional",
         expand: "Expandir {name}",
         collapse: "Recolher {name}",
         selected: "Selecionado: {name}, {kind}, {pins} pinos conectados",
+        selectedUnavailable: "Selecionado: {name}, {kind}, interface indisponível",
         netSelected: "Rede selecionada: {name}, valor {value}",
         expanded: "{name} expandido, {pins} pinos",
         collapsed: "{name} recolhido",
@@ -54,13 +58,17 @@ export function objectTreeCopy(locale: LocaleId) {
         hierarchy: "Hierarchy",
         module: "Module",
         nets: "Nets",
+        connected: "Connected",
         unconnected: "Unconnected",
+        valueUnavailable: "Value unavailable",
+        interfaceUnavailable: "Interface unavailable",
         input: "input",
         output: "output",
         inout: "bidirectional",
         expand: "Expand {name}",
         collapse: "Collapse {name}",
         selected: "Selected {name}, {kind}, {pins} connected pins",
+        selectedUnavailable: "Selected {name}, {kind}, interface unavailable",
         netSelected: "Selected net {name}, value {value}",
         expanded: "Expanded {name}, {pins} pins",
         collapsed: "Collapsed {name}",
@@ -130,6 +138,7 @@ export function toggleAnnouncement(
   expanded: boolean,
   copy: ObjectTreeCopy,
 ): string {
+  if (component.interfaceUnavailable) return `${component.name}: ${copy.interfaceUnavailable}`;
   return expanded
     ? copy.expanded
         .replace("{name}", component.name)
@@ -147,11 +156,12 @@ export function selectionToggleAnnouncement(
 
 export function selectionAnnouncement(
   target:
-    { kind: "component"; component: ObjectTreeComponent } | { kind: "net"; net: ObjectTreeNet },
+    | { kind: "component"; component: ObjectTreeComponent }
+    | { kind: "net"; net: ObjectTreeNet },
   copy: ObjectTreeCopy,
 ): string {
   if (target.kind === "component") {
-    return copy.selected
+    return (target.component.interfaceUnavailable ? copy.selectedUnavailable : copy.selected)
       .replace("{name}", target.component.name)
       .replace("{kind}", componentKindLabel(target.component, copy))
       .replace("{pins}", String(connectedPinCount(target.component)));

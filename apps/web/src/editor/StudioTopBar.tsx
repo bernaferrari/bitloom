@@ -4,6 +4,7 @@ import type { StudioSettingsPanelProps } from "./StudioSettingsPanel";
 import type { StudioCircuitSwitcherProps } from "./StudioCircuitSwitcher";
 import { StudioTopBarNav } from "./StudioTopBarNav";
 import { StudioTopBarTools } from "./StudioTopBarTools";
+import type { JSX } from "solid-js";
 
 export type StudioTopBarProps = Readonly<{
   locale: LocaleId;
@@ -16,6 +17,7 @@ export type StudioTopBarProps = Readonly<{
   moreOpen: boolean;
   aiEnabled: boolean;
   showShare?: boolean;
+  viewSwitcher?: JSX.Element;
   settings: StudioSettingsPanelProps;
   onUndo: () => void;
   onRedo: () => void;
@@ -35,6 +37,7 @@ export function StudioTopBar(props: StudioTopBarProps) {
           <div class="cs-topbar-cluster cs-topbar-cluster--nav">
             <StudioTopBarNav {...props} />
           </div>
+          <div class="cs-topbar-view">{props.viewSwitcher}</div>
           <div class="cs-topbar-cluster cs-topbar-cluster--tools">
             <StudioTopBarTools {...props} />
           </div>

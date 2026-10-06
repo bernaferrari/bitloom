@@ -143,7 +143,10 @@ export function StudioDesignRailSection(props: { ctx: StudioDesignRailPort }) {
               active: inspectorTab(),
               focusClamped: isFocusInspectorTab("mission"),
               onSelect: setInspectorTab,
-              onCollapse: () => setRightPanelOpen(false),
+              onCollapse: () => {
+                setRightPanelOpen(false);
+                queueMicrotask(() => props.ctx.focusCanvas?.());
+              },
               openSupport: openSettingsSupport,
               setStatus,
               setInspectorTab,

@@ -71,11 +71,11 @@ export function LivingDevicePanel(
           running={props.simulationRunning}
         />
       </Show>
-      <Show when={!props.simulationRunning}>
+      <Show when={missionVariant() || !props.simulationRunning}>
         <button
           type="button"
           class="cs-living-device__tip cs-living-device__tip-run"
-          data-living-sim-off
+          data-living-sim-off={!props.simulationRunning ? "" : undefined}
           data-living-run
           aria-label={t("dock.runAria", props.locale)}
           title={t("dock.runAria", props.locale)}

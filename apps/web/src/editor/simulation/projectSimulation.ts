@@ -23,6 +23,7 @@ export type ScalarCircuitWire = Readonly<{
     role?: "source" | "target" | "inout";
   }>;
   junctionIds?: readonly string[];
+  layerId?: string;
 }>;
 
 export type ScalarCircuitLibraryEntry = Readonly<{
@@ -67,6 +68,7 @@ function netlistWires(
   return wires.map((wire) => ({
     id: String(wire.id),
     points: wire.points,
+    ...(wire.layerId ? { layerId: wire.layerId } : {}),
     ...(wire.start ? { start: endpoint(wire.start) } : {}),
     ...(wire.end ? { end: endpoint(wire.end) } : {}),
     ...(wire.junctionIds ? { junctionIds: wire.junctionIds.map(String) } : {}),

@@ -1,7 +1,10 @@
-import type { NodeExplanation } from "@signal-foundry/simulator-js";
+import { JsEngine, type NodeExplanation } from "@signal-foundry/simulator-js";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { WhyPanel } from "./WhyPanel";
+import { WhyPanelExplanation } from "./WhyPanelExplanation";
+import { applyStudioInspectNode } from "./studioInspectExplain";
 
 let rendered: RenderedSolid | undefined;
 
@@ -81,5 +84,82 @@ describe("WhyPanel", () => {
     expect(onInspectNode).toHaveBeenCalledWith("A");
     expect(onSelectDriver).toHaveBeenCalledWith(explanation.drivers[0]);
     expect(onOpenSupport).toHaveBeenCalledOnce();
+  });
+
+  it("walks from a real XOR explanation to its measured input without losing its drivers", () => {
+    const engine = new JsEngine({
+      nodes: ["a", "b", "sum", "lamp"],
+      gates: [
+        { id: "input-a", kind: "INPUT", inputs: [], output: "a", drive: "1" },
+        { id: "input-b", kind: "INPUT", inputs: [], output: "b", drive: "0" },
+        { id: "xor", kind: "XOR", inputs: ["a", "b"], output: "sum" },
+        { id: "output", kind: "OUTPUT", inputs: ["sum"], output: "lamp" },
+      ],
+    });
+    engine.settle();
+    const measured = engine.explain("sum");
+    const onSelectDriver = vi.fn();
+    const inspected: string[] = [];
+    const observed: NodeExplanation[] = [];
+    const names = { sum: "SUM", a: "Input A", b: "Input B" };
+    rendered = renderSolid(() => {
+      const [explanation, setExplanation] = createSignal<NodeExplanation | null>(null);
+      const inspect = (node: string) => {
+        inspected.push(node);
+        applyStudioInspectNode({
+          node,
+          hasEngine: true,
+          runSim: () => {},
+          enableExplanation: () => true,
+          applyDiagnostic: () => {},
+          explanation: engine.explain(node),
+          pretty: names[node as keyof typeof names] ?? node,
+          probeRows: [],
+          humanizeSummary: (summary) => summary.replace(/\bsum\b/g, "SUM"),
+          assignTemplate: "{pretty}={value}",
+          noProbe: "none {pretty}",
+          fallback: "sum {pretty}={val}",
+          explainEq: "eq {pretty}={val}",
+          noExplanation: "none",
+          setExplanation: (next) => {
+            observed.push(next);
+            setExplanation(next);
+          },
+          setStatus: () => {},
+          openDebug: () => {},
+          track: () => {},
+        });
+      };
+      inspect("sum");
+      return (
+        <WhyPanelExplanation
+          locale="en"
+          explanation={explanation()}
+          signalNames={names}
+          onInspectNode={inspect}
+          onSelectDriver={onSelectDriver}
+        />
+      );
+    });
+
+    const driver = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-why-driver-select="xor"]',
+    );
+    const input = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-why-driver-input="a"]',
+    );
+    expect(driver?.textContent).toContain("XOR");
+    expect(input?.textContent).toContain("Input A=1");
+    expect(rendered.container.querySelector('[data-why-driver-input="b"]')?.textContent).toContain(
+      "Input B=0",
+    );
+    expect(observed[0]?.fanoutGateIds).toEqual(["output"]);
+    driver!.click();
+    expect(onSelectDriver).toHaveBeenCalledWith(measured.drivers[0]);
+    input!.click();
+    expect(inspected).toEqual(["sum", "a"]);
+    expect(observed[1]).toEqual(engine.explain("a"));
+    expect(rendered.container.querySelector('[data-why-driver-select="input-a"]')).not.toBeNull();
+    expect(rendered.container.querySelector('[data-why-driver-select="xor"]')).toBeNull();
   });
 });

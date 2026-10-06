@@ -37,6 +37,7 @@ export type StudioRuntimeOptions = Readonly<{
   onUser: (user: ReturnType<typeof defaultAwarenessState>["user"]) => void;
   onCollaborationState: (state: StudioCollaborationState) => void;
   onRole: (role: CollaborationRole) => void;
+  getLocalRole?: () => CollaborationRole;
   onAwarenessChange: () => void;
   getExternalIdentityCredential?: () => string | Promise<string>;
 }>;
@@ -86,6 +87,7 @@ export function createStudioRuntime(options: StudioRuntimeOptions): StudioRuntim
     replaceDocument: (nextDocument: Y.Doc) => documentSession.replaceDocument(nextDocument),
     onState: options.onCollaborationState,
     onRole: options.onRole,
+    ...(options.getLocalRole ? { getLocalRole: options.getLocalRole } : {}),
     onAwarenessChange: options.onAwarenessChange,
     ...(injectedIdentity ? { getExternalIdentityCredential: injectedIdentity } : {}),
   });

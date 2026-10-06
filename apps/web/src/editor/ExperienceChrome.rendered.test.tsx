@@ -3,7 +3,7 @@ import { Route, Router } from "@solidjs/router";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ExperienceChrome } from "./ExperienceChrome";
 import { recordFirstHourEvent } from "./firstHourCampaignOwner";
-import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
+import { FIRST_HOUR_CAMPAIGN_ID, loadFirstHourCampaign } from "../lib/firstHourCampaign";
 import { createEmptyProject } from "@signal-foundry/project-model";
 
 describe("ExperienceChrome", () => {
@@ -182,6 +182,57 @@ describe("ExperienceChrome", () => {
     expect(
       rendered.container.querySelector("[data-play-campaign-progress]")?.textContent,
     ).toContain("7/8");
+    rendered.dispose();
+  });
+
+  it("routes the current workload goal separately from pressure without advancing its record", () => {
+    localStorage.clear();
+    const openWorkload = vi.fn(),
+      openDemand = vi.fn();
+    const recorder = {
+      projectId: "workload-goal",
+      experience: "play" as const,
+      campaignId: FIRST_HOUR_CAMPAIGN_ID,
+      storage: localStorage,
+    };
+    rendered = renderSolid(() => (
+      <ExperienceChrome
+        experience="play"
+        locale="en"
+        projectId={recorder.projectId}
+        playCampaign={FIRST_HOUR_CAMPAIGN_ID}
+        onOpenPlayWorkload={openWorkload}
+        onOpenPlayDemand={openDemand}
+      />
+    ));
+    for (const event of [
+      "direct-wire",
+      "inversion-wired",
+      "prediction-made",
+      "pattern-repeated",
+      "chip-made",
+    ] as const)
+      recordFirstHourEvent(recorder, event);
+    const before = loadFirstHourCampaign(recorder.projectId, localStorage);
+    const workload = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-play-campaign-action="display-workload"]',
+    )!;
+    expect(workload.textContent).toContain("5/8 · Run a real display workload");
+    workload.click();
+    expect(openWorkload).toHaveBeenCalledOnce();
+    expect(openDemand).not.toHaveBeenCalled();
+    expect(loadFirstHourCampaign(recorder.projectId, localStorage)).toEqual(before);
+
+    recordFirstHourEvent(recorder, "workload-run");
+    const pressure = rendered.container.querySelector<HTMLButtonElement>(
+      '[data-play-campaign-action="display-pressure"]',
+    )!;
+    pressure.click();
+    expect(openDemand).toHaveBeenCalledOnce();
+    expect(openWorkload).toHaveBeenCalledOnce();
+    expect(loadFirstHourCampaign(recorder.projectId, localStorage).current).toBe(
+      "display-pressure",
+    );
     rendered.dispose();
   });
 

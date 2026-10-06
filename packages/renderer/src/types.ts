@@ -16,6 +16,7 @@ export type RenderPin = {
   name?: string;
   value?: LogicValue;
   magnet?: boolean;
+  bitWidth?: number;
 };
 
 export type RenderComponent = {
@@ -43,6 +44,8 @@ export type RenderComponent = {
   layerId?: string;
   /** Dimmed inactive floor */
   layerDim?: boolean;
+  /** Hidden floor retained only as a faint reference. */
+  layerHidden?: boolean;
   pins?: RenderPin[];
 };
 
@@ -57,6 +60,12 @@ export type RenderWire = {
   flowT?: number;
   layerId?: string;
   layerDim?: boolean;
+  layerHidden?: boolean;
+  /** Saved electrical identities, independent of the drawn route. */
+  start?: { componentId: string; pinId: string };
+  end?: { componentId: string; pinId: string };
+  netId?: string;
+  junctionIds?: readonly string[];
 };
 
 export type RenderJunction = {
@@ -65,6 +74,10 @@ export type RenderJunction = {
   y: number;
   selected?: boolean;
   layerDim?: boolean;
+  layerId?: string;
+  layerHidden?: boolean;
+  wireIds?: readonly string[];
+  value?: LogicValue;
 };
 
 export type Scene = {

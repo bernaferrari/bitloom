@@ -1,11 +1,13 @@
 import type { ComponentDef } from "@signal-foundry/components";
-import { For, Show, createSignal, onCleanup } from "solid-js";
+import { For, Show, createMemo, createSignal, createUniqueId, onCleanup } from "solid-js";
 import { Button } from "@signal-foundry/ui";
 import { SymbolIcon } from "../components/SymbolIcon";
 import { componentCopy } from "../lib/componentCopy";
 import { recommendedPlaceType } from "../lib/firstHour";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import type { Mission } from "../lib/missions";
+import { paletteNavigationIndex } from "./paletteInteraction";
+import { palettePartSummary } from "./palettePartSummary";
 
 export type PaletteGroup = {
   id: string;
@@ -25,6 +27,9 @@ export function AssetPaletteGroups(props: {
   activeMission: Mission | null;
   components: readonly { typeId: string }[];
   query: string;
+  actionId: string;
+  onFocusChange: (index: number) => void;
+  onNavigate: (index: number) => void;
   onGroupCollapsedChange: (groupId: string, collapsed: boolean) => void;
   onChoose: (item: ComponentDef) => void;
   onClearSearch: () => void;
@@ -49,6 +54,9 @@ export function AssetPaletteGroups(props: {
   let dragGesture: DragGesture | null = null;
   let suppressClickType: string | null = null;
   let suppressTimer: ReturnType<typeof setTimeout> | undefined;
+  const indices = createMemo(
+    () => new Map(props.flatItems.map((item, index) => [item.typeId, index])),
+  );
 
   function stopListeningForDrag() {
     window.removeEventListener("pointermove", onItemPointerMove);
@@ -175,48 +183,57 @@ export function AssetPaletteGroups(props: {
               if (explicit !== undefined) return !explicit;
               return groupIndex() === 0 || group.id === "io" || group.id === "gates";
             };
-            const regionId = `palette-group-${group.id.replace(/[^a-z0-9_-]/gi, "-")}`;
+            const regionId = createUniqueId();
+            const heading = () => (
+              <>
+                <span>{group.label}</span>
+                <span class="ml-auto text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+                  {group.items.length}
+                </span>
+              </>
+            );
             return (
               <div
                 class="cs-lib-section"
                 data-palette-group={group.id}
                 data-palette-group-open={open() ? "true" : "false"}
               >
-                <button
-                  type="button"
-                  class="cs-lib-head"
-                  aria-expanded={open()}
-                  aria-controls={open() ? regionId : undefined}
-                  onClick={() => props.onGroupCollapsedChange(group.id, open())}
+                <Show
+                  when={!props.query.trim()}
+                  fallback={<h3 class="cs-lib-head">{heading()}</h3>}
                 >
-                  <span>{group.label}</span>
-                  <span
-                    class="ml-auto text-xs tabular-nums text-muted-foreground"
-                    aria-hidden="true"
+                  <button
+                    type="button"
+                    class="cs-lib-head"
+                    aria-expanded={open()}
+                    aria-controls={open() ? regionId : undefined}
+                    onClick={() => props.onGroupCollapsedChange(group.id, open())}
                   >
-                    {group.items.length}
-                  </span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    class={`size-3.5 transition-transform ${open() ? "rotate-0" : "-rotate-90"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                  >
-                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </button>
+                    {heading()}
+                    <svg
+                      viewBox="0 0 24 24"
+                      class={`size-3.5 transition-transform ${open() ? "rotate-0" : "-rotate-90"}`}
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    >
+                      <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </button>
+                </Show>
                 <Show when={open()}>
                   <ul id={regionId} class="cs-lib-grid">
                     <For each={group.items}>
                       {(item) => {
-                        const flatIndex = () =>
-                          props.flatItems.findIndex((entry) => entry.typeId === item.typeId);
+                        const flatIndex = () => indices().get(item.typeId) ?? -1;
+                        const descriptionId = createUniqueId();
+                        const details = () =>
+                          `${copyFor(item).description} · ${palettePartSummary(item, props.locale)}`;
                         return (
                           <li>
                             <button
                               type="button"
-                              title={`${copyFor(item).name} — ${copyFor(item).description}`}
+                              title={`${copyFor(item).name} — ${details()}`}
                               aria-label={copyFor(item).name}
                               aria-pressed={
                                 props.placeType === item.typeId && props.tool === "place"
@@ -236,9 +253,37 @@ export function AssetPaletteGroups(props: {
                               data-palette-dragging={
                                 dragPreview()?.item.typeId === item.typeId ? "true" : undefined
                               }
-                              aria-describedby="palette-action"
+                              aria-describedby={`${props.actionId} ${descriptionId}`}
                               class="cs-asset min-h-11 data-[active=true]:bg-primary/15 data-[active=true]:ring-2 data-[active=true]:ring-primary data-[focused=true]:ring-2 data-[focused=true]:ring-ring"
                               onClick={(event) => onItemClick(item, event)}
+                              onFocus={(event) => {
+                                if (event.currentTarget.matches(":focus-visible"))
+                                  props.onFocusChange(flatIndex());
+                              }}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.isComposing ||
+                                  event.ctrlKey ||
+                                  event.metaKey ||
+                                  event.altKey
+                                )
+                                  return;
+                                const index = paletteNavigationIndex(
+                                  event.key,
+                                  flatIndex(),
+                                  props.flatItems.length,
+                                );
+                                if (index !== null) {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  props.onNavigate(index);
+                                } else if (event.key === "Escape" && props.query) {
+                                  event.preventDefault();
+                                  event.stopPropagation();
+                                  props.onClearSearch();
+                                } else if (event.key === "Enter" || event.key === " ")
+                                  event.stopPropagation();
+                              }}
                               onPointerDown={(event) => onItemPointerDown(item, event)}
                               onPointerMove={onItemPointerMove}
                               onPointerUp={onItemPointerUp}
@@ -251,6 +296,9 @@ export function AssetPaletteGroups(props: {
                               />
                               <span class="cs-asset-label w-full truncate text-xs font-medium tracking-normal text-muted-foreground">
                                 {copyFor(item).name}
+                              </span>
+                              <span id={descriptionId} class="sr-only">
+                                {details()}
                               </span>
                               <Show when={recommended(item.typeId)}>
                                 <span class="cs-asset-suggestion">

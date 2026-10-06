@@ -198,6 +198,7 @@ export function createStudioDesignRailOwner(p: StudioDesignRailOwnerPorts): Stud
       onExportVhdl: p.onExportVhdl,
       onExportVerilog: p.onExportVerilog,
       onCopyRemix: p.onCopyRemix,
+      onClose: p.onCollapse,
       ...(p.onSaveSnapshot ? { onSaveSnapshot: p.onSaveSnapshot } : {}),
       ...(p.onOpenSnapshot ? { onOpenSnapshot: p.onOpenSnapshot } : {}),
       onImportCirc: p.onImportCirc,

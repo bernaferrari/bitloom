@@ -12,6 +12,7 @@ import {
 } from "./layersPanelModel";
 
 export function LayersPanelList(props: {
+  readOnly?: boolean;
   locale: LocaleId;
   layers: readonly CircuitLayer[];
   activeLayerId: string;
@@ -45,6 +46,7 @@ export function LayersPanelList(props: {
                   }
                   aria-label={`${layer.visible === false ? t("layers.showFloor", props.locale) : t("layers.hideFloor", props.locale)}: ${layer.name || layer.id}`}
                   aria-pressed={layer.visible !== false}
+                  disabled={props.readOnly}
                   style={{ "--layer-color": layerColor(layer.visible, layer.color) }}
                   onClick={() => props.onToggleLayerVisibility(layer.id)}
                 >

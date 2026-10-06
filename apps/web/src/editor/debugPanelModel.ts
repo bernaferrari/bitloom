@@ -58,6 +58,7 @@ export type SimulationDiagnosticView = {
   execution: string | null;
   reason: string | null;
   limitations: string | null;
+  explanationUnavailable: boolean;
 };
 
 export function simulationDiagnosticView(
@@ -69,6 +70,7 @@ export function simulationDiagnosticView(
     reason: diagnostic?.reason ?? null,
     limitations:
       (diagnostic?.limitations.length ?? 0) > 0 ? `no ${diagnostic!.limitations.join(", ")}` : null,
+    explanationUnavailable: diagnostic?.limitations.includes("explain") ?? false,
   };
 }
 

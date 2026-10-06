@@ -40,6 +40,35 @@ const device: LivingDeviceModel = {
 };
 
 describe("LivingDevicePanel", () => {
+  it("keeps an explicit workload Run available while the mission display is running", () => {
+    const [variant, setVariant] = createSignal<"full" | "mission">("mission");
+    const onRunSimulation = vi.fn();
+    rendered = renderSolid(() => (
+      <LivingDevicePanel
+        locale="en"
+        variant={variant()}
+        demandLevel={2}
+        demand={demand}
+        device={device}
+        simulationRunning
+        demandSatisfied={false}
+        guide={null}
+        onRunSimulation={onRunSimulation}
+        onEaseDemand={vi.fn()}
+        onRaiseDemand={vi.fn()}
+        onOpenSupport={vi.fn()}
+      />
+    ));
+    const run = rendered.container.querySelector<HTMLButtonElement>("[data-living-run]")!;
+    expect(run.textContent).toBe("Run simulation");
+    expect(run.hasAttribute("data-living-sim-off")).toBe(false);
+    expect(onRunSimulation).not.toHaveBeenCalled();
+    run.click();
+    expect(onRunSimulation).toHaveBeenCalledOnce();
+    setVariant("full");
+    expect(rendered.container.querySelector("[data-living-run]")).toBeNull();
+  });
+
   it("shows the Play machine and explains missing, dark and unknown pixels", () => {
     rendered = renderSolid(() => (
       <LivingDevicePanel

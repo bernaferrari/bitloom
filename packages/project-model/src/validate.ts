@@ -1,5 +1,8 @@
 import { PROJECT_SCHEMA_VERSION, isProductId, type Result, err, ok } from "@signal-foundry/core";
 import type { ProjectDocument, ValidationIssue } from "./types";
+import { validateBoard } from "./boardValidation";
+import { boardProjectIssues } from "./boardProjectValidation";
+import type { CircuitDocument } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -261,6 +264,26 @@ export function validateProject(input: unknown): Result<ProjectDocument, Validat
   if (issues.length > 0) {
     return err(issues);
   }
+
+  if (input.boards !== undefined) {
+    if (!Array.isArray(input.boards)) {
+      issues.push({ path: "boards", message: "boards must be an array" });
+    } else {
+      const boardIds = new Set<string>();
+      input.boards.forEach((board, index) => {
+        const result = validateBoard(board);
+        if (!result.ok) {
+          issues.push(...result.error.map((issue) => ({ ...issue, path: `boards[${index}].${issue.path}` })));
+          return;
+        }
+        if (boardIds.has(result.value.id)) issues.push({ path: `boards[${index}].id`, message: "Duplicate board id" });
+        boardIds.add(result.value.id);
+        issues.push(...boardProjectIssues(result.value, input.circuitDocuments as Readonly<Record<string, CircuitDocument>>)
+          .map((issue) => ({ ...issue, path: `boards[${index}].${issue.path}` })));
+      });
+    }
+  }
+  if (issues.length) return err(issues);
 
   // activeCircuitId must reference a known circuit when set
   const circuits = input.circuits as { id: string }[];

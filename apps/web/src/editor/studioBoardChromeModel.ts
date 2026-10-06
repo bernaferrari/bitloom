@@ -19,6 +19,7 @@ import {
 import { wireHandleNudgeTarget } from "./workspace/wireHandleNudge";
 import type { StudioBoardChromeProps } from "./StudioBoardChrome";
 import type { WorkloadSlice } from "../lib/experience";
+import type { WireCrossingAnalysis } from "./wiring/wireCrossing";
 
 export type StudioBoardChromeModelPorts = Readonly<{
   locale: LocaleId;
@@ -54,6 +55,8 @@ export type StudioBoardChromeModelPorts = Readonly<{
   selectedWireCount: number;
   selectedWirePoints: readonly number[] | null;
   selectedWireId: string | undefined;
+  crossing?: WireCrossingAnalysis;
+  changeCrossing?: () => void;
   wirePreview: { valid: boolean } | null;
   wireHintPosition: { x: number; y: number } | null;
   wireHintLabel: string;
@@ -189,7 +192,6 @@ export function createStudioBoardChromeProps(
         },
         onOpenDebugger: () => {
           p.setInspectorTab("debug");
-          p.setRightPanelOpen(true);
           window.dispatchEvent(new CustomEvent("cs:open-debug"));
         },
         onMoreOpenChange: p.setDockMoreOpen,
@@ -281,10 +283,18 @@ export function createStudioBoardChromeProps(
       collaboration: p.collaboration,
       selectionToolbar: {
         visible:
-          !p.debugOpen && !!p.ctxPos && p.selectedIds.length > 0 && !p.empty && p.tool === "select",
+          !p.debugOpen &&
+          !!p.ctxPos &&
+          (p.selectedIds.length > 0 ||
+            (p.selectedWireCount === 2 && p.crossing?.kind !== "blocked")) &&
+          !p.empty &&
+          p.tool === "select",
         locale,
         position: p.ctxPos,
-        selectedCount: p.selectedIds.length,
+        selectedCount: p.selectedIds.length + p.selectedWireCount,
+        wireOnly: p.selectedIds.length === 0,
+        crossing: p.crossing,
+        onChangeCrossing: p.changeCrossing,
         inputSelected: isSelectableInputType(p.selectedTypeId),
         canMutate: p.canMutate,
         onEdit: p.editSelection,
@@ -303,6 +313,8 @@ export function createStudioBoardChromeProps(
         position: p.selectionMenu,
         selectedCount: p.selectedIds.length,
         selectedWireCount: p.selectedWireCount,
+        crossing: p.crossing,
+        onChangeCrossing: p.changeCrossing,
         isMac: typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform),
         canEnterModule: canEnterSelectedModule({
           selectedCount: p.selectedIds.length,

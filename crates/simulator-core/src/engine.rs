@@ -224,6 +224,10 @@ impl Engine {
         let value = self.get(node);
         let mut drivers: Vec<DriverEntry> = Vec::new();
         for g in &self.netlist.gates {
+            // An aliased OUTPUT observes this net; it never drives it.
+            if g.kind == GateKind::Output && g.inputs.first() == Some(&g.output) {
+                continue;
+            }
             let writes_node = g.output.0 == node || g.extra_outputs.iter().any(|o| o.0 == node);
             if !writes_node {
                 continue;
@@ -258,6 +262,11 @@ impl Engine {
                     continue;
                 }
                 let g = self.netlist.gates.iter().find(|x| x.id.0 == *gate_id);
+                if g.is_some_and(|gate| {
+                    gate.kind == GateKind::Output && gate.inputs.first() == Some(&gate.output)
+                }) {
+                    continue;
+                }
                 let kind = g
                     .map(|x| Self::kind_str(x.kind))
                     .unwrap_or_else(|| "?".into());

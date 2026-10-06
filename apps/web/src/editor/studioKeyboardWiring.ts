@@ -4,11 +4,16 @@ import {
   bringForward,
   bringToFront,
   listWires,
+  listComponents,
+  listJunctions,
   sendBackward,
   sendToBack,
   type CircuitBinding,
 } from "@signal-foundry/collab";
 import type { LocaleId } from "../lib/i18n";
+import { focusBoardCanvas } from "./studioBoardActions";
+import { analyzeWireCrossing, wireCrossingCommand } from "./wiring/wireCrossing";
+import { wireCrossingCopy } from "./wiring/wireCrossingCopy";
 
 const GRID = 10;
 
@@ -40,7 +45,7 @@ interface StudioKeyboardWiringBag {
   setCommentMode: (v: boolean) => void;
   lastPlaceType: () => string;
   choosePlaceType: (typeId: string) => void;
-  circuitLayers: () => readonly { id: string }[];
+  circuitLayers: () => readonly { id: string; visible?: boolean; locked?: boolean }[];
   activeLayerId: () => string;
   copySelection: () => void;
   flipSelection: (axis: "h" | "v") => void;
@@ -52,6 +57,10 @@ interface StudioKeyboardWiringBag {
   dispatchDocumentCommand: (command: never) => unknown;
   canvasEl: () => HTMLCanvasElement | undefined;
   getBinding: () => { circuitId?: unknown } | null | undefined;
+  getCollaborationController?: () => { canMutate: () => boolean } | undefined;
+  hydrationState?: () => string;
+  simRunning?: () => boolean;
+  runSim?: () => void;
   runCoachMissionCheck: () => void;
   setLeftPanel: (panel: "assets") => void;
 }
@@ -179,6 +188,30 @@ export function studioKeyboardWiring(
         position,
         wireIds: [wireId],
       } as never),
+    changeCrossing: () => {
+      const current = s.getBinding() as CircuitBinding | undefined;
+      if (!current) return;
+      const analysis = analyzeWireCrossing({
+        wires: listWires(current),
+        junctions: listJunctions(current),
+        components: listComponents(current),
+        layers: s.circuitLayers(),
+        selectedWireIds: s.selectedWireIds(),
+        selectedComponentIds: s.selectedIds(),
+        canMutate:
+          s.hydrationState?.() === "ready" && !!s.getCollaborationController?.()?.canMutate(),
+      });
+      const command = wireCrossingCommand(analysis);
+      if (!command) {
+        s.setStatus(wireCrossingCopy(analysis, s.localeId()).description);
+        return;
+      }
+      const result = s.dispatchDocumentCommand(command as never);
+      if (result === null || result === false) return;
+      s.refresh();
+      if (s.simRunning?.()) s.runSim?.();
+      s.setStatus(wireCrossingCopy(analysis, s.localeId()).status);
+    },
     refresh: s.refresh,
     createWire: late.createWire,
     lastPlaceType: s.lastPlaceType,
@@ -234,7 +267,7 @@ export function studioKeyboardWiring(
     components: s.components,
     dispatchNudge: (commands) =>
       s.dispatchDocumentCommand({ type: "batch", commands: [...commands] } as never),
-    focusCanvas: () => s.canvasEl()?.focus({ preventScroll: true }),
+    focusCanvas: () => focusBoardCanvas(s.canvasEl()),
     testMission: s.runCoachMissionCheck,
     setLeftPanel: s.setLeftPanel,
   };

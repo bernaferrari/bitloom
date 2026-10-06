@@ -5,6 +5,12 @@
   "type": "module",
   "license": "MIT",
   "exports": {
+    "./spatial": {
+      "types": "./src/spatial.ts",
+      "import": "./src/spatial.ts",
+      "solid": "./src/spatial.ts",
+      "default": "./src/spatial.ts"
+    },
     ".": {
       "types": "./src/index.ts",
       "import": "./src/index.ts",

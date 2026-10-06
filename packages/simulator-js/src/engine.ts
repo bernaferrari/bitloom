@@ -307,6 +307,8 @@ export class JsEngine {
     const value = this.get(node);
     const drivers: NodeExplanation["drivers"] = [];
     for (const g of this.netlist.gates) {
+      // An aliased OUTPUT observes this net; it never drives it.
+      if (g.kind === "OUTPUT" && g.inputs[0] === g.output) continue;
       const outs = [g.output, ...(g.outputs ?? [])];
       if (!outs.includes(node)) continue;
       // contribution: current drive this gate pushes onto the net
@@ -329,6 +331,7 @@ export class JsEngine {
       for (const [gateId, contribution] of driveMap) {
         if (!drivers.some((d) => d.gateId === gateId)) {
           const g = this.netlist.gates.find((x) => x.id === gateId);
+          if (g?.kind === "OUTPUT" && g.inputs[0] === g.output) continue;
           drivers.push({
             gateId,
             kind: g?.kind ?? "?",

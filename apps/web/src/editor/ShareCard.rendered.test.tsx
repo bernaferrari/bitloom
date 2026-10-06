@@ -1,8 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createSignal } from "solid-js";
 import { renderSolid, type RenderedSolid } from "../test/renderSolid";
 import { ShareCard } from "./ShareCard";
+import { installStudioWindowListeners } from "./studioWindowKeys";
 
 let rendered: RenderedSolid | undefined;
+function focusPageBody() {
+  const previous = document.body.getAttribute("tabindex");
+  document.body.tabIndex = -1;
+  document.body.focus();
+  if (previous === null) document.body.removeAttribute("tabindex");
+  else document.body.setAttribute("tabindex", previous);
+}
 
 beforeEach(() => {
   localStorage.setItem("circuit-studio.locale", "en");
@@ -16,6 +25,83 @@ afterEach(() => {
 });
 
 describe("ShareCard", () => {
+  it("restores keyboard focus after export, then closes Share without clearing the selection or pausing", async () => {
+    const [visible, setVisible] = createSignal(true);
+    let selected = ["input", "output"];
+    const pause = vi.fn(() => { selected = []; });
+    const close = vi.fn(() => setVisible(false));
+    let finish = () => {};
+    const saveSnapshot = () => new Promise<void>((resolve) => { finish = resolve; });
+    const removeWindowListeners = installStudioWindowListeners({
+      setGamepadConnected: vi.fn(), settingsOpen: () => false, moreOpen: () => false, paused: () => false,
+      setSettingsOpen: vi.fn(), setMoreOpen: vi.fn(), setPaused: vi.fn(), setQuitConfirm: vi.fn(),
+      onPause: pause, onHelp: vi.fn(),
+    });
+    try {
+      rendered = renderSolid(() => <ShareCard visible={visible()} projectName="Grouped circuit" circuitName="Main"
+        partCount={2} wireCount={0} onExportPng={vi.fn()} onExportGit={vi.fn()} onExportVhdl={vi.fn()}
+        onCopyRemix={vi.fn()} onSaveSnapshot={saveSnapshot} onClose={close} />);
+      const save = rendered.container.querySelector<HTMLButtonElement>("[data-share-save-snapshot]")!;
+      save.focus(); save.click();
+      expect(save.disabled).toBe(true);
+      // jsdom does not emulate Chrome's focus loss when a focused button is disabled.
+      focusPageBody(); expect(document.activeElement).toBe(document.body);
+      finish();
+      await vi.waitFor(() => expect(document.activeElement).toBe(save));
+      expect(save.disabled).toBe(false);
+      const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      save.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(close).toHaveBeenCalledOnce();
+      expect(rendered.container.querySelector("[data-share-card]")).toBeNull();
+      expect(pause).not.toHaveBeenCalled();
+      expect(selected).toEqual(["input", "output"]);
+    } finally { removeWindowListeners(); }
+  });
+
+  it("does not reclaim focus from a nested modal while a download finishes", async () => {
+    let finish = () => {};
+    rendered = renderSolid(() => <>
+      <ShareCard projectName="Circuit" circuitName="Main" partCount={2} wireCount={0}
+        onExportPng={vi.fn()} onExportGit={vi.fn()} onExportVhdl={vi.fn()} onCopyRemix={vi.fn()}
+        onSaveSnapshot={() => new Promise<void>((resolve) => { finish = resolve; })} onClose={vi.fn()} />
+      <div role="dialog" aria-label="Nested workflow"><input aria-label="Modal field" /></div>
+    </>);
+    const save = rendered.container.querySelector<HTMLButtonElement>("[data-share-save-snapshot]")!;
+    const field = rendered.container.querySelector<HTMLInputElement>("input")!;
+    save.focus(); save.click(); field.focus(); finish();
+    await vi.waitFor(() => expect(save.disabled).toBe(false));
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("restores focus after a failed save without focusing a removed Share control", async () => {
+    let fail = (_error: Error) => {};
+    const [visible, setVisible] = createSignal(true);
+    rendered = renderSolid(() => <ShareCard visible={visible()} projectName="Circuit" circuitName="Main"
+      partCount={2} wireCount={0} onExportPng={vi.fn()} onExportGit={vi.fn()} onExportVhdl={vi.fn()}
+      onCopyRemix={vi.fn()} onSaveSnapshot={() => new Promise<void>((_resolve, reject) => { fail = reject; })} />);
+    const save = rendered.container.querySelector<HTMLButtonElement>("[data-share-save-snapshot]")!;
+    save.focus(); save.click(); focusPageBody(); fail(new Error("Download failed"));
+    await vi.waitFor(() => expect(save.disabled).toBe(false));
+    expect(document.activeElement).toBe(save);
+    expect(rendered.container.querySelector('[role="alert"]')?.textContent).toContain("Could not");
+    save.click(); setVisible(false); fail(new Error("Share dismissed"));
+    await Promise.resolve(); await Promise.resolve();
+    expect(save.isConnected).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("leaves already-owned Escape events to an inner control", () => {
+    const close = vi.fn();
+    rendered = renderSolid(() => <ShareCard projectName="Circuit" circuitName="Main" partCount={2} wireCount={0}
+      onExportPng={vi.fn()} onExportGit={vi.fn()} onExportVhdl={vi.fn()} onCopyRemix={vi.fn()} onClose={close} />);
+    const button = rendered.container.querySelector<HTMLButtonElement>("[data-share-export-png]")!;
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    event.preventDefault(); button.dispatchEvent(event);
+    expect(close).not.toHaveBeenCalled();
+    expect(rendered.container.querySelector("[data-share-card]")).not.toBeNull();
+  });
+
   it("offers a portable editable file without requiring clipboard access", async () => {
     let finish: () => void = () => {};
     const save = vi.fn(

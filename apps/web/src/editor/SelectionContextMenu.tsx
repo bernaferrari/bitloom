@@ -3,6 +3,7 @@ import { type LocaleId } from "../lib/i18n";
 import { createMenuFocusOwner } from "./accessibility/focusOwnership";
 import { menuLocaleLabel } from "./editorCommandMenusModel";
 import { SelectionContextMenuItems } from "./SelectionContextMenuItems";
+import type { WireCrossingAnalysis } from "./wiring/wireCrossing";
 
 export type SelectionContextMenuProps = {
   open: boolean;
@@ -22,6 +23,8 @@ export type SelectionContextMenuProps = {
   onAlign: (edge: "left" | "top") => void;
   onDistribute: (axis: "h" | "v") => void;
   onAddJunction: () => void;
+  crossing?: WireCrossingAnalysis | undefined;
+  onChangeCrossing?: (() => void) | undefined;
 };
 
 export function SelectionContextMenu(props: SelectionContextMenuProps) {
@@ -67,6 +70,9 @@ export function SelectionContextMenu(props: SelectionContextMenuProps) {
             onAlign={props.onAlign}
             onDistribute={props.onDistribute}
             onAddJunction={props.onAddJunction}
+            crossing={props.crossing}
+            onChangeCrossing={props.onChangeCrossing}
+            locale={props.locale}
           />
         </div>
       )}

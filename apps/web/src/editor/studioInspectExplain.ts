@@ -1,3 +1,5 @@
+import type { NodeExplanation } from "@signal-foundry/simulator-js";
+
 export function firstResolvedFailOutput<T>(
   outs: readonly string[],
   resolve: (label: string) => T | null,
@@ -189,7 +191,7 @@ export function applyStudioInspectNode(
     runSim: () => void;
     enableExplanation: () => boolean;
     applyDiagnostic: () => void;
-    explanation: { summary: string; value: unknown } | null;
+    explanation: NodeExplanation | null;
     pretty: string;
     probeRows: readonly { node: string; name: string; val: string }[];
     humanizeSummary: (summary: string) => string;
@@ -198,7 +200,7 @@ export function applyStudioInspectNode(
     fallback: string;
     explainEq: string;
     noExplanation: string;
-    setExplanation: (explanation: import("@signal-foundry/simulator-js").NodeExplanation) => void;
+    setExplanation: (explanation: NodeExplanation) => void;
     setStatus: (status: string) => void;
     openDebug: () => void;
     track: (node: string) => void;
@@ -208,10 +210,8 @@ export function applyStudioInspectNode(
   if (p.enableExplanation()) p.applyDiagnostic();
   if (p.explanation) {
     p.setExplanation({
+      ...p.explanation,
       summary: p.humanizeSummary(p.explanation.summary),
-      value: inspectFallbackLogic(String(p.explanation.value)),
-      node: p.node,
-      drivers: [],
     });
     p.setStatus(inspectAssignStatus(p.pretty, String(p.explanation.value), p.assignTemplate));
   } else {

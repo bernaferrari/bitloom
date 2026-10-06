@@ -10,6 +10,7 @@ export type LibComp = {
   variant?: string;
   refCircuitId?: string;
   code?: string;
+  layerId?: string;
 };
 
 export function toLibComp(c: {
@@ -21,12 +22,14 @@ export function toLibComp(c: {
   variant?: string;
   refCircuitId?: string;
   code?: string;
+  layerId?: string;
 }): LibComp {
   const row: LibComp = { id: String(c.id), typeId: c.typeId, x: c.x, y: c.y };
   if (c.label) row.label = c.label;
   if (c.variant !== undefined) row.variant = c.variant;
   if (c.refCircuitId !== undefined) row.refCircuitId = c.refCircuitId;
   if (c.code !== undefined) row.code = c.code;
+  if (c.layerId !== undefined) row.layerId = c.layerId;
   return row;
 }
 

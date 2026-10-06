@@ -12,7 +12,7 @@ import type { LocaleId } from "../../lib/i18n";
 import type { Mission } from "../../lib/missions";
 import type { Blueprint } from "../../lib/blueprints";
 import type { PlacementOptions } from "./placement";
-import { createThread, listComponents, listWires } from "@signal-foundry/collab";
+import { createThread, listComponents } from "@signal-foundry/collab";
 import { componentDisplayName } from "../labels";
 import { screenToWorld, snapToGrid } from "@signal-foundry/renderer";
 import { beginPanGesture, type PointerGesture } from "../gestures/state";
@@ -143,7 +143,11 @@ export function createPointerDownController(ports: PointerDownControllerPorts) {
       });
       if (mode === "context") return;
       const directPin =
-        mode === "select" && event.button === 0 && !ports.wireOrigin()
+        mode === "select" &&
+        event.button === 0 &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !ports.wireOrigin()
           ? ports.nearestDirectPin(worldRaw, directPinHitRadiusPx(event.pointerType))
           : null;
       // Capture pan and selection drags so they survive crossing overlays.

@@ -331,6 +331,7 @@ export function studioRefreshPorts(bag: unknown): StudioRefreshPorts {
     cachedWires: s.readWires,
     cachedJunctions: s.junctions,
     cachedGroups: s.readGroups,
+    applyGroupGeometry: (nextGroups) => s.setGroups([...nextGroups]),
     applyDocumentSnapshot: ({
       components: nextComponents,
       wires: nextWires,

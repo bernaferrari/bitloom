@@ -109,6 +109,10 @@ describe("AssetPalettePanel", () => {
     expect(rendered.container.querySelector('[data-place-id="C-INPUT"]')).toBeNull();
     search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     expect(
+      rendered.container.querySelector('[data-place-id="C-NOT"]')?.getAttribute("data-focused"),
+    ).toBe("true");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(
       rendered.container.querySelector('[data-place-id="C-INPUT"]')?.getAttribute("data-focused"),
     ).toBe("true");
     expect(rendered.container.querySelector("[data-palette-focus-hint]")?.textContent).toContain(
@@ -192,7 +196,7 @@ describe("AssetPalettePanel", () => {
     (rendered.container.querySelector(".cs-lib-head") as HTMLButtonElement).click();
 
     expect(onQueryChange).toHaveBeenCalledWith("clock");
-    expect(onFocusChange).toHaveBeenCalledWith(1);
+    expect(onFocusChange).toHaveBeenCalledWith(0);
     expect(onChoose).toHaveBeenCalledWith(items[0]);
     expect(onGroupCollapsedChange).toHaveBeenCalledWith("io", true);
   });

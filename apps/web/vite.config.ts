@@ -23,6 +23,10 @@ export default defineConfig({
         replacement: resolve(rootDir, "../../packages/collab/src/index.ts"),
       },
       {
+        find: "@signal-foundry/renderer/spatial",
+        replacement: resolve(rootDir, "../../packages/renderer/src/spatial.ts"),
+      },
+      {
         find: "@signal-foundry/renderer",
         replacement: resolve(rootDir, "../../packages/renderer/src/index.ts"),
       },

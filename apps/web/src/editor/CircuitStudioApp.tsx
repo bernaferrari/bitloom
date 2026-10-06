@@ -4,6 +4,7 @@ import { type StudioCircuitDiff } from "./VersionHistoryPanel";
 import { peerScreenCss } from "./studioBoardChromeOwner";
 import { packedInputValueFor } from "./inspectorPropertiesModel";
 import { createStudioPaletteDropAction } from "./studioPaletteDropAction";
+import { createStudioSpatialActions, studioSpatialActionPorts } from "./studioSpatialActions";
 import { installPlacementRecommendation } from "./studioPlacementRecommendation";
 import { toYComponents, toYWires, type LibComp } from "./studioCircuitAdapters";
 
@@ -72,7 +73,7 @@ import { createStudioWorkspacePersistActions } from "./studioWorkspacePersistAct
 import { createStudioWireFinishAction } from "./studioWireFinishHost";
 import { createStudioCanvasNavActions } from "./studioCanvasNavActions";
 import { createStudioExportWrappers } from "./studioExportWrappers";
-import { focusPropsLabel } from "./studioBoardActions";
+import { focusBoardCanvas, focusPropsLabel } from "./studioBoardActions";
 import {
   studioImportExportPorts,
   studioLeftoverPorts,
@@ -241,6 +242,8 @@ import { missionCheckMessageCopy } from "../lib/missionCheckCopy";
 import { createPlayDirectionLauncher } from "./playDirectionProject";
 import { recordScoreMachineCheckpoint } from "./scoreMachineCheckpoint";
 import { saveProject } from "../lib/projectStore";
+import { createPhysicalBoardPersistence } from "./physicalBoardPersistence";
+import { selectionDocumentBounds } from "./selectionDocumentBounds";
 import { coachToastCopy } from "../lib/coachToastCopy";
 import { syllabusSummary } from "../lib/syllabusHours";
 import { loadOnboard, markOnboardStep, type OnboardState } from "../lib/onboardingChecklist";
@@ -341,7 +344,11 @@ import { componentDisplayName, pinSignalName } from "./labels";
 import type { WorkspaceHydrationState } from "./WorkspaceStateBar";
 import { checkStudioPlayOnboarding } from "./playOnboardingOwner";
 import { createPlayCampaignState } from "./createPlayCampaignState";
-import { createFirstHourCampaignRecorder, isFirstHourWorkloadBeat } from "./firstHourCampaignOwner";
+import {
+  createFirstHourCampaignRecorder,
+  isFirstHourWorkloadBeat,
+  markFirstHourUserWorkloadRun,
+} from "./firstHourCampaignOwner";
 import { FIRST_HOUR_CAMPAIGN_ID } from "../lib/firstHourCampaign";
 import { generatedPlacementCommand } from "./workspace/generatedPlacement";
 import { clearCircuitCommand } from "./workspace/clearCircuit";
@@ -634,6 +641,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     }[]
   >([]);
   const [canUndo, setCanUndo] = createSignal(false);
+  const [undoDepth, setUndoDepth] = createSignal(0);
   const [canRedo, setCanRedo] = createSignal(false);
   const [drag, setDrag] = createSignal<PointerGesture | null>(null);
   const [selectionMenu, setSelectionMenu] = createSignal<{ x: number; y: number } | null>(null);
@@ -906,6 +914,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   const learningSession = createStudioLearningSession({
     projectId: props.project.id,
+    canMutate: () => hydrationState() === "ready" && !!collaborationController?.canMutate(),
     learningAssessment,
     setActiveMissionSignal,
     listComponents: () => (binding ? listComponents(binding) : []),
@@ -1505,6 +1514,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
   function refreshUndoFlags() {
     setCanUndo(undo?.canUndo() ?? false);
     setCanRedo(undo?.canRedo() ?? false);
+    setUndoDepth(undo?.undoManager.undoStack.length ?? 0);
   }
 
   function componentSize(component: YComponent) {
@@ -1525,6 +1535,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     });
 
   function updateCtxToolbar(bounds: { x: number; y: number; w: number; h: number } | null) {
+    bounds ??= selectionDocumentBounds(selectedIds(), components(), selectedWireIds(), wires(), componentSize);
     if (!renderer || !bounds) {
       setCtxPos(null);
       return;
@@ -1555,7 +1566,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     cameraRevision();
     const ids = selectedIds();
     const all = components();
-    updateCtxToolbar(ids.length ? selectionBoundsOf(ids, all, componentSize) : null);
+    updateCtxToolbar(selectionDocumentBounds(ids, all, selectedWireIds(), wires(), componentSize));
   });
 
   function geometryForComponent(component: YComponent) {
@@ -1688,8 +1699,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   }
 
   function selectLayer(id: string) {
-    if (!binding) return;
-    setActiveLayerId(binding, id);
+    if (!binding || !circuitLayers().some((layer) => layer.id === id && layer.visible !== false))
+      return;
+    if (collaborationController?.canMutate()) setActiveLayerId(binding, id);
     setActiveLayerIdUi(id);
     setStatus(
       t("status.floor", localeId()).replace(
@@ -1772,6 +1784,14 @@ export function CircuitStudio(props: CircuitStudioProps) {
   });
   function runSim() {
     return simClockActions.runSim();
+  }
+  function runUserSimulation() {
+    if (
+      projectLive().metadata.experience === "play" &&
+      markFirstHourUserWorkloadRun(props.project.id)
+    )
+      setTimedSim(true);
+    runSim();
   }
   async function runSimSync() {
     await completionActions.runSimSync();
@@ -1900,6 +1920,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setPersistenceError,
     setSelectedIds,
     setSelectedWireIds,
+    setSelectedGroupId,
     setMeUser,
     setCollaborationState,
     setRole,
@@ -2213,6 +2234,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
   const dropPalettePart = createStudioPaletteDropAction(studioPaletteDropPorts(s));
 
   const studioWireFinishAction = createStudioWireFinishAction(s);
+  const spatialActions = createStudioSpatialActions(
+    studioSpatialActionPorts(s, () => hydrationState() === "ready", finishWireTo, GRID),
+  );
   const studioPointerMoveAction = createStudioPointerMoveAction(s);
 
   function onPointerMove(e: PointerEvent) {
@@ -2525,19 +2549,22 @@ export function CircuitStudio(props: CircuitStudioProps) {
     canvas: () => canvasEl ?? null,
     downloadUrl,
     getDesktopBridge,
-    restoreSnapshot: (nextBinding, snapshot) => applyPortableCircuitImport(snapshot, {
-      binding: nextBinding, project: projectLive,
-      allowsType: (typeId) => workspaceAllowsComponentType(typeId, projectLive().metadata),
-      moduleExists: (id) => !!circuitLibrary()[id],
-      reject: (reason) => setStatus(t(reason, localeId())),
-      save: saveProject, publish: setProjectLive,
-      addLibrary: (modules) => setCircuitLibrary((current) => ({ ...current, ...modules })),
-      restore: (imported) => {
-        undo?.undoManager.stopCapturing();
-        restoreSnapshot(nextBinding, imported);
-        undo?.undoManager.stopCapturing();
-      },
-    }),
+    restoreSnapshot: (nextBinding, snapshot) =>
+      applyPortableCircuitImport(snapshot, {
+        binding: nextBinding,
+        project: projectLive,
+        allowsType: (typeId) => workspaceAllowsComponentType(typeId, projectLive().metadata),
+        moduleExists: (id) => !!circuitLibrary()[id],
+        reject: (reason) => setStatus(t(reason, localeId())),
+        save: saveProject,
+        publish: setProjectLive,
+        addLibrary: (modules) => setCircuitLibrary((current) => ({ ...current, ...modules })),
+        restore: (imported) => {
+          undo?.undoManager.stopCapturing();
+          restoreSnapshot(nextBinding, imported);
+          undo?.undoManager.stopCapturing();
+        },
+      }),
     refresh,
     fitCircuitToView,
     dispatch: (command) => dispatchDocumentCommand(command),
@@ -3157,6 +3184,9 @@ export function CircuitStudio(props: CircuitStudioProps) {
     tool,
     hitTest,
     fitCircuitToView: () => fitCircuitToView(),
+    onCanToggleInput: () =>
+      hydrationState() === "ready" && !!collaborationController?.canMutate() && !clockStepPending(),
+    onToggleInput: toggleInputDrive,
     setSelectedIds,
     setSelectedWireIds,
     setInspectorTab,
@@ -3316,6 +3346,10 @@ export function CircuitStudio(props: CircuitStudioProps) {
     <CircuitStudioView
       model={{
         shell: {
+          physicalBoardProject: projectLive,
+          savePhysicalBoard: createPhysicalBoardPersistence(projectLive, setProjectLive, () => hydrationState() === "ready" && collaborationState().mode === "local" && !!collaborationController?.canMutate()),
+          canMutate: () => hydrationState() === "ready" && !!collaborationController?.canMutate(),
+          projectionScene: () => studioRefreshController?.projectionScene(),
           activeLayerId,
           activeMission,
           armedFoundryMod,
@@ -3330,7 +3364,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           cameraRevision,
           breakArmed,
           breakpoints,
-          focusCanvas: () => canvasEl?.focus({ preventScroll: true }),
+          focusCanvas: () => focusBoardCanvas(canvasEl),
           circuitLayers,
           circuitLibrary,
           cleanMode,
@@ -3405,8 +3439,13 @@ export function CircuitStudio(props: CircuitStudioProps) {
           retryingPersistence,
           role,
           runMissionCheck,
-          runSim,
+          runSim: runUserSimulation,
           selectedIds,
+          pauseSimulation: freezeSim,
+          stepClockEdge,
+          clockStepPending,
+          spatialActions,
+          cancelSpatialTransition: spatialActions.cancelGesture,
           selectedOne,
           selectedWireHandleViews,
           selectedWireIds,
@@ -3452,7 +3491,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           toggleWatch,
           tool,
           uiScale,
-          undo,
+          undoDepth,
           vizLens,
           watches,
           waveHistory,
@@ -3467,18 +3506,21 @@ export function CircuitStudio(props: CircuitStudioProps) {
           selectionActions,
         },
         rail: {
+          canMutate: () => hydrationState() === "ready" && !!collaborationController?.canMutate(),
           achievements,
           activeLayerId,
           activeMission,
           assetQuery,
           paletteBrowseAll,
           binding,
-          canRedo,
-          canUndo,
+          canRedo: () => canRedo() && !!collaborationController?.canMutate(),
+          canUndo: () => canUndo() && !!collaborationController?.canMutate(),
           choosePlaceType,
           circuitLayers,
+          circuitLibrary,
           cleanMode,
           compareVersionId,
+          compactShell,
           components,
           currentWorkspaceProject,
           deckMode,
@@ -3691,6 +3733,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           wallMeterSnap,
         },
         designRail: {
+          focusCanvas: () => focusBoardCanvas(canvasEl),
           activeMission,
           blueprintMode,
           campaignEpoch,
@@ -3722,7 +3765,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           predLockedUi,
           predictionDraft,
           props,
-          runSim,
+          runSim: runUserSimulation,
           setCampaignEpoch,
           setCampaignTick,
           setCheckEpoch,

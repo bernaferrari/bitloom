@@ -134,6 +134,7 @@ export type DesignRailSharePorts = Readonly<{
   onExportVhdl: () => void;
   onExportVerilog: () => void;
   onCopyRemix: () => Promise<void> | void;
+  onClose?: () => void;
   onSaveSnapshot?: () => Promise<void> | void;
   onOpenSnapshot?: () => Promise<void> | void;
   onImportCirc: NonNullable<ShareCardProps["onImportCirc"]>;
@@ -164,6 +165,7 @@ export function createDesignRailShareProps(
     onExportVhdl: ports.onExportVhdl,
     onExportVerilog: ports.onExportVerilog,
     onCopyRemix: ports.onCopyRemix,
+    ...(ports.onClose ? { onClose: ports.onClose } : {}),
     ...(ports.onSaveSnapshot ? { onSaveSnapshot: ports.onSaveSnapshot } : {}),
     ...(ports.onOpenSnapshot ? { onOpenSnapshot: ports.onOpenSnapshot } : {}),
     onImportCirc: ports.onImportCirc,
