@@ -60,7 +60,7 @@
 }
 .cs-pcb-button:focus-visible,
 .cs-pcb-net:focus-visible,
-.cs-pcb-field select:focus-visible,
+.cs-pcb-field :is(input, select):focus-visible,
 .cs-pcb-canvas:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -112,8 +112,9 @@
   gap: 7px;
   color: var(--muted-foreground);
 }
-.cs-pcb-field select {
+.cs-pcb-field :is(input, select) {
   min-height: 44px;
+  font-size: 16px;
   padding: 8px;
   border-radius: 8px;
   color: var(--foreground);
@@ -198,6 +199,7 @@
   padding: 12px;
   border: 1px solid #779d81;
   border-radius: 10px;
+  overflow-wrap: anywhere;
 }
 .cs-pcb-route-card > span {
   font-size: 11px;
@@ -217,7 +219,7 @@
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
 }
-.cs-pcb-checks button {
+.cs-pcb-checks button:not(.cs-pcb-net, .cs-pcb-button) {
   display: block;
   max-width: 100%;
   overflow-wrap: anywhere;

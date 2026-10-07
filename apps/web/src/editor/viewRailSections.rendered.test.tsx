@@ -168,6 +168,57 @@ function topBarCtx(overrides: Record<string, unknown> = {}) {
 }
 
 describe("StudioLeftRailSection", () => {
+  it("navigates library, layers, and history with roving keyboard focus without editing the circuit", () => {
+    const [panel, setPanel] = createSignal<"assets" | "layers" | "versions">("assets");
+    const ctx = leftRailCtx({
+      leftPanel: panel,
+      setLeftPanel: setPanel,
+      ownershipState: () => ({ modules: {} }),
+      ownershipFrontierSnap: () => ({ owned: 0, borrowed: 0, total: 0 }),
+    });
+    rendered = renderSolid(() => <StudioLeftRailSection ctx={ctx as never} />);
+    const tab = (id: string) =>
+      rendered!.container.querySelector<HTMLButtonElement>(`[data-left-panel="${id}"]`)!;
+    const press = (key: string, modifiers: KeyboardEventInit = {}) =>
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key,
+          bubbles: true,
+          cancelable: true,
+          ...modifiers,
+        }),
+      );
+    const assertActive = (id: string) => {
+      expect(panel()).toBe(id);
+      expect(document.activeElement).toBe(tab(id));
+      expect(tab(id).tabIndex).toBe(0);
+      const activePanel = rendered!.container.querySelector('[role="tabpanel"]')!;
+      expect(tab(id).getAttribute("aria-controls")).toBe(activePanel.id);
+      expect(activePanel.getAttribute("aria-labelledby")).toBe(tab(id).id);
+      for (const other of ["assets", "layers", "versions"].filter((entry) => entry !== id)) {
+        expect(tab(other).tabIndex).toBe(-1);
+        expect(tab(other).getAttribute("aria-selected")).toBe("false");
+      }
+    };
+    tab("assets").focus();
+    assertActive("assets");
+    press("ArrowRight");
+    assertActive("layers");
+    press("End");
+    assertActive("versions");
+    press("ArrowRight");
+    assertActive("assets");
+    press("ArrowLeft");
+    assertActive("versions");
+    press("Home");
+    assertActive("assets");
+    press("ArrowRight", { ctrlKey: true });
+    assertActive("assets");
+    expect(ctx.setLayers).not.toHaveBeenCalled();
+    expect(ctx.choosePlaceType).not.toHaveBeenCalled();
+    expect(ctx.versionActions.restoreNamedVersion).not.toHaveBeenCalled();
+  });
+
   it("guards late layer mutations with the current authorization without blocking navigation", () => {
     const binding = createCircuitDoc(createCircuitId());
     const initial = listLayers(binding);

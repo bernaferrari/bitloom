@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { CircuitDocument } from "@signal-foundry/project-model";
 import { captureBrowserErrors, openBlankProject, primaryShortcut } from "./helpers";
+import AxeBuilder from "@axe-core/playwright";
 
 async function command(page: Page, name: string) {
   await primaryShortcut(page, "k");
@@ -305,8 +306,8 @@ test("intentional crossing preserves signal through views, chip reuse, blueprint
   await settledCamera(studio);
   const placementBounds = (await canvas.boundingBox())!;
   await page.mouse.click(
-    placementBounds.x + placementBounds.width * 0.5,
-    placementBounds.y + placementBounds.height * 0.65,
+    placementBounds.x + placementBounds.width * 0.2,
+    placementBounds.y + placementBounds.height * 0.85,
   );
   await expect(stampBanner).toBeHidden();
   await expect(studio).toHaveAttribute("data-component-count", "6");
@@ -337,6 +338,7 @@ test("intentional crossing preserves signal through views, chip reuse, blueprint
     await expect.poll(() => componentValue(studio, output.id)).toBe("1");
   for (const output of copiedOutputs)
     await expect.poll(() => componentValue(studio, output.id)).toBe("0");
+  await expect.poll(() => componentValue(studio, copiedSource.id)).toBe("0");
   if (await right.isVisible())
     await right.getByRole("button", { name: /Collapse inspector/i }).click();
   await settledCamera(studio);
@@ -347,6 +349,7 @@ test("intentional crossing preserves signal through views, chip reuse, blueprint
     copiedSource.position.y + 14,
   );
   await page.mouse.dblclick(copiedSourcePoint.x, copiedSourcePoint.y);
+  await expect.poll(() => componentValue(studio, copiedSource.id)).toBe("1");
   for (const output of copiedOutputs)
     await expect.poll(() => componentValue(studio, output.id)).toBe("1");
   for (const output of originalOutputs)
@@ -364,5 +367,75 @@ test("intentional crossing preserves signal through views, chip reuse, blueprint
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("circuit-studio.blueprints.v1")!)),
   ).toEqual(savedBlueprint);
+
+  // A saved pattern remains discoverable after a fresh load, without rebuilding its source.
+  if (!(await left.isVisible())) await page.locator("[data-dock-open-parts]").click();
+  await left.locator("[data-saved-patterns-mode]").click();
+  const search = left.locator("[data-saved-pattern-search]");
+  await search.fill("no matching circuit exists");
+  await expect(left.getByText("No matching patterns", { exact: true })).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  const pattern = left.locator(`[data-saved-pattern="${savedBlueprint[0].id}"]`);
+  await search.fill(savedBlueprint[0].name);
+  await search.press("ArrowDown");
+  await expect(pattern).toBeFocused();
+  const libraryUndoDepth = (await studio.getAttribute("data-undo-depth"))!;
+  await pattern.press("Enter");
+  await expect(stampBanner).toBeVisible();
+  await expect(canvas).toBeFocused();
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await expect(studio).toHaveAttribute("data-undo-depth", libraryUndoDepth);
+  await canvas.press("Escape");
+  await expect(stampBanner).toBeHidden();
+  expect(await savedDocument(page, studio)).toEqual(child);
+
+  if (!(await left.isVisible())) await page.locator("[data-dock-open-parts]").click();
+  const rename = left.locator(`[data-rename-pattern="${savedBlueprint[0].id}"]`);
+  await rename.press("Enter");
+  const name = left.locator("[data-pattern-name]");
+  await expect(name).toBeFocused();
+  await name.fill("Joined signal crossing");
+  await name.press("Enter");
+  const renamedBlueprint = savedBlueprint.map((entry: (typeof savedBlueprint)[number]) => ({
+    ...entry,
+    name: "Joined signal crossing",
+  }));
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("circuit-studio.blueprints.v1")!)),
+  ).toEqual(renamedBlueprint);
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await expect(studio).toHaveAttribute("data-undo-depth", libraryUndoDepth);
+  await search.fill("Joined signal crossing");
+  await expect(pattern).toHaveAccessibleName("Place Joined signal crossing");
+  const accessibility = await new AxeBuilder({ page })
+    .include("[data-studio-left-panel]")
+    .analyze();
+  expect(accessibility.violations, JSON.stringify(accessibility.violations, null, 2)).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("saved-patterns-library.png") });
+  await search.press("Enter");
+  await expect(stampBanner).toContainText("Joined signal crossing");
+  await expect(canvas).toBeFocused();
+  if (await left.isVisible()) await page.locator("[data-close-parts-library]").click();
+  await settledCamera(studio);
+  const libraryPlacementBounds = (await canvas.boundingBox())!;
+  await page.mouse.click(
+    libraryPlacementBounds.x + libraryPlacementBounds.width * 0.2,
+    libraryPlacementBounds.y + libraryPlacementBounds.height * 0.85,
+  );
+  await expect(studio).toHaveAttribute("data-component-count", "6");
+  await expect(studio).toHaveAttribute("data-wire-count", "4");
+  await expect(studio).toHaveAttribute("data-junction-count", "2");
+  await expect(stampBanner).toBeHidden();
+  await canvas.focus();
+  await primaryShortcut(page, "z");
+  expect(await savedDocument(page, studio)).toEqual(child);
+  await page.reload();
+  await expect(studio).toHaveAttribute("data-hydration-state", "ready");
+  expect(await savedDocument(page, studio)).toEqual(child);
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("circuit-studio.blueprints.v1")!)),
+  ).toEqual(renamedBlueprint);
   await noErrors();
 });

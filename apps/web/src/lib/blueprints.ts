@@ -3,6 +3,7 @@ import { createComponentId, createWireId, type Rotation } from "@signal-foundry/
 import type { GeometryCircuitLibrary } from "../editor/document/componentGeometry";
 import { prepareFoldTopology } from "./foldCircuitTopology";
 import { cloneCircuitTopology } from "./circuitTopologyClone";
+import { isStoredBlueprint } from "./blueprintValidation";
 
 export type Blueprint = {
   id: string;
@@ -59,21 +60,45 @@ export function buildBlueprintPlacement(blueprint: Blueprint, origin: { x: numbe
 
 const KEY = "circuit-studio.blueprints.v1";
 
-function readAll(): Blueprint[] {
-  if (typeof localStorage === "undefined") return [];
+export type BlueprintLibraryRead = {
+  blueprints: Blueprint[];
+  skippedCount: number;
+  status: "ready" | "unavailable" | "invalid";
+};
+
+function readRecords(): unknown[] {
+  if (typeof localStorage === "undefined") throw new Error("Site storage is unavailable");
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return [];
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new SyntaxError("Invalid pattern library");
+  return parsed;
+}
+
+export function readBlueprintLibrary(): BlueprintLibraryRead {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as StoredBlueprint[];
-    return Array.isArray(parsed) ? parsed.map(normalizeBlueprint) : [];
-  } catch {
-    return [];
+    const records = readRecords();
+    const seen = new Set<string>();
+    const blueprints = records
+      .flatMap((record) => {
+        if (!isStoredBlueprint(record) || seen.has(record.id)) return [];
+        seen.add(record.id);
+        return [normalizeBlueprint(record)];
+      })
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return { blueprints, skippedCount: records.length - blueprints.length, status: "ready" };
+  } catch (error) {
+    return {
+      blueprints: [],
+      skippedCount: 0,
+      status: error instanceof SyntaxError ? "invalid" : "unavailable",
+    };
   }
 }
 
-function writeAll(list: Blueprint[]) {
-  if (typeof localStorage === "undefined") return;
+function writeAll(list: unknown[]) {
   try {
+    if (typeof localStorage === "undefined") throw new Error("Site storage is unavailable");
     localStorage.setItem(KEY, JSON.stringify(list));
   } catch (error) {
     throw new BlueprintStorageError(error);
@@ -81,17 +106,33 @@ function writeAll(list: Blueprint[]) {
 }
 
 export function listBlueprints(): Blueprint[] {
-  return readAll().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return readBlueprintLibrary().blueprints;
 }
 
 export function saveBlueprint(bp: Blueprint): void {
-  const all = readAll().filter((x) => x.id !== bp.id);
-  all.unshift(bp);
-  writeAll(all);
+  try {
+    const all = readRecords().filter(
+      (record) => !record || typeof record !== "object" || !("id" in record) || record.id !== bp.id,
+    );
+    all.unshift(bp);
+    writeAll(all);
+  } catch (error) {
+    if (error instanceof BlueprintStorageError) throw error;
+    throw new BlueprintStorageError(error);
+  }
 }
 
 export function deleteBlueprint(id: string): void {
-  writeAll(readAll().filter((x) => x.id !== id));
+  try {
+    writeAll(
+      readRecords().filter(
+        (record) => !record || typeof record !== "object" || !("id" in record) || record.id !== id,
+      ),
+    );
+  } catch (error) {
+    if (error instanceof BlueprintStorageError) throw error;
+    throw new BlueprintStorageError(error);
+  }
 }
 
 export function createBlueprintFromSelection(

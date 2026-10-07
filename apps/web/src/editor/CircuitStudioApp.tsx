@@ -3163,6 +3163,8 @@ export function CircuitStudio(props: CircuitStudioProps) {
     setBlueprints,
     setSelectedIds,
     setBlueprintStamp: (stamp) => setBlueprintStamp(stamp),
+    blueprintStamp,
+    onArm: () => { setArmedFoundryMod(null); setCommentMode(false); queueMicrotask(() => canvasEl?.focus({ preventScroll: true })); },
     setTool,
     setStatus,
     locale: localeId,
@@ -3507,6 +3509,7 @@ export function CircuitStudio(props: CircuitStudioProps) {
           selectionActions,
         },
         rail: {
+          blueprints, blueprintStamp, blueprintActions: blueprintModuleActions,
           canMutate: () => hydrationState() === "ready" && !!collaborationController?.canMutate(),
           achievements,
           activeLayerId,

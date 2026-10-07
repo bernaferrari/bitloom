@@ -6,6 +6,8 @@ import type { StudioLeftRail } from "./StudioLeftRail";
 import type { StudioTopBarProps } from "./StudioTopBar";
 import type { StudioViewActionSlices } from "./studioViewActionSlices";
 import type { StudioTool } from "./CanvasToolDock";
+import type { Blueprint } from "../lib/blueprints";
+import type { StudioBlueprintModuleActions } from "./studioBlueprintModuleActions";
 
 type LeftRailProps = Parameters<typeof StudioLeftRail>[0];
 type AssetProps = LeftRailProps["assets"];
@@ -21,6 +23,9 @@ export type StudioRailPort = {
   assetQuery: Accessor<AssetProps["query"]>;
   paletteBrowseAll: Accessor<boolean>;
   binding: CircuitBinding | undefined;
+  blueprints?: Accessor<Blueprint[]>;
+  blueprintStamp?: Accessor<Blueprint | null>;
+  blueprintActions?: StudioBlueprintModuleActions;
   canMutate?: Accessor<boolean>;
   canRedo: Accessor<boolean>;
   canUndo: Accessor<boolean>;

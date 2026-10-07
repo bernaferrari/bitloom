@@ -48,13 +48,18 @@ function fixture(mode: StudioViewMode = "2d", topOnly = false, customBoard?: Boa
   const [routing, setRouting] = createSignal(false),
     [layer, setLayer] = createSignal("top");
   const [view, setView] = createSignal(mode);
+  const [movingDevice, setMovingDevice] = createSignal(false),
+    [selectedDevice, setSelectedDevice] = createSignal(""),
+    [preview, setPreview] = createSignal<BoardDocument>();
   const board = customBoard ?? createBoardCrossingExample();
   if (topOnly)
     for (const footprint of board.footprints)
       for (const pad of footprint.pads) pad.copperLayerIds = ["top"];
   const onPoint = vi.fn(),
     onCursor = vi.fn(),
-    onSelectNet = vi.fn();
+    onSelectNet = vi.fn(),
+    onSelectDevice = vi.fn(),
+    onDevicePosition = vi.fn();
   rendered = renderSolid(() => (
     <div tabIndex={0}>
       <BoardViewport
@@ -65,6 +70,11 @@ function fixture(mode: StudioViewMode = "2d", topOnly = false, customBoard?: Boa
         xray={true}
         selectedNet=""
         routing={routing()}
+        preview={preview()}
+        movingDevice={movingDevice()}
+        selectedDeviceId={selectedDevice()}
+        onSelectDevice={onSelectDevice}
+        onDevicePosition={onDevicePosition}
         onPoint={onPoint}
         onCursor={onCursor}
         onSelectNet={onSelectNet}
@@ -82,10 +92,129 @@ function fixture(mode: StudioViewMode = "2d", topOnly = false, customBoard?: Boa
   svg.releasePointerCapture = (id) => {
     captured.delete(id);
   };
-  return { svg, onPoint, onCursor, onSelectNet, setRouting, setLayer, setView, captured };
+  return {
+    svg,
+    onPoint,
+    onCursor,
+    onSelectNet,
+    onSelectDevice,
+    onDevicePosition,
+    setRouting,
+    setLayer,
+    setView,
+    captured,
+    setMovingDevice,
+    setSelectedDevice,
+    setPreview,
+  };
 }
 
 describe("physical board viewport intent", () => {
+  it.each(["2d", "2.5d", "3d"] as const)(
+    "selects a body in %s without routing and preserves camera drag intent",
+    (mode) => {
+      const { svg, onPoint, onSelectDevice } = fixture(mode);
+      const body = svg.querySelector<SVGElement>('g[data-device-id="west"] path')!;
+      expect(body.parentElement?.classList.contains("pointer-events-none")).toBe(false);
+      event(body, "pointerdown");
+      event(svg, "pointerup");
+      expect(onSelectDevice).toHaveBeenCalledWith("west");
+      expect(onPoint).not.toHaveBeenCalled();
+      onSelectDevice.mockClear();
+      event(body, "pointerdown");
+      event(svg, "pointermove", { clientX: 245 });
+      event(svg, "pointerup", { clientX: 245 });
+      expect(onSelectDevice).not.toHaveBeenCalled();
+      expect(onPoint).not.toHaveBeenCalled();
+    },
+  );
+  it("selects a single-pin device through its pad, while route mode reserves that pad for copper", () => {
+    const { svg, onPoint, onSelectNet, onSelectDevice, setRouting } = fixture();
+    const pad = svg.querySelector<SVGCircleElement>(
+      '[data-pcb-pad-target][data-pad-id="west:pad-1"]',
+    )!;
+    const position = {
+      clientX: Number(pad.getAttribute("cx")),
+      clientY: Number(pad.getAttribute("cy")),
+    };
+    event(pad, "pointerdown", position);
+    event(svg, "pointerup", position);
+    expect(onSelectDevice).toHaveBeenCalledWith("west");
+    expect(onSelectNet).toHaveBeenCalledWith("east-west");
+    expect(onPoint).not.toHaveBeenCalled();
+    onSelectDevice.mockClear();
+    setRouting(true);
+    event(pad, "pointerdown", position);
+    event(svg, "pointerup", position);
+    expect(onPoint).toHaveBeenCalledWith(expect.any(Object), "west:pad-1");
+    expect(onSelectDevice).not.toHaveBeenCalled();
+  });
+  it("moves only the selected device with its grab offset while saved copper and camera stay fixed", () => {
+    const { svg, onPoint, onDevicePosition, setMovingDevice, setSelectedDevice } = fixture();
+    setSelectedDevice("west");
+    setMovingDevice(true);
+    const pad = svg.querySelector<SVGCircleElement>(
+      '[data-pcb-pad-target][data-pad-id="west:pad-1"]',
+    )!;
+    const east = svg.querySelector<SVGCircleElement>(
+      '[data-pcb-pad-target][data-pad-id="east:pad-1"]',
+    )!;
+    const before = svg.querySelector("[data-track-id] path")!.getAttribute("d");
+    const x = Number(pad.getAttribute("cx")) + 3,
+      y = Number(pad.getAttribute("cy"));
+    const fourMm = (Number(east.getAttribute("cx")) - Number(pad.getAttribute("cx"))) / 8;
+    event(pad, "pointerdown", { clientX: x, clientY: y });
+    event(svg, "pointermove", { clientX: x + 2, clientY: y });
+    expect(onDevicePosition).not.toHaveBeenCalled();
+    event(svg, "pointermove", { clientX: x + fourMm, clientY: y });
+    event(svg, "pointerup", { clientX: x + fourMm, clientY: y });
+    const point = onDevicePosition.mock.calls.at(-1)?.[0];
+    expect(point.x).toBeCloseTo(8);
+    expect(point.y).toBeCloseTo(14);
+    expect(svg.querySelector("[data-track-id] path")!.getAttribute("d")).toBe(before);
+    expect(onPoint).not.toHaveBeenCalled();
+  });
+  it("keeps moved pad targets on the preview and suppresses device movement for camera gestures", () => {
+    const { svg, onDevicePosition, setMovingDevice, setSelectedDevice, setPreview, setView } =
+      fixture();
+    setSelectedDevice("west");
+    setMovingDevice(true);
+    const pad = () =>
+      svg.querySelector<SVGCircleElement>('[data-pcb-pad-target][data-pad-id="west:pad-1"]')!;
+    const before = pad().getAttribute("cx");
+    const candidate = createBoardCrossingExample();
+    setPreview({
+      ...candidate,
+      devices: candidate.devices.map((device) =>
+        device.id === "west" ? { ...device, positionMm: { x: 6, y: 14 } } : device,
+      ),
+    });
+    expect(pad().getAttribute("cx")).not.toBe(before);
+    const position = {
+      clientX: Number(pad().getAttribute("cx")),
+      clientY: Number(pad().getAttribute("cy")),
+    };
+    event(pad(), "pointerdown", { ...position, shiftKey: true });
+    event(svg, "pointermove", { ...position, clientX: position.clientX + 30 });
+    event(svg, "pointerup", { ...position, clientX: position.clientX + 30 });
+    expect(onDevicePosition).not.toHaveBeenCalled();
+    event(pad(), "pointerdown", position);
+    event(svg, "pointerdown", { ...position, pointerId: 2, clientX: position.clientX + 50 });
+    event(svg, "pointermove", { ...position, pointerId: 2, clientX: position.clientX + 80 });
+    event(svg, "pointerup", { ...position, pointerId: 2, clientX: position.clientX + 80 });
+    event(svg, "pointerup", position);
+    expect(onDevicePosition).not.toHaveBeenCalled();
+    event(pad(), "pointerdown", position);
+    svg.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
+    event(svg, "pointermove", { ...position, clientX: position.clientX + 30 });
+    event(svg, "pointerup", { ...position, clientX: position.clientX + 30 });
+    expect(onDevicePosition).not.toHaveBeenCalled();
+    event(pad(), "pointerdown", position);
+    setView("3d");
+    event(svg, "pointermove", { ...position, clientX: position.clientX + 30 });
+    event(svg, "pointerup", position);
+    expect(onDevicePosition).not.toHaveBeenCalled();
+  });
   it("routes the nearest real SMD pad when expanded touch targets overlap in DOM paint order", () => {
     const template = createBoardCrossingExample();
     const board: BoardDocument = {

@@ -37,6 +37,9 @@ export function StudioLeftRailSection(props: {
     | "assetQuery"
     | "paletteBrowseAll"
     | "binding"
+    | "blueprints"
+    | "blueprintStamp"
+    | "blueprintActions"
     | "canMutate"
     | "choosePlaceType"
     | "circuitLayers"
@@ -189,6 +192,18 @@ export function StudioLeftRailSection(props: {
           setLibCollapsed((groups) => ({ ...groups, [groupId]: collapsed })),
         onChoose: (item) => choosePlaceType(item.typeId),
         onDrop: (item, point) => dropPalettePart(item.typeId, point),
+        ...(props.ctx.blueprints && props.ctx.blueprintActions
+          ? {
+              savedPatterns: {
+                patterns: props.ctx.blueprints(),
+                armedId: props.ctx.blueprintStamp?.()?.id,
+                readOnly: !canMutate?.(),
+                onChoose: props.ctx.blueprintActions.armBlueprint,
+                onRename: props.ctx.blueprintActions.renameBlueprint,
+                onRefresh: props.ctx.blueprintActions.refreshLibrary,
+              },
+            }
+          : {}),
       }}
       layers={{
         readOnly: !canMutate?.(),

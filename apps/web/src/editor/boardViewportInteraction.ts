@@ -18,6 +18,7 @@ export type BoardPointer = Position & {
   meta?: boolean;
   padId?: string | undefined;
   netId?: string | undefined;
+  deviceId?: string | undefined;
 };
 type TrackedPointer = BoardPointer & {
   start: Position;

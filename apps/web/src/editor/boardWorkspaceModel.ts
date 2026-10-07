@@ -20,6 +20,15 @@ import {
   type BoardRouteDraft,
 } from "./boardRouting";
 import type { LocaleId } from "../lib/i18n";
+import {
+  createDevicePlacementDraft,
+  normalizeDeviceRotation,
+  parseDevicePlacementNumber,
+  previewDevicePlacement,
+  snapDevicePosition,
+  type BoardDevicePlacementDraft,
+  type BoardDevicePlacementProblem,
+} from "./boardDevicePlacement";
 
 type BoardViewMode = "2d" | "2.5d" | "3d";
 
@@ -30,7 +39,7 @@ export interface BoardWorkspaceModelOptions {
   save: (next: BoardDocument | undefined, expected: BoardDocument | undefined) => boolean;
 }
 
-/** Owns physical editing intents; drafts remain private until a complete route persists. */
+/** Owns physical editing intents; route and device drafts publish only after persistence. */
 export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
   const text = (en: string, pt: string) => (options.locale() === "pt-BR" ? pt : en);
   const session = createBoardSession(
@@ -52,6 +61,48 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
   const [verticalFirst, setVerticalFirst] = createSignal(false);
   const [message, setMessage] = createSignal("");
   const [assisted, setAssisted] = createSignal(false);
+  const [selectedDeviceId, setSelectedDeviceId] = createSignal("");
+  const [deviceDraft, setDeviceDraft] = createSignal<BoardDevicePlacementDraft>();
+  const [movingDevice, setMovingDevice] = createSignal(false);
+  const selectedDevice = () =>
+    session.board()?.devices.find((device) => device.id === selectedDeviceId());
+  const devicePlacement = createMemo(() => {
+    const board = session.board(),
+      placement = deviceDraft();
+    return board && placement ? previewDevicePlacement(board, placement) : undefined;
+  });
+  const deviceProblemText = (problem: BoardDevicePlacementProblem) => {
+    switch (problem) {
+      case "device":
+        return text("Choose an existing device.", "Escolha um componente existente.");
+      case "number":
+        return text(
+          "Enter finite numbers for X, Y, and rotation.",
+          "Digite números finitos para X, Y e rotação.",
+        );
+      case "grid":
+        return text(
+          "Use 0.25 mm steps for X and Y, such as 4.25.",
+          "Use passos de 0,25 mm em X e Y, como 4.25.",
+        );
+      case "rotation":
+        return text(
+          "Use a rotation in 90° steps, such as 0, 90, 180, or 270.",
+          "Use uma rotação em passos de 90°, como 0, 90, 180 ou 270.",
+        );
+      case "outline":
+        return text(
+          "Keep every pad and the package body inside the board outline.",
+          "Mantenha todos os pads e o corpo do componente dentro do contorno da placa.",
+        );
+    }
+  };
+  const deviceProblems = () => devicePlacement()?.problems.map(deviceProblemText) ?? [];
+  const devicePreview = () => devicePlacement()?.candidate;
+  const deviceReport = createMemo(() => {
+    const board = devicePreview();
+    return board ? inspectBoard(board) : undefined;
+  });
   const geometry = createMemo(() => {
     const board = session.board();
     return board ? deriveBoardGeometry(board) : undefined;
@@ -87,12 +138,12 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
   const problems = createMemo(() => {
     const board = session.board(),
       route = previewDraft();
-    return board && route ? boardRouteProblems(board, route) : [];
+    return board && route ? boardRouteProblems(board, route) : deviceProblems();
   });
   const preview = createMemo(() => {
     const board = session.board(),
       route = previewDraft();
-    return board && route ? boardRouteCandidate(board, route) : undefined;
+    return board && route ? boardRouteCandidate(board, route) : devicePreview();
   });
   const metrics = createMemo(() => {
     const board = preview() ?? session.board();
@@ -104,6 +155,68 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
     setRouting(false);
     setAssisted(false);
     setMessage("");
+  };
+  const cancelDevicePlacement = () => {
+    setDeviceDraft(undefined);
+    setMovingDevice(false);
+    setMessage("");
+  };
+  const selectDevice = (id: string) => {
+    if (!session.board()?.devices.some((device) => device.id === id)) return;
+    if (routing() || (deviceDraft() && id !== selectedDeviceId())) {
+      setMessage(
+        text(
+          "Apply or cancel the current edit before selecting another device.",
+          "Aplique ou cancele a edição atual antes de selecionar outro componente.",
+        ),
+      );
+      return;
+    }
+    setSelectedDeviceId(id);
+  };
+  const beginDevicePlacement = () => {
+    const device = selectedDevice();
+    if (!options.canMutate() || !device || routing()) return false;
+    if (!deviceDraft()) setDeviceDraft(createDevicePlacementDraft(device));
+    setMessage(
+      text(
+        "Preview the placement, then apply. Existing copper stays fixed.",
+        "Confira a posição antes de aplicar. O cobre existente permanece fixo.",
+      ),
+    );
+    return true;
+  };
+  const updateDeviceField = (field: "xMm" | "yMm" | "rotationDeg", raw: string) => {
+    if (beginDevicePlacement())
+      setDeviceDraft((current) => (current ? { ...current, [field]: raw } : current));
+  };
+  const updateDevicePosition = (point: BoardPoint) => {
+    if (!options.canMutate() || !deviceDraft() || ![point.x, point.y].every(Number.isFinite))
+      return;
+    const snapped = snapDevicePosition(point);
+    setDeviceDraft((current) =>
+      current ? { ...current, xMm: String(snapped.x), yMm: String(snapped.y) } : current,
+    );
+  };
+  const canApplyDevicePlacement = () =>
+    options.canMutate() && !!devicePlacement()?.changed && !deviceProblems().length;
+  const applyDevicePlacement = () => {
+    const placement = devicePlacement();
+    if (!canApplyDevicePlacement() || !placement?.candidate) return false;
+    if (!session.commit(placement.candidate)) return false;
+    cancelDevicePlacement();
+    setMessage(
+      placement.needsRouteReview
+        ? text(
+            "Device placed. Existing copper stayed fixed; review its connections and board checks. Undo restores the whole edit.",
+            "Componente posicionado. O cobre existente ficou fixo; revise as conexões e as verificações da placa. Desfazer restaura toda a edição.",
+          )
+        : text(
+            "Device placed. Undo restores the whole edit.",
+            "Componente posicionado. Desfazer restaura toda a edição.",
+          ),
+    );
+    return true;
   };
   const saveRoute = (next: BoardRouteDraft) => {
     const board = session.board();
@@ -218,6 +331,7 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
   const suggestRoute = () => {
     const board = session.board();
     if (!board || !options.canMutate() || !selected()) return;
+    cancelDevicePlacement();
     if (report()?.connectivity.find((item) => item.netId === selectedNet())?.connected) {
       setMessage(
         text(
@@ -251,6 +365,7 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
   const clearRoute = () => {
     const board = session.board();
     if (!board || !options.canMutate() || !selectedNet()) return;
+    cancelDevicePlacement();
     if (
       [...board.tracks, ...board.vias].some((item) => item.netId === selectedNet() && item.locked)
     ) {
@@ -298,6 +413,51 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
     metrics,
     hasDraft: () => !!draft(),
     canPlaceCorner,
+    selectedDeviceId,
+    selectedDevice,
+    deviceDraft,
+    movingDevice,
+    devicePreview,
+    deviceProblems,
+    deviceReport,
+    deviceNeedsRouteReview: () => devicePlacement()?.needsRouteReview ?? false,
+    hasDeviceDraft: () => !!deviceDraft(),
+    canApplyDevicePlacement,
+    selectDevice,
+    beginDevicePlacement,
+    updateDeviceField,
+    updateDevicePosition,
+    cancelDevicePlacement,
+    applyDevicePlacement,
+    startDeviceMove: () => {
+      if (beginDevicePlacement()) {
+        setMovingDevice(true);
+        setMessage(
+          text(
+            "Drag the selected device to preview its position. Arrows move by 0.25 mm; Shift moves by 1 mm. Apply to save.",
+            "Arraste o componente selecionado para conferir sua posição. Setas movem 0,25 mm; Shift move 1 mm. Aplique para salvar.",
+          ),
+        );
+      }
+    },
+    moveDevice: (dx: number, dy: number) => {
+      const current = deviceDraft();
+      if (!current || ![dx, dy].every(Number.isFinite)) return;
+      const point = {
+        x: parseDevicePlacementNumber(current.xMm),
+        y: parseDevicePlacementNumber(current.yMm),
+      };
+      if (current.xMm.trim() && current.yMm.trim() && [point.x, point.y].every(Number.isFinite))
+        updateDevicePosition({ x: point.x + dx, y: point.y + dy });
+    },
+    rotateDevice: (delta = 90) => {
+      if (!beginDevicePlacement() || !Number.isFinite(delta) || !Number.isInteger(delta / 90))
+        return;
+      const current = deviceDraft()!,
+        value = parseDevicePlacementNumber(current.rotationDeg);
+      if (current.rotationDeg.trim() && Number.isFinite(value) && Number.isInteger(value / 90))
+        setDeviceDraft({ ...current, rotationDeg: String(normalizeDeviceRotation(value + delta)) });
+    },
     previewViaCount: () => previewDraft()?.vias.length ?? 0,
     openCrossingLab: () => {
       if (options.canMutate())
@@ -305,6 +465,7 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
     },
     startManualRoute: () => {
       if (!options.canMutate()) return;
+      cancelDevicePlacement();
       cancelRoute();
       setRouting(true);
       setMessage(text("Click a pad to start routing.", "Clique em um pad para começar a rota."));
@@ -335,10 +496,12 @@ export function createBoardWorkspaceModel(options: BoardWorkspaceModelOptions) {
     toggleBend: () => setVerticalFirst((value) => !value),
     undo: () => {
       cancelRoute();
+      cancelDevicePlacement();
       session.undo();
     },
     redo: () => {
       cancelRoute();
+      cancelDevicePlacement();
       session.redo();
     },
     fitBoard: () => setFitRevision((value) => value + 1),

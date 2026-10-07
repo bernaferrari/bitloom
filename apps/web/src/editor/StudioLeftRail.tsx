@@ -1,9 +1,10 @@
-import { Show } from "solid-js";
+import { createUniqueId, Show } from "solid-js";
 import LucidePanelLeftClose from "lucide-solid/icons/panel-left-close";
 import { uiText as t, type LocaleId } from "../lib/i18n";
 import { AssetPalettePanel } from "./AssetPalettePanel";
 import { LayersPanel } from "./LayersPanel";
 import { VersionHistoryPanel } from "./VersionHistoryPanel";
+import { handleTabKeyDown } from "./tabKeyboard";
 
 type LeftPanelId = "assets" | "layers" | "versions";
 
@@ -17,6 +18,9 @@ export function StudioLeftRail(props: {
   layers: Omit<Parameters<typeof LayersPanel>[0], "locale">;
   versions: Omit<Parameters<typeof VersionHistoryPanel>[0], "locale">;
 }) {
+  const idPrefix = createUniqueId();
+  const tabRefs = new Map<LeftPanelId, HTMLButtonElement>();
+  const panels = ["assets", "layers", "versions"] as const;
   return (
     <Show when={props.open}>
       <aside
@@ -25,7 +29,11 @@ export function StudioLeftRail(props: {
         data-studio-left-panel
       >
         <div class="cs-studio-left__header">
-          <div class="cs-studio-left__tabs" role="tablist">
+          <div
+            class="cs-studio-left__tabs"
+            role="tablist"
+            aria-label={t("dock.assets", props.locale)}
+          >
             {(
               [
                 ["assets", "rail.shapes"],
@@ -37,9 +45,22 @@ export function StudioLeftRail(props: {
                 type="button"
                 class="cs-tab"
                 role="tab"
+                id={`${idPrefix}-tab-${id}`}
                 aria-selected={props.panel === id}
+                aria-controls={`${idPrefix}-panel-${id}`}
+                tabIndex={props.panel === id ? 0 : -1}
                 data-left-panel={id}
+                ref={(element) => tabRefs.set(id, element)}
                 onClick={() => props.onPanelChange(id)}
+                onKeyDown={(event) =>
+                  handleTabKeyDown({
+                    event,
+                    tabs: panels,
+                    current: id,
+                    onSelect: props.onPanelChange,
+                    focusTab: (next) => tabRefs.get(next)?.focus(),
+                  })
+                }
               >
                 {t(labelKey, props.locale)}
               </button>
@@ -56,15 +77,22 @@ export function StudioLeftRail(props: {
             <LucidePanelLeftClose size={17} stroke-width={1.8} aria-hidden="true" />
           </button>
         </div>
-        <Show when={props.panel === "assets"}>
-          <AssetPalettePanel locale={props.locale} {...props.assets} />
-        </Show>
-        <Show when={props.panel === "layers"}>
-          <LayersPanel locale={props.locale} {...props.layers} />
-        </Show>
-        <Show when={props.panel === "versions"}>
-          <VersionHistoryPanel locale={props.locale} {...props.versions} />
-        </Show>
+        <div
+          class="flex min-h-0 flex-1 flex-col"
+          role="tabpanel"
+          id={`${idPrefix}-panel-${props.panel}`}
+          aria-labelledby={`${idPrefix}-tab-${props.panel}`}
+        >
+          <Show when={props.panel === "assets"}>
+            <AssetPalettePanel locale={props.locale} {...props.assets} />
+          </Show>
+          <Show when={props.panel === "layers"}>
+            <LayersPanel locale={props.locale} {...props.layers} />
+          </Show>
+          <Show when={props.panel === "versions"}>
+            <VersionHistoryPanel locale={props.locale} {...props.versions} />
+          </Show>
+        </div>
       </aside>
     </Show>
   );

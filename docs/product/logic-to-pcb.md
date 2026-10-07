@@ -8,7 +8,7 @@ The north star is a continuous, beautiful progression from the accessibility of 
 
 - The first useful circuit should require a small number of obvious actions. Help appears where the user is working and recedes once it has served its purpose.
 - Moving between flat, orthographic and perspective views preserves the project, selection, connectivity and history. A part remains the same part in every view.
-- Dragging a part moves it. Dragging empty space moves the camera. Preview the result, keep wires attached, allow cancellation and make the completed edit one undo step.
+- Dragging a part moves it. Dragging empty space moves the camera. Preview the result, allow cancellation and make the completed edit one undo step. Schematic connections retain their identities; physical copper stays fixed until deliberately rerouted, with newly disconnected nets and shorts visible before applying a device move.
 - Advanced controls appear as the design needs them. Choosing a device, assigning a footprint and laying out a board should feel like extending an existing project.
 - Each new stage offers a meaningful result before introducing another group of controls. Challenges teach transferable concepts and let people inspect why a circuit works.
 - Beauty comes from legible hierarchy, restrained surfaces, consistent symbols and responsive interaction. Decorative effects must never make a signal, pin or action harder to understand.
@@ -31,7 +31,13 @@ The crossing lab provides two independent nets on a 40 × 28 × 1.6 mm board. Ma
 
 Intentional schematic crossings have their own connection action: Join crossing creates a saved junction, and Keep separate removes that junction when it has no third branch. The simulator and all projections use the same saved identities. An insulated crossing, an electrical junction and a physical plated via have different meanings and remain distinct throughout the product.
 
-Project JSON and Git exports preserve physical boards alongside complete circuit sheets. Footprint editing and placement, verified device catalogs, logical-to-package mapping UI, copper pours, mixed-signal solving and manufacturing exports remain the next physical capability work. The [physical domain](./physical-board-model.md) defines the implemented data and validation boundaries.
+Existing physical devices can now be selected, moved on a quarter-millimeter grid and rotated in quarter turns. Fields preview the same candidate in every view; dedicated 2D dragging and keyboard movement preserve the grabbed offset. Apply is one saved undo step, Cancel restores the exact original, and copper stays fixed. Placement checks expose changed connectivity and planar violations before Apply. Coordinates outside the board outline cannot be applied. A verified device catalog, new device insertion, footprint editing, logical-to-package mapping UI, copper pours, mixed-signal solving and manufacturing exports remain capability work. The [physical domain](./physical-board-model.md) defines the implemented data and validation boundaries.
+
+Project JSON and Git exports preserve physical boards alongside complete circuit sheets. Saved circuit patterns are searchable in the Parts library, can be renamed and placed after reload, and retain their component, endpoint, wire and junction identities through fresh copy identities and one undo step.
+
+The saved physical board can also be downloaded as a native KiCad ZIP, with project settings and matching design rules beside its copper file. This gives users an editable handoff to an established electronics tool while keeping source identities and bindings as metadata. It does not invent a corresponding schematic, verified component library, or manufacturing readiness. [Seamless electronics](./seamless-electronics.md) specifies how versioned realizations will connect digital behavior, electrical devices, physical packages, and process-aware chip design without confusing camera projections with abstraction levels.
+
+The broader electronics goal needs distinct stages with shared project context: digital architecture for a working processor or GPU, electrical device models for breadboards and Arduino peripherals, and physical realization for boards and assembly. Transistor-level integrated-circuit design needs an additional process and device model; a board footprint or a 3D package is not that model. Each stage must earn its correctness and scale through reproducible examples and verification.
 
 ## Progression to deliver
 

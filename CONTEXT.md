@@ -28,3 +28,18 @@ _Avoid_: Schematic symbol, component body
 _Avoid_: Schematic projection
 
 **Exploded view**: A presentation that separates physical layers for inspection without changing their actual dimensions or connectivity.
+
+**Realization**: A physical or programmable implementation of a logical design, connected through explicit mappings that preserve its ports and intended behavior.
+_Avoid_: View conversion
+
+**Abstraction level**: The amount of implementation detail exposed for a design, from bit behavior to gates, electrical devices or physical geometry.
+_Avoid_: Copper layer, organizational floor
+
+**Pin mapping**: The declared correspondence between a logical port or bus bit and a numbered package pin.
+_Avoid_: Visual attachment
+
+**Chip design**: The internal circuitry and physical implementation of an integrated circuit.
+_Avoid_: PCB layout, package footprint
+
+**Board exchange**: Transfer of a physical board's supported geometry, connections, rules and provenance into another editor's native format.
+_Avoid_: Fabrication approval

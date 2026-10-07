@@ -39,6 +39,10 @@ export function BoardViewport(props: {
   preview?: BoardDocument | undefined;
   invalid?: boolean;
   routing: boolean;
+  selectedDeviceId?: string;
+  movingDevice?: boolean;
+  onSelectDevice?: (id: string) => void;
+  onDevicePosition?: (point: BoardPoint) => void;
   onPoint: (point: BoardPoint, padId?: string) => void;
   onCursor: (point: BoardPoint) => void;
   onSelectNet: (id: string) => void;
@@ -139,6 +143,14 @@ export function BoardViewport(props: {
     onCleanup(() => resize.disconnect());
   });
   const gestures = new BoardPointerGestures();
+  let deviceDrag:
+    | {
+        pointerId: number;
+        start: { x: number; y: number };
+        grab: BoardPoint;
+        origin: BoardPoint;
+      }
+    | undefined;
   const [coarsePointer, setCoarsePointer] = createSignal(false);
   const padTargetsExposed = () =>
     props.mode === "2d" || props.routing || props.xray || props.exploded;
@@ -149,7 +161,7 @@ export function BoardViewport(props: {
       : camera().pitch < 0
         ? pad.copperLayerIds.at(-1)
         : pad.copperLayerIds[0];
-    const z = actual().layers.find((layer) => layer.id === layerId)?.centerZMm ?? activeZ();
+    const z = geometry().layers.find((layer) => layer.id === layerId)?.centerZMm ?? activeZ();
     return screen(pad.positionMm, z);
   };
   const nearestPad = (point: { x: number; y: number }) => {
@@ -158,7 +170,7 @@ export function BoardViewport(props: {
     const radiusSquared = padTargetRadius() ** 2;
     let distance = Infinity;
     // Resolve expanded targets geometrically on press, independent of SVG paint order.
-    for (const pad of actual().pads) {
+    for (const pad of geometry().pads) {
       const center = padTargetPoint(pad);
       if (!center.visible) continue;
       const candidate = (center.x - point.x) ** 2 + (center.y - point.y) ** 2;
@@ -184,11 +196,15 @@ export function BoardViewport(props: {
   const cancelGestures = () => {
     const ids = gestures.ids;
     gestures.cancel();
+    deviceDrag = undefined;
     clearCursorFrame();
     for (const id of ids) if (element?.hasPointerCapture(id)) element.releasePointerCapture(id);
   };
   createEffect(
-    on(() => [props.routing, props.mode, props.activeLayerId, props.exploded], cancelGestures),
+    on(
+      () => [props.routing, props.movingDevice, props.mode, props.activeLayerId, props.exploded],
+      cancelGestures,
+    ),
   );
   onMount(() => {
     const query = window.matchMedia?.("(pointer: coarse)");
@@ -226,10 +242,12 @@ export function BoardViewport(props: {
       viewBox={`0 0 ${viewport().width} ${viewport().height}`}
       data-pcb-viewport
       data-routing={props.routing ? "true" : "false"}
+      data-moving-device={props.movingDevice ? "true" : "false"}
       onContextMenu={(event) => event.preventDefault()}
       onWheel={(event) => {
         event.preventDefault();
         gestures.suppressClick();
+        deviceDrag = undefined;
         const point = screenPoint(event);
         const delta =
           event.deltaY *
@@ -247,11 +265,43 @@ export function BoardViewport(props: {
       }}
       onPointerDown={(event) => {
         if (event.button !== 0 && event.button !== 1 && event.button !== 2) return;
-        const target = (event.target as Element).closest<SVGElement>("[data-pad-id],[data-net-id]");
+        const target = (event.target as Element).closest<SVGElement>(
+          "[data-pad-id],[data-net-id],[data-device-id]",
+        );
         event.preventDefault();
         clearCursorFrame();
         if (event.pointerType === "touch") setCoarsePointer(true);
         const pad = nearestPad(screenPoint(event));
+        const deviceId =
+          target?.dataset.deviceId && !target.dataset.padId
+            ? target.dataset.deviceId
+            : (pad?.deviceId ?? target?.dataset.deviceId);
+        const primary =
+          event.button === 0 &&
+          !event.shiftKey &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey;
+        if (gestures.active) deviceDrag = undefined;
+        else if (
+          props.movingDevice &&
+          !props.routing &&
+          props.mode === "2d" &&
+          primary &&
+          deviceId === props.selectedDeviceId
+        ) {
+          const grab = localPoint(screenPoint(event));
+          const device = (props.preview ?? props.board).devices.find(
+            (item) => item.id === deviceId,
+          );
+          if (grab && device)
+            deviceDrag = {
+              pointerId: event.pointerId,
+              start: { x: event.clientX, y: event.clientY },
+              grab,
+              origin: device.positionMm,
+            };
+        }
         gestures.begin({
           id: event.pointerId,
           x: event.clientX,
@@ -264,12 +314,26 @@ export function BoardViewport(props: {
           meta: event.metaKey,
           padId: pad?.id ?? target?.dataset.padId,
           netId: pad ? pad.netId : target?.dataset.netId,
+          deviceId,
         });
         (element.parentElement as HTMLElement)?.focus({ preventScroll: true });
         element.setPointerCapture(event.pointerId);
       }}
       onPointerMove={(event) => {
-        if (gestures.active) {
+        if (deviceDrag?.pointerId === event.pointerId) {
+          if (
+            Math.hypot(event.clientX - deviceDrag.start.x, event.clientY - deviceDrag.start.y) <= 5
+          )
+            return;
+          gestures.suppressClick();
+          gestures.move(event.pointerId, { x: event.clientX, y: event.clientY });
+          const point = localPoint(screenPoint(event));
+          if (point)
+            props.onDevicePosition?.({
+              x: deviceDrag.origin.x + point.x - deviceDrag.grab.x,
+              y: deviceDrag.origin.y + point.y - deviceDrag.grab.y,
+            });
+        } else if (gestures.active) {
           const motion = gestures.move(event.pointerId, { x: event.clientX, y: event.clientY });
           if (motion)
             setCamera((current) => {
@@ -295,10 +359,18 @@ export function BoardViewport(props: {
         }
       }}
       onPointerUp={(event) => {
+        const wasDeviceDrag = deviceDrag?.pointerId === event.pointerId;
+        if (wasDeviceDrag) deviceDrag = undefined;
         const previous = gestures.end(event.pointerId);
         if (element.hasPointerCapture(event.pointerId))
           element.releasePointerCapture(event.pointerId);
         if (!previous || event.button !== 0) return;
+        if (wasDeviceDrag) return;
+        if (!props.routing && previous.deviceId) {
+          if (previous.netId) props.onSelectNet(previous.netId);
+          props.onSelectDevice?.(previous.deviceId);
+          return;
+        }
         if (!props.routing && previous.netId) props.onSelectNet(previous.netId);
         const point = localPoint(screenPoint(event));
         if (point) props.onPoint(point, previous.padId);
@@ -321,19 +393,23 @@ export function BoardViewport(props: {
             data-pad-id={primitive.padId}
             data-track-id={primitive.trackId}
             data-via-id={primitive.viaId}
-            class={
-              primitive.kind === "body" || primitive.kind === "label"
-                ? "pointer-events-none"
-                : undefined
+            data-device-id={primitive.deviceId}
+            data-device-selected={
+              primitive.deviceId === props.selectedDeviceId ? "true" : undefined
             }
+            class={primitive.kind === "label" ? "pointer-events-none" : undefined}
           >
             <Show when={primitive.path}>
               <path
                 d={primitive.path}
                 fill={primitive.fill}
-                stroke={primitive.stroke}
-                stroke-width={primitive.strokeWidth}
-                opacity={primitive.opacity}
+                stroke={
+                  primitive.deviceId === props.selectedDeviceId ? "#c9dec8" : primitive.stroke
+                }
+                stroke-width={
+                  primitive.deviceId === props.selectedDeviceId ? 1.8 : primitive.strokeWidth
+                }
+                opacity={primitive.deviceId === props.selectedDeviceId ? 0.85 : primitive.opacity}
                 stroke-dasharray={primitive.dash}
                 fill-rule={primitive.fillRule ?? "nonzero"}
               >
@@ -350,7 +426,7 @@ export function BoardViewport(props: {
           </g>
         )}
       </For>
-      <For each={actual().pads}>
+      <For each={geometry().pads}>
         {(pad) => {
           const point = () => padTargetPoint(pad);
           return (
@@ -362,6 +438,7 @@ export function BoardViewport(props: {
                 fill="transparent"
                 data-pad-id={pad.id}
                 data-net-id={pad.netId}
+                data-device-id={pad.deviceId}
                 data-pcb-pad-target
               >
                 <title>
@@ -373,7 +450,7 @@ export function BoardViewport(props: {
           );
         }}
       </For>
-      <For each={actual().pads}>
+      <For each={geometry().pads}>
         {(pad) => (
           <Show when={props.mode === "2d"}>
             <text
