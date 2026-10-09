@@ -1,0 +1,71 @@
+/** Grid unit in schematic pixels. All part geometry is expressed in grid units. */
+export const G = 10;
+
+export type Rot = 0 | 1 | 2 | 3;
+export type Side = "l" | "r" | "t" | "b";
+
+export interface Vec {
+  x: number;
+  y: number;
+}
+
+export interface PinRef {
+  part: string;
+  pin: string;
+}
+
+export interface Part {
+  id: string;
+  kind: string;
+  /** Top-left corner in grid units (before rotation the body occupies w × h). */
+  x: number;
+  y: number;
+  rot: Rot;
+  label?: string;
+  props: Record<string, number | string | boolean>;
+  /** Locked parts belong to a level and cannot be moved or deleted. */
+  locked?: boolean;
+}
+
+/** A wire always flows from an output pin (driver) to an input pin (reader). */
+export interface Wire {
+  id: string;
+  from: PinRef;
+  to: PinRef;
+}
+
+export interface Note {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+}
+
+export interface Circuit {
+  id: string;
+  name: string;
+  parts: Part[];
+  wires: Wire[];
+  notes: Note[];
+  /** Chip definitions carry an accent colour shown on their body. */
+  color?: string;
+  /** Set when this circuit can be placed inside other circuits. */
+  isChip?: boolean;
+  /** Short mnemonic printed on the chip body. */
+  glyph?: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  main: string;
+  circuits: Record<string, Circuit>;
+  /** Present when the project is a campaign level attempt. */
+  levelId?: string;
+  /** The persistent research workshop: its palette is limited to researched parts. */
+  workshop?: boolean;
+  updatedAt: number;
+}
+
+export type ViewMode = "2d" | "iso" | "3d" | "pcb";

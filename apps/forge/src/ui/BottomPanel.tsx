@@ -1,0 +1,389 @@
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { LIBRARY, mask } from "../model/library";
+import { editor, engine, type BottomTab } from "../state/editor";
+import { useStore } from "../state/store";
+import { Engine } from "../sim/engine";
+import { toVerilog } from "../export/verilog";
+import { formatValue } from "../render/PartBody";
+import { I } from "./icons";
+import { kmapLayout, literalCount, minimize, toExpression } from "../logic/boolean";
+import { useT } from "./useT";
+
+export function BottomPanel() {
+  const t = useT();
+  const tab = useStore(editor, (s) => s.bottom);
+  const tabs: { id: BottomTab; icon: keyof typeof I }[] = [
+    { id: "waves", icon: "waves" },
+    { id: "table", icon: "table" },
+    { id: "verilog", icon: "code" },
+  ];
+  return (
+    <section className="bottom">
+      <div className="bottom-tabs">
+        {tabs.map((x) => {
+          const Icon = I[x.icon];
+          return (
+            <button key={x.id} className={`tab${tab === x.id ? " on" : ""}`} onClick={() => editor.set({ bottom: tab === x.id ? null : x.id })}>
+              <Icon size={14} /> {t(`bottom.${x.id}`)}
+            </button>
+          );
+        })}
+        <div style={{ flex: 1 }} />
+        {tab && (
+          <button className="icon-btn" onClick={() => editor.set({ bottom: null })}>
+            <I.chevronDown size={15} />
+          </button>
+        )}
+      </div>
+      {tab && (
+        <div className="bottom-body">
+          {tab === "waves" && <Waves />}
+          {tab === "table" && <TruthTable />}
+          {tab === "verilog" && <Verilog />}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Waveforms ---------- */
+
+function Waves() {
+  const t = useT();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const version = useSyncExternalStore(engine.subscribe, engine.getVersion);
+  const [size, setSize] = useState({ w: 600, h: 200 });
+
+  useEffect(() => {
+    const el = ref.current!.parentElement!;
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    setSize({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const c = ref.current!;
+    const dpr = devicePixelRatio;
+    c.width = size.w * dpr;
+    c.height = size.h * dpr;
+    const ctx = c.getContext("2d")!;
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, size.w, size.h);
+    const traces = engine.traces;
+    const hist = engine.history;
+    const css = getComputedStyle(document.documentElement);
+    const col = (n: string) => css.getPropertyValue(n).trim();
+    const labelW = 96;
+    const rowH = Math.max(22, Math.min(34, (size.h - 16) / Math.max(1, traces.length)));
+    const step = 14;
+    const visible = Math.floor((size.w - labelW - 12) / step);
+    const start = Math.max(0, hist.length - visible);
+    ctx.font = "600 11px JetBrains Mono, monospace";
+    ctx.textBaseline = "middle";
+    // time grid
+    ctx.strokeStyle = col("--line");
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= visible; i += 2) {
+      const x = labelW + i * step + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, 4);
+      ctx.lineTo(x, traces.length * rowH + 4);
+      ctx.globalAlpha = i % 10 === 0 ? 0.9 : 0.35;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    traces.forEach((tr, row) => {
+      const y0 = 6 + row * rowH;
+      const top = y0 + 4;
+      const bot = y0 + rowH - 6;
+      ctx.fillStyle = tr.kind === "clock" ? col("--accent-2") : LIBRARY[tr.kind]?.boundary === "input" ? col("--text-2") : col("--sig-high");
+      ctx.fillText(tr.label.slice(0, 11), 10, (top + bot) / 2);
+      if (tr.width === 1) {
+        ctx.beginPath();
+        ctx.lineWidth = 1.8;
+        let prevY: number | null = null;
+        for (let i = start; i < hist.length; i++) {
+          const s = hist[i]!;
+          const x = labelW + (i - start) * step;
+          const unk = s.u[row]! !== 0;
+          const y = unk ? (top + bot) / 2 : s.v[row] ? top : bot;
+          if (prevY === null) ctx.moveTo(x, y);
+          else {
+            ctx.lineTo(x, prevY);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(x + step, y);
+          prevY = y;
+        }
+        ctx.strokeStyle = col("--sig-high");
+        ctx.shadowColor = col("--sig-high");
+        ctx.shadowBlur = 6;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        let segStart = start;
+        for (let i = start; i <= hist.length; i++) {
+          const changed = i === hist.length || hist[i]!.v[row] !== hist[segStart]!.v[row] || hist[i]!.u[row] !== hist[segStart]!.u[row];
+          if (!changed) continue;
+          if (i > segStart) {
+            const x0 = labelW + (segStart - start) * step;
+            const x1 = labelW + (i - start) * step;
+            const mid = (top + bot) / 2;
+            ctx.beginPath();
+            ctx.moveTo(x0, mid);
+            ctx.lineTo(x0 + 3, top);
+            ctx.lineTo(x1 - 3, top);
+            ctx.lineTo(x1, mid);
+            ctx.lineTo(x1 - 3, bot);
+            ctx.lineTo(x0 + 3, bot);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(90,200,250,0.08)";
+            ctx.fill();
+            ctx.strokeStyle = col("--sig-bus");
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            const s = hist[segStart]!;
+            const text = formatValue(s.v[row]!, s.u[row]!, tr.width, "hex");
+            if (x1 - x0 > ctx.measureText(text).width + 8) {
+              ctx.fillStyle = col("--text");
+              ctx.fillText(text, x0 + 6, mid);
+            }
+          }
+          segStart = i;
+        }
+      }
+    });
+    // "now" cursor
+    if (hist.length) {
+      const x = labelW + (hist.length - start) * step;
+      ctx.strokeStyle = col("--accent");
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, 2);
+      ctx.lineTo(x + 0.5, traces.length * rowH + 6);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }, [version, size]);
+
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <canvas ref={ref} className="waves" style={{ width: size.w, height: size.h }} />
+      {!engine.traces.length && (
+        <div className="empty" style={{ transform: "translate(-50%,-50%)" }}>
+          <p>{t("bottom.noTraces")}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Truth table ---------- */
+
+function TruthTable() {
+  const t = useT();
+  const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  useSyncExternalStore(engine.subscribe, engine.getVersion);
+  const circuit = project.circuits[active]!;
+
+  const data = useMemo(() => {
+    const sorted = [...circuit.parts].sort((a, b) => a.y - b.y || a.x - b.x);
+    const inputs = sorted.filter((p) => p.kind === "switch" || p.kind === "number" || p.kind === "button");
+    const outputs = sorted.filter((p) => LIBRARY[p.kind]?.boundary === "output" || p.kind === "hex");
+    const widthOf = (p: (typeof sorted)[number]) => Number(p.props.bits ?? (p.kind === "number" || p.kind === "probe" ? 4 : p.kind === "hex" ? 4 : 1));
+    const totalBits = inputs.reduce((s, p) => s + (p.kind === "number" ? widthOf(p) : 1), 0);
+    if (!inputs.length || !outputs.length) return { error: "bottom.noInputs" as const };
+    if (totalBits > 10) return { error: "bottom.tooMany" as const };
+    const e = new Engine();
+    e.compile(project, active);
+    const rows: { ins: number[]; outs: { v: number; u: number; w: number }[] }[] = [];
+    const sequential = e.nodes.some((n) => n.def.category === "memory") || e.stats().loops;
+    for (let n = 0; n < 1 << totalBits; n++) {
+      let shift = totalBits;
+      const ins: number[] = [];
+      for (const p of inputs) {
+        const w = p.kind === "number" ? widthOf(p) : 1;
+        shift -= w;
+        const v = (n >> shift) & mask(w);
+        ins.push(v);
+        e.setInput(p.id, v);
+      }
+      const outs = outputs.map((p) => {
+        const w = widthOf(p);
+        const { v, u } = e.value(e.netAt(p.id, "i", "in"), w);
+        return { v, u, w };
+      });
+      rows.push({ ins, outs });
+    }
+    return { inputs, outputs, rows, sequential };
+  }, [project, active, circuit]);
+
+  if ("error" in data) return <div className="empty" style={{ transform: "translate(-50%,-50%)" }}><p>{t(data.error!)}</p></div>;
+  const live = data.inputs.map((p) => engine.getInput(p.id));
+  const name = (p: (typeof data.inputs)[number]) => p.label || LIBRARY[p.kind]?.name || "";
+  // Variable names, one per input bit, most significant first (matches row order).
+  const varNames: string[] = [];
+  for (const p of data.inputs) {
+    const w = p.kind === "number" ? Number(p.props.bits ?? 4) : 1;
+    const base = name(p).replace(/\s+/g, "");
+    if (w === 1) varNames.push(base);
+    else for (let k = w - 1; k >= 0; k--) varNames.push(`${base}${k}`);
+  }
+  const nv = varNames.length;
+  const algebra =
+    !data.sequential && nv >= 1 && nv <= 6
+      ? data.outputs
+          .map((p, oi) => ({ p, oi }))
+          .filter(({ oi }) => data.rows[0]!.outs[oi]!.w === 1)
+          .map(({ p, oi }) => {
+            const ones: number[] = [];
+            const dc: number[] = [];
+            data.rows.forEach((r, i) => {
+              const o = r.outs[oi]!;
+              if (o.u) dc.push(i);
+              else if (o.v) ones.push(i);
+            });
+            const imps = minimize(nv, ones, dc);
+            return { label: name(p), expr: toExpression(nv, imps, varNames), ones: new Set(ones), dc: new Set(dc), lits: literalCount(imps, nv), terms: imps.length };
+          })
+      : [];
+  return (
+    <div style={{ position: "absolute", inset: 0, display: "flex" }}>
+    <div className="scroll" style={{ flex: 1, minWidth: 0 }}>
+      {data.sequential && <p className="hint" style={{ padding: "6px 12px", margin: 0 }}>{t("bottom.sequential")}</p>}
+      <table className="truth">
+        <thead>
+          <tr>
+            {data.inputs.map((p) => (
+              <th key={p.id}>{name(p)}</th>
+            ))}
+            {data.outputs.map((p, i) => (
+              <th key={p.id} className={`out${i === 0 ? " sep" : ""}`}>
+                {name(p)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.rows.map((r, i) => {
+            const isLive = r.ins.every((v, k) => v === live[k]);
+            return (
+              <tr
+                key={i}
+                className={isLive ? "live" : ""}
+                onClick={() => data.inputs.forEach((p, k) => engine.setInput(p.id, r.ins[k]!))}
+                title="Click to apply these inputs"
+              >
+                {r.ins.map((v, k) => (
+                  <td key={k} className={v ? "v1" : ""}>
+                    {v}
+                  </td>
+                ))}
+                {r.outs.map((o, k) => (
+                  <td key={k} className={`out${o.v && !o.u ? " v1" : ""}${k === 0 ? " sep" : ""}`}>
+                    {formatValue(o.v, o.u, o.w, o.w > 4 ? "hex" : "dec")}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    {algebra.length > 0 && (
+      <div className="algebra scroll">
+        {algebra.map((a) => (
+          <div key={a.label} className="alg">
+            <div className="alg-expr">
+              <b>{a.label}</b> = <span>{a.expr}</span>
+            </div>
+            <div className="alg-meta">
+              {t("bottom.terms", { n: a.terms })} · {t("bottom.literals", { n: a.lits })}
+            </div>
+            {nv >= 2 && nv <= 4 && <KMap n={nv} names={varNames} ones={a.ones} dc={a.dc} />}
+          </div>
+        ))}
+        <p className="hint" style={{ margin: 0 }}>{t("bottom.algebraHint")}</p>
+      </div>
+    )}
+    </div>
+  );
+}
+
+function KMap({ n, names, ones, dc }: { n: number; names: string[]; ones: Set<number>; dc: Set<number> }) {
+  const { rowVars, colVars, rows, cols } = kmapLayout(n);
+  const bits = (v: number, k: number) => (k === 0 ? "" : v.toString(2).padStart(k, "0"));
+  return (
+    <table className="kmap">
+      <thead>
+        <tr>
+          <th className="corner">
+            {names.slice(0, rowVars).join("")}\{names.slice(rowVars).join("")}
+          </th>
+          {cols.map((c) => (
+            <th key={c}>{bits(c, colVars)}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r}>
+            <th>{bits(r, rowVars) || "·"}</th>
+            {cols.map((c) => {
+              const m = (r << colVars) | c;
+              return (
+                <td key={c} className={ones.has(m) ? "one" : dc.has(m) ? "dc" : ""}>
+                  {ones.has(m) ? 1 : dc.has(m) ? "X" : 0}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/* ---------- Verilog ---------- */
+
+function highlight(src: string) {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  return src
+    .split("\n")
+    .map((line) => {
+      const c = line.indexOf("//");
+      const code = c >= 0 ? line.slice(0, c) : line;
+      const comment = c >= 0 ? `<span class="cm">${esc(line.slice(c))}</span>` : "";
+      return (
+        esc(code)
+          .replace(/\b(module|endmodule|input|output|wire|reg|assign|always|posedge|if|else|case|endcase|default)\b/g, '<span class="kw">$1</span>')
+          .replace(/\b(\d+'[bdh][0-9a-fA-Fx]+|\d+)\b/g, '<span class="num">$1</span>') + comment
+      );
+    })
+    .join("\n");
+}
+
+function Verilog() {
+  const t = useT();
+  const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  const [copied, setCopied] = useState(false);
+  const src = useMemo(() => toVerilog(project, active), [project, active]);
+  return (
+    <div className="scroll" style={{ position: "absolute", inset: 0 }}>
+      <button
+        className="btn sm copy-btn"
+        onClick={async () => {
+          await navigator.clipboard.writeText(src);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1200);
+        }}
+      >
+        {copied ? <I.check size={13} /> : <I.copy size={13} />} {copied ? t("bottom.copied") : t("bottom.copy")}
+      </button>
+      <pre className="code" dangerouslySetInnerHTML={{ __html: highlight(src) }} />
+    </div>
+  );
+}

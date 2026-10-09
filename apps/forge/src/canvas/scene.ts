@@ -1,0 +1,296 @@
+/**
+ * Scene index for the 2D canvas: everything the renderer needs that only changes when the circuit changes
+ * (part geometry, placed pins, wire routes, path strings, bounding boxes, lookups by id).
+ *
+ * Pure logic, no DOM — safe to use in tests and benchmarks.
+ */
+import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
+import { partGeom, type PinSpec } from "../model/library";
+import { distToPolyline, placedPins, rotatedSize, roundedPath, routeWire } from "../model/geometry";
+
+export type Geom = ReturnType<typeof partGeom>;
+
+export interface PinInfo {
+  /** Index into Scene.pins (also into SceneNets.pin). */
+  idx: number;
+  /** `${part}:${pin}` */
+  key: string;
+  part: string;
+  spec: PinSpec;
+  /** Grid units. */
+  pos: Vec;
+  dir: Vec;
+  side: Side;
+}
+
+export interface PartInfo {
+  part: Part;
+  geom: Geom;
+  /** Bounds in grid units. */
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  pins: PinInfo[];
+}
+
+export interface WireInfo {
+  /** Index into Scene.wires (also into SceneNets.wire). */
+  idx: number;
+  wire: Wire;
+  /** Route in grid units. */
+  pts: Vec[];
+  /** Route in world pixels. */
+  px: Vec[];
+  /** Rounded SVG path in world pixels (also used to build a canvas Path2D). */
+  d: string;
+  /** Cumulative pixel length at each route point; last entry = total length. */
+  cum: number[];
+  len: number;
+  /** Bounding box in grid units. */
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  width: number;
+  toWidth: number;
+  mismatch: boolean;
+  /** Midpoint of the longest straight run (grid units) — where the bus value pill goes. */
+  mid: Vec | null;
+  /** Delivery into a hub terminal (workshop). */
+  toHub: boolean;
+  from: PartInfo;
+  to: PartInfo;
+}
+
+export interface Scene {
+  circuit: Circuit;
+  project: Project;
+  parts: PartInfo[];
+  partById: Map<string, PartInfo>;
+  pins: PinInfo[];
+  pinByKey: Map<string, PinInfo>;
+  wires: WireInfo[];
+  wireById: Map<string, WireInfo>;
+  /** Number of wires leaving each output pin key. */
+  fanout: Map<string, number>;
+  connectedIn: Set<string>;
+  connectedOut: Set<string>;
+}
+
+export interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+function partInfo(part: Part, project: Project, prev: PartInfo | undefined): PartInfo {
+  // Reuse when the part object is unchanged (drags keep untouched parts by reference).
+  if (prev && prev.part === part && part.kind !== "chip") return prev;
+  const geom = partGeom(part, project);
+  // Chip geometry is cached per circuit object, so identity also tells us the chip definition is unchanged.
+  if (prev && prev.part === part && prev.geom === geom) return prev;
+  const s = rotatedSize(geom.w, geom.h, part.rot);
+  const pins: PinInfo[] = placedPins(part, project).map((pp) => ({ idx: -1, key: `${part.id}:${pp.spec.id}`, part: part.id, spec: pp.spec, pos: pp.pos, dir: pp.dir, side: pp.side }));
+  return { part, geom, x0: part.x, y0: part.y, x1: part.x + s.w, y1: part.y + s.h, pins };
+}
+
+function longestRunMid(pts: Vec[]): Vec | null {
+  let best = 0;
+  let mid: Vec | null = null;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const l = Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+    if (l > best) {
+      best = l;
+      mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
+  }
+  return best >= 3 ? mid : null;
+}
+
+function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined): WireInfo | null {
+  if (prev && prev.wire === wire && prev.from === from && prev.to === to) return prev;
+  const a = from.pins.find((p) => p.spec.id === wire.from.pin);
+  const b = to.pins.find((p) => p.spec.id === wire.to.pin);
+  if (!a || !b) return null;
+  const pts = routeWire(a.pos, a.dir, b.pos, b.dir);
+  const px = pts.map((p) => ({ x: p.x * G, y: p.y * G }));
+  const cum = [0];
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]!;
+    if (p.x < x0) x0 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.x > x1) x1 = p.x;
+    if (p.y > y1) y1 = p.y;
+    if (i > 0) cum.push(cum[i - 1]! + Math.hypot(px[i]!.x - px[i - 1]!.x, px[i]!.y - px[i - 1]!.y));
+  }
+  return {
+    idx: -1,
+    wire,
+    pts,
+    px,
+    d: roundedPath(px, 6),
+    cum,
+    len: cum[cum.length - 1]!,
+    x0,
+    y0,
+    x1,
+    y1,
+    width: a.spec.width,
+    toWidth: b.spec.width,
+    mismatch: a.spec.width !== b.spec.width,
+    mid: a.spec.width > 1 || b.spec.width > 1 ? longestRunMid(pts) : null,
+    toHub: wire.to.part.startsWith("hub_o"),
+    from,
+    to,
+  };
+}
+
+/**
+ * Index a circuit for rendering. Pass the previous scene to reuse parts and wire routes that did not change
+ * (dragging one part re-routes only the wires touching it).
+ */
+export function buildScene(circuit: Circuit, project: Project, prev?: Scene | null): Scene {
+  const reuse = prev && prev.circuit.id === circuit.id ? prev : null;
+  const parts: PartInfo[] = [];
+  const partById = new Map<string, PartInfo>();
+  const pins: PinInfo[] = [];
+  const pinByKey = new Map<string, PinInfo>();
+  for (const part of circuit.parts) {
+    const info = partInfo(part, project, reuse?.partById.get(part.id));
+    parts.push(info);
+    partById.set(part.id, info);
+    // Reused PinInfo objects are re-indexed in place; the previous scene is discarded once this one exists.
+    for (const pin of info.pins) {
+      pin.idx = pins.length;
+      pins.push(pin);
+      pinByKey.set(pin.key, pin);
+    }
+  }
+  const wires: WireInfo[] = [];
+  const wireById = new Map<string, WireInfo>();
+  const fanout = new Map<string, number>();
+  const connectedIn = new Set<string>();
+  const connectedOut = new Set<string>();
+  for (const w of circuit.wires) {
+    const outKey = `${w.from.part}:${w.from.pin}`;
+    const inKey = `${w.to.part}:${w.to.pin}`;
+    fanout.set(outKey, (fanout.get(outKey) ?? 0) + 1);
+    connectedOut.add(outKey);
+    connectedIn.add(inKey);
+    const from = partById.get(w.from.part);
+    const to = partById.get(w.to.part);
+    if (!from || !to) continue;
+    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id));
+    if (!info) continue;
+    if (info.idx !== wires.length && info.idx !== -1) info = { ...info };
+    info.idx = wires.length;
+    wires.push(info);
+    wireById.set(w.id, info);
+  }
+  return { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut };
+}
+
+/* ---------- Nets (per engine compile) ---------- */
+
+export interface NetSource {
+  netAt(partId: string, pinId: string, dir: "in" | "out"): number;
+}
+
+export interface SceneNets {
+  /** Driver net of each wire (index = WireInfo.idx). */
+  wire: Int32Array;
+  /** Net seen at each pin (index = PinInfo.idx). */
+  pin: Int32Array;
+}
+
+/** Resolve every wire's and pin's net once per compile so render loops only read numbers. */
+export function computeNets(scene: Scene, eng: NetSource): SceneNets {
+  const wire = new Int32Array(scene.wires.length);
+  const pin = new Int32Array(scene.pins.length);
+  for (const p of scene.pins) pin[p.idx] = eng.netAt(p.part, p.spec.id, p.spec.dir);
+  for (const w of scene.wires) {
+    const src = scene.pinByKey.get(`${w.wire.from.part}:${w.wire.from.pin}`);
+    wire[w.idx] = src && src.spec.dir === "out" ? pin[src.idx]! : eng.netAt(w.wire.from.part, w.wire.from.pin, "out");
+  }
+  return { wire, pin };
+}
+
+/* ---------- Viewport & level of detail ---------- */
+
+/** Below this zoom the canvas draws simplified parts and thin wires, without pins, labels or packets. */
+export const LOD_ZOOM = 0.45;
+/** At or above this zoom chips and boxes show their live pin legend. */
+export const DETAIL_ZOOM = 1.6;
+
+export const isLod = (zoom: number) => zoom < LOD_ZOOM;
+
+/** Visible world rectangle in grid units, grown by `marginPx` screen pixels on every side. */
+export function viewRect(cam: { x: number; y: number; zoom: number }, w: number, h: number, marginPx = 80): Rect {
+  const m = marginPx / cam.zoom;
+  return { x0: (cam.x - m) / G, y0: (cam.y - m) / G, x1: (cam.x + w / cam.zoom + m) / G, y1: (cam.y + h / cam.zoom + m) / G };
+}
+
+export const intersects = (a: Rect, b: Rect) => a.x0 <= b.x1 && a.x1 >= b.x0 && a.y0 <= b.y1 && a.y1 >= b.y0;
+
+export function visibleParts(scene: Scene, r: Rect): PartInfo[] {
+  const out: PartInfo[] = [];
+  // Labels sit a little outside the body; grow by 1 unit so they do not pop at the edge.
+  for (const p of scene.parts) if (p.x0 - 3 <= r.x1 && p.x1 + 3 >= r.x0 && p.y0 - 2 <= r.y1 && p.y1 + 1 >= r.y0) out.push(p);
+  return out;
+}
+
+export function visibleWires(scene: Scene, r: Rect): WireInfo[] {
+  const out: WireInfo[] = [];
+  for (const w of scene.wires) if (intersects(w, r)) out.push(w);
+  return out;
+}
+
+export function visiblePins(parts: PartInfo[]): PinInfo[] {
+  const out: PinInfo[] = [];
+  for (const p of parts) for (const pin of p.pins) out.push(pin);
+  return out;
+}
+
+/** Nearest wire within `tol` grid units of p (grid units), or null. Bounding boxes reject most wires cheaply. */
+export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
+  let best: WireInfo | null = null;
+  let bestD = tol;
+  for (const w of scene.wires) {
+    if (p.x < w.x0 - tol || p.x > w.x1 + tol || p.y < w.y0 - tol || p.y > w.y1 + tol) continue;
+    const d = distToPolyline(p, w.pts);
+    if (d <= bestD) {
+      bestD = d;
+      best = w;
+    }
+  }
+  return best;
+}
+
+/** Point at distance `s` (pixels) along a wire route, using the precomputed cumulative lengths. */
+export function pointAtLength(w: Pick<WireInfo, "px" | "cum">, s: number): Vec {
+  const { px, cum } = w;
+  if (px.length === 0) return { x: 0, y: 0 };
+  if (s <= 0) return px[0]!;
+  // binary search the segment
+  let lo = 1;
+  let hi = cum.length - 1;
+  if (s >= cum[hi]!) return px[hi]!;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid]! < s) lo = mid + 1;
+    else hi = mid;
+  }
+  const a = px[lo - 1]!;
+  const b = px[lo]!;
+  const l = cum[lo]! - cum[lo - 1]!;
+  const k = l === 0 ? 0 : (s - cum[lo - 1]!) / l;
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}

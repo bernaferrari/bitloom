@@ -1,0 +1,895 @@
+import type { Circuit, Part, Project, Side } from "./types";
+
+export type PinDir = "in" | "out";
+
+export interface PinSpec {
+  id: string;
+  dir: PinDir;
+  side: Side;
+  /** Offset along the side, in grid units, measured from the top or left edge. */
+  at: number;
+  width: number;
+  label?: string;
+  /** Value seen when nothing drives this input. Undefined means "floating" (X). */
+  pull?: number;
+  clock?: boolean;
+}
+
+export type PropSpec =
+  | { key: string; label: string; type: "int"; min: number; max: number }
+  | { key: string; label: string; type: "select"; options: { value: string; label: string }[] }
+  | { key: string; label: string; type: "color" }
+  | { key: string; label: string; type: "text" };
+
+export type Category = "io" | "gates" | "wiring" | "plexers" | "arith" | "memory" | "chips";
+
+export interface EvalIO {
+  iv: number[];
+  iu: number[];
+  ov: number[];
+  ou: number[];
+}
+
+export interface PartDef {
+  kind: string;
+  name: string;
+  category: Category;
+  blurb: string;
+  keywords: string;
+  defaults: Record<string, number | string | boolean>;
+  props: PropSpec[];
+  geom(p: Part["props"]): { w: number; h: number; pins: PinSpec[] };
+  /** Combinational / sequential behaviour. Missing for pure IO sinks. */
+  evaluate?(io: EvalIO, props: Part["props"], state: NodeState): void;
+  initState?(props: Part["props"]): NodeState;
+  /** "input" parts become chip pins on the left, "output" parts on the right. */
+  boundary?: "input" | "output";
+  /** Rough CMOS transistor count, used for the "cost" stat and level scoring. */
+  transistors(p: Part["props"]): number;
+  /** Counted as a logic gate for scoring. */
+  isGate?: boolean;
+  /** Physical package used in the board view. */
+  pkg?: (p: Part["props"]) => string;
+}
+
+export type NodeState = Record<string, unknown> & {
+  fb?: Uint8Array;
+  ver?: number;
+  value?: number;
+  lastClk?: number;
+  q?: number;
+  qu?: number;
+  mem?: Uint32Array;
+};
+
+export const mask = (w: number) => (w >= 32 ? 0xffffffff : ((1 << w) - 1) >>> 0);
+const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
+
+const BITS: PropSpec = { key: "bits", label: "Bits", type: "int", min: 1, max: 32 };
+const INPUTS: PropSpec = { key: "inputs", label: "Inputs", type: "int", min: 2, max: 8 };
+
+/* ---------- Gate helpers (4-valued per bit: 0, 1, X) ---------- */
+
+function andN(io: EvalIO, n: number, m: number) {
+  let one = m;
+  let zero = 0;
+  for (let i = 0; i < n; i++) {
+    const v = io.iv[i]!;
+    const u = io.iu[i]!;
+    one &= v & ~u;
+    zero |= ~v & ~u;
+  }
+  zero &= m;
+  return { v: one >>> 0, u: (~(one | zero) & m) >>> 0 };
+}
+
+function orN(io: EvalIO, n: number, m: number) {
+  let one = 0;
+  let zero = m;
+  for (let i = 0; i < n; i++) {
+    const v = io.iv[i]!;
+    const u = io.iu[i]!;
+    one |= v & ~u;
+    zero &= ~v & ~u;
+  }
+  one &= m;
+  return { v: one >>> 0, u: (~(one | zero) & m) >>> 0 };
+}
+
+function xorN(io: EvalIO, n: number, m: number) {
+  let v = 0;
+  let u = 0;
+  for (let i = 0; i < n; i++) {
+    v ^= io.iv[i]!;
+    u |= io.iu[i]!;
+  }
+  return { v: (v & ~u & m) >>> 0, u: (u & m) >>> 0 };
+}
+
+function gateGeom(p: Part["props"], w = 5) {
+  const n = num(p.inputs, 2);
+  const bits = num(p.bits, 1);
+  const h = n <= 3 ? 4 : n + 1;
+  const pins: PinSpec[] = [];
+  const slots = n === 2 ? [1, 3] : n === 3 ? [1, 2, 3] : Array.from({ length: n }, (_, i) => i + 1);
+  for (let i = 0; i < n; i++) pins.push({ id: `i${i}`, dir: "in", side: "l", at: slots[i]!, width: bits });
+  pins.push({ id: "o", dir: "out", side: "r", at: h / 2, width: bits });
+  return { w, h, pins };
+}
+
+type GateOp = "and" | "or" | "xor";
+function gate(kind: string, name: string, op: GateOp, invert: boolean, blurb: string, pkg: string, tPerIn: number): PartDef {
+  return {
+    kind,
+    name,
+    category: "gates",
+    blurb,
+    keywords: `${kind} gate logic ${name.toLowerCase()}`,
+    defaults: { inputs: 2, bits: 1 },
+    props: [INPUTS, BITS],
+    geom: (p) => gateGeom(p),
+    isGate: true,
+    pkg: () => pkg,
+    transistors: (p) => {
+      const n = num(p.inputs, 2);
+      return (tPerIn * n + (invert ? 0 : 2)) * num(p.bits, 1);
+    },
+    evaluate(io, p) {
+      const n = num(p.inputs, 2);
+      const m = mask(num(p.bits, 1));
+      const r = op === "and" ? andN(io, n, m) : op === "or" ? orN(io, n, m) : xorN(io, n, m);
+      io.ov[0] = invert ? (~r.v & ~r.u & m) >>> 0 : r.v;
+      io.ou[0] = r.u;
+    },
+  };
+}
+
+/* ---------- Definitions ---------- */
+
+const defs: PartDef[] = [
+  // ---- IO ----
+  {
+    kind: "switch",
+    name: "Switch",
+    category: "io",
+    blurb: "Click to flip between 0 and 1.",
+    keywords: "input toggle switch lever pin",
+    defaults: {},
+    props: [],
+    boundary: "input",
+    geom: () => ({ w: 4, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: 1 }] }),
+    initState: () => ({ value: 0 }),
+    evaluate(io, _p, s) {
+      io.ov[0] = (s.value ?? 0) & 1;
+      io.ou[0] = 0;
+    },
+    transistors: () => 0,
+    pkg: () => "SW",
+  },
+  {
+    kind: "button",
+    name: "Button",
+    category: "io",
+    blurb: "Outputs 1 only while held down.",
+    keywords: "input push momentary button",
+    defaults: {},
+    props: [],
+    boundary: "input",
+    geom: () => ({ w: 4, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: 1 }] }),
+    initState: () => ({ value: 0 }),
+    evaluate(io, _p, s) {
+      io.ov[0] = (s.value ?? 0) & 1;
+      io.ou[0] = 0;
+    },
+    transistors: () => 0,
+    pkg: () => "BTN",
+  },
+  {
+    kind: "number",
+    name: "Number In",
+    category: "io",
+    blurb: "A multi-bit input. Scroll or type to set the value.",
+    keywords: "input number bus value constant multi bit word",
+    defaults: { bits: 4 },
+    props: [BITS],
+    boundary: "input",
+    geom: (p) => ({ w: 6, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 4) }] }),
+    initState: () => ({ value: 0 }),
+    evaluate(io, p, s) {
+      io.ov[0] = ((s.value ?? 0) & mask(num(p.bits, 4))) >>> 0;
+      io.ou[0] = 0;
+    },
+    transistors: () => 0,
+    pkg: () => "DIP-SW",
+  },
+  {
+    kind: "clock",
+    name: "Clock",
+    category: "io",
+    blurb: "Ticks between 0 and 1 while the simulation runs.",
+    keywords: "clock clk oscillator tick timer",
+    defaults: {},
+    props: [],
+    geom: () => ({ w: 4, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: 1 }] }),
+    initState: () => ({ value: 0 }),
+    evaluate(io, _p, s) {
+      io.ov[0] = (s.value ?? 0) & 1;
+      io.ou[0] = 0;
+    },
+    transistors: () => 0,
+    pkg: () => "OSC",
+  },
+  {
+    kind: "const",
+    name: "Constant",
+    category: "io",
+    blurb: "A fixed value, like tying a pin to power or ground.",
+    keywords: "constant vcc gnd power ground high low tie",
+    defaults: { bits: 1, value: 1 },
+    props: [BITS, { key: "value", label: "Value", type: "int", min: 0, max: 0xffffffff }],
+    geom: (p) => ({ w: 2, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 1) }] }),
+    evaluate(io, p) {
+      io.ov[0] = (num(p.value, 1) & mask(num(p.bits, 1))) >>> 0;
+      io.ou[0] = 0;
+    },
+    transistors: () => 0,
+  },
+  {
+    kind: "led",
+    name: "Light",
+    category: "io",
+    blurb: "Glows when its input is 1.",
+    keywords: "output led light lamp bulb indicator",
+    defaults: { color: "#34f5a0" },
+    props: [{ key: "color", label: "Colour", type: "color" }],
+    boundary: "output",
+    geom: () => ({ w: 2, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: 1 }] }),
+    transistors: () => 0,
+    pkg: () => "LED",
+  },
+  {
+    kind: "probe",
+    name: "Display",
+    category: "io",
+    blurb: "Shows the value on a wire or bus.",
+    keywords: "output probe display number value readout hex decimal",
+    defaults: { bits: 4, format: "dec" },
+    props: [
+      BITS,
+      {
+        key: "format",
+        label: "Format",
+        type: "select",
+        options: [
+          { value: "dec", label: "Decimal" },
+          { value: "hex", label: "Hex" },
+          { value: "bin", label: "Binary" },
+          { value: "signed", label: "Signed" },
+        ],
+      },
+    ],
+    boundary: "output",
+    geom: (p) => ({ w: 6, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: num(p.bits, 4) }] }),
+    transistors: () => 0,
+    pkg: () => "LCD",
+  },
+  {
+    kind: "seg7",
+    name: "7-Segment",
+    category: "io",
+    blurb: "Seven separate segment inputs, a to g. Build your own decoder!",
+    keywords: "seven segment display 7seg digit",
+    defaults: { color: "#ff5a5f" },
+    props: [{ key: "color", label: "Colour", type: "color" }],
+    geom: () => ({
+      w: 6,
+      h: 9,
+      pins: "abcdefg".split("").map((c, i) => ({ id: c, dir: "in" as const, side: "l" as const, at: i + 1, width: 1, label: c })),
+    }),
+    transistors: () => 0,
+    pkg: () => "7SEG",
+  },
+  {
+    kind: "hex",
+    name: "Hex Digit",
+    category: "io",
+    blurb: "Shows a 4-bit value as a glowing hex digit.",
+    keywords: "hex digit display seven segment decoder nibble",
+    defaults: { color: "#ffb547" },
+    props: [{ key: "color", label: "Colour", type: "color" }],
+    geom: () => ({ w: 6, h: 8, pins: [{ id: "i", dir: "in", side: "l", at: 4, width: 4 }] }),
+    transistors: () => 0,
+    pkg: () => "7SEG",
+  },
+
+  {
+    kind: "screen",
+    name: "Screen",
+    category: "io",
+    blurb: "A pixel framebuffer. On each clock edge with WE=1, paints colour C at (X, Y). The start of a GPU.",
+    keywords: "screen display pixel framebuffer gpu monitor lcd matrix graphics vga",
+    defaults: { res: 4, color: "rgb" },
+    props: [
+      { key: "res", label: "Resolution (2ⁿ)", type: "int", min: 2, max: 5 },
+      {
+        key: "color",
+        label: "Colour",
+        type: "select",
+        options: [
+          { value: "mono", label: "Mono" },
+          { value: "rgb", label: "RGB" },
+        ],
+      },
+    ],
+    geom: (p) => {
+      const r = num(p.res, 4);
+      const cb = p.color === "mono" ? 1 : 3;
+      return {
+        w: 16,
+        h: 16,
+        pins: [
+          { id: "x", dir: "in", side: "l", at: 2, width: r, label: "X" },
+          { id: "y", dir: "in", side: "l", at: 5, width: r, label: "Y" },
+          { id: "c", dir: "in", side: "l", at: 8, width: cb, label: "C" },
+          { id: "we", dir: "in", side: "l", at: 11, width: 1, label: "WE", pull: 1 },
+          { id: "clk", dir: "in", side: "l", at: 14, width: 1, clock: true },
+        ],
+      };
+    },
+    initState: (p) => ({ fb: new Uint8Array(1 << (2 * num(p.res, 4))), ver: 0, lastClk: 0 }),
+    evaluate(io, p, s) {
+      const n = 1 << num(p.res, 4);
+      const fb = s.fb as Uint8Array;
+      const clkU = io.iu[4] !== 0;
+      const clk = io.iv[4]!;
+      // An unconnected clock means "immediate mode": write whenever WE is 1.
+      const edge = clkU ? true : s.lastClk === 0 && clk === 1;
+      s.lastClk = clkU ? -1 : clk;
+      if (edge && !io.iu[3] && io.iv[3] && !io.iu[0] && !io.iu[1]) {
+        const i = (io.iv[1]! % n) * n + (io.iv[0]! % n);
+        const c = io.iu[2] ? 0 : io.iv[2]!;
+        if (fb[i] !== c) {
+          fb[i] = c;
+          s.ver = ((s.ver as number) ?? 0) + 1;
+        }
+      }
+    },
+    transistors: () => 0,
+    pkg: () => "TFT",
+  },
+
+  // ---- Gates ----
+  {
+    kind: "not",
+    name: "NOT",
+    category: "gates",
+    blurb: "Flips 0 to 1 and 1 to 0.",
+    keywords: "not inverter invert negate",
+    defaults: { bits: 1 },
+    props: [BITS],
+    isGate: true,
+    geom: (p) => ({
+      w: 3,
+      h: 2,
+      pins: [
+        { id: "i0", dir: "in", side: "l", at: 1, width: num(p.bits, 1) },
+        { id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 1) },
+      ],
+    }),
+    evaluate(io, p) {
+      const m = mask(num(p.bits, 1));
+      io.ou[0] = io.iu[0]! & m;
+      io.ov[0] = (~io.iv[0]! & ~io.iu[0]! & m) >>> 0;
+    },
+    transistors: (p) => 2 * num(p.bits, 1),
+    pkg: () => "74HC04",
+  },
+  {
+    kind: "buf",
+    name: "Buffer",
+    category: "gates",
+    blurb: "Passes its input straight through.",
+    keywords: "buffer repeater pass",
+    defaults: { bits: 1 },
+    props: [BITS],
+    isGate: true,
+    geom: (p) => ({
+      w: 3,
+      h: 2,
+      pins: [
+        { id: "i0", dir: "in", side: "l", at: 1, width: num(p.bits, 1) },
+        { id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 1) },
+      ],
+    }),
+    evaluate(io) {
+      io.ov[0] = io.iv[0]!;
+      io.ou[0] = io.iu[0]!;
+    },
+    transistors: (p) => 4 * num(p.bits, 1),
+    pkg: () => "74HC125",
+  },
+  gate("and", "AND", "and", false, "1 only when every input is 1.", "74HC08", 2),
+  gate("or", "OR", "or", false, "1 when any input is 1.", "74HC32", 2),
+  gate("nand", "NAND", "and", true, "The universal gate. 0 only when every input is 1.", "74HC00", 2),
+  gate("nor", "NOR", "or", true, "1 only when every input is 0.", "74HC02", 2),
+  gate("xor", "XOR", "xor", false, "1 when an odd number of inputs are 1.", "74HC86", 4),
+  gate("xnor", "XNOR", "xor", true, "1 when an even number of inputs are 1.", "74HC266", 4),
+
+  // ---- Wiring ----
+  {
+    kind: "split",
+    name: "Splitter",
+    category: "wiring",
+    blurb: "Fans a bus out into individual bits.",
+    keywords: "splitter split bus bits fan out unbundle",
+    defaults: { bits: 4 },
+    props: [{ ...BITS, max: 16 } as PropSpec],
+    geom: (p) => {
+      const n = num(p.bits, 4);
+      const pins: PinSpec[] = [{ id: "i", dir: "in", side: "l", at: 1, width: n }];
+      for (let i = 0; i < n; i++) pins.push({ id: `b${i}`, dir: "out", side: "r", at: i + 1, width: 1, label: `${i}` });
+      return { w: 2, h: n + 1, pins };
+    },
+    evaluate(io, p) {
+      const n = num(p.bits, 4);
+      for (let i = 0; i < n; i++) {
+        io.ov[i] = (io.iv[0]! >>> i) & 1;
+        io.ou[i] = (io.iu[0]! >>> i) & 1;
+      }
+    },
+    transistors: () => 0,
+  },
+  {
+    kind: "merge",
+    name: "Merger",
+    category: "wiring",
+    blurb: "Bundles individual bits into one bus.",
+    keywords: "merger merge join bus bits bundle combine",
+    defaults: { bits: 4 },
+    props: [{ ...BITS, max: 16 } as PropSpec],
+    geom: (p) => {
+      const n = num(p.bits, 4);
+      const pins: PinSpec[] = [];
+      for (let i = 0; i < n; i++) pins.push({ id: `b${i}`, dir: "in", side: "l", at: i + 1, width: 1, label: `${i}` });
+      pins.push({ id: "o", dir: "out", side: "r", at: 1, width: n });
+      return { w: 2, h: n + 1, pins };
+    },
+    evaluate(io, p) {
+      const n = num(p.bits, 4);
+      let v = 0;
+      let u = 0;
+      for (let i = 0; i < n; i++) {
+        v |= (io.iv[i]! & 1) << i;
+        u |= (io.iu[i]! & 1) << i;
+      }
+      io.ov[0] = (v & ~u) >>> 0;
+      io.ou[0] = u >>> 0;
+    },
+    transistors: () => 0,
+  },
+
+  // ---- Plexers ----
+  {
+    kind: "mux",
+    name: "Multiplexer",
+    category: "plexers",
+    blurb: "Picks one of its inputs using the select lines.",
+    keywords: "mux multiplexer select choose switch selector",
+    defaults: { bits: 1, sel: 1 },
+    props: [BITS, { key: "sel", label: "Select bits", type: "int", min: 1, max: 3 }],
+    geom: (p) => {
+      const s = num(p.sel, 1);
+      const n = 1 << s;
+      const bits = num(p.bits, 1);
+      const h = n * 2 + 2;
+      const pins: PinSpec[] = [];
+      for (let i = 0; i < n; i++) pins.push({ id: `d${i}`, dir: "in", side: "l", at: 2 + i * 2, width: bits, label: `${i}` });
+      pins.push({ id: "s", dir: "in", side: "b", at: 2, width: s, label: "S" });
+      pins.push({ id: "o", dir: "out", side: "r", at: h / 2, width: bits });
+      return { w: 4, h, pins };
+    },
+    evaluate(io, p) {
+      const s = num(p.sel, 1);
+      const n = 1 << s;
+      if (io.iu[n]) {
+        io.ov[0] = 0;
+        io.ou[0] = mask(num(p.bits, 1));
+        return;
+      }
+      const k = io.iv[n]! & (n - 1);
+      io.ov[0] = io.iv[k]!;
+      io.ou[0] = io.iu[k]!;
+    },
+    transistors: (p) => 6 * (1 << num(p.sel, 1)) * num(p.bits, 1),
+    pkg: () => "74HC157",
+  },
+  {
+    kind: "demux",
+    name: "Demultiplexer",
+    category: "plexers",
+    blurb: "Routes one input to the output chosen by select.",
+    keywords: "demux demultiplexer route distribute",
+    defaults: { bits: 1, sel: 1 },
+    props: [BITS, { key: "sel", label: "Select bits", type: "int", min: 1, max: 3 }],
+    geom: (p) => {
+      const s = num(p.sel, 1);
+      const n = 1 << s;
+      const bits = num(p.bits, 1);
+      const h = n * 2 + 2;
+      const pins: PinSpec[] = [{ id: "i", dir: "in", side: "l", at: h / 2, width: bits }];
+      pins.push({ id: "s", dir: "in", side: "b", at: 2, width: s, label: "S" });
+      for (let i = 0; i < n; i++) pins.push({ id: `o${i}`, dir: "out", side: "r", at: 2 + i * 2, width: bits, label: `${i}` });
+      return { w: 4, h, pins };
+    },
+    evaluate(io, p) {
+      const n = 1 << num(p.sel, 1);
+      const m = mask(num(p.bits, 1));
+      const selU = io.iu[1]!;
+      const k = io.iv[1]! & (n - 1);
+      for (let i = 0; i < n; i++) {
+        if (selU) {
+          io.ov[i] = 0;
+          io.ou[i] = m;
+        } else if (i === k) {
+          io.ov[i] = io.iv[0]!;
+          io.ou[i] = io.iu[0]!;
+        } else {
+          io.ov[i] = 0;
+          io.ou[i] = 0;
+        }
+      }
+    },
+    transistors: (p) => 6 * (1 << num(p.sel, 1)) * num(p.bits, 1),
+    pkg: () => "74HC139",
+  },
+  {
+    kind: "decoder",
+    name: "Decoder",
+    category: "plexers",
+    blurb: "Turns a binary number into one active line.",
+    keywords: "decoder one hot address select",
+    defaults: { sel: 2 },
+    props: [{ key: "sel", label: "Select bits", type: "int", min: 1, max: 4 }],
+    geom: (p) => {
+      const s = num(p.sel, 2);
+      const n = 1 << s;
+      const h = n + 2;
+      const pins: PinSpec[] = [{ id: "s", dir: "in", side: "l", at: Math.floor(h / 2), width: s, label: "S" }];
+      for (let i = 0; i < n; i++) pins.push({ id: `o${i}`, dir: "out", side: "r", at: 1 + i, width: 1, label: `${i}` });
+      return { w: 4, h, pins };
+    },
+    evaluate(io, p) {
+      const n = 1 << num(p.sel, 2);
+      const u = io.iu[0]!;
+      const k = io.iv[0]!;
+      for (let i = 0; i < n; i++) {
+        io.ov[i] = !u && i === k ? 1 : 0;
+        io.ou[i] = u ? 1 : 0;
+      }
+    },
+    transistors: (p) => 2 * (1 << num(p.sel, 2)) * (num(p.sel, 2) + 1),
+    pkg: () => "74HC138",
+  },
+
+  // ---- Arithmetic ----
+  {
+    kind: "add",
+    name: "Adder",
+    category: "arith",
+    blurb: "Adds A + B + carry-in.",
+    keywords: "adder add sum plus arithmetic carry alu",
+    defaults: { bits: 4 },
+    props: [BITS],
+    geom: (p) => {
+      const b = num(p.bits, 4);
+      return {
+        w: 4,
+        h: 6,
+        pins: [
+          { id: "a", dir: "in", side: "l", at: 1, width: b, label: "A" },
+          { id: "b", dir: "in", side: "l", at: 3, width: b, label: "B" },
+          { id: "ci", dir: "in", side: "l", at: 5, width: 1, label: "Cin", pull: 0 },
+          { id: "s", dir: "out", side: "r", at: 2, width: b, label: "S" },
+          { id: "co", dir: "out", side: "r", at: 4, width: 1, label: "Cout" },
+        ],
+      };
+    },
+    evaluate(io, p) {
+      const b = num(p.bits, 4);
+      const m = mask(b);
+      if (io.iu[0] || io.iu[1] || io.iu[2]) {
+        io.ov[0] = 0;
+        io.ou[0] = m;
+        io.ov[1] = 0;
+        io.ou[1] = 1;
+        return;
+      }
+      const sum = io.iv[0]! + io.iv[1]! + (io.iv[2]! & 1);
+      io.ov[0] = (sum % 2 ** b) >>> 0;
+      io.ou[0] = 0;
+      io.ov[1] = sum >= 2 ** b ? 1 : 0;
+      io.ou[1] = 0;
+    },
+    transistors: (p) => 28 * num(p.bits, 4),
+    pkg: () => "74HC283",
+  },
+  {
+    kind: "cmp",
+    name: "Comparator",
+    category: "arith",
+    blurb: "Tells you whether A is less than, equal to, or greater than B.",
+    keywords: "comparator compare equal less greater",
+    defaults: { bits: 4 },
+    props: [BITS],
+    geom: (p) => {
+      const b = num(p.bits, 4);
+      return {
+        w: 4,
+        h: 4,
+        pins: [
+          { id: "a", dir: "in", side: "l", at: 1, width: b, label: "A" },
+          { id: "b", dir: "in", side: "l", at: 3, width: b, label: "B" },
+          { id: "lt", dir: "out", side: "r", at: 1, width: 1, label: "<" },
+          { id: "eq", dir: "out", side: "r", at: 2, width: 1, label: "=" },
+          { id: "gt", dir: "out", side: "r", at: 3, width: 1, label: ">" },
+        ],
+      };
+    },
+    evaluate(io) {
+      const u = io.iu[0] || io.iu[1] ? 1 : 0;
+      const a = io.iv[0]!;
+      const b = io.iv[1]!;
+      io.ov[0] = !u && a < b ? 1 : 0;
+      io.ov[1] = !u && a === b ? 1 : 0;
+      io.ov[2] = !u && a > b ? 1 : 0;
+      io.ou[0] = io.ou[1] = io.ou[2] = u;
+    },
+    transistors: (p) => 30 * num(p.bits, 4),
+    pkg: () => "74HC85",
+  },
+
+  // ---- Memory ----
+  {
+    kind: "dff",
+    name: "D Flip-Flop",
+    category: "memory",
+    blurb: "Remembers D on every rising clock edge.",
+    keywords: "flip flop dff d latch register memory bit edge",
+    defaults: {},
+    props: [],
+    geom: () => ({
+      w: 4,
+      h: 4,
+      pins: [
+        { id: "d", dir: "in", side: "l", at: 1, width: 1, label: "D" },
+        { id: "clk", dir: "in", side: "l", at: 3, width: 1, clock: true },
+        { id: "q", dir: "out", side: "r", at: 1, width: 1, label: "Q" },
+        { id: "qn", dir: "out", side: "r", at: 3, width: 1, label: "Q̅" },
+      ],
+    }),
+    initState: () => ({ q: 0, lastClk: 0 }),
+    evaluate(io, _p, s) {
+      const clk = io.iu[1] ? -1 : io.iv[1]!;
+      if (s.lastClk === 0 && clk === 1) {
+        s.q = io.iu[0] ? 0 : io.iv[0]! & 1;
+      }
+      s.lastClk = clk;
+      io.ov[0] = s.q ?? 0;
+      io.ou[0] = 0;
+      io.ov[1] = (s.q ?? 0) ^ 1;
+      io.ou[1] = 0;
+    },
+    transistors: () => 24,
+    pkg: () => "74HC74",
+  },
+  {
+    kind: "reg",
+    name: "Register",
+    category: "memory",
+    blurb: "Stores a whole word on each rising clock edge.",
+    keywords: "register store word latch memory",
+    defaults: { bits: 8 },
+    props: [BITS],
+    geom: (p) => {
+      const b = num(p.bits, 8);
+      return {
+        w: 5,
+        h: 6,
+        pins: [
+          { id: "d", dir: "in", side: "l", at: 1, width: b, label: "D" },
+          { id: "en", dir: "in", side: "l", at: 3, width: 1, label: "en", pull: 1 },
+          { id: "clk", dir: "in", side: "l", at: 5, width: 1, clock: true },
+          { id: "clr", dir: "in", side: "b", at: 2, width: 1, label: "clr", pull: 0 },
+          { id: "q", dir: "out", side: "r", at: 1, width: b, label: "Q" },
+        ],
+      };
+    },
+    initState: () => ({ q: 0, lastClk: 0 }),
+    evaluate(io, p, s) {
+      const m = mask(num(p.bits, 8));
+      const clk = io.iu[2] ? -1 : io.iv[2]!;
+      if (!io.iu[3] && io.iv[3]) s.q = 0;
+      else if (s.lastClk === 0 && clk === 1 && !io.iu[1] && io.iv[1]) s.q = (io.iv[0]! & ~io.iu[0]! & m) >>> 0;
+      s.lastClk = clk;
+      io.ov[0] = s.q ?? 0;
+      io.ou[0] = 0;
+    },
+    transistors: (p) => 26 * num(p.bits, 8),
+    pkg: () => "74HC574",
+  },
+  {
+    kind: "counter",
+    name: "Counter",
+    category: "memory",
+    blurb: "Counts up by one on each rising clock edge.",
+    keywords: "counter count increment timer program counter pc",
+    defaults: { bits: 4 },
+    props: [BITS],
+    geom: (p) => {
+      const b = num(p.bits, 4);
+      return {
+        w: 5,
+        h: 6,
+        pins: [
+          { id: "en", dir: "in", side: "l", at: 1, width: 1, label: "en", pull: 1 },
+          { id: "clk", dir: "in", side: "l", at: 3, width: 1, clock: true },
+          { id: "clr", dir: "in", side: "l", at: 5, width: 1, label: "clr", pull: 0 },
+          { id: "q", dir: "out", side: "r", at: 2, width: b, label: "Q" },
+          { id: "c", dir: "out", side: "r", at: 4, width: 1, label: "max" },
+        ],
+      };
+    },
+    initState: () => ({ q: 0, lastClk: 0 }),
+    evaluate(io, p, s) {
+      const m = mask(num(p.bits, 4));
+      const clk = io.iu[1] ? -1 : io.iv[1]!;
+      if (!io.iu[2] && io.iv[2]) s.q = 0;
+      else if (s.lastClk === 0 && clk === 1 && !io.iu[0] && io.iv[0]) s.q = (((s.q ?? 0) + 1) & m) >>> 0;
+      s.lastClk = clk;
+      io.ov[0] = s.q ?? 0;
+      io.ou[0] = 0;
+      io.ov[1] = s.q === m ? 1 : 0;
+      io.ou[1] = 0;
+    },
+    transistors: (p) => 40 * num(p.bits, 4),
+    pkg: () => "74HC161",
+  },
+  {
+    kind: "ram",
+    name: "RAM",
+    category: "memory",
+    blurb: "Read and write words by address. Writes on the clock edge when WE is 1.",
+    keywords: "ram memory sram storage address data write",
+    defaults: { bits: 8, addr: 4 },
+    props: [BITS, { key: "addr", label: "Address bits", type: "int", min: 1, max: 12 }],
+    geom: (p) => ({
+      w: 6,
+      h: 8,
+      pins: [
+        { id: "a", dir: "in", side: "l", at: 1, width: num(p.addr, 4), label: "A" },
+        { id: "d", dir: "in", side: "l", at: 3, width: num(p.bits, 8), label: "D" },
+        { id: "we", dir: "in", side: "l", at: 5, width: 1, label: "WE", pull: 0 },
+        { id: "clk", dir: "in", side: "l", at: 7, width: 1, clock: true },
+        { id: "q", dir: "out", side: "r", at: 4, width: num(p.bits, 8), label: "Q" },
+      ],
+    }),
+    initState: (p) => ({ mem: new Uint32Array(1 << num(p.addr, 4)), lastClk: 0 }),
+    evaluate(io, p, s) {
+      const m = mask(num(p.bits, 8));
+      const mem = s.mem!;
+      const clk = io.iu[3] ? -1 : io.iv[3]!;
+      if (s.lastClk === 0 && clk === 1 && !io.iu[2] && io.iv[2] && !io.iu[0]) mem[io.iv[0]! % mem.length] = io.iv[1]! & m;
+      s.lastClk = clk;
+      if (io.iu[0]) {
+        io.ov[0] = 0;
+        io.ou[0] = m;
+      } else {
+        io.ov[0] = mem[io.iv[0]! % mem.length]!;
+        io.ou[0] = 0;
+      }
+    },
+    transistors: (p) => 6 * num(p.bits, 8) * (1 << num(p.addr, 4)),
+    pkg: () => "62256",
+  },
+  {
+    kind: "rom",
+    name: "ROM",
+    category: "memory",
+    blurb: "A lookup table. Type hex words in the inspector.",
+    keywords: "rom memory lookup table program data eeprom",
+    defaults: { bits: 8, addr: 4, data: "00 01 02 03" },
+    props: [
+      BITS,
+      { key: "addr", label: "Address bits", type: "int", min: 1, max: 12 },
+      { key: "data", label: "Contents (hex)", type: "text" },
+    ],
+    geom: (p) => ({
+      w: 6,
+      h: 4,
+      pins: [
+        { id: "a", dir: "in", side: "l", at: 2, width: num(p.addr, 4), label: "A" },
+        { id: "q", dir: "out", side: "r", at: 2, width: num(p.bits, 8), label: "Q" },
+      ],
+    }),
+    evaluate(io, p) {
+      const m = mask(num(p.bits, 8));
+      if (io.iu[0]) {
+        io.ov[0] = 0;
+        io.ou[0] = m;
+        return;
+      }
+      const words = String(p.data ?? "").trim().split(/[\s,]+/);
+      const w = words[io.iv[0]!];
+      io.ov[0] = w ? (parseInt(w, 16) & m) >>> 0 || 0 : 0;
+      io.ou[0] = 0;
+    },
+    transistors: (p) => num(p.bits, 8) * (1 << num(p.addr, 4)),
+    pkg: () => "28C256",
+  },
+];
+
+export const LIBRARY: Record<string, PartDef> = Object.fromEntries(defs.map((d) => [d.kind, d]));
+
+export const CATEGORY_ORDER: Category[] = ["io", "gates", "wiring", "plexers", "arith", "memory", "chips"];
+
+/* ---------- Custom chips ---------- */
+
+export interface ChipPin {
+  partId: string;
+  label: string;
+  width: number;
+}
+
+export function chipBoundary(c: Circuit): { inputs: ChipPin[]; outputs: ChipPin[] } {
+  const inputs: ChipPin[] = [];
+  const outputs: ChipPin[] = [];
+  const sorted = [...c.parts].sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const p of sorted) {
+    const def = LIBRARY[p.kind];
+    if (!def?.boundary) continue;
+    const width = typeof p.props.bits === "number" && (p.kind === "number" || p.kind === "probe") ? p.props.bits : 1;
+    const pin = { partId: p.id, label: p.label || (def.boundary === "input" ? "in" : "out"), width };
+    (def.boundary === "input" ? inputs : outputs).push(pin);
+  }
+  return { inputs, outputs };
+}
+
+const chipGeomCache = new WeakMap<Circuit, { w: number; h: number; pins: PinSpec[] }>();
+
+export function chipGeom(c: Circuit) {
+  const cached = chipGeomCache.get(c);
+  if (cached) return cached;
+  const { inputs, outputs } = chipBoundary(c);
+  const rows = Math.max(inputs.length, outputs.length, 1);
+  const h = rows * 2;
+  const longest = Math.max(4, ...[...inputs, ...outputs].map((p) => p.label.length));
+  const w = Math.max(6, Math.min(12, Math.ceil(longest * 0.9) + 4));
+  const pins: PinSpec[] = [
+    ...inputs.map((p, i) => ({ id: p.partId, dir: "in" as const, side: "l" as const, at: 1 + i * 2, width: p.width, label: p.label })),
+    ...outputs.map((p, i) => ({ id: p.partId, dir: "out" as const, side: "r" as const, at: 1 + i * 2, width: p.width, label: p.label })),
+  ];
+  const g = { w, h, pins };
+  chipGeomCache.set(c, g);
+  return g;
+}
+
+export function partGeom(part: Part, project: Project) {
+  if (part.kind === "chip") {
+    const c = project.circuits[String(part.props.circuit)];
+    if (c) return chipGeom(c);
+    return { w: 6, h: 2, pins: [] as PinSpec[] };
+  }
+  const def = LIBRARY[part.kind];
+  if (!def) return { w: 2, h: 2, pins: [] as PinSpec[] };
+  return def.geom({ ...def.defaults, ...part.props });
+}
+
+export function partName(part: Part, project: Project) {
+  if (part.kind === "chip") return project.circuits[String(part.props.circuit)]?.name ?? "Missing chip";
+  return LIBRARY[part.kind]?.name ?? part.kind;
+}
+
+export function propsOf(part: Part) {
+  const def = LIBRARY[part.kind];
+  return def ? { ...def.defaults, ...part.props } : part.props;
+}

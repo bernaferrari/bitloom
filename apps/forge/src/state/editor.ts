@@ -1,0 +1,542 @@
+import { LIBRARY, chipBoundary, partGeom } from "../model/library";
+import { partBounds } from "../model/geometry";
+import type { Circuit, Note, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
+import { Engine } from "../sim/engine";
+import { createStore, uid } from "./store";
+import { detectLocale, type Locale } from "../i18n";
+
+export interface Camera {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface QuickAdd {
+  sx: number;
+  sy: number;
+  wx: number;
+  wy: number;
+  from?: PinRef & { dir: "in" | "out" };
+}
+
+export interface Toast {
+  id: string;
+  text: string;
+  tone?: "ok" | "warn" | "info";
+}
+
+export type Tool = "select" | "hand" | "wire";
+export type BottomTab = "waves" | "table" | "verilog";
+
+export interface EditorState {
+  project: Project;
+  active: string;
+  trail: string[];
+  selection: string[];
+  tool: Tool;
+  view: ViewMode;
+  camera: Camera;
+  running: boolean;
+  speed: number;
+  leftTab: "parts" | "layers";
+  bottom: BottomTab | null;
+  quickAdd: QuickAdd | null;
+  palette: boolean;
+  locale: Locale;
+  sound: boolean;
+  toasts: Toast[];
+  past: Project[];
+  future: Project[];
+  screen: "home" | "editor" | "course" | "research";
+  courseTopic: string;
+  /** Set when the lab was opened from a course card, so we can offer a way back. */
+  fromCourse: boolean;
+  levelPanel: boolean;
+  shortcuts: boolean;
+  slowmo: boolean;
+  showCritical: boolean;
+}
+
+export const CHIP_COLORS = ["#7c5cff", "#ff6b9d", "#2dd4bf", "#f59e0b", "#60a5fa", "#a3e635", "#f472b6", "#fb7185"];
+
+export function emptyCircuit(name = "Main"): Circuit {
+  return { id: uid("c_"), name, parts: [], wires: [], notes: [] };
+}
+
+export function emptyProject(name = "Untitled circuit"): Project {
+  const main = emptyCircuit();
+  return { id: uid("p_"), name, main: main.id, circuits: { [main.id]: main }, updatedAt: Date.now() };
+}
+
+const initial = emptyProject();
+
+export const editor = createStore<EditorState>({
+  project: initial,
+  active: initial.main,
+  trail: [],
+  selection: [],
+  tool: "select",
+  view: "2d",
+  camera: { x: 0, y: 0, zoom: 1.6 },
+  running: true,
+  speed: 2,
+  leftTab: "parts",
+  bottom: null,
+  quickAdd: null,
+  palette: false,
+  locale: detectLocale(),
+  sound: true,
+  toasts: [],
+  past: [],
+  future: [],
+  screen: "home",
+  levelPanel: true,
+  shortcuts: false,
+  slowmo: false,
+  showCritical: false,
+  courseTopic: "info",
+  fromCourse: false,
+});
+
+export const engine = new Engine();
+
+/* ---------- Engine sync ---------- */
+
+let compiledFor: { project: Project | null; active: string } = { project: null, active: "" };
+editor.subscribe(() => {
+  const s = editor.get();
+  if (s.project !== compiledFor.project || s.active !== compiledFor.active) {
+    compiledFor = { project: s.project, active: s.active };
+    engine.compile(s.project, s.active);
+    engine.notify();
+  }
+  if (engine.slowmo !== s.slowmo) engine.setSlowmo(s.slowmo);
+});
+engine.compile(initial, initial.main);
+
+/* ---------- Document helpers ---------- */
+
+export const activeCircuit = (s: EditorState = editor.get()) => s.project.circuits[s.active]!;
+
+function withCircuit(p: Project, id: string, fn: (c: Circuit) => Circuit): Project {
+  const c = p.circuits[id];
+  if (!c) return p;
+  return { ...p, circuits: { ...p.circuits, [id]: fn(c) }, updatedAt: Date.now() };
+}
+
+const HISTORY = 200;
+
+/** Apply a document change as one undoable step. */
+export function commit(fn: (c: Circuit, p: Project) => Circuit | Project, opts: { selection?: string[] } = {}) {
+  const s = editor.get();
+  const res = fn(s.project.circuits[s.active]!, s.project);
+  const next = "circuits" in res ? { ...res, updatedAt: Date.now() } : withCircuit(s.project, s.active, () => res);
+  if (next === s.project) return;
+  editor.set({
+    project: next,
+    past: [...s.past.slice(-HISTORY), s.project],
+    future: [],
+    ...(opts.selection ? { selection: opts.selection } : {}),
+  });
+}
+
+let gestureBase: Project | null = null;
+/** Live updates during a drag; the whole gesture becomes one undo step. */
+export function beginGesture() {
+  gestureBase = editor.get().project;
+}
+export function live(fn: (c: Circuit) => Circuit) {
+  const s = editor.get();
+  editor.set({ project: withCircuit(s.project, s.active, fn) });
+}
+export function endGesture() {
+  const s = editor.get();
+  if (gestureBase && gestureBase !== s.project) {
+    editor.set({ past: [...s.past.slice(-HISTORY), gestureBase], future: [] });
+  }
+  gestureBase = null;
+}
+
+export function undo() {
+  const s = editor.get();
+  const prev = s.past[s.past.length - 1];
+  if (!prev) return;
+  editor.set({
+    project: prev,
+    past: s.past.slice(0, -1),
+    future: [s.project, ...s.future],
+    active: prev.circuits[s.active] ? s.active : prev.main,
+  });
+}
+
+export function redo() {
+  const s = editor.get();
+  const next = s.future[0];
+  if (!next) return;
+  editor.set({
+    project: next,
+    future: s.future.slice(1),
+    past: [...s.past, s.project],
+    active: next.circuits[s.active] ? s.active : next.main,
+  });
+}
+
+/* ---------- Toasts ---------- */
+
+export function toast(text: string, tone: Toast["tone"] = "info") {
+  const t = { id: uid(), text, tone };
+  editor.set((s) => ({ toasts: [...s.toasts.slice(-2), t] }));
+  setTimeout(() => editor.set((s) => ({ toasts: s.toasts.filter((x) => x.id !== t.id) })), 2600);
+}
+
+/* ---------- Parts & wires ---------- */
+
+export function addPart(kind: string, x: number, y: number, props: Part["props"] = {}): string {
+  const id = uid("n_");
+  const def = LIBRARY[kind];
+  const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot: 0, props: def ? { ...props } : props };
+  if (kind === "switch" || kind === "led" || kind === "number" || kind === "probe") {
+    const c = activeCircuit();
+    const n = c.parts.filter((p) => p.kind === kind).length;
+    const base = kind === "switch" || kind === "number" ? "ABCDEFGHIJKLMNOP" : "YZWVUTSRQ";
+    part.label = n < base.length ? base[n] : `${kind}${n}`;
+  }
+  commit((c) => ({ ...c, parts: [...c.parts, part] }), { selection: [id] });
+  return id;
+}
+
+export function addChip(circuitId: string, x: number, y: number) {
+  return addPart("chip", x, y, { circuit: circuitId });
+}
+
+/** Connect two pins; direction is normalised so wires always run output → input. */
+export function connect(a: PinRef & { dir: "in" | "out" }, b: PinRef & { dir: "in" | "out" }) {
+  if (a.dir === b.dir) return false;
+  const from = a.dir === "out" ? a : b;
+  const to = a.dir === "out" ? b : a;
+  if (from.part === to.part && from.pin === to.pin) return false;
+  const wire: Wire = { id: uid("w_"), from: { part: from.part, pin: from.pin }, to: { part: to.part, pin: to.pin } };
+  commit((c) => ({
+    ...c,
+    wires: [...c.wires.filter((w) => !(w.to.part === to.part && w.to.pin === to.pin)), wire],
+  }));
+  return true;
+}
+
+export function deleteSelection() {
+  const s = editor.get();
+  const sel = new Set(s.selection);
+  if (!sel.size) return;
+  const c = activeCircuit(s);
+  const locked = new Set(c.parts.filter((p) => p.locked).map((p) => p.id));
+  commit(
+    (c) => ({
+      ...c,
+      parts: c.parts.filter((p) => !sel.has(p.id) || locked.has(p.id)),
+      notes: c.notes.filter((n) => !sel.has(n.id)),
+      wires: c.wires.filter((w) => !sel.has(w.id) && !((sel.has(w.from.part) && !locked.has(w.from.part)) || (sel.has(w.to.part) && !locked.has(w.to.part)))),
+    }),
+    { selection: [] },
+  );
+}
+
+export function rotateSelection(dir: 1 | -1 = 1) {
+  const s = editor.get();
+  const sel = new Set(s.selection);
+  commit((c) => ({
+    ...c,
+    parts: c.parts.map((p) => {
+      if (!sel.has(p.id) || p.locked) return p;
+      const g = partGeom(p, s.project);
+      const before = partBounds(p, s.project);
+      const rot = (((p.rot + dir) % 4) + 4) % 4 as Rot;
+      const after = { w: rot % 2 ? g.h : g.w, h: rot % 2 ? g.w : g.h };
+      // rotate around the body centre
+      return { ...p, rot, x: Math.round(p.x + (before.w - after.w) / 2), y: Math.round(p.y + (before.h - after.h) / 2) };
+    }),
+  }));
+}
+
+export function setProp(partId: string, key: string, value: number | string | boolean) {
+  commit((c) => ({
+    ...c,
+    parts: c.parts.map((p) => (p.id === partId ? { ...p, props: { ...p.props, [key]: value } } : p)),
+    // drop wires whose pins disappeared because the shape changed
+  }));
+  pruneDanglingWires();
+}
+
+export function setLabel(partId: string, label: string) {
+  commit((c) => ({ ...c, parts: c.parts.map((p) => (p.id === partId ? { ...p, label } : p)) }));
+}
+
+export function pruneDanglingWires() {
+  const s = editor.get();
+  const c = activeCircuit(s);
+  const pins = new Map(c.parts.map((p) => [p.id, new Set(partGeom(p, s.project).pins.map((x) => x.id))]));
+  const ok = (r: PinRef) => pins.get(r.part)?.has(r.pin);
+  const wires = c.wires.filter((w) => ok(w.from) && ok(w.to));
+  if (wires.length !== c.wires.length) {
+    editor.set({ project: withCircuit(s.project, s.active, (c) => ({ ...c, wires })) });
+  }
+}
+
+/* ---------- Clipboard ---------- */
+
+let clipboard: { parts: Part[]; wires: Wire[]; notes: Note[] } | null = null;
+
+export function copySelection() {
+  const s = editor.get();
+  const sel = new Set(s.selection);
+  const c = activeCircuit(s);
+  const parts = c.parts.filter((p) => sel.has(p.id));
+  const ids = new Set(parts.map((p) => p.id));
+  clipboard = {
+    parts,
+    wires: c.wires.filter((w) => ids.has(w.from.part) && ids.has(w.to.part)),
+    notes: c.notes.filter((n) => sel.has(n.id)),
+  };
+  return parts.length + clipboard.notes.length;
+}
+
+export function paste(offset = 2) {
+  if (!clipboard) return;
+  const map = new Map<string, string>();
+  const parts = clipboard.parts.map((p) => {
+    const id = uid("n_");
+    map.set(p.id, id);
+    return { ...p, id, x: p.x + offset, y: p.y + offset, locked: false };
+  });
+  const wires = clipboard.wires.map((w) => ({
+    id: uid("w_"),
+    from: { part: map.get(w.from.part)!, pin: w.from.pin },
+    to: { part: map.get(w.to.part)!, pin: w.to.pin },
+  }));
+  const notes = clipboard.notes.map((n) => ({ ...n, id: uid("t_"), x: n.x + offset, y: n.y + offset }));
+  commit((c) => ({ ...c, parts: [...c.parts, ...parts], wires: [...c.wires, ...wires], notes: [...c.notes, ...notes] }), {
+    selection: [...parts.map((p) => p.id), ...notes.map((n) => n.id)],
+  });
+  clipboard = { parts, wires, notes };
+}
+
+export function duplicateSelection() {
+  if (copySelection()) paste(2);
+}
+
+export function selectAll() {
+  const c = activeCircuit();
+  editor.set({ selection: [...c.parts.map((p) => p.id), ...c.notes.map((n) => n.id)] });
+}
+
+/* ---------- Notes ---------- */
+
+export function addNote(x: number, y: number) {
+  const id = uid("t_");
+  commit((c) => ({ ...c, notes: [...c.notes, { id, x: Math.round(x), y: Math.round(y), text: "", color: "#fde68a" }] }), { selection: [id] });
+  return id;
+}
+
+export function setNoteText(id: string, text: string) {
+  commit((c) => ({ ...c, notes: c.notes.map((n) => (n.id === id ? { ...n, text } : n)) }));
+}
+
+/* ---------- Chips ---------- */
+
+/** Figma-style "create component": turn the selection into a reusable chip. */
+export function makeChipFromSelection(name: string) {
+  const s = editor.get();
+  const c = activeCircuit(s);
+  const sel = new Set(s.selection.filter((id) => c.parts.some((p) => p.id === id && !p.locked)));
+  if (!sel.size) return null;
+  const inside = c.parts.filter((p) => sel.has(p.id));
+  const bounds = inside.map((p) => partBounds(p, s.project));
+  const minX = Math.min(...bounds.map((b) => b.x));
+  const maxX = Math.max(...bounds.map((b) => b.x + b.w));
+  const minY = Math.min(...bounds.map((b) => b.y));
+  const maxY = Math.max(...bounds.map((b) => b.y + b.h));
+
+  const chipId = uid("c_");
+  const instId = uid("n_");
+  const innerParts: Part[] = inside.map((p) => ({ ...p, x: p.x - minX + 10, y: p.y - minY + 2 }));
+  const innerWires: Wire[] = [];
+  const outerWires: Wire[] = [];
+  const inMap = new Map<string, Part>();
+  const outMap = new Map<string, Part>();
+  const width = (r: PinRef) => {
+    const part = c.parts.find((p) => p.id === r.part);
+    return part ? (partGeom(part, s.project).pins.find((x) => x.id === r.pin)?.width ?? 1) : 1;
+  };
+  let inRow = 0;
+  let outRow = 0;
+  for (const w of c.wires) {
+    const a = sel.has(w.from.part);
+    const b = sel.has(w.to.part);
+    if (a && b) innerWires.push(w);
+    else if (!a && b) {
+      const key = `${w.from.part}:${w.from.pin}`;
+      let bp = inMap.get(key);
+      if (!bp) {
+        const wd = width(w.from);
+        const src = c.parts.find((p) => p.id === w.from.part);
+        bp = {
+          id: uid("n_"),
+          kind: wd > 1 ? "number" : "switch",
+          x: 0,
+          y: 2 + inRow * 3,
+          rot: 0,
+          props: wd > 1 ? { bits: wd } : {},
+          label: src?.label || `in${inRow}`,
+        };
+        inRow++;
+        inMap.set(key, bp);
+        innerParts.push(bp);
+        outerWires.push({ id: uid("w_"), from: w.from, to: { part: instId, pin: bp.id } });
+      }
+      innerWires.push({ id: uid("w_"), from: { part: bp.id, pin: "o" }, to: w.to });
+    } else if (a && !b) {
+      const key = `${w.from.part}:${w.from.pin}`;
+      let bp = outMap.get(key);
+      if (!bp) {
+        const wd = width(w.from);
+        const dst = c.parts.find((p) => p.id === w.to.part);
+        bp = {
+          id: uid("n_"),
+          kind: wd > 1 ? "probe" : "led",
+          x: maxX - minX + 18,
+          y: 2 + outRow * 3,
+          rot: 0,
+          props: wd > 1 ? { bits: wd } : {},
+          label: dst?.label || `out${outRow}`,
+        };
+        outRow++;
+        outMap.set(key, bp);
+        innerParts.push(bp);
+        innerWires.push({ id: uid("w_"), from: w.from, to: { part: bp.id, pin: "i" } });
+      }
+      outerWires.push({ id: uid("w_"), from: { part: instId, pin: bp.id }, to: w.to });
+    }
+  }
+  const chip: Circuit = {
+    id: chipId,
+    name,
+    parts: innerParts,
+    wires: innerWires,
+    notes: [],
+    isChip: true,
+    color: CHIP_COLORS[Object.values(s.project.circuits).filter((x) => x.isChip).length % CHIP_COLORS.length],
+    glyph: name.slice(0, 4).toUpperCase(),
+  };
+  const inst: Part = {
+    id: instId,
+    kind: "chip",
+    x: Math.round((minX + maxX) / 2 - 3),
+    y: Math.round((minY + maxY) / 2 - 2),
+    rot: 0,
+    props: { circuit: chipId },
+  };
+  commit(
+    (cur, p) => ({
+      ...p,
+      circuits: {
+        ...p.circuits,
+        [chipId]: chip,
+        [cur.id]: {
+          ...cur,
+          parts: [...cur.parts.filter((x) => !sel.has(x.id)), inst],
+          wires: [...cur.wires.filter((w) => !sel.has(w.from.part) && !sel.has(w.to.part)), ...outerWires],
+        },
+      },
+    }),
+    { selection: [instId] },
+  );
+  return chipId;
+}
+
+/** Save the current circuit as a reusable chip (copy), keeping your workspace. */
+export function saveCircuitAsChip(name: string) {
+  const s = editor.get();
+  const c = activeCircuit(s);
+  const { inputs, outputs } = chipBoundary(c);
+  if (!inputs.length && !outputs.length) return null;
+  const id = uid("c_");
+  const chip: Circuit = {
+    ...structuredClone(c),
+    id,
+    name,
+    isChip: true,
+    color: CHIP_COLORS[Object.values(s.project.circuits).filter((x) => x.isChip).length % CHIP_COLORS.length],
+    glyph: name.slice(0, 4).toUpperCase(),
+  };
+  chip.parts = chip.parts.map((p) => ({ ...p, locked: false }));
+  commit((_c, p) => ({ ...p, circuits: { ...p.circuits, [id]: chip } }));
+  return id;
+}
+
+export function enterChip(partId: string) {
+  const s = editor.get();
+  const part = activeCircuit(s).parts.find((p) => p.id === partId);
+  if (!part || part.kind !== "chip") return;
+  const cid = String(part.props.circuit);
+  if (!s.project.circuits[cid]) return;
+  editor.set({ active: cid, trail: [...s.trail, s.active], selection: [] });
+  requestFit();
+}
+
+export function openCircuit(id: string) {
+  const s = editor.get();
+  if (!s.project.circuits[id] || id === s.active) return;
+  editor.set({ active: id, trail: id === s.project.main ? [] : [s.project.main], selection: [] });
+  requestFit();
+}
+
+export function exitChip() {
+  const s = editor.get();
+  const back = s.trail[s.trail.length - 1];
+  if (!back) return;
+  editor.set({ active: back, trail: s.trail.slice(0, -1), selection: [] });
+  requestFit();
+}
+
+export function updateChipMeta(id: string, patch: Partial<Pick<Circuit, "name" | "color" | "glyph">>) {
+  commit((_c, p) => ({ ...p, circuits: { ...p.circuits, [id]: { ...p.circuits[id]!, ...patch } } }));
+}
+
+export function deleteChipDefinition(id: string) {
+  const s = editor.get();
+  const used = Object.values(s.project.circuits).some((c) => c.parts.some((p) => p.kind === "chip" && p.props.circuit === id));
+  if (used) return false;
+  commit((_c, p) => {
+    const circuits = { ...p.circuits };
+    delete circuits[id];
+    return { ...p, circuits };
+  });
+  return true;
+}
+
+/* ---------- Camera ---------- */
+
+let fitRequested = 0;
+export const fitSignal = { get: () => fitRequested };
+export function requestFit() {
+  fitRequested++;
+  editor.set({});
+}
+
+export function setView(view: ViewMode) {
+  editor.set({ view, quickAdd: null });
+}
+
+export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
+  editor.set({
+    project,
+    active: project.main,
+    trail: [],
+    selection: [],
+    past: [],
+    future: [],
+    screen: "editor",
+    quickAdd: null,
+    view: "2d",
+  });
+  if (opts.fit !== false) requestFit();
+}

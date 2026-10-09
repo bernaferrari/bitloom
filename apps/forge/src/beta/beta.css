@@ -1,0 +1,342 @@
+.bl {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr);
+  gap: 16px;
+}
+.bl-left,
+.bl-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.bl-editor {
+  display: flex;
+  height: 340px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: #090b10;
+  overflow: hidden;
+  font: 13px/20px var(--mono);
+}
+.bl-gutter {
+  width: 40px;
+  flex-shrink: 0;
+  padding: 10px 0;
+  overflow: hidden;
+  color: var(--text-3);
+  text-align: right;
+  background: #0c0f15;
+  border-right: 1px solid var(--line);
+  user-select: none;
+}
+.bl-gutter div {
+  height: 20px;
+  padding-right: 8px;
+  font-size: 11px;
+}
+.bl-gutter div.err {
+  color: var(--sig-err);
+  background: rgba(255, 90, 95, 0.12);
+}
+.bl-gutter div.pc {
+  color: var(--sig-high);
+  background: rgba(52, 245, 160, 0.12);
+}
+.bl-code {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.bl-code pre,
+.bl-code textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px 12px;
+  font: inherit;
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+.bl-code pre {
+  color: #c9d1e6;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+.bl-code pre::-webkit-scrollbar {
+  display: none;
+}
+.bl-code textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--sig-high);
+  border: 0;
+  outline: none;
+  resize: none;
+  user-select: text;
+}
+.bl-code textarea::selection {
+  background: rgba(124, 140, 255, 0.3);
+  color: transparent;
+}
+.bc-c {
+  color: #5c6a85;
+  font-style: italic;
+}
+.bc-n {
+  color: #ffb547;
+}
+.bc-i {
+  color: #7c8cff;
+  font-weight: 600;
+}
+.bc-m {
+  color: #c792ea;
+  font-weight: 600;
+}
+.bc-r {
+  color: #34f5a0;
+}
+.bc-l {
+  color: #f472b6;
+  font-weight: 600;
+}
+.bl-errors {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 90, 95, 0.1);
+  border: 1px solid rgba(255, 90, 95, 0.3);
+  color: #ffb3b5;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bl-errors b {
+  color: var(--sig-err);
+  margin-right: 6px;
+}
+.bl-select {
+  height: 30px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  padding: 0 6px;
+}
+.bl-result {
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  animation: pop 200ms var(--ease);
+}
+.bl-result.pass {
+  border-color: rgba(52, 245, 160, 0.4);
+}
+.bl-result.fail {
+  border-color: rgba(255, 90, 95, 0.35);
+}
+.bl-verdict {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.bl-result.pass .bl-verdict {
+  color: var(--sig-high);
+}
+.bl-result.fail .bl-verdict {
+  color: #ff9a9d;
+}
+.bl-stars {
+  margin-left: auto;
+  color: #ffd166;
+  letter-spacing: 2px;
+  font-size: 16px;
+}
+.bl-score {
+  display: flex;
+  gap: 16px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.bl-score b {
+  font-family: var(--mono);
+  color: var(--text);
+}
+.bl-test {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.bl-test.ok > span:first-child {
+  color: var(--sig-high);
+}
+.bl-test.bad > span:first-child {
+  color: var(--sig-err);
+}
+.bl-test em {
+  color: var(--sig-err);
+  font-style: normal;
+}
+.bl-panel {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  overflow: hidden;
+}
+.bl-panel-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--line);
+}
+.bl-panel-head .mono {
+  color: var(--text-3);
+  font-weight: 500;
+}
+.bl-regs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.bl-reg {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 7px;
+  background: var(--panel-2);
+  font: 11.5px var(--mono);
+  transition: background 300ms;
+}
+.bl-reg span {
+  color: var(--text-3);
+  font-size: 10px;
+}
+.bl-reg b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bl-reg.zero b {
+  color: var(--text-3);
+  font-weight: 400;
+}
+.bl-reg.hot {
+  background: rgba(52, 245, 160, 0.2);
+}
+.bl-reg.hot b {
+  color: var(--sig-high);
+}
+.bl-now {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--sig-high);
+  border-top: 1px solid var(--line);
+}
+.bl-stack {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  gap: 2px;
+  max-height: 260px;
+  overflow: auto;
+}
+.bl-slot {
+  display: grid;
+  grid-template-columns: 56px 64px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 12px;
+  animation: pop 160ms var(--ease);
+}
+.bl-slot span {
+  color: var(--text-3);
+  font-size: 10.5px;
+}
+.bl-slot b {
+  font-family: var(--mono);
+}
+.bl-slot em {
+  font-style: normal;
+  font: 600 10.5px var(--mono);
+  color: var(--accent-2);
+}
+.bl-slot em.bp {
+  color: #f472b6;
+}
+.bl-slot.top {
+  outline: 1px solid var(--accent);
+}
+.bl-slot.bp {
+  border-left: 3px solid #f472b6;
+}
+@media (max-width: 860px) {
+  .bl {
+    grid-template-columns: 1fr;
+  }
+  .bl-editor {
+    height: 280px;
+  }
+}
+
+.bl-slot em.role {
+  color: var(--text-3);
+  font: 500 10.5px Inter, sans-serif;
+}
+.bl-slot.f0 {
+  background: rgba(124, 140, 255, 0.1);
+}
+.bl-slot.f1 {
+  background: rgba(52, 245, 160, 0.08);
+}
+.bl-slot.f2 {
+  background: rgba(255, 181, 71, 0.08);
+}
+.bl-slot.f3 {
+  background: rgba(244, 114, 182, 0.08);
+}
+
+.bl-mem {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 4px;
+  padding: 6px;
+}
+.bl-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: var(--panel);
+  font-size: 12px;
+  transition: background 200ms;
+}
+.bl-cell span {
+  color: var(--text-3);
+  font-size: 10px;
+}
+.bl-cell b {
+  font-family: var(--mono);
+}
+.bl-cell em {
+  font: 600 10px var(--mono);
+  font-style: normal;
+  color: var(--accent-2);
+}
+.bl-cell.hot {
+  background: rgba(52, 245, 160, 0.18);
+}

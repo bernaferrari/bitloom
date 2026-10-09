@@ -1,0 +1,1033 @@
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { G, type Note, type Part, type Vec } from "../model/types";
+import { LIBRARY, partGeom, propsOf } from "../model/library";
+import { placedPins, roundedPath, routeWire } from "../model/geometry";
+import {
+  activeCircuit,
+  beginGesture,
+  connect,
+  copySelection,
+  editor,
+  endGesture,
+  engine,
+  enterChip,
+  fitSignal,
+  live,
+  paste,
+  setNoteText,
+  type Camera,
+} from "../state/editor";
+import { useStore } from "../state/store";
+import { PartBody, PartLod, SvgDefs, formatValue, friendlyName, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
+import { partBlurb, partLabel } from "../i18n";
+import { keyState } from "../ui/keys";
+import { viewport } from "./place";
+import { dies, ghost } from "../game/ghost";
+import { I } from "../ui/icons";
+import { openChipDialog } from "../ui/Overlays";
+import { addNote, deleteSelection, duplicateSelection, requestFit, rotateSelection, selectAll } from "../state/editor";
+import { sfx } from "../ui/sound";
+import { useT } from "../ui/useT";
+import { DETAIL_ZOOM, buildScene, computeNets, isLod, pickWire, viewRect, visibleParts, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
+import { FlowLayer } from "./flowLayer";
+
+type Drag =
+  | { type: "pan"; sx: number; sy: number; cam: Camera }
+  | { type: "marquee"; x0: number; y0: number; x1: number; y1: number; base: string[] }
+  | {
+      type: "move";
+      gx: number;
+      gy: number;
+      origin: Map<string, Vec>;
+      moved: boolean;
+      clicked?: string;
+      shiftToggle?: string;
+      sx: number;
+      sy: number;
+    }
+  | { type: "wire"; from: { part: string; pin: string; dir: "in" | "out" }; pin: PinInfo; cur: Vec; target: { part: string; pin: string; dir: "in" | "out"; pos: Vec } | null }
+  | { type: "press"; key: string };
+
+interface Hover {
+  sx: number;
+  sy: number;
+  text: string;
+  sub?: string;
+}
+
+export const MIN_ZOOM = 0.2;
+export const MAX_ZOOM = 6;
+
+export function screenToWorld(cam: Camera, sx: number, sy: number): Vec {
+  return { x: sx / cam.zoom + cam.x, y: sy / cam.zoom + cam.y };
+}
+
+export function zoomAt(cam: Camera, sx: number, sy: number, factor: number): Camera {
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, cam.zoom * factor));
+  const w = screenToWorld(cam, sx, sy);
+  return { zoom, x: w.x - sx / zoom, y: w.y - sy / zoom };
+}
+
+const netVal = (net: number, width: number) => engine.value(net, width);
+
+export function Canvas2D() {
+  const t = useT();
+  const project = useStore(editor, (s) => s.project);
+  const active = useStore(editor, (s) => s.active);
+  const selection = useStore(editor, (s) => s.selection);
+  const cam = useStore(editor, (s) => s.camera);
+  const tool = useStore(editor, (s) => s.tool);
+  const locale = useStore(editor, (s) => s.locale);
+  const fit = useStore(editor, () => fitSignal.get());
+  useSyncExternalStore(engine.subscribe, engine.getVersion);
+  const circuit = project.circuits[active]!;
+
+  const svgRef = useRef<SVGSVGElement>(null);
+  const wireCv = useRef<HTMLCanvasElement>(null);
+  const fxCv = useRef<HTMLCanvasElement>(null);
+  const layer = useRef<FlowLayer | null>(null);
+  const drag = useRef<Drag | null>(null);
+  const [dragView, setDragView] = useState<Drag | null>(null);
+  const [hover, setHover] = useState<Hover | null>(null);
+  const [hoverPin, setHoverPin] = useState<string | null>(null);
+  const [hoverWire, setHoverWire] = useState<string | null>(null);
+  const [editingNote, setEditingNote] = useState<string | null>(null);
+  const [size, setSize] = useState({ w: 800, h: 600 });
+  const [panning, setPanning] = useState(false);
+  const [menu, setMenu] = useState<{ sx: number; sy: number; wx: number; wy: number; part?: string } | null>(null);
+  const selSet = useMemo(() => new Set(selection), [selection]);
+  const showCritical = useStore(editor, (s) => s.showCritical);
+  const slowmo = useStore(editor, (s) => s.slowmo);
+  const critical = useMemo(() => {
+    if (!showCritical) return null;
+    return new Set(engine.stats().path.map((k) => k.split("/")[0]!));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showCritical, circuit, project]);
+
+  /* ---------- Scene: geometry, routes and nets, rebuilt only when the document changes ---------- */
+  const prevScene = useRef<Scene | null>(null);
+  const scene = useMemo(() => buildScene(circuit, project, prevScene.current), [circuit, project]);
+  useLayoutEffect(() => {
+    prevScene.current = scene;
+  }, [scene]);
+  // engine.nodes is replaced on every compile, which is when net numbers change.
+  const compiled = engine.nodes;
+  const nets = useMemo(() => computeNets(scene, engine), [scene, compiled]);
+
+  /* ---------- Canvas layers (wires under the SVG, packets over it) ---------- */
+  useLayoutEffect(() => {
+    const l = new FlowLayer(wireCv.current!, fxCv.current!, engine);
+    if (svgRef.current) l.readPalette(svgRef.current);
+    l.onHubArrival = (id, color) => {
+      const el = svgRef.current?.querySelector(`[data-part="${CSS.escape(id)}"] .cv-lift`);
+      el?.animate?.(
+        [
+          { filter: `brightness(1.9) drop-shadow(0 0 7px ${color})`, transform: "scale(1.08)" },
+          { filter: "brightness(1) drop-shadow(0 0 0px transparent)", transform: "scale(1)" },
+        ],
+        { duration: 520, easing: "cubic-bezier(.2,.9,.2,1)" },
+      );
+    };
+    layer.current = l;
+    return () => {
+      l.dispose();
+      layer.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const l = layer.current;
+    if (!l) return;
+    l.setScene(scene, nets);
+    l.setView(cam, size.w, size.h);
+    l.setSelection(selSet);
+    l.setCritical(critical);
+    l.setSlowmo(slowmo);
+    l.flush();
+  }, [scene, nets, cam, size, selSet, critical, slowmo]);
+  useEffect(() => {
+    layer.current?.setHover(hoverWire);
+  }, [hoverWire]);
+
+  /* ---------- Resize & fit ---------- */
+  useLayoutEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const update = () => {
+      viewport.w = el.clientWidth;
+      viewport.h = el.clientHeight;
+      setSize({ w: el.clientWidth, h: el.clientHeight });
+    };
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    update();
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const c = activeCircuit();
+    const s = editor.get();
+    const W = el.clientWidth || 800;
+    const H = el.clientHeight || 600;
+    if (!c.parts.length && !c.notes.length) {
+      editor.set({ camera: { zoom: 1.6, x: -W / 2 / 1.6, y: -H / 2 / 1.6 } });
+      return;
+    }
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const p of c.parts) {
+      const g = partGeom(p, s.project);
+      const bw = p.rot % 2 ? g.h : g.w;
+      const bh = p.rot % 2 ? g.w : g.h;
+      x0 = Math.min(x0, p.x - (p.label ? 3 : 0));
+      y0 = Math.min(y0, p.y - 2);
+      x1 = Math.max(x1, p.x + bw);
+      y1 = Math.max(y1, p.y + bh);
+    }
+    for (const n of c.notes) {
+      x0 = Math.min(x0, n.x);
+      y0 = Math.min(y0, n.y);
+      x1 = Math.max(x1, n.x + 14);
+      y1 = Math.max(y1, n.y + 6);
+    }
+    const pad = 80;
+    // leave room for the level card on the left
+    const ws = s.project.workshop && s.active === s.project.main && W > 640;
+    const padL = s.project.levelId && s.levelPanel && s.active === s.project.main ? Math.min(372, W * 0.5) : ws ? 330 : pad;
+    const padR = pad;
+    const zoom = Math.min(2.6, Math.max(MIN_ZOOM, Math.min((W - padR - padL) / ((x1 - x0) * G), (H - pad * 2) / ((y1 - y0) * G))));
+    const sx = padL + (W - padR - padL) / 2;
+    editor.set({ camera: { zoom, x: ((x0 + x1) / 2) * G - sx / zoom, y: ((y0 + y1) / 2) * G - H / 2 / zoom } });
+  }, [fit, active]);
+
+  /* ---------- Wheel: pan with trackpad, zoom with pinch / ctrl / mouse wheel ---------- */
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const sx = e.clientX - r.left;
+      const sy = e.clientY - r.top;
+      const c = editor.get().camera;
+      const target = (e.target as Element).closest?.("[data-part]");
+      const partId = target?.getAttribute("data-part");
+      if (partId && !e.ctrlKey && !e.metaKey) {
+        const part = activeCircuit().parts.find((p) => p.id === partId);
+        if (part?.kind === "number") {
+          const bits = Number(propsOf(part).bits ?? 4);
+          const cur = engine.getInput(part.id);
+          const next = (cur + (e.deltaY < 0 ? 1 : -1) + 2 ** bits) % 2 ** bits;
+          engine.setInput(part.id, next);
+          return;
+        }
+      }
+      const mouseWheel = e.deltaMode === 1 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+      if (e.ctrlKey || e.metaKey || mouseWheel) {
+        const factor = Math.exp(-e.deltaY * (e.ctrlKey && !mouseWheel ? 0.012 : 0.0022));
+        editor.set({ camera: zoomAt(c, sx, sy, factor) });
+      } else {
+        editor.set({ camera: { ...c, x: c.x + e.deltaX / c.zoom, y: c.y + e.deltaY / c.zoom } });
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  /* ---------- Pointer helpers ---------- */
+  const local = (e: { clientX: number; clientY: number }) => {
+    const r = svgRef.current!.getBoundingClientRect();
+    return { sx: e.clientX - r.left, sy: e.clientY - r.top };
+  };
+  const toWorld = (e: { clientX: number; clientY: number }) => {
+    const { sx, sy } = local(e);
+    return screenToWorld(editor.get().camera, sx, sy);
+  };
+  const pinOf = (part: string, pin: string) => scene.pinByKey.get(`${part}:${pin}`);
+  const partOf = (id: string | null | undefined) => (id ? scene.partById.get(id)?.part : undefined);
+
+  /** Wires live on a canvas: hit-test them geometrically, but only where no part / note / pin is on top. */
+  const wireAt = (target: Element, w: Vec): WireInfo | null => {
+    if (target.closest?.("[data-part],[data-note],[data-pin]")) return null;
+    const tol = Math.max(0.6, 5 / (editor.get().camera.zoom * G));
+    return pickWire(scene, { x: w.x / G, y: w.y / G }, tol);
+  };
+
+  const nearestPin = (w: Vec, dir: "in" | "out", exclude?: string) => {
+    let best: PinInfo | null = null;
+    let bestD = 14 / editor.get().camera.zoom;
+    for (const p of scene.pins) {
+      if (p.spec.dir === dir) continue;
+      if (exclude && p.part === exclude) continue;
+      const d = Math.hypot(p.pos.x * G - w.x, p.pos.y * G - w.y);
+      if (d < bestD) {
+        bestD = d;
+        best = p;
+      }
+    }
+    return best;
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (editingNote) setEditingNote(null);
+    if (menu) setMenu(null);
+    const target = e.target as Element;
+    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    const { sx, sy } = local(e);
+    const w = toWorld(e);
+    const s = editor.get();
+    editor.set({ quickAdd: null });
+
+    if (e.button === 1 || e.button === 2 || tool === "hand" || keyState.space) {
+      if (e.button === 2) return;
+      drag.current = { type: "pan", sx, sy, cam: s.camera };
+      setPanning(true);
+      return;
+    }
+
+    const pinEl = target.closest("[data-pin]");
+    if (pinEl) {
+      const partId = pinEl.getAttribute("data-part-of")!;
+      const pinId = pinEl.getAttribute("data-pin")!;
+      const pp = pinOf(partId, pinId);
+      if (pp) {
+        drag.current = { type: "wire", from: { part: partId, pin: pinId, dir: pp.spec.dir }, pin: pp, cur: w, target: null };
+        setDragView({ ...drag.current });
+        sfx("pick");
+        return;
+      }
+    }
+
+    const partEl = target.closest("[data-part]");
+    const noteEl = target.closest("[data-note]");
+    const id = partEl?.getAttribute("data-part") ?? noteEl?.getAttribute("data-note");
+    if (id) {
+      const part = partOf(id);
+      if (part?.kind === "button") {
+        engine.setInput(part.id, 1);
+        drag.current = { type: "press", key: part.id };
+        sfx("click");
+        return;
+      }
+      let sel = s.selection;
+      let shiftToggle: string | undefined;
+      if (e.shiftKey) {
+        if (selSet.has(id)) shiftToggle = id;
+        else sel = [...sel, id];
+      } else if (!selSet.has(id)) sel = [id];
+      if (e.altKey && !part?.locked) {
+        editor.set({ selection: sel });
+        copySelection();
+        paste(0);
+        sel = editor.get().selection;
+      }
+      editor.set({ selection: sel });
+      const cur = activeCircuit();
+      const selIds = new Set(sel);
+      const origin = new Map<string, Vec>();
+      for (const p of cur.parts) if (selIds.has(p.id) && !p.locked) origin.set(p.id, { x: p.x, y: p.y });
+      for (const n of cur.notes) if (selIds.has(n.id)) origin.set(n.id, { x: n.x, y: n.y });
+      beginGesture();
+      drag.current = { type: "move", gx: w.x / G, gy: w.y / G, origin, moved: false, clicked: id, shiftToggle, sx, sy };
+      return;
+    }
+
+    const wire = wireAt(target, w);
+    if (wire) {
+      const wid = wire.wire.id;
+      editor.set({ selection: e.shiftKey ? [...s.selection, wid] : [wid] });
+      return;
+    }
+
+    if (tool === "wire") return;
+    drag.current = { type: "marquee", x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: e.shiftKey ? s.selection : [] };
+    if (!e.shiftKey) editor.set({ selection: [] });
+    setDragView({ ...drag.current });
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const { sx, sy } = local(e);
+    const w = toWorld(e);
+    if (!d) {
+      updateHover(e, sx, sy, w);
+      return;
+    }
+    if (d.type === "pan") {
+      editor.set({ camera: { ...d.cam, x: d.cam.x - (sx - d.sx) / d.cam.zoom, y: d.cam.y - (sy - d.sy) / d.cam.zoom } });
+    } else if (d.type === "marquee") {
+      d.x1 = w.x;
+      d.y1 = w.y;
+      const x0 = Math.min(d.x0, d.x1) / G;
+      const x1 = Math.max(d.x0, d.x1) / G;
+      const y0 = Math.min(d.y0, d.y1) / G;
+      const y1 = Math.max(d.y0, d.y1) / G;
+      const hit: string[] = [];
+      for (const p of scene.parts) if (p.x0 < x1 && p.x1 > x0 && p.y0 < y1 && p.y1 > y0) hit.push(p.part.id);
+      const notes = circuit.notes.filter((n) => n.x < x1 && n.x + 14 > x0 && n.y < y1 && n.y + 5 > y0).map((n) => n.id);
+      editor.set({ selection: [...new Set([...d.base, ...hit, ...notes])] });
+      setDragView({ ...d });
+    } else if (d.type === "move") {
+      if (!d.moved && Math.hypot(sx - d.sx, sy - d.sy) < 4) return;
+      const dx = Math.round(w.x / G - d.gx);
+      const dy = Math.round(w.y / G - d.gy);
+      if (!d.moved) d.moved = true;
+      live((c) => ({
+        ...c,
+        parts: c.parts.map((p) => {
+          const o = d.origin.get(p.id);
+          return o && (p.x !== o.x + dx || p.y !== o.y + dy) ? { ...p, x: o.x + dx, y: o.y + dy } : p;
+        }),
+        notes: c.notes.map((n) => {
+          const o = d.origin.get(n.id);
+          return o ? { ...n, x: o.x + dx, y: o.y + dy } : n;
+        }),
+      }));
+    } else if (d.type === "wire") {
+      d.cur = w;
+      const near = nearestPin(w, d.from.dir, d.from.part);
+      d.target = near ? { part: near.part, pin: near.spec.id, dir: near.spec.dir, pos: near.pos } : null;
+      setDragView({ ...d });
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    setDragView(null);
+    setPanning(false);
+    if (!d) return;
+    if (d.type === "move") {
+      endGesture();
+      if (!d.moved && d.clicked) {
+        const part = partOf(d.clicked);
+        if (d.shiftToggle) editor.set((s) => ({ selection: s.selection.filter((x) => x !== d.shiftToggle) }));
+        if (part?.kind === "switch") {
+          engine.setInput(part.id, engine.getInput(part.id) ^ 1);
+          sfx(engine.getInput(part.id) ? "on" : "off");
+        } else if (part?.kind === "number") {
+          const bits = Number(propsOf(part).bits ?? 4);
+          engine.setInput(part.id, (engine.getInput(part.id) + (e.shiftKey ? -1 : 1) + 2 ** bits) % 2 ** bits);
+          sfx("click");
+        }
+      } else if (d.moved) sfx("drop");
+    } else if (d.type === "press") {
+      engine.setInput(d.key, 0);
+    } else if (d.type === "wire") {
+      if (d.target) {
+        if (connect(d.from, d.target)) sfx("connect");
+      } else {
+        const { sx, sy } = local(e);
+        const dist = Math.hypot(d.cur.x - d.pin.pos.x * G, d.cur.y - d.pin.pos.y * G);
+        if (dist > 12) editor.set({ quickAdd: { sx, sy, wx: d.cur.x / G, wy: d.cur.y / G, from: d.from } });
+      }
+    }
+  };
+
+  const updateHover = (e: React.PointerEvent, sx: number, sy: number, w: Vec) => {
+    const target = e.target as Element;
+    const pinEl = target.closest?.("[data-pin]");
+    if (pinEl) {
+      const partId = pinEl.getAttribute("data-part-of")!;
+      const pinId = pinEl.getAttribute("data-pin")!;
+      const pp = pinOf(partId, pinId);
+      if (pp) {
+        const net = nets.pin[pp.idx] ?? -1;
+        const val = netVal(net, pp.spec.width);
+        const part = partOf(partId);
+        setHoverPin(pp.key);
+        setHoverWire(null);
+        setHover({
+          sx,
+          sy,
+          text: `${pp.spec.label ?? (pp.spec.dir === "in" ? "in" : "out")}${pp.spec.width > 1 ? `[${pp.spec.width}]` : ""}`,
+          sub: net < 0 && pp.spec.dir === "in" ? (pp.spec.pull !== undefined ? `= ${pp.spec.pull}` : "floating") : `= ${formatValue(val.v, val.u, pp.spec.width, pp.spec.width > 4 ? "hex" : "dec")}${part?.label ? ` · ${part.label}` : ""}`,
+        });
+        return;
+      }
+    }
+    setHoverPin(null);
+    const wire = wireAt(target, w);
+    setHoverWire(wire ? wire.wire.id : null);
+    if (wire) {
+      const width = wire.width;
+      const val = netVal(nets.wire[wire.idx] ?? -1, width);
+      setHover({ sx, sy, text: formatValue(val.v, val.u, width, width > 4 ? "hex" : "dec"), sub: width > 1 ? `${width}-bit bus · ${formatValue(val.v, val.u, width, "bin")}` : undefined });
+      return;
+    }
+    const partEl = target.closest?.("[data-part]");
+    if (partEl) {
+      const info = scene.partById.get(partEl.getAttribute("data-part") ?? "");
+      if (info) {
+        const part = info.part;
+        const locale = editor.get().locale;
+        const def = LIBRARY[part.kind];
+        const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
+        const name = chipC ? chipC.name : partLabel(locale, part.kind, def?.name ?? part.kind);
+        const fr = friendlyName(part.kind, locale);
+        const outPin = info.pins.find((x) => x.spec.dir === "out");
+        const val = outPin ? netVal(nets.pin[outPin.idx] ?? -1, outPin.spec.width) : null;
+        setHover({
+          sx,
+          sy,
+          text: `${name}${fr ? ` — “${fr}”` : ""}${part.label ? ` · ${part.label}` : ""}`,
+          sub: `${chipC ? "" : partBlurb(locale, part.kind, def?.blurb ?? "")}${val ? `  → ${formatValue(val.v, val.u, outPin!.spec.width, outPin!.spec.width > 4 ? "hex" : "dec")}` : ""}`,
+        });
+        return;
+      }
+    }
+    if (hover) setHover(null);
+  };
+
+  const onDoubleClick = (e: React.MouseEvent) => {
+    const target = e.target as Element;
+    const partEl = target.closest("[data-part]");
+    if (partEl) {
+      const id = partEl.getAttribute("data-part")!;
+      const part = partOf(id);
+      if (part?.kind === "chip") enterChip(id);
+      return;
+    }
+    const noteEl = target.closest("[data-note]");
+    if (noteEl) {
+      setEditingNote(noteEl.getAttribute("data-note"));
+      return;
+    }
+    const w = toWorld(e);
+    if (wireAt(target, w)) return;
+    const { sx, sy } = local(e);
+    editor.set({ quickAdd: { sx, sy, wx: w.x / G, wy: w.y / G } });
+  };
+
+  /* ---------- Signals ---------- */
+  const sigFor = (info: PartInfo): { sig: Record<string, Sig>; key: string } => {
+    const sig: Record<string, Sig> = {};
+    let key = "";
+    for (const pin of info.pins) {
+      const net = nets.pin[pin.idx] ?? -1;
+      if (net < 0) continue;
+      const val = netVal(net, pin.spec.width);
+      sig[pin.spec.id] = { v: val.v, u: val.u, w: pin.spec.width };
+      key += `${pin.spec.id}${val.v}.${val.u};`;
+    }
+    return { sig, key };
+  };
+  const litFor = (info: PartInfo) => {
+    const kind = info.part.kind;
+    if (kind === "switch" || kind === "button") return engine.getInput(info.part.id) === 1;
+    const pin = kind === "led" ? info.pins.find((p) => p.spec.dir === "in") : info.pins.find((p) => p.spec.dir === "out");
+    if (!pin) return false;
+    const net = nets.pin[pin.idx] ?? -1;
+    if (net < 0) return false;
+    const val = netVal(net, pin.spec.width);
+    return !val.u && val.v !== 0;
+  };
+
+  const z = cam.zoom;
+  const lod = isLod(z);
+  const detail = z >= DETAIL_ZOOM;
+  const gridStep = z < 0.5 ? G * 10 : G * 2;
+  const view = { x: cam.x, y: cam.y, w: size.w / z, h: size.h / z };
+  const vr = viewRect(cam, size.w, size.h, 80);
+  const visParts = visibleParts(scene, vr);
+
+  const wireDraft = dragView?.type === "wire" ? dragView : null;
+  const draftPath = useMemo(() => {
+    if (!wireDraft) return null;
+    const a = wireDraft.pin;
+    if (wireDraft.target) {
+      const tp = scene.pinByKey.get(`${wireDraft.target.part}:${wireDraft.target.pin}`);
+      if (!tp) return null;
+      const [o, i] = a.spec.dir === "out" ? [a, tp] : [tp, a];
+      return roundedPath(routeWire(o.pos, o.dir, i.pos, i.dir).map((p) => ({ x: p.x * G, y: p.y * G })), 6);
+    }
+    const end = { x: wireDraft.cur.x / G, y: wireDraft.cur.y / G };
+    const back = { x: -a.dir.x, y: -a.dir.y };
+    const pts = routeWire(a.pos, a.dir, end, Math.abs(end.x - a.pos.x) > Math.abs(end.y - a.pos.y) ? { x: Math.sign(a.pos.x - end.x) || back.x, y: 0 } : { x: 0, y: Math.sign(a.pos.y - end.y) || back.y });
+    return roundedPath(pts.map((p) => ({ x: p.x * G, y: p.y * G })), 6);
+  }, [wireDraft, scene]);
+
+  const cursor = panning ? "grabbing" : tool === "hand" || keyState.space ? "grab" : tool === "wire" ? "crosshair" : hoverWire ? "pointer" : "default";
+  const worldTransform = `scale(${z}) translate(${-cam.x} ${-cam.y})`;
+
+  return (
+    <div className="canvas-wrap">
+      {/* Background: grid, hub building, die outlines (never interactive) */}
+      <svg className="cv-bg" aria-hidden>
+        <defs>
+          <pattern id="grid-dots" width={gridStep} height={gridStep} patternUnits="userSpaceOnUse">
+            <circle cx={0} cy={0} r={Math.max(0.6, 1 / z)} fill="var(--grid-dot)" />
+          </pattern>
+        </defs>
+        <g transform={worldTransform}>
+          <rect x={view.x - gridStep} y={view.y - gridStep} width={view.w + gridStep * 2} height={view.h + gridStep * 2} fill="url(#grid-dots)" />
+          {project.workshop && <HubZones scene={scene} />}
+          {project.workshop && <DieLayer />}
+        </g>
+      </svg>
+      <canvas ref={wireCv} className="cv-wires" aria-hidden />
+      <svg
+        ref={svgRef}
+        className={`canvas cv-top${lod ? " cv-lod" : ""}`}
+        style={{ cursor }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={() => {
+          setHover(null);
+          setHoverPin(null);
+          setHoverWire(null);
+        }}
+        onDoubleClick={onDoubleClick}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          const { sx, sy } = local(e);
+          const w = toWorld(e);
+          const target = e.target as Element;
+          const id = target.closest("[data-part]")?.getAttribute("data-part") ?? target.closest("[data-note]")?.getAttribute("data-note") ?? undefined;
+          if (id && !editor.get().selection.includes(id)) editor.set({ selection: [id] });
+          if (!id && !wireAt(target, w)) editor.set({ selection: [] });
+          setMenu({ sx, sy, wx: w.x / G, wy: w.y / G, part: id });
+        }}
+      >
+        <SvgDefs />
+        <g transform={worldTransform}>
+          {/* Wires are painted on the canvas below; hovered/selected ones keep an SVG hit path for [data-wire] lookups. */}
+          {[...new Set([hoverWire, ...selection])].map((id) => {
+            const w = id ? scene.wireById.get(id) : undefined;
+            return w ? (
+              <g key={w.wire.id} data-wire={w.wire.id}>
+                <path d={w.d} className="wire-hit" />
+              </g>
+            ) : null;
+          })}
+
+          {/* Notes */}
+          {circuit.notes.map((n) => (
+            <NoteView key={n.id} note={n} selected={selSet.has(n.id)} editing={editingNote === n.id} onDone={() => setEditingNote(null)} />
+          ))}
+
+          {/* Parts (culled to the viewport; simplified blocks when zoomed far out) */}
+          {visParts.map((info) => {
+            const part = info.part;
+            const sel = selSet.has(part.id);
+            const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
+            if (lod) {
+              const W = (info.x1 - info.x0) * G;
+              const H = (info.y1 - info.y0) * G;
+              return (
+                <g key={part.id} data-part={part.id} className={`part kind-${part.kind} cv-lod-part${sel ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
+                  <PartLod kind={part.kind} W={W} H={H} hue={partHue(part.kind, part.props, chipC?.color)} lit={litFor(info)} selected={sel} glyph={chipC ? chipC.glyph || chipC.name.slice(0, 4).toUpperCase() : undefined} showGlyph={!!chipC && W * z >= 26 && H * z >= 12} />
+                </g>
+              );
+            }
+            const { sig, key } = sigFor(info);
+            const isInput = part.kind === "switch" || part.kind === "number" || part.kind === "button";
+            const st = part.kind === "screen" ? engine.nodeByKey.get(part.id)?.state : undefined;
+            return (
+              <PartView
+                key={part.id}
+                info={info}
+                sig={sig}
+                sigKey={key}
+                selected={sel}
+                critical={!!critical?.has(part.id)}
+                locale={locale}
+                input={isInput ? engine.getInput(part.id) : undefined}
+                fb={st?.fb}
+                fbVer={st ? (st.ver ?? 0) + (st.fb?.length ?? 0) * 1e6 : undefined}
+                chipName={chipC?.name}
+                chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
+                chipGlyph={chipC?.glyph}
+                detail={detail}
+              />
+            );
+          })}
+
+          {/* Pins on top so they are always grabbable (hidden when zoomed far out) */}
+          {!lod && (
+            <g className="pins">
+              {visParts.map((info) =>
+                info.pins.map((p) => {
+                  const connected = p.spec.dir === "in" ? scene.connectedIn.has(p.key) : scene.connectedOut.has(p.key);
+                  const net = nets.pin[p.idx] ?? -1;
+                  const val = net >= 0 ? netVal(net, p.spec.width) : null;
+                  const color = val ? sigColor({ ...val, w: p.spec.width }) : "var(--pin-idle)";
+                  const compatible = !!wireDraft && wireDraft.from.dir !== p.spec.dir && wireDraft.from.part !== p.part;
+                  const isTarget = !!wireDraft?.target && wireDraft.target.part === p.part && wireDraft.target.pin === p.spec.id;
+                  const fan = p.spec.dir === "out" ? (scene.fanout.get(p.key) ?? 0) : 0;
+                  return <PinView key={p.key} pin={p} connected={connected} color={color} compatible={compatible} isTarget={isTarget} hovered={hoverPin === p.key} fan={fan} />;
+                }),
+              )}
+            </g>
+          )}
+
+          <GhostLayer circuit={circuit} project={project} />
+          {wireDraft && draftPath && <path d={draftPath} className="wire-draft" />}
+          {project.levelId === "wire" && active === project.main && circuit.wires.length === 0 && !wireDraft && <GhostHint scene={scene} />}
+          {project.levelId === "wire" &&
+            active === project.main &&
+            circuit.wires.length > 0 &&
+            engine.getInput("io_A") === 0 &&
+            (() => {
+              const a = scene.partById.get("io_A")?.part;
+              if (!a) return null;
+              return (
+                <g className="coach" transform={`translate(${(a.x + 2) * G} ${(a.y + 1) * G})`}>
+                  <circle r={22} />
+                  <text x={-18} y={-28} textAnchor="start">
+                    {t("level.flipIt")}
+                  </text>
+                </g>
+              );
+            })()}
+
+          {dragView?.type === "marquee" && (
+            <rect
+              className="marquee"
+              x={Math.min(dragView.x0, dragView.x1)}
+              y={Math.min(dragView.y0, dragView.y1)}
+              width={Math.abs(dragView.x1 - dragView.x0)}
+              height={Math.abs(dragView.y1 - dragView.y0)}
+            />
+          )}
+        </g>
+      </svg>
+      <canvas ref={fxCv} className="cv-fx" aria-hidden />
+      {hover && !dragView && (
+        <div className="hover-tip" style={{ left: hover.sx + 14, top: hover.sy + 14 }}>
+          <b>{hover.text}</b>
+          {hover.sub && <span>{hover.sub}</span>}
+        </div>
+      )}
+      {engine.oscillating && <div className="osc-banner">⚠ {t("sim.oscillating")}</div>}
+      {slowmo && (
+        <div className="slowmo-badge">
+          <I.snail size={14} /> {t("sim.slowmoBadge")} · <b className={engine.busy ? "busy" : ""}>{engine.busy ? t("sim.propagating") : t("sim.settled")}</b>
+        </div>
+      )}
+      {menu && <ContextMenu menu={menu} onClose={() => setMenu(null)} />}
+    </div>
+  );
+}
+
+/* ---------- Part & pin views (memoised: a tick only re-renders what changed) ---------- */
+
+interface PartViewProps {
+  info: PartInfo;
+  sig: Record<string, Sig>;
+  sigKey: string;
+  selected: boolean;
+  critical: boolean;
+  locale: string;
+  input?: number;
+  fb?: Uint8Array;
+  fbVer?: number;
+  chipName?: string;
+  chipColor?: string;
+  chipGlyph?: string;
+  detail: boolean;
+}
+
+const PartView = memo(
+  function PartView({ info, sig, sigKey, selected, critical, locale, input, fb, fbVer, chipName, chipColor, chipGlyph, detail }: PartViewProps) {
+    const { part, geom: g } = info;
+    const bw = info.x1 - info.x0;
+    const bh = info.y1 - info.y0;
+    const chip = chipName !== undefined ? { name: chipName, color: chipColor ?? "#7c5cff", glyph: chipGlyph } : undefined;
+    return (
+      <g data-part={part.id} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}${critical ? " critical" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
+        {critical && <rect className="crit-ring" x={-5} y={-5} width={bw * G + 10} height={bh * G + 10} rx={8} />}
+        {selected && <rect className="sel-ring" x={-4} y={-4} width={bw * G + 8} height={bh * G + 8} rx={7} />}
+        <g className="cv-lift">
+          <g transform={rotTransform(part.rot, g.w, g.h)}>
+            <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} />
+          </g>
+        </g>
+        {(part.label || chip) && <PartLabel part={part} w={bw} h={bh} text={part.label || ""} />}
+        {part.locked && (
+          <g transform={`translate(${bw * G - 2} ${-2})`} className="lock-badge">
+            <circle r={5} />
+            <path d="M-2 0 h4 v2.6 h-4 z M-1.3 0 v-1.2 a1.3 1.3 0 0 1 2.6 0 v1.2" />
+          </g>
+        )}
+      </g>
+    );
+  },
+  (a, b) =>
+    a.info === b.info &&
+    a.sigKey === b.sigKey &&
+    a.selected === b.selected &&
+    a.critical === b.critical &&
+    a.locale === b.locale &&
+    a.input === b.input &&
+    a.fbVer === b.fbVer &&
+    a.fb === b.fb &&
+    a.chipName === b.chipName &&
+    a.chipColor === b.chipColor &&
+    a.chipGlyph === b.chipGlyph &&
+    a.detail === b.detail,
+);
+
+const PinView = memo(function PinView({
+  pin: p,
+  connected,
+  color,
+  compatible,
+  isTarget,
+  hovered,
+  fan,
+}: {
+  pin: PinInfo;
+  connected: boolean;
+  color: string;
+  compatible: boolean;
+  isTarget: boolean;
+  hovered: boolean;
+  fan: number;
+}) {
+  return (
+    <g transform={`translate(${p.pos.x * G} ${p.pos.y * G})`}>
+      <circle r={9} className="pin-hit" data-pin={p.spec.id} data-part-of={p.part} />
+      {compatible && <circle r={isTarget ? 7 : 5} className={`pin-halo${isTarget ? " target" : ""}`} />}
+      <circle
+        r={hovered || isTarget ? 4.2 : connected ? (fan > 1 ? 3.2 : 2.2) : 2.8}
+        className={`pin ${p.spec.dir}${connected ? " connected" : ""}`}
+        fill={connected ? color : "var(--canvas)"}
+        stroke={connected ? color : p.spec.dir === "in" ? "var(--pin-in)" : "var(--pin-out)"}
+        pointerEvents="none"
+      />
+    </g>
+  );
+});
+
+function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; text: string }) {
+  if (!text) return null;
+  const def = LIBRARY[part.kind];
+  const left = def?.boundary === "input" || part.kind === "clock";
+  const right = def?.boundary === "output" && part.rot === 0;
+  if (left && part.rot === 0) {
+    return (
+      <text x={-6} y={(h * G) / 2} className="part-label" textAnchor="end" dominantBaseline="central">
+        {text}
+      </text>
+    );
+  }
+  if (right) {
+    return (
+      <text x={w * G + 6} y={(h * G) / 2} className="part-label" textAnchor="start" dominantBaseline="central">
+        {text}
+      </text>
+    );
+  }
+  return (
+    <text x={(w * G) / 2} y={-6} className="part-label" textAnchor="middle">
+      {text}
+    </text>
+  );
+}
+
+function NoteView({ note, selected, editing, onDone }: { note: Note; selected: boolean; editing: boolean; onDone: () => void }) {
+  const [draft, setDraft] = useState(note.text);
+  useEffect(() => setDraft(note.text), [note.text, editing]);
+  return (
+    <foreignObject x={note.x * G} y={note.y * G} width={14 * G} height={10 * G} data-note={note.id} className="note-fo">
+      <div className={`note${selected ? " selected" : ""}`} data-note={note.id}>
+        {editing ? (
+          <textarea
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => {
+              if (draft !== note.text) setNoteText(note.id, draft);
+              onDone();
+            }}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          />
+        ) : (
+          <div className="note-text">{note.text || "Double-click to write…"}</div>
+        )}
+      </div>
+    </foreignObject>
+  );
+}
+
+function GhostHint({ scene }: { scene: Scene }) {
+  const from = scene.pins.find((p) => p.spec.dir === "out" && scene.partById.get(p.part)?.part.kind === "switch");
+  const to = scene.pins.find((p) => p.spec.dir === "in" && scene.partById.get(p.part)?.part.kind === "led");
+  if (!from || !to) return null;
+  const d = roundedPath(routeWire(from.pos, from.dir, to.pos, to.dir).map((p) => ({ x: p.x * G, y: p.y * G })), 6);
+  return (
+    <g className="ghost-hint" pointerEvents="none">
+      <path d={d} />
+      <circle r={5}>
+        <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
+      </circle>
+    </g>
+  );
+}
+
+function ContextMenu({ menu, onClose }: { menu: { sx: number; sy: number; wx: number; wy: number; part?: string }; onClose: () => void }) {
+  const t = useT();
+  const sel = editor.get().selection;
+  const c = activeCircuit();
+  const part = menu.part ? c.parts.find((p) => p.id === menu.part) : undefined;
+  const run = (fn: () => void) => () => {
+    onClose();
+    fn();
+  };
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [onClose]);
+  const left = Math.min(menu.sx, viewport.w - 210);
+  const top = Math.min(menu.sy, viewport.h - 260);
+  return (
+    <div className="ctx" style={{ left, top }} onPointerDown={(e) => e.stopPropagation()}>
+      {sel.length > 0 ? (
+        <>
+          {part?.kind === "chip" && (
+            <button onClick={run(() => enterChip(part.id))}>
+              <I.chip size={14} /> {t("inspector.openChip")} <kbd>↵</kbd>
+            </button>
+          )}
+          <button onClick={run(() => rotateSelection(1))}>
+            <I.rotate size={14} /> {t("inspector.rotate")} <kbd>R</kbd>
+          </button>
+          <button onClick={run(duplicateSelection)}>
+            <I.copy size={14} /> Duplicate <kbd>⌘D</kbd>
+          </button>
+          <button onClick={run(() => openChipDialog("selection"))}>
+            <I.sparkle size={14} /> {t("inspector.makeChip")} <kbd>⌘G</kbd>
+          </button>
+          <hr />
+          <button onClick={run(deleteSelection)}>
+            <I.trash size={14} /> {t("inspector.delete")} <kbd>⌫</kbd>
+          </button>
+        </>
+      ) : (
+        <>
+          <button onClick={run(() => editor.set({ quickAdd: { sx: menu.sx, sy: menu.sy, wx: menu.wx, wy: menu.wy } }))}>
+            <I.plus size={14} /> {t("tool.add")} <kbd>/</kbd>
+          </button>
+          <button onClick={run(() => addNote(menu.wx, menu.wy))}>
+            <I.note size={14} /> {t("tool.note")} <kbd>N</kbd>
+          </button>
+          <button onClick={run(() => paste(2))}>
+            <I.copy size={14} /> Paste <kbd>⌘V</kbd>
+          </button>
+          <hr />
+          <button onClick={run(selectAll)}>
+            <I.select size={14} /> Select all <kbd>⌘A</kbd>
+          </button>
+          <button onClick={run(requestFit)}>
+            <I.fit size={14} /> Zoom to fit <kbd>⇧1</kbd>
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The hub drawn as a building: a framed column of supply terminals and one of delivery terminals. */
+const HubZones = memo(function HubZones({ scene }: { scene: Scene }) {
+  const zones = useMemo(() => {
+    const zone = (prefix: string) => {
+      const ps = scene.parts.filter((p) => p.part.id.startsWith(prefix));
+      if (!ps.length) return null;
+      let x0 = Infinity,
+        x1 = -Infinity,
+        y0 = Infinity,
+        y1 = -Infinity;
+      for (const b of ps) {
+        x0 = Math.min(x0, b.x0);
+        x1 = Math.max(x1, b.x1);
+        y0 = Math.min(y0, b.y0);
+        y1 = Math.max(y1, b.y1);
+      }
+      return { x0: x0 - 5, x1: x1 + 5, y0: y0 - 4, y1: y1 + 2 };
+    };
+    return { zi: zone("hub_i"), zo: zone("hub_o") };
+  }, [scene]);
+  const { zi, zo } = zones;
+  return (
+    <g className="hub-zone" pointerEvents="none">
+      {zi && (
+        <g>
+          <rect x={zi.x0 * G} y={zi.y0 * G} width={(zi.x1 - zi.x0) * G} height={(zi.y1 - zi.y0) * G} rx={14} />
+          <text x={zi.x0 * G + 10} y={zi.y0 * G + 16}>
+            HUB ▸ SUPPLY
+          </text>
+        </g>
+      )}
+      {zo && (
+        <g className="cv-hub-out">
+          <rect x={zo.x0 * G} y={zo.y0 * G} width={(zo.x1 - zo.x0) * G} height={(zo.y1 - zo.y0) * G} rx={14} />
+          <text x={zo.x0 * G + 10} y={zo.y0 * G + 16}>
+            DELIVER ▸ HUB
+          </text>
+        </g>
+      )}
+    </g>
+  );
+});
+
+/** Translucent preview of a blueprint: what "Build it" would add. */
+function GhostLayer({ circuit, project }: { circuit: { parts: Part[] }; project: import("../model/types").Project }) {
+  const g = useStore(ghost, (s) => s);
+  if (!g.parts.length && !g.wires.length) return null;
+  const all = new Map<string, Part>([...circuit.parts, ...g.parts].map((p) => [p.id, p]));
+  const pinAt = (partId: string, pin: string) => {
+    const part = all.get(partId);
+    if (!part) return null;
+    return placedPins(part, project).find((x) => x.spec.id === pin) ?? null;
+  };
+  return (
+    <g className="ghost-layer" pointerEvents="none">
+      {g.wires.map((w) => {
+        const a = pinAt(w.from.part, w.from.pin);
+        const b = pinAt(w.to.part, w.to.pin);
+        if (!a || !b) return null;
+        const d = roundedPath(routeWire(a.pos, a.dir, b.pos, b.dir).map((p) => ({ x: p.x * G, y: p.y * G })), 6);
+        return <path key={w.id} d={d} className="ghost-wire" />;
+      })}
+      {g.parts.map((part) => {
+        const geo = partGeom(part, project);
+        const chipC = part.kind === "chip" ? project.circuits[String(part.props.circuit)] : undefined;
+        return (
+          <g key={part.id} transform={`translate(${part.x * G} ${part.y * G})`} className="ghost-part">
+            <g transform={rotTransform(part.rot, geo.w, geo.h)}>
+              <PartBody part={part} props={propsOf(part)} w={geo.w} h={geo.h} pins={geo.pins} sig={{}} sigKey="ghost" chip={chipC ? { name: chipC.name, color: chipC.color ?? "#7c8cff", glyph: chipC.glyph } : undefined} />
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Space platforms: each lane's die outline. Builds must stay inside. */
+function DieLayer() {
+  const { rects } = useStore(dies, (s) => s);
+  if (!rects.length) return null;
+  return (
+    <g className="die-layer" pointerEvents="none">
+      {rects.map((r) => (
+        <g key={r.lane} className={r.fits ? "" : "overflow"}>
+          <rect x={r.x * G} y={r.y * G} width={r.w * G} height={r.h * G} rx={6} />
+          <text x={r.x * G + 6} y={r.y * G - 4}>
+            DIE {r.lane + 1} · {r.w}×{r.h}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}

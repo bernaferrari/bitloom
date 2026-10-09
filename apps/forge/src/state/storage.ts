@@ -1,0 +1,135 @@
+import type { Circuit, Project } from "../model/types";
+import { editor } from "./editor";
+
+const INDEX = "forge:projects";
+const PROGRESS = "forge:progress";
+
+export interface ProjectMeta {
+  id: string;
+  name: string;
+  updatedAt: number;
+  levelId?: string;
+  parts: number;
+}
+
+export interface LevelProgress {
+  best: number;
+  solvedAt: number;
+  main: string;
+  circuits: Record<string, Circuit>;
+}
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* quota or private mode */
+  }
+}
+
+export function listProjects(): ProjectMeta[] {
+  return read<ProjectMeta[]>(INDEX, []).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+export function loadStored(id: string): Project | null {
+  return read<Project | null>(`forge:project:${id}`, null);
+}
+
+export function saveProject(p: Project) {
+  write(`forge:project:${p.id}`, p);
+  const idx = read<ProjectMeta[]>(INDEX, []).filter((m) => m.id !== p.id);
+  idx.push({ id: p.id, name: p.name, updatedAt: p.updatedAt, levelId: p.levelId, parts: p.circuits[p.main]?.parts.length ?? 0 });
+  write(INDEX, idx);
+}
+
+export function deleteProject(id: string) {
+  try {
+    localStorage.removeItem(`forge:project:${id}`);
+  } catch {
+    /* ignore */
+  }
+  write(
+    INDEX,
+    read<ProjectMeta[]>(INDEX, []).filter((m) => m.id !== id),
+  );
+}
+
+export function getProgress(): Record<string, LevelProgress> {
+  return read(PROGRESS, {});
+}
+
+export function saveProgress(levelId: string, entry: LevelProgress) {
+  const all = getProgress();
+  const prev = all[levelId];
+  all[levelId] = prev && prev.best < entry.best ? { ...entry, best: prev.best } : entry;
+  write(PROGRESS, all);
+}
+
+/* ---------- Autosave ---------- */
+
+let timer: ReturnType<typeof setTimeout> | undefined;
+let lastSaved: Project | null = null;
+editor.subscribe(() => {
+  const s = editor.get();
+  if (s.screen !== "editor" || s.project === lastSaved) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const p = editor.get().project;
+    const main = p.circuits[p.main];
+    if (!main || (!main.parts.length && !main.notes.length && !p.levelId)) return;
+    lastSaved = p;
+    saveProject(p);
+  }, 400);
+});
+
+/* ---------- Share links ---------- */
+
+async function deflate(text: string) {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const buf = new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin = "";
+  for (const b of buf) bin += String.fromCharCode(b);
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+async function inflate(b64: string) {
+  const bin = atob(b64.replaceAll("-", "+").replaceAll("_", "/"));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Response(stream).text();
+}
+
+export async function shareLink(p: Project) {
+  const data = await deflate(JSON.stringify({ ...p, levelId: undefined }));
+  return `${location.origin}${location.pathname}#c=${data}`;
+}
+
+export async function readShareHash(): Promise<Project | null> {
+  const m = location.hash.match(/^#c=(.+)$/);
+  if (!m) return null;
+  try {
+    const p = JSON.parse(await inflate(m[1]!)) as Project;
+    if (!p.circuits || !p.main) return null;
+    return { ...p, id: "p_" + Math.random().toString(36).slice(2, 9), updatedAt: Date.now() };
+  } catch {
+    return null;
+  }
+}
+
+export function downloadJson(p: Project) {
+  const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${p.name.replace(/[^\w-]+/g, "_") || "circuit"}.forge.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}

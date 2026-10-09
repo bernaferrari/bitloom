@@ -1,0 +1,68 @@
+import { RevealCard } from "./ui/Reveal";
+import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
+
+const Editor = lazy(() => import("./ui/Editor").then((m) => ({ default: m.Editor })));
+const Research = lazy(() => import("./ui/Research").then((m) => ({ default: m.Research })));
+const Course = lazy(() => import("./course/Course").then((m) => ({ default: m.Course })));
+import { editor, loadProject } from "./state/editor";
+import { useStore } from "./state/store";
+import { readShareHash } from "./state/storage";
+import { Home } from "./ui/Home";
+import { Confetti, Toasts } from "./ui/Overlays";
+import { notifyProgress } from "./ui/Objectives";
+
+export function App() {
+  const screen = useStore(editor, (s) => s.screen);
+  const locale = useStore(editor, (s) => s.locale);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
+  }, [locale]);
+
+  useEffect(() => {
+    notifyProgress();
+    readShareHash().then((p) => {
+      if (p) {
+        loadProject(p);
+        history.replaceState(null, "", location.pathname);
+      }
+    });
+  }, []);
+
+  return (
+    <>
+      <Boundary key={screen}>
+        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : <Editor />}</Suspense>
+      </Boundary>
+      <Toasts />
+      <Confetti />
+      <RevealCard />
+    </>
+  );
+}
+
+class Boundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="crash">
+        <div>
+          <h2 style={{ color: "var(--text)" }}>Something short-circuited.</h2>
+          <p>Your work is saved on this device. {this.state.error.message}</p>
+          <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+            <button className="btn primary" onClick={() => this.setState({ error: null })}>
+              Try again
+            </button>
+            <button className="btn" onClick={() => location.reload()}>
+              Reload
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
