@@ -192,6 +192,12 @@ export function Palette() {
 /* ---------- Shortcuts ---------- */
 
 const SHORTCUTS: [string, string[]][] = [
+  ["Workshop: pick hotbar slot", ["1", "…", "0"]],
+  ["Workshop: next hotbar page", ["Q"]],
+  ["Workshop: rotate held part", ["R"]],
+  ["Workshop: drop held part", ["Esc"]],
+  ["Workshop: all parts drawer", ["B"]],
+  ["Workshop: switch view", ["⌥", "1–4"]],
   ["Select tool", ["V"]],
   ["Hand tool (or hold Space)", ["H"]],
   ["Wire tool", ["W"]],

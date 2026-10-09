@@ -5,6 +5,7 @@ import { useStore } from "../state/store";
 import { placeAtCenter } from "../canvas/place";
 import { I } from "./icons";
 import { PartPreview, useAvailable, type Available } from "./PartPreview";
+import { startPlacing } from "./game/placing";
 import { usePartText, useT } from "./useT";
 
 export const DND_TYPE = "application/x-forge-part";
@@ -90,7 +91,13 @@ function PartCard({ a }: { a: Available }) {
         e.dataTransfer.setData(DND_TYPE, JSON.stringify({ kind: a.kind, chip: a.chip?.id }));
         e.dataTransfer.effectAllowed = "copy";
       }}
-      onClick={() => placeAtCenter(a.kind, a.chip?.id)}
+      onClick={() => {
+        // in the Workshop, picking from the drawer puts the part in your hand, like the hotbar
+        if (editor.get().project.workshop) {
+          startPlacing(a);
+          editor.set({ partsDrawer: false });
+        } else placeAtCenter(a.kind, a.chip?.id);
+      }}
     >
       <PartPreview kind={a.kind} chip={a.chip} />
       <span>{name}</span>

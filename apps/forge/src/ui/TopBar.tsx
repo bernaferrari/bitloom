@@ -144,7 +144,8 @@ function SimControls() {
   );
 }
 
-export function Toolbar() {
+/** The canvas tool strip. `game` is the Workshop's slim vertical rail (zoom lives on the wheel / pinch there). */
+export function Toolbar({ game = false }: { game?: boolean }) {
   const t = useT();
   const tool = useStore(editor, (s) => s.tool);
   const zoom = useStore(editor, (s) => s.camera.zoom);
@@ -164,7 +165,7 @@ export function Toolbar() {
     });
   };
   return (
-    <div className="toolbar" style={bottom ? undefined : undefined}>
+    <div className={`toolbar${game ? " gm-rail" : ""}`}>
       <button className={`icon-btn tip${tool === "select" ? " on" : ""}`} data-tip={`${t("tool.select")}  V`} onClick={() => editor.set({ tool: "select" })}>
         <I.select size={17} />
       </button>
@@ -181,6 +182,20 @@ export function Toolbar() {
       <button className="icon-btn tip" data-tip={`${t("bottom.waves")}  T`} onClick={() => editor.set({ bottom: bottom ? null : "waves" })}>
         <I.waves size={17} />
       </button>
+      {game ? (
+        <button className="icon-btn tip" data-tip={`${t("gm.fit")}  ⇧1`} onClick={requestFit}>
+          <I.fit size={17} />
+        </button>
+      ) : (
+        <ZoomControls zoom={zoom} zoomBy={zoomBy} />
+      )}
+    </div>
+  );
+}
+
+function ZoomControls({ zoom, zoomBy }: { zoom: number; zoomBy: (f: number) => void }) {
+  return (
+    <>
       <div className="divider" />
       <button className="icon-btn tip" data-tip="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={zoom <= MIN_ZOOM}>
         <I.minus size={16} />
@@ -191,6 +206,6 @@ export function Toolbar() {
       <button className="icon-btn tip" data-tip="Zoom in" onClick={() => zoomBy(1.25)} disabled={zoom >= MAX_ZOOM}>
         <I.plus size={16} />
       </button>
-    </div>
+    </>
   );
 }

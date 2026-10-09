@@ -16,6 +16,8 @@ import { I, Logo } from "./icons";
 import { startLevel } from "./LevelPanel";
 import { useT } from "./useT";
 import { LocalePicker } from "./LocalePicker";
+import { CloudSave } from "./social";
+import { isConfigured } from "../net/api";
 import { NextObjective, openWorkshop } from "./Objectives";
 import { PARTS, TOPICS } from "../course/syllabus";
 import { doneCount } from "../course/progress";
@@ -79,6 +81,7 @@ export function Home() {
             <button className="btn ghost sm" onClick={openFile}>
               <I.upload size={14} /> {t("home.import")}
             </button>
+            {isConfigured() && <CloudSave />}
             <LocalePicker />
           </div>
         </nav>

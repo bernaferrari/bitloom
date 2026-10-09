@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { tx } from "../i18n";
 import { ORDERS, TINY_OPS, lanesFor, orderById, program, readHub, writeHub, type Order } from "../game/hub";
 import { endlessOrder, extraLanes, factory, mysteryTable, produce, readFactory, recordLine, setRetool, speedFactor, writeFactory } from "../game/factory";
@@ -13,7 +14,7 @@ import { chipBoundary } from "../model/library";
 import { makeChipFromSelection, toast } from "../state/editor";
 import { researchState, useResearchVersion } from "../game/research";
 import { partGeom } from "../model/library";
-import type { Circuit, Part, PinRef, Wire } from "../model/types";
+import type { Circuit, Part, PinRef, Project, Wire } from "../model/types";
 import { activeCircuit, commit, editor, engine, requestFit } from "../state/editor";
 import { uid, useStore } from "../state/store";
 import { RGB } from "../render/PartBody";
@@ -22,6 +23,10 @@ import { ObjectivesList, notifyProgress } from "./Objectives";
 import { ambient, pluck, sfx } from "./sound";
 import { useT } from "./useT";
 import { FactoryCard } from "./Factory";
+import { showCompletion } from "./OrderComplete";
+import { hubLive } from "../game/hubLive";
+import { Gallery, ShareBlueprint, type ImportedBlueprint } from "./social";
+import { isConfigured } from "../net/api";
 
 /* ---------- Which order is active ---------- */
 
@@ -207,6 +212,9 @@ export function replicateAcrossLanes(partId: string, o: Order, lanes: number, re
 
 /* ---------- Design records (personal bests) ---------- */
 
+/** An empty project, so par comes from the reference recipe and never from your own chips. */
+const PAR_PROJECT = { id: "par", name: "par", main: "m", circuits: { m: { id: "m", name: "m", parts: [], wires: [], notes: [] } }, updatedAt: 0 } as Project;
+
 const REC_KEY = "forge:hub:records";
 export interface DesignRecord {
   gatesPerLane: number;
@@ -357,6 +365,7 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
   const speedUps = useStore(factory, (f) => f.upgrades.filter((u) => u.startsWith("up-speed")).length);
   const period = tickMs(critical) * speedFactor();
   const session = useRef(0);
+  const startedAt = useRef(performance.now());
   void speedUps;
 
   useEffect(() => {
@@ -374,6 +383,7 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
     frame.current = new Uint8Array(256);
     painted.current = new Set();
     session.current = 0;
+    startedAt.current = performance.now();
   }, [order?.id, lanes]);
 
   // Finished lines keep producing in the background while the factory runs.
@@ -456,6 +466,17 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
         } else if (h.delivered[order.id]! >= order.amount && !h.completed.includes(order.id)) {
           if (!endless) h.completed.push(order.id);
           writeHub(h);
+          const mine = liveDesign(lanes, r.status);
+          const parBp = blueprintFor(order, PAR_PROJECT, unlockedParts());
+          showCompletion({
+            orderId: order.id,
+            seconds: (performance.now() - startedAt.current) / 1000,
+            gatesPerLane: mine.gatesPerLane,
+            critical: mine.critical,
+            rate: r2,
+            lanes: r.status.filter((x) => x === "ok").length || lanes,
+            par: parBp ? (({ gates, critical }) => ({ gates, critical }))(blueprintCost(parBp, order, PAR_PROJECT)) : null,
+          });
           recordDesign(order, lanes);
           recordLine(order.id, r2);
           if (endless) writeFactory({ endless: readFactory().endless + 1 });
@@ -470,11 +491,40 @@ function useHubController(order: Order | null, lanes: number, withClock: boolean
         }
         setHub({ ...h });
       }
+      const h2 = readHub();
+      hubLive.set((st) => ({
+        orderId: order.id,
+        status: r.status,
+        rate: r2,
+        progress: Math.min(order.amount, isRetool(order) ? session.current : (h2.delivered[order.id] ?? 0)),
+        seq: st.seq + 1,
+        lanesDelivered: tooSlow ? [] : r.delivered.map((d) => d.lane),
+      }));
     }, period);
     return () => clearInterval(iv);
   }, [order, lanes, running, period, withClock]);
 
   return { status, hub, rate, frame: frame.current, painted: painted.current, critical, period, slow, sim: sim.current, history, session: session.current };
+}
+
+/* ---------- Community ---------- */
+
+/** Modals live on <body>: the hub panel's backdrop blur would trap fixed positioning. */
+function Modal({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return createPortal(
+    <div className="hub-modal" onClick={onClose}>
+      <div onClick={(e) => e.stopPropagation()}>{children}</div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Add a downloaded design's chips to your project; the hub then offers it as a blueprint. */
+function importBlueprint(bp: ImportedBlueprint) {
+  const s = editor.get();
+  editor.set({ project: { ...s.project, circuits: { ...s.project.circuits, ...bp.circuits }, updatedAt: Date.now() } });
+  toast(`📥 ${bp.title}`, "ok");
+  sfx("unlock");
 }
 
 /* ---------- HUD ---------- */
@@ -504,6 +554,7 @@ export function HubPanel() {
   const multi = selection.length > 1;
   const [open, setOpen] = useState(true);
   const [showFactory, setShowFactory] = useState(false);
+  const [social, setSocial] = useState<"gallery" | "share" | null>(null);
   const selPart = selection.length === 1 ? activeCircuit().parts.find((p) => p.id === selection[0] && !p.locked) : undefined;
 
   if (!open)
@@ -616,6 +667,21 @@ export function HubPanel() {
           </button>
         </div>
       )}
+      {isConfigured() && (
+        <button className="btn sm" onClick={() => setSocial("gallery")}>
+          🌍 {t("hub.community")}
+        </button>
+      )}
+      {social === "gallery" && (
+        <Modal onClose={() => setSocial(null)}>
+          <Gallery order={order.id} onImport={importBlueprint} onClose={() => setSocial(null)} />
+        </Modal>
+      )}
+      {social === "share" && selPart?.kind === "chip" && (
+        <Modal onClose={() => setSocial(null)}>
+          <ShareBlueprint project={project} chipId={String(selPart.props.circuit)} order={order.id} onClose={() => setSocial(null)} />
+        </Modal>
+      )}
       {multi && (
         <button
           className="btn sm"
@@ -653,6 +719,11 @@ export function HubPanel() {
           }}>
             🔌 {t("hub.wireLane")}
           </button>
+          {selPart.kind === "chip" && isConfigured() && (
+            <button className="btn sm" onClick={() => setSocial("share")}>
+              🌍 {t("hub.share")}
+            </button>
+          )}
           {(lanes > 1 || status.includes("bad")) && (
             <button className="btn sm primary" onClick={() => {
               const wrong = status.map((st, i) => (st === "bad" ? i : -1)).filter((i) => i >= 0);

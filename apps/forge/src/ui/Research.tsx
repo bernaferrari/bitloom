@@ -12,6 +12,7 @@ import { useT } from "./useT";
 import { designScore, readRecords } from "./Hub";
 import { ORDERS, readHub } from "../game/hub";
 import { FactoryCard } from "./Factory";
+import { readStars } from "./OrderComplete";
 import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 
 const COL = 210;
@@ -25,6 +26,7 @@ export function Research() {
   const { state, objectives } = useResearch();
   const [hover, setHover] = useState<string | null>(null);
   const prog = researchProgress();
+  const stars = readStars();
 
   const layout = useMemo(() => {
     const byTier = new Map<number, ResearchNode[]>();
@@ -120,6 +122,12 @@ export function Research() {
                   {n.unlocks?.length ? <em>+{n.unlocks.length} {t("research.parts")}</em> : null}
                 </span>
                 {s === "done" && <span className="rs-check">✓</span>}
+                {n.kind === "order" && stars[n.ref] ? (
+                  <span className="rs-stars" title={`${stars[n.ref]}/3`}>
+                    {"★".repeat(stars[n.ref]!)}
+                    <i>{"★".repeat(3 - stars[n.ref]!)}</i>
+                  </span>
+                ) : null}
               </button>
             );
           })}

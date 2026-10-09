@@ -1,4 +1,5 @@
 import { RevealCard } from "./ui/Reveal";
+import { OrderComplete } from "./ui/OrderComplete";
 import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 
 const Editor = lazy(() => import("./ui/Editor").then((m) => ({ default: m.Editor })));
@@ -37,6 +38,7 @@ export function App() {
       <Toasts />
       <Confetti />
       <RevealCard />
+      <OrderComplete />
     </>
   );
 }

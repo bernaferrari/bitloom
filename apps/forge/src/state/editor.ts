@@ -55,6 +55,16 @@ export interface EditorState {
   shortcuts: boolean;
   slowmo: boolean;
   showCritical: boolean;
+  /** Workshop hotbar: the part following the cursor, waiting for a click to place it. */
+  placing: Placing | null;
+  /** Workshop: the full parts drawer is open (it is hidden by default there). */
+  partsDrawer: boolean;
+}
+
+export interface Placing {
+  kind: string;
+  chip?: string;
+  rot: Rot;
 }
 
 export const CHIP_COLORS = ["#7c5cff", "#ff6b9d", "#2dd4bf", "#f59e0b", "#60a5fa", "#a3e635", "#f472b6", "#fb7185"];
@@ -94,6 +104,8 @@ export const editor = createStore<EditorState>({
   shortcuts: false,
   slowmo: false,
   showCritical: false,
+  placing: null,
+  partsDrawer: false,
   courseTopic: "info",
   fromCourse: false,
 });
@@ -191,10 +203,10 @@ export function toast(text: string, tone: Toast["tone"] = "info") {
 
 /* ---------- Parts & wires ---------- */
 
-export function addPart(kind: string, x: number, y: number, props: Part["props"] = {}): string {
+export function addPart(kind: string, x: number, y: number, props: Part["props"] = {}, rot: Rot = 0): string {
   const id = uid("n_");
   const def = LIBRARY[kind];
-  const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot: 0, props: def ? { ...props } : props };
+  const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot, props: def ? { ...props } : props };
   if (kind === "switch" || kind === "led" || kind === "number" || kind === "probe") {
     const c = activeCircuit();
     const n = c.parts.filter((p) => p.kind === kind).length;
@@ -523,7 +535,7 @@ export function requestFit() {
 }
 
 export function setView(view: ViewMode) {
-  editor.set({ view, quickAdd: null });
+  editor.set({ view, quickAdd: null, ...(view !== "2d" ? { placing: null } : {}) });
 }
 
 export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
@@ -537,6 +549,8 @@ export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
     screen: "editor",
     quickAdd: null,
     view: "2d",
+    placing: null,
+    partsDrawer: false,
   });
   if (opts.fit !== false) requestFit();
 }

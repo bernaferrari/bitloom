@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { readHub } from "../game/hub";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { G } from "../model/types";
 import { Canvas2D, screenToWorld, zoomAt } from "../canvas/Canvas2D";
 import { placeAt, viewport } from "../canvas/place";
@@ -38,7 +39,11 @@ import { keyState } from "./keys";
 import { tr, useT } from "./useT";
 import { levelById } from "../game/levels";
 import { I } from "./icons";
-import { useState } from "react";
+import { Hotbar } from "./game/Hotbar";
+import { OrderHud } from "./game/OrderHud";
+import { PlacementGhost } from "./game/PlacementGhost";
+import { WorkshopTopBar } from "./game/WorkshopTopBar";
+import { cancelPlacing, cycleHotbarPage, placeHeld, rotatePlacing, selectHotbarSlot } from "./game/placing";
 
 const lastPointer = { x: 0, y: 0 };
 
@@ -46,21 +51,79 @@ export function Editor() {
   const view = useStore(editor, (s) => s.view);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
+  // The Workshop is a game: full-bleed canvas, hotbar, order HUD. Everything else stays a pro editor.
+  const game = !!project.workshop;
+  const placing = useStore(editor, (s) => s.placing);
+  const drawer = useStore(editor, (s) => s.partsDrawer);
+  const hasSelection = useStore(editor, (s) => s.selection.length > 0);
+  const bottom = useStore(editor, (s) => s.bottom);
   useGlobalKeys();
   useSimLoop();
   useSlowmoLoop();
   const [bom, setBom] = useState<[string, number][]>([]);
+  const stageRef = useRef<HTMLElement>(null);
+  // order details: open on roomy screens, tucked away on phones
+  // details start open only for brand-new players (they hold the how-to); the HUD covers the rest
+  const [dock, setDock] = useState(() => (typeof window === "undefined" || window.innerWidth > 860) && readHub().completed.length === 0);
+
+  // leaving the workshop (or opening a level) drops whatever the hotbar was holding
+  useEffect(() => {
+    if (!game && editor.get().placing) editor.set({ placing: null, partsDrawer: false });
+  }, [game]);
+
+  const stageLocal = (e: { clientX: number; clientY: number }) => {
+    const r = stageRef.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
 
   return (
-    <div className="editor">
-      <TopBar />
-      <LeftPanel />
+    <div className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}`}>
+      {game ? <WorkshopTopBar /> : <TopBar />}
+      {game ? (
+        drawer && (
+          <div className="gm-drawer">
+            <button className="gm-drawer-close icon-btn" aria-label={tr("gm.close")} onClick={() => editor.set({ partsDrawer: false })}>
+              <I.x size={15} />
+            </button>
+            <LeftPanel />
+          </div>
+        )
+      ) : (
+        <LeftPanel />
+      )}
       <main
         className="stage"
+        ref={stageRef}
         onPointerMove={(e) => {
-          const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          lastPointer.x = e.clientX - r.left;
-          lastPointer.y = e.clientY - r.top;
+          const p = stageLocal(e);
+          lastPointer.x = p.x;
+          lastPointer.y = p.y;
+        }}
+        onPointerDownCapture={(e) => {
+          // Holding a hotbar part: a left click on the canvas stamps it; middle-drag / space-drag still pan.
+          const s = editor.get();
+          if (!s.placing || s.view !== "2d" || keyState.space) return;
+          if (!(e.target as Element).closest(".canvas")) return;
+          if (e.button === 2) {
+            e.stopPropagation();
+            return;
+          }
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          e.preventDefault();
+          const p = stageLocal(e);
+          const w = screenToWorld(s.camera, p.x, p.y);
+          placeHeld(w.x / G, w.y / G);
+        }}
+        onDoubleClickCapture={(e) => {
+          // stamping quickly must not open quick-add
+          if (editor.get().placing) e.stopPropagation();
+        }}
+        onContextMenuCapture={(e) => {
+          if (!editor.get().placing) return;
+          e.preventDefault();
+          e.stopPropagation();
+          cancelPlacing();
         }}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes(DND_TYPE)) {
@@ -82,9 +145,10 @@ export function Editor() {
         {view === "2d" ? (
           <>
             <Canvas2D />
-            <EmptyState />
+            {!game && <EmptyState />}
             <QuickAdd />
-            <Toolbar />
+            <Toolbar game={game} />
+            {game && <PlacementGhost stage={stageRef} />}
           </>
         ) : (
           <>
@@ -104,10 +168,34 @@ export function Editor() {
         )}
         <LevelPanel />
         {view === "2d" && <ObjectivesHUD />}
-        {project.workshop && active === project.main && <HubPanel />}
+        {game ? (
+          <>
+            {active === project.main && <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />}
+            {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}
+            {active === project.main && (
+              <div className={`gm-hubdock${dock ? "" : " closed"}`} aria-hidden={!dock}>
+                <HubPanel />
+              </div>
+            )}
+            {bottom && (
+              <div className="gm-bottom">
+                <BottomPanel />
+              </div>
+            )}
+            <Hotbar />
+            {hasSelection && (
+              <div className="gm-inspector">
+                <button className="gm-inspector-close icon-btn" aria-label={tr("gm.close")} onClick={() => editor.set({ selection: [] })}>
+                  <I.x size={14} />
+                </button>
+                <Inspector />
+              </div>
+            )}
+          </>
+        ) : null}
       </main>
-      <Inspector />
-      <BottomPanel />
+      {!game && <Inspector />}
+      {!game && <BottomPanel />}
       <ChipDialog />
       <Palette />
       <Shortcuts />
@@ -260,6 +348,35 @@ function useGlobalKeys() {
       if (e.shiftKey && (e.code === "Digit1" || e.key === "!")) {
         requestFit();
         return;
+      }
+      // Workshop = game controls: number keys pick hotbar slots, R spins the held part, Esc drops it.
+      if (s.project.workshop) {
+        if (e.altKey && /^Digit[1-4]$/.test(e.code)) {
+          e.preventDefault();
+          setView((["2d", "iso", "3d", "pcb"] as const)[Number(e.code.slice(5)) - 1]!);
+          return;
+        }
+        if (s.placing && k === "escape") {
+          cancelPlacing();
+          return;
+        }
+        if (s.placing && k === "r") {
+          rotatePlacing(e.shiftKey ? -1 : 1);
+          return;
+        }
+        if (!e.shiftKey && !e.altKey && /^Digit[0-9]$/.test(e.code)) {
+          const n = Number(e.code.slice(5));
+          selectHotbarSlot(n === 0 ? 9 : n - 1);
+          return;
+        }
+        if (k === "q") {
+          cycleHotbarPage(e.shiftKey ? -1 : 1);
+          return;
+        }
+        if (k === "b") {
+          editor.set({ partsDrawer: !s.partsDrawer });
+          return;
+        }
       }
       switch (k) {
         case "escape":

@@ -18,7 +18,7 @@ import {
   type Camera,
 } from "../state/editor";
 import { useStore } from "../state/store";
-import { PartBody, PartLod, SvgDefs, formatValue, friendlyName, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
+import { MachineBase, PartBody, PartLod, SvgDefs, formatValue, friendlyName, machineRound, partHue, rotTransform, sigColor, type Sig } from "../render/PartBody";
 import { partBlurb, partLabel } from "../i18n";
 import { keyState } from "../ui/keys";
 import { viewport } from "./place";
@@ -30,6 +30,10 @@ import { sfx } from "../ui/sound";
 import { useT } from "../ui/useT";
 import { DETAIL_ZOOM, buildScene, computeNets, isLod, pickWire, viewRect, visibleParts, type PartInfo, type PinInfo, type Scene, type WireInfo } from "./scene";
 import { FlowLayer } from "./flowLayer";
+import { DiePlatforms, FloorDefs, HubBuildings, LaneStrips, floorStyle, hubKey, hubLayout } from "./FactoryFloor";
+import { currentOrder } from "../ui/Hub";
+import { hubLive } from "../game/hubLive";
+import { orderById } from "../game/hub";
 
 type Drag =
   | { type: "pan"; sx: number; sy: number; cam: Camera }
@@ -56,6 +60,8 @@ interface Hover {
 }
 
 export const MIN_ZOOM = 0.2;
+/** Workshop: below this zoom machine text is illegible, so machines draw icon + lamp only. */
+const FACTORY_LITE_ZOOM = 0.75;
 export const MAX_ZOOM = 6;
 
 export function screenToWorld(cam: Camera, sx: number, sy: number): Vec {
@@ -81,6 +87,8 @@ export function Canvas2D() {
   const fit = useStore(editor, () => fitSignal.get());
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const circuit = project.circuits[active]!;
+  /** Workshop floor: machines, belts and buildings instead of the clean schematic look. */
+  const factory = !!project.workshop && active === project.main;
 
   const svgRef = useRef<SVGSVGElement>(null);
   const wireCv = useRef<HTMLCanvasElement>(null);
@@ -142,8 +150,102 @@ export function Canvas2D() {
     l.setSelection(selSet);
     l.setCritical(critical);
     l.setSlowmo(slowmo);
+    l.setFactory(factory);
     l.flush();
-  }, [scene, nets, cam, size, selSet, critical, slowmo]);
+  }, [scene, nets, cam, size, selSet, critical, slowmo, factory]);
+
+  /* ---------- Juice: placement thunk + dust, connection sparks, deletion poofs ---------- */
+  const juicePrev = useRef<Scene | null>(null);
+  useLayoutEffect(() => {
+    const old = juicePrev.current;
+    juicePrev.current = scene;
+    const l = layer.current;
+    if (!l || !old || old === scene || old.circuit.id !== scene.circuit.id || old.project.id !== scene.project.id) return;
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const k = factory ? 1 : 0.55;
+    const added: PartInfo[] = [];
+    for (const p of scene.parts) if (!old.partById.has(p.part.id) && !p.part.id.startsWith("hub_")) added.push(p);
+    if (added.length && added.length <= 32) {
+      added.forEach((p, i) => {
+        const delay = Math.min(i, 16) * 28;
+        const el = svgRef.current?.querySelector(`[data-part="${CSS.escape(p.part.id)}"] .cv-lift`);
+        el?.animate?.(
+          [
+            { transform: "scale(1)", offset: 0 },
+            { transform: `scale(${1 + 0.16 * k}, ${1 - 0.2 * k})`, offset: 0.25 },
+            { transform: `scale(${1 - 0.05 * k}, ${1 + 0.06 * k})`, offset: 0.6 },
+            { transform: "scale(1)", offset: 1 },
+          ],
+          { duration: 360, delay, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" },
+        );
+        if (factory) l.juice("dust", p.x0 * G, p.y0 * G, (p.x1 - p.x0) * G, (p.y1 - p.y0) * G, { delay: delay + 70 });
+      });
+    }
+    const removed = old.parts.filter((p) => !scene.partById.has(p.part.id) && !p.part.id.startsWith("hub_"));
+    if (removed.length && removed.length <= 40) {
+      for (const p of removed) l.juice("poof", p.x0 * G, p.y0 * G, (p.x1 - p.x0) * G, (p.y1 - p.y0) * G, { color: partHue(p.part.kind, p.part.props), k });
+    }
+    const wiresNew = scene.wires.filter((w) => !old.wireById.has(w.wire.id));
+    if (wiresNew.length && wiresNew.length <= 32) {
+      wiresNew.forEach((w, i) => {
+        const a = w.px[0]!;
+        const b = w.px[w.px.length - 1]!;
+        const delay = added.length ? 120 + Math.min(i, 16) * 28 : 0;
+        l.juice("spark", a.x, a.y, 0, 0, { delay, k });
+        l.juice("spark", b.x, b.y, 0, 0, { delay: delay + 60, k, color: "#34f5a0" });
+      });
+    }
+  }, [scene, factory]);
+
+  /* ---------- Workshop floor layout (rebuilt only when the hub terminals move) ---------- */
+  const dieRects = useStore(dies, (s) => s.rects);
+  const hk = useMemo(() => (factory ? hubKey(scene) : ""), [scene, factory]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const layout = useMemo(() => (factory ? hubLayout(scene) : null), [hk, factory]);
+  const liveOrder = useStore(hubLive, (s) => s.orderId);
+  const orderSymbol = useMemo(() => {
+    if (!factory || !hk) return undefined;
+    try {
+      return (liveOrder ? orderById(liveOrder)?.symbol : undefined) ?? currentOrder()?.symbol;
+    } catch {
+      return undefined;
+    }
+  }, [hk, factory, liveOrder]);
+
+  /* ---------- "+N" pops at the delivery building for every real (correct) hub delivery ---------- */
+  const sceneRef = useRef(scene);
+  sceneRef.current = scene;
+  useEffect(() => {
+    if (!factory) return;
+    const pending = new Map<number, number>();
+    const last = new Map<number, number>();
+    let seq = hubLive.get().seq;
+    return hubLive.subscribe(() => {
+      const h = hubLive.get();
+      if (h.seq === seq) return;
+      seq = h.seq;
+      const now = performance.now();
+      for (const lane of h.lanesDelivered) {
+        const n = (pending.get(lane) ?? 0) + 1;
+        pending.set(lane, n);
+        // fast lanes deliver every tick: batch them into one "+N" so the numbers stay readable
+        if (now - (last.get(lane) ?? -1e9) < 650) continue;
+        pending.set(lane, 0);
+        last.set(lane, now);
+        // rise from the building's right margin (past the terminal labels), mid-lane
+        let x1 = -Infinity,
+          y0 = Infinity,
+          y1 = -Infinity;
+        for (const p of sceneRef.current.parts)
+          if (p.part.id.startsWith(`hub_o${lane}_`)) {
+            x1 = Math.max(x1, p.x1);
+            y0 = Math.min(y0, p.y0);
+            y1 = Math.max(y1, p.y1);
+          }
+        if (x1 > -Infinity) layer.current?.float(x1 * G + 40, ((y0 + y1) / 2) * G + 12, `+${n}`);
+      }
+    });
+  }, [factory]);
   useEffect(() => {
     layer.current?.setHover(hoverWire);
   }, [hoverWire]);
@@ -182,10 +284,12 @@ export function Canvas2D() {
       const g = partGeom(p, s.project);
       const bw = p.rot % 2 ? g.h : g.w;
       const bh = p.rot % 2 ? g.w : g.h;
-      x0 = Math.min(x0, p.x - (p.label ? 3 : 0));
-      y0 = Math.min(y0, p.y - 2);
-      x1 = Math.max(x1, p.x + bw);
-      y1 = Math.max(y1, p.y + bh);
+      // workshop: hub terminals sit inside buildings (and the delivery one carries the order sign)
+      const hub = s.project.workshop && p.id.startsWith("hub_");
+      x0 = Math.min(x0, p.x - (hub ? 6 : p.label ? 3 : 0));
+      y0 = Math.min(y0, p.y - (hub ? 8 : 2));
+      x1 = Math.max(x1, p.x + bw + (hub ? 7 : 0));
+      y1 = Math.max(y1, p.y + bh + (hub ? 4 : 0));
     }
     for (const n of c.notes) {
       x0 = Math.min(x0, n.x);
@@ -194,13 +298,35 @@ export function Canvas2D() {
       y1 = Math.max(y1, n.y + 6);
     }
     const pad = 80;
-    // leave room for the level card on the left
-    const ws = s.project.workshop && s.active === s.project.main && W > 640;
-    const padL = s.project.levelId && s.levelPanel && s.active === s.project.main ? Math.min(372, W * 0.5) : ws ? 330 : pad;
-    const padR = pad;
-    const zoom = Math.min(2.6, Math.max(MIN_ZOOM, Math.min((W - padR - padL) / ((x1 - x0) * G), (H - pad * 2) / ((y1 - y0) * G))));
+    let padL = pad,
+      padR = pad,
+      padT = pad,
+      padB = pad;
+    if (s.project.levelId && s.levelPanel && s.active === s.project.main) {
+      // leave room for the level card on the left
+      padL = Math.min(372, W * 0.5);
+    } else if (s.project.workshop && s.active === s.project.main) {
+      // Workshop HUD: order card on top (~90px), hotbar at the bottom (~120px), tool rail on the left (~64px).
+      const phone = W < 640;
+      padT = phone ? 96 : 108;
+      padB = phone ? 132 : 144;
+      padL = phone ? 72 : 96;
+      padR = phone ? 16 : 40;
+      // the hub panel may be open at the top-left: keep the factory clear of it on wide screens
+      const hub = document.querySelector<HTMLElement>(".hub");
+      if (hub && !phone) {
+        const hr = hub.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        if (hr.width > 0 && hr.right > er.left && hr.right - er.left < W * 0.45) padL = Math.max(padL, hr.right - er.left + 20);
+      }
+      // never squeeze the free area to nothing on tiny screens
+      if (W - padL - padR < 160) padL = padR = 12;
+      if (H - padT - padB < 160) padT = padB = 24;
+    }
+    const zoom = Math.min(2.6, Math.max(MIN_ZOOM, Math.min((W - padR - padL) / ((x1 - x0) * G), (H - padT - padB) / ((y1 - y0) * G))));
     const sx = padL + (W - padR - padL) / 2;
-    editor.set({ camera: { zoom, x: ((x0 + x1) / 2) * G - sx / zoom, y: ((y0 + y1) / 2) * G - H / 2 / zoom } });
+    const sy = padT + (H - padT - padB) / 2;
+    editor.set({ camera: { zoom, x: ((x0 + x1) / 2) * G - sx / zoom, y: ((y0 + y1) / 2) * G - sy / zoom } });
   }, [fit, active]);
 
   /* ---------- Wheel: pan with trackpad, zoom with pinch / ctrl / mouse wheel ---------- */
@@ -413,7 +539,14 @@ export function Canvas2D() {
           engine.setInput(part.id, (engine.getInput(part.id) + (e.shiftKey ? -1 : 1) + 2 ** bits) % 2 ** bits);
           sfx("click");
         }
-      } else if (d.moved) sfx("drop");
+      } else if (d.moved) {
+        sfx("drop");
+        if (factory && d.origin.size <= 12)
+          for (const id of d.origin.keys()) {
+            const p = scene.partById.get(id);
+            if (p) layer.current?.juice("dust", p.x0 * G, p.y0 * G, (p.x1 - p.x0) * G, (p.y1 - p.y0) * G, { k: 0.6 });
+          }
+      }
     } else if (d.type === "press") {
       engine.setInput(d.key, 0);
     } else if (d.type === "wire") {
@@ -554,18 +687,33 @@ export function Canvas2D() {
   const worldTransform = `scale(${z}) translate(${-cam.x} ${-cam.y})`;
 
   return (
-    <div className="canvas-wrap">
-      {/* Background: grid, hub building, die outlines (never interactive) */}
-      <svg className="cv-bg" aria-hidden>
-        <defs>
-          <pattern id="grid-dots" width={gridStep} height={gridStep} patternUnits="userSpaceOnUse">
-            <circle cx={0} cy={0} r={Math.max(0.6, 1 / z)} fill="var(--grid-dot)" />
-          </pattern>
-        </defs>
+    <div className={`canvas-wrap${factory ? " cv-factory" : ""}`}>
+      {/* Background: grid (or the factory floor), hub buildings, dies (never interactive) */}
+      <svg className="cv-bg" aria-hidden style={factory ? floorStyle(cam) : undefined}>
+        {factory ? (
+          <FloorDefs zoom={z} />
+        ) : (
+          <defs>
+            <pattern id="grid-dots" width={gridStep} height={gridStep} patternUnits="userSpaceOnUse">
+              <circle cx={0} cy={0} r={Math.max(0.6, 1 / z)} fill="var(--grid-dot)" />
+            </pattern>
+          </defs>
+        )}
         <g transform={worldTransform}>
-          <rect x={view.x - gridStep} y={view.y - gridStep} width={view.w + gridStep * 2} height={view.h + gridStep * 2} fill="url(#grid-dots)" />
-          {project.workshop && <HubZones scene={scene} />}
-          {project.workshop && <DieLayer />}
+          {factory ? (
+            <>
+              {z >= 0.5 && <rect x={view.x - G * 2} y={view.y - G * 2} width={view.w + G * 4} height={view.h + G * 4} fill="url(#cv-dots)" />}
+              {layout && <LaneStrips layout={layout} />}
+              <DiePlatforms rects={dieRects} />
+              {layout && <HubBuildings layout={layout} symbol={orderSymbol} />}
+            </>
+          ) : (
+            <>
+              <rect x={view.x - gridStep} y={view.y - gridStep} width={view.w + gridStep * 2} height={view.h + gridStep * 2} fill="url(#grid-dots)" />
+              {project.workshop && <HubZones scene={scene} />}
+              {project.workshop && <DieLayer />}
+            </>
+          )}
         </g>
       </svg>
       <canvas ref={wireCv} className="cv-wires" aria-hidden />
@@ -620,7 +768,7 @@ export function Canvas2D() {
               const H = (info.y1 - info.y0) * G;
               return (
                 <g key={part.id} data-part={part.id} className={`part kind-${part.kind} cv-lod-part${sel ? " selected" : ""}${part.locked ? " locked" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
-                  <PartLod kind={part.kind} W={W} H={H} hue={partHue(part.kind, part.props, chipC?.color)} lit={litFor(info)} selected={sel} glyph={chipC ? chipC.glyph || chipC.name.slice(0, 4).toUpperCase() : undefined} showGlyph={!!chipC && W * z >= 26 && H * z >= 12} />
+                  <PartLod kind={part.kind} W={W} H={H} hue={partHue(part.kind, part.props, chipC?.color)} lit={litFor(info)} selected={sel} glyph={chipC ? chipC.glyph || chipC.name.slice(0, 4).toUpperCase() : undefined} showGlyph={!!chipC && W * z >= 26 && H * z >= 12} factory={factory} />
                 </g>
               );
             }
@@ -643,6 +791,8 @@ export function Canvas2D() {
                 chipColor={chipC ? (chipC.color ?? "#7c5cff") : undefined}
                 chipGlyph={chipC?.glyph}
                 detail={detail}
+                factory={factory}
+                lite={factory && z < FACTORY_LITE_ZOOM}
               />
             );
           })}
@@ -697,6 +847,7 @@ export function Canvas2D() {
         </g>
       </svg>
       <canvas ref={fxCv} className="cv-fx" aria-hidden />
+      {factory && <div className="cv-vignette" aria-hidden />}
       {hover && !dragView && (
         <div className="hover-tip" style={{ left: hover.sx + 14, top: hover.sy + 14 }}>
           <b>{hover.text}</b>
@@ -730,21 +881,25 @@ interface PartViewProps {
   chipColor?: string;
   chipGlyph?: string;
   detail: boolean;
+  factory?: boolean;
+  lite?: boolean;
 }
 
 const PartView = memo(
-  function PartView({ info, sig, sigKey, selected, critical, locale, input, fb, fbVer, chipName, chipColor, chipGlyph, detail }: PartViewProps) {
+  function PartView({ info, sig, sigKey, selected, critical, locale, input, fb, fbVer, chipName, chipColor, chipGlyph, detail, factory, lite }: PartViewProps) {
     const { part, geom: g } = info;
     const bw = info.x1 - info.x0;
     const bh = info.y1 - info.y0;
     const chip = chipName !== undefined ? { name: chipName, color: chipColor ?? "#7c5cff", glyph: chipGlyph } : undefined;
+    const round = factory && !part.id.startsWith("hub_") ? machineRound(part.kind, bw * G, bh * G) : null;
     return (
       <g data-part={part.id} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}${critical ? " critical" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
         {critical && <rect className="crit-ring" x={-5} y={-5} width={bw * G + 10} height={bh * G + 10} rx={8} />}
-        {selected && <rect className="sel-ring" x={-4} y={-4} width={bw * G + 8} height={bh * G + 8} rx={7} />}
+        {selected && <rect className="sel-ring" x={-4} y={-4} width={bw * G + 8} height={bh * G + 8 + (round !== null ? 4 : 0)} rx={7} />}
+        {round !== null && <MachineBase W={bw * G} H={bh * G} round={round} hue={partHue(part.kind, part.props, chip?.color)} />}
         <g className="cv-lift">
           <g transform={rotTransform(part.rot, g.w, g.h)}>
-            <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} />
+            <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} factory={factory} lite={lite} />
           </g>
         </g>
         {(part.label || chip) && <PartLabel part={part} w={bw} h={bh} text={part.label || ""} />}
@@ -769,7 +924,9 @@ const PartView = memo(
     a.chipName === b.chipName &&
     a.chipColor === b.chipColor &&
     a.chipGlyph === b.chipGlyph &&
-    a.detail === b.detail,
+    a.detail === b.detail &&
+    a.factory === b.factory &&
+    a.lite === b.lite,
 );
 
 const PinView = memo(function PinView({

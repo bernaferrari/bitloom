@@ -51,6 +51,40 @@ interface Pop {
   hub: boolean;
 }
 
+/** One-shot effects ("juice"): placement dust, connection spark, deletion poof. */
+export type JuiceKind = "dust" | "spark" | "poof";
+
+interface Burst {
+  kind: JuiceKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  t0: number;
+  color: string;
+  /** 0..1 — the plain editor gets a quieter version. */
+  k: number;
+}
+
+interface Floater {
+  x: number;
+  y: number;
+  t0: number;
+  color: string;
+  text: string;
+}
+
+const BURST_MS: Record<JuiceKind, number> = { dust: 480, spark: 380, poof: 560 };
+const FLOAT_MS = 1000;
+const FLOAT_CAP = 14;
+/** Belt chevrons: spacing (world px) and speed (world px / s). */
+const CHEVRON_GAP = 11;
+const CHEVRON_SPEED = 32;
+/** Above this many active belts (or when zoomed out) chevrons fall back to cheaper moving slats. */
+const CHEVRON_CAP = 420;
+/** Static belt slats (a dashed stroke) only when at most this many belts are visible. */
+const SLAT_CAP = 260;
+
 const PULSE_MS = 520;
 const POP_MS = 460;
 const HUB_POP_MS = 700;
@@ -92,6 +126,10 @@ export class FlowLayer {
   private flowCount = 0;
   private fxClear = true;
   private raf = 0;
+  private factory = false;
+  private flowWires: WireInfo[] = [];
+  private bursts: Burst[] = [];
+  private floats: Floater[] = [];
   private unsub: () => void;
   private mq: MediaQueryList | null = null;
   /** Called when a packet lands on a hub terminal (the canvas uses it to flash the terminal). */
@@ -200,6 +238,29 @@ export class FlowLayer {
     }
   }
 
+  /** Workshop look: wires become conveyor belts and packets become little crates. */
+  setFactory(on: boolean) {
+    if (on !== this.factory) {
+      this.factory = on;
+      this.wiresDirty = true;
+    }
+  }
+
+  /** Fire a one-shot effect at a world-px rect (x, y, w, h). Ignored under reduced motion. */
+  juice(kind: JuiceKind, x: number, y: number, w = 0, h = 0, opts: { delay?: number; color?: string; k?: number } = {}) {
+    if (this.reduced || this.bursts.length > 160) return;
+    const color = opts.color ?? (kind === "spark" ? this.pal.accent2 : kind === "poof" ? "#a3adc2" : "#aab4c8");
+    this.bursts.push({ kind, x, y, w, h, t0: performance.now() + (opts.delay ?? 0), color, k: opts.k ?? 1 });
+    this.schedule();
+  }
+
+  /** Floating text (e.g. "+3") rising from a world-px point. Ignored under reduced motion. */
+  float(x: number, y: number, text: string, color = "#7dffc8") {
+    if (this.reduced || this.floats.length >= FLOAT_CAP) return;
+    this.floats.push({ x, y, t0: performance.now(), color, text });
+    this.schedule();
+  }
+
   setSlowmo(on: boolean) {
     this.slowmo = on;
     if (!on) this.pulses.clear();
@@ -277,6 +338,7 @@ export class FlowLayer {
     ctx.clearRect(0, 0, this.wireCanvas.width, this.wireCanvas.height);
     this.flowPath = null;
     this.flowCount = 0;
+    this.flowWires = [];
     if (!scene || !nets) {
       return;
     }
@@ -303,7 +365,7 @@ export class FlowLayer {
         }
       if (any) {
         ctx.strokeStyle = "rgba(255, 159, 67, 0.35)";
-        ctx.lineWidth = Math.max(7, 3 / z);
+        ctx.lineWidth = Math.max(this.factory ? 14 : 7, 3 / z);
         ctx.stroke(crit);
       }
     }
@@ -317,12 +379,15 @@ export class FlowLayer {
         }
       if (any) {
         ctx.strokeStyle = this.pal.accent;
-        ctx.globalAlpha = 0.45;
-        ctx.lineWidth = Math.max(6, 3 / z);
+        ctx.globalAlpha = this.factory ? 0.7 : 0.45;
+        ctx.lineWidth = Math.max(this.factory ? 13 : 6, 3 / z);
         ctx.stroke(sel);
         ctx.globalAlpha = 1;
       }
     }
+
+    const belts = this.factory && !lod;
+    if (belts) this.drawBeds(ctx, vis, val, z);
 
     // Bucket wires by look so each bucket is a single stroke() call.
     const buckets = new Map<string, { color: string; width: number; dash: boolean; path: Path2D }>();
@@ -335,9 +400,9 @@ export class FlowLayer {
       const bus = w.width > 1;
       const high = !bus && !u && v === 1;
       const hovered = this.hover === w.wire.id;
-      let width = bus ? 3.6 : high ? 2.3 : 1.8;
+      let width = belts ? (bus ? 3 : high ? 2.4 : 1.3) : bus ? 3.6 : high ? 2.3 : 1.8;
       if (hovered) width += 0.9;
-      if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px);
+      if (lod) width = Math.min(width, (bus ? 2 : high ? 1.4 : 1) * px) * (this.factory ? 1.8 : 1);
       const dash = u === mask(w.width) && !w.mismatch;
       const key = `${color}|${width}|${dash ? 1 : 0}`;
       let b = buckets.get(key);
@@ -346,8 +411,9 @@ export class FlowLayer {
         buckets.set(key, b);
       }
       b.path.addPath(this.path(w));
-      if (high && !lod && this.flowCount < FLOW_CAP) {
-        flow.addPath(this.path(w));
+      if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
+        if (belts) this.flowWires.push(w);
+        else flow.addPath(this.path(w));
         this.flowCount++;
       }
       if (!lod && w.mid && z >= 0.6) pills.push({ w, v, u, color });
@@ -359,7 +425,9 @@ export class FlowLayer {
       ctx.stroke(b.path);
     }
     ctx.setLineDash([]);
-    if (this.flowCount) this.flowPath = flow;
+    if (this.flowCount && !belts) this.flowPath = flow;
+    // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
+    if (belts && this.reduced && this.flowWires.length) this.drawChevrons(ctx, 0);
 
     // Bus value pills and width badges.
     if (pills.length) {
@@ -384,6 +452,137 @@ export class FlowLayer {
         if (z >= 0.8 && w.len > 40 && !w.mismatch) this.widthBadge(ctx, w, color);
       }
     }
+  }
+
+  /** Conveyor belt beds under the value strokes: rails, dark bed, static slats and a tint on busy belts. */
+  private drawBeds(ctx: CanvasRenderingContext2D, vis: WireInfo[], val: (w: WireInfo) => { v: number; u: number }, z: number) {
+    const single = new Path2D();
+    const bus = new Path2D();
+    const hot = new Path2D();
+    const busHot = new Path2D();
+    let nHot = 0;
+    let nBusHot = 0;
+    for (const w of vis) {
+      const p = this.path(w);
+      const { v, u } = val(w);
+      if (w.width > 1) {
+        bus.addPath(p);
+        if (!u && v) {
+          busHot.addPath(p);
+          nBusHot++;
+        }
+      } else {
+        single.addPath(p);
+        if (!u && v === 1) {
+          hot.addPath(p);
+          nHot++;
+        }
+      }
+    }
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    // drop shadow of the track
+    if (z >= 0.75) {
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.translate(0, 2);
+    ctx.lineWidth = 9;
+    ctx.stroke(single);
+    ctx.lineWidth = 13;
+    ctx.stroke(bus);
+    ctx.translate(0, -2);
+    }
+    // rails
+    ctx.strokeStyle = "#2f384d";
+    ctx.lineWidth = 8.4;
+    ctx.stroke(single);
+    ctx.lineWidth = 12.4;
+    ctx.stroke(bus);
+    // bed
+    ctx.strokeStyle = "#0f131b";
+    ctx.lineWidth = 6.2;
+    ctx.stroke(single);
+    ctx.lineWidth = 10.2;
+    ctx.stroke(bus);
+    // static slats (the belt texture)
+    // Dashing is expensive on big paths: the slat texture only appears on modest scenes.
+    if (z >= 0.55 && vis.length <= SLAT_CAP) {
+      ctx.setLineDash([1.2, 3.4]);
+      ctx.strokeStyle = "rgba(170,185,215,0.09)";
+      ctx.lineWidth = 5.4;
+      ctx.stroke(single);
+      ctx.lineWidth = 9.2;
+      ctx.stroke(bus);
+      ctx.setLineDash([]);
+    }
+    // busy belts glow from inside
+    if (nHot) {
+      ctx.strokeStyle = this.pal.high;
+      ctx.globalAlpha = 0.2;
+      ctx.lineWidth = 6.2;
+      ctx.stroke(hot);
+    }
+    if (nBusHot) {
+      ctx.strokeStyle = this.pal.bus;
+      ctx.globalAlpha = 0.14;
+      ctx.lineWidth = 10.2;
+      ctx.stroke(busHot);
+    }
+    ctx.restore();
+  }
+
+  /** Moving chevrons on active belts, pointing in the direction of flow. */
+  private drawChevrons(ctx: CanvasRenderingContext2D, now: number) {
+    const z = this.cam.zoom;
+    const speed = this.slowmo ? CHEVRON_SPEED * 0.3 : CHEVRON_SPEED;
+    // zoomed out, chevrons spread apart so they stay readable and cheap
+    const gap = z < 0.6 ? CHEVRON_GAP * 2 : CHEVRON_GAP;
+    const phase = ((now / 1000) * speed) % gap;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    const one = new Path2D();
+    const bus = new Path2D();
+    const n = Math.min(this.flowWires.length, CHEVRON_CAP);
+    for (let wi = 0; wi < n; wi++) {
+      const w = this.flowWires[wi]!;
+      const out = w.width > 1 ? bus : one;
+      const a = w.width > 1 ? 3.2 : 2.1; // half-width of the chevron
+      const { px, cum } = w;
+      const end = w.len - 4;
+      let s = 4 + phase;
+      for (let i = 1; i < px.length && s < end; i++) {
+        const segEnd = cum[i]!;
+        const segStart = cum[i - 1]!;
+        const l = segEnd - segStart;
+        if (l <= 0.01) continue;
+        const p0 = px[i - 1]!;
+        const p1 = px[i]!;
+        const dx = (p1.x - p0.x) / l;
+        const dy = (p1.y - p0.y) / l;
+        while (s < segEnd && s < end) {
+          // keep chevrons off the rounded corners
+          if (s - segStart > 3 && segEnd - s > 3) {
+            const k = s - segStart;
+            const x = p0.x + dx * k;
+            const y = p0.y + dy * k;
+            out.moveTo(x - dx * 1.4 + dy * a, y - dy * 1.4 - dx * a);
+            out.lineTo(x + dx * 1.4, y + dy * 1.4);
+            out.lineTo(x - dx * 1.4 - dy * a, y - dy * 1.4 + dx * a);
+          }
+          s += gap;
+        }
+      }
+    }
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = "rgba(225,255,242,0.85)";
+    ctx.shadowColor = this.pal.high;
+    ctx.shadowBlur = this.flowWires.length < 120 ? 3 * z * this.dpr : 0;
+    ctx.stroke(one);
+    ctx.strokeStyle = "rgba(210,240,255,0.8)";
+    ctx.shadowColor = this.pal.bus;
+    ctx.stroke(bus);
+    ctx.restore();
   }
 
   private widthBadge(ctx: CanvasRenderingContext2D, w: WireInfo, color: string) {
@@ -438,8 +637,8 @@ export class FlowLayer {
     const arrivals = this.packets.step(now);
     if (arrivals.length) this.arrive(arrivals, now);
     const hasPulses = this.pulses.size > 0;
-    const flowing = !!this.flowPath && !this.reduced && !lod;
-    const busy = this.packets.packets.length > 0 || this.pops.length > 0 || hasPulses || flowing;
+    const flowing = (!!this.flowPath || this.flowWires.length > 0) && !this.reduced && !lod;
+    const busy = this.packets.packets.length > 0 || this.pops.length > 0 || hasPulses || flowing || this.bursts.length > 0 || this.floats.length > 0;
     if (!busy && this.fxClear) return false;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
@@ -448,7 +647,8 @@ export class FlowLayer {
     this.worldTransform(ctx);
     const z = this.cam.zoom;
 
-    if (flowing) {
+    if (flowing && this.flowWires.length) this.drawChevrons(ctx, now);
+    else if (flowing) {
       ctx.save();
       ctx.lineCap = "round";
       ctx.strokeStyle = "#d8ffee";
@@ -492,6 +692,10 @@ export class FlowLayer {
         if (w.x1 < r.x0 || w.x0 > r.x1 || w.y1 < r.y0 || w.y0 > r.y1) continue;
         const { pos, t } = packetPos(p, now);
         const alpha = t < 0.08 ? t / 0.08 : t > 0.85 ? (1 - t) / 0.15 : 1;
+        if (this.factory) {
+          this.crate(ctx, p.v, p.u, p.width, pos.x, pos.y, alpha, showText);
+          continue;
+        }
         if (p.width > 1) {
           const text = showText ? formatValue(p.v, p.u, p.width, "hex").replace(/^0x/, "") : "";
           const tw = text ? Math.max(12, ctx.measureText(text).width + 7) : 9;
@@ -564,7 +768,165 @@ export class FlowLayer {
       this.pops.length = k;
       ctx.globalAlpha = 1;
     }
+    if (this.bursts.length) this.drawBursts(ctx, now);
+    if (this.floats.length) this.drawFloats(ctx, now);
     return true;
+  }
+
+  /** A packet in the workshop: a little crate riding the belt. 1 = bright filled cube, 0 = dim hollow cube. */
+  private crate(ctx: CanvasRenderingContext2D, v: number, u: number, width: number, x: number, y: number, alpha: number, showText: boolean) {
+    const D = 1.8; // side face height
+    if (width > 1) {
+      const text = showText ? formatValue(v, u, width, "hex").replace(/^0x/, "") : "";
+      const tw = text ? Math.max(12, ctx.measureText(text).width + 7) : 9;
+      const th = text ? 9 : 6;
+      ctx.globalAlpha = alpha * 0.7;
+      ctx.drawImage(this.sprite(this.pal.bus, 10), x - 10, y - 10, 20, 20);
+      ctx.globalAlpha = alpha;
+      roundRect(ctx, x - tw / 2, y - th / 2 + D, tw, th, 2);
+      ctx.fillStyle = "#1c6a8f";
+      ctx.fill();
+      roundRect(ctx, x - tw / 2, y - th / 2, tw, th, 2);
+      ctx.fillStyle = this.pal.bus;
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.fillRect(x - tw / 2 + 1.5, y - th / 2 + 0.7, tw - 3, 0.8);
+      if (text) {
+        ctx.fillStyle = "#04121c";
+        ctx.fillText(text, x, y + 0.6);
+      }
+      return;
+    }
+    const one = !u && v === 1;
+    const r = one ? 3.3 : 2.6;
+    if (one) {
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.drawImage(this.sprite(this.pal.high, 11), x - 11, y - 11, 22, 22);
+    }
+    ctx.globalAlpha = alpha * (one ? 1 : 0.85);
+    ctx.fillStyle = one ? "#0e8f5a" : "#0a0d14";
+    ctx.fillRect(x - r, y - r + D, r * 2, r * 2);
+    ctx.fillStyle = one ? "#7dffc8" : "#1a2130";
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    if (one) {
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.fillRect(x - r + 0.7, y - r + 0.6, r * 2 - 1.4, 0.9);
+    } else {
+      ctx.strokeStyle = "#9aa8c7";
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(x - r + 0.4, y - r + 0.4, r * 2 - 0.8, r * 2 - 0.8);
+    }
+  }
+
+  private drawBursts(ctx: CanvasRenderingContext2D, now: number) {
+    let k = 0;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const b of this.bursts) {
+      const e = (now - b.t0) / BURST_MS[b.kind];
+      if (e >= 1) continue;
+      this.bursts[k++] = b;
+      if (e < 0) continue; // delayed (staggered builds)
+      const out = 1 - (1 - e) * (1 - e) * (1 - e);
+      const fade = 1 - e;
+      const cx = b.x + b.w / 2;
+      const cy = b.y + b.h / 2;
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = b.color;
+      if (b.kind === "dust") {
+        // a ring of puffs kicked out from the footprint, plus a shock ring on the floor
+        const rx = b.w / 2 + 1;
+        const ry = b.h / 2 + 1;
+        ctx.globalAlpha = 0.5 * fade * b.k;
+        ctx.lineWidth = 1.4 * fade + 0.3;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, rx + 10 * out, ry + 7 * out, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        const n = 12;
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + 0.3;
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          const d = 3 + 9 * out * (0.7 + 0.3 * ((i * 7) % 3));
+          ctx.globalAlpha = 0.42 * fade * fade * b.k;
+          ctx.beginPath();
+          ctx.arc(cx + ca * (rx + d), cy + 2 + sa * (ry + d * 0.7), 1.2 + 2.6 * out, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (b.kind === "spark") {
+        ctx.globalAlpha = 0.9 * fade * b.k;
+        ctx.drawImage(this.sprite(b.color, 8), cx - 8 - 4 * out, cy - 8 - 4 * out, 16 + 8 * out, 16 + 8 * out);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#fff6cf";
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2 + (i % 2) * 0.25;
+          const r0 = 2 + 8 * out;
+          const r1 = r0 + (i % 2 ? 3 : 5) * fade + 1;
+          ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+          ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = fade * b.k;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.4 * fade + 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // poof: a puff of smoke and a few flying bits
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + i * 0.7;
+          const d = (4 + 12 * out) * (0.6 + ((i * 5) % 4) * 0.15);
+          ctx.globalAlpha = 0.45 * fade * fade * b.k;
+          ctx.fillStyle = "#a3adc2";
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d - 6 * out, 2.5 + 4.5 * out, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = b.color;
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + 0.5;
+          const d = 4 + 18 * out;
+          const x = cx + Math.cos(a) * d;
+          const y = cy + Math.sin(a) * d + 10 * e * e;
+          ctx.globalAlpha = 0.9 * fade * b.k;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(e * 6 + i);
+          ctx.fillRect(-1.5, -1.5, 3, 3);
+          ctx.restore();
+        }
+      }
+    }
+    this.bursts.length = k;
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /** Floating "+1" numbers over delivery terminals. */
+  private drawFloats(ctx: CanvasRenderingContext2D, now: number) {
+    let k = 0;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    for (const f of this.floats) {
+      const e = (now - f.t0) / FLOAT_MS;
+      if (e >= 1) continue;
+      this.floats[k++] = f;
+      const rise = 1 - (1 - e) * (1 - e);
+      const pop = e < 0.12 ? 0.6 + (e / 0.12) * 0.7 : e < 0.25 ? 1.3 - ((e - 0.12) / 0.13) * 0.3 : 1;
+      ctx.globalAlpha = e < 0.6 ? 1 : (1 - e) / 0.4;
+      ctx.font = `800 ${(10 * pop).toFixed(2)}px Inter, ui-sans-serif, system-ui, sans-serif`;
+      const y = f.y - 8 - 20 * rise;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(4,10,8,0.85)";
+      ctx.strokeText(f.text, f.x, y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, y);
+    }
+    this.floats.length = k;
+    ctx.restore();
   }
 
   private arrive(arrivals: Arrival[], now: number) {
