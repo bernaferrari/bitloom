@@ -39,7 +39,7 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
   const bitsLeft = log2(remaining);
   return (
     <div className="w">
-      <Goal text={T("I picked a number from 1 to 64. Find it in 6 guesses or fewer.", "Escolhi um número de 1 a 64. Ache em 6 palpites ou menos.", "J’ai choisi un nombre de 1 à 64. Trouve-le en 6 essais ou moins.")} done={solved} />
+      <Goal text={T("I picked a number from 1 to 64. Find it in 6 guesses or fewer.", "Escolhi um número de 1 a 64. Ache em 6 palpites ou menos.", "J’ai choisi un nombre de 1 à 64. Trouve-le en 6 essais ou moins.", "मैंने 1 से 64 के बीच एक नंबर चुना है। 6 या कम अंदाज़ों में ढूँढो।", "我從 1 到 64 之間選了一個數字。在 6 次以內猜中它。")} done={solved} />
       <div className="numgrid">
         {Array.from({ length: N }, (_, i) => i + 1).map((n) => {
           const out = n < lo || n > hi;
@@ -54,15 +54,15 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
       <div className="w-row">
         <div className="readout">
           <b>{asked.length}</b>
-          <span>{t(T("guesses", "palpites", "essais"))}</span>
+          <span>{t(T("guesses", "palpites", "essais", "अंदाज़े", "猜測次數"))}</span>
         </div>
         <div className="readout">
           <b>{remaining}</b>
-          <span>{t(T("numbers left", "números restantes", "nombres restants"))}</span>
+          <span>{t(T("numbers left", "números restantes", "nombres restants", "नंबर बचे", "剩下的數字"))}</span>
         </div>
         <div className="readout accent">
           <b>{bitsLeft.toFixed(2)}</b>
-          <span>{t(T("bits still unknown", "bits ainda desconhecidos", "bits encore inconnus"))}</span>
+          <span>{t(T("bits still unknown", "bits ainda desconhecidos", "bits encore inconnus", "बिट अभी अनजान", "未知位元"))}</span>
         </div>
         <div style={{ flex: 1 }} />
         {asked.length > 0 && (
@@ -80,11 +80,11 @@ export function InfoBits({ onSolve, solved }: WidgetProps) {
         <div className="w-row">
           <span className={asked.length <= 6 ? "good" : "meh"}>
             {asked.length <= 6
-              ? t(T("Found it! Tip: always pick the middle — each answer is then worth exactly 1 bit.", "Achou! Dica: sempre escolha o meio — assim cada resposta vale exatamente 1 bit.", "Trouvé ! Astuce : vise toujours le milieu — chaque réponse vaut alors exactement 1 bit."))
-              : t(T("Found it, but in more than 6. Try picking the middle of what's left.", "Achou, mas com mais de 6. Tente escolher o meio do que sobrou.", "Trouvé, mais en plus de 6. Vise le milieu de ce qui reste."))}
+              ? t(T("Found it! Tip: always pick the middle — each answer is then worth exactly 1 bit.", "Achou! Dica: sempre escolha o meio — assim cada resposta vale exatamente 1 bit.", "Trouvé ! Astuce : vise toujours le milieu — chaque réponse vaut alors exactement 1 bit.", "मिल गया! टिप: हमेशा बीच वाला चुनो — तब हर जवाब ठीक 1 बिट का होता है।", "猜中了！訣竅：每次都選中間——這樣每個回答剛好值 1 位元。"))
+              : t(T("Found it, but in more than 6. Try picking the middle of what's left.", "Achou, mas com mais de 6. Tente escolher o meio do que sobrou.", "Trouvé, mais en plus de 6. Vise le milieu de ce qui reste.", "मिल गया, पर 6 से ज़्यादा में। बचे हुए नंबरों का बीच वाला चुनकर देखो।", "猜中了，但超過 6 次。試著選剩下範圍的中間。"))}
           </span>
           <button className="btn sm" onClick={reset}>
-            {t(T("Play again", "Jogar de novo", "Rejouer"))}
+            {t(T("Play again", "Jogar de novo", "Rejouer", "फिर खेलो", "再玩一次"))}
           </button>
         </div>
       )}
@@ -114,8 +114,8 @@ export function Entropy({ onSolve, solved }: WidgetProps) {
       <Goal
         text={
           stage === 0
-            ? T("A town's weather report. Make it as surprising as possible (entropy ≈ 2 bits).", "A previsão do tempo de uma cidade. Deixe-a o mais surpreendente possível (entropia ≈ 2 bits).", "La météo d’une ville. Rends-la la plus surprenante possible (entropie ≈ 2 bits).")
-            : T("Now make it boring: entropy below 0.5 bits.", "Agora deixe-a chata: entropia abaixo de 0,5 bit.", "Maintenant rends-la ennuyeuse : entropie sous 0,5 bit.")
+            ? T("A town's weather report. Make it as surprising as possible (entropy ≈ 2 bits).", "A previsão do tempo de uma cidade. Deixe-a o mais surpreendente possível (entropia ≈ 2 bits).", "La météo d’une ville. Rends-la la plus surprenante possible (entropie ≈ 2 bits).", "एक शहर की मौसम रिपोर्ट। इसे जितना हो सके उतना चौंकाने वाला बनाओ (एंट्रॉपी ≈ 2 बिट)।", "一座小鎮的天氣預報。讓它盡可能出人意料（熵 ≈ 2 位元）。")
+            : T("Now make it boring: entropy below 0.5 bits.", "Agora deixe-a chata: entropia abaixo de 0,5 bit.", "Maintenant rends-la ennuyeuse : entropie sous 0,5 bit.", "अब इसे बोरिंग बनाओ: एंट्रॉपी 0.5 बिट से कम।", "現在讓它變無聊：熵低於 0.5 位元。")
         }
         done={solved}
       />
@@ -132,10 +132,10 @@ export function Entropy({ onSolve, solved }: WidgetProps) {
       <div className="meter">
         <div className="meter-fill" style={{ width: `${(H / 2) * 100}%` }} />
         <span>
-          H = <b>{H.toFixed(3)}</b> {t(T("bits per report", "bits por previsão", "bits par bulletin"))}
+          H = <b>{H.toFixed(3)}</b> {t(T("bits per report", "bits por previsão", "bits par bulletin", "बिट प्रति रिपोर्ट", "位元／每則預報"))}
         </span>
       </div>
-      <p className="w-note">{t(T("Rare weather is a big surprise (many bits). Common weather is barely news.", "Tempo raro é uma grande surpresa (muitos bits). Tempo comum quase não é notícia.", "Un temps rare est une grosse surprise (beaucoup de bits). Un temps courant n’est presque pas une nouvelle."))}</p>
+      <p className="w-note">{t(T("Rare weather is a big surprise (many bits). Common weather is barely news.", "Tempo raro é uma grande surpresa (muitos bits). Tempo comum quase não é notícia.", "Un temps rare est une grosse surprise (beaucoup de bits). Un temps courant n’est presque pas une nouvelle.", "कम होने वाला मौसम बड़ा सरप्राइज़ है (कई बिट)। आम मौसम तो खबर ही नहीं।", "罕見的天氣是大驚喜（很多位元）。常見的天氣幾乎不算新聞。"))}</p>
     </div>
   );
 }
@@ -162,7 +162,7 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
   return (
     <div className="w">
       <Goal
-        text={round < targets.length ? T(`Flip bits to make ${target}`, `Mude os bits para formar ${target}`, `Bascule des bits pour former ${target}`) : T("Binary master!", "Mestre do binário!", "Maître du binaire !")}
+        text={round < targets.length ? T(`Flip bits to make ${target}`, `Mude os bits para formar ${target}`, `Bascule des bits pour former ${target}`, `${target} बनाने के लिए बिट पलटो`, `翻轉位元，拼出 ${target}`) : T("Binary master!", "Mestre do binário!", "Maître du binaire !", "बाइनरी मास्टर!", "二進位大師！")}
         done={solved}
         sub={`${Math.min(round, targets.length)}/${targets.length}`}
       />
@@ -181,7 +181,7 @@ export function Numbers({ onSolve, solved }: WidgetProps) {
           <b className="mono">
             {(bits >> 4).toString(2).padStart(4, "0")} {(bits & 15).toString(2).padStart(4, "0")}
           </b>
-          <span>{t(T("two nibbles → two hex digits", "dois nibbles → dois dígitos hex", "deux quartets → deux chiffres hex"))}</span>
+          <span>{t(T("two nibbles → two hex digits", "dois nibbles → dois dígitos hex", "deux quartets → deux chiffres hex", "दो निबल → दो हेक्स अंक", "兩個半位元組 → 兩個十六進位數字"))}</span>
         </div>
       </div>
     </div>
@@ -210,7 +210,7 @@ export function Twos({ onSolve, solved }: WidgetProps) {
   return (
     <div className="w">
       <Goal
-        text={round < goals.length ? T(`Make the number ${target}`, `Forme o número ${target}`, `Forme le nombre ${target}`) : T("You can count below zero in binary!", "Você sabe contar abaixo de zero em binário!", "Tu sais compter sous zéro en binaire !")}
+        text={round < goals.length ? T(`Make the number ${target}`, `Forme o número ${target}`, `Forme le nombre ${target}`, `नंबर ${target} बनाओ`, `拼出數字 ${target}`) : T("You can count below zero in binary!", "Você sabe contar abaixo de zero em binário!", "Tu sais compter sous zéro en binaire !", "तुम बाइनरी में ज़ीरो से नीचे गिन सकते हो!", "你會用二進位數到零以下了！")}
         done={solved}
         sub={`${Math.min(round, goals.length)}/${goals.length}`}
       />
@@ -223,13 +223,13 @@ export function Twos({ onSolve, solved }: WidgetProps) {
         <div className={`bignum${signed === target ? " hit" : ""}`}>{signed}</div>
         <div className="readout">
           <b>{bits}</b>
-          <span>{t(T("same bits, unsigned", "mesmos bits, sem sinal", "mêmes bits, non signé"))}</span>
+          <span>{t(T("same bits, unsigned", "mesmos bits, sem sinal", "mêmes bits, non signé", "वही बिट, अनसाइन्ड", "同樣的位元，無號數"))}</span>
         </div>
         <button className="btn" onClick={negate}>
-          ± {t(T("Negate: flip all, add 1", "Negar: inverter tudo, somar 1", "Opposé : tout inverser, +1"))}
+          ± {t(T("Negate: flip all, add 1", "Negar: inverter tudo, somar 1", "Opposé : tout inverser, +1", "उल्टा करो: सब पलटो, 1 जोड़ो", "取負：全部翻轉，再加 1"))}
         </button>
       </div>
-      <p className="w-note">{t(T("The leftmost bit is worth −128 instead of +128. That's the whole trick.", "O bit mais à esquerda vale −128 em vez de +128. Esse é todo o truque.", "Le bit le plus à gauche vaut −128 au lieu de +128. C’est tout le secret."))}</p>
+      <p className="w-note">{t(T("The leftmost bit is worth −128 instead of +128. That's the whole trick.", "O bit mais à esquerda vale −128 em vez de +128. Esse é todo o truque.", "Le bit le plus à gauche vaut −128 au lieu de +128. C’est tout le secret.", "सबसे बाईं बिट की कीमत +128 नहीं, −128 है। बस यही पूरी ट्रिक है।", "最左邊的位元值 −128 而不是 +128。秘訣就這麼簡單。"))}</p>
     </div>
   );
 }
@@ -304,7 +304,7 @@ export function Huffman({ onSolve, solved }: WidgetProps) {
   return (
     <div className="w">
       <Goal
-        text={T(`Squeeze "${MSG}". Keep joining the two rarest piles until one tree is left.`, `Comprima "${MSG}". Junte sempre as duas pilhas mais raras até sobrar uma árvore.`, `Compresse "${MSG}". Réunis toujours les deux tas les plus rares jusqu’à n’avoir qu’un arbre.`)}
+        text={T(`Squeeze "${MSG}". Keep joining the two rarest piles until one tree is left.`, `Comprima "${MSG}". Junte sempre as duas pilhas mais raras até sobrar uma árvore.`, `Compresse "${MSG}". Réunis toujours les deux tas les plus rares jusqu’à n’avoir qu’un arbre.`, `"${MSG}" को छोटा करो। सबसे कम वाले दो ढेर जोड़ते रहो, जब तक एक ही पेड़ न बचे।`, `壓縮「${MSG}」。不斷合併最少見的兩堆，直到只剩一棵樹。`)}
         done={solved}
       />
       <div className="forest">
@@ -325,15 +325,15 @@ export function Huffman({ onSolve, solved }: WidgetProps) {
           </div>
           <div className="readout accent">
             <b>{avg.toFixed(2)}</b>
-            <span>{t(T("bits/letter (was 3)", "bits/letra (eram 3)", "bits/lettre (avant 3)"))}</span>
+            <span>{t(T("bits/letter (was 3)", "bits/letra (eram 3)", "bits/lettre (avant 3)", "बिट/अक्षर (पहले 3)", "位元／字母（原本 3）"))}</span>
           </div>
           <div className="readout">
             <b>{H.toFixed(2)}</b>
-            <span>{t(T("entropy: the limit", "entropia: o limite", "entropie : la limite"))}</span>
+            <span>{t(T("entropy: the limit", "entropia: o limite", "entropie : la limite", "एंट्रॉपी: सीमा", "熵：極限"))}</span>
           </div>
         </div>
       ) : (
-        <p className="w-note">{t(T("Numbers are how often each letter appears. Tap the two smallest piles.", "Os números dizem quantas vezes cada letra aparece. Toque nas duas menores pilhas.", "Les nombres indiquent la fréquence de chaque lettre. Touche les deux plus petits tas."))}</p>
+        <p className="w-note">{t(T("Numbers are how often each letter appears. Tap the two smallest piles.", "Os números dizem quantas vezes cada letra aparece. Toque nas duas menores pilhas.", "Les nombres indiquent la fréquence de chaque lettre. Touche les deux plus petits tas.", "नंबर बताते हैं कि हर अक्षर कितनी बार आता है। दो सबसे छोटे ढेरों पर टैप करो।", "數字代表每個字母出現的次數。點選最小的兩堆。"))}</p>
       )}
     </div>
   );
@@ -447,7 +447,7 @@ export function Hamming({ onSolve, solved }: WidgetProps) {
   };
   return (
     <div className="w">
-      <Goal text={T("A cosmic ray flipped one bit. Use the checks to find it and click to fix it.", "Um raio cósmico inverteu um bit. Use as verificações para achá-lo e clique para consertar.", "Un rayon cosmique a inversé un bit. Utilise les contrôles pour le trouver et clique pour le réparer.")} done={solved} sub={`${Math.min(score, 3)}/3`} />
+      <Goal text={T("A cosmic ray flipped one bit. Use the checks to find it and click to fix it.", "Um raio cósmico inverteu um bit. Use as verificações para achá-lo e clique para consertar.", "Un rayon cosmique a inversé un bit. Utilise les contrôles pour le trouver et clique pour le réparer.", "एक कॉस्मिक किरण ने एक बिट पलट दी। चेक्स से उसे ढूँढो और क्लिक करके ठीक करो।", "一道宇宙射線翻轉了一個位元。用檢查位找出它，點一下修好它。")} done={solved} sub={`${Math.min(score, 3)}/3`} />
       <div className="bitrow">
         {w.map((b, i) => (
           <div key={i} className="hbit">
@@ -461,12 +461,12 @@ export function Hamming({ onSolve, solved }: WidgetProps) {
       <div className="w-row">
         {groups.map((g, k) => (
           <div key={g.name} className={`check${bad[k] && !fixed ? " bad" : ""}`} style={{ borderColor: g.color }}>
-            <b style={{ color: g.color }}>{g.name}</b> {bad[k] && !fixed ? t(T("odd ✕", "ímpar ✕", "impair ✕")) : t(T("even ✓", "par ✓", "pair ✓"))}
+            <b style={{ color: g.color }}>{g.name}</b> {bad[k] && !fixed ? t(T("odd ✕", "ímpar ✕", "impair ✕", "विषम ✕", "奇數 ✕")) : t(T("even ✓", "par ✓", "pair ✓", "सम ✓", "偶數 ✓"))}
           </div>
         ))}
         <div className="readout accent">
           <b>{fixed ? "—" : syndrome}</b>
-          <span>{t(T("failing checks add up to the bad position", "as verificações que falham somam a posição errada", "les contrôles en échec donnent la position fautive"))}</span>
+          <span>{t(T("failing checks add up to the bad position", "as verificações que falham somam a posição errada", "les contrôles en échec donnent la position fautive", "फेल हुए चेक्स जोड़ने पर गलत जगह मिलती है", "失敗的檢查加起來就是出錯的位置"))}</span>
         </div>
       </div>
     </div>

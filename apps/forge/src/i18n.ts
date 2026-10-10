@@ -1,9 +1,11 @@
-export type Locale = "en" | "pt" | "fr";
+export type Locale = "en" | "pt" | "fr" | "hi" | "zh-TW";
 
 export const LOCALES: { id: Locale; name: string; short: string }[] = [
   { id: "en", name: "English", short: "EN" },
   { id: "pt", name: "Português", short: "PT" },
   { id: "fr", name: "Français", short: "FR" },
+  { id: "hi", name: "हिन्दी", short: "HI" },
+  { id: "zh-TW", name: "繁體中文", short: "繁中" },
 ];
 
 /** Translatable text: English is required, everything else falls back to it. */
@@ -13,11 +15,13 @@ export const tx = (t: Text, locale: Locale) => t[locale] ?? t.en;
 export function detectLocale(): Locale {
   try {
     const saved = localStorage.getItem("forge:locale");
-    if (saved === "en" || saved === "pt" || saved === "fr") return saved;
+    if (saved && LOCALES.some((l) => l.id === saved)) return saved as Locale;
   } catch {
     /* storage unavailable */
   }
   const lang = typeof navigator !== "undefined" ? (navigator.language ?? "").toLowerCase() : "";
+  if (lang.startsWith("hi")) return "hi";
+  if (/^zh-(tw|hk|mo|hant)\b/.test(lang)) return "zh-TW";
   return lang.startsWith("pt") ? "pt" : lang.startsWith("fr") ? "fr" : "en";
 }
 
@@ -567,7 +571,7 @@ const blurbPt: Dict = {
   rom: "Uma tabela de consulta. Digite palavras hex no inspetor.",
 };
 
-const dicts: Record<Locale, Dict> = { en, pt, fr: {} };
+const dicts: Record<Locale, Dict> = { en, pt, fr: {}, hi: {}, "zh-TW": {} };
 
 /** Register more strings for a locale (lets translations live in their own modules). */
 export function addStrings(locale: Locale, strings: Dict) {
@@ -595,3 +599,6 @@ export function partLabel(locale: Locale, kind: string, fallback: string) {
 export function partBlurb(locale: Locale, kind: string, fallback: string) {
   return partBlurbs[locale]?.[kind] ?? fallback;
 }
+
+/** Keys registered for a locale's UI string table (used by the completeness tests). */
+export const stringKeys = (locale: Locale) => Object.keys(dicts[locale]);

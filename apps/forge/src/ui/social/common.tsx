@@ -9,33 +9,41 @@ import { getDisplayName, NAME_MAX, setDisplayName } from "../../net/device";
 import "./social.css";
 
 export const S = {
-  offlineTitle: T("Community is offline", "Comunidade offline", "Communauté hors ligne"),
+  offlineTitle: T("Community is offline", "Comunidade offline", "Communauté hors ligne", "कम्युनिटी ऑफ़लाइन है", "社群目前離線"),
   noServer: T(
     "No community server is set up, so everything stays on this device. Your progress is safe.",
     "Nenhum servidor da comunidade configurado: tudo fica neste dispositivo. Seu progresso está seguro.",
     "Aucun serveur communautaire n'est configuré : tout reste sur cet appareil. Ta progression est en sécurité.",
+    "कोई कम्युनिटी सर्वर सेट नहीं है, इसलिए सब कुछ इसी डिवाइस पर रहता है। तुम्हारी प्रोग्रेस सुरक्षित है।",
+    "尚未設定社群伺服器，所以一切都會留在這台裝置上。你的進度很安全。",
   ),
   unreachable: T(
     "Can't reach the community server right now. Your progress is saved locally; try again in a moment.",
     "Não foi possível acessar o servidor agora. Seu progresso está salvo localmente; tente de novo em instantes.",
     "Impossible de joindre le serveur pour l'instant. Ta progression est enregistrée localement ; réessaie dans un instant.",
+    "अभी कम्युनिटी सर्वर तक नहीं पहुँच पा रहे। तुम्हारी प्रोग्रेस इसी डिवाइस पर सेव है; थोड़ी देर में फिर कोशिश करो।",
+    "目前連不上社群伺服器。你的進度已存在本機，稍後再試一次吧。",
   ),
-  retry: T("Retry", "Tentar de novo", "Réessayer"),
-  loading: T("Loading…", "Carregando…", "Chargement…"),
+  retry: T("Retry", "Tentar de novo", "Réessayer", "फिर कोशिश करो", "重試"),
+  loading: T("Loading…", "Carregando…", "Chargement…", "लोड हो रहा है…", "載入中…"),
   rateLimited: T(
     "Whoa, slow down a little and try again in a few seconds.",
     "Calma! Tente de novo em alguns segundos.",
     "Doucement ! Réessaie dans quelques secondes.",
+    "अरे, थोड़ा धीरे! कुछ सेकंड बाद फिर कोशिश करो।",
+    "哇，慢一點！過幾秒再試一次。",
   ),
-  failed: T("Something went wrong", "Algo deu errado", "Une erreur est survenue"),
-  yourName: T("Your name", "Seu nome", "Ton nom"),
-  anonymous: T("Anonymous", "Anônimo", "Anonyme"),
+  failed: T("Something went wrong", "Algo deu errado", "Une erreur est survenue", "कुछ गड़बड़ हो गई", "發生錯誤"),
+  yourName: T("Your name", "Seu nome", "Ton nom", "तुम्हारा नाम", "你的名字"),
+  anonymous: T("Anonymous", "Anônimo", "Anonyme", "गुमनाम", "匿名"),
   namePlaceholder: T(
     "Shown on leaderboards",
     "Aparece nos rankings",
     "Affiché dans les classements",
+    "लीडरबोर्ड पर दिखेगा",
+    "會顯示在排行榜上",
   ),
-  close: T("Close", "Fechar", "Fermer"),
+  close: T("Close", "Fechar", "Fermer", "बंद करो", "關閉"),
 };
 
 export function useLocale() {

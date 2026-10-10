@@ -14,50 +14,64 @@ import {
 import { NameField, S, failureText } from "./common";
 
 const SB = {
-  title: T("Share a blueprint", "Compartilhar blueprint", "Partager un plan"),
-  chip: T("Chip", "Chip", "Puce"),
-  name: T("Title", "Título", "Titre"),
-  desc: T("Description (optional)", "Descrição (opcional)", "Description (facultatif)"),
+  title: T("Share a blueprint", "Compartilhar blueprint", "Partager un plan", "ब्लूप्रिंट शेयर करो", "分享藍圖"),
+  chip: T("Chip", "Chip", "Puce", "चिप", "晶片"),
+  name: T("Title", "Título", "Titre", "शीर्षक", "標題"),
+  desc: T("Description (optional)", "Descrição (opcional)", "Description (facultatif)", "विवरण (वैकल्पिक)", "說明（選填）"),
   descPh: T(
     "What does it do? Any trick worth knowing?",
     "O que ele faz? Algum truque?",
     "Que fait-elle ? Une astuce à connaître ?",
+    "यह क्या करता है? कोई काम की ट्रिक?",
+    "它能做什麼？有什麼值得知道的小技巧嗎？",
   ),
-  publish: T("Publish", "Publicar", "Publier"),
-  publishing: T("Publishing…", "Publicando…", "Publication…"),
-  cancel: T("Cancel", "Cancelar", "Annuler"),
+  publish: T("Publish", "Publicar", "Publier", "पब्लिश करो", "發布"),
+  publishing: T("Publishing…", "Publicando…", "Publication…", "पब्लिश हो रहा है…", "發布中…"),
+  cancel: T("Cancel", "Cancelar", "Annuler", "रद्द करो", "取消"),
   done: T(
     "Published! Other players can now find it in the gallery.",
     "Publicado! Outros jogadores já podem encontrá-lo na galeria.",
     "Publié ! Les autres joueurs peuvent le trouver dans la galerie.",
+    "पब्लिश हो गया! अब बाकी खिलाड़ी इसे गैलरी में ढूँढ सकते हैं।",
+    "發布成功！其他玩家現在可以在藝廊裡找到它了。",
   ),
   noChips: T(
     "You have no chips yet. Turn a selection into a chip first.",
     "Você ainda não tem chips. Transforme uma seleção em chip primeiro.",
     "Tu n'as pas encore de puce. Transforme d'abord une sélection en puce.",
+    "अभी तुम्हारे पास कोई चिप नहीं है। पहले किसी सिलेक्शन को चिप बनाओ।",
+    "你還沒有任何晶片。先把選取的部分做成晶片吧。",
   ),
   tooMany: T(
     `Too big to share: at most ${MAX_BLUEPRINT_PARTS} parts in total.`,
     `Grande demais: no máximo ${MAX_BLUEPRINT_PARTS} peças no total.`,
     `Trop gros : ${MAX_BLUEPRINT_PARTS} pièces au maximum.`,
+    `शेयर करने के लिए बहुत बड़ा है: कुल ज़्यादा से ज़्यादा ${MAX_BLUEPRINT_PARTS} पुर्ज़े।`,
+    `太大了，無法分享：總共最多 ${MAX_BLUEPRINT_PARTS} 個零件。`,
   ),
   tooLarge: T(
     `Too big to share (over ${MAX_BLUEPRINT_BYTES / 1000} KB).`,
     `Grande demais (mais de ${MAX_BLUEPRINT_BYTES / 1000} KB).`,
     `Trop gros (plus de ${MAX_BLUEPRINT_BYTES / 1000} Ko).`,
+    `शेयर करने के लिए बहुत बड़ा है (${MAX_BLUEPRINT_BYTES / 1000} KB से ज़्यादा)।`,
+    `太大了，無法分享（超過 ${MAX_BLUEPRINT_BYTES / 1000} KB）。`,
   ),
   missing: T(
     "A chip used inside this one is missing from your project.",
     "Um chip usado dentro deste está faltando no projeto.",
     "Une puce utilisée à l'intérieur manque dans ton projet.",
+    "इसके अंदर इस्तेमाल हुई एक चिप तुम्हारे प्रोजेक्ट में नहीं है।",
+    "這個晶片內部用到的某個晶片不在你的專案裡。",
   ),
   public: T(
     "Blueprints are public. Your display name is shown as the author.",
     "Blueprints são públicos. Seu nome aparece como autor.",
     "Les plans sont publics. Ton nom est affiché comme auteur.",
+    "ब्लूप्रिंट सबके लिए पब्लिक होते हैं। लेखक के तौर पर तुम्हारा नाम दिखेगा।",
+    "藍圖是公開的，作者欄會顯示你的名稱。",
   ),
-  parts: T("parts", "peças", "pièces"),
-  nested: T("nested chips", "chips internos", "puces imbriquées"),
+  parts: T("parts", "peças", "pièces", "पुर्ज़े", "個零件"),
+  nested: T("nested chips", "chips internos", "puces imbriquées", "अंदर की चिप्स", "個內嵌晶片"),
 };
 
 export interface ShareBlueprintProps {

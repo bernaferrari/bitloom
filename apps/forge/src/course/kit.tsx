@@ -60,4 +60,11 @@ export function Slider({ value, min, max, step = 1, onChange, label, format }: {
   );
 }
 
-export const T = (en: string, pt: string, fr?: string): Text => ({ en, pt, ...(fr ? { fr } : {}) });
+/** Inline text: en, pt, then optional fr, hi and zh-TW (positional, so older callers keep working). */
+export const T = (en: string, pt: string, fr?: string, hi?: string, zhTW?: string): Text => ({
+  en,
+  pt,
+  ...(fr ? { fr } : {}),
+  ...(hi ? { hi } : {}),
+  ...(zhTW ? { "zh-TW": zhTW } : {}),
+});

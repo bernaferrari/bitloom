@@ -46,21 +46,21 @@ const b = (x: boolean) => (x ? 1 : 0);
 export const SEG = [0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b, 0x77, 0x1f, 0x4e, 0x3d, 0x4f, 0x47];
 
 export const ORDERS: Order[] = [
-  { id: "copy", symbol: "A", title: { en: "Pass it on", pt: "Passe adiante", fr: "Fais passer" }, inputs: [{ label: "A", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a]) => [a!], amount: 30 },
-  { id: "invert", symbol: "¬A", title: { en: "Opposites", pt: "Opostos", fr: "Contraires" }, inputs: [{ label: "A", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a]) => [b(!a)], amount: 60 },
-  { id: "and", symbol: "A·B", title: { en: "Both", pt: "Ambos", fr: "Les deux" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! & c!], amount: 100 },
-  { id: "or", symbol: "A+B", title: { en: "Either", pt: "Qualquer um", fr: "L’un ou l’autre" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! | c!], amount: 120 },
-  { id: "xor", symbol: "A⊕B", title: { en: "Different", pt: "Diferentes", fr: "Différents" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! ^ c!], amount: 300 },
-  { id: "mux", symbol: "S?B:A", title: { en: "The switchboard", pt: "A central", fr: "Le standard" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }, { label: "S", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c, s]) => [s ? c! : a!], amount: 300 },
-  { id: "half", symbol: "A+B=CS", title: { en: "Two-bit sums", pt: "Somas de dois bits", fr: "Sommes de deux bits" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "S", bits: 1 }, { label: "C", bits: 1 }], fn: ([a, c]) => [(a! + c!) & 1, (a! + c!) >> 1], amount: 400 },
-  { id: "full", symbol: "A+B+Ci", title: { en: "Carry on", pt: "Vai um", fr: "Avec retenue" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }, { label: "Cin", bits: 1 }], outputs: [{ label: "S", bits: 1 }, { label: "Cout", bits: 1 }], fn: ([a, c, d]) => [(a! + c! + d!) & 1, (a! + c! + d!) >> 1], die: { w: 16, h: 12 }, amount: 500 },
-  { id: "add4", symbol: "A+B (4b)", title: { en: "Nibble adder", pt: "Somador de nibble", fr: "Additionneur 4 bits" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "S", bits: 4 }, { label: "C", bits: 1 }], fn: ([a, c]) => [(a! + c!) & 15, (a! + c!) >> 4], amount: 800, minRate: 6 },
-  { id: "max", symbol: "max(A,B)", title: { en: "The bigger one", pt: "O maior", fr: "Le plus grand" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "M", bits: 4 }], fn: ([a, c]) => [Math.max(a!, c!)], amount: 800 },
-  { id: "blend", symbol: "(A+B)/2", title: { en: "Colour mixer", pt: "Misturador de cores", fr: "Mélangeur de couleurs" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "M", bits: 4 }], fn: ([a, c]) => [(a! + c!) >> 1], amount: 900 },
+  { id: "copy", symbol: "A", title: { en: "Pass it on", pt: "Passe adiante", fr: "Fais passer", hi: "आगे बढ़ाओ", "zh-TW": "傳下去" }, inputs: [{ label: "A", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a]) => [a!], amount: 30 },
+  { id: "invert", symbol: "¬A", title: { en: "Opposites", pt: "Opostos", fr: "Contraires", hi: "उलटे", "zh-TW": "相反" }, inputs: [{ label: "A", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a]) => [b(!a)], amount: 60 },
+  { id: "and", symbol: "A·B", title: { en: "Both", pt: "Ambos", fr: "Les deux", hi: "दोनों", "zh-TW": "兩個都要" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! & c!], amount: 100 },
+  { id: "or", symbol: "A+B", title: { en: "Either", pt: "Qualquer um", fr: "L’un ou l’autre", hi: "कोई एक", "zh-TW": "任一個" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! | c!], amount: 120 },
+  { id: "xor", symbol: "A⊕B", title: { en: "Different", pt: "Diferentes", fr: "Différents", hi: "अलग", "zh-TW": "不同" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c]) => [a! ^ c!], amount: 300 },
+  { id: "mux", symbol: "S?B:A", title: { en: "The switchboard", pt: "A central", fr: "Le standard", hi: "स्विचबोर्ड", "zh-TW": "總機" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }, { label: "S", bits: 1 }], outputs: [{ label: "Y", bits: 1 }], fn: ([a, c, s]) => [s ? c! : a!], amount: 300 },
+  { id: "half", symbol: "A+B=CS", title: { en: "Two-bit sums", pt: "Somas de dois bits", fr: "Sommes de deux bits", hi: "दो-बिट जोड़", "zh-TW": "兩位元相加" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }], outputs: [{ label: "S", bits: 1 }, { label: "C", bits: 1 }], fn: ([a, c]) => [(a! + c!) & 1, (a! + c!) >> 1], amount: 400 },
+  { id: "full", symbol: "A+B+Ci", title: { en: "Carry on", pt: "Vai um", fr: "Avec retenue", hi: "कैरी आगे", "zh-TW": "進位" }, inputs: [{ label: "A", bits: 1 }, { label: "B", bits: 1 }, { label: "Cin", bits: 1 }], outputs: [{ label: "S", bits: 1 }, { label: "Cout", bits: 1 }], fn: ([a, c, d]) => [(a! + c! + d!) & 1, (a! + c! + d!) >> 1], die: { w: 16, h: 12 }, amount: 500 },
+  { id: "add4", symbol: "A+B (4b)", title: { en: "Nibble adder", pt: "Somador de nibble", fr: "Additionneur 4 bits", hi: "निबल ऐडर", "zh-TW": "半位元組加法器" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "S", bits: 4 }, { label: "C", bits: 1 }], fn: ([a, c]) => [(a! + c!) & 15, (a! + c!) >> 4], amount: 800, minRate: 6 },
+  { id: "max", symbol: "max(A,B)", title: { en: "The bigger one", pt: "O maior", fr: "Le plus grand", hi: "बड़ा वाला", "zh-TW": "比較大的" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "M", bits: 4 }], fn: ([a, c]) => [Math.max(a!, c!)], amount: 800 },
+  { id: "blend", symbol: "(A+B)/2", title: { en: "Colour mixer", pt: "Misturador de cores", fr: "Mélangeur de couleurs", hi: "रंग मिक्सर", "zh-TW": "混色器" }, inputs: [{ label: "A", bits: 4 }, { label: "B", bits: 4 }], outputs: [{ label: "M", bits: 4 }], fn: ([a, c]) => [(a! + c!) >> 1], amount: 900 },
   {
     id: "acc",
     symbol: "Σ X",
-    title: { en: "Running total", pt: "Total acumulado", fr: "Total cumulé" },
+    title: { en: "Running total", pt: "Total acumulado", fr: "Total cumulé", hi: "चालू जोड़", "zh-TW": "累加總和" },
     inputs: [
       { label: "X", bits: 4 },
       { label: "R", bits: 1 },
@@ -73,7 +73,7 @@ export const ORDERS: Order[] = [
   {
     id: "detect",
     symbol: "…101",
-    title: { en: "Pattern spotter", pt: "Detector de padrão", fr: "Détecteur de motif" },
+    title: { en: "Pattern spotter", pt: "Detector de padrão", fr: "Détecteur de motif", hi: "पैटर्न पहचानो", "zh-TW": "圖樣偵測器" },
     inputs: [
       { label: "B", bits: 1 },
       { label: "R", bits: 1 },
@@ -87,7 +87,7 @@ export const ORDERS: Order[] = [
   {
     id: "seg",
     symbol: "D→🄰",
-    title: { en: "Display driver", pt: "Driver de display", fr: "Pilote d’afficheur" },
+    title: { en: "Display driver", pt: "Driver de display", fr: "Pilote d’afficheur", hi: "डिस्प्ले ड्राइवर", "zh-TW": "顯示器驅動" },
     inputs: [{ label: "D", bits: 4 }],
     outputs: [{ label: "G", bits: 7 }],
     fn: ([d]) => [SEG[d! & 15]!],
@@ -96,7 +96,7 @@ export const ORDERS: Order[] = [
   {
     id: "alu",
     symbol: "ALU",
-    title: { en: "Calculator core", pt: "Núcleo da calculadora", fr: "Cœur de calculatrice" },
+    title: { en: "Calculator core", pt: "Núcleo da calculadora", fr: "Cœur de calculatrice", hi: "कैलकुलेटर का दिल", "zh-TW": "計算機核心" },
     inputs: [
       { label: "A", bits: 4 },
       { label: "B", bits: 4 },
@@ -110,7 +110,7 @@ export const ORDERS: Order[] = [
   {
     id: "pc",
     symbol: "PC+1",
-    title: { en: "Program counter", pt: "Contador de programa", fr: "Compteur de programme" },
+    title: { en: "Program counter", pt: "Contador de programa", fr: "Compteur de programme", hi: "प्रोग्राम काउंटर", "zh-TW": "程式計數器" },
     inputs: [
       { label: "J", bits: 1 },
       { label: "T", bits: 4 },
@@ -128,7 +128,7 @@ export const ORDERS: Order[] = [
   {
     id: "cpu",
     symbol: "CPU",
-    title: { en: "Run a program", pt: "Rode um programa", fr: "Exécute un programme" },
+    title: { en: "Run a program", pt: "Rode um programa", fr: "Exécute un programme", hi: "प्रोग्राम चलाओ", "zh-TW": "執行程式" },
     inputs: [
       { label: "OP", bits: 2 },
       { label: "IMM", bits: 4 },
@@ -154,7 +154,7 @@ export const ORDERS: Order[] = [
   {
     id: "frame",
     symbol: "🖼 16×16",
-    title: { en: "Render a frame", pt: "Renderize um quadro", fr: "Rends une image" },
+    title: { en: "Render a frame", pt: "Renderize um quadro", fr: "Rends une image", hi: "एक फ़्रेम रेंडर करो", "zh-TW": "算繪一幀畫面" },
     inputs: [
       { label: "X", bits: 4 },
       { label: "Y", bits: 4 },

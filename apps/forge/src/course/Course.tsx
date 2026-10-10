@@ -27,12 +27,12 @@ export function sectionDone(topic: Topic, s: Section, done: Record<string, boole
 }
 
 export const RANKS = [
-  { at: 0, title: T("Bit Apprentice", "Aprendiz de Bits", "Apprenti des bits"), icon: "🔹" },
-  { at: 0.1, title: T("Gate Builder", "Construtor de Portas", "Bâtisseur de portes"), icon: "🔧" },
-  { at: 0.25, title: T("Chip Designer", "Projetista de Chips", "Concepteur de puces"), icon: "🧩" },
-  { at: 0.45, title: T("Machine Programmer", "Programador de Máquinas", "Programmeur machine"), icon: "⌨️" },
-  { at: 0.65, title: T("CPU Architect", "Arquiteto de CPU", "Architecte de CPU"), icon: "🏛️" },
-  { at: 0.85, title: T("GPU Engineer", "Engenheiro de GPU", "Ingénieur GPU"), icon: "🚀" },
+  { at: 0, title: T("Bit Apprentice", "Aprendiz de Bits", "Apprenti des bits", "बिट अप्रेंटिस", "位元學徒"), icon: "🔹" },
+  { at: 0.1, title: T("Gate Builder", "Construtor de Portas", "Bâtisseur de portes", "गेट बिल्डर", "邏輯閘建造者"), icon: "🔧" },
+  { at: 0.25, title: T("Chip Designer", "Projetista de Chips", "Concepteur de puces", "चिप डिज़ाइनर", "晶片設計師"), icon: "🧩" },
+  { at: 0.45, title: T("Machine Programmer", "Programador de Máquinas", "Programmeur machine", "मशीन प्रोग्रामर", "機器程式設計師"), icon: "⌨️" },
+  { at: 0.65, title: T("CPU Architect", "Arquiteto de CPU", "Architecte de CPU", "CPU आर्किटेक्ट", "CPU 架構師"), icon: "🏛️" },
+  { at: 0.85, title: T("GPU Engineer", "Engenheiro de GPU", "Ingénieur GPU", "GPU इंजीनियर", "GPU 工程師"), icon: "🚀" },
 ];
 
 export function rankFor(frac: number) {
@@ -96,7 +96,7 @@ export function Course() {
   useEffect(() => {
     if (lastRank.current !== rank.title.en) {
       lastRank.current = rank.title.en;
-      toast(`${rank.icon} ${t(T("New rank:", "Novo nível:", "Nouveau rang :"))} ${t(rank.title)}!`, "ok");
+      toast(`${rank.icon} ${t(T("New rank:", "Novo nível:", "Nouveau rang :", "नई रैंक:", "新等級："))} ${t(rank.title)}!`, "ok");
       sfx("unlock");
     }
   }, [rank, t]);
@@ -108,10 +108,10 @@ export function Course() {
           <Logo />
           <span className="wordmark">Forge</span>
         </button>
-        <span className="course-title">{t(T("Computation Structures, by doing", "Estruturas Computacionais, na prática", "Structures de calcul, par la pratique"))}</span>
+        <span className="course-title">{t(T("Computation Structures, by doing", "Estruturas Computacionais, na prática", "Structures de calcul, par la pratique", "कंप्यूटेशन स्ट्रक्चर्स, करके सीखो", "計算結構，動手學"))}</span>
         <div className="right">
           <NextObjective className="btn sm go next-pill" />
-          <div className="rank-pill" title={t(T("Your rank", "Seu nível", "Ton rang"))}>
+          <div className="rank-pill" title={t(T("Your rank", "Seu nível", "Ton rang", "तुम्हारी रैंक", "你的等級"))}>
             <span>{rank.icon}</span>
             {t(rank.title)}
             {stars > 0 && <b>★ {stars}</b>}
@@ -256,33 +256,33 @@ function SectionCard({
           {!W && <div className="lab-art">🧪</div>}
           <div>
             <b>{t(section.lab.label)}</b>
-            {!W && <p>{t(T("Learn it with your hands in the circuit lab. You'll come back here when you're done.", "Aprenda com as mãos no laboratório de circuitos. Você volta aqui quando terminar.", "Apprends-le avec tes mains au labo. Tu reviendras ici après."))}</p>}
+            {!W && <p>{t(T("Learn it with your hands in the circuit lab. You'll come back here when you're done.", "Aprenda com as mãos no laboratório de circuitos. Você volta aqui quando terminar.", "Apprends-le avec tes mains au labo. Tu reviendras ici après.", "इसे सर्किट लैब में खुद बनाकर सीखो। पूरा होने पर तुम यहीं वापस आओगे।", "到電路實驗室親手學會它。完成後會回到這裡。"))}</p>}
           </div>
           <button className={`btn ${done ? "" : "go"}`} onClick={openLab}>
             {done ? "✓ " : ""}
-            {t(T("Open the lab", "Abrir o laboratório", "Ouvrir le labo"))} <I.arrowRight size={13} />
+            {t(T("Open the lab", "Abrir o laboratório", "Ouvrir le labo", "लैब खोलो", "開啟實驗室"))} <I.arrowRight size={13} />
           </button>
         </div>
       )}
       <div className={`why${why ? " open" : ""}`}>
         {why ? (
           <>
-            <div className="why-head">💡 {t(T("Why it works", "Por que funciona", "Pourquoi ça marche"))}</div>
+            <div className="why-head">💡 {t(T("Why it works", "Por que funciona", "Pourquoi ça marche", "यह काम क्यों करता है", "為什麼行得通"))}</div>
             <p>{t(section.simple)}</p>
             <button className="deeper-btn" onClick={() => setDeeper(!deeper)}>
-              🎓 {t(T("Go deeper (university level)", "Ir mais fundo (nível universitário)", "Approfondir (niveau universitaire)"))} {deeper ? "▴" : "▾"}
+              🎓 {t(T("Go deeper (university level)", "Ir mais fundo (nível universitário)", "Approfondir (niveau universitaire)", "और गहराई में (यूनिवर्सिटी लेवल)", "深入一點（大學程度）"))} {deeper ? "▴" : "▾"}
             </button>
             {deeper && <p className="deep">{t(section.deeper)}</p>}
           </>
         ) : (
           <button className="peek" onClick={() => setWhy(true)}>
-            {t(T("Stuck? Show me the idea", "Travou? Mostre a ideia", "Bloqué ? Montre-moi l’idée"))}
+            {t(T("Stuck? Show me the idea", "Travou? Mostre a ideia", "Bloqué ? Montre-moi l’idée", "अटक गए? आइडिया दिखाओ", "卡住了？給我看看思路"))}
           </button>
         )}
       </div>
       <div className="card-foot">
         <button className={`btn ${done ? "primary" : "ghost"}`} onClick={onNext}>
-          {isLast ? (nextTopic ? `${t(T("Next topic", "Próximo tópico", "Sujet suivant"))}: ${t(nextTopic.title)}` : t(T("Finish", "Concluir", "Terminer"))) : t(T("Next", "Próximo", "Suivant"))} <I.arrowRight size={13} />
+          {isLast ? (nextTopic ? `${t(T("Next topic", "Próximo tópico", "Sujet suivant", "अगला टॉपिक", "下一個主題"))}: ${t(nextTopic.title)}` : t(T("Finish", "Concluir", "Terminer", "पूरा करो", "完成"))) : t(T("Next", "Próximo", "Suivant", "आगे", "下一步"))} <I.arrowRight size={13} />
         </button>
       </div>
     </section>
@@ -293,12 +293,12 @@ function SoonCard({ topic }: { topic: Topic }) {
   const t = useTx();
   return (
     <section className="card-x soon-card">
-      <div className="soon-badge">{t(T("Being built", "Em construção", "En construction"))}</div>
-      <h2>{t(T("What you'll build here", "O que você vai construir aqui", "Ce que tu construiras ici"))}</h2>
+      <div className="soon-badge">{t(T("Being built", "Em construção", "En construction", "बन रहा है", "建置中"))}</div>
+      <h2>{t(T("What you'll build here", "O que você vai construir aqui", "Ce que tu construiras ici", "तुम यहाँ क्या बनाओगे", "你會在這裡做出什麼"))}</h2>
       <p className="big">{t(topic.build ?? ({ en: "" } as Text))}</p>
-      <p className="w-note">{t(T("Meanwhile, the circuit lab already has everything you need to start: try the GPU example or the campaign.", "Enquanto isso, o laboratório já tem tudo para começar: experimente o exemplo de GPU ou a campanha.", "En attendant, le labo a déjà tout pour commencer : essaie l’exemple GPU ou la campagne."))}</p>
+      <p className="w-note">{t(T("Meanwhile, the circuit lab already has everything you need to start: try the GPU example or the campaign.", "Enquanto isso, o laboratório já tem tudo para começar: experimente o exemplo de GPU ou a campanha.", "En attendant, le labo a déjà tout pour commencer : essaie l’exemple GPU ou la campagne.", "तब तक, सर्किट लैब में शुरू करने के लिए सब कुछ है: GPU वाला उदाहरण या कैंपेन आज़माओ।", "在那之前，電路實驗室已經有你開始所需的一切：試試 GPU 範例或闖關模式吧。"))}</p>
       <button className="btn go" onClick={() => editor.set({ screen: "home" })}>
-        {t(T("Go to the lab", "Ir ao laboratório", "Aller au labo"))} <I.arrowRight size={13} />
+        {t(T("Go to the lab", "Ir ao laboratório", "Aller au labo", "लैब में चलो", "前往實驗室"))} <I.arrowRight size={13} />
       </button>
     </section>
   );

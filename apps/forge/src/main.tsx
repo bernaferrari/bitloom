@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./state/storage";
 import "./i18n-fr";
+import "./i18n-hi";
+import "./i18n-zh-TW";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(

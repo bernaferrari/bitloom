@@ -95,6 +95,8 @@ const FRIENDLY: Record<string, Record<string, string>> = {
   en: { and: "both", nand: "not both", or: "either", nor: "neither", xor: "different", xnor: "same", not: "flip", buf: "pass" },
   pt: { and: "ambos", nand: "não ambos", or: "algum", nor: "nenhum", xor: "diferentes", xnor: "iguais", not: "inverte", buf: "passa" },
   fr: { and: "les deux", nand: "pas les deux", or: "l’un ou l’autre", nor: "aucun", xor: "différents", xnor: "pareils", not: "inverse", buf: "passe" },
+  hi: { and: "दोनों", nand: "दोनों नहीं", or: "कोई एक", nor: "कोई नहीं", xor: "अलग", xnor: "एक जैसे", not: "उलटो", buf: "जाने दो" },
+  "zh-TW": { and: "都是", nand: "不都是", or: "任一", nor: "都不是", xor: "不同", xnor: "相同", not: "反轉", buf: "通過" },
 };
 export const friendlyName = (kind: string, locale: string) => (FRIENDLY[locale] ?? FRIENDLY.en)![kind] ?? "";
 

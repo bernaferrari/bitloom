@@ -6,7 +6,7 @@ import { I } from "./icons";
 export function LocalePicker({ compact }: { compact?: boolean }) {
   const locale = useStore(editor, (s) => s.locale);
   return (
-    <label className={`locale-picker${compact ? " compact" : ""}`} title="Language / Idioma / Langue">
+    <label className={`locale-picker${compact ? " compact" : ""}`} title="Language / Idioma / Langue / भाषा / 語言">
       <I.globe size={14} />
       <select
         value={locale}

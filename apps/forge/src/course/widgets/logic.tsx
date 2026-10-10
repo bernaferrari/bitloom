@@ -10,11 +10,11 @@ import { sfx } from "../../ui/sound";
 const VARS = ["A", "B", "C"];
 const TARGETS = [
   {
-    goal: T("Design a vote counter: Y = 1 when at least two of A, B, C say yes.", "Projete um contador de votos: Y = 1 quando pelo menos dois de A, B, C dizem sim.", "Conçois un compteur de votes : Y = 1 quand au moins deux de A, B, C disent oui."),
+    goal: T("Design a vote counter: Y = 1 when at least two of A, B, C say yes.", "Projete um contador de votos: Y = 1 quando pelo menos dois de A, B, C dizem sim.", "Conçois un compteur de votes : Y = 1 quand au moins deux de A, B, C disent oui.", "एक वोट काउंटर बनाओ: Y = 1 जब A, B, C में से कम से कम दो हाँ कहें।", "設計一個投票計數器：當 A、B、C 中至少兩個說「是」時，Y = 1。"),
     fn: (r: number) => (((r >> 2) & 1) + ((r >> 1) & 1) + (r & 1) >= 2 ? 1 : 0),
   },
   {
-    goal: T("Now a lie detector: Y = 1 when an odd number of inputs are 1.", "Agora um detector: Y = 1 quando um número ímpar de entradas é 1.", "Maintenant : Y = 1 quand un nombre impair d’entrées vaut 1."),
+    goal: T("Now a lie detector: Y = 1 when an odd number of inputs are 1.", "Agora um detector: Y = 1 quando um número ímpar de entradas é 1.", "Maintenant : Y = 1 quand un nombre impair d’entrées vaut 1.", "अब एक झूठ पकड़ने वाली मशीन: Y = 1 जब विषम संख्या में इनपुट 1 हों।", "現在做個測謊器：當奇數個輸入為 1 時，Y = 1。"),
     fn: (r: number) => (((r >> 2) ^ (r >> 1) ^ r) & 1),
   },
 ];
@@ -44,7 +44,7 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
   };
   return (
     <div className="w">
-      <Goal text={round < TARGETS.length ? target.goal : T("Click any outputs you like and build your own.", "Clique nas saídas que quiser e monte a sua.", "Clique les sorties de ton choix et construis la tienne.")} done={solved} sub={`${Math.min(round, TARGETS.length)}/${TARGETS.length}`} />
+      <Goal text={round < TARGETS.length ? target.goal : T("Click any outputs you like and build your own.", "Clique nas saídas que quiser e monte a sua.", "Clique les sorties de ton choix et construis la tienne.", "जो आउटपुट चाहो उन पर क्लिक करो और अपना खुद का बनाओ।", "點選你想要的輸出，做出你自己的電路。")} done={solved} sub={`${Math.min(round, TARGETS.length)}/${TARGETS.length}`} />
       <div className="w-split">
         <table className="tt">
           <thead>
@@ -103,9 +103,9 @@ export function TruthTable({ onSolve, solved }: WidgetProps) {
               ))}
             </tbody>
           </table>
-          <p className="w-note">{t(T("Neighbouring 1s in the map merge into simpler terms.", "1s vizinhos no mapa se juntam em termos mais simples.", "Les 1 voisins dans la carte fusionnent en termes plus simples."))}</p>
+          <p className="w-note">{t(T("Neighbouring 1s in the map merge into simpler terms.", "1s vizinhos no mapa se juntam em termos mais simples.", "Les 1 voisins dans la carte fusionnent en termes plus simples.", "मैप में पास-पास वाले 1 मिलकर आसान टर्म बन जाते हैं।", "卡諾圖中相鄰的 1 會合併成更簡單的項。"))}</p>
           <button className="btn primary" onClick={build}>
-            ⚡ {t(T("Build this circuit in the lab", "Montar este circuito no laboratório", "Construire ce circuit au labo"))}
+            ⚡ {t(T("Build this circuit in the lab", "Montar este circuito no laboratório", "Construire ce circuit au labo", "यह सर्किट लैब में बनाओ", "在實驗室裡做出這個電路"))}
           </button>
         </div>
       </div>
@@ -144,7 +144,7 @@ export function SetupHold({ onSolve, solved }: WidgetProps) {
   return (
     <div className="w">
       <Goal
-        text={T("Drag when the data changes. Find all three outcomes: captured, missed, and metastable.", "Arraste quando o dado muda. Ache os três resultados: capturado, perdido e metaestável.", "Fais glisser le moment où la donnée change. Trouve les trois issues : capturée, ratée et métastable.")}
+        text={T("Drag when the data changes. Find all three outcomes: captured, missed, and metastable.", "Arraste quando o dado muda. Ache os três resultados: capturado, perdido e metaestável.", "Fais glisser le moment où la donnée change. Trouve les trois issues : capturée, ratée et métastable.", "डेटा बदलने का समय खिसकाओ। तीनों नतीजे ढूँढो: पकड़ा गया, छूट गया, और मेटास्टेबल।", "拖動資料改變的時間點。找出全部三種結果：抓到、錯過、亞穩態。")}
         done={solved}
         sub={`${seen.size}/3`}
       />
@@ -162,11 +162,11 @@ export function SetupHold({ onSolve, solved }: WidgetProps) {
         <path d={qPath} className={`sig q${meta ? " meta" : ""}`} />
         <line x1={X(EDGE)} y1={10} x2={X(EDGE)} y2={190} className="edge" />
       </svg>
-      <Slider value={td} min={0} max={100} onChange={setTd} label={t(T("D changes at", "D muda em", "D change à"))} format={(v) => `${v} ps`} />
+      <Slider value={td} min={0} max={100} onChange={setTd} label={t(T("D changes at", "D muda em", "D change à", "D बदलता है", "D 改變於"))} format={(v) => `${v} ps`} />
       <div className="w-row">
         {(["new", "old", "meta"] as const).map((k) => (
           <span key={k} className={`chip-pill${seen.has(k) ? " got" : ""}${outcome === k ? " now" : ""}`}>
-            {k === "new" ? t(T("Captured the new value", "Capturou o valor novo", "Nouvelle valeur capturée")) : k === "old" ? t(T("Kept the old value", "Manteve o valor antigo", "Ancienne valeur gardée")) : t(T("Metastable!", "Metaestável!", "Métastable !"))}
+            {k === "new" ? t(T("Captured the new value", "Capturou o valor novo", "Nouvelle valeur capturée", "नई वैल्यू पकड़ ली", "抓到新值")) : k === "old" ? t(T("Kept the old value", "Manteve o valor antigo", "Ancienne valeur gardée", "पुरानी वैल्यू रखी", "保留舊值")) : t(T("Metastable!", "Metaestável!", "Métastable !", "मेटास्टेबल!", "亞穩態！"))}
           </span>
         ))}
       </div>
@@ -208,7 +208,7 @@ export function FSM({ onSolve, solved }: WidgetProps) {
     }
   return (
     <div className="w">
-      <Goal text={T("This lock is a state machine. Read the arrows to find the secret code, then open it.", "Esta tranca é uma máquina de estados. Leia as setas para achar o código secreto e abra.", "Ce cadenas est une machine à états. Lis les flèches pour trouver le code secret, puis ouvre-le.")} done={solved} />
+      <Goal text={T("This lock is a state machine. Read the arrows to find the secret code, then open it.", "Esta tranca é uma máquina de estados. Leia as setas para achar o código secreto e abra.", "Ce cadenas est une machine à états. Lis les flèches pour trouver le code secret, puis ouvre-le.", "यह ताला एक स्टेट मशीन है। तीर पढ़कर सीक्रेट कोड ढूँढो, फिर इसे खोलो।", "這把鎖是一台狀態機。看懂箭頭找出密碼，然後打開它。")} done={solved} />
       <svg viewBox="0 0 540 230" className="fsm">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -279,10 +279,10 @@ export function FSM({ onSolve, solved }: WidgetProps) {
             setLast(null);
           }}
         >
-          ↺ {t(T("Reset", "Zerar", "Réinitialiser"))}
+          ↺ {t(T("Reset", "Zerar", "Réinitialiser", "रीसेट", "重設"))}
         </button>
       </div>
-      <p className="w-note">{open ? t(T("Open! The dotted arrows show where a wrong digit sends you — not always back to the start.", "Aberto! As setas pontilhadas mostram para onde um dígito errado leva — nem sempre ao início.", "Ouvert ! Les flèches pointillées montrent où mène un mauvais chiffre — pas toujours au départ.")) : t(T("Each button press is one clock tick.", "Cada toque é um tique do clock.", "Chaque appui est un coup d’horloge."))}</p>
+      <p className="w-note">{open ? t(T("Open! The dotted arrows show where a wrong digit sends you — not always back to the start.", "Aberto! As setas pontilhadas mostram para onde um dígito errado leva — nem sempre ao início.", "Ouvert ! Les flèches pointillées montrent où mène un mauvais chiffre — pas toujours au départ.", "खुल गया! बिंदु वाले तीर दिखाते हैं कि गलत अंक तुम्हें कहाँ भेजता है — हमेशा शुरुआत पर नहीं।", "打開了！虛線箭頭顯示按錯數字會把你帶到哪裡——不一定回到起點。")) : t(T("Each button press is one clock tick.", "Cada toque é um tique do clock.", "Chaque appui est un coup d’horloge.", "हर बटन दबाना एक क्लॉक टिक है।", "每按一次按鈕就是一個時脈週期。"))}</p>
     </div>
   );
 }
@@ -310,7 +310,7 @@ export function Pipeline({ onSolve, solved }: WidgetProps) {
   const colors = ["#60a5fa", "#f472b6", "#34f5a0", "#ffb547", "#a78bfa"];
   return (
     <div className="w">
-      <Goal text={T("Click the gaps to add pipeline registers. Get the clock period down to 9 ns using only 2.", "Clique nos espaços para pôr registradores de pipeline. Leve o período a 9 ns usando só 2.", "Clique les espaces pour ajouter des registres de pipeline. Descends la période à 9 ns avec seulement 2.")} done={solved} />
+      <Goal text={T("Click the gaps to add pipeline registers. Get the clock period down to 9 ns using only 2.", "Clique nos espaços para pôr registradores de pipeline. Leve o período a 9 ns usando só 2.", "Clique les espaces pour ajouter des registres de pipeline. Descends la période à 9 ns avec seulement 2.", "पाइपलाइन रजिस्टर जोड़ने के लिए खाली जगहों पर क्लिक करो। सिर्फ़ 2 से क्लॉक पीरियड 9 ns तक लाओ।", "點選空隙加入管線暫存器。只用 2 個，把時脈週期降到 9 ns。")} done={solved} />
       <div className="pipe">
         <span className="preg fixed" />
         {DELAYS.map((d, i) => (
@@ -330,22 +330,22 @@ export function Pipeline({ onSolve, solved }: WidgetProps) {
       <div className="w-row">
         <div className={`readout${period <= 9 ? " accent" : ""}`}>
           <b>{period} ns</b>
-          <span>{t(T("clock period", "período do clock", "période d’horloge"))}</span>
+          <span>{t(T("clock period", "período do clock", "période d’horloge", "क्लॉक पीरियड", "時脈週期"))}</span>
         </div>
         <div className="readout">
           <b>{(1000 / period).toFixed(0)} M/s</b>
-          <span>{t(T("throughput", "vazão", "débit"))}</span>
+          <span>{t(T("throughput", "vazão", "débit", "थ्रूपुट", "吞吐量"))}</span>
         </div>
         <div className="readout">
           <b>{latency} ns</b>
-          <span>{t(T("latency", "latência", "latence"))}</span>
+          <span>{t(T("latency", "latência", "latence", "लेटेंसी", "延遲"))}</span>
         </div>
         <div className="readout">
           <b>{used}</b>
-          <span>{t(T("registers added", "registradores", "registres ajoutés"))}</span>
+          <span>{t(T("registers added", "registradores", "registres ajoutés", "जोड़े गए रजिस्टर", "已加暫存器"))}</span>
         </div>
       </div>
-      <p className="w-note">{t(T("Each register costs 1 ns. Notice: throughput goes up, but latency never goes down.", "Cada registrador custa 1 ns. Repare: a vazão sobe, mas a latência nunca cai.", "Chaque registre coûte 1 ns. Remarque : le débit monte, mais la latence ne baisse jamais."))}</p>
+      <p className="w-note">{t(T("Each register costs 1 ns. Notice: throughput goes up, but latency never goes down.", "Cada registrador custa 1 ns. Repare: a vazão sobe, mas a latência nunca cai.", "Chaque registre coûte 1 ns. Remarque : le débit monte, mais la latence ne baisse jamais.", "हर रजिस्टर 1 ns लेता है। ध्यान दो: थ्रूपुट बढ़ता है, पर लेटेंसी कभी कम नहीं होती।", "每個暫存器要多花 1 ns。注意：吞吐量會提高，但延遲永遠不會降低。"))}</p>
     </div>
   );
 }
@@ -370,18 +370,18 @@ export function Adders({ onSolve, solved }: WidgetProps) {
   const max = ripple;
   return (
     <div className="w">
-      <Goal text={T("Pick a number size where the clever adder is at least 4× faster than the simple one.", "Escolha um tamanho de número onde o somador esperto é pelo menos 4× mais rápido que o simples.", "Choisis une taille où l’additionneur malin est au moins 4× plus rapide que le simple.")} done={solved} />
-      <Slider value={n} min={2} max={64} onChange={setN} label={t(T("Bits", "Bits", "Bits"))} />
+      <Goal text={T("Pick a number size where the clever adder is at least 4× faster than the simple one.", "Escolha um tamanho de número onde o somador esperto é pelo menos 4× mais rápido que o simples.", "Choisis une taille où l’additionneur malin est au moins 4× plus rapide que le simple.", "ऐसा नंबर साइज़ चुनो जहाँ स्मार्ट एडर सीधे-सादे एडर से कम से कम 4× तेज़ हो।", "選一個數字寬度，讓聰明的加法器比簡單的至少快 4×。")} done={solved} />
+      <Slider value={n} min={2} max={64} onChange={setN} label={t(T("Bits", "Bits", "Bits", "बिट", "位元"))} />
       <div className="race" key={race}>
         <div className="lane-row">
-          <span>{t(T("Ripple carry", "Ripple carry", "Retenue propagée"))}</span>
+          <span>{t(T("Ripple carry", "Ripple carry", "Retenue propagée", "रिपल कैरी", "漣波進位"))}</span>
           <div className="track">
             <i className={race ? "go" : ""} style={{ width: `${(ripple / max) * 100}%`, animationDuration: `${(ripple / max) * 2}s` }} />
           </div>
           <b>{ripple}</b>
         </div>
         <div className="lane-row">
-          <span>{t(T("Lookahead (prefix tree)", "Antecipação (árvore de prefixo)", "Anticipation (arbre préfixe)"))}</span>
+          <span>{t(T("Lookahead (prefix tree)", "Antecipação (árvore de prefixo)", "Anticipation (arbre préfixe)", "लुकअहेड (प्रीफ़िक्स ट्री)", "前瞻進位（前綴樹）"))}</span>
           <div className="track">
             <i className={`fast${race ? " go" : ""}`} style={{ width: `${(prefix / max) * 100}%`, animationDuration: `${(prefix / max) * 2}s` }} />
           </div>
@@ -390,20 +390,20 @@ export function Adders({ onSolve, solved }: WidgetProps) {
       </div>
       <div className="w-row">
         <button className="btn" onClick={() => setRace(race + 1)}>
-          🏁 {t(T("Race!", "Corrida!", "Course !"))}
+          🏁 {t(T("Race!", "Corrida!", "Course !", "रेस!", "比賽！"))}
         </button>
         <div className={`readout${ratio >= 4 ? " accent" : ""}`}>
           <b>{ratio.toFixed(1)}×</b>
-          <span>{t(T("faster", "mais rápido", "plus rapide"))}</span>
+          <span>{t(T("faster", "mais rápido", "plus rapide", "गुना तेज़", "更快"))}</span>
         </div>
         <div className="readout">
           <b>
             {gRipple} → {gPrefix}
           </b>
-          <span>{t(T("gates (the price)", "portas (o preço)", "portes (le prix)"))}</span>
+          <span>{t(T("gates (the price)", "portas (o preço)", "portes (le prix)", "गेट (कीमत)", "邏輯閘（代價）"))}</span>
         </div>
       </div>
-      <p className="w-note">{t(T("Delays are in gate delays. Simple adders get slower with every bit; clever ones only with every doubling.", "Atrasos em atrasos de porta. Somadores simples ficam mais lentos a cada bit; os espertos só a cada dobro.", "Délais en délais de porte. Les additionneurs simples ralentissent à chaque bit ; les malins seulement à chaque doublement."))}</p>
+      <p className="w-note">{t(T("Delays are in gate delays. Simple adders get slower with every bit; clever ones only with every doubling.", "Atrasos em atrasos de porta. Somadores simples ficam mais lentos a cada bit; os espertos só a cada dobro.", "Délais en délais de porte. Les additionneurs simples ralentissent à chaque bit ; les malins seulement à chaque doublement.", "देरी गेट-डिले में है। सीधे एडर हर बिट के साथ धीमे होते हैं; स्मार्ट वाले सिर्फ़ हर डबल होने पर।", "延遲以閘延遲為單位。簡單的加法器每多一個位元就變慢；聰明的只有位元數加倍時才變慢。"))}</p>
     </div>
   );
 }
