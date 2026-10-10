@@ -1002,7 +1002,7 @@ const PartView = memo(
     return (
       <g data-part={part.id} className={`part kind-${part.kind}${selected ? " selected" : ""}${part.locked ? " locked" : ""}${critical ? " critical" : ""}`} transform={`translate(${part.x * G} ${part.y * G})`}>
         {critical && <rect className="crit-ring" x={-5} y={-5} width={bw * G + 10} height={bh * G + 10} rx={8} />}
-        {selected && <rect className="sel-ring" x={-4} y={-4} width={bw * G + 8} height={bh * G + 8 + (round !== null ? 4 : 0)} rx={7} />}
+        {selected && <SelectionCorners w={bw * G} h={bh * G + (round !== null ? 3 : 0)} />}
         {round !== null && <MachineBase W={bw * G} H={bh * G} round={round} hue={partHue(part.kind, part.props, chip?.color)} />}
         <g className="cv-lift">
           <g transform={rotTransform(part.rot, g.w, g.h)}>
@@ -1067,6 +1067,18 @@ const PinView = memo(function PinView({
     </g>
   );
 });
+
+/** Selection as four focus corners — shows the extent without boxing the part in. */
+function SelectionCorners({ w, h }: { w: number; h: number }) {
+  const p = 5;
+  const k = Math.min(8, Math.max(4, Math.min(w, h) * 0.3));
+  const x0 = -p;
+  const y0 = -p;
+  const x1 = w + p;
+  const y1 = h + p;
+  const d = `M${x0} ${y0 + k} V${y0} H${x0 + k} M${x1 - k} ${y0} H${x1} V${y0 + k} M${x1} ${y1 - k} V${y1} H${x1 - k} M${x0 + k} ${y1} H${x0} V${y1 - k}`;
+  return <path className="sel-corners" d={d} />;
+}
 
 function PartLabel({ part, w, h, text }: { part: Part; w: number; h: number; text: string }) {
   if (!text) return null;

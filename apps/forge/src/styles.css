@@ -5859,3 +5859,10 @@ kbd {
 /* names of inputs and outputs: quiet, never louder than the circuit */
 .part-label { font: 500 9px Inter, sans-serif; fill: var(--text-2); letter-spacing: 0.01em; }
 .cv-factory .part-label { font-weight: 600; }
+
+/* Selection: focus corners, not a dashed box */
+.sel-corners { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgba(124, 140, 255, 0.55)); animation: sel-in 140ms var(--ease); transform-box: fill-box; transform-origin: center; }
+@keyframes sel-in { from { opacity: 0; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .sel-corners { animation: none; } }
+/* drag-select: a calm tinted area with a hairline edge */
+.marquee { fill: rgba(124, 140, 255, 0.07); stroke: rgba(165, 176, 255, 0.7); stroke-width: 1; stroke-dasharray: none; }
