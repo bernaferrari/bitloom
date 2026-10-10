@@ -7,6 +7,7 @@ import { FactoryCard } from "../Factory";
 import { I, Logo } from "../icons";
 import { LocalePicker } from "../LocalePicker";
 import { useT } from "../useT";
+import { levelById } from "../../game/levels";
 
 const VIEWS: { id: ViewMode; icon: keyof typeof I }[] = [
   { id: "2d", icon: "schematic" },
@@ -19,6 +20,7 @@ const VIEWS: { id: ViewMode; icon: keyof typeof I }[] = [
 export function WorkshopTopBar() {
   const t = useT();
   const project = useStore(editor, (s) => s.project);
+  const level = levelById(project.levelId);
   const active = useStore(editor, (s) => s.active);
   const trail = useStore(editor, (s) => s.trail);
   const view = useStore(editor, (s) => s.view);
@@ -80,8 +82,9 @@ export function WorkshopTopBar() {
             </>
           ) : (
             <>
-              <span className="gm-title-icon">🏭</span>
-              <b>{t("research.workshop")}</b>
+              {/* in a level the goal card carries the title */}
+              <span className="gm-title-icon">{level ? "🎯" : "🏭"}</span>
+              {!level && <b>{t("research.workshop")}</b>}
             </>
           )}
         </div>
@@ -99,9 +102,11 @@ export function WorkshopTopBar() {
         <button className="gm-round tip" data-tip={t("research.tree")} aria-label={t("research.tree")} onClick={() => editor.set({ screen: "research", placing: null })}>
           <span className="gm-emoji">🌳</span>
         </button>
-        <button className={`gm-round tip${pop === "factory" ? " on" : ""}`} data-tip={t("fac.title")} aria-label={t("fac.title")} aria-expanded={pop === "factory"} onClick={() => toggle("factory")}>
-          <span className="gm-emoji">🏭</span>
-        </button>
+        {!level && (
+          <button className={`gm-round tip${pop === "factory" ? " on" : ""}`} data-tip={t("fac.title")} aria-label={t("fac.title")} aria-expanded={pop === "factory"} onClick={() => toggle("factory")}>
+            <span className="gm-emoji">🏭</span>
+          </button>
+        )}
 
         <div className="gm-views" role="group" aria-label={t("gm.view")}>
           {VIEWS.map((v, i) => {

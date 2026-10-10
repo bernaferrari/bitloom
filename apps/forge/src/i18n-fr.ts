@@ -224,6 +224,8 @@ addStrings("fr", {
   "level.best": "Record {n}",
   "level.unlock": "{name} débloqué comme puce !",
   "level.hint": "Indice",
+  "level.table": "Table",
+  "level.improve": "Réussi ! Le par est de {par} portes — tu peux y arriver ?",
   "level.case": "Cas",
   "level.expected": "attendu",
   "level.got": "obtenu",

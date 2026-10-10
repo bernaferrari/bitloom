@@ -52,8 +52,10 @@ export function Editor() {
   const view = useStore(editor, (s) => s.view);
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
-  // The Workshop is a game: full-bleed canvas, hotbar, order HUD. Everything else stays a pro editor.
-  const game = !!project.workshop;
+  // The Workshop and the levels are the game: full-bleed canvas, hotbar, one goal card.
+  // A blank circuit stays a pro editor with panels.
+  const game = !!project.workshop || !!project.levelId;
+  const workshop = !!project.workshop;
   const placing = useStore(editor, (s) => s.placing);
   const drawer = useStore(editor, (s) => s.partsDrawer);
   const hasSelection = useStore(editor, (s) => s.selection.length > 0);
@@ -117,7 +119,7 @@ export function Editor() {
           const id = placeHeld(w.x / G, w.y / G);
           // Editor (not the Workshop): click a part, click the canvas, done — like Logisim / Figma.
           // Hold Shift to keep stamping copies.
-          if (!s.project.workshop && !e.shiftKey) editor.set({ placing: null, selection: id ? [id] : [] });
+          if (!s.project.workshop && !s.project.levelId && !e.shiftKey) editor.set({ placing: null, selection: id ? [id] : [] });
         }}
         onDoubleClickCapture={(e) => {
           // stamping quickly must not open quick-add
@@ -175,9 +177,9 @@ export function Editor() {
         {view === "2d" && <ObjectivesHUD />}
         {game ? (
           <>
-            {active === project.main && <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />}
+            {workshop && active === project.main && <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />}
             {/* HubPanel runs the factory, so it stays mounted; the dock only hides it */}
-            {active === project.main && (
+            {workshop && active === project.main && (
               <div className={`gm-hubdock${dock ? "" : " closed"}`} aria-hidden={!dock}>
                 <HubPanel />
               </div>

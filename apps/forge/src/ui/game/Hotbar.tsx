@@ -63,6 +63,10 @@ export function Hotbar() {
   }, [pages.length]);
   useEffect(() => registerSlots(page.items), [page]);
 
+  const inLevel = useStore(editor, (s) => !!s.project.levelId);
+  // a level that needs no parts (just wires) shows no hotbar at all
+  if (inLevel && pages.every((p) => p.items.length === 0)) return null;
+
   const nameOf = (a: Available) => (a.chip ? a.chip.name : pt.name(a.kind, LIBRARY[a.kind]?.name ?? a.kind));
 
   return (

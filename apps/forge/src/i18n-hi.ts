@@ -202,6 +202,8 @@ addStrings("hi", {
   "level.best": "बेस्ट {n}",
   "level.unlock": "{name} चिप के रूप में अनलॉक हुई!",
   "level.hint": "संकेत",
+  "level.table": "तालिका",
+  "level.improve": "हल हो गया! Par {par} gates है — क्या आप वहाँ तक पहुँच सकते हैं?",
   "level.case": "केस",
   "level.expected": "अपेक्षित",
   "level.got": "मिला",

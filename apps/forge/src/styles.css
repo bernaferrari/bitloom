@@ -5880,3 +5880,54 @@ body:lang(hi) {
 body:lang(zh-TW) {
   font-family: Inter, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
+
+/* ---------- Level goal card (levels share the Workshop's game layout) ---------- */
+.lv-card { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 7; width: min(540px, calc(100% - 24px)); padding: 10px 12px 10px 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(30, 35, 62, 0.88), rgba(17, 20, 36, 0.9)); border: 1px solid var(--gm-edge-2, rgba(255,255,255,.12)); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 12px 40px rgba(0,0,0,.45); animation: lv-in .35s var(--ease); }
+@keyframes lv-in { from { opacity: 0; transform: translate(-50%, -8px); } }
+.lv-head { display: flex; align-items: center; gap: 10px; }
+.lv-num { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font: 800 15px Inter, sans-serif; color: #10131c; background: conic-gradient(from 210deg, #ffd166, #ff8fab, #9b8cff, #5ce1e6, #8ef0a5, #ffd166); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.lv-titles { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lv-titles small { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-titles b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-tools { display: flex; gap: 4px; flex: none; }
+.lv-tool { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.05); transition: background .12s, color .12s; }
+.lv-tool:hover { background: rgba(255,255,255,.1); color: var(--text); }
+.lv-tool.on { background: var(--accent-bg); color: var(--accent-2); }
+.lv-tool:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.lv-goal { margin: 8px 2px 8px 44px; font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
+.lv-progress { display: flex; align-items: center; gap: 10px; margin-left: 44px; font-size: 11.5px; color: var(--text-3); }
+.lv-dots { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.lv-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.1); box-shadow: inset 0 1px 1px rgba(0,0,0,.5); transition: background .2s, transform .2s var(--ease); }
+.lv-dots i.ok { background: var(--sig-high); box-shadow: 0 0 8px rgba(52,245,160,.6); transform: scale(1.1); }
+.lv-dots i.bad { background: #ff5d73; border-radius: 2px; transform: rotate(45deg) scale(.9); }
+.lv-bar { flex: 0 0 120px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.lv-bar i { display: block; height: 100%; background: var(--sig-high); transition: width .3s var(--ease); }
+.lv-count { font: 600 11.5px var(--mono); color: var(--text-2); }
+.lv-gates { margin-left: auto; font-variant-numeric: tabular-nums; }
+.lv-fail { margin: 6px 0 0 44px; color: #ff8a9a; font-size: 12.5px; }
+.lv-extra { margin: 10px 0 0 44px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); font-size: 13px; line-height: 1.5; color: var(--text-2); max-height: 40vh; overflow: auto; }
+.lv-extra p { margin: 0; }
+.lv-extra details { margin-top: 8px; }
+.lv-extra summary { cursor: pointer; color: var(--accent-2); font-weight: 600; font-size: 12px; }
+.lv-hint { color: #fcd34d; }
+.lv-card.solved { border-color: rgba(52,245,160,.45); box-shadow: 0 12px 40px rgba(0,0,0,.45), 0 0 0 4px rgba(52,245,160,.08); }
+.lv-win { display: flex; align-items: center; gap: 14px; margin: 10px 0 2px 44px; }
+.lv-stars { display: inline-flex; gap: 2px; font-size: 24px; }
+.lv-stars i { font-style: normal; color: rgba(255,255,255,.14); }
+.lv-stars i.on { color: #ffd166; text-shadow: 0 0 14px rgba(255,209,102,.7); animation: lv-star .5s cubic-bezier(.2,1.8,.4,1) both; }
+@keyframes lv-star { from { transform: scale(.2) rotate(-30deg); opacity: 0; } }
+.lv-win-text { display: flex; flex-direction: column; min-width: 0; }
+.lv-win-text b { font-size: 15px; color: var(--sig-high); }
+.lv-win-text small { font-size: 12px; color: var(--text-3); }
+.lv-next { margin-left: auto; white-space: nowrap; }
+@media (max-width: 720px) {
+  .lv-card { top: 64px; }
+  .lv-goal, .lv-progress, .lv-extra, .lv-win, .lv-fail { margin-left: 0; }
+  .lv-gates { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lv-card, .lv-stars i.on { animation: none; } }
+/* locks are implied: a toast explains if you try to move a fixed part */
+.lock-badge { display: none; }
+.lv-dots i { width: 12px; height: 12px; }
+/* the goal card sits below the round buttons when the window is not wide */
+@media (max-width: 1180px) { .lv-card { top: 64px; } }

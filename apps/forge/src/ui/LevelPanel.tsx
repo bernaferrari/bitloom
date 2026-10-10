@@ -1,17 +1,16 @@
 import { tx } from "../i18n";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS } from "../game/lessons";
 import { CHAPTERS, LEVELS, levelById, type Level } from "../game/levels";
 import { buildLevelProject, runLevel, type RunResult } from "../game/runner";
 import { editor, engine, loadProject, toast } from "../state/editor";
 import { useStore } from "../state/store";
 import { getProgress, loadStored, saveProgress, saveProject } from "../state/storage";
-import { LIBRARY } from "../model/library";
-import { I } from "./icons";
 import { celebrate } from "./Overlays";
 import { NextObjective, notifyProgress } from "./Objectives";
 import { sfx } from "./sound";
-import { usePartText, useT } from "./useT";
+import { useT } from "./useT";
+import { LIBRARY } from "../model/library";
 
 export function startLevel(level: Level) {
   const stored = loadStored(`p_level_${level.id}`);
@@ -32,29 +31,32 @@ function stars(gates: number, par: number) {
 
 export function LevelPanel() {
   const t = useT();
-  const pt = usePartText();
   const project = useStore(editor, (s) => s.project);
   const active = useStore(editor, (s) => s.active);
-  const open = useStore(editor, (s) => s.levelPanel);
   const locale = useStore(editor, (s) => s.locale);
   useSyncExternalStore(engine.subscribe, engine.getVersion);
   const level = levelById(project.levelId);
   const [result, setResult] = useState<RunResult | null>(null);
   const [shown, setShown] = useState(0);
-  const [hint, setHint] = useState(false);
+  const [panel, setPanel] = useState<"table" | "learn" | "hint" | null>(null);
 
   useEffect(() => {
     setResult(null);
-    setHint(false);
+    setPanel(null);
   }, [level?.id]);
   // Invalidate results when the circuit changes.
   useEffect(() => setResult(null), [project.circuits[project.main]]);
   // Live checking: every edit re-runs the tests silently, so rows go green as you build.
   const live = useMemo(() => (level && active === project.main ? runLevel(level, project) : null), [level, project, active]);
-  const [depth, setDepth] = useState<"simple" | "deeper" | null>("simple");
   const livePass = !!live?.pass;
+  // No "Test" button: the moment the circuit is right, the check plays by itself
+  // (after a short beat, so a half-placed wire never triggers it mid-gesture).
+  const autoTest = useRef<() => void>(() => {});
   useEffect(() => {
-    if (livePass) sfx("pass");
+    if (!livePass) return;
+    sfx("pass");
+    const tm = setTimeout(() => autoTest.current(), 450);
+    return () => clearTimeout(tm);
   }, [livePass]);
 
   if (!level || active !== project.main) return null;
@@ -63,18 +65,20 @@ export function LevelPanel() {
   const best = getProgress()[level.id]?.best;
   const gates = engine.stats().gates;
 
-  if (!open) {
-    return (
-      <button className="btn level-mini" style={{ position: "absolute", left: 14, top: 14, zIndex: 4 }} onClick={() => editor.set({ levelPanel: true })}>
-        <I.flask size={14} /> {tx(level.title, locale)}
-      </button>
-    );
-  }
-
   const test = () => {
     const r = runLevel(level, project);
     setResult(r);
     setShown(0);
+    // Truth-table levels replay each row on your real circuit: switches flip, lights answer.
+    const main = project.circuits[project.main]!;
+    const inPart = (label: string) => main.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === "input");
+    const show = (c: (typeof r.cases)[number] | undefined) => {
+      if (!c || !level.fn) return;
+      for (const [label, v] of Object.entries(c.inputs)) {
+        const part = inPart(label);
+        if (part && typeof v === "number") engine.setInput(part.id, v);
+      }
+    };
     const chunk = Math.max(1, Math.ceil(r.cases.length / 32));
     let i = 0;
     const iv = setInterval(() => {
@@ -84,6 +88,7 @@ export function LevelPanel() {
       if (firstFail >= 0) i = from + firstFail + 1;
       setShown(i);
       const c = r.cases[i - 1];
+      show(c);
       if (c) sfx(c.pass ? "tick" : "fail");
       if (i >= r.cases.length || (c && !c.pass)) {
         clearInterval(iv);
@@ -97,8 +102,9 @@ export function LevelPanel() {
           if (level.unlock && next) setTimeout(() => toast(t("level.unlock", { name: level.unlock!.name }), "ok"), 700);
         }
       }
-    }, Math.max(45, Math.min(160, 1600 / Math.min(32, r.cases.length))));
+    }, Math.max(60, Math.min(380, 2400 / Math.min(32, r.cases.length))));
   };
+  autoTest.current = test;
 
   const inputs = level.inputs.map((i) => i.label);
   const outputs = level.outputs.map((o) => o.label);
@@ -106,52 +112,92 @@ export function LevelPanel() {
   const done = result && shown >= result.cases.length;
   const fails = result?.cases.filter((c) => !c.pass).length ?? 0;
   const s = result?.pass ? stars(result.gates, level.par) : 0;
+  const rows = visibleCases ?? live?.cases ?? previewCases(level);
+  const solved = !!(result?.pass && done);
+  const right = live?.cases.filter((c) => c.pass).length ?? 0;
+  const total = live?.cases.length ?? rows.length;
 
   return (
-    <div className="level-card">
-      <header>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          <span className="chapter">
-            {(CHAPTERS[locale] ?? CHAPTERS.en)[level.chapter]} · {idx + 1}/{LEVELS.length}
-          </span>
-          <button className="icon-btn" style={{ marginLeft: "auto", width: 24, height: 24 }} onClick={() => editor.set({ levelPanel: false })}>
-            <I.chevronDown size={14} />
+    <div className={`lv-card${solved ? " solved" : ""}${done && !result?.pass ? " failed" : ""}`}>
+      <div className="lv-head">
+        <span className="lv-num">{idx + 1}</span>
+        <div className="lv-titles">
+          <small>{(CHAPTERS[locale] ?? CHAPTERS.en)[level.chapter]}</small>
+          <b>{tx(level.title, locale)}</b>
+        </div>
+        <div className="lv-tools">
+          <button className={`lv-tool${panel === "table" ? " on" : ""}`} onClick={() => setPanel(panel === "table" ? null : "table")} aria-pressed={panel === "table"}>
+            {t("level.table")}
+          </button>
+          {LESSONS[level.id] && (
+            <button className={`lv-tool${panel === "learn" ? " on" : ""}`} onClick={() => setPanel(panel === "learn" ? null : "learn")} aria-pressed={panel === "learn"}>
+              {t("level.learn")}
+            </button>
+          )}
+          <button className={`lv-tool${panel === "hint" ? " on" : ""}`} onClick={() => setPanel(panel === "hint" ? null : "hint")} aria-pressed={panel === "hint"}>
+            💡
           </button>
         </div>
-        <h2>{tx(level.title, locale)}</h2>
-        <p>{tx(level.story, locale)}</p>
-      </header>
-      <div className="body scroll">
-        {level.allowed.length > 0 || level.chips.length > 0 ? (
-          <div>
-            <div className="label" style={{ marginBottom: 6 }}>
-              {t("level.parts")}
-            </div>
-            <div className="allowed">
-              {level.allowed.map((k) => (
-                <span key={k}>{pt.name(k, LIBRARY[k]?.name ?? k)}</span>
-              ))}
-              {level.chips
-                .map((c) => LEVELS.find((l) => l.id === c)?.unlock)
-                .filter(Boolean)
-                .map((u) => (
-                  <span key={u!.name} style={{ color: u!.color }}>
-                    {u!.name}
-                  </span>
-                ))}
-            </div>
-          </div>
-        ) : null}
+      </div>
 
-        {!result && live && live.cases.length > 0 && (
-          <div className="live-progress">
-            <div className="bar">
-              <i style={{ width: `${(live.cases.filter((c) => c.pass).length / live.cases.length) * 100}%` }} />
-            </div>
-            <span>{t("level.liveRows", { n: live.cases.filter((c) => c.pass).length, total: live.cases.length })}</span>
+      {solved ? (
+        <div className="lv-win">
+          <span className="lv-stars" aria-label={`${s}/3`}>
+            {[1, 2, 3].map((n) => (
+              <i key={n} className={n <= s ? "on" : ""} style={{ animationDelay: `${n * 140}ms` }}>
+                ★
+              </i>
+            ))}
+          </span>
+          <div className="lv-win-text">
+            <b>{t("level.pass")}</b>
+            <small>{s < 3 ? t("level.improve", { par: level.par }) : t("level.gates", { n: result!.gates })}</small>
           </div>
-        )}
-        <div className="cases scroll">
+          <NextObjective className="btn go lv-next" />
+        </div>
+      ) : (
+        <>
+          <p className="lv-goal">{tx(level.story, locale)}</p>
+          <div className="lv-progress" title={t("level.liveRows", { n: right, total })}>
+            {total <= 24 ? (
+              <span className="lv-dots">
+                {rows.map((c, i) => (
+                  <i key={i} className={result ? (i < shown ? (c.pass ? "ok" : "bad") : "") : c.pass ? "ok" : ""} />
+                ))}
+              </span>
+            ) : (
+              <span className="lv-bar">
+                <i style={{ width: `${(right / Math.max(1, total)) * 100}%` }} />
+              </span>
+            )}
+            <span className="lv-count">
+              {right}/{total}
+            </span>
+            <span className="lv-gates">
+              {t("level.gates", { n: gates })} · {t("level.par", { n: level.par })}
+              {best !== undefined ? ` · ${t("level.best", { n: best })}` : ""}
+            </span>
+          </div>
+          {done && !result?.pass && (
+            <p className="lv-fail">
+              {t("level.fail")} — {fails} ✕
+            </p>
+          )}
+        </>
+      )}
+
+      {panel === "hint" && <div className="lv-extra lv-hint">💡 {tx(level.hint, locale)}</div>}
+      {panel === "learn" && LESSONS[level.id] && (
+        <div className="lv-extra">
+          <p>{tx(LESSONS[level.id]!.simple, locale)}</p>
+          <details>
+            <summary>{t("level.deeper")}</summary>
+            <p>{tx(LESSONS[level.id]!.deeper, locale)}</p>
+          </details>
+        </div>
+      )}
+      {panel === "table" && (
+        <div className="lv-extra cases scroll">
           <table>
             <thead>
               <tr>
@@ -167,78 +213,27 @@ export function LevelPanel() {
               </tr>
             </thead>
             <tbody>
-              {(visibleCases ?? live?.cases ?? previewCases(level)).map((c, i) => {
+              {rows.map((c, i) => {
                 const st = result ? (c.pass ? "pass" : "fail") : live ? (c.pass ? "live-pass" : "live-fail") : "pending";
                 return (
-                  <tr key={i} className={`${st}${result && i === shown - 1 ? " fresh" : ""}`}>
+                  <tr key={i} className={st}>
                     {inputs.map((l) => (
                       <td key={l}>{c.inputs[l] ?? "·"}</td>
                     ))}
                     {outputs.map((l) => (
                       <td key={l}>
                         {c.expected[l] ?? "·"}
-                        {result && !c.pass && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? (
-                          <span style={{ color: "var(--sig-err)" }}> ≠{c.got[l]}</span>
-                        ) : null}
+                        {result && !c.pass && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? <span style={{ color: "var(--sig-err)" }}> ≠{c.got[l]}</span> : null}
                       </td>
                     ))}
-                    <td className="res">{result ? (c.pass ? "✓" : "✕") : live ? (c.pass ? "✓" : "·") : ""}</td>
+                    <td className="res">{c.pass ? "✓" : ""}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-
-        {done && result && (
-          <div className={`verdict ${result.pass ? "pass" : "fail"}`}>
-            {result.pass ? <I.check size={16} /> : <I.x size={16} />}
-            {result.pass ? t("level.pass") : `${t("level.fail")} — ${fails} ✕`}
-            {result.pass && <span className="score" style={{ marginLeft: "auto" }}><span className="stars">{"★".repeat(s)}{"☆".repeat(3 - s)}</span></span>}
-          </div>
-        )}
-        {hint && <div className="hint-box">💡 {tx(level.hint, locale)}</div>}
-        {LESSONS[level.id] && (
-          <div className="lesson">
-            <div className="lesson-tabs">
-              <button className={depth === "simple" ? "on" : ""} onClick={() => setDepth(depth === "simple" ? null : "simple")}>
-                {t("level.learn")}
-              </button>
-              <button className={depth === "deeper" ? "on" : ""} onClick={() => setDepth(depth === "deeper" ? null : "deeper")}>
-                {t("level.deeper")}
-              </button>
-            </div>
-            {depth && <p className={depth}>{tx(LESSONS[level.id]![depth], locale)}</p>}
-          </div>
-        )}
-      </div>
-      <footer>
-        <div className="score">
-          <span>{t("level.gates", { n: gates })}</span>
-          <span>·</span>
-          <span>{t("level.par", { n: level.par })}</span>
-          {best !== undefined && (
-            <>
-              <span>·</span>
-              <span>{t("level.best", { n: best })}</span>
-            </>
-          )}
-        </div>
-        <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-          {!hint && (
-            <button className="btn sm ghost" onClick={() => setHint(true)}>
-              {t("level.hint")}
-            </button>
-          )}
-          {result?.pass && done ? (
-            <NextObjective className="btn sm go" />
-          ) : (
-            <button className={`btn sm primary${livePass && !result ? " ready" : ""}`} onClick={test}>
-              <I.play size={11} /> {t("level.test")}
-            </button>
-          )}
-        </div>
-      </footer>
+      )}
     </div>
   );
 }
