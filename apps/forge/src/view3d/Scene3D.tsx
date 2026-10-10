@@ -1553,7 +1553,8 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
         bt.last = tag;
         const col = picked ? BELT_SEL : WIRE[st];
         // the 2D canvas widths (workshop belts are a little slimmer, on a dark bed)
-        const w = bt.fixedW ?? (workshop ? (bt.width > 1 ? 3 : st === "high" ? 2.4 : 1.3) : bt.width > 1 ? 3.6 : st === "high" ? 2.3 : 1.8) + (picked ? 0.9 : 0);
+        // the title-screen showcase is seen from far away: thicker traces so the circuit still reads
+        const w = (bt.fixedW ?? (workshop ? (bt.width > 1 ? 3 : st === "high" ? 2.4 : 1.3) : bt.width > 1 ? 3.6 : st === "high" ? 2.3 : 1.8) + (picked ? 0.9 : 0)) * (interactive ? 1 : 2.4);
         const resize = w !== bt.lastW;
         bt.lastW = w;
         if (bt.shapes)
@@ -1829,7 +1830,7 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
       scene.background = new THREE.Color(bg);
       scene.fog = m === "pcb" ? null : new THREE.Fog(bg, radius * 6, radius * 14);
       // light should read as lit, not radioactive
-      bloom.strength = m === "pcb" ? 0.4 : workshop ? 0.4 : 0.32;
+      bloom.strength = !interactive ? 0.75 : m === "pcb" ? 0.4 : workshop ? 0.4 : 0.32;
       hemi.intensity = workshop ? 0.45 : 0.3;
       anim = animate ? { t0: performance.now(), dur: 1100, from: start, to: end, tFrom: target, tTo: target, zFrom: 1, zTo: 1 } : null;
       poseAnim = null;
@@ -2813,7 +2814,8 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
       perf.cpuMs += (performance.now() - now - perf.cpuMs) * 0.1;
       // Outside the board, render straight to the canvas: blending then happens in sRGB, exactly like the
       // 2D canvas composites its translucent paint (lanes, halos, text edges). The board keeps its bloom.
-      if (lite || currentMode !== "pcb") renderer.render(scene, camera);
+      // the title-screen showcase gets a gentle bloom so lit traces glow; the editor stays exact
+      if (lite || (currentMode !== "pcb" && interactive)) renderer.render(scene, camera);
       else composer.render();
       // the first frame is on screen: the 2D canvas kept underneath can go
       if (interactive && frame > 1 && !editor.get().view3dReady && !editor.get().viewLeaving) editor.set({ view3dReady: true });
