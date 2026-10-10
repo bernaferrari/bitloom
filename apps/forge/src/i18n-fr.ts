@@ -142,7 +142,7 @@ addStrings("fr", {
   "hub.share": "Partager la puce",
   "oc.complete": "Commande terminée",
   "oc.beatPar": "Mieux que le design de référence. Des ingénieurs t’embaucheraient.",
-  "oc.matchPar": "Aussi bon que le design de référence. Peux-tu faire mieux ?",
+  "oc.matchPar": "Parfait — aussi bon que le design de référence.",
   "oc.overPar": "Livré ! Moins de portes ou un chemin plus court rapportent plus d’étoiles.",
   "oc.gates": "portes / voie",
   "oc.delay": "délai",

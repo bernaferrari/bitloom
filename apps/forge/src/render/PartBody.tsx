@@ -137,7 +137,7 @@ export const MachineBase = memo(function MachineBase({ W, H, round }: { W: numbe
 /* ---------- Tokens: every part is a physical piece with a little thickness ---------- */
 
 /** Thickness of a part, in world px. The side band always points down the screen. */
-const DEPTH = 3;
+export const DEPTH = 3;
 
 /** Local offset that points "down the screen" for a part drawn inside its rotation. */
 function depthOffset(rot: Rot, d: number): [number, number] {
@@ -145,12 +145,12 @@ function depthOffset(rot: Rot, d: number): [number, number] {
 }
 
 /** Rounded-rectangle path (local px). */
-function rr(x: number, y: number, w: number, h: number, r: number) {
+export function rr(x: number, y: number, w: number, h: number, r: number) {
   r = Math.min(r, w / 2, h / 2);
   return `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
 }
 
-const circ = (cx: number, cy: number, r: number) => `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+export const circ = (cx: number, cy: number, r: number) => `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
 
 /** Contact shadow + side band under a shape — the "thickness" of a piece. */
 function Depth({ d, rot, side = "#0a0d14" }: { d: string; rot: Rot; side?: string }) {
@@ -178,7 +178,7 @@ function Token({ d, hue, rot, on = false, selected, factory }: { d: string; hue:
   );
 }
 
-function gateGeom(kind: string, W: number, H: number) {
+export function gateGeom(kind: string, W: number, H: number) {
   const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
   const r = 3;
   const bw = bubble ? W - r * 2 - 1 : W;
@@ -226,17 +226,19 @@ function GateBody({ kind, W, H, selected, on, factory, bits, rot }: { kind: stri
   );
 }
 
+/** Classic 7-segment geometry in a 10×18 box (a…g), shared with the 3D view. */
+export const SEG_PATHS = [
+  "M2 1 L8 1 L7 2.2 L3 2.2 Z",
+  "M8.6 1.6 L8.6 8.4 L7.4 7.6 L7.4 2.6 Z",
+  "M8.6 9.6 L8.6 16.4 L7.4 15.4 L7.4 10.4 Z",
+  "M2 17 L8 17 L7 15.8 L3 15.8 Z",
+  "M1.4 9.6 L1.4 16.4 L2.6 15.4 L2.6 10.4 Z",
+  "M1.4 1.6 L1.4 8.4 L2.6 7.6 L2.6 2.6 Z",
+  "M2 9 L3 8.3 L7 8.3 L8 9 L7 9.7 L3 9.7 Z",
+];
+
 function Segments({ on, color, x, y, s }: { on: boolean[]; color: string; x: number; y: number; s: number }) {
-  // classic 7-seg geometry in a 10×18 box
-  const segs = [
-    "M2 1 L8 1 L7 2.2 L3 2.2 Z",
-    "M8.6 1.6 L8.6 8.4 L7.4 7.6 L7.4 2.6 Z",
-    "M8.6 9.6 L8.6 16.4 L7.4 15.4 L7.4 10.4 Z",
-    "M2 17 L8 17 L7 15.8 L3 15.8 Z",
-    "M1.4 9.6 L1.4 16.4 L2.6 15.4 L2.6 10.4 Z",
-    "M1.4 1.6 L1.4 8.4 L2.6 7.6 L2.6 2.6 Z",
-    "M2 9 L3 8.3 L7 8.3 L8 9 L7 9.7 L3 9.7 Z",
-  ];
+  const segs = SEG_PATHS;
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) skewX(-6)`}>
       {segs.map((d, i) => (
@@ -253,7 +255,7 @@ function Segments({ on, color, x, y, s }: { on: boolean[]; color: string; x: num
 
 const HEX_SEGS = [0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b, 0x77, 0x1f, 0x4e, 0x3d, 0x4f, 0x47];
 
-function hexSegments(v: number) {
+export function hexSegments(v: number) {
   const bits = HEX_SEGS[v & 15]!;
   return [6, 5, 4, 3, 2, 1, 0].map((i) => ((bits >> i) & 1) === 1);
 }
@@ -524,7 +526,7 @@ function PartBodyImpl(p: BodyProps) {
 
 export const RGB = ["#05060a", "#3b82f6", "#22c55e", "#22d3ee", "#ef4444", "#d946ef", "#facc15", "#f8fafc"];
 
-const TITLES: Record<string, string> = {
+export const TITLES: Record<string, string> = {
   decoder: "DEC",
   add: "+",
   cmp: "=?",
@@ -536,7 +538,7 @@ const TITLES: Record<string, string> = {
 };
 
 /** Block families: arithmetic (warm), memory (cool), routing (slate). */
-const BLOCK_HUE: Record<string, string> = {
+export const BLOCK_HUE: Record<string, string> = {
   add: "#ff9e64",
   cmp: "#ff9e64",
   dff: "#7dcfff",

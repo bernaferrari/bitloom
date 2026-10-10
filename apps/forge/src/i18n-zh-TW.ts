@@ -139,7 +139,7 @@ addStrings("zh-TW", {
   "hub.share": "分享晶片",
   "oc.complete": "訂單完成",
   "oc.beatPar": "比參考設計還要好，工程師都想找你當同事。",
-  "oc.matchPar": "和參考設計一樣好。你能超越它嗎？",
+  "oc.matchPar": "完美——和參考設計一樣好。",
   "oc.overPar": "交貨了！用更少的閘或更短的路徑，就能拿到更多星星。",
   "oc.gates": "閘／產線",
   "oc.delay": "延遲",

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { partLabel, translate, tx } from "../i18n";
 import { LIBRARY } from "../model/library";
-import { nodeById, objectives } from "../game/research";
+import { nodeById, objectives, useResearchVersion } from "../game/research";
 import { editor } from "../state/editor";
 import { createStore, useStore } from "../state/store";
 import { PartPreview } from "./PartPreview";
@@ -19,6 +19,8 @@ const next = () => revealStore.set((s) => ({ queue: s.queue.slice(1) }));
 export function RevealCard() {
   const id = useStore(revealStore, (s) => s.queue[0]);
   const locale = useStore(editor, (s) => s.locale);
+  // progress may land while the card is open (an order completing): keep "next" current
+  useResearchVersion();
   useEffect(() => {
     if (!id) return;
     const t = setTimeout(next, 7000);

@@ -544,7 +544,13 @@ export function HubPanel() {
   const project = useStore(editor, (st) => st.project);
   const bp = useMemo(() => (order ? blueprintFor(order, project, unlockedParts()) : null), [order, project, rv]);
   const par = useMemo(() => (order && bp ? blueprintCost(bp, order, project) : null), [order, bp]);
-  const [showGhost, setShowGhost] = useState(false);
+  // the first orders show the ghost on the floor by default — the same hint as the first level
+  const novice = completedCount < 2;
+  const [showGhost, setShowGhost] = useState(novice);
+  useEffect(() => {
+    if (novice) setShowGhost(true);
+  }, [order?.id, novice]);
+  const speedMatters = !!order && (withClock || ORDERS.indexOf(order) >= ORDERS.findIndex((o) => o.id === "add4") || order.id.startsWith("endless-"));
   const todo = status.length ? status.map((st, i) => (st === "ok" ? -1 : i)).filter((i) => i >= 0) : [...Array(lanes).keys()].filter((l) => !laneConnected(activeCircuit(), order ?? ORDERS[0]!, l));
   useEffect(() => {
     if (showGhost && order && bp && todo.length) ghost.set(ghostFor(order, lanes, bp, todo));
@@ -643,11 +649,14 @@ export function HubPanel() {
           <b>{rate.toFixed(1)}</b>/s · {t("hub.max")} {((lanes * 1000) / period).toFixed(1)}/s
         </span>
       </div>
-      <div className={`hub-speed${critical >= 6 ? " deep" : ""}`} title={t("hub.speedWhy")}>
-        ⏱ {t("hub.critical", { n: critical })} → {Math.round(period)} ms / {t("hub.item")}
-        {order.minRate ? <span className={slow ? "bad-text" : "good"}> · {t("hub.rush", { n: order.minRate })}</span> : null}
-      </div>
-      <Sparkline values={history} max={(lanes * 1000) / period} />
+      {/* progressive disclosure: timing appears when speed starts to matter, the graph once there are lanes to compare */}
+      {(speedMatters || order.minRate) && (
+        <div className={`hub-speed${critical >= 6 ? " deep" : ""}`} title={t("hub.speedWhy")}>
+          ⏱ {t("hub.critical", { n: critical })} → {Math.round(period)} ms / {t("hub.item")}
+          {order.minRate ? <span className={slow ? "bad-text" : "good"}> · {t("hub.rush", { n: order.minRate })}</span> : null}
+        </div>
+      )}
+      {lanes > 1 && <Sparkline values={history} max={(lanes * 1000) / period} />}
       <LaneDiagnosis order={order} sim={sim} status={status} />
       <DesignCard order={order} par={par} lanes={lanes} status={status} />
       {bp && todo.length > 0 && (
@@ -655,16 +664,19 @@ export function HubPanel() {
           <button className={`btn sm${showGhost ? " primary" : ""}`} onClick={() => setShowGhost(!showGhost)}>
             👻 {t("hub.blueprint")}: {bp.name}
           </button>
-          <button
-            className="btn sm go"
-            onClick={() => {
-              const n = buildBlueprint(order, lanes, bp, todo);
-              setShowGhost(false);
-              sfx(n ? "unlock" : "fail");
-            }}
-          >
-            🔨 {t("hub.buildIt")} ×{todo.length}
-          </button>
+          {/* auto-build only copies what you already know how to make (your chip, or an order you finished) */}
+          {(bp.source === "chip" || hub.completed.includes(order.id)) && (
+            <button
+              className="btn sm go"
+              onClick={() => {
+                const n = buildBlueprint(order, lanes, bp, todo);
+                setShowGhost(false);
+                sfx(n ? "unlock" : "fail");
+              }}
+            >
+              🔨 {t("hub.buildIt")} ×{todo.length}
+            </button>
+          )}
         </div>
       )}
       {isConfigured() && (

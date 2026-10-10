@@ -1,4 +1,3 @@
-import { readHub } from "../game/hub";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { G } from "../model/types";
 import { Canvas2D, screenToWorld, zoomAt } from "../canvas/Canvas2D";
@@ -67,7 +66,8 @@ export function Editor() {
   const stageRef = useRef<HTMLElement>(null);
   // order details: open on roomy screens, tucked away on phones
   // details start open only for brand-new players (they hold the how-to); the HUD covers the rest
-  const [dock, setDock] = useState(() => (typeof window === "undefined" || window.innerWidth > 860) && readHub().completed.length === 0);
+  // details start closed: the order bar and the ghost on the floor say what to do; "!" opens them when needed
+  const [dock, setDock] = useState(false);
 
   // leaving the workshop (or opening a level) drops whatever the hotbar was holding
   useEffect(() => {

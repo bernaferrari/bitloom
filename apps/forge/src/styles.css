@@ -5931,3 +5931,6 @@ body:lang(zh-TW) {
 .lv-dots i { width: 12px; height: 12px; }
 /* the goal card sits below the round buttons when the window is not wide */
 @media (max-width: 1180px) { .lv-card { top: 64px; } }
+.gm-order-next { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--sig-high); border-radius: 8px; padding: 1px 4px; margin-left: -4px; }
+.gm-order-next:hover { background: rgba(52,245,160,.1); }
+.gm-order-next:focus-visible { outline: 2px solid var(--sig-high); }

@@ -5,6 +5,9 @@ import { endlessOrder } from "../game/factory";
 import { editor } from "../state/editor";
 import { createStore, useStore } from "../state/store";
 import { Leaderboard } from "./social";
+import { isConfigured } from "../net/api";
+import { objectives } from "../game/research";
+import { goToNode } from "./Objectives";
 
 /**
  * The order-complete ceremony: a big, satisfying moment with your design's numbers, stars
@@ -32,11 +35,18 @@ export function readStars(): Record<string, number> {
   }
 }
 
+/** Matching par is a perfect score (★★★); within half again of par is ★★; any working design is ★. */
 export function starsFor(c: Pick<Completion, "gatesPerLane" | "critical" | "par">) {
-  if (!c.par) return 2;
+  if (!c.par) return 3;
   const mine = Math.max(1, c.gatesPerLane) * (c.critical + 1);
   const par = Math.max(1, c.par.gates) * (c.par.critical + 1);
-  return mine < par ? 3 : mine <= par ? 2 : 1;
+  return mine <= par ? 3 : mine <= par * 1.5 ? 2 : 1;
+}
+
+/** Better than the reference design — worth saying out loud. */
+export function beatsPar(c: Pick<Completion, "gatesPerLane" | "critical" | "par">) {
+  if (!c.par) return false;
+  return Math.max(1, c.gatesPerLane) * (c.critical + 1) < Math.max(1, c.par.gates) * (c.par.critical + 1);
 }
 
 export function showCompletion(c: Completion) {
@@ -90,7 +100,7 @@ export function OrderComplete() {
             </span>
           ))}
         </div>
-        <p className="oc-why">{t(stars === 3 ? "oc.beatPar" : stars === 2 ? "oc.matchPar" : "oc.overPar")}</p>
+        <p className="oc-why">{t(beatsPar(c) ? "oc.beatPar" : stars === 3 ? "oc.matchPar" : "oc.overPar")}</p>
         <div className="oc-stats">
           <div>
             <b>{c.gatesPerLane}</b>
@@ -121,12 +131,20 @@ export function OrderComplete() {
           </div>
         ) : null}
         <div className="oc-actions">
-          {!board && !c.orderId.startsWith("endless-") && (
+          {!board && isConfigured() && !c.orderId.startsWith("endless-") && (
             <button className="btn" onClick={() => setBoard(true)}>
               🌍 {t("oc.compare")}
             </button>
           )}
-          <button className="btn primary go" autoFocus onClick={close}>
+          <button
+            className="btn primary go"
+            autoFocus
+            onClick={() => {
+              close();
+              const n = objectives(1)[0];
+              if (n) goToNode(n);
+            }}
+          >
             {t("oc.next")} →
           </button>
         </div>

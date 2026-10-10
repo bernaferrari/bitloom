@@ -4,7 +4,8 @@ import { ORDERS, readHub } from "../../game/hub";
 import { factory } from "../../game/factory";
 import { outId } from "../../game/hubsim";
 import { hubLive } from "../../game/hubLive";
-import { useResearchVersion } from "../../game/research";
+import { objectives, useResearchVersion } from "../../game/research";
+import { goToNode } from "../Objectives";
 import { editor } from "../../state/editor";
 import { useStore } from "../../state/store";
 import { currentOrder, hubLanes } from "../Hub";
@@ -25,6 +26,7 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
   const [hub, setHub] = useState(readHub);
   const order = useMemo(() => currentOrder(), [hub.completed.length, rv, fkey]);
   const lanes = useMemo(() => hubLanes(), [hub.completed.length, fkey]);
+  const nextGoal = useMemo(() => objectives(1)[0], [rv, hub.completed.length]);
   const live = useStore(hubLive, (s) => s);
   // completions change which order is active; refresh saved progress when the hub ticks
   useEffect(() => {
@@ -40,8 +42,15 @@ export function OrderHud({ dockOpen, onToggleDock }: { dockOpen: boolean; onTogg
       <div className="gm-order gm-order-idle">
         <span className="gm-order-sym">🏭</span>
         <div className="gm-order-body">
-          <small>{t("research.workshop")}</small>
-          <b>{hub.completed.length >= ORDERS.length ? t("gm.allDone") : t("gm.noOrder")}</b>
+          <small>{t("research.next")}</small>
+          {/* never a dead end: the next thing to do, one click away */}
+          {nextGoal ? (
+            <button className="gm-order-next" onClick={() => goToNode(nextGoal)}>
+              {nextGoal.icon} {tx(nextGoal.title, locale)} <I.arrowRight size={13} />
+            </button>
+          ) : (
+            <b>{hub.completed.length >= ORDERS.length ? t("gm.allDone") : t("gm.noOrder")}</b>
+          )}
         </div>
         <DockToggle open={dockOpen} onClick={onToggleDock} />
       </div>
