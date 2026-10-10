@@ -29,6 +29,9 @@ import { hubLayout, isHubOut, laneOf, orderForTerminals, unionRect, type HubLayo
 import { buildDies3D, buildGhost3D, buildHub3D, type Hub3D } from "./workshop3d";
 
 export type Mode3D = "iso" | "3d" | "pcb";
+
+/** Thickness of a gate piece (world units): chunky enough to read as an object from any angle. */
+const GATE_T = 0.2;
 /** Which hint the bottom bar shows. */
 type Hint = "view" | "idle" | "selected" | "place" | "wire" | "wire-ok" | "move" | "box";
 
@@ -976,14 +979,15 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
       const hue = new THREE.Color(GATE_HUE[k] ?? "#94a3b8");
       const refs: [Batch, number][] = [];
       const tint = BODY.clone().lerp(hue, 0.28);
-      refs.push(batches.add(`gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}`, () => ({ geo: extrude(gateShape(k, W, H), 0.12, 0.014), mat: emitMaterial() }), cur.pre, cur.bodyM, tint, 0, cur.delay, cur.id));
+      refs.push(batches.add(`gate:${k}:${W.toFixed(3)}:${H.toFixed(3)}`, () => ({ geo: extrude(gateShape(k, W, H), GATE_T, 0.026), mat: emitMaterial() }), cur.pre, cur.bodyM, tint, 0, cur.delay, cur.id));
       if (k === "nand" || k === "nor" || k === "xnor" || k === "not") {
-        const post = cur.bodyM.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(W - 0.03, 0.07, H / 2), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), new THREE.Vector3(1, 1, 1)));
-        refs.push(batches.add("bubble", () => ({ geo: new THREE.TorusGeometry(0.022, 0.009, 10, 24), mat: emitMaterial({ roughness: 0.35 }) }), cur.pre, post, tint, 0, cur.delay, cur.id));
+        // the inverting bubble: a little puck as thick as the gate
+        const post = cur.bodyM.clone().multiply(new THREE.Matrix4().makeTranslation(W - 0.03, GATE_T * 0.47, H / 2));
+        refs.push(batches.add("bubble", () => ({ geo: new THREE.CylinderGeometry(0.03, 0.03, GATE_T * 0.94, 24), mat: emitMaterial({ roughness: 0.35 }) }), cur.pre, post, tint, 0, cur.delay, cur.id));
       }
       // family name on top, in the family colour (unrotated so it always reads upright)
       const lw = W * 0.6;
-      const label = new THREE.Matrix4().compose(new THREE.Vector3(cx, 0.142, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), new THREE.Vector3(lw, lw / 2, 1));
+      const label = new THREE.Matrix4().compose(new THREE.Vector3(cx, GATE_T + 0.034, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), new THREE.Vector3(lw, lw / 2, 1));
       batches.add(`glabel:${k}`, () => ({ geo: new THREE.PlaneGeometry(1, 1), mat: new THREE.MeshBasicMaterial({ map: labelTexture(k.toUpperCase(), { color: GATE_HUE[k] ?? "#c9d1e6", font: "800 60px Inter, sans-serif" }), transparent: true, depthWrite: false }), cast: false, receive: false }), cur.pre, label, 0xffffff, 0, cur.delay, cur.id);
       pinMarkers(new THREE.Group(), g, W, H, 0.03);
       const outPin = g.pins.find((x) => x.dir === "out");
@@ -1546,7 +1550,9 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
 
     const poseFor = (m: Mode3D) => {
       const r = radius / zoom;
-      if (m === "iso") return { dir: (workshop ? new THREE.Vector3(0.85, 1.45, 1) : new THREE.Vector3(1, 1.15, 1)).normalize(), dist: r * 3, fov: 0 };
+      // 2.5D = the schematic lifted off the page: seen from the south with a slight 3/4 turn, so inputs stay
+      // on the left, text reads upright, and every piece shows its front and side faces
+      if (m === "iso") return { dir: (workshop ? new THREE.Vector3(0.3, 1.5, 1) : new THREE.Vector3(0.32, 1.3, 1)).normalize(), dist: r * 3, fov: 0 };
       if (m === "pcb") return { dir: new THREE.Vector3(0.18, 1.6, 1.0).normalize(), dist: r * 3.1, fov: 32 };
       return { dir: (workshop ? new THREE.Vector3(-0.4, 1.25, 1.1) : new THREE.Vector3(-0.55, 0.95, 1.2)).normalize(), dist: r * 2.6, fov: 38 };
     };
@@ -1620,7 +1626,8 @@ export function Scene3D({ project, circuitId, engine, mode, interactive = true, 
       fitShadow();
       scene.background = new THREE.Color(m === "pcb" ? 0x0b0d12 : workshop ? 0x080a10 : 0x07080c);
       scene.fog = m === "pcb" ? null : new THREE.Fog(workshop ? 0x080a10 : 0x07080c, radius * 4, radius * 10);
-      bloom.strength = m === "pcb" ? 0.55 : workshop ? 0.65 : 0.8;
+      // light should read as lit, not radioactive
+      bloom.strength = m === "pcb" ? 0.4 : workshop ? 0.4 : 0.32;
       hemi.intensity = workshop ? 0.45 : 0.3;
       anim = animate ? { t0: performance.now(), dur: 1100, from: start, to: end, tFrom: target, tTo: target, zFrom: 1, zTo: 1 } : null;
       flow.visible = m !== "pcb" && !workshop;
