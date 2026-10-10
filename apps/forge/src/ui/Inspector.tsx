@@ -1,10 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { LIBRARY, chipBoundary, mask, partName, propsOf, type PropSpec } from "../model/library";
+import { CATEGORY_ORDER, LIBRARY, chipBoundary, mask, partName, propsOf, type PropSpec } from "../model/library";
 import { partBounds } from "../model/geometry";
 import type { Part } from "../model/types";
 import {
   CHIP_COLORS,
   activeCircuit,
+  changeKind,
   commit,
   deleteChipDefinition,
   deleteSelection,
@@ -21,7 +22,7 @@ import {
 import { useStore } from "../state/store";
 import { levelById } from "../game/levels";
 import { I } from "./icons";
-import { PartPreview } from "./PartPreview";
+import { PartPreview, useAvailable } from "./PartPreview";
 import { usePartText, useT } from "./useT";
 import { openChipDialog } from "./Overlays";
 
@@ -206,6 +207,7 @@ function PartInspector({ part }: { part: Part }) {
       </div>
 
       <div className="insp-section">
+        {!part.locked && part.kind !== "chip" && <KindField part={part} />}
         <div className="row">
           <span>{t("inspector.label")}</span>
           <TextField value={part.label ?? ""} onCommit={(v) => setLabel(part.id, v)} placeholder="—" />
@@ -242,6 +244,48 @@ function PartInspector({ part }: { part: Part }) {
         </div>
       )}
       {part.locked && <p className="hint">🔒 {t("toast.locked")}</p>}
+    </div>
+  );
+}
+
+/** Sources have no inputs, displays have no outputs, everything else is logic. */
+function roleOf(kind: string): "source" | "sink" | "logic" {
+  const def = LIBRARY[kind];
+  if (!def) return "logic";
+  const pins = def.geom(def.defaults).pins;
+  if (!pins.some((x) => x.dir === "in")) return "source";
+  if (!pins.some((x) => x.dir === "out")) return "sink";
+  return "logic";
+}
+
+/** Change the part's type in place: position and still-matching wires are kept (see changeKind). */
+function KindField({ part }: { part: Part }) {
+  const t = useT();
+  const pt = usePartText();
+  const available = useAvailable();
+  const groups = new Map<string, string[]>();
+  const role = roleOf(part.kind);
+  for (const a of available) {
+    // only offer parts that play the same role: a light can become a display, not a switch
+    if (a.chip || !LIBRARY[a.kind] || roleOf(a.kind) !== role) continue;
+    const cat = LIBRARY[a.kind]!.category;
+    groups.set(cat, [...(groups.get(cat) ?? []), a.kind]);
+  }
+  if (!available.some((a) => a.kind === part.kind)) groups.set(LIBRARY[part.kind]?.category ?? "io", [part.kind, ...(groups.get(LIBRARY[part.kind]?.category ?? "io") ?? [])]);
+  return (
+    <div className="row">
+      <span>{t("inspector.type")}</span>
+      <select className="field ix-kind" value={part.kind} onChange={(e) => changeKind(part.id, e.target.value)} aria-label={t("inspector.type")}>
+        {CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => (
+          <optgroup key={c} label={t(`cat.${c}`)}>
+            {groups.get(c)!.map((k) => (
+              <option key={k} value={k}>
+                {pt.name(k, LIBRARY[k]?.name ?? k)}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
     </div>
   );
 }

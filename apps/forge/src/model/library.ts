@@ -188,7 +188,7 @@ const defs: PartDef[] = [
     kind: "number",
     name: "Number In",
     category: "io",
-    blurb: "A multi-bit input. Scroll or type to set the value.",
+    blurb: "A multi-bit input. Click ▲ or ▼ (top or bottom half) to count, or type the value in the inspector.",
     keywords: "input number bus value constant multi bit word",
     defaults: { bits: 4 },
     props: [BITS],

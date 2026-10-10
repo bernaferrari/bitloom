@@ -207,14 +207,82 @@ export function addPart(kind: string, x: number, y: number, props: Part["props"]
   const id = uid("n_");
   const def = LIBRARY[kind];
   const part: Part = { id, kind, x: Math.round(x), y: Math.round(y), rot, props: def ? { ...props } : props };
-  if (kind === "switch" || kind === "led" || kind === "number" || kind === "probe") {
-    const c = activeCircuit();
-    const n = c.parts.filter((p) => p.kind === kind).length;
-    const base = kind === "switch" || kind === "number" ? "ABCDEFGHIJKLMNOP" : "YZWVUTSRQ";
-    part.label = n < base.length ? base[n] : `${kind}${n}`;
-  }
+  const label = autoLabel(kind, activeCircuit());
+  if (label) part.label = label;
   commit((c) => ({ ...c, parts: [...c.parts, part] }), { selection: [id] });
   return id;
+}
+
+/**
+ * The next free pin name for a new input (A, B, C…) or output (Y, Z, W…). Picks the first name no part in the
+ * circuit uses, so deleting "Y" and adding a light never produces two "Y"s or "Z" next to a gap.
+ */
+export function autoLabel(kind: string, c: Circuit): string | undefined {
+  if (kind !== "switch" && kind !== "led" && kind !== "number" && kind !== "probe") return undefined;
+  const used = new Set(c.parts.map((p) => p.label).filter(Boolean));
+  const base = kind === "switch" || kind === "number" ? "ABCDEFGHIJKLMNOP" : "YZWVUTSRQ";
+  for (const ch of base) if (!used.has(ch)) return ch;
+  for (let n = 0; ; n++) if (!used.has(`${kind}${n}`)) return `${kind}${n}`;
+}
+
+/**
+ * Change a part's type in place (DESIGN.md): it keeps its position, rotation and the wires whose pins still exist
+ * (same id and direction). Props carry over where the new type has the same setting. The label is kept only when
+ * it still means the same thing — an input stays an input, an output an output, a gate a gate — otherwise dropped.
+ */
+export function changeKind(partId: string, kind: string) {
+  const s = editor.get();
+  const part = activeCircuit(s).parts.find((p) => p.id === partId);
+  const def = LIBRARY[kind];
+  const oldDef = part ? LIBRARY[part.kind] : undefined;
+  if (!part || !def || !oldDef || part.locked || part.kind === kind || part.kind === "chip" || kind === "chip") return false;
+  const props: Part["props"] = { ...def.defaults };
+  for (const spec of def.props) {
+    const v = part.props[spec.key];
+    if (v === undefined) continue;
+    if (spec.type === "int" && typeof v === "number") props[spec.key] = Math.min(spec.max, Math.max(spec.min, v));
+    else if (spec.type === "select" && spec.options.some((o) => o.value === v)) props[spec.key] = v;
+    else if (spec.type !== "int" && spec.type !== "select" && typeof v === "string") props[spec.key] = v;
+  }
+  // A light has no width setting but a display does: size the new part to the signal it was wired to.
+  if (def.props.some((p) => p.key === "bits") && part.props.bits === undefined) {
+    const spec = def.props.find((p) => p.key === "bits");
+    const w = Math.max(1, ...partGeom(part, s.project).pins.map((p) => p.width));
+    if (spec?.type === "int") props.bits = Math.min(spec.max, Math.max(spec.min, w));
+  }
+  const keepLabel = (oldDef.boundary ?? "") === (def.boundary ?? "");
+  const { label: _old, ...rest } = part;
+  const next: Part = { ...rest, kind, props, ...(keepLabel && part.label ? { label: part.label } : {}) };
+  if (!keepLabel) {
+    const fresh = autoLabel(kind, { ...activeCircuit(s), parts: activeCircuit(s).parts.filter((p) => p.id !== partId) });
+    if (fresh) next.label = fresh;
+  }
+  // Old pin → new pin: the same id and direction first, then the k-th remaining input / output in order.
+  const oldPins = partGeom(part, s.project).pins;
+  const newPins = partGeom(next, s.project).pins;
+  const map = new Map<string, string>();
+  const taken = new Set<string>();
+  for (const op of oldPins) {
+    const np = newPins.find((p) => p.id === op.id && p.dir === op.dir);
+    if (np) {
+      map.set(op.id, np.id);
+      taken.add(np.id);
+    }
+  }
+  for (const dir of ["in", "out"] as const) {
+    const free = newPins.filter((p) => p.dir === dir && !taken.has(p.id));
+    for (const op of oldPins) if (op.dir === dir && !map.has(op.id) && free.length) map.set(op.id, free.shift()!.id);
+  }
+  const remap = (r: PinRef): PinRef | null => (r.part !== partId ? r : map.has(r.pin) ? { part: r.part, pin: map.get(r.pin)! } : null);
+  const wires: Wire[] = [];
+  for (const w of activeCircuit(s).wires) {
+    const from = remap(w.from);
+    const to = remap(w.to);
+    if (!from || !to) continue;
+    wires.push(from === w.from && to === w.to ? w : withVia({ ...w, from, to }, undefined));
+  }
+  commit((c) => ({ ...c, parts: c.parts.map((p) => (p.id === partId ? next : p)), wires }));
+  return true;
 }
 
 export function addChip(circuitId: string, x: number, y: number) {
@@ -233,6 +301,66 @@ export function connect(a: PinRef & { dir: "in" | "out" }, b: PinRef & { dir: "i
     wires: [...c.wires.filter((w) => !(w.to.part === to.part && w.to.pin === to.pin)), wire],
   }));
   return true;
+}
+
+/** Store (or clear, with undefined) a wire's manual route as one undo step. */
+export function setWireVia(id: string, via: Wire["via"]) {
+  commit((c) => {
+    const w = c.wires.find((x) => x.id === id);
+    if (!w || (!via && !w.via)) return c;
+    return { ...c, wires: c.wires.map((x) => (x.id === id ? withVia(x, via) : x)) };
+  });
+}
+
+/** Live (mid-drag) variant of setWireVia: call between beginGesture() and endGesture(). */
+export function setWireViaLive(id: string, via: Wire["via"]) {
+  live((c) => ({ ...c, wires: c.wires.map((x) => (x.id === id ? withVia(x, via) : x)) }));
+}
+
+function withVia(w: Wire, via: Wire["via"]): Wire {
+  if (via && via.length) return { ...w, via };
+  if (!w.via) return w;
+  const { via: _drop, ...rest } = w;
+  return rest;
+}
+
+/**
+ * Move one end of an existing wire to another pin (drag a wire end, FigJam / Logisim style).
+ * The manual route is dropped (it belonged to the old pins). An input keeps a single driver.
+ */
+export function reattachWire(id: string, end: "from" | "to", pin: PinRef) {
+  const c = activeCircuit();
+  const w = c.wires.find((x) => x.id === id);
+  if (!w) return false;
+  if (w[end].part === pin.part && w[end].pin === pin.pin) return false;
+  const next: Wire = withVia({ ...w, [end]: { part: pin.part, pin: pin.pin } }, undefined);
+  if (next.from.part === next.to.part && next.from.pin === next.to.pin) return false;
+  commit((c) => ({
+    ...c,
+    wires: c.wires
+      .filter((x) => x.id === id || !(x.to.part === next.to.part && x.to.pin === next.to.pin))
+      .filter((x) => x.id === id || !(x.from.part === next.from.part && x.from.pin === next.from.pin && x.to.part === next.to.part && x.to.pin === next.to.pin))
+      .map((x) => (x.id === id ? next : x)),
+  }));
+  return true;
+}
+
+const shiftVia = (via: Wire["via"], dx: number, dy: number) => via?.map((p) => ({ x: p.x + dx, y: p.y + dy }));
+
+/** Move the selection by whole grid cells (arrow keys). Wires with both ends inside keep their shape. */
+export function nudgeSelection(dx: number, dy: number) {
+  const s = editor.get();
+  const sel = new Set(s.selection);
+  if (!sel.size) return;
+  commit((c) => {
+    const moved = new Set(c.parts.filter((p) => sel.has(p.id) && !p.locked).map((p) => p.id));
+    return {
+      ...c,
+      parts: c.parts.map((p) => (moved.has(p.id) ? { ...p, x: p.x + dx, y: p.y + dy } : p)),
+      notes: c.notes.map((n) => (sel.has(n.id) ? { ...n, x: n.x + dx, y: n.y + dy } : n)),
+      wires: c.wires.map((w) => (w.via && moved.has(w.from.part) && moved.has(w.to.part) ? { ...w, via: shiftVia(w.via, dx, dy) } : w)),
+    };
+  });
 }
 
 export function deleteSelection() {
@@ -319,11 +447,14 @@ export function paste(offset = 2) {
     map.set(p.id, id);
     return { ...p, id, x: p.x + offset, y: p.y + offset, locked: false };
   });
-  const wires = clipboard.wires.map((w) => ({
-    id: uid("w_"),
-    from: { part: map.get(w.from.part)!, pin: w.from.pin },
-    to: { part: map.get(w.to.part)!, pin: w.to.pin },
-  }));
+  const wires = clipboard.wires.map(
+    (w): Wire => ({
+      id: uid("w_"),
+      from: { part: map.get(w.from.part)!, pin: w.from.pin },
+      to: { part: map.get(w.to.part)!, pin: w.to.pin },
+      ...(w.via ? { via: shiftVia(w.via, offset, offset) } : {}),
+    }),
+  );
   const notes = clipboard.notes.map((n) => ({ ...n, id: uid("t_"), x: n.x + offset, y: n.y + offset }));
   commit((c) => ({ ...c, parts: [...c.parts, ...parts], wires: [...c.wires, ...wires], notes: [...c.notes, ...notes] }), {
     selection: [...parts.map((p) => p.id), ...notes.map((n) => n.id)],
@@ -383,7 +514,7 @@ export function makeChipFromSelection(name: string) {
   for (const w of c.wires) {
     const a = sel.has(w.from.part);
     const b = sel.has(w.to.part);
-    if (a && b) innerWires.push(w);
+    if (a && b) innerWires.push(w.via ? { ...w, via: shiftVia(w.via, 10 - minX, 2 - minY) } : w);
     else if (!a && b) {
       const key = `${w.from.part}:${w.from.pin}`;
       let bp = inMap.get(key);

@@ -32,6 +32,13 @@ export interface Wire {
   id: string;
   from: PinRef;
   to: PinRef;
+  /**
+   * Manual route (FigJam-style): the corners of the wire between its two pins, in grid units.
+   * Absent = auto-routed. The first and last corners slide with their pins; if the pins move so the
+   * route would double back into a part, the wire falls back to auto-routing (the waypoints are kept,
+   * so moving the part back restores them). Double-click a wire to clear it.
+   */
+  via?: Vec[];
 }
 
 export interface Note {

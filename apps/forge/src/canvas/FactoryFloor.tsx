@@ -126,10 +126,6 @@ export function FloorDefs({ zoom }: { zoom: number }) {
         <rect width={G * 2} height={G * 2} fill="#171d29" />
         <path d={`M0 0.5 H${G * 2} M0.5 0 V${G * 2}`} stroke="#1f2636" strokeWidth={1} />
       </pattern>
-      <pattern id="cv-hazard" width={12} height={12} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <rect width={12} height={12} fill="#141414" />
-        <rect width={6} height={12} fill="#f5b524" />
-      </pattern>
       <pattern id="cv-hazard-red" width={14} height={14} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width={7} height={14} fill="#ff5a5f" />
       </pattern>
@@ -179,9 +175,6 @@ export const LaneStrips = memo(function LaneStrips({ layout }: { layout: HubLayo
             <text x={X0 + 14} y={Y + H / 2} className="cv-lane-num" dominantBaseline="central">
               {l.lane + 1}
             </text>
-            {[0.82, 0.88, 0.94].map((k) => (
-              <path key={k} d={`M${X0 + W * k - 3} ${Y + H / 2 - 6} l6 6 l-6 6`} className="cv-lane-arrow" />
-            ))}
           </g>
         );
       })}
@@ -243,7 +236,6 @@ function BuildingView({ b, role, symbol }: { b: Building; role: "in" | "out"; sy
   const W = (b.x1 - b.x0) * G;
   const H = (b.y1 - b.y0) * G;
   const supply = role === "in";
-  const dockX = supply ? X + W - 5 : X + 1;
   return (
     <g className={`cv-bld cv-bld-${role}`} data-bld={role}>
       <rect x={X - 10} y={Y + 2} width={W + 24} height={H + DEPTH + 18} rx={26} className="cv-bld-shadow2" />
@@ -252,8 +244,6 @@ function BuildingView({ b, role, symbol }: { b: Building; role: "in" | "out"; sy
       <rect x={X + 16} y={Y + H + 3} width={W - 32} height={DEPTH - 6} fill="url(#cv-vent)" />
       <rect x={X} y={Y} width={W} height={H} rx={14} fill={`url(#cv-bld-${role})`} className="cv-bld-top" />
       <rect x={X + 1} y={Y + 1} width={W - 2} height={H - 2} rx={13} className="cv-bld-rim" />
-      {/* loading dock along the edge facing the floor */}
-      <rect x={dockX} y={Y + 34} width={4} height={H - 46} rx={1.5} fill="url(#cv-hazard)" opacity={0.55} />
       {/* header sign */}
       <g className="cv-bld-sign">
         <rect x={X + 7} y={Y + 7} width={W - 14} height={22} rx={7} />

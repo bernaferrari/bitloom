@@ -176,7 +176,7 @@ export const EXAMPLES: Example[] = [
         b.wire(cmp, "lt", lt, "i");
         b.wire(cmp, "eq", eq, "i");
         b.wire(cmp, "gt", gt, "i");
-        b.note(0, 12, "Scroll over A or B to change them.");
+        b.note(0, 12, "Click ▲ or ▼ on A or B to change them.");
       }),
   },
 ];

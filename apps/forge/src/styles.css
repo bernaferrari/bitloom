@@ -5771,3 +5771,88 @@ kbd {
 .gm-order-more { position: relative; }
 .gm-alert { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font: 800 11px system-ui; color: #fff; background: #ff5d73; box-shadow: 0 0 0 2px #12151d, 0 0 10px rgba(255,93,115,.7); animation: fac-pop 1.2s ease-in-out infinite; }
 @media (min-width: 861px) { .gm-order { width: clamp(440px, 40vw, 600px); } }
+
+/* ---------- Calm canvas (DESIGN.md): one label per part, family colours, no gloss ---------- */
+.gate-name { font: 700 7.5px Inter, sans-serif; letter-spacing: 0.06em; pointer-events: none; }
+.gate-bits { font: 600 5.5px var(--mono); opacity: 0.75; baseline-shift: super; }
+.part-title { font: 700 8.5px Inter, sans-serif; letter-spacing: 0.06em; fill: var(--text-2); }
+.part-symbol { font: 600 15px Inter, sans-serif; fill: var(--text-2); pointer-events: none; }
+.pin-label { font: 500 6px Inter, sans-serif; fill: var(--text-3); letter-spacing: 0.02em; }
+/* notes read like a margin annotation, not a warning box */
+.note { background: none; border: 0; border-left: 2px solid rgba(224, 175, 104, 0.55); border-radius: 0; padding: 2px 0 2px 8px; color: var(--text-2); font-size: 8.5px; line-height: 1.5; min-height: 0; }
+.note.selected { border-left-color: var(--accent); box-shadow: none; background: var(--accent-bg); }
+/* "new" is a quiet dot, not a sticker (screen readers still get the word) */
+.gm-new { top: 6px; right: 6px; width: 7px; height: 7px; padding: 0; overflow: hidden; color: transparent; font-size: 0; background: #e0af68; box-shadow: 0 0 0 2px rgba(224,175,104,.25); animation: none; }
+.gm-new::before { content: none; }
+/* hub terminals live in their buildings — no need for a lock on each one */
+.part[data-part^="hub_"] .lock-badge { display: none; }
+
+/* ---------- Title screen (a game's front door, not a landing page) ---------- */
+.home { background: var(--bg); }
+.title-screen { position: relative; height: 100vh; min-height: 560px; margin: -22px calc(50% - 50vw) 48px; overflow: hidden; isolation: isolate; }
+.title-bg { position: absolute; inset: 0; z-index: -2; }
+.title-bg > * { width: 100%; height: 100%; }
+.title-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(11,13,18,.96) 0%, rgba(11,13,18,.82) 34%, rgba(11,13,18,.15) 70%, rgba(11,13,18,.35) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); }
+.title-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: 22px max(32px, calc(50vw - 560px)); }
+.title-top .grow { flex: 1; }
+.title-mark { opacity: .85; display: inline-flex; }
+.title-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); padding: 6px 8px; border-radius: 8px; }
+.title-link:hover { color: var(--text); background: rgba(255,255,255,.05); }
+.title-col { position: absolute; left: max(32px, calc(50vw - 560px)); top: 50%; transform: translateY(-52%); width: min(420px, calc(100vw - 64px)); }
+.title-word { margin: 0; font: 800 clamp(56px, 8vw, 104px)/0.9 Inter, sans-serif; letter-spacing: 0.08em; color: var(--text); text-shadow: 0 2px 30px rgba(0,0,0,.5); }
+.title-word::after { content: ""; display: block; width: 72px; height: 3px; margin-top: 18px; border-radius: 2px; background: var(--sig-high); box-shadow: 0 0 14px rgba(52,245,160,.6); }
+.title-tag { margin: 16px 0 30px; font-size: 17px; color: var(--text-2); }
+.title-continue { all: unset; cursor: pointer; display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 14px 18px; border-radius: 14px; background: var(--sig-high); color: var(--sig-high-ink); box-shadow: 0 10px 30px rgba(52,245,160,.25); transition: transform .15s var(--ease), box-shadow .15s; }
+.title-continue:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(52,245,160,.35); }
+.title-continue:active { transform: translateY(0) scale(.99); }
+.title-continue:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.tc-play { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(6,43,27,.14); font-size: 13px; padding-left: 2px; box-sizing: border-box; }
+.tc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tc-text b { font-size: 18px; font-weight: 800; }
+.tc-text small { font-size: 13px; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.title-menu { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; }
+.title-menu button { all: unset; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; width: 100%; box-sizing: border-box; padding: 10px 6px; font-size: 17px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid rgba(255,255,255,.06); transition: color .12s, padding .15s var(--ease); }
+.title-menu button:hover, .title-menu button:focus-visible { color: var(--text); padding-left: 12px; }
+.title-menu button:focus-visible { outline: none; box-shadow: inset 3px 0 0 var(--sig-high); }
+.title-menu em { font-style: normal; font: 500 12.5px var(--mono); color: var(--text-3); }
+.title-foot { position: absolute; left: max(32px, calc(50vw - 560px)); bottom: 26px; font-size: 12px; color: var(--text-3); max-width: 520px; }
+@media (max-width: 720px) {
+  .title-shade { background: linear-gradient(0deg, rgba(11,13,18,.97) 0%, rgba(11,13,18,.85) 55%, rgba(11,13,18,.3) 100%); }
+  .title-col { top: auto; bottom: 64px; transform: none; }
+  .title-word { font-size: 56px; }
+  .title-tag { margin: 10px 0 18px; font-size: 15px; }
+  .title-menu button { padding: 9px 4px; font-size: 15px; }
+  .title-foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .title-continue, .title-menu button { transition: none; } }
+
+/* ---------- ix-: canvas interaction affordances (wire segment drag, wire end handles) ---------- */
+.ix-seg-hover {
+  stroke: var(--accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-opacity: 0.35;
+}
+.ix-wire-end-hit {
+  fill: transparent;
+  cursor: grab;
+}
+.ix-wire-end {
+  fill: var(--canvas);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.ix-wire-ends > g:hover .ix-wire-end {
+  fill: var(--accent);
+}
+.ix-placing {
+  --gm-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ix-placing .canvas,
+.ix-placing .canvas * {
+  cursor: crosshair !important;
+}
+.part-card.ix-held {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

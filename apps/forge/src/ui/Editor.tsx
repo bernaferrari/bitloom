@@ -7,6 +7,7 @@ import {
   activeCircuit,
   addNote,
   commit,
+  nudgeSelection,
   copySelection,
   deleteSelection,
   duplicateSelection,
@@ -77,7 +78,7 @@ export function Editor() {
   };
 
   return (
-    <div className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}`}>
+    <div className={`editor${game ? " gm" : ""}${game && placing ? " gm-placing" : ""}${!game && placing ? " ix-placing" : ""}`}>
       {game ? <WorkshopTopBar /> : <TopBar />}
       {game ? (
         drawer && (
@@ -113,7 +114,10 @@ export function Editor() {
           e.preventDefault();
           const p = stageLocal(e);
           const w = screenToWorld(s.camera, p.x, p.y);
-          placeHeld(w.x / G, w.y / G);
+          const id = placeHeld(w.x / G, w.y / G);
+          // Editor (not the Workshop): click a part, click the canvas, done — like Logisim / Figma.
+          // Hold Shift to keep stamping copies.
+          if (!s.project.workshop && !e.shiftKey) editor.set({ placing: null, selection: id ? [id] : [] });
         }}
         onDoubleClickCapture={(e) => {
           // stamping quickly must not open quick-add
@@ -149,7 +153,7 @@ export function Editor() {
             {!game && <EmptyState />}
             <QuickAdd />
             <Toolbar game={game} />
-            {game && <PlacementGhost stage={stageRef} />}
+            {placing && <PlacementGhost stage={stageRef} />}
           </>
         ) : (
           <>
@@ -379,6 +383,10 @@ function useGlobalKeys() {
           return;
         }
       }
+      if (s.placing && k === "escape") {
+        cancelPlacing();
+        return;
+      }
       switch (k) {
         case "escape":
           if (s.quickAdd) editor.set({ quickAdd: null });
@@ -459,12 +467,7 @@ function useGlobalKeys() {
           const step = e.shiftKey ? 5 : 1;
           const dx = k === "arrowleft" ? -step : k === "arrowright" ? step : 0;
           const dy = k === "arrowup" ? -step : k === "arrowdown" ? step : 0;
-          const sel = new Set(s.selection);
-          commit((c) => ({
-            ...c,
-            parts: c.parts.map((p) => (sel.has(p.id) && !p.locked ? { ...p, x: p.x + dx, y: p.y + dy } : p)),
-            notes: c.notes.map((n) => (sel.has(n.id) ? { ...n, x: n.x + dx, y: n.y + dy } : n)),
-          }));
+          nudgeSelection(dx, dy);
           break;
         }
       }

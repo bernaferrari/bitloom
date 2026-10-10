@@ -5,7 +5,7 @@ import { useStore } from "../state/store";
 import { placeAtCenter } from "../canvas/place";
 import { I } from "./icons";
 import { PartPreview, useAvailable, type Available } from "./PartPreview";
-import { startPlacing } from "./game/placing";
+import { cancelPlacing, startPlacing } from "./game/placing";
 import { usePartText, useT } from "./useT";
 
 export const DND_TYPE = "application/x-forge-part";
@@ -82,9 +82,10 @@ function PartCard({ a }: { a: Available }) {
   const def = LIBRARY[a.kind];
   const name = a.chip ? a.chip.name : pt.name(a.kind, def!.name);
   const blurb = a.chip ? "" : pt.blurb(a.kind, def!.blurb);
+  const held = useStore(editor, (s) => !!s.placing && s.placing.kind === a.kind && s.placing.chip === a.chip?.id);
   return (
     <div
-      className="part-card"
+      className={`part-card${held ? " ix-held" : ""}`}
       draggable
       title={blurb ? `${name} — ${blurb}` : name}
       onDragStart={(e) => {
@@ -92,11 +93,14 @@ function PartCard({ a }: { a: Available }) {
         e.dataTransfer.effectAllowed = "copy";
       }}
       onClick={() => {
-        // in the Workshop, picking from the drawer puts the part in your hand, like the hotbar
-        if (editor.get().project.workshop) {
-          startPlacing(a);
-          editor.set({ partsDrawer: false });
-        } else placeAtCenter(a.kind, a.chip?.id);
+        // Click a part, then click the canvas to drop it (Logisim / Figma). Drag-and-drop still works too.
+        startPlacing(a);
+        if (editor.get().project.workshop) editor.set({ partsDrawer: false });
+      }}
+      onDoubleClick={() => {
+        // double-click: drop it in the middle of the view right away
+        cancelPlacing();
+        placeAtCenter(a.kind, a.chip?.id);
       }}
     >
       <PartPreview kind={a.kind} chip={a.chip} />

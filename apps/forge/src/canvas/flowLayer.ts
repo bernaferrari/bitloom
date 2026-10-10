@@ -83,7 +83,6 @@ const CHEVRON_SPEED = 32;
 /** Above this many active belts (or when zoomed out) chevrons fall back to cheaper moving slats. */
 const CHEVRON_CAP = 420;
 /** Static belt slats (a dashed stroke) only when at most this many belts are visible. */
-const SLAT_CAP = 260;
 
 const PULSE_MS = 520;
 const POP_MS = 460;
@@ -122,7 +121,6 @@ export class FlowLayer {
   private sprites = new Map<string, HTMLCanvasElement>();
   private wiresDirty = true;
   private engineDirty = false;
-  private flowPath: Path2D | null = null;
   private flowCount = 0;
   private fxClear = true;
   private raf = 0;
@@ -336,7 +334,6 @@ export class FlowLayer {
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.wireCanvas.width, this.wireCanvas.height);
-    this.flowPath = null;
     this.flowCount = 0;
     this.flowWires = [];
     if (!scene || !nets) {
@@ -391,8 +388,8 @@ export class FlowLayer {
 
     // Bucket wires by look so each bucket is a single stroke() call.
     const buckets = new Map<string, { color: string; width: number; dash: boolean; path: Path2D }>();
-    const flow = new Path2D();
     const pills: { w: WireInfo; v: number; u: number; color: string }[] = [];
+    const badges: { w: WireInfo; color: string }[] = [];
     const px = 1 / z; // one screen pixel in world units
     for (const w of vis) {
       const { v, u } = val(w);
@@ -413,10 +410,11 @@ export class FlowLayer {
       b.path.addPath(this.path(w));
       if (!lod && this.flowCount < FLOW_CAP && !w.mismatch && (high || (belts && bus && !u && v !== 0))) {
         if (belts) this.flowWires.push(w);
-        else flow.addPath(this.path(w));
         this.flowCount++;
       }
-      if (!lod && w.mid && z >= 0.6) pills.push({ w, v, u, color });
+      // Calm canvas: a bus shows its value when you point at it (or when it's wrong), not all the time.
+      if (!lod && w.mid && (w.mismatch || ((hovered || this.selection.has(w.wire.id)) && z >= 0.5))) pills.push({ w, v, u, color });
+      else if (!lod && bus && z >= 1 && w.len > 40 && !w.mismatch) badges.push({ w, color });
     }
     for (const b of buckets.values()) {
       ctx.strokeStyle = b.color;
@@ -425,11 +423,12 @@ export class FlowLayer {
       ctx.stroke(b.path);
     }
     ctx.setLineDash([]);
-    if (this.flowCount && !belts) this.flowPath = flow;
     // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
     if (belts && this.reduced && this.flowWires.length) this.drawChevrons(ctx, 0);
 
-    // Bus value pills and width badges.
+    // Classic bus notation: a slash with the width, just after the driver.
+    for (const { w, color } of badges) this.widthBadge(ctx, w, color);
+    // Bus value pills (pointed-at or mismatched wires only).
     if (pills.length) {
       ctx.font = "600 8px JetBrains Mono, ui-monospace, Menlo, monospace";
       ctx.textAlign = "center";
@@ -448,8 +447,6 @@ export class FlowLayer {
         ctx.stroke();
         ctx.fillStyle = color;
         ctx.fillText(text, cx, cy + 0.5);
-        // Classic bus notation: a slash with the width, just after the driver.
-        if (z >= 0.8 && w.len > 40 && !w.mismatch) this.widthBadge(ctx, w, color);
       }
     }
   }
@@ -482,50 +479,23 @@ export class FlowLayer {
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    // drop shadow of the track
-    if (z >= 0.75) {
-    ctx.strokeStyle = "rgba(0,0,0,0.35)";
-    ctx.translate(0, 2);
-    ctx.lineWidth = 9;
+    // One quiet channel under each trace (DESIGN.md: depth without decoration).
+    ctx.strokeStyle = "#0d1118";
+    ctx.lineWidth = 5.4;
     ctx.stroke(single);
-    ctx.lineWidth = 13;
+    ctx.lineWidth = 8.6;
     ctx.stroke(bus);
-    ctx.translate(0, -2);
-    }
-    // rails
-    ctx.strokeStyle = "#2f384d";
-    ctx.lineWidth = 8.4;
-    ctx.stroke(single);
-    ctx.lineWidth = 12.4;
-    ctx.stroke(bus);
-    // bed
-    ctx.strokeStyle = "#0f131b";
-    ctx.lineWidth = 6.2;
-    ctx.stroke(single);
-    ctx.lineWidth = 10.2;
-    ctx.stroke(bus);
-    // static slats (the belt texture)
-    // Dashing is expensive on big paths: the slat texture only appears on modest scenes.
-    if (z >= 0.55 && vis.length <= SLAT_CAP) {
-      ctx.setLineDash([1.2, 3.4]);
-      ctx.strokeStyle = "rgba(170,185,215,0.09)";
-      ctx.lineWidth = 5.4;
-      ctx.stroke(single);
-      ctx.lineWidth = 9.2;
-      ctx.stroke(bus);
-      ctx.setLineDash([]);
-    }
     // busy belts glow from inside
     if (nHot) {
       ctx.strokeStyle = this.pal.high;
-      ctx.globalAlpha = 0.2;
-      ctx.lineWidth = 6.2;
+      ctx.globalAlpha = 0.14;
+      ctx.lineWidth = 5.4;
       ctx.stroke(hot);
     }
     if (nBusHot) {
       ctx.strokeStyle = this.pal.bus;
-      ctx.globalAlpha = 0.14;
-      ctx.lineWidth = 10.2;
+      ctx.globalAlpha = 0.1;
+      ctx.lineWidth = 8.6;
       ctx.stroke(busHot);
     }
     ctx.restore();
@@ -637,30 +607,14 @@ export class FlowLayer {
     const arrivals = this.packets.step(now);
     if (arrivals.length) this.arrive(arrivals, now);
     const hasPulses = this.pulses.size > 0;
-    const flowing = (!!this.flowPath || this.flowWires.length > 0) && !this.reduced && !lod;
-    const busy = this.packets.packets.length > 0 || this.pops.length > 0 || hasPulses || flowing || this.bursts.length > 0 || this.floats.length > 0;
+    // Nothing loops forever (DESIGN.md): packets show each change; lit wires simply stay lit.
+    const busy = this.packets.packets.length > 0 || this.pops.length > 0 || hasPulses || this.bursts.length > 0 || this.floats.length > 0;
     if (!busy && this.fxClear) return false;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.fxCanvas.width, this.fxCanvas.height);
     this.fxClear = !busy;
     if (!busy) return false;
     this.worldTransform(ctx);
-    const z = this.cam.zoom;
-
-    if (flowing && this.flowWires.length) this.drawChevrons(ctx, now);
-    else if (flowing) {
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#d8ffee";
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 1.3;
-      ctx.setLineDash([1.5, 14]);
-      ctx.lineDashOffset = -((now / 900) * 15.5) % 15.5;
-      ctx.shadowColor = this.pal.high;
-      ctx.shadowBlur = this.flowCount < 200 ? 3 * z * this.dpr : 0;
-      ctx.stroke(this.flowPath!);
-      ctx.restore();
-    }
 
     if (hasPulses && this.scene) {
       ctx.save();
@@ -683,7 +637,8 @@ export class FlowLayer {
 
     if (this.packets.packets.length && !lod) {
       const r = viewRect(this.cam, this.w, this.h, 20);
-      const showText = z >= 0.9;
+      // Packets are a feeling of flow, not data: no text, and only 1s travel (a wire going to 0 simply dims).
+      const showText = false;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.font = "700 6.5px JetBrains Mono, ui-monospace, Menlo, monospace";
@@ -692,6 +647,7 @@ export class FlowLayer {
         if (w.x1 < r.x0 || w.x0 > r.x1 || w.y1 < r.y0 || w.y0 > r.y1) continue;
         const { pos, t } = packetPos(p, now);
         const alpha = t < 0.08 ? t / 0.08 : t > 0.85 ? (1 - t) / 0.15 : 1;
+        if (p.width === 1 && (p.u || p.v !== 1)) continue;
         if (this.factory) {
           this.crate(ctx, p.v, p.u, p.width, pos.x, pos.y, alpha, showText);
           continue;

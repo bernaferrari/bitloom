@@ -6,7 +6,7 @@
  */
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
-import { distToPolyline, placedPins, rotatedSize, roundedPath, routeWire } from "../model/geometry";
+import { distToPolyline, distToSegment, placedPins, rotatedSize, roundedPath, routeWithVia } from "../model/geometry";
 
 export type Geom = ReturnType<typeof partGeom>;
 
@@ -116,7 +116,7 @@ function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | und
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
-  const pts = routeWire(a.pos, a.dir, b.pos, b.dir);
+  const pts = routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
   const px = pts.map((p) => ({ x: p.x * G, y: p.y * G }));
   const cum = [0];
   let x0 = Infinity,
@@ -269,6 +269,20 @@ export function pickWire(scene: Scene, p: Vec, tol: number): WireInfo | null {
     if (d <= bestD) {
       bestD = d;
       best = w;
+    }
+  }
+  return best;
+}
+
+/** Index of the route segment of `w` nearest to p (grid units): segment k runs from pts[k] to pts[k+1]. */
+export function pickSegment(w: Pick<WireInfo, "pts">, p: Vec): number {
+  let best = -1;
+  let bestD = Infinity;
+  for (let i = 1; i < w.pts.length; i++) {
+    const d = distToSegment(p, w.pts[i - 1]!, w.pts[i]!);
+    if (d < bestD) {
+      bestD = d;
+      best = i - 1;
     }
   }
   return best;

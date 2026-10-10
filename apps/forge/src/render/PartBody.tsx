@@ -75,19 +75,22 @@ function orPath(W: number, H: number, inset = 0) {
 
 const GATE_SHAPES = new Set(["and", "nand", "or", "nor", "xor", "xnor", "not", "buf"]);
 
-/** Each gate family has its own colour, so a circuit reads at a glance. */
+/*
+ * Palette (see DESIGN.md): four logic families. The inverted gate shares its family's colour —
+ * the bubble tells NAND from AND, exactly like a textbook. Blocks get three more families.
+ */
 export const GATE_HUE: Record<string, string> = {
-  and: "#60a5fa",
-  nand: "#a78bfa",
-  or: "#34d399",
-  nor: "#2dd4bf",
-  xor: "#fbbf24",
-  xnor: "#fb923c",
-  not: "#f472b6",
-  buf: "#94a3b8",
+  and: "#7aa2f7",
+  nand: "#7aa2f7",
+  or: "#bb9af7",
+  nor: "#bb9af7",
+  xor: "#e0af68",
+  xnor: "#e0af68",
+  not: "#f7768e",
+  buf: "#a9b1d6",
 };
 
-/** Friendly words shown under the standard name: kids learn "AND = both" without being told. */
+/** Friendly words ("AND = both") live in hover cards and the hotbar, so kids learn the formal name. */
 const FRIENDLY: Record<string, Record<string, string>> = {
   en: { and: "both", nand: "not both", or: "either", nor: "neither", xor: "different", xnor: "same", not: "flip", buf: "pass" },
   pt: { and: "ambos", nand: "não ambos", or: "algum", nor: "nenhum", xor: "diferentes", xnor: "iguais", not: "inverte", buf: "passa" },
@@ -112,128 +115,79 @@ export function mixHex(a: string, b: string, t: number) {
   return `#${((1 << 24) | (ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).slice(1)}`;
 }
 
-/* ---------- Factory ("machine") look for the workshop ---------- */
+/* ---------- Workshop: parts sit on the die like tiles ---------- */
 
-/** Height of the fake 2.5D extrusion under a machine, in world px. */
-export const MACHINE_DEPTH = 4;
+/** How far the soft tile shadow drops, in world px. */
+export const MACHINE_DEPTH = 2.5;
+/** Opaque body colour for the workshop floor (the floor must not show through a part). */
+const TILE = "#171c28";
 
-/** Corner radius of a machine's footprint, or null when the part has no block footprint. */
+/** Corner radius of a part's rectangular footprint for its shadow, or null when the part draws its own. */
 export function machineRound(kind: string, W: number, H: number): number | null {
-  if (GATE_SHAPES.has(kind)) return Math.min(7, Math.min(W, H) * 0.24);
+  if (GATE_SHAPES.has(kind)) return null;
   switch (kind) {
     case "led":
-    case "switch":
       return Math.min(W, H) / 2;
+    case "switch":
+      return H / 2;
     case "const":
     case "split":
     case "merge":
     case "mux":
     case "demux":
       return null;
-    case "button":
-      return 5;
-    case "screen":
-      return 6;
     default:
-      return 4;
+      return 5;
   }
 }
 
-/**
- * Drop shadow + darker side face drawn under a machine (outside its rotation, so the "depth" always points down
- * the screen). The body's top face covers everything but a MACHINE_DEPTH strip at the bottom.
- */
-export const MachineBase = memo(function MachineBase({ W, H, round, hue }: { W: number; H: number; round: number; hue: string }) {
-  const side = mixHex(hue, "#05070b", 0.62);
-  return (
-    <g className="cv-mbase" pointerEvents="none">
-      <rect x={2} y={MACHINE_DEPTH + 3} width={W} height={H} rx={round} fill="rgba(0,0,0,0.42)" />
-      <rect x={0} y={MACHINE_DEPTH} width={W} height={H} rx={round} fill={side} stroke="rgba(0,0,0,0.35)" strokeWidth={0.8} />
-    </g>
-  );
+/** One soft shadow under a workshop tile — depth without a second outline. */
+export const MachineBase = memo(function MachineBase({ W, H, round }: { W: number; H: number; round: number; hue?: string }) {
+  return <rect x={0.5} y={MACHINE_DEPTH} width={W - 1} height={H} rx={round} fill="rgba(0,0,0,0.4)" pointerEvents="none" />;
 });
 
-/** Gate silhouette used as the machine's icon (local box x, y, w, h). The icon carries the meaning, not the colour. */
-function GateIcon({ kind, x, y, w, h, fill, ink }: { kind: string; x: number; y: number; w: number; h: number; fill: string; ink: string }) {
+function gateGeom(kind: string, W: number, H: number) {
   const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
-  const r = Math.max(1.4, h * 0.13);
-  const bw = bubble ? w - r * 2 - 0.6 : w;
-  let d: string;
-  if (kind === "and" || kind === "nand") d = andPath(bw, h);
-  else if (kind === "or" || kind === "nor") d = orPath(bw, h);
-  else if (kind === "xor" || kind === "xnor") d = orPath(bw, h, w * 0.14);
-  else d = `M0 0 L${bw} ${h / 2} L0 ${h} Z`;
-  return (
-    <g transform={`translate(${x} ${y})`} className="cv-gicon">
-      <path d={d} fill={fill} stroke={ink} strokeWidth={0.9} strokeLinejoin="round" />
-      {(kind === "xor" || kind === "xnor") && <path d={`M${-w * 0.02} 0 Q${w * 0.2} ${h / 2} ${-w * 0.02} ${h}`} fill="none" stroke={fill} strokeWidth={1.3} strokeLinecap="round" />}
-      {bubble && <circle cx={w - r} cy={h / 2} r={r} fill={fill} stroke={ink} strokeWidth={0.9} />}
-    </g>
-  );
-}
-
-/** Status lamp: lit = bright filled with a halo; off = dark empty socket (readable without colour). */
-function Lamp({ x, y, on, lite }: { x: number; y: number; on: boolean; lite?: boolean }) {
-  return on ? (
-    <g pointerEvents="none">
-      {!lite && <circle cx={x} cy={y} r={6} fill="url(#cv-lamp)" />}
-      <circle cx={x} cy={y} r={2.3} fill="var(--sig-high)" stroke="#eafff5" strokeWidth={0.7} />
-    </g>
-  ) : (
-    <circle cx={x} cy={y} r={2.1} fill="#07090e" stroke="rgba(255,255,255,0.28)" strokeWidth={0.7} pointerEvents="none" />
-  );
-}
-
-function MachineGate({ kind, W, H, on, selected, rot, bits, locale, lite }: { kind: string; W: number; H: number; on: boolean; selected?: boolean; rot: Rot; bits: number; locale: string; lite?: boolean }) {
-  const hue = GATE_HUE[kind] ?? "#94a3b8";
-  const r = machineRound(kind, W, H)!;
-  const top = mixHex(hue, "#0d1119", on ? 0.12 : 0.42);
-  const rim = mixHex(hue, "#000000", 0.45);
-  const tiny = W < 40 || !!lite;
-  const iw = tiny ? Math.min(W * 0.5, lite && W >= 40 ? 26 : 15) : Math.min(W * 0.5, 24);
-  const ih = tiny ? Math.min(H * 0.5, lite && W >= 40 ? 17 : 10) : Math.min(H * 0.36, 15);
-  const iy = tiny ? (H - ih) / 2 : 5;
-  const cx = W / 2;
-  const name = `${kind.toUpperCase()}${bits > 1 ? `·${bits}` : ""}`;
-  return (
-    <g className={`cv-mach${on ? " on" : ""}`}>
-      {on && !lite && <rect x={-2.5} y={-2.5} width={W + 5} height={H + 5} rx={r + 2.5} fill="none" stroke={hue} strokeOpacity={0.4} strokeWidth={2.5} className="cv-mach-glow" />}
-      <rect x={0} y={0} width={W} height={H} rx={r} fill={top} stroke={selected ? "var(--accent-2)" : on && lite ? "#eafff5" : rim} strokeWidth={selected ? 1.6 : 1} />
-      {!lite && <rect x={0} y={0} width={W} height={H} rx={r} fill="url(#cv-mach-sheen)" pointerEvents="none" />}
-      {!lite && <rect x={r * 0.7} y={0.9} width={W - r * 1.4} height={0.9} rx={0.45} fill="#fff" opacity={0.22} pointerEvents="none" />}
-      <GateIcon kind={kind} x={tiny ? (W - iw) / 2 - 1 : cx - iw / 2} y={iy} w={iw} h={ih} fill={on ? "#ffffff" : "rgba(255,255,255,0.9)"} ink={rim} />
-      {!tiny && !lite && (
-        <Upright rot={rot} cx={cx} cy={H * 0.72}>
-          <text x={cx} y={H - 13.5} className="cv-mach-name" textAnchor="middle" dominantBaseline="central">
-            {name}
-          </text>
-          <text x={cx} y={H - 6.5} className="cv-mach-word" textAnchor="middle" dominantBaseline="central">
-            {friendlyName(kind, locale)}
-          </text>
-        </Upright>
-      )}
-      <Lamp x={W - (W < 40 ? 3.6 : 5)} y={W < 40 ? 3.6 : 5} on={on} lite={lite} />
-    </g>
-  );
-}
-
-function GateBody({ kind, W, H, color, selected, on }: { kind: string; W: number; H: number; color: string; selected?: boolean; on: boolean }) {
-  const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
-  const bw = bubble ? W - 7 : W;
-  const hue = GATE_HUE[kind] ?? "#94a3b8";
-  const stroke = selected ? "var(--accent)" : hue;
+  const r = 3;
+  const bw = bubble ? W - r * 2 - 1 : W;
   let d: string;
   if (kind === "and" || kind === "nand") d = andPath(bw, H);
   else if (kind === "or" || kind === "nor") d = orPath(bw, H);
   else if (kind === "xor" || kind === "xnor") d = orPath(bw, H, 5);
-  else d = `M2 ${H / 2 - Math.min(H / 2, 9)} L${bw} ${H / 2} L2 ${H / 2 + Math.min(H / 2, 9)} Z`;
+  else {
+    const t = Math.min(H / 2, 9);
+    d = `M2 ${H / 2 - t} L${bw} ${H / 2} L2 ${H / 2 + t} Z`;
+  }
+  return { d, bw, bubble, r };
+}
+
+/**
+ * A gate: the standard shape in its family colour, one short name, nothing else.
+ * Its output wire carries the lit state; the body only warms slightly when the output is 1.
+ */
+function GateBody({ kind, W, H, selected, on, factory, bits, rot }: { kind: string; W: number; H: number; selected?: boolean; on: boolean; factory?: boolean; bits: number; rot: Rot }) {
+  const hue = GATE_HUE[kind] ?? "#a9b1d6";
+  const { d, bw, bubble, r } = gateGeom(kind, W, H);
+  const stroke = selected ? "var(--accent-2)" : hue;
+  const sw = selected ? 1.8 : 1.3;
+  const base = factory ? TILE : "var(--part-bg)";
+  const named = kind !== "not" && kind !== "buf" && W >= 30;
+  const tx = kind === "xor" || kind === "xnor" ? bw * 0.47 : bw * 0.42;
   return (
-    <g style={on ? { filter: `drop-shadow(0 0 5px ${hexA(hue, 0.55)})` } : undefined}>
-      <path d={d} className="gate-body" fill="var(--part-bg)" stroke="none" />
-      <path d={d} fill={hexA(hue, on ? 0.3 : 0.13)} stroke={stroke} strokeWidth={selected ? 1.7 : 1.4} strokeLinejoin="round" style={{ transition: "fill 140ms" }} />
-      <path d={d} fill="url(#gate-sheen)" pointerEvents="none" />
-      {(kind === "xor" || kind === "xnor") && <path d={`M0 0 Q${W * 0.24} ${H / 2} 0 ${H}`} fill="none" stroke={stroke} strokeWidth={1.4} />}
-      {bubble && <circle cx={W - 3.5} cy={H / 2} r={3} fill="var(--part-bg)" stroke={color === LOW ? hue : color} strokeWidth={1.4} />}
+    <g className={`gate${on ? " on" : ""}`}>
+      {factory && <path d={d} transform={`translate(0 ${MACHINE_DEPTH})`} fill="rgba(0,0,0,0.4)" />}
+      <path d={d} fill={base} />
+      <path d={d} fill={hexA(hue, on ? 0.26 : 0.12)} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" style={{ transition: "fill 120ms" }} />
+      {(kind === "xor" || kind === "xnor") && <path d={`M0 0 Q${W * 0.24} ${H / 2} 0 ${H}`} fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />}
+      {bubble && <circle cx={bw + r + 0.5} cy={H / 2} r={r} fill={base} stroke={stroke} strokeWidth={sw} />}
+      {named && (
+        <Upright rot={rot} cx={tx} cy={H / 2}>
+          <text x={tx} y={H / 2 + 0.5} className="gate-name" textAnchor="middle" dominantBaseline="central" fill={hue}>
+            {kind.toUpperCase()}
+            {bits > 1 ? <tspan className="gate-bits">{bits}</tspan> : null}
+          </text>
+        </Upright>
+      )}
     </g>
   );
 }
@@ -297,50 +251,22 @@ function PinLabels({ pins, W, H, rot }: { pins: PinSpec[]; W: number; H: number;
   );
 }
 
-/** Close-up legend: live value next to each labelled pin (hex for buses, a lit dot for bits). */
-function PinLegend({ pins, sig, W, rot }: { pins: PinSpec[]; sig: Record<string, Sig>; W: number; rot: Rot }) {
-  return (
-    <g className="cv-legend" pointerEvents="none">
-      {pins.map((p) => {
-        const s = sig[p.id];
-        if (!s || (p.side !== "l" && p.side !== "r")) return null;
-        const y = p.at * G;
-        const left = p.side === "l";
-        if (s.w === 1) {
-          const on = !s.u && s.v === 1;
-          return <circle key={p.id} cx={left ? 2.2 : W - 2.2} cy={y + 5} r={1.1} fill={on ? "var(--sig-high)" : s.u ? "var(--sig-x)" : "var(--sig-low)"} />;
-        }
-        const x = left ? 4 : W - 4;
-        return (
-          <Upright key={p.id} rot={rot} cx={x} cy={y + 6}>
-            <text x={x} y={y + 6} className="cv-legend-val" textAnchor={left ? "start" : "end"} dominantBaseline="central" fill={s.u ? "var(--sig-x)" : "var(--sig-bus)"}>
-              {formatValue(s.v, s.u, s.w, "hex")}
-            </text>
-          </Upright>
-        );
-      })}
-    </g>
-  );
-}
-
+/** A block (adder, register, chip…): a calm rounded tile outlined in its family colour. */
 function BoxBody({ W, H, selected, accent, factory, children }: { W: number; H: number; selected?: boolean; accent?: string; factory?: boolean; children?: React.ReactNode }) {
-  if (factory) {
-    const hue = isHex(accent) ? accent : "#64748b";
-    return (
-      <g className="cv-mbox">
-        <rect x={0} y={0} width={W} height={H} rx={4} fill={mixHex(hue, "#121722", 0.78)} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#000000", 0.45)} strokeWidth={selected ? 1.6 : 1} />
-        <rect x={0} y={0} width={W} height={H} rx={4} fill="url(#cv-mach-sheen)" pointerEvents="none" />
-        <path d={`M0.5 4.5 a4 4 0 0 1 4 -4 h${W - 9} a4 4 0 0 1 4 4 v1.5 h${-(W - 1)} z`} fill={hue} opacity={0.95} />
-        <rect x={3} y={1.2} width={W - 6} height={0.8} rx={0.4} fill="#fff" opacity={0.3} />
-        {children}
-      </g>
-    );
-  }
+  const hue = isHex(accent) ? accent : null;
   return (
     <g>
-      <rect x={0} y={0} width={W} height={H} rx={4} fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
-      <rect x={0} y={0} width={W} height={H} rx={4} fill="url(#gate-sheen)" pointerEvents="none" />
-      {accent && <rect x={0.6} y={0.6} width={W - 1.2} height={4} rx={2} fill={accent} opacity={0.9} />}
+      <rect x={0} y={0} width={W} height={H} rx={5} fill={factory ? TILE : "var(--part-bg)"} />
+      <rect
+        x={0}
+        y={0}
+        width={W}
+        height={H}
+        rx={5}
+        fill={hue ? hexA(hue, 0.07) : "none"}
+        stroke={selected ? "var(--accent-2)" : hue ? hexA(hue, 0.75) : "var(--part-stroke)"}
+        strokeWidth={selected ? 1.8 : 1.2}
+      />
       {children}
     </g>
   );
@@ -354,11 +280,10 @@ function PartBodyImpl(p: BodyProps) {
   const cx = W / 2;
   const cy = H / 2;
   const out = sig.o ?? sig.q;
-  const outColor = sigColor(out);
 
   if (GATE_SHAPES.has(part.kind)) {
     const bits = Number(props.bits ?? 1);
-    if (p.factory) return <MachineGate kind={part.kind} W={W} H={H} on={!!out && !out.u && out.v !== 0} selected={selected} rot={rot} bits={bits} locale={p.locale ?? "en"} lite={p.lite} />;
+    const on = !!out && !out.u && out.v !== 0;
     return (
       <g>
         {pins
@@ -366,24 +291,7 @@ function PartBodyImpl(p: BodyProps) {
           .map((x) => (
             <line key={x.id} x1={0} y1={x.at * G} x2={part.kind === "not" || part.kind === "buf" ? 3 : 12} y2={x.at * G} stroke={sigColor(sig[x.id])} strokeWidth={bits > 1 ? 2.6 : 1.4} />
           ))}
-        <GateBody kind={part.kind} W={W} H={H} color={outColor} selected={selected} on={!!out && !out.u && out.v !== 0} />
-        {part.kind !== "not" && part.kind !== "buf" ? (
-          <Upright rot={rot} cx={W * 0.42} cy={cy}>
-            <text x={W * 0.42} y={cy - (H > 30 ? 4 : 3)} className="gate-name" textAnchor="middle" dominantBaseline="central" fill={GATE_HUE[part.kind]}>
-              {part.kind.toUpperCase()}
-              {bits > 1 ? `·${bits}` : ""}
-            </text>
-            <text x={W * 0.42} y={cy + (H > 30 ? 5 : 4)} className="gate-friendly" textAnchor="middle" dominantBaseline="central">
-              {friendlyName(part.kind, p.locale ?? "en")}
-            </text>
-          </Upright>
-        ) : (
-          <Upright rot={rot} cx={W * 0.36} cy={cy}>
-            <text x={W * 0.36} y={cy + 0.5} className="gate-friendly tiny" textAnchor="middle" dominantBaseline="central" fill={GATE_HUE[part.kind]}>
-              {part.kind === "not" ? "¬" : "▷"}
-            </text>
-          </Upright>
-        )}
+        <GateBody kind={part.kind} W={W} H={H} selected={selected} on={on} factory={p.factory} bits={bits} rot={rot} />
       </g>
     );
   }
@@ -416,7 +324,7 @@ function PartBodyImpl(p: BodyProps) {
       const v = p.input ?? 0;
       const bits = Number(props.bits ?? 4);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory} accent={p.factory ? IO_HUE[part.kind] : undefined}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
           <text x={8} y={cy + 0.5} className="mono-value" dominantBaseline="central" fill="var(--sig-bus)">
             {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
           </text>
@@ -429,10 +337,8 @@ function PartBodyImpl(p: BodyProps) {
       const on = out?.v === 1;
       return (
         <g className={`cv-clock${on ? " on" : ""}`}>
-          <BoxBody W={W} H={H} selected={selected} factory={p.factory} accent={p.factory ? IO_HUE[part.kind] : undefined}>
-            {on && <rect x={0.75} y={0.75} width={W - 1.5} height={H - 1.5} rx={3.5} fill="var(--switch-on-bg)" stroke="var(--sig-high)" strokeWidth={0.8} className="cv-clock-glow" />}
-            <path d={`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`} fill="none" stroke={on ? "var(--sig-high)" : "var(--text-2)"} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" style={on ? { filter: "drop-shadow(0 0 2px var(--sig-high))" } : undefined} />
-            <circle cx={W - 5} cy={5} r={1.8} fill={on ? "var(--sig-high)" : "var(--seg-off)"} className="cv-clock-dot" />
+          <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
+            <path d={`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`} fill="none" stroke={on ? "var(--sig-high)" : "var(--text-2)"} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" style={{ transition: "stroke 120ms" }} />
           </BoxBody>
         </g>
       );
@@ -506,7 +412,7 @@ function PartBodyImpl(p: BodyProps) {
       const col = String(props.color ?? "#ff5a5f");
       const on = "abcdefg".split("").map((c) => sig[c]?.v === 1 && !sig[c]?.u);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory} accent={p.factory ? IO_HUE[part.kind] : undefined}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
           <rect x={10} y={6} width={W - 16} height={H - 12} rx={3} fill="var(--lcd-bg)" />
           <Segments on={on} color={col} x={13} y={11} s={(H - 22) / 18} />
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
@@ -518,7 +424,7 @@ function PartBodyImpl(p: BodyProps) {
       const s = sig.i;
       const on = s && !s.u ? hexSegments(s.v) : Array(7).fill(false);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory} accent={p.factory ? IO_HUE[part.kind] : undefined}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
           <rect x={5} y={5} width={W - 10} height={H - 10} rx={3} fill="var(--lcd-bg)" />
           <Segments on={on} color={col} x={13} y={10} s={(H - 20) / 18} />
         </BoxBody>
@@ -549,48 +455,38 @@ function PartBodyImpl(p: BodyProps) {
     }
     case "mux":
     case "demux": {
-      const inset = 9;
+      // the textbook trapezoid: wide side faces the many wires
+      const inset = Math.min(9, H * 0.2);
       const d = part.kind === "mux" ? `M0 0 L${W} ${inset} L${W} ${H - inset} L0 ${H} Z` : `M0 ${inset} L${W} 0 L${W} ${H} L0 ${H - inset} Z`;
+      const hue = BLOCK_HUE[part.kind]!;
       return (
         <g>
-          <path d={d} fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} strokeLinejoin="round" />
-          <path d={d} fill="url(#gate-sheen)" />
+          {p.factory && <path d={d} transform={`translate(0 ${MACHINE_DEPTH})`} fill="rgba(0,0,0,0.4)" />}
+          <path d={d} fill={p.factory ? TILE : "var(--part-bg)"} />
+          <path d={d} fill={hexA(hue, 0.08)} stroke={selected ? "var(--accent-2)" : hexA(hue, 0.8)} strokeWidth={selected ? 1.8 : 1.2} strokeLinejoin="round" />
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
         </g>
       );
     }
     default: {
       const isChip = part.kind === "chip";
-      const title = isChip ? (p.chip?.glyph || p.chip?.name || "CHIP") : TITLES[part.kind] ?? part.kind.toUpperCase();
-      const accent = isChip ? p.chip?.color : CAT_ACCENT[part.kind];
-      const showVal = part.kind === "reg" || part.kind === "counter";
-      const isBit = part.kind === "dff";
-      const stored = showVal && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
-      const lcdW = Math.min(W - 16, 34);
+      const title = isChip ? p.chip?.glyph || p.chip?.name || "CHIP" : (TITLES[part.kind] ?? part.kind.toUpperCase());
+      const hue = isChip ? p.chip?.color : BLOCK_HUE[part.kind];
+      const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
+      const symbol = title.length <= 2;
       return (
-        <BoxBody W={W} H={H} selected={selected} accent={accent ?? (p.factory ? "#64748b" : undefined)} factory={p.factory}>
-          {isChip && (
-            <>
-              <circle cx={7} cy={10} r={1.8} fill="var(--text-3)" opacity={0.6} />
-              {accent && <rect x={W - 9} y={H - 9} width={5} height={5} rx={1.2} fill={accent} opacity={0.35} />}
-            </>
-          )}
+        <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory}>
           <Upright rot={rot} cx={cx} cy={cy}>
-            <text x={cx} y={stored ? cy - 6 : cy} textAnchor="middle" dominantBaseline="central" className="part-title">
+            <text x={cx} y={stored !== null ? cy - 5 : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={symbol ? "part-symbol" : "part-title"} fill={isHex(hue) ? hue : undefined}>
               {title}
             </text>
             {stored !== null && (
-              <g className="cv-stored">
-                <rect x={cx - lcdW / 2} y={cy + 1} width={lcdW} height={12} rx={3} fill="var(--lcd-bg)" stroke="rgba(90,200,250,0.25)" strokeWidth={0.8} />
-                <text x={cx} y={cy + 7.3} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={out?.u ? "var(--sig-x)" : "var(--sig-bus)"}>
-                  {stored}
-                </text>
-              </g>
+              <text x={cx} y={cy + 7} textAnchor="middle" dominantBaseline="central" className="mono-small" fill={out?.u ? "var(--sig-x)" : "var(--text)"}>
+                {stored}
+              </text>
             )}
           </Upright>
-          {isBit && sig.q && <circle cx={W - 9} cy={G} r={2.2} fill={sig.q.v && !sig.q.u ? "var(--sig-high)" : "var(--seg-off)"} className="cv-qdot" />}
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
-          {p.detail && <PinLegend pins={pins} sig={sig} W={W} rot={rot} />}
         </BoxBody>
       );
     }
@@ -602,23 +498,28 @@ export const RGB = ["#05060a", "#3b82f6", "#22c55e", "#22d3ee", "#ef4444", "#d94
 const TITLES: Record<string, string> = {
   decoder: "DEC",
   add: "+",
-  cmp: "CMP",
-  dff: "D FF",
+  cmp: "=?",
+  dff: "D",
   reg: "REG",
   counter: "CTR",
   ram: "RAM",
   rom: "ROM",
 };
 
-const CAT_ACCENT: Record<string, string> = {
-  dff: "#60a5fa",
-  reg: "#60a5fa",
-  counter: "#60a5fa",
-  ram: "#818cf8",
-  rom: "#818cf8",
-  add: "#f59e0b",
-  cmp: "#f59e0b",
-  decoder: "#2dd4bf",
+/** Block families: arithmetic (warm), memory (cool), routing (slate). */
+const BLOCK_HUE: Record<string, string> = {
+  add: "#ff9e64",
+  cmp: "#ff9e64",
+  dff: "#7dcfff",
+  reg: "#7dcfff",
+  counter: "#7dcfff",
+  ram: "#7dcfff",
+  rom: "#7dcfff",
+  decoder: "#9aa5ce",
+  mux: "#9aa5ce",
+  demux: "#9aa5ce",
+  split: "#9aa5ce",
+  merge: "#9aa5ce",
 };
 
 export const PartBody = memo(
@@ -703,7 +604,7 @@ const IO_HUE: Record<string, string> = {
 export function partHue(kind: string, props: Part["props"], chipColor?: string): string {
   if (kind === "chip") return chipColor ?? "#7c5cff";
   if (kind === "led") return String(props.color ?? "#34f5a0");
-  return GATE_HUE[kind] ?? CAT_ACCENT[kind] ?? IO_HUE[kind] ?? "#94a3b8";
+  return GATE_HUE[kind] ?? BLOCK_HUE[kind] ?? IO_HUE[kind] ?? "#94a3b8";
 }
 
 export interface LodProps {

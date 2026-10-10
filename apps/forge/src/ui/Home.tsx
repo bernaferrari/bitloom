@@ -18,7 +18,9 @@ import { useT } from "./useT";
 import { LocalePicker } from "./LocalePicker";
 import { CloudSave } from "./social";
 import { isConfigured } from "../net/api";
-import { NextObjective, openWorkshop } from "./Objectives";
+import { goToNode, openWorkshop, useResearch } from "./Objectives";
+import { researchProgress } from "../game/research";
+import { readHub } from "../game/hub";
 import { PARTS, TOPICS } from "../course/syllabus";
 import { doneCount } from "../course/progress";
 
@@ -31,6 +33,10 @@ export function Home() {
   const solved = LEVELS.filter((l) => progress[l.id]).length;
   const nextLevel = LEVELS.find((l) => !progress[l.id]);
   const cardsDone = useMemo(() => doneCount(), []);
+  const { objectives: objs } = useResearch();
+  const next = objs[0];
+  const research = researchProgress();
+  const hub = useMemo(() => readHub(), []);
   useEffect(() => {
     editor.set({ fromCourse: false });
   }, []);
@@ -73,48 +79,75 @@ export function Home() {
   return (
     <div className="home">
       <div className="home-inner">
-        <nav className="home-nav">
-          <Logo size={28} />
-          <span className="wordmark">Forge</span>
-          <span className="pill">beta</span>
-          <div className="right">
-            <button className="btn ghost sm" onClick={openFile}>
-              <I.upload size={14} /> {t("home.import")}
+        <section className="title-screen">
+          <div className="title-bg" aria-hidden>
+            {lite ? <CircuitThumb project={demo} /> : <Scene3D project={demo} circuitId={demo.main} engine={demoEngine} mode="3d" interactive={false} autoRotate zoom={1.9} />}
+          </div>
+          <div className="title-shade" aria-hidden />
+          <nav className="title-top">
+            <span className="title-mark">
+              <Logo size={22} />
+            </span>
+            <span className="grow" />
+            <button className="title-link" onClick={openFile}>
+              <I.upload size={13} /> {t("home.import")}
             </button>
             {isConfigured() && <CloudSave />}
             <LocalePicker />
+          </nav>
+          <div className="title-col">
+            <h1 className="title-word">FORGE</h1>
+            <p className="title-tag">{t("home.tagline2")}</p>
+            {next && (
+              <button className="title-continue" onClick={() => goToNode(next)}>
+                <span className="tc-play">▶</span>
+                <span className="tc-text">
+                  <b>{research.done > 0 ? t("home.continue") : t("home.play")}</b>
+                  <small>
+                    {next.icon} {tx(next.title, locale)}
+                  </small>
+                </span>
+              </button>
+            )}
+            <ul className="title-menu">
+              <li>
+                <button onClick={openWorkshop}>
+                  {t("research.workshop")}
+                  <em>{hub.total ? hub.total.toLocaleString() : ""}</em>
+                </button>
+              </li>
+              <li>
+                <button onClick={() => editor.set({ screen: "research" })}>
+                  {t("research.tree")}
+                  <em>
+                    {research.done}/{research.total}
+                  </em>
+                </button>
+              </li>
+              <li>
+                <button onClick={() => editor.set({ screen: "course" })}>
+                  {t("home.course")}
+                  <em>{cardsDone ? `✓ ${cardsDone}` : `${TOPICS.length}`}</em>
+                </button>
+              </li>
+              <li>
+                <button onClick={() => document.getElementById("home-campaign")?.scrollIntoView({ behavior: "smooth" })}>
+                  {t("home.campaign")}
+                  <em>
+                    {solved}/{LEVELS.length}
+                  </em>
+                </button>
+              </li>
+              <li>
+                <button onClick={() => loadProject(emptyProject())}>{t("home.sandbox")}</button>
+              </li>
+              <li>
+                <button onClick={() => document.getElementById("home-examples")?.scrollIntoView({ behavior: "smooth" })}>{t("home.examples")}</button>
+              </li>
+            </ul>
           </div>
-        </nav>
-
-        <section className="hero">
-          <div>
-            <h1>
-              {t("home.hero").split(". ")[0]}.
-              <br />
-              <em>{t("home.hero").split(". ")[1]}</em>
-            </h1>
-            <p>{t("home.sub")}</p>
-            <div className="cta">
-              <NextObjective className="btn go" />
-              <button className="btn primary" onClick={openWorkshop}>
-                🏭 {t("research.workshop")}
-              </button>
-            </div>
-            <div className="cta-sub">
-              <button className="btn ghost sm" onClick={() => editor.set({ screen: "research" })}>
-                🌳 {t("research.tree")}
-              </button>
-              <button className="btn ghost sm" onClick={() => editor.set({ screen: "course" })}>
-                <I.sparkle size={14} /> {t("home.course")}
-              </button>
-              <button className="btn ghost sm" onClick={() => loadProject(emptyProject())}>
-                <I.plus size={14} /> {t("home.new")}
-              </button>
-            </div>
-          </div>
-          <div className="hero-art">
-            {lite ? <CircuitThumb project={demo} /> : <Scene3D project={demo} circuitId={demo.main} engine={demoEngine} mode="3d" interactive={false} autoRotate zoom={1.9} />}
-            <span className="tag">GPU: XOR shader · {t("view.3d")}</span>
+          <div className="title-foot">
+            <span>{t("home.tagline3")}</span>
           </div>
         </section>
 
@@ -144,7 +177,7 @@ export function Home() {
           ))}
         </div>
 
-        <div className="section-title">
+        <div className="section-title" id="home-campaign">
           <h2>{t("home.campaign")}</h2>
           <span>{t("home.campaignSub")}</span>
           <span className="grow" />
@@ -174,7 +207,7 @@ export function Home() {
           ))}
         </div>
 
-        <div className="section-title">
+        <div className="section-title" id="home-examples">
           <h2>{t("home.examples")}</h2>
         </div>
         <div className="cards">

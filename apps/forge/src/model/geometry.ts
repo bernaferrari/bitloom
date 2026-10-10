@@ -131,6 +131,87 @@ export function routeWire(a: Vec, da: Vec, b: Vec, db: Vec, lane = 0): Vec[] {
   return simplify(pts);
 }
 
+/* ---------- Manual routes (waypoints) ---------- */
+
+const isVec = (v: unknown): v is Vec => !!v && typeof v === "object" && Number.isFinite((v as Vec).x) && Number.isFinite((v as Vec).y);
+
+/** Waypoints from a stored document, or null if absent / malformed (old projects simply have none). */
+export function cleanVia(via: unknown): Vec[] | null {
+  if (!Array.isArray(via) || via.length === 0 || via.length > 64 || !via.every(isVec)) return null;
+  return via.map((p) => ({ x: p.x, y: p.y }));
+}
+
+const along = (p: Vec, o: Vec, d: Vec) => (p.x - o.x) * d.x + (p.y - o.y) * d.y;
+
+/**
+ * Route a wire through manual waypoints (corners, grid units). The first corner slides to stay level
+ * with pin `a` and the last with pin `b`, so moving a part keeps the wire tidy. Returns null when the
+ * waypoints no longer make sense (wrong orientation after a rotation, or the wire would leave a pin
+ * backwards into its part); callers then fall back to auto-routing.
+ */
+export function routeVia(a: Vec, da: Vec, b: Vec, db: Vec, via: readonly Vec[]): Vec[] | null {
+  const n = via.length;
+  if (!n) return null;
+  const P = via.map((p) => ({ x: p.x, y: p.y }));
+  const aH = da.y === 0;
+  const bH = db.y === 0;
+  // Every interior segment must be orthogonal.
+  for (let i = 1; i < n; i++) if (!eq(P[i - 1]!.x, P[i]!.x) && !eq(P[i - 1]!.y, P[i]!.y)) return null;
+  if (n >= 2) {
+    // The segment after the first corner must turn away from the pin's direction (and likewise at the end).
+    const firstV = eq(P[0]!.x, P[1]!.x);
+    const firstH = eq(P[0]!.y, P[1]!.y);
+    if (aH ? !firstV : !firstH) return null;
+    const lastV = eq(P[n - 2]!.x, P[n - 1]!.x);
+    const lastH = eq(P[n - 2]!.y, P[n - 1]!.y);
+    if (bH ? !lastV : !lastH) return null;
+  } else if (aH === bH) return null;
+  // Slide the end corners so the first / last runs stay straight out of their pins.
+  if (aH) P[0]!.y = a.y;
+  else P[0]!.x = a.x;
+  if (bH) P[n - 1]!.y = b.y;
+  else P[n - 1]!.x = b.x;
+  // Each pin must be left forwards by at least one grid unit.
+  if (along(P[0]!, a, da) < 1 - 1e-6 || along(P[n - 1]!, b, db) < 1 - 1e-6) return null;
+  return simplify([{ x: a.x, y: a.y }, ...P, { x: b.x, y: b.y }]);
+}
+
+/** Auto route, or the manual one when the wire has valid waypoints. */
+export function routeWithVia(a: Vec, da: Vec, b: Vec, db: Vec, via?: unknown): Vec[] {
+  const v = via === undefined ? null : cleanVia(via);
+  return (v && routeVia(a, da, b, db, v)) ?? routeWire(a, da, b, db);
+}
+
+export const segmentIsHorizontal = (pts: readonly Vec[], k: number) => eq(pts[k]!.y, pts[k + 1]!.y);
+
+/**
+ * Drag segment `k` (between pts[k] and pts[k+1]) of a route perpendicular to itself by `d` grid units.
+ * Segments touching a pin get a one-unit stub so the pin end stays put. Returns the new full route.
+ */
+export function moveSegment(pts: readonly Vec[], k: number, d: number, da: Vec, db: Vec): Vec[] {
+  const n = pts.length;
+  if (k < 0 || k >= n - 1 || d === 0) return pts.map((p) => ({ ...p }));
+  const horiz = segmentIsHorizontal(pts, k);
+  const sh = (q: Vec): Vec => (horiz ? { x: q.x, y: q.y + d } : { x: q.x + d, y: q.y });
+  const out: Vec[] = [];
+  for (let i = 0; i < n; i++) {
+    const q = pts[i]!;
+    if (i !== k && i !== k + 1) {
+      out.push({ ...q });
+    } else if (i === 0) {
+      const a1 = { x: q.x + da.x, y: q.y + da.y };
+      out.push({ ...q }, a1, sh(a1));
+    } else if (i === n - 1) {
+      const b1 = { x: q.x + db.x, y: q.y + db.y };
+      out.push(sh(b1), b1, { ...q });
+    } else out.push(sh(q));
+  }
+  return simplify(out);
+}
+
+/** The waypoints (interior corners) of a full route. */
+export const viaOf = (pts: readonly Vec[]): Vec[] => pts.slice(1, -1).map((p) => ({ x: p.x, y: p.y }));
+
 /** SVG path with softly rounded corners. Points are in pixels. */
 export function roundedPath(points: Vec[], radius: number): string {
   if (points.length === 0) return "";
@@ -207,7 +288,7 @@ export function routeCircuit(circuit: Circuit, project: Project): Map<string, Ve
     const a = pinsOf(pa).find((p) => p.spec.id === w.from.pin);
     const b = pinsOf(pb).find((p) => p.spec.id === w.to.pin);
     if (!a || !b) continue;
-    routes.set(w.id, routeWire(a.pos, a.dir, b.pos, b.dir));
+    routes.set(w.id, routeWithVia(a.pos, a.dir, b.pos, b.dir, w.via));
   }
   return routes;
 }
