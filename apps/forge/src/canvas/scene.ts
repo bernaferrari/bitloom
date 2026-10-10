@@ -4,6 +4,7 @@
  *
  * Pure logic, no DOM — safe to use in tests and benchmarks.
  */
+import { planRoutes, type Hop, type RoutePlan, type RouteReq } from "../model/plan";
 import { G, type Circuit, type Part, type Project, type Side, type Vec, type Wire } from "../model/types";
 import { partGeom, type PinSpec } from "../model/library";
 import { distToPolyline, distToSegment, placedPins, rotatedSize, roundedPath, routeWithVia } from "../model/geometry";
@@ -64,6 +65,10 @@ export interface WireInfo {
 }
 
 export interface Scene {
+  /** Branch points of fanned-out signals (grid units). */
+  junctions: RoutePlan["junctions"];
+  /** Where two different signals cross (grid units). */
+  hops: Hop[];
   circuit: Circuit;
   project: Project;
   parts: PartInfo[];
@@ -111,12 +116,14 @@ function longestRunMid(pts: Vec[]): Vec | null {
   return best >= 3 ? mid : null;
 }
 
-function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined): WireInfo | null {
-  if (prev && prev.wire === wire && prev.from === from && prev.to === to) return prev;
+const samePts = (p: Vec[], q: Vec[]) => p.length === q.length && p.every((v, i) => v.x === q[i]!.x && v.y === q[i]!.y);
+
+function wireInfo(wire: Wire, from: PartInfo, to: PartInfo, prev: WireInfo | undefined, planned: Vec[] | undefined): WireInfo | null {
   const a = from.pins.find((p) => p.spec.id === wire.from.pin);
   const b = to.pins.find((p) => p.spec.id === wire.to.pin);
   if (!a || !b) return null;
-  const pts = routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
+  const pts = planned ?? routeWithVia(a.pos, a.dir, b.pos, b.dir, wire.via);
+  if (prev && prev.wire === wire && prev.from === from && prev.to === to && samePts(prev.pts, pts)) return prev;
   const px = pts.map((p) => ({ x: p.x * G, y: p.y * G }));
   const cum = [0];
   let x0 = Infinity,
@@ -174,6 +181,14 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
       pinByKey.set(pin.key, pin);
     }
   }
+  // Route every wire together: shared trunks, separate lanes, junction dots and crossing hops.
+  const reqs: RouteReq[] = [];
+  for (const w of circuit.wires) {
+    const a = partById.get(w.from.part)?.pins.find((p) => p.spec.id === w.from.pin);
+    const b = partById.get(w.to.part)?.pins.find((p) => p.spec.id === w.to.pin);
+    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
+  }
+  const plan = planRoutes(reqs);
   const wires: WireInfo[] = [];
   const wireById = new Map<string, WireInfo>();
   const fanout = new Map<string, number>();
@@ -188,14 +203,14 @@ export function buildScene(circuit: Circuit, project: Project, prev?: Scene | nu
     const from = partById.get(w.from.part);
     const to = partById.get(w.to.part);
     if (!from || !to) continue;
-    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id));
+    let info = wireInfo(w, from, to, reuse?.wireById.get(w.id), plan.routes.get(w.id));
     if (!info) continue;
     if (info.idx !== wires.length && info.idx !== -1) info = { ...info };
     info.idx = wires.length;
     wires.push(info);
     wireById.set(w.id, info);
   }
-  return { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut };
+  return { circuit, project, parts, partById, pins, pinByKey, wires, wireById, fanout, connectedIn, connectedOut, junctions: plan.junctions, hops: plan.hops };
 }
 
 /* ---------- Nets (per engine compile) ---------- */

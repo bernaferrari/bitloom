@@ -423,6 +423,8 @@ export class FlowLayer {
       ctx.stroke(b.path);
     }
     ctx.setLineDash([]);
+    // A split never looks like a crossing, and a crossing never looks like a split.
+    if (!lod) this.drawJoins(ctx, scene, val, r);
     // Reduced motion: belts keep their chevrons, frozen, so direction and "busy" still read without movement.
     if (belts && this.reduced && this.flowWires.length) this.drawChevrons(ctx, 0);
 
@@ -449,6 +451,59 @@ export class FlowLayer {
         ctx.fillText(text, cx, cy + 0.5);
       }
     }
+  }
+
+  /** Junction dots where a signal branches, and little hops where two different signals cross. */
+  private drawJoins(ctx: CanvasRenderingContext2D, scene: Scene, val: (w: WireInfo) => { v: number; u: number }, r: Rect) {
+    const inside = (x: number, y: number) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+    const look = (id: string) => {
+      const w = scene.wireById.get(id);
+      if (!w) return null;
+      const { v, u } = val(w);
+      const bus = w.width > 1;
+      const high = !bus && !u && v === 1;
+      return { color: this.color(w, v, u), width: bus ? 3.6 : high ? 2.3 : 1.8, bus };
+    };
+    const R = 4.5;
+    const gap = this.factory ? "#0d1118" : this.pal.canvas;
+    ctx.save();
+    ctx.lineCap = "butt";
+    for (const h of scene.hops) {
+      if (!inside(h.x, h.y)) continue;
+      const over = look(h.over);
+      const under = look(h.under);
+      if (!over || !under) continue;
+      const cx = h.x * G;
+      const cy = h.y * G;
+      // cut the horizontal run, keep the vertical one whole, then bridge over it
+      ctx.strokeStyle = gap;
+      ctx.lineWidth = over.width + 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - R, cy);
+      ctx.lineTo(cx + R, cy);
+      ctx.stroke();
+      ctx.strokeStyle = under.color;
+      ctx.lineWidth = under.width;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - R - 1);
+      ctx.lineTo(cx, cy + R + 1);
+      ctx.stroke();
+      ctx.strokeStyle = over.color;
+      ctx.lineWidth = over.width;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, Math.PI, 0);
+      ctx.stroke();
+    }
+    for (const j of scene.junctions) {
+      if (!inside(j.x, j.y)) continue;
+      const l = look(j.wire);
+      if (!l) continue;
+      ctx.fillStyle = l.color;
+      ctx.beginPath();
+      ctx.arc(j.x * G, j.y * G, l.bus ? 3.8 : 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   /** Conveyor belt beds under the value strokes: rails, dark bed, static slats and a tint on busy belts. */

@@ -5856,3 +5856,6 @@ kbd {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+/* names of inputs and outputs: quiet, never louder than the circuit */
+.part-label { font: 500 9px Inter, sans-serif; fill: var(--text-2); letter-spacing: 0.01em; }
+.cv-factory .part-label { font-weight: 600; }

@@ -356,15 +356,17 @@ function PartBodyImpl(p: BodyProps) {
       );
     }
     case "led": {
+      // A panel indicator: flat lens in a thin bezel; lit = solid colour with a soft halo. No fake gloss.
       const s = sig.i;
-      const on = s && !s.u && s.v === 1;
+      const on = !!s && !s.u && s.v === 1;
       const col = String(props.color ?? "#34f5a0");
-      const x = s && s.u;
+      const unknown = !!s && !!s.u;
+      const r = W / 2;
       return (
         <g>
-          {on && <circle cx={cx} cy={cy} r={W * 0.9} fill={col} opacity={0.18} style={{ filter: "blur(6px)" }} />}
-          <circle cx={cx} cy={cy} r={W / 2 - 0.5} fill={on ? col : "var(--led-off)"} stroke={selected ? "var(--accent)" : on ? col : x ? "var(--sig-x)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} style={{ transition: "fill 90ms" }} />
-          <circle cx={cx - 2.5} cy={cy - 2.5} r={2.6} fill="white" opacity={on ? 0.75 : 0.12} />
+          {on && <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#led-halo)`} style={{ color: col }} opacity={0.9} />}
+          <circle cx={cx} cy={cy} r={r - 0.6} fill={p.factory ? TILE : "var(--part-bg)"} stroke={selected ? "var(--accent-2)" : unknown ? "var(--sig-x)" : on ? col : "var(--part-stroke)"} strokeWidth={selected ? 1.8 : 1.2} />
+          <circle cx={cx} cy={cy} r={r - 3.4} fill={on ? col : "var(--led-off)"} style={{ transition: "fill 120ms" }} />
         </g>
       );
     }
@@ -569,6 +571,10 @@ export function SvgDefs() {
         <stop offset="0.45" stopColor="white" stopOpacity="0.03" />
         <stop offset="1" stopColor="black" stopOpacity="0.14" />
       </linearGradient>
+      <radialGradient id="led-halo">
+        <stop offset="0.35" stopColor="currentColor" stopOpacity="0.35" />
+        <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+      </radialGradient>
       <radialGradient id="cv-lamp">
         <stop offset="0" stopColor="#34f5a0" stopOpacity="0.75" />
         <stop offset="1" stopColor="#34f5a0" stopOpacity="0" />

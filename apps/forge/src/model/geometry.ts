@@ -1,5 +1,6 @@
 import { partGeom, type PinSpec } from "./library";
 import type { Circuit, Part, Project, Rot, Side, Vec } from "./types";
+import { planRoutes, type RouteReq } from "./plan";
 
 export function rotatedSize(w: number, h: number, rot: Rot) {
   return rot % 2 === 0 ? { w, h } : { w: h, h: w };
@@ -280,7 +281,7 @@ export function routeCircuit(circuit: Circuit, project: Project): Map<string, Ve
     }
     return c;
   };
-  const routes = new Map<string, Vec[]>();
+  const reqs: RouteReq[] = [];
   for (const w of circuit.wires) {
     const pa = parts.get(w.from.part);
     const pb = parts.get(w.to.part);
@@ -288,7 +289,8 @@ export function routeCircuit(circuit: Circuit, project: Project): Map<string, Ve
     const a = pinsOf(pa).find((p) => p.spec.id === w.from.pin);
     const b = pinsOf(pb).find((p) => p.spec.id === w.to.pin);
     if (!a || !b) continue;
-    routes.set(w.id, routeWithVia(a.pos, a.dir, b.pos, b.dir, w.via));
+    reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
   }
-  return routes;
+  // Same plan as the editor (shared trunks, separate lanes), so every view draws identical wires.
+  return planRoutes(reqs).routes;
 }
