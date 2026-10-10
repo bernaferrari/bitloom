@@ -122,29 +122,59 @@ export const MACHINE_DEPTH = 2.5;
 /** Opaque body colour for the workshop floor (the floor must not show through a part). */
 const TILE = "#171c28";
 
-/** Corner radius of a part's rectangular footprint for its shadow, or null when the part draws its own. */
-export function machineRound(kind: string, W: number, H: number): number | null {
-  if (GATE_SHAPES.has(kind)) return null;
-  switch (kind) {
-    case "led":
-      return Math.min(W, H) / 2;
-    case "switch":
-      return H / 2;
-    case "const":
-    case "split":
-    case "merge":
-    case "mux":
-    case "demux":
-      return null;
-    default:
-      return 5;
-  }
+/** Workshop footprint shadow. Every part now draws its own thickness (see Token), so there is none. */
+export function machineRound(_kind: string, _W: number, _H: number): number | null {
+  return null;
 }
 
 /** One soft shadow under a workshop tile — depth without a second outline. */
 export const MachineBase = memo(function MachineBase({ W, H, round }: { W: number; H: number; round: number; hue?: string }) {
   return <rect x={0.5} y={MACHINE_DEPTH} width={W - 1} height={H} rx={round} fill="rgba(0,0,0,0.4)" pointerEvents="none" />;
 });
+
+/* ---------- Tokens: every part is a physical piece with a little thickness ---------- */
+
+/** Thickness of a part, in world px. The side band always points down the screen. */
+const DEPTH = 3;
+
+/** Local offset that points "down the screen" for a part drawn inside its rotation. */
+function depthOffset(rot: Rot, d: number): [number, number] {
+  return ([[0, d], [d, 0], [0, -d], [-d, 0]] as const)[rot] as [number, number];
+}
+
+/** Rounded-rectangle path (local px). */
+function rr(x: number, y: number, w: number, h: number, r: number) {
+  r = Math.min(r, w / 2, h / 2);
+  return `M${x + r} ${y} H${x + w - r} A${r} ${r} 0 0 1 ${x + w} ${y + r} V${y + h - r} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} H${x + r} A${r} ${r} 0 0 1 ${x} ${y + h - r} V${y + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
+}
+
+const circ = (cx: number, cy: number, r: number) => `M${cx - r} ${cy} A${r} ${r} 0 1 0 ${cx + r} ${cy} A${r} ${r} 0 1 0 ${cx - r} ${cy} Z`;
+
+/** Contact shadow + side band under a shape — the "thickness" of a piece. */
+function Depth({ d, rot, side = "#0a0d14" }: { d: string; rot: Rot; side?: string }) {
+  const [ox, oy] = depthOffset(rot, DEPTH);
+  return (
+    <g pointerEvents="none">
+      <path d={d} transform={`translate(${ox * 1.9} ${oy * 1.9})`} fill="rgba(0,0,0,0.32)" />
+      <path d={d} transform={`translate(${ox} ${oy})`} fill={side} />
+    </g>
+  );
+}
+
+/**
+ * A piece in its family colour: thickness, a tinted top face, an outline, and a thin highlight
+ * along the top edge only (light comes from above the screen, whatever the rotation).
+ */
+function Token({ d, hue, rot, on = false, selected, factory }: { d: string; hue: string; rot: Rot; on?: boolean; selected?: boolean; factory?: boolean }) {
+  const top = mixHex(hue, factory ? "#11151f" : "#151a26", on ? 0.5 : 0.74);
+  return (
+    <>
+      <Depth d={d} rot={rot} side={mixHex(hue, "#05070b", 0.66)} />
+      <path d={d} fill={top} stroke={selected ? "var(--accent-2)" : mixHex(hue, "#0b0e15", 0.15)} strokeWidth={selected ? 1.8 : 1.1} strokeLinejoin="round" style={{ transition: "fill 120ms" }} />
+      <path d={d} fill="none" stroke={`url(#token-rim-${rot})`} strokeWidth={1} pointerEvents="none" />
+    </>
+  );
+}
 
 function gateGeom(kind: string, W: number, H: number) {
   const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
@@ -169,20 +199,22 @@ function GateBody({ kind, W, H, selected, on, factory, bits, rot }: { kind: stri
   const hue = GATE_HUE[kind] ?? "#a9b1d6";
   const { d, bw, bubble, r } = gateGeom(kind, W, H);
   const stroke = selected ? "var(--accent-2)" : hue;
-  const sw = selected ? 1.8 : 1.3;
-  const base = factory ? TILE : "var(--part-bg)";
   const named = kind !== "not" && kind !== "buf" && W >= 30;
   const tx = kind === "xor" || kind === "xnor" ? bw * 0.47 : bw * 0.42;
+  const xorBack = `M0 0 Q${W * 0.24} ${H / 2} 0 ${H}`;
   return (
     <g className={`gate${on ? " on" : ""}`}>
-      {factory && <path d={d} transform={`translate(0 ${MACHINE_DEPTH})`} fill="rgba(0,0,0,0.4)" />}
-      <path d={d} fill={base} />
-      <path d={d} fill={hexA(hue, on ? 0.26 : 0.12)} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" style={{ transition: "fill 120ms" }} />
-      {(kind === "xor" || kind === "xnor") && <path d={`M0 0 Q${W * 0.24} ${H / 2} 0 ${H}`} fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />}
-      {bubble && <circle cx={bw + r + 0.5} cy={H / 2} r={r} fill={base} stroke={stroke} strokeWidth={sw} />}
+      {(kind === "xor" || kind === "xnor") && (
+        <>
+          <Depth d={`${xorBack} L-1.6 ${H} Q${W * 0.24 - 1.6} ${H / 2} -1.6 0 Z`} rot={rot} side={mixHex(hue, "#05070b", 0.66)} />
+          <path d={xorBack} fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" />
+        </>
+      )}
+      <Token d={d} hue={hue} rot={rot} on={on} selected={selected} factory={factory} />
+      {bubble && <Token d={circ(bw + r + 0.5, H / 2, r)} hue={hue} rot={rot} on={on} selected={selected} factory={factory} />}
       {named && (
         <Upright rot={rot} cx={tx} cy={H / 2}>
-          <text x={tx} y={H / 2 + 0.5} className="gate-name" textAnchor="middle" dominantBaseline="central" fill={hue}>
+          <text x={tx} y={H / 2 + 0.5} className="gate-name" textAnchor="middle" dominantBaseline="central" fill={mixHex(hue, "#ffffff", on ? 0.55 : 0.2)}>
             {kind.toUpperCase()}
             {bits > 1 ? <tspan className="gate-bits">{bits}</tspan> : null}
           </text>
@@ -252,21 +284,12 @@ function PinLabels({ pins, W, H, rot }: { pins: PinSpec[]; W: number; H: number;
 }
 
 /** A block (adder, register, chip…): a calm rounded tile outlined in its family colour. */
-function BoxBody({ W, H, selected, accent, factory, children }: { W: number; H: number; selected?: boolean; accent?: string; factory?: boolean; children?: React.ReactNode }) {
-  const hue = isHex(accent) ? accent : null;
+/** A block (adder, register, chip, display…): a rounded piece outlined in its family colour. */
+function BoxBody({ W, H, selected, accent, factory, rot, children }: { W: number; H: number; selected?: boolean; accent?: string; factory?: boolean; rot: Rot; children?: React.ReactNode }) {
+  const hue = isHex(accent) ? accent : "#5b6478";
   return (
     <g>
-      <rect x={0} y={0} width={W} height={H} rx={5} fill={factory ? TILE : "var(--part-bg)"} />
-      <rect
-        x={0}
-        y={0}
-        width={W}
-        height={H}
-        rx={5}
-        fill={hue ? hexA(hue, 0.07) : "none"}
-        stroke={selected ? "var(--accent-2)" : hue ? hexA(hue, 0.75) : "var(--part-stroke)"}
-        strokeWidth={selected ? 1.8 : 1.2}
-      />
+      <Token d={rr(0, 0, W, H, 5)} hue={hue} rot={rot} selected={selected} factory={factory} />
       {children}
     </g>
   );
@@ -301,6 +324,7 @@ function PartBodyImpl(p: BodyProps) {
       const on = (p.input ?? 0) === 1;
       return (
         <g className="interactive">
+          <Depth d={rr(0, 0, W, H, H / 2)} rot={rot} />
           <rect x={0} y={0} width={W} height={H} rx={H / 2} fill={on ? "var(--switch-on-bg)" : "var(--part-bg)"} stroke={selected ? "var(--accent)" : on ? "var(--sig-high)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
           <g style={{ transform: `translateX(${on ? W - H : 0}px)`, transition: "transform 160ms cubic-bezier(.3,1.4,.5,1)" }}>
             <circle cx={H / 2} cy={H / 2} r={H / 2 - 3} fill={on ? "var(--sig-high)" : "var(--knob)"} style={on ? { filter: "drop-shadow(0 0 4px var(--sig-high))" } : undefined} />
@@ -315,6 +339,7 @@ function PartBodyImpl(p: BodyProps) {
       const on = (p.input ?? 0) === 1;
       return (
         <g className="interactive">
+          <Depth d={rr(0, 0, W, H, 5)} rot={rot} />
           <rect x={0} y={0} width={W} height={H} rx={5} fill="var(--part-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
           <rect x={4} y={on ? 4 : 2.5} width={W - 8} height={H - 6.5} rx={4} fill={on ? "var(--sig-high)" : "var(--btn-cap)"} style={{ transition: "all 80ms" }} />
         </g>
@@ -324,7 +349,7 @@ function PartBodyImpl(p: BodyProps) {
       const v = p.input ?? 0;
       const bits = Number(props.bits ?? 4);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <text x={8} y={cy + 0.5} className="mono-value" dominantBaseline="central" fill="var(--sig-bus)">
             {formatValue(v, 0, bits, bits > 4 ? "hex" : "dec")}
           </text>
@@ -337,7 +362,7 @@ function PartBodyImpl(p: BodyProps) {
       const on = out?.v === 1;
       return (
         <g className={`cv-clock${on ? " on" : ""}`}>
-          <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
+          <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
             <path d={`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`} fill="none" stroke={on ? "var(--sig-high)" : "var(--text-2)"} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" style={{ transition: "stroke 120ms" }} />
           </BoxBody>
         </g>
@@ -365,6 +390,7 @@ function PartBodyImpl(p: BodyProps) {
       return (
         <g>
           {on && <circle cx={cx} cy={cy} r={r * 1.9} fill={`url(#led-halo)`} style={{ color: col }} opacity={0.9} />}
+          <Depth d={circ(cx, cy, r - 0.6)} rot={rot} />
           <circle cx={cx} cy={cy} r={r - 0.6} fill={p.factory ? TILE : "var(--part-bg)"} stroke={selected ? "var(--accent-2)" : unknown ? "var(--sig-x)" : on ? col : "var(--part-stroke)"} strokeWidth={selected ? 1.8 : 1.2} />
           <circle cx={cx} cy={cy} r={r - 3.4} fill={on ? col : "var(--led-off)"} style={{ transition: "fill 120ms" }} />
         </g>
@@ -376,6 +402,7 @@ function PartBodyImpl(p: BodyProps) {
       const text = s ? formatValue(s.v, s.u, bits, String(props.format ?? "dec")) : "—";
       return (
         <g>
+          <Depth d={rr(0, 0, W, H, 4)} rot={rot} />
           <rect x={0} y={0} width={W} height={H} rx={4} fill="var(--lcd-bg)" stroke={selected ? "var(--accent)" : "var(--part-stroke)"} strokeWidth={selected ? 1.6 : 1.2} />
           <Upright rot={rot} cx={cx} cy={cy}>
             <text x={cx} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="mono-value" fill={s?.u ? "var(--sig-x)" : "var(--lcd-ink)"}>
@@ -414,7 +441,7 @@ function PartBodyImpl(p: BodyProps) {
       const col = String(props.color ?? "#ff5a5f");
       const on = "abcdefg".split("").map((c) => sig[c]?.v === 1 && !sig[c]?.u);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <rect x={10} y={6} width={W - 16} height={H - 12} rx={3} fill="var(--lcd-bg)" />
           <Segments on={on} color={col} x={13} y={11} s={(H - 22) / 18} />
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
@@ -426,7 +453,7 @@ function PartBodyImpl(p: BodyProps) {
       const s = sig.i;
       const on = s && !s.u ? hexSegments(s.v) : Array(7).fill(false);
       return (
-        <BoxBody W={W} H={H} selected={selected} factory={p.factory}>
+        <BoxBody W={W} H={H} selected={selected} factory={p.factory} rot={rot}>
           <rect x={5} y={5} width={W - 10} height={H - 10} rx={3} fill="var(--lcd-bg)" />
           <Segments on={on} color={col} x={13} y={10} s={(H - 20) / 18} />
         </BoxBody>
@@ -463,9 +490,7 @@ function PartBodyImpl(p: BodyProps) {
       const hue = BLOCK_HUE[part.kind]!;
       return (
         <g>
-          {p.factory && <path d={d} transform={`translate(0 ${MACHINE_DEPTH})`} fill="rgba(0,0,0,0.4)" />}
-          <path d={d} fill={p.factory ? TILE : "var(--part-bg)"} />
-          <path d={d} fill={hexA(hue, 0.08)} stroke={selected ? "var(--accent-2)" : hexA(hue, 0.8)} strokeWidth={selected ? 1.8 : 1.2} strokeLinejoin="round" />
+          <Token d={d} hue={hue} rot={rot} selected={selected} factory={p.factory} />
           <PinLabels pins={pins} W={W} H={H} rot={rot} />
         </g>
       );
@@ -477,7 +502,7 @@ function PartBodyImpl(p: BodyProps) {
       const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
       const symbol = title.length <= 2;
       return (
-        <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory}>
+        <BoxBody W={W} H={H} selected={selected} accent={hue} factory={p.factory} rot={rot}>
           <Upright rot={rot} cx={cx} cy={cy}>
             <text x={cx} y={stored !== null ? cy - 5 : cy + 0.5} textAnchor="middle" dominantBaseline="central" className={symbol ? "part-symbol" : "part-title"} fill={isHex(hue) ? hue : undefined}>
               {title}
@@ -571,6 +596,19 @@ export function SvgDefs() {
         <stop offset="0.45" stopColor="white" stopOpacity="0.03" />
         <stop offset="1" stopColor="black" stopOpacity="0.14" />
       </linearGradient>
+      {(
+        [
+          [0, 0, 0, 1],
+          [0, 0, 1, 0],
+          [0, 1, 0, 0],
+          [1, 0, 0, 0],
+        ] as const
+      ).map(([x1, y1, x2, y2], i) => (
+        <linearGradient key={i} id={`token-rim-${i}`} x1={x1} y1={y1} x2={x2} y2={y2}>
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.38" />
+          <stop offset="0.4" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      ))}
       <radialGradient id="led-halo">
         <stop offset="0.35" stopColor="currentColor" stopOpacity="0.35" />
         <stop offset="1" stopColor="currentColor" stopOpacity="0" />
