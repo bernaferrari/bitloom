@@ -409,7 +409,33 @@ export function Canvas2D() {
     return best;
   };
 
+  /* ---------- Touch: two fingers pinch-zoom and pan; one finger on empty canvas pans (like a map) ---------- */
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ cam: Camera; dist: number; world: { x: number; y: number } } | null>(null);
+  const pinchState = () => {
+    const pts = [...touches.current.values()];
+    const a = pts[0]!;
+    const b = pts[1]!;
+    return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)) };
+  };
+
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") {
+      const { sx, sy } = local(e);
+      touches.current.set(e.pointerId, { x: sx, y: sy });
+      if (touches.current.size === 2) {
+        // a second finger turns whatever the first one started into a pinch
+        if (drag.current?.type === "move") endGesture();
+        drag.current = null;
+        setDragView(null);
+        const { mid, dist } = pinchState();
+        const cam = editor.get().camera;
+        pinch.current = { cam, dist, world: { x: cam.x + mid.x / cam.zoom, y: cam.y + mid.y / cam.zoom } };
+        (e.currentTarget as Element).setPointerCapture(e.pointerId);
+        return;
+      }
+      if (pinch.current) return;
+    }
     if (editingNote) setEditingNote(null);
     if (menu) setMenu(null);
     const target = e.target as Element;
@@ -511,12 +537,32 @@ export function Canvas2D() {
     }
 
     if (tool === "wire") return;
+    if (e.pointerType === "touch") {
+      // on a phone, one finger on empty canvas moves the view; selecting is a tap
+      editor.set({ selection: [] });
+      drag.current = { type: "pan", sx, sy, cam: s.camera };
+      setPanning(true);
+      return;
+    }
     drag.current = { type: "marquee", x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: e.shiftKey ? s.selection : [] };
     if (!e.shiftKey) editor.set({ selection: [] });
     setDragView({ ...drag.current });
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch" && touches.current.has(e.pointerId)) {
+      const p = local(e);
+      touches.current.set(e.pointerId, { x: p.sx, y: p.sy });
+      const pz = pinch.current;
+      if (pz && touches.current.size >= 2) {
+        const { mid, dist } = pinchState();
+        const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pz.cam.zoom * (dist / pz.dist)));
+        // the world point that started between the fingers stays between the fingers
+        editor.set({ camera: { zoom, x: pz.world.x - mid.x / zoom, y: pz.world.y - mid.y / zoom } });
+        return;
+      }
+      if (pz) return;
+    }
     const d = drag.current;
     const { sx, sy } = local(e);
     const w = toWorld(e);
@@ -591,6 +637,13 @@ export function Canvas2D() {
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
+    if (e.pointerType === "touch") {
+      touches.current.delete(e.pointerId);
+      if (pinch.current) {
+        if (touches.current.size < 2) pinch.current = null;
+        return;
+      }
+    }
     const d = drag.current;
     drag.current = null;
     setDragView(null);
@@ -799,6 +852,11 @@ export function Canvas2D() {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={(e) => {
+          // the system took the gesture (a phone's back swipe, a call): forget that finger
+          touches.current.delete(e.pointerId);
+          if (touches.current.size < 2) pinch.current = null;
+        }}
         onPointerLeave={() => {
           setHover(null);
           setHoverPin(null);
