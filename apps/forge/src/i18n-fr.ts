@@ -289,6 +289,8 @@ addStrings("fr", {
   "diag.noLoop": "Rien ne reboucle encore, donc rien ne peut être retenu. Renvoie la sortie d’une porte vers une autre porte.",
   "diag.forgets": "{out} a juste quand les entrées changent, mais oublie quand elles se calment. Il doit garder sa valeur.",
   // English placeholders until translated
+  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
   "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",

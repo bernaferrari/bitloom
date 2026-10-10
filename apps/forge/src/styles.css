@@ -6053,3 +6053,5 @@ body:lang(zh-CN) {
 .pg-sheet span { color: var(--text-2); }
 .pg-next { margin-top: 14px; }
 @media (max-width: 760px) { .pg-body { grid-template-columns: 1fr; } .pg-list { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+/* the campaign grows: chapters flow into as many columns as fit */
+.chapters { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }

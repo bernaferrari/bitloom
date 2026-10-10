@@ -928,7 +928,7 @@ Object.assign(HINTS, {
     e("Take the outputs one at a time. Which ones can you read straight off the sum?"),
     e("N is the sum's top bit. C is the adder's carry-out. Z asks 'is every bit of S a 0?'. V asks 'did two numbers with the same sign give the other sign?'"),
     e("Z: OR the four sum bits together, then NOT. V: A3 equals B3 (XNOR) and S3 differs from A3 (XOR)."),
-    e("Adder for S and C; N = S3; Z = NOR(OR(S0, S1), OR(S2, S3)); V = XNOR(A3, B3) AND XOR(A3, S3). 36 + 10 + 11 = 57. A CPU keeps these flags for its branch instructions."),
+    e("Adder for S and C; N = S3; Z = NOR(OR(S0, S1), OR(S2, S3)); V = XNOR(A3, B3) AND XOR(A3, S3). Par 57: adder 36, Z 10, V 11."),
   ],
   lts4: [
     e("Your unsigned 'less than' is right whenever A and B have the same sign. When is it wrong?"),
@@ -958,7 +958,7 @@ Object.assign(HINTS, {
     e("At every tick, the next Q is one of three things. Which three?"),
     e("Make every candidate at once, then choose: Q + 1, D or 0. Priority is just choosers in a row: the last one before the flip-flops has the final say."),
     e("Four flip-flops hold Q. Your +1 chip makes Q + 1. A chooser picks D instead when LD is 1."),
-    e("Then R forces zeros: AND each bit with NOT R (or choose a constant 0 when R is 1), and that goes into the flip-flops. 16 + 13 + 9 = 38."),
+    e("Then R forces zeros: AND each bit with NOT R (or choose a constant 0 when R is 1), and that goes into the flip-flops. Par 38: +1 is 16, the chooser 13, the reset 9."),
   ],
   pick4: [
     e("A chooser picks one of two. How many two-way choices make a four-way one?"),
@@ -970,13 +970,13 @@ Object.assign(HINTS, {
     e("Four words means four registers. Which one should a write go to?"),
     e("Writing: a decoder lights the line for address A, so only that register loads, and only if WE is 1. Reading: a four-way chooser shows the word at A."),
     e("Four of your 4-bit registers, all with D as data and CLK as clock. Register i's LD is (decoder line i) AND WE."),
-    e("Split A into A0 and A1 for the decoder. For Q, your read port picks among the four registers with A. 52 + 10 + 8 + 39 = 109."),
+    e("Split A into A0 and A1 for the decoder. For Q, your read port picks among the four registers with A. Par 109: four registers 52, decoder 10, four ANDs 8, read port 39."),
   ],
   regfile: [
     e("This is your RAM with separate addresses for writing and reading. What do you need twice?"),
     e("Writing works the same way, using WA. Reading needs no clock, so a second read port is just a second chooser looking at the same registers."),
     e("Four registers fed by WD and CLK, each loaded by (decoder line of WA) AND WE."),
-    e("Two read ports: one chooser selected by RA drives A, another selected by RB drives B, both reading all four registers. 52 + 18 + 39 + 39 = 148."),
+    e("Two read ports: one chooser selected by RA drives A, another selected by RB drives B, both reading all four registers. Par 148: registers 52, write decoding 18, two read ports 39 each."),
   ],
   rom: [
     e("If you know every answer in advance, do you need to compute anything?"),

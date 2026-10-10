@@ -290,6 +290,8 @@ addStrings("hi", {
   "diag.noLoop": "अभी कुछ भी घूमकर वापस नहीं आता, इसलिए याद नहीं रह सकता। किसी गेट का आउटपुट वापस दूसरे गेट में डालो।",
   "diag.forgets": "{out} बदलाव के समय सही है, पर इनपुट शांत होते ही भूल जाता है। उसे अपना मान थामे रखना है।",
   // English placeholders until translated
+  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
   "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",

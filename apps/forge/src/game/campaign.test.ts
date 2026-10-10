@@ -137,6 +137,7 @@ describe("wrong answers are caught and explained", () => {
     const bad = r.cases.filter((c) => !c.pass);
     expect(bad.length).toBeGreaterThan(0);
     for (const c of bad) expect((c.inputs.A! >> 3) !== (c.inputs.B! >> 3)).toBe(true);
+    expect(diagnose(level, r, k.c)?.key).toBe("signMix");
   });
 
   it("debounce: just sampling B lets the bounces through", () => {
@@ -146,6 +147,7 @@ describe("wrong answers are caught and explained", () => {
     k.w("io_CLK.o", `${f}.clk`);
     k.w(`${f}.q`, "io_Y.i");
     expect(k.result().pass).toBe(false);
+    expect(k.why()?.key).toBe("jumpy");
   });
 
   it("edge: AND of B with the sample (not its inverse) never pulses", () => {

@@ -25,6 +25,8 @@ export type DiagnosisKey =
   | "follows"
   | "noLoop"
   | "forgets"
+  | "jumpy"
+  | "signMix"
   | "lowByOne"
   | "highByOne"
   | "bitsReversed"
@@ -124,6 +126,13 @@ function diagnoseOutput(level: Level, cases: CaseResult[], out: string): Diagnos
     // Right whenever something is being set, wrong only on rows that should hold the last value
     const holds = rows.map((c, i) => i > 0 && c.expected[out] === rows[i - 1]!.expected[out]);
     if (bad.every((c) => holds[rows.indexOf(c)])) return d("forgets", { out }, cases.indexOf(bad[0]!));
+    // Wrong only where it should sit still, and it moves more often than it should: it reacts to every flicker
+    const moves = (v: (c: CaseResult) => number | "X" | undefined) => rows.filter((c, i) => i > 0 && v(c) !== v(rows[i - 1]!)).length;
+    const still = (c: CaseResult) => {
+      const i = rows.indexOf(c);
+      return i === 0 ? c.expected[out] === 0 : holds[i];
+    };
+    if (bad.every(still) && moves((c) => c.got[out]) > moves((c) => c.expected[out])) return d("jumpy", { out }, cases.indexOf(bad[0]!));
   } else {
     const ins = level.inputs.map((i) => i.label);
     const key = (c: CaseResult, skip: string) => ins.filter((l) => l !== skip).map((l) => c.inputs[l]).join(",");
@@ -145,6 +154,13 @@ function diagnoseOutput(level: Level, cases: CaseResult[], out: string): Diagnos
       const deaf = [...groups.values()].every((g) => new Set(g.map((c) => c.got[out])).size === 1);
       const matters = [...groups.values()].some((g) => new Set(g.map((c) => c.expected[out])).size > 1);
       if (deaf && matters) return d("ignores", { out, in: name }, cases.indexOf(bad[0]!));
+    }
+    // Comparing numbers: wrong exactly when the two have different top bits (signed vs unsigned)
+    const buses = level.inputs.filter((i) => (i.bits ?? 1) > 1);
+    if (buses.length === 2 && buses[0]!.bits === buses[1]!.bits && bad.length > 1) {
+      const top = (c: CaseResult, l: string) => (c.inputs[l]! >> (buses[0]!.bits! - 1)) & 1;
+      const [a, b2] = [buses[0]!.label, buses[1]!.label];
+      if (bad.every((c) => top(c, a) !== top(c, b2))) return d("signMix", { out, a, b: b2 }, cases.indexOf(bad[0]!));
     }
     // Wrong only where every input is 1
     const ones = (c: CaseResult) => level.inputs.every((io) => c.inputs[io.label] === (1 << (io.bits ?? 1)) - 1);

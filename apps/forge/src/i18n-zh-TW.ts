@@ -289,6 +289,8 @@ addStrings("zh-TW", {
   "diag.noLoop": "目前沒有任何東西繞回來，所以記不住。把一個閘的輸出接回另一個閘。",
   "diag.forgets": "輸入改變時 {out} 是對的，但輸入一安靜下來它就忘了。它需要保住自己的值。",
   // English placeholders until translated
+  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
   "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",

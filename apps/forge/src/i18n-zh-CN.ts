@@ -289,6 +289,8 @@ addStrings("zh-CN", {
   "diag.noLoop": "目前没有任何东西绕回来，所以记不住。把一个门的输出接回另一个门。",
   "diag.forgets": "输入改变时 {out} 是对的，但输入一安静下来它就忘了。它需要保住自己的值。",
   // English placeholders until translated
+  "diag.jumpy": "{out} jumps at every flicker. It should hold still until the input has settled.",
+  "diag.signMix": "{out} is wrong only when {a} and {b} have different top bits. For signed numbers the top bit means 'negative'.",
   "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
   "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
   "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
