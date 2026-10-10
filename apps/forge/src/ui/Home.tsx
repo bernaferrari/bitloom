@@ -6,14 +6,11 @@ import { partBounds, roundedPath, routeCircuit } from "../model/geometry";
 import { PartBody, SvgDefs, rotTransform } from "../render/PartBody";
 import { editor, emptyProject, loadProject } from "../state/editor";
 import { useStore } from "../state/store";
-import { deleteProject, getProgress, listProjects, loadStored, type ProjectMeta } from "../state/storage";
-import { CHAPTERS, LEVELS } from "../game/levels";
-import { isUnlocked } from "../game/runner";
+import { deleteProject, listProjects, loadStored, type ProjectMeta } from "../state/storage";
 import { EXAMPLES } from "../game/examples";
 import { Engine } from "../sim/engine";
 import { Scene3D } from "../view3d/LazyScene3D";
 import { I, Logo } from "./icons";
-import { startLevel } from "./LevelPanel";
 import { useT } from "./useT";
 import { LocalePicker } from "./LocalePicker";
 import { SavesMenu } from "./Saves";
@@ -23,7 +20,7 @@ import { isConfigured } from "../net/api";
 import { goToNode, openWorkshop, useResearch } from "./Objectives";
 import { researchProgress } from "../game/research";
 import { readHub } from "../game/hub";
-import { PARTS, TOPICS } from "../course/syllabus";
+import { TOPICS } from "../course/syllabus";
 import { doneCount } from "../course/progress";
 
 
@@ -31,9 +28,6 @@ export function Home() {
   const t = useT();
   const locale = useStore(editor, (s) => s.locale);
   const [projects, setProjects] = useState<ProjectMeta[]>(() => listProjects().filter((p) => !p.levelId));
-  const progress = useMemo(() => getProgress(), []);
-  const solved = LEVELS.filter((l) => progress[l.id]).length;
-  const nextLevel = LEVELS.find((l) => !progress[l.id]);
   const cardsDone = useMemo(() => doneCount(), []);
   const { objectives: objs } = useResearch();
   const next = objs[0];
@@ -134,14 +128,6 @@ export function Home() {
                 </button>
               </li>
               <li>
-                <button onClick={() => document.getElementById("home-campaign")?.scrollIntoView({ behavior: "smooth" })}>
-                  {t("home.campaign")}
-                  <em>
-                    {solved}/{LEVELS.length}
-                  </em>
-                </button>
-              </li>
-              <li>
                 <button onClick={() => editor.set({ screen: "programs" })}>Program the CPU</button>
               </li>
               <li>
@@ -162,62 +148,6 @@ export function Home() {
             <span>{t("home.tagline3")}</span>
           </div>
         </section>
-
-        <div className="section-title">
-          <h2>{t("home.course")}</h2>
-          <span>{t("home.courseSub")}</span>
-          <span className="grow" />
-          <span className="pill">
-            ✓ {cardsDone}
-          </span>
-        </div>
-        <div className="course-strip">
-          {PARTS.map((p, pi) => (
-            <div key={pi} className="strip-part">
-              <h4>
-                {pi + 1}. {tx(p, locale)}
-              </h4>
-              <div className="strip-topics">
-                {TOPICS.filter((x) => x.part === pi).map((x) => (
-                  <button key={x.id} className="strip-topic" onClick={() => editor.set({ screen: "course", courseTopic: x.id })}>
-                    <span className="code">{x.code}</span>
-                    {tx(x.title, locale)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="section-title" id="home-campaign">
-          <h2>{t("home.campaign")}</h2>
-          <span>{t("home.campaignSub")}</span>
-          <span className="grow" />
-          <span className="pill">
-            {solved}/{LEVELS.length} {t("home.solved")}
-          </span>
-        </div>
-        <div className="chapters">
-          {(CHAPTERS[locale] ?? CHAPTERS.en).map((ch, ci) => (
-            <div className="chapter-col" key={ch}>
-              <h4>{ch}</h4>
-              {LEVELS.map((l, i) => ({ l, i }))
-                .filter(({ l }) => l.chapter === ci)
-                .map(({ l, i }) => {
-                  const done = progress[l.id];
-                  const unlocked = isUnlocked(i);
-                  const isNext = l === nextLevel;
-                  return (
-                    <button key={l.id} className={`lvl${done ? " solved" : ""}${isNext ? " next" : ""}`} disabled={!unlocked} onClick={() => startLevel(l)}>
-                      <span className="n">{done ? <I.check size={13} /> : unlocked ? i + 1 : <I.lock size={12} />}</span>
-                      <span className="name">{tx(l.title, locale)}</span>
-                      {done && <span className="meta">{done.best}g</span>}
-                    </button>
-                  );
-                })}
-            </div>
-          ))}
-        </div>
 
         <div className="section-title" id="home-examples">
           <h2>{t("home.examples")}</h2>

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CHAPTERS, levelById } from "../game/levels";
 import { tx } from "../i18n";
 import { LIBRARY } from "../model/library";
 import { NODES, nodeById, researchProgress, type ResearchNode } from "../game/research";
@@ -17,6 +18,8 @@ import { UPGRADES, factory, lineRate, upgradeState } from "../game/factory";
 
 const COL = 210;
 const ROW = 96;
+/** Room above the nodes for the chapter landmarks. */
+const TOP = 64;
 const W = 176;
 const H = 70;
 
@@ -36,7 +39,7 @@ export function Research() {
     for (const [tier, list] of byTier) {
       // keep each node near the average height of its parents to reduce crossings
       const ordered = [...list].sort((a, b) => avgY(a) - avgY(b));
-      ordered.forEach((n, i) => pos.set(n.id, { x: 40 + tier * COL, y: 40 + i * ROW }));
+      ordered.forEach((n, i) => pos.set(n.id, { x: 40 + tier * COL, y: TOP + i * ROW }));
       maxRows = Math.max(maxRows, list.length);
     }
     function avgY(n: ResearchNode) {
@@ -44,7 +47,26 @@ export function Research() {
       return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0;
     }
     const tiers = Math.max(...NODES.map((n) => n.tier)) + 1;
-    return { pos, width: 80 + tiers * COL, height: 80 + maxRows * ROW };
+    // chapter landmarks: each chapter starts at the column of its earliest level
+    const chapters: { name: string; x: number }[] = [];
+    const names = CHAPTERS[locale] ?? CHAPTERS.en;
+    names.forEach((name, c) => {
+      const tiersOf = NODES.filter((n) => n.kind === "level" && levelById(n.ref)?.chapter === c).map((n) => n.tier);
+      if (tiersOf.length) chapters.push({ name, x: 40 + Math.min(...tiersOf) * COL - 14 });
+    });
+    chapters.sort((a, b) => a.x - b.x);
+    return { pos, chapters, width: 80 + tiers * COL, height: TOP + 40 + maxRows * ROW };
+  }, [locale]);
+
+  // open on the frontier: the next objective is centred, not the very first node
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const first = objectives[0] && layout.pos.get(objectives[0].id);
+    const el = scroller.current;
+    if (!first || !el) return;
+    el.scrollTo({ left: Math.max(0, first.x - el.clientWidth / 2 + W / 2), top: Math.max(0, first.y - el.clientHeight / 2 + H / 2) });
+    // only on open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const objIds = new Set(objectives.map((o) => o.id));
@@ -83,8 +105,15 @@ export function Research() {
         ))}
         {!objectives.length && <span className="good">🏆 {t("research.allDone")}</span>}
       </div>
-      <div className="rs-canvas scroll">
+      <div className="rs-canvas scroll" ref={scroller}>
         <div className="rs-world" style={{ width: layout.width, height: layout.height }}>
+          {layout.chapters.map((c, i) => (
+            <div key={c.name} className="rs-chapter" style={{ left: c.x, height: layout.height }}>
+              <span>
+                <i>{i + 1}</i> {c.name}
+              </span>
+            </div>
+          ))}
           <svg width={layout.width} height={layout.height} className="rs-edges">
             {NODES.flatMap((n) =>
               n.deps.map((d) => {
