@@ -56,6 +56,8 @@ export function Editor() {
   const game = !!project.workshop || !!project.levelId;
   const workshop = !!project.workshop;
   const placing = useStore(editor, (s) => s.placing);
+  const ready3d = useStore(editor, (s) => s.view3dReady);
+  const viewFrom = useStore(editor, (s) => s.viewFrom);
   const drawer = useStore(editor, (s) => s.partsDrawer);
   const hasSelection = useStore(editor, (s) => s.selection.length > 0);
   const bottom = useStore(editor, (s) => s.bottom);
@@ -159,6 +161,8 @@ export function Editor() {
           </>
         ) : (
           <>
+            {/* one world: the 2D canvas stays underneath until the 3D view has drawn its matching top-down frame */}
+            {!ready3d && viewFrom === "2d" && view !== "pcb" && <Canvas2D />}
             <Scene3D project={project} circuitId={active} engine={engine} mode={view} onStats={setBom} />
             {view === "pcb" && bom.length > 0 && (
               <div className="pcb-legend">

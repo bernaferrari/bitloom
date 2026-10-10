@@ -57,6 +57,12 @@ export interface EditorState {
   showCritical: boolean;
   /** Workshop hotbar: the part following the cursor, waiting for a click to place it. */
   placing: Placing | null;
+  /** View switching is a camera move: the view we came from (the 3D view frames itself on the 2D camera). */
+  viewFrom: ViewMode;
+  /** Set while the 3D view flies back to a top-down frame before handing over to the 2D canvas. */
+  viewLeaving: ViewMode | null;
+  /** False from the moment a 3D view is requested until it has drawn its first frame (2D stays visible). */
+  view3dReady: boolean;
   /** Workshop: the full parts drawer is open (it is hidden by default there). */
   partsDrawer: boolean;
 }
@@ -105,6 +111,9 @@ export const editor = createStore<EditorState>({
   slowmo: false,
   showCritical: false,
   placing: null,
+  viewFrom: "2d",
+  viewLeaving: null,
+  view3dReady: false,
   partsDrawer: false,
   courseTopic: "info",
   fromCourse: false,
@@ -666,7 +675,28 @@ export function requestFit() {
 }
 
 export function setView(view: ViewMode) {
-  editor.set({ view, quickAdd: null, ...(view === "pcb" ? { placing: null } : {}) });
+  const s = editor.get();
+  if (s.viewLeaving) return;
+  if (view === s.view) return;
+  // 3D → 2D: let the 3D view fly to a top-down frame first, then swap (see finishView)
+  const animated = typeof matchMedia === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (view === "2d" && (s.view === "iso" || s.view === "3d") && animated && s.view3dReady) {
+    editor.set({ viewLeaving: view, quickAdd: null });
+    // safety net: if no 3D view answers, switch anyway
+    setTimeout(() => {
+      if (editor.get().viewLeaving === view) finishView();
+    }, 1600);
+    return;
+  }
+  editor.set({ view, viewFrom: s.view, quickAdd: null, ...(view === "pcb" ? { placing: null } : {}), ...(view !== "2d" && view !== s.view ? { view3dReady: false } : {}) });
+}
+
+/** Complete a pending view switch (called by the 3D view once its camera reached the top-down frame). */
+export function finishView(camera?: Camera) {
+  const s = editor.get();
+  const to = s.viewLeaving;
+  if (!to) return;
+  editor.set({ view: to, viewFrom: s.view, viewLeaving: null, quickAdd: null, view3dReady: false, ...(camera ? { camera } : {}) });
 }
 
 export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
@@ -682,6 +712,8 @@ export function loadProject(project: Project, opts: { fit?: boolean } = {}) {
     view: "2d",
     placing: null,
     partsDrawer: false,
+    viewFrom: "2d",
+    viewLeaving: null,
   });
   if (opts.fit !== false) requestFit();
 }

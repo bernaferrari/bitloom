@@ -65,34 +65,38 @@ export function LevelPanel() {
   const best = getProgress()[level.id]?.best;
   const gates = engine.stats().gates;
 
+  // Truth-table levels can put any row's inputs on your real circuit: switches flip, lights answer.
+  const main = project.circuits[project.main]!;
+  const inPart = (label: string) => main.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === "input");
+  const show = (c: { inputs: Record<string, number | "X"> } | undefined) => {
+    if (!c || !level.fn) return;
+    for (const [label, v] of Object.entries(c.inputs)) {
+      const part = inPart(label);
+      if (part && typeof v === "number") engine.setInput(part.id, v);
+    }
+  };
+
   const test = () => {
     const r = runLevel(level, project);
     setResult(r);
     setShown(0);
-    // Truth-table levels replay each row on your real circuit: switches flip, lights answer.
-    const main = project.circuits[project.main]!;
-    const inPart = (label: string) => main.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === "input");
-    const show = (c: (typeof r.cases)[number] | undefined) => {
-      if (!c || !level.fn) return;
-      for (const [label, v] of Object.entries(c.inputs)) {
-        const part = inPart(label);
-        if (part && typeof v === "number") engine.setInput(part.id, v);
-      }
-    };
     const chunk = Math.max(1, Math.ceil(r.cases.length / 32));
     let i = 0;
     const iv = setInterval(() => {
-      const from = i;
       i = Math.min(r.cases.length, i + chunk);
-      const firstFail = r.cases.slice(from, i).findIndex((c) => !c.pass);
-      if (firstFail >= 0) i = from + firstFail + 1;
       setShown(i);
       const c = r.cases[i - 1];
       show(c);
       if (c) sfx(c.pass ? "tick" : "fail");
-      if (i >= r.cases.length || (c && !c.pass)) {
+      // every row runs (never stop at the first failure): you see the whole picture at once
+      if (i >= r.cases.length) {
         clearInterval(iv);
-        setShown(c && !c.pass ? i : r.cases.length);
+        setShown(r.cases.length);
+        if (!r.pass) {
+          setPanel("table");
+          // park the circuit on the first wrong row so what you see is what failed
+          show(r.cases.find((x) => !x.pass));
+        }
         if (r.pass) {
           saveProgress(level.id, { best: r.gates, solvedAt: Date.now(), main: project.main, circuits: project.circuits });
           saveProject(project);
@@ -216,7 +220,7 @@ export function LevelPanel() {
               {rows.map((c, i) => {
                 const st = result ? (c.pass ? "pass" : "fail") : live ? (c.pass ? "live-pass" : "live-fail") : "pending";
                 return (
-                  <tr key={i} className={st}>
+                  <tr key={i} className={`${st}${level.fn ? " pick" : ""}`} onClick={() => show(c)} title={level.fn ? t("level.tryRow") : undefined}>
                     {inputs.map((l) => (
                       <td key={l}>{c.inputs[l] ?? "·"}</td>
                     ))}

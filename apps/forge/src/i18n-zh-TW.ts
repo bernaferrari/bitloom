@@ -202,6 +202,7 @@ addStrings("zh-TW", {
   "level.unlock": "{name} 已解鎖成晶片！",
   "level.hint": "提示",
   "level.table": "真值表",
+  "level.tryRow": "點一下，在你的電路上試這一列",
   "level.improve": "解開了！標準是 {par} 個閘——你能做到嗎？",
   "level.case": "測資",
   "level.expected": "預期",

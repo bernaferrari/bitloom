@@ -225,6 +225,7 @@ addStrings("fr", {
   "level.unlock": "{name} débloqué comme puce !",
   "level.hint": "Indice",
   "level.table": "Table",
+  "level.tryRow": "Clique pour essayer cette ligne sur ton circuit",
   "level.improve": "Réussi ! Le par est de {par} portes — tu peux y arriver ?",
   "level.case": "Cas",
   "level.expected": "attendu",
