@@ -1,5 +1,6 @@
 import type { Locale, Text } from "../i18n";
 import { CAMPAIGN_LEVELS } from "./campaignLevels";
+import type { CpuSpec } from "../cpu8/harness";
 
 export interface LevelIO {
   label: string;
@@ -25,6 +26,12 @@ export interface Level {
   fn?: (ins: number[]) => number[];
   /** Sequential spec: a script of input changes and expectations. */
   steps?: SeqStep[];
+  /** Rows to test for a combinational spec too wide to test every row (instead of a random spread). */
+  cases?: number[][];
+  /** CPU spec: the circuit runs these programs through the CPU harness (src/cpu8/harness.ts). */
+  cpu?: CpuSpec;
+  /** Start from your solution to this earlier level, if there is one (the datapath grows level by level). */
+  carry?: string;
   par: number;
   /** Name given to the chip this level unlocks. */
   unlock?: { name: string; glyph: string; color: string };
@@ -35,12 +42,12 @@ export interface Level {
 const b = (x: boolean) => (x ? 1 : 0);
 
 export const CHAPTERS: { en: string[] } & Partial<Record<Locale, string[]>> = {
-  en: ["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Toward a GPU"],
-  pt: ["Primeira luz", "Lógica a partir de NAND", "Aritmética", "Memória", "Máquinas de estados", "Rumo à GPU"],
-  fr: ["Première lumière", "La logique à partir de NAND", "Arithmétique", "Mémoire", "Machines à états", "Vers le GPU"],
-  hi: ["पहली रोशनी", "NAND से लॉजिक", "अंकगणित", "मेमोरी", "स्टेट मशीनें", "GPU की ओर"],
-  "zh-TW": ["第一道光", "從 NAND 建立邏輯", "算術", "記憶體", "狀態機", "邁向 GPU"],
-  "zh-CN": ["第一束光", "从 NAND 构建逻辑", "算术", "存储器", "状态机", "迈向 GPU"],
+  en: ["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Toward a GPU"],
+  pt: ["Primeira luz", "Lógica a partir de NAND", "Aritmética", "Memória", "Máquinas de estados", "Sua própria CPU", "Rumo à GPU"],
+  fr: ["Première lumière", "La logique à partir de NAND", "Arithmétique", "Mémoire", "Machines à états", "Ton propre processeur", "Vers le GPU"],
+  hi: ["पहली रोशनी", "NAND से लॉजिक", "अंकगणित", "मेमोरी", "स्टेट मशीनें", "तुम्हारा अपना CPU", "GPU की ओर"],
+  "zh-TW": ["第一道光", "從 NAND 建立邏輯", "算術", "記憶體", "狀態機", "你自己的 CPU", "邁向 GPU"],
+  "zh-CN": ["第一束光", "从 NAND 构建逻辑", "算术", "存储器", "状态机", "你自己的 CPU", "迈向 GPU"],
 };
 
 const BASE: Level[] = [
@@ -502,7 +509,7 @@ const BASE: Level[] = [
   },
   {
     id: "checker",
-    chapter: 5,
+    chapter: 6,
     title: { en: "Your first shader", pt: "Seu primeiro shader", fr: "Ton premier shader", hi: "तुम्हारा पहला शेडर", "zh-TW": "你的第一個著色器", "zh-CN": "你的第一个着色器" },
     story: {
       en: "A GPU runs a tiny program — a shader — for every pixel. Given a pixel's X and Y, output C=1 for the white squares of a checkerboard with 4×4-pixel squares.",
@@ -525,7 +532,7 @@ const BASE: Level[] = [
   },
   {
     id: "blend",
-    chapter: 5,
+    chapter: 6,
     title: { en: "Blend", pt: "Mistura", fr: "Mélange", hi: "रंग मिलाओ", "zh-TW": "混色", "zh-CN": "混色" },
     story: {
       en: "Shaders mix colours all the time. Output the average of A and B: (A + B) ÷ 2. Dividing by two in hardware costs nothing — it's just wiring every bit one place to the right.",
@@ -547,7 +554,7 @@ const BASE: Level[] = [
   },
   {
     id: "alu",
-    chapter: 5,
+    chapter: 6,
     title: { en: "The ALU", pt: "A ULA", fr: "L’UAL", hi: "ALU", "zh-TW": "ALU", "zh-CN": "ALU" },
     story: {
       en: "Every core in a GPU has an Arithmetic Logic Unit. OP picks the operation: 0 = A+B, 1 = A AND B, 2 = A OR B, 3 = A XOR B.",
@@ -582,6 +589,8 @@ const ORDER = [
   "norlatch", "latch", "dlatch", "flipflop", "reg1", "toggle", "counter", "dff2", "shift4", "reg4", "counter4", "pick4", "ram4", "regfile", "rom",
   // State machines
   "edge", "detect", "debounce", "traffic", "vending", "lock",
+  // Your own CPU
+  "decode", "alu8", "regfile8", "pc8", "breath", "loops", "memio", "minibeta",
   // Toward a GPU
   "checker", "blend", "alu",
 ];

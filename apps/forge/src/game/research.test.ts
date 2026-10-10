@@ -7,6 +7,7 @@ import { LIBRARY } from "../model/library";
 import { EXAMPLES } from "./examples";
 import { Engine } from "../sim/engine";
 import type { Part, Project, Wire } from "../model/types";
+import { PUZZLES } from "../cpu8/puzzles";
 
 describe("research tree", () => {
   it("is well formed: deps exist, point backwards, refs are real", () => {
@@ -20,6 +21,7 @@ describe("research tree", () => {
       if (n.kind === "level") expect(LEVELS.some((l) => l.id === n.ref), n.ref).toBe(true);
       if (n.kind === "topic") expect(TOPICS.some((t) => t.id === n.ref), n.ref).toBe(true);
       if (n.kind === "milestone") expect(CHECKS[n.ref], n.ref).toBeTypeOf("function");
+      if (n.kind === "program") expect(PUZZLES.some((p) => p.id === n.ref), n.ref).toBe(true);
       for (const p of n.unlocks ?? []) expect(LIBRARY[p], p).toBeDefined();
     }
   });
@@ -39,6 +41,18 @@ describe("research tree", () => {
     }
     expect(done.size).toBe(NODES.length);
     expect(done.has("ms-gpu")).toBe(true);
+  });
+  it("weaves every programming puzzle into the CPU chapter: code a little, build a little, run it on your build", () => {
+    for (const p of PUZZLES) expect(NODES.some((n) => n.kind === "program" && n.ref === p.id), p.id).toBe(true);
+    const tier = (id: string) => NODES.find((n) => n.id === id)!.tier;
+    // you program before you build the first CPU part, and the last puzzles come after the finale's prerequisites
+    expect(tier("pg-echo")).toBeLessThan(tier("lv-decode"));
+    expect(tier("pg-countdown")).toBeLessThan(tier("lv-breath"));
+    expect(tier("lv-loops")).toBeLessThan(tier("pg-sum"));
+    expect(tier("lv-memio")).toBeLessThan(tier("pg-reverse"));
+    expect(tier("lv-minibeta")).toBeLessThan(tier("pg-double-call"));
+    // the CPU chapter comes after the state machines
+    expect(NODES.find((n) => n.id === "lv-decode")!.deps).toContain("lv-lock");
   });
   it("never leaves you without an objective: every node's parts appear before milestones need them", () => {
     // milestones that need a part must come after the node that unlocks it

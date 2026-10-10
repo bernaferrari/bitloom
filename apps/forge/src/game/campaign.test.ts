@@ -15,7 +15,7 @@ describe("campaign structure", () => {
   it("chapters run in order and every chapter has levels", () => {
     for (let i = 1; i < LEVELS.length; i++) expect(LEVELS[i]!.chapter, LEVELS[i]!.id).toBeGreaterThanOrEqual(LEVELS[i - 1]!.chapter);
     CHAPTERS.en.forEach((name, ci) => expect(LEVELS.some((l) => l.chapter === ci), name).toBe(true));
-    expect(CHAPTERS.en).toEqual(["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Toward a GPU"]);
+    expect(CHAPTERS.en).toEqual(["First light", "Logic from NAND", "Arithmetic", "Memory", "State machines", "Your own CPU", "Toward a GPU"]);
   });
 
   it("keeps the first 23 levels", () => {

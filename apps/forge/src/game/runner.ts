@@ -4,6 +4,7 @@ import { Engine } from "../sim/engine";
 import { getProgress } from "../state/storage";
 import type { Level, LevelIO } from "./levels";
 import { LEVELS } from "./levels";
+import { runSpec, type CpuRun } from "../cpu8/harness";
 
 export interface CaseResult {
   inputs: Record<string, number>;
@@ -18,6 +19,13 @@ export interface RunResult {
   gates: number;
   /** The circuit never settled (a loop that keeps flipping). */
   oscillating: boolean;
+  /** CPU levels: one harness run per program and input queue (a case per run). */
+  cpu?: CpuRun[];
+}
+
+export interface RunOptions {
+  /** CPU levels: stop at the first failing program (live checking while you build). */
+  fast?: boolean;
 }
 
 const ioId = (label: string) => `io_${label}`;
@@ -67,9 +75,16 @@ function combos(ios: LevelIO[]): number[][] {
   return rows;
 }
 
-export function runLevel(level: Level, project: Project): RunResult {
+export function runLevel(level: Level, project: Project, opts: RunOptions = {}): RunResult {
   const e = new Engine();
   e.compile(project, project.main);
+  if (level.cpu) {
+    const runs = runSpec(project, level.cpu, { fast: opts.fast });
+    const total = level.cpu.programs.reduce((n, p) => n + Math.max(1, p.tests.length), 0);
+    const cases: CaseResult[] = Array.from({ length: total }, (_, i) => ({ inputs: {}, expected: {}, got: {}, pass: !!runs[i]?.pass }));
+    const oscillating = e.oscillating || runs.some((r) => r.failure?.message.includes("never settles"));
+    return { cases, pass: runs.length === total && runs.every((r) => r.pass), gates: e.stats().gates, oscillating, cpu: runs };
+  }
   const main = project.circuits[project.main]!;
   const cases: CaseResult[] = [];
   const inPart = (l: string) => findIO(main, l, "input");
@@ -90,7 +105,7 @@ export function runLevel(level: Level, project: Project): RunResult {
   };
 
   if (level.fn) {
-    for (const row of combos(level.inputs)) {
+    for (const row of level.cases ?? combos(level.inputs)) {
       const inputs: Record<string, number> = {};
       level.inputs.forEach((io, i) => {
         inputs[io.label] = row[i]!;
@@ -168,6 +183,25 @@ export function buildLevelProject(level: Level): Project {
     levelId: level.id,
     updatedAt: Date.now(),
   };
+}
+
+/**
+ * Levels that grow your earlier work (the CPU datapath) start from your solution to `level.carry`:
+ * its parts and wires come along, the pins are the new level's.
+ */
+export function carryOver(level: Level, fresh: Project): Project {
+  const pr = level.carry ? getProgress()[level.carry] : undefined;
+  const sol = pr?.circuits[pr.main];
+  if (!pr || !sol) return fresh;
+  const main = fresh.circuits[fresh.main]!;
+  const pins = new Map(main.parts.map((p) => [p.id, p]));
+  const parts = [...main.parts, ...sol.parts.filter((p) => !LIBRARY[p.kind]?.boundary && !pins.has(p.id))];
+  const ids = new Set(parts.map((p) => p.id));
+  const wires = sol.wires.filter((w) => ids.has(w.from.part) && ids.has(w.to.part));
+  const circuits: Record<string, Circuit> = { ...fresh.circuits };
+  for (const [id, c] of Object.entries(pr.circuits)) if (id !== pr.main && !circuits[id]) circuits[id] = c;
+  circuits[fresh.main] = { ...main, parts, wires, notes: sol.notes ?? [] };
+  return { ...fresh, circuits };
 }
 
 /** Chips earned by solving campaign levels (each level's solution becomes a reusable chip). */

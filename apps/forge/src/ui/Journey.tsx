@@ -10,6 +10,8 @@ import { getProgress } from "../state/storage";
 import { editor } from "../state/editor";
 import { useStore } from "../state/store";
 import { readStars } from "./OrderComplete";
+import { PUZZLES } from "../cpu8/puzzles";
+import { readProgramStars } from "../cpu8/progress";
 import { Logo } from "./icons";
 import { LocalePicker } from "./LocalePicker";
 import { useT } from "./useT";
@@ -34,6 +36,28 @@ const LEVEL_TOPIC: Record<string, string> = {
   checker: "parallel",
   blend: "info",
   alu: "isa",
+  // Your own CPU
+  decode: "isa",
+  alu8: "isa",
+  regfile8: "beta",
+  pc8: "beta",
+  breath: "beta",
+  loops: "beta",
+  memio: "beta",
+  minibeta: "beta",
+};
+
+/** The course topic each programming puzzle exercises. */
+export const PROGRAM_TOPIC: Record<string, string> = {
+  echo: "asm",
+  add2: "asm",
+  countdown: "asm",
+  sum: "asm",
+  mul: "asm",
+  max: "asm",
+  fib: "asm",
+  reverse: "beta",
+  "double-call": "stacks",
 };
 
 export interface TopicMastery {
@@ -52,6 +76,7 @@ export function topicMastery(): TopicMastery[] {
   const done = readDone();
   const solved = getProgress();
   const hub = readHub();
+  const programs = readProgramStars();
   return TOPICS.map((t) => {
     let did = done[t.id] ? 2 : 0;
     let of = 2;
@@ -59,6 +84,11 @@ export function topicMastery(): TopicMastery[] {
       if (LEVEL_TOPIC[l.id] === t.id) {
         of++;
         if (solved[l.id]) did++;
+      }
+    for (const p of PUZZLES)
+      if (PROGRAM_TOPIC[p.id] === t.id) {
+        of++;
+        if (programs[p.id]) did++;
       }
     for (const o of ORDERS)
       if (INSIGHTS[`order:${o.id}`]?.topic === t.id) {

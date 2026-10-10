@@ -180,7 +180,8 @@ export function Editor() {
           </>
         )}
         <LevelPanel />
-        {view === "2d" && <ObjectivesHUD />}
+        {/* in the game layout the goal card / order bar carry the objective; the HUD would collide with the hotbar */}
+        {view === "2d" && !game && <ObjectivesHUD />}
         {game ? (
           <>
             {workshop && active === project.main && <OrderHud dockOpen={dock} onToggleDock={() => setDock(!dock)} />}

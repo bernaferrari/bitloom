@@ -176,6 +176,7 @@ addStrings("zh-TW", {
   "research.learn": "學習",
   "research.milestone": "里程碑",
   "research.order": "樞紐訂單",
+  "research.program": "程式",
   "research.workshop": "工作坊",
   "research.unlocks": "解鎖",
   "research.parts": "個元件",

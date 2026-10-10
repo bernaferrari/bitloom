@@ -1,4 +1,5 @@
 import type { Level, SeqStep } from "./levels";
+import { CPU_LEVELS } from "./cpuLevels";
 
 /**
  * Campaign levels for chapters 2–5 added after the first 23 (see docs/campaign.md).
@@ -692,4 +693,7 @@ export const CAMPAIGN_LEVELS: Record<string, Omit<Level, "id">> = {
     ),
     par: 25,
   },
+
+  /* ---------------- Chapter 6 — Your own CPU (cpuLevels.ts) ---------------- */
+  ...CPU_LEVELS,
 };

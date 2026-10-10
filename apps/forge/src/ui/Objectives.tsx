@@ -92,6 +92,7 @@ export function goToNode(n: ResearchNode) {
     const lv = levelById(n.ref);
     if (lv) startLevel(lv);
   } else if (n.kind === "topic") editor.set({ screen: "course", courseTopic: n.ref });
+  else if (n.kind === "program") editor.set({ screen: "programs", programId: n.ref });
   else {
     // milestones and hub orders both happen in the workshop
     const s = editor.get();
@@ -99,7 +100,7 @@ export function goToNode(n: ResearchNode) {
   }
 }
 
-const KIND_LABEL: Record<string, string> = { level: "research.build", topic: "research.learn", milestone: "research.milestone", order: "research.order" };
+const KIND_LABEL: Record<string, string> = { level: "research.build", topic: "research.learn", milestone: "research.milestone", order: "research.order", program: "research.program" };
 
 /* ---------- Floating objectives (editor) ---------- */
 

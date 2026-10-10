@@ -2,7 +2,9 @@ import { partLabel, tx, type Locale } from "../i18n";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS } from "../game/lessons";
 import { CHAPTERS, LEVELS, levelById, type Level } from "../game/levels";
-import { buildLevelProject, runLevel, type RunResult } from "../game/runner";
+import { buildLevelProject, carryOver, runLevel, type RunResult } from "../game/runner";
+import { CpuTicker, CpuTrace } from "../cpu8/CpuView";
+import { failureText } from "../cpu8/harness";
 import { diagnose, type Diagnosis } from "../game/diagnose";
 import { HINTS } from "../game/hints";
 import { hasTried, hintReached, isAssisted, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
@@ -26,7 +28,7 @@ export function startLevel(level: Level) {
     // keep the player's work but refresh unlocked chips
     const circuits = { ...fresh.circuits, ...Object.fromEntries(Object.entries(stored.circuits).filter(([id]) => id === stored.main || !fresh.circuits[id])) };
     loadProject({ ...stored, circuits });
-  } else loadProject(fresh);
+  } else loadProject(level.carry ? carryOver(level, fresh) : fresh);
   editor.set({ levelPanel: true, running: false, bottom: null });
 }
 
@@ -54,9 +56,12 @@ export function LevelPanel() {
   const [ghostOn, setGhostOn] = useState(true);
   const [toy, setToy] = useState<string | null>(null);
   const [settled, setSettled] = useState(false);
+  /** CPU levels: which program run is playing on the little screen during a check. */
+  const [playing, setPlaying] = useState<number | null>(null);
 
   useEffect(() => {
     setResult(null);
+    setPlaying(null);
     setPanel(null);
     const r = level ? hintReached(level.id) : -1;
     setReached(r);
@@ -65,7 +70,10 @@ export function LevelPanel() {
   }, [level?.id]);
   const circuit = project.circuits[project.main];
   // Invalidate results when the circuit changes.
-  useEffect(() => setResult(null), [circuit]);
+  useEffect(() => {
+    setResult(null);
+    setPlaying(null);
+  }, [circuit]);
   // Diagnosis speaks only once the player pauses, never mid-gesture.
   useEffect(() => {
     setSettled(false);
@@ -73,7 +81,8 @@ export function LevelPanel() {
     return () => clearTimeout(tm);
   }, [circuit]);
   // Live checking: every edit re-runs the tests silently, so rows go green as you build.
-  const live = useMemo(() => (level && active === project.main ? runLevel(level, project) : null), [level, project, active]);
+  // (CPU levels stop at the first failing program while you build: the full run happens on the check.)
+  const live = useMemo(() => (level && active === project.main ? runLevel(level, project, { fast: true }) : null), [level, project, active]);
   const livePass = !!live?.pass;
   // No "Test" button: the moment the circuit is right, the check plays by itself
   // (after a short beat, so a half-placed wire never triggers it mid-gesture).
@@ -123,43 +132,71 @@ export function LevelPanel() {
     }
   };
 
+  const finish = (r: RunResult) => {
+    setShown(r.cases.length);
+    if (!r.pass) {
+      setPanel("table");
+      if (level.cpu) return;
+      // park the circuit on the most telling wrong row, so what you see is what failed
+      const dg = diagnose(level, r, circuit);
+      show(r.cases[dg?.row ?? r.cases.findIndex((x) => !x.pass)]);
+      return;
+    }
+    setPanel(null);
+    saveProgress(level.id, { best: r.gates, solvedAt: Date.now(), main: project.main, circuits: project.circuits });
+    recordSolve(level.id, usedHelp(level.id));
+    newParts(level).forEach(markTried);
+    saveProject(project);
+    notifyProgress();
+    sfx("success");
+    celebrate();
+    // the chapter finale gets a second wave
+    if (level.id === "minibeta") setTimeout(celebrate, 900);
+    if (level.unlock && next) setTimeout(() => toast(t("level.unlock", { name: level.unlock!.name }), "ok"), 700);
+  };
+
   const test = () => {
     const r = runLevel(level, project);
     setResult(r);
     setShown(0);
+    if (level.cpu) {
+      // CPU levels play each program on a little screen: PC, instruction and outputs ticking
+      setPanel(null);
+      setPlaying(r.cpu?.length ? 0 : null);
+      if (!r.cpu?.length) finish(r);
+      return;
+    }
     const chunk = Math.max(1, Math.ceil(r.cases.length / 32));
     let i = 0;
-    const iv = setInterval(() => {
-      i = Math.min(r.cases.length, i + chunk);
-      setShown(i);
-      const c = r.cases[i - 1];
-      show(c);
-      if (c) sfx(c.pass ? "tick" : "fail");
-      // every row runs (never stop at the first failure): you see the whole picture at once
-      if (i >= r.cases.length) {
-        clearInterval(iv);
-        setShown(r.cases.length);
-        if (!r.pass) {
-          setPanel("table");
-          // park the circuit on the most telling wrong row, so what you see is what failed
-          const dg = diagnose(level, r, circuit);
-          show(r.cases[dg?.row ?? r.cases.findIndex((x) => !x.pass)]);
+    const iv = setInterval(
+      () => {
+        i = Math.min(r.cases.length, i + chunk);
+        setShown(i);
+        const c = r.cases[i - 1];
+        show(c);
+        if (c) sfx(c.pass ? "tick" : "fail");
+        // every row runs (never stop at the first failure): you see the whole picture at once
+        if (i >= r.cases.length) {
+          clearInterval(iv);
+          finish(r);
         }
-        if (r.pass) {
-          setPanel(null);
-          saveProgress(level.id, { best: r.gates, solvedAt: Date.now(), main: project.main, circuits: project.circuits });
-          recordSolve(level.id, usedHelp(level.id));
-          newParts(level).forEach(markTried);
-          saveProject(project);
-          notifyProgress();
-          sfx("success");
-          celebrate();
-          if (level.unlock && next) setTimeout(() => toast(t("level.unlock", { name: level.unlock!.name }), "ok"), 700);
-        }
-      }
-    }, Math.max(60, Math.min(380, 2400 / Math.min(32, r.cases.length))));
+      },
+      Math.max(60, Math.min(380, 2400 / Math.min(32, r.cases.length))),
+    );
   };
   autoTest.current = test;
+  /** One program finished playing: next one, or stop at the first that failed. */
+  const played = (k: number) => {
+    const r = result;
+    const run = r?.cpu?.[k];
+    if (!r || !run) return;
+    sfx(run.pass ? "tick" : "fail");
+    setShown(k + 1);
+    if (!run.pass || k + 1 >= r.cpu!.length) {
+      setPlaying(null);
+      finish(r);
+    } else setPlaying(k + 1);
+  };
 
   const inputs = level.inputs.map((i) => i.label);
   const outputs = level.outputs.map((o) => o.label);
@@ -174,6 +211,11 @@ export function LevelPanel() {
   // Why it isn't right yet: after a failed check, or once the player pauses with a wrong circuit.
   const failed = done && result && !result.pass ? result : null;
   const why: Diagnosis | null = failed ? diagnose(level, failed, circuit) : settled && live && !live.pass && hasWork(circuit) ? diagnose(level, live, circuit) : null;
+  // CPU levels: the harness names the first cycle that went wrong (unless a pin isn't even wired yet)
+  const cpuRuns = (failed ?? (result && !done ? null : live))?.cpu;
+  const pinWhy = why?.key === "unwiredOut" || why?.key === "unwiredIn";
+  const shownWhy = level.cpu && !pinWhy ? null : why;
+  const cpuBad = level.cpu && panel !== "table" && why?.key !== "unwiredOut" && why?.key !== "unwiredIn" && (failed || (settled && hasWork(circuit))) ? cpuRuns?.find((r) => !r.pass) : undefined;
   const whyCase = why?.row !== undefined ? (failed ?? live)?.cases[why.row] : undefined;
 
   const openHint = () => {
@@ -246,6 +288,27 @@ export function LevelPanel() {
           </div>
           <NextObjective className="btn go lv-next" />
         </div>
+      ) : null}
+      {solved ? (
+        result?.cpu ? (
+          <div className={`cpu-done${level.id === "minibeta" ? " finale" : ""}`}>
+            {level.id === "minibeta" ? (
+              <>
+                <b>You built a computer.</b>
+                <p>
+                  From NAND gates to a CPU that ran {result.cpu.length} programs and {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions, exactly like the reference. Now write your own programs and run them on it.
+                </p>
+                <button className="btn primary" onClick={() => editor.set({ screen: "programs", programId: undefined })}>
+                  Run your programs on your CPU →
+                </button>
+              </>
+            ) : (
+              <p>
+                Your CPU ran {result.cpu.length} programs, {result.cpu.reduce((n, r) => n + r.cycles.length, 0)} instructions in all, cycle for cycle like the reference.
+              </p>
+            )}
+          </div>
+        ) : null
       ) : (
         <>
           {/* the "Try it" moment comes before the puzzle and steps aside once you start building */}
@@ -277,17 +340,25 @@ export function LevelPanel() {
               )}
             </span>
           </div>
-          {why && (
-            <button
-              className={`lv-why${failed ? " failed" : ""}`}
-              onClick={() => {
-                setPanel("table");
-                show(whyCase);
-              }}
-            >
+          {playing !== null && result?.cpu?.[playing] && <CpuTicker key={playing} run={result.cpu[playing]!} ms={Math.max(260, Math.min(1100, 5200 / result.cpu.length))} onDone={() => played(playing)} label={`${playing + 1}/${result.cpu.length} · ${result.cpu[playing]!.name}`} />}
+          {cpuBad ? (
+            <button className={`lv-why${failed ? " failed" : ""}`} onClick={() => setPanel("table")}>
               {failed ? <b>{t("level.fail")}. </b> : null}
-              {t(`diag.${why.key}`, why.vars)}
+              {cpuBad.name}: {failureText(cpuBad)}
             </button>
+          ) : (
+            shownWhy && (
+              <button
+                className={`lv-why${failed ? " failed" : ""}`}
+                onClick={() => {
+                  setPanel("table");
+                  show(whyCase);
+                }}
+              >
+                {failed ? <b>{t("level.fail")}. </b> : null}
+                {t(`diag.${shownWhy.key}`, shownWhy.vars)}
+              </button>
+            )
           )}
         </>
       )}
@@ -296,15 +367,7 @@ export function LevelPanel() {
         <div className="lv-extra lv-ladder">
           <div className="lv-rungs" role="tablist" aria-label={t("hint.of", { n: rung + 1, total: hints.length })}>
             {hints.map((_, i) => (
-              <button
-                key={i}
-                role="tab"
-                aria-selected={i === rung}
-                aria-label={t("hint.goTo", { n: i + 1 })}
-                disabled={i > reached}
-                className={`lv-rung${i === rung ? " on" : ""}${i <= reached ? " seen" : ""}`}
-                onClick={() => setRung(i)}
-              />
+              <button key={i} role="tab" aria-selected={i === rung} aria-label={t("hint.goTo", { n: i + 1 })} disabled={i > reached} className={`lv-rung${i === rung ? " on" : ""}${i <= reached ? " seen" : ""}`} onClick={() => setRung(i)} />
             ))}
             <small>{t("hint.of", { n: rung + 1, total: hints.length })}</small>
           </div>
@@ -336,7 +399,8 @@ export function LevelPanel() {
           </details>
         </div>
       )}
-      {panel === "table" && (
+      {panel === "table" && level.cpu && <div className="lv-extra cpu-extra">{cpuRuns?.length ? <CpuTrace runs={cpuRuns} /> : <p>Build a CPU, and every program it must run shows up here, cycle by cycle.</p>}</div>}
+      {panel === "table" && !level.cpu && (
         <div className="lv-extra cases scroll">
           <table>
             <thead>
@@ -383,11 +447,23 @@ function TryIt({ part, locale, onDone }: { part: string; locale: Locale; onDone:
   const t = useT();
   const toy = TOYS[part]!;
   const [ins, setIns] = useState(() => toy.ins.map(() => 0));
-  const [outs, setOuts] = useState(() => toy.step(toy.ins.map(() => 0), toy.ins.map(() => 0), toy.outs.map(() => 0)));
+  const [outs, setOuts] = useState(() =>
+    toy.step(
+      toy.ins.map(() => 0),
+      toy.ins.map(() => 0),
+      toy.outs.map(() => 0),
+    ),
+  );
   useEffect(() => {
     const zero = toy.ins.map(() => 0);
     setIns(zero);
-    setOuts(toy.step(zero, zero, toy.outs.map(() => 0)));
+    setOuts(
+      toy.step(
+        zero,
+        zero,
+        toy.outs.map(() => 0),
+      ),
+    );
   }, [part]);
   const chip = part.startsWith("chip:") ? levelById(part.slice(5)) : undefined;
   const short = chip?.unlock?.name ?? partLabel(locale, part, LIBRARY[part]?.name ?? part);

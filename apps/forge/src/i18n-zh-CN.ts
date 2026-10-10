@@ -176,6 +176,7 @@ addStrings("zh-CN", {
   "research.learn": "学习",
   "research.milestone": "里程碑",
   "research.order": "枢纽订单",
+  "research.program": "程序",
   "research.workshop": "车间",
   "research.unlocks": "解锁",
   "research.parts": "个元件",

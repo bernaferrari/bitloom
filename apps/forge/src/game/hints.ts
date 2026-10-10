@@ -1020,4 +1020,53 @@ Object.assign(HINTS, {
     e("Keep a 2-bit count Q in flip-flops clocked by P. The key wanted at count 0, 1, 2, 3 is 2, 0, 3, 1: its top bit is NOT Q0, its low bit is Q1."),
     e("match = (K1 XOR Q0) AND (K0 XOR Q̅1). Next Q = match ? Q + 1 : 0. A third flip-flop holds U: next U = U OR (match AND Q = 3). 25 gates."),
   ],
+  /* ---- Chapter 6: Your own CPU ---- */
+  decode: [
+    e("For each control line, which instructions need it on? Look down one column of the table."),
+    e("A decoder turns OP into 16 lines, one per instruction, like a light for each. Then a control line is just 'any of these instructions': an OR."),
+    e("Decoder (4 select bits) on OP. BSEL = OR of lines 8–11 (ADDC, ANDC, LD, ST). WERF is every line except ST, so it's NOT line 11. MWR, BEQ, BNE and JMP are single lines."),
+    e("ALUFN bit 0 = OR(1,3,5,7), bit 1 = OR(2,3,6,7,9), bit 2 = OR(4,5,6,7), bit 3 = line 15. WDSEL bit 0 = OR(12,13,14), bit 1 = line 10. Merge the bits. Par 16. A ROM holding the whole table works too."),
+  ],
+  alu8: [
+    e("You can't decide which job to do before you see FN. What if you did all nine jobs at once?"),
+    e("Compute every answer in parallel, then let FN choose, like your 4-bit ALU but wider. A − B is A + NOT B + 1: an adder with its carry-in set to 1."),
+    e("An 8-way chooser (3 select bits) takes FN bits 0–2 and picks A+B, A−B, AND, OR, XOR, A=B, A<B, A<<B. A second chooser on FN bit 3 swaps in A>>B. A comparator gives = and <; merge each into bit 0 of a byte."),
+    e("A shift by B is three stages: shift by 1 if B0, by 2 if B1, by 4 if B2. Each stage is a chooser between x and x with its bits moved over (split, then merge one place along with a 0 coming in). Par 4."),
+  ],
+  regfile8: [
+    e("You built a register file in Memory. What changes when R3 must always be 0?"),
+    e("R3 doesn't need to remember anything: it's a constant 0 sitting at input 3 of each read chooser. So you only need three real registers."),
+    e("Three 8-bit registers, all fed by WD and CLK. A decoder on WA lights one line; register i loads when (line i) AND WE. Line 3 goes nowhere."),
+    e("Two 4-way choosers, 8 bits wide: inputs R0, R1, R2 and a constant 0. One is selected by RA and drives A, the other by RB and drives B. Par 3: just the three ANDs."),
+  ],
+  pc8: [
+    e("At every tick the PC loads one of three addresses. Which three?"),
+    e("PC + 1 (keep going), LIT (a branch) or RA (a jump). Make all three, and let PCSEL choose which one the register loads."),
+    e("An 8-bit register holds PC. An adder makes PC + 1 (add a constant 1): that's also PC1. A 4-way chooser picks PC + 1, LIT, RA by PCSEL into the register's D."),
+    e("Wire RST to the register's clr pin, so reset wins over everything. Input 3 of the chooser is never used: give it RA. Par 0: it's all parts you already have."),
+  ],
+  breath: [
+    e("Follow one instruction: where does PC go, what comes back on INSTR, and where does the answer end up?"),
+    e("Fetch, decode, execute, write back. PC addresses the instruction. Its bits split into OP, Rc, Ra and the literal. Registers feed the ALU, and the answer goes back into Rc at the tick."),
+    e("Split INSTR: OP = bits 12–15, Rc = 10–11, Ra = 8–9, literal = 0–7. Your PC chip with PCSEL 0. Registers: WA = Rc, RA = Ra, RB = Rc (OUT reads Rc). ALU (FN 0) adds read port A and the literal; its result is WD."),
+    e("OUT is a store, OP 11: OUTEN = that decoder line, OUT = read port B. WE = NOT(store), so ADDC writes and OUT doesn't. RST goes to your PC. After a check, Table shows every cycle."),
+  ],
+  loops: [
+    e("A branch changes two things: the next PC, and (sometimes) a register. Which one is new here?"),
+    e("BEQ/BNE look at Ra: is it 0? If the branch is taken, PC loads the literal instead of PC + 1. Either way Rc gets PC + 1, the return address."),
+    e("Compare read port A with 0 (a comparator against a constant 0). take = (BEQ AND zero) OR (BNE AND NOT zero). Feed take to your PC's PCSEL bit 0."),
+    e("Write-back now has two sources: the ALU, or PC + 1 for branches. A chooser picks PC1 when the instruction is BEQ or BNE (WDSEL bit 0 from your Control chip). HALT() is a taken branch to itself, so nothing else is needed."),
+  ],
+  memio: [
+    e("LD and ST already compute an address: Ra + literal, with the ALU. Where should that address go?"),
+    e("Memory is a RAM: its address is the ALU result. ST writes read port B (Rc) there at the tick; LD reads it back into Rc. Addresses 254 and 255 are the doors to the outside world."),
+    e("RAM with 8 address bits. A = ALU result, D = read port B, WE = MWR, CLK = CLK. Write-back gets a third source, memory (WDSEL = 2). OUTEN = ST AND (address = 255), not every ST any more."),
+    e("INRD = LD AND (address = 254). When it's 1, the value loaded is IN instead of the RAM: a chooser on that comparison. Keep stores to 255 out of the RAM (WE = MWR AND NOT address-is-255)."),
+  ],
+  minibeta: [
+    e("What's still missing? Look for instructions that use Rb, and the one that jumps to a register."),
+    e("OP instructions use read port B as the ALU's second number; ADDC, ANDC, LD and ST use the literal. Stores read Rc on port B, everything else reads Rb. JMP loads PC from Ra."),
+    e("BSEL chooses port B or the literal for the ALU's B. RA2SEL chooses Rb or Rc as port B's address. ALUFN from your Control chip goes into the ALU's FN."),
+    e("PCSEL bit 1 = JMP, so the PC chooser picks Ra. Every control line comes from your Control chip now. If a program fails, the trace names the first cycle that went wrong and the instruction that caused it."),
+  ],
 } satisfies Record<string, Text[]>);

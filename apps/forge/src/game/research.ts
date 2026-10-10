@@ -3,6 +3,7 @@ import { getProgress } from "../state/storage";
 import { readDone, markDone } from "../course/progress";
 import { readHub } from "./hub";
 import { createStore, useStore } from "../state/store";
+import { readProgramStars } from "../cpu8/progress";
 
 /** Bumped whenever research may have changed, so palettes and objectives re-render. */
 export const researchBus = createStore({ v: 0 });
@@ -14,12 +15,12 @@ export const useResearchVersion = () => useStore(researchBus, (s) => s.v);
  * in your own workshop — and finishing it unlocks the next nodes and new parts.
  */
 
-export type NodeKind = "level" | "topic" | "milestone" | "order";
+export type NodeKind = "level" | "topic" | "milestone" | "order" | "program";
 
 export interface ResearchNode {
   id: string;
   kind: NodeKind;
-  /** level id, course topic id, or milestone id */
+  /** level id, course topic id, milestone id, hub order id, or programming puzzle id */
   ref: string;
   title: Text;
   icon: string;
@@ -34,6 +35,7 @@ export interface ResearchNode {
 const L = (ref: string, tier: number, deps: string[], icon: string, title: Text, unlocks?: string[]): ResearchNode => ({ id: `lv-${ref}`, kind: "level", ref, tier, deps, icon, title, unlocks });
 const C = (ref: string, tier: number, deps: string[], icon: string, title: Text, unlocks?: string[]): ResearchNode => ({ id: `tp-${ref}`, kind: "topic", ref, tier, deps, icon, title, unlocks });
 const O = (ref: string, deps: string[], icon: string, title: Text): ResearchNode => ({ id: `o-${ref}`, kind: "order", ref, tier: 0, deps, icon, title });
+const P = (ref: string, deps: string[], icon: string, title: Text): ResearchNode => ({ id: `pg-${ref}`, kind: "program", ref, tier: 0, deps, icon, title });
 const M = (ref: string, tier: number, deps: string[], icon: string, title: Text, goal: Text, unlocks?: string[]): ResearchNode => ({ id: `ms-${ref}`, kind: "milestone", ref, tier, deps, icon, title, goal, unlocks });
 
 export const NODES: ResearchNode[] = [
@@ -136,6 +138,24 @@ export const NODES: ResearchNode[] = [
   L("traffic", 6, ["lv-debounce"], "🚥", { en: "Traffic light", pt: "Semáforo" }),
   L("vending", 6, ["lv-traffic", "lv-sop"], "🥤", { en: "Vending machine", pt: "Máquina de venda" }),
   L("lock", 6, ["lv-vending", "lv-xnor"], "🔐", { en: "Combination lock", pt: "Cadeado de código" }),
+  // Chapter 6 — your own CPU. Programming is woven in: write a little code, build a little CPU, then run it on what you built.
+  P("echo", ["tp-isa"], "⌨️", { en: "Echo" }),
+  P("add2", ["pg-echo"], "⌨️", { en: "Add two numbers" }),
+  L("decode", 7, ["pg-add2", "lv-lock"], "📜", { en: "Read the instruction" }),
+  L("alu8", 7, ["lv-decode", "lv-sub4", "lv-barrel", "lv-lt4"], "🧮", { en: "8-bit ALU" }),
+  P("countdown", ["lv-alu8"], "⌨️", { en: "Countdown" }),
+  L("regfile8", 7, ["lv-alu8", "lv-regfile"], "🗄️", { en: "Registers R0–R3" }),
+  L("pc8", 7, ["lv-regfile8", "lv-counter4"], "👉", { en: "Where next?" }),
+  L("breath", 7, ["lv-pc8", "pg-countdown"], "🫁", { en: "First breath" }),
+  L("loops", 7, ["lv-breath"], "🔁", { en: "Loops" }),
+  P("sum", ["lv-loops"], "⌨️", { en: "Running total" }),
+  P("mul", ["pg-sum"], "⌨️", { en: "Multiply with adding" }),
+  L("memio", 7, ["lv-loops", "pg-sum"], "💾", { en: "Memory and input" }),
+  P("reverse", ["lv-memio"], "⌨️", { en: "Backwards" }),
+  P("max", ["pg-mul"], "⌨️", { en: "The biggest one" }),
+  P("fib", ["pg-mul"], "⌨️", { en: "Fibonacci" }),
+  L("minibeta", 7, ["lv-memio", "pg-reverse", "pg-max"], "🖥️", { en: "The Mini-Beta" }),
+  P("double-call", ["lv-minibeta"], "⌨️", { en: "Call a helper" }),
   // Hub orders — the factory loop. Each one wants many deliveries of a function you've learned to build.
   O("copy", ["lv-wire"], "📦", { en: "Hub: pass it on", pt: "Hub: passe adiante", fr: "Hub : fais passer", hi: "हब: आगे बढ़ाओ", "zh-TW": "樞紐：傳下去", "zh-CN": "枢纽：传下去" }),
   O("invert", ["lv-not", "o-copy"], "📦", { en: "Hub: opposites", pt: "Hub: opostos", fr: "Hub : contraires", hi: "हब: उलटे", "zh-TW": "樞紐：相反", "zh-CN": "枢纽：相反" }),
@@ -189,6 +209,7 @@ export function isDone(n: ResearchNode, done = readDone(), progress = getProgres
   if (n.kind === "level") return !!progress[n.ref];
   if (n.kind === "topic") return !!done[TOPIC_KEY(n.ref)];
   if (n.kind === "order") return readHub().completed.includes(n.ref);
+  if (n.kind === "program") return !!readProgramStars()[n.ref];
   return !!done[MS_KEY(n.ref)];
 }
 
@@ -211,7 +232,7 @@ export function researchState() {
 /** The 1–3 things to do next: lowest tier first, milestones and levels before reading. */
 export function objectives(max = 3): ResearchNode[] {
   const st = researchState();
-  const order: Record<NodeKind, number> = { order: 0, milestone: 1, level: 2, topic: 3 };
+  const order: Record<NodeKind, number> = { order: 0, milestone: 1, level: 2, program: 2, topic: 3 };
   return NODES.filter((n) => st.get(n.id) === "available")
     // the factory comes first (like the hub in Shapez), then whatever is earliest in the tree
     .sort((a, b) => (a.kind === "order" ? 0 : 1) - (b.kind === "order" ? 0 : 1) || a.tier - b.tier || order[a.kind] - order[b.kind])

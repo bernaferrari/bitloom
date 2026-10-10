@@ -571,4 +571,37 @@ Object.assign(LESSONS, {
     "A lock is a state machine that counts correct keys and forgets everything after a mistake.",
     "The state is (progress, open). Comparing the key with code[progress] is a chooser of constants, which simplified to two XORs here because the code was chosen well. A real keypad also needs an edge detector on every key and a timeout counter: both machines you've now built.",
   ),
+  /* ---- Chapter 6: Your own CPU ---- */
+  decode: lesson(
+    "The control unit reads an instruction's opcode and flips the switches that make the datapath do that instruction.",
+    "This is a lookup table from opcode to control signals, exactly the Beta's control ROM in 6.004. Hard-wired control (decoder + OR gates) is fast; a ROM is easy to change. Big CPUs like x86 decode complex instructions into micro-operations with a mix of both (microcode).",
+  ),
+  alu8: lesson(
+    "An ALU does every job at once and lets the function code pick which answer comes out.",
+    "Computing everything in parallel and selecting wastes some energy but keeps the delay to the slowest operation plus one chooser. Subtraction reuses the adder via two's complement (A + ¬B + 1). The barrel shifter's log₂(n) stages shift any amount in constant depth. CMPLT here is unsigned; the Beta's is signed, using the sign of A − B and overflow.",
+  ),
+  regfile8: lesson(
+    "Registers are the CPU's scratch paper: tiny, fast, and right next to the ALU.",
+    "A hardwired zero register (R31 on the Beta, x0 on RISC-V, R3 here) makes many operations free: MOVE is ADD with zero, a NOP writes to it, and comparisons with 0 need no constant. Two read ports and one write port per cycle match three-operand instructions.",
+  ),
+  pc8: lesson(
+    "The program counter remembers where you are in the program. Usually it counts up; branches and jumps load it instead.",
+    "PC + 1 here because every instruction is one word; the Beta counts bytes, so its PC goes up by 4. Saving PC + 1 in a register when you branch is how procedure calls remember where to return (BR(f, LP) then JMP(LP)). Reset forces a known starting address: every real CPU has a reset vector.",
+  ),
+  breath: lesson(
+    "Fetch, decode, execute, write back: every CPU repeats these four steps for every instruction, billions of times a second.",
+    "This is a single-cycle datapath: each instruction finishes in one clock period, so the period must cover the slowest path (PC → instruction memory → register read → ALU → register write setup). Instruction memory and data memory are separate here (a Harvard architecture), like the Beta's datapath diagrams.",
+  ),
+  loops: lesson(
+    "A branch is the CPU's way to decide: look at a register, then either go on or jump somewhere else. Loops are branches that jump back.",
+    "Conditional branches on 'register = 0' (Beta BEQ/BNE, RISC-V BEQZ) keep the hardware tiny: one zero detector and a chooser for the next PC. The condition is computed in the same cycle; pipelined CPUs instead guess (branch prediction) and undo if the guess was wrong.",
+  ),
+  memio: lesson(
+    "Memory holds more than the registers can. LD and ST move numbers between the two, and a couple of special addresses talk to the outside world.",
+    "Using ordinary loads and stores for devices is memory-mapped I/O: the address decoder decides whether an access goes to RAM or to a device. Real systems also need the CPU to wait for slow devices and to be interrupted by them, which you'll meet in Devices & interrupts.",
+  ),
+  minibeta: lesson(
+    "You built a computer: it runs any program you can write for it, and every part of it is something you made.",
+    "Any machine that can do arithmetic, branch on a result and use unbounded memory is Turing complete: with enough memory, your Mini-Beta can compute anything any computer can. The Beta in 6.004 is this exact design with 32-bit words and 32 registers. From here the work is speed: pipelining, caches, and many cores at once.",
+  ),
 } satisfies Record<string, Lesson>);

@@ -180,6 +180,7 @@ addStrings("hi", {
   "research.learn": "सीखो",
   "research.milestone": "माइलस्टोन",
   "research.order": "हब ऑर्डर",
+  "research.program": "प्रोग्राम",
   "research.workshop": "वर्कशॉप",
   "research.unlocks": "अनलॉक करता है",
   "research.parts": "पार्ट्स",

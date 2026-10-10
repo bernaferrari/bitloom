@@ -1,29 +1,38 @@
 import { useState } from "react";
 import { editor } from "../state/editor";
+import { useStore } from "../state/store";
 import { celebrate } from "../ui/Overlays";
 import { Logo } from "../ui/icons";
-import { MiniBetaLab } from "./Lab";
+import { NextObjective, notifyProgress, useResearch } from "../ui/Objectives";
+import { nodeById } from "../game/research";
+import { tx } from "../i18n";
+import { MiniBetaLab, myCpu } from "./Lab";
 import { PUZZLES } from "./puzzles";
 import { OPS } from "./isa";
-
-const STARS_KEY = "forge:cpu8:stars";
-const readStars = (): Record<string, number> => {
-  try {
-    return JSON.parse(localStorage.getItem(STARS_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
-};
+import { readProgramStars as readStars, saveProgramStars } from "./progress";
 
 /** Chapter 7: write programs for the Mini-Beta, the 8-bit CPU with the Beta's instruction set. */
 export function ProgramScreen() {
   const [stars, setStars] = useState(readStars);
-  const firstOpen = PUZZLES.findIndex((p) => !stars[p.id]);
-  const [idx, setIdx] = useState(Math.max(0, firstOpen));
+  const locale = useStore(editor, (s) => s.locale);
+  // puzzles open with the research map: each one sits in the CPU chapter, between the parts you build
+  const { state } = useResearch();
+  const open = (i: number) => state.get(`pg-${PUZZLES[i]!.id}`) !== "locked";
+  const asked = PUZZLES.findIndex((p) => p.id === editor.get().programId);
+  const firstOpen = PUZZLES.findIndex((p, i) => open(i) && !stars[p.id]);
+  const [idx, setIdx] = useState(asked >= 0 ? asked : Math.max(0, firstOpen));
   const [sheet, setSheet] = useState(false);
   const pz = PUZZLES[idx]!;
-  // a puzzle opens once the one before it is solved: one new idea at a time
-  const open = (i: number) => i === 0 || !!stars[PUZZLES[i - 1]!.id];
+  /** What to finish before a locked puzzle opens. */
+  const needs = (i: number) =>
+    (nodeById(`pg-${PUZZLES[i]!.id}`)?.deps ?? [])
+      .filter((d) => state.get(d) !== "done")
+      .map((d) => {
+        const n = nodeById(d);
+        return n ? `${n.icon} ${tx(n.title, locale)}` : d;
+      })
+      .join(", ");
+  const hasCpu = !!myCpu();
 
   return (
     <div className="programs">
@@ -41,7 +50,7 @@ export function ProgramScreen() {
       <div className="pg-body">
         <nav className="pg-list">
           {PUZZLES.map((p, i) => (
-            <button key={p.id} className={`pg-item${i === idx ? " on" : ""}`} disabled={!open(i)} onClick={() => setIdx(i)}>
+            <button key={p.id} className={`pg-item${i === idx ? " on" : ""}`} disabled={!open(i)} onClick={() => setIdx(i)} title={open(i) ? undefined : `Opens after: ${needs(i)}`}>
               <span className="pg-n">{stars[p.id] ? "✓" : open(i) ? i + 1 : "🔒"}</span>
               <span className="pg-name">{p.title}</span>
               {stars[p.id] ? <span className="pg-stars">{"★".repeat(stars[p.id]!)}</span> : null}
@@ -50,6 +59,7 @@ export function ProgramScreen() {
         </nav>
         <main className="pg-main">
           <div className="pg-head">
+            {hasCpu && <span className="cpu-badge">Runs on your own CPU</span>}
             <h2>{pz.title}</h2>
             <p>{pz.story}</p>
             <p className="pg-idea">💡 {pz.idea}</p>
@@ -72,24 +82,37 @@ export function ProgramScreen() {
               </div>
             </div>
           )}
-          <MiniBetaLab
-            key={pz.id}
-            puzzle={pz}
-            onSolved={(_, s) => {
-              const all = readStars();
-              if ((all[pz.id] ?? 0) < s) {
-                all[pz.id] = s;
-                localStorage.setItem(STARS_KEY, JSON.stringify(all));
-                setStars({ ...all });
-              }
-              celebrate();
-            }}
-          />
-          {stars[pz.id] && idx < PUZZLES.length - 1 && (
-            <button className="btn go pg-next" onClick={() => setIdx(idx + 1)}>
-              Next: {PUZZLES[idx + 1]!.title} →
-            </button>
+          {!open(idx) ? (
+            <div className="cpu-locked">
+              <b>🔒 Not yet</b>
+              <p>This puzzle opens on the map after: {needs(idx)}.</p>
+              <NextObjective className="btn go" />
+            </div>
+          ) : (
+            <MiniBetaLab
+              key={pz.id}
+              puzzle={pz}
+              onSolved={(_, s) => {
+                if (saveProgramStars(pz.id, s)) {
+                  setStars(readStars());
+                  notifyProgress();
+                }
+                celebrate();
+              }}
+            />
           )}
+          {stars[pz.id] &&
+            idx < PUZZLES.length - 1 &&
+            (open(idx + 1) ? (
+              <button className="btn go pg-next" onClick={() => setIdx(idx + 1)}>
+                Next: {PUZZLES[idx + 1]!.title} →
+              </button>
+            ) : (
+              <div className="cpu-next">
+                <span>Next puzzle opens after: {needs(idx + 1)}</span>
+                <NextObjective className="btn go" />
+              </div>
+            ))}
         </main>
       </div>
     </div>

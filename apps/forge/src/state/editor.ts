@@ -50,6 +50,8 @@ export interface EditorState {
   future: Project[];
   screen: "home" | "editor" | "course" | "research" | "journey" | "programs";
   courseTopic: string;
+  /** Programming puzzle to open on the programs screen (set by the research map). */
+  programId?: string;
   /** Set when the lab was opened from a course card, so we can offer a way back. */
   fromCourse: boolean;
   levelPanel: boolean;

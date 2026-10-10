@@ -20,6 +20,8 @@ const COL = 210;
 const ROW = 96;
 /** Room above the nodes for the chapter landmarks. */
 const TOP = 64;
+/** Extra room when chapter labels have to stack. */
+const LABEL_ROW = 26;
 const W = 176;
 const H = 70;
 
@@ -32,21 +34,6 @@ export function Research() {
   const stars = readStars();
 
   const layout = useMemo(() => {
-    const byTier = new Map<number, ResearchNode[]>();
-    for (const n of NODES) byTier.set(n.tier, [...(byTier.get(n.tier) ?? []), n]);
-    const pos = new Map<string, { x: number; y: number }>();
-    let maxRows = 0;
-    for (const [tier, list] of byTier) {
-      // keep each node near the average height of its parents to reduce crossings
-      const ordered = [...list].sort((a, b) => avgY(a) - avgY(b));
-      ordered.forEach((n, i) => pos.set(n.id, { x: 40 + tier * COL, y: TOP + i * ROW }));
-      maxRows = Math.max(maxRows, list.length);
-    }
-    function avgY(n: ResearchNode) {
-      const ys = n.deps.map((d) => pos.get(d)?.y ?? 0);
-      return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0;
-    }
-    const tiers = Math.max(...NODES.map((n) => n.tier)) + 1;
     // chapter landmarks: each chapter starts at the column of its earliest level
     const chapters: { name: string; x: number }[] = [];
     const names = CHAPTERS[locale] ?? CHAPTERS.en;
@@ -55,7 +42,31 @@ export function Research() {
       if (tiersOf.length) chapters.push({ name, x: 40 + Math.min(...tiersOf) * COL - 14 });
     });
     chapters.sort((a, b) => a.x - b.x);
-    return { pos, chapters, width: 80 + tiers * COL, height: TOP + 40 + maxRows * ROW };
+    // chapters that start in the same column would print on top of each other: stack them
+    const placed: { x: number; row: number }[] = [];
+    for (const c of chapters) {
+      let row = 0;
+      while (placed.some((p) => p.row === row && Math.abs(p.x - c.x) < 190)) row++;
+      placed.push({ x: c.x, row });
+      (c as { row?: number }).row = row;
+    }
+    const top = TOP + Math.max(0, ...chapters.map((c) => (c as { row?: number }).row ?? 0)) * LABEL_ROW;
+    const byTier = new Map<number, ResearchNode[]>();
+    for (const n of NODES) byTier.set(n.tier, [...(byTier.get(n.tier) ?? []), n]);
+    const pos = new Map<string, { x: number; y: number }>();
+    let maxRows = 0;
+    for (const [tier, list] of byTier) {
+      // keep each node near the average height of its parents to reduce crossings
+      const ordered = [...list].sort((a, b) => avgY(a) - avgY(b));
+      ordered.forEach((n, i) => pos.set(n.id, { x: 40 + tier * COL, y: top + i * ROW }));
+      maxRows = Math.max(maxRows, list.length);
+    }
+    function avgY(n: ResearchNode) {
+      const ys = n.deps.map((d) => pos.get(d)?.y ?? 0);
+      return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : 0;
+    }
+    const tiers = Math.max(...NODES.map((n) => n.tier)) + 1;
+    return { pos, chapters, width: 80 + tiers * COL, height: top + 40 + maxRows * ROW };
   }, [locale]);
 
   // open on the frontier: the next objective is centred, not the very first node
@@ -108,7 +119,7 @@ export function Research() {
       <div className="rs-canvas scroll" ref={scroller}>
         <div className="rs-world" style={{ width: layout.width, height: layout.height }}>
           {layout.chapters.map((c, i) => (
-            <div key={c.name} className="rs-chapter" style={{ left: c.x, height: layout.height }}>
+            <div key={c.name} className="rs-chapter" style={{ left: c.x, height: layout.height, ["--row" as string]: (c as { row?: number }).row ?? 0 }}>
               <span>
                 <i>{i + 1}</i> {c.name}
               </span>

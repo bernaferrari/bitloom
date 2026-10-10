@@ -179,6 +179,7 @@ addStrings("fr", {
   "research.learn": "Apprendre",
   "research.milestone": "Étape",
   "research.order": "Commande du hub",
+  "research.program": "Programme",
   "research.workshop": "Atelier",
   "research.unlocks": "Débloque",
   "research.parts": "composants",
