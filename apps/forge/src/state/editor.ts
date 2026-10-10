@@ -535,7 +535,7 @@ export function requestFit() {
 }
 
 export function setView(view: ViewMode) {
-  editor.set({ view, quickAdd: null, ...(view !== "2d" ? { placing: null } : {}) });
+  editor.set({ view, quickAdd: null, ...(view === "pcb" ? { placing: null } : {}) });
 }
 
 export function loadProject(project: Project, opts: { fit?: boolean } = {}) {

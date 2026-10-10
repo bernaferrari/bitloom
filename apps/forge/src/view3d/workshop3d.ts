@@ -13,6 +13,8 @@ import { S, extrude, labelTexture, roundedRectShape } from "./three-util";
 
 const SUPPLY = "#38bdf8";
 const DELIVERY = "#34d399";
+/** Delivery slot colours per lane status (hub sim): delivering, warming up, wrong, too big. */
+const LANE_TINT: Record<string, string> = { ok: "#34f5a0", warm: "#fbbf24", bad: "#ff5a6a", big: "#c084fc", idle: "#3b6b5c" };
 const LANE_TINTS = ["#60a5fa", "#a78bfa", "#34d399", "#fbbf24", "#f472b6", "#2dd4bf", "#fb923c", "#94a3b8"];
 const HALL_H = 0.38;
 
@@ -30,6 +32,8 @@ export interface Hub3D {
   /** A new item left the supply hall on this lane. */
   emit(lane: number | null): void;
   setOrder(o: OrderSign | null): void;
+  /** Tint each delivery slot by how its lane is doing (ok / warm / bad / big / idle). */
+  setLaneStatus(status: string[]): void;
   update(now: number, dt: number): void;
   /** World positions of each building (for the camera / effects). */
   deliveryCenter: THREE.Vector3 | null;
@@ -284,6 +288,15 @@ export function buildHub3D(layout: HubLayout, terms: TerminalBox[], lite: boolea
       if (lane !== null) portPulse.set(`supply${lane}`, Math.min(1, (portPulse.get(`supply${lane}`) ?? 0) + 0.6));
     },
     setOrder,
+    setLaneStatus(status) {
+      status.forEach((st, lane) => {
+        const mat = ports.get(`delivery${lane}`);
+        if (!mat) return;
+        const c = LANE_TINT[st] ?? DELIVERY;
+        mat.color.set(c);
+        mat.emissive.set(c);
+      });
+    },
     update,
     dispose() {
       for (const o of owned) o.dispose();

@@ -71,6 +71,35 @@ export function tagTexture(text: string, accent = "#7c8cff") {
 
 /* ---------- Shapes ---------- */
 
+/** Gate outlines in local schematic units (y down), converted to a shape with y negated. */
+export function gateShape(kind: string, W: number, H: number) {
+  const s = new THREE.Shape();
+  const bubble = kind === "nand" || kind === "nor" || kind === "xnor" || kind === "not";
+  const bw = bubble ? W - 0.07 : W;
+  if (kind === "and" || kind === "nand") {
+    const r = H / 2;
+    s.moveTo(0, 0);
+    s.lineTo(bw - r, 0);
+    s.absarc(bw - r, -r, r, Math.PI / 2, -Math.PI / 2, true);
+    s.lineTo(0, -H);
+    s.lineTo(0, 0);
+  } else if (kind === "or" || kind === "nor" || kind === "xor" || kind === "xnor") {
+    const inset = kind.includes("xor") || kind === "xnor" ? 0.05 : 0;
+    s.moveTo(inset, 0);
+    s.bezierCurveTo(bw * 0.45, 0, bw * 0.8, -H * 0.12, bw, -H / 2);
+    s.bezierCurveTo(bw * 0.8, -H * 0.88, bw * 0.45, -H, inset, -H);
+    s.quadraticCurveTo(inset + bw * 0.24, -H / 2, inset, 0);
+  } else {
+    const a = Math.min(H / 2, 0.09);
+    s.moveTo(0.02, -H / 2 + a);
+    s.lineTo(bw, -H / 2);
+    s.lineTo(0.02, -H / 2 - a);
+    s.lineTo(0.02, -H / 2 + a);
+  }
+  return s;
+}
+
+
 export function roundedRectShape(w: number, h: number, r: number) {
   const s = new THREE.Shape();
   r = Math.min(r, w / 2, h / 2);
@@ -170,12 +199,17 @@ interface Item {
   post: THREE.Matrix4;
   delay: number;
   partId?: string;
+  /** Freed slot (its part was removed); drawn with a zero matrix until reused. */
+  dead?: boolean;
 }
 
 export class Batch {
   items: Item[] = [];
   colors: number[] = [];
   emits: number[] = [];
+  /** Slots freed by removed parts, reused by the next live add. */
+  free: number[] = [];
+  capacity = 0;
   mesh: THREE.InstancedMesh | null = null;
   emitAttr: THREE.InstancedBufferAttribute | null = null;
   constructor(
@@ -189,10 +223,14 @@ export class Batch {
 const tmpM = new THREE.Matrix4();
 const tmpS = new THREE.Matrix4();
 const tmpC = new THREE.Color();
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 /**
  * Groups identical meshes into InstancedMeshes. Each item is `pre × riseScale × post`, so parts can
  * still "rise out of the floor" after a rebuild while being drawn in one call per shape.
+ *
+ * After `finalize`, the batches stay live: `add` writes straight into the instanced buffers (growing
+ * them when full) and `removePart` frees a part's slots, so editing one part never rebuilds the rest.
  */
 export class Batches {
   map = new Map<string, Batch>();
@@ -200,6 +238,8 @@ export class Batches {
   byPart = new Map<string, [Batch, number][]>();
   private maxDelay = 0;
   private settled = false;
+  private parent: THREE.Object3D | null = null;
+  private dirty = new Set<Batch>();
 
   add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material; rise?: boolean; cast?: boolean; receive?: boolean }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
     let b = this.map.get(key);
@@ -208,13 +248,33 @@ export class Batches {
       b = new Batch(m.geo, m.mat, m.rise ?? true, { cast: m.cast ?? true, receive: m.receive ?? true });
       this.map.set(key, b);
     }
-    const i = b.items.length;
-    b.items.push({ pre, post, delay, partId });
-    tmpC.set(color);
-    b.colors.push(tmpC.r, tmpC.g, tmpC.b);
-    tmpC.set(emit);
-    b.emits.push(tmpC.r, tmpC.g, tmpC.b);
-    if (b.rise) this.maxDelay = Math.max(this.maxDelay, delay);
+    let i: number;
+    const item: Item = { pre, post, delay, partId };
+    if (this.parent) {
+      // live: write into the GPU buffers directly
+      i = b.free.pop() ?? b.items.length;
+      b.items[i] = item;
+      if (!b.mesh) this.alloc(b, 16);
+      else if (i >= b.capacity) this.alloc(b, b.capacity * 2);
+      const mesh = b.mesh!;
+      mesh.setMatrixAt(i, tmpM.multiplyMatrices(pre, post));
+      mesh.setColorAt(i, tmpC.set(color));
+      tmpC.set(emit);
+      b.emitAttr!.setXYZ(i, tmpC.r, tmpC.g, tmpC.b);
+      mesh.count = Math.max(mesh.count, i + 1);
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
+      b.emitAttr!.needsUpdate = true;
+      this.dirty.add(b);
+    } else {
+      i = b.items.length;
+      b.items.push(item);
+      tmpC.set(color);
+      b.colors.push(tmpC.r, tmpC.g, tmpC.b);
+      tmpC.set(emit);
+      b.emits.push(tmpC.r, tmpC.g, tmpC.b);
+      if (b.rise) this.maxDelay = Math.max(this.maxDelay, delay);
+    }
     const ref: [Batch, number] = [b, i];
     if (partId) {
       const l = this.byPart.get(partId);
@@ -224,23 +284,86 @@ export class Batches {
     return ref;
   }
 
+  /** (Re)allocate a batch's InstancedMesh with room for `cap` instances, keeping what it held. */
+  private alloc(b: Batch, cap: number) {
+    const old = b.mesh;
+    const mesh = new THREE.InstancedMesh(b.geo, b.mat, cap);
+    mesh.castShadow = b.shadows.cast;
+    mesh.receiveShadow = b.shadows.receive;
+    const colors = new Float32Array(cap * 3);
+    const emits = new Float32Array(cap * 3);
+    if (old) {
+      (mesh.instanceMatrix.array as Float32Array).set(old.instanceMatrix.array as Float32Array);
+      colors.set(old.instanceColor!.array as Float32Array);
+      emits.set(b.emitAttr!.array as Float32Array);
+      mesh.count = old.count;
+    } else mesh.count = 0;
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
+    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    b.emitAttr = new THREE.InstancedBufferAttribute(emits, 3);
+    b.emitAttr.setUsage(THREE.DynamicDrawUsage);
+    b.geo.setAttribute("aEmit", b.emitAttr);
+    b.capacity = cap;
+    b.mesh = mesh;
+    if (old) {
+      old.parent?.remove(old);
+      old.dispose();
+    }
+    this.parent?.add(mesh);
+  }
+
   /** Create the InstancedMeshes and add them to a parent. */
   finalize(parent: THREE.Object3D) {
+    this.parent = parent;
     for (const b of this.map.values()) {
       const n = b.items.length;
-      const mesh = new THREE.InstancedMesh(b.geo, b.mat, n);
-      mesh.castShadow = b.shadows.cast;
-      mesh.receiveShadow = b.shadows.receive;
-      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(b.colors), 3);
-      b.emitAttr = new THREE.InstancedBufferAttribute(new Float32Array(b.emits), 3);
-      b.emitAttr.setUsage(THREE.DynamicDrawUsage);
-      mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
-      b.geo.setAttribute("aEmit", b.emitAttr);
-      b.mesh = mesh;
+      const cap = Math.max(16, Math.ceil(n * 1.25));
+      this.alloc(b, cap);
+      const mesh = b.mesh!;
+      (mesh.instanceColor!.array as Float32Array).set(b.colors);
+      (b.emitAttr!.array as Float32Array).set(b.emits);
+      b.colors = [];
+      b.emits = [];
       for (let i = 0; i < n; i++) mesh.setMatrixAt(i, tmpM.multiplyMatrices(b.items[i]!.pre, b.items[i]!.post));
+      mesh.count = n;
       mesh.computeBoundingSphere();
-      parent.add(mesh);
     }
+  }
+
+  /** Free every instance of a part (live). */
+  removePart(partId: string) {
+    const refs = this.byPart.get(partId);
+    if (!refs) return;
+    this.byPart.delete(partId);
+    for (const [b, i] of refs) {
+      const it = b.items[i];
+      if (!it || it.dead) continue;
+      it.dead = true;
+      b.free.push(i);
+      b.mesh?.setMatrixAt(i, ZERO);
+      if (b.mesh) b.mesh.instanceMatrix.needsUpdate = true;
+      this.dirty.add(b);
+    }
+  }
+
+  /** Draw a part as `pre × local × post` (drop / lift animations). Pass null to reset. */
+  setPartLocal(partId: string, local: THREE.Matrix4 | null) {
+    const refs = this.byPart.get(partId);
+    if (!refs) return;
+    for (const [b, i] of refs) {
+      const it = b.items[i];
+      if (!it || it.dead || !b.mesh) continue;
+      if (local) tmpM.multiplyMatrices(it.pre, local).multiply(it.post);
+      else tmpM.multiplyMatrices(it.pre, it.post);
+      b.mesh.setMatrixAt(i, tmpM);
+      b.mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  /** Refresh culling bounds after live edits. */
+  flush() {
+    for (const b of this.dirty) b.mesh?.computeBoundingSphere();
+    this.dirty.clear();
   }
 
   /** Animate the rise-from-the-floor (ms since build). Returns false once everything has landed. */
@@ -251,6 +374,7 @@ export class Batches {
       if (!b.rise || !b.mesh) continue;
       for (let i = 0; i < b.items.length; i++) {
         const it = b.items[i]!;
+        if (it.dead) continue;
         const t = Math.min(1, Math.max(0, (since - it.delay) / 420));
         const k = done ? 1 : Math.max(0.001, curve(t));
         tmpS.makeScale(1, k, 1);
@@ -261,6 +385,15 @@ export class Batches {
     }
     if (done) this.settled = true;
     return !done;
+  }
+
+  /** Skip the rise animation (edits after the first build land instantly). */
+  settle() {
+    this.settled = true;
+  }
+
+  get isSettled() {
+    return this.settled;
   }
 
   setColor(b: Batch, i: number, c: THREE.Color) {
@@ -289,9 +422,11 @@ export class Batches {
     for (const b of this.map.values()) {
       b.geo.dispose();
       b.mat.dispose();
+      b.mesh?.parent?.remove(b.mesh);
       b.mesh?.dispose();
     }
     this.map.clear();
     this.byPart.clear();
+    this.dirty.clear();
   }
 }

@@ -31,7 +31,8 @@ export function startPlacing(a: Available) {
     cancelPlacing();
     return;
   }
-  if (s.view !== "2d") setView("2d");
+  // the board (PCB) view is view-only; 2D, 2.5D and 3D can all place parts
+  if (s.view === "pcb") setView("2d");
   editor.set({ placing: { kind: a.kind, chip: a.chip?.id, rot: s.placing?.rot ?? 0 }, tool: "select", quickAdd: null });
   markSeen(a);
   sfx("pick");

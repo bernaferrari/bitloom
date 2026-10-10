@@ -120,7 +120,8 @@ export function Editor() {
           if (editor.get().placing) e.stopPropagation();
         }}
         onContextMenuCapture={(e) => {
-          if (!editor.get().placing) return;
+          // in 2.5D/3D right-drag orbits the camera; the 3D view handles right-click itself
+          if (!editor.get().placing || editor.get().view !== "2d") return;
           e.preventDefault();
           e.stopPropagation();
           cancelPlacing();

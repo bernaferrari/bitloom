@@ -1,0 +1,427 @@
+import * as THREE from "three";
+import type { PinSpec } from "../model/library";
+import type { Rot, Vec } from "../model/types";
+import { S, extrude, gateShape, roundedRectShape } from "./three-util";
+
+/*
+ * Build-mode visuals for the 3D world: the placement hologram, pin rings, the belt preview that
+ * follows a wire drag, selection frames, the box-select rectangle and landing dust. Everything is
+ * a handful of draw calls (instanced where it repeats) and lives in one group.
+ */
+
+const GATES = new Set(["and", "or", "nand", "nor", "xor", "xnor", "not", "buf"]);
+/** Accent per part family (same crayons as the hotbar). */
+export const FAMILY_HUE: Record<string, string> = {
+  io: "#2ee6a0",
+  gates: "#8b7bff",
+  wiring: "#38c6ff",
+  plexers: "#ffb02e",
+  arith: "#ff5fa2",
+  memory: "#b78bff",
+  chips: "#ffd23f",
+};
+export const PIN_IN = new THREE.Color("#7dd3fc");
+export const PIN_OUT = new THREE.Color("#fcd34d");
+const OK = new THREE.Color("#34f5a0");
+const BAD = new THREE.Color("#ff5a6a");
+const SEL = new THREE.Color("#8b9cff");
+
+/** A rounded outline with a soft inner glow; tinted per use. */
+let frameTex: THREE.CanvasTexture | null = null;
+function frameTexture() {
+  if (frameTex) return frameTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d")!;
+  x.shadowColor = "#fff";
+  x.shadowBlur = 10;
+  x.strokeStyle = "#fff";
+  x.lineWidth = 5;
+  x.beginPath();
+  x.roundRect(12, 12, 104, 104, 16);
+  x.stroke();
+  x.shadowBlur = 0;
+  x.fillStyle = "rgba(255,255,255,0.10)";
+  x.fill();
+  frameTex = new THREE.CanvasTexture(c);
+  frameTex.colorSpace = THREE.SRGBColorSpace;
+  return frameTex;
+}
+
+let softTex: THREE.CanvasTexture | null = null;
+/** White radial falloff (dust puffs, glow halos). */
+export function softTexture() {
+  if (softTex) return softTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d")!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.35, "rgba(255,255,255,0.45)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  softTex = new THREE.CanvasTexture(c);
+  return softTex;
+}
+
+/** Nine-slice-free trick: a frame plane stretched per instance still reads fine at these sizes. */
+const flat = (g: THREE.BufferGeometry) => g.rotateX(-Math.PI / 2);
+
+export interface GhostSpec {
+  kind: string;
+  family: string;
+  w: number;
+  h: number;
+  rot: Rot;
+  pins: PinSpec[];
+}
+
+/** Local transform of a part body for a rotation (matches the real parts and the 2D editor). */
+export function bodyOffset(rot: Rot, W: number, H: number, o: THREE.Object3D) {
+  o.position.set(0, 0, 0);
+  o.rotation.set(0, 0, 0);
+  if (rot === 1) {
+    o.position.set(H, 0, 0);
+    o.rotation.y = -Math.PI / 2;
+  } else if (rot === 2) {
+    o.position.set(W, 0, H);
+    o.rotation.y = -Math.PI;
+  } else if (rot === 3) {
+    o.position.set(0, 0, W);
+    o.rotation.y = (-3 * Math.PI) / 2;
+  }
+}
+
+export class BuildFx {
+  group = new THREE.Group();
+
+  /* placement hologram */
+  private ghost = new THREE.Group();
+  private ghostBody = new THREE.Group();
+  private ghostMat = new THREE.MeshStandardMaterial({ color: 0x8b7bff, emissive: 0x8b7bff, emissiveIntensity: 0.55, transparent: true, opacity: 0.42, depthWrite: false, roughness: 0.3, metalness: 0.1 });
+  private ghostEdge = new THREE.LineBasicMaterial({ color: 0xc4bbff, transparent: true, opacity: 0.95 });
+  private ghostFoot: THREE.Mesh;
+  private ghostKey = "";
+  private ghostAt = new THREE.Vector3();
+  private ghostTo = new THREE.Vector3();
+  private ghostShown = false;
+  private ghostHue = new THREE.Color();
+  ghostValid = true;
+
+  /* pin rings */
+  private rings: THREE.InstancedMesh;
+  private ringData: { x: number; y: number; c: THREE.Color; strong: boolean }[] = [];
+
+  /* belt preview */
+  private belt: THREE.InstancedMesh;
+  private beltDots: THREE.InstancedMesh;
+  private beltPts: Vec[] | null = null;
+  private beltLen = 0;
+  private beltColor = new THREE.Color();
+
+  /* selection frames */
+  private frames: THREE.InstancedMesh;
+
+  /* box select */
+  private box = new THREE.Group();
+
+  /* landing dust */
+  private dustRing: THREE.InstancedMesh;
+  private dustPuff: THREE.InstancedMesh;
+  private dust: { x: number; z: number; r: number; t0: number }[] = [];
+
+  private dummy = new THREE.Object3D();
+  private tmp = new THREE.Color();
+
+  constructor(private lite: boolean) {
+    this.group.add(this.ghost);
+    this.ghost.add(this.ghostBody);
+    this.ghost.visible = false;
+    this.ghostFoot = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0x8b7bff }));
+    this.ghostFoot.renderOrder = 2;
+    this.ghost.add(this.ghostFoot);
+
+    const ringGeo = flat(new THREE.RingGeometry(0.022, 0.034, 28));
+    this.rings = new THREE.InstancedMesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }), 4096);
+    this.rings.count = 0;
+    this.rings.frustumCulled = false;
+    this.rings.renderOrder = 8;
+    this.rings.setColorAt(0, new THREE.Color());
+
+    this.belt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35, transparent: true, opacity: 0.85, roughness: 0.4 }), 64);
+    this.belt.count = 0;
+    this.belt.frustumCulled = false;
+    this.belt.setColorAt(0, new THREE.Color());
+    this.beltDots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: 0xffffff }), 48);
+    this.beltDots.count = 0;
+    this.beltDots.frustumCulled = false;
+
+    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), color: SEL.clone().multiplyScalar(0.75), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 4096);
+    this.frames.count = 0;
+    this.frames.frustumCulled = false;
+    this.frames.renderOrder = 3;
+
+    const boxFill = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: SEL, transparent: true, opacity: 0.08, depthWrite: false, depthTest: false }));
+    const boxEdge = new THREE.LineSegments(new THREE.EdgesGeometry(flat(new THREE.PlaneGeometry(1, 1))), new THREE.LineBasicMaterial({ color: SEL, transparent: true, opacity: 0.95, depthTest: false }));
+    boxFill.renderOrder = boxEdge.renderOrder = 9;
+    this.box.add(boxFill, boxEdge);
+    this.box.visible = false;
+
+    this.dustRing = new THREE.InstancedMesh(flat(new THREE.RingGeometry(0.94, 1, 56)), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 24);
+    this.dustPuff = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: softTexture(), color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 24 * 10);
+    for (const m of [this.dustRing, this.dustPuff]) {
+      m.count = 0;
+      m.frustumCulled = false;
+      m.setColorAt(0, new THREE.Color());
+    }
+    this.group.add(this.rings, this.belt, this.beltDots, this.frames, this.box, this.dustRing, this.dustPuff);
+  }
+
+  /* ---------- Ghost ---------- */
+
+  /** Show the hologram of a part about to be placed (or hide with null). */
+  setGhost(spec: GhostSpec | null) {
+    if (!spec) {
+      this.ghost.visible = false;
+      this.ghostShown = false;
+      this.ghostHidden = false;
+      this.ghostKey = "";
+      return;
+    }
+    const key = `${spec.kind}:${spec.w}:${spec.h}:${spec.rot}:${spec.pins.length}`;
+    if (key !== this.ghostKey) {
+      this.ghostKey = key;
+      for (const c of [...this.ghostBody.children]) {
+        this.ghostBody.remove(c);
+        (c as THREE.Mesh).geometry?.dispose();
+      }
+      const W = spec.w * S;
+      const H = spec.h * S;
+      const geo = GATES.has(spec.kind) ? extrude(gateShape(spec.kind, W, H), 0.12, 0.014) : extrude(roundedRectShape(W, H, 0.035), 0.1, 0.012);
+      this.ghostBody.add(new THREE.Mesh(geo, this.ghostMat));
+      this.ghostBody.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), this.ghostEdge));
+      // pins: inputs blue, outputs amber
+      const pinGeo = new THREE.SphereGeometry(0.018, 12, 8);
+      for (const p of spec.pins) {
+        const m = new THREE.Mesh(pinGeo, new THREE.MeshBasicMaterial({ color: p.dir === "in" ? PIN_IN : PIN_OUT }));
+        m.position.set(p.side === "l" ? 0 : p.side === "r" ? W : p.at * S, 0.03, p.side === "t" ? 0 : p.side === "b" ? H : p.at * S);
+        this.ghostBody.add(m);
+      }
+      bodyOffset(spec.rot, W, H, this.ghostBody);
+      const fw = (spec.rot % 2 ? spec.h : spec.w) * S;
+      const fd = (spec.rot % 2 ? spec.w : spec.h) * S;
+      this.ghostFoot.scale.set(fw + 0.08, 1, fd + 0.08);
+      this.ghostFoot.position.set(fw / 2, 0.006, fd / 2);
+      this.ghostHue.set(FAMILY_HUE[spec.family] ?? "#8b7bff");
+    }
+    if (!this.ghost.visible) this.ghostShown = false;
+    this.ghost.visible = !this.ghostHidden;
+  }
+
+  /** Move the hologram to a grid cell (top-left, grid units); it glides there. */
+  moveGhost(x: number, y: number, valid: boolean) {
+    this.ghostTo.set(x * S, 0, y * S);
+    if (!this.ghostShown) {
+      this.ghostAt.copy(this.ghostTo);
+      this.ghostShown = true;
+    }
+    this.ghostValid = valid;
+  }
+
+  get ghostVisible() {
+    return this.ghost.visible || this.ghostHidden;
+  }
+
+  private ghostHidden = false;
+  /** Hide the hologram for a moment (right after a stamp, so the drop is visible). */
+  hideGhost(hidden: boolean) {
+    if (hidden === this.ghostHidden) return;
+    this.ghostHidden = hidden;
+    if (hidden) this.ghost.visible = false;
+    else if (this.ghostKey) {
+      this.ghost.visible = true;
+      this.ghostShown = false;
+    }
+  }
+
+  /* ---------- Pins ---------- */
+
+  /** Rings on pins (wire targets, hovered pins). `strong` ones pulse bigger. */
+  setRings(list: { x: number; y: number; dir: "in" | "out"; strong?: boolean; ok?: boolean }[]) {
+    this.ringData = list.slice(0, 4096).map((r) => ({ x: r.x, y: r.y, c: r.ok ? OK : r.dir === "in" ? PIN_IN : PIN_OUT, strong: !!r.strong }));
+  }
+
+  /* ---------- Belt preview ---------- */
+
+  setBelt(pts: Vec[] | null, ok = false) {
+    this.beltPts = pts && pts.length > 1 ? pts : null;
+    this.beltColor.copy(ok ? OK : SEL);
+    let len = 0;
+    if (this.beltPts) for (let i = 1; i < this.beltPts.length; i++) len += Math.hypot(this.beltPts[i]!.x - this.beltPts[i - 1]!.x, this.beltPts[i]!.y - this.beltPts[i - 1]!.y);
+    this.beltLen = len;
+    const n = this.beltPts ? Math.min(this.beltPts.length - 1, 64) : 0;
+    const d = this.dummy;
+    for (let i = 0; i < n; i++) {
+      const a = this.beltPts![i]!;
+      const b = this.beltPts![i + 1]!;
+      const l = Math.hypot(b.x - a.x, b.y - a.y) * S;
+      d.position.set(((a.x + b.x) / 2) * S, 0.022, ((a.y + b.y) / 2) * S);
+      d.rotation.set(0, -Math.atan2(b.y - a.y, b.x - a.x), 0);
+      d.scale.set(l + 0.04, 0.012, 0.04);
+      d.updateMatrix();
+      this.belt.setMatrixAt(i, d.matrix);
+      this.belt.setColorAt(i, this.beltColor);
+    }
+    this.belt.count = n;
+    this.belt.instanceMatrix.needsUpdate = true;
+    if (this.belt.instanceColor) this.belt.instanceColor.needsUpdate = true;
+  }
+
+  /* ---------- Selection ---------- */
+
+  setFrames(rects: { x0: number; y0: number; x1: number; y1: number; top: number }[]) {
+    const d = this.dummy;
+    const n = Math.min(rects.length, 4096);
+    for (let i = 0; i < n; i++) {
+      const r = rects[i]!;
+      const w = (r.x1 - r.x0) * S;
+      const h = (r.y1 - r.y0) * S;
+      d.position.set(((r.x0 + r.x1) / 2) * S, 0.008, ((r.y0 + r.y1) / 2) * S);
+      d.rotation.set(0, 0, 0);
+      d.scale.set(w + 0.12, 1, h + 0.12);
+      d.updateMatrix();
+      this.frames.setMatrixAt(i, d.matrix);
+    }
+    this.frames.count = n;
+    this.frames.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Box-select rectangle in grid units (null hides it). */
+  setBox(r: { x0: number; y0: number; x1: number; y1: number } | null) {
+    this.box.visible = !!r;
+    if (!r) return;
+    const x0 = Math.min(r.x0, r.x1);
+    const x1 = Math.max(r.x0, r.x1);
+    const y0 = Math.min(r.y0, r.y1);
+    const y1 = Math.max(r.y0, r.y1);
+    this.box.position.set(((x0 + x1) / 2) * S, 0.03, ((y0 + y1) / 2) * S);
+    this.box.scale.set(Math.max(0.01, (x1 - x0) * S), 1, Math.max(0.01, (y1 - y0) * S));
+  }
+
+  /* ---------- Dust ---------- */
+
+  /** A ring of dust where a part lands. `r` is about half its footprint (world units). */
+  puff(x: number, z: number, r: number, now: number) {
+    this.dust.push({ x, z, r, t0: now });
+    if (this.dust.length > 24) this.dust.shift();
+  }
+
+  /* ---------- Per frame ---------- */
+
+  update(now: number, dt: number) {
+    const d = this.dummy;
+    // ghost glides to its cell and hovers
+    if (this.ghost.visible) {
+      const k = 1 - Math.exp(-dt * 28);
+      this.ghostAt.lerp(this.ghostTo, k);
+      this.ghost.position.copy(this.ghostAt);
+      this.ghost.position.y = 0.05 + Math.sin(now / 260) * 0.012;
+      const col = this.ghostValid ? this.ghostHue : BAD;
+      this.ghostMat.color.copy(col);
+      this.ghostMat.emissive.copy(col);
+      this.ghostMat.opacity = 0.36 + Math.sin(now / 180) * 0.06;
+      this.ghostEdge.color.copy(col).lerp(new THREE.Color(1, 1, 1), 0.45);
+      (this.ghostFoot.material as THREE.MeshBasicMaterial).color.copy(col);
+      this.ghostFoot.position.y = 0.006 - this.ghost.position.y;
+    }
+    // pin rings pulse
+    const pulse = 1 + Math.sin(now / 130) * 0.18;
+    const n = this.ringData.length;
+    for (let i = 0; i < n; i++) {
+      const r = this.ringData[i]!;
+      d.position.set(r.x * S, 0.04, r.y * S);
+      d.rotation.set(0, 0, 0);
+      d.scale.setScalar(r.strong ? 1.6 * pulse : 0.9 + (pulse - 1) * 0.5);
+      d.updateMatrix();
+      this.rings.setMatrixAt(i, d.matrix);
+      this.rings.setColorAt(i, this.tmp.copy(r.c).multiplyScalar(r.strong ? 1.6 : 1));
+    }
+    this.rings.count = n;
+    if (n) {
+      this.rings.instanceMatrix.needsUpdate = true;
+      this.rings.instanceColor!.needsUpdate = true;
+    }
+    // little packets running along the belt preview
+    if (this.beltPts && this.beltLen > 0) {
+      const pts = this.beltPts;
+      const spacing = 1.2;
+      const count = Math.min(48, Math.max(1, Math.floor(this.beltLen / spacing)));
+      const off = ((now / 1000) * 6) % spacing;
+      for (let i = 0; i < count; i++) {
+        let dist = off + i * spacing;
+        let j = 1;
+        for (; j < pts.length; j++) {
+          const l = Math.hypot(pts[j]!.x - pts[j - 1]!.x, pts[j]!.y - pts[j - 1]!.y);
+          if (dist <= l) break;
+          dist -= l;
+        }
+        const a = pts[Math.min(j, pts.length - 1) - 1]!;
+        const b = pts[Math.min(j, pts.length - 1)]!;
+        const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const t = Math.min(1, dist / l);
+        d.position.set((a.x + (b.x - a.x) * t) * S, 0.042, (a.y + (b.y - a.y) * t) * S);
+        d.rotation.set(0, now / 400, 0);
+        d.scale.setScalar(1);
+        d.updateMatrix();
+        this.beltDots.setMatrixAt(i, d.matrix);
+      }
+      this.beltDots.count = count;
+      this.beltDots.instanceMatrix.needsUpdate = true;
+      (this.beltDots.material as THREE.MeshBasicMaterial).color.copy(this.beltColor).multiplyScalar(1.4);
+    } else this.beltDots.count = 0;
+    // selection frames breathe
+    (this.frames.material as THREE.MeshBasicMaterial).opacity = 0.6 + Math.sin(now / 300) * 0.15;
+    // dust
+    this.dust = this.dust.filter((p) => now - p.t0 < 650);
+    let nr = 0;
+    let np = 0;
+    for (const p of this.dust) {
+      const k = (now - p.t0) / 650;
+      const e = 1 - Math.pow(1 - k, 3);
+      d.position.set(p.x, 0.01, p.z);
+      d.rotation.set(0, 0, 0);
+      d.scale.setScalar(p.r * (0.85 + e * 0.9));
+      d.updateMatrix();
+      this.dustRing.setMatrixAt(nr, d.matrix);
+      this.dustRing.setColorAt(nr++, this.tmp.setRGB(0.5, 0.56, 0.75).multiplyScalar((1 - k) * (1 - k) * 0.3));
+      const puffs = this.lite ? 5 : 10;
+      for (let i = 0; i < puffs; i++) {
+        const a = (i / puffs) * Math.PI * 2 + p.t0;
+        const rr = p.r * (0.6 + e * 0.7);
+        d.position.set(p.x + Math.cos(a) * rr, 0.015 + e * 0.04, p.z + Math.sin(a) * rr);
+        d.scale.setScalar(0.05 + e * 0.08);
+        d.updateMatrix();
+        this.dustPuff.setMatrixAt(np, d.matrix);
+        this.dustPuff.setColorAt(np++, this.tmp.setRGB(0.5, 0.52, 0.6).multiplyScalar((1 - k) * 0.4));
+      }
+    }
+    this.dustRing.count = nr;
+    this.dustPuff.count = np;
+    for (const m of [this.dustRing, this.dustPuff]) {
+      if (!m.count) continue;
+      m.instanceMatrix.needsUpdate = true;
+      m.instanceColor!.needsUpdate = true;
+    }
+  }
+
+  dispose() {
+    this.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      const mat = m.material as THREE.Material | undefined;
+      mat?.dispose();
+    });
+    this.group.parent?.remove(this.group);
+  }
+}
