@@ -1009,7 +1009,7 @@ const PartView = memo(
             <PartBody part={part} props={propsOf(part)} w={g.w} h={g.h} pins={g.pins} sig={sig} sigKey={sigKey} locale={locale} input={input} fb={fb} fbVer={fbVer} selected={selected} chip={chip} detail={detail} factory={factory} lite={lite} />
           </g>
         </g>
-        {(part.label || chip) && <PartLabel part={part} w={bw} h={bh} text={part.label || ""} />}
+        {(part.label || chip) && !part.kind.startsWith("tag-") && <PartLabel part={part} w={bw} h={bh} text={part.label || ""} />}
         {part.locked && (
           <g transform={`translate(${bw * G - 2} ${-2})`} className="lock-badge">
             <circle r={5} />

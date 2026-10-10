@@ -1,8 +1,14 @@
-import { tx } from "../i18n";
+import { partLabel, tx, type Locale } from "../i18n";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { LESSONS } from "../game/lessons";
 import { CHAPTERS, LEVELS, levelById, type Level } from "../game/levels";
 import { buildLevelProject, runLevel, type RunResult } from "../game/runner";
+import { diagnose, type Diagnosis } from "../game/diagnose";
+import { HINTS } from "../game/hints";
+import { hasTried, hintReached, isAssisted, markTried, recordSolve, revealHint, usedHelp } from "../game/help";
+import { ghostModeFor, placeReference } from "../game/solutions";
+import { TOYS, newParts, toyFor } from "../game/toys";
+import { clearGhost, ghost } from "../game/ghost";
 import { editor, engine, loadProject, toast } from "../state/editor";
 import { useStore } from "../state/store";
 import { getProgress, loadStored, saveProgress, saveProject } from "../state/storage";
@@ -11,6 +17,7 @@ import { NextObjective, notifyProgress } from "./Objectives";
 import { sfx } from "./sound";
 import { useT } from "./useT";
 import { LIBRARY } from "../model/library";
+import type { Circuit } from "../model/types";
 
 export function startLevel(level: Level) {
   const stored = loadStored(`p_level_${level.id}`);
@@ -29,6 +36,9 @@ function stars(gates: number, par: number) {
   return 1;
 }
 
+/** Has the player started building? (Diagnosis waits until there is something to diagnose.) */
+const hasWork = (c: Circuit) => c.wires.length > 0 || c.parts.some((p) => !LIBRARY[p.kind]?.boundary);
+
 export function LevelPanel() {
   const t = useT();
   const project = useStore(editor, (s) => s.project);
@@ -39,13 +49,29 @@ export function LevelPanel() {
   const [result, setResult] = useState<RunResult | null>(null);
   const [shown, setShown] = useState(0);
   const [panel, setPanel] = useState<"table" | "learn" | "hint" | null>(null);
+  const [rung, setRung] = useState(0);
+  const [reached, setReached] = useState(-1);
+  const [ghostOn, setGhostOn] = useState(true);
+  const [toy, setToy] = useState<string | null>(null);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
     setResult(null);
     setPanel(null);
+    const r = level ? hintReached(level.id) : -1;
+    setReached(r);
+    setRung(Math.max(0, r));
+    setToy(level ? toyFor(level, hasTried) : null);
   }, [level?.id]);
+  const circuit = project.circuits[project.main];
   // Invalidate results when the circuit changes.
-  useEffect(() => setResult(null), [project.circuits[project.main]]);
+  useEffect(() => setResult(null), [circuit]);
+  // Diagnosis speaks only once the player pauses, never mid-gesture.
+  useEffect(() => {
+    setSettled(false);
+    const tm = setTimeout(() => setSettled(true), 1400);
+    return () => clearTimeout(tm);
+  }, [circuit]);
   // Live checking: every edit re-runs the tests silently, so rows go green as you build.
   const live = useMemo(() => (level && active === project.main ? runLevel(level, project) : null), [level, project, active]);
   const livePass = !!live?.pass;
@@ -59,15 +85,36 @@ export function LevelPanel() {
     return () => clearTimeout(tm);
   }, [livePass]);
 
-  if (!level || active !== project.main) return null;
+  const solvedNow = !!(result?.pass && result && shown >= result.cases.length);
+  // Rungs 3 and 4 can draw the circuit as a ghost on the canvas.
+  const ghostMode = level && panel === "hint" && ghostOn && !solvedNow && active === project.main ? ghostModeFor(level.id, rung) : null;
+  const ownsGhost = useRef(false);
+  useEffect(() => {
+    if (level && ghostMode && circuit) {
+      ghost.set(placeReference(level, circuit, project, ghostMode));
+      ownsGhost.current = true;
+    } else if (ownsGhost.current) {
+      clearGhost();
+      ownsGhost.current = false;
+    }
+  }, [level, ghostMode, circuit, project]);
+  useEffect(
+    () => () => {
+      if (ownsGhost.current) clearGhost();
+    },
+    [],
+  );
+
+  if (!level || active !== project.main || !circuit) return null;
   const idx = LEVELS.indexOf(level);
   const next = LEVELS[idx + 1];
   const best = getProgress()[level.id]?.best;
+  const assisted = best !== undefined && isAssisted(level.id);
   const gates = engine.stats().gates;
+  const hints = HINTS[level.id] ?? [];
 
   // Truth-table levels can put any row's inputs on your real circuit: switches flip, lights answer.
-  const main = project.circuits[project.main]!;
-  const inPart = (label: string) => main.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === "input");
+  const inPart = (label: string) => circuit.parts.find((p) => p.label === label && LIBRARY[p.kind]?.boundary === "input");
   const show = (c: { inputs: Record<string, number | "X"> } | undefined) => {
     if (!c || !level.fn) return;
     for (const [label, v] of Object.entries(c.inputs)) {
@@ -94,11 +141,15 @@ export function LevelPanel() {
         setShown(r.cases.length);
         if (!r.pass) {
           setPanel("table");
-          // park the circuit on the first wrong row so what you see is what failed
-          show(r.cases.find((x) => !x.pass));
+          // park the circuit on the most telling wrong row, so what you see is what failed
+          const dg = diagnose(level, r, circuit);
+          show(r.cases[dg?.row ?? r.cases.findIndex((x) => !x.pass)]);
         }
         if (r.pass) {
+          setPanel(null);
           saveProgress(level.id, { best: r.gates, solvedAt: Date.now(), main: project.main, circuits: project.circuits });
+          recordSolve(level.id, usedHelp(level.id));
+          newParts(level).forEach(markTried);
           saveProject(project);
           notifyProgress();
           sfx("success");
@@ -114,15 +165,41 @@ export function LevelPanel() {
   const outputs = level.outputs.map((o) => o.label);
   const visibleCases = result ? result.cases.slice(0, shown) : null;
   const done = result && shown >= result.cases.length;
-  const fails = result?.cases.filter((c) => !c.pass).length ?? 0;
   const s = result?.pass ? stars(result.gates, level.par) : 0;
   const rows = visibleCases ?? live?.cases ?? previewCases(level);
   const solved = !!(result?.pass && done);
   const right = live?.cases.filter((c) => c.pass).length ?? 0;
   const total = live?.cases.length ?? rows.length;
 
+  // Why it isn't right yet: after a failed check, or once the player pauses with a wrong circuit.
+  const failed = done && result && !result.pass ? result : null;
+  const why: Diagnosis | null = failed ? diagnose(level, failed, circuit) : settled && live && !live.pass && hasWork(circuit) ? diagnose(level, live, circuit) : null;
+  const whyCase = why?.row !== undefined ? (failed ?? live)?.cases[why.row] : undefined;
+
+  const openHint = () => {
+    if (panel === "hint") return setPanel(null);
+    if (reached < 0) {
+      revealHint(level.id, 0);
+      setReached(0);
+      setRung(0);
+    }
+    setPanel("hint");
+  };
+  const moreHelp = () => {
+    const n = Math.min(hints.length - 1, rung + 1);
+    revealHint(level.id, n);
+    setReached(Math.max(reached, n));
+    setRung(n);
+    setGhostOn(true);
+  };
+
+  const toyDone = () => {
+    if (toy) markTried(toy);
+    setToy(toyFor(level, hasTried));
+  };
+
   return (
-    <div className={`lv-card${solved ? " solved" : ""}${done && !result?.pass ? " failed" : ""}`}>
+    <div className={`lv-card${solved ? " solved" : ""}${failed ? " failed" : ""}`}>
       <div className="lv-head">
         <span className="lv-num">{idx + 1}</span>
         <div className="lv-titles">
@@ -138,9 +215,11 @@ export function LevelPanel() {
               {t("level.learn")}
             </button>
           )}
-          <button className={`lv-tool${panel === "hint" ? " on" : ""}`} onClick={() => setPanel(panel === "hint" ? null : "hint")} aria-pressed={panel === "hint"}>
-            💡
-          </button>
+          {hints.length > 0 && (
+            <button className={`lv-tool${panel === "hint" ? " on" : ""}`} onClick={openHint} aria-pressed={panel === "hint"} aria-label={t("level.hint")} title={t("level.hint")}>
+              💡
+            </button>
+          )}
         </div>
       </div>
 
@@ -155,12 +234,22 @@ export function LevelPanel() {
           </span>
           <div className="lv-win-text">
             <b>{t("level.pass")}</b>
-            <small>{s < 3 ? t("level.improve", { par: level.par }) : t("level.gates", { n: result!.gates })}</small>
+            <small>
+              {s < 3 ? t("level.improve", { par: level.par }) : t("level.gates", { n: result!.gates })}
+              {usedHelp(level.id) && (
+                <span className="lv-assisted" title={t("level.assistedTip")}>
+                  {" · "}
+                  {t("level.assisted")}
+                </span>
+              )}
+            </small>
           </div>
           <NextObjective className="btn go lv-next" />
         </div>
       ) : (
         <>
+          {/* the "Try it" moment comes before the puzzle and steps aside once you start building */}
+          {toy && TOYS[toy] && !hasWork(circuit) && <TryIt part={toy} locale={locale} onDone={toyDone} />}
           <p className="lv-goal">{tx(level.story, locale)}</p>
           <div className="lv-progress" title={t("level.liveRows", { n: right, total })}>
             {total <= 24 ? (
@@ -180,17 +269,64 @@ export function LevelPanel() {
             <span className="lv-gates">
               {t("level.gates", { n: gates })} · {t("level.par", { n: level.par })}
               {best !== undefined ? ` · ${t("level.best", { n: best })}` : ""}
+              {assisted && (
+                <span className="lv-assisted" title={t("level.assistedTip")}>
+                  {" · "}
+                  {t("level.assisted")}
+                </span>
+              )}
             </span>
           </div>
-          {done && !result?.pass && (
-            <p className="lv-fail">
-              {t("level.fail")} — {fails} ✕
-            </p>
+          {why && (
+            <button
+              className={`lv-why${failed ? " failed" : ""}`}
+              onClick={() => {
+                setPanel("table");
+                show(whyCase);
+              }}
+            >
+              {failed ? <b>{t("level.fail")}. </b> : null}
+              {t(`diag.${why.key}`, why.vars)}
+            </button>
           )}
         </>
       )}
 
-      {panel === "hint" && <div className="lv-extra lv-hint">💡 {tx(level.hint, locale)}</div>}
+      {panel === "hint" && hints.length > 0 && (
+        <div className="lv-extra lv-ladder">
+          <div className="lv-rungs" role="tablist" aria-label={t("hint.of", { n: rung + 1, total: hints.length })}>
+            {hints.map((_, i) => (
+              <button
+                key={i}
+                role="tab"
+                aria-selected={i === rung}
+                aria-label={t("hint.goTo", { n: i + 1 })}
+                disabled={i > reached}
+                className={`lv-rung${i === rung ? " on" : ""}${i <= reached ? " seen" : ""}`}
+                onClick={() => setRung(i)}
+              />
+            ))}
+            <small>{t("hint.of", { n: rung + 1, total: hints.length })}</small>
+          </div>
+          <p className="lv-hint" key={rung}>
+            {tx(hints[rung]!, locale)}
+          </p>
+          <div className="lv-ladder-foot">
+            {ghostModeFor(level.id, rung) && (
+              <label className="lv-ghost-toggle">
+                <input type="checkbox" checked={ghostOn} onChange={(e) => setGhostOn(e.target.checked)} />
+                {t("hint.ghost")}
+              </label>
+            )}
+            {rung === 0 && reached === 0 && <small className="lv-free">{t("hint.free")}</small>}
+            {rung < hints.length - 1 && (
+              <button className="lv-more" onClick={moreHelp}>
+                {t("hint.more")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {panel === "learn" && LESSONS[level.id] && (
         <div className="lv-extra">
           <p>{tx(LESSONS[level.id]!.simple, locale)}</p>
@@ -227,7 +363,7 @@ export function LevelPanel() {
                     {outputs.map((l) => (
                       <td key={l}>
                         {c.expected[l] ?? "·"}
-                        {result && !c.pass && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? <span style={{ color: "var(--sig-err)" }}> ≠{c.got[l]}</span> : null}
+                        {(result || why) && !c.pass && c.got[l] !== c.expected[l] && c.expected[l] !== undefined ? <span style={{ color: "var(--sig-err)" }}> ≠{c.got[l]}</span> : null}
                       </td>
                     ))}
                     <td className="res">{c.pass ? "✓" : ""}</td>
@@ -238,6 +374,60 @@ export function LevelPanel() {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+/** "Try it": one live row the first time a level hands you a new part. Flip the inputs, watch the outputs. */
+function TryIt({ part, locale, onDone }: { part: string; locale: Locale; onDone: () => void }) {
+  const t = useT();
+  const toy = TOYS[part]!;
+  const [ins, setIns] = useState(() => toy.ins.map(() => 0));
+  const [outs, setOuts] = useState(() => toy.step(toy.ins.map(() => 0), toy.ins.map(() => 0), toy.outs.map(() => 0)));
+  useEffect(() => {
+    const zero = toy.ins.map(() => 0);
+    setIns(zero);
+    setOuts(toy.step(zero, zero, toy.outs.map(() => 0)));
+  }, [part]);
+  const chip = part.startsWith("chip:") ? levelById(part.slice(5)) : undefined;
+  const short = chip?.unlock?.name ?? partLabel(locale, part, LIBRARY[part]?.name ?? part);
+  const name = chip ? t("try.chip", { name: short }) : short;
+  const flip = (i: number) => {
+    const next = ins.map((v, j) => (j === i ? 1 - v : v));
+    setOuts(toy.step(next, ins, outs));
+    setIns(next);
+    sfx("tick");
+  };
+  return (
+    <div className="lv-try" role="group" aria-label={t("try.label")}>
+      <p className="lv-try-lead">
+        <span className="lv-try-tag">{t("try.label")}</span>
+        {t("try.lead", { name })}
+      </p>
+      <div className="lv-try-row">
+        {toy.ins.map((l, i) => (
+          <button key={l} className={`lv-try-in${ins[i] ? " on" : ""}`} onClick={() => flip(i)} aria-pressed={!!ins[i]}>
+            <span>{l}</span>
+            <b>{ins[i]}</b>
+          </button>
+        ))}
+        <span className="lv-try-arrow" aria-hidden>
+          →
+        </span>
+        <span className="lv-try-part">{chip?.unlock?.glyph ?? short}</span>
+        <span className="lv-try-arrow" aria-hidden>
+          →
+        </span>
+        {toy.outs.map((l, i) => (
+          <span key={l} className={`lv-try-out${outs[i] ? " on" : ""}`} aria-live="polite">
+            <i />
+            {l} = {outs[i]}
+          </span>
+        ))}
+        <button className="lv-try-ok" onClick={onDone}>
+          {t("try.got")}
+        </button>
+      </div>
     </div>
   );
 }

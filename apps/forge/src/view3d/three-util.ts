@@ -201,6 +201,8 @@ interface Item {
   partId?: string;
   /** Freed slot (its part was removed); drawn with a zero matrix until reused. */
   dead?: boolean;
+  /** Kept but not drawn (e.g. the "lit" variant of a gate's top while its output is 0). */
+  hidden?: boolean;
 }
 
 export class Batch {
@@ -210,11 +212,12 @@ export class Batch {
   /** Slots freed by removed parts, reused by the next live add. */
   free: number[] = [];
   capacity = 0;
+  order = 0;
   mesh: THREE.InstancedMesh | null = null;
   emitAttr: THREE.InstancedBufferAttribute | null = null;
   constructor(
     public geo: THREE.BufferGeometry,
-    public mat: THREE.Material,
+    public mat: THREE.Material | THREE.Material[],
     public rise: boolean,
     public shadows: { cast: boolean; receive: boolean },
   ) {}
@@ -241,11 +244,12 @@ export class Batches {
   private parent: THREE.Object3D | null = null;
   private dirty = new Set<Batch>();
 
-  add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material; rise?: boolean; cast?: boolean; receive?: boolean }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
+  add(key: string, make: () => { geo: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[]; rise?: boolean; cast?: boolean; receive?: boolean; order?: number }, pre: THREE.Matrix4, post: THREE.Matrix4, color: THREE.ColorRepresentation, emit: THREE.ColorRepresentation = 0, delay = 0, partId?: string): [Batch, number] {
     let b = this.map.get(key);
     if (!b) {
       const m = make();
       b = new Batch(m.geo, m.mat, m.rise ?? true, { cast: m.cast ?? true, receive: m.receive ?? true });
+      b.order = m.order ?? 0;
       this.map.set(key, b);
     }
     let i: number;
@@ -290,6 +294,7 @@ export class Batches {
     const mesh = new THREE.InstancedMesh(b.geo, b.mat, cap);
     mesh.castShadow = b.shadows.cast;
     mesh.receiveShadow = b.shadows.receive;
+    mesh.renderOrder = b.order;
     const colors = new Float32Array(cap * 3);
     const emits = new Float32Array(cap * 3);
     if (old) {
@@ -324,7 +329,7 @@ export class Batches {
       (b.emitAttr!.array as Float32Array).set(b.emits);
       b.colors = [];
       b.emits = [];
-      for (let i = 0; i < n; i++) mesh.setMatrixAt(i, tmpM.multiplyMatrices(b.items[i]!.pre, b.items[i]!.post));
+      for (let i = 0; i < n; i++) mesh.setMatrixAt(i, b.items[i]!.hidden ? ZERO : tmpM.multiplyMatrices(b.items[i]!.pre, b.items[i]!.post));
       mesh.count = n;
       mesh.computeBoundingSphere();
     }
@@ -352,12 +357,32 @@ export class Batches {
     if (!refs) return;
     for (const [b, i] of refs) {
       const it = b.items[i];
-      if (!it || it.dead || !b.mesh) continue;
+      if (!it || it.dead || it.hidden || !b.mesh) continue;
       if (local) tmpM.multiplyMatrices(it.pre, local).multiply(it.post);
       else tmpM.multiplyMatrices(it.pre, it.post);
       b.mesh.setMatrixAt(i, tmpM);
       b.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  /** Show or hide one instance (keeps its slot and transform). */
+  setShown(b: Batch, i: number, shown: boolean) {
+    const it = b.items[i];
+    if (!it || it.dead || !it.hidden === shown) return;
+    it.hidden = !shown;
+    if (!b.mesh) return;
+    b.mesh.setMatrixAt(i, shown ? tmpM.multiplyMatrices(it.pre, it.post) : ZERO);
+    b.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Replace one instance's local transform (e.g. a wire getting thicker when it carries a 1). */
+  setPost(b: Batch, i: number, post: THREE.Matrix4) {
+    const it = b.items[i];
+    if (!it || it.dead) return;
+    it.post = post;
+    if (!b.mesh || it.hidden) return;
+    b.mesh.setMatrixAt(i, tmpM.multiplyMatrices(it.pre, post));
+    b.mesh.instanceMatrix.needsUpdate = true;
   }
 
   /** Refresh culling bounds after live edits. */
@@ -374,7 +399,7 @@ export class Batches {
       if (!b.rise || !b.mesh) continue;
       for (let i = 0; i < b.items.length; i++) {
         const it = b.items[i]!;
-        if (it.dead) continue;
+        if (it.dead || it.hidden) continue;
         const t = Math.min(1, Math.max(0, (since - it.delay) / 420));
         const k = done ? 1 : Math.max(0.001, curve(t));
         tmpS.makeScale(1, k, 1);
@@ -421,7 +446,7 @@ export class Batches {
   dispose() {
     for (const b of this.map.values()) {
       b.geo.dispose();
-      b.mat.dispose();
+      for (const m of Array.isArray(b.mat) ? b.mat : [b.mat]) if (!m.userData.shared) m.dispose();
       b.mesh?.parent?.remove(b.mesh);
       b.mesh?.dispose();
     }

@@ -41,8 +41,8 @@ export const EXAMPLES: Example[] = [
     id: "gpu",
     accent: "#d946ef",
     speed: 250,
-    name: { en: "GPU: XOR shader", pt: "GPU: shader XOR", hi: "GPU: XOR शेडर", "zh-TW": "GPU：XOR 著色器" },
-    blurb: { en: "A raster scanner and a pixel shader paint a screen.", pt: "Um varredor e um shader de pixel pintam a tela.", hi: "एक रास्टर स्कैनर और एक पिक्सेल शेडर मिलकर स्क्रीन रंगते हैं।", "zh-TW": "光柵掃描器和像素著色器一起把畫面畫出來。" },
+    name: { en: "GPU: XOR shader", pt: "GPU: shader XOR", hi: "GPU: XOR शेडर", "zh-TW": "GPU：XOR 著色器", "zh-CN": "GPU：XOR 着色器" },
+    blurb: { en: "A raster scanner and a pixel shader paint a screen.", pt: "Um varredor e um shader de pixel pintam a tela.", hi: "एक रास्टर स्कैनर और एक पिक्सेल शेडर मिलकर स्क्रीन रंगते हैं।", "zh-TW": "光柵掃描器和像素著色器一起把畫面畫出來。", "zh-CN": "光栅扫描器和像素着色器一起把屏幕画出来。" },
     build: () =>
       project("GPU: XOR shader", (b) => {
         const clk = b.part("clock", 0, 13, {}, "clk");
@@ -74,8 +74,8 @@ export const EXAMPLES: Example[] = [
   {
     id: "half-adder",
     accent: "#34f5a0",
-    name: { en: "Half adder", pt: "Meio somador", hi: "हाफ ऐडर", "zh-TW": "半加法器" },
-    blurb: { en: "XOR and AND add two bits.", pt: "XOR e AND somam dois bits.", hi: "XOR और AND मिलकर दो बिट जोड़ते हैं।", "zh-TW": "XOR 和 AND 把兩個位元加起來。" },
+    name: { en: "Half adder", pt: "Meio somador", hi: "हाफ ऐडर", "zh-TW": "半加法器", "zh-CN": "半加器" },
+    blurb: { en: "XOR and AND add two bits.", pt: "XOR e AND somam dois bits.", hi: "XOR और AND मिलकर दो बिट जोड़ते हैं।", "zh-TW": "XOR 和 AND 把兩個位元加起來。", "zh-CN": "XOR 和 AND 把两个位加起来。" },
     build: () =>
       project("Half adder", (b) => {
         const a = b.part("switch", 0, 0, {}, "A");
@@ -96,8 +96,8 @@ export const EXAMPLES: Example[] = [
   {
     id: "counter",
     accent: "#ffb547",
-    name: { en: "Hex counter", pt: "Contador hex", hi: "हेक्स काउंटर", "zh-TW": "十六進位計數器" },
-    blurb: { en: "A clock drives a counter into a glowing digit.", pt: "Um clock alimenta um contador e um dígito brilhante.", hi: "क्लॉक एक काउंटर चलाती है, जो एक चमकते अंक पर दिखता है।", "zh-TW": "時脈驅動計數器，點亮一個發光的數字。" },
+    name: { en: "Hex counter", pt: "Contador hex", hi: "हेक्स काउंटर", "zh-TW": "十六進位計數器", "zh-CN": "十六进制计数器" },
+    blurb: { en: "A clock drives a counter into a glowing digit.", pt: "Um clock alimenta um contador e um dígito brilhante.", hi: "क्लॉक एक काउंटर चलाती है, जो एक चमकते अंक पर दिखता है।", "zh-TW": "時脈驅動計數器，點亮一個發光的數字。", "zh-CN": "时钟驱动计数器，点亮一个发光的数字。" },
     build: () =>
       project("Hex counter", (b) => {
         const clk = b.part("clock", 0, 2, {}, "clk");
@@ -112,8 +112,8 @@ export const EXAMPLES: Example[] = [
   {
     id: "scanner",
     accent: "#ff5a5f",
-    name: { en: "Light chaser", pt: "Luz corrente", hi: "दौड़ती रोशनी", "zh-TW": "跑馬燈" },
-    blurb: { en: "A counter and a decoder sweep eight lights.", pt: "Contador e decodificador varrem oito luzes.", hi: "एक काउंटर और एक डिकोडर आठ लाइटों पर बारी-बारी से घूमते हैं।", "zh-TW": "計數器和解碼器依序掃過八顆燈。" },
+    name: { en: "Light chaser", pt: "Luz corrente", hi: "दौड़ती रोशनी", "zh-TW": "跑馬燈", "zh-CN": "跑马灯" },
+    blurb: { en: "A counter and a decoder sweep eight lights.", pt: "Contador e decodificador varrem oito luzes.", hi: "एक काउंटर और एक डिकोडर आठ लाइटों पर बारी-बारी से घूमते हैं।", "zh-TW": "計數器和解碼器依序掃過八顆燈。", "zh-CN": "计数器和译码器依次扫过八盏灯。" },
     build: () =>
       project("Light chaser", (b) => {
         const clk = b.part("clock", 0, 4, {}, "clk");
@@ -131,8 +131,8 @@ export const EXAMPLES: Example[] = [
   {
     id: "traffic",
     accent: "#2dd4bf",
-    name: { en: "Traffic light", pt: "Semáforo", hi: "ट्रैफ़िक लाइट", "zh-TW": "紅綠燈" },
-    blurb: { en: "A tiny state machine from a ROM lookup table.", pt: "Uma pequena máquina de estados com ROM.", hi: "ROM लुकअप टेबल से बनी एक छोटी स्टेट मशीन।", "zh-TW": "用 ROM 查找表做成的小型狀態機。" },
+    name: { en: "Traffic light", pt: "Semáforo", hi: "ट्रैफ़िक लाइट", "zh-TW": "紅綠燈", "zh-CN": "红绿灯" },
+    blurb: { en: "A tiny state machine from a ROM lookup table.", pt: "Uma pequena máquina de estados com ROM.", hi: "ROM लुकअप टेबल से बनी एक छोटी स्टेट मशीन।", "zh-TW": "用 ROM 查找表做成的小型狀態機。", "zh-CN": "用 ROM 查找表做成的小小状态机。" },
     build: () =>
       project("Traffic light", (b) => {
         const clk = b.part("clock", 0, 2, {}, "clk");
@@ -154,8 +154,8 @@ export const EXAMPLES: Example[] = [
   {
     id: "alu",
     accent: "#a78bfa",
-    name: { en: "Mini ALU", pt: "Mini ULA", hi: "मिनी ALU", "zh-TW": "迷你 ALU" },
-    blurb: { en: "Add or compare two 4-bit numbers.", pt: "Some ou compare dois números de 4 bits.", hi: "दो 4-बिट संख्याओं को जोड़ो या उनकी तुलना करो।", "zh-TW": "把兩個 4 位元數字相加或比較大小。" },
+    name: { en: "Mini ALU", pt: "Mini ULA", hi: "मिनी ALU", "zh-TW": "迷你 ALU", "zh-CN": "迷你 ALU" },
+    blurb: { en: "Add or compare two 4-bit numbers.", pt: "Some ou compare dois números de 4 bits.", hi: "दो 4-बिट संख्याओं को जोड़ो या उनकी तुलना करो।", "zh-TW": "把兩個 4 位元數字相加或比較大小。", "zh-CN": "把两个 4 位数相加或比较大小。" },
     build: () =>
       project("Mini ALU", (b) => {
         const a = b.part("number", 0, 0, { bits: 4 }, "A");

@@ -16,6 +16,8 @@ import { I, Logo } from "./icons";
 import { startLevel } from "./LevelPanel";
 import { useT } from "./useT";
 import { LocalePicker } from "./LocalePicker";
+import { SavesMenu } from "./Saves";
+import { playSeconds } from "./playClock";
 import { CloudSave } from "./social";
 import { isConfigured } from "../net/api";
 import { goToNode, openWorkshop, useResearch } from "./Objectives";
@@ -92,6 +94,7 @@ export function Home() {
             <button className="title-link" onClick={openFile}>
               <I.upload size={13} /> {t("home.import")}
             </button>
+            <SavesMenu />
             {isConfigured() && <CloudSave />}
             <LocalePicker />
           </nav>
@@ -136,6 +139,15 @@ export function Home() {
                   <em>
                     {solved}/{LEVELS.length}
                   </em>
+                </button>
+              </li>
+              <li>
+                <button onClick={() => editor.set({ screen: "programs" })}>Program the CPU</button>
+              </li>
+              <li>
+                <button onClick={() => editor.set({ screen: "journey" })}>
+                  {t("journey.title")}
+                  <em>{playSeconds() >= 60 ? `${Math.floor(playSeconds() / 3600)}h ${Math.floor((playSeconds() % 3600) / 60)}m` : ""}</em>
                 </button>
               </li>
               <li>

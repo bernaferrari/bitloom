@@ -157,10 +157,11 @@ export class BuildFx {
     this.beltDots.count = 0;
     this.beltDots.frustumCulled = false;
 
-    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ map: frameTexture(), color: SEL.clone().multiplyScalar(0.75), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 4096);
+    // selection = four focus corners in the accent colour (the 2D canvas's .sel-corners), 8 bars per part
+    this.frames = new THREE.InstancedMesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: "#a5b0ff", transparent: true, depthWrite: false }), 8 * 1024);
     this.frames.count = 0;
     this.frames.frustumCulled = false;
-    this.frames.renderOrder = 3;
+    this.frames.renderOrder = 9;
 
     const boxFill = new THREE.Mesh(flat(new THREE.PlaneGeometry(1, 1)), new THREE.MeshBasicMaterial({ color: SEL, transparent: true, opacity: 0.08, depthWrite: false, depthTest: false }));
     const boxEdge = new THREE.LineSegments(new THREE.EdgesGeometry(flat(new THREE.PlaneGeometry(1, 1))), new THREE.LineBasicMaterial({ color: SEL, transparent: true, opacity: 0.95, depthTest: false }));
@@ -280,20 +281,41 @@ export class BuildFx {
 
   /* ---------- Selection ---------- */
 
-  setFrames(rects: { x0: number; y0: number; x1: number; y1: number; top: number }[]) {
+  /** Focus corners around each selected footprint (grid units), like SelectionCorners in the 2D canvas. */
+  setFrames(rects: { x0: number; y0: number; x1: number; y1: number; top: number; base?: number }[]) {
     const d = this.dummy;
-    const n = Math.min(rects.length, 4096);
+    const px = S / 10; // world units per 2D px
+    const n = Math.min(rects.length, 1024);
+    let k = 0;
     for (let i = 0; i < n; i++) {
       const r = rects[i]!;
-      const w = (r.x1 - r.x0) * S;
-      const h = (r.y1 - r.y0) * S;
-      d.position.set(((r.x0 + r.x1) / 2) * S, 0.008, ((r.y0 + r.y1) / 2) * S);
-      d.rotation.set(0, 0, 0);
-      d.scale.set(w + 0.12, 1, h + 0.12);
-      d.updateMatrix();
-      this.frames.setMatrixAt(i, d.matrix);
+      const w = (r.x1 - r.x0) * 10;
+      const h = (r.y1 - r.y0) * 10;
+      const len = Math.min(8, Math.max(4, Math.min(w, h) * 0.3));
+      const t = 2;
+      const x0 = r.x0 * 10 - 5;
+      const y0 = r.y0 * 10 - 5;
+      const x1 = r.x1 * 10 + 5;
+      const y1 = r.y1 * 10 + 5;
+      const y = (r.base ?? 0) + 0.004;
+      const bar = (cx: number, cz: number, sx: number, sz: number) => {
+        d.position.set(cx * px, y, cz * px);
+        d.rotation.set(0, 0, 0);
+        d.scale.set(sx * px, 1, sz * px);
+        d.updateMatrix();
+        this.frames.setMatrixAt(k++, d.matrix);
+      };
+      for (const [cx, cy, sx, sy] of [
+        [x0, y0, 1, 1],
+        [x1, y0, -1, 1],
+        [x1, y1, -1, -1],
+        [x0, y1, 1, -1],
+      ] as const) {
+        bar(cx + (sx * len) / 2 - (sx * t) / 2 + (sx * t) / 2, cy, len, t);
+        bar(cx, cy + (sy * len) / 2, t, len);
+      }
     }
-    this.frames.count = n;
+    this.frames.count = k;
     this.frames.instanceMatrix.needsUpdate = true;
   }
 
@@ -381,7 +403,7 @@ export class BuildFx {
       (this.beltDots.material as THREE.MeshBasicMaterial).color.copy(this.beltColor).multiplyScalar(1.4);
     } else this.beltDots.count = 0;
     // selection frames breathe
-    (this.frames.material as THREE.MeshBasicMaterial).opacity = 0.6 + Math.sin(now / 300) * 0.15;
+    (this.frames.material as THREE.MeshBasicMaterial).opacity = 0.95;
     // dust
     this.dust = this.dust.filter((p) => now - p.t0 < 650);
     let nr = 0;

@@ -1,4 +1,4 @@
-export type Locale = "en" | "pt" | "fr" | "hi" | "zh-TW";
+export type Locale = "en" | "pt" | "fr" | "hi" | "zh-TW" | "zh-CN";
 
 export const LOCALES: { id: Locale; name: string; short: string }[] = [
   { id: "en", name: "English", short: "EN" },
@@ -6,6 +6,7 @@ export const LOCALES: { id: Locale; name: string; short: string }[] = [
   { id: "fr", name: "Français", short: "FR" },
   { id: "hi", name: "हिन्दी", short: "HI" },
   { id: "zh-TW", name: "繁體中文", short: "繁中" },
+  { id: "zh-CN", name: "简体中文", short: "简中" },
 ];
 
 /** Translatable text: English is required, everything else falls back to it. */
@@ -22,6 +23,7 @@ export function detectLocale(): Locale {
   const lang = typeof navigator !== "undefined" ? (navigator.language ?? "").toLowerCase() : "";
   if (lang.startsWith("hi")) return "hi";
   if (/^zh-(tw|hk|mo|hant)\b/.test(lang)) return "zh-TW";
+  if (lang.startsWith("zh")) return "zh-CN";
   return lang.startsWith("pt") ? "pt" : lang.startsWith("fr") ? "fr" : "en";
 }
 
@@ -227,6 +229,23 @@ const en: Dict = {
   "level.best": "Best {n}",
   "level.unlock": "Unlocked {name} as a chip!",
   "level.hint": "Hint",
+  "saves.title": "Saves",
+  "journey.title": "Your journey",
+  "journey.time": "time building",
+  "journey.topics": "MIT topics started",
+  "journey.levels": "levels solved",
+  "journey.items": "items delivered",
+  "journey.stars": "stars",
+  "journey.map": "What you've learned",
+  "journey.mapSub": "The 22 topics of MIT's Computation Structures. Each bar fills from what you built, not what you read.",
+  "journey.ideas": "Ideas you can now explain ({n})",
+  "journey.none": "Build something — every idea you use shows up here.",
+  "saves.note": "Everything stays on this device. Export a copy to keep it safe or move to another computer.",
+  "saves.export": "Export all progress",
+  "saves.import": "Import a save file",
+  "saves.restore": "Restore backup from {date}",
+  "saves.bad": "That file isn't a Forge save.",
+  "saves.full": "Storage is full — export your progress from Home › Saves to keep it safe.",
   "level.table": "Table",
   "level.tryRow": "Click to try this row on your circuit",
   "level.improve": "Solved! Par is {par} gates — can you get there?",
@@ -270,6 +289,41 @@ const en: Dict = {
   "gm.slowmo": "Slow motion",
   "gm.close": "Close",
   "gm.fit": "Zoom to fit",
+  // Hint ladder, try-it toys and failure diagnosis (LevelPanel)
+  "hint.more": "More help",
+  "hint.of": "Hint {n} of {total}",
+  "hint.free": "Hints are free. Take as many as you like.",
+  "hint.ghost": "Show on canvas",
+  "hint.goTo": "Hint {n}",
+  "level.assisted": "with help",
+  "level.assistedTip": "Solved using hint 3 or 4. Solve it again on your own to clear this.",
+  "try.label": "Try it",
+  "try.lead": "This is {name}. Flip the inputs and watch.",
+  "try.chip": "your {name} chip",
+  "try.got": "Got it",
+  "diag.oscillating": "It keeps flickering and never settles. A loop through an odd number of inverters fights itself.",
+  "diag.unwiredOut": "{name} isn't connected to anything yet. Wire something into it.",
+  "diag.unwiredIn": "{name} isn't connected yet, and the answer needs it.",
+  "diag.floating": "Something is floating: {name} gets no clear 0 or 1. Is every gate input wired?",
+  "diag.stuck": "{name} never changes: it's always {v}. Is it connected to the right thing?",
+  "diag.inverted": "Exactly backwards on every row: one NOT too many (or too few).",
+  "diag.invertedLoop": "Exactly backwards on every step. Try taking {name} from the other side of the loop.",
+  "diag.orXor": "Right except when {a} and {b} are both 1. That's the difference between OR and XOR.",
+  "diag.allOnes": "Right except when every input is 1. Look closely at that row.",
+  "diag.ignores": "{out} never reacts to {in}. Is {in} wired in?",
+  "diag.inputsSwapped": "{a} and {b} look like they traded places. Check which wire goes where.",
+  "diag.swapped": "{a} and {b} look swapped. Try trading their wires.",
+  "diag.follows": "{out} just copies {in}. To remember, it needs a loop that feeds itself.",
+  "diag.noLoop": "Nothing loops back yet, so it can't remember. Feed a gate's output back into another gate.",
+  "diag.forgets": "{out} is right while things change, but forgets when the inputs go quiet. It needs to hold its value.",
+  "diag.lowByOne": "{out} is always one too small. Is a +1 missing somewhere (a carry-in, perhaps)?",
+  "diag.highByOne": "{out} is always one too big. Is something adding an extra 1?",
+  "diag.bitsReversed": "{out} has its bits in reverse order. Pin 0 of a splitter or merger is the lowest bit.",
+  "diag.lateTick": "{out} is one tick late: it shows what was due a tick earlier. Is there a flip-flop too many on the way?",
+  "diag.earlyTick": "{out} is one tick early: it shows now what is due at the next tick. Does it need one more flip-flop?",
+  "diag.oneRow": "Right on every row but one: {row}. Look closely at that one.",
+  "diag.oneOutput": "{ok} is perfect. Only {bad} needs work.",
+  "diag.generic": "{n} rows don't match yet. The red ones show where.",
 };
 
 const pt: Dict = {
@@ -472,6 +526,23 @@ const pt: Dict = {
   "level.best": "Recorde {n}",
   "level.unlock": "{name} desbloqueado como chip!",
   "level.hint": "Dica",
+  "saves.title": "Salvamentos",
+  "journey.title": "Sua jornada",
+  "journey.time": "tempo construindo",
+  "journey.topics": "tópicos do MIT iniciados",
+  "journey.levels": "níveis resolvidos",
+  "journey.items": "itens entregues",
+  "journey.stars": "estrelas",
+  "journey.map": "O que você aprendeu",
+  "journey.mapSub": "Os 22 tópicos do Computation Structures do MIT. Cada barra enche com o que você construiu, não com o que leu.",
+  "journey.ideas": "Ideias que você já sabe explicar ({n})",
+  "journey.none": "Construa algo — cada ideia que você usar aparece aqui.",
+  "saves.note": "Tudo fica neste aparelho. Exporte uma cópia para guardar ou levar para outro computador.",
+  "saves.export": "Exportar todo o progresso",
+  "saves.import": "Importar um arquivo salvo",
+  "saves.restore": "Restaurar backup de {date}",
+  "saves.bad": "Esse arquivo não é um salvamento do Forge.",
+  "saves.full": "Armazenamento cheio — exporte seu progresso em Início › Salvamentos para não perder nada.",
   "level.table": "Tabela",
   "level.tryRow": "Clique para testar esta linha no seu circuito",
   "level.improve": "Resolvido! O par é {par} portas — consegue chegar lá?",
@@ -515,6 +586,41 @@ const pt: Dict = {
   "gm.slowmo": "Câmera lenta",
   "gm.close": "Fechar",
   "gm.fit": "Enquadrar tudo",
+  // Hint ladder, try-it toys and failure diagnosis (LevelPanel)
+  "hint.more": "Mais ajuda",
+  "hint.of": "Dica {n} de {total}",
+  "hint.free": "Dicas são de graça. Use quantas quiser.",
+  "hint.ghost": "Mostrar no circuito",
+  "hint.goTo": "Dica {n}",
+  "level.assisted": "com ajuda",
+  "level.assistedTip": "Resolvido com a dica 3 ou 4. Resolva de novo sozinho para tirar esta marca.",
+  "try.label": "Experimente",
+  "try.lead": "Conheça {name}: mexa nas entradas e observe.",
+  "try.chip": "seu chip {name}",
+  "try.got": "Entendi",
+  "diag.oscillating": "Fica piscando e nunca se acalma. Um laço com um número ímpar de inversores briga consigo mesmo.",
+  "diag.unwiredOut": "{name} ainda não está ligado a nada. Ligue algo nele.",
+  "diag.unwiredIn": "{name} ainda não está ligado, e a resposta precisa dele.",
+  "diag.floating": "Tem algo solto: {name} não recebe um 0 ou 1 claro. Todas as entradas das portas estão ligadas?",
+  "diag.stuck": "{name} nunca muda: está sempre em {v}. Está ligado na coisa certa?",
+  "diag.inverted": "Exatamente ao contrário em todas as linhas: um NOT a mais (ou a menos).",
+  "diag.invertedLoop": "Exatamente ao contrário em todos os passos. Tente tirar {name} do outro lado do laço.",
+  "diag.orXor": "Certo, menos quando {a} e {b} são ambos 1. Essa é a diferença entre OR e XOR.",
+  "diag.allOnes": "Certo, menos quando todas as entradas são 1. Olhe bem essa linha.",
+  "diag.ignores": "{out} nunca reage a {in}. {in} está ligado?",
+  "diag.inputsSwapped": "{a} e {b} parecem ter trocado de lugar. Confira qual fio vai aonde.",
+  "diag.swapped": "{a} e {b} parecem trocados. Tente trocar os fios deles.",
+  "diag.follows": "{out} só copia {in}. Para lembrar, precisa de um laço que se realimenta.",
+  "diag.noLoop": "Nada volta em laço ainda, então não dá para lembrar. Leve a saída de uma porta de volta para outra porta.",
+  "diag.forgets": "{out} acerta quando algo muda, mas esquece quando as entradas sossegam. Ele precisa segurar o valor.",
+  "diag.lowByOne": "{out} sempre fica um a menos. Falta um +1 em algum lugar (um vai-um de entrada, talvez)?",
+  "diag.highByOne": "{out} sempre fica um a mais. Algo está somando 1 a mais?",
+  "diag.bitsReversed": "{out} está com os bits na ordem inversa. O pino 0 de um divisor ou junção é o bit mais baixo.",
+  "diag.lateTick": "{out} está um tique atrasado: mostra o que era para o tique anterior. Há um flip-flop sobrando no caminho?",
+  "diag.earlyTick": "{out} está um tique adiantado: mostra agora o que é para o próximo tique. Falta um flip-flop?",
+  "diag.oneRow": "Certo em todas as linhas menos uma: {row}. Olhe bem para ela.",
+  "diag.oneOutput": "{ok} está perfeito. Só falta acertar {bad}.",
+  "diag.generic": "{n} linhas ainda não batem. As vermelhas mostram onde.",
 };
 
 const partPt: Dict = {
@@ -577,7 +683,7 @@ const blurbPt: Dict = {
   rom: "Uma tabela de consulta. Digite palavras hex no inspetor.",
 };
 
-const dicts: Record<Locale, Dict> = { en, pt, fr: {}, hi: {}, "zh-TW": {} };
+const dicts: Record<Locale, Dict> = { en, pt, fr: {}, hi: {}, "zh-TW": {}, "zh-CN": {} };
 
 /** Register more strings for a locale (lets translations live in their own modules). */
 export function addStrings(locale: Locale, strings: Dict) {

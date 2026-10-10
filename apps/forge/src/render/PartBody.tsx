@@ -97,6 +97,7 @@ const FRIENDLY: Record<string, Record<string, string>> = {
   fr: { and: "les deux", nand: "pas les deux", or: "l’un ou l’autre", nor: "aucun", xor: "différents", xnor: "pareils", not: "inverse", buf: "passe" },
   hi: { and: "दोनों", nand: "दोनों नहीं", or: "कोई एक", nor: "कोई नहीं", xor: "अलग", xnor: "एक जैसे", not: "उलटो", buf: "जाने दो" },
   "zh-TW": { and: "都是", nand: "不都是", or: "任一", nor: "都不是", xor: "不同", xnor: "相同", not: "反轉", buf: "通過" },
+  "zh-CN": { and: "都是", nand: "不都是", or: "任一", nor: "都不是", xor: "不同", xnor: "相同", not: "取反", buf: "直通" },
 };
 export const friendlyName = (kind: string, locale: string) => (FRIENDLY[locale] ?? FRIENDLY.en)![kind] ?? "";
 
@@ -486,6 +487,24 @@ function PartBodyImpl(p: BodyProps) {
         </g>
       );
     }
+    case "tag-send":
+    case "tag-recv": {
+      // a flag in its name's colour: tags with the same name share a colour, so pairs are obvious
+      const send = part.kind === "tag-send";
+      const hue = tagHue(part.label ?? "");
+      const tip = H / 2;
+      const d = send ? `M3 0 H${W - tip} L${W} ${H / 2} L${W - tip} ${H} H3 Q0 ${H} 0 ${H - 3} V3 Q0 0 3 0 Z` : `M0 0 H${W - 3} Q${W} 0 ${W} 3 V${H - 3} Q${W} ${H} ${W - 3} ${H} H0 L${tip} ${H / 2} Z`;
+      return (
+        <g>
+          <Token d={d} hue={hue} rot={rot} selected={selected} factory={p.factory} />
+          <Upright rot={rot} cx={cx} cy={cy}>
+            <text x={send ? cx - 2 : cx + 2} y={cy + 0.5} textAnchor="middle" dominantBaseline="central" className="tag-name" fill={mixHex(hue, "#ffffff", 0.35)}>
+              {part.label || "?"}
+            </text>
+          </Upright>
+        </g>
+      );
+    }
     case "mux":
     case "demux": {
       // the textbook trapezoid: wide side faces the many wires
@@ -536,6 +555,14 @@ export const TITLES: Record<string, string> = {
   ram: "RAM",
   rom: "ROM",
 };
+
+/** Tags get a colour from their name, so a Send and its Receives always match. */
+const TAG_HUES = ["#7aa2f7", "#e0af68", "#bb9af7", "#73daca", "#f7768e", "#ff9e64", "#7dcfff", "#c3e88d"];
+export function tagHue(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TAG_HUES[h % TAG_HUES.length]!;
+}
 
 /** Block families: arithmetic (warm), memory (cool), routing (slate). */
 export const BLOCK_HUE: Record<string, string> = {

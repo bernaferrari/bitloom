@@ -1,0 +1,615 @@
+import * as THREE from "three";
+import { BLOCK_HUE, GATE_HUE, SEG_PATHS, TITLES, circ, formatValue, gateGeom, hexSegments, mixHex, rr, type Sig } from "../render/PartBody";
+import { mask, type PinSpec } from "../model/library";
+import { G, type Part, type Rot } from "../model/types";
+
+/*
+ * One world, two cameras: the top face of every 3D part is drawn with the same recipe as its 2D
+ * token (src/render/PartBody.tsx), into a texture that sits on the extruded body. Seen from above,
+ * the 3D view is the 2D canvas; tilted, the same pieces show their thickness.
+ */
+
+/** The 2D palette (styles.css :root), as plain colours for canvas and three.js. */
+export const PAL = {
+  canvas: "#0b0d12",
+  canvasMid: "#0d1016",
+  gridDot: "#262c3b",
+  partBg: "#161b26",
+  partStroke: "#3a4258",
+  knob: "#6c7489",
+  btnCap: "#384055",
+  switchOnBg: "rgba(52, 245, 160, 0.12)",
+  ledOff: "#1b2130",
+  lcdBg: "#0a0f0d",
+  lcdInk: "#7dffc4",
+  segOff: "#1d2129",
+  high: "#34f5a0",
+  low: "#3a4a6a",
+  bus: "#5ac8fa",
+  x: "#f5a524",
+  none: "#475069",
+  text: "#e8ebf3",
+  text2: "#a3abbe",
+  text3: "#6c7489",
+  accent: "#7c8cff",
+  accent2: "#a5b0ff",
+  pinIn: "#6b7590",
+  pinOut: "#8d97b3",
+  /** Workshop floor plates (src/canvas/FactoryFloor.tsx). */
+  floorGap: "#0b0f16",
+  floorPlate: "#11161f",
+  floorRivet: "#1b2230",
+  /** Workshop belt bed under each trace. */
+  bed: "#0d1118",
+};
+
+export const GATES = new Set(["and", "or", "nand", "nor", "xor", "xnor", "not", "buf"]);
+const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+const isHex = (c: unknown): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+
+/** Same rule as sigColor() in PartBody, with resolved colours. */
+export function sigHex(s: Sig | undefined) {
+  if (!s) return PAL.none;
+  if (s.u === mask(s.w)) return PAL.x;
+  if (s.w > 1) return PAL.bus;
+  return s.v ? PAL.high : PAL.low;
+}
+
+/** Top-face fill of a token (PartBody Token). */
+export const topHex = (hue: string, on = false, factory = false) => mixHex(hue, factory ? "#11151f" : "#151a26", on ? 0.5 : 0.74);
+/** Side band colour of a token. */
+export const sideHex = (hue: string) => mixHex(hue, "#05070b", 0.66);
+/** Gate name ink. */
+export const gateInk = (hue: string, on: boolean) => mixHex(hue, "#ffffff", on ? 0.55 : 0.2);
+
+/** Hue a block body uses (BoxBody accent rules). */
+export function blockHue(part: Part, chipColor?: string) {
+  if (part.kind === "chip") return isHex(chipColor) ? chipColor : "#5b6478";
+  if (part.kind === "mux" || part.kind === "demux") return BLOCK_HUE[part.kind]!;
+  return BLOCK_HUE[part.kind] ?? "#5b6478";
+}
+
+/* ---------- Texture helpers ---------- */
+
+/** Texture pixels per world px (2D px). Capped so big parts stay under 1024 px. */
+const K = 6;
+export interface Decal {
+  tex: THREE.CanvasTexture;
+  /** Plane size in world px (2D px), centred on the part body. */
+  w: number;
+  h: number;
+  /** Extra margin drawn around the body (halo), world px. */
+  pad: number;
+}
+
+const decals = new Map<string, Decal>();
+
+function makeDecal(key: string, W: number, H: number, pad: number, draw: (ctx: CanvasRenderingContext2D) => void): Decal {
+  const hit = decals.get(key);
+  if (hit) return hit;
+  const k = Math.max(1.5, Math.min(K, 1024 / Math.max(W + pad * 2, H + pad * 2)));
+  const c = document.createElement("canvas");
+  c.width = Math.ceil((W + pad * 2) * k);
+  c.height = Math.ceil((H + pad * 2) * k);
+  const ctx = c.getContext("2d")!;
+  ctx.scale(c.width / (W + pad * 2), c.height / (H + pad * 2));
+  ctx.translate(pad, pad);
+  ctx.lineJoin = "round";
+  draw(ctx);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  const d = { tex, w: W + pad * 2, h: H + pad * 2, pad };
+  if (decals.size > 600) {
+    for (const v of decals.values()) v.tex.dispose();
+    decals.clear();
+  }
+  decals.set(key, d);
+  return d;
+}
+
+const P = (d: string) => new Path2D(d);
+
+function setFont(ctx: CanvasRenderingContext2D, font: string, spacing = 0) {
+  ctx.font = font;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px`;
+}
+
+/** Text drawn upright whatever the part's rotation (PartBody's <Upright>). */
+function upright(ctx: CanvasRenderingContext2D, rot: Rot, cx: number, cy: number, fn: () => void) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((-rot * Math.PI) / 2);
+  ctx.translate(-cx, -cy);
+  fn();
+  ctx.restore();
+}
+
+/** The thin highlight along the edge that faces the top of the screen (token-rim-N gradients). */
+function rim(ctx: CanvasRenderingContext2D, d: Path2D, rot: Rot, W: number, H: number) {
+  const [x1, y1, x2, y2] = ([[0, 0, 0, 1], [0, 0, 1, 0], [0, 1, 0, 0], [1, 0, 0, 0]] as const)[rot];
+  const g = ctx.createLinearGradient(x1 * W, y1 * H, x2 * W, y2 * H);
+  g.addColorStop(0, "rgba(255,255,255,0.38)");
+  g.addColorStop(0.4, "rgba(255,255,255,0)");
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1;
+  ctx.stroke(d);
+}
+
+function token(ctx: CanvasRenderingContext2D, d: string, hue: string, rot: Rot, W: number, H: number, on = false, factory = false) {
+  const p = P(d);
+  ctx.fillStyle = topHex(hue, on, factory);
+  ctx.fill(p);
+  ctx.strokeStyle = mixHex(hue, "#0b0e15", 0.15);
+  ctx.lineWidth = 1.1;
+  ctx.stroke(p);
+  rim(ctx, p, rot, W, H);
+}
+
+function pinLabels(ctx: CanvasRenderingContext2D, pins: PinSpec[], W: number, H: number, rot: Rot, tiny = false) {
+  setFont(ctx, `500 ${tiny ? 5.5 : 6}px Inter, sans-serif`, 0.12);
+  ctx.fillStyle = PAL.text3;
+  ctx.textBaseline = "middle";
+  for (const p of pins) {
+    if (!p.label && !p.clock) continue;
+    const x = p.side === "l" ? 4 : p.side === "r" ? W - 4 : p.at * G;
+    const y = p.side === "t" ? 7 : p.side === "b" ? H - 5 : p.at * G;
+    if (p.clock && p.side === "l") {
+      ctx.strokeStyle = PAL.text3;
+      ctx.lineWidth = 1;
+      ctx.stroke(P(`M0 ${y - 3.5} L5 ${y} L0 ${y + 3.5}`));
+      continue;
+    }
+    upright(ctx, rot, x, y, () => {
+      ctx.textAlign = p.side === "l" ? "left" : p.side === "r" ? "right" : "center";
+      ctx.fillText(p.label ?? "", x, y);
+    });
+  }
+}
+
+function segments(ctx: CanvasRenderingContext2D, on: boolean[], color: string, x: number, y: number, s: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.transform(1, 0, Math.tan((-6 * Math.PI) / 180), 1, 0, 0);
+  SEG_PATHS.forEach((d, i) => {
+    ctx.fillStyle = on[i] ? color : PAL.segOff;
+    if (on[i]) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 1.5 * s;
+    } else ctx.shadowBlur = 0;
+    ctx.fill(P(d));
+  });
+  ctx.restore();
+}
+
+/* ---------- Gates ---------- */
+
+/** Top face of a gate (body + bubble + family name). Two variants per shape: output 0 / 1. */
+export function gateDecal(kind: string, W: number, H: number, rot: Rot, on: boolean, bits: number, factory = false): Decal {
+  return makeDecal(`g|${kind}|${W}|${H}|${rot}|${on ? 1 : 0}|${bits}|${factory ? 1 : 0}`, W, H, 2, (ctx) => {
+    const hue = GATE_HUE[kind] ?? "#a9b1d6";
+    const { d, bw, bubble, r } = gateGeom(kind, W, H);
+    // (the XOR back arc is its own little 3D piece, so nothing floats outside the body when tilted)
+    token(ctx, d, hue, rot, bw, H, on, factory);
+    if (bubble) token(ctx, circ(bw + r + 0.5, H / 2, r), hue, rot, bw, H, on, factory);
+    if (kind !== "not" && kind !== "buf" && W >= 30) {
+      const tx = kind === "xor" || kind === "xnor" ? bw * 0.47 : bw * 0.42;
+      upright(ctx, rot, tx, H / 2, () => {
+        setFont(ctx, "700 7.5px Inter, sans-serif", 0.45);
+        ctx.fillStyle = gateInk(hue, on);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(kind.toUpperCase() + (bits > 1 ? String(bits) : ""), tx, H / 2 + 0.5);
+      });
+    }
+  });
+}
+
+/* ---------- Everything else ---------- */
+
+export interface TopInput {
+  part: Part;
+  props: Part["props"];
+  w: number;
+  h: number;
+  pins: PinSpec[];
+  sig: Record<string, Sig>;
+  input?: number;
+  chip?: { name: string; color?: string; glyph?: string };
+  factory?: boolean;
+}
+
+/** A key that changes exactly when the drawn top face changes. */
+export function topKey(t: TopInput) {
+  const s = Object.entries(t.sig)
+    .filter(([k]) => sigShown(t, k))
+    .map(([k, v]) => `${k}${v.v}.${v.u}`)
+    .join(",");
+  return `${t.part.kind}|${t.w}|${t.h}|${t.part.rot}|${JSON.stringify(t.props)}|${t.input ?? ""}|${s}|${t.chip?.name ?? ""}|${t.chip?.color ?? ""}|${t.chip?.glyph ?? ""}|${t.factory ? 1 : 0}`;
+}
+
+/** Only the signals a top face actually shows (so busy internal pins never force a redraw). */
+export function sigShown(t: TopInput, pin: string) {
+  switch (t.part.kind) {
+    case "clock":
+      return pin === "o";
+    case "led":
+    case "probe":
+    case "hex":
+      return pin === "i";
+    case "seg7":
+      return "abcdefg".includes(pin) && pin.length === 1;
+    case "split":
+    case "merge":
+      return t.pins.some((p) => p.id === pin && p.width === 1);
+    case "reg":
+    case "counter":
+      return pin === "o" || pin === "q";
+    default:
+      return false;
+  }
+}
+
+/** The top face of a non-gate part, drawn like PartBody (without the side band: the 3D body is the band). */
+export function partDecal(t: TopInput): Decal {
+  const { part, props, pins, sig } = t;
+  const W = t.w * G;
+  const H = t.h * G;
+  const rot = part.rot;
+  const cx = W / 2;
+  const cy = H / 2;
+  const pad = part.kind === "led" ? W * 0.5 : 2;
+  return makeDecal(topKey(t), W, H, pad, (ctx) => {
+    const box = (hue: string, extra?: () => void) => {
+      token(ctx, rr(0, 0, W, H, 5), hue, rot, W, H, false, t.factory);
+      extra?.();
+    };
+    switch (part.kind) {
+      case "switch": {
+        const on = (t.input ?? 0) === 1;
+        const p = P(rr(0, 0, W, H, H / 2));
+        ctx.fillStyle = PAL.partBg;
+        ctx.fill(p);
+        if (on) {
+          ctx.fillStyle = PAL.switchOnBg;
+          ctx.fill(p);
+        }
+        ctx.strokeStyle = on ? PAL.high : PAL.partStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke(p);
+        ctx.save();
+        if (on) {
+          ctx.shadowColor = PAL.high;
+          ctx.shadowBlur = 4;
+        }
+        ctx.fillStyle = on ? PAL.high : PAL.knob;
+        ctx.fill(P(circ(H / 2 + (on ? W - H : 0), H / 2, H / 2 - 3)));
+        ctx.restore();
+        setFont(ctx, `700 8px ${MONO}`);
+        ctx.fillStyle = on ? PAL.high : PAL.text3;
+        ctx.textAlign = on ? "left" : "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(on ? "1" : "0", on ? 7 : W - 7, cy + 0.5);
+        return;
+      }
+      case "button": {
+        const on = (t.input ?? 0) === 1;
+        const p = P(rr(0, 0, W, H, 5));
+        ctx.fillStyle = PAL.partBg;
+        ctx.fill(p);
+        ctx.strokeStyle = PAL.partStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke(p);
+        ctx.fillStyle = on ? PAL.high : PAL.btnCap;
+        ctx.fill(P(rr(4, on ? 4 : 2.5, W - 8, H - 6.5, 4)));
+        return;
+      }
+      case "number": {
+        const bits = Number(props.bits ?? 4);
+        box("#5b6478", () => {
+          setFont(ctx, `600 11px ${MONO}`);
+          ctx.fillStyle = PAL.bus;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(formatValue(t.input ?? 0, 0, bits, bits > 4 ? "hex" : "dec"), 8, cy + 0.5);
+          ctx.strokeStyle = PAL.text3;
+          ctx.lineWidth = 1.2;
+          ctx.stroke(P(`M${W - 12} ${cy - 2} l3 -3 l3 3`));
+          ctx.stroke(P(`M${W - 12} ${cy + 2} l3 3 l3 -3`));
+        });
+        return;
+      }
+      case "clock": {
+        const on = sig.o?.v === 1;
+        box("#5b6478", () => {
+          ctx.strokeStyle = on ? PAL.high : PAL.text2;
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = "round";
+          ctx.stroke(P(`M6 ${cy + 4} h4 v-8 h5 v8 h5 v-8 h4`));
+        });
+        return;
+      }
+      case "const": {
+        const bits = Number(props.bits ?? 1);
+        const val = Number(props.value ?? 1) & mask(bits);
+        const p = P(rr(1, 2, W - 2, H - 4, (H - 4) / 2));
+        ctx.fillStyle = PAL.partBg;
+        ctx.fill(p);
+        ctx.strokeStyle = PAL.partStroke;
+        ctx.lineWidth = 1;
+        ctx.stroke(p);
+        setFont(ctx, `600 9px ${MONO}`);
+        ctx.fillStyle = bits === 1 ? (val ? PAL.high : PAL.text2) : PAL.bus;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(bits > 4 ? val.toString(16).toUpperCase() : String(val), cx, cy + 0.5);
+        return;
+      }
+      case "led": {
+        const s = sig.i;
+        const on = !!s && !s.u && s.v === 1;
+        const col = String(props.color ?? "#34f5a0");
+        const unknown = !!s && !!s.u;
+        const r = W / 2;
+        if (on) {
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.9);
+          g.addColorStop(0, hexA(col, 0.35));
+          g.addColorStop(0.35, hexA(col, 0.35));
+          g.addColorStop(1, hexA(col, 0));
+          ctx.fillStyle = g;
+          ctx.fill(P(circ(cx, cy, r * 1.9)));
+        }
+        const p = P(circ(cx, cy, r - 0.6));
+        ctx.fillStyle = t.factory ? "#171c28" : PAL.partBg;
+        ctx.fill(p);
+        ctx.strokeStyle = unknown ? PAL.x : on ? col : PAL.partStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke(p);
+        ctx.fillStyle = on ? col : PAL.ledOff;
+        ctx.fill(P(circ(cx, cy, r - 3.4)));
+        return;
+      }
+      case "probe": {
+        const s = sig.i;
+        const bits = Number(props.bits ?? 4);
+        const p = P(rr(0, 0, W, H, 4));
+        ctx.fillStyle = PAL.lcdBg;
+        ctx.fill(p);
+        ctx.strokeStyle = PAL.partStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke(p);
+        upright(ctx, rot, cx, cy, () => {
+          setFont(ctx, `600 11px ${MONO}`);
+          ctx.fillStyle = s?.u ? PAL.x : PAL.lcdInk;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(s ? formatValue(s.v, s.u, bits, String(props.format ?? "dec")) : "—", cx, cy + 0.5);
+        });
+        return;
+      }
+      case "screen": {
+        const inset = 4;
+        const area = Math.min(W, H) - inset * 2 - 6;
+        const ox = W - area - inset - 1;
+        const oy = (H - area) / 2;
+        const p = P(rr(0, 0, W, H, 6));
+        ctx.fillStyle = PAL.partBg;
+        ctx.fill(p);
+        ctx.strokeStyle = PAL.partStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke(p);
+        ctx.fillStyle = "#050608";
+        ctx.fill(P(rr(ox - 1, oy - 1, area + 2, area + 2, 2)));
+        pinLabels(ctx, pins, W, H, rot);
+        return;
+      }
+      case "seg7": {
+        const col = String(props.color ?? "#ff5a5f");
+        const on = "abcdefg".split("").map((c) => sig[c]?.v === 1 && !sig[c]?.u);
+        box("#5b6478", () => {
+          ctx.fillStyle = PAL.lcdBg;
+          ctx.fill(P(rr(10, 6, W - 16, H - 12, 3)));
+          segments(ctx, on, col, 13, 11, (H - 22) / 18);
+          pinLabels(ctx, pins, W, H, rot);
+        });
+        return;
+      }
+      case "hex": {
+        const col = String(props.color ?? "#ffb547");
+        const s = sig.i;
+        const on = s && !s.u ? hexSegments(s.v) : Array(7).fill(false);
+        box("#5b6478", () => {
+          ctx.fillStyle = PAL.lcdBg;
+          ctx.fill(P(rr(5, 5, W - 10, H - 10, 3)));
+          segments(ctx, on, col, 13, 10, (H - 20) / 18);
+        });
+        return;
+      }
+      case "split":
+      case "merge": {
+        const isSplit = part.kind === "split";
+        const busX = isSplit ? 3 : W - 3;
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = PAL.bus;
+        ctx.fill(P(rr(busX - 2.5, G * 0.5, 5, H - G, 2.5)));
+        ctx.globalAlpha = 1;
+        for (const x of pins) {
+          if (x.width !== 1) continue;
+          ctx.strokeStyle = sigHex(sig[x.id]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.moveTo(isSplit ? busX : 0, x.at * G);
+          ctx.lineTo(isSplit ? W : busX, x.at * G);
+          ctx.stroke();
+          upright(ctx, rot, isSplit ? W - 3 : 3, x.at * G - 4, () => {
+            setFont(ctx, "500 5.5px Inter, sans-serif", 0.11);
+            ctx.fillStyle = PAL.text3;
+            ctx.textAlign = isSplit ? "right" : "left";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(x.label ?? "", isSplit ? W - 2 : 2, x.at * G - 3.5);
+          });
+        }
+        ctx.strokeStyle = PAL.bus;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(isSplit ? 0 : busX, G);
+        ctx.lineTo(isSplit ? busX : W, G);
+        ctx.stroke();
+        return;
+      }
+      case "mux":
+      case "demux": {
+        const inset = Math.min(9, H * 0.2);
+        const d = part.kind === "mux" ? `M0 0 L${W} ${inset} L${W} ${H - inset} L0 ${H} Z` : `M0 ${inset} L${W} 0 L${W} ${H} L0 ${H - inset} Z`;
+        token(ctx, d, BLOCK_HUE[part.kind]!, rot, W, H, false, t.factory);
+        pinLabels(ctx, pins, W, H, rot);
+        return;
+      }
+      default: {
+        const isChip = part.kind === "chip";
+        const title = isChip ? t.chip?.glyph || t.chip?.name || "CHIP" : (TITLES[part.kind] ?? part.kind.toUpperCase());
+        const hue = blockHue(part, t.chip?.color);
+        const out = sig.o ?? sig.q;
+        const stored = (part.kind === "reg" || part.kind === "counter") && out ? formatValue(out.v, out.u, out.w, out.w > 4 ? "hex" : "dec") : null;
+        const symbol = title.length <= 2;
+        box(hue, () => {
+          upright(ctx, rot, cx, cy, () => {
+            setFont(ctx, symbol ? "600 15px Inter, sans-serif" : "700 8.5px Inter, sans-serif", symbol ? 0 : 0.51);
+            ctx.fillStyle = isHex(hue) && hue !== "#5b6478" ? hue : PAL.text2;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(title, cx, stored !== null ? cy - 5 : cy + 0.5);
+            if (stored !== null) {
+              setFont(ctx, `600 9px ${MONO}`);
+              ctx.fillStyle = out?.u ? PAL.x : PAL.text;
+              ctx.fillText(stored, cx, cy + 7);
+            }
+          });
+          pinLabels(ctx, pins, W, H, rot);
+        });
+      }
+    }
+  });
+}
+
+function hexA(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+/** Flat text on the floor, styled like the 2D part labels (500 9px Inter, --text-2). */
+export function floorLabel(text: string, color = PAL.text2, weight = 500): Decal {
+  const key = `lbl|${text}|${color}|${weight}`;
+  const hit = decals.get(key);
+  if (hit) return hit;
+  const probe = document.createElement("canvas").getContext("2d")!;
+  setFont(probe, `${weight} 9px Inter, sans-serif`, 0.09);
+  const tw = Math.ceil(probe.measureText(text).width) + 2;
+  return makeDecal(key, tw, 12, 0, (ctx) => {
+    setFont(ctx, `${weight} 9px Inter, sans-serif`, 0.09);
+    ctx.fillStyle = color;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillText(text, 1, 6.5);
+  });
+}
+
+/** Floor tile textures that match the 2D canvas backgrounds. */
+let dotTex: THREE.CanvasTexture | null = null;
+export function dotFloorTexture() {
+  if (dotTex) return dotTex;
+  // one tile = 2 grid units (20 px), a dot at each corner like the 2D grid pattern
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d")!;
+  x.fillStyle = PAL.canvasMid;
+  x.fillRect(0, 0, 64, 64);
+  x.fillStyle = PAL.gridDot;
+  for (const [px, py] of [
+    [0, 0],
+    [64, 0],
+    [0, 64],
+    [64, 64],
+  ])
+    x.fill(P(circ(px!, py!, 2.4)));
+  dotTex = new THREE.CanvasTexture(c);
+  dotTex.wrapS = dotTex.wrapT = THREE.RepeatWrapping;
+  dotTex.colorSpace = THREE.SRGBColorSpace;
+  dotTex.anisotropy = 8;
+  return dotTex;
+}
+
+let plateTex: THREE.CanvasTexture | null = null;
+/** Workshop floor plate (one per 4 grid units), the same drawing as FactoryFloor's floorTile. */
+export function plateFloorTexture() {
+  if (plateTex) return plateTex;
+  const N = 128;
+  const k = N / 32;
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const x = c.getContext("2d")!;
+  x.fillStyle = PAL.floorGap;
+  x.fillRect(0, 0, N, N);
+  x.fillStyle = PAL.floorPlate;
+  x.fill(P(rr(k, k, N - 2 * k, N - 2 * k, k * 1.6)));
+  x.strokeStyle = "rgba(255,255,255,0.04)";
+  x.lineWidth = k * 0.7;
+  x.beginPath();
+  x.moveTo(k * 2.5, k * 1.7);
+  x.lineTo(N - k * 2.5, k * 1.7);
+  x.stroke();
+  x.fillStyle = PAL.floorRivet;
+  x.fill(P(circ(k * 3, k * 3, k * 0.7)));
+  x.fill(P(circ(N - k * 3, N - k * 3, k * 0.7)));
+  plateTex = new THREE.CanvasTexture(c);
+  plateTex.wrapS = plateTex.wrapT = THREE.RepeatWrapping;
+  plateTex.colorSpace = THREE.SRGBColorSpace;
+  plateTex.anisotropy = 8;
+  return plateTex;
+}
+
+/** Corner-bracket geometry (one corner, unit L in the XZ plane), instanced 4× per selected part. */
+export function cornerGeometry(len: number, thick: number) {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.lineTo(len, 0);
+  s.lineTo(len, -thick);
+  s.lineTo(thick, -thick);
+  s.lineTo(thick, -len);
+  s.lineTo(0, -len);
+  s.closePath();
+  const g = new THREE.ShapeGeometry(s);
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+
+/** A note, drawn like the 2D margin annotation (amber rule on the left, 8.5px text, 140px wide). */
+export function noteDecal(text: string): Decal {
+  const W = 14 * G;
+  const font = "400 8.5px Inter, sans-serif";
+  const probe = document.createElement("canvas").getContext("2d")!;
+  probe.font = font;
+  const lines: string[] = [];
+  for (const para of (text || "Double-click to write…").split("\n")) {
+    let line = "";
+    for (const word of para.split(/(\s+)/)) {
+      const next = line + word;
+      if (probe.measureText(next).width > W - 10 && line.trim()) {
+        lines.push(line.trimEnd());
+        line = word.trimStart();
+      } else line = next;
+    }
+    lines.push(line);
+  }
+  const lh = 12.75;
+  const H = lines.length * lh + 4;
+  return makeDecal(`note|${text}`, W, H, 0, (ctx) => {
+    ctx.fillStyle = "rgba(224, 175, 104, 0.55)";
+    ctx.fillRect(0, 0, 2, H);
+    ctx.font = font;
+    ctx.fillStyle = PAL.text2;
+    ctx.textBaseline = "middle";
+    lines.forEach((l, i) => ctx.fillText(l, 10, 2 + lh * (i + 0.5)));
+  });
+}

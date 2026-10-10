@@ -416,6 +416,29 @@ const defs: PartDef[] = [
   gate("xnor", "XNOR", "xor", true, "1 when an even number of inputs are 1.", "74HC266", 4),
 
   // ---- Wiring ----
+  // Tags (tunnels): a Receive tag carries whatever drives the Send tag with the same name — no wire.
+  {
+    kind: "tag-send",
+    name: "Send tag",
+    category: "wiring",
+    blurb: "Sends this signal to every Receive tag with the same name, without a wire.",
+    keywords: "tag tunnel label send net name wireless",
+    defaults: { bits: 1 },
+    props: [BITS],
+    geom: (p) => ({ w: 4, h: 2, pins: [{ id: "i", dir: "in", side: "l", at: 1, width: num(p.bits, 1) }] }),
+    transistors: () => 0,
+  },
+  {
+    kind: "tag-recv",
+    name: "Receive tag",
+    category: "wiring",
+    blurb: "Gives you the signal sent to the Send tag with the same name.",
+    keywords: "tag tunnel label receive net name wireless",
+    defaults: { bits: 1 },
+    props: [BITS],
+    geom: (p) => ({ w: 4, h: 2, pins: [{ id: "o", dir: "out", side: "r", at: 1, width: num(p.bits, 1) }] }),
+    transistors: () => 0,
+  },
   {
     kind: "split",
     name: "Splitter",

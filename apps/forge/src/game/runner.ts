@@ -16,6 +16,8 @@ export interface RunResult {
   cases: CaseResult[];
   pass: boolean;
   gates: number;
+  /** The circuit never settled (a loop that keeps flipping). */
+  oscillating: boolean;
 }
 
 const ioId = (label: string) => `io_${label}`;
@@ -44,7 +46,7 @@ function combos(ios: LevelIO[]): number[][] {
     }
     return row;
   };
-  if (total <= 8) {
+  if (total <= 9) {
     for (let n = 0; n < 1 << total; n++) rows.push(decode(n));
   } else {
     // Edge cases plus a deterministic spread.
@@ -53,8 +55,9 @@ function combos(ios: LevelIO[]): number[][] {
     const picks = [0, max - 1, 1, max >> 1];
     let seed = 12345;
     while (picks.length < 48) {
+      // the low bits of this generator repeat quickly, so take the high ones
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      picks.push(seed % max);
+      picks.push(Math.floor((seed / 0x80000000) * max));
     }
     for (const n of picks) if (!seen.has(n)) {
       seen.add(n);
@@ -72,7 +75,9 @@ export function runLevel(level: Level, project: Project): RunResult {
   const inPart = (l: string) => findIO(main, l, "input");
   const outPart = (l: string) => findIO(main, l, "output");
 
+  let oscillated = false;
   const check = (inputs: Record<string, number>, expected: Record<string, number>) => {
+    if (e.oscillating) oscillated = true;
     const got: Record<string, number | "X"> = {};
     let pass = true;
     for (const [label, want] of Object.entries(expected)) {
@@ -112,8 +117,9 @@ export function runLevel(level: Level, project: Project): RunResult {
       if (step.expect) check({ ...state }, step.expect);
     }
   }
-  const pass = cases.length > 0 && cases.every((c) => c.pass) && !e.oscillating;
-  return { cases, pass, gates: e.stats().gates };
+  oscillated ||= e.oscillating;
+  const pass = cases.length > 0 && cases.every((c) => c.pass) && !oscillated;
+  return { cases, pass, gates: e.stats().gates, oscillating: oscillated };
 }
 
 /* ---------- Building level projects ---------- */
@@ -131,7 +137,7 @@ export function buildLevelProject(level: Level): Project {
     parts.push({
       id: ioId(io.label),
       kind: (io.bits ?? 1) > 1 ? "number" : "switch",
-      x: -10,
+      x: -14,
       y: Math.round(-span / 2 + (span / (level.inputs.length + 1)) * (i + 1)) - 1,
       rot: 0,
       props: (io.bits ?? 1) > 1 ? { bits: io.bits! } : {},
@@ -143,7 +149,7 @@ export function buildLevelProject(level: Level): Project {
     parts.push({
       id: ioId(io.label),
       kind: (io.bits ?? 1) > 1 ? "probe" : "led",
-      x: 8,
+      x: 12,
       y: Math.round(-span / 2 + (span / (level.outputs.length + 1)) * (i + 1)) - 1,
       rot: 0,
       props: (io.bits ?? 1) > 1 ? { bits: io.bits! } : {},
@@ -195,6 +201,8 @@ export function isUnlocked(index: number) {
   const progress = getProgress();
   const prev = LEVELS[index - 1];
   const level = LEVELS[index];
+  // anything you've solved stays open, even if a new warm-up level was added before it
+  if (level && progress[level.id]) return true;
   // Chapter openers that need no earlier chips are always open, so you can jump ahead.
   if (level && prev && level.chapter !== prev.chapter && level.chips.length === 0) return true;
   return !!prev && !!progress[prev.id];

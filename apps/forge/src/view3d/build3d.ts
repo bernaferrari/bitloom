@@ -1,5 +1,84 @@
-import { placedPins, routeWire, distToPolyline } from "../model/geometry";
-import type { Circuit, Project, Vec } from "../model/types";
+import { placedPins, routeWire, distToPolyline, type PlacedPin } from "../model/geometry";
+import { planRoutes, type RoutePlan, type RouteReq } from "../model/plan";
+import type { Circuit, Part, Project, Vec } from "../model/types";
+
+/** Route every wire the way the 2D canvas does (shared trunks, junction dots, crossing hops). */
+export function planCircuit(circuit: Circuit, project: Project): RoutePlan {
+  const parts = new Map(circuit.parts.map((p) => [p.id, p]));
+  const cache = new Map<string, PlacedPin[]>();
+  const pinsOfPart = (p: Part) => {
+    let c = cache.get(p.id);
+    if (!c) cache.set(p.id, (c = placedPins(p, project)));
+    return c;
+  };
+  const reqs: RouteReq[] = [];
+  for (const w of circuit.wires) {
+    const pa = parts.get(w.from.part);
+    const pb = parts.get(w.to.part);
+    if (!pa || !pb) continue;
+    const a = pinsOfPart(pa).find((x) => x.spec.id === w.from.pin);
+    const b = pinsOfPart(pb).find((x) => x.spec.id === w.to.pin);
+    if (a && b) reqs.push({ id: w.id, src: `${w.from.part}:${w.from.pin}`, a: a.pos, da: a.dir, b: b.pos, db: b.dir, via: w.via });
+  }
+  return planRoutes(reqs);
+}
+
+/**
+ * The 2D wire path (roundedPath, radius r) as a polyline: each corner becomes a short quadratic arc.
+ * Points in the same units as the input.
+ */
+export function roundPolyline(points: Vec[], r: number, steps = 4): Vec[] {
+  if (points.length < 3) return points.slice();
+  const out: Vec[] = [points[0]!];
+  for (let i = 1; i < points.length - 1; i++) {
+    const p0 = points[i - 1]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const l1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    const l2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const rr = Math.min(r, l1 / 2, l2 / 2);
+    if (rr <= 1e-6) {
+      out.push(p1);
+      continue;
+    }
+    const a = { x: p1.x - ((p1.x - p0.x) / l1) * rr, y: p1.y - ((p1.y - p0.y) / l1) * rr };
+    const b = { x: p1.x + ((p2.x - p1.x) / l2) * rr, y: p1.y + ((p2.y - p1.y) / l2) * rr };
+    out.push(a);
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps;
+      const u = 1 - t;
+      out.push({ x: u * u * a.x + 2 * u * t * p1.x + t * t * b.x, y: u * u * a.y + 2 * u * t * p1.y + t * t * b.y });
+    }
+    out.push(b);
+  }
+  out.push(points[points.length - 1]!);
+  return out;
+}
+
+/** Split a polyline's horizontal runs around hop points (gap of ±r), returning the pieces. */
+export function cutHops(points: Vec[], hops: Vec[], r: number): Vec[][] {
+  if (!hops.length) return [points];
+  const pieces: Vec[][] = [];
+  let cur: Vec[] = [points[0]!];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!;
+    const b = points[i]!;
+    if (Math.abs(a.y - b.y) < 1e-6) {
+      const dir = Math.sign(b.x - a.x) || 1;
+      const lo = Math.min(a.x, b.x);
+      const hi = Math.max(a.x, b.x);
+      const hs = hops.filter((h) => Math.abs(h.y - a.y) < 1e-6 && h.x - r > lo - 1e-6 && h.x + r < hi + 1e-6).sort((p, q) => (p.x - q.x) * dir);
+      for (const h of hs) {
+        cur.push({ x: h.x - r * dir, y: a.y });
+        pieces.push(cur);
+        cur = [{ x: h.x + r * dir, y: a.y }];
+      }
+    }
+    cur.push(b);
+  }
+  pieces.push(cur);
+  return pieces.filter((p) => p.length > 1);
+}
 
 /* Pure helpers for building inside the 3D world (no three.js here, so they are unit-testable). */
 

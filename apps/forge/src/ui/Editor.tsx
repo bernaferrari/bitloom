@@ -24,7 +24,7 @@ import {
   undo,
 } from "../state/editor";
 import { useStore } from "../state/store";
-import { Scene3D } from "../view3d/LazyScene3D";
+import { Scene3D, preload3D } from "../view3d/LazyScene3D";
 import { starterCircuit } from "../game/examples";
 import { BottomPanel } from "./BottomPanel";
 import { Inspector } from "./Inspector";
@@ -57,7 +57,9 @@ export function Editor() {
   const workshop = !!project.workshop;
   const placing = useStore(editor, (s) => s.placing);
   const ready3d = useStore(editor, (s) => s.view3dReady);
+  useEffect(() => preload3D(), []);
   const viewFrom = useStore(editor, (s) => s.viewFrom);
+  const leaving2d = useStore(editor, (s) => s.viewLeaving === "2d");
   const drawer = useStore(editor, (s) => s.partsDrawer);
   const hasSelection = useStore(editor, (s) => s.selection.length > 0);
   const bottom = useStore(editor, (s) => s.bottom);
@@ -151,9 +153,11 @@ export function Editor() {
           placeAt(kind, w.x / G, w.y / G, chip);
         }}
       >
+        {/* One world: the 2D canvas stays mounted (underneath) while the 3D view loads, and mounts early while the
+            3D camera flies back to top-down, so a view switch never re-fits or flashes. Same tree slot either way. */}
+        {(view === "2d" || leaving2d || (!ready3d && viewFrom === "2d" && view !== "pcb")) && <Canvas2D />}
         {view === "2d" ? (
           <>
-            <Canvas2D />
             {!game && <EmptyState />}
             <QuickAdd />
             <Toolbar game={game} />
@@ -161,8 +165,6 @@ export function Editor() {
           </>
         ) : (
           <>
-            {/* one world: the 2D canvas stays underneath until the 3D view has drawn its matching top-down frame */}
-            {!ready3d && viewFrom === "2d" && view !== "pcb" && <Canvas2D />}
             <Scene3D project={project} circuitId={active} engine={engine} mode={view} onStats={setBom} />
             {view === "pcb" && bom.length > 0 && (
               <div className="pcb-legend">

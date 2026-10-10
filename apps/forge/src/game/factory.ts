@@ -79,13 +79,13 @@ export interface Upgrade {
 }
 
 export const UPGRADES: Upgrade[] = [
-  { id: "up-speed1", icon: "⚡", title: { en: "Faster belts I", pt: "Esteiras rápidas I", fr: "Tapis rapides I", hi: "तेज़ बेल्ट I", "zh-TW": "更快的輸送帶 I" }, what: { en: "Every hub tick is 20% shorter.", pt: "Cada tique do hub fica 20% mais curto.", fr: "Chaque tic du hub est 20 % plus court.", hi: "हब की हर टिक 20% छोटी हो जाती है।", "zh-TW": "中樞的每個節拍縮短 20%。" }, cost: { invert: 90, and: 150 } },
-  { id: "up-lanes1", icon: "🛣️", title: { en: "Two more lanes", pt: "Mais duas pistas", fr: "Deux voies de plus", hi: "दो और लेन", "zh-TW": "多兩條產線" }, what: { en: "+2 production lanes on every order.", pt: "+2 pistas de produção em todo pedido.", fr: "+2 voies de production sur chaque commande.", hi: "हर ऑर्डर पर +2 प्रोडक्शन लेन।", "zh-TW": "每張訂單 +2 條產線。" }, cost: { xor: 450, or: 200 } },
-  { id: "up-boost1", icon: "🏭", title: { en: "Night shift", pt: "Turno da noite", fr: "Équipe de nuit", hi: "नाइट शिफ़्ट", "zh-TW": "夜班" }, what: { en: "Background lines run at half speed instead of a quarter.", pt: "Linhas em segundo plano rodam à metade da velocidade, não a um quarto.", fr: "Les lignes en arrière-plan tournent à mi-vitesse au lieu d’un quart.", hi: "बैकग्राउंड लाइनें एक-चौथाई की जगह आधी स्पीड पर चलती हैं।", "zh-TW": "背景產線改以一半速度運轉，而不是四分之一。" }, cost: { mux: 450, half: 600 } },
-  { id: "up-speed2", icon: "⚡", title: { en: "Faster belts II", pt: "Esteiras rápidas II", fr: "Tapis rapides II", hi: "तेज़ बेल्ट II", "zh-TW": "更快的輸送帶 II" }, what: { en: "Ticks another 20% shorter.", pt: "Tiques mais 20% curtos.", fr: "Tics encore 20 % plus courts.", hi: "टिक और 20% छोटी।", "zh-TW": "節拍再縮短 20%。" }, cost: { full: 750, add4: 1200 }, after: "up-speed1" },
-  { id: "up-lanes2", icon: "🛣️", title: { en: "Four more lanes", pt: "Mais quatro pistas", fr: "Quatre voies de plus", hi: "चार और लेन", "zh-TW": "多四條產線" }, what: { en: "+2 more lanes (12 at most).", pt: "+2 pistas (no máximo 12).", fr: "+2 voies (12 au plus).", hi: "+2 और लेन (ज़्यादा से ज़्यादा 12)।", "zh-TW": "再 +2 條產線（最多 12 條）。" }, cost: { max: 1200, blend: 1350 }, after: "up-lanes1" },
-  { id: "up-boost2", icon: "🌙", title: { en: "Lights-out factory", pt: "Fábrica autônoma", fr: "Usine autonome", hi: "अपने-आप चलने वाली फ़ैक्टरी", "zh-TW": "無人工廠" }, what: { en: "Background lines run at full speed.", pt: "Linhas em segundo plano rodam à velocidade total.", fr: "Les lignes en arrière-plan tournent à pleine vitesse.", hi: "बैकग्राउंड लाइनें पूरी स्पीड पर चलती हैं।", "zh-TW": "背景產線全速運轉。" }, cost: { acc: 1200, detect: 1200 }, after: "up-boost1" },
-  { id: "up-speed3", icon: "🚀", title: { en: "Faster belts III", pt: "Esteiras rápidas III", fr: "Tapis rapides III", hi: "तेज़ बेल्ट III", "zh-TW": "更快的輸送帶 III" }, what: { en: "Ticks half as long as at the start.", pt: "Tiques com metade da duração inicial.", fr: "Tics deux fois plus courts qu’au départ.", hi: "टिक शुरुआत से आधी लंबी।", "zh-TW": "節拍只有一開始的一半長。" }, cost: { seg: 1800, alu: 1500 }, after: "up-speed2" },
+  { id: "up-speed1", icon: "⚡", title: { en: "Faster belts I", pt: "Esteiras rápidas I", fr: "Tapis rapides I", hi: "तेज़ बेल्ट I", "zh-TW": "更快的輸送帶 I", "zh-CN": "更快的传送带 I" }, what: { en: "Every hub tick is 20% shorter.", pt: "Cada tique do hub fica 20% mais curto.", fr: "Chaque tic du hub est 20 % plus court.", hi: "हब की हर टिक 20% छोटी हो जाती है।", "zh-TW": "樞紐的每個節拍縮短 20%。", "zh-CN": "枢纽的每个节拍缩短 20%。" }, cost: { invert: 90, and: 150 } },
+  { id: "up-lanes1", icon: "🛣️", title: { en: "Two more lanes", pt: "Mais duas pistas", fr: "Deux voies de plus", hi: "दो और लेन", "zh-TW": "多兩條產線", "zh-CN": "再加两条产线" }, what: { en: "+2 production lanes on every order.", pt: "+2 pistas de produção em todo pedido.", fr: "+2 voies de production sur chaque commande.", hi: "हर ऑर्डर पर +2 प्रोडक्शन लेन।", "zh-TW": "每張訂單 +2 條產線。", "zh-CN": "每个订单增加 2 条产线。" }, cost: { xor: 450, or: 200 } },
+  { id: "up-boost1", icon: "🏭", title: { en: "Night shift", pt: "Turno da noite", fr: "Équipe de nuit", hi: "नाइट शिफ़्ट", "zh-TW": "夜班", "zh-CN": "夜班" }, what: { en: "Background lines run at half speed instead of a quarter.", pt: "Linhas em segundo plano rodam à metade da velocidade, não a um quarto.", fr: "Les lignes en arrière-plan tournent à mi-vitesse au lieu d’un quart.", hi: "बैकग्राउंड लाइनें एक-चौथाई की जगह आधी स्पीड पर चलती हैं।", "zh-TW": "背景產線改以一半速度運轉，而不是四分之一。", "zh-CN": "后台产线以一半速度运行，而不是四分之一。" }, cost: { mux: 450, half: 600 } },
+  { id: "up-speed2", icon: "⚡", title: { en: "Faster belts II", pt: "Esteiras rápidas II", fr: "Tapis rapides II", hi: "तेज़ बेल्ट II", "zh-TW": "更快的輸送帶 II", "zh-CN": "更快的传送带 II" }, what: { en: "Ticks another 20% shorter.", pt: "Tiques mais 20% curtos.", fr: "Tics encore 20 % plus courts.", hi: "टिक और 20% छोटी।", "zh-TW": "節拍再縮短 20%。", "zh-CN": "节拍再缩短 20%。" }, cost: { full: 750, add4: 1200 }, after: "up-speed1" },
+  { id: "up-lanes2", icon: "🛣️", title: { en: "Four more lanes", pt: "Mais quatro pistas", fr: "Quatre voies de plus", hi: "चार और लेन", "zh-TW": "多四條產線", "zh-CN": "再加四条产线" }, what: { en: "+2 more lanes (12 at most).", pt: "+2 pistas (no máximo 12).", fr: "+2 voies (12 au plus).", hi: "+2 और लेन (ज़्यादा से ज़्यादा 12)।", "zh-TW": "再 +2 條產線（最多 12 條）。", "zh-CN": "再加 2 条产线（最多 12 条）。" }, cost: { max: 1200, blend: 1350 }, after: "up-lanes1" },
+  { id: "up-boost2", icon: "🌙", title: { en: "Lights-out factory", pt: "Fábrica autônoma", fr: "Usine autonome", hi: "अपने-आप चलने वाली फ़ैक्टरी", "zh-TW": "無人工廠", "zh-CN": "无人工厂" }, what: { en: "Background lines run at full speed.", pt: "Linhas em segundo plano rodam à velocidade total.", fr: "Les lignes en arrière-plan tournent à pleine vitesse.", hi: "बैकग्राउंड लाइनें पूरी स्पीड पर चलती हैं।", "zh-TW": "背景產線全速運轉。", "zh-CN": "后台产线全速运行。" }, cost: { acc: 1200, detect: 1200 }, after: "up-boost1" },
+  { id: "up-speed3", icon: "🚀", title: { en: "Faster belts III", pt: "Esteiras rápidas III", fr: "Tapis rapides III", hi: "तेज़ बेल्ट III", "zh-TW": "更快的輸送帶 III", "zh-CN": "更快的传送带 III" }, what: { en: "Ticks half as long as at the start.", pt: "Tiques com metade da duração inicial.", fr: "Tics deux fois plus courts qu’au départ.", hi: "टिक शुरुआत से आधी लंबी।", "zh-TW": "節拍只有一開始的一半長。", "zh-CN": "节拍只有最初的一半长。" }, cost: { seg: 1800, alu: 1500 }, after: "up-speed2" },
 ];
 
 export const upgradeById = (id: string) => UPGRADES.find((u) => u.id === id);
@@ -178,15 +178,15 @@ function rng(seed: number) {
   };
 }
 
-const ARITH: { symbol: string; fn: (a: number, b: number) => number; title: string; pt: string }[] = [
-  { symbol: "A+B", fn: (a, b) => (a + b) & 15, title: "Sum", pt: "Soma" },
-  { symbol: "A−B", fn: (a, b) => (a - b) & 15, title: "Difference", pt: "Diferença" },
-  { symbol: "A·2+B", fn: (a, b) => (a * 2 + b) & 15, title: "Shift and add", pt: "Desloca e soma" },
-  { symbol: "|A−B|", fn: (a, b) => Math.abs(a - b), title: "Distance", pt: "Distância" },
-  { symbol: "min", fn: (a, b) => Math.min(a, b), title: "The smaller one", pt: "O menor" },
-  { symbol: "A&~B", fn: (a, b) => a & ~b & 15, title: "Mask", pt: "Máscara" },
-  { symbol: "#1s", fn: (a, b) => [...((a << 4) | b).toString(2)].filter((x) => x === "1").length & 15, title: "Count the ones", pt: "Conte os uns" },
-  { symbol: "A>B?A:0", fn: (a, b) => (a > b ? a : 0), title: "Gatekeeper", pt: "Porteiro" },
+const ARITH: { symbol: string; fn: (a: number, b: number) => number; title: string; pt: string; hi: string; zhTW: string; zhCN: string }[] = [
+  { symbol: "A+B", fn: (a, b) => (a + b) & 15, title: "Sum", pt: "Soma", hi: "योग", zhTW: "總和", zhCN: "求和" },
+  { symbol: "A−B", fn: (a, b) => (a - b) & 15, title: "Difference", pt: "Diferença", hi: "अंतर", zhTW: "差", zhCN: "求差" },
+  { symbol: "A·2+B", fn: (a, b) => (a * 2 + b) & 15, title: "Shift and add", pt: "Desloca e soma", hi: "शिफ़्ट और जोड़", zhTW: "移位再相加", zhCN: "移位加" },
+  { symbol: "|A−B|", fn: (a, b) => Math.abs(a - b), title: "Distance", pt: "Distância", hi: "दूरी", zhTW: "距離", zhCN: "距离" },
+  { symbol: "min", fn: (a, b) => Math.min(a, b), title: "The smaller one", pt: "O menor", hi: "छोटा वाला", zhTW: "較小的那個", zhCN: "较小的那个" },
+  { symbol: "A&~B", fn: (a, b) => a & ~b & 15, title: "Mask", pt: "Máscara", hi: "मास्क", zhTW: "遮罩", zhCN: "掩码" },
+  { symbol: "#1s", fn: (a, b) => [...((a << 4) | b).toString(2)].filter((x) => x === "1").length & 15, title: "Count the ones", pt: "Conte os uns", hi: "1 गिनो", zhTW: "數 1 的個數", zhCN: "数 1 的个数" },
+  { symbol: "A>B?A:0", fn: (a, b) => (a > b ? a : 0), title: "Gatekeeper", pt: "Porteiro", hi: "दरबान", zhTW: "守門員", zhCN: "守门员" },
 ];
 
 /**
@@ -205,7 +205,7 @@ export function endlessOrder(level: number): Order {
     return {
       id: `endless-${level}`,
       symbol: `T${t.toString(16).toUpperCase().padStart(2, "0")}`,
-      title: { en: `Mystery function #${level}`, pt: `Função mistério #${level}`, fr: `Fonction mystère #${level}`, hi: `रहस्यमय फ़ंक्शन #${level}`, "zh-TW": `神秘函數 #${level}` },
+      title: { en: `Mystery function #${level}`, pt: `Função mistério #${level}`, fr: `Fonction mystère #${level}`, hi: `रहस्यमय फ़ंक्शन #${level}`, "zh-TW": `神秘函數 #${level}`, "zh-CN": `神秘函数 #${level}` },
       inputs: [
         { label: "A", bits: 1 },
         { label: "B", bits: 1 },
@@ -221,7 +221,7 @@ export function endlessOrder(level: number): Order {
   return {
     id: `endless-${level}`,
     symbol: f.symbol,
-    title: { en: `${f.title} (level ${level})`, pt: `${f.pt} (nível ${level})`, fr: `${f.title} (niveau ${level})`, hi: `${f.title} (स्तर ${level})`, "zh-TW": `${f.title}（第 ${level} 級）` },
+    title: { en: `${f.title} (level ${level})`, pt: `${f.pt} (nível ${level})`, fr: `${f.title} (niveau ${level})`, hi: `${f.hi} (स्तर ${level})`, "zh-TW": `${f.zhTW}（第 ${level} 級）`, "zh-CN": `${f.zhCN}（第 ${level} 级）` },
     inputs: [
       { label: "A", bits: 4 },
       { label: "B", bits: 4 },

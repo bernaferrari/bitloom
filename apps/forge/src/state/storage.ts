@@ -1,5 +1,7 @@
 import type { Circuit, Project } from "../model/types";
-import { editor } from "./editor";
+import { editor, toast } from "./editor";
+import { repairProject } from "./saves";
+import { translate } from "../i18n";
 
 const INDEX = "forge:projects";
 const PROGRESS = "forge:progress";
@@ -28,11 +30,16 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+let warnedFull = false;
 function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* quota or private mode */
+    // quota or private mode: say so once, so nobody loses work silently
+    if (!warnedFull) {
+      warnedFull = true;
+      toast(translate(editor.get().locale, "saves.full"), "warn");
+    }
   }
 }
 
@@ -41,7 +48,9 @@ export function listProjects(): ProjectMeta[] {
 }
 
 export function loadStored(id: string): Project | null {
-  return read<Project | null>(`forge:project:${id}`, null);
+  const p = read<Project | null>(`forge:project:${id}`, null);
+  // old or partial saves are repaired, never refused
+  return p ? repairProject(p) : null;
 }
 
 export function saveProject(p: Project) {

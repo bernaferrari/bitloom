@@ -5,16 +5,20 @@ import { Component, Suspense, lazy, useEffect, type ReactNode } from "react";
 const Editor = lazy(() => import("./ui/Editor").then((m) => ({ default: m.Editor })));
 const Research = lazy(() => import("./ui/Research").then((m) => ({ default: m.Research })));
 const Course = lazy(() => import("./course/Course").then((m) => ({ default: m.Course })));
+const Journey = lazy(() => import("./ui/Journey").then((m) => ({ default: m.Journey })));
+const Programs = lazy(() => import("./cpu8/ProgramScreen").then((m) => ({ default: m.ProgramScreen })));
 import { editor, loadProject } from "./state/editor";
 import { useStore } from "./state/store";
 import { readShareHash } from "./state/storage";
 import { Home } from "./ui/Home";
 import { Confetti, Toasts } from "./ui/Overlays";
 import { notifyProgress } from "./ui/Objectives";
+import { usePlayClock } from "./ui/playClock";
 
 export function App() {
   const screen = useStore(editor, (s) => s.screen);
   const locale = useStore(editor, (s) => s.locale);
+  usePlayClock();
 
   useEffect(() => {
     document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
@@ -33,7 +37,7 @@ export function App() {
   return (
     <>
       <Boundary key={screen}>
-        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : <Editor />}</Suspense>
+        <Suspense fallback={<div className="crash">Loading…</div>}>{screen === "home" ? <Home /> : screen === "course" ? <Course /> : screen === "research" ? <Research /> : screen === "journey" ? <Journey /> : screen === "programs" ? <Programs /> : <Editor />}</Suspense>
       </Boundary>
       <Toasts />
       <Confetti />

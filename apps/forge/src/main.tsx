@@ -1,3 +1,4 @@
+import "./state/boot";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
@@ -5,6 +6,7 @@ import "./state/storage";
 import "./i18n-fr";
 import "./i18n-hi";
 import "./i18n-zh-TW";
+import "./i18n-zh-CN";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(

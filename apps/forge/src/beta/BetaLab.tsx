@@ -34,7 +34,8 @@ function highlight(src: string) {
     .join("\n");
 }
 
-function Editor({ value, onChange, errorLines, pcLine }: { value: string; onChange: (v: string) => void; errorLines: Set<number>; pcLine?: number }) {
+/** Code editor with a line gutter (errors, the line being executed). Shared by the Beta and Mini-Beta labs. */
+export function Editor({ value, onChange, errorLines, pcLine, hl = highlight }: { value: string; onChange: (v: string) => void; errorLines: Set<number>; pcLine?: number; hl?: (src: string) => string }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const pre = useRef<HTMLPreElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
@@ -57,7 +58,7 @@ function Editor({ value, onChange, errorLines, pcLine }: { value: string; onChan
         ))}
       </div>
       <div className="bl-code">
-        <pre ref={pre} aria-hidden dangerouslySetInnerHTML={{ __html: highlight(value) + "\n" }} />
+        <pre ref={pre} aria-hidden dangerouslySetInnerHTML={{ __html: hl(value) + "\n" }} />
         <textarea
           ref={ta}
           value={value}

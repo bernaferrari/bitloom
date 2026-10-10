@@ -13,23 +13,24 @@ import {
 import { NameField, OfflineNote, S, useApi, useTimeAgo } from "./common";
 
 const L = {
-  title: T("Leaderboard", "Ranking", "Classement", "लीडरबोर्ड", "排行榜"),
-  score: T("Score", "Pontuação", "Score", "स्कोर", "分數"),
-  gates: T("Gates", "Portas", "Portes", "गेट", "閘數"),
-  delay: T("Delay", "Atraso", "Délai", "देरी", "延遲"),
-  lanes: T("Lanes", "Faixas", "Voies", "लेन", "通道"),
-  you: T("You", "Você", "Toi", "तुम", "你"),
-  rank: T("Rank", "Posição", "Rang", "रैंक", "名次"),
-  player: T("Player", "Jogador", "Joueur", "खिलाड़ी", "玩家"),
-  players: T("players", "jogadores", "joueurs", "खिलाड़ी", "名玩家"),
-  better: T("better than", "melhor que", "meilleur que", "इनसे बेहतर:", "勝過"),
-  ofPlayers: T("of players", "dos jogadores", "des joueurs", "खिलाड़ी", "的玩家"),
+  title: T("Leaderboard", "Ranking", "Classement", "लीडरबोर्ड", "排行榜", "排行榜"),
+  score: T("Score", "Pontuação", "Score", "स्कोर", "分數", "分数"),
+  gates: T("Gates", "Portas", "Portes", "गेट", "閘數", "门数"),
+  delay: T("Delay", "Atraso", "Délai", "देरी", "延遲", "延迟"),
+  lanes: T("Lanes", "Faixas", "Voies", "लेन", "通道", "通道"),
+  you: T("You", "Você", "Toi", "तुम", "你", "你"),
+  rank: T("Rank", "Posição", "Rang", "रैंक", "名次", "名次"),
+  player: T("Player", "Jogador", "Joueur", "खिलाड़ी", "玩家", "玩家"),
+  players: T("players", "jogadores", "joueurs", "खिलाड़ी", "名玩家", "名玩家"),
+  better: T("better than", "melhor que", "meilleur que", "इनसे बेहतर:", "勝過", "胜过"),
+  ofPlayers: T("of players", "dos jogadores", "des joueurs", "खिलाड़ी", "的玩家", "的玩家"),
   scoreHint: T(
     "Score = gates × (delay + 1). Lower is better.",
     "Pontuação = portas × (atraso + 1). Menor é melhor.",
     "Score = portes × (délai + 1). Plus bas, c'est mieux.",
     "स्कोर = गेट × (देरी + 1)। जितना कम, उतना बेहतर।",
     "分數 = 閘數 × (延遲 + 1)。越低越好。",
+    "分数 = 门数 × (延迟 + 1)。越低越好。",
   ),
   empty: T(
     "No designs yet. Be the first on the board!",
@@ -37,6 +38,7 @@ const L = {
     "Aucun design pour l'instant. Sois le premier !",
     "अभी कोई डिज़ाइन नहीं है। बोर्ड पर सबसे पहले तुम आओ!",
     "還沒有任何設計。搶先登上排行榜吧！",
+    "还没有任何设计。抢先登上排行榜吧！",
   ),
   notRanked: T(
     "Finish this order to get on the board.",
@@ -44,11 +46,12 @@ const L = {
     "Termine cette commande pour entrer au classement.",
     "बोर्ड पर आने के लिए यह ऑर्डर पूरा करो।",
     "完成這張訂單就能登上排行榜。",
+    "完成这张订单就能登上排行榜。",
   ),
-  showAll: T("Show top 50", "Ver top 50", "Voir le top 50", "टॉप 50 देखो", "顯示前 50 名"),
-  showLess: T("Show less", "Ver menos", "Voir moins", "कम दिखाओ", "顯示較少"),
-  yourBest: T("Your best", "Seu melhor", "Ton meilleur", "तुम्हारा बेस्ट", "你的最佳"),
-  count: T("designs", "projetos", "designs", "डिज़ाइन", "個設計"),
+  showAll: T("Show top 50", "Ver top 50", "Voir le top 50", "टॉप 50 देखो", "顯示前 50 名", "显示前 50 名"),
+  showLess: T("Show less", "Ver menos", "Voir moins", "कम दिखाओ", "顯示較少", "收起"),
+  yourBest: T("Your best", "Seu melhor", "Ton meilleur", "तुम्हारा बेस्ट", "你的最佳", "你的最佳"),
+  count: T("designs", "projetos", "designs", "डिज़ाइन", "個設計", "个设计"),
 };
 
 type Metric = "score" | "gates" | "critical";

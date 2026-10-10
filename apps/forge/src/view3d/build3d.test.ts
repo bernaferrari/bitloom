@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { DROP_FALL, DROP_SETTLE, canConnect, dropPose, nearestPin, overlaps, pinsOf, previewRoute, rectUnder, rectsInBox, wireUnder, type PinPick } from "./build3d";
+import { DROP_FALL, DROP_SETTLE, canConnect, cutHops, dropPose, nearestPin, overlaps, pinsOf, planCircuit, previewRoute, rectUnder, rectsInBox, roundPolyline, wireUnder, type PinPick } from "./build3d";
+import { ROOF_H, flatHubLayout, roofHeight } from "./hubFlat3d";
 import { Batches } from "./three-util";
 import type { Circuit, Project } from "../model/types";
 
@@ -152,5 +153,76 @@ describe("live instanced batches", () => {
     b.add("late", make, at(3), I, 0xffffff, 0, 0, "p");
     expect(b.map.get("late")!.mesh!.count).toBe(1);
     expect(root.children).toHaveLength(1);
+  });
+});
+
+describe("one world: 3D wires and hub follow the 2D drawing", () => {
+  it("rounds corners like roundedPath and keeps the end points", () => {
+    const pts = roundPolyline(
+      [
+        { x: 0, y: 0 },
+        { x: 20, y: 0 },
+        { x: 20, y: 20 },
+      ],
+      6,
+    );
+    expect(pts[0]).toEqual({ x: 0, y: 0 });
+    expect(pts[pts.length - 1]).toEqual({ x: 20, y: 20 });
+    expect(pts).toContainEqual({ x: 14, y: 0 });
+    expect(pts).toContainEqual({ x: 20, y: 6 });
+  });
+
+  it("cuts a horizontal run around a hop", () => {
+    const pieces = cutHops(
+      [
+        { x: 0, y: 5 },
+        { x: 40, y: 5 },
+      ],
+      [{ x: 20, y: 5 }],
+      4.5,
+    );
+    expect(pieces).toHaveLength(2);
+    expect(pieces[0]![pieces[0]!.length - 1]).toEqual({ x: 15.5, y: 5 });
+    expect(pieces[1]![0]).toEqual({ x: 24.5, y: 5 });
+  });
+
+  it("lays out hub buildings like the 2D factory floor and raises their roofs", () => {
+    const l = flatHubLayout([
+      { id: "hub_i0_A", x: -24, y: -4, w: 4, h: 2 },
+      { id: "hub_o0_Y", x: 24, y: -1, w: 2, h: 2 },
+    ]);
+    expect(l.supply).toMatchObject({ x0: -29.5, x1: -17.5, y0: -8.5, y1: 0 });
+    expect(l.delivery).toMatchObject({ x0: 21.5, x1: 32, y0: -5.5, y1: 3 });
+    expect(l.lanes).toEqual([{ lane: 0, y0: -5, y1: 2 }]);
+    expect(roofHeight(l, -22, -3)).toBe(ROOF_H);
+    expect(roofHeight(l, 0, 0)).toBe(0);
+  });
+
+  it("plans junctions for a fan-out", () => {
+    const project: Project = {
+      id: "p",
+      name: "t",
+      main: "c",
+      updatedAt: 0,
+      circuits: {
+        c: {
+          id: "c",
+          name: "Main",
+          notes: [],
+          parts: [
+            { id: "s", kind: "switch", x: 0, y: 0, rot: 0, props: {} },
+            { id: "a", kind: "led", x: 20, y: -6, rot: 0, props: {} },
+            { id: "b", kind: "led", x: 20, y: 6, rot: 0, props: {} },
+          ],
+          wires: [
+            { id: "w1", from: { part: "s", pin: "o" }, to: { part: "a", pin: "i" } },
+            { id: "w2", from: { part: "s", pin: "o" }, to: { part: "b", pin: "i" } },
+          ],
+        } as Circuit,
+      },
+    };
+    const plan = planCircuit(project.circuits.c!, project);
+    expect(plan.routes.size).toBe(2);
+    expect(plan.junctions.length).toBeGreaterThan(0);
   });
 });

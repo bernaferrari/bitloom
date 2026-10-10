@@ -207,6 +207,11 @@ export class Engine {
       if (!child) return -1;
       return this.resolveSource(child, pinId, "i", depth + 1);
     }
+    if (part.kind === "tag-recv") {
+      // a tag is transparent: it carries whatever drives the Send tag with the same name
+      const sender = part.label ? ctx.circuit.parts.find((p) => p.kind === "tag-send" && p.label === part.label) : undefined;
+      return sender ? this.resolveSource(ctx, sender.id, "i", depth + 1) : -1;
+    }
     const def = LIBRARY[part.kind];
     if (def?.boundary === "input" && ctx.parent && ctx.instanceId) {
       return this.resolveSource(ctx.parent, ctx.instanceId, part.id, depth + 1);

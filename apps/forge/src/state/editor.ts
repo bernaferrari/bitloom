@@ -1,3 +1,4 @@
+import { sameElectrics } from "../sim/electrics";
 import { LIBRARY, chipBoundary, partGeom } from "../model/library";
 import { partBounds } from "../model/geometry";
 import type { Circuit, Note, Part, PinRef, Project, Rot, ViewMode, Wire } from "../model/types";
@@ -47,7 +48,7 @@ export interface EditorState {
   toasts: Toast[];
   past: Project[];
   future: Project[];
-  screen: "home" | "editor" | "course" | "research";
+  screen: "home" | "editor" | "course" | "research" | "journey" | "programs";
   courseTopic: string;
   /** Set when the lab was opened from a course card, so we can offer a way back. */
   fromCourse: boolean;
@@ -127,9 +128,13 @@ let compiledFor: { project: Project | null; active: string } = { project: null, 
 editor.subscribe(() => {
   const s = editor.get();
   if (s.project !== compiledFor.project || s.active !== compiledFor.active) {
+    // moving or re-routing things doesn't change what the circuit computes: skip the recompile
+    const same = s.active === compiledFor.active && sameElectrics(compiledFor.project, s.project);
     compiledFor = { project: s.project, active: s.active };
-    engine.compile(s.project, s.active);
-    engine.notify();
+    if (!same) {
+      engine.compile(s.project, s.active);
+      engine.notify();
+    }
   }
   if (engine.slowmo !== s.slowmo) engine.setSlowmo(s.slowmo);
 });
@@ -227,6 +232,17 @@ export function addPart(kind: string, x: number, y: number, props: Part["props"]
  * circuit uses, so deleting "Y" and adding a light never produces two "Y"s or "Z" next to a gap.
  */
 export function autoLabel(kind: string, c: Circuit): string | undefined {
+  // tags: a new Send gets a fresh name; a new Receive listens to the latest Send that has no Receive yet
+  if (kind === "tag-send") {
+    const used = new Set(c.parts.filter((p) => p.kind === "tag-send").map((p) => p.label));
+    for (const name of ["bus", "data", "clk", "sum", "carry", "sel", "out", "in"]) if (!used.has(name)) return name;
+    for (let n = 1; ; n++) if (!used.has(`tag${n}`)) return `tag${n}`;
+  }
+  if (kind === "tag-recv") {
+    const sends = c.parts.filter((p) => p.kind === "tag-send" && p.label);
+    const heard = new Set(c.parts.filter((p) => p.kind === "tag-recv").map((p) => p.label));
+    return (sends.reverse().find((p) => !heard.has(p.label)) ?? sends[0])?.label ?? "bus";
+  }
   if (kind !== "switch" && kind !== "led" && kind !== "number" && kind !== "probe") return undefined;
   const used = new Set(c.parts.map((p) => p.label).filter(Boolean));
   const base = kind === "switch" || kind === "number" ? "ABCDEFGHIJKLMNOP" : "YZWVUTSRQ";
